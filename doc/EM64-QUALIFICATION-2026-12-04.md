@@ -106,7 +106,8 @@ skipped and are not execution passes.
 | Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Passed; source, package, relocation and native exact64 artifacts audited. i51 retention gap documented below. |
 | Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant and retained numerical/runtime streams independently audited. |
 | Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Both passed and audited: 20 compile-only outcomes per compiler, zero target executions. |
-| PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows building; Mac queued. Actual PR merge tree equals the implementation tree. |
+| PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows passed and audited. Mac cancelled before assignment; aggregate failure, with no Mac execution. Actual PR merge tree equals the implementation tree. |
+| Isolated Intel macOS | [47266477604](https://github.com/CrispStrobe/ack/actions/runs/47266477604) | Requested after the original Mac job remained unassigned for nearly an hour; exact source and current test commands pinned. |
 
 The [native-host summary](audit/2026-12-04/em64-continuation/native-hosts-summary.json)
 and [self-contained native evidence](audit/2026-12-04/em64-continuation/native-hosts-evidence.tar.xz)
@@ -172,6 +173,40 @@ retains all five original artifact ZIPs, both consumer logs, source inventories,
 audit scripts, reviews and the numerical log-download transport failure.
 It is 2,638,928 bytes, SHA-256
 `371076beb40d3dd6eeccc355985ad020fc45be101031f1787f166d05fe50694f`.
+
+The [Windows review](audit/2026-12-04/em64-continuation/windows-host-summary.json)
+binds actual PR checkout `2e98d0b5cb0183913ed17bae1d3f3442dde2420f` to the
+same `6981177a` Git tree as `ef95f1f1`. All 9,766 tracked entries and 562
+retained source records match. Its 145 frontend checks, two process controls,
+343 initializer-parser cases and four optimizer cells pass retained-byte
+review. The parser executable is PE32+ AMD64 while its measured C `long` is
+32 bits; binary architecture and C integer width are recorded separately.
+The 3,715,257-byte installer matches the source receipt's sole untracked
+`ack-setup.exe` and its package manifest/checksums. The raw null tree field
+and generated-file dirtiness remain visible in their original receipts.
+This is build and installer-byte qualification, not an installed Windows
+product or a native Windows full-EM interpreter port. The
+[complete Windows evidence](audit/2026-12-04/em64-continuation/windows-host-evidence.tar.gz)
+is 4,305,988 bytes, SHA-256
+`796669ecc4a66ba956a64790acfb1614b0de203f9aa411f3e5e15328b74d1ca2`.
+
+The original PR Mac request was cancelled before runner assignment at
+04:26:46 UTC, with runner ID zero and no execution steps. Its
+[final run/job snapshot](audit/2026-12-04/em64-continuation/intel-macos/original-pr-macos-final.json)
+retains the failed aggregate, successful Windows job and unavailable Mac log.
+No cancellation actor, cause or Mac architecture is inferred. The fork's
+existing isolated Intel qualification pattern supplies an
+alternative request, bound in the [workflow/source receipt](audit/2026-12-04/em64-continuation/intel-macos/binding.json).
+Workflow head `c8f20a84856dc5356f548ad5f46a0456eb083347` checks out exact
+`ef95f1f1` before any build. Its [independent preflight](audit/2026-12-04/em64-continuation/intel-macos/independent-preflight.json)
+verifies all 21 current Mac build/test commands and the six other original
+named steps unchanged. The isolated branch runs only this Mac qualification;
+its workflow overlay is not intended for main/default integration.
+Explicit source, Darwin/x86-64 and bounded no-Rosetta observations are required,
+with source/host and complete command logs retained outside the checkout.
+The historical 60-minute job and 55-minute build limits are preserved.
+This request neither marks the original PR job successful nor establishes
+Apple Silicon qualification. Its executed result is still pending here.
 
 The exact earlier native ELF64 artifact from `1ce683f6` verifies 76 value
 checks and 223 arithmetic checks with 141 arithmetic images. Earlier #134 and

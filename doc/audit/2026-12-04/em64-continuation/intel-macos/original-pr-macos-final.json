@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "observedAt": {
+    "current_time": "2026-12-04 04:28:50 UTC"
+  },
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "runId": 47259845228,
+  "runStatus": "completed",
+  "runConclusion": "failure",
+  "jobs": [
+    {
+      "id": 144796288738,
+      "run_id": 47259845228,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "work/em64-arithmetic-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47259845228",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhtogG4g",
+      "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/144796288738",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/47259845228/job/144796288738",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-04T03:31:36Z",
+      "started_at": "2026-12-04T03:52:55Z",
+      "completed_at": "2026-12-04T04:17:24Z",
+      "name": "build-windows",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-04T03:52:55Z",
+          "completed_at": "2026-12-04T03:52:57Z"
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-04T03:52:57Z",
+          "completed_at": "2026-12-04T03:54:33Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-04T03:54:33Z",
+          "completed_at": "2026-12-04T03:54:44Z"
+        },
+        {
+          "name": "Check reproducible MIPS assembler tables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-04T03:54:44Z",
+          "completed_at": "2026-12-04T03:54:47Z"
+        },
+        {
+          "name": "Preserve MIPS table reproducibility controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-04T03:54:47Z",
+          "completed_at": "2026-12-04T03:54:48Z"
+        },
+        {
+          "name": "Check bounded compiler process capture",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-04T03:54:48Z",
+          "completed_at": "2026-12-04T03:54:52Z"
+        },
+        {
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-04T03:54:52Z",
+          "completed_at": "2026-12-04T04:17:11Z"
+        },
+        {
+          "name": "Preserve optimizer binary-output regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-04T04:17:11Z",
+          "completed_at": "2026-12-04T04:17:13Z"
+        },
+        {
+          "name": "Preserve EM library reproducibility controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-04T04:17:13Z",
+          "completed_at": "2026-12-04T04:17:15Z"
+        },
+        {
+          "name": "upload setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-04T04:17:15Z",
+          "completed_at": "2026-12-04T04:17:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-04T04:17:16Z",
+          "completed_at": "2026-12-04T04:17:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-04T04:17:19Z",
+          "completed_at": "2026-12-04T04:17:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/144796288738",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000548513,
+      "runner_name": "GitHub Actions 1000548513",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 144796289041,
+      "run_id": 47259845228,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "work/em64-arithmetic-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47259845228",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhtogIEQ",
+      "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/144796289041",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/47259845228/job/144796289041",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-04T03:31:36Z",
+      "started_at": "2026-12-04T03:31:36Z",
+      "completed_at": "2026-12-04T04:26:46Z",
+      "name": "build-macos",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/144796289041",
+      "labels": [
+        "macos-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    },
+    {
+      "id": 144796291330,
+      "run_id": 47259845228,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "work/em64-arithmetic-20261203",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47259845228",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhtogRAg",
+      "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/144796291330",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/47259845228/job/144796291330",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-04T03:31:36Z",
+      "started_at": "2026-12-04T03:31:36Z",
+      "completed_at": "2026-12-04T03:31:36Z",
+      "name": "build-linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/144796291330",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "logAttempt": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "GitHub API error 404: \ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:26d97e28-001e-006b-0aa7-83974d000000\nTime:2026-12-04T04:28:51.0868432Z</Message></Error>"
+        }
+      ],
+      "structuredContent": {
+        "error": "GitHub API error 404: \ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:26d97e28-001e-006b-0aa7-83974d000000\nTime:2026-12-04T04:28:51.0868432Z</Message></Error>",
+        "error_code": "NOT_FOUND",
+        "error_data": {
+          "error_str": "GitHub API error 404: \ufeff<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:26d97e28-001e-006b-0aa7-83974d000000\nTime:2026-12-04T04:28:51.0868432Z</Message></Error>"
+        }
+      },
+      "isError": true
+    }
+  },
+  "notes": [
+    "Original PR macOS job cancellation is preserved separately from the isolated Intel route.",
+    "No executed macOS steps or assigned runner are observed. This is not recorded as a compiler/test failure.",
+    "Cancellation actor/cause are not inferred. No retry or cancellation was initiated by this reviewing agent."
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "status": "verified-with-recorded-limits",
+  "workflowRun": 47259845228,
+  "job": 144796288738,
+  "implementationSource": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "actualCheckout": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+  "gitTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "reviews": {
+    "windows-source-review.json": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "artifactId": 15808850465,
+      "workflowRun": {
+        "id": 47259845228,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/em64-arithmetic-20261203",
+        "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+      },
+      "archiveBytes": 892000,
+      "archiveSha256": "e9f3aa5e47218a82f985267b1ee973c94f4ab99737e82ffca2d7da92dc38f6c7",
+      "actualCheckout": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+      "actualTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "trackedEntriesCompared": 9766,
+      "regularFilesRehashed": 9758,
+      "symlinkTargetsCompared": 8,
+      "sourceInventorySha256": "10af91b0a754cde1b594642524a71d3962545c698f0c63fe8188b660698fa2ed",
+      "rawSourceCheckout": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+        "dirty": true,
+        "changedPaths": [
+          "?? ack-setup.exe"
+        ],
+        "sha256": "10af91b0a754cde1b594642524a71d3962545c698f0c63fe8188b660698fa2ed",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img",
+          ".obj/em-library-reproducibility/source"
+        ]
+      },
+      "untrackedBuildProducts": [
+        {
+          "path": "ack-setup.exe",
+          "mode": 511,
+          "type": "file",
+          "bytes": 3715257,
+          "sha256": "b66882c686ed3571dffb7f7e59b116e0ef8a92f99251dd889efb4a3c8aa913e7"
+        }
+      ],
+      "sourceCells": 90,
+      "sourceComparisons": 37,
+      "retainedRecordsRehashed": 562,
+      "additionalChecks": {
+        "paddingControls": 18
+      },
+      "originalSourceRecordCountComparedToGit": 0,
+      "receiptBoundBinaryRecords": [],
+      "toolFingerprints": {
+        "D:/a/ack/ack/.obj/staging/lib/ack/em_cemcom.ansi.exe": "60a55822121937e33e77f6ea363dc257c3934b44642d7ee30ef8522db7f7776c",
+        "D:/a/ack/ack/.obj/staging/lib/ack/em_encode.exe": "5ccc142e18ac8ce0b1c803a2c6e47f2f652923d41a13f6284d4a06a7bad1da2f",
+        "D:/a/ack/ack/.obj/staging/lib/ack/em_decode.exe": "a67e207d62f67ef3ca17920defa776938c7e725f0a2656e1d03275e04734bc61"
+      },
+      "originalSourceReferencesComparedToGit": {},
+      "auditDevelopmentNote": "The first local auditor attempt demanded identical declared output exclusions. The two inventories have identical files, hashes and source identity, but name their own .obj output paths; this difference is now explicitly checked and preserved.",
+      "limitations": [
+        "Read-only source/diagnostic artifact audit; no compiler or target rerun.",
+        "Source identity is compared against every pinned Git entry; host file modes are preserved in the raw inventory.",
+        "Binary fingerprints not retained as bytes in this artifact remain receipt-bound until separately matched to a package.",
+        "No host architecture is inferred from runner labels or paths."
+      ]
+    },
+    "windows-frontend-review.json": {
+      "schema": "ack-w64-native-artifact-verification-v1",
+      "verified_at_utc": "2026-12-04T04:18:06.632524+00:00",
+      "status": "verified_with_recorded_provenance_limits",
+      "artifact_integrity": "passed",
+      "case_checks": "passed",
+      "run_id": 47259845228,
+      "job_id": 144796288738,
+      "job_name": "build-windows",
+      "artifact_id": 15808850465,
+      "artifact_file": "artifact-15808850465.zip",
+      "artifact_bytes": 892000,
+      "artifact_sha256": "e9f3aa5e47218a82f985267b1ee973c94f4ab99737e82ffca2d7da92dc38f6c7",
+      "github_digest_matches": true,
+      "report_member": "wide-constants/report.json",
+      "report_sha256": "b879f10154d462d6bcd4869d00f0ec9633eb871aef97a36151c19db6f13a0dfa",
+      "harness_source": {
+        "head": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+        "tree": null,
+        "status": [
+          "?? ack-setup.exe"
+        ],
+        "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "script": {
+          "path": "D:/a/ack/ack/tests/wide-integers/constant-errors.py",
+          "bytes": 22284,
+          "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+        }
+      },
+      "harness_script_matches_git": true,
+      "independently_verified_git_tree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "compiler_source": {
+        "declared_revision": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+        "binding": "caller-declared; not inferred from the harness checkout"
+      },
+      "compiler_fingerprints_stable": 41,
+      "compiler_binary_contents_independently_rehashed": false,
+      "target_platform": "linux386",
+      "execution_requested": false,
+      "case_counts": {
+        "accept": 97,
+        "reject": 48
+      },
+      "independently_hashed_records": {
+        "sources": 145,
+        "stdout_streams": 145,
+        "stderr_streams": 145,
+        "readable_em_outputs": 97,
+        "process_streams": 4
+      },
+      "process_controls": {
+        "passed": 2,
+        "report_sha256": "0ad6388df8751d9cb1488b00996e43d5896cb2afc280b885011861d97f5fd0fe",
+        "control_and_helper_match_git": true,
+        "timeout_cleanup_reported_confirmed": true,
+        "before_after_hashes_match_retained_streams": true
+      },
+      "explicit_host_fields": [
+        {
+          "path": "wide-constant-processes/report.json/host_os",
+          "value": "nt"
+        }
+      ],
+      "host_architecture_inferred_from_runner_or_paths": false,
+      "provenance_limits": [
+        "Raw harness tree is null and is preserved as null; the missing-field cause is not established.",
+        "Raw status retains the listed untracked generated files; tracked diff is empty. No clean-worktree claim is made.",
+        "An independent Git commit-tree comparison does not populate missing fields in the raw report."
+      ],
+      "verification_scope": "Retained frontend diagnostics and process-control evidence; no native target runtime or additional architecture claim."
+    },
+    "windows-parser-review.json": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "artifactId": 15808850465,
+      "archiveSha256": "e9f3aa5e47218a82f985267b1ee973c94f4ab99737e82ffca2d7da92dc38f6c7",
+      "source": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+      "parserSourceSha256": "b03bf19af49ddef417e25d0efc79d8fec3da6efd5f4d4499ec4301ecfbdbf7ee",
+      "generatedHarnessSha256": "8440382b9470ad057116607c3b6848b9f41c48c823c0cb390113d4b4878e972d",
+      "canonicalLFHarnessSha256": "d8d2a7dc3d11e86eb09efcaa3fc32a6c12f9adb1a2a6070bdd9b787039150496",
+      "receiptHarnessSha256": "d8d2a7dc3d11e86eb09efcaa3fc32a6c12f9adb1a2a6070bdd9b787039150496",
+      "generatedTextLineEndings": "CRLF",
+      "auditDevelopmentNote": "The first parser audit expected LF bytes, then expected the receipt hash to cover CRLF bytes. Producer source hashes its LF string before Path.write_text performs host newline translation; both exact representations are now independently checked and preserved.",
+      "casesRecomputed": 343,
+      "reportedHostLongBits": 32,
+      "observedBinaryArchitecture": {
+        "format": "PE",
+        "machine": 34404,
+        "optionalHeaderMagic": 523,
+        "bits": 64
+      },
+      "binaryMember": "em64-parser/initializer-parser.exe",
+      "binarySha256": "5cc76f63bda9130272fb2ca6f4d586c06cafe22f22be9f45f5b4e61a889486c1",
+      "reportSha256": "62b6fef854410ee0fe7ac683ea66394b34be59af96c5de6c1b87b0016511ad2a",
+      "auditorSha256": "75f05b349e48fdc46e334496a79cb3c7efcdd112da09562e0b471e9a94809c83",
+      "limitations": [
+        "Read-only parser artifact audit, without executing the host binary.",
+        "Architecture comes from retained parser executable bytes; this does not assert installer payload architecture or Windows interpreter support."
+      ]
+    },
+    "windows-package-review.json": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "artifactId": 15809060329,
+      "archiveSha256": "24c6e3429dc9a82115975ca5e75de0206ec7816d1f42a763120899161b6bed5e",
+      "archiveBytes": 3645258,
+      "actualCheckout": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+      "actualTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "manifestDeclaredHost": "windows-x86_64",
+      "manifestSha256": "aa3646f6f1e661c268d0cb708d0c09f431d6732debf03276324eb32dfccfb102",
+      "payload": {
+        "filename": "ack-2e98d0b5cb0183913ed17bae1d3f3442dde2420f-windows-x86_64-setup.exe",
+        "bytes": 3715257,
+        "sha256": "b66882c686ed3571dffb7f7e59b116e0ef8a92f99251dd889efb4a3c8aa913e7"
+      },
+      "checksums": {
+        "ack-2e98d0b5cb0183913ed17bae1d3f3442dde2420f-windows-x86_64-setup.exe": "b66882c686ed3571dffb7f7e59b116e0ef8a92f99251dd889efb4a3c8aa913e7",
+        "ack-2e98d0b5cb0183913ed17bae1d3f3442dde2420f-windows-x86_64.manifest.json": "aa3646f6f1e661c268d0cb708d0c09f431d6732debf03276324eb32dfccfb102"
+      },
+      "sourceAuditSha256": "ae0728c0eec12cd298a8178439d57b5d9172490557d86462490699772ad26a0f",
+      "untrackedInstallerMatchesDeliveredBytes": true,
+      "rawSourceCheckout": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+        "dirty": true,
+        "changedPaths": [
+          "?? ack-setup.exe"
+        ],
+        "sha256": "10af91b0a754cde1b594642524a71d3962545c698f0c63fe8188b660698fa2ed",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img",
+          ".obj/em-library-reproducibility/source"
+        ]
+      },
+      "installerBootstrapObservedPE": {
+        "machine": 34404,
+        "optionalHeaderMagic": 523
+      },
+      "auditorSha256": "494e1a1d085e9fe5c1b9f4a44864e580f68bb4e4fc42ba21e2cf45d9cde8eb81",
+      "limitations": [
+        "Installer ZIP, payload and source binding checked; no Windows installation or interpreter execution performed.",
+        "Installer bootstrap PE architecture is not treated as compiler payload architecture.",
+        "Compiler tool hashes in the frontend/source receipts remain receipt-bound because installer payload files are not separately extracted and rehashed here.",
+        "Generated untracked installer is preserved as the raw checkout dirty state; it is independently matched to the delivered installer."
+      ]
+    },
+    "windows-optimizer-review.json": {
+      "schemaVersion": 1,
+      "status": "passed",
+      "artifactId": 15809085248,
+      "archiveSha256": "e8952b2b29e0ae80610679b31e6ff3ab919433784549f7b8b2dc8822bfaf0a21",
+      "actualCheckout": "2e98d0b5cb0183913ed17bae1d3f3442dde2420f",
+      "actualTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "sourceInventorySha256": "10af91b0a754cde1b594642524a71d3962545c698f0c63fe8188b660698fa2ed",
+      "cells": 4,
+      "rawOutputsRehashed": [
+        {
+          "path": "0-em_opt-filename-ordinary.m",
+          "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+          "bytes": 70
+        },
+        {
+          "path": "0-em_opt-filename-library.m",
+          "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+          "bytes": 89
+        },
+        {
+          "path": "0-em_opt-stdin-ordinary.m",
+          "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+          "bytes": 70
+        },
+        {
+          "path": "0-em_opt-stdin-library.m",
+          "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+          "bytes": 89
+        },
+        {
+          "path": "1-em_opt2-filename-ordinary.m",
+          "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+          "bytes": 70
+        },
+        {
+          "path": "1-em_opt2-filename-library.m",
+          "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+          "bytes": 89
+        },
+        {
+          "path": "1-em_opt2-stdin-ordinary.m",
+          "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+          "bytes": 70
+        },
+        {
+          "path": "1-em_opt2-stdin-library.m",
+          "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+          "bytes": 89
+        }
+      ],
+      "decodeEncodeRoundTrips": 8,
+      "negativeControls": [
+        "lf-to-crlf",
+        "sub-as-eof"
+      ],
+      "commands": 29,
+      "fixtureMatchesPinnedGit": true,
+      "rawReportSha256": "85864a4e991bc33550ecfc2d86d7e7e7e7913308b3c044fa8f488339f1f30b03",
+      "auditorSha256": "8084c0a84329ac71cbfea4a3c2fae7b2e31b0d3c8b819f2685ef1727c3ceb03e",
+      "limitations": [
+        "Read-only retained-byte audit; no optimizer rerun.",
+        "Tool executable fingerprints remain receipt-bound."
+      ]
+    }
+  },
+  "scope": "Retained Windows build/frontend/parser/installer-byte review. No installation or native full-EM interpreter execution claim. Raw null-tree and generated installer dirtiness remain preserved in source receipts; individual review limitations are retained unchanged."
+}

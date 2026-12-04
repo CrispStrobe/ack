@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "requested",
+  "workflowBranch": "ci/macos-intel-ef95-20261204",
+  "workflowHead": "c8f20a84856dc5356f548ad5f46a0456eb083347",
+  "workflowTree": "31ae56e231afd6f4e792f3a913297fca578f639a",
+  "testedSource": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "testedTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "run": 47266477604,
+  "initialRuns": {
+    "workflow_runs": [
+      {
+        "id": 47266477604,
+        "name": "ACK Intel macOS qualification (ef95f1f1)",
+        "status": "queued",
+        "conclusion": null,
+        "run_number": 1125,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47266477604/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47266477604/logs",
+        "workflow_id": 434357052
+      }
+    ]
+  },
+  "originalPrRun": 47259845228,
+  "originalMacJob": 144796289041,
+  "originalMacObservation": "queued with no steps; retained separately",
+  "reason": "Original Mac request remained unassigned for nearly an hour; use the existing bounded isolated Intel host qualification pattern without changing the source or test commands.",
+  "scope": "Intel macOS source-bound qualification request only. No executed host result yet; original PR check is not marked successful by this separate run. This workflow overlay must not merge into production branches."
+}
