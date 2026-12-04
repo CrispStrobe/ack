@@ -983,6 +983,84 @@ static void fold_unused(void)
 	}
 }
 
+/*
+ * A word of data that nothing writes: a file's object of one con item
+ * (a constant word or an address), not exported, whose only references
+ * are loe of it (no store, no address taken, no other data naming it):
+ * each loe becomes the item (loc K or lae of the address). The case of
+ * "static int* const p = &x;" or "static const int n = 5;".
+ */
+static int fold_same_label(struct e_instr* q, struct e_instr* d)
+{
+	if (d->em_type == EM_DEFDNAM)
+		return q->em_argtype == sof_ptyp && !strcmp(q->em_dnam, d->em_dnam);
+	return q->em_argtype == nof_ptyp && q->em_dlb == d->em_dlb;
+}
+
+static void fold_const_data(void)
+{
+	size_t i, j, ci, ei;
+	for (i = 0; i + 2 < nbody; i++)
+	{
+		struct e_instr *d = &body[i], *c, *e;
+		int ok = 1, uses = 0;
+#define FOLD_DECL(k) (body[k].em_type == EM_PSEU && (body[k].em_opcode == ps_ina \
+    || body[k].em_opcode == ps_inp || body[k].em_opcode == ps_exa || body[k].em_opcode == ps_exp))
+		for (ci = i + 1; ci < nbody && FOLD_DECL(ci); ci++)
+			;
+		for (ei = ci + 1; ei < nbody && FOLD_DECL(ei); ei++)
+			;
+#undef FOLD_DECL
+		if (ei >= nbody)
+			break;
+		c = &body[ci];
+		e = &body[ei];
+		if ((d->em_type != EM_DEFDNAM && d->em_type != EM_DEFDLB) || c->em_type != EM_PSEU
+		    || c->em_opcode != ps_con
+		    || (c->em_argtype != cst_ptyp && c->em_argtype != sof_ptyp && c->em_argtype != nof_ptyp)
+		    || (e->em_type == EM_PSEU && (e->em_opcode == ps_con || e->em_opcode == ps_rom
+		        || e->em_opcode == ps_bss || e->em_opcode == ps_hol))
+		    || (i > 0 && (body[i - 1].em_type == EM_DEFDNAM || body[i - 1].em_type == EM_DEFDLB)))
+			continue; /* (one label, one item) */
+		if (d->em_type == EM_DEFDNAM && (idata_suffix(d->em_dnam) || strstr(d->em_dnam, "__code")))
+			continue;
+		for (j = 0; j < nbody && ok; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type == EM_PSEU && (q->em_opcode == ps_exa || q->em_opcode == ps_ina))
+			{
+				if (q->em_opcode == ps_exa && fold_same_label(q, d))
+					ok = 0;
+				continue;
+			}
+			if ((q->em_type != EM_MNEM && q->em_type != EM_PSEU) || !fold_same_label(q, d))
+				continue;
+			if (q->em_type == EM_MNEM && q->em_opcode == op_loe && q->em_off == 0)
+				uses++;
+			else
+				ok = 0;
+		}
+		if (!ok || !uses)
+			continue;
+		for (j = 0; j < nbody; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type != EM_MNEM || q->em_opcode != op_loe || !fold_same_label(q, d))
+				continue;
+			q->em_opcode = c->em_argtype == cst_ptyp ? op_loc : op_lae;
+			q->em_argtype = c->em_argtype;
+			if (c->em_argtype == cst_ptyp)
+				q->em_cst = c->em_cst;
+			else
+			{
+				q->em_dnam = c->em_dnam;
+				q->em_dlb = c->em_dlb;
+				q->em_off = c->em_off;
+			}
+		}
+	}
+}
+
 static void fold_all(void)
 {
 	size_t i;
@@ -998,6 +1076,7 @@ static void fold_all(void)
 			p->em_argtype = ilb_ptyp;
 		}
 	}
+	fold_const_data();
 	while (fold_pass() | fold_labels() | fold_narrow() | fold_inline() | fold_const_locals())
 		;
 	fold_unused();
