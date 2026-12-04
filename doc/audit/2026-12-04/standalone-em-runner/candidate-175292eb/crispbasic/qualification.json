@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Original compact checked signed-32 CrispBASIC EM44 source through its existing C89 frontend, native ACK export/link, fresh hosted compilation/linking and standalone execution. All invocations are local and consumer pins are unchanged.",
+  "consumer": {
+    "repository": "https://github.com/CrispStrobe/crispbasic",
+    "revision": "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+    "gitTree": "1cb11c66722afcf5e89eab6da46cb3f1fb3f8a8f",
+    "fixture": "tests/fixtures/compact-cross.bas",
+    "caseAndOracle": "tests/compiler-em44.test.mjs",
+    "caseAndOracleSha256": "a9331d6b4e6c545d017cce2a686d61ec717afb2dc2ac949a22540639e1060100",
+    "statusPorcelain": ""
+  },
+  "supplier": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+    "gitTree": "23e4976d5d0d4f8ccc3b2daa7f9b952a611f1571",
+    "nativeSdk": {
+      "filename": "ack-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz",
+      "bytes": 3988235,
+      "sha256": "7660c1e20bc18e6780f9ef4b6049802dd6f6c6e24758858db8f8ff9bec64e478"
+    },
+    "wasmSdk": {
+      "filename": "ack-wasm.zip",
+      "bytes": 1988233,
+      "sha256": "815fa054dc7e7e26338c8e87456adca026218e7d46d8ac47f748f4737ebc01b5"
+    },
+    "nativeRunner": {
+      "filename": "ack-em-runner-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz",
+      "bytes": 203977,
+      "sha256": "e03ccb481cf8bf9c36c78669b4dccae169ee4811bc4494c2fd3aad4909671514"
+    },
+    "wasmRunner": {
+      "filename": "ack-em-runner-wasm.zip",
+      "bytes": 115699,
+      "sha256": "478c45040b93ddfc4fc6263078b21448c4c258c3a797bb3afb44a391ea27e591"
+    }
+  },
+  "cases": [
+    {
+      "id": "cross",
+      "filename": "cross.bas",
+      "exit": 0,
+      "out": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+      "sourceSha256": "ff04ddaee02233650ceaac04239918b7c07bf860533464b694740d5145820977",
+      "generatedC": "a5865aeaab1eee17570aea65410cdb0f8f30e49a0863c19eeca11684e844a538",
+      "exportedEm": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+      "linkedEm44": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+      "nativeCompilerStages": [
+        [
+          "-mem44",
+          "-ansi",
+          "-O",
+          "-c.e",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-5WjwOt/program.c",
+          "-o",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-5WjwOt/program.e"
+        ],
+        [
+          "-mem44",
+          "-.c",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-5WjwOt/program.e",
+          "-o",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-5WjwOt/program.em"
+        ]
+      ],
+      "native": {
+        "status": 0,
+        "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+        "stderr": ""
+      },
+      "oracleHostC": {
+        "sha256": "709cfa8b81767ba84c614aa1623512135e08bd6d919ae075a17c994290048a6b",
+        "status": 0,
+        "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "divzero",
+      "filename": "divzero.bas",
+      "exit": 1,
+      "out": "BASIC line 2: division by zero\r\n",
+      "sourceSha256": "e8a62c1a955833d973dbac922774742a830b3179e0c5fc1200d68c6302a733ed",
+      "generatedC": "a6e9fd49d716c1ccb1215072e35b211c25a8777972c6bcd1fd85ba592aa5d022",
+      "exportedEm": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+      "linkedEm44": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+      "nativeCompilerStages": [
+        [
+          "-mem44",
+          "-ansi",
+          "-O",
+          "-c.e",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-aALUsh/program.c",
+          "-o",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-aALUsh/program.e"
+        ],
+        [
+          "-mem44",
+          "-.c",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-aALUsh/program.e",
+          "-o",
+          "/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-aALUsh/program.em"
+        ]
+      ],
+      "native": {
+        "status": 1,
+        "stdout": "BASIC line 2: division by zero\r\n",
+        "stderr": ""
+      },
+      "oracleHostC": {
+        "sha256": "baa706ccca2b89c56896c825eddc7a0976a99faae0fa73fbbfa1dada18889cdd",
+        "status": 1,
+        "stdout": "BASIC line 2: division by zero\r\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "hosts": {
+    "node": {
+      "version": "v24.22.3",
+      "result": [
+        {
+          "id": "cross",
+          "sourceSha256": "ff04ddaee02233650ceaac04239918b7c07bf860533464b694740d5145820977",
+          "generatedC": "a5865aeaab1eee17570aea65410cdb0f8f30e49a0863c19eeca11684e844a538",
+          "exportedEm": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        },
+        {
+          "id": "divzero",
+          "sourceSha256": "e8a62c1a955833d973dbac922774742a830b3179e0c5fc1200d68c6302a733ed",
+          "generatedC": "a6e9fd49d716c1ccb1215072e35b211c25a8777972c6bcd1fd85ba592aa5d022",
+          "exportedEm": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        }
+      ]
+    },
+    "chromium": {
+      "version": "151.0.7922.34",
+      "externalRequests": [],
+      "result": [
+        {
+          "id": "cross",
+          "sourceSha256": "ff04ddaee02233650ceaac04239918b7c07bf860533464b694740d5145820977",
+          "generatedC": "a5865aeaab1eee17570aea65410cdb0f8f30e49a0863c19eeca11684e844a538",
+          "exportedEm": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        },
+        {
+          "id": "divzero",
+          "sourceSha256": "e8a62c1a955833d973dbac922774742a830b3179e0c5fc1200d68c6302a733ed",
+          "generatedC": "a6e9fd49d716c1ccb1215072e35b211c25a8777972c6bcd1fd85ba592aa5d022",
+          "exportedEm": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        }
+      ]
+    },
+    "firefox": {
+      "version": "153.0",
+      "externalRequests": [],
+      "result": [
+        {
+          "id": "cross",
+          "sourceSha256": "ff04ddaee02233650ceaac04239918b7c07bf860533464b694740d5145820977",
+          "generatedC": "a5865aeaab1eee17570aea65410cdb0f8f30e49a0863c19eeca11684e844a538",
+          "exportedEm": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        },
+        {
+          "id": "divzero",
+          "sourceSha256": "e8a62c1a955833d973dbac922774742a830b3179e0c5fc1200d68c6302a733ed",
+          "generatedC": "a6e9fd49d716c1ccb1215072e35b211c25a8777972c6bcd1fd85ba592aa5d022",
+          "exportedEm": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        }
+      ]
+    },
+    "webkit": {
+      "version": "26.5",
+      "externalRequests": [],
+      "result": [
+        {
+          "id": "cross",
+          "sourceSha256": "ff04ddaee02233650ceaac04239918b7c07bf860533464b694740d5145820977",
+          "generatedC": "a5865aeaab1eee17570aea65410cdb0f8f30e49a0863c19eeca11684e844a538",
+          "exportedEm": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+              "imageBytes": 4810,
+              "exit": 0,
+              "stdout": "ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\u001fAB3\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        },
+        {
+          "id": "divzero",
+          "sourceSha256": "e8a62c1a955833d973dbac922774742a830b3179e0c5fc1200d68c6302a733ed",
+          "generatedC": "a6e9fd49d716c1ccb1215072e35b211c25a8777972c6bcd1fd85ba592aa5d022",
+          "exportedEm": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+          "paths": {
+            "nativeImage": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedRelink": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            },
+            "hostedC": {
+              "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+              "imageBytes": 2049,
+              "exit": 1,
+              "stdout": "BASIC line 2: division by zero\r\n",
+              "stderr": "",
+              "files": []
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oracleCompiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "sourceCases": 2,
+  "counts": {
+    "standaloneNativeExecutions": 2,
+    "independentHostGccExecutions": 2,
+    "hostedExecutions": 24,
+    "hostedCompilesFromGeneratedC": 8,
+    "hostedLinksFromExportedEm": 8
+  },
+  "optimizerSettings": "Native bridge uses its original -O for exporting compact C as readable EM, then passes no explicit optimization flag for the native link. Hosted direct C requests optimize:1. Hosted external-EM requests optimize:0 on the recorded ACK source, whose driver maps explicit -O0 to level one. This is not a level-zero qualification.",
+  "coverage": "Browser and Node processors compile BASIC from source via unchanged parseCompilerSource + generateCompactC, then public createCompiler (C or previously exported EM) and independent createEmRunner. All three image sources produced identical linked images for both programs. Each browser blocked all off-origin network requests while local assets remained available; no cold offline install was tested.",
+  "rawEvidence": {
+    "filename": "compact-em44-pilot.tar.xz",
+    "bytes": 13192,
+    "sha256": "8cc342341da42fae87a879fe287862bcedc18f7c6d6de3a003e95084288d9603"
+  }
+}
