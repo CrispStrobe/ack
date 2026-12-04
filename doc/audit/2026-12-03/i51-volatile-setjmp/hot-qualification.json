@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "source": "b215e92cc0cce317ff869a13d366da1a9bcb7e85",
+  "runnerSource": "df59238dbd557083b1270a1f8d615099431b722a",
+  "runnerSha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+  "fixtureSha256": "ceb3f5b8af42ba788f0b93687329a66ca846858a06967f34c12cb58b58278236",
+  "cases": [
+    {
+      "platform": "stc12",
+      "part": 0,
+      "compileCommand": [
+        "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+        "-mstc12",
+        "-O",
+        "-I/dev/shm/ack-review-148/tests/plat/lib",
+        "-o",
+        "/tmp/ack-i51-evidence/hot/stc12/hot.ihx",
+        "/dev/shm/ack-review-148/mach/i51/tests/hot.c",
+        "/tmp/ack-i51-evidence/cases/stc12/test.o"
+      ],
+      "compileExitCode": 0,
+      "compileStdout": "",
+      "compileStderr": "",
+      "imageSha256": "edf749ee16cdb5f4d2d5e246466f6f3446dd3ef1f4d741b25dac19e76574304c",
+      "runCommand": [
+        "/dev/shm/ack-i51-emu/emu8051-run",
+        "-p",
+        "0",
+        "-n",
+        "200000000",
+        "/tmp/ack-i51-evidence/hot/stc12/hot.ihx"
+      ],
+      "exitCode": 0,
+      "stdoutHex": "404046494e49534845440a00",
+      "stdout": "@@FINISHED\n\u0000",
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "compileCommand": [
+        "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+        "-mstc15",
+        "-O",
+        "-I/dev/shm/ack-review-148/tests/plat/lib",
+        "-o",
+        "/tmp/ack-i51-evidence/hot/stc15/hot.ihx",
+        "/dev/shm/ack-review-148/mach/i51/tests/hot.c",
+        "/tmp/ack-i51-evidence/cases/stc15/test.o"
+      ],
+      "compileExitCode": 0,
+      "compileStdout": "",
+      "compileStderr": "",
+      "imageSha256": "337b12ea342ba81bc9ed2d175814822905f1296db08ffa9ecacace5619c4a3d5",
+      "runCommand": [
+        "/dev/shm/ack-i51-emu/emu8051-run",
+        "-p",
+        "1",
+        "-n",
+        "200000000",
+        "/tmp/ack-i51-evidence/hot/stc15/hot.ihx"
+      ],
+      "exitCode": 0,
+      "stdoutHex": "404046494e49534845440a00",
+      "stdout": "@@FINISHED\n\u0000",
+      "stderr": "",
+      "pass": true
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "compileCommand": [
+        "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+        "-mmcs51",
+        "-O",
+        "-I/dev/shm/ack-review-148/tests/plat/lib",
+        "-o",
+        "/tmp/ack-i51-evidence/hot/mcs51/hot.ihx",
+        "/dev/shm/ack-review-148/mach/i51/tests/hot.c",
+        "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+      ],
+      "compileExitCode": 0,
+      "compileStdout": "",
+      "compileStderr": "",
+      "imageSha256": "ab357b35f71e8d02370ee4f0d563d320d2e0ee92564105bb896a7cdd6e4ebe63",
+      "runCommand": [
+        "/dev/shm/ack-i51-emu/emu8051-run",
+        "-p",
+        "2",
+        "-n",
+        "200000000",
+        "/tmp/ack-i51-evidence/hot/mcs51/hot.ihx"
+      ],
+      "exitCode": 0,
+      "stdoutHex": "404046494e49534845440a00",
+      "stdout": "@@FINISHED\n\u0000",
+      "stderr": "",
+      "pass": true
+    }
+  ],
+  "status": "pass"
+}

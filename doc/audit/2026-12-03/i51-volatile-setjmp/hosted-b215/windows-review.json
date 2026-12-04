@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "pass": true,
+  "run": 47194117116,
+  "windowsJob": 144567321088,
+  "repairSource": "b215e92cc0cce317ff869a13d366da1a9bcb7e85",
+  "actualCheckout": "5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e",
+  "actualCheckoutParents": [
+    "86472a9116c6750db79524a144ba7e86c5a5f254",
+    "b215e92cc0cce317ff869a13d366da1a9bcb7e85"
+  ],
+  "actualTree": "6061053d93bc2147804d7acb6f77fe0280b195cb",
+  "checkoutTreeEqualsRepairTree": true,
+  "trackedEntriesComparedToRepairGitBlobs": 9643,
+  "trackedRegularFilesRehashed": 9635,
+  "trackedSymlinkTargetsCompared": 8,
+  "untracked": [
+    {
+      "path": "ack-setup.exe",
+      "mode": 511,
+      "type": "file",
+      "bytes": 3708080,
+      "sha256": "b3b29d6b7299306914a71bf23483194316c2545af1eef50bf9f07aa49bfa3959"
+    }
+  ],
+  "rawSourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e",
+    "dirty": true,
+    "changedPaths": [
+      "?? ack-setup.exe"
+    ],
+    "sha256": "e56230b008fa0eaaab9e92cd1fba2e41383d8ec74a05f65d9ea50984dbba67bf",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img",
+      ".obj/em-library-reproducibility/source"
+    ]
+  },
+  "sourceRecordCells": 90,
+  "sourceRecordComparisons": 37,
+  "retainedSourceRecordsRehashed": 562,
+  "archivePaddingPassed": 18,
+  "archivePaddingFailed": 0,
+  "installer": {
+    "filename": "ack-5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e-windows-x86_64-setup.exe",
+    "bytes": 3708080,
+    "sha256": "b3b29d6b7299306914a71bf23483194316c2545af1eef50bf9f07aa49bfa3959"
+  },
+  "checksumFilesVerified": {
+    "ack-5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e-windows-x86_64-setup.exe": "b3b29d6b7299306914a71bf23483194316c2545af1eef50bf9f07aa49bfa3959",
+    "ack-5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e-windows-x86_64.manifest.json": "573fe9d9762c721f16e60e1bccadc85c0ff0d232534b6fc22f0a6e5e26b8d8f3"
+  },
+  "artifacts": [
+    {
+      "id": 15772127378,
+      "name": "windows-diagnostics.zip",
+      "bytes": 674290,
+      "sha256": "822acaec8373392a489387454210af6c3aaf3b647c0856e0cc79cb2e45ecd5b1"
+    },
+    {
+      "id": 15772207203,
+      "name": "windows-installer.zip",
+      "bytes": 3638069,
+      "sha256": "a677ee1717327ea4757e267f730634d017799237024c8b6d168639f21570ea68"
+    }
+  ],
+  "limits": [
+    "Source/artifact binding and retained diagnostic receipts; no Windows installation or native full-interpreter execution claim.",
+    "The Windows checkout reports an untracked generated installer. Its bytes match the delivered installer; the raw dirty state is preserved.",
+    "Job log retrieval twice failed with connector Transport closed errors. Actual checkout is independently corroborated by the source inventory, installer manifest, and exact tracked Git-blob comparison.",
+    "Initial audit attempts assumed regular-file hashes for symlinks and one checksum line. The corrected audit compares eight Git symlink targets and both checksum entries; no source or package mismatch was found."
+  ]
+}

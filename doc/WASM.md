@@ -673,7 +673,7 @@ virtual filesystem.
 ## Build separation and provenance
 
 The build requires the native ACK dependencies described in the
-[project README](../README.md#build-on-linux), Node for the hosted regression,
+[Linux build guide](WORKFLOWS.md#build-on-linux), Node for the hosted regression,
 and the pinned **Emscripten 4.0.23** toolchain. The build checks its version
 and compiler source revision. The package records these identifiers
 separately:
