@@ -1,0 +1,89 @@
+{
+  "revision": "9875446c9900bb010847977123702416010013b7",
+  "tree": "9a9517e9b980dd8a467ebccfed7cce0c073d01ee",
+  "sourceFilesVerified": 9767,
+  "packageSha256": "72f88a634c33bb9c7c53f33f3d86642604c89faa4a819e9979c7b12b0421ffbe",
+  "manifestAssetsVerified": 64,
+  "filesystemPayloadsVerified": 122,
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23-git (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  },
+  "publicRunner": {
+    "values": {
+      "node": {
+        "version": "24.22.3",
+        "executions": 24,
+        "refusals": 12,
+        "controlGroups": 4,
+        "parsedCores": 8
+      },
+      "chromium": {
+        "version": "151.0.7922.34",
+        "executions": 24,
+        "refusals": 12,
+        "controlGroups": 4,
+        "parsedCores": 8
+      },
+      "firefox": {
+        "version": "153.0",
+        "executions": 24,
+        "refusals": 12,
+        "controlGroups": 4,
+        "parsedCores": 8
+      },
+      "webkit": {
+        "version": "26.5",
+        "executions": 24,
+        "refusals": 12,
+        "controlGroups": 4,
+        "parsedCores": 8
+      }
+    },
+    "unsigned": {
+      "node": {
+        "version": "24.22.3",
+        "executions": 94,
+        "refusals": 47,
+        "controlGroups": 4,
+        "parsedCores": 36
+      },
+      "chromium": {
+        "version": "151.0.7922.34",
+        "executions": 94,
+        "refusals": 47,
+        "controlGroups": 4,
+        "parsedCores": 36
+      },
+      "firefox": {
+        "version": "153.0",
+        "executions": 94,
+        "refusals": 47,
+        "controlGroups": 4,
+        "parsedCores": 36
+      },
+      "webkit": {
+        "version": "26.5",
+        "executions": 94,
+        "refusals": 47,
+        "controlGroups": 4,
+        "parsedCores": 36
+      }
+    }
+  },
+  "totals": {
+    "executions": 472,
+    "refusals": 236,
+    "controlGroups": 32,
+    "parsedCores": 176
+  },
+  "dataModelCompileChecks": {
+    "cells": 6,
+    "expectedCells": 6,
+    "linked": 6,
+    "checkedFrontendRefusals": 6,
+    "failed": 0
+  }
+}
