@@ -44,8 +44,11 @@ TI = 0x99
 	mov .lbh,DPH
 	! Copy initialised data: code[endrom ...] -> xdata[begdata, enddata);
 	! then clear up to endbss (BSS follows the data).
-	mov dptr,#enddata	! its low byte is an operand of the test
+	mov dptr,#enddata-DATA0	! the count (begdata = DATA0, i51.h)
+	mov r4,DPL		! R5:R4 plus 1 each: DJNZ on both
 	mov r5,DPH
+	inc r4
+	inc r5
 	mov dptr,#endrom
 #ifdef DUALDPTR
 	! Two data pointers (AUXR1.DPS): the source in DPTR0, the
@@ -80,10 +83,8 @@ TI = 0x99
 	movx @dptr,a
 	inc dptr
 2:
-	mov a,DPL
-	cjne a,#enddata,3b
-	mov a,DPH
-	cjne a,0x05,3b		! R5
+	djnz r4,3b
+	djnz r5,3b
 	sjmp 4f
 5:
 	clr a

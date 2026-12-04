@@ -228,7 +228,7 @@
 .st16        A DPTR SP
 .st32        A DPTR SP
 .st32b       A DPTR SP
-.start       A C DPTR R0 R2 R3 R5 R6 R7 .tf .sp .lb .hp @idata SP ?.exit ?.uart ?__m_a_i_n
+.start       A C DPTR R0 R2 R3 R4 R5 R6 R7 .tf .sp .lb .hp @idata SP ?.exit ?.uart ?__m_a_i_n
 .ste         A DPTR R2 R3 R6 R7 .tf .sp SP
 .stf         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .sti2        A C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP ?.exit ?.putc ?jmp@a+dptr
