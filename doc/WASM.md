@@ -286,11 +286,11 @@ console.log(saved.state, saved.manifestSha256);
 const retained = await getOfflineCompilerStatus(); // No network request.
 ```
 
-The installer checks the declared compiler and optional CP/M runner dependency
-lists before writing the cache, verifies every package asset, then saves the
-manifest as the completion record. A declared or advertised runner requires
-its facade, worker, runtime adapter, JavaScript module and Wasm binary.
-Compiler-only packages can omit that runner. It never caches source text or produced programs. A
+The installer checks the compiler and declared runners before writing the
+cache, verifies every package asset, then saves the manifest as the completion
+record. An advertised EM target requires the full interpreter stage, EM worker
+and shared JavaScript modules. A declared CP/M runner requires its 8080
+emulator and worker. Compiler-only packages can omit execution workers. It never caches source text or produced programs. A
 `ready` result means the complete cached package is available; the first page
 must be reopened before it uses the service worker. An `update-ready` result
 means the new package is complete but waits for pages using the old compiler

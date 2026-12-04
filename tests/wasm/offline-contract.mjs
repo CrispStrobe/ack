@@ -209,6 +209,24 @@ function fullEmPackage() {
     }
     return pkg;
 }
+function emOnlyPackage() {
+    const pkg = fullEmPackage();
+    delete pkg.manifest.runner;
+    pkg.manifest.capabilities.targets = ['em44'];
+    delete pkg.manifest.capabilities.targetDetails.cpm;
+    for (const name of ['cpm-worker.mjs', 'cpmemu.mjs', 'cpmemu.wasm']) omit(pkg, name);
+    return pkg;
+}
+await control('the EM runner can be installed without the CP/M emulator', async () => {
+    await installed(emOnlyPackage());
+});
+for (const name of ['cpm.mjs', 'cpm-runtime.mjs']) {
+    await control('EM runner requires the shared module ' + name, async () => {
+        const pkg = emOnlyPackage();
+        omit(pkg, name);
+        await assert.rejects(host(pkg).install(), /required.*asset/i);
+    });
+}
 await control('full EM and CP/M assets coexist offline', async () => {
     await installed(fullEmPackage());
 });
