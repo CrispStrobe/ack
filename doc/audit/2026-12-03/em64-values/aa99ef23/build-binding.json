@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "qualificationRevision": "aa99ef23c00769e61d129bf07dd7128d670fbb5f",
+  "qualificationTree": "f3899d173876a3b7665775b1c76758f702b06d90",
+  "currentBuildRevision": "b8b718df9f122c9fa2980d89003814f2c6f88793",
+  "currentBuildTree": "678dba3dfa42fb862ed442fd70875cdaa20406a3",
+  "baselineBuildRevision": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+  "baselineBuildTree": "c332a7ed75d4a6c096c48e6dff6be16c569f7bac",
+  "postBuildChangedPaths": [
+    ".github/workflows/ccpp.yml",
+    ".github/workflows/em64-values.yml",
+    ".github/workflows/wasm.yml",
+    "scripts/test-wasm-em64.py",
+    "tests/wasm/em64-values.mjs",
+    "tests/wide-integers/em64-values.py"
+  ],
+  "binding": "Only test and workflow files changed after the fresh production build; the clean remote checkpoint was rerun with hashed unchanged binaries. These are local Linux LP64 receipts, not hosted CI or Wasm results.",
+  "buildCommand": "make NINJA='ninja -j2' util/misc/+all util/opt/+all util/ass/+all +em-interpreter",
+  "dependencyEnvironment": "/workspace/scratch/b167394db561/build-deps/env.sh",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "productionSourceHashes": {
+    "util/ass/assci.c": "b03bf19af49ddef417e25d0efc79d8fec3da6efd5f4d4499ec4301ecfbdbf7ee",
+    "util/int/stack.h": "20f622347da1cda0da0d1ba3629c4570c5604f3f6c17a479eca3e7d60aab3258",
+    "util/int/stack.c": "b4670f231e27a8ea4dd1809fe09e0f8039f9f327fd05534834fae071f4017bdb",
+    "util/int/do_comp.c": "76df01645176680e5b7534abe06a9454fba1c9f9c4f4003a3fb63310b2c8d849"
+  },
+  "local32Preflight": "Compilation stopped before execution because the local host lacks 32-bit libc headers; retained in preflight/parser32. No ILP32 semantic pass is inferred.",
+  "recovery": "The initial session filesystem was lost; both production and baseline tools were freshly rebuilt after recovery. Earlier local pre-remote harness runs are superseded by the clean aa99ef23 receipt; their result objects were not relabeled."
+}

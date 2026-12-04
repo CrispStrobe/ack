@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local native qualification preflight and actual wide-initializer parser execution; no interpreter or full toolchain qualification",
+  "sourceCommit": "1c33bb44a9a9a7390485efab8688050c98e8607f",
+  "sourceTree": "3746b1f102a0f8422267b1861bcf0249dc04fcbc",
+  "sourceStatus": "",
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0"
+  },
+  "results": {
+    "parser64": {
+      "status": "passed",
+      "cases": 343,
+      "report": ".obj/em64-parser64/qualification.json"
+    },
+    "parser32": {
+      "status": "preflight-failed",
+      "cases": 0,
+      "reason": "gcc -m32 compilation cannot find bits/libc-header-start.h; no multilib parser executed",
+      "report": ".obj/em64-parser32/qualification.json"
+    },
+    "focusedBuild": {
+      "status": "preflight-failed",
+      "reason": "Required package libconfig not installed during build-graph generation; no assembler/encoder/optimizer/interpreter built"
+    },
+    "dependencySetup": {
+      "systemApt": "unavailable: no dpkg frontend lock/root access",
+      "localAptDownload": "packages unavailable in current package lists",
+      "localPip": "ninja 1.13.2 and libconf 2.0.1 installed under .obj/python-deps"
+    }
+  },
+  "files": [
+    {
+      "path": ".obj/local-qualification/build.log",
+      "size": 7686,
+      "sha256": "8704cd7ac42bf8ed7a38ab9d4a6daf1dcd3160713df6892909b582a0865b2cc7"
+    },
+    {
+      "path": ".obj/local-qualification/dependency-install.log",
+      "size": 275,
+      "sha256": "be2e01e6b05080fe0ce07831edf585fad025e4e7c7d44fb340d8ed4497a99c36"
+    },
+    {
+      "path": ".obj/local-qualification/native-dependency-download.log",
+      "size": 368,
+      "sha256": "a97f815da581b7257168de02f374ada1b4a6b274315b0ac7fda3776e4e554686"
+    },
+    {
+      "path": ".obj/local-qualification/parser32.log",
+      "size": 127,
+      "sha256": "f5514149d592ba75b9dff4b0b08f91173414bac424d09c781c238ce9685c9070"
+    },
+    {
+      "path": ".obj/local-qualification/parser64.log",
+      "size": 124,
+      "sha256": "ffebe82df3944efbc485346528016c0ef4636172423f9da2cac078f2fee88c52"
+    },
+    {
+      "path": ".obj/local-qualification/python-dependency-install.log",
+      "size": 453,
+      "sha256": "00c895432cb27926af8a20d33072ae8e6139e7c5011b4f400add010ce12fe01f"
+    },
+    {
+      "path": ".obj/em64-parser64/initializer-parser",
+      "size": 16216,
+      "sha256": "c0622efa9fe5f4dba3d5fcc86d97e749daf375011af6a61735b01646acf86220"
+    },
+    {
+      "path": ".obj/em64-parser64/initializer-parser.c",
+      "size": 2593,
+      "sha256": "d8d2a7dc3d11e86eb09efcaa3fc32a6c12f9adb1a2a6070bdd9b787039150496"
+    },
+    {
+      "path": ".obj/em64-parser64/qualification.json",
+      "size": 98780,
+      "sha256": "4120e1daffe92cfc353ec74551e5c3d375a5dd8fb80fe50d6c3a3f2af4603b9c"
+    },
+    {
+      "path": ".obj/em64-parser32/initializer-parser.c",
+      "size": 2593,
+      "sha256": "d8d2a7dc3d11e86eb09efcaa3fc32a6c12f9adb1a2a6070bdd9b787039150496"
+    },
+    {
+      "path": ".obj/em64-parser32/qualification.json",
+      "size": 1122,
+      "sha256": "a14f2f2fae5d3c2ee29032399dc8120081dce6a4659f6034f09e7f71b6c59072"
+    }
+  ]
+}

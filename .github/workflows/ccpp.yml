@@ -62,6 +62,21 @@ jobs:
         if-no-files-found: warn
     - name: Check the em_int instruction budget
       run: python3 scripts/test-em-int-budget.py --staging .obj/staging --output .obj/em-int-budget
+    - name: Check exact64 EM constants and comparisons
+      run: |
+        python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em64-parser
+        python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em64-values
+        python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em64-unsigned
+    - name: Preserve exact64 EM evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em64-linux-${{ github.sha }}
+        path: |
+          .obj/em64-parser/
+          .obj/em64-values/
+          .obj/em64-unsigned/
+        if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps
       run: >-
         python3 scripts/test-i80-ranges.py --staging .obj/staging
@@ -476,6 +491,10 @@ jobs:
         python3 tests/inttypes/check-printf-native.py --require-long-bits=64
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+        python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack --compiler-source "$(git rev-parse HEAD)" --output .obj/em-library-reproducibility/wide-constants
+        python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em-library-reproducibility/em64-parser
+        python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em-library-reproducibility/em64-values
+        python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em-library-reproducibility/em64-unsigned
     - name: Preserve optimizer binary-output regression
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -528,6 +547,8 @@ jobs:
         name: ack-mips-tables-windows-${{ github.sha }}
         path: .obj/mips-table-reproducibility/
         if-no-files-found: warn
+    - name: Check bounded compiler process capture
+      run: python3 tests/wide-integers/process-controls.py --output .obj/em-library-reproducibility/wide-constant-processes
     - name: build
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
@@ -547,6 +568,8 @@ jobs:
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py --no-sanitize
         python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
+        python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack.exe --compiler-source "$(git rev-parse HEAD)" --output .obj/em-library-reproducibility/wide-constants
+        python3 tests/wide-integers/initializer-unit.py --require-long-bits 32 --output .obj/em-library-reproducibility/em64-parser
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
     - name: Preserve optimizer binary-output regression
       if: always()

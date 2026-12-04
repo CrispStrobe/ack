@@ -1,0 +1,55 @@
+{
+  "artifactId": 15808213669,
+  "baselineFilesVerified": 150,
+  "browserAutomation": "1.62.0",
+  "checks": [
+    "candidate package installed to offline cache and hash verified",
+    "fresh browser process loaded saved editor with HTTP server stopped",
+    {
+      "bytes": 1615,
+      "exitCode": 0,
+      "name": "offline-compile-native-identical-download-execution",
+      "sha256": "a8b6a53e858ad44ddecb108570099a19a1c4e9f217b6b5dee86879533ad969e5",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 1813,
+      "exitCode": 0,
+      "name": "offline-compile-native-identical-download-execution",
+      "sha256": "cf88cd428bb685793ab4e278aeda069c1118d9c5c47b644923a0a72de84ccd2e",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 5513,
+      "exitCode": 0,
+      "name": "offline-compile-native-identical-download-execution",
+      "sha256": "d7a958393b8219de428dbe2d764abd987be98de99c099147661decd5f0e4760c",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\r\n",
+      "target": "cpm"
+    }
+  ],
+  "closedPort": 111,
+  "compilerRevision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "composition": "Original hosted compiler stages and files overlaid with four current tracked editor/runtime assets, runner metadata and target notes from the candidate catalog, and refreshed inventory hashes. Local compatibility replay, not a fresh candidate build.",
+  "editorAssets": {
+    "editor.mjs": "70cb3dd279deb3c2c5ecb94a4fdaadde6ed065b8572e14374cad70813ec4634c",
+    "index.html": "fd0a23b8b33fed658e13936c4dbc7b81c2ce331400f9b7de0a3cfacd9602d6c9",
+    "offline-worker.js": "68cb6dd98c146464a06a2e4abe1b50e93377a356829a64aac07ce4a76c7fcf53",
+    "runtime.mjs": "39792021bcc4bb7b1cb2e978eeb82187157a8ffecc2662174f31ca3420dc3329"
+  },
+  "editorRevision": "a212ddaf3bffc3e237cf0c7c64379c586d9797d9",
+  "engine": "firefox",
+  "fixtureSource": "wasm/targets/chromium/cases.json",
+  "fullHostedArtifactSha256": "9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732",
+  "localManifestSha256": "1656437cd2118ffee8849f8056c54058eb315ec3952938532e5326f574002d90",
+  "nativeOracle": "wasm/targets/chromium/native/{target}/{fixture}-O0/program.{out,com}",
+  "status": "passed",
+  "upstreamPackageSha256": "3c9d5acdcb40e117238a6a4891b49fd1d4c30939b671d3b014b8c4530cf9c1f1",
+  "version": "153.0",
+  "workflowRun": 47259834789
+}

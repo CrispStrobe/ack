@@ -28,7 +28,11 @@ xh=24
 	xor	ecx,ecx		! ecx:edx =  0:rl = remainder
 	ret
 
-1:	! Here y >= 2**32.  Find y >> cl in [2**31, 2**32).
+1:	! For y >= 2**63 the quotient is only 0 or 1.  Do not
+	! normalize by 32: the CPU masks that shift count to zero.
+	test	edx,edx
+	js	2f
+	! Here 2**32 <= y < 2**63.  Find y >> cl in [2**31, 2**32).
 	mov	ebx,yl(esp)	! edx:ebx = y
 	bsr	ecx,edx		! scan yh for highest set bit
 	incb	cl		! cl bits from cl-1 to 0
@@ -60,4 +64,18 @@ xh=24
 	add	edx,yl(esp)
 	adc	ecx,yh(esp)	! fix remainder
 1:	xor	ebx,ebx		! ebx:eax = quotient
+	ret
+
+2:	! Try x - y.  A borrow means x < y: restore x as remainder.
+	mov	edx,xl(esp)
+	mov	ecx,xh(esp)
+	xor	eax,eax
+	xor	ebx,ebx		! ebx:eax = 0
+	sub	edx,yl(esp)
+	sbb	ecx,yh(esp)	! ecx:edx = x - y (modulo 2**64)
+	jnc	3f
+	add	edx,yl(esp)
+	adc	ecx,yh(esp)	! ecx:edx = x, quotient remains 0
+	ret
+3:	inc	eax		! ecx:edx = x - y, ebx:eax = 1
 	ret

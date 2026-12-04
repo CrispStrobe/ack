@@ -40,11 +40,11 @@
         1
       ],
       "maxArtifactBytes": 16777216,
-      "runner": null,
+      "runner": "em",
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
-      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
+      "note": "Run the linked load image with the full checked EM interpreter. Occam uses its channel, file and terminal services."
     },
     "em24": {
       "label": "EM 2-byte words / 4-byte pointers",
@@ -83,8 +83,8 @@
         1
       ],
       "maxArtifactBytes": 16777216,
-      "runner": null,
-      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
+      "runner": "em",
+      "note": "Run the linked load image with the full checked EM interpreter. Occam uses its channel, file and terminal services."
     },
     "emvm": {
       "label": "EM virtual machine",

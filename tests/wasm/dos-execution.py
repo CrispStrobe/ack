@@ -16,10 +16,12 @@ import json
 import math
 import os
 import shutil
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -177,6 +179,7 @@ class HostCapture(unittest.TestCase):
                    "sys.stderr.buffer.write(b'e' * %d)" % size)
         record = gate.run_process([sys.executable, "-c", program], ROOT, None, 30)
         self.assertEqual((record["exitCode"], record["timedOut"]), (0, False))
+        self.assertTrue(record["captureComplete"], record)
         self.assertEqual(bytes.fromhex(record["stdoutHex"]), b"ooooo")
         self.assertEqual((record["stdoutBytes"], record["stdoutTruncated"]), (5, False))
         self.assertEqual(bytes.fromhex(record["stderrHex"]), b"e" * gate.MAX_HOST_BYTES)
@@ -187,8 +190,84 @@ class HostCapture(unittest.TestCase):
                    "time.sleep(30)" % (2 * gate.MAX_HOST_BYTES))
         record = gate.run_process([sys.executable, "-c", program], ROOT, None, 2)
         self.assertTrue(record["timedOut"])
+        self.assertTrue(record["captureComplete"], record)
         self.assertEqual(record["stderrBytes"], 2 * gate.MAX_HOST_BYTES)
         self.assertEqual(len(bytes.fromhex(record["stderrHex"])), gate.MAX_HOST_BYTES)
+
+    @unittest.skipUnless(os.name == "posix", "process-group cleanup is POSIX-specific")
+    def test_exited_parent_does_not_end_capture_deadline(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            group = directory / "group"
+            late = directory / "late-output"
+            child = ("import pathlib,sys,time; time.sleep(2); "
+                     "pathlib.Path(sys.argv[1]).write_text('late'); time.sleep(30)")
+            parent = ("import os,pathlib,subprocess,sys; "
+                      "pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); "
+                      "print('parent-exited',flush=True); "
+                      "subprocess.Popen([sys.executable,'-c',sys.argv[2],sys.argv[3]])")
+            try:
+                started = time.monotonic()
+                record = gate.run_process([sys.executable, "-c", parent, group, child, late],
+                                          ROOT, None, 1)
+                self.assertLess(time.monotonic() - started, 5, record)
+                self.assertEqual(record["exitCode"], 0, record)
+                self.assertTrue(record["timedOut"], record)
+                self.assertTrue(record["captureComplete"], record)
+                self.assertEqual(bytes.fromhex(record["stdoutHex"]), b"parent-exited\n")
+                # Prove the descendant cannot mutate evidence after the return.
+                time.sleep(1.2)
+                self.assertFalse(late.exists(), record)
+            finally:
+                if group.exists():
+                    try:
+                        os.killpg(int(group.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    def test_delayed_descendant_output_is_fully_captured(self):
+        child = ("import sys,time; time.sleep(0.1); "
+                 "sys.stdout.buffer.write(b'child-out\\n'); "
+                 "sys.stderr.buffer.write(b'child-error\\n')")
+        parent = ("import subprocess,sys; print('parent-out',flush=True); "
+                  "subprocess.Popen([sys.executable,'-c',sys.argv[1]])")
+        record = gate.run_process([sys.executable, "-c", parent, child], ROOT, None, 5)
+        self.assertEqual((record["exitCode"], record["timedOut"]), (0, False), record)
+        self.assertTrue(record["captureComplete"], record)
+        self.assertNotIn("error", record)
+        self.assertEqual(bytes.fromhex(record["stdoutHex"]), b"parent-out\nchild-out\n")
+        self.assertEqual(bytes.fromhex(record["stderrHex"]), b"child-error\n")
+        self.assertEqual(record["stdoutBytes"], 21)
+        self.assertEqual(record["stderrBytes"], 12)
+
+    @unittest.skipUnless(os.name == "posix", "escaped-session refusal is POSIX-specific")
+    def test_unfinished_capture_is_an_explicit_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            child_pid = Path(temporary) / "child"
+            child = "import time; time.sleep(30)"
+            parent = ("import pathlib,subprocess,sys; "
+                      "child=subprocess.Popen([sys.executable,'-c',sys.argv[2]],start_new_session=True); "
+                      "pathlib.Path(sys.argv[1]).write_text(str(child.pid))")
+            try:
+                started = time.monotonic()
+                record = gate.run_process([sys.executable, "-c", parent, child_pid, child],
+                                          ROOT, None, 1)
+                self.assertLess(time.monotonic() - started, 8, record)
+                self.assertEqual(record["exitCode"], 0, record)
+                self.assertTrue(record["timedOut"], record)
+                self.assertFalse(record["captureComplete"], record)
+                self.assertIn("capture did not reach EOF", record.get("error", ""))
+                # Even perfect guest files cannot turn incomplete capture into a pass.
+                files = {"STDOUT.TXT": b"OK\r\n", "STDERR.TXT": b"", "RESULT.BIN": b"\x00\x00"}
+                self.assertEqual(gate.evaluate_dos_result(record, files, "OK\n")["status"], "failed")
+            finally:
+                # This control deliberately escapes the helper's POSIX group;
+                # clean up only the exact child session created by this test.
+                if child_pid.exists():
+                    try:
+                        os.killpg(int(child_pid.read_text()), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
 
 
 class ProtectedModeProtocol(unittest.TestCase):

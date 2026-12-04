@@ -18,8 +18,10 @@ import argparse
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 # model -> (word size, pointer size, destinations ACK can build from that EM)
 MODELS = {
@@ -105,42 +107,94 @@ def check_dos_com(data):
     return {"bytes": len(data)}
 
 
+def driver_path(ack, env):
+    """Resolve the executable from the invoking directory before changing cwd."""
+    name = os.fspath(ack)
+    if not os.path.dirname(name):
+        found = shutil.which(name, path=os.pathsep.join(os.get_exec_path(env)))
+        if not found:
+            raise ExternalEMError("ACK driver not found on PATH: %s" % name)
+        name = found
+    return Path(name).absolute()
+
+
 def build(ack, model, runtime, target, source, output, optimize=False, env=None, timeout=120):
-    source = Path(source)
-    data = source.read_bytes() if source.suffix == ".e" else None
-    flags = validate_request(model, runtime, target, source, data)
+    """Link one EM source or an ordered sequence of EM and optional C sources.
+
+    Return the equivalent ACK command with the published output path.
+    """
+    sources = [source] if isinstance(source, (str, os.PathLike)) else list(source)
+    sources = [Path(path).absolute() for path in sources]
     output = Path(output).resolve()
-    command = [str(ack)] + flags + (["-O"] if optimize else []) + [str(source.resolve()), "-o", str(output)]
-    # ACK leaves intermediate .k/.m/.o files in its working directory.
-    result = subprocess.run(command, cwd=output.parent, env=env, capture_output=True, timeout=timeout)
-    if result.returncode != 0:
-        raise ExternalEMError("ack failed (%d): %s" % (result.returncode,
-                                                       result.stderr.decode(errors="replace").strip()))
-    if target == model:
-        check_eout(Path(output).read_bytes(), model)
-    elif target == "pc86":
-        check_pc86(Path(output).read_bytes())
-    elif target == "msdos86":
-        check_dos_com(Path(output).read_bytes())
-    return command
+    flags = None
+    stems = set()
+    for path in sources:
+        if path.name.startswith("-") or path.stem in stems:
+            raise ExternalEMError("entrypoints need distinct basenames that do not begin with a hyphen")
+        stems.add(path.stem)
+        if path.suffix in EXTENSIONS:
+            data = path.read_bytes() if path.suffix == ".e" else None
+            flags = validate_request(model, runtime, target, path, data)
+        elif path.suffix != ".c":
+            raise ExternalEMError("external EM entrypoints must be .e, .k, .m or .c")
+        if path.resolve() == output or (output.exists() and path.samefile(output)):
+            raise ExternalEMError("output must be distinct from every input")
+    if flags is None:
+        raise ExternalEMError("at least one EM entrypoint (.e, .k or .m) is required")
+
+    env = dict(os.environ if env is None else env)
+    # Keep caller-relative SDK and temporary directories meaningful after
+    # chdir. Empty/unset values retain the driver's normal fallback order.
+    for variable in ("ACKDIR", "TMPDIR", "TMP", "temp", "TEMP"):
+        if env.get(variable):
+            env[variable] = os.path.abspath(env[variable])
+    command = [str(driver_path(ack, env)), *flags] + (["-O"] if optimize else [])
+    command += [str(path) for path in sources]
+    # ACK derives intermediates from basenames. Keep them private even when
+    # two builds share inputs or publish into the same directory.
+    with tempfile.TemporaryDirectory(prefix=".ack-em-", dir=output.parent) as work:
+        # Intermediate names must also be distinct under the output volume's
+        # case and Unicode rules, which may differ from the source volume's.
+        if len(stems) > 1:
+            with tempfile.TemporaryDirectory(dir=work) as probe:
+                for stem in stems:
+                    try:
+                        (Path(probe) / (stem + ".o")).touch(exist_ok=False)
+                    except FileExistsError:
+                        raise ExternalEMError("entrypoint basenames collide on the output filesystem") from None
+        linked = Path(work) / "linked"
+        result = subprocess.run([*command, "-o", str(linked)], cwd=work, env=env,
+                                capture_output=True, timeout=timeout)
+        if result.returncode != 0:
+            raise ExternalEMError("ack failed (%d): %s" % (result.returncode,
+                                                           result.stderr.decode(errors="replace").strip()))
+        if target == model:
+            check_eout(linked.read_bytes(), model)
+        elif target == "pc86":
+            check_pc86(linked.read_bytes())
+        elif target == "msdos86":
+            check_dos_com(linked.read_bytes())
+        linked.replace(output)
+    return [*command, "-o", str(output)]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--ack", type=Path, required=True, help="ACK driver (bin/ack)")
+    parser.add_argument("--ack", required=True, help="ACK driver (bin/ack)")
     parser.add_argument("--model", required=True, choices=sorted(MODELS))
     parser.add_argument("--runtime", required=True, choices=sorted(RUNTIMES))
     parser.add_argument("--target", help="destination platform (default: the EM model itself)")
     parser.add_argument("-O", dest="optimize", action="store_true")
     parser.add_argument("-o", dest="output", type=Path, required=True)
-    parser.add_argument("source", type=Path)
+    parser.add_argument("source", type=Path, nargs="+", help="ordered EM modules and optional ANSI C sources")
     args = parser.parse_args(argv)
     env = dict(os.environ)
-    env.setdefault("ACKDIR", str(args.ack.resolve().parents[1]))
     try:
-        build(args.ack, args.model, args.runtime, args.target or args.model, args.source,
+        ack = driver_path(args.ack, env)
+        env.setdefault("ACKDIR", str(ack.resolve().parents[1]))
+        build(ack, args.model, args.runtime, args.target or args.model, args.source,
               args.output, args.optimize, env)
-    except ExternalEMError as error:
+    except (ExternalEMError, OSError, subprocess.TimeoutExpired) as error:
         print("external-em: " + str(error), file=sys.stderr)
         return 2
     return 0

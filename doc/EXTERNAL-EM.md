@@ -32,9 +32,10 @@ Two models are qualified, each with its own module header:
 
 Every readable module must start with its model's header. ACK itself
 refuses a module without one (`EM code should start with mes 2`) and a module
-whose sizes do not match the platform (`Inconsistent word size`). Neither
-model has general 8-byte integer arithmetic in the interpreter; producers
-must lower wider integers themselves or refuse them. In EM22, 4-byte integers
+whose sizes do not match the platform (`Inconsistent word size`). The full interpreter supports 8-byte signed and unsigned initializers,
+signed and unsigned comparisons, and unsigned add, subtract, multiply,
+divide and remainder. External producers must lower other 64-bit operations
+to supported instructions or helpers, or report them as unsupported. In EM22, 4-byte integers
 are two-word values: use the double-word forms (`ldc`, `lde`/`sde`,
 `ldl`/`sdl`, `loi 4`/`sti 4`, `adu 4`, `cmi 4`/`cmu 4`, `dvi 4` and so on)
 and `cii`/`cuu` to convert between one and two words.
@@ -95,18 +96,31 @@ parameters (as Cowgol does) — as long as calls *into* the runtime follow the
 C convention above. Names without `$`/`.` prefixes must not collide with
 libc symbols; declare module-private data with `ina`.
 
-`scripts/external-em.py` enforces the contract:
+The native wrapper links one or more EM modules with optional ANSI C sources
+in the order supplied. From the repository root, these commands build the
+same example for the EM44 interpreter and for DOS:
 
 ```sh
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
+    --model em44 --runtime c -o mixed.out \
+    tests/external-em/mixed44.e tests/external-em/mixed_c.c
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em22 --runtime c [--target cpm|pc86|msdos86] [-O] -o prog.out prog.e
+    --model em22 --runtime c --target msdos86 -O -o mixed.com \
+    tests/external-em/mixed22.e tests/external-em/mixed_c.c
 ```
 
-It refuses an unknown model, a missing or unknown runtime, an unqualified
-target, a non-EM input and a header that does not match the model, then
-validates the selected destination's load image or executable format.
+A single `.e`, `.k` or `.m` still works. Every readable `.e` must declare the
+selected model. To include a C translation unit, pass its `.c` path as another
+argument. Give each input a distinct basename before the extension, even when
+the inputs live in different directories, and avoid leading hyphens in these
+names. ACK derives intermediate filenames from them.
+
+Relative driver, SDK and temporary-directory paths start at the invoking
+directory. ACK uses the first nonempty setting among `TMPDIR`, `TMP`, `temp`
+and `TEMP` for temporary files. The wrapper
+builds in a private temporary directory beside the requested output and
+publishes the result after the link and applicable format checks succeed.
+A failed build preserves any previous output.
 
 ## Qualification
 
@@ -123,6 +137,13 @@ has one (the DOS termination word `2a 00` on `msdos86`), deterministic `.k`
 encoding and execution of the encoded module for both models, and the
 negative controls above, including an EM44 module refused by `em22`. CI runs
 it in the Linux job of `ccpp.yml`.
+
+The mixed fixture calls C from EM to print `mixed from C`, then calls back
+into EM to compute the result 42. The native CLI gate builds it in both input
+orders on all six destinations, with and without `-O`. Each image must match
+the bytes of a direct ACK link in the same order and produce the expected
+console output. The EM interpreter, Linux and DOS also report the program's
+exit status.
 
 The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
 plus `pc86` and `msdos86` (the default `PLATS = all` has them), the CP/M and
@@ -142,39 +163,40 @@ python3 tests/external-em/check.py --staging .obj/staging \
 The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
 model. EM22 can target `em22`, `cpm`, `pc86`, or `msdos86`. EM44 can target
 `em44` or `linux386`. A package advertises its available targets per model.
-It refuses the same inputs as `scripts/external-em.py` before any worker
-starts, plus `.k` input without the compact-EM magic and preprocessor
-defines. Readable input runs through the packaged `em_encode` stage. The
+The Wasm API accepts readable `.e` and compact `.k` entrypoints with optional
+C modules. It validates readable headers, compact magic, model, runtime and
+target before starting a worker and rejects preprocessor defines on EM
+requests. The native wrapper additionally accepts optimized `.m` modules.
+Readable input runs through the packaged `em_encode` stage. The
 public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
 full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
-`tests/wasm/external-em.mjs` checks the fixtures' exact output and status
-through the Wasm compiler and runners, byte equality with native ACK for all
-six targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
-output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
-and recovery controls in Node workers. CI includes those checks in the Wasm
+`tests/wasm/external-em.mjs` checks byte equality with native ACK for all six
+targets at `-O0`/`-O1`, compact input, and fixture output/status through the
+available runners. The full EM worker checks timeout, cancellation, output
+limits, instruction limits (`instructionLimit`, `INSTRUCTION_LIMIT`) and
+recovery in Node. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-**C modules in the same program.** An external-EM request may also name ANSI
-C sources in `entrypoints`, for example `['prog.e', 'helper.c']`. ACK
-compiles them for the selected target and links them with the EM in one
-driver run, exactly as `ack -m<target> -.c prog.e helper.c` does natively.
-At least one entrypoint must be `.e` or `.k`; C files that are only supplied,
-not named, stay auxiliary; other languages are refused; and every
-entrypoint needs a distinct basename, because ACK names intermediates by
-basename. Calls between the two halves use the C convention above.
-`tests/external-em/mixed22.e`, `mixed44.e` and `mixed_c.c` call C from EM and
-EM back from C; the live check runs them on every target and compares the
-bytes with native ACK.
+**Linking C with EM.** Include the C source in the request’s `entrypoints`,
+for example `['prog.e', 'helper.c']`. ACK compiles both for the selected
+target and links them in a single driver invocation. The native equivalent
+is `ack -m<target> -.c prog.e helper.c`. At least one entrypoint must be
+`.e` or `.k`. Other entrypoints may be ANSI C. Give each entrypoint a
+distinct basename because ACK uses it to name intermediate files. A C file
+supplied outside `entrypoints` remains an auxiliary input. The
+`mixed22.e`, `mixed44.e` and `mixed_c.c` fixtures exercise calls from EM
+to C and from C back into EM using the C calling convention.
 
-The Wasm compiler emits a raw `.COM` for `msdos86`. Run it in DOS or a DOS emulator.
-The package checks compare the compiled bytes against native ACK, and the
-native qualification exercises the resulting program in DOSBox-X.
-
-Not covered yet: EM24, other native targets, a
-browser-engine gate for the EM runner, and mixed-language programs other than
-EM with C modules.
+The Wasm compiler emits a PC86 boot image or an MS-DOS `.COM` program.
+The package checks compare both formats with native ACK output at the same
+optimization level. PC86 execution uses the native 8086 emulator and checks
+the guest console up to its terminal loop. The native DOS86 qualification
+uses DOSBox-X and checks stdout, stderr and the DOS termination word
+`2a 00` for the external EM fixture. Browser execution for those two machines,
+public EM24, mixed-language modules beyond C, and the complete three-browser
+external-producer pipeline remain open.
 
 The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
 preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native
@@ -203,6 +225,15 @@ working-file sizes and counts after execution. Enforcing those limits during
 guest file growth remains part of bounded host-service work; the interpreter's
 instruction counter and wall deadline are separate limits.
 
+`createEmRunner().run()` reads the linked image header before starting its
+worker. The assembler writes format version **3**, also exported as
+`EM_LOAD_IMAGE_VERSION` by `em.mjs`. A different version raises
+`UNSUPPORTED_IMAGE_VERSION`. Unresolved references and incomplete headers
+raise `INVALID_REQUEST`. As in the native interpreter, the first eight
+little-endian 16-bit fields are followed by eight pointer-sized fields.
+The complete header occupies 32 bytes for EM22 and 48 bytes for EM44.
+The worker's interpreter reads the image contents and executes the program.
+
 The full route is already useful beyond minimal bytecode examples. Existing
 [C I/O](../scripts/test-em-io-widths.py),
 [Pascal pointer](../scripts/test-pascal-pointer-widths.py),
@@ -218,10 +249,10 @@ Use the full interpreter for deterministic language/runtime comparisons,
 cross-language experiments, historical software, teaching and applications
 whose measured performance and service requirements fit the profile. Measure
 execution, startup/download and memory costs before selecting it for an
-application. EM44's four-byte words/pointers and binary64 floating operations
-do not provide general exact integer64 arithmetic: the current full core's
-integer arithmetic/conversion paths and image initializers still require the
-[W64-1 operation-by-stage work](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
+application. EM44 uses four-byte words and pointers. The
+[exact64 qualification](EM64-QUALIFICATION-2026-12-04.md) covers the integer
+operations listed above. Signed arithmetic, shifts, conversions and wider
+addresses have separate [W64 milestones](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
 ## Planned shared full-runtime delivery
 

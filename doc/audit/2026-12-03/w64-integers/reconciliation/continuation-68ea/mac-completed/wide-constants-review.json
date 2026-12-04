@@ -1,0 +1,53 @@
+{
+  "schema": "ack-w64-native-artifact-verification-v1",
+  "verified_at_utc": "2026-12-03T20:31:16.198654+00:00",
+  "status": "verified",
+  "artifact_integrity": "passed",
+  "case_checks": "passed",
+  "run_id": 47175863337,
+  "job_id": 144561867921,
+  "job_name": "build-macos",
+  "artifact_id": 15769992054,
+  "artifact_file": "artifact-15769992054.zip",
+  "artifact_bytes": 1379711,
+  "artifact_sha256": "1b5bf7a970cccb3e8ef061f056671c45de2b7d846a6b6ea336416e1e142f7d96",
+  "github_digest_matches": true,
+  "report_member": "wide-constants/report.json",
+  "report_sha256": "a4db666ab032e75bb2ee9635172b5ee36f6dd9d98f43657e428a34cfc71fa237",
+  "harness_source": {
+    "head": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+    "tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+    "status": [],
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "script": {
+      "path": "/Users/runner/work/ack/ack/tests/wide-integers/constant-errors.py",
+      "bytes": 22284,
+      "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+    }
+  },
+  "harness_script_matches_git": true,
+  "independently_verified_git_tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "compiler_source": {
+    "declared_revision": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+    "binding": "caller-declared; not inferred from the harness checkout"
+  },
+  "compiler_fingerprints_stable": 42,
+  "compiler_binary_contents_independently_rehashed": false,
+  "target_platform": "linux386",
+  "execution_requested": false,
+  "case_counts": {
+    "accept": 97,
+    "reject": 48
+  },
+  "independently_hashed_records": {
+    "sources": 145,
+    "stdout_streams": 145,
+    "stderr_streams": 145,
+    "readable_em_outputs": 97
+  },
+  "process_controls": null,
+  "explicit_host_fields": [],
+  "host_architecture_inferred_from_runner_or_paths": false,
+  "provenance_limits": [],
+  "verification_scope": "Retained frontend diagnostics and process-control evidence; no native target runtime or additional architecture claim."
+}

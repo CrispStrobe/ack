@@ -1,0 +1,20 @@
+{
+  "id": 15769465542,
+  "node_id": "MDg6QXJ0aWZhY3QxNTc2OTQ2NTU0Mg==",
+  "name": "ack-mips-tables-macos-d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "size_in_bytes": 49445,
+  "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15769465542",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15769465542/zip",
+  "expired": false,
+  "digest": "sha256:03cff3c320cff72f6413df5fe8f3e1396529f4136e7d91de9450a0819fb50fca",
+  "created_at": "2026-12-03T20:13:56Z",
+  "updated_at": "2026-12-03T20:13:56Z",
+  "expires_at": "2027-03-03T20:07:56Z",
+  "workflow_run": {
+    "id": 47175863337,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "work/w64-integer-boundaries-20261203",
+    "head_sha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+  }
+}

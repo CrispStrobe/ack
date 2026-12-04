@@ -104,6 +104,22 @@ control(() => {
     restored.capabilities.targetDetails.linux386.languages.push('occam');
     assert(compilerCapabilities(restored).targetDetails.linux386.languages.includes('occam'));
 });
+for (const target of ['em22', 'em44']) {
+    control(() => {
+        const declared = structuredClone(manifest);
+        const interpreter = '/ack/lib/ack/em_int';
+        declared.stages[interpreter] = {module: 'interpreter.mjs', wasm: 'interpreter.wasm'};
+        declared.capabilities.targets.push(target);
+        declared.capabilities.targetDetails[target] = {
+            ...declared.capabilities.targetDetails.linux386, runner: 'em', stages: [stage, interpreter],
+        };
+        assert.equal(compilerCapabilities(declared).targetDetails[target].runner, 'em');
+        declared.capabilities.targetDetails[target].stages.pop();
+        assert.throws(() => compilerCapabilities(declared), {code: 'INVALID_PACKAGE'});
+        declared.capabilities.targetDetails[target].runner = null;
+        assert.equal(compilerCapabilities(declared).targetDetails[target].runner, null);
+    });
+}
 for (const mutate of [
     value => { delete value.capabilities.targetDetails; },
     value => { delete value.capabilities.targetDetails.linux386; },
@@ -113,6 +129,7 @@ for (const mutate of [
     value => { value.capabilities.targetDetails.linux386.maxArtifactBytes = 16777217; },
     value => { value.capabilities.targetDetails.linux386.extension = '/../outside'; },
     value => { value.capabilities.targetDetails.linux386.runner = 'cpm'; },
+    value => { value.capabilities.targetDetails.linux386.runner = 'em'; },
     value => { value.capabilities.defaultTarget = 'missing'; },
     value => { value.capabilities.targetDetails.linux386.note = {}; },
     value => { value.capabilities.targetDetails.linux386.languageProfiles = {c: 'unbounded'}; },
