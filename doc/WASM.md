@@ -58,9 +58,13 @@ use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targe
 have installed-program execution controls; Darwin, DOS and MINIX routes retain
 compile/link and byte-comparison scope until an OS runner is qualified.
 
-The editor can download every advertised target artifact. Its separate local
-Run worker executes CP/M programs. Other targets require their own emulator or
-hardware. Native CPU/model execution evidence is recorded separately from
+The editor downloads every advertised target artifact. **Run** dispatches
+CP/M programs to the 8080 worker and linked EM22/EM44 images to the full EM
+interpreter when the package advertises the respective runner. Enter any
+console input before choosing Run. **Cancel** stops the current worker and
+keeps the image available for another run with fresh input and working files.
+Other target artifacts can be downloaded for their machine or emulator.
+Native CPU/model execution evidence is recorded separately from
 native/hosted artifact equality; desktop browser gates do not establish
 physical hardware, mobile or embedded-webview behavior.
 
@@ -149,10 +153,12 @@ Rich CrispBASIC EM04 remains separate from the compact checked32 first route.
   path in Node, Chromium, Firefox and WebKit. Compare native results with
   independent output/status/file/error oracles; preserve Cowgol's static
   workspace/no-recursion and compact BASIC's checked32 restrictions.
-- [ ] Add the explicit EM source/model/runtime route to the editor, with
-  intermediate export, final-image download and full-runner selection shown
-  accurately. The current editor Run action remains CP/M-only; it must not
-  dispatch an EM image to the CP/M worker or label EM as application Wasm.
+- [ ] Add external EM source/model/runtime selection and intermediate export
+  to the editor. The existing language frontends already provide linked-image
+  download and Run for advertised EM22/EM44 targets. Consumers can read
+  `targetDetails[target].runner` from the package capabilities: `em` selects
+  the full interpreter, `cpm` selects the 8080 worker and `null` leaves the
+  artifact available for download.
 - [ ] Verify offline installation and fresh cold start with every required
   compiler/runner asset. Test changed same-name providers, wrong manifest/
   runtime versions, missing stages, malformed images and stale cached bytes;
@@ -291,11 +297,11 @@ console.log(saved.state, saved.manifestSha256);
 const retained = await getOfflineCompilerStatus(); // No network request.
 ```
 
-The installer checks the declared compiler and optional CP/M runner dependency
-lists before writing the cache, verifies every package asset, then saves the
-manifest as the completion record. A declared or advertised runner requires
-its facade, worker, runtime adapter, JavaScript module and Wasm binary.
-Compiler-only packages can omit that runner. It never caches source text or produced programs. A
+The installer checks the compiler and declared runners before writing the
+cache, verifies every package asset, then saves the manifest as the completion
+record. An advertised EM target requires the full interpreter stage, EM worker
+and shared JavaScript modules. A declared CP/M runner requires its 8080
+emulator and worker. Compiler-only packages can omit execution workers. It never caches source text or produced programs. A
 `ready` result means the complete cached package is available; the first page
 must be reopened before it uses the service worker. An `update-ready` result
 means the new package is complete but waits for pages using the old compiler
@@ -495,7 +501,8 @@ inherit a failed stage's state.
 For a browser download, put the returned bytes in a `Blob` and use its object
 URL as an anchor's `href`, with `download` set to `result.filename`. Revoke
 the object URL when the application no longer needs it. Execute those bytes
-through `createCpmRunner()` for CP/M, or the selected target’s execution environment.
+through `createCpmRunner()` for CP/M, `createEmRunner()` for EM22/EM44, or
+the selected target’s execution environment.
 
 ### Resource envelope
 
@@ -845,8 +852,8 @@ their existing exclusions. The pinned external dependency receipt can be
 supplied with `--dos-dependency-receipt`. Ordinary WASM CI sources the fetched
 dependency environment separately for the matrix and retains all guest files.
 See the [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) for source-bound
-results and limits. These are native DOSBox executions of emitted bytes;
-the editor's browser-side Run capability remains its separate CP/M runner.
+results and limits. DOS artifacts execute in native DOSBox. The editor
+offers the corresponding download for DOS targets.
 
 The [DOS386 continuation](WASM-DOS386-MATRIX-2026-12-03.md) extends this same
 adapter when `--cwsdpmi /path/to/CWSDPMI.EXE` is supplied together with
