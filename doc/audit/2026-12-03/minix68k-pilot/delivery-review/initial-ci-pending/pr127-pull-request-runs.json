@@ -1,0 +1,53 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "workflow_runs": [
+      {
+        "id": 47047192219,
+        "name": "C/C++ CI",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_number": 959,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192219/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192219/logs",
+        "workflow_id": 434357052
+      },
+      {
+        "id": 47047192204,
+        "name": "Wasm hosted compiler",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_number": 555,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192204/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192204/logs",
+        "workflow_id": 435551110
+      },
+      {
+        "id": 47047192208,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "queued",
+        "conclusion": null,
+        "run_number": 674,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192208/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192208/logs",
+        "workflow_id": 434357050
+      },
+      {
+        "id": 47047192218,
+        "name": "cuf64 runtime",
+        "status": "queued",
+        "conclusion": null,
+        "run_number": 882,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192218/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047192218/logs",
+        "workflow_id": 434653984
+      }
+    ]
+  },
+  "isError": false
+}

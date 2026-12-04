@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Declared native MINIX68K runner build and four-cell C pilot",
+  "startedAtUtc": "2026-12-03T06:04:00.807895+00:00",
+  "commands": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/scratch/160c1cd219fc/ack/tests/minix68k/process-cleanup.py",
+        "--output",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/process-cleanup"
+      ],
+      "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+      "timeoutSeconds": 5,
+      "startedAtUtc": "2026-12-03T06:04:05.577735+00:00",
+      "timedOut": false,
+      "exitCode": 0,
+      "spawnError": null,
+      "cleanupGraceSeconds": 5,
+      "seconds": 2.5812492830000338,
+      "completedAtUtc": "2026-12-03T06:04:08.158993+00:00",
+      "stdout": {
+        "path": "process-cleanup.stdout",
+        "bytes": 3240,
+        "sha256": "23be59266dcf402c66bc8f5d4461d27e71db262db3e98f67f528c53a6c8a6178"
+      },
+      "stderr": {
+        "path": "process-cleanup.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": "passed"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-c",
+        "\nimport runpy\nimport sys\nimport types\nfrom pathlib import Path\nroot = Path.cwd()\noutput = Path(sys.argv[1])\npackage = types.ModuleType(\"build\")\npackage.__path__ = [str(root / \"build\")]\nsys.modules[\"build\"] = package\nvalues = {\n    \"AB_SANDBOX\": \"no\", \"OSX\": \"no\", \"HOSTCC\": \"cc\",\n    \"HOSTCFLAGS\": \"-O1 -g -fno-strict-aliasing -Werror=implicit-function-declaration\",\n    \"HOSTAR\": \"ar\", \"HOSTLDFLAGS\": \"-g\", \"SHELL\": \"/bin/sh\",\n    \"PYTHON\": sys.executable, \"CP\": \"cp\",\n}\nsys.argv = [\"build/ab.py\", \"-o\", str(output)]\nfor key, value in values.items():\n    sys.argv += [\"-D\", key + \"=\" + value]\nsys.argv += [\"plat/minix68k/emu/build.py\"]\nrunpy.run_path(str(root / \"build/ab.py\"), run_name=\"__main__\")\n",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build"
+      ],
+      "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+      "timeoutSeconds": 120,
+      "startedAtUtc": "2026-12-03T06:04:25.295349+00:00",
+      "timedOut": false,
+      "exitCode": 0,
+      "spawnError": null,
+      "cleanupGraceSeconds": 5,
+      "seconds": 0.11453264000010677,
+      "completedAtUtc": "2026-12-03T06:04:25.409902+00:00",
+      "stdout": {
+        "path": "generate-runner-graph.stdout",
+        "bytes": 160,
+        "sha256": "65b2eb9435ff031237c5f672df4abaa12bfb0e5ba2efad3808b2686b1daa661b"
+      },
+      "stderr": {
+        "path": "generate-runner-graph.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": "passed"
+    },
+    {
+      "command": [
+        "ninja",
+        "-j2",
+        "-f",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/build.ninja",
+        "plat/minix68k/emu/+emu"
+      ],
+      "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+      "timeoutSeconds": 120,
+      "startedAtUtc": "2026-12-03T06:04:25.410765+00:00",
+      "timedOut": false,
+      "exitCode": 0,
+      "spawnError": null,
+      "cleanupGraceSeconds": 5,
+      "seconds": 9.271144171999367,
+      "completedAtUtc": "2026-12-03T06:04:34.681920+00:00",
+      "stdout": {
+        "path": "build-runner.stdout",
+        "bytes": 836,
+        "sha256": "2357cca3822b862340c3a6317515ebf43817bed6ce87828de3dd83d3917cebeb"
+      },
+      "stderr": {
+        "path": "build-runner.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": "passed"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/scratch/160c1cd219fc/ack/scripts/test-minix68k-pilot.py",
+        "--staging",
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack",
+        "--compiler-receipt",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/compiler-build.json",
+        "--runner",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--runner-build-receipt",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build.json",
+        "--output",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot"
+      ],
+      "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+      "timeoutSeconds": 120,
+      "startedAtUtc": "2026-12-03T06:04:35.336691+00:00",
+      "timedOut": false,
+      "exitCode": 0,
+      "spawnError": null,
+      "cleanupGraceSeconds": 5,
+      "seconds": 1.274594055000307,
+      "completedAtUtc": "2026-12-03T06:04:36.611348+00:00",
+      "stdout": {
+        "path": "pilot.stdout",
+        "bytes": 141,
+        "sha256": "5c6bf52a0b19c954d4966a82850d82505a85aee401a247783e35c0b33bfb9b83"
+      },
+      "stderr": {
+        "path": "pilot.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "status": "passed"
+    }
+  ],
+  "sourceChecks": [
+    {
+      "phase": "after-staging-retention",
+      "status": "passed",
+      "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296",
+      "fileCount": 9632
+    },
+    {
+      "phase": "after-runner",
+      "status": "passed",
+      "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296",
+      "fileCount": 9632
+    },
+    {
+      "phase": "after-pilot",
+      "status": "passed",
+      "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296",
+      "fileCount": 9632
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "No complete 28-cell MINIX matrix, browser-side execution or hardware qualification.",
+    "Compiler and runner source identities are recorded separately.",
+    "The optional runner reuses Musashi and the existing separate SoftFloat 2b notice."
+  ],
+  "source": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+    "dirty": false,
+    "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296",
+    "fileCount": 9632
+  },
+  "hostTools": {
+    "python": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "binary": {
+        "bytes": 31028464,
+        "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5"
+      }
+    },
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "libconf": "2.0.1",
+      "ninja": "1.13.2"
+    },
+    "tools": {
+      "cc": {
+        "path": "/usr/bin/cc",
+        "binary": {
+          "bytes": 1162264,
+          "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+        },
+        "versionCommand": {
+          "command": [
+            "/usr/bin/cc",
+            "--version"
+          ],
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+          "timeoutSeconds": 10,
+          "startedAtUtc": "2026-12-03T06:04:05.553697+00:00",
+          "timedOut": false,
+          "exitCode": 0,
+          "spawnError": null,
+          "cleanupGraceSeconds": 5,
+          "seconds": 0.0015428939996127156,
+          "completedAtUtc": "2026-12-03T06:04:05.555255+00:00",
+          "stdout": {
+            "path": "version-cc.stdout",
+            "bytes": 231,
+            "sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc"
+          },
+          "stderr": {
+            "path": "version-cc.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "status": "passed"
+        }
+      },
+      "ar": {
+        "path": "/usr/bin/ar",
+        "binary": {
+          "bytes": 52480,
+          "sha256": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb"
+        },
+        "versionCommand": {
+          "command": [
+            "/usr/bin/ar",
+            "--version"
+          ],
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+          "timeoutSeconds": 10,
+          "startedAtUtc": "2026-12-03T06:04:05.559832+00:00",
+          "timedOut": false,
+          "exitCode": 0,
+          "spawnError": null,
+          "cleanupGraceSeconds": 5,
+          "seconds": 0.003600002999519347,
+          "completedAtUtc": "2026-12-03T06:04:05.563440+00:00",
+          "stdout": {
+            "path": "version-ar.stdout",
+            "bytes": 283,
+            "sha256": "aef15107335caff84acdf0ee8d6b3be67cfb486a3351fc0056a91c1a9cd5945d"
+          },
+          "stderr": {
+            "path": "version-ar.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "status": "passed"
+        }
+      },
+      "ninja": {
+        "path": "/workspace/scratch/160c1cd219fc/build-deps/bin/ninja",
+        "binary": {
+          "bytes": 370448,
+          "sha256": "08639e194fffa7f08b259fc4abfa4803aff66b64de52549cee42ec527d55cea6"
+        },
+        "versionCommand": {
+          "command": [
+            "/workspace/scratch/160c1cd219fc/build-deps/bin/ninja",
+            "--version"
+          ],
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+          "timeoutSeconds": 10,
+          "startedAtUtc": "2026-12-03T06:04:05.563791+00:00",
+          "timedOut": false,
+          "exitCode": 0,
+          "spawnError": null,
+          "cleanupGraceSeconds": 5,
+          "seconds": 0.0077215239998622565,
+          "completedAtUtc": "2026-12-03T06:04:05.571520+00:00",
+          "stdout": {
+            "path": "version-ninja.stdout",
+            "bytes": 36,
+            "sha256": "e2d14d3b09221b66ba4be4e6fcdf0b867181f75109973bd744ba1833d231a543"
+          },
+          "stderr": {
+            "path": "version-ninja.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "status": "passed"
+        }
+      },
+      "make": {
+        "path": "/usr/bin/make",
+        "binary": {
+          "bytes": 278448,
+          "sha256": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7"
+        },
+        "versionCommand": {
+          "command": [
+            "/usr/bin/make",
+            "--version"
+          ],
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/ack",
+          "timeoutSeconds": 10,
+          "startedAtUtc": "2026-12-03T06:04:05.572197+00:00",
+          "timedOut": false,
+          "exitCode": 0,
+          "spawnError": null,
+          "cleanupGraceSeconds": 5,
+          "seconds": 0.003552946000127122,
+          "completedAtUtc": "2026-12-03T06:04:05.575756+00:00",
+          "stdout": {
+            "path": "version-make.stdout",
+            "bytes": 300,
+            "sha256": "cb84250d994234272d0a465014ce2931be76e9e0cb114b9bffa078c3c211e8eb"
+          },
+          "stderr": {
+            "path": "version-make.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "status": "passed"
+        }
+      }
+    }
+  },
+  "processCleanup": {
+    "path": "process-cleanup/summary.json",
+    "bytes": 3240,
+    "sha256": "23be59266dcf402c66bc8f5d4461d27e71db262db3e98f67f528c53a6c8a6178"
+  },
+  "compiler": {
+    "mode": "provided-source-bound-receipt",
+    "source": {
+      "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "dirty": false,
+      "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+    },
+    "receipt": {
+      "path": "compiler-build.json",
+      "bytes": 171032,
+      "sha256": "deead2f35c1b17c875b4bee135e91796b1668c636194efaf84f683c18efb4abd"
+    }
+  },
+  "compilerStagingArchive": {
+    "path": "compiler-staging.tar.gz",
+    "bytes": 17715862,
+    "sha256": "a5a283bd621e63f3eddcf1044d08696bd7a2251ff4962a29d21cd3ce378f9e64",
+    "files": 770,
+    "toolchainSha256": "65df2dfd2f695056433f2bc76e91fb101616df0b43aaafdc9605d50ac183b09c",
+    "identityScope": "New retained staging archive; not the original package or Actions ZIP.",
+    "metadata": "Exact relative file names, bytes and permission modes; archive ownership and times normalized."
+  },
+  "runner": {
+    "artifact": {
+      "path": "runner-build/plat/minix68k/emu/+emu/emu",
+      "bytes": 2400760,
+      "sha256": "711ce303fd3ff38ff9136bb35d54397a8ce83212adec3d1fcd4fb393ecf05c52"
+    },
+    "buildReceipt": {
+      "path": "runner-build.json",
+      "bytes": 2149193,
+      "sha256": "3646ddf339ebc764cc4fe6538f8806d3a3850ad34ce9c33da38fb10d7b485575"
+    }
+  },
+  "pilot": {
+    "report": {
+      "path": "pilot/qualification.json",
+      "bytes": 303743,
+      "sha256": "570c461d766cd5a642ce2cc2c4464617d3667f28bda74445734a93dfdebc5d91"
+    },
+    "summary": {
+      "nativeCells": 4,
+      "checkedExecutions": 4,
+      "independentControls": 29
+    },
+    "compilerSource": {
+      "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "dirty": false,
+      "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2",
+      "fileCount": 9530
+    },
+    "runnerSource": {
+      "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "dirty": false,
+      "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296",
+      "fileCount": 9632,
+      "currentSelectedEntriesVerified": 58
+    }
+  },
+  "completedAtUtc": "2026-12-03T06:04:37.204543+00:00"
+}

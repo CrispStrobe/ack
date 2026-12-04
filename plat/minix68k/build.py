@@ -16,6 +16,10 @@ build_plat_libs(name="plat_libs", arch="m68k2", plat="minix68k")
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="minix68k")
 
+# Optional native application-ABI pilot.  This registers an explicit build
+# target without making the emulator a compiler or distribution dependency.
+export(name="pilot-emu", deps=["./emu+emu"])
+
 export(
     name="tools",
     items={

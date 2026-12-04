@@ -26,9 +26,18 @@ history. #164 also preserves caller-relative temporary directories when it
 starts the driver in its private link directory. Its six-target regression
 covers both link orders and calls across C and EM in both directions.
 
-The i51 startup, locals and loop work in [#156](https://github.com/CrispStrobe/ack/pull/156)
-uses the delivered EM toolchain as its baseline. The four-cell MINIX68K pilot
-in [#127](https://github.com/CrispStrobe/ack/pull/127) has a separate draft.
+[#166](https://github.com/CrispStrobe/ack/pull/166) delivered the instruction count
+and next EM byte offset on a budget stop. Both shared branches reached
+[`734ac299`](https://github.com/CrispStrobe/ack/commit/734ac2999c30323dda7d699130ee4fa4abbd3ff5).
+The current [integration PR #168](https://github.com/CrispStrobe/ack/pull/168)
+combines the driver correction and mixed linker from #165, the i51 changes
+from #156, the reduced external-EM package from #167, and the
+[bounded MINIX68K C pilot](doc/WASM-MINIX68K-PILOT-2026-12-03.md) from #127.
+The pilot's original four guest runs used a driver that selected level one for
+both explicit flags. Fresh qualification must observe the compiler's stage
+selection for each fixture as well as the linked program's output and exit.
+The 28-cell hosted MINIX matrix is a separate milestone.
+
 Remaining W64-1 work includes signed arithmetic, shifts, conversions and
 guest-installed division trap handlers. Public EM24, wider addresses and
 native 64-bit output retain separate gates.
@@ -1096,9 +1105,9 @@ bounded and cancellable; required CI passes before integration.
   at `51c3e61b`; every full host records 460 checked executions and 132 exclusions.
 - [x] Complete portable full retained replay: all 24,476 retained files and modes,
   the original inventory binding and three retention controls pass.
-- [ ] Record any remaining guarded DOS386 delivery closeout separately from
-  the observed #126 merge at `ea20570b`; retain the qualifying `51c3e61b`
-  receipt and the published package's original identity.
+- [x] Record the [DOS386 delivery receipt](doc/audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+  for #126 at `ea20570b`, including the reviewed tree, both remote refs and
+  the retained-byte replay of the qualifying `51c3e61b` package.
 - [ ] Review and qualify the separately scoped [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md)
   in open #127 before expanding that target's complete matrix. The existing
   Linux68K CPU core supplies neither a MINIX loader nor its startup/message ABI.

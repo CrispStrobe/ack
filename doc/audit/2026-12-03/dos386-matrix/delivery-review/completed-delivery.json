@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "status": "delivered",
+  "observedAtUtc": "2026-12-03T05:48:17.085173+00:00",
+  "observedAtEuropeBerlin": "2026-12-03T06:48:17.085173+01:00",
+  "pullRequest": 126,
+  "repository": "CrispStrobe/ack",
+  "qualifiedImplementation": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "reviewedCandidate": "384452e538b35310377ba66315b5d17a60165ddb",
+  "merge": {
+    "sha": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "tree": "a0d349e38e508048130b20448d9893d5f7ee381c",
+    "parents": [
+      "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+      "384452e538b35310377ba66315b5d17a60165ddb"
+    ],
+    "exactCandidateTree": true
+  },
+  "remoteRefs": {
+    "before": {
+      "main": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+      "default": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7"
+    },
+    "verifiedAfter": {
+      "main": "ea20570b4f8c89230c24812a943c06126b7b3759",
+      "default": "ea20570b4f8c89230c24812a943c06126b7b3759"
+    },
+    "update": "Expected-head PR merge; default fast-forward with expected previous SHA and force=false."
+  },
+  "implementationIdentity": {
+    "entries": 7999,
+    "canonicalGitEntriesSha256": "e56b45a5cae3c61101a4136dc4b2636223cd3b0d25c0a901697eea80d49a9628",
+    "equalAt": [
+      "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "384452e538b35310377ba66315b5d17a60165ddb",
+      "ea20570b4f8c89230c24812a943c06126b7b3759"
+    ],
+    "documentationExclusions": [
+      "PLAN.md",
+      "README.md",
+      "doc/"
+    ]
+  },
+  "requiredSourceWorkflows": [
+    {
+      "id": 47036602915,
+      "conclusion": "success"
+    },
+    {
+      "id": 47036603042,
+      "conclusion": "success"
+    },
+    {
+      "id": 47036602776,
+      "conclusion": "success"
+    },
+    {
+      "id": 47036602757,
+      "conclusion": "success"
+    }
+  ],
+  "applicableSuccessfulJobs": 5,
+  "freshRetainedReplay": {
+    "path": "fresh-retained-replay.json.gz",
+    "bytes": 37885,
+    "sha256": "5a8b31eafca447357ce6ec45712499326a7eaeafb7f15cd173453c7e102d00ab",
+    "decodedBytes": 332605,
+    "decodedSha256": "7549170c37e62e8b73e939c1e58c060fb4a14113fd942698fb2f8e07588ad542",
+    "status": "passed",
+    "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "dosExecutionObservations": 364,
+    "retention": {
+      "archive": {
+        "path": "retained-evidence.tar.xz",
+        "bytes": 61947192,
+        "sha256": "564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9"
+      },
+      "parts": 8,
+      "files": 24476,
+      "directories": 5247,
+      "fileBytes": 455835425,
+      "inventoryCompressed": {
+        "bytes": 885902,
+        "sha256": "89ead200c1383f5f015f2d55e5dd277de27efbb1b332bc664476541e04e19281"
+      },
+      "inventoryDecoded": {
+        "bytes": 9641650,
+        "sha256": "0ffd72bd07f17b2caa42c8ad06b87af8b7801a67b0456778ce2457c397eca80f"
+      },
+      "exactMembership": true,
+      "allBytesAndModesVerified": true
+    },
+    "requiredOriginalMembers": {
+      "path": "required-original-members.json",
+      "bytes": 2180344,
+      "sha256": "c6d788e751b3924622b30ba2eda55a43609a330b172937dc2c1259adf639ba2c",
+      "files": 10686,
+      "fileBytes": 373240243
+    },
+    "errors": []
+  },
+  "qualification": {
+    "cellsPerFullHost": 592,
+    "checkedExecutionsPerFullHost": 460,
+    "explicitExclusionsPerFullHost": 132,
+    "dos86Cells": 24,
+    "dos386Cells": 28
+  },
+  "limits": [
+    "Fresh replay verifies retained bytes and source/package relationships; it does not rerun compiler, browser or DOS execution.",
+    "Original Actions ZIP identity and selected retained archive identity remain distinct.",
+    "The two local legacy Occam timeout attempts remain failures; their separate remote 64-case gate passed.",
+    "macOS and Windows were policy-skipped for this harness change; no new native host qualification.",
+    "Published package source identity and all remaining target, mobile/webview and hardware exclusions are unchanged."
+  ]
+}

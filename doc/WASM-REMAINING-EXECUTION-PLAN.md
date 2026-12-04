@@ -8,11 +8,13 @@ records 132 excluded execution cells across the five targets below. The merged
 public EM22/EM44 ingress, runner, publication and instruction-budget work does
 not close any of these missing guest environments.
 
-Open [#127](https://github.com/CrispStrobe/ack/pull/127), head
-`a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, implements a bounded native
-MINIX68K C pilot; review its exact source, four existing C cells and controls
-before promotion. It is not merged and does not qualify the full 28-cell
-MINIX matrix. DOS386 #128 keeps its own changed-source/downstream-runtime
+[PR #168](https://github.com/CrispStrobe/ack/pull/168) includes
+[#127's bounded native MINIX68K pilot](WASM-MINIX68K-PILOT-2026-12-03.md).
+Its two C fixtures run with two explicit driver flags. The historical
+four runs produced two distinct executables and used the level-one driver
+path for each. The combined qualification checks both driver selections
+and retains the full set of guest, loader and process controls.
+The larger 28-cell hosted MINIX matrix remains open. DOS386 #128 keeps its own changed-source/downstream-runtime
 gate; old matrix and `4c9ee7a2` package receipts do not qualify it by inheritance.
 Current published Wasm versus native CI/package boundaries and other open
 candidates are recorded in [PLAN.md](../PLAN.md) and
