@@ -614,8 +614,9 @@ retain their original EM44 source identity; newer controls have separate receipt
   and adding bounded host operations and SC06 debugging.
   Preserve argument/file/console limits, fresh sessions, cancellation and
   errors. Keep the integer-only compact `emvm` host and CP/M worker distinct.
-  Add explicit EM input/model/runtime selection and linked-image download/run
-  behavior to the editor; its current Run action is CP/M-only.
+  Add explicit external EM input/model/runtime selection to the editor. Its
+  supported language frontends already offer linked-image download and Run
+  for advertised EM22/EM44 targets and preserve the CP/M execution route.
 - [ ] Run the complete external-EM pipeline in Node, Chromium, Firefox and
   WebKit against the exact published bytes, with source/runtime identities,
   byte equality where meaningful, independent output/status/file oracles and

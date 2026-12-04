@@ -270,8 +270,10 @@ worker, with optional `instructionLimit`. CP/M output uses `createCpmRunner`;
 native Linux output needs its own runner. The [external-EM example](doc/WASM.md#run-an-external-em-program)
 shows the complete handoff, arguments/files and resource limits.
 
-The editor's current Run action remains CP/M-only. Complete Cowgol/CrispBASIC
-browser toolchains, the external-EM three-browser gate, bounded host operations
+In the packaged editor, select EM22 or EM44, compile a source file and choose
+**Run** to execute the linked image or **Download** to save it. Run uses the
+target's advertised worker. CP/M uses its 8080 worker. External EM source,
+complete Cowgol/CrispBASIC browser toolchains, bounded host operations
 and a shared source debugger are tracked in
 [EM05](doc/SHARED-TOOLCHAIN-ROADMAP.md#em05). Interpreted EM execution is useful
 for applications, teaching and semantic tests; direct WebAssembly application

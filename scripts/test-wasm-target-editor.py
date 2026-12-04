@@ -208,7 +208,7 @@ async def qualify(args, references, report):
                         'nativeArtifact': reference['cell']['artifact'],
                         'artifact': {'path': destination.name, 'bytes': destination.stat().st_size,
                                      'sha256': sha256(destination)}})
-                    if runner == 'em' and language == 'c' and fixture['id'] == 'hello':
+                    if runner == 'em':
                         await page.locator('#run').click()
                         await expect(app).to_have_attribute('data-run-phase', 'succeeded', timeout=args.timeout * 1000)
                         await expect(app).to_have_attribute('data-run-exit-code', '0')
@@ -331,7 +331,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'schemaVersion': 1, 'status': 'running', 'downloads': [], 'controls': [],
               'limitations': ['Editor downloads compare fixed native-compiled fixtures.',
-                  'The C hello fixture executes in the editor on selected EM22/EM44 targets. Other cells check Run availability.',
+                  'The selected EM22/EM44 language fixtures execute in the editor. Other cells check Run availability.',
                   'Desktop browsers do not establish mobile or embedded-webview support.']}
     receipt = args.output / 'qualification.json'
     write_json(receipt, report)
