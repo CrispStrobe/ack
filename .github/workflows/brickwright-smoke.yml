@@ -3,10 +3,8 @@ name: Brickwright DOS and CP/M compile matrix
 on:
   workflow_dispatch:
   push:
-    branches-ignore:
-      # Lanes push already-tested commits there as evidence; their CI
-      # result is the one on the work branch (workflow_dispatch if needed).
-      - 'evidence/**'
+    # main only: PR branches run this on demand (ci:full or the area label, docs/CI-ON-DEMAND.md).
+    branches: [main]
     paths:
       - 'scripts/*brickwright*'
       - 'examples/brickwright/**'
@@ -24,6 +22,7 @@ on:
       - 'build.py'
       - 'Makefile'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'scripts/*brickwright*'
       - 'examples/brickwright/**'
@@ -45,14 +44,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && format('label-{0}', github.event.label.name) || 'code' }}
   cancel-in-progress: ${{ github.ref_type != 'tag' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
 
 jobs:
   compile:
     # A same-repository PR already runs this on push; only fork PRs need
     # the pull_request run.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:brickwright')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:brickwright')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
