@@ -572,20 +572,17 @@ static void pool_plan(struct proc* f)
 	if (sj && !nc)
 	{
 		arith vol[16];
-		int nvol = 0;
+		int nvol = 0, noargs = 0;
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
 			if (p->em_type != EM_MNEM)
 				continue;
-			/* The C front end marks volatile reads with nop. Unlike
-			 * other changed automatics, their values must survive
-			 * longjmp, not revert to the pool saved by __setjmp.
-			 * This inferred candidate list has no per-variable
-			 * qualifiers, so leave arguments in their frame when
-			 * a volatile-access barrier is present. */
-			if (p->em_opcode == op_nop)
-				return;
+			/* #150: with a volatile access (a front-end nop) in the
+			 * procedure, its arguments stay in their frame. Locals
+			 * still go by the access each nop follows. */
+			if (p->em_opcode == op_nop && p->em_argtype == VOLNOP)
+				noargs = 1;
 			if (p->em_argtype == cst_ptyp && p->em_cst >= 0
 			    && (p->em_opcode == op_lal || p->em_opcode == op_ldl
 			        || p->em_opcode == op_sdl))
@@ -602,6 +599,8 @@ static void pool_plan(struct proc* f)
 			struct e_instr* p = &body[i];
 			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp
 			    || (p->em_cst & 1) || !ovl_word(p->em_opcode))
+				continue;
+			if (noargs && p->em_cst >= 0)
 				continue;
 			for (j = 0; j < nvol && (vol[j] < p->em_cst - 3 || vol[j] > p->em_cst + 1); j++)
 				; /* (a volatile long or byte overlapping it too) */
