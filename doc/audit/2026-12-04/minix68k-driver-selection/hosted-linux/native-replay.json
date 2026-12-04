@@ -1,0 +1,152 @@
+{
+  "comparedFiles": {
+    "countsByFilename": {
+      "result.json": 33,
+      "execution.stderr": 33,
+      "execution.stdout": 33,
+      "main.o": 11,
+      "program.out": 44,
+      "optimization.e": 4,
+      "optimization.stdout": 4,
+      "optimization.stderr": 4
+    },
+    "fileCount": 166,
+    "inventorySha256": "3b464f7b41e6fe3b3e0836b6a46c4c676bb737e4b370d1024165d0314046d437"
+  },
+  "cells": [
+    {
+      "case": "hello-O0",
+      "linkArgs": [
+        "-v",
+        "-mminix68k",
+        "-O0",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "linkTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "be main.m",
+        "as main.s",
+        "led main.o",
+        "cv main.out"
+      ],
+      "linkedBytes": 3776,
+      "linkedSha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad",
+      "readableTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "decode main.k"
+      ],
+      "readableBytes": 188,
+      "readableSha256": "78e137070043ea60e1de1957311059cf82ace9595985b9ee0c51e92418649466",
+      "guestExit": 0,
+      "instructions": 1681,
+      "stdout": "ACK wasm C/CPM\n",
+      "stderr": ""
+    },
+    {
+      "case": "hello-O1",
+      "linkArgs": [
+        "-v",
+        "-mminix68k",
+        "-O1",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "linkTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "be main.m",
+        "as main.s",
+        "led main.o",
+        "cv main.out"
+      ],
+      "linkedBytes": 3776,
+      "linkedSha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad",
+      "readableTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "decode main.m"
+      ],
+      "readableBytes": 157,
+      "readableSha256": "ec761cee4e4c80cce3d30b8580a88e1ff2c7b5691c6802346192a01fc99273e1",
+      "guestExit": 0,
+      "instructions": 1681,
+      "stdout": "ACK wasm C/CPM\n",
+      "stderr": ""
+    },
+    {
+      "case": "integers-O0",
+      "linkArgs": [
+        "-v",
+        "-mminix68k",
+        "-O0",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "linkTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "be main.m",
+        "as main.s",
+        "led main.o",
+        "cv main.out"
+      ],
+      "linkedBytes": 16711,
+      "linkedSha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88",
+      "readableTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "decode main.k"
+      ],
+      "readableBytes": 1159,
+      "readableSha256": "a5f62f3dfa4d4706d5bbf66511942ec7852db2fa1c2a2f6ae95ee71acf0f7691",
+      "guestExit": 0,
+      "instructions": 5833,
+      "stdout": "CP/M sum=21 factorial=720 wrap=0\n",
+      "stderr": ""
+    },
+    {
+      "case": "integers-O1",
+      "linkArgs": [
+        "-v",
+        "-mminix68k",
+        "-O1",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "linkTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "be main.m",
+        "as main.s",
+        "led main.o",
+        "cv main.out"
+      ],
+      "linkedBytes": 16711,
+      "linkedSha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88",
+      "readableTrace": [
+        "cpp main.c",
+        "cem main.i",
+        "opt main.k",
+        "decode main.m"
+      ],
+      "readableBytes": 925,
+      "readableSha256": "7bbee413fcfc50e13a95d524b58c4e209683775d7497c056e458541b3e4c9835",
+      "guestExit": 0,
+      "instructions": 5833,
+      "stdout": "CP/M sum=21 factorial=720 wrap=0\n",
+      "stderr": ""
+    }
+  ]
+}

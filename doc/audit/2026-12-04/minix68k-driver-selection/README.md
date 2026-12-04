@@ -66,3 +66,46 @@ unzip -q .obj/minix-trace/general.zip -d .obj/minix-trace/general
 unzip -q .obj/minix-trace/reduced.zip -d .obj/minix-trace/reduced
 node doc/audit/2026-12-04/minix68k-driver-selection/wasm-stage-replay.mjs .obj/minix-trace/general .obj/minix-trace/reduced
 ```
+
+## Hosted Linux compiler and guest replay at `52a30d27`
+
+The [Linux job](https://github.com/CrispStrobe/ack/actions/runs/47366116562/job/145156238593) built and executed the pilot on the batch head. Its [original Actions artifact](https://github.com/CrispStrobe/ack/actions/runs/47366116562/artifacts/15861885096) contains 25,662,834 bytes. The downloaded ZIP matched GitHub's SHA-256 `dc8ede4321f961766bd850e660445a062879bc1b3ae727ce0c83aa3f2362e125`. GitHub lists 4 March 2027 as the artifact expiry date.
+
+The [independent audit](hosted-linux/independent-audit.json) reproduced the hosted audit file byte for byte. It checked 361 original files, a 9,861-entry inventory at the compiler and runner source revision, all 767 staged toolchain files, four optimizer probes, 33 guest observations and both process-cleanup controls. Its SHA-256 is `1c7dc39b58fc326f9b02f3c6d7c09b914f06e39606f895ce300a5fa09b98710d`.
+
+A second Linux x86-64 host extracted the retained compiler to a fresh path and reran the four C cells and 29 controls with the hosted runner. The [replay](hosted-linux/native-replay.json) compares all 166 recorded files in the eight listed categories byte for byte, including the 33 guest result documents and their stdout and stderr streams. Four further verbose full links produced the same linked bytes as the original job.
+
+| C fixture | Readable EM at `-O0` / `-O1` (bytes) | Linked bytes at each level | Executed instructions at each level | Guest stdout before the final LF |
+| --- | ---: | ---: | ---: | --- |
+| `hello` | 188 / 157 | 3,776 | 1,681 | `ACK wasm C/CPM` |
+| `integers` | 1,159 / 925 | 16,711 | 5,833 | `CP/M sum=21 factorial=720 wrap=0` |
+
+Both programs exited zero with empty stderr at each setting. The four readable-EM traces selected `cpp cem decode` at level zero and `cpp cem opt decode` at level one. The four full-link traces all selected `cpp cem opt be as led cv` for the MINIX68K descriptor, explaining the identical guest images within each fixture. These measurements cover native compilation and bounded application execution on the m68000 emulator.
+
+### Reproduce the retained audit and fresh guest runs
+
+Start in this evidence checkout on Linux x86-64. The read-only audit needs Python 3 and Git. The fresh replay uses the original hosted SDK and emulator. Download the ZIP while the artifact is available, with an account that can read workflow artifacts.
+
+```sh
+set -eu
+receipt="$PWD/doc/audit/2026-12-04/minix68k-driver-selection/hosted-linux"
+scratch=$(mktemp -d)
+source_rev=52a30d27886396be39b7cadf12fde22974cfb444
+git worktree add --detach "$scratch/source" "$source_rev"
+cd "$scratch"
+gh api repos/CrispStrobe/ack/actions/artifacts/15861885096/zip > artifact.zip
+echo 'dc8ede4321f961766bd850e660445a062879bc1b3ae727ce0c83aa3f2362e125  artifact.zip' | sha256sum -c -
+unzip -q artifact.zip -d hosted
+python3 source/doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py \
+    --repo source --revision "$source_rev" --evidence-dir hosted --output audit.json
+cmp audit.json hosted/independent-audit.json
+cmp audit.json "$receipt/independent-audit.json"
+mkdir sdk
+tar xzf hosted/compiler-staging.tar.gz -C sdk
+PYTHONDONTWRITEBYTECODE=1 python3 source/scripts/test-minix68k-pilot.py \
+    --staging sdk --compiler-receipt hosted/compiler-build.json \
+    --runner hosted/runner-build/plat/minix68k/emu/+emu/emu \
+    --runner-build-receipt hosted/runner-build.json --output fresh
+python3 "$receipt/compare-pilot.py" hosted fresh sdk > comparison.json
+cmp comparison.json "$receipt/native-replay.json"
+```
