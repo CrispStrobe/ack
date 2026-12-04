@@ -224,18 +224,32 @@ static int fold_stores(void)
 }
 
 /*
- * A local word stored once, from a constant (or zrl), in the procedure's first
- * straight-line code (no label or branch before it), and otherwise only
- * read by lol after: each lol becomes the constant, and the store goes
- * (ego does this at -O2 and up; this is the case "int k = 3;"). Not in
- * a procedure that takes a local's address or reaches another frame.
- * Its register message (mes 3) goes too: it is no candidate any more.
+ * A local word or byte stored once from a constant (loc K; stl n, zrl n
+ * or loc K; lal n; sti 1) in the procedure's first straight-line code
+ * (no label or branch before it), and otherwise only read after (lol n,
+ * lal n; loi 1): each read becomes the constant, and the store goes (ego
+ * does this at -O2 and up; this is the case "int k = 3;"). Not in a
+ * procedure that takes a local's address (lal but for a byte's loi 1 or
+ * sti 1) or reaches another frame. Its register message (mes 3) goes
+ * too: it is no candidate any more.
  */
 static long fold_prev(long i);
 
+/* body[i] is "lal n" and a loi 1 (1) or sti 1 (2) follows, at *at. */
+static int fold_bytelal(size_t i, size_t to, size_t* at)
+{
+	long j;
+	if (body[i].em_type != EM_MNEM || body[i].em_opcode != op_lal || body[i].em_argtype != cst_ptyp
+	    || (j = fold_next(i)) < 0 || (size_t)j >= to || body[j].em_argtype != cst_ptyp
+	    || body[j].em_cst != 1)
+		return 0;
+	*at = (size_t)j;
+	return body[j].em_opcode == op_loi ? 1 : body[j].em_opcode == op_sti ? 2 : 0;
+}
+
 static int fold_const_locals(void)
 {
-	size_t i, j, from, to;
+	size_t i, j, from, to, at;
 	int changed = 0;
 	for (from = 0; from < nbody; from = to)
 	{
@@ -249,7 +263,8 @@ static int fold_const_locals(void)
 		    to++)
 		{
 			struct e_instr* q = &body[to];
-			if (q->em_type == EM_MNEM && (q->em_opcode == op_lal || q->em_opcode == op_lxl
+			if (q->em_type == EM_MNEM && ((q->em_opcode == op_lal && !fold_bytelal(to, nbody, &at))
+			    || q->em_opcode == op_lxl
 			    || q->em_opcode == op_lxa || q->em_opcode == op_lor || q->em_opcode == op_gto
 			    || q->em_opcode == op_str || q->em_opcode == op_lpb || q->em_opcode == op_dch
 			    || q->em_opcode == op_rtt))
@@ -262,8 +277,9 @@ static int fold_const_locals(void)
 		{
 			struct e_instr* p = &body[i];
 			long k;
+			size_t st = i; /* the store: stl, zrl or the sti after lal */
 			arith n, kv;
-			int reads = 0, bad = 0;
+			int reads = 0, bad = 0, w; /* w: bytes of the local, 2 or 1 */
 			if (p->em_type == EM_DEFILB)
 				break;
 			if (p->em_type != EM_MNEM)
@@ -271,29 +287,48 @@ static int fold_const_locals(void)
 			if ((em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B || p->em_opcode == op_csa
 			    || p->em_opcode == op_csb || p->em_opcode == op_ret)
 				break;
-			if (p->em_opcode == op_zrl && p->em_argtype == cst_ptyp && p->em_cst < 0)
+			if (p->em_argtype != cst_ptyp || p->em_cst >= 0)
+				continue;
+			if (p->em_opcode == op_zrl)
 			{
 				k = -1;
 				kv = 0;
+				w = 2;
 			}
-			else if (p->em_opcode != op_stl || p->em_argtype != cst_ptyp || p->em_cst >= 0
-			    || (k = fold_prev((long)i)) < 0 || body[k].em_opcode != op_loc
-			    || body[k].em_argtype != cst_ptyp)
-				continue;
-			else
+			else if ((p->em_opcode == op_stl || (fold_bytelal(i, to, &st) == 2))
+			    && (k = fold_prev((long)i)) >= 0 && body[k].em_opcode == op_loc
+			    && body[k].em_argtype == cst_ptyp)
+			{
 				kv = body[k].em_cst;
+				w = p->em_opcode == op_stl ? 2 : 1;
+				if (w == 1)
+					kv &= 0xff;
+			}
+			else
+				continue;
 			n = p->em_cst;
 			for (j = from + 1; j < to && !bad; j++)
 			{
 				struct e_instr* q = &body[j];
 				arith o;
-				int sz;
+				int sz, b;
 				if (j == i || q->em_type != EM_MNEM || q->em_argtype != cst_ptyp)
 					continue;
-				switch (q->em_opcode)
+				if ((b = fold_bytelal(j, to, &at)) != 0)
+				{
+					if (q->em_cst == n && w == 1 && b == 1)
+					{
+						if (j < i)
+							bad = 1;
+						reads++;
+						continue;
+					}
+					sz = 1;
+				}
+				else switch (q->em_opcode)
 				{
 					case op_lol:
-						if (q->em_cst == n)
+						if (q->em_cst == n && w == 2)
 						{
 							if (j < i)
 								bad = 1;
@@ -313,7 +348,7 @@ static int fold_const_locals(void)
 						continue;
 				}
 				o = q->em_cst;
-				if (o < n + 2 && o + sz > n)
+				if (o < n + w && o + sz > n)
 					bad = 1;
 			}
 			if (bad || !reads)
@@ -321,11 +356,13 @@ static int fold_const_locals(void)
 			for (j = from + 1; j < to; j++)
 			{
 				struct e_instr* q = &body[j];
-				if (q->em_type == EM_MNEM && q->em_opcode == op_lol && q->em_argtype == cst_ptyp
-				    && q->em_cst == n)
+				if (j != i && q->em_type == EM_MNEM && q->em_argtype == cst_ptyp && q->em_cst == n
+				    && ((w == 2 && q->em_opcode == op_lol) || (w == 1 && fold_bytelal(j, to, &at) == 1)))
 				{
 					q->em_opcode = op_loc;
 					q->em_cst = kv;
+					if (w == 1)
+						fold_nop((long)at);
 				}
 				if (q->em_type == EM_STARTMES && q->em_cst == 3 && j + 2 < to
 				    && body[j + 1].em_type == EM_MESARG && body[j + 1].em_argtype == cst_ptyp
@@ -336,6 +373,8 @@ static int fold_const_locals(void)
 			if (k >= 0)
 				fold_nop(k);
 			fold_nop((long)i);
+			if (st != i)
+				fold_nop((long)st);
 			changed = 1;
 		}
 	}
