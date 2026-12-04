@@ -3,10 +3,6 @@ name: C/C++ CI
 env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
-concurrency: 
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
-
 on:
   push:
     branches-ignore:
@@ -25,8 +21,12 @@ permissions:
   contents: read
 
 jobs:
+  # A label can skip every job. Only selected jobs should supersede earlier builds.
   build-linux:
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-linux
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -459,6 +459,9 @@ jobs:
 
   build-macos:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-macos
+      cancel-in-progress: true
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -516,6 +519,9 @@ jobs:
 
   build-windows:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-windows
+      cancel-in-progress: true
     runs-on: windows-latest
     timeout-minutes: 30
     defaults:
