@@ -7,6 +7,15 @@ interfaces, but do not establish current runtime qualification.
 
 ## Start here
 
+| I want to | Read |
+| --- | --- |
+| Build ACK and compile a first program | [Native and browser workflows](WORKFLOWS.md) |
+| Use the browser compiler or run an artifact in a worker | [WebAssembly package and APIs](WASM.md) |
+| Link EM produced by another frontend | [External EM](EXTERNAL-EM.md) |
+| Install or publish an ACK release | [Package and release workflows](RELEASING.md) |
+
+## Qualification and engineering records
+
 | Document | Purpose |
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |

@@ -1,0 +1,113 @@
+# Build, compile and run with ACK
+
+Start here to build the native driver, select an output format, and find a runner for the resulting program.
+
+## Build on Linux
+
+The current POSIX CI build uses GCC, GNU Make 4+, Ninja, flex, bison, Lua,
+Python 3, libconfig and pkg-config. From a checkout on Debian/Ubuntu:
+
+```sh
+sudo apt-get update
+sudo apt-get install build-essential ninja-build flex bison m4 lua5.3 lua-posix \
+    libconfig-dev pkg-config python3 python3-pip qemu-user
+python3 -m pip install --target .obj/python-deps libconf==2.0.1
+export PYTHONPATH="$PWD/.obj/python-deps${PYTHONPATH:+:$PYTHONPATH}"
+make
+```
+
+Build products stay under `.obj/`. `make` builds the configured platforms and
+runs the inherited test suites. Set `ACKDIR` to use the staged installation,
+then compile and run the supplied Linux/i386 smoke program:
+
+```sh
+export ACKDIR="$PWD/.obj/staging"
+"$ACKDIR/bin/ack" -mlinux386 -ansi -o .obj/hello examples/brickwright/smoke.c
+qemu-i386 .obj/hello
+```
+
+The expected output is `ACK smoke ok`. Using `qemu-i386` explicitly avoids
+depending on the host's native 32-bit execution configuration. The
+`-mlinux68k` route uses `qemu-m68k` and targets a 68020 Linux environment.
+
+## Inspect and execute EM
+
+On a POSIX build with the full EM platforms, compile the same source to a
+readable intermediate and a linked EM44 program.
+
+```sh
+"$ACKDIR/bin/ack" -mem44 -c.e examples/brickwright/smoke.c -o .obj/smoke.e
+"$ACKDIR/bin/ack" -mem44 examples/brickwright/smoke.c -o .obj/smoke.out
+"$ACKDIR/lib/ack/em_int" .obj/smoke.out
+```
+
+The interpreter executes `smoke.out`; `smoke.e` is an intermediate for
+inspection or further compiler stages. EM44 uses four-byte words and pointers.
+See [the interpreter manual](../util/int/int.1) for diagnostics, trace/stop
+options and resource settings.
+
+For focused runtime/frontend verification after a build:
+
+```sh
+bash scripts/check-c-runtime.sh
+python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
+    --platform linux386 --runner qemu-i386
+python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
+    --platform linux68k --runner qemu-m68k
+```
+
+The [release guide](RELEASING.md) explains package manifests, checksums,
+`ACKDIR`, host prerequisites and relocation evidence. Historical build notes
+are preserved in [README](../README).
+
+## Choose a target and runner
+
+| Goal | Driver target | Output and execution |
+| --- | --- | --- |
+| Test C on a Linux host | `linux386` or `linux68k` | Linux ELF, with the corresponding QEMU user-mode runner when needed |
+| Develop for CP/M-80 | `cpm` | COM program for a CP/M guest |
+| Develop for DOS | `msdos86` | COM program for a DOS guest |
+| Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
+| Develop for an 8051 board | `mcs51` or part-specific STC platform | Intel HEX firmware for an 8051 machine or emulator |
+| Inspect or run EM | `em22`, `em24`, or `em44` | Readable `.e` with `-c.e`, or a linked image for the EM interpreter |
+
+Use `ack -mTARGET` to select a native driver target. The target sets the runtime, calling conventions and output format. Consult the [target inventory](../wasm/targets.json) for the browser driver and the [external EM guide](EXTERNAL-EM.md) for EM model width and foreign-frontend inputs.
+
+## Browser use
+
+The Wasm package hosts ACK's real driver and compiler stages. Its JavaScript
+API accepts multiple source files, selects a target/language and returns bytes,
+diagnostics and a filename. Dedicated workers enforce request/output limits,
+deadlines and cancellation. The editor supports target selection, artifact
+downloads and verified offline installation.
+
+Extract a qualified package into your application's static assets and serve it
+over HTTP(S). This example compiles and executes a Pascal CP/M program with
+separate compiler and execution workers:
+
+```js
+import { createCompiler } from "./ack-wasm/ack.mjs";
+import { createCpmRunner } from "./ack-wasm/cpm.mjs";
+
+const compiler = createCompiler();
+const runner = createCpmRunner({ timeoutMs: 30000 });
+try {
+  const compiled = await compiler.compile({
+    target: "cpm",
+    language: "pascal",
+    files: { "main.p": "program hello(output); begin writeln('Hello') end.\n" },
+  });
+  const result = await runner.run({ artifact: compiled.artifact });
+  console.log(result.exitCode, new TextDecoder().decode(result.stdout));
+} finally {
+  compiler.dispose();
+  runner.dispose();
+}
+```
+
+The runner preserves binary console bytes and uses fresh ephemeral files and
+memory for each run. Its exit status and output remain available for your own
+acceptance checks. Selecting another compiler target returns that target's
+artifact; it does not switch the CP/M worker into a different machine.
+
+For linked EM programs, see the [Wasm compile-and-run example](WASM.md#run-an-external-em-program). The [Wasm guide](WASM.md) documents capability queries, compiler and runner limits, the pinned SDK and offline installation.
