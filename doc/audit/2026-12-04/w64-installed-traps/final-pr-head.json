@@ -1,0 +1,55 @@
+{
+  "head": "e4e6a8c645213a07b1d847d5e8faf6c81ddacd65",
+  "tree": "46b344107b95dc9efefed81a76c95c4a68f5e40a",
+  "testMerge": "907bf4343a77f8c3a56501a35685ad4cd37de6ea",
+  "testMergeParents": [
+    "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+    "e4e6a8c645213a07b1d847d5e8faf6c81ddacd65"
+  ],
+  "codedFixtureSource": "3bfdcb825979e0b390c0534a4693f13738751239",
+  "changedSinceFixtureSource": [
+    "PLAN.md",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+    "doc/WASM-MINIX68K-PILOT-2026-12-03.md"
+  ],
+  "hostReplays": {
+    "32": {
+      "execution": "ELF32 i386 under QEMU user mode",
+      "previousEvidence": "native/native-ilp32-predecessor-qualification.json.gz",
+      "sameToolHashes": true,
+      "samePredecessor": true,
+      "status": "passed",
+      "checks": 253,
+      "commands": 729,
+      "linkedFixtures": 198,
+      "matchingPriorFixtureRecords": 198,
+      "matchingPriorRuntimeCases": 171,
+      "models": {
+        "em22": 57,
+        "em24": 57,
+        "em44": 57
+      },
+      "sourceInventorySha256": "91e5f8a35d9266fa4a632979ae2ca8b269ec6984975ce57f5d58aa7d08435d2d",
+      "fullReportSha256": "b7add85ce04a5dca5c7e2a5aad8a2754d9cc3deed68a4e09c5547f0198cde927"
+    },
+    "64": {
+      "execution": "native Linux x86-64",
+      "previousEvidence": "native/native-lp64-qualification.json.gz",
+      "sameToolHashes": true,
+      "samePredecessor": true,
+      "status": "passed",
+      "checks": 253,
+      "commands": 729,
+      "linkedFixtures": 198,
+      "matchingPriorFixtureRecords": 198,
+      "matchingPriorRuntimeCases": 171,
+      "models": {
+        "em22": 57,
+        "em24": 57,
+        "em44": 57
+      },
+      "sourceInventorySha256": "91e5f8a35d9266fa4a632979ae2ca8b269ec6984975ce57f5d58aa7d08435d2d",
+      "fullReportSha256": "42ae9a76da131e1755b4f5cb844feb0b756d59b8ea468f7ba06fcf3fa32a1096"
+    }
+  }
+}
