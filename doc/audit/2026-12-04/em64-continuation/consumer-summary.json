@@ -1,0 +1,195 @@
+{
+  "schema": "ack-consumer-qualification-review-v1",
+  "eventHead": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "runId": 47259834626,
+  "jobs": {
+    "fork-head": 144796253166,
+    "consumer-pin": 144796253615
+  },
+  "status": "passed",
+  "compileCellsPerCompiler": 20,
+  "compileCellsTotal": 40,
+  "targetExecutions": 0,
+  "receiptIntegrityTestsPerJob": 14,
+  "distinctReceiptIntegrityTests": 14,
+  "receiptIntegrityTestExecutions": 28,
+  "compilerRevisions": {
+    "fork-head": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+    "consumer-pin": "7afa32a0a0f13e865fa2e8104e442689005cd627"
+  },
+  "harnessAndInputsRevision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "sourceInventories": {
+    "fork-head": {
+      "fileCount": 9766,
+      "gitTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2"
+    },
+    "consumer-pin": {
+      "fileCount": 7356,
+      "gitTree": "e1b9b4a64d76981859adcfb3dfa55db6501652ce",
+      "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "sha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827"
+    }
+  },
+  "controlSources": {
+    "scripts/test-brickwright-smoke.py": {
+      "bytes": 6753,
+      "sha256": "7ae0bbb154df13bf991e498f0d55ad058f10495a87fdcf46dcaa7e4efa6b2d8a",
+      "testNames": [
+        "test_matrix_records_bytes_and_distinct_abis_without_execution_claims",
+        "test_failed_cell_cannot_reuse_stale_artifact",
+        "test_empty_success_is_a_failed_compile",
+        "test_compiler_changed_during_suite_cannot_publish_a_receipt",
+        "test_mismatched_build_provenance_is_rejected",
+        "test_changed_runtime_is_rejected_even_when_driver_is_unchanged",
+        "test_build_products_do_not_change_identity_without_gitignore"
+      ]
+    },
+    "scripts/test-brickwright-basic-for.py": {
+      "bytes": 5215,
+      "sha256": "abf46867c44f5a0a880af375b2a92a1f68b724b38656c511cc46fedc0c334a84",
+      "testNames": [
+        "test_suite_records_controls_without_execution_or_capability_claims",
+        "test_changed_runtime_rejects_provenance_and_removes_stale_manifest",
+        "test_mismatched_compiler_source_identity_is_rejected",
+        "test_mismatched_source_exclusions_are_rejected",
+        "test_runtime_changed_during_suite_cannot_publish_a_receipt",
+        "test_compile_failure_cannot_reuse_previous_binaries",
+        "test_empty_success_is_rejected"
+      ]
+    },
+    ".github/workflows/brickwright-smoke.yml": {
+      "bytes": 2935,
+      "sha256": "346bd8a28307288224e6a77299bd8a488ef80a76658b2213708bc03628dcb074",
+      "testNames": []
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15806646183,
+      "name": "ack-compile-matrix-fork-head-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "sha256": "bbb14182a6de41fca0e4f76914eac0ec37efafb104cf85a44a2d6005fad0a823",
+      "archiveBytes": 58201,
+      "members": 9,
+      "compileCells": 8,
+      "compiledImageBytes": 103431,
+      "inputFilesVerified": 6,
+      "compileDiagnostics": [],
+      "compiler": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "ackPath": "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "ackSha256": "3e0f7c9a251c45824f9c8ca86b9be6b44938c8f5cdf7e84943f671fb5cb9e3cb",
+        "provenance": "recorded",
+        "toolchainVerified": true,
+        "changedPaths": [],
+        "sourceTreeSha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "sourceExcludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json"
+        ],
+        "toolchainSha256": "c4724fd83818e86ffbe0df27f57d861cdedc5a5e4a1e135ceaadc9716c78640a",
+        "toolchainFileCount": 154
+      },
+      "targetExecutions": 0
+    },
+    {
+      "id": 15806681149,
+      "name": "ack-basic-for-fork-head-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "sha256": "83461965d7b56f942059b22d632cd9dcd474ef4e151a1d8fac3d54cdd5e2b1ab",
+      "archiveBytes": 152536,
+      "members": 13,
+      "compileCells": 12,
+      "compiledImageBytes": 273636,
+      "inputFilesVerified": 5,
+      "compileDiagnostics": [],
+      "compiler": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "ackPath": "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "ackSha256": "3e0f7c9a251c45824f9c8ca86b9be6b44938c8f5cdf7e84943f671fb5cb9e3cb",
+        "provenance": "recorded",
+        "toolchainVerified": true,
+        "changedPaths": [],
+        "sourceTreeSha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "sourceExcludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json"
+        ],
+        "toolchainSha256": "c4724fd83818e86ffbe0df27f57d861cdedc5a5e4a1e135ceaadc9716c78640a",
+        "toolchainFileCount": 154
+      },
+      "targetExecutions": 0
+    },
+    {
+      "id": 15807995030,
+      "name": "ack-compile-matrix-consumer-pin-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "sha256": "d9d345bb18f22566d3456704663efd39d5d4e4594ec3f21bc01d69fe9fc46a7b",
+      "archiveBytes": 57223,
+      "members": 9,
+      "compileCells": 8,
+      "compiledImageBytes": 101619,
+      "inputFilesVerified": 6,
+      "compileDiagnostics": [],
+      "compiler": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+        "dirty": false,
+        "ackPath": "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+        "ackSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+        "provenance": "recorded",
+        "toolchainVerified": true,
+        "changedPaths": [],
+        "sourceTreeSha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827",
+        "sourceExcludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json"
+        ],
+        "toolchainSha256": "4ab406e32431776a7305c3d1b0bbb8ff31490b1e2973a5e3d94afc445be29074",
+        "toolchainFileCount": 134
+      },
+      "targetExecutions": 0
+    },
+    {
+      "id": 15807980075,
+      "name": "ack-basic-for-consumer-pin-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "sha256": "42948bc608b240b4982d3dd5edf7f64be6f4cc47aaeff12526f97b983d38902b",
+      "archiveBytes": 147402,
+      "members": 13,
+      "compileCells": 12,
+      "compiledImageBytes": 269494,
+      "inputFilesVerified": 5,
+      "compileDiagnostics": [],
+      "compiler": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+        "dirty": false,
+        "ackPath": "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+        "ackSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+        "provenance": "recorded",
+        "toolchainVerified": true,
+        "changedPaths": [],
+        "sourceTreeSha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827",
+        "sourceExcludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json"
+        ],
+        "toolchainSha256": "4ab406e32431776a7305c3d1b0bbb8ff31490b1e2973a5e3d94afc445be29074",
+        "toolchainFileCount": 134
+      },
+      "targetExecutions": 0
+    }
+  ],
+  "limits": [
+    "Each simulated receipt-integrity suite has positive and negative controls. These are not ACK target executions.",
+    "ExpectedOutput is an unexecuted declaration: BASIC overflow remains a known limitation; CP/M floating FOR remains an unsupported control.",
+    "The artifacts retain 40 output images and 4 manifests, not the staged compiler binaries. Compiler/toolchain hashes are receipt identities, not independently rehashed staged bytes."
+  ]
+}

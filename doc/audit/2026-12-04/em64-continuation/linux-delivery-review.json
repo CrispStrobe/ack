@@ -1,0 +1,784 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "tree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "package": {
+    "status": "passed",
+    "archive": {
+      "artifactId": 15806782650,
+      "runId": 47259834679,
+      "bytes": 17808331,
+      "sha256": "e83ca5151923ce5d36c15a0b6f95747858fc1b75f95998437921e83f61063faa"
+    },
+    "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+    "tree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+    "manifestSha256": "900ef378ed2af2c73428632bcb2a28466b4689c467f7efa53707f5d5387faa67",
+    "payload": {
+      "filename": "ack-ef95f1f1e092f2700339b171aa474db5e7d28e6e-linux-x86_64.tar.gz",
+      "bytes": 17855817,
+      "sha256": "ebfcc8a3903ec109ad51359bd3ca4c74e6ac069b74af75ce87f99a3f1f0c03b2"
+    },
+    "checksums": {
+      "ack-ef95f1f1e092f2700339b171aa474db5e7d28e6e-linux-x86_64.tar.gz": "ebfcc8a3903ec109ad51359bd3ca4c74e6ac069b74af75ce87f99a3f1f0c03b2",
+      "ack-ef95f1f1e092f2700339b171aa474db5e7d28e6e-linux-x86_64.manifest.json": "900ef378ed2af2c73428632bcb2a28466b4689c467f7efa53707f5d5387faa67"
+    },
+    "installationInventory": {
+      "fileCount": 770,
+      "sha256": "f995729bbde5c39300623ad3212631cb96e78207184b0073ea953162c27c4cf2"
+    },
+    "tarMembers": 906,
+    "observedHostElfBinaries": {
+      "bin/aal": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "34c6130655da3e8ac64815ab8eaca98e5529445268c09b96aeb9dc712a4f4f1e"
+      },
+      "bin/ack": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce"
+      },
+      "bin/aelflod": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7c013f9258f5a636ae1f6c1aada4a9a657e2cd1d8a63246144dd6d4678c6f784"
+      },
+      "bin/anm": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "47ffa19eca5466d4e75b006ce2f9212e25b18e3570f2ba1e5edd28e2fdcabe1d"
+      },
+      "bin/ashow": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "3365ccc18334763505dd5270a5d7d6794da90bbce7674f7640f397f01a3257c2"
+      },
+      "bin/asize": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "60373d169f02f79bc7383d0e126c83f60f65718a82c21e512cea0ed2248fd365"
+      },
+      "bin/aslod": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7a1f66fa1c3367dc784c8e9e031fe05aa79c1d968df080fb4eecddb3116d6f21"
+      },
+      "bin/astrip": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7d2f38384720a7705c110f88a1f613460d391c941b64c11de708f585782f7be2"
+      },
+      "lib/ack/cpm/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "bd5cc09491458a2c64f810522fff94f60cb7e77ee946e12d2766bae4a7f1e732"
+      },
+      "lib/ack/cpm/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "78ae456a43cdf6f2090984e33ba033e1967b88b0c55e1c32c7e8c04354653fbd"
+      },
+      "lib/ack/cpm/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "d0d389d578532a9b9e2ff62773addb6340fe12b293245207fa67f22abf8c09bc"
+      },
+      "lib/ack/cpp.ansi": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "779aae43e0a298c3248f1ea07a76958107e1eee70f5d9a15487c8031ef5b0957"
+      },
+      "lib/ack/cvmach": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c228e927cf2629c3dab1ce95b6f9c072b51bf8b834b670cad7868873c202adec"
+      },
+      "lib/ack/ego/bo": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "0e5bdef22715d705410b425e9a0ff2a0bbc46d35d7d406ae37589ad58ce1819f"
+      },
+      "lib/ack/ego/ca": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "d111481fefe0c8ff31bbc7b4874c24c4c4be5b375402724bf98f178198c582bc"
+      },
+      "lib/ack/ego/cf": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "4ca22317721405c575a0113f9503a83b923b5d71a109bd960e4c519d4ba3fb97"
+      },
+      "lib/ack/ego/cj": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c64e071fa97cc5c423f9d1465c67965d43a048e0d5302abade19a2a86d79a202"
+      },
+      "lib/ack/ego/cs": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c24980be896ef3b826828a79e87e18326cf94d23cc36d633e75bc3702d973ea5"
+      },
+      "lib/ack/ego/ic": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "2cce10a05d5483aa2aae8e28d9be79d186febfe67566b9460daf41195fb49910"
+      },
+      "lib/ack/ego/il": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c02643fb8e7d70f7ace6c58a327fd2d294986081c730ef691041f477c5478983"
+      },
+      "lib/ack/ego/lv": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "ab6c4330474efb895f325cf48e9fb9dc3cda32e1aa97267c3b67d1f6860a6931"
+      },
+      "lib/ack/ego/ra": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e4380843e9a59d8ab5a7ad2840ee11684d1ad2d1940665958544abc359e074c1"
+      },
+      "lib/ack/ego/sp": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "05dd780c26d408dce088c350440e280bcdc0ff68397966d37292a4235716c101"
+      },
+      "lib/ack/ego/sr": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "bb108c62e963a041ae864e24927f82ae61fe3223077ebc685480c61e18cbc759"
+      },
+      "lib/ack/ego/ud": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e60c65448e776790b8a910a93b4f402a5a6f1545f3f012fed431b339fa990ab1"
+      },
+      "lib/ack/em_a68s24": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "b63dafe4b484eb1551344e27a70f3649a53f639724fa053cb933abbff81459db"
+      },
+      "lib/ack/em_a68s44": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "abafad1287a36600a81f099a2f6432c61d94b0d5cab7a732919c1521ed85967d"
+      },
+      "lib/ack/em_ass": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "6a7b3b927cc58f581d844c5bd1475796fa4fa16746b9cc02c9f6107866af9099"
+      },
+      "lib/ack/em_bem": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "4dd72327ee0ba392f479a90433e47a0135962e6cae7fd8f8b5686879e9f480bd"
+      },
+      "lib/ack/em_cemcom.ansi": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "a1fc768ceb8161d38a8396e77d35afd558e361bedd4c762e2f206b82c7dbc67a"
+      },
+      "lib/ack/em_decode": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "198b12a0b19f51a7d0632649250799ec123178cfcf4105eca61626d6e5b8aa6d"
+      },
+      "lib/ack/em_ego": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "74aa8399b0f70e85ccf6f0497b0131c275a067b03d1b0af3e1cd8558044e863f"
+      },
+      "lib/ack/em_encode": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "265fa9f75e675e5498b64e51af357fe9291c02defe63b1d8127c924f7c95ff96"
+      },
+      "lib/ack/em_int": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "8729d441b9118b3b8d442185b3dfb911a950d6eebb8ff4fbf89dcd4dd91dcf32"
+      },
+      "lib/ack/em_led": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "86dd4bd05e16da145bc8fbca8279281373e7ede1228ec4882d10999c97595b89"
+      },
+      "lib/ack/em_m2": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "fa85e47032fbc6f8bfa66d8610609cf7c953e36b7846fdaee9c6e79bac05a059"
+      },
+      "lib/ack/em_occam": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c8171884801f8c7ed38f71cb7bfef5020df7a2f2bb33599e19f2e606eaea57dd"
+      },
+      "lib/ack/em_opt": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e0d02b442ee712b521f4aa6804c4882ad049814b284a7c9a885bd7615b1941b7"
+      },
+      "lib/ack/em_opt2": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e3d29b070126685e25d0a7e921930082aab626fcf1d5ad4ed9f51ff160171983"
+      },
+      "lib/ack/em_pc": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "310d28346f1c8f348b242d876635c69da8eec63f745da22b9d792830165333a2"
+      },
+      "lib/ack/f2c": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "73588c9a7b1a907bf8fa72cc7f3431bd7131826978d10445be445116e26c8a4b"
+      },
+      "lib/ack/linux386/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "06f8ad46d5d4cf1c93fcec430210f803e42113171f296a5c8a2cd839e530d235"
+      },
+      "lib/ack/linux386/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "9de87f83cabfe72cc341fcc67bdf7b3b8c5bf7c712f4d0f2ab3791b388e563bc"
+      },
+      "lib/ack/linux68k/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "89e800f8629f39f05f8f50d10de25eda4ba51aaf79288dae1b8f4d55979629e7"
+      },
+      "lib/ack/linux68k/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "01136356b90a37f405885562403cef4b7fbb448234b47fd9321c94c0854ba445"
+      },
+      "lib/ack/linuxmips/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "875636bcc12c32dde7d58c9acbda8b124fd7f450885ce76cca9f698e1aa5cb88"
+      },
+      "lib/ack/linuxmips/mcg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "4b7eaa6db6cac41ce7e600b9c05ce90c5632f76485a02b1788ea88c96d8109e0"
+      },
+      "lib/ack/linuxmips/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "8af1df4b16da3f3e075cb16540491194a4351aafc9d21b1407dc4efd9164b4f2"
+      },
+      "lib/ack/linuxppc/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "621e5c402cb4aa93bbdf679cc868357529d66caf7659954ac9151ffca857189f"
+      },
+      "lib/ack/linuxppc/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "bba9979713786b524089ff7e2b8052864df98e2a78b9b9d94bb3c715536bed37"
+      },
+      "lib/ack/linuxppc/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "3cb22c9e50a1c5ec925d23b380e9db15eb19c2edb22b3c3df5fb80e67a134d39"
+      },
+      "lib/ack/mcs51/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "2608f52d881738ab6a136484dd6b4ee0a644764738ef3870f0ce3d1cd1d968de"
+      },
+      "lib/ack/mcs51/be": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "254ccb1703fdab59d9d7ec9d1bf33241c74a017b7b32e0b95f44f441049bd264"
+      },
+      "lib/ack/minix68k/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "a61d287c3f278c3257d38da2ef59807cb04adec9b78ef96f325616f3fc115555"
+      },
+      "lib/ack/minix68k/cv": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "0e7cede4776523598513d1ffc659effd66ceefa2d90b39c8bf48afd18f6a302c"
+      },
+      "lib/ack/minix68k/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "575f556a9b9d857eefa918ff1c51a039a7c55ffa189a4ac9f63c2f23192cfa94"
+      },
+      "lib/ack/msdos386/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7c2a957e15c7bfa2088d99057ef03b0b0565fc9c11f23073016fe71f69f0066f"
+      },
+      "lib/ack/msdos386/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "f7e2e828616c48dd10569019983bf7adcfe2e450c9673aa35a0fd31658d019c8"
+      },
+      "lib/ack/msdos86/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "dff40f7f5acdc2c14b42612c13d1bb97053609fa041798dc238b4814afc2f3fa"
+      },
+      "lib/ack/msdos86/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e00d9b49e338c33e15a6b269e185b4347c9e7575c3958b4d9d6e02a9d29083be"
+      },
+      "lib/ack/osx386/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "e3baabceeff1718197ef0c01ce6e649d2b9be9875138cbb8f949320134ff79f4"
+      },
+      "lib/ack/osx386/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "811e1662c0dc6d7e46fa2b1b40541387d93607bf0063e78fca0e5f5cdbc67f65"
+      },
+      "lib/ack/osxppc/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7ee1eef7134497a739e3a411fae9f80a999d19122fa65eeb8709b768f0f6e350"
+      },
+      "lib/ack/osxppc/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "b74181a34ab348e64fa598a255eb06330fff622dc93a72374cc5d4f2990a865b"
+      },
+      "lib/ack/osxppc/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "2befe64ccf34a7fbd853c39074f41cce7711120c94ab0e3ab4a6a387e84edc2e"
+      },
+      "lib/ack/pc86/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "9b4adf09a9d7db4dc4c27d015a2b730ea374be94e80b942bafcc95efffa26fad"
+      },
+      "lib/ack/pc86/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "95d794e5b85abb67c1478a74827c2ac9e172b8dfdf1e856d78ad9bbf492269c1"
+      },
+      "lib/ack/pdpv7/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "705843bef0008aae490989707cbbc51d05166ebbcdaa240387decb7fda549a77"
+      },
+      "lib/ack/pdpv7/cg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "00a7e708b110c1f3be402211f1319238047d6fb28c2bb2def07fad3ce6d31d07"
+      },
+      "lib/ack/pdpv7/cv": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "50e26faca73abd30b1f85d158d0a27f0aabedabcba75f86e72f349cb87cffd7a"
+      },
+      "lib/ack/pdpv7/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "7df63ea8a5eaa129091ba8ad8ac334b1509791593bef5ac31000ec5bedfffe00"
+      },
+      "lib/ack/rpi/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "1271edd07b2af5b7346d796d479d50f6aec1905ee1c9e0dfea0afa3df4b2ac3d"
+      },
+      "lib/ack/rpi/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "4b414f7cb603b20322b6b6c75481b1be2c6136a5b752a6c590eb3994789111e8"
+      },
+      "lib/ack/stc12/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "c83145cd54354120c9fd093b074c623c97bdcd0ff190bf693ec30b8399ef0aec"
+      },
+      "lib/ack/stc12/be": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "254ccb1703fdab59d9d7ec9d1bf33241c74a017b7b32e0b95f44f441049bd264"
+      },
+      "lib/ack/stc15/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "3c19b9292b5ff45c9951352e8d0b2ca38f6c99145c68c3eb82473fa985a3f2dd"
+      },
+      "lib/ack/stc15/be": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "254ccb1703fdab59d9d7ec9d1bf33241c74a017b7b32e0b95f44f441049bd264"
+      },
+      "lib/ack/stc15w/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "4b5dc74ef351bbf7c4280a0305057d3c7f1ef264f1be5a8f249bb8c38acbfc05"
+      },
+      "lib/ack/stc15w/be": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "254ccb1703fdab59d9d7ec9d1bf33241c74a017b7b32e0b95f44f441049bd264"
+      },
+      "lib/ack/stc89/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "ab672fefd99cd8c7843f8f736d3b044ffaecf0ffd57b7d053102dde2fa27f46c"
+      },
+      "lib/ack/stc89/be": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "254ccb1703fdab59d9d7ec9d1bf33241c74a017b7b32e0b95f44f441049bd264"
+      },
+      "lib/ack/z80bench/as": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "a28c84209a76c2aa8a343dc10aaa4e38565f855b4c14cb91b9442c26eeaa15db"
+      },
+      "lib/ack/z80bench/ncg": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "8b26cf1ba5725278a4636ffc77cc743184a164761bcce58638fbb403738965ff"
+      },
+      "lib/ack/z80bench/top": {
+        "elfClassBits": 64,
+        "endianness": "little",
+        "machine": 62,
+        "sha256": "54d923565034c37cd9df2fcb85c79bb74d1cf71cb7da90d75922afd3f9de847e"
+      }
+    },
+    "observedGuestExampleElfBinaries": {
+      "share/ack/examples/dhrystone_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "a4fdbcdfba4c10e1e0bd320f4a4fcb88148fcdb0b64f998b286b6231638c35d7"
+      },
+      "share/ack/examples/dhrystone_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "f0ef492fc82d9b3c94e8ce8cae82c626f66ed0c72fdb653ef112a09c7877b216"
+      },
+      "share/ack/examples/dhrystone_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "d0f9b3aa398d71eaee0e35a82fb2726f29cf1ec870a21deb31f4db2052e26815"
+      },
+      "share/ack/examples/dhrystone_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "54a255c0386ccdd6f96758d5822917ba525a76aab31c3ee1a8adadea3323d481"
+      },
+      "share/ack/examples/hilo_bas_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "cfe938ca032aca8632588127ec5ccc8bd8b130cf981d9af883668bf715e75ca0"
+      },
+      "share/ack/examples/hilo_bas_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "6be7e860a1bafad479980586ad6a76889f801e56076c92f4e62d3ed788eef36f"
+      },
+      "share/ack/examples/hilo_bas_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "3eff405db19be522b1d93ed04e5b0655d6aa6141d1d3c7e6480721accc73ee0b"
+      },
+      "share/ack/examples/hilo_bas_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "7fc1377a52878d1de8e59bcc0649520476d092a41b95c2e0ceb4be7fad816a70"
+      },
+      "share/ack/examples/hilo_c_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "93acf377bb8f78fbe31214e7187d705ea833d898761f76bbef0d9b06d5f45ab0"
+      },
+      "share/ack/examples/hilo_c_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "17efb63288f1d9a44e2e9ecb0d933dd05acd18d7d68c747a3c2ac7289f4344fd"
+      },
+      "share/ack/examples/hilo_c_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "f3cdef43f9f953554e23d47a2881dcdfc2feea9be5952f47e964f5417dafc88f"
+      },
+      "share/ack/examples/hilo_c_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "88064be73ffd70a70cd884f7415b51ec698bf41c93afcfa21484c15b30aef933"
+      },
+      "share/ack/examples/hilo_mod_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "57749dbdde9f6e4e338f36c3df32c861ffc2b2d6dadabba676422177e2f1e530"
+      },
+      "share/ack/examples/hilo_mod_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "dfab2bfe3de3bc3f6aae329e88f9b95ddc7f09874add368d6096b54c2950f0f6"
+      },
+      "share/ack/examples/hilo_mod_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "a5ccc3bf1265350aa3135dbb110688dd74ccd0b974fc9117fd0fa6c7d98526ab"
+      },
+      "share/ack/examples/hilo_mod_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "746b94b3af05051008668284968cf82b8660f7ccbe35399adcb749a5715dd76d"
+      },
+      "share/ack/examples/hilo_p_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "6d5a3dc08bdb99bd181356e722ab02309f88334d9b26c9cfae5cb9f4811d2e86"
+      },
+      "share/ack/examples/hilo_p_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "7a3bfeb46257f9971c6725394d19928c47dcb4ada9ecc53c45877f83864d5917"
+      },
+      "share/ack/examples/hilo_p_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "85b9a06205d9cb8e615729f96451e86aad3a1ddd532b8d10e109f98508472d52"
+      },
+      "share/ack/examples/hilo_p_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "0353d8bba4e661b3ad558ab0472ece750c3f871f8641d3b74a1f45f756f933cf"
+      },
+      "share/ack/examples/mandelbrot_c_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "1a3a516216809f859264e621e9f833a8cf52714195ee110020726731b09b15a0"
+      },
+      "share/ack/examples/mandelbrot_c_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "2c6b11bb1fa5cc5772e796681cb6439ad3f7c809f58d58c2b52a36827b259708"
+      },
+      "share/ack/examples/mandelbrot_c_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "a34603d667b0eb1fb8884ea3258d8015e618e79179500144c6b7eec3afed057d"
+      },
+      "share/ack/examples/mandelbrot_c_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "69366c3171a53ac295828c813334d5bddcb378defe945995e305253eb9c97b28"
+      },
+      "share/ack/examples/paranoia_c_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "709f053563bd3ccded2ee4b1a20c7c14ea6d4b25eab09296abe7b5c51271429e"
+      },
+      "share/ack/examples/paranoia_c_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "3c6fbdaabae0cc9bc18709b9564203c596af554873492638d0c199e993f98e4c"
+      },
+      "share/ack/examples/paranoia_c_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "ba2d6d84e81ab8ec6e8c2ec272bf9414fa48dbc74203623ec972906544e492b5"
+      },
+      "share/ack/examples/paranoia_c_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "f6de3eed3699bf61ab92bd947796f397e529857603a0547dc839bf0df6a8409b"
+      },
+      "share/ack/examples/startrek_c_linux386.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 3,
+        "sha256": "d2777195ce03d5c9a6b46b4f6c4793a4f621f4e273b1d945b015509959946285"
+      },
+      "share/ack/examples/startrek_c_linux68k.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 4,
+        "sha256": "c664420f8cfcac35f93397cc294657be85734275b3d7a64aaa7791c9120317f2"
+      },
+      "share/ack/examples/startrek_c_linuxmips.exe": {
+        "elfClassBits": 32,
+        "endianness": "little",
+        "machine": 8,
+        "sha256": "21a2afb0aada78e67573a573ca160e43db6c988cb9ed66f8906ff7dac93cb961"
+      },
+      "share/ack/examples/startrek_c_linuxppc.exe": {
+        "elfClassBits": 32,
+        "endianness": "big",
+        "machine": 20,
+        "sha256": "fdd289a1e6cf8b081eae6f513e80231d6daf888610c85a240aca6385b607b88d"
+      }
+    }
+  },
+  "sourceMetadataBinaryBinding": {
+    "sourceAuditSha256": "769f89a32c2acfd54daef8452b19b39bc0a384345935d58d6089d042aa6510f0",
+    "toolAndLibraryFingerprintsMatchedToPackageBytes": {
+      "lib/ack/em_cemcom.ansi": "a1fc768ceb8161d38a8396e77d35afd558e361bedd4c762e2f206b82c7dbc67a",
+      "lib/ack/em_encode": "265fa9f75e675e5498b64e51af357fe9291c02defe63b1d8127c924f7c95ff96",
+      "lib/ack/em_decode": "198b12a0b19f51a7d0632649250799ec123178cfcf4105eca61626d6e5b8aa6d",
+      "bin/aal": "34c6130655da3e8ac64815ab8eaca98e5529445268c09b96aeb9dc712a4f4f1e",
+      "share/ack/em24/liba68s.a": "c6498064b575e4ca9399472ef9f16e2d59da545ca8780a8ca31564b7a6312027",
+      "share/ack/em44/liba68s.a": "e7ac8ac4febd4d518f1e9f1cca9001f4c698b06c31ba50ff6251a1da761bd276"
+    }
+  },
+  "relocation": {
+    "status": "passed",
+    "archive": {
+      "artifactId": 15806512961,
+      "runId": 47259834679,
+      "bytes": 18429,
+      "sha256": "c7a726f64e5811c59daca93f861ddef78b859ea8765ee2be541f1d3311c851dd"
+    },
+    "checks": 32,
+    "executions": 16,
+    "linkOnly": 16,
+    "observedHostRecord": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "installationInventory": {
+      "fileCount": 770,
+      "sha256": "f995729bbde5c39300623ad3212631cb96e78207184b0073ea953162c27c4cf2"
+    },
+    "packageAndSourceIdentityMatch": true,
+    "fixtureHashesMatchPinnedGit": true,
+    "stagingHiddenAndRestoredObserved": true,
+    "runners": {
+      "linux386": {
+        "version": "qemu-i386 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+        "executable": "/usr/bin/qemu-i386",
+        "sha256": "c4871cbdb88b91a4591369dbd4978caa2c769571813a2d976c7ebb1116d398f9"
+      },
+      "linux68k": {
+        "version": "qemu-m68k version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+        "executable": "/usr/bin/qemu-m68k",
+        "sha256": "9c2a6b2ef36609504071ca84049fd22bbb26216ca6e64212fbcb97aaf7db3351"
+      }
+    }
+  },
+  "i51": null,
+  "auditorSha256": "2db185c5f1251c66e7650aea7c60e724f431a3170d410846ce387289f90c9271",
+  "limitations": [
+    "Read-only retained-evidence audit; no compiler, installer, emulator or guest rerun.",
+    "ELF architecture is read from retained package bytes; workflow runner names are not used as architecture evidence.",
+    "Relocation guest executables are not retained, so their binary hashes remain receipt-bound.",
+    "Emulator executable hashes are receipt-bound unless separately checked against retained binaries.",
+    "Current i51 volatile fixture coverage is five boards at -O; older optimization matrices are not transferred."
+  ]
+}

@@ -104,7 +104,7 @@ skipped and are not execution passes.
 | Actual ELF32/ELF64 and exact predecessors | [47259834649](https://github.com/CrispStrobe/ack/actions/runs/47259834649) | Both passed; original artifacts independently audited. |
 | Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | Both exact64 public-runner steps passed; broader matrix running and final artifact pending. |
 | Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Passed; source, package, relocation and native exact64 artifacts audited. i51 retention gap documented below. |
-| Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant raw evidence audited, remaining runtime review in progress. |
+| Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant and retained numerical/runtime streams independently audited. |
 | Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Both passed and audited: 20 compile-only outcomes per compiler, zero target executions. |
 | PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows building; Mac queued. Actual PR merge tree equals the implementation tree. |
 
@@ -121,6 +121,23 @@ SHA-256 `34510a64d2755cfb2aa0da6b9856afb6990de0999cd4429f6e304edd6cee4b8e`,
 retains all 2,308 original artifact members plus the auditors and source
 inventories. Original ZIP identities remain recorded separately.
 
+The Linux [source review](audit/2026-12-04/em64-continuation/linux-source-review.json)
+matches all 9,766 Git entries and retained source/compiler metadata to clean
+`ef95f1f1`. The [delivery review](audit/2026-12-04/em64-continuation/linux-delivery-review.json)
+verifies all 770 installed files, package checksums, actual x86-64 ELF headers,
+and the matching relocation identity: 32 relocation cells, with 16 executed
+ACK smoke outputs and 16 DOS/CP/M link-only outcomes. Staging is hidden during
+the relocation check and restored afterward. The separate
+[no-baseline exact64 review](audit/2026-12-04/em64-continuation/linux-em64-review.json)
+verifies 343 parser cases, 52 value checks and 160 unsigned checks; these counts
+remain distinct from the focused before/after gate above. The
+[Linux evidence archive](audit/2026-12-04/em64-continuation/linux-host-evidence.tar.gz)
+retains raw source, native exact64 and relocation ZIPs, package metadata and
+the independent auditors. It omits the duplicate complete SDK ZIP while
+preserving its authenticated identity and the actual package-byte review.
+The archive is 3,146,978 bytes, SHA-256
+`53e85c76f29c7826e80230fe7cc78b0e34b64577916270d4eaa7acdb3c8c5aca`.
+
 The Linux hosted i51 suite and upload steps both report success, but the
 unfiltered artifact list contains no i51 suite archive. Log retrieval failed
 with a transport error, so the retention cause remains undetermined. A bounded
@@ -133,6 +150,28 @@ and [raw firmware, commands, streams and runner](audit/2026-12-04/em64-continuat
 retain this as local packaged-SDK execution, not recovered hosted suite data.
 That archive is 88,130 bytes, SHA-256
 `da0f8d595c61e47c8614794d4a89544b71b32f434c7fde71107f25706a0d6ec7`.
+
+The [numerical review](audit/2026-12-04/em64-continuation/numerical-review.json)
+checks 84 W64 target executions on linux386/linux68k, six rejected wrong-oracle
+controls, and 147 constant checks per target: 48 required refusals, 97 frontend
+acceptances and two linked runs. Each linked run checks 96 accepted expressions.
+The [additional runtime review](audit/2026-12-04/em64-continuation/numerical-runtime-review.json)
+checks 36 numeric, eight support and 36 err/warn observations from retained
+streams. Frontend per-case runtime outputs and the conditional PowerPC
+language-matrix outputs are absent from this artifact; those are not promoted
+to independently verified execution. Missing compiler/QEMU executable bytes
+also limit those tool hashes to recorded identities.
+
+The [consumer review](audit/2026-12-04/em64-continuation/consumer-summary.json)
+checks 40 compiled images, 20 per compiler. Fork-head uses `ef95f1f1`; the
+established consumer pin remains `7afa32a0a0f13e865fa2e8104e442689005cd627`.
+Both use current harness/input bytes, and both explicitly record zero target
+executions. Fourteen distinct receipt-integrity tests run in each job.
+The [complete numerical and consumer evidence](audit/2026-12-04/em64-continuation/numerical-consumers-evidence.tar.xz)
+retains all five original artifact ZIPs, both consumer logs, source inventories,
+audit scripts, reviews and the numerical log-download transport failure.
+It is 2,638,928 bytes, SHA-256
+`371076beb40d3dd6eeccc355985ad020fc45be101031f1787f166d05fe50694f`.
 
 The exact earlier native ELF64 artifact from `1ce683f6` verifies 76 value
 checks and 223 arithmetic checks with 141 arithmetic images. Earlier #134 and

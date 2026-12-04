@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "artifactId": 15807706195,
+  "workflowRun": {
+    "id": 47259834679,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "work/em64-arithmetic-20261203",
+    "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+  },
+  "archiveBytes": 1312409,
+  "archiveSha256": "85788010ac798128d791b6b1eb176e56bcb8db17fb3c172c500afd9ac32623b2",
+  "actualCheckout": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "actualTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "trackedEntriesCompared": 9766,
+  "regularFilesRehashed": 9758,
+  "symlinkTargetsCompared": 8,
+  "sourceInventorySha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+  "rawSourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img",
+      ".obj/em-library-reproducibility/source"
+    ]
+  },
+  "untrackedBuildProducts": [],
+  "sourceCells": 90,
+  "sourceComparisons": 37,
+  "retainedRecordsRehashed": 735,
+  "additionalChecks": {
+    "algolSourceCells": 42,
+    "algolDeclaredExclusions": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img",
+      ".obj/em-library-reproducibility/a68-source"
+    ],
+    "paddingControls": 18
+  },
+  "originalSourceRecordCountComparedToGit": 21,
+  "receiptBoundBinaryRecords": [
+    {
+      "path": "/home/runner/work/ack/ack/.obj/staging/bin/aal",
+      "sha256": "34c6130655da3e8ac64815ab8eaca98e5529445268c09b96aeb9dc712a4f4f1e"
+    },
+    {
+      "path": "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+      "sha256": "198b12a0b19f51a7d0632649250799ec123178cfcf4105eca61626d6e5b8aa6d"
+    },
+    {
+      "path": "/home/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+      "sha256": "c6498064b575e4ca9399472ef9f16e2d59da545ca8780a8ca31564b7a6312027"
+    },
+    {
+      "path": "/home/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+      "sha256": "e7ac8ac4febd4d518f1e9f1cca9001f4c698b06c31ba50ff6251a1da761bd276"
+    }
+  ],
+  "toolFingerprints": {
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_cemcom.ansi": "a1fc768ceb8161d38a8396e77d35afd558e361bedd4c762e2f206b82c7dbc67a",
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "265fa9f75e675e5498b64e51af357fe9291c02defe63b1d8127c924f7c95ff96",
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "198b12a0b19f51a7d0632649250799ec123178cfcf4105eca61626d6e5b8aa6d"
+  },
+  "originalSourceReferencesComparedToGit": {
+    "lang/a68s/liba68s/aclose.c": "a4c354e64ee711fb68d966d90000781acabdd153f2c5884c0ee20ec801d1980f",
+    "lang/a68s/liba68s/aopen.c": "cadcbb2af29ca32c78c34108c53441b19f73be4e7d5d1c161ef5616bc54f0d60",
+    "lang/a68s/liba68s/powi.c": "741409b89c15cd4bd618a5142fb8b6f43d4e8048ae6cbe4283e56efb506a1db6",
+    "lang/a68s/liba68s/powr.c": "672ef82fd037415cb1084ab471a4230f2daa6c09009083357d2ad40df0ae5f52",
+    "lang/a68s/liba68s/mod.c": "277552c104383f988e061426956bc122adcee788de045388c4b702d312c64476",
+    "lang/a68s/liba68s/entier.c": "deee51b1a5079e7535016700dd5c026ca01cfe3ce226ae25069607f079536c41",
+    "lang/a68s/liba68s/signi.c": "5f2ad6d50ccbea96de67dc09f6e63a26f59e26253775150fcc98a839517b64e7",
+    "lang/a68s/liba68s/signr.c": "e78b36df6b465ae3336d23a1748d04dba27bafd181f3738c755ffc98502df273",
+    "lang/a68s/liba68s/timesten.c": "33e377fe58bf5395734f181ffb3ceddb3b696c897f383780c1fb346d0eb47350",
+    "lang/a68s/liba68s/shl.c": "010a2f839e47601a38aeb16f3bb8a671bdc740c08092158f77cd8177a1710f44",
+    "lang/a68s/liba68s/shr.c": "83d06a95681ab21997a05c9f414ee17a1b934c9974b1fd8cc470eb68679a0803",
+    "lang/a68s/liba68s/time.c": "5b993fb1aa431b4f1bbd6a754c1f0887d4dc837e0ea1c98eac8accfcd9c69509",
+    "lang/a68s/liba68s/sin.c": "c99497f4a8c7fc26a0a1bf9c40cde5618cf2acd4a40671b55a4c334e980ab23f",
+    "lang/a68s/liba68s/cos.c": "b48b16118d6fa7531972ac50b54246eda5622ded6f33d3e5cfa62239c87beb6f",
+    "lang/a68s/liba68s/arctan.c": "3ce6ab1428c35af1789d4f4d6ae8ca0b4053d636eced46612b4c3bee78ec1afb",
+    "lang/a68s/liba68s/sqrt.c": "b671df1f189d2af1e7f915b15224ddbfd8d70ee27bf99c7606c64b4df5735ff4",
+    "lang/a68s/liba68s/exp.c": "665d13686e3ea0411c72cd6e7c3e2c365b3b5cfef243f3dc20103ed511ae7834",
+    "lang/a68s/liba68s/ln.c": "8ae3cbe28fd4c28ede32dcdf3e83c55f4a80fd4888b912951bca729aac917525",
+    "lang/a68s/liba68s/maxr.c": "252a0c80d429bd51dc41ca3f4d004c81044a49776fca7db3a1458f2e7b82c6e8",
+    "lang/a68s/liba68s/cleanup.c": "031ab69385052d1f707c2cbd973be7d5f695c161ad3e49f4aba798d566b94d4b",
+    "lang/a68s/liba68s/ini.c": "c56f75d6b0d4b60a1902b9258b34bb43aa29ab9f529ee2bae662c54a6c25695b"
+  },
+  "auditDevelopmentNote": "The first local auditor attempt demanded identical declared output exclusions. The two inventories have identical files, hashes and source identity, but name their own .obj output paths; this difference is now explicitly checked and preserved.",
+  "limitations": [
+    "Read-only source/diagnostic artifact audit; no compiler or target rerun.",
+    "Source identity is compared against every pinned Git entry; host file modes are preserved in the raw inventory.",
+    "Binary fingerprints not retained as bytes in this artifact remain receipt-bound until separately matched to a package.",
+    "No host architecture is inferred from runner labels or paths."
+  ]
+}
