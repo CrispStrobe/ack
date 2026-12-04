@@ -1,0 +1,137 @@
+{
+  "cowgolFixtureRevision": "5ce58e2fdeb5c579fc8ee22c49e64ffa4df7f361",
+  "ackSourceRevision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+  "hosts": {
+    "linux-x86_64": {
+      "exitCode": 0,
+      "stdout": "i32 min/-1: yes\ni32 min%-1: yes\ni32 -7/2: yes\ni32 -7%2: yes\ni32 7/-2: yes\ni32 7%-2: yes\ni32 -min: yes\ni8 min/-1: yes\ni8 min%-1: yes\ni16 min/-1: yes\ni16 min%-1: yes\n",
+      "stderr": "",
+      "files": []
+    },
+    "node": {
+      "exitCode": 0,
+      "model": "em44",
+      "stdout": "i32 min/-1: yes\ni32 min%-1: yes\ni32 -7/2: yes\ni32 -7%2: yes\ni32 7/-2: yes\ni32 7%-2: yes\ni32 -min: yes\ni8 min/-1: yes\ni8 min%-1: yes\ni16 min/-1: yes\ni16 min%-1: yes\n",
+      "stderr": "",
+      "files": [],
+      "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      },
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+        "sourceFileCount": 9869,
+        "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+      },
+      "engine": "v24.22.3"
+    },
+    "chromium": {
+      "exitCode": 0,
+      "model": "em44",
+      "stdout": "i32 min/-1: yes\ni32 min%-1: yes\ni32 -7/2: yes\ni32 -7%2: yes\ni32 7/-2: yes\ni32 7%-2: yes\ni32 -min: yes\ni8 min/-1: yes\ni8 min%-1: yes\ni16 min/-1: yes\ni16 min%-1: yes\n",
+      "stderr": "",
+      "files": [],
+      "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      },
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+        "sourceFileCount": 9869,
+        "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+      },
+      "engine": "151.0.7922.34"
+    },
+    "firefox": {
+      "exitCode": 0,
+      "model": "em44",
+      "stdout": "i32 min/-1: yes\ni32 min%-1: yes\ni32 -7/2: yes\ni32 -7%2: yes\ni32 7/-2: yes\ni32 7%-2: yes\ni32 -min: yes\ni8 min/-1: yes\ni8 min%-1: yes\ni16 min/-1: yes\ni16 min%-1: yes\n",
+      "stderr": "",
+      "files": [],
+      "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      },
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+        "sourceFileCount": 9869,
+        "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+      },
+      "engine": "153.0"
+    },
+    "webkit": {
+      "exitCode": 0,
+      "model": "em44",
+      "stdout": "i32 min/-1: yes\ni32 min%-1: yes\ni32 -7/2: yes\ni32 -7%2: yes\ni32 7/-2: yes\ni32 7%-2: yes\ni32 -min: yes\ni8 min/-1: yes\ni8 min%-1: yes\ni16 min/-1: yes\ni16 min%-1: yes\n",
+      "stderr": "",
+      "files": [],
+      "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      },
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+        "sourceFileCount": 9869,
+        "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+      },
+      "engine": "26.5"
+    }
+  },
+  "archives": {
+    "cowgol": "246c191388a895826580f00549da50f4b551021d26ff756e2996034842114e76",
+    "compiler": "b8bb68524b9e05a4c9b25ab968acb0ace44bbbc58cd49383f7df260305d3bdf7",
+    "native_runner": "3d16734433f0489094d859e6466192d1c37e32c3ba0124d69686fc51580e4440",
+    "wasm_runner": "82d939cc1f4f5a78098ca410d216da3d3efaf8a382ed8161058587a97baa39b0"
+  },
+  "cowgolCompilerSource": "a5d3f6013aa7fe2cfa1761563de622dad2ce7fa1",
+  "compilerStages": {
+    "tools": [
+      "/ack/lib/ack/em_encode",
+      "/ack/lib/ack/em_ass"
+    ],
+    "includes": [
+      "/work/",
+      "/cowgol/rt/",
+      "/cowgol/rt/em/"
+    ]
+  },
+  "files": {
+    "edges.test.cow": {
+      "bytes": 1515,
+      "sha256": "7302cee88702493e0d6863f45f72c9ce7c5befd381d16b9adeb5453dafc32b71"
+    },
+    "tests/_framework.coh": {
+      "bytes": 79,
+      "sha256": "93fb57a6a0f060682fc656be1c66249c96c8ddc2dc7ed779b886481aebd05e6a"
+    },
+    "edges.good": {
+      "bytes": 164,
+      "sha256": "2e173fd709a1c0978d5490db08d089c5b36ba50f51f84f93480a6359aefc5b2e"
+    },
+    "edges.e": {
+      "bytes": 5060,
+      "sha256": "bf89ed0b8dc727af7e3fd86ff71ce5001d24c3cb54d1f9c6198506552894d02c"
+    },
+    "edges.em44.out": {
+      "bytes": 1955,
+      "sha256": "820d133d5c57880ca29a788d7feebf9b1e04cc5ca5981b60d0835f6dc6e67754"
+    }
+  },
+  "status": "passed"
+}
