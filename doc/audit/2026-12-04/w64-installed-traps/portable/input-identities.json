@@ -1,0 +1,40 @@
+{
+  "runtime": {
+    "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+      "sourceFileCount": 9869,
+      "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+    },
+    "runner": {
+      "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+      "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+    }
+  },
+  "runnerArchiveSha256": "82d939cc1f4f5a78098ca410d216da3d3efaf8a382ed8161058587a97baa39b0",
+  "nativeFixtureReportSha256": "adc44c3304aa66b87eca4c9ec28be3b851f95e0e8c8806fd9c0b60cb77bd25c1",
+  "fixtureSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "555fd34a9be0fdfabb373fbdbb725905c95b3c77",
+    "sha256": "3a655eaccce83282141216e99fc5921ae836d1cb0b6918a8f9ba2c6f08573adc"
+  },
+  "retainedArtifactProducerToFixtureSourceDiff": [
+    "tests/wide-integers/em64-unsigned.py"
+  ],
+  "publicHarnessSha256": "54529394601e2d4055863ae35e009507d3c457a73acb753d0ef13026ff688259",
+  "publicBrowserDriverSha256": "292a1dd212c7dfc4c2fbe02c1a9d21c4c6722d98aefc27afab7df15da6752b44",
+  "caseFileSha256": "cf2b597cc32a7329ab01d870b3721b58228a3d46e5979abd9d9f2b1d680b119b",
+  "fixtureCount": 171,
+  "sdkInterpreterToolSha256": "4b6e3f741fabf26dcfed010af1e71a761f0eae748edc900128c846908ce41bea"
+}

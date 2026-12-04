@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "host": {
+    "name": "node",
+    "version": "24.22.3"
+  },
+  "package": {
+    "manifestSha256": "806563fcfa8359696d5a7d37d444d7a330401b23d11c4f52add8d16530dbed60",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+      "sourceFileCount": 9869,
+      "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+    },
+    "runner": {
+      "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+      "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+    }
+  },
+  "controls": [
+    {
+      "model": "em22",
+      "operation": "dvu",
+      "actualFixture": "em22-dvu-zero-handled-plain",
+      "actualImageSha256": "d0903a4a3e40292d039db451f364df0e4062f7d44fd68d99efd844d2106772b9",
+      "expectedByImage": 0,
+      "observedExit": 0,
+      "incorrectExpectation": 42,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em22",
+      "operation": "dvu",
+      "actualFixture": "em22-dvu-zero-handled-wrong-trap",
+      "actualImageSha256": "e79d2286168202cec1b9eff5e001dd528b45bd3646a43b2d5d6b22900e6727e2",
+      "expectedByImage": 42,
+      "observedExit": 42,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em22",
+      "operation": "dvu",
+      "actualFixture": "em22-dvu-zero-handled-wrong-stack",
+      "actualImageSha256": "336400f30d0321ef254858d9ca1fc9916201bb1e48574aa4738aa5aa6bdb8e1e",
+      "expectedByImage": 41,
+      "observedExit": 41,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em22",
+      "operation": "rmu",
+      "actualFixture": "em22-rmu-zero-handled-plain",
+      "actualImageSha256": "410389eaf13c8d6b6b4ecf94e608f75c1ad8efc5187e8c3fb16e0c1fe649199f",
+      "expectedByImage": 0,
+      "observedExit": 0,
+      "incorrectExpectation": 42,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-rmu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em22",
+      "operation": "rmu",
+      "actualFixture": "em22-rmu-zero-handled-wrong-trap",
+      "actualImageSha256": "66cbc681501a0347fc4a06940385805dc68dd9c2ce348d43c37c6ee1750dd001",
+      "expectedByImage": 42,
+      "observedExit": 42,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-rmu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em22",
+      "operation": "rmu",
+      "actualFixture": "em22-rmu-zero-handled-wrong-stack",
+      "actualImageSha256": "1a66b1203504c73cc86b1902cebafd0227f36d4e0dc330b478737f2abb833046",
+      "expectedByImage": 41,
+      "observedExit": 41,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em22-rmu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "dvu",
+      "actualFixture": "em44-dvu-zero-handled-plain",
+      "actualImageSha256": "09412641385a4e47f1fb27f46e9178766c0b48555fcb2a238128f23d2527c23a",
+      "expectedByImage": 0,
+      "observedExit": 0,
+      "incorrectExpectation": 42,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "dvu",
+      "actualFixture": "em44-dvu-zero-handled-wrong-trap",
+      "actualImageSha256": "ed8300d83f8ac5db60dad0d7420755bbf5b374886bacfd52a88e6ea0bca6815c",
+      "expectedByImage": 42,
+      "observedExit": 42,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "dvu",
+      "actualFixture": "em44-dvu-zero-handled-wrong-stack",
+      "actualImageSha256": "aa8f5fd00fccc3525b7c493366efa2aa719f0a2bda5d0ec59208d7973b1e63f4",
+      "expectedByImage": 41,
+      "observedExit": 41,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-dvu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "rmu",
+      "actualFixture": "em44-rmu-zero-handled-plain",
+      "actualImageSha256": "a7b48f49eb1c32881816e895b0f61f9d698a81d5670463741e920ae45218f384",
+      "expectedByImage": 0,
+      "observedExit": 0,
+      "incorrectExpectation": 42,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-rmu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "rmu",
+      "actualFixture": "em44-rmu-zero-handled-wrong-trap",
+      "actualImageSha256": "e049343d79186528f4500d58059732dbe234038c44a4c90d9b1b8804b0b54418",
+      "expectedByImage": 42,
+      "observedExit": 42,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-rmu-zero-handled-plain: wrong exit status"
+    },
+    {
+      "model": "em44",
+      "operation": "rmu",
+      "actualFixture": "em44-rmu-zero-handled-wrong-stack",
+      "actualImageSha256": "085efd01d123163db60f1535997fd9db1ad0c6ed978d589598c3fb8a7efa58fe",
+      "expectedByImage": 41,
+      "observedExit": 41,
+      "incorrectExpectation": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "files": [],
+      "outcome": "rejected-as-expected",
+      "message": "em44-rmu-zero-handled-plain: wrong exit status"
+    }
+  ],
+  "status": "passed"
+}

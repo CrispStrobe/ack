@@ -1,0 +1,98 @@
+{
+  "status": "passed",
+  "scope": "Retained standalone full interpreter, compiled independently of the new fixtures. Dedicated worker on each browser. Public EM24 refusal verified before worker execution.",
+  "engines": {
+    "node": {
+      "engine": {
+        "name": "node",
+        "version": "24.22.3"
+      },
+      "fullSuite": {
+        "executedCases": 114,
+        "refusedEm24Cases": 57,
+        "controls": 4
+      },
+      "installedHandler": {
+        "executed": 12,
+        "refused": 6
+      },
+      "installedHandlerNegativePrograms": {
+        "executed": 8,
+        "refused": 4
+      }
+    },
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "fullSuite": {
+        "executedCases": 114,
+        "refusedEm24Cases": 57,
+        "controls": 4
+      },
+      "installedHandler": {
+        "executed": 12,
+        "refused": 6
+      },
+      "installedHandlerNegativePrograms": {
+        "executed": 8,
+        "refused": 4
+      },
+      "dedicatedWorkers": 118,
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "mainThreadTimerTicks": 1227
+    },
+    "firefox": {
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "fullSuite": {
+        "executedCases": 114,
+        "refusedEm24Cases": 57,
+        "controls": 4
+      },
+      "installedHandler": {
+        "executed": 12,
+        "refused": 6
+      },
+      "installedHandlerNegativePrograms": {
+        "executed": 8,
+        "refused": 4
+      },
+      "dedicatedWorkers": 118,
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "mainThreadTimerTicks": 1223
+    },
+    "webkit": {
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "fullSuite": {
+        "executedCases": 114,
+        "refusedEm24Cases": 57,
+        "controls": 4
+      },
+      "installedHandler": {
+        "executed": 12,
+        "refused": 6
+      },
+      "installedHandlerNegativePrograms": {
+        "executed": 8,
+        "refused": 4
+      },
+      "dedicatedWorkers": 118,
+      "externalRequests": 0,
+      "pageErrors": 0,
+      "mainThreadTimerTicks": 1076
+    }
+  },
+  "additionalNodeWrongExpectationsRejected": 12
+}
