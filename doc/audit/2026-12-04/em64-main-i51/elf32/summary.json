@@ -1,0 +1,185 @@
+{
+  "builds": {
+    "current": {
+      "buildLogSha256": "0feed551827a274847e374c4c02259a921bc732c478be41c6e4395c9a35f54e5",
+      "revision": "9875446c9900bb010847977123702416010013b7",
+      "staticI386Elf32Tools": {
+        "em_ass": "36ff78e6b413905f0c482dcd32f2e20d75e22831b8419e475da8cc6b1a05df36",
+        "em_decode": "698bb23b3eb7adf8f7f71810b0ccfff3cbd112780a4a5ae62a2c9f216446f801",
+        "em_encode": "e217f29b43d8758b3fa38235c8a425471c24210b9eb4471841ab79d1427c378e",
+        "em_int": "5594bfead36cecf701e12de1ef2a4907e2bd49e2e58c2b5086a897d39382bced",
+        "em_opt": "05f83e09b1d208c0b2879594088018704ae08451f517802faad6c00294d2c39a",
+        "em_opt2": "8236a3343c16768320029384fe28f6515a12a43deabf697d26e3508d2a9c95b0"
+      },
+      "tree": "9a9517e9b980dd8a467ebccfed7cce0c073d01ee"
+    },
+    "prearithmetic": {
+      "buildLogSha256": "c4abf7d014f5b062373af4712776b7907f757adb15cad33cf37d83d167be4fc3",
+      "revision": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+      "staticI386Elf32Tools": {
+        "em_ass": "279522878ce46bbdd3da785089602f0f472a89407f03d061cf9aaf736cf732c0",
+        "em_decode": "c9ecb36fc3c85497cd95d4c79ef7fbb61bb8ee4ac32bc1e05811498aca83abc1",
+        "em_encode": "23f43d4cf928c654ecbab930d9191acf8c8b0035548a8ce5523d8da8ae807cb0",
+        "em_int": "d120bc8e81fbccbb73ce81c677c1dbeeab6f017c77339a78dffdc0b73adf63fb",
+        "em_opt": "2a13e93dd1324fb98c874b60cd7fce16b19012d0d103ea83c61619a39f32e677",
+        "em_opt2": "07ac16161fc305579b55f25b831448b8611a7aee985b7ffae195264b217d590a"
+      },
+      "tree": "d0766408d10ca0b7bc69152862f90a0021b9b1c1"
+    },
+    "prevalues": {
+      "buildLogSha256": "ce1087bb3bd6656272acebc1eefa134fe1d770d7b0434a7d5c356b45ff202631",
+      "revision": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+      "staticI386Elf32Tools": {
+        "em_ass": "ba464fd76428bd77fd9e87c6b59933d3c9eda1a2c97371901629f9e25626c7d9",
+        "em_decode": "860000114f9373dfc93d7a5013bc133b47faa456fc13102b4f75517325fad72e",
+        "em_encode": "acc5968b3248ebd279d733e186d8d095a118f740ad77dc91d4584cc17f5f4907",
+        "em_int": "09a67cc3b365945b6768a4ca80a82fdc8e666da49a217d59bdb6c00414a95cba",
+        "em_opt": "7ab11a72db2caf5de134b5ba56dcf1a5ebf9de5c819b97d72b91ac7b021d8001",
+        "em_opt2": "f9c1e690637855e9a424cb17a2df34fdd78d36894af6ecfb0d6697fd15eb615a"
+      },
+      "tree": "c332a7ed75d4a6c096c48e6dff6be16c569f7bac"
+    }
+  },
+  "debianPackages": {
+    "bison": {
+      "sha256": "ce6eb1f7aad18850e32d223a68f54bcbe756d74f138c8ec5460ad9d220f4d335",
+      "version": "2:3.8.2+dfsg-1+b2"
+    },
+    "flex": {
+      "sha256": "75f963765232c356d0a2fb70e780dfa9de2425aca036ec60eefb7fc98a2c905b",
+      "version": "2.6.4-8.2+b4"
+    },
+    "lib32gcc-14-dev": {
+      "sha256": "d43f9b0990676e3ef534267fe018285daa2127d1ffa05a344886af6777950d2f",
+      "version": "14.2.0-19"
+    },
+    "lib32gcc-s1": {
+      "sha256": "aa7674a786d58a1efaacb3ce377c06a2d3153c1fa7360b08375c7dd67c90c3fe",
+      "version": "14.2.0-19"
+    },
+    "libc6-dev-i386": {
+      "sha256": "9de820867ade87558bd7c42affd1f46a795f19d18843355219e79c1b4037bf11",
+      "version": "2.41-12+deb13u5"
+    },
+    "libc6-i386": {
+      "sha256": "1e59f89ce33149849ffffc53c38ca54ffa7a15e48cd0394eb3f4ba02fe553ca4",
+      "version": "2.41-12+deb13u5"
+    },
+    "libconfig-dev": {
+      "sha256": "1c488427fc9c7427ff1cc9ae91d119c60fa3418793cefd562f650d5274d3123b",
+      "version": "1.7.3-2"
+    },
+    "libconfig11": {
+      "sha256": "0609351b0069ef47f9ade42625a760f8889aeb55bd7107339f61a4abf9a4068e",
+      "version": "1.7.3-2"
+    },
+    "lua5.3": {
+      "sha256": "2a94ff7c50d4c7ea0202879db2f0d5780b57688f245406ce275b6a6a265c77a0",
+      "version": "5.3.6-2+b4"
+    },
+    "m4": {
+      "sha256": "221b3e224708c1da2a1a88b6824380593579b2254ae7d914afa14cbd5d343334",
+      "version": "1.4.19-8"
+    },
+    "ninja-build": {
+      "sha256": "bc172ce9270bd6fcd6d5335a83ff9d3c7ba0d13ec624cfdfa1b5aa06901dc453",
+      "version": "1.12.1-1"
+    },
+    "qemu-user": {
+      "sha256": "ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336",
+      "version": "1:10.0.13+ds-0+deb13u1"
+    }
+  },
+  "host": {
+    "abiProbeOutput": "long=4 ptr=4",
+    "cc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "pointerBits": 32,
+    "qemuFor": "static Intel i386 ELF executables, launched via binfmt_misc in an isolated user/mount namespace",
+    "qemuSha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443",
+    "qemuVersion": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "setup": "No ACK source or harness edits. All build products are in private .obj directories. Build with repository make/ninja and CC/HOSTCC set to cc32; the wrapper uses GCC -m32 with isolated Debian multilib headers/startup objects/static libraries. Compiler action support programs retain their native host bitness. Full script, ABI tool, package identities, build command and output, and exact test output are in archive.",
+    "wordBits": 32
+  },
+  "scope": "Exact candidate and predecessor ELF32 builds; native ACK executables run with qemu-i386 user-mode on an x86_64 kernel. This local check covers the focused full-EM integer gate. It is independent of GitHub Actions and does not qualify the entire SDK, Wasm or other hosts.",
+  "status": "passed",
+  "suites": {
+    "parser": {
+      "cases": 343,
+      "hostLongBits": 32,
+      "reportSha256": "24ca2fd25b3759f53990770b1d3bf786fbaa51c70b1522da036ddd491b9d50f5",
+      "widthMatched": true
+    },
+    "unsigned": {
+      "checks": 223,
+      "commandCount": 627,
+      "exactPredecessor": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+        "sha256": "8ca498e6455d2e3d1876d5a319ccac40a85508c0f53d5577d04fa310903c3a3a"
+      },
+      "publishedRuntimeImages": {
+        "em22": 47,
+        "em24": 47,
+        "em44": 47
+      },
+      "reportSha256": "60845f986db41bf45d85b1e65e243c2d90426a9f86a5249774ac96661c6497e4",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "9875446c9900bb010847977123702416010013b7",
+        "sha256": "f4707bc359319ebc117a73053e54018b6932a500cc466389953ee90bbea776d3"
+      }
+    },
+    "values": {
+      "checks": 76,
+      "commandCount": 192,
+      "exactPredecessor": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+        "sha256": "12f9b1cccab28f5148d546103b313ea7ed1c61c8f68c7ed4641f4de6fdf4cbd4"
+      },
+      "publishedRuntimeImages": {
+        "em22": 12,
+        "em24": 12,
+        "em44": 12
+      },
+      "reportSha256": "3c03a1030adb4118ec81e0a6762659d64295e0abf85984bf80ada9157b4cc166",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "9875446c9900bb010847977123702416010013b7",
+        "sha256": "f4707bc359319ebc117a73053e54018b6932a500cc466389953ee90bbea776d3"
+      }
+    }
+  }
+}
