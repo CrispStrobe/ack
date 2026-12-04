@@ -1,0 +1,341 @@
+{
+  "engines": {
+    "chromium": {
+      "error": "BrowserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/dev/shm/playwright_chromiumdev_profile-aYW9NO --remote-debugging-pipe --no-startup-window\n<launched> pid=49\n[pid=49][err] /usr/bin/chromium: 9: [: 4608839680: unexpected operator\n[pid=49][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\nCall log:\n  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/dev/shm/playwright_chromiumdev_profile-aYW9NO --remote-debugging-pipe --no-startup-window\n  - <launched> pid=49\n  - [pid=49][err] /usr/bin/chromium: 9: [: 4608839680: unexpected operator\n  - [pid=49][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\n  - [pid=49] <gracefully close start>\n  - [pid=49] <kill>\n  - [pid=49] <will force kill>\n  - [pid=49] exception while trying to kill process: Error: kill ESRCH\n  - [pid=49] <process did exit: exitCode=127, signal=null>\n  - [pid=49] starting temporary directories cleanup\n  - [pid=49] finished temporary directories cleanup\n  - [pid=49] <gracefully close end>\n"
+    },
+    "firefox": {
+      "checks": [
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 10,
+          "file": "straight",
+          "limit": 10,
+          "nextPC": 35
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 50,
+          "file": "straight",
+          "limit": 50,
+          "nextPC": 175
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 100,
+          "file": "straight",
+          "limit": 100,
+          "nextPC": 350
+        },
+        {
+          "exitCode": 7,
+          "file": "straight",
+          "limit": 103,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "resume-trap",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "resume-trap",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "resume-trap",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "resume-trap",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "resume-trap",
+          "limit": 9,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "trap22",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "trap22",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "trap22",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "trap22",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "trap22",
+          "limit": 9,
+          "model": "em22"
+        },
+        {
+          "exitCode": 152,
+          "file": "status152",
+          "limit": 3,
+          "model": "em44"
+        }
+      ],
+      "version": "153.0"
+    },
+    "node": {
+      "checks": [
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 10,
+          "file": "straight",
+          "limit": 10,
+          "nextPC": 35
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 50,
+          "file": "straight",
+          "limit": 50,
+          "nextPC": 175
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 100,
+          "file": "straight",
+          "limit": 100,
+          "nextPC": 350
+        },
+        {
+          "exitCode": 7,
+          "file": "straight",
+          "limit": 103,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "resume-trap",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "resume-trap",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "resume-trap",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "resume-trap",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "resume-trap",
+          "limit": 9,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "trap22",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "trap22",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "trap22",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "trap22",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "trap22",
+          "limit": 9,
+          "model": "em22"
+        },
+        {
+          "exitCode": 152,
+          "file": "status152",
+          "limit": 3,
+          "model": "em44"
+        }
+      ],
+      "version": "v24.22.3"
+    },
+    "webkit": {
+      "checks": [
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 10,
+          "file": "straight",
+          "limit": 10,
+          "nextPC": 35
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 50,
+          "file": "straight",
+          "limit": 50,
+          "nextPC": 175
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 100,
+          "file": "straight",
+          "limit": 100,
+          "nextPC": 350
+        },
+        {
+          "exitCode": 7,
+          "file": "straight",
+          "limit": 103,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "resume-trap",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "resume-trap",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "resume-trap",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "resume-trap",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "resume-trap",
+          "limit": 9,
+          "model": "em44"
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 4,
+          "file": "trap22",
+          "limit": 4,
+          "nextPC": 8
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 5,
+          "file": "trap22",
+          "limit": 5,
+          "nextPC": 14
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 6,
+          "file": "trap22",
+          "limit": 6,
+          "nextPC": 10
+        },
+        {
+          "code": "INSTRUCTION_LIMIT",
+          "executed": 8,
+          "file": "trap22",
+          "limit": 8,
+          "nextPC": 12
+        },
+        {
+          "exitCode": 7,
+          "file": "trap22",
+          "limit": 9,
+          "model": "em22"
+        },
+        {
+          "exitCode": 152,
+          "file": "status152",
+          "limit": 3,
+          "model": "em44"
+        }
+      ],
+      "version": "26.5"
+    }
+  },
+  "files": {
+    "check.mjs": "ee1b4017c5a8719713c96bbb9e15dc02d0b9a3982626a8123673ea87b125551d",
+    "cpm-runtime.mjs": "e755964cdc3d96b6366fb2c8631ed8d923ca0644499ff0a0d7379f3e24feee93",
+    "cpm.mjs": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91",
+    "em-runtime.mjs": "7e023990560a020ce60b0b4c7192b26d412372f42447ed5d3df187bf08f367e2",
+    "em-worker.mjs": "dd2d17e710e29fb8992bb19373f9f293ab7904ff9c84031f823c42c6f55c9396",
+    "em.mjs": "8ca8f2e35a1eae0ceb78f87354ff5c674095eb3bedee75a41d43b6396955f2fa",
+    "manifest.json": "a6c985996d4474f3a88ad1703d1246a2586ef0012cae48dc3105a609df7e2a82",
+    "resume-trap.out": "0a62bbaa016e0f746e1742a4964b20b2d801d0c65039f27cb89b041d3dea59cb",
+    "stage-em-int.mjs": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+    "stage-em-int.wasm": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab",
+    "status152.out": "00bdc5336747e0fc46feb57e9f5519700ae804738201277015443f45e25e3917",
+    "straight.out": "30fb882078756d1ead6668258faf1a179afa1295206b706f8e8c490838552bd6",
+    "trap22.out": "50087fe1b0068a7c877823be659c784c1071a41e4d1917445df2d568bd4a65cd"
+  },
+  "source": "441c375483cfc5a710c49d9d15f5b8d8ea3dfbe9"
+}

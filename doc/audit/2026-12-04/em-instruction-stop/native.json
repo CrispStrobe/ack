@@ -1,0 +1,662 @@
+{
+ "schemaVersion": 1,
+ "cases": [
+  {
+   "name": "refuse '-n'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-nabc'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n-1'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n+5'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n 5'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n12x'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n0x10'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n18446744073709551616'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "refuse '-n9999999999999999999999999999999999999999'",
+   "pass": true,
+   "detail": "status 1"
+  },
+  {
+   "name": "endless loop stops at the budget",
+   "pass": true,
+   "detail": "status -24 stderr b'instruction limit of 100000 exceeded (100000 executed, next EM PC 19)\\n'"
+  },
+  {
+   "name": "budget message in int.mess",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no core file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "output before the limit is kept",
+   "pass": true,
+   "detail": "status -24 stdout b'before\\n\\n'"
+  },
+  {
+   "name": "baseline",
+   "pass": true,
+   "detail": "status 42"
+  },
+  {
+   "name": "unchanged with -n0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "unchanged with -n1000000000000",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "unchanged with -n18446744073709551615",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "next PC after 10 instructions",
+   "pass": true,
+   "detail": "expected 35, got 35"
+  },
+  {
+   "name": "next PC after 50 instructions",
+   "pass": true,
+   "detail": "expected 175, got 175"
+  },
+  {
+   "name": "next PC after 100 instructions",
+   "pass": true,
+   "detail": "expected 350, got 350"
+  },
+  {
+   "name": "straight-line budget equals disassembled count",
+   "pass": true,
+   "detail": "listed 103 measured 103"
+  },
+  {
+   "name": "straight-line count - 1 stops",
+   "pass": true,
+   "detail": "status -24"
+  },
+  {
+   "name": "trap and return consume one instruction each",
+   "pass": true,
+   "detail": "next PCs 8, 14, 10"
+  },
+  {
+   "name": "exact count 816 passes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "count + 1 passes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "count - 1 stops at the limit",
+   "pass": true,
+   "detail": "status -24"
+  },
+  {
+   "name": "count is plausible",
+   "pass": true,
+   "detail": "816"
+  }
+ ],
+ "runs": [
+  {
+   "options": [
+    "-n"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n\n"
+  },
+  {
+   "options": [
+    "-nabc"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -nabc\n"
+  },
+  {
+   "options": [
+    "-n-1"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n-1\n"
+  },
+  {
+   "options": [
+    "-n+5"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n+5\n"
+  },
+  {
+   "options": [
+    "-n 5"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n 5\n"
+  },
+  {
+   "options": [
+    "-n12x"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n12x\n"
+  },
+  {
+   "options": [
+    "-n0x10"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n0x10\n"
+  },
+  {
+   "options": [
+    "-n18446744073709551616"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n18446744073709551616\n"
+  },
+  {
+   "options": [
+    "-n9999999999999999999999999999999999999999"
+   ],
+   "image": "program.out",
+   "status": 1,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: bad instruction limit: -n9999999999999999999999999999999999999999\n"
+  },
+  {
+   "options": [
+    "-n100000"
+   ],
+   "image": "loop.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 100000 exceeded (100000 executed, next EM PC 19)\n"
+  },
+  {
+   "options": [
+    "-n5000"
+   ],
+   "image": "write-loop.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 5000 exceeded (5000 executed, next EM PC 25)\n"
+  },
+  {
+   "options": [],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n0"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n1000000000000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n18446744073709551615"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n10"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 10 exceeded (10 executed, next EM PC 35)\n"
+  },
+  {
+   "options": [
+    "-n50"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 50 exceeded (50 executed, next EM PC 175)\n"
+  },
+  {
+   "options": [
+    "-n100"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 100 exceeded (100 executed, next EM PC 350)\n"
+  },
+  {
+   "options": [
+    "-n10000"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n5000"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n2500"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n1250"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n625"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n313"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n157"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n79"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 79 exceeded (79 executed, next EM PC 279)\n"
+  },
+  {
+   "options": [
+    "-n118"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n99"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 99 exceeded (99 executed, next EM PC 349)\n"
+  },
+  {
+   "options": [
+    "-n109"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n104"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n102"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 102 exceeded (102 executed, next EM PC 352)\n"
+  },
+  {
+   "options": [
+    "-n103"
+   ],
+   "image": "straight.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n102"
+   ],
+   "image": "straight.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 102 exceeded (102 executed, next EM PC 352)\n"
+  },
+  {
+   "options": [
+    "-n4"
+   ],
+   "image": "resume-trap.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 4 exceeded (4 executed, next EM PC 8)\n"
+  },
+  {
+   "options": [
+    "-n5"
+   ],
+   "image": "resume-trap.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 5 exceeded (5 executed, next EM PC 14)\n"
+  },
+  {
+   "options": [
+    "-n6"
+   ],
+   "image": "resume-trap.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 6 exceeded (6 executed, next EM PC 10)\n"
+  },
+  {
+   "options": [
+    "-n8"
+   ],
+   "image": "resume-trap.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 8 exceeded (8 executed, next EM PC 12)\n"
+  },
+  {
+   "options": [
+    "-n9"
+   ],
+   "image": "resume-trap.out",
+   "status": 7,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n10000000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n5000000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n2500000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n1250000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n625000"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n312500"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n156250"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n78125"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n39063"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n19532"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n9766"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n4883"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n2442"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n1221"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n611"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 611 exceeded (611 executed, next EM PC 247)\n"
+  },
+  {
+   "options": [
+    "-n916"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n764"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 764 exceeded (764 executed, next EM PC 70)\n"
+  },
+  {
+   "options": [
+    "-n840"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n802"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 802 exceeded (802 executed, next EM PC 269)\n"
+  },
+  {
+   "options": [
+    "-n821"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n812"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 812 exceeded (812 executed, next EM PC 305)\n"
+  },
+  {
+   "options": [
+    "-n817"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n815"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 815 exceeded (815 executed, next EM PC 310)\n"
+  },
+  {
+   "options": [
+    "-n816"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n816"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n817"
+   ],
+   "image": "program.out",
+   "status": 42,
+   "stderr": ""
+  },
+  {
+   "options": [
+    "-n815"
+   ],
+   "image": "program.out",
+   "status": -24,
+   "stderr": "/tmp/ack731-stage/lib/ack/em_int: instruction limit of 815 exceeded (815 executed, next EM PC 310)\n"
+  }
+ ],
+ "instructionCount": 816,
+ "status": "passed"
+}

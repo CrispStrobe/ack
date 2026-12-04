@@ -1,0 +1,253 @@
+{
+ "schemaVersion": 1,
+ "status": "passed",
+ "fixtureSha256": "ff1fe9f3774057c44d30a98b3d53de6f6861c5197ab8020bfc3f506577a2fb9b",
+ "nativeOracle": true,
+ "linux386Runner": true,
+ "results": [
+  {
+   "name": "capability-declared",
+   "status": "passed",
+   "targets": [
+    "em22",
+    "cpm",
+    "pc86",
+    "msdos86",
+    "em44",
+    "linux386"
+   ]
+  },
+  {
+   "name": "optional-models-and-targets",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em44-O0",
+   "status": "passed",
+   "artifactSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+   "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7"
+  },
+  {
+   "name": "readable-em44-O1",
+   "status": "passed",
+   "artifactSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+   "stdoutSha256": "0f290327b94b5e404d46d14000c946e70d9055b5621ca4627db4eb19f0286da7"
+  },
+  {
+   "name": "fresh-state-repeat",
+   "status": "passed"
+  },
+  {
+   "name": "readable-linux386-O0",
+   "status": "passed",
+   "artifactSha256": "8a73084da225988727d83f48a4e316c02e7ee1a9b2628623c3b2c02b38f307e1",
+   "nativeBytes": "equal",
+   "executed": true
+  },
+  {
+   "name": "readable-linux386-O1",
+   "status": "passed",
+   "artifactSha256": "8a73084da225988727d83f48a4e316c02e7ee1a9b2628623c3b2c02b38f307e1",
+   "nativeBytes": "equal",
+   "executed": true
+  },
+  {
+   "name": "compact-em44",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em22-em22-O0",
+   "status": "passed",
+   "artifactSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+   "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "readable-em22-em22-O1",
+   "status": "passed",
+   "artifactSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+   "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "compact-em22-em22",
+   "status": "passed",
+   "artifactSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+   "stdoutSha256": "9dd79bb0e6af0d9fada7da61be69f0e14524ae540d43010afcf82b73d1e86b59"
+  },
+  {
+   "name": "readable-em22-cpm-O0",
+   "status": "passed",
+   "artifactSha256": "897bf9e650dfd9d0306bca6e40fcd9f4558f252b48a1c3cbbae2f36571192fab",
+   "stdoutSha256": "c03550ee0ef08e636bbbb620955c52f4e487e58425100b8f0c4313259c956ce6",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "readable-em22-cpm-O1",
+   "status": "passed",
+   "artifactSha256": "897bf9e650dfd9d0306bca6e40fcd9f4558f252b48a1c3cbbae2f36571192fab",
+   "stdoutSha256": "c03550ee0ef08e636bbbb620955c52f4e487e58425100b8f0c4313259c956ce6",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "compact-em22-cpm",
+   "status": "passed",
+   "artifactSha256": "897bf9e650dfd9d0306bca6e40fcd9f4558f252b48a1c3cbbae2f36571192fab",
+   "stdoutSha256": "c03550ee0ef08e636bbbb620955c52f4e487e58425100b8f0c4313259c956ce6"
+  },
+  {
+   "name": "readable-em22-pc86-O0",
+   "status": "passed",
+   "artifactSha256": "cd7b3d474a2969cf0d4fbdced8bd76d61a2b5b457b02ba50855e24c7cd6323eb",
+   "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "readable-em22-pc86-O1",
+   "status": "passed",
+   "artifactSha256": "cd7b3d474a2969cf0d4fbdced8bd76d61a2b5b457b02ba50855e24c7cd6323eb",
+   "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "compact-em22-pc86",
+   "status": "passed",
+   "artifactSha256": "cd7b3d474a2969cf0d4fbdced8bd76d61a2b5b457b02ba50855e24c7cd6323eb",
+   "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b"
+  },
+  {
+   "name": "readable-em22-msdos86-O0",
+   "status": "passed",
+   "artifactSha256": "5276bcf37897acfabf9930a8adde7eacfa15c00af771fa6176f3ce0640d720e6",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "readable-em22-msdos86-O1",
+   "status": "passed",
+   "artifactSha256": "5276bcf37897acfabf9930a8adde7eacfa15c00af771fa6176f3ce0640d720e6",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "compact-em22-msdos86",
+   "status": "passed",
+   "artifactSha256": "5276bcf37897acfabf9930a8adde7eacfa15c00af771fa6176f3ce0640d720e6",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-em44-O0",
+   "status": "passed",
+   "artifactSha256": "055936230af9b6bf8dd9336957790fedbd9bee88bff6febdf9c1184a9449495a",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-em44-O1",
+   "status": "passed",
+   "artifactSha256": "055936230af9b6bf8dd9336957790fedbd9bee88bff6febdf9c1184a9449495a",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-linux386-O0",
+   "status": "passed",
+   "artifactSha256": "8f572f7ecee8f7b72c6323b109095d1d495324921e0505a4e104f480f5403292",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-linux386-O1",
+   "status": "passed",
+   "artifactSha256": "8f572f7ecee8f7b72c6323b109095d1d495324921e0505a4e104f480f5403292",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-em22-O0",
+   "status": "passed",
+   "artifactSha256": "79f27fa349d7abd7a58cc601018acd761d2565ec6542f8c2866325d255db2603",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-em22-O1",
+   "status": "passed",
+   "artifactSha256": "79f27fa349d7abd7a58cc601018acd761d2565ec6542f8c2866325d255db2603",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-cpm-O0",
+   "status": "passed",
+   "artifactSha256": "a515c4b30ffa15527f42000643318c9fcd2aa168d7d5803e871e10e8b1ab2586",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-cpm-O1",
+   "status": "passed",
+   "artifactSha256": "a515c4b30ffa15527f42000643318c9fcd2aa168d7d5803e871e10e8b1ab2586",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-pc86-O0",
+   "status": "passed",
+   "artifactSha256": "9e9d0f66acb602cefa84d9e135ba604c75a43ccbd9c088a5f0667458bf7c8a1a",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-pc86-O1",
+   "status": "passed",
+   "artifactSha256": "9e9d0f66acb602cefa84d9e135ba604c75a43ccbd9c088a5f0667458bf7c8a1a",
+   "executed": true,
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-msdos86-O0",
+   "status": "passed",
+   "artifactSha256": "f428135eb2c14e05f3ae61c6f7c244a330292369bae3fd702c10c5300c1ff4cf",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "mixed-c-msdos86-O1",
+   "status": "passed",
+   "artifactSha256": "f428135eb2c14e05f3ae61c6f7c244a330292369bae3fd702c10c5300c1ff4cf",
+   "nativeBytes": "equal"
+  },
+  {
+   "name": "missing-runtime-refused",
+   "status": "passed"
+  },
+  {
+   "name": "ack-diagnostic-surfaces",
+   "status": "passed"
+  },
+  {
+   "name": "timeout-then-recovery",
+   "status": "passed"
+  },
+  {
+   "name": "instruction-limit-then-recovery",
+   "status": "passed"
+  },
+  {
+   "name": "instruction-limit-boundary",
+   "status": "passed",
+   "instructionCount": 801,
+   "nextPCBeforeExit": 297
+  },
+  {
+   "name": "cancellation",
+   "status": "passed"
+  },
+  {
+   "name": "output-limit",
+   "status": "passed"
+  },
+  {
+   "name": "busy-and-disposed",
+   "status": "passed"
+  }
+ ]
+}
