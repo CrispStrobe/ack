@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "requestedHosts": [
+    "node",
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "engines": {
+    "node": {
+      "runs": [
+        {
+          "id": "em22",
+          "model": "em22",
+          "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+          "exitCode": 42,
+          "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "host-io",
+          "model": "em44",
+          "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e",
+          "exitCode": 0,
+          "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+          "stderr": "",
+          "files": [
+            "host.bin"
+          ],
+          "filesHex": {
+            "host.bin": "4100420a"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [
+            "sentinel.bin"
+          ],
+          "filesHex": {
+            "sentinel.bin": "007f80ff"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        }
+      ],
+      "controls": [
+        {
+          "name": "truncated-header",
+          "code": "INVALID_REQUEST"
+        },
+        {
+          "name": "unsupported-version",
+          "code": "UNSUPPORTED_IMAGE_VERSION"
+        },
+        {
+          "name": "unsupported-em24",
+          "code": "UNSUPPORTED_OPTION"
+        },
+        {
+          "name": "instruction-limit",
+          "code": "INSTRUCTION_LIMIT",
+          "exitCode": 152,
+          "instructionsExecuted": 1,
+          "nextPC": 3,
+          "stderr": "em_int: instruction limit of 1 exceeded (1 executed, next EM PC 3)\n"
+        }
+      ],
+      "version": "24.22.3"
+    },
+    "chromium": {
+      "runs": [
+        {
+          "id": "em22",
+          "model": "em22",
+          "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+          "exitCode": 42,
+          "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "host-io",
+          "model": "em44",
+          "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e",
+          "exitCode": 0,
+          "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+          "stderr": "",
+          "files": [
+            "host.bin"
+          ],
+          "filesHex": {
+            "host.bin": "4100420a"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [
+            "sentinel.bin"
+          ],
+          "filesHex": {
+            "sentinel.bin": "007f80ff"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        }
+      ],
+      "controls": [
+        {
+          "name": "truncated-header",
+          "code": "INVALID_REQUEST"
+        },
+        {
+          "name": "unsupported-version",
+          "code": "UNSUPPORTED_IMAGE_VERSION"
+        },
+        {
+          "name": "unsupported-em24",
+          "code": "UNSUPPORTED_OPTION"
+        },
+        {
+          "name": "instruction-limit",
+          "code": "INSTRUCTION_LIMIT",
+          "exitCode": 152,
+          "instructionsExecuted": 1,
+          "nextPC": 3,
+          "stderr": "em_int: instruction limit of 1 exceeded (1 executed, next EM PC 3)\n"
+        }
+      ],
+      "version": "151.0.7922.34",
+      "dedicatedWorkers": 6,
+      "externalRequests": []
+    },
+    "firefox": {
+      "runs": [
+        {
+          "id": "em22",
+          "model": "em22",
+          "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+          "exitCode": 42,
+          "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "host-io",
+          "model": "em44",
+          "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e",
+          "exitCode": 0,
+          "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+          "stderr": "",
+          "files": [
+            "host.bin"
+          ],
+          "filesHex": {
+            "host.bin": "4100420a"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [
+            "sentinel.bin"
+          ],
+          "filesHex": {
+            "sentinel.bin": "007f80ff"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        }
+      ],
+      "controls": [
+        {
+          "name": "truncated-header",
+          "code": "INVALID_REQUEST"
+        },
+        {
+          "name": "unsupported-version",
+          "code": "UNSUPPORTED_IMAGE_VERSION"
+        },
+        {
+          "name": "unsupported-em24",
+          "code": "UNSUPPORTED_OPTION"
+        },
+        {
+          "name": "instruction-limit",
+          "code": "INSTRUCTION_LIMIT",
+          "exitCode": 152,
+          "instructionsExecuted": 1,
+          "nextPC": 3,
+          "stderr": "em_int: instruction limit of 1 exceeded (1 executed, next EM PC 3)\n"
+        }
+      ],
+      "version": "153.0",
+      "dedicatedWorkers": 6,
+      "externalRequests": []
+    },
+    "webkit": {
+      "runs": [
+        {
+          "id": "em22",
+          "model": "em22",
+          "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+          "exitCode": 42,
+          "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        },
+        {
+          "id": "host-io",
+          "model": "em44",
+          "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e",
+          "exitCode": 0,
+          "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+          "stderr": "",
+          "files": [
+            "host.bin"
+          ],
+          "filesHex": {
+            "host.bin": "4100420a"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [
+            "sentinel.bin"
+          ],
+          "filesHex": {
+            "sentinel.bin": "007f80ff"
+          }
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "stderr": "",
+          "files": [],
+          "filesHex": {}
+        }
+      ],
+      "controls": [
+        {
+          "name": "truncated-header",
+          "code": "INVALID_REQUEST"
+        },
+        {
+          "name": "unsupported-version",
+          "code": "UNSUPPORTED_IMAGE_VERSION"
+        },
+        {
+          "name": "unsupported-em24",
+          "code": "UNSUPPORTED_OPTION"
+        },
+        {
+          "name": "instruction-limit",
+          "code": "INSTRUCTION_LIMIT",
+          "exitCode": 152,
+          "instructionsExecuted": 1,
+          "nextPC": 3,
+          "stderr": "em_int: instruction limit of 1 exceeded (1 executed, next EM PC 3)\n"
+        }
+      ],
+      "version": "26.5",
+      "dedicatedWorkers": 6,
+      "externalRequests": []
+    }
+  },
+  "package": {
+    "manifestSha256": "3a3506b252c1836704ecbe3df1bf1200838a19e6e4d71724d99e62b672970964",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+      "sourceFileCount": 9781,
+      "sourceTreeSha256": "dd83de45fd05776d1c67bf88230179f48b5e7d254c3d792db04a5968f92596f2"
+    },
+    "parentArchiveSha256": "22da9d3deaa06fed96ecca4439cb4992fe6039dc32323e6e319b849be02d5ea0",
+    "parentManifestSha256": "3cff470ca675fbb9f758e6e6970fe51c5c69a4adc1e0a5bafdbe664a75258ea2",
+    "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+    "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+  },
+  "archiveSha256": "18a0834e84962d09a84b53975635e54dcfe0f03c284b0b5f81148449cd414919",
+  "cases": [
+    {
+      "id": "em22",
+      "model": "em22",
+      "args": [],
+      "exitCode": 42,
+      "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+      "filesHex": {},
+      "sourceSha256": "2901a3386ff4bc3aed3d098b4ec9aec5edc0f30ebac366738e6307161531bfb4",
+      "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5"
+    },
+    {
+      "id": "em44",
+      "model": "em44",
+      "args": [],
+      "exitCode": 42,
+      "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+      "filesHex": {},
+      "sourceSha256": "ff1fe9f3774057c44d30a98b3d53de6f6861c5197ab8020bfc3f506577a2fb9b",
+      "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843"
+    },
+    {
+      "id": "host-io",
+      "model": "em44",
+      "args": [
+        "marker",
+        "host.bin"
+      ],
+      "exitCode": 0,
+      "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+      "filesHex": {
+        "host.bin": "4100420a"
+      },
+      "sourceSha256": "98016bfaa96adaa5ff740c1f9511820021e2f4a388f86b44277373d7032a727e",
+      "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e"
+    }
+  ],
+  "native": {
+    "revision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+    "sourceTree": "88aae31000a812edcfefeb5b1515f713db47c380",
+    "archiveSha256": "0a814030341b8c2eae5043178f650302ac6c82cd29f756cb1286cdf1d1ad65a2",
+    "interpreterSha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d",
+    "runs": [
+      {
+        "id": "em22",
+        "model": "em22",
+        "imageSha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+        "exitCode": 42,
+        "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+        "stderr": "",
+        "files": [],
+        "filesHex": {}
+      },
+      {
+        "id": "em44",
+        "model": "em44",
+        "imageSha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+        "exitCode": 42,
+        "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+        "stderr": "",
+        "files": [],
+        "filesHex": {}
+      },
+      {
+        "id": "host-io",
+        "model": "em44",
+        "imageSha256": "6a7429f37f454e82badd4c611121b533d8797aaa7798529c3c1f9a0ee0203c4e",
+        "exitCode": 0,
+        "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+        "stderr": "",
+        "files": [
+          "host.bin"
+        ],
+        "filesHex": {
+          "host.bin": "4100420a"
+        }
+      }
+    ],
+    "instructionStop": {
+      "instructionsExecuted": 1,
+      "nextPC": 3,
+      "signal": "SIGXCPU"
+    }
+  }
+}
