@@ -1,0 +1,123 @@
+/* Code paths of I51-PLAN M3.22 in mach/i51/be: loops with the test
+ * moved to the bottom (continue and break, nested loops, signed and
+ * unsigned tests), words in RAM minus one or a byte in place, stores
+ * into idata variables that a later store replaces, a variable read
+ * back after its store, bytes changed in place, and volatile variables
+ * whose every access stays. Every result must be what the plain C
+ * semantics give. */
+#include "test.h"
+
+static int w;                  /* file statics: idata */
+static unsigned char b;
+static unsigned char flags;
+static volatile unsigned char vb;
+static long total;
+
+/* the test at the top, a continue jumping back to it */
+static int odd_sum(int n)
+{
+	int i, s = 0;
+	for (i = 0; i < n; i++)
+	{
+		if (!(i & 1))
+			continue;
+		s += i;
+	}
+	return s;
+}
+
+/* signed counts down past zero, a break out of the middle */
+static int down(int from, int stop)
+{
+	int k = from, steps = 0;
+	while (k > -5)
+	{
+		if (k == stop)
+			break;
+		k--;
+		steps++;
+	}
+	return steps * 100 + k;
+}
+
+/* nested loops over bytes, an unsigned test */
+static unsigned int grid(unsigned char rows, unsigned char cols)
+{
+	unsigned char r, c;
+	unsigned int cells = 0;
+	for (r = 0; r != rows; r++)
+		for (c = 0; c < cols; c++)
+			cells += r ^ c;
+	return cells;
+}
+
+/* a word in a static variant's block minus one and minus a byte */
+static unsigned int minus(unsigned int u, int n)
+{
+	unsigned int v = u, x = u;
+	int i;
+	for (i = 0; i < n; i++)
+	{
+		v--;
+		x -= 7;
+	}
+	return v - x;
+}
+
+int main(void)
+{
+	unsigned int i;
+
+	ASSERT(odd_sum(0) == 0 && odd_sum(1) == 0 && odd_sum(10) == 25);
+	ASSERT(down(3, 1) == 201 && down(3, 99) == 8 * 100 - 5 && down(-7, 0) == -7);
+	ASSERT(grid(0, 5) == 0 && grid(3, 4) == 18 && grid(16, 16) == 1920);
+	ASSERT(minus(0x0105, 1) == 6 && minus(3, 5) == 30 && minus(0, 0) == 0);
+
+	/* idata words in place */
+	w = 0x100;
+	w--;                         /* borrow from the high byte */
+	ASSERT(w == 0xff);
+	w -= 0x7f;
+	ASSERT(w == 0x80);
+	w -= 0x81;                   /* below zero */
+	ASSERT(w == -1);
+	w = 3;
+	for (i = 0; i < 300; i++)
+		w--;
+	ASSERT(w == -297);
+
+	/* stores replaced before any read, a read after a store */
+	b = 1;
+	b = 2;
+	b = b + 3;
+	ASSERT(b == 5);
+	b = 200;
+	b += 100;                    /* wraps at 8 bits */
+	ASSERT(b == 44);
+
+	/* bytes changed in place */
+	flags = 0x0f;
+	flags |= 0x80;
+	flags &= 0xfe;
+	flags ^= 0x22;
+	ASSERT(flags == 0xac);
+	flags++;
+	flags--;
+	flags--;
+	ASSERT(flags == 0xab);
+
+	/* volatile: every store and read stays */
+	vb = 1;
+	vb = 2;
+	ASSERT(vb == 2);
+	vb = vb + 1;
+	ASSERT(vb == 3);
+
+	total = 0;
+	for (i = 1; i <= 20; i++)
+		total += (long)i * i;
+	ASSERT(total == 2870L);
+
+	finished();
+	return 0;
+}
