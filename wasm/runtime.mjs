@@ -316,6 +316,10 @@ function compilationTarget(manifest, request) {
         ' EM with the ' + request.runtime + ' runtime on ' + target),
         {name: 'CompileError', code: 'UNSUPPORTED_LANGUAGE', target, language: request.language});
     }
+    if (request.entrypoints.some(path => path.endsWith('.c')) && !detail.languages.includes('c')) {
+      throw Object.assign(new Error('Compiler package does not support C modules on ' + target),
+        {name: 'CompileError', code: 'UNSUPPORTED_LANGUAGE', target, language: request.language});
+    }
   } else if (!detail.languages.includes(request.language)) {
     throw Object.assign(new Error('Compiler package does not support ' + request.language + ' on ' + target),
       {name: 'CompileError', code: 'UNSUPPORTED_LANGUAGE', target, language: request.language});
