@@ -473,9 +473,9 @@
 ! rotation leaves the value unchanged).
 .rol4:
 	lcall .shift4
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	mov a,r7
 	mov c,ACC7
 	mov a,r4
@@ -490,16 +490,15 @@
 	mov a,r7
 	rlc a
 	mov r7,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push32
 
 .ror4:
 	lcall .shift4
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	mov a,r4
 	rrc a			! bit 0 into C
 	mov a,r7
@@ -514,7 +513,6 @@
 	mov a,r4
 	rrc a
 	mov r4,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push32

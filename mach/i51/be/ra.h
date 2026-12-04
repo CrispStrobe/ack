@@ -4354,6 +4354,179 @@ static int fold_inc16(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* A variable in idata by name (a data label plus an offset) that the
+ * file never accesses as volatile: its value is what was stored last. */
+static int ram_plain(const char* x)
+{
+	return (x[0] == '_' || (x[0] == '.' && x[1] == 'D')) && strchr(x, '+')
+	    && !strpbrk(x, "!@ \t,") && !volatile_label(x);
+}
+
+/* Line l names operand x (not a longer one starting alike). */
+static int names_operand(const char* l, const char* x)
+{
+	size_t len = strlen(x);
+	const char* p;
+	for (p = strstr(l, x); p; p = strstr(p + 1, x))
+		if (!isalnum((unsigned char)p[len]) && p[len] != '_'
+		    && (p == l || (!isalnum((unsigned char)p[-1]) && p[-1] != '_' && p[-1] != '.')))
+			return 1;
+	return 0;
+}
+
+/* Plain variables in idata (ram_plain):
+ *	mov X,a; mov a,X	-> mov X,a
+ *	mov X,#K; mov a,X	-> mov a,#K; mov X,a	(a byte less)
+ * and a store that another store to X follows in straight-line code
+ * before anything reads X goes. */
+static int fold_ram(char** ln, size_t i, size_t n)
+{
+	char x[64], src[64], w[96];
+	size_t j;
+	int k = 0;
+	if (sscanf(ln[i], "\tmov %63[^,],%63s", x, src) != 2 || !ram_plain(x)
+	    || strlen(ln[i]) != 6 + strlen(x) + strlen(src))
+		return 0;
+	for (j = i + 1; j < n && !ln[j][0]; j++)
+		;
+	snprintf(w, sizeof w, "\tmov a,%s", x);
+	if (j < n && !strcmp(ln[j], w))
+	{
+		if (!strcmp(src, "a"))
+		{
+			ln[j][0] = 0;
+			return 1;
+		}
+		if (src[0] == '#')
+		{
+			ln[i] = idf_text("\tmov a,%s", src);
+			ln[j] = idf_text("\tmov %s,a", x);
+			return 1;
+		}
+	}
+	/* a store nothing reads before the next */
+	if (names_operand(src, x) || (src[0] != '#' && src[0] != 'a' && src[0] != 'r'
+	    && !(src[0] == '0' && src[1] == 'x' && quiet_direct(strtol(src, NULL, 16)))
+	    && !ram_plain(src)))
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,", x);
+	for (; j < n && k < 10; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		k++;
+		if (l[0] != '\t' || stops_scan(l) || strchr(l, '@'))
+			return 0;
+		if (!strncmp(l, w, strlen(w)) && !names_operand(l + strlen(w), x) && !strchr(l, '!'))
+		{
+			ln[i][0] = 0;
+			return 1;
+		}
+		if (names_operand(l, x))
+			return 0;
+	}
+	return 0;
+}
+
+/* A byte in RAM changed in place, A dead after (and the carry for add):
+ *	mov a,X; add a,#1; mov X,a	-> inc X	(and #0xff: dec X)
+ *	mov a,X; orl a,#K; mov X,a	-> orl X,#K	(anl, xrl alike)
+ * X a plain direct address or idata variable (not an SFR: a port's
+ * latch and pins differ). */
+static int fold_byte_rmw(char** ln, size_t i, size_t n)
+{
+	size_t at[3];
+	char x[64], op[8], w[96];
+	int k;
+	if (strncmp(ln[i], "\tmov a,", 8) || !next_lines(ln, i, n, at, 3)
+	    || sscanf(ln[i], "\tmov a,%63s", x) != 1 || strlen(ln[i]) != 7 + strlen(x))
+		return 0;
+	if (x[0] == '0' && x[1] == 'x')
+	{
+		long v = strtol(x, NULL, 16);
+		if (v >= 0x80 && v <= 0xff)
+			return 0;
+	}
+	else if (!ram_plain(x))
+		return 0;
+	if (sscanf(ln[at[1]], "\t%7s a,#%i", op, &k) != 2 || strchr(ln[at[1]], '!'))
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,a", x);
+	if (strcmp(ln[at[2]], w) || !acc_dead_after(ln, at[2], n, 'a'))
+		return 0;
+	k &= 0xff;
+	if (!strcmp(op, "add") && (k == 1 || k == 0xff))
+	{
+		if (!acc_dead_after(ln, at[2], n, 'c'))
+			return 0;
+		ln[i] = idf_text("\t%s %s", k == 1 ? "inc" : "dec", x);
+	}
+	else if (!strcmp(op, "orl") || !strcmp(op, "anl") || !strcmp(op, "xrl"))
+		ln[i] = idf_text("\t%s %s,#%d", op, x, k);
+	else
+		return 0;
+	ln[at[1]][0] = ln[at[2]][0] = 0;
+	return 1;
+}
+
+/* "mov rN,S; mov a,rN" with rN dead after: "mov a,S" (a byte less). */
+static int fold_reg_to_a(char** ln, size_t i, size_t n)
+{
+	int r, r2, budget = 60;
+	size_t j;
+	char src[64];
+	if (sscanf(ln[i], "\tmov r%d,%63s", &r, src) != 2 || r < 0 || r > 5 || strchr(ln[i], '!')
+	    || src[0] == 'a' || src[0] == '@' || src[0] == 'r' || strlen(ln[i]) != 8 + strlen(src))
+		return 0;
+	for (j = i + 1; j < n && !ln[j][0]; j++)
+		;
+	if (j >= n || sscanf(ln[j], "\tmov a,r%d", &r2) != 1 || r2 != r || strlen(ln[j]) != 9
+	    || !reg_dead_at(ln, n, j + 1, r, &budget, 0))
+		return 0;
+	ln[i] = idf_text("\tmov a,%s", src);
+	ln[j][0] = 0;
+	return 1;
+}
+
+/* A word in RAM minus a byte, A and the carry dead after:
+ *	clr c; mov a,X; subb a,#K; mov X,a; mov a,X+1; subb a,#0; mov X+1,a
+ * -> clr c; mov a,X; subb a,#K; mov X,a; jnc L; dec X+1; L:
+ * (2 bytes less) and for K = 1: mov a,X; jnz L; dec X+1; L: dec X */
+static int fold_dec16(char** ln, size_t i, size_t n)
+{
+	size_t at[7];
+	char x[64], x1[64], w[96];
+	int k0, k1;
+	if (strcmp(ln[i], "\tclr c") || !next_lines(ln, i, n, at, 7))
+		return 0;
+	if (sscanf(ln[at[1]], "\tmov a,%63s", x) != 1 || !plain_direct(x)
+	    || sscanf(ln[at[2]], "\tsubb a,#%i", &k0) != 1)
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,a", x);
+	if (strcmp(ln[at[3]], w) || sscanf(ln[at[4]], "\tmov a,%63s", x1) != 1
+	    || !next_direct(x, x1) || sscanf(ln[at[5]], "\tsubb a,#%i", &k1) != 1)
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,a", x1);
+	if (strcmp(ln[at[6]], w) || (k1 & 0xff) || !(k0 & 0xff))
+		return 0;
+	if (no_window_checks && (k0 & 0xff) != 1)
+		return 0; /* the library: its plain sequences are shared as thunks */
+	if (!acc_dead_after(ln, at[6], n, 'a') || !acc_dead_after(ln, at[6], n, 'c'))
+		return 0;
+	skiplab++;
+	if ((k0 & 0xff) == 1)
+	{
+		ln[i] = idf_text("\tmov a,%s\n\tjnz .S%d\n\tdec %s\n.S%d:\n\tdec %s", x, skiplab, x1,
+		    skiplab, x);
+		ln[at[1]][0] = ln[at[2]][0] = ln[at[3]][0] = ln[at[4]][0] = 0;
+	}
+	else
+		ln[at[4]] = idf_text("\tjnc .S%d\n\tdec %s\n.S%d:", skiplab, x1, skiplab);
+	ln[at[5]][0] = ln[at[6]][0] = 0;
+	return 1;
+}
+
 /* "mov rN,S; mov D,rN" with rN dead after: "mov D,S" (one byte less;
  * S a direct address, a constant or another register, D direct). */
 static int fold_reg_hop(char** ln, size_t i, size_t n)
@@ -4458,6 +4631,86 @@ static int fold_known_regs(char** ln, size_t n)
 	return changed;
 }
 
+/*
+ * A loop with its test at the top,
+ *	Lh: test; jnc Lx; body; sjmp Lh; Lx:
+ * takes two jumps a pass; with the test at the bottom,
+ *	sjmp Lh; Lb: body; Lh: test; jc Lb; Lx:
+ * one, in as many bytes. Lh and Lx are EM labels, the test straight
+ * code (it may be the target of other jumps to Lh), the body at most
+ * ROTBODY lines (the jump back stays short).
+ */
+#define ROTBODY 40
+static int rotate_loop(char** ln, size_t i, size_t n)
+{
+	char lh[64], lx[64], op[8], bit[64], buf[1024];
+	size_t j, k, e, used;
+	const char* inv;
+	int nc = 0, nb = 0;
+	if (ln[i][0] != '.' || ln[i][1] != 'I' || sscanf(ln[i], "%63[^:]:", lh) != 1
+	    || strlen(ln[i]) != strlen(lh) + 1)
+		return 0;
+	for (j = i + 1; j < n && (!ln[j][0] || (ln[j][0] == '\t' && ln[j][1] != 'j' && !stops_scan(ln[j])));
+	    j++)
+		if (ln[j][0] && ++nc > 12)
+			return 0;
+	if (j >= n || !nc)
+		return 0;
+	bit[0] = 0;
+	if (sscanf(ln[j], "\t%7s %63s", op, lx) != 2)
+		return 0;
+	if (!strcmp(op, "jb") || !strcmp(op, "jnb"))
+	{
+		char* c = strchr(lx, ',');
+		if (!c)
+			return 0;
+		*c = 0;
+		snprintf(bit, sizeof bit, "%s,", lx);
+		memmove(lx, c + 1, strlen(c + 1) + 1);
+	}
+	inv = !strcmp(op, "jc") ? "jnc" : !strcmp(op, "jnc") ? "jc" : !strcmp(op, "jz") ? "jnz"
+	    : !strcmp(op, "jnz") ? "jz" : !strcmp(op, "jb") ? "jnb" : !strcmp(op, "jnb") ? "jb" : NULL;
+	if (!inv || lx[0] != '.' || lx[1] != 'I' || !strcmp(lx, lh))
+		return 0;
+	/* the body, up to the jump back */
+	for (e = j + 1; e < n; e++)
+	{
+		const char* l = ln[e];
+		if (!l[0])
+			continue;
+		if ((!strncmp(l, "\tsjmp ", 6) || !strncmp(l, "\tljmp ", 6)) && !strcmp(l + 6, lh))
+			break;
+		if (!strncmp(l, ".sect", 5) || l[0] == '_' || ++nb > ROTBODY)
+			return 0;
+	}
+	if (e >= n || !nb)
+		return 0;
+	/* Lx follows the jump back */
+	for (k = e + 1; k < n && (!ln[k][0] || is_label(ln[k])); k++)
+		if (!strncmp(ln[k], lx, strlen(lx)) && ln[k][strlen(lx)] == ':')
+			break;
+	if (k >= n || !ln[k][0] || !is_label(ln[k]))
+		return 0;
+	/* the test, moved behind the body */
+	skiplab++;
+	used = (size_t)snprintf(buf, sizeof buf, "%s:", lh);
+	for (k = i + 1; k < j; k++)
+		if (ln[k][0])
+		{
+			if (used + strlen(ln[k]) + 2 >= sizeof buf)
+				return 0;
+			used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", ln[k]);
+		}
+	if (used + 64 >= sizeof buf)
+		return 0;
+	snprintf(buf + used, sizeof buf - used, "\n\t%s %s.S%d", inv, bit, skiplab);
+	ln[e] = idf_text("%s", buf);
+	ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
+	for (k = i + 1; k <= j; k++)
+		ln[k][0] = 0;
+	return 1;
+}
+
 static void peephole(char* text)
 {
 	char** ln = NULL;
@@ -4496,7 +4749,10 @@ static void peephole(char* text)
 				continue;
 			}
 			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
-			    || fold_inc16(ln, i, n) || fold_dead_store_ret(ln, i, n) || fold_reg_hop(ln, i, n))
+			    || fold_inc16(ln, i, n) || fold_dec16(ln, i, n) || fold_ram(ln, i, n)
+			    || fold_byte_rmw(ln, i, n) || fold_reg_to_a(ln, i, n)
+			    || fold_dead_store_ret(ln, i, n)
+			    || fold_reg_hop(ln, i, n))
 			{
 				changed = 1;
 				continue;
@@ -4600,6 +4856,10 @@ static void peephole(char* text)
 		}
 		if (fold_known_regs(ln, n))
 			changed = 1;
+		if (!changed)
+			for (i = 0; i < n; i++)
+				if (rotate_loop(ln, i, n))
+					changed = 1;
 		/* close the gaps; lines a rule made of several become lines */
 		{
 			size_t w = 0, extra = 0;

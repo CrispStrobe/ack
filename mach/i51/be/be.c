@@ -1286,6 +1286,51 @@ static char* dup_bytes(const char* s, size_t n)
 	return d;
 }
 
+/*
+ * Data labels the file accesses as volatile: cemcom.ansi puts a nop
+ * after each volatile access (before folding, which leaves nops of its
+ * own). The peephole keeps every access to them (ra.h, ram_plain).
+ */
+static char** vol_labels;
+static size_t nvol;
+
+static void note_volatile(void)
+{
+	size_t i, j;
+	for (i = 0; i < nbody; i++)
+	{
+		if (body[i].em_type != EM_MNEM || body[i].em_opcode != op_nop)
+			continue;
+		for (j = i; j-- > 0 && i - j <= 4;)
+		{
+			struct e_instr* q = &body[j];
+			char buf[160];
+			if (q->em_type != EM_MNEM || q->em_opcode == op_nop)
+				break;
+			if (q->em_argtype == nof_ptyp)
+				snprintf(buf, sizeof buf, ".D%ld", (long)q->em_dlb);
+			else if (q->em_argtype == sof_ptyp)
+				snprintf(buf, sizeof buf, "%s%s", dpfx(q->em_dnam), q->em_dnam);
+			else
+				continue;
+			vol_labels = realloc(vol_labels, (nvol + 1) * sizeof *vol_labels);
+			if (!vol_labels)
+				fatal("out of memory", NULL);
+			vol_labels[nvol++] = dup_bytes(buf, strlen(buf));
+		}
+	}
+}
+
+/* Operand a (label+offset) names a volatile data label. */
+static int volatile_label(const char* a)
+{
+	size_t i, len = strcspn(a, "+");
+	for (i = 0; i < nvol; i++)
+		if (strlen(vol_labels[i]) == len && !strncmp(vol_labels[i], a, len))
+			return 1;
+	return 0;
+}
+
 static void keep(struct e_instr* p)
 {
 	struct e_instr* c;
@@ -2133,6 +2178,7 @@ struct asmtext {
 	int* rep;     /* 0: keep ln[i]; -1: drop it; n > 0: lcall .Tn here */
 	int* runend;  /* with rep[i] > 0: the last line replaced */
 	char* world;  /* ln[i] is in a static variant (WS), a frame one (WF), or neither */
+	char* loop;   /* ln[i] lies between a label and a jump back to it */
 	size_t n;
 	/* .Tn: ln[from..to], then jump (or RET); or with in > 0, a label
 	 * in .T<in> before its line from */
@@ -2378,7 +2424,7 @@ static void outline(struct asmtext* x)
 	{
 		if (!strncmp(ln[i], ".sect ", 6))
 			text_sect = !strcmp(ln[i], ".sect .text");
-		by[i] = text_sect && !x->rep[i] ? run_bytes(ln[i]) : 0;
+		by[i] = text_sect && !x->rep[i] && !x->loop[i] ? run_bytes(ln[i]) : 0;
 	}
 	/* the longest windows first; alike windows are one key */
 	for (w = RUN; w >= 2; w--)
@@ -2477,6 +2523,47 @@ static void outline(struct asmtext* x)
 	free(bytes);
 }
 
+/*
+ * Short loops: the lines from a label to a jump back to it, at most
+ * LOOPLINES lines. Outlining leaves them alone: a call and a return in
+ * a tight loop cost every pass four cycles for the bytes saved once
+ * (longer loops keep their thunks: there the bytes win).
+ */
+#define LOOPLINES 30
+static void mark_loops(struct asmtext* x)
+{
+	size_t j, i, k, len;
+	for (j = 0; j < x->n; j++)
+	{
+		const char* l = x->ln[j];
+		const char* tg;
+		if (l[0] != '\t' || !(l[1] == 'j' || !strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5)
+		    || !strncmp(l, "\tcjne", 5) || !strncmp(l, "\tdjnz", 5)) || !strncmp(l, "\tjmp", 4))
+			continue;
+		tg = strrchr(l, ',');
+		tg = tg ? tg + 1 : strchr(l + 1, ' ');
+		if (!tg)
+			continue;
+		while (*tg == ' ')
+			tg++;
+		len = strlen(tg);
+		for (i = j; i-- > 0;)
+		{
+			const char* m = x->ln[i];
+			if (m[0] == '_' || !strncmp(m, ".sect", 5))
+				break; /* not in this procedure: no loop */
+			if (!strncmp(m, tg, len) && m[len] == ':')
+			{
+				if (j - i > LOOPLINES)
+					break;
+				for (k = i; k <= j; k++)
+					x->loop[k] = 1;
+				break;
+			}
+		}
+	}
+}
+
 static void emit_thunked(char* text)
 {
 	struct asmtext x;
@@ -2493,7 +2580,8 @@ static void emit_thunked(char* text)
 	x.rep = calloc(cap, sizeof *x.rep);
 	x.runend = calloc(cap, sizeof *x.runend);
 	x.world = calloc(cap, 1);
-	if (!x.ln || !x.lab || !x.rep || !x.runend || !x.world)
+	x.loop = calloc(cap, 1);
+	if (!x.ln || !x.lab || !x.rep || !x.runend || !x.world || !x.loop)
 		fatal("out of memory", NULL);
 	/* the lines; line labels go with the line after them */
 	for (s = text; *s;)
@@ -2525,6 +2613,7 @@ static void emit_thunked(char* text)
 			x.world[i] = (char)w;
 		}
 	}
+	mark_loops(&x);
 	if (!peep || atoi(peep))
 	{
 		call_thunks(&x);
@@ -2562,9 +2651,17 @@ static void emit_thunked(char* text)
 			for (a = 0; a < x.nt; a++)
 				if (x.t[a].in == k + 1 && x.t[a].from == j)
 					emitf(".T%d:\n", a + 1);
+			if (j == x.t[k].to && !x.t[k].jump && !strncmp(x.ln[j], "\tlcall .", 8))
+			{
+				/* a runtime routine last: it returns for the thunk */
+				emitf("\tljmp %s\n", x.ln[j] + 7);
+				break;
+			}
 			emitf("%s\n", x.ln[j]);
 		}
-		if (x.t[k].jump)
+		if (j <= x.t[k].to)
+			;
+		else if (x.t[k].jump)
 			emitf("\tljmp %s\n", x.t[k].jump);
 		else
 			emitf("\tret\n");
@@ -2574,6 +2671,7 @@ static void emit_thunked(char* text)
 	free(x.rep);
 	free(x.runend);
 	free(x.world);
+	free(x.loop);
 	free(x.t);
 }
 
@@ -2612,6 +2710,7 @@ int main(int argc, char** argv)
 			fatal("", EM_error);
 		keep(p);
 	}
+	note_volatile();
 	fold_all();
 	if (codewin)
 		rom_scan();
