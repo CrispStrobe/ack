@@ -7,10 +7,8 @@ on:
   # Linux/m68k/rpi runtime checks: skip pushes that only touch docs or
   # the i51 target.
   push:
-    branches-ignore:
-      # Lanes push already-tested commits there as evidence; their CI
-      # result is the one on the work branch (workflow_dispatch if needed).
-      - 'evidence/**'
+    # main only: PR branches run this on demand (ci:full or the area label, docs/CI-ON-DEMAND.md).
+    branches: [main]
     paths-ignore:
       - 'doc/**'
       - 'mach/i51/**'
@@ -21,6 +19,7 @@ on:
       - 'scripts/*sdas*'
       - 'scripts/stc12-run/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths-ignore:
       - 'doc/**'
       - 'mach/i51/**'
@@ -36,14 +35,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}-${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && format('label-{0}', github.event.label.name) || 'code' }}
   cancel-in-progress: true
 
 jobs:
   cuf64:
     # A same-repository PR already runs this on push; only fork PRs need
     # the pull_request run.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:cuf64')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:cuf64')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
