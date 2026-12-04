@@ -42,7 +42,7 @@ def qualify(sdk, archive, work):
     images = {}
     for model, stem in (("em22", "program22"), ("em44", "program")):
         image = work / (model + ".out")
-        build = run([stage / "bin/ack", "-m" + model, "-.c", FIXTURES / (stem + ".e"), "-o", image],
+        build = run([stage / "bin/ack", "-m" + model, "-.c", "-O0", FIXTURES / (stem + ".e"), "-o", image],
                     scratch, dict(os.environ, ACKDIR=str(stage), TMPDIR=str(scratch)))
         check(build.returncode == 0, f"linking {model} failed: {build.stderr!r}")
         data = image.read_bytes()
@@ -106,7 +106,7 @@ def qualify(sdk, archive, work):
               and b"Incorrect version number in loadfile" in messages, f"{model}: unexpected version response")
         normal(model, "-after")
     return {"schemaVersion": 1, "sourceRevision": source["revision"], "sourceTree": source["sourceTree"],
-            "sdkSha256": sha(sdk.read_bytes()), "archiveSha256": sha(archive.read_bytes()),
+            "compilerOptimizationArgument": "-O0", "sdkSha256": sha(sdk.read_bytes()), "archiveSha256": sha(archive.read_bytes()),
             "interpreterSha256": sha(binary.read_bytes()),
             "images": {k: sha(path.read_bytes()) for k, (path, _) in images.items()}, "cases": cases}
 
