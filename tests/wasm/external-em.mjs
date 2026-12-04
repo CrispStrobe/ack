@@ -223,6 +223,22 @@ const mixedC = await readFile(new URL('../external-em/mixed_c.c', import.meta.ur
 const mixedStdout = await readFile(new URL('../external-em/mixed.stdout', import.meta.url), 'latin1');
 for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 'em22'], ['em22', 'cpm'],
     ['em22', 'pc86'], ['em22', 'msdos86']]) {
+    if (externalOnly) {
+        await control('external-only-refusal-and-recovery-' + target, async () => {
+            const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
+            const files = {'program.e': model === 'em22' ? fixture22 : fixture};
+            try {
+                await assert.rejects(compiler.compile({language: 'em', model, runtime: 'c', target,
+                    files: {...files, 'mixed_c.c': mixedC}, entrypoints: ['program.e', 'mixed_c.c']}),
+                    {code: 'UNSUPPORTED_LANGUAGE'});
+                await assert.rejects(compiler.compile({language: 'c', target, files: {'c.c': mixedC}}),
+                    {code: 'UNSUPPORTED_LANGUAGE'});
+                const result = await compiler.compile({language: 'em', model, runtime: 'c', target, files});
+                assert.ok(result.artifact.length > 0);
+            } finally { compiler.dispose(); }
+        });
+        continue;
+    }
     const source = `mixed${model.slice(2)}.e`;
     const em = await readFile(new URL(`../external-em/${source}`, import.meta.url));
     for (const optimize of [0, 1]) {
@@ -230,18 +246,8 @@ for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 
             const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
             let result;
             try {
-                const request = {language: 'em', model, runtime: 'c', target, optimize,
-                    files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']};
-                if (externalOnly) {
-                    await assert.rejects(compiler.compile(request), {code: 'UNSUPPORTED_LANGUAGE'});
-                    await assert.rejects(compiler.compile({language: 'c', target, files: {'c.c': mixedC}}),
-                        {code: 'UNSUPPORTED_LANGUAGE'});
-                    const recovered = await compiler.compile({language: 'em', model, runtime: 'c', target,
-                        optimize, files: {'program.e': model === 'em22' ? fixture22 : fixture}});
-                    assert.ok(recovered.artifact.length > 0);
-                    return {mixedInput: 'refused', recovery: 'passed'};
-                }
-                result = await compiler.compile(request);
+                result = await compiler.compile({language: 'em', model, runtime: 'c', target, optimize,
+                    files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']});
             } finally { compiler.dispose(); }
             const detail = {artifactSha256: sha(result.artifact)};
             if (target === 'em44' || target === 'em22') {
