@@ -8,10 +8,7 @@
 .hpl = 0x0c	! heap pointer
 .hph = 0x0d
 .fra = 0x0e	! function return area, 8 bytes
-.ignl = 0x16	! ignored-trap mask
-.ignh = 0x17
-.trpl = 0x18	! trap handler procedure, 0 = none
-.trph = 0x19
+		! (0x16..0x1f unused; the trap state is in xdata: trap.s)
 .t0 = 0x20	! scratch .t0 .. .tf (0x20..0x2f, bit-addressable)
 .t1 = 0x21
 .t2 = 0x22

@@ -70,8 +70,9 @@ def split(lines):
         if s:
             sect = s.group(1)
         c = code(l)
-        if c.startswith("#"):
-            pass  # #ifdef/#else/#endif: both branches end alike (cwin.s)
+        if c.startswith("#") or sect != ".text":
+            pass  # #ifdef/#else/#endif: both branches end alike (cwin.s);
+            # data between routines does not end the code before it
         elif c and not LABEL.match(l) and not s:
             last = c
         elif LABEL.match(l) and code(l[LABEL.match(l).end():]):

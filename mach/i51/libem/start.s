@@ -29,11 +29,8 @@ TI = 0x99
 
 .start:
 	mov HSP,#endibss-1	! the hardware stack starts above the variables
-	mov r0,#endibss-1	! clear 0x01 up to there: runtime state, leaf
-	clr a			! block, pool, idata variables (.ibss);
-1:				! .ign, .trp, HIN.. = 0
-	mov @r0,a
-	djnz r0,1b
+	mov .tf,#0		! HIN, HOUT, HIN2 = 0; the rest of idata is
+				! cleared where it holds variables (below)
 	lcall .uart
 	! Data, BSS and a minimal stack fit below .stacktop: aslod -m checks
 	! that when it links the program (the platform's descr).
@@ -47,14 +44,13 @@ TI = 0x99
 	mov .lbh,DPH
 	! Copy initialised data: code[endrom ...] -> xdata[begdata, enddata);
 	! then clear up to endbss (BSS follows the data).
-	mov dptr,#enddata
-	mov r4,DPL
+	mov dptr,#enddata	! its low byte is an operand of the test
 	mov r5,DPH
 	mov dptr,#endrom
 #ifdef DUALDPTR
 	! Two data pointers (AUXR1.DPS): the source in DPTR0, the
 	! destination in DPTR1.
-	xrl AUXR1,#1
+	inc AUXR1		! DPS is 0 at reset: INC and DEC toggle it
 #else
 	mov r2,DPL
 	mov r3,DPH
@@ -63,11 +59,11 @@ TI = 0x99
 	sjmp 2f
 3:
 #ifdef DUALDPTR
-	xrl AUXR1,#1
+	dec AUXR1
 	clr a
 	movc a,@a+dptr
 	inc dptr
-	xrl AUXR1,#1
+	inc AUXR1
 #else
 	push DPL
 	push DPH
@@ -85,7 +81,7 @@ TI = 0x99
 	inc dptr
 2:
 	mov a,DPL
-	cjne a,0x04,3b		! R4
+	cjne a,#enddata,3b
 	mov a,DPH
 	cjne a,0x05,3b		! R5
 	sjmp 4f
@@ -101,21 +97,28 @@ TI = 0x99
 	! Initialised idata variables (.idata, mach/i51/be): their values
 	! follow the data's in code memory, where the source pointer now is.
 #ifdef DUALDPTR
-	xrl AUXR1,#1		! back to DPTR0
+	dec AUXR1		! back to DPTR0
 #else
 	mov DPL,r2
 	mov DPH,r3
 #endif
-	mov r0,#begidata	! (boot.s; IDATA0 or above the static frames)
+	! (boot.s; IDATA0 or above the static frames), then clear the
+	! uninitialised ones (.ibss) up to the hardware stack. Nothing else
+	! in idata needs a value at reset (the trap state is in .ibss too).
+	mov r0,#begidata
 	sjmp 8f
 7:
 	clr a
+	cjne r0,#endidata,1f	! C: an initialised one
+1:
+	jnc 6f
 	movc a,@a+dptr
-	mov @r0,a
 	inc dptr
+6:
+	mov @r0,a
 	inc r0
 8:
-	cjne r0,#endidata,7b
+	cjne r0,#endibss,7b
 	! _m_a_i_n(argc = 0, argv, envp), with argv and envp empty.
 	mov dptr,#.nullv
 	lcall .pushd
