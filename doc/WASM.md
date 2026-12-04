@@ -88,6 +88,10 @@ EM44 can also target `linux386` to produce a native Linux executable. EM22 can
 target `cpm` to produce a `.COM` for `createCpmRunner()`, or `pc86` to
 produce a boot image for an 8086 PC. Check
 `externalEm.models[model].targets` for the routes a package provides.
+To link C modules with the EM, supply them and name every source in
+`entrypoints`, for example `files: {'program.e': emText, 'helper.c': cText},
+entrypoints: ['program.e', 'helper.c']`; see
+[External EM ingress](EXTERNAL-EM.md#in-the-browser-wasm-package).
 The full EM runner accepts EM22 and EM44 load images and reports the active
 model. It starts a fresh worker and interpreter instance per run,
 verifies the packaged interpreter's size/SHA-256 before executing it, and
