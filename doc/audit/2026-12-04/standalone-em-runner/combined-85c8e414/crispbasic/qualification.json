@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Replay of the two original compact CrispBASIC EM44 fixtures on the combined ACK pull-request tree, plus an explicit direct-C -O0/-O1 differential.",
+  "consumer": {
+    "repository": "https://github.com/CrispStrobe/crispbasic",
+    "revision": "8f705a6630ce8d3eb77e12cefaecfeae9452aefa",
+    "gitTree": "1cb11c66722afcf5e89eab6da46cb3f1fb3f8a8f",
+    "fixture": "tests/fixtures/compact-cross.bas",
+    "caseAndOracle": "tests/compiler-em44.test.mjs",
+    "caseAndOracleSha256": "a9331d6b4e6c545d017cce2a686d61ec717afb2dc2ac949a22540639e1060100",
+    "statusPorcelain": ""
+  },
+  "priorStandalonePilot": {
+    "revision": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+    "qualificationJsonSha256": "05f8bb95a2bf04b94ca52682c143fd622fdc8ce27509da3552be3a9938147dd3",
+    "rawEvidence": {
+      "filename": "compact-em44-pilot.tar.xz",
+      "bytes": 13192,
+      "sha256": "8cc342341da42fae87a879fe287862bcedc18f7c6d6de3a003e95084288d9603"
+    }
+  },
+  "supplier": {
+    "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+    "gitTree": "7ab8fa12609b7a543b09feeb5f03530b86a28397",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+      "sourceFileCount": 9869,
+      "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+    },
+    "nativeSdk": {
+      "filename": "ack-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.tar.gz",
+      "bytes": 3988260,
+      "sha256": "d4906704f407db81ee148e6327821e6869295dfa3f7394c88a48b6763e33543b"
+    },
+    "wasmSdk": {
+      "filename": "ack-wasm.zip",
+      "bytes": 1988760,
+      "sha256": "b8bb68524b9e05a4c9b25ab968acb0ace44bbbc58cd49383f7df260305d3bdf7"
+    },
+    "nativeRunner": {
+      "filename": "ack-em-runner-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.tar.gz",
+      "bytes": 203976,
+      "sha256": "3d16734433f0489094d859e6466192d1c37e32c3ba0124d69686fc51580e4440"
+    },
+    "wasmRunner": {
+      "filename": "ack-em-runner-wasm.zip",
+      "bytes": 115698,
+      "sha256": "82d939cc1f4f5a78098ca410d216da3d3efaf8a382ed8161058587a97baa39b0"
+    }
+  },
+  "observations": {
+    "replayed": {
+      "sourceCases": 2,
+      "nativeStandalone": 2,
+      "hostGcc": 2,
+      "hostedStandalone": 24,
+      "hostedCompilesFromC": 8,
+      "hostedExternalEmLinks": 8
+    },
+    "comparison": "Both source, generated C and final image hashes were unchanged. Inputs, actual statuses, console and every native/Node/browser image agreed with the first pilot. Readable EM changed by one build-path source-message line per fixture. The C-to-readable-EM consumer stage optimizes before the external-EM link.",
+    "exportedEmDifferences": [
+      {
+        "id": "cross",
+        "oldSha256": "ca896d87cc2f13c9c6d3f7a071d59d4e40aa5c033ba41639717e6fb6d944cb4b",
+        "newSha256": "22eba98cbe96544e8faddeb1a94883e8b3aeab3a6c6565334dd679737f4d9ff4",
+        "oldDifferingLine": " mes 4,531,'/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-5WjwOt/program.c\\000'",
+        "newDifferingLine": " mes 4,531,'/home/agent/ack-crispbasic-tools-merged-5f684/cases/.crispbasic-compact-GjoEGg/program.c\\000'"
+      },
+      {
+        "id": "divzero",
+        "oldSha256": "812ff281a6a1a4576f8028765c462cc46c67d456dab83ef4d014e165c4c37f9f",
+        "newSha256": "4dbe34741e971fe2ec3de9e93bf1610a2e5ef6a1e523ade319fc8d32d103cfe8",
+        "oldDifferingLine": " mes 4,183,'/home/agent/ack-crispbasic-tools-5f684/cases/.crispbasic-compact-aALUsh/program.c\\000'",
+        "newDifferingLine": " mes 4,183,'/home/agent/ack-crispbasic-tools-merged-5f684/cases/.crispbasic-compact-duN8Es/program.c\\000'"
+      }
+    ],
+    "extraDirectCQualifier": {
+      "nativeBuilds": 4,
+      "wasmBuilds": 4,
+      "nativeExecutions": 4,
+      "nodeExecutions": 4,
+      "stages": "The public worker progress for each C build records em_opt only at level one. At each requested level the native and hosted compilers emit identical bytes, verified before native/Node execution. Exact oracle output/status held at both levels."
+    },
+    "hostVersions": {
+      "node": "v24.22.3",
+      "chromium": "151.0.7922.34",
+      "firefox": "153.0",
+      "webkit": "26.5"
+    },
+    "offOriginBrowserRequests": {
+      "chromium": [],
+      "firefox": [],
+      "webkit": []
+    },
+    "directCOptimizerResults": [
+      {
+        "id": "cross",
+        "optimize": 0,
+        "imageSha256": "d5d86108fcbb5c33c5e7691c763a0aab02bb00ab265f142d8e40b8dd5bc0f555",
+        "imageBytes": 5562,
+        "status": 0,
+        "hostedStages": [
+          "/ack/lib/ack/cpp.ansi",
+          "/ack/lib/ack/em_cemcom.ansi",
+          "/ack/lib/ack/em_ass"
+        ],
+        "matchingNativeAndWasmBytes": true
+      },
+      {
+        "id": "cross",
+        "optimize": 1,
+        "imageSha256": "339fde07bc7a539b9f54e304a59db690b6cb30c3c1a7d3a6ca23e923214553c7",
+        "imageBytes": 4810,
+        "status": 0,
+        "hostedStages": [
+          "/ack/lib/ack/cpp.ansi",
+          "/ack/lib/ack/em_cemcom.ansi",
+          "/ack/lib/ack/em_opt",
+          "/ack/lib/ack/em_ass"
+        ],
+        "matchingNativeAndWasmBytes": true
+      },
+      {
+        "id": "divzero",
+        "optimize": 0,
+        "imageSha256": "5ee25129b1146227b2c24a3449918f06ec62d3ab2a182571d237018ff600919e",
+        "imageBytes": 2561,
+        "status": 1,
+        "hostedStages": [
+          "/ack/lib/ack/cpp.ansi",
+          "/ack/lib/ack/em_cemcom.ansi",
+          "/ack/lib/ack/em_ass"
+        ],
+        "matchingNativeAndWasmBytes": true
+      },
+      {
+        "id": "divzero",
+        "optimize": 1,
+        "imageSha256": "35550a307254eaa4e181a101c936be74462ed93c42bb8cdb543231175b55cb7d",
+        "imageBytes": 2049,
+        "status": 1,
+        "hostedStages": [
+          "/ack/lib/ack/cpp.ansi",
+          "/ack/lib/ack/em_cemcom.ansi",
+          "/ack/lib/ack/em_opt",
+          "/ack/lib/ack/em_ass"
+        ],
+        "matchingNativeAndWasmBytes": true
+      }
+    ]
+  },
+  "rawEvidence": {
+    "filename": "combined-compact-em44-pilot.tar.xz",
+    "bytes": 15212,
+    "sha256": "f8de571610e3c2865495e7276439e64eaf69462382157aef9b9e1723a376d22e"
+  }
+}
