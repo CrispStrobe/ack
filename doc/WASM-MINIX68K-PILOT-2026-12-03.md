@@ -1,15 +1,26 @@
 # Bounded MINIX68K C application pilot
 
-Status: the native C pilot is locally qualified at clean runner/harness source
-`de76f10ef2007a730adfa2a76f29a15b26ddd6ae`, with four C cells, 29 independent
-controls, two process-cleanup controls, independent retained-byte verification
-and a complete portable replay. Applicable remote CI and guarded delivery
-remain open in [PR #127](https://github.com/CrispStrobe/ack/pull/127).
-The [candidate and concurrent-work review](audit/2026-12-03/minix68k-pilot/delivery-review/README.md)
-verifies the unchanged implementation at the retained-evidence head and
-records the remaining remote gates separately from concurrent DOS386 PR #128.
-The preceding [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) is complete
-at `ea20570b4`, with both remote refs and its exact reviewed tree verified.
+The [batched continuation](https://github.com/CrispStrobe/ack/pull/168)
+combines the original pilot with the corrected ACK driver. The historical
+runner and harness at `de76f10e` executed four C cases, 29 independent controls
+and two process-cleanup controls. The original driver treated both explicit
+optimization flags as level one. The four executions produced two different
+program images, one per fixture. Their [raw observations](audit/2026-12-03/minix68k-pilot/portable-independent-audit.json)
+remain bound to that compiler.
+
+The current harness uses the same fixture, target, driver and explicit flag
+for a second compilation ending at readable EM (`-c.e`). At that point the
+driver can reach `decode` directly after the C frontend, or pass through
+`opt` first. Each of the four cells records the stage trace and intermediate
+file as well as the actual MINIX program's exit and output. The native backend
+accepts optimized EM as input, so a fully linked MINIX program can require the
+local optimizer at either level. The linked images may therefore be identical.
+The independent audit checks each trace and command against its raw files.
+[Combined Linux qualification](https://github.com/CrispStrobe/ack/pull/168/checks)
+
+The preceding [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) completed
+at `ea20570b4`. The [delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+identifies the reviewed tree and both remote refs.
 
 ## Scope and unchanged inputs
 

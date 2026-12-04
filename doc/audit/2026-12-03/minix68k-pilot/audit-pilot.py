@@ -21,6 +21,8 @@ EXPECTED = {'hello': b'ACK wasm C/CPM\n',
 BASE, SECOND = 0x10000, 0x30000
 BUDGET, OUTPUT_LIMIT = 10000000, 1048576
 SOURCE_EXCLUSIONS = ['.obj', '.ninja_log', 'compile_commands.json']
+# The original local and hosted captures used this exact, pre-probe harness.
+LEGACY_HARNESS_BLOB = 'ff869728de42ec2872cc0a115c75b99c79465985'
 
 
 def require(condition, message):
@@ -190,6 +192,26 @@ class Audit:
         require(len(program) > 32, 'compiled target artifact missing or truncated')
         return program
 
+    def optimization_probe(self, probe, name, optimize):
+        directory = 'pilot/' + name + '/'
+        require(isinstance(probe, dict) and set(probe) == {'command', 'artifact', 'stages'},
+                'missing or malformed optimizer probe: ' + name)
+        args = [self.driver, '-v', '-mminix68k', '-O' + str(optimize),
+                '-c.e', '-o', 'optimization.e', 'main.c']
+        out, err = self.command(probe['command'], directory, 'optimization', args)
+        # util/ack/util.c selects stdout in a DEBUG build and stderr otherwise.
+        require(bool(out) != bool(err), 'unexpected compiler probe output streams: ' + name)
+        lines = (out or err).splitlines()
+        fields = [line.split() for line in lines]
+        require(all(len(parts) == 2 for parts in fields),
+                'unexpected verbose stage record: ' + name)
+        stages = [parts[0].decode('ascii') for parts in fields]
+        expected = ['cpp', 'cem'] + (['opt'] if optimize else []) + ['decode']
+        require(stages == expected and probe['stages'] == stages,
+                'optimizer probe does not match the requested level: ' + name)
+        em = self.record(probe['artifact'], 'pilot/', name + '/optimization.e')
+        require(em.strip() and b'\0' not in em, 'missing or non-text probe output: ' + name)
+
     def execution(self, row, name, program, output=b'', stderr=b'', guest=0,
                   error=None, phase='guest', base=BASE, budget=BUDGET, output_limit=OUTPUT_LIMIT):
         directory = 'pilot/' + name + '/'
@@ -328,10 +350,23 @@ def audit(args):
     pilot = check.obj('pilot/qualification.json')
     require(summary.get('schemaVersion') == 1 and summary.get('status') == 'passed'
             and summary.get('errors') == [], 'wrapper qualification did not pass')
-    require(pilot.get('schemaVersion') == 1 and pilot.get('status') == 'passed'
-            and pilot.get('errors') == [], 'pilot qualification did not pass')
     source = check.obj('source-before.json')
     source_checked = check.source(source, args.revision)
+    harness_ref = args.revision + ':scripts/test-minix68k-pilot.py'
+    harness_blob = check.git('rev-parse', harness_ref).decode('ascii').strip()
+    if harness_blob == LEGACY_HARNESS_BLOB:
+        pilot_schema = 1
+    else:
+        harness = ast.parse(check.git('show', harness_ref))
+        versions = [ast.literal_eval(node.value) for node in harness.body
+                    if isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id == 'PILOT_SCHEMA_VERSION']
+        require(versions == [2], 'unsupported source-pinned pilot schema')
+        pilot_schema = 2
+    require(type(pilot.get('schemaVersion')) is int and pilot['schemaVersion'] == pilot_schema
+            and pilot.get('status') == 'passed' and pilot.get('errors') == [],
+            'pilot qualification or source-pinned schema differs')
     require(summary['source'] == {key: source[key] for key in ('repository', 'revision', 'dirty', 'sha256')}
             | {'fileCount': len(source['files'])}, 'wrapper source summary differs')
     fresh_compiler = summary['compiler']['mode'] == 'source-invariant-native-make-build'
@@ -517,6 +552,10 @@ def audit(args):
                 and row['expectedStdoutHex'] == EXPECTED[name].hex(), 'native cell metadata changed')
         key = name + '-O' + str(opt)
         programs[key] = check.compilation(row['compile'], key, fixture_source[name], opt)
+        if pilot_schema == 2:
+            check.optimization_probe(row.get('optimizationProbe'), key, opt)
+        else:
+            require('optimizationProbe' not in row, 'unexpected probe in a legacy cell')
         result = check.execution(row['observation'], key + '-run', programs[key], EXPECTED[name])
         require(result['loader']['relocations'] > 0, 'canonical guest did not exercise relocation')
 
@@ -567,6 +606,7 @@ def audit(args):
         'compilerSource': compiler_checked, 'compilerStagedFiles': len(members),
         'compilerStagingArchive': archive_record, 'runner': digest(runner_raw),
         'summary': counts, 'actualExecutionObservations': len(check.observations),
+        'pilotSchemaVersion': pilot_schema, 'verifiedOptimizationProbes': 4 if pilot_schema == 2 else 0,
         'processCleanup': {'controls': 2, 'historicalLeakObserved': True, 'fixedDescendantsTerminated': True},
         'commands': check.commands, 'executions': check.observations,
         'requiredOriginalFiles': {'count': len(files), 'sha256': canonical(files), 'files': files},

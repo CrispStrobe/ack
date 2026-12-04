@@ -24,6 +24,7 @@ import time
 
 from brickwright_provenance import inventory_hash, source_metadata, staged_inventory
 
+PILOT_SCHEMA_VERSION = 2
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE = 0x10000
 SECOND_BASE = 0x30000
@@ -157,6 +158,26 @@ def build_program(args, directory, files, optimize=0, defines=()):
             and artifact.is_file() and artifact.stat().st_size > 32,
             'native compilation failed: ' + directory.name)
     return artifact, observation
+
+
+def optimization_probe(args, directory, optimize):
+    """Stop at readable EM, where the MINIX driver can omit its optimizer."""
+    em = directory / 'optimization.e'
+    argv = [args.staging / 'bin/ack', '-v', '-mminix68k', '-O' + str(optimize),
+            '-c.e', '-o', em.name, 'main.c']
+    observed = command(argv, directory, args.timeout, 'optimization',
+                       dict(os.environ, ACKDIR=str(args.staging)))
+    require(not observed['timedOut'] and observed['exitCode'] == 0 and em.is_file(),
+            'readable EM probe failed: ' + directory.name)
+    stdout = (directory / 'optimization.stdout').read_bytes()
+    stderr = (directory / 'optimization.stderr').read_bytes()
+    require(bool(stdout) != bool(stderr), 'expected one verbose driver stream: ' + directory.name)
+    stages = [line.split()[0].decode('ascii') for line in (stdout or stderr).splitlines() if line.split()]
+    expected = ['cpp', 'cem'] + (['opt'] if optimize else []) + ['decode']
+    require(stages == expected,
+            f'{directory.name}: expected driver stages {expected}, observed {stages}')
+    require(em.stat().st_size > 0, 'empty readable EM output: ' + directory.name)
+    return {'command': observed, 'stages': stages, 'artifact': recorded(em, args.output)}
 
 
 def execute(args, artifact, directory, *, base=DEFAULT_BASE,
@@ -410,7 +431,7 @@ def main():
     if args.output == args.staging or args.staging in args.output.parents:
         parser.error('output must be outside native staging')
     args.output.mkdir(parents=True)
-    report = {'schemaVersion': 1, 'status': 'failed',
+    report = {'schemaVersion': PILOT_SCHEMA_VERSION, 'status': 'failed',
               'scope': 'Four existing native C cells in the bounded MINIX68K application-ABI pilot',
               'startedAtUtc': datetime.now(timezone.utc).isoformat(),
               'host': {'system': platform.platform(), 'python': sys.version},
@@ -464,12 +485,13 @@ def main():
             for optimize in (0, 1):
                 artifact, compiled = build_program(args, args.output / (name + '-O' + str(optimize)),
                                                    fixtures[name]['files'], optimize)
+                probe = optimization_probe(args, artifact.parent, optimize)
                 observation = execute(args, artifact, args.output / (name + '-O' + str(optimize) + '-run'))
                 require(successful(observation, EXPECTED[name]), name + ': checked target execution failed')
                 require(observation['result']['loader']['relocations'] > 0,
                         name + ': expected a relocated real target executable')
                 report['cells'].append({'id': name, 'language': 'c', 'target': 'minix68k',
-                    'optimize': optimize, 'status': 'passed', 'compile': compiled,
+                    'optimize': optimize, 'status': 'passed', 'compile': compiled, 'optimizationProbe': probe,
                     'expectedStdoutHex': EXPECTED[name].hex(), 'observation': observation})
                 checkpoint()
         # Reuse the exact canonical executable at a second nonzero base. This
