@@ -1936,6 +1936,120 @@ static int ra_logic4(int op)
 	return 1;
 }
 
+/* p and q name the same idata variable. */
+static int same_idata(struct e_instr* p, struct e_instr* q)
+{
+	if (p->em_argtype != q->em_argtype || (p->em_off & 0xffff) != (q->em_off & 0xffff))
+		return 0;
+	if (p->em_argtype == nof_ptyp)
+		return p->em_dlb == q->em_dlb;
+	return p->em_argtype == sof_ptyp && !strcmp(p->em_dnam, q->em_dnam);
+}
+
+/*
+ * lde x (a long in idata), an operation with a constant or a negation,
+ * sde x: the operation on x in place, without R4..R7 (anl/orl/xrl
+ * direct,#c, or A through the bytes for a sum). The constant is on the
+ * model already (ldc before the lde) or follows (ldc; op): then a
+ * difference too. A logic operation followed by dup 4 leaves the result
+ * on the model, read back from x. 1 if done (ra_next: the sde).
+ */
+static int ra_inplace4(struct e_instr* p)
+{
+	struct e_instr *q = ra_next, *st, *dup = NULL;
+	unsigned long c = 0;
+	int before = 0, op, i, k, dq = Q47;
+	char name[160];
+
+	if (!q || !is_idata(p) || (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4)))
+		return 0;
+	snprintf(name, sizeof name, "%s", idata_addr(p, 0));
+	if (volatile_label(name))
+		return 0;
+	if (nv >= 2 && vs[nv - 1].k == VC && vs[nv - 2].k == VC)
+	{
+		before = 1;
+		c = ((unsigned long)vs[nv - 1].v & 0xffff) | ((unsigned long)vs[nv - 2].v & 0xffff) << 16;
+	}
+	else if (q->em_opcode == op_ldc && q->em_argtype == cst_ptyp)
+	{
+		c = (unsigned long)q->em_cst & 0xffffffffUL;
+		q = code_after(q);
+	}
+	else if (!(q->em_opcode == op_ngi && is4(q)))
+		return 0;
+	if (!q || !is4(q))
+		return 0;
+	op = q->em_opcode;
+	switch (op)
+	{
+		case op_and: case op_ior: case op_xor: case op_adi: case op_adu:
+			break;
+		case op_sbi: case op_sbu:
+			if (before)
+				return 0;
+			c = (0 - c) & 0xffffffffUL;
+			op = op_adi;
+			break;
+		case op_ngi:
+			if (before)
+				return 0;
+			break;
+		default:
+			return 0;
+	}
+	st = code_after(q);
+	if (st && st->em_opcode == op_dup && is4(st) && (op == op_and || op == op_ior || op == op_xor))
+	{
+		dup = st;
+		st = code_after(st);
+	}
+	if (!st || st->em_opcode != op_sde || !same_idata(p, st))
+		return 0;
+	if (dup && (dq = alloc_quad(before ? 2 : 0)) < 0)
+		return 0;
+	if (before)
+		pop_n(2);
+	k = op == op_and ? 0 : op == op_ior ? 1 : 2;
+	switch (op)
+	{
+		case op_and: case op_ior: case op_xor:
+			for (i = 0; i < 4; i++)
+			{
+				static const char* const ins[] = { "anl", "orl", "xrl" };
+				int b = (int)(c >> (8 * i)) & 0xff;
+				if ((k == 0 && b == 0xff) || (k != 0 && b == 0))
+					continue;
+				if ((k == 0 && b == 0) || (k == 1 && b == 0xff))
+					emitf("\tmov %s,#%d\n", idata_addr(p, i), b);
+				else
+					emitf("\t%s %s,#%d\n", ins[k], idata_addr(p, i), b);
+			}
+			break;
+		case op_adi: case op_adu:
+			for (i = 0; i < 4 && !((c >> (8 * i)) & 0xff); i++)
+				; /* low bytes plus 0 */
+			for (k = i; k < 4; k++)
+				emitf("\tmov a,%s\n\t%s a,#%d\n\tmov %s,a\n", idata_addr(p, k),
+				    k == i ? "add" : "addc", (int)(c >> (8 * k)) & 0xff, idata_addr(p, k));
+			break;
+		case op_ngi:
+			emitf("\tclr c\n");
+			for (i = 0; i < 4; i++)
+				emitf("\tclr a\n\tsubb a,%s\n\tmov %s,a\n", idata_addr(p, i), idata_addr(p, i));
+			break;
+	}
+	if (dup)
+	{
+		for (k = 0; k < 4; k++)
+			emitf("\tmov r%d,%s\n", (dq == Q47 ? 4 : 0) + k, idata_addr(p, k));
+		push_quad(dq);
+	}
+	ra_next = st;
+	ra_used_next = 1;
+	return 1;
+}
+
 /* q stores 4 bytes that this path can store from registers. */
 static int quad_store(struct e_instr* q)
 {
@@ -1992,6 +2106,8 @@ static int ra_quad(struct e_instr* p)
 				return 0;
 			if (op == op_lde && p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 				return 0;
+			if (op == op_lde && ra_inplace4(p))
+				return 1;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
 			if (op == op_lde && is_idata(p))
