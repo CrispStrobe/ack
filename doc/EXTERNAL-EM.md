@@ -32,9 +32,10 @@ Two models are qualified, each with its own module header:
 
 Every readable module must start with its model's header. ACK itself
 refuses a module without one (`EM code should start with mes 2`) and a module
-whose sizes do not match the platform (`Inconsistent word size`). Neither
-model has general 8-byte integer arithmetic in the interpreter; producers
-must lower wider integers themselves or refuse them. In EM22, 4-byte integers
+whose sizes do not match the platform (`Inconsistent word size`). The full interpreter supports 8-byte signed and unsigned initializers,
+signed and unsigned comparisons, and unsigned add, subtract, multiply,
+divide and remainder. External producers must lower other 64-bit operations
+to supported instructions or helpers, or report them as unsupported. In EM22, 4-byte integers
 are two-word values: use the double-word forms (`ldc`, `lde`/`sde`,
 `ldl`/`sdl`, `loi 4`/`sti 4`, `adu 4`, `cmi 4`/`cmu 4`, `dvi 4` and so on)
 and `cii`/`cuu` to convert between one and two words.
@@ -148,21 +149,32 @@ defines. Readable input runs through the packaged `em_encode` stage. The
 public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
 full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
-`tests/wasm/external-em.mjs` checks the fixtures' exact output and status
-through the Wasm compiler and runners, byte equality with native ACK for all
-six targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
-output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
-and recovery controls in Node workers. CI includes those checks in the Wasm
+`tests/wasm/external-em.mjs` checks byte equality with native ACK for all six
+targets at `-O0`/`-O1`, compact input, and fixture output/status through the
+available runners. The full EM worker checks timeout, cancellation, output
+limits, instruction limits (`instructionLimit`, `INSTRUCTION_LIMIT`) and
+recovery in Node. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-The Wasm compiler emits a raw `.COM` for `msdos86`. Run it in DOS or a DOS emulator.
-The package checks compare the compiled bytes against native ACK, and the
-native qualification exercises the resulting program in DOSBox-X.
+**Linking C with EM.** Include the C source in the request’s `entrypoints`,
+for example `['prog.e', 'helper.c']`. ACK compiles both for the selected
+target and links them in a single driver invocation. The native equivalent
+is `ack -m<target> -.c prog.e helper.c`. At least one entrypoint must be
+`.e` or `.k`. Other entrypoints may be ANSI C. Give each entrypoint a
+distinct basename because ACK uses it to name intermediate files. A C file
+supplied outside `entrypoints` remains an auxiliary input. The
+`mixed22.e`, `mixed44.e` and `mixed_c.c` fixtures exercise calls from EM
+to C and from C back into EM using the C calling convention.
 
-Not covered yet: EM24, other native targets, a
-browser-engine gate for the EM runner, and mixed-language calls beyond the C
-runtime.
+The Wasm compiler emits a PC86 boot image or an MS-DOS `.COM` program.
+The package checks compare both formats with native ACK output at the same
+optimization level. PC86 execution uses the native 8086 emulator and checks
+the guest console up to its terminal loop. The native DOS86 qualification
+uses DOSBox-X and checks stdout, stderr and the DOS termination word
+`2a 00` for the external EM fixture. Browser execution for those two machines,
+public EM24, mixed-language modules beyond C, and the complete three-browser
+external-producer pipeline remain open.
 
 The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
 preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native
@@ -215,10 +227,10 @@ Use the full interpreter for deterministic language/runtime comparisons,
 cross-language experiments, historical software, teaching and applications
 whose measured performance and service requirements fit the profile. Measure
 execution, startup/download and memory costs before selecting it for an
-application. EM44's four-byte words/pointers and binary64 floating operations
-do not provide general exact integer64 arithmetic: the current full core's
-integer arithmetic/conversion paths and image initializers still require the
-[W64-1 operation-by-stage work](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
+application. EM44 uses four-byte words and pointers. The
+[exact64 qualification](EM64-QUALIFICATION-2026-12-04.md) covers the integer
+operations listed above. Signed arithmetic, shifts, conversions and wider
+addresses have separate [W64 milestones](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
 ## Planned shared full-runtime delivery
 

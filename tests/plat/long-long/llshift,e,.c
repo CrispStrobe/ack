@@ -9,6 +9,9 @@ int zero = 0;
 long long i = 121LL;
 long long j = 224690292230LL;
 unsigned long long u = 12022195707510591570ULL;
+/* Different low bits in the two limbs expose incorrect cross-limb shifts. */
+unsigned long long unequal = 0x0020000000000001ULL;
+unsigned long long carry = 0x0000000100000000ULL;
 
 void _m_a_i_n(void) {
 	ASSERT(i << 0 == 121LL);
@@ -73,6 +76,13 @@ void _m_a_i_n(void) {
 	ASSERT(u >> (32 + zero) == 2799135564ULL);
 	ASSERT(u >> 41 == 5467061ULL);
 	ASSERT(u >> (41 + zero) == 5467061ULL);
+
+	ASSERT(unequal >> 1 == 0x0010000000000000ULL);
+	ASSERT(unequal >> (1 + zero) == 0x0010000000000000ULL);
+	ASSERT(unequal >> 31 == 0x0000000000400000ULL);
+	ASSERT(unequal >> (31 + zero) == 0x0000000000400000ULL);
+	ASSERT(carry >> 1 == 0x0000000080000000ULL);
+	ASSERT(carry >> (1 + zero) == 0x0000000080000000ULL);
 
 	finished();
 }

@@ -1,0 +1,1298 @@
+{
+  "schema": "ack-w64-retained-evidence-v1",
+  "scope": "Completed W64 baseline, diagnostics, review/build, intermediate, numeric, register, final paired execution, and final POSIX diagnostic/process-capture evidence",
+  "originalWorkspace": "/workspace/scratch/b167394db561",
+  "archivePathBase": "relative to this manifest directory",
+  "memberPathBase": "relative to originalWorkspace",
+  "archiveMetadata": {
+    "format": "PAX tar + gzip level 9",
+    "memberOrder": "lexicographic",
+    "uid": 0,
+    "gid": 0,
+    "uname": "",
+    "gname": "",
+    "mtime": 0,
+    "fileMode": "0644",
+    "directoryMode": "0755",
+    "gzipMtime": 0,
+    "gzipFilename": ""
+  },
+  "memberInventoryAlgorithm": "SHA-256 of UTF-8 compact JSON (ensure_ascii=True, separators comma and colon) containing sorted [memberPath, byteLength, sha256] rows for regular files, followed by one LF",
+  "excluded": [
+    "ack/.obj/w64-baseline-staging (fingerprints retained instead)",
+    "em-transport package (already retained separately with its existing manifest)",
+    "baseline-probes (already tracked separately)",
+    "any later execution or CI result not listed in archive sourceRoots"
+  ],
+  "groups": [
+    {
+      "name": "baseline-execution",
+      "archive": "baseline-execution.tar.gz",
+      "sha256": "cf190bc3837187087537a1d5dc2154f461d1bb6108ad9a5c0d6b730cb72cbcdf",
+      "compressedBytes": 548027,
+      "regularFiles": 1072,
+      "totalMembers": 1164,
+      "originalFileBytes": 2827870,
+      "sourceRoots": [
+        "w64-regressions-baseline"
+      ],
+      "regularFileInventorySha256": "33fa702a73b80fdc153c72c45c4ae1bca8c8d22f3dfcb8475ce950dd5a6a0208",
+      "summary": {
+        "status": "failed-baseline",
+        "passedCells": 72,
+        "failedCells": 12,
+        "requiredCells": 84,
+        "source": {
+          "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+          "revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+          "tree": "ae13bae53761aa9f32036748df27efb419f86909",
+          "dirty": true,
+          "status": [
+            "?? scripts/test-wide-integers.py",
+            "?? tests/wide-integers/"
+          ],
+          "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compilerSource": {
+          "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+          "revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+          "tree": "ae13bae53761aa9f32036748df27efb419f86909",
+          "dirty": true,
+          "status": [
+            "?? scripts/test-wide-integers.py",
+            "?? tests/wide-integers/"
+          ],
+          "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "failedCases": [
+          {
+            "target": "linux386",
+            "optimization": 0,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux386",
+            "optimization": 0,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": -8
+          },
+          {
+            "target": "linux386",
+            "optimization": 1,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux386",
+            "optimization": 1,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": -8
+          },
+          {
+            "target": "linux386",
+            "optimization": 6,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux386",
+            "optimization": 6,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": -8
+          },
+          {
+            "target": "linux68k",
+            "optimization": 0,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux68k",
+            "optimization": 0,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux68k",
+            "optimization": 1,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux68k",
+            "optimization": 1,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux68k",
+            "optimization": 6,
+            "fixture": "shifts",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": 0
+          },
+          {
+            "target": "linux68k",
+            "optimization": 6,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": -11
+          }
+        ],
+        "harnessSourceCopiesVerified": 13,
+        "stagingInventoryEntries": 220
+      }
+    },
+    {
+      "name": "constant-diagnostics",
+      "archive": "constant-diagnostics.tar.gz",
+      "sha256": "7842962d65a6742a8929d3499ebfaddb8cd683ee3e0aca693d870814d3778525",
+      "compressedBytes": 262404,
+      "regularFiles": 3258,
+      "totalMembers": 3270,
+      "originalFileBytes": 2452120,
+      "sourceRoots": [
+        "w64-constant-errors-baseline",
+        "w64-constant-errors-baseline-expanded",
+        "w64-constant-errors-fixed-linux386",
+        "w64-constant-errors-fixed-linux386-with-deps",
+        "w64-constant-errors-fixed-linux68k",
+        "w64-constant-errors-fixed-linux68k-with-deps"
+      ],
+      "regularFileInventorySha256": "4ce670f5c891ee5bb2edb185934ef82f357e7da95ee77a36f357b669c7c300dd",
+      "summary": {
+        "status": "mixed-baseline-failures-setup-failures-and-corrected-passes",
+        "runs": [
+          {
+            "root": "w64-constant-errors-baseline",
+            "status": "failed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 135,
+              "frontend_rejections": 40,
+              "frontend_acceptances": 93,
+              "runtime_checks": 2,
+              "failures": 52
+            },
+            "harnessSource": {
+              "head": "cf8008685cc7bb94e16fedc6aced51555cb38da5",
+              "tree": "b588e5ef9e48f25cc99cfba42f950a4af18a6c47",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack-roadmap/tests/wide-integers/constant-errors.py",
+                "bytes": 16158,
+                "sha256": "1bf5e4e07bf6cb3e4cc0432edd129ce10096ba7cdb957f6972b7b4a702454bea"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": [
+              "int32-minimum-division",
+              "int32-minimum-remainder",
+              "int64-minimum-division",
+              "int64-minimum-remainder",
+              "int32-left-negative",
+              "int32-left-width",
+              "int32-left-over-width",
+              "int32-left-before-narrowing",
+              "int32-right-negative",
+              "int32-right-width",
+              "int32-right-over-width",
+              "int32-right-before-narrowing",
+              "uint32-left-negative",
+              "uint32-left-width",
+              "uint32-left-over-width",
+              "uint32-left-before-narrowing",
+              "uint32-right-negative",
+              "uint32-right-width",
+              "uint32-right-over-width",
+              "uint32-right-before-narrowing",
+              "int64-left-negative",
+              "int64-left-width",
+              "int64-left-over-width",
+              "int64-left-before-narrowing",
+              "int64-right-negative",
+              "int64-right-width",
+              "int64-right-over-width",
+              "int64-right-before-narrowing",
+              "uint64-left-negative",
+              "uint64-left-width",
+              "uint64-left-over-width",
+              "uint64-left-before-narrowing",
+              "uint64-right-negative",
+              "uint64-right-width",
+              "uint64-right-over-width",
+              "uint64-right-before-narrowing",
+              "unevaluated-sizeof-int32-zero-division",
+              "unevaluated-sizeof-int32-zero-remainder",
+              "unevaluated-and-int64-minimum-division",
+              "unevaluated-or-int64-minimum-division",
+              "unevaluated-false-arm-int64-minimum-division",
+              "unevaluated-true-arm-int64-minimum-division",
+              "unevaluated-sizeof-int64-minimum-division",
+              "unevaluated-and-int64-minimum-remainder",
+              "unevaluated-or-int64-minimum-remainder",
+              "unevaluated-false-arm-int64-minimum-remainder",
+              "unevaluated-true-arm-int64-minimum-remainder",
+              "unevaluated-sizeof-int64-minimum-remainder",
+              "unevaluated-sizeof-int64-zero-division",
+              "unevaluated-sizeof-int64-zero-remainder",
+              "accepted-runtime-O0",
+              "accepted-runtime-O6"
+            ]
+          },
+          {
+            "root": "w64-constant-errors-baseline-expanded",
+            "status": "failed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 60
+            },
+            "harnessSource": {
+              "head": "00d57a02288bfde43ec0547e1a477a935f72c1c1",
+              "tree": "38efff9503023a698fef60974f244d8b1cf68025",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack-roadmap/tests/wide-integers/constant-errors.py",
+                "bytes": 18104,
+                "sha256": "e53f37ae7bebc4d4729a8d7af0c44fef1b14c6c0d454b837cb37b69d6c1a8f73"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": [
+              "int32-minimum-division",
+              "int32-minimum-remainder",
+              "int64-minimum-division",
+              "int64-minimum-remainder",
+              "int32-left-negative",
+              "int32-left-width",
+              "int32-left-over-width",
+              "int32-left-before-narrowing",
+              "int32-right-negative",
+              "int32-right-width",
+              "int32-right-over-width",
+              "int32-right-before-narrowing",
+              "uint32-left-negative",
+              "uint32-left-width",
+              "uint32-left-over-width",
+              "uint32-left-before-narrowing",
+              "uint32-right-negative",
+              "uint32-right-width",
+              "uint32-right-over-width",
+              "uint32-right-before-narrowing",
+              "int64-left-negative",
+              "int64-left-width",
+              "int64-left-over-width",
+              "int64-left-before-narrowing",
+              "int64-right-negative",
+              "int64-right-width",
+              "int64-right-over-width",
+              "int64-right-before-narrowing",
+              "uint64-left-negative",
+              "uint64-left-width",
+              "uint64-left-over-width",
+              "uint64-left-before-narrowing",
+              "uint64-right-negative",
+              "uint64-right-width",
+              "uint64-right-over-width",
+              "uint64-right-before-narrowing",
+              "dynamic-int32-left-negative",
+              "dynamic-int32-left-before-narrowing",
+              "dynamic-int32-right-negative",
+              "dynamic-int32-right-before-narrowing",
+              "dynamic-int64-left-negative",
+              "dynamic-int64-left-before-narrowing",
+              "dynamic-int64-right-negative",
+              "dynamic-int64-right-before-narrowing",
+              "unevaluated-sizeof-int32-zero-division",
+              "unevaluated-sizeof-int32-zero-remainder",
+              "unevaluated-and-int64-minimum-division",
+              "unevaluated-or-int64-minimum-division",
+              "unevaluated-false-arm-int64-minimum-division",
+              "unevaluated-true-arm-int64-minimum-division",
+              "unevaluated-sizeof-int64-minimum-division",
+              "unevaluated-and-int64-minimum-remainder",
+              "unevaluated-or-int64-minimum-remainder",
+              "unevaluated-false-arm-int64-minimum-remainder",
+              "unevaluated-true-arm-int64-minimum-remainder",
+              "unevaluated-sizeof-int64-minimum-remainder",
+              "unevaluated-sizeof-int64-zero-division",
+              "unevaluated-sizeof-int64-zero-remainder",
+              "accepted-runtime-O0",
+              "accepted-runtime-O6"
+            ]
+          },
+          {
+            "root": "w64-constant-errors-fixed-linux386",
+            "status": "failed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 2
+            },
+            "harnessSource": {
+              "head": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 18218,
+                "sha256": "728dbf60ad818db1d7594c27c2c28a6e792926484a8785fdddcc7c938080311d"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": [
+              "accepted-runtime-O0",
+              "accepted-runtime-O6"
+            ]
+          },
+          {
+            "root": "w64-constant-errors-fixed-linux386-with-deps",
+            "status": "passed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 0
+            },
+            "harnessSource": {
+              "head": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 18218,
+                "sha256": "728dbf60ad818db1d7594c27c2c28a6e792926484a8785fdddcc7c938080311d"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": []
+          },
+          {
+            "root": "w64-constant-errors-fixed-linux68k",
+            "status": "failed",
+            "platform": "linux68k",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 2
+            },
+            "harnessSource": {
+              "head": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 18218,
+                "sha256": "728dbf60ad818db1d7594c27c2c28a6e792926484a8785fdddcc7c938080311d"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": [
+              "accepted-runtime-O0",
+              "accepted-runtime-O6"
+            ]
+          },
+          {
+            "root": "w64-constant-errors-fixed-linux68k-with-deps",
+            "status": "passed",
+            "platform": "linux68k",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 0
+            },
+            "harnessSource": {
+              "head": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 18218,
+                "sha256": "728dbf60ad818db1d7594c27c2c28a6e792926484a8785fdddcc7c938080311d"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "failureCases": []
+          }
+        ],
+        "initialFixedSetupFailures": [
+          "qemu-i386 or qemu-m68k missing from PATH at O0",
+          "libconfig.so.11 unavailable to ego/il at O6"
+        ],
+        "withDependenciesResult": "147 checks passed on each of linux386 and linux68k"
+      }
+    },
+    {
+      "name": "review-and-build",
+      "archive": "review-and-build.tar.gz",
+      "sha256": "204e791fc341352ed582738f68b5f9d944c85110c71f04990b5665953e6a26b9",
+      "compressedBytes": 372473,
+      "regularFiles": 118,
+      "totalMembers": 144,
+      "originalFileBytes": 6012253,
+      "sourceRoots": [
+        "w64-constant-independent-review",
+        "w64-constant-errors-process-controls",
+        "w64-harness-cleanup",
+        "ack/.obj/w64-independent-runtime-review",
+        "ack/.obj/w64-baseline-build.log",
+        "ack/.obj/w64-clean-build.log",
+        "ack/.obj/w64-combined-build.log",
+        "ack/.obj/w64-final-build.log",
+        "ack/.obj/w64-final-source-build.log",
+        "ack/.obj/w64-fixed-execution.log",
+        "ack/.obj/w64-guard-build-space-failure.log",
+        "ack/.obj/w64-repaired-build.log",
+        "ack/.obj/w64-baseline-manifest.json",
+        "ack/.obj/w64-build.mk",
+        "ack/.obj/w64-post-enospc-em24-failure.json"
+      ],
+      "regularFileInventorySha256": "6b321a524ad5d86703139b93dc8824310d464b200c94866880b2d5ed57b25961",
+      "summary": {
+        "status": "bounded-reviews-plus-success-and-failure-build-history",
+        "independentConstants": {
+          "passed": true,
+          "controls": 12,
+          "source": {
+            "root": "/workspace/scratch/b167394db561/ack",
+            "revision": "627d312f036383151f3b0521ce44b140d96c6534",
+            "tree": "a613879799795fba9fc5088ee18b088f3edccaa4",
+            "dirty": false,
+            "status": [],
+            "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "frontendSha256": "01db06fd85e58992262748e197d63d5521d2a772eec526fb8bd6e9edf8831a69"
+        },
+        "diagnosticProcessControls": {
+          "passed": true,
+          "controls": 2,
+          "script": {
+            "path": "/workspace/scratch/b167394db561/ack-roadmap/tests/wide-integers/constant-errors.py",
+            "bytes": 18104,
+            "sha256": "e53f37ae7bebc4d4729a8d7af0c44fef1b14c6c0d454b837cb37b69d6c1a8f73"
+          }
+        },
+        "executionHarnessCleanup": {
+          "passed": true,
+          "controls": 4,
+          "scope": "before/after signaled leader, normal exit, and timeout; before case intentionally demonstrates late descendant write"
+        },
+        "independentRuntimeReview": {
+          "baselineProbeRows": 9,
+          "isolatedHelperProbeRows": 6,
+          "extendedFixtureRows": 3,
+          "scope": "focused baseline m68k probes and separately linked divrem8.o controls, not a fully rebuilt target matrix",
+          "sourceBindingLimitation": "original simple result arrays do not record a complete source-tree or command attestation"
+        },
+        "baselineBuild": {
+          "sourceCommit": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+          "sourceTree": "ae13bae53761aa9f32036748df27efb419f86909",
+          "platforms": [
+            "linux386",
+            "linux68k",
+            "em22",
+            "em24",
+            "em44"
+          ],
+          "buildCommand": "make -f .obj/w64-build.mk +compiler +em-interpreter NINJA=ninja -j4",
+          "buildConfigChange": "Local untracked Makefile copy selects the listed platforms; tracked Makefile unchanged."
+        },
+        "baselineStagingFingerprints": 220,
+        "buildLogs": [
+          "ack/.obj/w64-baseline-build.log",
+          "ack/.obj/w64-clean-build.log",
+          "ack/.obj/w64-combined-build.log",
+          "ack/.obj/w64-final-build.log",
+          "ack/.obj/w64-final-source-build.log",
+          "ack/.obj/w64-fixed-execution.log",
+          "ack/.obj/w64-guard-build-space-failure.log",
+          "ack/.obj/w64-repaired-build.log"
+        ],
+        "postEnospcEm24Failure": {
+          "host": "em24",
+          "model": "24",
+          "cpemSizes": [
+            4,
+            8,
+            18,
+            1024,
+            32,
+            2,
+            2,
+            2,
+            4
+          ],
+          "scope": "native A68 frontend source emission; target runtime remains unqualified",
+          "completeAlgol68Route": false,
+          "status": "probe failed",
+          "error": "build cpem em24 failed; inspect qualification.json"
+        },
+        "buildLogInterpretation": "Original names retained; filenames containing final are not claims of a final 84/84 execution matrix."
+      }
+    },
+    {
+      "name": "intermediate-execution",
+      "archive": "intermediate-execution.tar.gz",
+      "sha256": "ca9900a67e5c82087aaf5a3608b08107603c1c02d6ab19ba13c96971dcfd37fa",
+      "compressedBytes": 535811,
+      "regularFiles": 1055,
+      "totalMembers": 1140,
+      "originalFileBytes": 2820005,
+      "sourceRoots": [
+        "w64-regressions-fixed"
+      ],
+      "regularFileInventorySha256": "0bd8ae95b9cb617b8cfaeef8ac0f9b391e4ee733d80d06732d2cb96aef4e058b",
+      "summary": {
+        "status": "failed-intermediate-not-final",
+        "passedCells": 83,
+        "failedCells": 1,
+        "requiredCells": 84,
+        "source": {
+          "root": "/workspace/scratch/b167394db561/ack",
+          "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+          "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+          "dirty": false,
+          "status": [],
+          "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compilerSource": {
+          "root": "/workspace/scratch/b167394db561/ack",
+          "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+          "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+          "dirty": false,
+          "status": [],
+          "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "failedCases": [
+          {
+            "target": "linux68k",
+            "optimization": 6,
+            "fixture": "division",
+            "passed": false,
+            "failureStage": "execute",
+            "runReturnCode": -11
+          }
+        ],
+        "stagingInventoryEntries": 220
+      }
+    },
+    {
+      "name": "existing-numeric",
+      "archive": "existing-numeric.tar.gz",
+      "sha256": "2a474e921184839bfb4f6d00de8b36c1ae439ca94bf10de5443a6ee7919939b3",
+      "compressedBytes": 499590,
+      "regularFiles": 149,
+      "totalMembers": 157,
+      "originalFileBytes": 1398788,
+      "sourceRoots": [
+        "w64-existing-numeric"
+      ],
+      "regularFileInventorySha256": "2d26f4e6f706013de478937c1899d505ad239ea274a11adbe80aeb2247cc5c1d",
+      "summary": {
+        "status": "passed-bounded-existing-runtime-selection",
+        "result": {
+          "exitCode": 0,
+          "passedNumericCells": 36,
+          "failures": []
+        },
+        "selection": {
+          "sourceHead": "f1557cc9b18ce5276565e761c159518f77dffebe",
+          "sourceScriptSha256": "90f6f5283f57e04deeae5834ef9c290f6f523e24effe9d0dbb57a8ac1b54d72a",
+          "scope": "First complete section of existing scripts/check-c-runtime.sh: all nine numerical/integer I/O fixtures x two targets x default/O6, plus err/warn checks for both targets; remaining target/platform sections excluded because only selected platforms built locally."
+        },
+        "copiedSourceScriptHashVerified": true,
+        "errWarnResults": [
+          "18 err/warn target checks passed on linux386",
+          "18 err/warn target checks passed on linux68k"
+        ]
+      }
+    },
+    {
+      "name": "m68k-registers",
+      "archive": "m68k-registers.tar.gz",
+      "sha256": "85416a77492da4a11640eb0ed596a0eae637cfb7e2f31729dd088cd7785d3b55",
+      "compressedBytes": 195401,
+      "regularFiles": 614,
+      "totalMembers": 678,
+      "originalFileBytes": 1584142,
+      "sourceRoots": [
+        "w64-m68k-o6-crash",
+        "ack/.obj/w64-a2-preservation-build.log"
+      ],
+      "regularFileInventorySha256": "9886c0fbfb51b66442a7ad1fd3f8ff0651e1059ec75d3aa96b9d36502fcb0bb0",
+      "summary": {
+        "status": "completed-focused-before-after-register-evidence-not-final-matrix",
+        "newCallFixture": {
+          "versions": {
+            "baseline": {
+              "passed": 3,
+              "failed": 3
+            },
+            "repaired-override": {
+              "passed": 6,
+              "failed": 0
+            }
+          },
+          "source": {
+            "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              " M mach/m68020/libem/divrem8.s",
+              " M scripts/test-wide-integers.py",
+              " M tests/wide-integers/README.md",
+              " M tests/wide-integers/call-helpers.c",
+              " M tests/wide-integers/observe.h"
+            ],
+            "trackedDiffSha256": "e15c5d4bc700190c0d531e5d6a1f38136d4549b06bd9efed8de1386445b99355"
+          },
+          "currentCompilerSource": {
+            "root": "/workspace/scratch/b167394db561/ack",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              " M PLAN.md",
+              " M README.md",
+              " M doc/README.md",
+              " M doc/SHARED-TOOLCHAIN-ROADMAP.md",
+              " M doc/W64-INTEGER-BOUNDARIES-2026-12-03.md",
+              " M tests/wide-integers/README.md",
+              "?? doc/W64-EM-TRANSPORT-2026-12-03.md",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.sha256",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.tar.gz"
+            ],
+            "trackedDiffSha256": "f82f5e39d4f3b0d7d14bf17583e1975693d116068bae099cf5ae4787ab0f49db"
+          },
+          "baselineEvidence": {
+            "path": "/workspace/scratch/b167394db561/w64-regressions-baseline/qualification.json",
+            "sha256": "fae7392671538e5985af6d561e43a2ad622c6df067e164fb3b8e498c34f0d1f3",
+            "compilerSource": {
+              "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+              "revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+              "tree": "ae13bae53761aa9f32036748df27efb419f86909",
+              "dirty": true,
+              "status": [
+                "?? scripts/test-wide-integers.py",
+                "?? tests/wide-integers/"
+              ],
+              "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "matchedCompleteStagingInventory": true
+          }
+        },
+        "directRegisterSentinels": {
+          "records": 32,
+          "expectedBeforeFailures": 4,
+          "afterPassed": 16,
+          "rootSource": {
+            "root": "/workspace/scratch/b167394db561/ack",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              " M PLAN.md",
+              " M README.md",
+              " M doc/README.md",
+              " M doc/SHARED-TOOLCHAIN-ROADMAP.md",
+              " M tests/wide-integers/README.md",
+              "?? doc/W64-EM-TRANSPORT-2026-12-03.md",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.sha256",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.tar.gz"
+            ],
+            "trackedDiffSha256": "3923907886cd0310fc76bf0ed005a28dd3092c7ad602fd32f031c49ba09f26cc"
+          },
+          "patchSource": {
+            "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              " M mach/m68020/libem/divrem8.s",
+              " M scripts/test-wide-integers.py",
+              " M tests/wide-integers/README.md",
+              " M tests/wide-integers/call-helpers.c",
+              " M tests/wide-integers/observe.h"
+            ],
+            "trackedDiffSha256": "e15c5d4bc700190c0d531e5d6a1f38136d4549b06bd9efed8de1386445b99355"
+          },
+          "generatorSha256": "fe34b08ca1d6ca97ed191cda28ba343bbe3a71f86a26d3d07ad6b9d9c172da4c"
+        },
+        "preserveA2": {
+          "records": 14,
+          "source": {
+            "root": "/workspace/scratch/b167394db561/ack",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              "?? doc/W64-EM-TRANSPORT-2026-12-03.md",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.sha256",
+              "?? doc/audit/2026-12-03/w64-integers/em-transport.tar.gz"
+            ],
+            "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "patchSource": {
+            "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+            "revision": "f1557cc9b18ce5276565e761c159518f77dffebe",
+            "tree": "d10d667848303a3d6376f471d1960cefb059a17d",
+            "dirty": true,
+            "status": [
+              " M mach/m68020/libem/divrem8.s"
+            ],
+            "trackedDiffSha256": "95dfc4a661b58679ccefa34d4ba2871cd8a1a4c6f3b45e5fbba3c2bc8ec3e1a3"
+          }
+        },
+        "completedTargetedBuild": {
+          "log": "ack/.obj/w64-a2-preservation-build.log",
+          "steps": 3,
+          "declaredIntegratedRevision": "3026a681ae37570552114e4c763b04abcd273d1a",
+          "integratedTree": "90ed2d079353ba88f0a6438a3d5dba9cc61fd303"
+        },
+        "scope": "The investigation was completed before this snapshot. Original dirty-worktree identities, patch, source/object hashes, failures, traces, and helper overrides are retained. The clean final 84-cell matrix is outside this archive."
+      }
+    },
+    {
+      "name": "paired-final-execution",
+      "archive": "paired-final-execution.tar.gz",
+      "sha256": "b86785c7cd8abe940c61a0032f0442ff045d920c29521c13a099ab42806ca031",
+      "compressedBytes": 1590482,
+      "regularFiles": 2262,
+      "totalMembers": 2442,
+      "originalFileBytes": 7042895,
+      "sourceRoots": [
+        "w64-regressions-baseline-final",
+        "w64-regressions-final",
+        "w64-existing-numeric-final",
+        "ack/.obj/w64-final-45cbacd-build.log",
+        "ack/.obj/w64-final-execution.log"
+      ],
+      "regularFileInventorySha256": "88e1eefc869524fe5b306c14962ac217c6c49a0d806ee11fa69f4f20680e17e0",
+      "summary": {
+        "status": "final-paired-execution-fixed-pass-baseline-fail",
+        "baseline": {
+          "passedCells": 57,
+          "failedCells": 27,
+          "requiredCells": 84,
+          "compilerSource": {
+            "root": "/workspace/scratch/b167394db561/ack-w64-tests",
+            "revision": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+            "tree": "ae13bae53761aa9f32036748df27efb419f86909",
+            "dirty": false,
+            "status": [],
+            "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "failedCases": [
+            {
+              "target": "linux386",
+              "optimization": 0,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux386",
+              "optimization": 0,
+              "fixture": "division",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 0,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 0,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux386",
+              "optimization": 1,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux386",
+              "optimization": 1,
+              "fixture": "division",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 1,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 1,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux386",
+              "optimization": 6,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux386",
+              "optimization": 6,
+              "fixture": "division",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 6,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": -8
+            },
+            {
+              "target": "linux386",
+              "optimization": 6,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 0,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 0,
+              "fixture": "division",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 0,
+              "fixture": "conversions-calls",
+              "runReturnCode": -11
+            },
+            {
+              "target": "linux68k",
+              "optimization": 0,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 0,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 1,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 1,
+              "fixture": "division",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 1,
+              "fixture": "conversions-calls",
+              "runReturnCode": -11
+            },
+            {
+              "target": "linux68k",
+              "optimization": 1,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 1,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 6,
+              "fixture": "shifts",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 6,
+              "fixture": "division",
+              "runReturnCode": -11
+            },
+            {
+              "target": "linux68k",
+              "optimization": 6,
+              "fixture": "conversions-calls",
+              "runReturnCode": -11
+            },
+            {
+              "target": "linux68k",
+              "optimization": 6,
+              "fixture": "legacy-lldivrem",
+              "runReturnCode": 0
+            },
+            {
+              "target": "linux68k",
+              "optimization": 6,
+              "fixture": "legacy-llshift",
+              "runReturnCode": 0
+            }
+          ],
+          "failureBreakdown": {
+            "conversions-calls": 3,
+            "division": 6,
+            "legacy-lldivrem": 6,
+            "legacy-llshift": 6,
+            "shifts": 6
+          }
+        },
+        "fixed": {
+          "passedCells": 84,
+          "failedCells": 0,
+          "requiredCells": 84,
+          "compilerSource": {
+            "root": "/workspace/scratch/b167394db561/ack",
+            "revision": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+            "tree": "000f92932f9a73129784b9a54666251400e7dde3",
+            "dirty": false,
+            "status": [],
+            "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "sharedHarnessSource": {
+          "root": "/workspace/scratch/b167394db561/ack",
+          "revision": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+          "tree": "000f92932f9a73129784b9a54666251400e7dde3",
+          "dirty": false,
+          "status": [],
+          "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "sharedHarnessSources": {
+          "scripts/test-wide-integers.py": "2ced5b4e81a1989c3c3a81c510364980d34596f692ecac71954bc2a2a2eea5bb",
+          "tests/wide-integers/observe.h": "9805a5dcf75c4f5c1efae0e48ad010e7b6475cbf713b3d5cac31456fa3228eb9",
+          "tests/wide-integers/call-helpers.c": "b446621f442e3b4aac348a9d1d016ae242e29c353f0e7971fb65a393338517fa",
+          "tests/plat/lib/test.c": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "tests/plat/lib/test.h": "0f52404b3229d46a19944e0cc5ede76ccfab3bcb98b1a56b8ddf13e6cb17534e",
+          "tests/plat/long-long/lladdsub,e,.c": "c425f919a12765a6bd9b4b5108be7289a9c53b88756b750f27036367640cc1e0",
+          "tests/plat/long-long/llbitset,e,.c": "88db13e842c9552671522c890e473be462b8ab3b9675b74d3ccbd3d5ecb00a33",
+          "tests/plat/long-long/llcmp,e,.c": "d649ee93fb3466656bc6e6dbd3551e2214d153613964e63f9af5d245545c29cc",
+          "tests/plat/long-long/llconvert,e,.c": "fab795bc02f67bc32b7c0d1cc1fd39e713d92b2f0535c337a41ef3a3684d7712",
+          "tests/plat/long-long/lldivrem,e,.c": "7ea4ba87fa269941b93ec007df24cc64e47945ecdf7fd4cffb16eb86428086df",
+          "tests/plat/long-long/llmul,e,.c": "2ed52c767f27b19d634815bd52a17c696eb2bdeefe06b1927647216359fd66dc",
+          "tests/plat/long-long/llshift,e,.c": "39137c89f5ff7a8a9b44082b846dc5eecde4196ff66f2302fdd4c8e465f0b4af",
+          "tests/plat/long-long/llswitch,e,.c": "953af9f24c401a4e4977d2cbd0527e1d0de42323449e6099e213dfbba566e86c"
+        },
+        "sourceIdentityMapping": {
+          "localTestedCommit": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+          "remoteCommit": "509b33c5bd66026336174cc39535e53ee80e3ac7",
+          "identicalTree": "000f92932f9a73129784b9a54666251400e7dde3",
+          "verifiedWithGitObjects": true
+        },
+        "independentVerification": {
+          "pairedCells": 84,
+          "fixtureFileHashes": 612,
+          "recordedCommandStreams": 1056,
+          "programArtifacts": 168,
+          "recomputedCellOutcomes": 168,
+          "oracleNegativeControls": 12,
+          "harnessGitBlobs": 13,
+          "currentInstalledStagingFilesMatchedRecordedInventories": {
+            "baseline": 220,
+            "fixed": 220
+          },
+          "baselineInventoryMatchesOriginalPreservedRun": true,
+          "verifiedRunnerFiles": 2
+        },
+        "finalNumeric": {
+          "result": {
+            "exitCode": 0,
+            "passedNumericCells": 36,
+            "failures": []
+          },
+          "selection": {
+            "sourceHead": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+            "sourceScriptSha256": "90f6f5283f57e04deeae5834ef9c290f6f523e24effe9d0dbb57a8ac1b54d72a",
+            "scope": "First complete section of existing scripts/check-c-runtime.sh: all nine numerical/integer I/O fixtures x two targets x default/O6, plus err/warn checks for both targets; remaining target/platform sections excluded because only selected platforms built locally.",
+            "previousSelectedRun": "/workspace/scratch/b167394db561/w64-existing-numeric"
+          },
+          "errWarnResults": [
+            "18 err/warn target checks passed on linux386",
+            "18 err/warn target checks passed on linux68k"
+          ]
+        },
+        "buildAndExecutionLogs": {
+          "ack/.obj/w64-final-45cbacd-build.log": {
+            "bytes": 3025,
+            "sha256": "7865e94fd47f7f93a29a3555b12f87a2ea5f1d24fa2f35bdfee0a5c99abc72e2"
+          },
+          "ack/.obj/w64-final-execution.log": {
+            "bytes": 2997,
+            "sha256": "1b5aeb060a8f7aebb98dd4aeb9e676cf4bf47d0da9af45ecc56ffac99a5ac9cc"
+          }
+        },
+        "scope": "Installed compilers; identical current harness, fixture bytes, and expected outputs on both sides. Earlier 72/84 baseline and 83/84 intermediate are separate historical runs with their original fixtures retained unchanged."
+      }
+    },
+    {
+      "name": "final-diagnostics",
+      "archive": "final-diagnostics.tar.gz",
+      "sha256": "feaeb80e31180d5fcd23bdb894e7430fdf40c5089d021ab30a809128fbfe4457",
+      "compressedBytes": 139187,
+      "regularFiles": 1677,
+      "totalMembers": 1693,
+      "originalFileBytes": 1299735,
+      "sourceRoots": [
+        "w64-constants-final-linux386",
+        "w64-constants-final-linux68k",
+        "w64-process-controls-final",
+        "w64-file-capture-cleanup-refusal",
+        "w64-file-capture-process-controls-final",
+        "w64-file-capture-constants-linux386",
+        "w64-review-f1557cc9.json"
+      ],
+      "regularFileInventorySha256": "abe15ed60197b6b83f91f6f700facbc076b8241497fa741bcb208d0c03d77f23",
+      "summary": {
+        "status": "final-posix-diagnostics-and-process-capture-controls-passed",
+        "diagnosticRuns": [
+          {
+            "root": "w64-constants-final-linux386",
+            "status": "passed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 0
+            },
+            "harnessSource": {
+              "head": "d76258b4a20f72295d027a3ecdb0e83c182a0a5f",
+              "tree": "13736ec198c80843106474a58222b7e982855a69",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 22284,
+                "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "compilerFingerprintEntries": 42,
+            "compilerFingerprintsMatchFinal84Inventory": true
+          },
+          {
+            "root": "w64-constants-final-linux68k",
+            "status": "passed",
+            "platform": "linux68k",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 0
+            },
+            "harnessSource": {
+              "head": "d76258b4a20f72295d027a3ecdb0e83c182a0a5f",
+              "tree": "13736ec198c80843106474a58222b7e982855a69",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack/tests/wide-integers/constant-errors.py",
+                "bytes": 22284,
+                "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "compilerFingerprintEntries": 42,
+            "compilerFingerprintsMatchFinal84Inventory": true
+          },
+          {
+            "root": "w64-file-capture-constants-linux386",
+            "status": "passed",
+            "platform": "linux386",
+            "counts": {
+              "checks": 147,
+              "frontend_rejections": 48,
+              "frontend_acceptances": 97,
+              "runtime_checks": 2,
+              "failures": 0
+            },
+            "harnessSource": {
+              "head": "4ccb05d49156f75c2c59dd9d7d6cc1894519e3e4",
+              "tree": "0dfbaabde59b452f5a6521a409809815ce9f6944",
+              "status": [],
+              "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "script": {
+                "path": "/workspace/scratch/b167394db561/ack-roadmap/tests/wide-integers/constant-errors.py",
+                "bytes": 22284,
+                "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+              }
+            },
+            "compilerSource": {
+              "declared_revision": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e",
+              "binding": "caller-declared; not inferred from the harness checkout"
+            },
+            "compilerFilesStable": true,
+            "compilerFingerprintEntries": 42,
+            "compilerFingerprintsMatchFinal84Inventory": true
+          }
+        ],
+        "processControls": [
+          {
+            "root": "w64-process-controls-final",
+            "hostOs": "posix",
+            "passed": true,
+            "cases": 3,
+            "helperSha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550",
+            "controlSha256": "0f232a9504c7182d3bdccda625e09da24062155d3d8f4a911902e0a6296ef1f2"
+          },
+          {
+            "root": "w64-file-capture-process-controls-final",
+            "hostOs": "posix",
+            "passed": true,
+            "cases": 3,
+            "helperSha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550",
+            "controlSha256": "0f232a9504c7182d3bdccda625e09da24062155d3d8f4a911902e0a6296ef1f2"
+          }
+        ],
+        "injectedCleanupRefusal": {
+          "root": "w64-file-capture-cleanup-refusal",
+          "passed": true,
+          "elapsedSeconds": 0.5079612810004619,
+          "captureStable": false,
+          "cleanupConfirmed": false,
+          "unstableOutputHashesOmitted": true,
+          "scope": "Expected controlled cleanup refusal; original failure and omitted stream hashes retained. Archive member hashes describe the later immutable evidence snapshot, not stable capture at command return."
+        },
+        "sourceIdentityMapping": {
+          "executedRootHarnessCommit": "d76258b4a20f72295d027a3ecdb0e83c182a0a5f",
+          "executedRootHarnessTree": "13736ec198c80843106474a58222b7e982855a69",
+          "reportedPublishedCounterpart": "a2cd0443871aa10e250c0d55e730fc952b3c06db",
+          "remoteMappingBasis": "reported by publishing owner; local executed-harness content verified against its Git blob",
+          "independentAgentHarnessCommit": "4ccb05d49156f75c2c59dd9d7d6cc1894519e3e4",
+          "helperSha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550",
+          "bothHarnessGitBlobsMatch": true,
+          "declaredCompiledSource": "45cbacd49f4b6756c353b312b39aa0d1b54ec79e"
+        },
+        "independentVerification": {
+          "stableCommandStreamHashesVerified": 906,
+          "compilerFingerprintBindingsToFinal84Inventory": 126,
+          "intentionallyUnhashedUnstableStreams": 2
+        },
+        "retainedReview": {
+          "path": "w64-review-f1557cc9.json",
+          "reviewedSource": "f1557cc9b18ce5276565e761c159518f77dffebe",
+          "findings": [
+            {
+              "id": "W64-REVIEW-WINDOWS-TIMEOUT",
+              "priority": "P2",
+              "path": "tests/wide-integers/constant-errors.py",
+              "lines": {
+                "start": 170,
+                "end": 193
+              },
+              "title": "Windows timeout does not terminate the compiler process tree and can block indefinitely",
+              "finding": "The Windows timeout branch calls process.kill() on ack.exe only and then calls process.communicate() without a timeout. ACK launches its compiler stages through _spawnvp(_P_WAIT) and inherits the redirected CRT descriptors. A hung stage can survive the driver with capture handles open, preventing the final communicate from returning. The later process_group_cleanup=true record is also inaccurate for that Windows path.",
+              "supporting_source": "modules/src/system/syssystem.c, native Windows sys_system/_spawnvp path",
+              "action": "Terminate the Windows process tree or a job object before reaping the leader; bound the final output drain and record actual cleanup scope. Exercise a Windows launcher plus child that retains the pipes past the deadline and attempts a delayed artifact write.",
+              "status": "open at reviewed source",
+              "basis": "Static control-flow and launcher inspection; not reproduced on a Windows executor in this review."
+            }
+          ],
+          "method": "Read-only source/diff review; no source changes or rebuilds; no native Mac/Windows execution in this review."
+        },
+        "executionScope": "All retained process controls ran on POSIX. No native Windows execution is claimed."
+      }
+    }
+  ],
+  "verification": {
+    "deterministicRegenerationIdentical": true,
+    "everyArchivePayloadMatchedOriginal": true,
+    "sourceMembershipAndContentsStableDuringPackaging": true,
+    "baselineHarnessSourceCopiesMatchedRecordedHashes": true,
+    "existingNumericSourceScriptMatchedRecordedHash": true
+  }
+}

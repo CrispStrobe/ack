@@ -114,13 +114,17 @@ class TargetCatalog(unittest.TestCase):
                 build.load_targets(path, ["all"])
 
     def test_runner_cannot_be_assigned_to_another_machine(self):
-        catalog = json.loads(self.catalog.read_text())
-        catalog["targets"]["linux386"]["runner"] = "cpm"
-        with tempfile.TemporaryDirectory() as temporary:
-            path = Path(temporary) / "targets.json"
-            path.write_text(json.dumps(catalog))
-            with self.assertRaisesRegex(ValueError, "cannot execute"):
-                build.load_targets(path, ["all"])
+        targets, _ = build.load_targets(self.catalog, ["all"])
+        self.assertEqual({name for name, target in targets.items() if target["runner"] == "em"},
+                         {"em22", "em44"})
+        for target, runner in [("linux386", "cpm"), ("em24", "em"), ("emvm", "em")]:
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as temporary:
+                catalog = json.loads(self.catalog.read_text())
+                catalog["targets"][target]["runner"] = runner
+                path = Path(temporary) / "targets.json"
+                path.write_text(json.dumps(catalog))
+                with self.assertRaisesRegex(ValueError, "cannot execute"):
+                    build.load_targets(path, ["all"])
 
     def test_native_descriptor_programs(self):
         self.assertEqual(

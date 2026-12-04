@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "runId": 47175863337,
+  "attempt": 2,
+  "macJobId": 144561867921,
+  "qualifiedHead": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "qualifiedTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "parents": [
+    "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+    "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+  ],
+  "sourceInventory": {
+    "sha256": "852b9cf9a04c8cfa3bfa74f59dc221e096176c3f194c6a804fee32fc9daf6336",
+    "entries": 9682,
+    "files": 9674,
+    "symlinkTargets": 8
+  },
+  "artifacts": [
+    {
+      "sha256": "03cff3c320cff72f6413df5fe8f3e1396529f4136e7d91de9450a0819fb50fca",
+      "bytes": 49445,
+      "members": 65,
+      "id": 15769465542
+    },
+    {
+      "sha256": "1b5bf7a970cccb3e8ef061f056671c45de2b7d846a6b6ea336416e1e142f7d96",
+      "bytes": 1379711,
+      "members": 1394,
+      "id": 15769992054
+    },
+    {
+      "sha256": "670b8bad30353cca0fe0286664c3b259194400fa00d1620db1fe90aac2bb18c7",
+      "bytes": 8957,
+      "members": 33,
+      "id": 15770831822
+    }
+  ],
+  "checks": {
+    "cSourceCells": 90,
+    "cSourceComparisonRecords": 37,
+    "cSourceArtifactPairsRecomputed": 36,
+    "algolSourceMembers": 42,
+    "optimizerPaths": 4,
+    "optimizerNegativeControls": 2,
+    "mipsTableControls": 12
+  },
+  "rehashRecords": {
+    "source/": 652,
+    "a68-source/": 257,
+    "": 11,
+    "mips/": 60
+  },
+  "recordsWithoutArchiveMember": [
+    "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+    "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+    "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+    "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+    "lang/a68s/liba68s/aclose.c",
+    "lang/a68s/liba68s/aopen.c",
+    "lang/a68s/liba68s/arctan.c",
+    "lang/a68s/liba68s/cleanup.c",
+    "lang/a68s/liba68s/cos.c",
+    "lang/a68s/liba68s/entier.c",
+    "lang/a68s/liba68s/exp.c",
+    "lang/a68s/liba68s/ini.c",
+    "lang/a68s/liba68s/ln.c",
+    "lang/a68s/liba68s/maxr.c",
+    "lang/a68s/liba68s/mod.c",
+    "lang/a68s/liba68s/powi.c",
+    "lang/a68s/liba68s/powr.c",
+    "lang/a68s/liba68s/shl.c",
+    "lang/a68s/liba68s/shr.c",
+    "lang/a68s/liba68s/signi.c",
+    "lang/a68s/liba68s/signr.c",
+    "lang/a68s/liba68s/sin.c",
+    "lang/a68s/liba68s/sqrt.c",
+    "lang/a68s/liba68s/time.c",
+    "lang/a68s/liba68s/timesten.c"
+  ],
+  "limits": [
+    "This is an audit of retained compiler-host artifacts and completed workflow steps, not a new compiler execution.",
+    "Compiler executable and staged archive hash declarations cannot be independently rehashed because those binaries are not retained in the Mac ZIP; the tool-stability comparison remains receipt-bound.",
+    "The reports contain no explicit host architecture; no Apple Silicon or additional Intel host qualification is inferred from /opt/homebrew or runner paths.",
+    "This qualifies 68ea90ee composed with main81627ade only; newer main7938d152 (#148) and repair#150 require fresh combined-source qualification."
+  ]
+}

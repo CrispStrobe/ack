@@ -1,0 +1,79 @@
+{
+  "schema": "ack-native-delivery-artifact-audit-v1",
+  "passed": true,
+  "results": {
+    "linux-x86_64": {
+      "passed": true,
+      "archive": {
+        "artifactId": 15763201542,
+        "runId": 47175844406,
+        "bytes": 17747355,
+        "sha256": "c6371516050bd1453ab5d635c7bc49617741f3397140fc4dfcc05232e634cbc5"
+      },
+      "source": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+      "manifestSha256": "ec83de0c959908ae648bc6d47a3a5e2b43ff92cf8294ebedf40defd6c3a904b3",
+      "payload": {
+        "filename": "ack-68ea90ee35ea307e9a7d95fd6a3e03864f769403-linux-x86_64.tar.gz",
+        "bytes": 17795616,
+        "sha256": "a68852d87624f77adde9354ed9f4b7ed2c8ed572cdfe6d24519d8d73cb9d710e"
+      },
+      "checksums": {
+        "ack-68ea90ee35ea307e9a7d95fd6a3e03864f769403-linux-x86_64.tar.gz": "a68852d87624f77adde9354ed9f4b7ed2c8ed572cdfe6d24519d8d73cb9d710e",
+        "ack-68ea90ee35ea307e9a7d95fd6a3e03864f769403-linux-x86_64.manifest.json": "ec83de0c959908ae648bc6d47a3a5e2b43ff92cf8294ebedf40defd6c3a904b3"
+      },
+      "installationInventory": {
+        "fileCount": 770,
+        "sha256": "e5af2921202b9d83c071bb1fe15535837eb9bd6c1565c6b322625334419e9815"
+      },
+      "tarMembers": 906
+    },
+    "windows-x86_64": {
+      "passed": true,
+      "archive": {
+        "artifactId": 15765211110,
+        "runId": 47175863337,
+        "bytes": 3648189,
+        "sha256": "9890be653052ec913439d96dcc2bf2479aa642c79d6e184a060fbe6688ac3513"
+      },
+      "source": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+      "tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+      "manifestSha256": "83caac5f6ed93a895b756eb48410ac41e9c1d7c576f7dc400aff6fc0b4c09024",
+      "payload": {
+        "filename": "ack-d42044089a6b8bebc420cdc2eb4a7f6fe26cf385-windows-x86_64-setup.exe",
+        "bytes": 3718202,
+        "sha256": "684e30af98c459bf603094d05f8aaab45f255a20bfd0d4f9862b79b8e39f18be"
+      },
+      "checksums": {
+        "ack-d42044089a6b8bebc420cdc2eb4a7f6fe26cf385-windows-x86_64-setup.exe": "684e30af98c459bf603094d05f8aaab45f255a20bfd0d4f9862b79b8e39f18be",
+        "ack-d42044089a6b8bebc420cdc2eb4a7f6fe26cf385-windows-x86_64.manifest.json": "83caac5f6ed93a895b756eb48410ac41e9c1d7c576f7dc400aff6fc0b4c09024"
+      }
+    },
+    "linux-relocation": {
+      "passed": true,
+      "archive": {
+        "artifactId": 15762029836,
+        "runId": 47175844406,
+        "bytes": 18372,
+        "sha256": "f8c0d15d9b921111b152e363ed68d021b517518e497325ae18ebd72757b157f7"
+      },
+      "checks": 32,
+      "executions": 16,
+      "linkOnly": 16,
+      "installationInventory": {
+        "fileCount": 770,
+        "sha256": "e5af2921202b9d83c071bb1fe15535837eb9bd6c1565c6b322625334419e9815"
+      },
+      "packageAndSourceIdentityMatch": true,
+      "fixtureHashesMatchPinnedGit": true,
+      "stagingHiddenAndRestoredObserved": true
+    }
+  },
+  "auditorSha256": "79707c21a266dd6ba506475309ee3006de660231fda0f64987ccbe35590990dd",
+  "limitations": [
+    "Read-only retained-evidence audit; no installation, compiler, emulator or guest rerun.",
+    "The Linux relocation artifact retains commands and results, but not output executables; binary hashes there are receipt-bound.",
+    "The Windows package check authenticates installer bytes and source manifest, not an actual Windows installation.",
+    "Runner executable digests and host labels are retained metadata; no new architecture claim."
+  ]
+}

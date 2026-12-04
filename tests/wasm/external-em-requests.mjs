@@ -69,6 +69,21 @@ await control('non-em-entrypoint', () => compile(em({files: {'program.c': 'int m
     'INVALID_REQUEST'));
 await control('explicit-non-em-entrypoint', () => compile(em({files: {'program.e': fixture, 'x.c': 'int x;\n'},
     entrypoints: ['x.c']}), 'INVALID_REQUEST'));
+// C modules join external EM only when named, never alone, never another language.
+const mixed = {'mixed.e': fixture, 'helper.c': 'int helper(void){return 1;}\n'};
+await control('mixed-em-and-c', () => compile(em({files: mixed, entrypoints: ['mixed.e', 'helper.c']}),
+    'ABORTED'));
+await control('mixed-c-first', () => compile(em({files: mixed, entrypoints: ['helper.c', 'mixed.e']}),
+    'ABORTED'));
+await control('mixed-em22-pc86', () => compile(em({model: 'em22', target: 'pc86',
+    files: {'mixed.e': fixture22, 'helper.c': 'int x;\n'}, entrypoints: ['mixed.e', 'helper.c']}), 'ABORTED'));
+await control('c-unnamed-stays-auxiliary', () => compile(em({files: mixed}), 'ABORTED'));
+await control('mixed-refuses-pascal', () => compile(em({files: {'mixed.e': fixture, 'x.p': 'begin end.\n'},
+    entrypoints: ['mixed.e', 'x.p']}), 'INVALID_REQUEST'));
+await control('mixed-refuses-shared-basename', () => compile(em({files: {'mixed.e': fixture, 'mixed.c': 'int x;\n'},
+    entrypoints: ['mixed.e', 'mixed.c']}), 'INVALID_REQUEST'));
+await control('mixed-still-checks-em-header', () => compile(em({files: {'mixed.e': ' exp $main\n',
+    'helper.c': 'int x;\n'}, entrypoints: ['mixed.e', 'helper.c']}), 'INVALID_REQUEST'));
 await control('defines-refused', () => compile(em({defines: {X: 1}}), 'UNSUPPORTED_OPTION'));
 await control('model-without-em-language', () => compile({files: {'main.c': 'int main(void){return 0;}\n'},
     model: 'em44', runtime: 'c', target: 'em44'}, 'UNSUPPORTED_OPTION'));

@@ -1,0 +1,133 @@
+{
+  "source": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+  "cases": [
+    {
+      "name": "signed-div-overflow",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-overflow.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-overflow.e"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Floating point exception\n",
+      "sourceSha256": "84f24d7607b646c4345209d3b113c2cbd2f548b9156cdf6c267b29f86999324f"
+    },
+    {
+      "name": "signed-rem-overflow",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-rem-overflow.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-rem-overflow.e"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Floating point exception\n",
+      "sourceSha256": "673b0888ac6c364c82c39b354c4b16fb15f61c5aaceb9818764107c59f7e112b"
+    },
+    {
+      "name": "shift-negative",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-negative.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-negative.e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sourceSha256": "f7f1fe255752416e82366c70dc666c87faea41824fceb6273ac0681cdb9847ab"
+    },
+    {
+      "name": "shift-too-wide",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-too-wide.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-too-wide.e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sourceSha256": "9f81c99c7acb30ded7b860a1b0444e6550abac26a97ba7f6b13f8c56f272f0c4"
+    },
+    {
+      "name": "right-too-wide",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/right-too-wide.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/right-too-wide.e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sourceSha256": "fd2d45fd990421678dc0cd931ab957088cbf8d844b0c0fe00794306f09c17bf3"
+    },
+    {
+      "name": "shift-valid",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-valid.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/shift-valid.e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sourceSha256": "2ad367cf1ce814fa5a7254aa15b434af70aa5b06627188588de2a97cc3ed2419"
+    },
+    {
+      "name": "unevaluated-div",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unevaluated-div.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unevaluated-div.e"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Floating point exception\n",
+      "sourceSha256": "5e311297614dc9acfa2503ed41d567783e9dd346f812a8f69586533611be6305"
+    },
+    {
+      "name": "exact-neighbor",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c.e",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/exact-neighbor.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/exact-neighbor.e"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sourceSha256": "a6add303570b37933258a2426d7df3a76dd119c12b841173050a6c24de8ede70"
+    }
+  ]
+}

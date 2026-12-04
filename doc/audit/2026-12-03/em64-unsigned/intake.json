@@ -1,0 +1,953 @@
+{
+  "observedDate": "2026-12-03",
+  "repository": "CrispStrobe/ack",
+  "main": "7938d152b58e0c483d30877be7dc52ed2849d683",
+  "compatibilityDefault": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "branchCount": 153,
+  "branches": [
+    {
+      "name": "agonmos",
+      "sha": "4664e0c6080c619c899e78a0b8469dbd53bc4d44"
+    },
+    {
+      "name": "audit/ack-20261129",
+      "sha": "0afa4837c3fc776eff2850d7c662e18b4b652ed2"
+    },
+    {
+      "name": "base_for_orca_with_refs",
+      "sha": "07074bc2ea09134a66d24d491a1965ee0578771b"
+    },
+    {
+      "name": "build/brickwright-wasm-release",
+      "sha": "53c2812948039af8fc73ba04fc8bbf286b98da1c"
+    },
+    {
+      "name": "buildsystem",
+      "sha": "8c94b1316c14e5ad98d8518e2f9c6f25d1566f5f"
+    },
+    {
+      "name": "checkpoint/intel-retry-alternative-20261202-2245",
+      "sha": "af524bf101f9ffc57b6fb2a8c88f523ca38eb604"
+    },
+    {
+      "name": "checkpoint/wasm-delivery-notes-20261202",
+      "sha": "ac9cba2b9aac54133219f37fd20703e55040ec1c"
+    },
+    {
+      "name": "ci/macos-intel-4c9ee7a2-20261202",
+      "sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+    },
+    {
+      "name": "ci/scoped-qualification-20261129",
+      "sha": "ab6bae01b54a7b09fe48f3aecf4c766eafa66dcb"
+    },
+    {
+      "name": "codex/ack-language-plan-20261129",
+      "sha": "3c843306b4645dad1a56c3616bcba8689bc03169"
+    },
+    {
+      "name": "codex/decimal-rounding-20261129",
+      "sha": "4ddef2209f57858d7ff3cb6e74244351c943523d"
+    },
+    {
+      "name": "codex/ieee-constants-20261130",
+      "sha": "7d6ca11358483513d94cc24b42c20498c0d11ec1"
+    },
+    {
+      "name": "codex/integer-printf-20261130",
+      "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    },
+    {
+      "name": "codex/numeric-host-repairs-20261129",
+      "sha": "cf5ed8ff44d659c00935989319fe5b17f5a12e62"
+    },
+    {
+      "name": "codex/pdpv7-signal-error-20261201",
+      "sha": "e1de6580bfc0a75882af417c40c27067e76aa743"
+    },
+    {
+      "name": "codex/repair-closeout-20261129",
+      "sha": "63066c8ebaef235f76c68a2768ee3a24f8bebffa"
+    },
+    {
+      "name": "codex/repair-documentation-20261129",
+      "sha": "6cc39032166c13cda97614cb2ffbb21a3a89bc21"
+    },
+    {
+      "name": "codex/review-followups-20261129",
+      "sha": "9e59cfdd3629a2698a29679f27ca2c5bee0c3137"
+    },
+    {
+      "name": "codex/tempfile-failures-20261129",
+      "sha": "1feaadf8e376f88e75f674c69872e9005990ab18"
+    },
+    {
+      "name": "codex/wasm-languages-20261130",
+      "sha": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16"
+    },
+    {
+      "name": "codex/wasm-offline-20261130",
+      "sha": "24be9949d40c6f69933942a185207412c9ec1bf2"
+    },
+    {
+      "name": "default",
+      "sha": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b"
+    },
+    {
+      "name": "dist2",
+      "sha": "3f3bddef8fbb49521dbe72a585c32cd62984f77f"
+    },
+    {
+      "name": "distr2",
+      "sha": "8d7ceb6d6ccc4f503db9ff65babc6be102799692"
+    },
+    {
+      "name": "distr3",
+      "sha": "42e84d8dd2b6a2a7214d811f58bc2634b8edeb2f"
+    },
+    {
+      "name": "docs/desktop-em-delivery-20261203",
+      "sha": "4d2a522d96b462c7f1e064ffaeb4a332eb0649d2"
+    },
+    {
+      "name": "docs/i51-plan-20261130",
+      "sha": "fe83c9a16be748966796478c08ae6726927aa37b"
+    },
+    {
+      "name": "docs/integer-printf-evidence-20261130",
+      "sha": "f2a7e88a6fa5cfc14e4a4acf4faae0db2670d474"
+    },
+    {
+      "name": "docs/runtime-archive-qualification-20261202",
+      "sha": "c567692ed0e57298c3539bee1dbdc71a3e0c5e4d"
+    },
+    {
+      "name": "docs/scanf-qualification-20261130",
+      "sha": "ffd40bcfb0a9a33e393962add181f297e9b51d45"
+    },
+    {
+      "name": "docs/shared-em-64bit-roadmap-20261203",
+      "sha": "e8af6ae41b3bccc99573f07e43026934511c39cb"
+    },
+    {
+      "name": "docs/wasm-evidence-20261130",
+      "sha": "9d0fd4d9ed2ffd5db5501fcc09be359a9a9cff7a"
+    },
+    {
+      "name": "docs/wasm-languages-evidence-20261130",
+      "sha": "c9c3d037bb4dbd1c08c65407db5ebf569853eed7"
+    },
+    {
+      "name": "dtrg-6502",
+      "sha": "ee7bc0d5886a19e6ecaaa647fb4b6baa93917724"
+    },
+    {
+      "name": "dtrg-8080",
+      "sha": "63638bce98df08f84d248b0132763c155c5d8e36"
+    },
+    {
+      "name": "dtrg-a68s",
+      "sha": "a450193bf60360b8b23c2ef81349ffa50f2fed89"
+    },
+    {
+      "name": "dtrg-ab",
+      "sha": "a71bef0febc4bb219d4c2ab432fdecde3268a734"
+    },
+    {
+      "name": "dtrg-b",
+      "sha": "be3865ce3dfaad1d751d81908bfc1a80f8545741"
+    },
+    {
+      "name": "dtrg-bcectomy",
+      "sha": "a7b0d7a473e99da686def22f00cb9f18ca9a82a8"
+    },
+    {
+      "name": "dtrg-buildfailures",
+      "sha": "d568ffc5d09d6671ac9411b4e5e6151722dce8da"
+    },
+    {
+      "name": "dtrg-clang",
+      "sha": "e6396f02a536fb015a2b557c1dabc00d8cad8a62"
+    },
+    {
+      "name": "dtrg-cleanup",
+      "sha": "7cdd15259cd5f642f52e1af930914cd8f6b3bb98"
+    },
+    {
+      "name": "dtrg-cpp",
+      "sha": "4eb48b4274200698d54be839a5056fb83317009a"
+    },
+    {
+      "name": "dtrg-fixes",
+      "sha": "292e97c873291058dc7219814af956cdd6fdfb0f"
+    },
+    {
+      "name": "dtrg-graphcolouring",
+      "sha": "0ee1bb575ec0926f3eca14edfcb76f10a35e3dae"
+    },
+    {
+      "name": "dtrg-grind",
+      "sha": "7765383b60bf8abc7b16bbba974e96c5e5e59d79"
+    },
+    {
+      "name": "dtrg-installer",
+      "sha": "c2ae9be491f7e37387a879b1ff04ee17700c37f2"
+    },
+    {
+      "name": "dtrg-itoa",
+      "sha": "07a0fd423189c951c297fe15294a4696bb44b031"
+    },
+    {
+      "name": "dtrg-minixst",
+      "sha": "64836c7ce812f4b36908b9acf1c4323f0fa75445"
+    },
+    {
+      "name": "dtrg-osx",
+      "sha": "a463f96a0df4700ff5869b7a21fafac796e55b7f"
+    },
+    {
+      "name": "dtrg-pc86",
+      "sha": "17a39ab1505e289f31d0ee91b09f9ee6939e456a"
+    },
+    {
+      "name": "dtrg-pcc",
+      "sha": "bdea2b175301d70788bfa4e9b685dc0f23ac6f13"
+    },
+    {
+      "name": "dtrg-powerpc",
+      "sha": "f83223158848ed87c09068b4be51972ef52df88a"
+    },
+    {
+      "name": "dtrg-simplify",
+      "sha": "cea6b9a140c93f947d4e6071204f064bfd184094"
+    },
+    {
+      "name": "dtrg-spectrum",
+      "sha": "2b79a9bd85ea33b5e23b4e1a214b49a36dc09e67"
+    },
+    {
+      "name": "dtrg-warnings",
+      "sha": "485b77017f1dd900f74162965b24388e03af72ff"
+    },
+    {
+      "name": "dtrg-windowsd",
+      "sha": "96e06efefa39b7ccfa77e9d39129b8a2678ddc22"
+    },
+    {
+      "name": "dtrg-z80",
+      "sha": "7085141d4b796739a2eefced9912f04c4e4a11c2"
+    },
+    {
+      "name": "evidence/em-library-reproducibility-20261201",
+      "sha": "ee0048699bdac77fbf98f66ff52772b8598bed90"
+    },
+    {
+      "name": "evidence/occam-retained-evidence-20261202",
+      "sha": "5d29c4a0bba34fb283a28fbf789bb54e333024a0"
+    },
+    {
+      "name": "evidence/sc01-data-models-20261203",
+      "sha": "7ff739aa7b8b9b82950bdcd7cadb496984fdc80a"
+    },
+    {
+      "name": "evidence/sc01-em22-integration-20261203",
+      "sha": "d45e70782e6faae3fc7cabaa2c968900ac8b3916"
+    },
+    {
+      "name": "evidence/w64-sc01-integration-20261203",
+      "sha": "bf63b23d12dfcd139a6a2070b5581c8668b57542"
+    },
+    {
+      "name": "evidence/wasm-cleanup-qualification-20261202",
+      "sha": "32b4352e01f4a8aae0ebb9b298c8b8a6b1df41ac"
+    },
+    {
+      "name": "evidence/wasm-dos86-matrix-20261203",
+      "sha": "ade9c2ae45738e04c436ed84859db35b8c1f853a"
+    },
+    {
+      "name": "evidence/wasm-integrated-delivery-20261202",
+      "sha": "367032a917cdf8c552ed03ce2e385b74a903addc"
+    },
+    {
+      "name": "evidence/wasm-main-reconciliation-20261201",
+      "sha": "15576cbb672307a0df52adc7574db3b9b4edd090"
+    },
+    {
+      "name": "ez80",
+      "sha": "bd4ae38ac268ff284cd53534713866c63f2b0711"
+    },
+    {
+      "name": "feat/i51-asm51",
+      "sha": "60453f4acfd88ccc43fc7919bf66db74f04bebfb"
+    },
+    {
+      "name": "feat/i51-m2-2b-emvm-20261130",
+      "sha": "3e77f3437269694b6728bebe0f190965eb8d22d7"
+    },
+    {
+      "name": "feat/i51-m3-5-20261130",
+      "sha": "27a802f4620997106d4cccc163a680a02cb40e68"
+    },
+    {
+      "name": "feat/i51-m3-6-m3-7",
+      "sha": "0cc41a0c625e92ecb8822884ce4c392bcc418449"
+    },
+    {
+      "name": "feat/i51-m3-8",
+      "sha": "5426880eb74a3906d7e69dae376c5ab7a1863138"
+    },
+    {
+      "name": "feat/i51-m3-9-args",
+      "sha": "d13d95523fcf70b93dd7ade8b295b094e51cdadd"
+    },
+    {
+      "name": "feat/i51-m3-9-held2",
+      "sha": "26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0"
+    },
+    {
+      "name": "feat/i51-m3-9-locals",
+      "sha": "707d4b32fb42e84bef63e70e51e8e6b17da3c582"
+    },
+    {
+      "name": "feat/i51-m3-9-regargs",
+      "sha": "9244106bf309237e6421ddd9e535415b90cea375"
+    },
+    {
+      "name": "feat/i51-m3-9-regargs2",
+      "sha": "93e3fc2fef7db48cf4c92b6f67439956b1346b57"
+    },
+    {
+      "name": "feat/i51-m3-9",
+      "sha": "8e0a9316ec719dc417ab5556b713df425b8eba31"
+    },
+    {
+      "name": "feat/i51-m3-20261130",
+      "sha": "a6b7b807e16d056fb5d972093f91297fb27b2d79"
+    },
+    {
+      "name": "feat/i51-m5-1-sdas",
+      "sha": "54807891b784bfaeae69fa978a11142a60561cb5"
+    },
+    {
+      "name": "feat/i51-m5-2-debug",
+      "sha": "556db155028204d637d4f1bd5475f2b70188f9f3"
+    },
+    {
+      "name": "feat/i51-regalloc",
+      "sha": "f0de76324900af54924396ae03befad79fb5fe21"
+    },
+    {
+      "name": "feat/wasm-external-em22-dos",
+      "sha": "c31f096360b74946ff8ee21c161cf0f5c65084c1"
+    },
+    {
+      "name": "feat/wasm-external-em22-pc86",
+      "sha": "e25ea3942d14de7a4eaeb6d694adc8b8e2e33fe1"
+    },
+    {
+      "name": "feat/wasm-external-em22",
+      "sha": "23e432a07b4e4f0ffab03765b6382c195f2f0726"
+    },
+    {
+      "name": "fix/ack-release-emulator-checkout",
+      "sha": "f15258c9f73ece1f99d0f7cbf67a4999c03366d5"
+    },
+    {
+      "name": "fix/bem-eof-goto-clear-20261130",
+      "sha": "95a3f3b28459d6894a2cf30ae4b7aab4824dc535"
+    },
+    {
+      "name": "fix/brickwright-em-release-qualification",
+      "sha": "cf702c5875a56605e897a7d3c98e790303e44766"
+    },
+    {
+      "name": "fix/dos386-full-width-realloc-stack",
+      "sha": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6"
+    },
+    {
+      "name": "fix/i51-leaf-rtt",
+      "sha": "6b57b4d2f631ddb39cf7bcbf2873adea3b513ad5"
+    },
+    {
+      "name": "fix/i51-volatile-setjmp-20261203",
+      "sha": "bb6ac71199b7249f70a712db98fb3e944fe636d7"
+    },
+    {
+      "name": "fix/pc-set-error-type-20261129",
+      "sha": "94ea443278d7cece24c47a9e3c0cdf66ed9a3c2d"
+    },
+    {
+      "name": "fix/ppc-large-frames-20261130",
+      "sha": "82f4046a29fa5b266442e6aecf283f1cea61a7e5"
+    },
+    {
+      "name": "fix/stable-runtime-archive-order",
+      "sha": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+    },
+    {
+      "name": "fix/wasm-filesystem-decode",
+      "sha": "14377d4aa909140c6e9e319fad992a31b6b8d242"
+    },
+    {
+      "name": "gh-pages",
+      "sha": "840b61fe58561380dcd2a5174a3c6c98bfe17038"
+    },
+    {
+      "name": "hs",
+      "sha": "f02016aac6d8e277800fa472d9000232ad1555a0"
+    },
+    {
+      "name": "kernigh-linuxppc",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab"
+    },
+    {
+      "name": "kernigh-osx",
+      "sha": "6cbea83f7f969910b97e283297a83979634da190"
+    },
+    {
+      "name": "kernigh-pr",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab"
+    },
+    {
+      "name": "kernigh-pr-osx",
+      "sha": "3fe285f8f8fcff0fd32de4c971400503d72158e0"
+    },
+    {
+      "name": "kernigh-stdc",
+      "sha": "760da1f421a2fd5f35fdc597dd389dcd332a8c5a"
+    },
+    {
+      "name": "less_self_calls",
+      "sha": "b7441b123e4e5a5ab0da8bc98aa228af7da61038"
+    },
+    {
+      "name": "llgen-1-0",
+      "sha": "5cb054f106ba6c7b6db357607c2719c6dba94900"
+    },
+    {
+      "name": "main",
+      "sha": "7938d152b58e0c483d30877be7dc52ed2849d683"
+    },
+    {
+      "name": "mcg2",
+      "sha": "f7265a4c5c2a315f7f8c3469dd7134d7cb1f2c03"
+    },
+    {
+      "name": "no_marshalling_hooks_branch",
+      "sha": "2bef92cf9784d13d1a169f8bf0720a964929a441"
+    },
+    {
+      "name": "oct-1",
+      "sha": "dc2a339e09386c2952c802ae1095c8d47ddac8e7"
+    },
+    {
+      "name": "pcc-import",
+      "sha": "c769bdecf8c5bc9f5dc3bf8cbbe2f060727590a0"
+    },
+    {
+      "name": "perf/i51-float-cycles",
+      "sha": "9203a556d8f17c8fbf990b480cb108e1b6984725"
+    },
+    {
+      "name": "perf/i51-round-3",
+      "sha": "86472a9116c6750db79524a144ba7e86c5a5f254"
+    },
+    {
+      "name": "perf/i51-size-gaps-2",
+      "sha": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa"
+    },
+    {
+      "name": "release-5-6",
+      "sha": "cf1a80ecb6f216fd01d58ce8020bdec4d24da1e7"
+    },
+    {
+      "name": "release-6-0-pre-1",
+      "sha": "2d80c1d2c81660d3d68d93549990cafa74943747"
+    },
+    {
+      "name": "release-6-0-pre-3",
+      "sha": "58e5e12eadb9f3e70b99859a15919dc13b3da081"
+    },
+    {
+      "name": "release-6-0-pre-4",
+      "sha": "7273130b4cfff9a29b6bdcc89b09fac135cb6804"
+    },
+    {
+      "name": "saniya_data_parallel_version",
+      "sha": "c424e6b650349b7f8244a7222749cca426015b59"
+    },
+    {
+      "name": "stable_2",
+      "sha": "fd651d83be3fa22649ab10fb1f50532668bffa84"
+    },
+    {
+      "name": "test/brickwright-wasm-i51-release-gate",
+      "sha": "b9b84321c22c0685c1fedfe4eac487522ee74f4e"
+    },
+    {
+      "name": "test/language-runtime-matrix-20261201",
+      "sha": "3c130ae7b0260a29406665f75ed1499109ce5f35"
+    },
+    {
+      "name": "unlabeled-1.1.1",
+      "sha": "b6ff056a52629fe6f4583483c4796ca9a5080404"
+    },
+    {
+      "name": "unlabeled-1.2.1",
+      "sha": "8f5c67b2255d7f469033eb97e8cb520b67845af8"
+    },
+    {
+      "name": "unlabeled-2.1.1",
+      "sha": "b353cb77515adb3ad5ad74bf4e53637f829ae148"
+    },
+    {
+      "name": "unlabeled-2.2.1",
+      "sha": "b41a45cd26e107dac4f4404b987e8a6ddb8a8918"
+    },
+    {
+      "name": "unlabeled-2.4.1",
+      "sha": "0bebc8f2de28cadfc6205b630a8d47fa8ad6059a"
+    },
+    {
+      "name": "unlabeled-2.6.1",
+      "sha": "eebf6cca3322ece615988f0679dfdb15faae72f0"
+    },
+    {
+      "name": "unlabeled-2.8.1",
+      "sha": "1535c43648423eeedd4ff06cc1af3fe7e0efe2b1"
+    },
+    {
+      "name": "unlabeled-2.17.1",
+      "sha": "2be9641058b125af16bbc052fb11ede31329d68b"
+    },
+    {
+      "name": "windows",
+      "sha": "b1e928be1613af93e35d1bf838f33d097b896b56"
+    },
+    {
+      "name": "work/em64-values-20261203",
+      "sha": "55b684ba37ca87bd9177c588c2a19c7ab48295f1"
+    },
+    {
+      "name": "work/em-int-budget-20261203",
+      "sha": "f6f5072f246d153b089c36af42b7bb7241b68a20"
+    },
+    {
+      "name": "work/em-library-reproducibility-20261201",
+      "sha": "0eeb578394a316568ac47bc220f9539fe01fa67c"
+    },
+    {
+      "name": "work/external-em22-20261203",
+      "sha": "81d6fd9d375ec178a93694e0d91f6deb1306c9d4"
+    },
+    {
+      "name": "work/external-em22-msdos86-20261203",
+      "sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+    },
+    {
+      "name": "work/external-em22-pc86-20261203",
+      "sha": "407892f682f65fee4fc2348a1b8d70a3a9f82b2f"
+    },
+    {
+      "name": "work/external-em-ingress-20261203",
+      "sha": "513321930ef8b3249ceb4cea0df62386f042d5fc"
+    },
+    {
+      "name": "work/minix68k-c-pilot-20261203",
+      "sha": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7"
+    },
+    {
+      "name": "work/mips-wasm-repeatable-20261201",
+      "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096"
+    },
+    {
+      "name": "work/sc01-data-models-20261203",
+      "sha": "b41bc840e517ec1abeb1805c1c74e44492d357b4"
+    },
+    {
+      "name": "work/w64-integer-boundaries-20261203",
+      "sha": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e"
+    },
+    {
+      "name": "work/wasm-all-targets-20261130",
+      "sha": "5095867280772b714c17ae0b685c55fb9e20a7d3"
+    },
+    {
+      "name": "work/wasm-api-recovery-20261130",
+      "sha": "ef854e0265759a6cf4e58fcb651c5033e7491238"
+    },
+    {
+      "name": "work/wasm-dos86-matrix-20261203",
+      "sha": "ade9c2ae45738e04c436ed84859db35b8c1f853a"
+    },
+    {
+      "name": "work/wasm-dos386-matrix-20261203",
+      "sha": "384452e538b35310377ba66315b5d17a60165ddb"
+    },
+    {
+      "name": "work/wasm-em-ingress-20261203",
+      "sha": "be027e8e8bc525dea069a36612a2ee77bb734e42"
+    },
+    {
+      "name": "work/wasm-em-repeatability-20261201",
+      "sha": "f742236009b07a3ee2a1772fcd5776107a25906d"
+    },
+    {
+      "name": "work/wasm-host-continuation-20261201",
+      "sha": "d5022011462dec4d4f78b53267c073379937964b"
+    },
+    {
+      "name": "work/wasm-language-gaps-20261130",
+      "sha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21"
+    },
+    {
+      "name": "work/wasm-matrix-recovery-20261130",
+      "sha": "3ebc36736ee9df654a29a86f3b5a4ed8466c7119"
+    },
+    {
+      "name": "work/wasm-package-recovery-20261130",
+      "sha": "7e56ef08fb27a08d2438fdfb0a8ba7babf508e31"
+    },
+    {
+      "name": "zu2-emu6800",
+      "sha": "e2b8397041a0653093389c65564007c6e614df41"
+    },
+    {
+      "name": "zzz-old-reloppc",
+      "sha": "34bfd8a81495f9ad793ba8f028e5ee3f085e9e87"
+    }
+  ],
+  "recentPullRequests": [
+    {
+      "number": 136,
+      "state": "open",
+      "draft": true,
+      "title": "Expose source-bound target data models through compiler capabilities",
+      "head": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "branch": "work/sc01-data-models-20261203",
+      "base": "main",
+      "mergedAt": null,
+      "mergeCommit": "1a0c314417f331ed7f622e521213d5ba6ca859bf"
+    },
+    {
+      "number": 134,
+      "state": "open",
+      "draft": false,
+      "title": "Repair exact 64-bit integer boundaries and qualify existing Linux routes",
+      "head": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e",
+      "branch": "work/w64-integer-boundaries-20261203",
+      "base": "main",
+      "mergedAt": null,
+      "mergeCommit": "585b16667929156e71302712f42fc197d7ec165f"
+    },
+    {
+      "number": 150,
+      "state": "open",
+      "draft": true,
+      "title": "Preserve modified volatile arguments across i51 longjmp",
+      "head": "bb6ac71199b7249f70a712db98fb3e944fe636d7",
+      "branch": "fix/i51-volatile-setjmp-20261203",
+      "base": "main",
+      "mergedAt": null,
+      "mergeCommit": "688a57551a49607e8047d6c83bab501a8c7f10cb"
+    },
+    {
+      "number": 149,
+      "state": "open",
+      "draft": true,
+      "title": "Carry exact 64-bit constants and comparisons through full EM",
+      "head": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+      "branch": "work/em64-values-20261203",
+      "base": "work/w64-integer-boundaries-20261203",
+      "mergedAt": null,
+      "mergeCommit": "f3e1c2d2a13475cd29671e3d977484bdb379c886"
+    },
+    {
+      "number": 148,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: cycles to 1.00x SDCC (setjmp pool, MUL AB, MOVC, DIV AB, byte shifts)",
+      "head": "86472a9116c6750db79524a144ba7e86c5a5f254",
+      "branch": "perf/i51-round-3",
+      "base": "main",
+      "mergedAt": "2026-12-03T20:37:16Z",
+      "mergeCommit": "7938d152b58e0c483d30877be7dc52ed2849d683"
+    },
+    {
+      "number": 146,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: close more per-test size gaps to SDCC (M3.19)",
+      "head": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+      "branch": "perf/i51-size-gaps-2",
+      "base": "main",
+      "mergedAt": "2026-12-03T18:21:39Z",
+      "mergeCommit": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f"
+    },
+    {
+      "number": 147,
+      "state": "closed",
+      "draft": false,
+      "title": "Expose MS-DOS as an external EM22 target in ACK Wasm",
+      "head": "c31f096360b74946ff8ee21c161cf0f5c65084c1",
+      "branch": "feat/wasm-external-em22-dos",
+      "base": "main",
+      "mergedAt": "2026-12-03T18:04:52Z",
+      "mergeCommit": "649ced4135eb152b899a38c39b55dff2416b86af"
+    },
+    {
+      "number": 145,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify msdos86 as an EM22 external-EM destination",
+      "head": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "branch": "work/external-em22-msdos86-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T17:49:42Z",
+      "mergeCommit": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff"
+    },
+    {
+      "number": 144,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify external EM22 PC/XT images in the Wasm package",
+      "head": "e25ea3942d14de7a4eaeb6d694adc8b8e2e33fe1",
+      "branch": "feat/wasm-external-em22-pc86",
+      "base": "main",
+      "mergedAt": "2026-12-03T16:24:14Z",
+      "mergeCommit": "b98cfcae083977f92fdeff0f493d6de2cf898d13"
+    },
+    {
+      "number": 139,
+      "state": "closed",
+      "draft": false,
+      "title": "docs: plan full EM runtime and modern desktop delivery",
+      "head": "4d2a522d96b462c7f1e064ffaeb4a332eb0649d2",
+      "branch": "docs/desktop-em-delivery-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T15:33:39Z",
+      "mergeCommit": "fcb1bb595a5f8d8a50963127993ff999cd42dead"
+    },
+    {
+      "number": 143,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: three-way cross-check of the assembler converters against asm51 (M5.1)",
+      "head": "5a29457d90fbf240f443fd51a220c8c876ca99d8",
+      "branch": "tools/asm51-crosscheck",
+      "base": "main",
+      "mergedAt": "2026-12-03T15:26:23Z",
+      "mergeCommit": "457b1cf7ea869ddde2591585255f5542168deba4"
+    },
+    {
+      "number": 142,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: close per-test size gaps against SDCC (M3.18)",
+      "head": "13daf646589c6a4e9109e31cb2a4db5d0a4244a3",
+      "branch": "perf/i51-size-gaps",
+      "base": "main",
+      "mergedAt": "2026-12-03T15:04:38Z",
+      "mergeCommit": "bb0d1663938393261f4fec6c9434c8d1d2c0e217"
+    },
+    {
+      "number": 141,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify pc86 as an EM22 external-EM destination",
+      "head": "407892f682f65fee4fc2348a1b8d70a3a9f82b2f",
+      "branch": "work/external-em22-pc86-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T14:58:07Z",
+      "mergeCommit": "a0116678eae8a7dfea99457863688eafa372fdec"
+    },
+    {
+      "number": 140,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify external EM22 with the packaged Wasm compiler and runners",
+      "head": "23e432a07b4e4f0ffab03765b6382c195f2f0726",
+      "branch": "feat/wasm-external-em22",
+      "base": "main",
+      "mergedAt": "2026-12-03T13:45:17Z",
+      "mergeCommit": "0d9af5ac070f6d4703d237a88cc2c2785531b964"
+    },
+    {
+      "number": 138,
+      "state": "closed",
+      "draft": false,
+      "title": "Add a deterministic instruction budget to em_int and the EM runner",
+      "head": "f6f5072f246d153b089c36af42b7bb7241b68a20",
+      "branch": "work/em-int-budget-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T13:41:57Z",
+      "mergeCommit": "4dec40b02d4b8aac5881f9e7089b560cf0387e5d"
+    },
+    {
+      "number": 131,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: faster float runtime (floatbench 1.80x -> 1.23x SDCC cycles)",
+      "head": "9203a556d8f17c8fbf990b480cb108e1b6984725",
+      "branch": "perf/i51-float-cycles",
+      "base": "main",
+      "mergedAt": "2026-12-03T13:25:32Z",
+      "mergeCommit": "7a0b8c7d2917b5100e650914451cecc980a78744"
+    },
+    {
+      "number": 137,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify the EM22 model for external EM ingress",
+      "head": "81d6fd9d375ec178a93694e0d91f6deb1306c9d4",
+      "branch": "work/external-em22-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T13:13:25Z",
+      "mergeCommit": "bdab4cb073d00dc16808694fb61fff2a64fc55bc"
+    },
+    {
+      "number": 135,
+      "state": "closed",
+      "draft": false,
+      "title": "Qualify external EM44 in Brickwright Wasm releases",
+      "head": "cf702c5875a56605e897a7d3c98e790303e44766",
+      "branch": "fix/brickwright-em-release-qualification",
+      "base": "main",
+      "mergedAt": "2026-12-03T11:37:17Z",
+      "mergeCommit": "a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2"
+    },
+    {
+      "number": 133,
+      "state": "closed",
+      "draft": false,
+      "title": "Admit external EM in the Wasm compiler and add a public full-EM runner",
+      "head": "be027e8e8bc525dea069a36612a2ee77bb734e42",
+      "branch": "work/wasm-em-ingress-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T11:01:43Z",
+      "mergeCommit": "4dd50ab9ad4d7674fbc9211ce984bfaf31220c38"
+    },
+    {
+      "number": 129,
+      "state": "closed",
+      "draft": false,
+      "title": "Scope shared EM and 64-bit work; rewrite ACK README and history",
+      "head": "e8af6ae41b3bccc99573f07e43026934511c39cb",
+      "branch": "docs/shared-em-64bit-roadmap-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T09:28:13Z",
+      "mergeCommit": "78e42220030ea1198576da8fa70bf34940a58aea"
+    },
+    {
+      "number": 130,
+      "state": "closed",
+      "draft": false,
+      "title": "Add an explicit EM44 external-EM ingress contract with live checks",
+      "head": "513321930ef8b3249ceb4cea0df62386f042d5fc",
+      "branch": "work/external-em-ingress-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T09:14:44Z",
+      "mergeCommit": "c0dd3410151a26ff5bafe4da09079b84b85b78c2"
+    },
+    {
+      "number": 132,
+      "state": "closed",
+      "draft": false,
+      "title": "i51: i51asm assembler front end (ASM51 / sdas8051 / ACK) and user doc (M5.1)",
+      "head": "a5a46c969abcd928e4bba0b8a58df1dde0527be1",
+      "branch": "tools/i51asm-wrapper",
+      "base": "main",
+      "mergedAt": "2026-12-03T08:58:25Z",
+      "mergeCommit": "ac6deb31e9795828e61c3507ec8420e21a98a8d3"
+    },
+    {
+      "number": 128,
+      "state": "closed",
+      "draft": false,
+      "title": "Initialize the full DOS386 stack pointer during DPMI realloc",
+      "head": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+      "branch": "fix/dos386-full-width-realloc-stack",
+      "base": "main",
+      "mergedAt": "2026-12-03T07:22:37Z",
+      "mergeCommit": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b"
+    },
+    {
+      "number": 127,
+      "state": "open",
+      "draft": true,
+      "title": "Prove a bounded native MINIX68K C application runner",
+      "head": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+      "branch": "work/minix68k-c-pilot-20261203",
+      "base": "main",
+      "mergedAt": null,
+      "mergeCommit": null
+    },
+    {
+      "number": 126,
+      "state": "closed",
+      "draft": false,
+      "title": "Execute existing DOS386 cells in the hosted compiler matrix",
+      "head": "384452e538b35310377ba66315b5d17a60165ddb",
+      "branch": "work/wasm-dos386-matrix-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T05:46:26Z",
+      "mergeCommit": "ea20570b4f8c89230c24812a943c06126b7b3759"
+    },
+    {
+      "number": 125,
+      "state": "closed",
+      "draft": false,
+      "title": "Execute existing DOS86 cells in the hosted compiler matrix",
+      "head": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+      "branch": "work/wasm-dos86-matrix-20261203",
+      "base": "main",
+      "mergedAt": "2026-12-03T04:29:39Z",
+      "mergeCommit": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7"
+    },
+    {
+      "number": 123,
+      "state": "closed",
+      "draft": false,
+      "title": "docs: reconcile runtime archive delivery and retain qualification evidence",
+      "head": "fbef38a77591d85502a1ec20fe84954d0f48d8bc",
+      "branch": "docs/runtime-archive-qualification-20261202",
+      "base": "main",
+      "mergedAt": "2026-12-02T23:15:59Z",
+      "mergeCommit": "4d6f67e0a363d6a17b347c17566799007dd54711"
+    },
+    {
+      "number": 124,
+      "state": "closed",
+      "draft": false,
+      "title": "docs: close completed delivery and set DOS86 next scope",
+      "head": "c567692ed0e57298c3539bee1dbdc71a3e0c5e4d",
+      "branch": "docs/runtime-archive-qualification-20261202",
+      "base": "main",
+      "mergedAt": "2026-12-02T23:19:39Z",
+      "mergeCommit": "97d2f0310ecfcbdb0060d85c6d7a54d3e3b9b8cb"
+    },
+    {
+      "number": 122,
+      "state": "closed",
+      "draft": false,
+      "title": "cemcom: copy odd-sized local array initialisers with blm, not two byte loops",
+      "head": "bbe7f5d5e41d96d76a57019254be50dd0cbed899",
+      "branch": "feat/cem-odd-local-init",
+      "base": "main",
+      "mergedAt": "2026-12-02T20:13:12Z",
+      "mergeCommit": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806"
+    },
+    {
+      "number": 121,
+      "state": "closed",
+      "draft": false,
+      "title": "Stabilize discovered members of ACK runtime archives",
+      "head": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "branch": "fix/stable-runtime-archive-order",
+      "base": "main",
+      "mergedAt": "2026-12-02T18:35:42Z",
+      "mergeCommit": "d2da1324bdf929dd35e86f4195ad20beeaf6c145"
+    }
+  ]
+}

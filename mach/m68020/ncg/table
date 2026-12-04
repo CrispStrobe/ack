@@ -4203,7 +4203,7 @@ with DD_REG4 DD_REG4 DD_REG4
 
 pat loc sru ($1&32)==0 && $2==8
 with DD_REG4 DD_REG4
-    uses AA_REG = %2, DD_REG = {bconst, $1&31}
+    uses AA_REG = %1, DD_REG = {bconst, $1&31}
     gen lsr_l %b, %1
 	lsr_l %b, %2
 	bset {const, 5}, %b
