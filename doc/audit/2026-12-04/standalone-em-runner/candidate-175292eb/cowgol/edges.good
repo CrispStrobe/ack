@@ -1,0 +1,11 @@
+i32 min/-1: yes
+i32 min%-1: yes
+i32 -7/2: yes
+i32 -7%2: yes
+i32 7/-2: yes
+i32 7%-2: yes
+i32 -min: yes
+i8 min/-1: yes
+i8 min%-1: yes
+i16 min/-1: yes
+i16 min%-1: yes

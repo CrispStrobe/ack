@@ -1,0 +1,35 @@
+# EM-specific edges: Cowgol's wrapping signed arithmetic, which EM's dvi/rmi/
+# ngi would trap on (and 8086 idiv does on pc86). Real files: files.test.cow.
+include "cowgol.coh";
+include "tests/_framework.coh";
+
+sub divs32(a: int32, b: int32): (q: int32, r: int32) is q := a / b; r := a % b; end sub;
+sub divs8(a: int8, b: int8): (q: int8, r: int8) is q := a / b; r := a % b; end sub;
+sub divs16(a: int16, b: int16): (q: int16, r: int16) is q := a / b; r := a % b; end sub;
+sub neg32(a: int32): (n: int32) is n := -a; end sub;
+
+const MIN32 := -2147483647 - 1;
+var q: int32;
+var r: int32;
+(q, r) := divs32(MIN32, -1);
+print("i32 min/-1"); if q == MIN32 then yes(); else no(); end if;
+print("i32 min%-1"); if r == 0 then yes(); else no(); end if;
+(q, r) := divs32(-7, 2);
+print("i32 -7/2"); if q == -3 then yes(); else no(); end if;
+print("i32 -7%2"); if r == -1 then yes(); else no(); end if;
+(q, r) := divs32(7, -2);
+print("i32 7/-2"); if q == -3 then yes(); else no(); end if;
+print("i32 7%-2"); if r == 1 then yes(); else no(); end if;
+var n: int32 := neg32(MIN32);
+print("i32 -min"); if n == MIN32 then yes(); else no(); end if;
+
+var q8: int8;
+var r8: int8;
+(q8, r8) := divs8(-128, -1);
+print("i8 min/-1"); if q8 == -128 then yes(); else no(); end if;
+print("i8 min%-1"); if r8 == 0 then yes(); else no(); end if;
+var q16: int16;
+var r16: int16;
+(q16, r16) := divs16(-32768, -1);
+print("i16 min/-1"); if q16 == -32768 then yes(); else no(); end if;
+print("i16 min%-1"); if r16 == 0 then yes(); else no(); end if;
