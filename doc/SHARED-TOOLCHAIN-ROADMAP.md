@@ -602,6 +602,19 @@ boot images; execution checks use the native emulator, with no public PC86
 browser runner. The original 25/13 counts above retain their original EM44
 source identity; newer controls have separate receipts.
 
+- [ ] Produce a separate external-EM Wasm profile for Cowgol. Build and package
+  only the driver, encoder, optimizer, destination tools, full interpreter,
+  CP/M runner, and C startup and libraries used by the six supported
+  EM22/EM44 destinations. Check both the physical modules and the decoded
+  virtual filesystem. The general ACK distribution retains its language
+  frontends. The external-EM profile must reject mixed C requests unless a
+  separately qualified profile ships its C frontend and headers.
+- [ ] Carry the Joypace termcap attribution with every Wasm distribution
+  containing the C library member. Track individual component grants and
+  link evidence before approving an offline consumer release. Qualify both
+  models from the produced package, explicit unsupported requests, and fresh
+  recovery. Requalify genuine optimization levels after #165 lands.
+
 - [ ] Complete the existing bounded `.e`/`.k` API's stage and compatibility
   inventory, including versioned profile/runtime capability fields, optional
   decode/inspection and optimizer paths. Verify all actually required files
