@@ -196,6 +196,34 @@ await control('selected compiler-only target needs no runner assets', async () =
     };
     await installed(packageFixture);
 });
+const fullEmFiles = ['em.mjs', 'em-worker.mjs', 'em-runtime.mjs', 'stage-em-int.mjs', 'stage-em-int.wasm'];
+function fullEmPackage() {
+    const pkg = fixture();
+    pkg.manifest.capabilities.targets.push('em44');
+    pkg.manifest.capabilities.targetDetails.em44 = {runner: 'em'};
+    pkg.manifest.stages['/ack/lib/ack/em_int'] = {module: 'stage-em-int.mjs', wasm: 'stage-em-int.wasm'};
+    for (const path of fullEmFiles) {
+        const bytes = encode('fixture asset: ' + path);
+        pkg.assets.set(path, bytes);
+        pkg.manifest.files.push({path, bytes: bytes.length, sha256: digest(bytes)});
+    }
+    return pkg;
+}
+await control('full EM and CP/M assets coexist offline', async () => {
+    await installed(fullEmPackage());
+});
+for (const name of fullEmFiles) {
+    await control('full EM package missing ' + name, async () => {
+        const pkg = fullEmPackage();
+        omit(pkg, name);
+        await assert.rejects(host(pkg).install(), /required.*asset/i);
+    });
+}
+await control('full EM package missing interpreter declaration', async () => {
+    const pkg = fullEmPackage();
+    delete pkg.manifest.stages['/ack/lib/ack/em_int'];
+    await assert.rejects(host(pkg).install(), /interpreter stage/i);
+});
 await control('missing compiler asset remains rejected', async () => {
     const packageFixture = fixture();
     omit(packageFixture, 'ack-driver.wasm');

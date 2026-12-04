@@ -19,7 +19,7 @@ SPEC = importlib.util.spec_from_file_location('ack_editor_base', ROOT / 'scripts
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 PACKAGE = '/compiler/'
-PREFERRED = ('cpm', 'em44', 'linux386', 'linuxppc', 'msdos86', 'rpi', 'stc89', 'stc15w')
+PREFERRED = ('cpm', 'em22', 'em44', 'linux386', 'linuxppc', 'msdos86', 'rpi', 'stc89', 'stc15w')
 STARTERS = {'c': 'hello', 'pascal': 'pascal-hello',
             'modula2': 'modula2-hello', 'basic': 'basic-hello', 'fortran': 'fortran-hello',
             'occam': 'occam-hello', 'algol68': 'algol68-hello'}
@@ -191,7 +191,8 @@ async def qualify(args, references, report):
                     await expect(app).to_have_attribute('data-phase', 'succeeded', timeout=args.timeout * 1000)
                     await expect(app).to_have_attribute('data-result-target', target)
                     await expect(app).to_have_attribute('data-result-language', language)
-                    if caps['targetDetails'][target]['runner'] == 'cpm':
+                    runner = caps['targetDetails'][target]['runner']
+                    if runner in ('cpm', 'em'):
                         await expect(page.locator('#run')).to_be_enabled()
                     else:
                         await expect(page.locator('#run')).to_be_disabled()
@@ -207,11 +208,51 @@ async def qualify(args, references, report):
                         'nativeArtifact': reference['cell']['artifact'],
                         'artifact': {'path': destination.name, 'bytes': destination.stat().st_size,
                                      'sha256': sha256(destination)}})
+                    if runner == 'em' and language == 'c' and fixture['id'] == 'hello':
+                        await page.locator('#run').click()
+                        await expect(app).to_have_attribute('data-run-phase', 'succeeded', timeout=args.timeout * 1000)
+                        await expect(app).to_have_attribute('data-run-exit-code', '0')
+                        require(await page.locator('#stdout').text_content() == fixture['expectedOutput']
+                                and await page.locator('#stderr').text_content() == '',
+                                target + ': full EM editor console differs from fixture')
+                        await expect(page.locator('#download')).to_be_visible()
+                        report['controls'].append({'name': 'full-em-editor-run', 'target': target,
+                            'language': language, 'fixture': fixture['id'], 'exitCode': 0,
+                            'stdout': fixture['expectedOutput'], 'stderr': '', 'artifactSha256': sha256(destination)})
                     write_json(args.output / 'qualification.json', report)
                     print(args.browser + ' target editor ' + label + ': native-identical download', flush=True)
 
                 for target, language in references:
                     await compile_download(target, language, target + '-' + language)
+                # Cancel a running image, then run the very same download with fresh stdin.
+                em_target = next((target for target in ('em44', 'em22') if (target, 'c') in references
+                                  and caps['targetDetails'][target]['runner'] == 'em'), None)
+                if em_target:
+                    await page.locator('#target').select_option(em_target)
+                    await page.locator('#language').select_option('c')
+                    await page.locator('#filename').fill('main.c')
+                    await page.locator('#source').fill(
+                        "#include <stdio.h>\nint main(void) { if (getchar() == 'L') for (;;) {} "
+                        "puts(\"restarted\"); return 7; }\n")
+                    await page.locator('#compile').click()
+                    await expect(app).to_have_attribute('data-phase', 'succeeded', timeout=args.timeout * 1000)
+                    image_url = await page.locator('#download').get_attribute('href')
+                    await page.locator('#stdin').fill('L')
+                    await page.locator('#run').click()
+                    await expect(app).to_have_attribute('data-run-phase', 'running')
+                    await page.locator('#cancel').click()
+                    await expect(app).to_have_attribute('data-run-phase', 'cancelled')
+                    await expect(app).to_have_attribute('data-run-error-code', 'ABORTED')
+                    require(await page.locator('#download').get_attribute('href') == image_url,
+                            'cancellation discarded the editor artifact')
+                    await page.locator('#stdin').fill('X')
+                    await page.locator('#run').click()
+                    await expect(app).to_have_attribute('data-run-exit-code', '7', timeout=args.timeout * 1000)
+                    require(await page.locator('#stdout').text_content() == 'restarted\n'
+                            and await page.locator('#stderr').text_content() == '',
+                            'EM editor restart output changed')
+                    report['controls'].append({'name': 'full-em-cancel-restart', 'target': em_target,
+                        'exitCode': 7, 'stdout': 'restarted\n', 'stderr': ''})
                 # Unsupported target/language selection must retain the user's
                 # text and filename and must not silently choose another language.
                 limitation = next(((target, language) for target in report['selectedTargets']
@@ -290,7 +331,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'schemaVersion': 1, 'status': 'running', 'downloads': [], 'controls': [],
               'limitations': ['Editor downloads compare fixed native-compiled fixtures.',
-                  'Run availability is checked; this gate does not execute non-CP/M programs.',
+                  'The C hello fixture executes in the editor on selected EM22/EM44 targets. Other cells check Run availability.',
                   'Desktop browsers do not establish mobile or embedded-webview support.']}
     receipt = args.output / 'qualification.json'
     write_json(receipt, report)
