@@ -1,0 +1,13 @@
+{
+  "earlierDriverSource": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "unchangedSource": "e39af78ebfc9d8e47c88824fe036ff2afb4d8749",
+  "parentZipSha256": "77eb5226db9990bef9ec6c513916a6f3a290384880d0401d84797e9f968cfe9d",
+  "status": 1,
+  "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///tmp/ack73-pure-probe.mjs:30:20 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: true,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.22.3\n",
+  "firstCase": "EM22 default expected no optimizer stage",
+  "changedPackageAssets": [
+    "ack-driver.mjs",
+    "ack-driver.wasm"
+  ],
+  "validation": "asset hashes updated in the private test manifest to permit the two genuine historical driver files"
+}

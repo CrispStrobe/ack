@@ -1,0 +1,44 @@
+[
+  {
+    "model": "em22",
+    "optimization": "default",
+    "optimizerStages": 0,
+    "sha256": "7bdd7e258f43675dcc8754adfd025a9155614512cc743c68fe3286b05fa08e1d",
+    "exitCode": 42
+  },
+  {
+    "model": "em22",
+    "optimization": 0,
+    "optimizerStages": 0,
+    "sha256": "7bdd7e258f43675dcc8754adfd025a9155614512cc743c68fe3286b05fa08e1d",
+    "exitCode": 42
+  },
+  {
+    "model": "em22",
+    "optimization": 1,
+    "optimizerStages": 1,
+    "sha256": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+    "exitCode": 42
+  },
+  {
+    "model": "em44",
+    "optimization": "default",
+    "optimizerStages": 0,
+    "sha256": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552",
+    "exitCode": 42
+  },
+  {
+    "model": "em44",
+    "optimization": 0,
+    "optimizerStages": 0,
+    "sha256": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552",
+    "exitCode": 42
+  },
+  {
+    "model": "em44",
+    "optimization": 1,
+    "optimizerStages": 1,
+    "sha256": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+    "exitCode": 42
+  }
+]

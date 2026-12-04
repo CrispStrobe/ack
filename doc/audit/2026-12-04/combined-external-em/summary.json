@@ -1,0 +1,33 @@
+{
+  "gitCommit": "e39af78ebfc9d8e47c88824fe036ff2afb4d8749",
+  "gitTree": "f38f910d6ec3e600daf17a5a885fb56983c2b495",
+  "dirty": false,
+  "missingTrackedFiles": 0,
+  "trackedFiles": 9787,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "e39af78ebfc9d8e47c88824fe036ff2afb4d8749",
+    "sourceFileCount": 9787,
+    "sourceTreeSha256": "186d392a87050e08b00ce702038df793e644cbda163600310cf8b24cf2a4e18e"
+  },
+  "archive": {
+    "bytes": 1412301,
+    "path": "/home/agent/ack731-e39/.obj/wasm/profiles/external-em/ack-external-em-wasm.zip",
+    "sha256": "77eb5226db9990bef9ec6c513916a6f3a290384880d0401d84797e9f968cfe9d"
+  },
+  "manifestSha256": "dfda7e47e3a7575a41996d5cb907b087333fd8858287f27f8b422e8250af9c02",
+  "liveControls": 34,
+  "budgetBoundary": {
+    "name": "instruction-limit-boundary",
+    "status": "passed",
+    "instructionCount": 816,
+    "nextPCBeforeExit": 310
+  },
+  "nativeExecution": {
+    "qemuLinuxI386": "10.0.13",
+    "pc86Emulator": "compiled from the candidate source"
+  },
+  "inventory": "Verified 55 archive files, 39 runtime files, 16 virtual stage paths and 6 external-EM targets."
+}
