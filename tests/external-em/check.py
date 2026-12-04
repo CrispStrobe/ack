@@ -245,6 +245,29 @@ def live(args, report):
         c_source = HERE / "mixed_c.c"
         programs = [("", [fixture], fixture_stdout), ("mixed-em-first-", [em_source, c_source], mixed_stdout),
                     ("mixed-c-first-", [c_source, em_source], mixed_stdout)]
+        # Keep the encoded inputs outside the raw driver's intermediate directory.
+        module_dir = work / (model + "-inputs")
+        module_dir.mkdir(exist_ok=True)
+        for suffix in (".k", ".m"):
+            encoded = module_dir / (em_source.stem + suffix)
+            encoded.unlink(missing_ok=True)
+            optimize_stage = ["-O"] if suffix == ".m" else []
+            result = run([ack, "-m" + model, *optimize_stage, "-c" + suffix, em_source, "-o", encoded])
+            built = result.returncode == 0 and encoded.is_file()
+            expect(model + "-emit-mixed" + suffix, built)
+            if built:
+                programs.append(("mixed" + suffix + "-", [encoded, c_source], mixed_stdout))
+
+        # The new main and the callback are separate EM modules. The C module
+        # supplies twice(), which must resolve its call back into the second EM.
+        word = external_em.MODELS[model][0]
+        main = work / (model + "-main.e")
+        callback = work / (model + "-callback.e")
+        main.write_text(f" mes 2,{word},{word}\n exp $main\n pro $main,0\n loc 20\n"
+                        f" cal $twice\n asp {word}\n lfr {word}\n ret {word}\n end 0\n")
+        callback.write_text(f" mes 2,{word},{word}\n exp $from_em\n pro $from_em,0\n"
+                            f" lol 0\n loc 1\n adi {word}\n ret {word}\n end 0\n")
+        programs.append(("mixed-two-em-", [main, c_source, callback], b""))
         for target in external_em.MODELS[model][2]:
             if runners[target] is None:
                 expect(target + "-runner", False, "no runner given for " + target)
@@ -280,8 +303,9 @@ def live(args, report):
                         expect(name, body == expected, "framed" if body is not None else "no banner/halt")
                         continue
                     result = run(runners[target] + [image])
-                    status_ok = result.returncode == EXPECTED_EXIT or not external_em.EXIT_STATUS[target]
-                    expect(name, status_ok and result.stdout == expected, "exit %d" % result.returncode)
+                    expected_status = EXPECTED_EXIT if external_em.EXIT_STATUS[target] else 0
+                    expect(name, result.returncode == expected_status and result.stdout == expected
+                           and not result.stderr, "exit %d" % result.returncode)
 
     for model, (fixture, stdout) in FIXTURES.items():
         digests = set()
