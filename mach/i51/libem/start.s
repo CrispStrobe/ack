@@ -26,11 +26,6 @@ TR1 = 0x8e
 RI = 0x98
 TI = 0x99
 
-! The STC12 and STC15 have a second data pointer (AUXR1.DPS selects it).
-#if defined(__stc12) || defined(__stc15)
-#define DUALDPTR
-AUXR1 = 0xa2
-#endif
 
 .start:
 	mov HSP,#endibss-1	! the hardware stack starts above the variables
@@ -157,6 +152,12 @@ AUXR1 = 0xa2
 .isave:
 	pop DPH			! our return address
 	pop DPL
+#ifdef DUALDPTR
+	xrl AUXR1,#1		! the other data pointer: a copy may be using it
+	push DPL
+	push DPH
+	xrl AUXR1,#1
+#endif
 	push BREG
 	push 0x00
 	push 0x01
@@ -280,6 +281,12 @@ AUXR1 = 0xa2
 	pop 0x01
 	pop 0x00
 	pop BREG
+#ifdef DUALDPTR
+	xrl AUXR1,#1
+	pop DPH
+	pop DPL
+	xrl AUXR1,#1
+#endif
 	pop DPH
 	pop DPL
 	pop ACC

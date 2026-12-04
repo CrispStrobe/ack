@@ -399,24 +399,23 @@
 	mov r7,a
 	sjmp .sl4
 3:
-	mov a,r2
-	jz 2f
-	clr c
-	mov a,r4
-	rlc a
+	inc r2			! then bits: R2 times (DJNZ)
+	sjmp 2f
+1:
+	mov a,r4		! doubled: ADD needs no CLR C
+	add a,r4
 	mov r4,a
 	mov a,r5
-	rlc a
+	addc a,r5
 	mov r5,a
 	mov a,r6
-	rlc a
+	addc a,r6
 	mov r6,a
 	mov a,r7
-	rlc a
+	addc a,r7
 	mov r7,a
-	dec r2
-	sjmp 3b
 2:
+	djnz r2,1b
 	ret
 
 .sri4r:

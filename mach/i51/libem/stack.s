@@ -9,7 +9,7 @@
 ! bytes read or written.
 
 .define .pushd, .push16, .pop16, .popdptr, .push32, .pop32, .pop45, .push45
-.define .ld16, .st16, .ld32, .st32, .lbadd, .pushab, .popab, .dptrwin
+.define .ld16, .st16, .ld32, .st32, .lbadd, .pushab, .popab, .dptrwin, .dpwin
 .define .ld32b, .st32b, .push32b, .pop32b
 
 ! Push DPTR.
@@ -250,8 +250,13 @@
 
 ! DPTR (DPH = 0xFF) in the SFR window? SFRs are not indirectly
 ! addressable (mach/i51/README, section 7): trap EMEMFLT. DPTR is kept.
-! With the code window (be -c, cwin.s) be calls this for any DPTR from
-! 0x8000 on, before a store, and nothing there is writable: trap.
+! .dpwin tests DPH first (be calls it before an access through a
+! pointer); .dptrwin is reached with DPH = 0xFF. With the code window
+! (be -c, cwin.s) be calls .dptrwin for any DPTR from 0x8000 on, before
+! a store, and nothing there is writable: trap.
+.dpwin:
+	mov a,DPH
+	cjne a,#0xff,1f
 .dptrwin:
 #ifndef __I51_CODEWIN
 	mov a,DPL

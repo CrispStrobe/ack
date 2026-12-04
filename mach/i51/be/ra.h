@@ -760,8 +760,7 @@ static void window_check(int i, int load)
 	}
 	if (no_window_checks || vs[i].k == VC || vs[i].k == VS || (hi > 0 && hi <= SFR_WINDOW))
 		return;
-	ralab++;
-	emitf("\tmov a,0x83\n\tcjne a,#0xff,.R%d\n\tlcall .dptrwin\n.R%d:\n", ralab, ralab);
+	emitf("\tlcall .dpwin\n"); /* tests DPH itself: 3 bytes, not 8 */
 }
 
 /* Binary operation on the top two items, result replacing them. */
@@ -4006,7 +4005,8 @@ static int reg_dead_at(char** ln, size_t n, size_t j, int r, int* budget, int de
 			return 1; /* a C procedure: arguments on the EM stack or in R4..R7 */
 		if (!strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .asp2")
 		    || !strcmp(l, "\tlcall .asp4") || !strcmp(l, "\tlcall .asp6")
-		    || !strcmp(l, "\tlcall .dptrwin") || !strcmp(l, "\tlcall .lbadd")
+		    || !strcmp(l, "\tlcall .dptrwin") || !strcmp(l, "\tlcall .dpwin")
+		    || !strcmp(l, "\tlcall .lbadd")
 		    || !strcmp(l, "\tlcall .pushab") || !strcmp(l, "\tlcall .push16")
 		    || !strcmp(l, "\tlcall .pop16"))
 			continue; /* read DPTR, A and B, R6:R7 or nothing */
@@ -4120,6 +4120,7 @@ static int acc_dead_after(char** ln, size_t i, size_t n, int want)
 {
 	size_t j;
 	int k = 0;
+	const char* fork = NULL; /* want 'c': a jz/jnz to this local label passed */
 	for (j = i + 1; j < n && k < 12; j++)
 	{
 		const char* l = ln[j];
@@ -4127,13 +4128,38 @@ static int acc_dead_after(char** ln, size_t i, size_t n, int want)
 			continue;
 		k++;
 		if (local_label(l))
-			continue; /* (forward liveness passes labels) */
+		{
+			/* (forward liveness passes labels); the jump's path
+			 * joins here */
+			if (fork && !strncmp(l, fork, strlen(fork)) && l[strlen(fork)] == ':')
+				fork = NULL;
+			continue;
+		}
+		if (fork)
+		{
+			/* between the jump and its label: the carry must
+			 * stay untouched, the jump's path only rejoins later */
+			if (stops_scan(l) || strstr(l, ",c") || strstr(l, " c") || strstr(l, "0xd")
+			    || strstr(l, "psw") || !strncmp(l, "\tadd", 4) || !strncmp(l, "\tsubb", 5)
+			    || !strncmp(l, "\trlc", 4) || !strncmp(l, "\trrc", 4) || !strncmp(l, "\tda", 3)
+			    || !strncmp(l, "\tmul", 4) || !strncmp(l, "\tdiv", 4))
+				return 0;
+			continue;
+		}
 		if (l[0] == '.' && l[1] == 'I')
 			return 1; /* an EM label: nothing lives in A or C across it */
-		if ((!strncmp(l, "\tsjmp .I", 9) || !strncmp(l, "\tljmp .I", 9)))
+		if (!strncmp(l, "\tsjmp .I", 8) || !strncmp(l, "\tljmp .I", 8))
 			return 1;
+		if (want == 'c' && (!strncmp(l, "\tjnz .S", 7) || !strncmp(l, "\tjz .S", 6)))
+		{
+			/* inc X; mov a,X; jnz .Sn; inc X+1; .Sn: leaves C */
+			fork = strchr(l + 1, ' ') + 1;
+			continue;
+		}
 		if (want == 'c' && !strncmp(l, "\tcjne", 5))
 			return 1; /* sets the carry on both paths */
+		if (!strcmp(l, "\tlcall .dpwin"))
+			return 1; /* sets A and the carry, reads neither */
 		if (!strcmp(l, "\tret"))
 			return 1; /* a procedure returns nothing in A or the carry */
 		if (stops_scan(l))
