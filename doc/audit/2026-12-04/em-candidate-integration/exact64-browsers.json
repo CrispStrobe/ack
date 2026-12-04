@@ -1,0 +1,323 @@
+{
+  "engines": {
+    "chromium": {
+      "unsigned": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.62.0",
+          "version": "151.0.7922.34"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 558,
+        "nativeReportSha256": "fde7e1a81da7dc6d41ea3ddd12245447fe288b260049ee80bbd069d2a4ce763a",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "chromium-unsigned-qualification.json.gz",
+          "gzipSha256": "c65243ceb6c2a9899bb038222566d26c27edcfd3734795bc839ed0f17a073707",
+          "sha256": "5a72eaabe6c00f6b140b0870f4dd7ddbc60b373bece98e116b77bd92d944525b"
+        },
+        "rawEngineReport": {
+          "file": "chromium-unsigned-raw.json.gz",
+          "gzipSha256": "2691bcd7c3c97c00248724f0ff983026b7fb147888201edf8d154a61ba6c4d17",
+          "sha256": "dafccc276ced663de426d705ad0388b810763055d1ad1d747cfa0936b72154ea"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 94,
+          "refusedEm24Cases": 47
+        },
+        "workersObserved": 98
+      },
+      "values": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.62.0",
+          "version": "151.0.7922.34"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 188,
+        "nativeReportSha256": "11f8016b236326cb8c83ee11e368a69861cfff52144a1f0bb14c65786571211d",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "chromium-values-qualification.json.gz",
+          "gzipSha256": "6fb950b528af324713ae91ab839b7c7a78529167c1b48de76534fa6e127df8f4",
+          "sha256": "2ccee4bc398c0e61f5a25c375b37a3b7831bc32acfbffbccfbeb5aa54117acdc"
+        },
+        "rawEngineReport": {
+          "file": "chromium-values-raw.json.gz",
+          "gzipSha256": "b937856a01856de15aa808c269a051612b38397722b1a88fccb88495c1d7f298",
+          "sha256": "c5233e324aae3e077204fff9d4bb88ec471ae59904032d0fd17900ec59a512dd"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 24,
+          "refusedEm24Cases": 12
+        },
+        "workersObserved": 28
+      }
+    },
+    "firefox": {
+      "unsigned": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "firefox",
+          "playwrightVersion": "1.62.0",
+          "version": "153.0"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 584,
+        "nativeReportSha256": "fde7e1a81da7dc6d41ea3ddd12245447fe288b260049ee80bbd069d2a4ce763a",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "firefox-unsigned-qualification.json.gz",
+          "gzipSha256": "ee30f3d78d3809bb90653bb188f4eb3eb1363a29cbfa44be714ed9aa0b57fcee",
+          "sha256": "152ae435e57b90f9fbe4b70ed27a641884d7032b294a4a73b77137e65bf716c6"
+        },
+        "rawEngineReport": {
+          "file": "firefox-unsigned-raw.json.gz",
+          "gzipSha256": "09d671dfd882520c5eb3ce331a460dede4e3daaa20490c13a06ed4a39267daee",
+          "sha256": "bc299d510ca0ff34af441f41ea948894237148611e5d39b9f5e6630c74510204"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 94,
+          "refusedEm24Cases": 47
+        },
+        "workersObserved": 98
+      },
+      "values": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "firefox",
+          "playwrightVersion": "1.62.0",
+          "version": "153.0"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 203,
+        "nativeReportSha256": "11f8016b236326cb8c83ee11e368a69861cfff52144a1f0bb14c65786571211d",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "firefox-values-qualification.json.gz",
+          "gzipSha256": "86bf400529e46b16da43b879cfcc517125c89d63f4638c7c7c8ce07fb19a429a",
+          "sha256": "80e5c81232f75971db4746ead31f5ae86f753166b444bf7f5d31a1e9938ce9bc"
+        },
+        "rawEngineReport": {
+          "file": "firefox-values-raw.json.gz",
+          "gzipSha256": "4beb3bb358573044151f7f6db0969b7de3675ae15e9e2298291d7901ab82988c",
+          "sha256": "1363f3309cbb53ed08ab4dc9e5f161c417b0c2a0702cb2bdf1c0d3aa1b1d78ca"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 24,
+          "refusedEm24Cases": 12
+        },
+        "workersObserved": 28
+      }
+    },
+    "webkit": {
+      "unsigned": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "webkit",
+          "playwrightVersion": "1.62.0",
+          "version": "26.5"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 495,
+        "nativeReportSha256": "fde7e1a81da7dc6d41ea3ddd12245447fe288b260049ee80bbd069d2a4ce763a",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "webkit-unsigned-qualification.json.gz",
+          "gzipSha256": "ce4fdb8da206bb340f41f6fcf4685bc85ff4cda34747f560180177cf22828d2b",
+          "sha256": "53bde0adbda054514e3aaaedaa0dd486ca6c5942b4299fd45086a1a2f33273ea"
+        },
+        "rawEngineReport": {
+          "file": "webkit-unsigned-raw.json.gz",
+          "gzipSha256": "a4008b930bf16c1af5f5ce2154198c4dc55b18a9e5fdd9890d0d4c5349734d75",
+          "sha256": "21d4782ba71bedcd5c768a6f4f992d4069161e1b388897c35959d278fa914701"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 94,
+          "refusedEm24Cases": 47
+        },
+        "workersObserved": 98
+      },
+      "values": {
+        "casesAndControlsExactlyMatchNode": true,
+        "engine": {
+          "name": "webkit",
+          "playwrightVersion": "1.62.0",
+          "version": "26.5"
+        },
+        "externalRequests": 0,
+        "mainThreadTimerTicks": 575,
+        "nativeReportSha256": "11f8016b236326cb8c83ee11e368a69861cfff52144a1f0bb14c65786571211d",
+        "pageErrors": 0,
+        "qualification": {
+          "file": "webkit-values-qualification.json.gz",
+          "gzipSha256": "0f5b59a1ca24afb524ef0aea2b765685ec7efc90bde0a03d428795ae03768435",
+          "sha256": "951e1a7f5fb05b8d360b9f9ef5dccf4fcc021a7010d874405e7ba3c9a646830c"
+        },
+        "rawEngineReport": {
+          "file": "webkit-values-raw.json.gz",
+          "gzipSha256": "d6dbe5515a10de9dd7777e0391ac5048ed1682d908fc6c234ebb6a86ed94d1d8",
+          "sha256": "0d6f81474f30544a4900720ca4f8ec39e51320484f7e766515e1167a01c11b13"
+        },
+        "results": {
+          "controls": 4,
+          "executedCases": 24,
+          "refusedEm24Cases": 12
+        },
+        "workersObserved": 28
+      }
+    }
+  },
+  "failedFirefoxUnsignedAttempts": [
+    {
+      "attempt": "browser-retry",
+      "browserLog": {
+        "file": "browser-retry-failed-process.log.gz",
+        "gzipSha256": "52b4e638ca03bf1e3501c76ea82d0eaad18ec091c75cc28a2982fcdf40c5a52a",
+        "sha256": "3498a9d99e727a290b99a0980a405ccee1b8addd3fd6e6c90605f8499df2dfc9"
+      },
+      "observation": {
+        "file": "browser-retry-failed-observations.json.gz",
+        "gzipSha256": "55198b31bc30027cc10008110250d79eb2d9443658c86024f1486b4b51c70079",
+        "sha256": "1d1d474f47975174f6c57f93beac5d4fda9a59d2ea3846dde3c4bfb763270f43"
+      },
+      "qualification": {
+        "file": "browser-retry-failed-qualification.json.gz",
+        "gzipSha256": "b71a8d5a737c8be986f4e19109fe6d5a031e16fa40c4f3dfed200bc8b5c00ea4",
+        "sha256": "4c65f5a3325e774c1dd78ca873de209ead90cb21fc76e5ad9a34488f770b4675"
+      }
+    },
+    {
+      "attempt": "browser-firefox-final",
+      "browserLog": {
+        "file": "browser-firefox-final-failed-process.log.gz",
+        "gzipSha256": "52cec649c8bc9b3d7836ae5bb8f35ed16b590b8c47398718a6f33482ad025be1",
+        "sha256": "e30cbbca77c58afdff0ade33b407c09a8a3f34f5cdc4e8b6f96b3ed8999fe4ab"
+      },
+      "observation": {
+        "file": "browser-firefox-final-failed-observations.json.gz",
+        "gzipSha256": "b0fb9e3108f25dd54d2fd6f25cc90a820f33717bb0242e50365c28a72c9ddd65",
+        "sha256": "d6fb0d66f4787d1d9bff79824f592223f7edcb22ba5ad1cc7739c867837d9742"
+      },
+      "qualification": {
+        "file": "browser-firefox-final-failed-qualification.json.gz",
+        "gzipSha256": "b71a8d5a737c8be986f4e19109fe6d5a031e16fa40c4f3dfed200bc8b5c00ea4",
+        "sha256": "4c65f5a3325e774c1dd78ca873de209ead90cb21fc76e5ad9a34488f770b4675"
+      }
+    },
+    {
+      "attempt": "browser-firefox-serial",
+      "browserLog": {
+        "file": "browser-firefox-serial-failed-process.log.gz",
+        "gzipSha256": "614f022e9f78f797757b04298eba98a6f0bec1d4a047cc9c25ce77195076eb05",
+        "sha256": "bb7c5f5155a66544f9c70c7f5426db6e732a4476bd40121a414908823f618d6d"
+      },
+      "observation": {
+        "file": "browser-firefox-serial-failed-observations.json.gz",
+        "gzipSha256": "3851ce03d4e52d541446bea98dcc27622c1f0212f7dd41d48e37612bfae47f37",
+        "sha256": "c0817ed5e51b89107a8c36d28779a32ade11a6ca301ab2016933e8dc4c6bc504"
+      },
+      "qualification": {
+        "file": "browser-firefox-serial-failed-qualification.json.gz",
+        "gzipSha256": "b71a8d5a737c8be986f4e19109fe6d5a031e16fa40c4f3dfed200bc8b5c00ea4",
+        "sha256": "4c65f5a3325e774c1dd78ca873de209ead90cb21fc76e5ad9a34488f770b4675"
+      }
+    },
+    {
+      "attempt": "browser-firefox-paced",
+      "browserLog": {
+        "file": "browser-firefox-paced-failed-process.log.gz",
+        "gzipSha256": "c041d341c1e06d66ee8920be6f7c48b24b92f8bd47584dc5d6e1495d505e1e4d",
+        "sha256": "ba0847c9c7da841163ee5dfaca79de8afd332dc35e1d3823e791f55b764bce06"
+      },
+      "observation": {
+        "file": "browser-firefox-paced-failed-observations.json.gz",
+        "gzipSha256": "9bb629f641ae1bdf1ba3550f7f97782bfdc86305f88090642b01dc092ba54600",
+        "sha256": "0c32c1d6892046b71197b8356380b07450669c82bfe9c7f16e51ad6961b594f7"
+      },
+      "qualification": {
+        "file": "browser-firefox-paced-failed-qualification.json.gz",
+        "gzipSha256": "b71a8d5a737c8be986f4e19109fe6d5a031e16fa40c4f3dfed200bc8b5c00ea4",
+        "sha256": "4c65f5a3325e774c1dd78ca873de209ead90cb21fc76e5ad9a34488f770b4675"
+      }
+    }
+  ],
+  "firefoxUnsignedHostEnvironment": {
+    "LD_LIBRARY_PATH": "/workspace/scratch/a18abdc991a2/runtime-validation/toolchain/browser-libs/usr/lib/x86_64-linux-gnu",
+    "PLAYWRIGHT_BROWSERS_PATH": "/tmp/ack-pw51008",
+    "earlierPacedAttempt": "firefox-paced.py",
+    "launchWrapper": "firefox-low-memory.py",
+    "method": "One Firefox launch, one page and one runner for all 141 cases plus the four controls. The original Python and JS qualification code ran unchanged. A launch wrapper set Firefox cache, process and garbage collection preferences on this host.",
+    "resourceObservation": {
+      "file": "firefox-unsigned-final-rss.log.gz",
+      "gzipSha256": "fd34dfe1982985a5e3f465d6e19e7f2171fa2d9d0c41611e575e4c906d18a00d",
+      "sha256": "f4ccd4a8fc949dc703fc26f2c81afa3223349d4475ebd8302cb7a1c97448b233"
+    },
+    "wrapperSha256": "aeb1b40599fcdec98d20084b31100505f45afda23037ba133b685d7b72d05571"
+  },
+  "gitTree": "4cb72f063a269d439ae7b03d87766ebe924f8305",
+  "manifestSha256": "ff0e487ced890fd7969f380439be9344fb4c3abd8bf6d5176cd37c6b31456ff5",
+  "packageZipSha256": "6a76ad50682dff9cef8907e277dc53b2b043bc7539ccd8f1d9cc4bd12527b79c",
+  "partialShardAttempt": {
+    "driver": "firefox-shards.py",
+    "mode": "Diagnostic partial subset. Its first page closed before a suite result. Excluded from all pass totals.",
+    "observation": {
+      "file": "firefox-unsigned-partial-shard-observations.json.gz",
+      "gzipSha256": "075be09eaa42df2862ca36cb974420d016264bf3fd74bc8ba70235caf6501a45",
+      "sha256": "4fa65ea035881dfbace1f4848356c6e90f5bbbebc4d3515e1737b92a095c3cff"
+    }
+  },
+  "priorConcurrentAttempts": [
+    {
+      "engine": "chromium",
+      "error": {
+        "message": "Page.evaluate: Target crashed ",
+        "name": "Error"
+      },
+      "failedQualification": {
+        "file": "chromium-initial-qualification.json.gz",
+        "gzipSha256": "d11d45ced19777e71756f17958c198619d2691525dc61c2bbe1b7d97fa946f2a",
+        "sha256": "fadaa73e074614f31d7aa7c24446994becc2355e8d13b942a47f5f9fe6c8fda4"
+      },
+      "observation": {
+        "file": "chromium-initial-observations.json.gz",
+        "gzipSha256": "022c844e78aee6196237b54071a97c73c41d4fd21bc25c66202eaed2402f367d",
+        "sha256": "f203fb3e7244cc49a5064c7414206efdcf9c6745e776e962620d8fdc071fb196"
+      },
+      "subsequentRun": "Both suites passed in a sequential retry with identical harness, package and native reports.",
+      "suite": "values"
+    },
+    {
+      "engine": "firefox",
+      "error": {
+        "message": "Page.goto: Page crashed\nCall log:\n  - navigating to \"http://127.0.0.1:43707/\", waiting until \"load\"\n",
+        "name": "TargetClosedError"
+      },
+      "failedQualification": {
+        "file": "firefox-initial-qualification.json.gz",
+        "gzipSha256": "fbfa7cf03fcb82b56d7eca79f81e04f66d8278e83e89796d803988294df526b6",
+        "sha256": "5ff65b5f64eafd179c0bd0f6d4f80e5dd704af13317ff1b8b5c2d59051f9f1f8"
+      },
+      "observation": {
+        "file": "firefox-initial-observations.json.gz",
+        "gzipSha256": "de36f06e9305c8d28f01c8f154ad853cdea070c44bc455ee1aa8fce05bad2323",
+        "sha256": "73d02a7ea24368e781aaebbea7c8a4f1082380c197f610d502b300f9caaf8dcb"
+      },
+      "subsequentRun": "Both suites passed in a sequential retry with identical harness, package and native reports.",
+      "suite": "values"
+    }
+  ],
+  "source": "9d09858a141649a6916014aa50e6125f2d3f5170",
+  "totals": {
+    "controls": 24,
+    "executedCases": 354,
+    "refusedEm24Cases": 177
+  }
+}

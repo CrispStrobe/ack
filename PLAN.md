@@ -1,5 +1,16 @@
 # ACK development plan
 
+## Combined EM package qualification — 4 December 2026
+
+[The three-target qualification](doc/audit/2026-12-04/em-candidate-integration/README.md)
+records the combined source for #151, #155, #160 and #162 at `9d09858a`.
+The tested package compiles for EM22, EM44 and CP/M on Node and three browsers.
+It covers mixed C/EM calls, runner image admission, editor and offline execution,
+declared storage models and the current exact64 operations. Main subsequently
+merged #160 at `0845a659`. The refreshed #151 plus #155 and #162 reproduce
+the tested tree. The report links the full-catalog and native hosted jobs.
+The following scope records the preceding intake.
+
 ## Current scope — 4 December 2026
 
 This plan coordinates existing ACK work and the newly scoped ACK/Cowgol/
