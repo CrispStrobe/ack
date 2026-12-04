@@ -561,11 +561,18 @@ static void pool_plan(struct proc* f)
 	if (banned)
 		return;
 	/* The C front end gives no register messages to a procedure that
-	 * calls setjmp. Its word arguments are candidates still if no
-	 * argument's address is taken: each counts its word accesses (the
-	 * check below drops one accessed otherwise). */
+	 * calls setjmp. Its word arguments and locals are candidates still
+	 * if no argument's address is taken: each counts its word accesses
+	 * (the checks below drop one accessed otherwise). Not a volatile
+	 * one: the front end marks each volatile read or store with a nop
+	 * after it, and such a variable keeps its last value through
+	 * longjmp, while the pool returns to what it was at the setjmp. A
+	 * nop that follows no access of a local or argument (a volatile
+	 * object through a pointer, ...) leaves everything in the frame. */
 	if (sj && !nc)
 	{
+		arith vol[16];
+		int nvol = 0;
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
@@ -583,12 +590,22 @@ static void pool_plan(struct proc* f)
 			    && (p->em_opcode == op_lal || p->em_opcode == op_ldl
 			        || p->em_opcode == op_sdl))
 				return;
+			if (p->em_type != EM_MNEM || p->em_opcode != op_nop || p->em_argtype != VOLNOP
+			    || p->em_cst == VOL_NOLOCAL)
+				continue;
+			if (p->em_cst == VOL_UNKNOWN || nvol == 16)
+				return;
+			vol[nvol++] = p->em_cst;
 		}
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
-			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp || p->em_cst < 0
+			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp
 			    || (p->em_cst & 1) || !ovl_word(p->em_opcode))
+				continue;
+			for (j = 0; j < nvol && (vol[j] < p->em_cst - 3 || vol[j] > p->em_cst + 1); j++)
+				; /* (a volatile long or byte overlapping it too) */
+			if (j < nvol)
 				continue;
 			for (j = 0; j < nc && cand[j].off != p->em_cst; j++)
 				;
@@ -600,6 +617,27 @@ static void pool_plan(struct proc* f)
 				cand[nc++].count = 0;
 			}
 			cand[j].count++;
+		}
+		/* A local's address: used at once by one load or store (a byte
+		 * local), it covers that many bytes; otherwise the object may
+		 * extend up to the arguments, and no word above it is taken. */
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			struct e_instr* q = i + 1 < f->to ? &body[i + 1] : 0;
+			arith o, n;
+			if (p->em_type != EM_MNEM || p->em_opcode != op_lal
+			    || p->em_argtype != cst_ptyp || p->em_cst >= 0)
+				continue;
+			o = p->em_cst;
+			if (q && q->em_type == EM_MNEM && (q->em_opcode == op_loi || q->em_opcode == op_sti)
+			    && q->em_argtype == cst_ptyp)
+				n = q->em_cst;
+			else
+				n = -o;
+			for (j = 0; j < nc; j++)
+				if (cand[j].off < 0 && cand[j].off + 2 > o && cand[j].off < o + n)
+					cand[j].off = -99999;
 		}
 	}
 	/* every frame access must be a 2-byte one at the candidate's offset */
@@ -614,7 +652,14 @@ static void pool_plan(struct proc* f)
 			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
 			case op_lil: case op_sil:
 				sz = 0; break; /* exact 2-byte access (lil, sil: of the pointer) */
-			case op_lal: sz = 2; break;
+			case op_lal:
+				/* used at once by one load or store: that many bytes */
+				sz = 2;
+				if (i + 1 < f->to && body[i + 1].em_type == EM_MNEM
+				    && (body[i + 1].em_opcode == op_loi || body[i + 1].em_opcode == op_sti)
+				    && body[i + 1].em_argtype == cst_ptyp && body[i + 1].em_cst > 0)
+					sz = body[i + 1].em_cst;
+				break;
 			case op_ldl: case op_sdl: sz = 4; break;
 			default: continue;
 		}
