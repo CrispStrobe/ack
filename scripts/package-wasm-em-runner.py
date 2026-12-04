@@ -41,9 +41,11 @@ def verified_payload(archive):
         raise ValueError("SDK manifest must supply the full EM interpreter stage")
     source = parent.get("source", {})
     if (not re.fullmatch(r"[a-f0-9]{40}", source.get("revision", ""))
-            or not SHA256.fullmatch(source.get("sourceTreeSha256", ""))
-            or type(source.get("dirty")) is not bool):
-        raise ValueError("SDK manifest lacks a source revision, tree digest or dirty state")
+            or not SHA256.fullmatch(source.get("sourceTreeSha256", ""))):
+        raise ValueError("SDK manifest lacks a source revision or tree digest")
+    if (source.get("repository") != "https://github.com/CrispStrobe/ack"
+            or source.get("dirty") is not False or source.get("changedPaths") != []):
+        raise ValueError("standalone distribution requires a clean CrispStrobe/ack source receipt")
     toolchain = parent.get("toolchain", {})
     if (not toolchain.get("emscriptenVersion")
             or not re.fullmatch(r"[a-f0-9]{40}", toolchain.get("compilerSourceRevision", ""))):
