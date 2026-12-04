@@ -793,6 +793,20 @@ ACC0 = 0xe0
 	movx @dptr,a
 	ret
 
+! Before a comparison: flush a packed subnormal R4..R7 to signed zero,
+! matching arithmetic's .funa input contract (normal, inf and NaN bit
+! patterns stay; R0, which carries the other operand's NaN test, too),
+! then A != 0 if it is a NaN.
+.fczn:
+	mov a,r7
+	anl a,#0x7f
+	jnz .fpnan
+	mov a,r6
+	jb ACC7,.fpnan
+	clr a
+	mov r4,a
+	mov r5,a
+	mov r6,a
 ! A != 0 if the packed R4..R7 is a NaN.
 .fpnan:
 	mov a,r6
@@ -831,8 +845,7 @@ ACC0 = 0xe0
 
 ! b (R4..R7) into .t4...t7, B != 0 if it is a NaN.
 .fcmb:
-	lcall .fczero
-	lcall .fpnan
+	lcall .fczn
 	mov BREG,a
 	mov .t4,r4
 	mov .t5,r5
@@ -842,8 +855,7 @@ ACC0 = 0xe0
 
 ! a (R4..R7) against b: -1, 0 or 1 in R6:R7.
 .fcmf:
-	lcall .fczero
-	lcall .fpnan
+	lcall .fczn
 	orl a,BREG
 	jnz 5f
 	mov a,r7
@@ -896,22 +908,6 @@ ACC0 = 0xe0
 	mov r6,#0
 	mov r7,#0
 4:
-	ret
-
-! Flush a packed subnormal to signed zero before comparison, matching
-! arithmetic's .funa input contract. Preserve R0, which carries the other
-! operand's NaN test, and leave all normal/inf/NaN bit patterns unchanged.
-.fczero:
-	mov a,r7
-	anl a,#0x7f
-	jnz 1f
-	mov a,r6
-	jb ACC7,1f
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,a
-1:
 	ret
 
 ! Integer to float: destination size on top, then source size (2 or
