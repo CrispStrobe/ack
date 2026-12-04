@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Verify a standalone runner ZIP against its parent and execute it after relocation."""
 import argparse
+import base64
 from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import shutil
+import signal
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile
@@ -79,6 +83,51 @@ def verify_archive(archive, parent):
             "moduleSha256": digest(archive.read(stage["module"])), "wasmSha256": digest(archive.read(stage["wasm"]))}
 
 
+def native_run(archive, work, payload):
+    """Execute the very same linked bytes using the standalone Linux tarball."""
+    with tarfile.open(archive, "r:gz") as product:
+        root = "ack-em-runner/"
+        spec = json.load(product.extractfile(root + "RUNNER.json"))
+        source = json.load(product.extractfile(root + "SOURCE.json"))
+        wasm_source = payload["source"]
+        check(wasm_source["dirty"] is False and all(spec[k] == source[k] == wasm_source[k]
+              for k in ("repository", "revision")), "native and Wasm runners require the same clean source revision")
+        check(spec["host"] == source["host"] == "linux-x86_64" and source["sourceTree"] == spec["sourceTree"]
+              and spec["runner"]["entrypoint"] == "bin/em_int", "unexpected native runner metadata")
+        member = product.getmember(root + "bin/em_int")
+        check(member.isfile(), "native interpreter is not a regular file")
+        binary = work / "em_int"
+        binary.write_bytes(product.extractfile(member).read())
+        binary.chmod(0o755)
+    binary_sha = file_sha256(binary)
+    check(binary_sha == spec["files"]["bin/em_int"]["sha256"], "changed native interpreter")
+    report = {"revision": source["revision"], "sourceTree": source["sourceTree"], "archiveSha256": file_sha256(archive),
+              "interpreterSha256": binary_sha, "runs": []}
+    for case in payload["cases"]:
+        directory = work / ("native-" + case["id"])
+        directory.mkdir()
+        image = directory / "program.out"
+        image.write_bytes(base64.b64decode(case["image"], validate=True))
+        check(file_sha256(image) == case["imageSha256"], "fixture image digest mismatch")
+        def execute(options):
+            return subprocess.run([binary, *options, image.name, *case["args"]], cwd=directory,
+                                  env={"LANG": "C", "PATH": "/"}, capture_output=True, input=b"", timeout=30)
+        result = execute([])
+        check((result.returncode, result.stdout, result.stderr) == (case["exitCode"], case["stdout"].encode(), b""),
+              f"native {case['id']}: {result.returncode}, {result.stdout!r}, {result.stderr!r}")
+        files = {p.name: p.read_bytes().hex() for p in directory.iterdir() if p.name not in ("program.out", "int.mess")}
+        check(files == case["filesHex"], f"incorrect {case['id']} native file output")
+        report["runs"].append({"id": case["id"], "model": case["model"], "imageSha256": case["imageSha256"],
+                               "exitCode": result.returncode, "stdout": result.stdout.decode(), "stderr": "",
+                               "files": list(files), "filesHex": files})
+        if case["id"] == "em44":
+            stop = execute(["-n1"])
+            match = re.search(rb"instruction limit of 1 exceeded \(1 executed, next EM PC (\d+)\)\n$", stop.stderr)
+            check(stop.returncode == -signal.SIGXCPU and match and not stop.stdout, "incorrect native stop context")
+            report["instructionStop"] = {"instructionsExecuted": 1, "nextPC": int(match[1]), "signal": "SIGXCPU"}
+    return report
+
+
 def node(*args):
     proc = subprocess.run(["node", str(HARNESS), *args], capture_output=True, text=True, timeout=180)
     if proc.returncode:
@@ -122,8 +171,8 @@ def browser_run(name, web_root, payload):
                 return await qualify(base, payload);
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
-            # Two initial guest executions, one deterministic stop, two post-stop executions.
-            check(workers == [origin + WEB_PATH + "em-worker.mjs"] * 5, f"unexpected workers in {name}: {workers}")
+            # One worker per accepted image, one deterministic stop, two post-stop executions.
+            check(workers == [origin + WEB_PATH + "em-worker.mjs"] * (len(payload["cases"]) + 3), f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
             context.close()
             browser.close()
@@ -139,6 +188,7 @@ def main():
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--parent", required=True, type=Path, help="Compiler package that supplied the interpreter")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--native-archive", type=Path, help="Linux standalone runner for same-image and C host-I/O comparison")
     parser.add_argument("--host", choices=HOSTS, action="append", help="Select individual hosts for partial runs")
     args = parser.parse_args()
     hosts = args.host or HOSTS
@@ -159,20 +209,29 @@ def main():
             shutil.copyfile(HARNESS, web / "harness.mjs")
             (web / "index.html").write_text("<!doctype html><title>EM runner qualification</title>")
             case_path = root / "fixtures.json"
-            node("fixtures", root / "compiler", case_path)
+            node("fixtures-with-host-io" if args.native_archive else "fixtures", root / "compiler", case_path)
             shutil.rmtree(root / "compiler")
             cases = json.loads(case_path.read_text())
-            check([c["model"] for c in cases] == ["em22", "em44"], "missing fixture")
+            ids = ["em22", "em44", "host-io"] if args.native_archive else ["em22", "em44"]
+            check([c["id"] for c in cases] == ids, "missing fixture")
             payload = {**identity, "cases": cases}
             payload_path = root / "payload.json"
             write_json(payload_path, payload)
             report.update(package=identity, archiveSha256=file_sha256(args.archive),
                           cases=[{key: value for key, value in c.items() if key != "image"} for c in cases])
+            if args.native_archive:
+                report["native"] = native_run(args.native_archive, root, payload)
             for host in hosts:
                 if host == "node":
                     result = json.loads(node("run", relocated, payload_path))
                 else:
                     result = browser_run(host, web, payload)
+                if args.native_archive:
+                    check(result["runs"][:len(cases)] == report["native"]["runs"], f"{host}: native/hosted results differ")
+                    native_stop = report["native"]["instructionStop"]
+                    stop = next(row for row in result["controls"] if row["name"] == "instruction-limit")
+                    check(all(stop[k] == native_stop[k] for k in ("instructionsExecuted", "nextPC")),
+                          f"{host}: native/hosted stop contexts differ")
                 report["engines"][host] = result
                 print(f"{host} {result['version']}: EM22, EM44, admission, instruction stop and fresh recovery passed",
                       flush=True)

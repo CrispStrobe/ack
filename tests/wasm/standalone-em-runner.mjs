@@ -21,13 +21,13 @@ export async function qualify(baseURL, payload) {
     // Exercise the default relative asset URLs from the relocated entry point.
     const runner = createEmRunner();
     const controls = [];
-    const images = Object.fromEntries(payload.cases.map(item => [item.model, bytes(item.image)]));
+    const images = Object.fromEntries(payload.cases.map(item => [item.id, bytes(item.image)]));
     const decode = data => new TextDecoder('utf-8', {fatal: true}).decode(data);
     const sentinel = Uint8Array.of(0, 127, 128, 255);
     async function execute(item, withFile = false) {
-        const result = await runner.run({artifact: images[item.model],
+        const result = await runner.run({artifact: images[item.id], args: item.args,
             files: withFile ? {'sentinel.bin': sentinel} : {}});
-        check(result.exitCode === 42, item.model + ': exit was ' + result.exitCode);
+        check(result.exitCode === item.exitCode, item.id + ': exit was ' + result.exitCode);
         check(result.stdout instanceof Uint8Array && decode(result.stdout) === item.stdout,
             item.model + ': unexpected console output');
         check(result.stderr instanceof Uint8Array && result.stderr.length === 0, item.model + ': unexpected stderr');
@@ -36,14 +36,16 @@ export async function qualify(baseURL, payload) {
             && result.runner.moduleSha256 === payload.moduleSha256
             && result.runner.wasmSha256 === payload.wasmSha256, 'unexpected runtime identity');
         check(JSON.stringify(result.source) === JSON.stringify(payload.source), 'unexpected runtime source');
-        const fileNames = Object.keys(result.files);
-        if (withFile) {
-            const data = result.files['sentinel.bin'];
-            check(fileNames.length === 1 && data instanceof Uint8Array && data.length === sentinel.length
-                && sentinel.every((byte, i) => data[i] === byte), 'sentinel did not round-trip');
-        } else check(fileNames.length === 0, 'unexpected guest files');
-        return {model: result.model, imageSha256: item.imageSha256, exitCode: result.exitCode,
-            stdout: decode(result.stdout), stderr: decode(result.stderr), files: fileNames};
+        const filesHex = Object.fromEntries(Object.entries(result.files).map(([name, data]) => {
+            check(data instanceof Uint8Array, 'unexpected file representation for ' + name);
+            return [name, Array.from(data, byte => byte.toString(16).padStart(2, '0')).join('')];
+        }));
+        const expectedFiles = withFile ? {'sentinel.bin': '007f80ff'} : item.filesHex;
+        check(Object.keys(filesHex).length === Object.keys(expectedFiles).length
+            && Object.entries(expectedFiles).every(([name, value]) => filesHex[name] === value),
+            item.id + ': incorrect guest file names or contents');
+        return {id: item.id, model: result.model, imageSha256: item.imageSha256, exitCode: result.exitCode,
+            stdout: decode(result.stdout), stderr: decode(result.stderr), files: Object.keys(filesHex), filesHex};
     }
 
     try {
@@ -71,7 +73,7 @@ export async function qualify(baseURL, payload) {
             'incorrect instruction stop diagnostic: ' + diagnostic);
         controls.push({name: 'instruction-limit', code: stop.code, exitCode: stop.exitCode,
             instructionsExecuted: stop.instructionsExecuted, nextPC: stop.nextPC, stderr: diagnostic});
-        const sameImage = payload.cases.find(item => item.model === 'em44');
+        const sameImage = payload.cases.find(item => item.id === 'em44');
         runs.push(await execute(sameImage, true), await execute(sameImage));
         return {runs, controls};
     } finally {
@@ -85,21 +87,31 @@ if (typeof process !== 'undefined' && process.versions?.node) {
     const {resolve} = await import('node:path');
     const [action, packageDir, jsonFile] = process.argv.slice(2);
     const baseURL = pathToFileURL(resolve(packageDir) + '/');
-    if (action === 'fixtures') {
+    if (action === 'fixtures' || action === 'fixtures-with-host-io') {
         const {createCompiler} = await import(new URL('ack.mjs', baseURL));
         const compiler = createCompiler();
         try {
             const cases = [];
             const {createHash} = await import('node:crypto');
+            const record = (id, model, source, artifact, args, exitCode, stdout, filesHex) => {
+                const image = Buffer.from(artifact);
+                cases.push({id, model, args, exitCode, stdout, filesHex,
+                    sourceSha256: createHash('sha256').update(source).digest('hex'),
+                    imageSha256: createHash('sha256').update(image).digest('hex'), image: image.toString('base64')});
+            };
             for (const [model, name] of [['em22', 'program22'], ['em44', 'program']]) {
                 const fixture = suffix => new URL('../external-em/' + name + suffix, import.meta.url);
                 const source = await readFile(fixture('.e'));
                 const result = await compiler.compile({language: 'em', model, target: model,
                     runtime: 'c', optimize: 0, files: {[name + '.e']: source}});
-                const image = Buffer.from(result.artifact);
-                cases.push({model, sourceSha256: createHash('sha256').update(source).digest('hex'),
-                    imageSha256: createHash('sha256').update(image).digest('hex'), image: image.toString('base64'),
-                    stdout: await readFile(fixture('.stdout'), 'utf8')});
+                record(model, model, source, result.artifact, [], 42, await readFile(fixture('.stdout'), 'utf8'), {});
+            }
+            if (action === 'fixtures-with-host-io') {
+                const source = await readFile(new URL('../int/host.c', import.meta.url));
+                const result = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'host.c': source}});
+                record('host-io', 'em44', source, result.artifact, ['marker', 'host.bin'], 0,
+                    'argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n',
+                    {'host.bin': '4100420a'});
             }
             await writeFile(jsonFile, JSON.stringify(cases));
         } finally { compiler.dispose(); }
