@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "source": "6a41c1831e5ef7e131631cef1f0bfed50eb09b43",
+  "runId": 47350831054,
+  "jobId": 145102715843,
+  "artifactId": 15852766181,
+  "zipBytes": 2273129,
+  "zipSha256": "5e450a9e8487ec3933bc60a929a1c9bd041eb8d6f5937e8c5e27931f4c7ca3de",
+  "zipMembers": 1431,
+  "roots": {
+    "i51-memory-limits": 591,
+    "i51-suite-mcs51": 172,
+    "i51-suite-stc12": 169,
+    "i51-suite-stc15": 169,
+    "i51-suite-stc15w": 165,
+    "i51-suite-stc89": 165
+  },
+  "suites": {
+    "stc12": {
+      "matchingClassifications": 85,
+      "pass": 81,
+      "hashedFirmware": 82,
+      "matchingExitAndUart": 82,
+      "matchingLocalFirmware": 76,
+      "expectedCapacity": 4
+    },
+    "stc15": {
+      "matchingClassifications": 85,
+      "pass": 82,
+      "hashedFirmware": 82,
+      "matchingExitAndUart": 82,
+      "matchingLocalFirmware": 76,
+      "expectedCapacity": 3
+    },
+    "stc89": {
+      "matchingClassifications": 85,
+      "pass": 77,
+      "hashedFirmware": 79,
+      "matchingExitAndUart": 79,
+      "matchingLocalFirmware": 75,
+      "expectedCapacity": 7,
+      "configuredSkip": 1
+    },
+    "stc15w": {
+      "matchingClassifications": 85,
+      "pass": 77,
+      "hashedFirmware": 79,
+      "matchingExitAndUart": 79,
+      "matchingLocalFirmware": 75,
+      "expectedCapacity": 7,
+      "configuredSkip": 1
+    },
+    "mcs51": {
+      "matchingClassifications": 85,
+      "pass": 85,
+      "hashedFirmware": 85,
+      "matchingExitAndUart": 85,
+      "matchingLocalFirmware": 78
+    }
+  },
+  "totals": {
+    "matchingClassifications": 425,
+    "pass": 402,
+    "hashedFirmware": 407,
+    "matchingExitAndUart": 407,
+    "matchingLocalFirmware": 380,
+    "expectedCapacity": 21,
+    "configuredSkip": 2
+  },
+  "differingFirmwareWithEmbeddedHostedSourcePath": [
+    {
+      "target": "stc12",
+      "case": "bugs/bug-22-inn",
+      "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostedPathImageOffset": 5165
+    },
+    {
+      "target": "stc12",
+      "case": "m2/ConvTest",
+      "source": "tests/plat/m2/ConvTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/ConvTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/ConvTest,mod,.mod",
+      "hostedPathImageOffset": 10150
+    },
+    {
+      "target": "stc12",
+      "case": "m2/NestProc",
+      "source": "tests/plat/m2/NestProc,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/NestProc,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/NestProc,mod,.mod",
+      "hostedPathImageOffset": 6669
+    },
+    {
+      "target": "stc12",
+      "case": "m2/OpenArray",
+      "source": "tests/plat/m2/OpenArray,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/OpenArray,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/OpenArray,mod,.mod",
+      "hostedPathImageOffset": 6291
+    },
+    {
+      "target": "stc12",
+      "case": "m2/Set100",
+      "source": "tests/plat/m2/Set100,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/Set100,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/Set100,mod,.mod",
+      "hostedPathImageOffset": 6337
+    },
+    {
+      "target": "stc12",
+      "case": "m2/StringTest",
+      "source": "tests/plat/m2/StringTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/StringTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/StringTest,mod,.mod",
+      "hostedPathImageOffset": 9648
+    },
+    {
+      "target": "stc15",
+      "case": "bugs/bug-22-inn",
+      "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostedPathImageOffset": 5192
+    },
+    {
+      "target": "stc15",
+      "case": "m2/ConvTest",
+      "source": "tests/plat/m2/ConvTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/ConvTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/ConvTest,mod,.mod",
+      "hostedPathImageOffset": 10177
+    },
+    {
+      "target": "stc15",
+      "case": "m2/NestProc",
+      "source": "tests/plat/m2/NestProc,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/NestProc,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/NestProc,mod,.mod",
+      "hostedPathImageOffset": 6696
+    },
+    {
+      "target": "stc15",
+      "case": "m2/OpenArray",
+      "source": "tests/plat/m2/OpenArray,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/OpenArray,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/OpenArray,mod,.mod",
+      "hostedPathImageOffset": 6318
+    },
+    {
+      "target": "stc15",
+      "case": "m2/Set100",
+      "source": "tests/plat/m2/Set100,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/Set100,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/Set100,mod,.mod",
+      "hostedPathImageOffset": 6364
+    },
+    {
+      "target": "stc15",
+      "case": "m2/StringTest",
+      "source": "tests/plat/m2/StringTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/StringTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/StringTest,mod,.mod",
+      "hostedPathImageOffset": 9675
+    },
+    {
+      "target": "stc89",
+      "case": "bugs/bug-22-inn",
+      "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostedPathImageOffset": 3548
+    },
+    {
+      "target": "stc89",
+      "case": "m2/NestProc",
+      "source": "tests/plat/m2/NestProc,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/NestProc,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/NestProc,mod,.mod",
+      "hostedPathImageOffset": 5195
+    },
+    {
+      "target": "stc89",
+      "case": "m2/OpenArray",
+      "source": "tests/plat/m2/OpenArray,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/OpenArray,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/OpenArray,mod,.mod",
+      "hostedPathImageOffset": 4698
+    },
+    {
+      "target": "stc89",
+      "case": "m2/Set100",
+      "source": "tests/plat/m2/Set100,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/Set100,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/Set100,mod,.mod",
+      "hostedPathImageOffset": 4720
+    },
+    {
+      "target": "stc15w",
+      "case": "bugs/bug-22-inn",
+      "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostedPathImageOffset": 3586
+    },
+    {
+      "target": "stc15w",
+      "case": "m2/NestProc",
+      "source": "tests/plat/m2/NestProc,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/NestProc,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/NestProc,mod,.mod",
+      "hostedPathImageOffset": 5233
+    },
+    {
+      "target": "stc15w",
+      "case": "m2/OpenArray",
+      "source": "tests/plat/m2/OpenArray,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/OpenArray,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/OpenArray,mod,.mod",
+      "hostedPathImageOffset": 4736
+    },
+    {
+      "target": "stc15w",
+      "case": "m2/Set100",
+      "source": "tests/plat/m2/Set100,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/Set100,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/Set100,mod,.mod",
+      "hostedPathImageOffset": 4758
+    },
+    {
+      "target": "mcs51",
+      "case": "bugs/bug-22-inn",
+      "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/bugs/bug-22-inn,mod,.mod",
+      "hostedPathImageOffset": 5158
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/ConvTest",
+      "source": "tests/plat/m2/ConvTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/ConvTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/ConvTest,mod,.mod",
+      "hostedPathImageOffset": 10151
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/NestProc",
+      "source": "tests/plat/m2/NestProc,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/NestProc,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/NestProc,mod,.mod",
+      "hostedPathImageOffset": 6662
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/OpenArray",
+      "source": "tests/plat/m2/OpenArray,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/OpenArray,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/OpenArray,mod,.mod",
+      "hostedPathImageOffset": 6284
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/SemaTest",
+      "source": "tests/plat/m2/SemaTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/SemaTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/SemaTest,mod,.mod",
+      "hostedPathImageOffset": 17265
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/Set100",
+      "source": "tests/plat/m2/Set100,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/Set100,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/Set100,mod,.mod",
+      "hostedPathImageOffset": 6330
+    },
+    {
+      "target": "mcs51",
+      "case": "m2/StringTest",
+      "source": "tests/plat/m2/StringTest,mod,.mod",
+      "hostSourceArgument": "/home/runner/work/ack/ack/tests/plat/m2/StringTest,mod,.mod",
+      "localSourceArgument": "/home/agent/ack731-i51-final/tests/plat/m2/StringTest,mod,.mod",
+      "hostedPathImageOffset": 9641
+    }
+  ],
+  "memoryBoundaryReceipts": {
+    "passes": 45,
+    "targets": 5,
+    "acceptedCases": 30,
+    "rejectedCases": 15,
+    "linkedObjectDigestsVerified": 45,
+    "acceptedDriverAndConverterImagesVerified": 60
+  }
+}
