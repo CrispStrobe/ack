@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceCommit": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "sourceGitTree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "sourceInventorySha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+  "run": {
+    "id": 47259834649,
+    "name": "Full EM exact64 values",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 7,
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47259834649/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47259834649/logs",
+    "workflow_id": 440098230
+  },
+  "jobs": [
+    {
+      "id": 144796253847,
+      "name": "native-long-32",
+      "conclusion": "success",
+      "steps": 13
+    },
+    {
+      "id": 144796254317,
+      "name": "native-long-64",
+      "conclusion": "success",
+      "steps": 13
+    }
+  ],
+  "perHostABI": {
+    "32": {
+      "parserCases": 343,
+      "actualRetainedParserElfClass": 32,
+      "values": {
+        "status": "passed",
+        "checks": 76,
+        "publishedRuntimeCases": 36,
+        "ordinaryOracleEvaluations": 4104,
+        "narrowImageEqualities": 3,
+        "reportSha256": "9393800730fa292d99d46ff74fcf68e30ab7a4ee5bf934bad2415f270a22bda5",
+        "actualInterpreterObservations": 54,
+        "baselineInterpreterObservations": 18,
+        "assemblerRefusals": 18,
+        "retainedOptimizerStreams": 12
+      },
+      "unsigned": {
+        "status": "passed",
+        "checks": 223,
+        "publishedRuntimeCases": 141,
+        "ordinaryOracleEvaluations": 15696,
+        "narrowImageEqualities": 9,
+        "reportSha256": "d779f729257566701f114187f0d7957775e7ba16fd1c0f5beddf41ffbf463aa8",
+        "actualInterpreterObservations": 213,
+        "baselineInterpreterObservations": 54,
+        "assemblerRefusals": 0,
+        "retainedOptimizerStreams": 78
+      },
+      "artifact": {
+        "id": 15807850999,
+        "name": "ack-em64-long-32-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "size_in_bytes": 3345135,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15807850999",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15807850999/zip",
+        "expired": false,
+        "created_at": "2026-12-04T03:52:51Z",
+        "expires_at": "2027-03-04T03:31:31Z",
+        "updated_at": "2026-12-04T03:52:51Z",
+        "digest": "sha256:6af9d6b877c7f5f4de256ccead6d8f6b9bb4d516d5d73a758d31ece1904796b8",
+        "workflow_run": {
+          "id": 47259834649,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "work/em64-arithmetic-20261203",
+          "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+        }
+      }
+    },
+    "64": {
+      "parserCases": 343,
+      "actualRetainedParserElfClass": 64,
+      "values": {
+        "status": "passed",
+        "checks": 76,
+        "publishedRuntimeCases": 36,
+        "ordinaryOracleEvaluations": 4104,
+        "narrowImageEqualities": 3,
+        "reportSha256": "613d2ba8d42de531965c8e7b3b3e16fd3346e3737f73c4246ed7c246db777871",
+        "actualInterpreterObservations": 54,
+        "baselineInterpreterObservations": 18,
+        "assemblerRefusals": 18,
+        "retainedOptimizerStreams": 12
+      },
+      "unsigned": {
+        "status": "passed",
+        "checks": 223,
+        "publishedRuntimeCases": 141,
+        "ordinaryOracleEvaluations": 15696,
+        "narrowImageEqualities": 9,
+        "reportSha256": "f1515a148963132be95ef30e0ab596063dd59da68102e94050f70fc2f4534bd0",
+        "actualInterpreterObservations": 213,
+        "baselineInterpreterObservations": 54,
+        "assemblerRefusals": 0,
+        "retainedOptimizerStreams": 78
+      },
+      "artifact": {
+        "id": 15807132666,
+        "name": "ack-em64-long-64-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "size_in_bytes": 3347230,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15807132666",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15807132666/zip",
+        "expired": false,
+        "created_at": "2026-12-04T03:57:12Z",
+        "expires_at": "2027-03-04T03:31:31Z",
+        "updated_at": "2026-12-04T03:57:12Z",
+        "digest": "sha256:4fbb6ed272b39e1102aa38aaf05bee948cb9ea9a22c59d296148c702c255ee3f",
+        "workflow_run": {
+          "id": 47259834649,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "work/em64-arithmetic-20261203",
+          "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+        }
+      }
+    }
+  },
+  "crossHostByteEqualities": {
+    ".e": 231,
+    ".k": 231,
+    ".m": 90,
+    ".out": 213
+  },
+  "scope": "Successful original native ELF32/ELF64 host-ABI gate and independent retained-source/oracle/byte review; no public Wasm gate claim",
+  "originalZipContainers": "Verified exact byte length and digest before extraction; raw members retained in compact bundle, original ZIP containers omitted"
+}

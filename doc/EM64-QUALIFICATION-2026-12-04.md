@@ -2,7 +2,7 @@
 
 ## Scope and reconciliation
 
-This continuation completes the pending qualification work in
+This continuation resumes the pending qualification work in
 [#151](https://github.com/CrispStrobe/ack/pull/151) before extending the full
 interpreter's operation set. The initial combined checkpoint is
 `1c33bb44a9a9a7390485efab8688050c98e8607f`, tree
@@ -93,19 +93,46 @@ qualification. These failures are retained without fallback pass claims.
 
 ### Fresh complete-source gates
 
-All rows below are requested for implementation `ef95f1f1`; their initial
-queued states are preserved here until execution and artifact review complete.
+All rows below were requested for implementation `ef95f1f1`; the
+[initial requests](audit/2026-12-04/em64-continuation/fresh-workflow-requests.json)
+retain their original queued states. Current results are recorded separately.
 Same-repository duplicate Wasm and focused-native PR jobs are deliberately
 skipped and are not execution passes.
 
-| Gate | Exact request | Initial state |
+| Gate | Exact request | Observed state at this checkpoint |
 | --- | --- | --- |
-| Actual ELF32/ELF64 and exact predecessors | [47259834649](https://github.com/CrispStrobe/ack/actions/runs/47259834649) | Queued |
-| Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | Queued |
-| Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Queued |
-| Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Queued |
-| Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Queued |
-| PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Queued |
+| Actual ELF32/ELF64 and exact predecessors | [47259834649](https://github.com/CrispStrobe/ack/actions/runs/47259834649) | Both passed; original artifacts independently audited. |
+| Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | Both exact64 public-runner steps passed; broader matrix running and final artifact pending. |
+| Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Passed; source, package, relocation and native exact64 artifacts audited. i51 retention gap documented below. |
+| Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant raw evidence audited, remaining runtime review in progress. |
+| Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Both passed and audited: 20 compile-only outcomes per compiler, zero target executions. |
+| PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows building; Mac queued. Actual PR merge tree equals the implementation tree. |
+
+The [native-host summary](audit/2026-12-04/em64-continuation/native-hosts-summary.json)
+and [self-contained native evidence](audit/2026-12-04/em64-continuation/native-hosts-evidence.tar.xz)
+verify actual ELF32 and ELF64 parser binaries, each with 343 parser cases,
+76 value checks and 223 unsigned-arithmetic checks. Each host retains 36 value
+and 141 arithmetic public fixtures. The independent audit recomputes 4,104
+comparison and 15,696 arithmetic oracle evaluations per host, validates exact
+predecessor refusals, narrow-image compatibility, raw outputs and FRA checks,
+and directly compares 231 readable modules, 231 compact modules, 90 optimizer
+streams and 213 load images across host widths. The 2,224,780-byte archive,
+SHA-256 `34510a64d2755cfb2aa0da6b9856afb6990de0999cd4429f6e304edd6cee4b8e`,
+retains all 2,308 original artifact members plus the auditors and source
+inventories. Original ZIP identities remain recorded separately.
+
+The Linux hosted i51 suite and upload steps both report success, but the
+unfiltered artifact list contains no i51 suite archive. Log retrieval failed
+with a transport error, so the retention cause remains undetermined. A bounded
+local replay uses the independently verified Linux SDK from artifact
+`15806782650` and emulator source `df59238dbd557083b1270a1f8d615099431b722a`.
+All five boards pass `setjmpvolatile.c` at `-O` with exact `@@FINISHED\n\0`
+UART output, zero exit and empty stderr; the SDK remains unchanged. The
+[replay receipt](audit/2026-12-04/em64-continuation/i51-sdk-replay-summary.json)
+and [raw firmware, commands, streams and runner](audit/2026-12-04/em64-continuation/i51-sdk-replay-evidence.tar.gz)
+retain this as local packaged-SDK execution, not recovered hosted suite data.
+That archive is 88,130 bytes, SHA-256
+`da0f8d595c61e47c8614794d4a89544b71b32f434c7fde71107f25706a0d6ec7`.
 
 The exact earlier native ELF64 artifact from `1ce683f6` verifies 76 value
 checks and 223 arithmetic checks with 141 arithmetic images. Earlier #134 and
