@@ -5,6 +5,12 @@ const FRONTENDS = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic
 function check(condition, message) {
     if (!condition) throw new Error(message);
 }
+function canonical(value) {
+    if (Array.isArray(value)) return value.map(canonical);
+    if (value && typeof value === 'object') return Object.fromEntries(
+        Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+    return value;
+}
 function bytes64(bytes) {
     let value = '';
     for (const byte of bytes) value += String.fromCharCode(byte);
@@ -19,6 +25,8 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
     const capabilities = await getCompilerCapabilities({baseURL});
     check(JSON.stringify(capabilities.targets) === JSON.stringify(input.capabilities.targets),
         'public target capabilities differ from the build manifest');
+    check(capabilities.dataModelSchemaVersion === input.capabilities.dataModelSchemaVersion,
+        'public data model schema differs from the build manifest');
     for (const target of input.targets) {
         const actual = capabilities.targetDetails[target];
         const expected = input.capabilities.targetDetails[target];
@@ -27,6 +35,8 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
             check(JSON.stringify(actual[field]) === JSON.stringify(expected[field]),
                 target + ': public ' + field + ' differs from the build manifest');
         }
+        check(JSON.stringify(canonical(actual.dataModel)) === JSON.stringify(canonical(expected.dataModel)),
+            target + ': public data model differs from the build manifest');
     }
     const compiler = createCompiler({baseURL, timeoutMs: input.timeoutMs});
     const report = {status: 'running',

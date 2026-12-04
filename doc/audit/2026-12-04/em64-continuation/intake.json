@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "observedUtc": "2026-12-04T03:23:33Z",
+  "repository": "CrispStrobe/ack",
+  "configuredDefaultBranch": "main",
+  "main": "5c3397562c445045bc0b906ef22dd87c2696dc59",
+  "compatibilityDefault": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "branchCount": 157,
+  "recentPullRequests": [
+    {
+      "number": 153,
+      "title": "i51: round 4 — every test nearer SDCC's size, faster startup copy (M3.21)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "perf/i51-round-4",
+      "headSha": "02a859ee5576fb9b1e5e8c8d5be9311b7df257b0",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/153"
+    },
+    {
+      "number": 152,
+      "title": "Skip the 8086 idiv for a divisor of 1",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "fix/i86-idiv-min-by-one-20261203",
+      "headSha": "90c67aeaed789775b97b0ce49e5c556893ad0937",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/152"
+    },
+    {
+      "number": 151,
+      "title": "Add exact unsigned64 arithmetic to the full EM interpreter",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "head": "work/em64-arithmetic-20261203",
+      "headSha": "0bcbc3475e8d6e8c517d3fc9944cb11221a1f81c",
+      "base": "work/em64-values-20261203",
+      "url": "https://github.com/CrispStrobe/ack/pull/151"
+    },
+    {
+      "number": 150,
+      "title": "Preserve modified volatile arguments across i51 longjmp",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "head": "fix/i51-volatile-setjmp-20261203",
+      "headSha": "bb6ac71199b7249f70a712db98fb3e944fe636d7",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/150"
+    },
+    {
+      "number": 149,
+      "title": "Carry exact 64-bit constants and comparisons through full EM",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "head": "work/em64-values-20261203",
+      "headSha": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+      "base": "work/w64-integer-boundaries-20261203",
+      "url": "https://github.com/CrispStrobe/ack/pull/149"
+    },
+    {
+      "number": 148,
+      "title": "i51: cycles to 1.00x SDCC (setjmp pool, MUL AB, MOVC, DIV AB, byte shifts)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "perf/i51-round-3",
+      "headSha": "86472a9116c6750db79524a144ba7e86c5a5f254",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/148"
+    },
+    {
+      "number": 147,
+      "title": "Expose MS-DOS as an external EM22 target in ACK Wasm",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "feat/wasm-external-em22-dos",
+      "headSha": "c31f096360b74946ff8ee21c161cf0f5c65084c1",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/147"
+    },
+    {
+      "number": 146,
+      "title": "i51: close more per-test size gaps to SDCC (M3.19)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "perf/i51-size-gaps-2",
+      "headSha": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/146"
+    },
+    {
+      "number": 145,
+      "title": "Qualify msdos86 as an EM22 external-EM destination",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/external-em22-msdos86-20261203",
+      "headSha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/145"
+    },
+    {
+      "number": 144,
+      "title": "Qualify external EM22 PC/XT images in the Wasm package",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "feat/wasm-external-em22-pc86",
+      "headSha": "e25ea3942d14de7a4eaeb6d694adc8b8e2e33fe1",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/144"
+    },
+    {
+      "number": 143,
+      "title": "i51: three-way cross-check of the assembler converters against asm51 (M5.1)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "tools/asm51-crosscheck",
+      "headSha": "5a29457d90fbf240f443fd51a220c8c876ca99d8",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/143"
+    },
+    {
+      "number": 142,
+      "title": "i51: close per-test size gaps against SDCC (M3.18)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "perf/i51-size-gaps",
+      "headSha": "13daf646589c6a4e9109e31cb2a4db5d0a4244a3",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/142"
+    },
+    {
+      "number": 141,
+      "title": "Qualify pc86 as an EM22 external-EM destination",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/external-em22-pc86-20261203",
+      "headSha": "407892f682f65fee4fc2348a1b8d70a3a9f82b2f",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/141"
+    },
+    {
+      "number": 140,
+      "title": "Qualify external EM22 with the packaged Wasm compiler and runners",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "feat/wasm-external-em22",
+      "headSha": "23e432a07b4e4f0ffab03765b6382c195f2f0726",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/140"
+    },
+    {
+      "number": 139,
+      "title": "docs: plan full EM runtime and modern desktop delivery",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "docs/desktop-em-delivery-20261203",
+      "headSha": "4d2a522d96b462c7f1e064ffaeb4a332eb0649d2",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/139"
+    },
+    {
+      "number": 138,
+      "title": "Add a deterministic instruction budget to em_int and the EM runner",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/em-int-budget-20261203",
+      "headSha": "f6f5072f246d153b089c36af42b7bb7241b68a20",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/138"
+    },
+    {
+      "number": 137,
+      "title": "Qualify the EM22 model for external EM ingress",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/external-em22-20261203",
+      "headSha": "81d6fd9d375ec178a93694e0d91f6deb1306c9d4",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/137"
+    },
+    {
+      "number": 136,
+      "title": "Expose source-bound target data models through compiler capabilities",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "head": "work/sc01-data-models-20261203",
+      "headSha": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/136"
+    },
+    {
+      "number": 135,
+      "title": "Qualify external EM44 in Brickwright Wasm releases",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "fix/brickwright-em-release-qualification",
+      "headSha": "cf702c5875a56605e897a7d3c98e790303e44766",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/135"
+    },
+    {
+      "number": 134,
+      "title": "Repair exact 64-bit integer boundaries and qualify existing Linux routes",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "work/w64-integer-boundaries-20261203",
+      "headSha": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/134"
+    },
+    {
+      "number": 133,
+      "title": "Admit external EM in the Wasm compiler and add a public full-EM runner",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/wasm-em-ingress-20261203",
+      "headSha": "be027e8e8bc525dea069a36612a2ee77bb734e42",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/133"
+    },
+    {
+      "number": 132,
+      "title": "i51: i51asm assembler front end (ASM51 / sdas8051 / ACK) and user doc (M5.1)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "tools/i51asm-wrapper",
+      "headSha": "a5a46c969abcd928e4bba0b8a58df1dde0527be1",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/132"
+    },
+    {
+      "number": 131,
+      "title": "i51: faster float runtime (floatbench 1.80x -> 1.23x SDCC cycles)",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "perf/i51-float-cycles",
+      "headSha": "9203a556d8f17c8fbf990b480cb108e1b6984725",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/131"
+    },
+    {
+      "number": 130,
+      "title": "Add an explicit EM44 external-EM ingress contract with live checks",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "work/external-em-ingress-20261203",
+      "headSha": "513321930ef8b3249ceb4cea0df62386f042d5fc",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/130"
+    },
+    {
+      "number": 129,
+      "title": "Scope shared EM and 64-bit work; rewrite ACK README and history",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "docs/shared-em-64bit-roadmap-20261203",
+      "headSha": "e8af6ae41b3bccc99573f07e43026934511c39cb",
+      "base": "main",
+      "url": "https://github.com/CrispStrobe/ack/pull/129"
+    }
+  ],
+  "openPullRequests": [
+    {
+      "number": 151,
+      "title": "Add exact unsigned64 arithmetic to the full EM interpreter",
+      "head": "work/em64-arithmetic-20261203",
+      "headSha": "0bcbc3475e8d6e8c517d3fc9944cb11221a1f81c",
+      "base": "work/em64-values-20261203",
+      "draft": true,
+      "url": "https://github.com/CrispStrobe/ack/pull/151"
+    },
+    {
+      "number": 150,
+      "title": "Preserve modified volatile arguments across i51 longjmp",
+      "head": "fix/i51-volatile-setjmp-20261203",
+      "headSha": "bb6ac71199b7249f70a712db98fb3e944fe636d7",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/CrispStrobe/ack/pull/150"
+    },
+    {
+      "number": 149,
+      "title": "Carry exact 64-bit constants and comparisons through full EM",
+      "head": "work/em64-values-20261203",
+      "headSha": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+      "base": "work/w64-integer-boundaries-20261203",
+      "draft": true,
+      "url": "https://github.com/CrispStrobe/ack/pull/149"
+    },
+    {
+      "number": 136,
+      "title": "Expose source-bound target data models through compiler capabilities",
+      "head": "work/sc01-data-models-20261203",
+      "headSha": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/CrispStrobe/ack/pull/136"
+    },
+    {
+      "number": 134,
+      "title": "Repair exact 64-bit integer boundaries and qualify existing Linux routes",
+      "head": "work/w64-integer-boundaries-20261203",
+      "headSha": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e",
+      "base": "main",
+      "draft": false,
+      "url": "https://github.com/CrispStrobe/ack/pull/134"
+    },
+    {
+      "number": 127,
+      "title": "Prove a bounded native MINIX68K C application runner",
+      "head": "work/minix68k-c-pilot-20261203",
+      "headSha": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+      "base": "main",
+      "draft": true,
+      "url": "https://github.com/CrispStrobe/ack/pull/127"
+    }
+  ],
+  "integratedRemoteCheckpoint": "1c33bb44a9a9a7390485efab8688050c98e8607f",
+  "integratedTree": "3746b1f102a0f8422267b1861bcf0249dc04fcbc",
+  "integrationParents": [
+    "0bcbc3475e8d6e8c517d3fc9944cb11221a1f81c",
+    "5c3397562c445045bc0b906ef22dd87c2696dc59",
+    "bb6ac71199b7249f70a712db98fb3e944fe636d7"
+  ],
+  "decisions": {
+    "preserve": [
+      "#134 W64 boundaries",
+      "#136 source-bound data models",
+      "#149 exact64 constants and comparisons",
+      "#150 volatile/setjmp repair and complete evidence",
+      "#151 unsigned64 arithmetic",
+      "#152 8086 IDIV repair",
+      "#153 i51 round4"
+    ],
+    "separate": [
+      "#127 MINIX68K pilot"
+    ],
+    "qualification": "New combined-source gates required; no predecessor result relabeled as current-source pass."
+  }
+}

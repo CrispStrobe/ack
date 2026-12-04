@@ -32,6 +32,22 @@ extern int must_test;
 #define sbu(w1, w2) (unsigned long)(w1 - w2)
 #define mlu(w1, w2) (unsigned long)(w1 * w2)
 
+/* Eight-byte unsigned operations use uint64_t throughout: addition,
+ * subtraction and multiplication therefore wrap modulo 2^64 on every host.
+ * Keep this dispatch separate from arg_wi(), since other integer operations
+ * still implement only the existing narrow widths.
+ */
+static uint64_t divide_wide(uint64_t dividend, uint64_t divisor, int remainder)
+{
+	if (divisor == 0)
+	{
+		if (!(IgnMask & BIT(EIDIVZ)))
+			trap(EIDIVZ); /* Does not return, including a handled EM trap. */
+		return UINT64_C(0);
+	}
+	return remainder ? dividend % divisor : dividend / divisor;
+}
+
 static unsigned long dvu(unsigned long w1, unsigned long w2)
 {
 	if (w2 == 0)
@@ -103,7 +119,18 @@ static unsigned long sru(unsigned long w1, unsigned long w2, size nbytes)
 /** ADU w: Addition */
 void DoADU(size l)
 {
-	unsigned long t = upop(arg_wi(l));
+	unsigned long t;
+
+	if (l == 8)
+	{
+		uint64_t wide_t = upop64();
+
+		LOG(("@U6 DoADU(%ld)", l));
+		spoilFRA();
+		upush64(upop64() + wide_t);
+		return;
+	}
+	t = upop(arg_wi(l));
 
 	LOG(("@U6 DoADU(%ld)", l));
 	spoilFRA();
@@ -113,7 +140,18 @@ void DoADU(size l)
 /** SBU w: Subtraction */
 void DoSBU(size l)
 {
-	unsigned long t = upop(arg_wi(l));
+	unsigned long t;
+
+	if (l == 8)
+	{
+		uint64_t wide_t = upop64();
+
+		LOG(("@U6 DoSBU(%ld)", l));
+		spoilFRA();
+		upush64(upop64() - wide_t);
+		return;
+	}
+	t = upop(arg_wi(l));
 
 	LOG(("@U6 DoSBU(%ld)", l));
 	spoilFRA();
@@ -123,7 +161,18 @@ void DoSBU(size l)
 /** MLU w: Multiplication */
 void DoMLU(size l)
 {
-	unsigned long t = upop(arg_wi(l));
+	unsigned long t;
+
+	if (l == 8)
+	{
+		uint64_t wide_t = upop64();
+
+		LOG(("@U6 DoMLU(%ld)", l));
+		spoilFRA();
+		upush64(upop64() * wide_t);
+		return;
+	}
+	t = upop(arg_wi(l));
 
 	LOG(("@U6 DoMLU(%ld)", l));
 	spoilFRA();
@@ -133,7 +182,18 @@ void DoMLU(size l)
 /** DVU w: Division */
 void DoDVU(size l)
 {
-	unsigned long t = upop(arg_wi(l));
+	unsigned long t;
+
+	if (l == 8)
+	{
+		uint64_t wide_t = upop64();
+
+		LOG(("@U6 DoDVU(%ld)", l));
+		spoilFRA();
+		upush64(divide_wide(upop64(), wide_t, 0));
+		return;
+	}
+	t = upop(arg_wi(l));
 
 	LOG(("@U6 DoDVU(%ld)", l));
 	spoilFRA();
@@ -143,7 +203,18 @@ void DoDVU(size l)
 /** RMU w: Remainder */
 void DoRMU(size l)
 {
-	unsigned long t = upop(arg_wi(l));
+	unsigned long t;
+
+	if (l == 8)
+	{
+		uint64_t wide_t = upop64();
+
+		LOG(("@U6 DoRMU(%ld)", l));
+		spoilFRA();
+		upush64(divide_wide(upop64(), wide_t, 1));
+		return;
+	}
+	t = upop(arg_wi(l));
 
 	LOG(("@U6 DoRMU(%ld)", l));
 	spoilFRA();

@@ -1,5 +1,9 @@
 # i51 volatile setjmp review — 3 December 2026
 
+Current combined-source qualification and delivery are recorded in the
+[4 December continuation](EM64-QUALIFICATION-2026-12-04.md). The observations
+below retain their original source, run and artifact identities.
+
 ## Follow-up execution qualification
 
 The restored execution environment now supplies an actual before/after gate

@@ -1,0 +1,186 @@
+{
+  "source": "c0dd3410151a26ff5bafe4da09079b84b85b78c2",
+  "runner": "/workspace/scratch/b167394db561/build-deps/native/usr/bin/qemu-i386",
+  "cases": [
+    {
+      "name": "unsigned-shift",
+      "optimization": "0",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O0",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift-O0"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "887803c9f78d915ff5b4146c021ec41b9f79181a954ad3c2e8e5771e08efd29f",
+      "exit": 0,
+      "stdout": "8091a2b344d5e6f7 0091a2b3c4d5e6f7\n",
+      "stderr": "",
+      "artifactSha256": "416396fd45d8603addefefcdd0988c2d527a856c6a9a5ad6f66bca17a026be46"
+    },
+    {
+      "name": "unsigned-shift",
+      "optimization": "1",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O1",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift-O1"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "887803c9f78d915ff5b4146c021ec41b9f79181a954ad3c2e8e5771e08efd29f",
+      "exit": 0,
+      "stdout": "8091a2b344d5e6f7 0091a2b3c4d5e6f7\n",
+      "stderr": "",
+      "artifactSha256": "416396fd45d8603addefefcdd0988c2d527a856c6a9a5ad6f66bca17a026be46"
+    },
+    {
+      "name": "unsigned-shift",
+      "optimization": "6",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O6",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-shift-O6"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "887803c9f78d915ff5b4146c021ec41b9f79181a954ad3c2e8e5771e08efd29f",
+      "exit": 0,
+      "stdout": "8091a2b344d5e6f7 0091a2b3c4d5e6f7\n",
+      "stderr": "",
+      "artifactSha256": "f4f07c7b4853648c02660ba50813cbb9ff8dc9bca32abfe656cc7f9b49824e61"
+    },
+    {
+      "name": "unsigned-div-high",
+      "optimization": "0",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O0",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high-O0"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "f65677f53ec909d37db2bc171606734f5cbf67a12251a95b8afcd96291df7995",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "0f2ec576e95e14e42b73312c94aa1772f24dee3a5f2ce57511bdb51c987c6d37"
+    },
+    {
+      "name": "unsigned-div-high",
+      "optimization": "1",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O1",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high-O1"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "f65677f53ec909d37db2bc171606734f5cbf67a12251a95b8afcd96291df7995",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "0f2ec576e95e14e42b73312c94aa1772f24dee3a5f2ce57511bdb51c987c6d37"
+    },
+    {
+      "name": "unsigned-div-high",
+      "optimization": "6",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O6",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/unsigned-div-high-O6"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "f65677f53ec909d37db2bc171606734f5cbf67a12251a95b8afcd96291df7995",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "18642435b76ff1806c4687ef1877e6b729b54213bc519bf17e3bc65e088b0786"
+    },
+    {
+      "name": "signed-div-min",
+      "optimization": "0",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O0",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min-O0"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "c45b1dfe8872f4a013dbdb96f2914b5650c5a4a24aef1c0ff77d43d45010df9e",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "1f6d1e0c1b52268c60b50538eb164e93fecf5b68ec1e62f44071636da320d74d"
+    },
+    {
+      "name": "signed-div-min",
+      "optimization": "1",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O1",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min-O1"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "c45b1dfe8872f4a013dbdb96f2914b5650c5a4a24aef1c0ff77d43d45010df9e",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "1f6d1e0c1b52268c60b50538eb164e93fecf5b68ec1e62f44071636da320d74d"
+    },
+    {
+      "name": "signed-div-min",
+      "optimization": "6",
+      "command": [
+        "/workspace/scratch/b167394db561/ack/.obj/w64-baseline-staging/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O6",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min.c",
+        "-o",
+        "/workspace/scratch/b167394db561/ack/.obj/w64-before/signed-div-min-O6"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "c45b1dfe8872f4a013dbdb96f2914b5650c5a4a24aef1c0ff77d43d45010df9e",
+      "exit": -8,
+      "stdout": "",
+      "stderr": "qemu: uncaught target signal 8 (Floating point exception) - core dumped\n",
+      "artifactSha256": "0bbf041fb3269d0be798153410fc0a2d85c31e33c445c60970d12ad5329479d9"
+    }
+  ]
+}

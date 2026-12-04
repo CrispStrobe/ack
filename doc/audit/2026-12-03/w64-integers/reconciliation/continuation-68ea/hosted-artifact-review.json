@@ -1,0 +1,456 @@
+{
+  "artifact": {
+    "bytes": 208331146,
+    "sha256": "32b7c308fc5764aa259e5ae6856b1752f31fe6c248de6d958bcc713477ee5a24"
+  },
+  "auditorSha256": "cea84799906b22fd9090cc79967844154ff7321578320e52da0584a8657b0523",
+  "descriptors": {
+    "/ack/share/ack/descr/cpm": {
+      "bytes": 2170,
+      "sha256": "4387672fa6e6624e5298387ab6ce2b7263845f3b9951101857561b9d73328b23",
+      "sourcePath": "plat/cpm/descr"
+    },
+    "/ack/share/ack/descr/em22": {
+      "bytes": 1463,
+      "sha256": "1cd929f87ed9d22e01a0583523af1b14060e060d470ea7877c1afc8d3c51026a",
+      "sourcePath": "plat/em22/descr"
+    },
+    "/ack/share/ack/descr/em24": {
+      "bytes": 1511,
+      "sha256": "17e51401caf19bd4bbabe686988f4d08991d3e4802adead6c956ffa217e9f597",
+      "sourcePath": "plat/em24/descr"
+    },
+    "/ack/share/ack/descr/em44": {
+      "bytes": 1510,
+      "sha256": "4ba5c5615852959e7d10b65197cbce35c9bcfcaa9fa7aa166874cc79105f634a",
+      "sourcePath": "plat/em44/descr"
+    },
+    "/ack/share/ack/descr/emvm": {
+      "bytes": 1545,
+      "sha256": "db8278e7056671ff02c96c1e848af2a929164eab53715cb0c3c4d03025568d33",
+      "sourcePath": "plat/emvm/descr"
+    },
+    "/ack/share/ack/descr/fe": {
+      "bytes": 5087,
+      "sha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8",
+      "sourcePath": "lib/descr/fe"
+    },
+    "/ack/share/ack/descr/linux386": {
+      "bytes": 2078,
+      "sha256": "fbb7fa0019e44a20cc189deea8b7246bff9cce13a39593deb41d9a49fc0691f1",
+      "sourcePath": "plat/linux386/descr"
+    },
+    "/ack/share/ack/descr/linux68k": {
+      "bytes": 2186,
+      "sha256": "fcef57fde676f7970468112476f03dd9cad70020976d9c4a7fc0726aeec27123",
+      "sourcePath": "plat/linux68k/descr"
+    },
+    "/ack/share/ack/descr/linuxmips": {
+      "bytes": 2098,
+      "sha256": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377",
+      "sourcePath": "plat/linuxmips/descr"
+    },
+    "/ack/share/ack/descr/linuxppc": {
+      "bytes": 1985,
+      "sha256": "2c25ab0123d6cdef09529bdf3ee7bd930fe22760a98c491dd0fe7b8679c1c0b5",
+      "sourcePath": "plat/linuxppc/descr"
+    },
+    "/ack/share/ack/descr/mcs51": {
+      "bytes": 2954,
+      "sha256": "b17ca7f8a1d4036499161e7d62ee9f6a312e54c2a30c7e23ca9682f529faabf8",
+      "sourcePath": "plat/mcs51/descr"
+    },
+    "/ack/share/ack/descr/minix68k": {
+      "bytes": 2143,
+      "sha256": "fb8df9f6935579897ea8ba2ae9313eaf57345b31fe265eb815f2b767f98870f9",
+      "sourcePath": "plat/minix68k/descr"
+    },
+    "/ack/share/ack/descr/msdos386": {
+      "bytes": 1932,
+      "sha256": "1682d173da520db6b6848bac32bd81a9fde723173e3bd8cf3599a5998a7167c4",
+      "sourcePath": "plat/msdos386/descr"
+    },
+    "/ack/share/ack/descr/msdos86": {
+      "bytes": 1995,
+      "sha256": "bf6bc7b3e7bd143a3a5d596551a3ebad140bc94a46803fbe02e2212967683b0c",
+      "sourcePath": "plat/msdos86/descr"
+    },
+    "/ack/share/ack/descr/osx386": {
+      "bytes": 2000,
+      "sha256": "8e0eecba5ec0a287734bbb3ad17eda9239fb32f5a2065ce7a8abbbf04d182367",
+      "sourcePath": "plat/osx386/descr"
+    },
+    "/ack/share/ack/descr/osxppc": {
+      "bytes": 1958,
+      "sha256": "624bcecc02094bb90bd3f5dbdbe2a460ffad7e4c5b7e40c5b3e1a99e7d4de6b4",
+      "sourcePath": "plat/osxppc/descr"
+    },
+    "/ack/share/ack/descr/pc86": {
+      "bytes": 1766,
+      "sha256": "2c991c3a5cfb791650a73bf8548df2546040c4c7a65158e782e988c076b3c16e",
+      "sourcePath": "plat/pc86/descr"
+    },
+    "/ack/share/ack/descr/pdpv7": {
+      "bytes": 1800,
+      "sha256": "3826b02c10d70d4e9a28fd36bdaed265bc130cdc78cc7bc656b8e47ba072412d",
+      "sourcePath": "plat/pdpv7/descr"
+    },
+    "/ack/share/ack/descr/rpi": {
+      "bytes": 1741,
+      "sha256": "5c3ab5888f24be11ece3b4b388cee3cc4f4dcb8eee4cf1c6b120584a3ae1611e",
+      "sourcePath": "plat/rpi/descr"
+    },
+    "/ack/share/ack/descr/stc12": {
+      "bytes": 2900,
+      "sha256": "450f6b08b1b27f67b4080a8329c06ff8140cf940faf9e70990d2a5bd32de4d7e",
+      "sourcePath": "plat/stc12/descr"
+    },
+    "/ack/share/ack/descr/stc15": {
+      "bytes": 2900,
+      "sha256": "f547d95a70f8b35c2d6dfb9ee32f0c91106cf23dae539d5d2d3b4de910112706",
+      "sourcePath": "plat/stc15/descr"
+    },
+    "/ack/share/ack/descr/stc15w": {
+      "bytes": 3172,
+      "sha256": "71a31cbbf1ca648c9224a4717c37d7de932ab88fe5ad689e76df99d82c0826c0",
+      "sourcePath": "plat/stc15w/descr"
+    },
+    "/ack/share/ack/descr/stc89": {
+      "bytes": 3157,
+      "sha256": "b4daee77990b84aa31981a7158bc5a9612a28cc2d27addc472a060bc0e0af8eb",
+      "sourcePath": "plat/stc89/descr"
+    },
+    "/ack/share/ack/descr/z80bench": {
+      "bytes": 2082,
+      "sha256": "0539a33df399019a71e461454e7f66c19e3510ffdd65004a2c34d95d828d8c37",
+      "sourcePath": "plat/z80bench/descr"
+    }
+  },
+  "filesystemPayloads": 551,
+  "host": {
+    "arch": "x64",
+    "name": "node",
+    "platform": "linux",
+    "version": "v22.16.0"
+  },
+  "limits": [
+    "Full sourceTreeSha256 retained, not independently recomputed.",
+    "Retained frontend/link observations audited; this checker does not rerun compiler or target programs."
+  ],
+  "linkedArtifacts": [
+    {
+      "bytes": 426,
+      "optimize": 0,
+      "sha256": "bce6d32eccc1d3c668bbd1269f5e66addf310aeb9517a8833b4aa9fe5915a596",
+      "target": "cpm"
+    },
+    {
+      "bytes": 426,
+      "optimize": 1,
+      "sha256": "bce6d32eccc1d3c668bbd1269f5e66addf310aeb9517a8833b4aa9fe5915a596",
+      "target": "cpm"
+    },
+    {
+      "bytes": 117,
+      "optimize": 0,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df",
+      "target": "em22"
+    },
+    {
+      "bytes": 117,
+      "optimize": 1,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df",
+      "target": "em22"
+    },
+    {
+      "bytes": 196,
+      "optimize": 0,
+      "sha256": "74ccc5137c7d8c24ab08c5559e8293be72438bacb32a691a6d014b2143d825d7",
+      "target": "em24"
+    },
+    {
+      "bytes": 196,
+      "optimize": 1,
+      "sha256": "74ccc5137c7d8c24ab08c5559e8293be72438bacb32a691a6d014b2143d825d7",
+      "target": "em24"
+    },
+    {
+      "bytes": 179,
+      "optimize": 0,
+      "sha256": "b95c8632cf2ec1ae9f9d341ede7afdd1de78c5464de2e6fba3bd6bc98d4ae767",
+      "target": "em44"
+    },
+    {
+      "bytes": 179,
+      "optimize": 1,
+      "sha256": "b95c8632cf2ec1ae9f9d341ede7afdd1de78c5464de2e6fba3bd6bc98d4ae767",
+      "target": "em44"
+    },
+    {
+      "bytes": 117,
+      "optimize": 0,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df",
+      "target": "emvm"
+    },
+    {
+      "bytes": 117,
+      "optimize": 1,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df",
+      "target": "emvm"
+    },
+    {
+      "bytes": 1287,
+      "optimize": 0,
+      "sha256": "96dd900cdf2324bbce91eefe6a3772a401635f087893e6bf0c541e5955131b79",
+      "target": "linux386"
+    },
+    {
+      "bytes": 1287,
+      "optimize": 1,
+      "sha256": "96dd900cdf2324bbce91eefe6a3772a401635f087893e6bf0c541e5955131b79",
+      "target": "linux386"
+    },
+    {
+      "bytes": 1432,
+      "optimize": 0,
+      "sha256": "e832f45960d05ad84f1c5ffcbb18f8f4b4398224897f5ecb4a6a29611f2fce71",
+      "target": "linux68k"
+    },
+    {
+      "bytes": 1432,
+      "optimize": 1,
+      "sha256": "e832f45960d05ad84f1c5ffcbb18f8f4b4398224897f5ecb4a6a29611f2fce71",
+      "target": "linux68k"
+    },
+    {
+      "bytes": 1798,
+      "optimize": 0,
+      "sha256": "79a8cccf2dfff9af022270b396da3897cc7a395cfa733a1516e1677671414370",
+      "target": "linuxmips"
+    },
+    {
+      "bytes": 1798,
+      "optimize": 1,
+      "sha256": "79a8cccf2dfff9af022270b396da3897cc7a395cfa733a1516e1677671414370",
+      "target": "linuxmips"
+    },
+    {
+      "bytes": 1419,
+      "optimize": 0,
+      "sha256": "6503ddd0faac8e0ae8c7ca910e596e7465ed581bb2d78500aabf353f9827dab5",
+      "target": "linuxppc"
+    },
+    {
+      "bytes": 1419,
+      "optimize": 1,
+      "sha256": "6503ddd0faac8e0ae8c7ca910e596e7465ed581bb2d78500aabf353f9827dab5",
+      "target": "linuxppc"
+    },
+    {
+      "bytes": 840,
+      "optimize": 0,
+      "sha256": "d96048fd3e7ad58920d1165d10d50809a9df01f5c3df80d7acb11dd9097d89c2",
+      "target": "mcs51"
+    },
+    {
+      "bytes": 840,
+      "optimize": 1,
+      "sha256": "d96048fd3e7ad58920d1165d10d50809a9df01f5c3df80d7acb11dd9097d89c2",
+      "target": "mcs51"
+    },
+    {
+      "bytes": 900,
+      "optimize": 0,
+      "sha256": "c0f800c1b4f640750aa8bd9ba411970c8079980720a1019f551684e812be1ab9",
+      "target": "minix68k"
+    },
+    {
+      "bytes": 900,
+      "optimize": 1,
+      "sha256": "c0f800c1b4f640750aa8bd9ba411970c8079980720a1019f551684e812be1ab9",
+      "target": "minix68k"
+    },
+    {
+      "bytes": 1936,
+      "optimize": 0,
+      "sha256": "8bbd7d64ecb9ec66808adc0ca4015856ba2f907fec7c63ec0059a9b420be778c",
+      "target": "msdos386"
+    },
+    {
+      "bytes": 1936,
+      "optimize": 1,
+      "sha256": "8bbd7d64ecb9ec66808adc0ca4015856ba2f907fec7c63ec0059a9b420be778c",
+      "target": "msdos386"
+    },
+    {
+      "bytes": 654,
+      "optimize": 0,
+      "sha256": "e0e1763c64d41aef64dd9dccc8c1b69d9cca47a24bed0f2ca650ee459bf99f71",
+      "target": "msdos86"
+    },
+    {
+      "bytes": 654,
+      "optimize": 1,
+      "sha256": "e0e1763c64d41aef64dd9dccc8c1b69d9cca47a24bed0f2ca650ee459bf99f71",
+      "target": "msdos86"
+    },
+    {
+      "bytes": 4558,
+      "optimize": 0,
+      "sha256": "7cb76488c49b2dc0fd853ea60e0283cace0636ef89504858cd91c83c078d0fd9",
+      "target": "osx386"
+    },
+    {
+      "bytes": 4558,
+      "optimize": 1,
+      "sha256": "7cb76488c49b2dc0fd853ea60e0283cace0636ef89504858cd91c83c078d0fd9",
+      "target": "osx386"
+    },
+    {
+      "bytes": 4541,
+      "optimize": 0,
+      "sha256": "2c582475e5b057a3a21c54537107059aa7a4767a293ef7327e69bcf916e39053",
+      "target": "osxppc"
+    },
+    {
+      "bytes": 4541,
+      "optimize": 1,
+      "sha256": "2c582475e5b057a3a21c54537107059aa7a4767a293ef7327e69bcf916e39053",
+      "target": "osxppc"
+    },
+    {
+      "bytes": 602,
+      "optimize": 0,
+      "sha256": "4fedf27e66b41db8e29b6df0753fbda995e97ab2ff21182b7cf93ec17a6e3401",
+      "target": "pc86"
+    },
+    {
+      "bytes": 602,
+      "optimize": 1,
+      "sha256": "4fedf27e66b41db8e29b6df0753fbda995e97ab2ff21182b7cf93ec17a6e3401",
+      "target": "pc86"
+    },
+    {
+      "bytes": 1502,
+      "optimize": 0,
+      "sha256": "327bee6f6074217da7114ee61f7250402304955de8ef92d619298d4f331c1365",
+      "target": "pdpv7"
+    },
+    {
+      "bytes": 1502,
+      "optimize": 1,
+      "sha256": "327bee6f6074217da7114ee61f7250402304955de8ef92d619298d4f331c1365",
+      "target": "pdpv7"
+    },
+    {
+      "bytes": 776,
+      "optimize": 0,
+      "sha256": "d7f5c079a2a613c19af7ac2e9f5ab388e3a32947a3ad6a49100d72cb135bc05d",
+      "target": "rpi"
+    },
+    {
+      "bytes": 776,
+      "optimize": 1,
+      "sha256": "d7f5c079a2a613c19af7ac2e9f5ab388e3a32947a3ad6a49100d72cb135bc05d",
+      "target": "rpi"
+    },
+    {
+      "bytes": 910,
+      "optimize": 0,
+      "sha256": "b67ffad827e31e911d19fb85da6211197f5640cd41fdb6b3b1e9f7bfc8dcef4b",
+      "target": "stc12"
+    },
+    {
+      "bytes": 910,
+      "optimize": 1,
+      "sha256": "b67ffad827e31e911d19fb85da6211197f5640cd41fdb6b3b1e9f7bfc8dcef4b",
+      "target": "stc12"
+    },
+    {
+      "bytes": 976,
+      "optimize": 0,
+      "sha256": "1045e5ac8f17e90b4893b3f3894810634648060fcaab24c2345491b8c8e3bfe4",
+      "target": "stc15"
+    },
+    {
+      "bytes": 976,
+      "optimize": 1,
+      "sha256": "1045e5ac8f17e90b4893b3f3894810634648060fcaab24c2345491b8c8e3bfe4",
+      "target": "stc15"
+    },
+    {
+      "bytes": 972,
+      "optimize": 0,
+      "sha256": "2514d67f1314d9a44ff30228fcb0044aa230ec750c4ab9edbf15abe99a3a8d58",
+      "target": "stc15w"
+    },
+    {
+      "bytes": 972,
+      "optimize": 1,
+      "sha256": "2514d67f1314d9a44ff30228fcb0044aa230ec750c4ab9edbf15abe99a3a8d58",
+      "target": "stc15w"
+    },
+    {
+      "bytes": 872,
+      "optimize": 0,
+      "sha256": "ce2294f23513478463c6fa9e684572ca8ca5fb2c94736f17e3fc4adf20ad2b6a",
+      "target": "stc89"
+    },
+    {
+      "bytes": 872,
+      "optimize": 1,
+      "sha256": "ce2294f23513478463c6fa9e684572ca8ca5fb2c94736f17e3fc4adf20ad2b6a",
+      "target": "stc89"
+    },
+    {
+      "bytes": 259,
+      "optimize": 0,
+      "sha256": "8aecd5c09bb8f1fdf0911d4a00638f5b6915ea6cbb28458ce15786190ce9dda8",
+      "target": "z80bench"
+    },
+    {
+      "bytes": 259,
+      "optimize": 1,
+      "sha256": "8aecd5c09bb8f1fdf0911d4a00638f5b6915ea6cbb28458ce15786190ce9dda8",
+      "target": "z80bench"
+    }
+  ],
+  "liveSummary": {
+    "cells": 46,
+    "checkedFrontendRefusals": 46,
+    "expectedCells": 46,
+    "failed": 0,
+    "linked": 46
+  },
+  "manifestSha256": "0e3eb60691d823a01c87d83141d6739691fb44113c64ee960a08e874604c2f55",
+  "nestedArchive": {
+    "bytes": 13704628,
+    "liveCompatibilityArchiveMatches": true,
+    "sha256": "2f5fe843dd6fed81c4bb8c21731ddc3a3f4f7391ba0ab2f57bcaba0bfcce6d0e"
+  },
+  "packageFiles": 150,
+  "retainedReports": {
+    "build-receipt.json": {
+      "member": "wasm/build-receipt.json",
+      "sha256": "962e2b35f3a3b484074943fa99905b38b228416bd41f7ce44ce4068b5441a15f"
+    },
+    "data-model-live.json": {
+      "member": "wasm/data-model-live.json",
+      "sha256": "154098f35a99ae15447cfe8d4815d4c5e0138d12589b67f5a860ce676347d6eb"
+    },
+    "data-models.json": {
+      "member": "wasm/data-models.json",
+      "sha256": "737220bc4d3f3744be6a0946d78cdd3e967e470b5bb79a9d885bfc6780d9fbfc"
+    }
+  },
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+    "sourceFileCount": 9682,
+    "sourceTreeSha256": "d51b9ae5b77fd2334c1375cc68abab373c8569b50d608811f5e867e95f7ddeec"
+  },
+  "status": "passed"
+}

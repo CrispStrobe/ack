@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "status": "implementation-saved-qualification-pending",
+  "source": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+  "tree": "d5489721cf60a5fa8ee9afc73e9ec7205441fd9c",
+  "planningCommit": "96e316f99a614c2bcf976d8f2fcd6f56db7f668c",
+  "planningTree": "26d0e4754cf29dedaf4e1f797b97ac218e922a44",
+  "localExecution": "unavailable-before-arithmetic-tests; no local pass",
+  "qualificationObservedAt": "2026-12-03T21:44:22Z",
+  "runs": [
+    {
+      "id": 47208892005,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/ccpp.yml"
+    },
+    {
+      "id": 47208857698,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/brickwright-smoke.yml"
+    },
+    {
+      "id": 47208857660,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/cuf64-runtime.yml"
+    },
+    {
+      "id": 47208857882,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/ccpp.yml"
+    },
+    {
+      "id": 47208857743,
+      "name": "Full EM exact64 values",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/em64-values.yml"
+    },
+    {
+      "id": 47208857565,
+      "name": "Wasm hosted compiler",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/wasm.yml"
+    },
+    {
+      "id": 47208850187,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/brickwright-smoke.yml"
+    },
+    {
+      "id": 47208850123,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/wasm.yml"
+    },
+    {
+      "id": 47208850218,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/cuf64-runtime.yml"
+    },
+    {
+      "id": 47208850127,
+      "name": "Full EM exact64 values",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/em64-values.yml"
+    },
+    {
+      "id": 47208850256,
+      "name": "C/C++ CI",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "path": ".github/workflows/ccpp.yml"
+    }
+  ],
+  "diagnostic": {
+    "source": "06474835bf419d8a8ff088b6816666cd58272f75",
+    "run": 47209432207,
+    "failedSource": "bd8bdd8c8fd5cc29c12e3d414d78b81d86e7e692",
+    "failedRun": 47199799766,
+    "artifact": 15774373819,
+    "sha256": "352148ba7c4826c81a6e7f8832df6307db3efec64e74be063842966f76637671",
+    "status": "queued"
+  },
+  "boundaries": [
+    "No completed unsigned64 execution claimed",
+    "No full Wasm pass inherited from previous source",
+    "No unsigned arithmetic release or main/default alignment",
+    "MINIX68K #127 remains separate"
+  ]
+}

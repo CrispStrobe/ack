@@ -25,6 +25,7 @@ import sys
 import threading
 
 from brickwright_provenance import inventory_hash, sha256, source_metadata, staged_inventory
+from target_data_model import validate_data_model, verify_data_model
 from dos_execution import (prepare_dos_runner, execute_dos_artifact,
                            verify_dos_runner, verify_dos_execution)
 
@@ -122,10 +123,16 @@ def validate_capabilities(capabilities):
             and len(set(targets)) == len(targets), 'invalid target catalog')
     details = capabilities.get('targetDetails')
     require(isinstance(details, dict) and set(details) == set(targets), 'targetDetails must exactly cover targets')
+    has_models = 'dataModelSchemaVersion' in capabilities
+    require(not has_models or type(capabilities['dataModelSchemaVersion']) is int
+            and capabilities['dataModelSchemaVersion'] == 1, 'unsupported declared data model schema')
     observed_languages = set()
     for target in targets:
         detail = details[target]
         require(isinstance(detail, dict), target + ': invalid target details')
+        require(('dataModel' in detail) == has_models, target + ': missing or mixed declared data models')
+        if has_models:
+            validate_data_model(detail['dataModel'], target)
         languages = detail.get('languages')
         require(isinstance(languages, list) and languages
                 and all(isinstance(item, str) and item in global_languages for item in languages)
@@ -525,6 +532,9 @@ def main():
         BASE.validate_provenance(manifest, source, inventory, native_identity)
         capabilities = manifest['capabilities']
         validate_capabilities(capabilities)
+        if 'dataModelSchemaVersion' in capabilities:
+            for name, detail in capabilities['targetDetails'].items():
+                verify_data_model(ROOT, name, detail['dataModel'])
         targets = args.targets or capabilities['targets']
         require(len(set(targets)) == len(targets) and set(targets) <= set(capabilities['targets']),
                 'requested targets must be distinct advertised target IDs')

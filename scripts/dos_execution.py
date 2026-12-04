@@ -13,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import threading
+import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,56 +55,99 @@ def _write_json(path, value):
 
 def _drain(stream, retained):
     """Keep the first MAX_HOST_BYTES of a pipe and count the rest."""
-    while True:
-        chunk = stream.read(65536)
-        if not chunk:
-            break
-        room = MAX_HOST_BYTES - len(retained["data"])
-        if room > 0:
-            retained["data"] += chunk[:room]
-        retained["total"] += len(chunk)
+    try:
+        while True:
+            chunk = stream.read(65536)
+            with retained["lock"]:
+                if not chunk:
+                    retained["eof"] = True
+                    return
+                room = MAX_HOST_BYTES - len(retained["data"])
+                if room > 0:
+                    retained["data"] += chunk[:room]
+                retained["total"] += len(chunk)
+    except (OSError, ValueError) as error:
+        with retained["lock"]:
+            retained["error"] = str(error)
 
 
 def run_process(command, cwd, env, timeout):
-    """Retain bounded host bytes and terminate the process group on a timeout."""
+    """Bound process completion and capture EOF by one deadline."""
     _timeout(timeout)
     record = {"command": [str(arg) for arg in command], "timeoutSeconds": timeout, "exitCode": None,
               "timedOut": False, "stdoutHex": "", "stderrHex": ""}
     process = None
-    streams = {"stdout": {"data": b"", "total": 0}, "stderr": {"data": b"", "total": 0}}
-    readers = []
+    streams = {name: {"data": b"", "total": 0, "eof": False, "error": None,
+                      "lock": threading.Lock()} for name in ("stdout", "stderr")}
+    readers = {}
+    deadline = time.monotonic() + timeout
+
+    def problem(message):
+        record["error"] = "; ".join(filter(None, (record.get("error"), message)))
+
     try:
         process = subprocess.Popen(record["command"], cwd=cwd, env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    start_new_session=(os.name == "posix"))
-        readers = [threading.Thread(target=_drain, args=(getattr(process, name), streams[name]), daemon=True)
-                   for name in ("stdout", "stderr")]
-        for reader in readers:
+        for name, retained in streams.items():
+            reader = threading.Thread(target=_drain, args=(getattr(process, name), retained), daemon=True)
             reader.start()
-        try:
-            process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
+            readers[name] = reader
+        process.wait(timeout=max(0, deadline - time.monotonic()))
+        for reader in readers.values():
+            reader.join(timeout=max(0, deadline - time.monotonic()))
+        # A successful direct child can leave descendants holding its pipes.
+        # Until both readers see EOF, capture is still part of the command.
+        if any(reader.is_alive() for reader in readers.values()):
             record["timedOut"] = True
+    except subprocess.TimeoutExpired:
+        record["timedOut"] = True
+    except (OSError, RuntimeError) as error:
+        problem(str(error))
+
+    incomplete = (len(readers) != 2 or any(reader.is_alive() for reader in readers.values())
+                  or any(not stream["eof"] or stream["error"] for stream in streams.values()))
+    if process is not None and (record["timedOut"] or record.get("error") or incomplete):
+        cleanup_deadline = time.monotonic() + 5
+        try:
             if os.name == "posix":
+                # The session leader may already have exited. Its process group
+                # still owns descendants that inherited the capture pipes.
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-            else:
+            elif process.poll() is None:
+                # Preserve the existing non-POSIX direct-process limit. If a
+                # descendant keeps a pipe open, incomplete capture is an error.
                 process.kill()
-            process.wait(timeout=5)
-        for reader in readers:
-            reader.join(timeout=5)
-        record["exitCode"] = process.returncode
-    except (OSError, subprocess.TimeoutExpired) as error:
-        record["error"] = str(error)
-        if process is not None and process.poll() is None:
-            process.kill()
-            process.wait(timeout=5)
-    for name in ("stdout", "stderr"):
-        record[name + "Hex"] = streams[name]["data"].hex()
-        record[name + "Bytes"] = streams[name]["total"]
-        record[name + "Truncated"] = streams[name]["total"] > len(streams[name]["data"])
+            process.wait(timeout=max(0, cleanup_deadline - time.monotonic()))
+        except (OSError, subprocess.TimeoutExpired) as error:
+            problem("process cleanup failed: " + str(error))
+        for reader in readers.values():
+            reader.join(timeout=max(0, cleanup_deadline - time.monotonic()))
+
+    record["exitCode"] = process.poll() if process is not None else None
+    record["captureComplete"] = (len(readers) == 2
+                                 and all(not reader.is_alive() for reader in readers.values())
+                                 and all(stream["eof"] and not stream["error"] for stream in streams.values()))
+    if not record["captureComplete"]:
+        problem("host capture did not reach EOF on both streams within bounded cleanup")
+    for name, retained in streams.items():
+        # A failed/incomplete capture can still have a live daemon reader.
+        # Snapshot its prefix and count together; its record always fails.
+        with retained["lock"]:
+            data, total, error = retained["data"], retained["total"], retained["error"]
+        record[name + "Hex"] = data.hex()
+        record[name + "Bytes"] = total
+        record[name + "Truncated"] = total > len(data)
+        if error:
+            problem(name + " capture failed: " + error)
+        if process is not None and (name not in readers or not readers[name].is_alive()):
+            try:
+                getattr(process, name).close()
+            except OSError as error:
+                problem(name + " capture close failed: " + str(error))
     return record
 
 
