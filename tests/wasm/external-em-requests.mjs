@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {createCompiler, readableEmModel} from '../../wasm/ack.mjs';
-import {EM_LIMITS, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
+import {EM_LIMITS, EM_LOAD_IMAGE_VERSION, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
 
 const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
 const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
@@ -22,9 +22,12 @@ const compile = (request, code) => assert.rejects(compiler.compile(request, {sig
     error => error.code === code || assert.fail(`expected ${code}, got ${error.code}: ${error.message}`));
 const em = (extra = {}) => ({language: 'em', model: 'em44', runtime: 'c', target: 'em44',
     files: {'program.e': fixture}, ...extra});
-const image = (word, pointer) => {
-    const bytes = new Uint8Array(32);
-    bytes.set([0xad, 0x0e, 1, 0, 0, 0, 3, 0, word, 0, pointer, 0]);
+const image = (word, pointer, {version = 3, unresolved = 0} = {}) => {
+    const bytes = new Uint8Array(16 + 8 * pointer);
+    const view = new DataView(bytes.buffer);
+    bytes.set([0xad, 0x0e, 1, 0, 0, 0, 0, 0, word, 0, pointer, 0]);
+    view.setUint16(4, unresolved, true);
+    view.setUint16(6, version, true);
     return bytes;
 };
 const run = (request, code) => assert.rejects(runner.run(request, {signal: stopped.signal}),
@@ -90,6 +93,31 @@ await control('c-request-keeps-em-auxiliary', () => compile({target: 'em44',
 await control('runner-accepts-em44-image', () => run({artifact: image(4, 4)}, 'ABORTED'));
 await control('runner-refuses-non-em', () => run({artifact: new Uint8Array(64).fill(0x7f)}, 'INVALID_REQUEST'));
 await control('runner-accepts-em22-image', () => run({artifact: image(2, 2)}, 'ABORTED'));
+await control('runner-checks-image-version', async () => {
+    assert.equal(EM_LOAD_IMAGE_VERSION, 3);
+    for (const width of [2, 4]) {
+        for (const version of [2, 4, 0x0103]) {
+            await run({artifact: image(width, width, {version})}, 'UNSUPPORTED_IMAGE_VERSION');
+        }
+    }
+});
+await control('runner-refuses-unresolved-image', async () => {
+    for (const width of [2, 4]) {
+        await run({artifact: image(width, width, {unresolved: 0x0100})}, 'INVALID_REQUEST');
+    }
+});
+await control('runner-checks-complete-header', async () => {
+    for (const width of [2, 4]) {
+        const header = image(width, width);
+        for (const length of [15, 16, header.length - 1]) {
+            await run({artifact: header.subarray(0, length)}, 'INVALID_REQUEST');
+        }
+    }
+});
+await control('runner-reads-supplied-view', async () => {
+    const surrounding = Buffer.concat([Buffer.from([0xff]), image(4, 4), Buffer.from([0xff])]);
+    await run({artifact: surrounding.subarray(1, -1)}, 'ABORTED');
+});
 await control('runner-refuses-em24', () => run({artifact: image(2, 4)}, 'UNSUPPORTED_OPTION'));
 await control('runner-refuses-reserved-file', () => run({artifact: image(4, 4),
     files: {'int.mess': new Uint8Array(1)}}, 'INVALID_REQUEST'));
