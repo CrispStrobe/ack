@@ -61,7 +61,9 @@ export function compilerCapabilities(manifest) {
         detail.optimization.some(level => !caps.optimization.includes(level)) ||
         !Number.isSafeInteger(detail.maxArtifactBytes) || detail.maxArtifactBytes <= 0 ||
         detail.maxArtifactBytes > MAX_ARTIFACT_BYTES ||
-        !(detail.runner === null || (detail.runner === 'cpm' && target === 'cpm' && manifest.runner?.target === 'cpm')) ||
+        !(detail.runner === null || (detail.runner === 'cpm' && target === 'cpm' && manifest.runner?.target === 'cpm') ||
+          (detail.runner === 'em' && (target === 'em22' || target === 'em44') &&
+            Array.isArray(detail.stages) && detail.stages.includes('/ack/lib/ack/em_int'))) ||
         (detail.note !== undefined && (typeof detail.note !== 'string' || detail.note.length > 1024)) ||
         (detail.languageProfiles !== undefined && (!detail.languageProfiles ||
           typeof detail.languageProfiles !== 'object' || Array.isArray(detail.languageProfiles) ||
