@@ -1,0 +1,20 @@
+{
+  "tree": "f6b6d7f5966194de05add1f2d0babd53d8b773ea",
+  "sdk": "fresh native build from the candidate tree; C/EM route assets only",
+  "testDependencies": {
+    "dos": "pinned through scripts/fetch-dos-test-deps.py, see provisioning.json",
+    "qemu": "retained Debian qemu-i386"
+  },
+  "tools": {
+    "source/.obj/staging/bin/ack": "f24f06eebc9f10baa70a322c70765afbb6a3e4748a89db600a926126e2aacd9a",
+    "source/.obj/staging/lib/ack/em_int": "984ad1baafde50a2ee2057dc2332135d552562d31b7e733f69ffe82ca0d3f966",
+    "source/.obj/plat/cpm/emu/+emu/emu": "2363cea2088653dad7ad363fadb478505800279e0a6ddacd7fa63ee402c18654",
+    "source/.obj/plat/pc86/emu/+emu/emu": "b12a32db38232df8b34a8b5f344bb63362f9172379f15122de1c68af025d4452",
+    "/workspace/scratch/2df2fc8233ab/native32-checks/pkg/usr/bin/qemu-i386": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443"
+  },
+  "suiteFiles": {
+    "report.json": "d2e9d3be2aa8db3de94582630054250c984cdcff43dd1a3b2d7efc7b3c2ad6f6",
+    "provisioning.json": "45005354f81ff213001ae5853d00cde1c294f0cdb810d301efd89ef0a9540354",
+    "optimizer.log": "5f9d8d1e373d974e283da391061977808d8414e76fc3fdb53d0d3c093cd8832d"
+  }
+}
