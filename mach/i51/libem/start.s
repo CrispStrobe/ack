@@ -29,8 +29,12 @@ TI = 0x99
 
 .start:
 	mov HSP,#endibss-1	! the hardware stack starts above the variables
-	mov .tf,#0		! HIN, HOUT, HIN2 = 0; the rest of idata is
-				! cleared where it holds variables (below)
+	mov r0,#.tf		! .ign, .trp (0x16..0x19) and HIN, HOUT, HIN2
+	clr a			! (.tf) = 0, with the scratch between; the
+1:				! rest of idata is cleared where it holds
+	mov @r0,a		! variables (below)
+	dec r0
+	cjne r0,#.ignl-1,1b
 	lcall .uart
 	! Data, BSS and a minimal stack fit below .stacktop: aslod -m checks
 	! that when it links the program (the platform's descr).

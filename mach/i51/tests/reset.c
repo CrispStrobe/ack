@@ -1,7 +1,7 @@
 /* A restart with the variables dirty (I51-PLAN M3.23): .start clears
  * only what must start at zero -- the uninitialised idata variables
- * (.ibss), the HIN/HOUT/HIN2 byte and, in xdata, BSS with the trap state
- * -- and copies the initialised ones, so the second pass, entered from
+ * (.ibss), the trap state and HIN/HOUT/HIN2 (0x16..0x2f), and BSS --
+ * and copies the initialised ones, so the second pass, entered from
  * code with the variables changed, must find them as the first did. The
  * pass mark lies in free xdata above BSS, which nothing clears. */
 #include "test.h"

@@ -8,7 +8,10 @@
 .hpl = 0x0c	! heap pointer
 .hph = 0x0d
 .fra = 0x0e	! function return area, 8 bytes
-		! (0x16..0x1f unused; the trap state is in xdata: trap.s)
+.ignl = 0x16	! ignored-trap mask
+.ignh = 0x17
+.trpl = 0x18	! trap handler procedure, 0 = none
+.trph = 0x19
 .t0 = 0x20	! scratch .t0 .. .tf (0x20..0x2f, bit-addressable)
 .t1 = 0x21
 .t2 = 0x22
@@ -33,7 +36,7 @@ HIN2 = 0x7c	! bit 0x2f.4: the item below the top is in R4:R5 (with HIN)
 LEAF = 0x30	! 0x30..0x3f: locals of leaf procedures (mach/i51/be, M3.9)
 POOL = 0x40	! 0x40..0x4f: callee-saved variables (mach/i51/be, I51-REGALLOC R4)
 #if defined(__stc15w) || defined(__stc89)
-DATA0 = 0x0002	! where the platform's descr links .data (-b2): begdata
+DATA0 = 0x0002	! where the platform descr links .data (-b2): begdata
 #else
 DATA0 = 0x0010
 #endif

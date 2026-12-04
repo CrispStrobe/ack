@@ -117,8 +117,7 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     0x0a .lb  (2)  local base of the current procedure
     0x0c .hp  (2)  heap pointer (EM `lor 2` / `str 2`)
     0x0e .fra (8)  function return area (EM `ret` / `lfr`)
-    0x16 .. 0x1F   unused (the trap handler and ignore mask are xdata
-                   variables of libem/trap.s)
+    0x16 .ign (2)  ignored-trap mask; 0x18 .trp (2) trap handler
     0x20 .t   (16) runtime scratch; bits 0x2f.0..4 are SIGNA, SIGNB,
                    HIN, HOUT, HIN2
     0x30 .. 0x3F   locals of leaf procedures (section 2)
@@ -370,10 +369,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   table, the console (.uart, .putc and .exit, in the five free bytes
   after each vector) and the stack limits of section 4. The
   startup code (libem/start.s) sets SP above the idata variables,
-  clears the HIN/HOUT/HIN2 byte, copies initialised data from code
-  memory, clears BSS, copies the initialised idata variables and clears
-  the uninitialised ones (only those: the linker's begidata, endidata and
-  endibss bound them), sets .sp and .hp and calls _m_a_i_n. The exit status follows the program's UART output
+  clears 0x16..0x2F (the trap state, the scratch and HIN/HOUT/HIN2),
+  copies initialised data from code memory, clears BSS, copies the
+  initialised idata variables and clears the uninitialised ones (only
+  those: the linker's begidata, endidata and endibss bound them), sets
+  .sp and .hp and calls _m_a_i_n. The exit status follows the
+  program's UART output
   as one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 
