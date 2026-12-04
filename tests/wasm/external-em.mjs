@@ -218,19 +218,29 @@ for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 
     ['em22', 'pc86'], ['em22', 'msdos86']]) {
     const source = `mixed${model.slice(2)}.e`;
     const em = await readFile(new URL(`../external-em/${source}`, import.meta.url));
-    for (const optimize of [0, 1]) {
-        await control(`mixed-c-${target}-O${optimize}`, async () => {
+    const linkedEm = target === model;
+    let defaultDigest;
+    for (const optimize of linkedEm ? [undefined, 0, 1] : [0, 1]) {
+        const level = optimize === undefined ? 'default' : `O${optimize}`;
+        await control(`mixed-c-${target}-${level}`, async () => {
             const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
             let result;
             try {
-                result = await compiler.compile({language: 'em', model, runtime: 'c', target, optimize,
+                result = await compiler.compile({language: 'em', model, runtime: 'c', target,
+                    ...(optimize === undefined ? {} : {optimize}),
                     files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']});
             } finally { compiler.dispose(); }
             const detail = {artifactSha256: sha(result.artifact)};
-            if (target === 'em44' || target === 'em22') {
+            if (linkedEm) {
+                const optimizerStages = result.stages.filter(stage => stage.program.endsWith('/em_opt')).length;
+                assert.equal(optimizerStages > 0, optimize === 1, 'optional EM optimizer stage');
+                detail.optimizerStages = optimizerStages;
+                if (optimize === undefined) defaultDigest = detail.artifactSha256;
+                if (optimize === 0) assert.equal(detail.artifactSha256, defaultDigest, 'default matches level zero');
                 const run = await runner.run({artifact: result.artifact});
                 assert.equal(run.exitCode, 42, 'exit status from C calling back into EM');
                 assert.equal(Buffer.from(run.stdout).toString('latin1'), mixedStdout);
+                assert.equal(run.stderr.length, 0, 'guest stderr');
                 detail.executed = true;
             } else if (target === 'cpm') {
                 const run = await cpm.run({artifact: result.artifact});
@@ -257,8 +267,10 @@ for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 
             if (args['--native-ackdir']) {
                 await writeFile(resolve(nativeDir, source), em);
                 await writeFile(resolve(nativeDir, 'mixed_c.c'), mixedC);
-                const file = `mixed-${target}-O${optimize}.img`;
-                native(['-m' + target, '-O' + optimize, '-.c', source, 'mixed_c.c', '-o', file], nativeDir);
+                // Bare -O and no flag are independent oracles for Wasm's explicit -O1 and -O0.
+                const flags = linkedEm ? (optimize === 1 ? ['-O'] : []) : ['-O' + optimize];
+                const file = `mixed-${target}-${level}.img`;
+                native(['-m' + target, ...flags, '-.c', source, 'mixed_c.c', '-o', file], nativeDir);
                 assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))),
                     'Wasm and native mixed images differ');
                 detail.nativeBytes = 'equal';
