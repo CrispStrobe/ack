@@ -4,8 +4,32 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 on:
+  # Linux/m68k/rpi runtime checks: skip pushes that only touch docs or
+  # the i51 target.
   push:
+    branches-ignore:
+      # Lanes push already-tested commits there as evidence; their CI
+      # result is the one on the work branch (workflow_dispatch if needed).
+      - 'evidence/**'
+    paths-ignore:
+      - 'doc/**'
+      - 'mach/i51/**'
+      - 'plat/mcs51/**'
+      - 'plat/stc*/**'
+      - 'scripts/*i51*'
+      - 'scripts/*asm51*'
+      - 'scripts/*sdas*'
+      - 'scripts/stc12-run/**'
   pull_request:
+    paths-ignore:
+      - 'doc/**'
+      - 'mach/i51/**'
+      - 'plat/mcs51/**'
+      - 'plat/stc*/**'
+      - 'scripts/*i51*'
+      - 'scripts/*asm51*'
+      - 'scripts/*sdas*'
+      - 'scripts/stc12-run/**'
   workflow_dispatch:
 
 permissions:
