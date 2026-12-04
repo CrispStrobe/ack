@@ -24,11 +24,22 @@ from brickwright_provenance import BUILD_PRODUCTS, source_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/wasm/em64-values.mjs"
+FATAL_DIAGNOSTICS = {"Illegal odd or zero argument", "Illegal instruction", "Divide by 0"}
 
 
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def expected_core_dump(item):
+    # These fixtures intentionally reach fatal(), which writes int.core.
+    # This is an explicit fixture contract, not permission to ignore files
+    # whenever a program fails or emits a warning.
+    expected = (item["expectStatus"] == 1 and not item["expectStderrEmpty"]
+                and item.get("expectStderrIncludes") in FATAL_DIAGNOSTICS)
+    require(item["expectStderrEmpty"] or expected, "unclassified diagnostic fixture")
+    return expected
 
 
 def sha256(data):
@@ -103,6 +114,7 @@ def read_inputs(args):
         if "expectStderrIncludes" in item:
             require(isinstance(item["expectStderrIncludes"], str) and item["expectStderrIncludes"], "invalid expected diagnostic")
             case["expectStderrIncludes"] = item["expectStderrIncludes"]
+        case["expectCoreDump"] = expected_core_dump(item)
         case.update(artifactSha256=sha256(data), artifactBase64=base64.b64encode(data).decode("ascii"))
         cases.append(case)
     read(HARNESS)
@@ -229,9 +241,16 @@ def verify_result(result, payload):
             if "expectStderrIncludes" in fixture:
                 require(fixture["expectStderrIncludes"] in bytes.fromhex(row["stderrHex"]).decode(errors="replace"),
                         "host diagnostic differs from the independent expectation")
+            files = row.get("filesHex")
+            expected_names = {"int.core"} if fixture["expectCoreDump"] else set()
+            require(isinstance(files, dict) and set(files) == expected_names
+                    and all(isinstance(value, str) and re.fullmatch(r"(?:[0-9a-f]{2})+", value)
+                            for value in files.values()), "missing or unexpected returned-file evidence")
     controls = result.get("controls", [])
-    require({row["name"] for row in controls} == {"oracle-rejects-wrong-status-and-bytes", "fresh-state-after-interpreter-refusal", "fresh-files-and-repeat-on-one-runner"}
-            and len(controls) == 3 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
+    require({row["name"] for row in controls} == {"oracle-rejects-wrong-status-and-bytes",
+            "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
+            "fresh-state-after-interpreter-refusal", "fresh-files-and-repeat-on-one-runner"}
+            and len(controls) == 4 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
 
 
 def main():
