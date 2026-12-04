@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {writeFileSync} from 'node:fs';
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -132,6 +133,27 @@ if (args['--native-ackdir']) {
         exact(await runner.run({artifact: result.artifact}));
     });
 }
+// Boot a pc86 image on ACK's emulator and return its console between the
+// boot banner and the halt marker (tests/external-em/check.py run_pc86).
+function pc86Console(artifact, name) {
+    const file = resolve(out, name);
+    writeFileSync(file, artifact);
+    const oracle = fileURLToPath(new URL('../external-em/check.py', import.meta.url));
+    const result = spawnSync('python3', ['-B', '-c', `
+from pathlib import Path
+import runpy
+import sys
+oracle, emulator, image = sys.argv[1:]
+body, raw = runpy.run_path(oracle)['run_pc86'](emulator, image, Path(image).parent, timeout=15)
+if body is None:
+    sys.stderr.buffer.write(raw[:4096])
+    sys.exit(1)
+sys.stdout.buffer.write(body)
+`, oracle, args['--pc86-emu'], file], {timeout: 20000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, 'pc86 console: ' + result.stderr.toString('latin1'));
+    return result.stdout;
+}
 async function run22(artifact, target) {
     if (target === 'msdos86') {
         assert.ok(artifact.length > 0 && artifact.length <= 0xff00);
@@ -144,24 +166,9 @@ async function run22(artifact, target) {
         assert.deepEqual([...artifact.subarray(510, 512)], [0x55, 0xaa]);
         const detail = {artifactSha256: sha(artifact)};
         if (args['--pc86-emu']) {
-            const file = resolve(out, 'pc86-wasm.img');
-            await writeFile(file, artifact);
-            const oracle = fileURLToPath(new URL('../external-em/check.py', import.meta.url));
-            const result = spawnSync('python3', ['-B', '-c', `
-from pathlib import Path
-import runpy
-import sys
-oracle, emulator, image = sys.argv[1:]
-body, raw = runpy.run_path(oracle)['run_pc86'](emulator, image, Path(image).parent, timeout=15)
-if body is None:
-    sys.stderr.buffer.write(raw[:4096])
-    sys.exit(1)
-sys.stdout.buffer.write(body)
-`, oracle, args['--pc86-emu'], file], {timeout: 20000});
-            assert.ifError(result.error);
-            assert.equal(result.status, 0, 'pc86 console: ' + result.stderr.toString('latin1'));
-            assert.equal(result.stdout.toString('latin1'), expected22.replaceAll('\n', '\n\r'));
-            detail.stdoutSha256 = sha(result.stdout);
+            const stdout = pc86Console(artifact, 'pc86-wasm.img');
+            assert.equal(stdout.toString('latin1'), expected22.replaceAll('\n', '\n\r'));
+            detail.stdoutSha256 = sha(stdout);
         }
         return detail;
     }
@@ -198,6 +205,62 @@ for (const [target, file] of [['em22', 'em22.out'], ['cpm', 'em22.com'], ['pc86'
             if (target === 'msdos86') {
                 native(['-m' + target, '-O0', '-.c', 'program22.k', '-o', file], nativeDir);
                 assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))));
+                detail.nativeBytes = 'equal';
+            }
+            return detail;
+        });
+    }
+}
+// EM linked with a C module in one request: EM calls C, C calls back into EM.
+const mixedC = await readFile(new URL('../external-em/mixed_c.c', import.meta.url));
+const mixedStdout = await readFile(new URL('../external-em/mixed.stdout', import.meta.url), 'latin1');
+for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 'em22'], ['em22', 'cpm'],
+    ['em22', 'pc86'], ['em22', 'msdos86']]) {
+    const source = `mixed${model.slice(2)}.e`;
+    const em = await readFile(new URL(`../external-em/${source}`, import.meta.url));
+    for (const optimize of [0, 1]) {
+        await control(`mixed-c-${target}-O${optimize}`, async () => {
+            const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
+            let result;
+            try {
+                result = await compiler.compile({language: 'em', model, runtime: 'c', target, optimize,
+                    files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']});
+            } finally { compiler.dispose(); }
+            const detail = {artifactSha256: sha(result.artifact)};
+            if (target === 'em44' || target === 'em22') {
+                const run = await runner.run({artifact: result.artifact});
+                assert.equal(run.exitCode, 42, 'exit status from C calling back into EM');
+                assert.equal(Buffer.from(run.stdout).toString('latin1'), mixedStdout);
+                detail.executed = true;
+            } else if (target === 'cpm') {
+                const run = await cpm.run({artifact: result.artifact});
+                assert.equal(Buffer.from(run.stdout).toString('latin1'), mixedStdout.replaceAll('\n', '\r\n'));
+                detail.executed = true;
+            } else if (target === 'pc86') {
+                assert.deepEqual([...result.artifact.subarray(510, 512)], [0x55, 0xaa]);
+                if (args['--pc86-emu']) {
+                    const stdout = pc86Console(result.artifact, `mixed-pc86-O${optimize}.img`);
+                    assert.equal(stdout.toString('latin1'), mixedStdout.replaceAll('\n', '\n\r'));
+                    detail.executed = true;
+                }
+            } else if (target === 'msdos86') {
+                assert.ok(result.artifact.length > 0 && result.artifact.length <= 0xff00);
+            }
+            if (target === 'linux386' && args['--linux386-runner']) {
+                const file = resolve(out, `mixed-linux386-O${optimize}.exe`);
+                await writeFile(file, result.artifact, {mode: 0o755});
+                const run = spawnSync(args['--linux386-runner'], [file], {encoding: 'latin1', timeout: 30000});
+                assert.equal(run.status, 42, 'linux386 exit');
+                assert.equal(run.stdout, mixedStdout);
+                detail.executed = true;
+            }
+            if (args['--native-ackdir']) {
+                await writeFile(resolve(nativeDir, source), em);
+                await writeFile(resolve(nativeDir, 'mixed_c.c'), mixedC);
+                const file = `mixed-${target}-O${optimize}.img`;
+                native(['-m' + target, '-O' + optimize, '-.c', source, 'mixed_c.c', '-o', file], nativeDir);
+                assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))),
+                    'Wasm and native mixed images differ');
                 detail.nativeBytes = 'equal';
             }
             return detail;

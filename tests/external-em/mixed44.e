@@ -1,0 +1,22 @@
+ mes 2,4,4
+ exp $main
+ exp $from_em
+ ina msg
+msg
+ rom 'mixed',0
+ pro $from_em,0
+ lol 0
+ loc 1
+ adi 4
+ ret 4
+ end 0
+ pro $main,0
+ lae msg
+ cal $c_puts
+ asp 4
+ loc 20
+ cal $twice
+ asp 4
+ lfr 4
+ ret 4
+ end 0
