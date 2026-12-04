@@ -167,7 +167,10 @@ python3 scripts/build-wasm.py --profile external-em
 ```
 
 The distributable is `.obj/wasm/profiles/external-em/ack-external-em-wasm.zip`
-with its own source and toolchain receipt beside it. The producer builds the
+with its own source and toolchain receipt beside it. Source-addressed releases
+publish the archive with `external-em-manifest.json`, `external-em-build-receipt.json`,
+`external-em-qualification.json`, and `external-em-SHA256SUMS`. Verify the
+downloaded files with `sha256sum -c external-em-SHA256SUMS`. The producer builds the
 driver, readable-EM encoder, optimizer, target backends and two runners. Its
 virtual filesystem exports the native descriptors, C startup and target
 runtime libraries for the six destinations above. The C compiler and headers
