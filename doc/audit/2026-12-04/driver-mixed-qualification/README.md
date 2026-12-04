@@ -19,3 +19,14 @@ Decompress the two JSON reports with `gzip -dc` to inspect the commands, raw
 observations and DOS provisioning. Reproduce the gates with
 `scripts/test-driver-optimization.py` and `tests/external-em/check.py` and the
 SDK and emulator arguments documented in [the external-EM guide](../../../EXTERNAL-EM.md).
+
+The public Node compiler/runner suite also passed 42/42 checks, including
+omission, explicit zero and level one compared with the fresh native SDK.
+For this modular test the Wasm driver and full interpreter were rebuilt
+from the combined sources, and the JavaScript adapters came from that tree.
+The other compilation stages and runtime libraries came from retained package
+`ef95f1f1`. `wasm-composition.json` records each override, and
+`wasm-external-em.json` records the observations. The first local Node process
+ended with status 137 during execution. Repeating the same suite with a smaller
+Node heap completed all 42 checks. Full clean-package qualification runs
+separately on the combined PR.
