@@ -150,6 +150,8 @@ static int idata_name(const char* s)
 /* Whether the data label of p lives in idata. */
 static int is_idata(struct e_instr* p)
 {
+	if (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4))
+		return 1; /* a byte local of a static variant (ovl.h) */
 	if (p->em_argtype == nof_ptyp)
 		return p->em_dlb >= 0 && p->em_dlb < niddlb && iddlb[p->em_dlb];
 	if (p->em_argtype == sof_ptyp)
@@ -164,7 +166,9 @@ static const char* idata_addr(struct e_instr* p, int i)
 	static int j;
 	long off = (long)(p->em_off & 0xffff) + i;
 	j = (j + 1) & 3;
-	if (p->em_argtype == nof_ptyp)
+	if (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4))
+		snprintf(buf[j], sizeof(buf[j]), "0x%03lx", 0x700 + off); /* OVL_FAKE (ovl.h) */
+	else if (p->em_argtype == nof_ptyp)
 		snprintf(buf[j], sizeof(buf[j]), ".D%ld+%ld", (long)p->em_dlb, off);
 	else
 		snprintf(buf[j], sizeof(buf[j]), "%s%s+%ld", dpfx(p->em_dnam), p->em_dnam, off);
@@ -1227,6 +1231,13 @@ static void pseudo(struct e_instr* p)
 				int i;
 				hasnloc = 1;
 				emitf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
+				if (leafa >= 3 && !regarg)
+				{
+					/* three bytes or more: the runtime's loop */
+					emitf("\tmov r0,#0x%02x\n\tmov r2,#%d\n\tlcall .sfargi\n",
+					    LEAF + (int)leafn, (int)leafa);
+					break;
+				}
 				if (leafa && !regarg)
 					emitf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
 				if (regarg)
@@ -1277,6 +1288,51 @@ static char* dup_bytes(const char* s, size_t n)
 	memcpy(d, s, n);
 	d[n] = 0;
 	return d;
+}
+
+/*
+ * Data labels the file accesses as volatile: cemcom.ansi puts a nop
+ * after each volatile access (before folding, which leaves nops of its
+ * own). The peephole keeps every access to them (ra.h, ram_plain).
+ */
+static char** vol_labels;
+static size_t nvol;
+
+static void note_volatile(void)
+{
+	size_t i, j;
+	for (i = 0; i < nbody; i++)
+	{
+		if (body[i].em_type != EM_MNEM || body[i].em_opcode != op_nop)
+			continue;
+		for (j = i; j-- > 0 && i - j <= 4;)
+		{
+			struct e_instr* q = &body[j];
+			char buf[160];
+			if (q->em_type != EM_MNEM || q->em_opcode == op_nop)
+				break;
+			if (q->em_argtype == nof_ptyp)
+				snprintf(buf, sizeof buf, ".D%ld", (long)q->em_dlb);
+			else if (q->em_argtype == sof_ptyp)
+				snprintf(buf, sizeof buf, "%s%s", dpfx(q->em_dnam), q->em_dnam);
+			else
+				continue;
+			vol_labels = realloc(vol_labels, (nvol + 1) * sizeof *vol_labels);
+			if (!vol_labels)
+				fatal("out of memory", NULL);
+			vol_labels[nvol++] = dup_bytes(buf, strlen(buf));
+		}
+	}
+}
+
+/* Operand a (label+offset) names a volatile data label. */
+static int volatile_label(const char* a)
+{
+	size_t i, len = strcspn(a, "+");
+	for (i = 0; i < nvol; i++)
+		if (strlen(vol_labels[i]) == len && !strncmp(vol_labels[i], a, len))
+			return 1;
+	return 0;
 }
 
 static void keep(struct e_instr* p)
@@ -1375,6 +1431,8 @@ struct proc {
 };
 static struct proc* procs;
 static size_t nprocs;
+static int cms4_sites; /* ldc; cms 4; zeq/zne in the file (analyse) */
+#define CMS4_INLINE 5 /* ra.h inlines them up to this many */
 
 static struct proc* find_proc(const char* name)
 {
@@ -1772,6 +1830,42 @@ static void idata_scan(void)
 	free(lut);
 }
 
+/* Whether data label d is one 4-byte floating rom: its bits in *u. */
+static int float_rom(long d, uint32_t* u)
+{
+	size_t i;
+	for (i = 0; i + 2 < nbody; i++)
+		if (body[i].em_type == EM_DEFDLB && body[i].em_dlb == d)
+		{
+			struct e_instr* r = &body[i + 1];
+			float f;
+			if (r->em_type != EM_PSEU || r->em_opcode != ps_rom || r->em_argtype != fco_ptyp
+			    || r->em_size != 4 || body[i + 2].em_type == EM_PSEU
+			    && (body[i + 2].em_opcode == ps_rom || body[i + 2].em_opcode == ps_con))
+				return 0;
+			f = strtof(r->em_string, NULL);
+			memcpy(u, &f, 4);
+			return 1;
+		}
+	return 0;
+}
+
+/* Whether b addresses n bytes after a (lae or lal, in xdata). */
+static int same_place(struct e_instr* a, struct e_instr* b, arith n)
+{
+	if (a->em_opcode != b->em_opcode || a->em_argtype != b->em_argtype)
+		return 0;
+	if (a->em_opcode == op_lal)
+		return a->em_argtype == cst_ptyp && b->em_cst == a->em_cst + n;
+	if (a->em_opcode != op_lae || ((a->em_off | b->em_off) & IDBYTE))
+		return 0;
+	if (a->em_argtype == nof_ptyp)
+		return a->em_dlb == b->em_dlb && b->em_off == a->em_off + n;
+	if (a->em_argtype == sof_ptyp)
+		return !strcmp(a->em_dnam, b->em_dnam) && b->em_off == a->em_off + n;
+	return 0;
+}
+
 static void analyse(void)
 {
 	size_t i, j;
@@ -1841,6 +1935,76 @@ static void analyse(void)
 				banned[nbanned++] = p->em_pnam;
 			}
 		}
+	}
+	/* "lae S; lal D; blm n; lae S+n; loi 1; lal D+n; sti 1" (an array
+	 * of odd size initialised from a string): one blm n+1 */
+	for (i = 0; i + 6 < nbody; i++)
+	{
+		struct e_instr* q = &body[i];
+		int k;
+		for (k = 0; k < 7 && q[k].em_type == EM_MNEM; k++)
+			;
+		if (k < 7 || q[0].em_opcode != op_lae || q[2].em_opcode != op_blm
+		    || q[2].em_argtype != cst_ptyp || q[3].em_opcode != op_lae
+		    || q[4].em_opcode != op_loi || q[4].em_argtype != cst_ptyp || q[4].em_cst != 1
+		    || q[6].em_opcode != op_sti || q[6].em_argtype != cst_ptyp || q[6].em_cst != 1
+		    || q[1].em_opcode != q[5].em_opcode
+		    || !same_place(&q[0], &q[3], q[2].em_cst) || !same_place(&q[1], &q[5], q[2].em_cst))
+			continue;
+		q[2].em_cst++;
+		for (k = 3; k < 7; k++)
+			q[k].em_opcode = op_nop, q[k].em_argtype = 0;
+	}
+	/* long compares against a nonzero constant before a branch: ra.h
+	 * inlines them while they cost less than linking .cms4 */
+	for (i = 1; i + 1 < nbody; i++)
+		if (body[i].em_type == EM_MNEM && body[i].em_opcode == op_cms
+		    && body[i].em_argtype == cst_ptyp && body[i].em_cst == 4
+		    && body[i - 1].em_type == EM_MNEM && body[i - 1].em_opcode == op_ldc
+		    && body[i - 1].em_argtype == cst_ptyp && body[i - 1].em_cst != 0
+		    && body[i + 1].em_type == EM_MNEM
+		    && (body[i + 1].em_opcode == op_zeq || body[i + 1].em_opcode == op_zne))
+			cms4_sites++;
+	/* "lde F; cmf 4; zeq/zne" against a float constant F (a lone rom):
+	 * equal is the same bits, unless F is 0 (then +0 and -0 both are:
+	 * ldc 0 for ra.h's cmf, always) or a NaN or infinite (left alone).
+	 * The nonzero ones only if then no cmf is left in the file and ra.h
+	 * inlines every compare (else .cmf4 is linked anyway). */
+	{
+		int pass, fsites = 0, other = 0;
+		for (pass = 0; pass < 2; pass++)
+			for (i = 0; i < nbody; i++)
+			{
+				struct e_instr* q = &body[i];
+				uint32_t u;
+				if (q[0].em_type != EM_MNEM || q[0].em_opcode != op_cmf)
+					continue;
+				if (i == 0 || i + 1 >= nbody || q[-1].em_type != EM_MNEM
+				    || q[-1].em_opcode != op_lde || q[-1].em_argtype != nof_ptyp
+				    || q[-1].em_off != 0 || q[0].em_argtype != cst_ptyp || q[0].em_cst != 4
+				    || q[1].em_type != EM_MNEM
+				    || (q[1].em_opcode != op_zeq && q[1].em_opcode != op_zne)
+				    || !float_rom(q[-1].em_dlb, &u) || (u & 0x7f800000UL) == 0x7f800000UL)
+				{
+					other += pass == 0;
+					continue;
+				}
+				if (pass == 0)
+				{
+					if (u & 0x7fffffffUL)
+						fsites++;
+					continue;
+				}
+				if ((u & 0x7fffffffUL) && (other || cms4_sites + fsites > CMS4_INLINE))
+					continue;
+				q[-1].em_opcode = op_ldc;
+				q[-1].em_argtype = cst_ptyp;
+				q[-1].em_cst = (u & 0x7fffffffUL) ? (arith)(int32_t)u : 0;
+				if (u & 0x7fffffffUL)
+					q[0].em_opcode = op_cms;
+			}
+		if (!other && cms4_sites + fsites <= CMS4_INLINE)
+			cms4_sites += fsites;
 	}
 	for (i = 0; i < nprocs; i++)
 	{
@@ -2010,7 +2174,7 @@ static void emit_all(void)
 #define WC 0 /* outside the variants */
 #define WS 1
 #define WF 2
-#define RUN 16 /* longest run outlined */
+#define RUN 18 /* longest run outlined */
 
 struct asmtext {
 	char** ln;    /* the lines, without the line labels */
@@ -2018,6 +2182,7 @@ struct asmtext {
 	int* rep;     /* 0: keep ln[i]; -1: drop it; n > 0: lcall .Tn here */
 	int* runend;  /* with rep[i] > 0: the last line replaced */
 	char* world;  /* ln[i] is in a static variant (WS), a frame one (WF), or neither */
+	char* loop;   /* ln[i] lies between a label and a jump back to it */
 	size_t n;
 	/* .Tn: ln[from..to], then jump (or RET); or with in > 0, a label
 	 * in .T<in> before its line from */
@@ -2263,7 +2428,7 @@ static void outline(struct asmtext* x)
 	{
 		if (!strncmp(ln[i], ".sect ", 6))
 			text_sect = !strcmp(ln[i], ".sect .text");
-		by[i] = text_sect && !x->rep[i] ? run_bytes(ln[i]) : 0;
+		by[i] = text_sect && !x->rep[i] && !x->loop[i] ? run_bytes(ln[i]) : 0;
 	}
 	/* the longest windows first; alike windows are one key */
 	for (w = RUN; w >= 2; w--)
@@ -2362,6 +2527,47 @@ static void outline(struct asmtext* x)
 	free(bytes);
 }
 
+/*
+ * Short loops: the lines from a label to a jump back to it, at most
+ * LOOPLINES lines. Outlining leaves them alone: a call and a return in
+ * a tight loop cost every pass four cycles for the bytes saved once
+ * (longer loops keep their thunks: there the bytes win).
+ */
+#define LOOPLINES 30
+static void mark_loops(struct asmtext* x)
+{
+	size_t j, i, k, len;
+	for (j = 0; j < x->n; j++)
+	{
+		const char* l = x->ln[j];
+		const char* tg;
+		if (l[0] != '\t' || !(l[1] == 'j' || !strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5)
+		    || !strncmp(l, "\tcjne", 5) || !strncmp(l, "\tdjnz", 5)) || !strncmp(l, "\tjmp", 4))
+			continue;
+		tg = strrchr(l, ',');
+		tg = tg ? tg + 1 : strchr(l + 1, ' ');
+		if (!tg)
+			continue;
+		while (*tg == ' ')
+			tg++;
+		len = strlen(tg);
+		for (i = j; i-- > 0;)
+		{
+			const char* m = x->ln[i];
+			if (m[0] == '_' || !strncmp(m, ".sect", 5))
+				break; /* not in this procedure: no loop */
+			if (!strncmp(m, tg, len) && m[len] == ':')
+			{
+				if (j - i > LOOPLINES)
+					break;
+				for (k = i; k <= j; k++)
+					x->loop[k] = 1;
+				break;
+			}
+		}
+	}
+}
+
 static void emit_thunked(char* text)
 {
 	struct asmtext x;
@@ -2378,7 +2584,8 @@ static void emit_thunked(char* text)
 	x.rep = calloc(cap, sizeof *x.rep);
 	x.runend = calloc(cap, sizeof *x.runend);
 	x.world = calloc(cap, 1);
-	if (!x.ln || !x.lab || !x.rep || !x.runend || !x.world)
+	x.loop = calloc(cap, 1);
+	if (!x.ln || !x.lab || !x.rep || !x.runend || !x.world || !x.loop)
 		fatal("out of memory", NULL);
 	/* the lines; line labels go with the line after them */
 	for (s = text; *s;)
@@ -2410,6 +2617,7 @@ static void emit_thunked(char* text)
 			x.world[i] = (char)w;
 		}
 	}
+	mark_loops(&x);
 	if (!peep || atoi(peep))
 	{
 		call_thunks(&x);
@@ -2447,9 +2655,17 @@ static void emit_thunked(char* text)
 			for (a = 0; a < x.nt; a++)
 				if (x.t[a].in == k + 1 && x.t[a].from == j)
 					emitf(".T%d:\n", a + 1);
+			if (j == x.t[k].to && !x.t[k].jump && !strncmp(x.ln[j], "\tlcall .", 8))
+			{
+				/* a runtime routine last: it returns for the thunk */
+				emitf("\tljmp %s\n", x.ln[j] + 7);
+				break;
+			}
 			emitf("%s\n", x.ln[j]);
 		}
-		if (x.t[k].jump)
+		if (j <= x.t[k].to)
+			;
+		else if (x.t[k].jump)
 			emitf("\tljmp %s\n", x.t[k].jump);
 		else
 			emitf("\tret\n");
@@ -2459,6 +2675,7 @@ static void emit_thunked(char* text)
 	free(x.rep);
 	free(x.runend);
 	free(x.world);
+	free(x.loop);
 	free(x.t);
 }
 
@@ -2497,6 +2714,7 @@ int main(int argc, char** argv)
 			fatal("", EM_error);
 		keep(p);
 	}
+	note_volatile();
 	fold_all();
 	if (codewin)
 		rom_scan();

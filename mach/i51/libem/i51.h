@@ -54,3 +54,12 @@ EHEAP = 17
 EILLINS = 18
 ECASE = 20
 EBADMON = 25
+
+! The STC12 and STC15 have a second data pointer, AUXR1.DPS selects it:
+! the copies (.xcopy, .bcopy, .sfarg) keep the source in one and the
+! destination in the other, and .isave/.irestore keep the one an
+! interrupt handler does not see on entry.
+#if defined(__stc12) || defined(__stc15)
+#define DUALDPTR
+AUXR1 = 0xa2
+#endif

@@ -168,6 +168,20 @@
 	djnz r2,1b
 	ret
 .sfarg:
+#ifdef DUALDPTR
+	xrl AUXR1,#1		! the source in the other data pointer
+	mov DPL,.spl
+	mov DPH,.sph
+2:
+	movx a,@dptr
+	inc dptr
+	xrl AUXR1,#1
+	movx @dptr,a
+	inc dptr
+	xrl AUXR1,#1
+	djnz r2,2b
+	xrl AUXR1,#1
+#else
 	mov r4,DPL
 	mov r5,DPH
 	mov DPL,.spl
@@ -186,6 +200,7 @@
 	mov DPL,r6
 	mov DPH,r7
 	djnz r2,1b
+#endif
 	ret
 
 ! lde and sde of a variable in idata (mach/i51/be): R0 = its address.

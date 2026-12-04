@@ -150,11 +150,13 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 
   - The static variant has no frame. The word variables the front end
     marks as register candidates live in an idata block .Oi_<name> (MOV
-    direct, like the variable pool below), the other locals in an xdata
-    block .Ox_<name> (an array element is "MOV DPTR,#.Ox_<name>+k").
-    The entry copies the arguments there from the EM stack (.sfargi
-    into idata when all are words used as such, else .sfarg) -- unless
-    the procedure takes an argument's address (varargs): then they stay
+    direct, like the variable pool below), and after them, while the
+    block has room, the byte locals whose every access is one byte (no
+    address taken); the other locals in an xdata block .Ox_<name> (an
+    array element is "MOV DPTR,#.Ox_<name>+k"). The entry copies the
+    arguments there from the EM stack (.sfargi into idata when all are
+    words or bytes of words used as such, else .sfarg) -- unless the
+    procedure takes an argument's address (varargs): then they stay
     where the caller pushed them, reached through the entry SP, which an
     idata variable of the variant keeps. It saves no pool slots and
     returns with RET. Not a candidate (frame variant only): a procedure
@@ -320,7 +322,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     headers define names over it, e.g.
         #define P1 (*(volatile unsigned char*)0xFF90)
     Non-constant addresses in the window trap (EMEMFLT): SFRs are not
-    indirectly addressable on the 8051.
+    indirectly addressable on the 8051. be calls .dpwin before such an
+    access (it tests DPH and traps through .dptrwin).
   - Bits: each bit is a NAME_SFR / NAME_BIT pair in the header, used
     with SETB(name), CLRB(name) and GETB(name). The SFR macro SFR_AT(a)
     is the xdata address 0xFF00 + a. The peephole pass turns a
@@ -333,7 +336,10 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     datasheets; PCA at 0x003B) jumps to fixed-name C functions
     (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves
     PSW, A, B, DPTR, R0..R7 and the runtime state of section 4 that the
-    handler can change (.isave/.irestore, including the leaf locals),
+    handler can change (.isave/.irestore, including the leaf locals; on
+    the STC12 and STC15 also the other data pointer, AUXR1.DPS: the
+    runtime's block copies keep their source in one and destination in
+    the other),
     moves .sp to the interrupt EM stack (section 4), and calls the
     handler with the ordinary convention. The vector jumps to .vec_<name>, which
     mach/i51/be emits in front of each handler it compiles; libem's

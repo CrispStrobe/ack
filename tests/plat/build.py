@@ -41,6 +41,7 @@ allsets = {
         "tests/plat/core/intadd,e,.c",
         "tests/plat/core/intcmp,e,.c",
         "tests/plat/core/intdiv,e,.c",
+        "tests/plat/core/intdivmin,e,.c",
         "tests/plat/core/intrem,e,.c",
         "tests/plat/core/intshift,e,.c",
         "tests/plat/core/intsub,e,.c",
