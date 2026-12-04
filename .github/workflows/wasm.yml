@@ -3,8 +3,8 @@ name: Wasm hosted compiler
 on:
   workflow_dispatch:
   push:
-    branches-ignore:
-      - 'evidence/**'
+    # main only: PR branches run this on demand (ci:full or the area label, docs/CI-ON-DEMAND.md).
+    branches: [main]
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
@@ -85,6 +85,7 @@ on:
       - 'build.py'
       - 'Makefile'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
@@ -169,7 +170,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: wasm-${{ github.head_ref || github.ref }}
+  group: wasm-${{ github.head_ref || github.ref }}-${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') && format('label-{0}', github.event.label.name) || 'code' }}
   cancel-in-progress: true
 
 env:
@@ -177,7 +178,7 @@ env:
 
 jobs:
   multi-language-cpm:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:wasm')) }}
     runs-on: ubuntu-24.04
     # Includes the complete three-engine target matrix and all legacy gates.
     timeout-minutes: 180
