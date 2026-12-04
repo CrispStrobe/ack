@@ -217,7 +217,8 @@ void vieuwargs(int argc, char** argv)
 				break;
 			case 'O':
 				Optlevel = atoi(&argp[2]);
-				if (!Optlevel)
+				/* Bare -O and named optimizers default to level 1. */
+				if (!Optlevel && argp[2] != '0')
 					Optlevel = 1;
 				Optlist = &argp[2];
 				eaten = 1;

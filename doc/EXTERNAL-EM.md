@@ -96,18 +96,31 @@ parameters (as Cowgol does) — as long as calls *into* the runtime follow the
 C convention above. Names without `$`/`.` prefixes must not collide with
 libc symbols; declare module-private data with `ina`.
 
-`scripts/external-em.py` enforces the contract:
+The native wrapper links one or more EM modules with optional ANSI C sources
+in the order supplied. From the repository root, these commands build the
+same example for the EM44 interpreter and for DOS:
 
 ```sh
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
+    --model em44 --runtime c -o mixed.out \
+    tests/external-em/mixed44.e tests/external-em/mixed_c.c
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em22 --runtime c [--target cpm|pc86|msdos86] [-O] -o prog.out prog.e
+    --model em22 --runtime c --target msdos86 -O -o mixed.com \
+    tests/external-em/mixed22.e tests/external-em/mixed_c.c
 ```
 
-It refuses an unknown model, a missing or unknown runtime, an unqualified
-target, a non-EM input and a header that does not match the model, then
-validates the selected destination's load image or executable format.
+A single `.e`, `.k` or `.m` still works. Every readable `.e` must declare the
+selected model. To include a C translation unit, pass its `.c` path as another
+argument. Give each input a distinct basename before the extension, even when
+the inputs live in different directories, and avoid leading hyphens in these
+names. ACK derives intermediate filenames from them.
+
+Relative driver, SDK and temporary-directory paths start at the invoking
+directory. ACK uses the first nonempty setting among `TMPDIR`, `TMP`, `temp`
+and `TEMP` for temporary files. The wrapper
+builds in a private temporary directory beside the requested output and
+publishes the result after the link and applicable format checks succeed.
+A failed build preserves any previous output.
 
 ## Qualification
 
@@ -124,6 +137,13 @@ has one (the DOS termination word `2a 00` on `msdos86`), deterministic `.k`
 encoding and execution of the encoded module for both models, and the
 negative controls above, including an EM44 module refused by `em22`. CI runs
 it in the Linux job of `ccpp.yml`.
+
+The mixed fixture calls C from EM to print `mixed from C`, then calls back
+into EM to compute the result 42. The native CLI gate builds it in both input
+orders on all six destinations, with and without `-O`. Each image must match
+the bytes of a direct ACK link in the same order and produce the expected
+console output. The EM interpreter, Linux and DOS also report the program's
+exit status.
 
 The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
 plus `pc86` and `msdos86` (the default `PLATS = all` has them), the CP/M and
@@ -143,9 +163,11 @@ python3 tests/external-em/check.py --staging .obj/staging \
 The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
 model. EM22 can target `em22`, `cpm`, `pc86`, or `msdos86`. EM44 can target
 `em44` or `linux386`. A package advertises its available targets per model.
-It refuses the same inputs as `scripts/external-em.py` before any worker
-starts, plus `.k` input without the compact-EM magic and preprocessor
-defines. Readable input runs through the packaged `em_encode` stage. The
+The Wasm API accepts readable `.e` and compact `.k` entrypoints with optional
+C modules. It validates readable headers, compact magic, model, runtime and
+target before starting a worker and rejects preprocessor defines on EM
+requests. The native wrapper additionally accepts optimized `.m` modules.
+Readable input runs through the packaged `em_encode` stage. The
 public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
 full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
