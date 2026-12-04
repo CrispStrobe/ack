@@ -73,7 +73,7 @@ and adoption receipts. Each PR names the responsible maintainer/reviewer.
 | Bounded execution and shared debugging — ACK and consumer adapters (SC02/SC06, EM01/EM05) | Versioned runtime/session and source maps | Count EM execution work with an instruction budget, including a defined policy for host operations; retain deadlines/cancel for blocking work. Native and Wasm adapters support the first unoptimized source-level breakpoint/step/frame/value scenarios, stale-map refusal and clean restart. Trace output alone is not a debugger. |
 | Durable SDK, runner and named application releases — each supplier/consumer (SC04/SC05/SC07/SC08) | Above product's actual host/profile gates, not all future W64 work | Source-bound immutable assets, complete dependency/notices inventory, package verification, relocation, fresh-machine launch, signed/attested release verification and downstream receipts. CI retention downloads remain evidence rather than the permanent distribution interface. |
 
-The first standalone runner increment targets people who already have a linked
+The [first standalone runner increment](FULL-EM-RUNNER.md) targets people who already have a linked
 EM22 or EM44 image. Deliver a Linux x86-64 archive derived from a verified
 native SDK and a portable Wasm archive derived from the hosted package. Carry
 the exact parent identity, runner entry point, versioned contract and notices
