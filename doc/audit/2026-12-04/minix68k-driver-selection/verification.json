@@ -1,0 +1,266 @@
+{
+  "observedAt": "2026-12-04 15:41:00 UTC",
+  "repo": "CrispStrobe/ack",
+  "pullRequest": 168,
+  "candidate": "52a30d27886396be39b7cadf12fde22974cfb444",
+  "tree": "8a50c2a1eab2e30d44c096cbd0799a724c42c034",
+  "main": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+  "githubTestMerge": {
+    "commit": "6cdb8f4e53d4fd5907ca9d8c1c4649a3e9c136dc",
+    "parents": [
+      "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+      "52a30d27886396be39b7cadf12fde22974cfb444"
+    ],
+    "tree": "8a50c2a1eab2e30d44c096cbd0799a724c42c034"
+  },
+  "foldedPilot": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+  "originalBatch": {
+    "commit": "57a573dabc03b85299c948128d8b2ce646dd5e14",
+    "tree": "f38f910d6ec3e600daf17a5a885fb56983c2b495"
+  },
+  "pilotPaths": 82,
+  "keptVerbatim": 73,
+  "reconciledPaths": [
+    ".github/workflows/ccpp.yml",
+    "PLAN.md",
+    "README.md",
+    "doc/README.md",
+    "doc/WASM-DOS386-MATRIX-PLAN.md",
+    "doc/WASM-MINIX68K-PILOT-2026-12-03.md",
+    "doc/WASM-REMAINING-EXECUTION-PLAN.md",
+    "doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py",
+    "scripts/test-minix68k-pilot.py"
+  ],
+  "candidateInputs": {
+    "util/ack/main.c": "20a3fa3bd6b8f34b33a395ea7d73a03f9700aeb2",
+    "util/ack/scan.c": "97f0fad3c23cd9ee4c8b5f81ee757fa370466b84",
+    "lib/descr/fe": "e22022a8976836125f9560aad7ad655b3fae8a44",
+    "plat/minix68k/descr": "aa5d21ad10e5ed02321465e9acd6ac012bfa6fb3",
+    "scripts/test-minix68k-pilot.py": "ebce93f7b98ed3082d09f878b957736822c62905",
+    "doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py": "35c9af1975f66822ea08c894129a49ddb5da7d92"
+  },
+  "historicalEvidence": {
+    "runner": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+    "compiler": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "verifiedOriginalHarnessBlob": "ff869728de42ec2872cc0a115c75b99c79465985",
+    "canonicalGuestObservations": [
+      {
+        "id": "hello-O0-run",
+        "artifact": {
+          "bytes": 3776,
+          "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+        },
+        "guestExit": 0,
+        "error": null,
+        "instructions": 1681,
+        "stdout": {
+          "bytes": 15,
+          "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "loadBase": 65536
+      },
+      {
+        "id": "hello-O1-run",
+        "artifact": {
+          "bytes": 3776,
+          "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+        },
+        "guestExit": 0,
+        "error": null,
+        "instructions": 1681,
+        "stdout": {
+          "bytes": 15,
+          "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "loadBase": 65536
+      },
+      {
+        "id": "integers-O0-run",
+        "artifact": {
+          "bytes": 16711,
+          "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+        },
+        "guestExit": 0,
+        "error": null,
+        "instructions": 5833,
+        "stdout": {
+          "bytes": 33,
+          "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "loadBase": 65536
+      },
+      {
+        "id": "integers-O1-run",
+        "artifact": {
+          "bytes": 16711,
+          "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+        },
+        "guestExit": 0,
+        "error": null,
+        "instructions": 5833,
+        "stdout": {
+          "bytes": 33,
+          "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "loadBase": 65536
+      }
+    ]
+  },
+  "descriptorAnalysis": {
+    "scope": "Static route selection from the C driver flag parser, stage descriptors and util/ack/scan.c ranking. These paths are predictions, not native executions.",
+    "observations": [
+      {
+        "ref": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+        "cases": [
+          {
+            "flag": "-O0",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".e",
+            "candidatePaths": 4,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "decode"
+            ]
+          },
+          {
+            "flag": "-O0",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".cv",
+            "candidatePaths": 2,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "be",
+              "as",
+              "led",
+              "cv"
+            ]
+          },
+          {
+            "flag": "-O1",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".e",
+            "candidatePaths": 4,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "decode"
+            ]
+          },
+          {
+            "flag": "-O1",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".cv",
+            "candidatePaths": 2,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "be",
+              "as",
+              "led",
+              "cv"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "52a30d27886396be39b7cadf12fde22974cfb444",
+        "cases": [
+          {
+            "flag": "-O0",
+            "effectiveDriverLevel": 0,
+            "outputSuffix": ".e",
+            "candidatePaths": 4,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "decode"
+            ]
+          },
+          {
+            "flag": "-O0",
+            "effectiveDriverLevel": 0,
+            "outputSuffix": ".cv",
+            "candidatePaths": 2,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "be",
+              "as",
+              "led",
+              "cv"
+            ]
+          },
+          {
+            "flag": "-O1",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".e",
+            "candidatePaths": 4,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "decode"
+            ]
+          },
+          {
+            "flag": "-O1",
+            "effectiveDriverLevel": 1,
+            "outputSuffix": ".cv",
+            "candidatePaths": 2,
+            "predictedStages": [
+              "cpp",
+              "cem",
+              "opt",
+              "be",
+              "as",
+              "led",
+              "cv"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "traceControls": {
+    "producer": "ebce93f7b98ed3082d09f878b957736822c62905",
+    "auditor": "35c9af1975f66822ea08c894129a49ddb5da7d92",
+    "result": "36 trace scenarios passed",
+    "accepted": 8,
+    "rejected": 28,
+    "pythonEngine": {
+      "repository": "skulpt/skulpt-dist",
+      "commit": "1473759236009587a04bd9875c7afd812d9f02d2"
+    },
+    "scope": "Executed the two candidate Python trace predicates with in-memory file and command doubles. No compiler, guest, staging archive or Git object was executed by these controls."
+  },
+  "hostedChecks": {
+    "linux": 47366116562,
+    "desktop": 47366127752,
+    "wasm": 47366127827,
+    "numerical": 47366127796,
+    "consumer": 47366127792
+  }
+}
