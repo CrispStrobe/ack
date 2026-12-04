@@ -4476,6 +4476,82 @@ static int fold_byte_rmw(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* RAM that keeps what is stored in it: a plain idata variable, or a
+ * direct address below 0x80 (no SFR) that is not a register of bank 0. */
+static int ram_keeps(const char* x)
+{
+	if (x[0] == '0' && x[1] == 'x')
+	{
+		long v = strtol(x, NULL, 16);
+		return v >= 8 && v < 0x80 && !strpbrk(x, "!@");
+	}
+	return ram_plain(x);
+}
+
+/* "mov rN,X" where an earlier "mov X,rN" (or "mov rN,X") in straight
+ * code left rN and X alike, nothing between naming either: the second
+ * goes. */
+static int fold_same_again(char** ln, size_t i)
+{
+	char d[64], src[64], w1[96], w2[96], rr[8];
+	size_t j;
+	int k = 0;
+	if (sscanf(ln[i], "\tmov %63[^,],%63s", d, src) != 2 || strlen(ln[i]) != 6 + strlen(d) + strlen(src))
+		return 0;
+	if (d[0] == 'r' && d[1] >= '0' && d[1] <= '7' && !d[2] && ram_keeps(src))
+		snprintf(rr, sizeof rr, "%s", d), snprintf(w1, sizeof w1, "%s", src);
+	else if (src[0] == 'r' && src[1] >= '0' && src[1] <= '7' && !src[2] && ram_keeps(d))
+		snprintf(rr, sizeof rr, "%s", src), snprintf(w1, sizeof w1, "%s", d);
+	else
+		return 0;
+	/* rr and the RAM operand w1: the same pair before? */
+	for (j = i; j-- > 0 && k < 10;)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		k++;
+		snprintf(w2, sizeof w2, "\tmov %s,%s", rr, w1);
+		if (!strcmp(l, w2))
+			break;
+		snprintf(w2, sizeof w2, "\tmov %s,%s", w1, rr);
+		if (!strcmp(l, w2))
+			break;
+		if (l[0] != '\t' || stops_scan(l) || strchr(l, '@') || names_operand(l, rr)
+		    || names_operand(l, w1) || strstr(l, "psw") || strstr(l, "0xd0"))
+			return 0;
+	}
+	if (j == (size_t)-1 || k >= 10)
+		return 0;
+	ln[i][0] = 0;
+	return 1;
+}
+
+/* "mov a,#K; add a,#L" (the carry dead after) or orl/anl/xrl a,#L:
+ * "mov a,#K op L". */
+static int fold_acc_const(char** ln, size_t i, size_t n)
+{
+	size_t at[2];
+	int k, l;
+	char op[8];
+	if (sscanf(ln[i], "\tmov a,#%i", &k) != 1 || strchr(ln[i], '!') || !next_lines(ln, i, n, at, 2)
+	    || sscanf(ln[at[1]], "\t%7s a,#%i", op, &l) != 2 || strchr(ln[at[1]], '!'))
+		return 0;
+	if (!strcmp(op, "add") && acc_dead_after(ln, at[1], n, 'c'))
+		k += l;
+	else if (!strcmp(op, "orl"))
+		k |= l;
+	else if (!strcmp(op, "anl"))
+		k &= l;
+	else if (!strcmp(op, "xrl"))
+		k ^= l;
+	else
+		return 0;
+	ln[i] = idf_text("\tmov a,#%d", k & 0xff);
+	ln[at[1]][0] = 0;
+	return 1;
+}
+
 /* "mov rN,S; mov a,rN" with rN dead after: "mov a,S" (a byte less). */
 static int fold_reg_to_a(char** ln, size_t i, size_t n)
 {
@@ -4485,13 +4561,13 @@ static int fold_reg_to_a(char** ln, size_t i, size_t n)
 	if (sscanf(ln[i], "\tmov r%d,%63s", &r, src) != 2 || r < 0 || r > 5 || strchr(ln[i], '!')
 	    || src[0] == 'a' || src[0] == '@' || src[0] == 'r' || strlen(ln[i]) != 8 + strlen(src))
 		return 0;
-	for (j = i + 1; j < n && !ln[j][0]; j++)
+	for (j = i + 1; j < n && (!ln[j][0] || !strcmp(ln[j], "\tclr c") || !strcmp(ln[j], "\tsetb c")); j++)
 		;
 	if (j >= n || sscanf(ln[j], "\tmov a,r%d", &r2) != 1 || r2 != r || strlen(ln[j]) != 9
 	    || !reg_dead_at(ln, n, j + 1, r, &budget, 0))
 		return 0;
-	ln[i] = idf_text("\tmov a,%s", src);
-	ln[j][0] = 0;
+	ln[j] = idf_text("\tmov a,%s", src);
+	ln[i][0] = 0;
 	return 1;
 }
 
@@ -4756,7 +4832,8 @@ static void peephole(char* text)
 			}
 			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
 			    || fold_inc16(ln, i, n) || fold_dec16(ln, i, n) || fold_ram(ln, i, n)
-			    || fold_byte_rmw(ln, i, n) || fold_reg_to_a(ln, i, n)
+			    || fold_byte_rmw(ln, i, n) || fold_reg_to_a(ln, i, n) || fold_same_again(ln, i)
+			    || fold_acc_const(ln, i, n)
 			    || fold_dead_store_ret(ln, i, n)
 			    || fold_reg_hop(ln, i, n))
 			{
