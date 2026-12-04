@@ -25,6 +25,7 @@
 .asp4        A C .sp SP
 .asp6        A C .sp SP
 .aspa        A C .sp SP
+.bcopy       A DPTR R1 R2 R3 SP
 .bin2        A DPTR R2 R3 R6 R7 .tf .sp SP
 .bin4        A DPTR R4 R5 R6 R7 .t4 .t5 .t6 .t7 .sp SP
 .bin4r       .t4 .t5 .t6 .t7 SP

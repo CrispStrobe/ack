@@ -928,11 +928,16 @@ with ACC
   gen joehoe {label,".mli"}
 */
 
+/* The 8086 raises a divide error when the quotient is -32768, even for
+ * -32768 / 1, which C defines; a divisor of 1 skips the idiv. */
 pat dvi $1==2
 with rmnoacc rmorconst
   uses reusing %2,DXREG,ACC=%2
-  gen cwd.
-      idiv %1			yields ax
+  gen cmp %1,{ANYCON,1}
+      je {label,1f}
+      cwd.
+      idiv %1
+      1:			yields ax
 
 pat dvi $1==4
 kills ALL
@@ -948,8 +953,12 @@ with ACC
 pat rmi $1==2
 with rmnoacc rmorconst
   uses reusing %2, ACC=%2, DXREG
-  gen cwd.
-      idiv %1			yields dx
+  gen xor dx,dx
+      cmp %1,{ANYCON,1}
+      je {label,1f}
+      cwd.
+      idiv %1
+      1:			yields dx
 
 pat rmi $1==4
 kills ALL

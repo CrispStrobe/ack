@@ -147,3 +147,27 @@ platforms and all four supported optimization settings. Fresh hosted native
 and Wasm qualification of the changed source, with actual checkout and
 artifact identities, remains necessary before integration. Earlier PR #148
 passes do not qualify the repaired backend or new fixture.
+
+
+### Hosted progress at the repair source
+
+At 21:59:44 CET on 3 December, Linux, numerical push, both consumer modes and
+Windows have passed for production source `b215e92`. Mac job `144567320432`
+is still queued, and full Wasm run `47194037314` is executing the four-host
+matrix without a failed step at that observation. Integration remains pending.
+
+The [retained Windows audit](audit/2026-12-03/i51-volatile-setjmp/hosted-b215/README.md)
+binds successful job `144567321088` to actual checkout
+`5a30f8e377aac62df5bcdbce6ca5ab4f60af6a1e`, parents `86472a911` and
+`b215e92`, tree `6061053d93bc2147804d7acb6f77fe0280b195cb`, identical to the
+repair source. All 9,643 tracked entries match Git: 9,635 regular-file hashes
+and eight symlink targets. The audit rehashes 562 retained source records and
+checks 90 source cells, 37 comparisons and 18 padding controls. The original
+raw dirty state is preserved: its sole untracked `ack-setup.exe` matches the
+packaged installer bytes and checksums. This does not establish installation
+or a native Windows full-interpreter port.
+
+The raw diagnostics ZIP, auditor, installer manifest and digest receipt are
+retained. Installer archive identity is recorded without retaining the large
+installer binary here. These gates qualify the separate repair source only;
+combined W64 `333e3903` and EM64 `bd8bdd8c` retain their own required checks.
