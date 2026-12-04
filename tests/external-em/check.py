@@ -150,6 +150,40 @@ class Unit(unittest.TestCase):
                     self.assertEqual(intermediate.read_bytes(), b"unrelated")
                     self.assertEqual(set(folder.iterdir()), {output, intermediate})
 
+    def test_intermediate_names_follow_the_output_filesystem(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            (folder / "src").mkdir()
+            (folder / "lib").mkdir()
+            output = folder / "program.img"
+            image = bytes(510) + b"\x55\xaa\x90"
+
+            def link(command, cwd, **kwargs):
+                self.assertEqual(list(Path(cwd).iterdir()), [])
+                self.assertEqual(command[-4:-2], [str(em), str(c)])
+                Path(command[-1]).write_bytes(image)
+                return subprocess.CompletedProcess(command, 0)
+
+            for first, second in [("Helper", "helper"), ("caf\u00e9", "cafe\u0301")]:
+                em = folder / "src" / (first + ".e")
+                c = folder / "lib" / (second + ".c")
+                em.write_bytes(FIXTURES["em22"][0].read_bytes())
+                c.touch()
+                probe = folder / (first + ".o")
+                probe.touch()
+                aliases = (folder / (second + ".o")).exists()
+                probe.unlink()
+                with self.subTest(first=first, second=second), mock.patch.object(
+                        external_em.subprocess, "run", side_effect=link) as invoke:
+                    if aliases:
+                        with self.assertRaisesRegex(external_em.ExternalEMError, "collide"):
+                            external_em.build(sys.executable, "em22", "c", "pc86", [em, c], output)
+                        invoke.assert_not_called()
+                    else:
+                        external_em.build(sys.executable, "em22", "c", "pc86", [em, c], output)
+                        self.assertEqual(output.read_bytes(), image)
+                        invoke.assert_called_once()
+
     def test_driver_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
             executable = Path(temporary) / "ack"

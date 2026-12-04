@@ -150,6 +150,15 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
     # ACK derives intermediates from basenames. Keep them private even when
     # two builds share inputs or publish into the same directory.
     with tempfile.TemporaryDirectory(prefix=".ack-em-", dir=output.parent) as work:
+        # Intermediate names must also be distinct under the output volume's
+        # case and Unicode rules, which may differ from the source volume's.
+        if len(stems) > 1:
+            with tempfile.TemporaryDirectory(dir=work) as probe:
+                for stem in stems:
+                    try:
+                        (Path(probe) / (stem + ".o")).touch(exist_ok=False)
+                    except FileExistsError:
+                        raise ExternalEMError("entrypoint basenames collide on the output filesystem") from None
         linked = Path(work) / "linked"
         result = subprocess.run([*command, "-o", str(linked)], cwd=work, env=env,
                                 capture_output=True, timeout=timeout)
