@@ -244,6 +244,9 @@ history. Current source and historical release observations are separated in
 
 ## Full interpreter and compact EMVM
 
+To deploy a linked EM22 or EM44 program with the full interpreter, see the
+[standalone Linux and Wasm runner guide](FULL-EM-RUNNER.md).
+
 These are different execution profiles and products. Their source is already
 present; the next work packages and qualifies the full core consistently
 across hosts rather than inventing another interpreter.

@@ -94,6 +94,11 @@ Active scoped plans are [Brickwright integration](doc/BRICKWRIGHT-PLAN.md),
 [remaining target execution](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 The [documentation index](doc/README.md) links the implementation records.
 
+The [standalone full EM runner](doc/FULL-EM-RUNNER.md) packages the checked
+interpreter for Linux x86-64 and Wasm. [PR #169](https://github.com/CrispStrobe/ack/pull/169)
+tracks its package and relocation gates alongside the separate [driver, i51
+and MINIX68K integration](https://github.com/CrispStrobe/ack/pull/168).
+
 ## Historical delivery notes — 29 November to 3 December 2026
 
 The notes in this section preserve the sequence and source boundaries of the

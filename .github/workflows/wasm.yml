@@ -8,6 +8,8 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/package-native-em-runner.py'
+      - 'scripts/package-release.py'
       - 'scripts/target_data_model.py'
       - 'scripts/generate-target-data-models.py'
       - 'doc/TARGET-DATA-MODELS.md'
@@ -93,6 +95,8 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/package-native-em-runner.py'
+      - 'scripts/package-release.py'
       - 'scripts/target_data_model.py'
       - 'scripts/generate-target-data-models.py'
       - 'doc/TARGET-DATA-MODELS.md'
@@ -245,6 +249,16 @@ jobs:
             --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu --output "$profile/qualification"
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Qualify standalone native and Wasm full EM runners on common linked images
+        run: |
+          out=".obj/wasm/standalone-em"
+          parent=".obj/wasm/ack-wasm.zip"
+          python3 scripts/package-wasm-em-runner.py --package "$parent" --output "$out/ack-em-runner-wasm.zip"
+          python3 tests/wasm/standalone-em-package.py --package "$parent"
+          python3 scripts/package-release.py --host linux-x86_64 --staging .obj/wasm/native/staging --output .obj/runner-sdk
+          python3 scripts/package-native-em-runner.py --sdk ".obj/runner-sdk/ack-${GITHUB_SHA}-linux-x86_64.tar.gz" --output "$out"
+          python3 tests/wasm/standalone_em_runner.py --parent "$parent" --archive "$out/ack-em-runner-wasm.zip" \
+            --native-archive "$out/ack-em-runner-${GITHUB_SHA}-linux-x86_64.tar.gz" --output "$out/results"
       - name: Verify source-bound declared data models in the extracted package
         run: |
           python3 scripts/verify-wasm-data-models.py --package .obj/wasm/extracted --output .obj/wasm/data-models.json
@@ -632,6 +646,7 @@ jobs:
             .obj/wasm/data-model-live.json
             .obj/wasm/em64-native/
             .obj/wasm/em64-hosts/
+            .obj/wasm/standalone-em/
             .obj/wasm/em64-unsigned-native/
             .obj/wasm/em64-unsigned-hosts/
             .obj/wasm/package/
