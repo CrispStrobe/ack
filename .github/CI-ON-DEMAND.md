@@ -9,7 +9,7 @@ Qualification runs on demand on a pull request, and always on `main`:
 
 | Label | Workflow |
 | --- | --- |
-| `ci:full` | everything below, plus macOS/Windows builds |
+| `ci:full` | everything below, plus macOS/Windows builds and the 32-/64-bit host matrix in `Full EM exact64 values` for matching paths |
 | `ci:compiler` | macOS/Windows compiler builds (`C/C++ CI`) |
 | `ci:cuf64` | `cuf64 runtime` |
 | `ci:wasm` | `Wasm hosted compiler` |
