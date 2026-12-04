@@ -2,6 +2,7 @@
 """Exercise native runner packaging refusals against variants of a real Linux SDK."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import hashlib
 import io
@@ -17,6 +18,15 @@ PACKAGER = Path(__file__).resolve().parents[2] / "scripts/package-native-em-runn
 ENTRY = "ack/lib/ack/em_int"
 NOTICE = "ack/share/doc/ack/Copyright"
 POINTER = "ack/share/doc/ack/SOURCE.txt"
+
+
+def pack(fixture, destination):
+    return subprocess.run([sys.executable, PACKAGER, "--sdk", fixture, "--output", destination],
+                          capture_output=True, text=True, timeout=30)
+
+
+def products(destination):
+    return {p.name: p.read_bytes() for p in destination.iterdir()} if destination.exists() else {}
 
 
 def main():
@@ -35,7 +45,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
 
-        def check(label, expected, *, remove=None, replace=None, extra=(), sidecar=None, corrupt=False):
+        def check(label, expected, *, remove=None, replace=None, extra=(), sidecar=None, corrupt=False, output=None):
             case = work / label
             case.mkdir()
             fixture = case / sdk.name
@@ -56,19 +66,47 @@ def main():
             if corrupt:
                 with fixture.open("ab") as stream:
                     stream.write(b"changed after checksum")
-            destination = case / "output"
-            result = subprocess.run([sys.executable, PACKAGER, "--sdk", fixture, "--output", destination],
-                                    capture_output=True, text=True, timeout=30)
+            destination = output or case / "output"
+            before = products(destination)
+            result = pack(fixture, destination)
             if expected is None:
                 passed = result.returncode == 0 and len(list(destination.glob("*.tar.gz"))) == 1
             else:
                 passed = (result.returncode != 0 and expected in result.stderr
-                          and not list(destination.glob("*")))
+                          and products(destination) == before)
             if not passed:
                 raise SystemExit(f"{label}: unexpected status {result.returncode}: {result.stderr}")
             print("PASS", label)
+            return fixture, destination
 
-        check("unaltered runner and provenance", None)
+        original, published = check("unaltered runner and provenance", None)
+        complete = products(published)
+        next(published.glob("*.manifest.json")).unlink()
+        retry = pack(original, published)
+        if retry.returncode or products(published) != complete:
+            raise SystemExit("exact retry failed to restore the matching sidecar: " + retry.stderr)
+        print("PASS recovered a missing sidecar")
+        # A second SDK with the same version can contain different bytes while
+        # still carrying the same valid interpreter, notices and source record.
+        unrelated = tarfile.TarInfo("ack/share/example.txt")
+        other, _ = check("same version, different SDK", "conflicting existing", output=published,
+                         extra=[(unrelated, b"additional SDK content")])
+        concurrent = work / "concurrent"
+        candidates = (original, other)
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            attempts = [workers.submit(pack, candidate, concurrent) for candidate in candidates]
+            outcomes = [attempt.result().returncode for attempt in attempts]
+        if sorted(outcomes) != [0, 1] or pack(candidates[outcomes.index(0)], concurrent).returncode:
+            raise SystemExit("concurrent writers failed to publish one complete matching bundle")
+        print("PASS concurrent suppliers")
+        orphan = work / "orphan"
+        orphan.mkdir()
+        (orphan / next(published.glob("*.sha256")).name).write_bytes(b"conflicting checksum")
+        before = products(orphan)
+        refusal = pack(original, orphan)
+        if not refusal.returncode or "conflicting existing" not in refusal.stderr or products(orphan) != before:
+            raise SystemExit("orphaned checksum conflict changed the destination")
+        print("PASS orphaned checksum conflict")
         check("tampered SDK", "SHA-256", corrupt=True)
         check("different inner source identity", "identities disagree", sidecar={"sourceTree": "0" * 40})
         check("missing license", "missing", remove=NOTICE)

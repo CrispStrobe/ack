@@ -6,10 +6,12 @@ import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import platform
 import re
 import signal
+import stat
 import struct
 import subprocess
 import tarfile
@@ -137,6 +139,16 @@ def archive_bytes(payload):
     return raw.getvalue()
 
 
+def existing_matches(path, data):
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(mode) or path.read_bytes() != data:
+        raise ValueError("conflicting existing runner package file: " + str(path))
+    return True
+
+
 def package(sdk, output):
     source, input_artifact, payload = read_sdk(sdk)
     output.mkdir(parents=True, exist_ok=True)
@@ -170,10 +182,18 @@ def package(sdk, output):
         files[manifest_name] = json_bytes(manifest)
         files[stem + ".sha256"] = "".join(digest(data) + "  " + name + "\n"
                                          for name, data in files.items()).encode()
+        # Check the complete destination first, including orphaned sidecars.
+        # The archive is the first atomic claim on this version/host. A writer
+        # with different SDK bytes cannot replace it or install its sidecars.
         for name, data in files.items():
+            existing_matches(output / name, data)
             (work / name).write_bytes(data)
-        for name in files:
-            (work / name).replace(output / name)
+        for name, data in files.items():
+            try:
+                os.link(work / name, output / name)
+            except FileExistsError:
+                if not existing_matches(output / name, data):
+                    raise
     return output / archive_name
 
 
