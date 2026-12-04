@@ -223,6 +223,125 @@ static int fold_stores(void)
 	return changed;
 }
 
+/*
+ * A local word stored once, from a constant (or zrl), in the procedure's first
+ * straight-line code (no label or branch before it), and otherwise only
+ * read by lol after: each lol becomes the constant, and the store goes
+ * (ego does this at -O2 and up; this is the case "int k = 3;"). Not in
+ * a procedure that takes a local's address or reaches another frame.
+ * Its register message (mes 3) goes too: it is no candidate any more.
+ */
+static long fold_prev(long i);
+
+static int fold_const_locals(void)
+{
+	size_t i, j, from, to;
+	int changed = 0;
+	for (from = 0; from < nbody; from = to)
+	{
+		int ok = 1;
+		if (body[from].em_type != EM_PSEU || body[from].em_opcode != ps_pro)
+		{
+			to = from + 1;
+			continue;
+		}
+		for (to = from + 1; to < nbody && !(body[to].em_type == EM_PSEU && body[to].em_opcode == ps_end);
+		    to++)
+		{
+			struct e_instr* q = &body[to];
+			if (q->em_type == EM_MNEM && (q->em_opcode == op_lal || q->em_opcode == op_lxl
+			    || q->em_opcode == op_lxa || q->em_opcode == op_lor || q->em_opcode == op_gto
+			    || q->em_opcode == op_str || q->em_opcode == op_lpb || q->em_opcode == op_dch
+			    || q->em_opcode == op_rtt))
+				ok = 0;
+		}
+		if (!ok)
+			continue;
+		/* the stores of the entry code */
+		for (i = from + 1; i < to; i++)
+		{
+			struct e_instr* p = &body[i];
+			long k;
+			arith n, kv;
+			int reads = 0, bad = 0;
+			if (p->em_type == EM_DEFILB)
+				break;
+			if (p->em_type != EM_MNEM)
+				continue;
+			if ((em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B || p->em_opcode == op_csa
+			    || p->em_opcode == op_csb || p->em_opcode == op_ret)
+				break;
+			if (p->em_opcode == op_zrl && p->em_argtype == cst_ptyp && p->em_cst < 0)
+			{
+				k = -1;
+				kv = 0;
+			}
+			else if (p->em_opcode != op_stl || p->em_argtype != cst_ptyp || p->em_cst >= 0
+			    || (k = fold_prev((long)i)) < 0 || body[k].em_opcode != op_loc
+			    || body[k].em_argtype != cst_ptyp)
+				continue;
+			else
+				kv = body[k].em_cst;
+			n = p->em_cst;
+			for (j = from + 1; j < to && !bad; j++)
+			{
+				struct e_instr* q = &body[j];
+				arith o;
+				int sz;
+				if (j == i || q->em_type != EM_MNEM || q->em_argtype != cst_ptyp)
+					continue;
+				switch (q->em_opcode)
+				{
+					case op_lol:
+						if (q->em_cst == n)
+						{
+							if (j < i)
+								bad = 1;
+							reads++;
+							continue;
+						}
+						sz = 2;
+						break;
+					case op_stl: case op_inl: case op_del: case op_zrl: case op_lil:
+					case op_sil:
+						sz = 2;
+						break;
+					case op_ldl: case op_sdl:
+						sz = 4;
+						break;
+					default:
+						continue;
+				}
+				o = q->em_cst;
+				if (o < n + 2 && o + sz > n)
+					bad = 1;
+			}
+			if (bad || !reads)
+				continue;
+			for (j = from + 1; j < to; j++)
+			{
+				struct e_instr* q = &body[j];
+				if (q->em_type == EM_MNEM && q->em_opcode == op_lol && q->em_argtype == cst_ptyp
+				    && q->em_cst == n)
+				{
+					q->em_opcode = op_loc;
+					q->em_cst = kv;
+				}
+				if (q->em_type == EM_STARTMES && q->em_cst == 3 && j + 2 < to
+				    && body[j + 1].em_type == EM_MESARG && body[j + 1].em_argtype == cst_ptyp
+				    && body[j + 1].em_cst == n && body[j + 2].em_type == EM_MESARG
+				    && body[j + 2].em_argtype == cst_ptyp)
+					body[j + 2].em_cst = 0; /* size 0: no candidate */
+			}
+			if (k >= 0)
+				fold_nop(k);
+			fold_nop((long)i);
+			changed = 1;
+		}
+	}
+	return changed;
+}
+
 /* One pass; whether it folded anything. */
 static int fold_pass(void)
 {
@@ -840,7 +959,7 @@ static void fold_all(void)
 			p->em_argtype = ilb_ptyp;
 		}
 	}
-	while (fold_pass() | fold_labels() | fold_narrow() | fold_inline())
+	while (fold_pass() | fold_labels() | fold_narrow() | fold_inline() | fold_const_locals())
 		;
 	fold_unused();
 	fold_frames();

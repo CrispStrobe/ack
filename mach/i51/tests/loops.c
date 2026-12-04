@@ -3,8 +3,10 @@
  * unsigned tests), words in RAM minus one or a byte in place, stores
  * into idata variables that a later store replaces, a variable read
  * back after its store, bytes changed in place, and volatile variables
- * whose every access stays. Every result must be what the plain C
- * semantics give. */
+ * whose every access stays; locals initialised from constants (be
+ * folds them) beside a chain of procedures whose eight locals a level
+ * are not (led picks their static or frame variants). Every result must
+ * be what the plain C semantics give. */
 #include "test.h"
 
 static int w;                  /* file statics: idata */
@@ -64,6 +66,39 @@ static unsigned int minus(unsigned int u, int n)
 	return v - x;
 }
 
+/* constants in locals: folded into the code */
+static int consts(int x)
+{
+	int p = 2, q = 3, r = 7, zero = 0;
+	int y = x * p + q;
+	if (x > 100)
+		zero = 1;               /* stored twice: not a constant */
+	return y * r + zero;
+}
+
+/* eight words a level from the argument: four levels hold more than
+ * the idata blocks would */
+static int c4(int x)
+{
+	int p = x + 1, q = p * 2, r = q - x, s = r ^ 5, t = s & 12, u = t + p, v = u - q, w = v | 3;
+	return p + q + r + s + t + u + v + w;
+}
+static int c3(int x)
+{
+	int p = x + 2, q = p * 3, r = q - x, s = r ^ 6, t = s & 10, u = t + p, v = u - q, w = v | 1;
+	return c4(x + 1) + p + q + r + s + t + u + v + w;
+}
+static int c2(int x)
+{
+	int p = x + 3, q = p * 2, r = q - x, s = r ^ 9, t = s & 7, u = t + p, v = u - q, w = v | 2;
+	return c3(x + 1) + p + q + r + s + t + u + v + w;
+}
+static int c1(int x)
+{
+	int p = x + 4, q = p * 3, r = q - x, s = r ^ 3, t = s & 15, u = t + p, v = u - q, w = v | 4;
+	return c2(x + 1) + p + q + r + s + t + u + v + w;
+}
+
 int main(void)
 {
 	unsigned int i;
@@ -112,6 +147,9 @@ int main(void)
 	ASSERT(vb == 2);
 	vb = vb + 1;
 	ASSERT(vb == 3);
+
+	ASSERT(consts(5) == 91 && consts(-3) == -21 && consts(101) == 1436);
+	ASSERT(c1(1) == 200 && c1(10) == 349);
 
 	total = 0;
 	for (i = 1; i <= 20; i++)
