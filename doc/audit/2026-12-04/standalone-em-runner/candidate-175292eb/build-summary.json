@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "revision": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+  "gitTree": "23e4976d5d0d4f8ccc3b2daa7f9b952a611f1571",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+    "sourceFileCount": 9789,
+    "sourceTreeSha256": "c15c0e983d2b019f6fbdb87b0a14e78f98f08fa6048732626920278eda57d73a"
+  },
+  "sourceCheckout": {
+    "sparseOmissions": [
+      "doc/audit",
+      "doc/dist"
+    ],
+    "beganWithEmptyBuildDirectory": true
+  },
+  "targets": [
+    "em22",
+    "em44",
+    "cpm"
+  ],
+  "commands": [
+    "python3 scripts/build-wasm.py --targets em22 em44 cpm --jobs 8 --emcc /workspace/scratch/2df2fc8233ab/fresh-wasm-proof/sdk/emscripten/emcc",
+    "python3 scripts/package-release.py --host linux-x86_64 --staging .obj/wasm/native/staging --output ../sdk",
+    "python3 scripts/package-native-em-runner.py --sdk ../sdk/ack-<revision>-linux-x86_64.tar.gz --output ../products",
+    "python3 tests/external-em/native-package-controls.py --sdk ../sdk/ack-<revision>-linux-x86_64.tar.gz",
+    "python3 tests/external-em/standalone-native.py --sdk ../sdk/ack-<revision>-linux-x86_64.tar.gz --archive ../products/ack-em-runner-<revision>-linux-x86_64.tar.gz --receipt ../products/native-qualification.json",
+    "python3 scripts/package-wasm-em-runner.py --package .obj/wasm/ack-wasm.zip --output ../products/ack-em-runner-wasm.zip",
+    "python3 tests/wasm/standalone-em-package.py --package .obj/wasm/ack-wasm.zip",
+    "python3 tests/wasm/standalone_em_runner.py --parent .obj/wasm/ack-wasm.zip --archive ../products/ack-em-runner-wasm.zip --native-archive ../products/ack-em-runner-<revision>-linux-x86_64.tar.gz --output ../products/five-host"
+  ],
+  "nativeBuildTools": {
+    "bison": "bison (GNU Bison) 3.8.2",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "flex": "flex 2.6.4",
+    "hostcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "libconfig": "1.7.3",
+    "lua": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio",
+    "m4": "m4 (GNU M4) 1.4.19",
+    "make": "GNU Make 4.4.1",
+    "ninja": "1.12.1",
+    "pkg-config": "1.8.1",
+    "python": "Python 3.12.16"
+  },
+  "browserInstall": "/tmp/ack-proof-browsers",
+  "hostVersions": {
+    "node": "24.22.3",
+    "chromium": "151.0.7922.34",
+    "firefox": "153.0",
+    "webkit": "26.5"
+  },
+  "files": {
+    "sdk/ack-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.manifest.json": {
+      "bytes": 754,
+      "sha256": "1e2cd389eb15618799408816c555334e4cffc707dc9a5b5c3b1e6b04ca6ddd66"
+    },
+    "sdk/ack-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.sha256": {
+      "bytes": 269,
+      "sha256": "d52a926a4728bfc8b87b31795298ff08ed95abebb3c6527398ddc8c87d1e0349"
+    },
+    "sdk/ack-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz": {
+      "bytes": 3988235,
+      "sha256": "7660c1e20bc18e6780f9ef4b6049802dd6f6c6e24758858db8f8ff9bec64e478"
+    },
+    "products/ack-em-runner-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.manifest.json": {
+      "bytes": 1674,
+      "sha256": "effa26ef84341ee5949b0448730c2f866a42f0cf374a0ffeac8dd418b0f42558"
+    },
+    "products/ack-em-runner-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.sha256": {
+      "bytes": 289,
+      "sha256": "8888c52b1f7040888b5cc252edfd3a784b9060057861c8371b4b7d4710436e01"
+    },
+    "products/ack-em-runner-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz": {
+      "bytes": 203977,
+      "sha256": "e03ccb481cf8bf9c36c78669b4dccae169ee4811bc4494c2fd3aad4909671514"
+    },
+    "products/ack-em-runner-wasm.zip": {
+      "bytes": 115699,
+      "sha256": "478c45040b93ddfc4fc6263078b21448c4c258c3a797bb3afb44a391ea27e591"
+    },
+    "products/five-host/qualification.json": {
+      "bytes": 14422,
+      "sha256": "4004b48af9c5a4b5cf1bed51cabfa44fefb4460c3c42b4c83ad3f10e03060b0e"
+    },
+    "products/native-qualification.json": {
+      "bytes": 1964,
+      "sha256": "805ca5faed3af0b929d5de8295d3fe877dea1af1670a775cafa44075a70adc11"
+    },
+    "logs/build-wasm.log": {
+      "bytes": 1547901,
+      "sha256": "9e6e8de1553b06939c400d9183cb25eb55a45956176b81ab4e24b88099e1da2e"
+    },
+    "logs/emcc-version.txt": {
+      "bytes": 335,
+      "sha256": "9d0856e278fb7d79f7a6a2cdbfcc8bdbb64a5f166026cc53e11f520facb37a48"
+    },
+    "logs/five-host.log": {
+      "bytes": 330,
+      "sha256": "c4ef5a5d78b992e07642313ee7edf0b65e53c13c5bd864f081c84ae565f2ef8d"
+    },
+    "logs/native-controls.log": {
+      "bytes": 365,
+      "sha256": "f91624944a1cb08be48d2230618e10d81441edc0bebe9b74e45dd3bc91ac4a9c"
+    },
+    "logs/native-gate.log": {
+      "bytes": 80,
+      "sha256": "3d1eb474658b6eb3d487adc3711d0ed1fc91d00f79cd748d79195b692be50fc0"
+    },
+    "logs/package-native-sdk.log": {
+      "bytes": 301,
+      "sha256": "2349f8a9ca4770f2dcadbd089f5082bccfcc1d2aa077bb4cdc6a7b88e9cae1bd"
+    },
+    "logs/package-native.log": {
+      "bytes": 113,
+      "sha256": "375f33891cc62e606e8ff0aa7617c0aad1401566c7bfccc145eec0b7fc0f8749"
+    },
+    "logs/package-wasm.log": {
+      "bytes": 61,
+      "sha256": "3b4876e7fa4f8075bd7c5f39849673e1a186d5cf6a6606120f0d62dab3831b91"
+    },
+    "logs/source-git.txt": {
+      "bytes": 118,
+      "sha256": "1dd6fe4e8a052272a322fea84c204f4f32d6e1e59e21fb638623bda27be41e7c"
+    },
+    "logs/wasm-controls.log": {
+      "bytes": 138,
+      "sha256": "05b0378a1d3b5bd04beb20ae3bfa9ded735060597e5022100a4cb84f42b6f002"
+    },
+    "src/.obj/wasm/ack-wasm.zip": {
+      "bytes": 1988233,
+      "sha256": "815fa054dc7e7e26338c8e87456adca026218e7d46d8ac47f748f4737ebc01b5"
+    },
+    "src/.obj/wasm/build-receipt.json": {
+      "bytes": 592493,
+      "sha256": "c33a0e6bffd21c5c3d68b777d7fc4e749df639e016742bb610b988ddff25e57f"
+    }
+  }
+}

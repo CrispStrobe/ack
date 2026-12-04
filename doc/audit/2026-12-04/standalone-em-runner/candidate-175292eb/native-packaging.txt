@@ -1,0 +1,13 @@
+PASS unaltered runner and provenance
+PASS recovered a missing sidecar
+PASS same version, different SDK
+PASS concurrent suppliers
+PASS orphaned checksum conflict
+PASS tampered SDK
+PASS different inner source identity
+PASS missing license
+PASS stale source pointer
+PASS duplicate executable
+PASS symlink executable
+PASS missing execute mode
+PASS substituted host ELF
