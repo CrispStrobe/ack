@@ -1,0 +1,168 @@
+{
+  "implementation": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "tree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "workflowHead": "c8f20a84856dc5356f548ad5f46a0456eb083347",
+  "run": 47266477604,
+  "job": 144818211556,
+  "result": "passed",
+  "host": {
+    "commit": {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+      "stderr": ""
+    },
+    "tree": {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0,
+      "stdout": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+      "stderr": ""
+    },
+    "status_including_ignored": {
+      "command": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all",
+        "--ignored=matching"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "uname_system": {
+      "command": [
+        "uname",
+        "-s"
+      ],
+      "exit_code": 0,
+      "stdout": "Darwin",
+      "stderr": ""
+    },
+    "uname_machine": {
+      "command": [
+        "uname",
+        "-m"
+      ],
+      "exit_code": 0,
+      "stdout": "x86_64",
+      "stderr": ""
+    },
+    "sw_vers": {
+      "command": [
+        "sw_vers"
+      ],
+      "exit_code": 0,
+      "stdout": "ProductName:\t\tmacOS\nProductVersion:\t\t15.7.9\nBuildVersion:\t\t24G830",
+      "stderr": ""
+    },
+    "arm64_capable": {
+      "command": [
+        "sysctl",
+        "-n",
+        "hw.optional.arm64"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "sysctl: unknown oid 'hw.optional.arm64'"
+    },
+    "rosetta_translated": {
+      "command": [
+        "sysctl",
+        "-n",
+        "sysctl.proc_translated"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "sysctl: unknown oid 'sysctl.proc_translated'"
+    }
+  },
+  "sysctlObservations": {
+    "arm64_capable": "observed-absent-oid",
+    "rosetta_translated": "observed-absent-oid"
+  },
+  "successfulJobSteps": 14,
+  "tracedCommands": 21,
+  "trackedEntriesCompared": 9766,
+  "sourceRecordsRehashed": 735,
+  "parserCasesRecomputed": 343,
+  "parserBinary": {
+    "format": "Mach-O",
+    "cpuType": 16777223,
+    "cpuSubtype": 3,
+    "bits": 64,
+    "endianness": "little"
+  },
+  "hostLongBits": 64,
+  "fullEmChecks": {
+    "em64-values": {
+      "checks": 52,
+      "actualInterpreterObservations": 36,
+      "baselineInterpreterObservations": 0,
+      "publicRuntimeCases": 36
+    },
+    "em64-unsigned": {
+      "checks": 160,
+      "actualInterpreterObservations": 159,
+      "baselineInterpreterObservations": 0,
+      "publicRuntimeCases": 141
+    }
+  },
+  "wideConstantFrontend": {
+    "accept": 97,
+    "reject": 48
+  },
+  "optimizerCells": 4,
+  "roundTrips": 8,
+  "originalArtifacts": [
+    {
+      "id": 15811290162,
+      "name": "ack-intel-macos-source-host-ef95f1f1-47266477604-1",
+      "bytes": 1070,
+      "digest": "sha256:0f9f2f6b999f5c5dcf44c04022b03b2f0a700c63abd11abbe07c30b14de730af"
+    },
+    {
+      "id": 15811225256,
+      "name": "ack-em-library-reproducibility-macos-c8f20a84856dc5356f548ad5f46a0456eb083347",
+      "bytes": 4159583,
+      "digest": "sha256:a5ab7102ba7f83683ce282833b0557e39fad7c15023d9d6c64b51252cd878900"
+    },
+    {
+      "id": 15809654629,
+      "name": "ack-intel-macos-command-log-ef95f1f1-47266477604-1",
+      "bytes": 469861,
+      "digest": "sha256:a7d2d2031cf2bdb66340571c473bc5d8bae721c25e13d08b852e4b95cf27249f"
+    },
+    {
+      "id": 15809599777,
+      "name": "ack-em-opt-binary-macos-c8f20a84856dc5356f548ad5f46a0456eb083347",
+      "bytes": 8957,
+      "digest": "sha256:126840f72ceb79114727e8b9ad34d5debbd9c5e75dfffacd2ccb820b9c18c31f"
+    },
+    {
+      "id": 15808469923,
+      "name": "ack-mips-tables-macos-c8f20a84856dc5356f548ad5f46a0456eb083347",
+      "bytes": 49447,
+      "digest": "sha256:0d24f7590126da3ec4b29ffeb2af8c9f4d92856cec99e06aaf211ee0672bb09c"
+    }
+  ],
+  "downloads": {
+    "host-evidence.tar.xz": {
+      "bytes": 507724,
+      "sha256": "5530fcbe9d285c8ad5e61654fa41ca6b76013b0b687260d529443ca8c9ec2d1b"
+    },
+    "artifact-15811225256.zip": {
+      "bytes": 4159583,
+      "sha256": "a5ab7102ba7f83683ce282833b0557e39fad7c15023d9d6c64b51252cd878900"
+    }
+  },
+  "scope": "Historical Intel macOS build and exact64 tests on the pinned implementation. Subsequent changes require their own verification."
+}

@@ -107,7 +107,7 @@ skipped and are not execution passes.
 | Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant and retained numerical/runtime streams independently audited. |
 | Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Both passed and audited: 20 compile-only outcomes per compiler, zero target executions. |
 | PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows passed and audited. Mac cancelled before assignment; aggregate failure, with no Mac execution. Actual PR merge tree equals the implementation tree. |
-| Isolated Intel macOS | [47266477604](https://github.com/CrispStrobe/ack/actions/runs/47266477604) | Running the current build/regressions after source/host checks, dependencies and MIPS controls passed; final artifacts pending. |
+| Isolated Intel macOS | [47266477604](https://github.com/CrispStrobe/ack/actions/runs/47266477604) | Passed on Intel macOS 15.7.9. All five original artifacts passed digest verification and retained-byte review. |
 
 The [native-host summary](audit/2026-12-04/em64-continuation/native-hosts-summary.json)
 and [self-contained native evidence](audit/2026-12-04/em64-continuation/native-hosts-evidence.tar.xz)
@@ -205,10 +205,26 @@ its workflow overlay is not intended for main/default integration.
 Explicit source, Darwin/x86-64 and bounded no-Rosetta observations are required,
 with source/host and complete command logs retained outside the checkout.
 The historical 60-minute job and 55-minute build limits are preserved.
-This request neither marks the original PR job successful nor establishes
-Apple Silicon qualification. The Intel runner has started and passed its
-source/host, dependency and MIPS-control steps; the complete build/regression
-result and retained-artifact review are still pending here.
+The isolated job finished successfully on macOS 15.7.9 (24G830). The initial
+checkout was clean and matched the pinned source and tree. Darwin, Python and
+the runner all reported x86-64. The kernel reported both queried ARM64 and
+Rosetta sysctls as absent. The retained command log records all 21 build and
+regression commands in order. The original PR cancellation remains part of the
+history. Apple Silicon has a separate qualification requirement.
+
+The [completed review](audit/2026-12-04/em64-continuation/intel-macos/completed-review.json)
+binds all five original artifact hashes, the workflow head and the compiled
+tree. Independent checks matched all 9,766 tracked entries and the 343 parser
+cases. The parser executable is 64-bit x86 Mach-O and its C `long` is 64
+bits. The full interpreter passed 52 value and 160 unsigned arithmetic checks.
+The front end accepted 97 constants and rejected 48. Both optimizers passed
+four cells and eight binary round trips in total. MIPS generator results
+agreed across the six traversal modes. The
+[host archive](audit/2026-12-04/em64-continuation/intel-macos/host-evidence.tar.xz)
+contains four original ZIPs, the job and artifact metadata, the independent
+audit programs and their results. The fifth
+[compiler evidence ZIP](audit/2026-12-04/em64-continuation/intel-macos/artifact-15811225256.zip)
+retains the full source inventory, parser and interpreter observations.
 
 ### Completed Wasm artifact review
 
@@ -311,12 +327,12 @@ initializer or comparison defect; that is review evidence, not execution.
 
 ### Delivery boundary
 
-The current PR remains draft until the fresh required gates and their actual
-checkouts/artifacts pass review. Only the isolated Intel Mac completion and
-artifact review remain open; main and compatibility `default` alignment are
-still pending. No release or consumer pin is published by this qualification
-checkpoint. Existing main-branch Wasm publication has its own source-bound
-workflow and assets; any later publication must retain that separate identity.
+The isolated Intel Mac audit closes the remaining host review for the
+`ef95f1f1` candidate. Main has since incorporated the i51 frame and loop
+changes from [#154](https://github.com/CrispStrobe/ack/pull/154). A combined
+candidate needs fresh qualification against that main. This evidence branch
+records the older implementation and preserves the independent identities
+of the existing Wasm release and consumer pin.
 
 ## Behavior and remaining boundaries
 
