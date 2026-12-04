@@ -29,3 +29,8 @@ fixtures. The manifests identify the v1 interfaces. The hosted runner rejects
 an unsupported EM image version; embedding applications can inspect the
 manifest to select a compatible package API. Durable signed releases, further
 native host platforms, and downstream pin changes have their own qualification.
+
+The [hosted Wasm artifact and independent replay](candidate-175292eb/hosted-wasm/)
+preserve the Linux and portable packages built together by GitHub's Wasm job.
+The replay verified the original artifact digest and repeated the common-image
+checks on Linux, Node, Chromium, Firefox and WebKit.
