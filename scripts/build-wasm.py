@@ -120,7 +120,7 @@ def clear_generated_package(output):
     fixed = {"manifest.json", "filesystem.json", "ack.mjs", "runtime.mjs",
              "worker.mjs", "offline.mjs", "cpm.mjs", "cpm-worker.mjs",
              "cpm-runtime.mjs", "offline-worker.js", "index.html", "editor.mjs",
-             "ACK-Copyright.txt", "8080-NOTICE.txt", "Emscripten-LICENSE.txt",
+             "ACK-Copyright.txt", "8080-NOTICE.txt", "Joypace-NOTICE.txt", "Emscripten-LICENSE.txt",
              "musl-COPYRIGHT.txt", "compiler-rt-LICENSE.txt", "libunwind-LICENSE.txt",
              "libcxxabi-LICENSE.txt", "Fortran-NOTICE.txt"}
     fixed.update(WEB_ASSETS)
@@ -664,6 +664,13 @@ def main(argv=None):
         if (source / "lang/fortran/lib" / runtime / "Notice").read_bytes() != fortran_notice.read_bytes():
             raise RuntimeError("Fortran component notices differ; review package attribution")
     shutil.copyfile(fortran_notice, output / "Fortran-NOTICE.txt")
+    # The target C library includes termcap. Preserve the distribution notice
+    # from the same source revision as the archive, including its attribution.
+    termcap = (source / "lang/cem/libcc.ansi/core/misc/termcap.c").read_text()
+    termcap_notice = re.match(r"/\*.*?\*/", termcap, flags=re.DOTALL)
+    if not termcap_notice or "Copyright Joypace Ltd" not in termcap_notice.group():
+        raise RuntimeError("termcap attribution changed; review target libc licensing")
+    (output / "Joypace-NOTICE.txt").write_text(termcap_notice.group() + "\n")
     # Preserve the CPU core's separate public-domain attribution verbatim.
     cpu_source = (source / "plat/cpm/emu/intel_8080_emulator.c").read_text()
     notice = re.match(r"/\*.*?\*/", cpu_source, flags=re.DOTALL)
