@@ -38,8 +38,12 @@ WRITE_LOOP = (" mes 2,4,4\n exp $main\n exp $write\nmsg\n rom 'before\\012\\012'
               " pro $main,0\n loc 8\n lae msg\n loc 1\n cal $write\n asp 12\n1\n bra *1\n end 0\n")
 # Runtime-less: entry is $_m_a_i_n itself; PAD pairs of loc/asp, then exit(7).
 PAD = 50
-STRAIGHT = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n" + " loc 0\n asp 4\n" * PAD
+STRAIGHT = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n" + " loc 51966\n asp 4\n" * PAD
             + " loc 7\n loc 1\n mon\n end 0\n")
+# Five instructions enter the handler. Its RTT resumes the three-instruction exit.
+RESUME_TRAP = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
+               " lpi $handler\n sig\n asp 4\n loc 1\n trp\n loc 7\n loc 1\n mon\n end 0\n"
+               " pro $handler,0\n rtt\n end 0\n")
 LIMIT_STATUS = -signal.SIGXCPU
 
 
@@ -90,16 +94,24 @@ def main():
                                "stderr": result.stderr.decode(errors="replace")[-500:]})
         return result
 
+    def stop_pc(result, budget):
+        if result.returncode != LIMIT_STATUS:
+            return None
+        match = re.search(rb"instruction limit of (\d+) exceeded \((\d+) executed, next EM PC (\d+)\)\n\Z",
+                          result.stderr)
+        if match and int(match[1]) == int(match[2]) == budget:
+            return int(match[3])
+        return None
+
     def limited(result, budget):
-        return (result.returncode == LIMIT_STATUS
-                and result.stderr.decode(errors="replace").endswith(
-                    "instruction limit of %d exceeded\n" % budget))
+        return stop_pc(result, budget) is not None
 
     shutil.copyfile(FIXTURE, work / "program.e")
     program = build("program", None)
     loop = build("loop", LOOP)
     write_loop = build("write-loop", WRITE_LOOP)
     straight = build("straight", STRAIGHT, runtime=False)
+    trap = build("resume-trap", RESUME_TRAP, runtime=False)
 
     def minimal_budget(image, status, high):
         """Smallest budget under which the program ends normally with status."""
@@ -128,8 +140,10 @@ def main():
     result = run(loop, "-n100000")
     expect("endless loop stops at the budget", limited(result, 100000),
            "status %s stderr %r" % (result.returncode, result.stderr.split(b": ")[-1][-200:]))
+    message = re.search(rb"instruction limit of 100000 exceeded; program stopped at next EM PC (\d+)\b",
+                        result.messages)
     expect("budget message in int.mess",
-           b"instruction limit of 100000 exceeded; program stopped" in result.messages)
+           message and int(message[1]) == stop_pc(result, 100000))
     expect("no core file", not any(path.name.startswith("core")
                                    for path in work.rglob("core*")))
     result = run(write_loop, "-n5000")
@@ -148,12 +162,32 @@ def main():
 
     listing = subprocess.run([str(interpreter), "-d", str(straight)], cwd=work,
                              capture_output=True, timeout=30).stdout.decode()
-    listed = len(re.findall(r"^ [A-Z]{3}\b", listing, re.M))
+    # The linker may pad the text segment after the exit MON.
+    before_exit, monitor, _ = listing.partition(" MON\n")
+    assert monitor, "missing straight-line exit"
+    listed = len(re.findall(r"^ [A-Z]{3}\b", before_exit + monitor, re.M))
+    # The disassembler prints the byte PC before every tenth instruction.
+    # Wide LOC operands ensure these offsets differ from instruction counts.
+    offsets = [int(pc) for pc in re.findall(r"^([0-9]+)$", listing, re.M)]
+    for budget in (10, 50, 100):
+        result = run(straight, "-n%d" % budget)
+        expected_pc = offsets[budget // 10]
+        expect("next PC after %d instructions" % budget,
+               expected_pc != budget and stop_pc(result, budget) == expected_pc,
+               "expected %d, got %s" % (expected_pc, stop_pc(result, budget)))
     measured = minimal_budget(straight, 7, 10 ** 4)
     expect("straight-line budget equals disassembled count",
            listed == 2 * PAD + 3 and measured == listed, "listed %d measured %s" % (listed, measured))
     result = run(straight, "-n%d" % (listed - 1))
     expect("straight-line count - 1 stops", limited(result, listed - 1), "status %s" % result.returncode)
+
+    before_trap, in_handler, after_return = [
+        stop_pc(run(trap, "-n%d" % n), n) for n in (4, 5, 6)]
+    expect("trap and return consume one instruction each",
+           None not in (before_trap, in_handler, after_return)
+           and before_trap < after_return < in_handler
+           and limited(run(trap, "-n8"), 8) and run(trap, "-n9").returncode == 7,
+           "next PCs %s, %s, %s" % (before_trap, in_handler, after_return))
 
     # Minimal passing budget = exact instruction count of the program.
     count = minimal_budget(program, EXPECTED_EXIT, 10 ** 7)

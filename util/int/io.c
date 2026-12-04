@@ -176,14 +176,20 @@ void close_down(int rc)
  * status, so a native interpreter ends by SIGXCPU instead, without a core
  * file. The Wasm build has no signals: it notifies its host through
  * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
-void close_down_instruction_limit(void)
+void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc)
 {
+	fprintf(stderr, "%s: instruction limit of %llu exceeded (%llu executed, next EM PC %lu)\n",
+	        prog_name, executed, executed, next_pc);
+	message("instruction limit of %llu exceeded; program stopped at next EM PC %lu",
+	        executed, next_pc);
 	close_files();
 	fflush(NULL);
 #ifdef __EMSCRIPTEN__
+	/* Public runner budgets are at most 10^12 and EM pointers at most 32 bits. */
 	EM_ASM({
-		if (typeof Module['onInstructionLimit'] === 'function') Module['onInstructionLimit']();
-	});
+		if (typeof Module['onInstructionLimit'] === 'function')
+			Module['onInstructionLimit']($0, $1 >>> 0);
+	}, (double)executed, next_pc);
 #elif defined(SIGXCPU)
 	{
 		sigset_t set;
