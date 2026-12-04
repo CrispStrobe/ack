@@ -26,6 +26,7 @@ const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs'
 const {createEmRunner} = await import(new URL('em.mjs', packageURL));
 const {createCpmRunner} = await import(new URL('cpm.mjs', packageURL));
 const {compilerCapabilities} = await import(new URL('runtime.mjs', packageURL));
+const externalOnly = (await getCompilerCapabilities({baseURL: packageURL})).profile === 'external-em';
 const out = args['--output'];
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
@@ -74,6 +75,12 @@ await control('optional-models-and-targets', async () => {
     const manifest = JSON.parse(await readFile(new URL('manifest.json', packageURL)));
     const caps = manifest.capabilities;
     caps.externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: ['em44']};
+    if (externalOnly) {
+        assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
+        delete caps.profile;
+        caps.languages = ['c'];
+        for (const detail of Object.values(caps.targetDetails)) detail.languages = ['c'];
+    }
     assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em44.targets, ['em44']);
     caps.externalEm = {models: {em22: {word: 2, pointer: 2, targets: ['cpm']}}, runtimes: ['c'], targets: ['cpm']};
     assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em22.targets, ['cpm']);
@@ -223,8 +230,18 @@ for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 
             const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
             let result;
             try {
-                result = await compiler.compile({language: 'em', model, runtime: 'c', target, optimize,
-                    files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']});
+                const request = {language: 'em', model, runtime: 'c', target, optimize,
+                    files: {[source]: em, 'mixed_c.c': mixedC}, entrypoints: [source, 'mixed_c.c']};
+                if (externalOnly) {
+                    await assert.rejects(compiler.compile(request), {code: 'UNSUPPORTED_LANGUAGE'});
+                    await assert.rejects(compiler.compile({language: 'c', target, files: {'c.c': mixedC}}),
+                        {code: 'UNSUPPORTED_LANGUAGE'});
+                    const recovered = await compiler.compile({language: 'em', model, runtime: 'c', target,
+                        optimize, files: {'program.e': model === 'em22' ? fixture22 : fixture}});
+                    assert.ok(recovered.artifact.length > 0);
+                    return {mixedInput: 'refused', recovery: 'passed'};
+                }
+                result = await compiler.compile(request);
             } finally { compiler.dispose(); }
             const detail = {artifactSha256: sha(result.artifact)};
             if (target === 'em44' || target === 'em22') {

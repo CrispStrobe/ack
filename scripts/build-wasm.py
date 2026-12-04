@@ -670,7 +670,7 @@ def main(argv=None):
     source = Path(__file__).resolve().parents[1]
     os.chdir(source)
     external_only = args.profile == "external-em"
-    build_root = Path(".obj/wasm/external-em" if external_only else ".obj/wasm")
+    build_root = Path(".obj/wasm/profiles/external-em" if external_only else ".obj/wasm")
     global NATIVE, OBJECTS
     NATIVE, OBJECTS = build_root / "native", build_root / "objects"
     try:

@@ -157,7 +157,34 @@ recovery in Node. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-**Linking C with EM.** Include the C source in the request’s `entrypoints`,
+### Building the external-EM-only Wasm package
+
+From a checkout with the native ACK prerequisites and pinned Emscripten SDK
+activated, run:
+
+```sh
+python3 scripts/build-wasm.py --profile external-em
+```
+
+The distributable is `.obj/wasm/profiles/external-em/ack-external-em-wasm.zip`
+with its own source and toolchain receipt beside it. The producer builds the
+driver, readable-EM encoder, optimizer, target backends and two runners. Its
+virtual filesystem exports the native descriptors, C startup and target
+runtime libraries for the six destinations above. The C compiler and headers
+are native build inputs for those libraries. The distributed compiler accepts
+only external EM entrypoints. Both standalone C and mixed C/EM requests return
+`UNSUPPORTED_LANGUAGE`. Use the general package for mixed C/EM.
+
+Extract the archive and serve the flat directory. Import `ack.mjs`, `em.mjs`
+or `cpm.mjs` from it. The manifest reports `capabilities.profile` as
+`external-em` and `capabilities.languages` as `["em"]`. Hashes of both the
+physical files and the decoded target libraries are included. The archive
+includes the original notices for the target C library, CPU core and host
+toolchain components. No editor or offline installer is bundled in this profile.
+
+### Linking C with EM in the general Wasm package
+
+Include the C source in the request’s `entrypoints`,
 for example `['prog.e', 'helper.c']`. ACK compiles both for the selected
 target and links them in a single driver invocation. The native equivalent
 is `ack -m<target> -.c prog.e helper.c`. At least one entrypoint must be
