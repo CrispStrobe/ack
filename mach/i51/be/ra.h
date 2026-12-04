@@ -4310,6 +4310,32 @@ static int next_lines(char** ln, size_t i, size_t n, size_t* at, int cnt)
 	return c == cnt;
 }
 
+/* Line e is "sjmp/ljmp L" to a label L at most LOOPLINES lines back:
+ * the end of a short loop. A word's inc/dec in place is faster there;
+ * at the end of a longer loop the plain add, shared as a thunk, is
+ * smaller (and before M3.22 the liveness test did not pass such jumps). */
+#define INCLOOP 30
+static int short_loop_end(char** ln, size_t e)
+{
+	char lab[64];
+	size_t j;
+	if ((strncmp(ln[e], "\tsjmp ", 6) && strncmp(ln[e], "\tljmp ", 6)) || strlen(ln[e] + 6) >= sizeof lab)
+		return 0;
+	strcpy(lab, ln[e] + 6);
+	for (j = e; j-- > 0 && e - j <= INCLOOP;)
+		if (!strncmp(ln[j], lab, strlen(lab)) && ln[j][strlen(lab)] == ':')
+			return 1;
+	return 0;
+}
+
+/* The next line with something after line i. */
+static size_t next_nonempty(char** ln, size_t i, size_t n)
+{
+	for (i++; i < n && !ln[i][0]; i++)
+		;
+	return i;
+}
+
 /* A word in RAM plus or minus one, A and the carry dead after:
  *	mov a,X; add a,#1; mov X,a; mov a,X+1; addc a,#0; mov X+1,a
  * -> inc X; mov a,X; jnz L; inc X+1; L:   (and -1: dec, 4 bytes less);
@@ -4317,7 +4343,7 @@ static int next_lines(char** ln, size_t i, size_t n, size_t* at, int cnt)
  * before, then jnc/jc L; inc/dec X+1; L: (2 bytes less) */
 static int fold_inc16(char** ln, size_t i, size_t n)
 {
-	size_t at[6];
+	size_t at[6], j;
 	char x[64], x1[64], w[96];
 	int k0, k1;
 	if (strncmp(ln[i], "\tmov a,", 7) || !next_lines(ln, i, n, at, 6))
@@ -4339,6 +4365,10 @@ static int fold_inc16(char** ln, size_t i, size_t n)
 	if (no_window_checks && !((k0 == 1 && k1 == 0) || (k0 == 0xff && k1 == 0xff)))
 		return 0; /* the library: its plain sequences are shared as thunks */
 	if (!acc_dead_after(ln, at[5], n, 'a') || !acc_dead_after(ln, at[5], n, 'c'))
+		return 0;
+	j = next_nonempty(ln, at[5], n);
+	if (j < n && (!strncmp(ln[j], "\tsjmp .I", 8) || !strncmp(ln[j], "\tljmp .I", 8))
+	    && !short_loop_end(ln, j))
 		return 0;
 	skiplab++;
 	if (!(k0 == 1 && k1 == 0) && !(k0 == 0xff && k1 == 0xff))
@@ -4669,7 +4699,7 @@ static int fold_reg_to_a(char** ln, size_t i, size_t n)
  * (2 bytes less) and for K = 1: mov a,X; jnz L; dec X+1; L: dec X */
 static int fold_dec16(char** ln, size_t i, size_t n)
 {
-	size_t at[7];
+	size_t at[7], j;
 	char x[64], x1[64], w[96];
 	int k0, k1;
 	if (strcmp(ln[i], "\tclr c") || !next_lines(ln, i, n, at, 7))
@@ -4687,6 +4717,10 @@ static int fold_dec16(char** ln, size_t i, size_t n)
 	if (no_window_checks && (k0 & 0xff) != 1)
 		return 0; /* the library: its plain sequences are shared as thunks */
 	if (!acc_dead_after(ln, at[6], n, 'a') || !acc_dead_after(ln, at[6], n, 'c'))
+		return 0;
+	j = next_nonempty(ln, at[6], n);
+	if (j < n && (!strncmp(ln[j], "\tsjmp .I", 8) || !strncmp(ln[j], "\tljmp .I", 8))
+	    && !short_loop_end(ln, j))
 		return 0;
 	skiplab++;
 	if ((k0 & 0xff) == 1)
@@ -4805,6 +4839,11 @@ static int fold_known_regs(char** ln, size_t n)
 	return changed;
 }
 
+/* The line labels of -Gline (.Ll<n>_<line>, be.c) before each line of
+ * the peephole: the rules never see them, so -Gline does not change the
+ * code. */
+static char** peep_lab;
+
 /*
  * A loop with its test at the top,
  *	Lh: test; jnc Lx; body; sjmp Lh; Lx:
@@ -4868,26 +4907,55 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 	/* the test, moved behind the body */
 	skiplab++;
 	used = (size_t)snprintf(buf, sizeof buf, "%s:", lh);
+	for (k = i + 1; k <= j; k++)
+		if (peep_lab[k] && used + strlen(peep_lab[k]) + 2 >= sizeof buf)
+			return 0;
 	for (k = i + 1; k < j; k++)
+	{
+		if (peep_lab[k])
+			used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", peep_lab[k]);
 		if (ln[k][0])
 		{
 			if (used + strlen(ln[k]) + 2 >= sizeof buf)
 				return 0;
 			used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", ln[k]);
 		}
+	}
+	if (peep_lab[j])
+		used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", peep_lab[j]);
 	if (used + 64 >= sizeof buf)
 		return 0;
 	snprintf(buf + used, sizeof buf - used, "\n\t%s %s.S%d", inv, bit, skiplab);
-	ln[e] = idf_text("%s", buf);
+	ln[e] = dup_bytes(buf, strlen(buf)); /* (not freed) */
 	ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
 	for (k = i + 1; k <= j; k++)
+	{
 		ln[k][0] = 0;
+		peep_lab[k] = NULL;
+	}
 	return 1;
+}
+
+/* Two runs of line labels as one ("a\nb"), either may be NULL. */
+static char* lab_join(char* a, char* b)
+{
+	char* t;
+	if (!a)
+		return b;
+	if (!b)
+		return a;
+	t = malloc(strlen(a) + strlen(b) + 2); /* (not freed) */
+	if (!t)
+		fatal("out of memory", NULL);
+	sprintf(t, "%s\n%s", a, b);
+	return t;
 }
 
 static void peephole(char* text)
 {
 	char** ln = NULL;
+	char* pend = NULL; /* line labels waiting for the next line */
+	char* tail;
 	size_t n = 0, cap = 0, i;
 	char* p = text;
 	int changed;
@@ -4899,15 +4967,25 @@ static void peephole(char* text)
 		{
 			cap = cap ? 2 * cap : 1024;
 			ln = realloc(ln, cap * sizeof(*ln));
-			if (!ln)
+			peep_lab = realloc(peep_lab, cap * sizeof(*peep_lab));
+			if (!ln || !peep_lab)
 				fatal("out of memory", NULL);
 		}
-		ln[n++] = p;
+		if (e)
+			*e = 0;
+		if (!strncmp(p, ".Ll", 3))
+			pend = lab_join(pend, p);
+		else
+		{
+			peep_lab[n] = pend;
+			pend = NULL;
+			ln[n++] = p;
+		}
 		if (!e)
 			break;
-		*e = 0;
 		p = e + 1;
 	}
+	tail = pend;
 	do
 	{
 		changed = 0;
@@ -5035,49 +5113,63 @@ static void peephole(char* text)
 			for (i = 0; i < n; i++)
 				if (rotate_loop(ln, i, n))
 					changed = 1;
-		/* close the gaps; lines a rule made of several become lines */
+		/* close the gaps; lines a rule made of several become lines;
+		 * the line labels of a line that went go to the next */
 		{
-			size_t w = 0, extra = 0;
+			size_t extra = 0, m = 0;
+			char** nl;
+			char** nlab;
+			char* carry = NULL;
 			for (i = 0; i < n; i++)
 				for (p = ln[i]; (p = strchr(p, '\n')) != NULL; p++)
 					extra++;
-			if (extra)
-			{
-				char** nl = malloc((n + extra + 1) * sizeof(*nl));
-				size_t m = 0;
-				if (!nl)
-					fatal("out of memory", NULL);
-				for (i = 0; i < n; i++)
-				{
-					char* q = ln[i];
-					char* e;
-					if (!strchr(q, '\n'))
-					{
-						nl[m++] = q;
-						continue;
-					}
-					q = dup_bytes(q, strlen(q)); /* (not freed) */
-					while ((e = strchr(q, '\n')) != NULL)
-					{
-						*e = 0;
-						nl[m++] = q;
-						q = e + 1;
-					}
-					nl[m++] = q;
-				}
-				free(ln);
-				ln = nl;
-				n = m;
-				cap = n + extra + 1;
-				changed = 1;
-			}
+			nl = malloc((n + extra + 1) * sizeof(*nl));
+			nlab = malloc((n + extra + 1) * sizeof(*nlab));
+			if (!nl || !nlab)
+				fatal("out of memory", NULL);
 			for (i = 0; i < n; i++)
-				if (ln[i][0] || (i + 1 == n))
-					ln[w++] = ln[i];
-			n = w;
+			{
+				char* q = ln[i];
+				char* e;
+				char* lb = lab_join(carry, peep_lab[i]);
+				carry = NULL;
+				if (!q[0] && i + 1 < n)
+				{
+					carry = lb;
+					continue;
+				}
+				if (!strchr(q, '\n'))
+				{
+					nlab[m] = lb;
+					nl[m++] = q;
+					continue;
+				}
+				q = dup_bytes(q, strlen(q)); /* (not freed) */
+				while ((e = strchr(q, '\n')) != NULL)
+				{
+					*e = 0;
+					nlab[m] = lb;
+					lb = NULL;
+					nl[m++] = q;
+					q = e + 1;
+				}
+				nlab[m] = lb;
+				nl[m++] = q;
+			}
+			free(ln);
+			free(peep_lab);
+			ln = nl;
+			peep_lab = nlab;
+			n = m;
+			cap = n + extra + 1;
+			if (extra)
+				changed = 1;
 		}
 	} while (changed);
 	for (i = 0; i < n; i++)
+	{
+		if (peep_lab[i])
+			emitf("%s\n", peep_lab[i]);
 		if (ln[i][0])
 		{
 			char* m = strstr(ln[i], DEADMARK);
@@ -5087,7 +5179,12 @@ static void peephole(char* text)
 				*m = 0;
 			emitf("%s\n", ln[i]);
 		}
+	}
+	if (tail)
+		emitf("%s\n", tail);
 	free(ln);
+	free(peep_lab);
+	peep_lab = NULL;
 }
 
 static void ra_emit_body(size_t k);
