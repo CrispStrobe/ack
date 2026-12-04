@@ -18,8 +18,10 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -98,6 +100,64 @@ class Unit(unittest.TestCase):
             with self.subTest(args=args[:4]), self.assertRaises(external_em.ExternalEMError):
                 external_em.validate_request(*args)
 
+    def test_multi_input_refusals_preserve_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            output = folder / "result"
+            output.write_bytes(b"previous output")
+            em = folder / "alpha.e"
+            em.write_bytes(FIXTURE.read_bytes())
+            alias = folder / "alias.k"
+            os.link(output, alias)
+            wrong = HERE / "program22.e"
+            cases = [
+                ([], "at least one EM"),
+                ([HERE / "mixed_c.c"], "at least one EM"),
+                ([em, wrong], "word/pointer"),
+                ([em, folder / "alpha.c"], "distinct basenames"),
+                ([em, folder / "subdir" / "alpha.k"], "distinct basenames"),
+                ([em, folder / "helper.p"], "entrypoints must"),
+                ([folder / "-flag.c", em], "hyphen"),
+                ([em, alias], "distinct from every input"),
+            ]
+            with mock.patch.object(external_em.subprocess, "run") as invoke:
+                for sources, message in cases:
+                    with self.subTest(sources=sources), self.assertRaisesRegex(external_em.ExternalEMError, message):
+                        external_em.build(sys.executable, "em44", "c", "em44", sources, output)
+                with self.assertRaisesRegex(external_em.ExternalEMError, "distinct from every input"):
+                    external_em.build(sys.executable, "em44", "c", "em44", source=em, output=em)
+                invoke.assert_not_called()
+            self.assertEqual(output.read_bytes(), b"previous output")
+            self.assertEqual(em.read_bytes(), FIXTURE.read_bytes())
+
+    def test_failed_build_leaves_prior_output_and_intermediates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            output = folder / "result"
+            intermediate = folder / (FIXTURE.stem + ".o")
+            output.write_bytes(b"published")
+            intermediate.write_bytes(b"unrelated")
+            for status in (0, 1):
+                def failed_link(command, cwd, **kwargs):
+                    self.assertNotEqual(Path(cwd), folder)
+                    (Path(cwd) / intermediate.name).write_bytes(b"scratch")
+                    Path(command[-1]).write_bytes(b"incomplete")
+                    return subprocess.CompletedProcess(command, status, stderr=b"link error")
+                with self.subTest(status=status), mock.patch.object(external_em.subprocess, "run", failed_link):
+                    with self.assertRaises(external_em.ExternalEMError):
+                        external_em.build(sys.executable, "em44", "c", "em44", FIXTURE, output)
+                    self.assertEqual(output.read_bytes(), b"published")
+                    self.assertEqual(intermediate.read_bytes(), b"unrelated")
+                    self.assertEqual(set(folder.iterdir()), {output, intermediate})
+
+    def test_driver_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "ack"
+            executable.touch(mode=0o755)
+            self.assertEqual(external_em.driver_path("ack", {"PATH": temporary}), executable)
+            self.assertEqual(external_em.driver_path("subdir/ack", {"PATH": temporary}), Path.cwd() / "subdir/ack")
+            self.assertEqual(external_em.driver_path("./ack", {"PATH": temporary}), Path.cwd() / "ack")
+
     def test_eout(self):
         header = bytearray(32)
         header[0:2] = (0x0EAD).to_bytes(2, "little")
@@ -153,7 +213,7 @@ def live(args, report):
     failures = []
 
     def run(argv, **kwargs):
-        result = subprocess.run([str(x) for x in argv], cwd=work, env=env, capture_output=True,
+        result = subprocess.run([str(x) for x in argv], cwd=work, env=kwargs.pop("env", env), capture_output=True,
                                 timeout=60, **kwargs)
         report["commands"].append({"argv": [str(x) for x in argv], "exit": result.returncode,
                                    "stdout": result.stdout.decode(errors="replace"),
@@ -176,39 +236,52 @@ def live(args, report):
         # exact stdout, empty stderr and the actual DOS termination word.
         dos_runner = dos_execution.prepare_dos86_runner(ack, args.dosbox, "dosbox-x",
                                                         args.output.resolve() / "dos-runner", 60)
-    for model, (fixture, stdout) in FIXTURES.items():
+    cli_env = dict(env, ACKDIR=os.path.relpath(staging, work))
+    cli = [sys.executable, ROOT / "scripts/external-em.py", "--ack", os.path.relpath(ack, work),
+           "--runtime", "c"]
+    mixed_stdout = (HERE / "mixed.stdout").read_bytes()
+    for model, (fixture, fixture_stdout) in FIXTURES.items():
+        em_source = HERE / ("mixed%s.e" % model[2:])
+        c_source = HERE / "mixed_c.c"
+        programs = [("", [fixture], fixture_stdout), ("mixed-em-first-", [em_source, c_source], mixed_stdout),
+                    ("mixed-c-first-", [c_source, em_source], mixed_stdout)]
         for target in external_em.MODELS[model][2]:
             if runners[target] is None:
                 expect(target + "-runner", False, "no runner given for " + target)
                 continue
             for optimize in (False, True):
-                name = "%s-%s" % (target, "O" if optimize else "O0")
-                image = work / (name + ".out")
-                try:
-                    report["commands"].append({"argv": external_em.build(
-                        ack, model, "c", target, fixture, image, optimize, env)})
-                except external_em.ExternalEMError as error:
-                    expect(name + "-build", False, str(error))
-                    continue
-                expected = stdout.replace(b"\n", external_em.NEWLINE[target])
-                if target == "msdos86":
-                    executed = dos_execution.execute_dos86_artifact(
-                        image, stdout.decode(), dos_runner, work / (name + "-dos"), 60, EXPECTED_EXIT)
-                    report["commands"].append({"argv": executed.get("command"), "dos": {
-                        key: executed.get(key) for key in ("status", "errors", "stdoutHex", "dosResultHex")}})
-                    expected_crlf = stdout.replace(b"\n", external_em.NEWLINE[target]).hex()
-                    expect(name, executed["status"] == "passed" and executed["stdoutHex"] == expected_crlf,
-                           "DOS result %s" % executed.get("dosResultHex"))
-                    continue
-                if target == "pc86":
-                    body, raw = run_pc86(runners[target][0], image, work)
-                    report["commands"].append({"argv": [str(runners[target][0]), str(image)],
-                                               "stdout": raw.decode(errors="replace")})
-                    expect(name, body == expected, "framed" if body is not None else "no banner/halt")
-                    continue
-                result = run(runners[target] + [image])
-                status_ok = result.returncode == EXPECTED_EXIT or not external_em.EXIT_STATUS[target]
-                expect(name, status_ok and result.stdout == expected, "exit %d" % result.returncode)
+                flags = ["-O"] if optimize else []
+                for label, sources, stdout in programs:
+                    name = "%s%s-%s" % (label, target, "O" if optimize else "O0")
+                    image = work / (name + ".out")
+                    result = run([*cli, "--model", model, "--target", target, *flags, "-o", image, *sources], env=cli_env)
+                    if result.returncode != 0:
+                        expect(name + "-build", False, result.stderr.decode(errors="replace"))
+                        continue
+                    if label:
+                        oracle = work / (name + "-native.out")
+                        result = run([ack, "-m" + target, "-.c", *flags, *sources, "-o", oracle])
+                        expect(name + "-same-order-native-bytes",
+                               result.returncode == 0 and image.read_bytes() == oracle.read_bytes())
+                    expected = stdout.replace(b"\n", external_em.NEWLINE[target])
+                    if target == "msdos86":
+                        executed = dos_execution.execute_dos86_artifact(
+                            image, stdout.decode(), dos_runner, work / (name + "-dos"), 60, EXPECTED_EXIT)
+                        report["commands"].append({"argv": executed.get("command"), "dos": {
+                            key: executed.get(key) for key in ("status", "errors", "stdoutHex", "dosResultHex")}})
+                        expected_crlf = stdout.replace(b"\n", external_em.NEWLINE[target]).hex()
+                        expect(name, executed["status"] == "passed" and executed["stdoutHex"] == expected_crlf,
+                               "DOS result %s" % executed.get("dosResultHex"))
+                        continue
+                    if target == "pc86":
+                        body, raw = run_pc86(runners[target][0], image, work)
+                        report["commands"].append({"argv": [str(runners[target][0]), str(image)],
+                                                   "stdout": raw.decode(errors="replace")})
+                        expect(name, body == expected, "framed" if body is not None else "no banner/halt")
+                        continue
+                    result = run(runners[target] + [image])
+                    status_ok = result.returncode == EXPECTED_EXIT or not external_em.EXIT_STATUS[target]
+                    expect(name, status_ok and result.stdout == expected, "exit %d" % result.returncode)
 
     for model, (fixture, stdout) in FIXTURES.items():
         digests = set()

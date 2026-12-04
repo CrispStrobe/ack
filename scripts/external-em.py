@@ -142,6 +142,9 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
     if flags is None:
         raise ExternalEMError("at least one EM entrypoint (.e, .k or .m) is required")
 
+    env = dict(os.environ if env is None else env)
+    if env.get("ACKDIR"):
+        env["ACKDIR"] = os.path.abspath(env["ACKDIR"])
     command = [str(driver_path(ack, env)), *flags] + (["-O"] if optimize else [])
     command += [str(path) for path in sources]
     # ACK derives intermediates from basenames. Keep them private even when
