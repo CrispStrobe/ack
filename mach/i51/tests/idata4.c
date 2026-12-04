@@ -19,20 +19,24 @@ int main(void)
 	ASSERT(a == (long)0x92ff5689UL);
 
 	b = 0x00ffffffL;
-	b += 1;
-	ASSERT(b == 0x01000000L);
-	b += 0x00020000L;
-	ASSERT(b == 0x01020000L);
-	b -= 0x00030000L;
-	ASSERT(b == 0x00ff0000L);
-	b = -b;
-	ASSERT(b == -0x00ff0000L);
-	b -= 70000L;
-	ASSERT(b == -0x00ff0000L - 70000L);
-
 	u = 0xfffffffeUL;
+	b += 1;                      /* no dup: the next statement is u's */
 	u += 3;
-	ASSERT(u == 1);
+	ASSERT(b == 0x01000000L && u == 1);
+	b += 0x00020000L;
+	u -= 2;
+	ASSERT(b == 0x01020000L && u == 0xffffffffUL);
+	b -= 0x00030000L;
+	u &= 0x0000ffffUL;
+	ASSERT(b == 0x00ff0000L && u == 0xffffUL);
+	b = -b;
+	u |= 0x00030000UL;
+	ASSERT(b == -0x00ff0000L && u == 0x3ffffUL);
+	b -= 70000L;
+	u ^= 0x1UL;
+	ASSERT(b == -0x00ff0000L - 70000L && u == 0x3fffeUL);
+
+	u = 1;
 	keep = (u ^= 0xf0f0f0f0UL);
 	ASSERT(keep == (long)0xf0f0f0f1UL && u == 0xf0f0f0f1UL);
 	finished();

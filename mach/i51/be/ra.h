@@ -2029,9 +2029,31 @@ static int ra_inplace4(struct e_instr* p)
 		case op_adi: case op_adu:
 			for (i = 0; i < 4 && !((c >> (8 * i)) & 0xff); i++)
 				; /* low bytes plus 0 */
-			for (k = i; k < 4; k++)
-				emitf("\tmov a,%s\n\t%s a,#%d\n\tmov %s,a\n", idata_addr(p, k),
-				    k == i ? "add" : "addc", (int)(c >> (8 * k)) & 0xff, idata_addr(p, k));
+			{
+				int last = 3;
+				while (last > i && !((c >> (8 * last)) & 0xff))
+					last--; /* above it a carry only: INC */
+				int one = i < 3 && last == i && ((c >> (8 * i)) & 0xff) == 1;
+				ralab++;
+				if (one) /* plus 1 at byte i: INC up to the first that is not 0 */
+					emitf("\tinc %s\n\tmov a,%s\n\tjnz .R%d\n", idata_addr(p, i),
+					    idata_addr(p, i), ralab);
+				for (k = i; k <= last && i < 4 && !one; k++)
+					emitf("\tmov a,%s\n\t%s a,#%d\n\tmov %s,a\n", idata_addr(p, k),
+					    k == i ? "add" : "addc", (int)(c >> (8 * k)) & 0xff, idata_addr(p, k));
+				if (i < 4 && last < 3)
+				{
+					if (!one)
+						emitf("\tjnc .R%d\n", ralab);
+					for (k = last + 1; k < 4; k++)
+					{
+						emitf("\tinc %s\n", idata_addr(p, k));
+						if (k < 3)
+							emitf("\tmov a,%s\n\tjnz .R%d\n", idata_addr(p, k), ralab);
+					}
+					emitf(".R%d:\n", ralab);
+				}
+			}
 			break;
 		case op_ngi:
 			emitf("\tclr c\n");
