@@ -1,0 +1,120 @@
+{
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "9d09858a141649a6916014aa50e6125f2d3f5170",
+    "sourceFileCount": 9780,
+    "sourceTreeSha256": "1c10fab4981d83263e5e3fb5cdad8331dabd9500477a83116e422387cd136fca"
+  },
+  "packageSHA256": "6a76ad50682dff9cef8907e277dc53b2b043bc7539ccd8f1d9cc4bd12527b79c",
+  "packageBytes": 1987978,
+  "manifestSHA256": "ff0e487ced890fd7969f380439be9344fb4c3abd8bf6d5176cd37c6b31456ff5",
+  "native": {
+    "ackSha256": "6ae3e4bbe5f2c1fe079fbff353b8286fdb55d024d742b21ff1c86d1f28355ac3",
+    "emuSha256": "92f0cd48c28faad33fd6d326ae49c143395fea1ad29611ca6991e280d4f54eba",
+    "toolchainFileCount": 173,
+    "toolchainSha256": "ae39ba0045496fb00c07b15029a1e4af6698dc182e4434740d1dcdb68eb18c9e"
+  },
+  "stages": 17,
+  "assets": 64,
+  "matrix": {
+    "node": {
+      "cells": 76,
+      "compiled": 76,
+      "nativeByteMatches": 76,
+      "executionsPassed": 76,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "chromium": {
+      "cells": 76,
+      "compiled": 76,
+      "nativeByteMatches": 76,
+      "executionsPassed": 76,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "firefox": {
+      "cells": 76,
+      "compiled": 76,
+      "nativeByteMatches": 76,
+      "executionsPassed": 76,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "webkit": {
+      "cells": 76,
+      "compiled": 76,
+      "nativeByteMatches": 76,
+      "executionsPassed": 76,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    }
+  },
+  "browsers": {
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "151.0.7922.34"
+      },
+      "editorDownloads": 19,
+      "inPageEmRuns": 13,
+      "cancelAndRestart": {
+        "exitCode": 7,
+        "name": "full-em-cancel-restart",
+        "stderr": "",
+        "stdout": "restarted\n",
+        "target": "em44"
+      },
+      "coldOfflineExecutions": 3
+    },
+    "firefox": {
+      "engine": {
+        "name": "firefox",
+        "playwrightVersion": "1.62.0",
+        "version": "153.0"
+      },
+      "editorDownloads": 19,
+      "inPageEmRuns": 13,
+      "cancelAndRestart": {
+        "exitCode": 7,
+        "name": "full-em-cancel-restart",
+        "stderr": "",
+        "stdout": "restarted\n",
+        "target": "em44"
+      },
+      "coldOfflineExecutions": 3
+    },
+    "webkit": {
+      "engine": {
+        "name": "webkit",
+        "playwrightVersion": "1.62.0",
+        "version": "26.5"
+      },
+      "editorDownloads": 19,
+      "inPageEmRuns": 13,
+      "cancelAndRestart": {
+        "exitCode": 7,
+        "name": "full-em-cancel-restart",
+        "stderr": "",
+        "stdout": "restarted\n",
+        "target": "em44"
+      },
+      "coldOfflineExecutions": 3
+    }
+  },
+  "receipts": {
+    "matrix-node/qualification.json": "0593d34652624fabd5e394c896e5127c1c23a4811f873d44c9a63692493cfa6a",
+    "matrix-chromium/qualification.json": "b613a7bc2892df4f60a614d03ff3e048db8722ab011952a9c8b94913544e578c",
+    "editor-chromium/qualification.json": "d7b494efb53253328a89b743ad4d6058b490d128d791b895c07dd43ae755daa7",
+    "chromium-offline.json": "cbeea3d92f4b5270c67c7d12689f146bedeaf0f661dee01600748b5ccd566983",
+    "matrix-firefox/qualification.json": "1b2cfb33a4962955fbef8385f63df5701502b2644156cdf667d7587529cc9eb4",
+    "editor-firefox/qualification.json": "9183117fe545d5a13543f8704f971ef14c330fcb7d1e60728c6e9267de21b0df",
+    "firefox-offline.json": "38a16d0c31a99f2fc96c619005bab0bc1db9346d18a88c109d4771b2c106bee1",
+    "matrix-webkit/qualification.json": "c54ac4cdd02ea6d39e1fda477264349fa181d359c236dde28a3a5490dd90bd5d",
+    "editor-webkit/qualification.json": "891066848d890cc511d3d47c6df60555851f0e12e3824efdd2f76415655295eb",
+    "webkit-offline.json": "de5ecd641b5010fe903d7240a1a78d8e2fba0217f996198eacd1857fa0f5858c"
+  }
+}

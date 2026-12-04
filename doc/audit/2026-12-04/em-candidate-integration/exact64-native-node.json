@@ -1,0 +1,124 @@
+{
+  "additionalReceipts": {
+    "descriptors.json": "b7642de868f2f92cf9e78175a8d5a4f2c8b1fcfab2de9d1967c74c19b6d37904",
+    "layout-link.json": "2229989ee8408f65ec04f1e665cf424a1ef37c1d8517fffbe99c1e1e69a462bf"
+  },
+  "commit": "9d09858a141649a6916014aa50e6125f2d3f5170",
+  "freshNativeHost": "Linux x86-64 ELF64",
+  "gitTree": "4cb72f063a269d439ae7b03d87766ebe924f8305",
+  "native": {
+    "unsigned": {
+      "byteIdenticalNamedRuntimeImages": 141,
+      "checks": 223,
+      "identicalOracleGroups": 18,
+      "previousPublishedQualificationSha256": "ad27934c250d3ef99e581569074a4e80f34644c4532e0ed33e64685b647b4f8d",
+      "retainedQualification": {
+        "file": "native-unsigned.json.gz",
+        "gzipSha256": "320f625ff6e5a2fbb8708530b3a3ce5b2278ea05df65b097d8658996850c62e1",
+        "sha256": "fde7e1a81da7dc6d41ea3ddd12245447fe288b260049ee80bbd069d2a4ce763a"
+      }
+    },
+    "values": {
+      "byteIdenticalNamedRuntimeImages": 36,
+      "checks": 76,
+      "identicalOracleGroups": 6,
+      "previousPublishedQualificationSha256": "ec860001a27aeec48360d3090d181011cd81bd70ad8e81d9fb3f84be54c68a3c",
+      "retainedQualification": {
+        "file": "native-values.json.gz",
+        "gzipSha256": "481ed992a3842ed64311815afbe77413c6f7545bb2b5529ce1dd619666319f2a",
+        "sha256": "11f8016b236326cb8c83ee11e368a69861cfff52144a1f0bb14c65786571211d"
+      }
+    }
+  },
+  "node": {
+    "unsigned": {
+      "engine": {
+        "name": "node",
+        "version": "24.22.3"
+      },
+      "retainedQualification": {
+        "file": "node-unsigned.json.gz",
+        "gzipSha256": "5007315631f378b719aba4684fb61de710d64b7240c0221287c72e0c35ceace6",
+        "sha256": "ee13d75e69c19caf30c02a3bc42fa4265e28972ce2fe363cd25cebdb69b20472"
+      },
+      "summary": {
+        "controls": 4,
+        "executedCases": 94,
+        "refusedEm24Cases": 47
+      }
+    },
+    "values": {
+      "engine": {
+        "name": "node",
+        "version": "24.22.3"
+      },
+      "retainedQualification": {
+        "file": "node-values.json.gz",
+        "gzipSha256": "87a0fca043fe5f67a070ee5c262b22d767dc974fc040a19854514234d781ad26",
+        "sha256": "6ced90deb130b01c2335e3d7d2d8939ac6bc4b48dc5a9cb566a6e7172b81702d"
+      },
+      "summary": {
+        "controls": 4,
+        "executedCases": 24,
+        "refusedEm24Cases": 12
+      }
+    }
+  },
+  "package": {
+    "manifestSha256": "ff0e487ced890fd7969f380439be9344fb4c3abd8bf6d5176cd37c6b31456ff5",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "9d09858a141649a6916014aa50e6125f2d3f5170",
+      "sourceFileCount": 9780,
+      "sourceTreeSha256": "1c10fab4981d83263e5e3fb5cdad8331dabd9500477a83116e422387cd136fca"
+    },
+    "zipSha256": "6a76ad50682dff9cef8907e277dc53b2b043bc7539ccd8f1d9cc4bd12527b79c"
+  },
+  "parsers": {
+    "32": {
+      "cases": 343,
+      "elfSha256": "1248bf14948581fedb321e061dfa47ec30c7966de62c18bae2b914642594c15d",
+      "host": "i386 static binary under QEMU user mode",
+      "launcherSha256": "e16f35069f397bff09e99072fc399f164698650992a28acb30f2c1a2e43a12fa",
+      "retainedQualification": {
+        "file": "parser-32.json.gz",
+        "gzipSha256": "56f898d4726beb1369452bf0e8b0b19cd426a3253e9115388b0da4c669374439",
+        "sha256": "663dc1d013947f43599c365e7fa357f5221bcb9f0aea9568d32ac1d2bd9e33f2"
+      }
+    },
+    "64": {
+      "cases": 343,
+      "elfSha256": "c0622efa9fe5f4dba3d5fcc86d97e749daf375011af6a61735b01646acf86220",
+      "host": "native x86-64",
+      "retainedQualification": {
+        "file": "parser-64.json.gz",
+        "gzipSha256": "4045ecec830665c7368ef672e87d77dfe46fa7c48f792fd0fac4e252505720b6",
+        "sha256": "e0bb49aa4bb95606e21cec5a82e4ef3ae0657280faf7abe0159bbd68a567bbf1"
+      }
+    }
+  },
+  "reference": {
+    "archive": "doc/audit/2026-12-04/em64-main-i51/elf64.tar.xz",
+    "elf64ArchiveSha256": "60c732ccfef762712fc937e8cb6e21c7422046af20f8969e36ffec081485891c",
+    "implementation": "9875446c9900bb010847977123702416010013b7",
+    "publishedEvidenceCommit": "714003638d3119b7fe57970d2e413f1acb7eb120",
+    "wasmPackage": "doc/audit/2026-12-04/em64-main-i51/public/ack-wasm-em22-em44-cpm.zip",
+    "wasmPackageSha256": "72f88a634c33bb9c7c53f33f3d86642604c89faa4a819e9979c7b12b0421ffbe"
+  },
+  "runnerAssetsIdentical": {
+    "stage-em-int.mjs": "068eedb24d6a36293cd8cf153264f4797c506f59d3215fd18b1ab491ae09876b",
+    "stage-em-int.wasm": "43cbf7f95b5a532de5b09fcd2d696e4ffbd2de8babc255d68e2e8c9f9727eb3b"
+  },
+  "schemaVersion": 1,
+  "sourceObjectsIdentical": {
+    "scripts/test-wasm-em64.py": "11183902d08dd5900da5dcd987bed91a6c37b821",
+    "tests/wasm/em64-values.mjs": "52d38e18c4ba89021609a339ee40894c73e1fee3",
+    "tests/wide-integers": "4400e8c36e8b34ef72d5989c21ff760ed4f813d5",
+    "util/ass": "bd0d9a8ad03de11522094ff13025282a5faa781f",
+    "util/int": "5cb284e7ee85061e8ced3cf150f0a400f3ef1730",
+    "util/misc": "f0a81dd4eeae42413d621593701f5b2e32ed2de2",
+    "util/opt": "1d20b655fd88ce69bf85a36e6efb14171f733626"
+  }
+}
