@@ -1,0 +1,121 @@
+{
+  "toolchainSource": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+  "harnessSource": "3bfdcb825979e0b390c0534a4693f13738751239",
+  "runtimeSourceDiff": [],
+  "buildHost": "Debian 13 x86_64",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0, -m32 -static, local glibc multilib 2.41-12+deb13u5",
+  "qemu": {
+    "version": "qemu-i386 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "sha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443"
+  },
+  "hostABI": {
+    "CHAR_BIT": 8,
+    "sizeofLong": 4,
+    "sizeofPointer": 4,
+    "elfClass": 1,
+    "machine": "Intel 80386",
+    "static": true
+  },
+  "elf32ToolSha256": {
+    "em_ass": "d58c6f30d43a55b8d8cdcdf0df1366d9a482de8223f5632322f11365725d76cb",
+    "em_decode": "613dca4cda2f3c518dd117a47b89b1fb88b93d04dfdc9aa30372eb9612babf70",
+    "em_encode": "7c43199d101ab1af6b47e0d47b3203b3ee3cea33a189ab67c46b789a28baecaa",
+    "em_int": "9c190abee1e6c39f620dde5e681ddb50bc6f62ca1e1f7df4c83af8028a73e49b",
+    "em_opt": "d079b5a95cf9c07a5a05612cef506e249fa6c65b6efc6efcdb6a80db6b9e24e7",
+    "em_opt2": "85b717e4ad6275777935845d17154d5236acf7a455c7160751ecc7bed51edd6b"
+  },
+  "launchers": {
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_ass": "88c1795c37fea0574edef5af73e4f58d672f327d5d23ae2c854dd44753198fbf",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_decode": "acbdd5dc4ca91fb2fa007331a9679c90e5952930fae2d2b17e489f0b9846e5e5",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_encode": "a21925a3c17c8b6096e050c469d47677162909d585a4cd4aaa9d42fdd94e7b13",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_int": "ab186627061c4711c567e6306e7bb6d4da6385243b982b7ae1d8bced2c4f1688",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_opt": "43140a4e043d58439ef51dfcdf91251ca3587265d4780188fb813ab5a451588b",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage-baseline/lib/ack/em_opt2": "e8fa348df06c616e0ca0d6b8fd456d90c24a8ee321ec68e5dd4ecd3493c6de2b",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_ass": "2c99f3a464c3ecfe8f4bd0c821e7a1e8e605c13cb18c1abf40d7b49e63194a4e",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_decode": "964e82d686c10e33f1e3a425e2287ff6b53e47655cd898c329d186a8ef64429a",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_encode": "a8be98dce5851a0e4fb3b2083a61a9739d0ecc31318eff166ad34f6720b6997e",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_int": "422e081586f860ec187a2fa9c864073e7eed140bc6c8b271a3fe8abfc18ff375",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_opt": "c4ea36c49b4b16224f10e99c77fc9816d1f09d1e6ef945c1060b981d2e88fd97",
+    "/workspace/scratch/634bcfb36c3e/qual32/qemu-stage/lib/ack/em_opt2": "7288bec498c9b707f4428b9b1b981137bf73dc226cdcb437dfee2e2204bc0743"
+  },
+  "counts": {
+    "checks": 253,
+    "commands": 729,
+    "fixtures": 198,
+    "runtimeCases": 171,
+    "exactPredecessorRefusals": 45,
+    "narrowImagesIdenticalToBaseline": 9
+  },
+  "freshCommand": "python3 tests/wide-integers/em64-unsigned.py --staging <candidate-launchers> --baseline-staging <pre-arithmetic-launchers> --baseline-source <clean-predecessor> --output <fresh-evidence-dir>",
+  "baselineSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+    "sha256": "8ca498e6455d2e3d1876d5a319ccac40a85508c0f53d5577d04fa310903c3a3a"
+  },
+  "oracleRevision": {
+    "changedPaths": [],
+    "dirty": false,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "3bfdcb825979e0b390c0534a4693f13738751239",
+    "sha256": "3a655eaccce83282141216e99fc5921ae836d1cb0b6918a8f9ba2c6f08573adc"
+  },
+  "baselineElf32ToolSha256": {
+    "em_ass": "1334cd653f2c3573d9bc636138d422545359b0ce16c2d61ef062fcc051e87a25",
+    "em_decode": "12ac52e3ee23b60f827ce2544f13fbdb4af84d6f3600bdc90f2cf2eea3681215",
+    "em_encode": "dad3a3bc20d751c6ad1918089c008029275c2ee90fa14a0a7d3dfcbfd8291be9",
+    "em_int": "50492021f62c206f350c58348015c103a5e8e3c1dde8abe7a7085d9fd8b0148e",
+    "em_opt": "930f986951433b181dd94e12c28a71b7310efe18377e63472cbdbca64889c871",
+    "em_opt2": "d468dd5d6f3e69dd0a30b14451ab9788cef3e448b0ffaa9a9bcb0e6f8cb0018a"
+  },
+  "lp64WholeFileComparisons": {
+    "*.out": 198,
+    "*.e": 198,
+    "*.k": 198,
+    "*.m": 90
+  },
+  "lp64ReferenceSha256": "14d864aef004e03e8887368cb1c1e1b64dc81d3a3d3f1b648c3518764e59fa4e",
+  "rawQualificationSha256": "5d44caa3b179f0f484236c8b4a0bad4de4b3488be26ec8bec99dee2265c62172",
+  "runtimeImageIndexSha256": "b0e06b63f8ed0c7a20b0fefaf68c76c41c0fb8322b8a29ae3a5fde709d50a066",
+  "build": {
+    "sourceTreesIdenticalExcept": [
+      "tests/wide-integers/em64-unsigned.py"
+    ],
+    "compilerFlags": [
+      "-m32",
+      "-static",
+      "-Os",
+      "-g",
+      "-fno-strict-aliasing",
+      "-DNORETURN=_Noreturn",
+      "-DUNREACHABLE_CODE=__builtin_unreachable()"
+    ],
+    "cLibrary": "glibc",
+    "buildFiles": [
+      "util/misc/build.py",
+      "util/int/build.py",
+      "util/ass/build.py",
+      "util/opt/build.py"
+    ],
+    "ninjaTargets": [
+      "util/int/+all",
+      "util/misc/+all",
+      "util/ass/+all",
+      "util/opt/+all"
+    ],
+    "buildGenerators": "qemu-i386 with local multilib dependencies; runtime tools were retained as unwrapped i386 ELF."
+  }
+}

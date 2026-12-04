@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "Native unsigned arithmetic, installed SIG/RTT divide traps and predecessor controls",
+  "status": "passed",
+  "source": {
+    "commit": "3bfdcb825979e0b390c0534a4693f13738751239",
+    "tree": "901cb830adb7eb11dcd1106975744c583c798096",
+    "sourceInventorySha256": "3a655eaccce83282141216e99fc5921ae836d1cb0b6918a8f9ba2c6f08573adc"
+  },
+  "baselineSource": {
+    "commit": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+    "tree": "d0766408d10ca0b7bc69152862f90a0021b9b1c1",
+    "sourceInventorySha256": "8ca498e6455d2e3d1876d5a319ccac40a85508c0f53d5577d04fa310903c3a3a"
+  },
+  "oracle": {
+    "file": "tests/wide-integers/em64-unsigned.py",
+    "sha256": "17844d90924d16e0311009a92fafbc1a7684cf3ca8c45d7fcf16b7b0e79e6834",
+    "importedValueHarnessSha256": "3c476411bc2e9ff0c48b6dd82803579c2cc937f79e63631ff488928e8dba28ca"
+  },
+  "host": {
+    "machine": "x86_64",
+    "operatingSystem": "Linux",
+    "executableFormat": "ELF64 little-endian AMD x86-64",
+    "measuredBits": {
+      "int": 32,
+      "long": 64,
+      "pointer": 64
+    },
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0"
+  },
+  "toolsSha256": {
+    "candidate": {
+      "em_encode": "e5fb681865d8926e96928394ffd66c80b8a7764f5328650c729b9c291ff2c927",
+      "em_decode": "2022e88fde637839ec23b81835c955223e5ef44d787149a0967e00450bda6443",
+      "em_opt": "0ceb77f436740ae75bcea464ff8bfa900b2a8835eebfc3748529a0d22a61798d",
+      "em_opt2": "4b0bc5d63124bea287474cc0ef4c123f0594be98f8eee62f9aa0113aec85cb89",
+      "em_ass": "af0412db27aa5dfd500ddff4288cced593fdfdfcb59b711361292b4f197ecae0",
+      "em_int": "ee4391039d00537cfd09846f9c756e31a8d95d503c6b8435d51e9c3f7dea800f"
+    },
+    "preArithmetic": {
+      "em_encode": "b79d88e194228236ce8d397ba5e34dd0e2f29db8910dba669aed17b3b4e89562",
+      "em_decode": "5001da46c224995be2a0f416bf08bb5e6cd6a2fc072d41d36704536ffb7cf30f",
+      "em_opt": "3248f3674e705e789906d17d39128aa09d5c280c65d775e3a8659ba98116a155",
+      "em_opt2": "d00cfed4dc70dab62a5094e9bb00e4ba0d57a6b3a5f35fcd731034d5f42559da",
+      "em_ass": "173b85605e9e663f982fcbef1738476dae255768e2790da36dfa05b896aad40c",
+      "em_int": "a0a1b4c6137b2c56ac5cea4dc5cff12d43d5e04b45eb5827a759a17cd5996bad"
+    }
+  },
+  "build": {
+    "makeTargets": [
+      "util/misc/+all",
+      "util/opt/+all",
+      "util/ass/+all",
+      "+em-interpreter"
+    ],
+    "CC": "gcc",
+    "HOSTCC": "gcc",
+    "ninjaJobs": 3
+  },
+  "qualification": {
+    "script": "tests/wide-integers/em64-unsigned.py",
+    "args": [
+      "--staging",
+      ".obj/staging",
+      "--baseline-staging",
+      "../baseline/.obj/staging",
+      "--baseline-source",
+      "../baseline",
+      "--output",
+      "../unsigned"
+    ],
+    "checks": 253,
+    "fixtures": 198,
+    "commands": 729,
+    "runtimeImagesByModel": {
+      "em22": 57,
+      "em24": 57,
+      "em44": 57
+    },
+    "installedHandlerCases": {
+      "0": 18,
+      "42": 6,
+      "41": 6
+    },
+    "preArithmeticRefusals": 45,
+    "narrowImagesIdenticalToBaseline": 9,
+    "runtimeImageSha256List": "b0e06b63f8ed0c7a20b0fefaf68c76c41c0fb8322b8a29ae3a5fde709d50a066",
+    "sortedListFormat": "ASCII, sorted by image filename, one lowercase digest, two spaces, filename, and LF per row",
+    "fullReportBytes": 6586698,
+    "fullReportSha256": "14d864aef004e03e8887368cb1c1e1b64dc81d3a3d3f1b648c3518764e59fa4e",
+    "compressedReportBytes": 398330,
+    "compressedReportSha256": "2d2ac8d0340776e25c9e4013afbdacfdd91f81d10737058dcfc05f68c3b99c3a"
+  }
+}

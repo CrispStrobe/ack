@@ -4,6 +4,10 @@ The [regression suite](https://github.com/CrispStrobe/ack/blob/3bfdcb825979e0b39
 
 Each of the two instructions ran through the plain assembler path, `em_opt` and `em_opt2` on native EM22, EM24 and EM44. Twelve additional guest programs deliberately expect an incorrect trap number or stack sentinel. The former exit with status 42 and the latter with 41. The deliverable adds regression coverage for the existing interpreter behavior.
 
+## Independently rebuilt native tools
+
+Both builds passed 253 checks with the pre-arithmetic baseline enabled. The [Linux x86-64 build](native/lp64-unsigned.json) ran directly with a 64-bit host `long`. The [32-bit build](native/native-ilp32-predecessor.json) used statically linked i386 tools under QEMU user mode. A compiled ABI probe measured 32-bit `long` and pointers in that process. The oracle was run from the published test tree, and the receipts distinguish the runtime tool revisions. Both runs include 45 predecessor refusals and nine narrow baseline images. All 198 linked fixtures, including baseline builds, matched byte for byte across host ABIs. The [171-image index](native/runtime-images.sha256) identifies the cases exported to the public runner. Full [LP64](native/native-lp64-qualification.json.gz) and [ILP32](native/native-ilp32-predecessor-qualification.json.gz) reports preserve per-command and per-image evidence.
+
 ## Replay on the packaged runner
 
 The [four host results](portable/summary.json) cover all 171 unsigned-arithmetic fixtures. For each of Node, Chromium, Firefox and WebKit, 114 EM22/EM44 images executed, 57 EM24 requests produced the documented refusal, and four oracle and fresh-session controls passed. The new cases account for 12 successful handler executions and eight deliberate failure exits per host, plus ten EM24 refusals. The [independent Node comparison](portable/independent-handler-controls.json) rejected 12 incorrect expectations for those guests.
@@ -23,3 +27,10 @@ node tests/wasm/em64-values.mjs "$work/runner" "$work/cases.json" "$work/node.js
 ```
 
 To rebuild inputs and qualify a fresh matching package in CI, the native exact64 and hosted Wasm workflows invoke `tests/wide-integers/em64-unsigned.py` and `scripts/test-wasm-em64.py`. The hosted workflow compares the producer checkout and its package before execution.
+
+For a fresh four-host replay with Python 3.11+, Node and Playwright's Chromium, Firefox and WebKit installed, run the [replayer](replay-packaged.py) from this evidence checkout. It checks the runner ZIP, case payload and qualification harness hashes, then invokes the public runner and validates every host report.
+
+```sh
+python3 doc/audit/2026-12-04/w64-installed-traps/replay-packaged.py \
+    --archive "$runner_zip" --output "$work/four-host-replay"
+```
