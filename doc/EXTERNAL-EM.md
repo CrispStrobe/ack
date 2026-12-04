@@ -175,7 +175,12 @@ full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 targets at `-O0`/`-O1`, compact input, and fixture output/status through the
 available runners. The full EM worker checks timeout, cancellation, output
 limits, instruction limits (`instructionLimit`, `INSTRUCTION_LIMIT`) and
-recovery in Node. CI includes those checks in the Wasm
+recovery in Node. On budget exhaustion the public error carries numeric
+`instructionsExecuted` and `nextPC`. The count includes the last dispatched
+instruction. The PC is the byte offset in the linked image’s EM text segment
+where the interpreter would fetch the next instruction. Native `em_int -nN`
+reports the same count and offset. Older Wasm interpreter modules can signal
+`INSTRUCTION_LIMIT` without supplying either field. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
@@ -270,8 +275,7 @@ starts with EM44 and can ship before wide-address/native64 backends.
   Windows services and qualify Apple Silicon, Linux AArch64 and the other
   desktop cells; a compiler-host build alone is insufficient. Preserve the
   compact EMVM's independent resource profile and refusal behavior.
-- [ ] Extend the delivered instruction budget with executed-work/trap-location
-  reporting and bounded host operations while retaining deadline/cancel termination. Prove
+- [ ] Extend budget-stop reporting to guest traps and bound host operations while retaining deadline/cancel termination. Prove
   exact boundary behavior, infinite-loop rejection, pending I/O cancellation,
   clean restart and no memory/file/session leakage.
 - [ ] Adapt existing `fil`/`lin`, trace/stop/dump and i51 source metadata into

@@ -321,9 +321,13 @@ jobs:
       with:
         name: ack-i51-suites-${{ github.sha }}
         path: |
-          .obj/i51-suite-*/
+          .obj/i51-suite-stc12/
+          .obj/i51-suite-stc15/
+          .obj/i51-suite-stc89/
+          .obj/i51-suite-stc15w/
+          .obj/i51-suite-mcs51/
           .obj/i51-memory-limits/
-        if-no-files-found: warn
+        if-no-files-found: error
     - name: C and Modula-2 exit callbacks on three 8051 boards
       run: >-
         python3 scripts/test-exit-callbacks.py --staging .obj/staging

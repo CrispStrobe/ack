@@ -88,8 +88,8 @@ int em_int_main(int argc, char* argv[])
 	int nosetjmp = 1;
 	int must_disassemble = 0;
 	int must_tally = 0;
-	unsigned long long insn_count = 0;
-	unsigned long long insn_stop;
+	/* Preserve the count across longjmp from a guest trap handler. */
+	static unsigned long long insn_count;
 
 	prog_name = argv[0];
 
@@ -191,19 +191,19 @@ int em_int_main(int argc, char* argv[])
 	call(ENTRY, RSB_STP);
 
 	/* Run the machine; at most insn_budget instructions when one is set. */
-	insn_stop = insn_budget ? insn_budget : ULLONG_MAX;
+	insn_count = 0;
 	while (running)
 	{
-		if (++insn_count > insn_stop)
+		if (insn_budget)
 		{
-			running = 0;
-			fprintf(stderr, "%s: instruction limit of %llu exceeded\n", prog_name, insn_budget);
-			message("instruction limit of %llu exceeded; program stopped", insn_budget);
-			if (must_tally)
+			if (insn_count == insn_budget)
 			{
-				out_tally();
+				running = 0;
+				if (must_tally)
+					out_tally();
+				close_down_instruction_limit(insn_count, (unsigned long)p2i(PC));
 			}
-			close_down_instruction_limit();
+			insn_count++;
 		}
 #ifdef LOGGING
 		inr++;
