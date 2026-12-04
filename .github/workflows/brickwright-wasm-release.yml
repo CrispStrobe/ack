@@ -10,6 +10,7 @@ on:
       - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
       - 'tests/wasm/external-em*.mjs'
+      - 'tests/wasm/external-em-package.py'
       - 'tests/wasm/runtime-archive-order.py'
       - 'build/archive.py'
       - 'plat/*/libsys/build.py'
@@ -50,7 +51,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: Install pinned Emscripten
         run: |
@@ -93,10 +94,27 @@ jobs:
           node tests/wasm/external-em.mjs --package .obj/wasm/brickwright-extracted \
             --native-ackdir .obj/wasm/native/staging --pc86-emu .obj/plat/pc86/emu/+emu/emu \
             --output .obj/wasm/brickwright-em
+      - name: Build and qualify the external-EM-only release asset
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          profile=.obj/wasm/profiles/external-em
+          python3 scripts/build-wasm.py --profile external-em
+          python3 tests/wasm/external-em-package.py "$profile/ack-external-em-wasm.zip"
+          python3 -m zipfile -e "$profile/ack-external-em-wasm.zip" "$profile/extracted"
+          node tests/wasm/external-em.mjs --package "$profile/extracted" \
+            --native-ackdir "$profile/native/staging" --linux386-runner "$(command -v qemu-i386)" \
+            --pc86-emu .obj/plat/pc86/emu/+emu/emu --output "$profile/qualification"
+          cp "$profile/ack-external-em-wasm.zip" .obj/wasm/
+          cp "$profile/extracted/manifest.json" .obj/wasm/external-em-manifest.json
+          cp "$profile/build-receipt.json" .obj/wasm/external-em-build-receipt.json
+          cp "$profile/qualification/external-em.json" .obj/wasm/external-em-qualification.json
       - name: Generate release checksums
         run: |
           cd .obj/wasm
           sha256sum ack-wasm.zip manifest.json build-receipt.json > SHA256SUMS
+          sha256sum ack-external-em-wasm.zip external-em-{manifest,build-receipt,qualification}.json > external-em-SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: brickwright-ack-wasm
@@ -105,6 +123,11 @@ jobs:
             .obj/wasm/manifest.json
             .obj/wasm/build-receipt.json
             .obj/wasm/SHA256SUMS
+            .obj/wasm/ack-external-em-wasm.zip
+            .obj/wasm/external-em-manifest.json
+            .obj/wasm/external-em-build-receipt.json
+            .obj/wasm/external-em-qualification.json
+            .obj/wasm/external-em-SHA256SUMS
           if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -131,17 +154,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum --strict --check SHA256SUMS
+          sha256sum --strict --check SHA256SUMS external-em-SHA256SUMS
           revision=$(jq -er '.source.revision | select(test("^[a-f0-9]{40}$"))' manifest.json)
+          test "$(jq -er .source.revision external-em-manifest.json)" == "$revision"
           tag="brickwright-wasm-$revision"
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release download "$tag" --pattern ack-wasm.zip --pattern manifest.json \
-              --pattern build-receipt.json --pattern SHA256SUMS --dir published
-            (cd published && sha256sum --strict --check SHA256SUMS)
+              --pattern build-receipt.json --pattern SHA256SUMS --pattern ack-external-em-wasm.zip \
+              --pattern 'external-em-*' --dir published
+            (cd published && sha256sum --strict --check SHA256SUMS external-em-SHA256SUMS)
+            test "$(jq -er .source.revision published/external-em-manifest.json)" == "$revision"
             test "$(jq -er .source.revision published/manifest.json)" == "$revision"
             exit 0
           fi
           gh release create "$tag" --target "$revision" --prerelease \
             --title "ACK Wasm $revision" \
             --notes "Source revision $revision. This archive passed offline CP/M, 8051 and external EM44 execution tests." \
-            ack-wasm.zip manifest.json build-receipt.json SHA256SUMS
+            ack-wasm.zip manifest.json build-receipt.json SHA256SUMS \
+            ack-external-em-wasm.zip external-em-{manifest,build-receipt,qualification}.json external-em-SHA256SUMS

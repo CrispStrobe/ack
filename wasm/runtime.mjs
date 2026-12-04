@@ -161,10 +161,12 @@ function dataModelContract(model, target, inventory) {
 /** Validate package declarations without compiling or instantiating any stage. */
 export function compilerCapabilities(manifest) {
   const caps = manifest?.capabilities;
+  const externalOnly = caps?.profile === 'external-em';
   if (manifest?.schemaVersion !== 1 || !manifest.driver || !manifest.stages ||
       typeof manifest.stages !== 'object' || Array.isArray(manifest.stages) ||
       !Array.isArray(caps?.languages) || !caps.languages.length ||
-      caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68'].includes(language)) ||
+      (externalOnly ? (caps.languages.length !== 1 || caps.languages[0] !== 'em') :
+        caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68'].includes(language))) ||
       new Set(caps.languages).size !== caps.languages.length ||
       !Array.isArray(caps.targets) || !caps.targets.length || caps.targets.length > 128 ||
       caps.targets.some(target => typeof target !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(target)) ||
@@ -267,7 +269,11 @@ export function compilerCapabilities(manifest) {
     }
     externalEm = {models, runtimes: ['c'], targets: [...em.targets]};
   }
-  return {...(hasDataModels ? {dataModelSchemaVersion: 1} : {}), languages: [...caps.languages], targets: [...caps.targets],
+  if (externalOnly && (!hasDataModels || !externalEm || externalEm.targets.length !== caps.targets.length)) {
+    throw manifestError('External EM compiler profile requires target models and external EM on every target');
+  }
+  return {...(externalOnly ? {profile: 'external-em'} : {}),
+    ...(hasDataModels ? {dataModelSchemaVersion: 1} : {}), languages: [...caps.languages], targets: [...caps.targets],
     optimization: [...caps.optimization], defaultTarget, targetDetails, externalEm};
 }
 

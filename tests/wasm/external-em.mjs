@@ -26,6 +26,7 @@ const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs'
 const {createEmRunner} = await import(new URL('em.mjs', packageURL));
 const {createCpmRunner} = await import(new URL('cpm.mjs', packageURL));
 const {compilerCapabilities} = await import(new URL('runtime.mjs', packageURL));
+const externalOnly = (await getCompilerCapabilities({baseURL: packageURL})).profile === 'external-em';
 const out = args['--output'];
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
@@ -74,6 +75,12 @@ await control('optional-models-and-targets', async () => {
     const manifest = JSON.parse(await readFile(new URL('manifest.json', packageURL)));
     const caps = manifest.capabilities;
     caps.externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: ['em44']};
+    if (externalOnly) {
+        assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
+        delete caps.profile;
+        caps.languages = ['c'];
+        for (const detail of Object.values(caps.targetDetails)) detail.languages = ['c'];
+    }
     assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em44.targets, ['em44']);
     caps.externalEm = {models: {em22: {word: 2, pointer: 2, targets: ['cpm']}}, runtimes: ['c'], targets: ['cpm']};
     assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em22.targets, ['cpm']);
@@ -216,6 +223,22 @@ const mixedC = await readFile(new URL('../external-em/mixed_c.c', import.meta.ur
 const mixedStdout = await readFile(new URL('../external-em/mixed.stdout', import.meta.url), 'latin1');
 for (const [model, target] of [['em44', 'em44'], ['em44', 'linux386'], ['em22', 'em22'], ['em22', 'cpm'],
     ['em22', 'pc86'], ['em22', 'msdos86']]) {
+    if (externalOnly) {
+        await control('external-only-refusal-and-recovery-' + target, async () => {
+            const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
+            const files = {'program.e': model === 'em22' ? fixture22 : fixture};
+            try {
+                await assert.rejects(compiler.compile({language: 'em', model, runtime: 'c', target,
+                    files: {...files, 'mixed_c.c': mixedC}, entrypoints: ['program.e', 'mixed_c.c']}),
+                    {code: 'UNSUPPORTED_LANGUAGE'});
+                await assert.rejects(compiler.compile({language: 'c', target, files: {'c.c': mixedC}}),
+                    {code: 'UNSUPPORTED_LANGUAGE'});
+                const result = await compiler.compile({language: 'em', model, runtime: 'c', target, files});
+                assert.ok(result.artifact.length > 0);
+            } finally { compiler.dispose(); }
+        });
+        continue;
+    }
     const source = `mixed${model.slice(2)}.e`;
     const em = await readFile(new URL(`../external-em/${source}`, import.meta.url));
     const linkedEm = target === model;

@@ -96,8 +96,8 @@ def emscripten_version(output):
     return version
 
 
-def package_archive(output):
-    archive = output.parent / "ack-wasm.zip"
+def package_archive(output, external_only=False):
+    archive = output.parent / ("ack-external-em-wasm.zip" if external_only else "ack-wasm.zip")
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED,
                          compresslevel=9) as zipped:
         for path in sorted(output.iterdir()):
@@ -110,7 +110,8 @@ def package_archive(output):
             zipped.writestr(entry, path.read_bytes(), compresslevel=9)
     # Keep the original downloadable name usable by existing CP/M consumers.
     # The manifest, rather than the legacy filename, defines the package scope.
-    shutil.copyfile(archive, output.parent / "ack-wasm-cpm.zip")
+    if not external_only:
+        shutil.copyfile(archive, output.parent / "ack-wasm-cpm.zip")
     return archive
 
 
@@ -120,7 +121,7 @@ def clear_generated_package(output):
     fixed = {"manifest.json", "filesystem.json", "ack.mjs", "runtime.mjs",
              "worker.mjs", "offline.mjs", "cpm.mjs", "cpm-worker.mjs",
              "cpm-runtime.mjs", "offline-worker.js", "index.html", "editor.mjs",
-             "ACK-Copyright.txt", "8080-NOTICE.txt", "Emscripten-LICENSE.txt",
+             "ACK-Copyright.txt", "8080-NOTICE.txt", "Joypace-NOTICE.txt", "Emscripten-LICENSE.txt",
              "musl-COPYRIGHT.txt", "compiler-rt-LICENSE.txt", "libunwind-LICENSE.txt",
              "libcxxabi-LICENSE.txt", "Fortran-NOTICE.txt"}
     fixed.update(WEB_ASSETS)
@@ -145,7 +146,11 @@ def clear_generated_package(output):
         path.unlink()
 
 
-def read_web_assets(source):
+def read_web_assets(source, external_only=False):
+    if external_only:
+        names = ("ack.mjs", "runtime.mjs", "worker.mjs", "cpm.mjs", "cpm-worker.mjs",
+                 "cpm-runtime.mjs", "em.mjs", "em-worker.mjs", "em-runtime.mjs")
+        return {name: (source / WEB_ASSETS[name]).read_bytes() for name in names}
     assets = {name: (source / relative).read_bytes() for name, relative in WEB_ASSETS.items()}
     adapter = assets["ack-i51.mjs"].decode("utf-8")
     original = "from '../ack.mjs'"
@@ -300,7 +305,32 @@ EXTERNAL_EM_MODELS = {
 }
 
 
-def compiler_stages(targets):
+def external_em_runtime_paths(targets):
+    """Installed inputs for readable/compact EM with C startup and runtime."""
+    paths = ["share/ack/descr/fe"]
+    for target in targets:
+        paths.append("share/ack/descr/" + target)
+        startup = ["c-ansi.m"] if target in EXTERNAL_EM_MODELS else ["boot.o", "c-ansi.o", "libem.a"]
+        for name in [*startup, "libc.a", "libsys.a", "libend.a"]:
+            paths.append("share/ack/" + target + "/" + name)
+    return paths
+
+
+def select_targets(source, selection, external_only):
+    if external_only:
+        if selection is not None:
+            raise ValueError("--profile external-em supplies its six qualified targets; omit --targets")
+        selection = [target for _, _, targets in EXTERNAL_EM_MODELS.values() for target in targets]
+    targets, all_targets = load_targets(source / "wasm/targets.json", selection or ["all"])
+    if external_only:
+        for detail in targets.values():
+            for key in ("languageProfiles", "unsupportedLanguages", "note"):
+                detail.pop(key, None)
+            detail["languages"] = ["em"]
+    return targets, all_targets
+
+
+def compiler_stages(targets, external_only=False):
     """Resolve staged executable exports back to their native link recipes."""
     exports = {}
     prefix = (NATIVE / "staging").as_posix() + "/"
@@ -309,7 +339,8 @@ def compiler_stages(targets):
         if match and match.group(1).startswith(prefix):
             exports["/ack/" + match.group(1).removeprefix(prefix)] = match.group(2)
 
-    stages = dict(COMMON_STAGES)
+    stages = ({name: COMMON_STAGES[name] for name in ("ack-driver", "stage-opt")}
+              if external_only else dict(COMMON_STAGES))
     if any("fortran" in target["languages"] for target in targets.values()):
         stages["stage-f2c"] = ("/ack/lib/ack/f2c", "lang/fortran/comp/+f2c/f2c")
     if any("occam" in target["languages"] for target in targets.values()):
@@ -371,7 +402,7 @@ def external_em_capability(targets):
             "targets": [target for model in models.values() for target in model["targets"]]}
 
 
-def native_build(source, jobs, targets):
+def native_build(source, jobs, targets, external_only=False):
     NATIVE.mkdir(parents=True, exist_ok=True)
     # Keep the independently tested CP/M runner available even in a package
     # explicitly selecting another target. It is not advertised for that target.
@@ -380,12 +411,24 @@ def native_build(source, jobs, targets):
                              Path("Makefile").read_text(), flags=re.MULTILINE)
     if count != 1:
         raise RuntimeError("ACK platform build definition changed; review the target inventory")
+    if external_only:
+        # Ask the native graph for the selected exports, allowing it to build
+        # any host tools needed to *produce* the C libraries from source.
+        exports = {"bin/ack", "lib/ack/em_opt", "lib/ack/em_encode", "lib/ack/em_int"}
+        for name in targets:
+            exports.update(program.removeprefix("/ack/") for program in
+                           descriptor_programs(Path("plat") / name / "descr", name))
+        exports.update(external_em_runtime_paths(targets))
+        goals = [str(NATIVE / "staging" / path) for path in sorted(exports)]
+        goals.append("plat/cpm/emu/+emu")
+        makefile += ("\n.PHONY: external-em-package\nexternal-em-package: $(OBJ)/build.ninja\n"
+                     "\t$(NINJA) -f $(OBJ)/build.ninja " + " ".join(goals) + "\n")
     (NATIVE / "Makefile").write_text(makefile)
     # Export only this build's outputs, including when a previous invocation
     # selected different targets. Native object caching remains available.
     if (NATIVE / "staging").exists():
         shutil.rmtree(NATIVE / "staging")
-    temporary = source / ".obj/wasm/tmp"
+    temporary = source / NATIVE.parent / "tmp"
     temporary.mkdir(parents=True, exist_ok=True)
     env = os.environ | {"TMP": str(temporary), "TMPDIR": str(temporary)}
     lua = shutil.which("lua") or shutil.which("lua5.4") or shutil.which("lua5.3")
@@ -398,8 +441,12 @@ def native_build(source, jobs, targets):
     command = ["make", "-f", str(NATIVE / "Makefile"), "OBJ=" + str(NATIVE),
                "DEFAULT_PLATFORM=cpm", "PREFIX=" + str(source / NATIVE / "staging"),
                "LUA=" + lua, "PYTHON=" + sys.executable,
-               "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
-               "+compiler", "plat/cpm/emu/+emu"]
+               "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no"]
+    if external_only:
+        command.append("external-em-package")
+        run(command, env=env)
+        return command
+    command.extend(["+compiler", "plat/cpm/emu/+emu"])
     # Only the compact EM22/EMVM platform tests load this runner into the
     # selected native build graph. Other EM models and Algol use util/int;
     # asking make for this unrelated goal breaks fresh single-target builds.
@@ -471,7 +518,7 @@ def wasm_path(native):
 
 
 def rebuild_stages(recipes, stages, emcc, output, jobs):
-    include = Path(".obj/wasm/include")
+    include = NATIVE.parent / "include"
     include.mkdir(parents=True, exist_ok=True)
     (include / "em_path.h").write_text('#define EM_DIR "/ack"\n#define ACK_PATH "share/ack/descr"\n')
     commands = []
@@ -569,8 +616,7 @@ def build_cpm_runner(emcc, output):
     return command
 
 
-def package_filesystem(output, targets, all_targets):
-    staging = NATIVE / "staging"
+def general_runtime_paths(staging, targets, all_targets):
     paths = []
     for path in (staging / "share/ack").rglob("*"):
         if not path.is_file():
@@ -588,6 +634,13 @@ def package_filesystem(output, targets, all_targets):
         # These are portable EM compiler data, not host executables. The real
         # image wrapper resolves them beside its installed virtual entry point.
         paths.extend(["lib/ack/em_a68s" + model + ".out", "lib/ack/em_a68s_init" + model])
+    return paths
+
+
+def package_filesystem(output, targets, all_targets, external_only=False):
+    staging = NATIVE / "staging"
+    paths = (external_em_runtime_paths(targets) if external_only else
+             general_runtime_paths(staging, targets, all_targets))
     files = []
     inventory = []
     for relative in sorted(set(paths)):
@@ -608,15 +661,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--emcc", default="emcc")
-    parser.add_argument("--targets", nargs="+", default=["all"],
+    parser.add_argument("--profile", choices=("general", "external-em"), default="general",
+                        help="build the full compiler or just the external-EM backend and C runtime")
+    parser.add_argument("--targets", nargs="+",
                         help="all (default), or one or more maintained platform identifiers")
-    parser.add_argument("--output", type=Path, default=Path(".obj/wasm/package"))
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     source = Path(__file__).resolve().parents[1]
     os.chdir(source)
+    external_only = args.profile == "external-em"
+    build_root = Path(".obj/wasm/profiles/external-em" if external_only else ".obj/wasm")
+    global NATIVE, OBJECTS
+    NATIVE, OBJECTS = build_root / "native", build_root / "objects"
     try:
-        targets, all_targets = load_targets(source / "wasm/targets.json", args.targets)
-        read_web_assets(source)  # Reject a broken adapter before touching build outputs.
+        targets, all_targets = select_targets(source, args.targets, external_only)
+        read_web_assets(source, external_only)  # Reject a broken adapter before touching build outputs.
     except ValueError as error:
         parser.error(str(error))
     if args.jobs < 1 or args.jobs > 64:
@@ -631,7 +690,7 @@ def main(argv=None):
         version = emscripten_version(run([emcc, "--version"], capture=True).stdout)
     except ValueError as error:
         parser.error(str(error))
-    output = args.output.resolve()
+    output = (args.output or build_root / "package").resolve()
     if output.is_relative_to(source) and not output.is_relative_to(source / ".obj"):
         parser.error("an output inside the source checkout must be below .obj")
     output.mkdir(parents=True, exist_ok=True)
@@ -644,13 +703,13 @@ def main(argv=None):
     # A failed build must never leave a previous success manifest in place.
     (output / "manifest.json").unlink(missing_ok=True)
     before = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
-    web_assets = read_web_assets(source)  # Bind copied bytes to the recorded source snapshot.
-    native_command = native_build(source, args.jobs, targets)
+    web_assets = read_web_assets(source, external_only)  # Bind copied bytes to the recorded source snapshot.
+    native_command = native_build(source, args.jobs, targets, external_only)
     native_versions = native_tool_versions(native_command)
-    stages, stage_modules, target_details = compiler_stages(targets)
+    stages, stage_modules, target_details = compiler_stages(targets, external_only)
     commands = rebuild_stages(dependency_closure(read_recipes(), stages), stages, emcc, output, args.jobs)
     commands.append(build_cpm_runner(emcc, output))
-    filesystem_inventory = package_filesystem(output, targets, all_targets)
+    filesystem_inventory = package_filesystem(output, targets, all_targets, external_only)
     # Keep the editor and its explicit offline installer beside the compiler.
     # A host can serve this flat directory at any nested URL without rewriting
     # imports or broadening the service worker's scope beyond this package.
@@ -659,11 +718,19 @@ def main(argv=None):
     shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
     # f2c and its F77/I77 runtime carry their own permissive AT&T/Bellcore
     # notice. Retain the exact notice alongside every exported runtime archive.
-    fortran_notice = source / "lang/fortran/comp/Notice"
-    for runtime in ("libF77", "libI77"):
-        if (source / "lang/fortran/lib" / runtime / "Notice").read_bytes() != fortran_notice.read_bytes():
-            raise RuntimeError("Fortran component notices differ; review package attribution")
-    shutil.copyfile(fortran_notice, output / "Fortran-NOTICE.txt")
+    if not external_only:
+        fortran_notice = source / "lang/fortran/comp/Notice"
+        for runtime in ("libF77", "libI77"):
+            if (source / "lang/fortran/lib" / runtime / "Notice").read_bytes() != fortran_notice.read_bytes():
+                raise RuntimeError("Fortran component notices differ; review package attribution")
+        shutil.copyfile(fortran_notice, output / "Fortran-NOTICE.txt")
+    # The target C library includes termcap. Preserve the distribution notice
+    # from the same source revision as the archive, including its attribution.
+    termcap = (source / "lang/cem/libcc.ansi/core/misc/termcap.c").read_text()
+    termcap_notice = re.match(r"/\*.*?\*/", termcap, flags=re.DOTALL)
+    if not termcap_notice or "Copyright Joypace Ltd" not in termcap_notice.group():
+        raise RuntimeError("termcap attribution changed; review target libc licensing")
+    (output / "Joypace-NOTICE.txt").write_text(termcap_notice.group() + "\n")
     # Preserve the CPU core's separate public-domain attribution verbatim.
     cpu_source = (source / "plat/cpm/emu/intel_8080_emulator.c").read_text()
     notice = re.match(r"/\*.*?\*/", cpu_source, flags=re.DOTALL)
@@ -713,7 +780,8 @@ def main(argv=None):
                       "emcc": version},
         "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
                    "stackBytes": 4194304},
-        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic", "fortran", "occam", "algol68")
+        "capabilities": {**({"profile": "external-em"} if external_only else {}),
+                         "languages": [language for language in ("em", "c", "pascal", "modula2", "basic", "fortran", "occam", "algol68")
                                         if any(language in target["languages"] for target in targets.values())],
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
@@ -723,8 +791,8 @@ def main(argv=None):
         "files": package_file_inventory(output),
     }
     write_json(output / "manifest.json", manifest)
-    archive = package_archive(output)
-    write_json(Path(".obj/wasm/build-receipt.json"), {
+    archive = package_archive(output, external_only)
+    write_json(build_root / "build-receipt.json", {
         "schemaVersion": 1, "source": provenance, "nativeCommand": native_command,
         "nativeBuildTools": native_versions,
         "wasmCommands": commands, "linkFlags": LINK_FLAGS,
