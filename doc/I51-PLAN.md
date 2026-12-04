@@ -1057,6 +1057,70 @@ The main route. Split into small, separately reviewable steps.
   block). Clearing only the runtime state and .ibss at reset (not the
   leaf, pool and static frame blocks) would save about 150 cycles per
   program but costs 9 bytes in each: left out.
+- **M3.22 Frames, idata and loops**: done (2026-12-04). Measured
+  (stc12 sweep, CI): over the 40 tests both compilers passed before
+  (M3.21's 39 and intdivmin), ACK's images go from 0.80x to 0.79x SDCC's
+  size (55642 -> 54783 bytes against 69620) and from 0.96x to 0.93x its
+  cycles (901120 -> 870080 against 935168); 38 of them are at or below
+  SDCC's size (37 before). With the new loops.c the sweep counts 41
+  (0.79x, 0.93x).
+  - mach/i51/be/fold.h: a local word or byte stored once from a
+    constant in a procedure's entry code, and otherwise only read,
+    becomes the constant ("int k = 3;"; ego does it at -O2 and up), and
+    so does a word of data nothing writes ("static int* const p = &x;").
+  - mach/i51/be/ovl.h: a static variant keeps its byte locals (every
+    access one byte, no address taken) in its idata block after the
+    word variables, and a byte access to an argument reads the
+    argument's word in place, so char parameters no longer keep the
+    arguments on the EM stack behind the entry SP.
+  - mach/i51/be (peephole, be.c): a loop with its test at the top takes
+    it to the bottom (one jump a pass, not two); outlining leaves short
+    loops (30 lines) alone and takes runs of up to 18 lines; a thunk
+    ending in a runtime call jumps to it; the window test of a pointer
+    is a call of .dpwin (3 bytes, not 8); a word in RAM minus one or a
+    byte is dec/jnc in place, and at the end of a short loop plus or
+    minus one too (the liveness of A and C now passes sjmp/ljmp to an
+    EM label: a prefix compare matched one byte too many); idata
+    variables the file never accesses as volatile (cemcom.ansi's nop)
+    lose stores a later store replaces and reads right after their
+    store; a register's reload of what it just stored goes; mov rN,X;
+    mov a,rN is mov a,X; constant A arithmetic folds; a constant pushed
+    before a jump to a label that pops it passes in R6:R7. The line
+    labels of -Gline are kept beside the peephole's lines, so they
+    change no code.
+  - libem: on the STC12 and STC15 .xcopy, .bcopy and .sfarg keep the
+    source in one data pointer and the destination in the other
+    (AUXR1.DPS), and .isave/.irestore keep the data pointer a handler
+    does not see; the bit loops of the shifts and rotates (.sl4, .sli2,
+    .sri2, .sru2, .rol2, .ror2, .rol4, .ror4) count with DJNZ, a left
+    shift doubles with ADD; one call flushes a subnormal and tests for a
+    NaN before a float compare.
+  - mach/i51/tests/loops.c checks these paths; irq.c copies blocks in
+    the handler and in main at once.
+  Per test (bytes, cycles; SDCC in brackets): frames 3197 -> 2770
+  (2956), 8640 -> 7616 (8576); cases 2600 -> 2486 (2360), 9344 -> 8384
+  (5760); idata 1616 -> 1561 (1478), 9856 -> 8896 (13184); peep 2740 ->
+  2712 (2804), 31936 -> 23552 (18112); narrow 4832 -> 4794 (12075),
+  45760 -> 43968 (38720); floatbench 519488 -> 502912 (466880);
+  doublecmp 1057 -> 1050 (1183), 3456 -> 3392 (3008); andbool 1762 ->
+  1734 (1762), 4288 -> 4224 (3968); localinit 5312 -> 4992 (5440);
+  bug-62 959 -> 914 (1004). Costs: setjmp takes 192 more cycles (9920
+  -> 10112 against 8704: its pointer tests are calls now) and bug-203
+  64 more; bytediv 6 more bytes (1081 -> 1087), table 4, floatbench 1
+  (outlining shares less); a program with interrupt handlers on the
+  STC12 and STC15 takes 20 bytes more for the second data pointer.
+  Not done: register arguments (deferred). Still above SDCC in size:
+  idata (1.06x: long operations on idata through R4..R7 and the
+  runtime) and cases (1.05x: main's frame for setjmp). In cycles: cases
+  (1.46x), peep (1.30x: words in a static variant's block, not
+  registers), setjmp (1.16x), doublecmp (1.13x, .cmf4 on two
+  variables), narrow (1.14x, the bit loops of shifts by a run-time
+  count), floatbench (1.08x, .fdiv), intshift (1.08x), andbool (1.06x);
+  in the small tests .start (data copy and idata clear) is a third of
+  the cycles. Tried and left out: the inline pointer test in short
+  loops again (5 bytes in every program: writehex's loop), .lbn for
+  frame offsets (the routine costs more than the byte a site saves),
+  no outlining in loops of any length (300 bytes more).
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

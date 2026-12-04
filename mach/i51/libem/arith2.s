@@ -259,26 +259,24 @@
 
 .sli2:
 	lcall .shift2
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
-	clr c
-	mov a,r6
-	rlc a
+	mov a,r6		! doubled: ADD needs no CLR C
+	add a,r6
 	mov r6,a
 	mov a,r7
 	rlc a
 	mov r7,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push16
 
 .sri2:
 	lcall .shift2
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	mov a,r7
 	mov c,ACC7
 	rrc a
@@ -286,16 +284,15 @@
 	mov a,r6
 	rrc a
 	mov r6,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push16
 
 .sru2:
 	lcall .shift2
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	clr c
 	mov a,r7
 	rrc a
@@ -303,16 +300,15 @@
 	mov a,r6
 	rrc a
 	mov r6,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push16
 
 .rol2:
 	lcall .shift2
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	mov a,r7
 	mov c,ACC7
 	mov a,r6
@@ -321,16 +317,15 @@
 	mov a,r7
 	rlc a
 	mov r7,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push16
 
 .ror2:
 	lcall .shift2
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	mov a,r6
 	rrc a			! bit 0 into C
 	mov a,r7
@@ -339,9 +334,8 @@
 	mov a,r6
 	rrc a
 	mov r6,a
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ljmp .push16
 
 ! Logic on DPTR bytes (at most 255): a op b, with b on top.
@@ -421,14 +415,13 @@
 	mov r2,DPL
 	mov DPL,.spl
 	mov DPH,.sph
+	inc r2			! R2 times (DJNZ)
+	sjmp 2f
 1:
-	mov a,r2
-	jz 2f
 	movx a,@dptr
 	cpl a
 	movx @dptr,a
 	inc dptr
-	dec r2
-	sjmp 1b
 2:
+	djnz r2,1b
 	ret

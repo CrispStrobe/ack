@@ -20,6 +20,23 @@
 	jz 1f
 	inc r3
 1:
+#ifdef DUALDPTR
+	mov DPL,.t2		! the destination in the other data pointer
+	mov DPH,.t3
+	xrl AUXR1,#1
+	mov DPL,.t0
+	mov DPH,.t1
+2:
+	movx a,@dptr
+	inc dptr
+	xrl AUXR1,#1
+	movx @dptr,a
+	inc dptr
+	xrl AUXR1,#1
+	djnz r2,2b
+	djnz r3,2b
+	xrl AUXR1,#1		! (as before: DPTR past the destination)
+#else
 	mov DPL,.t0
 	mov DPH,.t1
 	movx a,@dptr
@@ -34,6 +51,7 @@
 	mov .t3,DPH
 	djnz r2,1b
 	djnz r3,1b
+#endif
 3:
 	ret
 
@@ -264,6 +282,20 @@ EMEMFLT = 21
 ! Copy R1 bytes (1 to 255) from DPTR to R2:R3, forwards (be: a short blm
 ! from a data label). The two pointers trade places around each byte.
 .bcopy:
+#ifdef DUALDPTR
+	xrl AUXR1,#1		! the destination in the other data pointer
+	mov DPL,r2
+	mov DPH,r3
+	xrl AUXR1,#1
+1:
+	movx a,@dptr
+	inc dptr
+	xrl AUXR1,#1
+	movx @dptr,a
+	inc dptr
+	xrl AUXR1,#1
+	djnz r1,1b
+#else
 	movx a,@dptr
 	inc dptr
 	xch a,r2
@@ -281,6 +313,7 @@ EMEMFLT = 21
 	xch a,DPH
 	mov r3,a
 	djnz r1,.bcopy
+#endif
 	ret
 
 ! Pop destination, pop source, move DPTR bytes; the areas may overlap.

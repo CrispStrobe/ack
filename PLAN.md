@@ -9,23 +9,24 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-The current continuation reconciles all pending SC01/W64 work in
-[#151](https://github.com/CrispStrobe/ack/pull/151). Its initial combined
-checkpoint is `1c33bb44a9a9a7390485efab8688050c98e8607f`, tree
-`3746b1f102a0f8422267b1861bcf0249dc04fcbc`. This preserves complete histories
-from #134, #136, #149, #150 and #151, plus main
-`5c3397562c445045bc0b906ef22dd87c2696dc59` with the newly merged i51 #153 and
-8086 division repair #152. The [continuation report](doc/EM64-QUALIFICATION-2026-12-04.md)
-records the final implementation, fresh gates and delivery status.
+[#151](https://github.com/CrispStrobe/ack/pull/151) combines the pending
+SC01 and W64 work. The 4 December update incorporates main
+`d4a11b4828d5b6a0f500d9d63bfef38641b0eb4f` through
+[#150](https://github.com/CrispStrobe/ack/pull/150) at
+`5496ccd55d73897c47537dd5f5e26b6a34dbbb83`. This keeps the reviewed
+volatile-argument repair together with [#154](https://github.com/CrispStrobe/ack/pull/154)'s
+i51 frame, memory and loop changes. #134, #136 and #149 are ancestors of the
+candidate. #127 remains an independent MINIX68K C pilot.
 
-The intake read this plan and the shared roadmap, inspected all **157** remote
-branches and the **25** most recently updated PRs, and separately checked all
-six open PRs. The [saved inventory](doc/audit/2026-12-04/em64-continuation/intake.json)
-and [ancestry proof](doc/audit/2026-12-04/em64-continuation/composition.json)
-keep that reconciliation reproducible. #127 remains an independent MINIX68K
-pilot. GitHub's configured default branch is `main`; the compatibility branch
-`default` was still at `13eee468`. No integration or ref alignment is implied
-by the combined checkpoint.
+The preceding #151 source, `ef95f1f1`, passed its
+[full Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47259834789),
+[native 32/64-bit host checks](https://github.com/CrispStrobe/ack/actions/runs/47259834649)
+and [isolated Intel Mac build](https://github.com/CrispStrobe/ack/actions/runs/47266477604).
+The updated composition needs fresh qualification, including execution of the
+changed i51 code. GitHub's default branch is `main`; the compatibility branch
+`default` remains at `13eee468`. The [prior intake](doc/audit/2026-12-04/em64-continuation/intake.json)
+and [continuation report](doc/EM64-QUALIFICATION-2026-12-04.md) describe the
+earlier source and its evidence.
 
 | Preserved increment | Bounded behavior | Remaining acceptance |
 | --- | --- | --- |
@@ -33,7 +34,7 @@ by the combined checkpoint.
 | #136 / SC01 | Source-bound declared word/pointer/storage metadata and descriptor verification | Final combined package/layout gates; the wider semantics/evidence schema remains open. |
 | #149 / W64-1 | Exact I8/U8 initializers, legacy-compatible byte-data encoding and full-interpreter CMI8/CMU8 | Corrected public Node/Chromium/Firefox/WebKit gate and final integration. Public EM24 remains an explicit refusal. |
 | #151 / W64-1 | Full-interpreter ADU8, SBU8, MLU8, DVU8 and RMU8; exact modulo arithmetic and fatal/masked divide-zero behavior | Fresh native and public-runner arithmetic gates; signed arithmetic, shifts, conversions and installed SIG/RTT divide-trap handlers are not qualified by this increment. |
-| #150 / i51 correctness | Preserve modified volatile arguments across longjmp | Preserved with #153's optimizer/runtime changes; current combined i51 execution must pass. |
+| #150 / i51 correctness | Preserve modified volatile arguments across longjmp | Reconciled with #154's optimizer/runtime changes; current combined i51 execution must pass. |
 | #127 / independent pilot | Bounded MINIX68K C application runner | Separate review and its four-cell qualification; no full 28-cell, OS or hardware claim. |
 
 The preceding #149 and #151 Wasm runs stopped at a test-contract defect:

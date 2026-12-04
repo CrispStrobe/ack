@@ -56,6 +56,8 @@ struct ovl {
 	int orig;      /* in the copy: procs[orig] is the frame variant */
 	int nvar;      /* idata variables (slot j at OVL_FAKE + 2j) */
 	arith var[OVL_IMAX / 2];
+	int nb;        /* byte locals in idata, after the slots: */
+	arith bvar[OVL_IMAX]; /* bvar[b] at OVL_FAKE + 2 * nvar + b */
 	arith nargs;   /* argument bytes copied at entry */
 	int argsi;     /* ... into the idata block (else the xdata one) */
 	int argsp;     /* no copy: the arguments stay, reached through the
@@ -91,6 +93,22 @@ static int ovl_access(struct e_instr* p)
 			return 0;
 	}
 	return -1;
+}
+
+/* body[i] (lal) is a byte access: loi 1 or sti 1 follows. */
+static int ovl_byteop(size_t i, size_t to)
+{
+	size_t j;
+	if (body[i].em_type != EM_MNEM || body[i].em_opcode != op_lal
+	    || body[i].em_argtype != cst_ptyp)
+		return 0;
+	for (j = i + 1; j < to && body[j].em_type == EM_MNEM
+	    && (body[j].em_opcode == op_nop || body[j].em_opcode == op_lin
+	        || body[j].em_opcode == op_lni); j++)
+		;
+	return j < to && body[j].em_type == EM_MNEM
+	    && (body[j].em_opcode == op_loi || body[j].em_opcode == op_sti)
+	    && body[j].em_argtype == cst_ptyp && body[j].em_cst == 1;
 }
 
 static int ovl_word(int op)
@@ -282,7 +300,8 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 	size_t i, j;
 	arith args = 0;
 	int argsi = 1, nc = 0, m;
-	struct { arith off; long count; } cand[64];
+	struct { arith off; long count; } cand[64], bcand[32];
+	int nbc = 0;
 
 	memset(o, 0, sizeof *o);
 	if (f->leaf || f->light || f->bare || f->nlocals < 0)
@@ -337,6 +356,29 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 					return 0;
 				break;
 		}
+		if (ovl_byteop(i, f->to))
+		{
+			/* a byte, not an address taken: an argument's (in
+			 * its word's place) or a byte local's */
+			if (p->em_cst >= 0)
+			{
+				if (p->em_cst + 1 > args)
+					args = p->em_cst + 1;
+				continue;
+			}
+			if (p->em_cst < -f->nlocals)
+				return 0;
+			for (m = 0; m < nbc && bcand[m].off != p->em_cst; m++)
+				;
+			if (m == nbc && nbc < 32)
+			{
+				bcand[nbc].off = p->em_cst;
+				bcand[nbc++].count = 0;
+			}
+			if (m < nbc)
+				bcand[m].count++;
+			continue;
+		}
 		if ((sz = ovl_access(p)) < 0)
 			continue;
 		if (p->em_cst >= 0)
@@ -366,6 +408,12 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 		if (sz < 0 || p->em_cst >= 0)
 			continue;
 		q = p->em_cst;
+		/* byte locals: no other access may reach them; an address
+		 * taken (an array) may reach any byte above it */
+		if (!ovl_byteop(i, f->to))
+			for (m = 0; m < nbc; m++)
+				if (sz ? bcand[m].off >= q && bcand[m].off < q + sz : bcand[m].off >= q)
+					bcand[m].off = -99999;
 		for (m = 0; m < nc; m++)
 			if (ovl_word(p->em_opcode) ? q != cand[m].off && q > cand[m].off - 2
 			        && q < cand[m].off + 2
@@ -397,6 +445,19 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 		cand[best].off = -99999;
 	}
 	o->isize = 2 * o->nvar;
+	/* then the byte locals, while they fit */
+	while (o->isize < OVL_IMAX)
+	{
+		int best = -1;
+		for (m = 0; m < nbc; m++)
+			if (bcand[m].off != -99999 && (best < 0 || bcand[m].count > bcand[best].count))
+				best = m;
+		if (best < 0)
+			break;
+		o->bvar[o->nb++] = bcand[best].off;
+		bcand[best].off = -99999;
+		o->isize++;
+	}
 	/* xdata: the other locals, then (unless in idata) the arguments */
 	o->xsize = f->nlocals;
 	for (m = 0; m < o->nvar; m++)
@@ -511,6 +572,7 @@ static void ovl_build(size_t k, struct ovl* o)
 	struct proc* f = &procs[k];
 	size_t from = nbody, i, n = f->to;
 	char* xname = ovl_name(".Ox_", f->name);
+	char* iname = ovl_name(".Oi_", f->name);
 	struct e_instr q;
 
 	for (i = f->from; i < n; i++)
@@ -535,6 +597,31 @@ static void ovl_build(size_t k, struct ovl* o)
 		{
 			ovl_inplace(o, &p, hol);
 			continue;
+		}
+		if (ovl_byteop(i, n))
+		{
+			/* a byte in the idata block: loe/ste of one byte */
+			int b = -1, m;
+			if (p.em_cst >= 0)
+			{
+				if (o->argsi && (m = ovl_slot(o, p.em_cst & ~(arith)1)) >= 0)
+					b = 2 * m + (int)(p.em_cst & 1);
+			}
+			else
+				for (m = 0; m < o->nb; m++)
+					if (o->bvar[m] == p.em_cst)
+						b = 2 * o->nvar + m;
+			if (b >= 0)
+			{
+				size_t j = i + 1;
+				while (body[j].em_opcode != op_loi && body[j].em_opcode != op_sti)
+					j++;
+				ovl_sym(&p, body[j].em_opcode == op_loi ? op_loe : op_ste, iname, b);
+				p.em_off |= IDBYTE;
+				ovl_append(&p, hol);
+				i = j;
+				continue;
+			}
 		}
 		if ((sz = ovl_access(&p)) >= 0 && ovl_slot(o, p.em_cst) < 0)
 		{
@@ -635,6 +722,38 @@ static void ovl_prologue(struct proc* f, struct e_instr* p)
 		    (int)o->argx, (int)o->nargs);
 }
 
+/* "mov 0xD[+d],0xS[+s]": dst D + d, src S + s (a byte local in idata
+ * is read as "0x7XY+0", ra.h). */
+static int ovl_movdd(const char* line, unsigned* dst, unsigned* src)
+{
+	unsigned d, s, d2 = 0, s2 = 0;
+	int n = 0;
+	const char* c;
+	if (sscanf(line, "\tmov 0x%x%n", &d, &n) != 1)
+		return 0;
+	c = line + n;
+	if (*c == '+')
+	{
+		if (sscanf(c, "+%u%n", &d2, &n) != 1)
+			return 0;
+		c += n;
+	}
+	if (sscanf(c, ",0x%x%n", &s, &n) != 1)
+		return 0;
+	c += n;
+	if (*c == '+')
+	{
+		if (sscanf(c, "+%u%n", &s2, &n) != 1)
+			return 0;
+		c += n;
+	}
+	if (*c && *c != '\t')
+		return 0;
+	*dst = d + d2;
+	*src = s + s2;
+	return 1;
+}
+
 /* The idata placeholders of a static variant's text become its block:
  * 0x7XY -> .Oi_<name>+XY. "mov dir,dir" with both in the block has two
  * undefined names, one more than an instruction may have (the
@@ -650,9 +769,8 @@ static void ovl_fix(char* text, const char* name)
 		int n = 0;
 		if (end)
 			*end = 0;
-		if (sscanf(line, "\tmov 0x%x,0x%x%n", &dst, &src, &n) == 2
-		    && dst >= OVL_FAKE && dst < OVL_FAKE + 0x100 && src >= OVL_FAKE && src < OVL_FAKE + 0x100
-		    && (!line[n] || line[n] == '\t'))
+		if (ovl_movdd(line, &dst, &src)
+		    && dst >= OVL_FAKE && dst < OVL_FAKE + 0x100 && src >= OVL_FAKE && src < OVL_FAKE + 0x100)
 			emitf("\t.data1 0x85,.Oi_%s+%u,.Oi_%s+%u\n", name, src - OVL_FAKE, name,
 			    dst - OVL_FAKE);
 		else
