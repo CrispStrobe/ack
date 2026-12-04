@@ -24,3 +24,45 @@ python3 doc/audit/2026-12-04/minix68k-driver-selection/trace-controls.py
 ```
 
 Native compiler and guest execution, archived-file digest verification, and source-inventory comparisons are covered by the [Linux qualification](https://github.com/CrispStrobe/ack/actions/runs/47366116562). The [desktop](https://github.com/CrispStrobe/ack/actions/runs/47366127752), [Wasm](https://github.com/CrispStrobe/ack/actions/runs/47366127827), [numerical](https://github.com/CrispStrobe/ack/actions/runs/47366127796) and [consumer](https://github.com/CrispStrobe/ack/actions/runs/47366127792) jobs refer to the same PR head. The open matrix covers 28 MINIX cells. This pilot exercises two C fixtures at two optimization levels.
+
+## Actual Wasm compiler stages for MINIX68K
+
+The retained corrected ACK driver, preprocessor, C frontend and local optimizer
+ran on both canonical inputs using the MINIX68K descriptor and platform header.
+The old driver ran against the same C stages and inputs. A private in-memory
+host captured each driver's actual stage dispatch and the compact EM bytes at
+its decoder call. Each compact output was independently requested from the
+driver and compared by SHA-256. The [16 raw runs](wasm-driver-probe.json)
+preserve the exact stage arguments, exit codes, traces and compact bytes.
+
+| Input | Old `-O0` | Old `-O1` | Corrected `-O0` | Corrected `-O1` |
+| --- | ---: | ---: | ---: | ---: |
+| `hello` compact bytes at the decoder call | 84 | 84 | 98 | 84 |
+| `integers` compact bytes at the decoder call | 361 | 361 | 462 | 361 |
+
+The old driver invoked `opt` for both flags. The corrected driver omitted it
+at level zero and invoked it at level one. All eight direct compact-output
+compilations exited successfully. The eight readable-EM requests reached
+the decoder observation point, which returned stage status 127 and caused
+the driver to exit 1. Neither distribution ships `em_decode`. Readable-EM
+completion, native linking and guest execution belong to the Linux pilot.
+
+The general package supplied the three real compiler stages and common headers.
+The reduced package supplied the corrected driver. These are retained binaries
+from `9d09858a` and `e39af78e`. The run used the candidate's exact fixtures
+and MINIX-specific source files. It exercised the packaged Wasm bytes through
+the polywasm interpreter in a hosted JavaScript runtime. It does not expand the
+public target set of either package.
+
+The [replay script](wasm-stage-replay.mjs) checks all 16 stage sequences,
+statuses, lengths and payload hashes. For a local Node replay, extract both
+pinned archives into empty directories, then pass those two directories in order.
+
+```sh
+mkdir -p .obj/minix-trace/general .obj/minix-trace/reduced
+git show 433d20ea797fa06ba87dd6450d385bfd99d848d6:doc/audit/2026-12-04/em-candidate-integration/ack-wasm-em22-em44-cpm.zip > .obj/minix-trace/general.zip
+git show 9dd7c7166d8e039022fcda7c0965c6bf575dd21d:doc/audit/2026-12-04/combined-external-em/ack-external-em-wasm.zip > .obj/minix-trace/reduced.zip
+unzip -q .obj/minix-trace/general.zip -d .obj/minix-trace/general
+unzip -q .obj/minix-trace/reduced.zip -d .obj/minix-trace/reduced
+node doc/audit/2026-12-04/minix68k-driver-selection/wasm-stage-replay.mjs .obj/minix-trace/general .obj/minix-trace/reduced
+```

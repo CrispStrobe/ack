@@ -1,0 +1,1226 @@
+{
+  "candidate": "52a30d27886396be39b7cadf12fde22974cfb444",
+  "packages": [
+    {
+      "source": "9d09858a141649a6916014aa50e6125f2d3f5170",
+      "zipSha256": "6a76ad50682dff9cef8907e277dc53b2b043bc7539ccd8f1d9cc4bd12527b79c",
+      "wasm": {
+        "ack-driver": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6",
+        "stage-cpp": "8cf1ba1e500cfed9105b135358680410a3ad926e3d281040e89535d17d433495",
+        "stage-cem": "d9bbf2fdb37d079d457cc2afcf01bd251f2889d4d52722033a6b47918b1030f4",
+        "stage-opt": "7b8a39865733a15623db7e40605ff1a8b48e3ad3b1f2204cdb4ecfc5aa8f2cee"
+      }
+    },
+    {
+      "source": "e39af78ebfc9d8e47c88824fe036ff2afb4d8749",
+      "zipSha256": "77eb5226db9990bef9ec6c513916a6f3a290384880d0401d84797e9f968cfe9d",
+      "wasm": {
+        "ack-driver": "d2e066972ebe5be121cd2361704e099a31d0cada85f9a367bb1bdce603081771"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "newzip/hello",
+      "level": 0,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\ndecode main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-3a3b0cba.i",
+            "/tmp/ack.ack-6e377389.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-6e377389.k"
+          ],
+          "compactInput": {
+            "bytes": 98,
+            "sha256": "5627765ff5093c320a6ead9de7a1193fb5354ed6358027739dc57c261ef0f527",
+            "base64": "rQCfenp8/5v5fG1haW6b+XxwdXRzoPl8bWFpbnifgXj/nfIBOfIBBHgU+XxwdXRzCHxFeBJ58AIIdvABWHqYePIBofqHQUNLIHdhc20gQy9DUE0A/598f/p/bWFpbi5jAP8="
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "newzip/hello",
+      "level": 0,
+      "stopSuffix": "k",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-63963ad0.i",
+            "optimization.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 98,
+        "sha256": "5627765ff5093c320a6ead9de7a1193fb5354ed6358027739dc57c261ef0f527",
+        "base64": "rQCfenp8/5v5fG1haW6b+XxwdXRzoPl8bWFpbnifgXj/nfIBOfIBBHgU+XxwdXRzCHxFeBJ58AIIdvABWHqYePIBofqHQUNLIHdhc20gQy9DUE0A/598f/p/bWFpbi5jAP8="
+      }
+    },
+    {
+      "label": "newzip/hello",
+      "level": 1,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-26f4bca3.i",
+            "/tmp/ack.ack-3015534c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-3015534c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-1eb75b97.m"
+          ],
+          "compactInput": {
+            "bytes": 84,
+            "sha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a",
+            "base64": "rQCfenp8/5v5fG1haW6g+XxtYWlueJ97/5+BeP+d8gE58gEU+XxwdXRzCHxFeFh6mHjyAaH6h0FDSyB3YXNtIEMvQ1BNAP+ffH/6f21haW4uYwD/"
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "newzip/hello",
+      "level": 1,
+      "stopSuffix": "m",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-52912ae3.i",
+            "/tmp/ack.ack-126d4ec.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-126d4ec.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 84,
+        "sha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a",
+        "base64": "rQCfenp8/5v5fG1haW6g+XxtYWlueJ97/5+BeP+d8gE58gEU+XxwdXRzCHxFeFh6mHjyAaH6h0FDSyB3YXNtIEMvQ1BNAP+ffH/6f21haW4uYwD/"
+      }
+    },
+    {
+      "label": "newzip/integers",
+      "level": 0,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\ndecode main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-1fc162d5.i",
+            "/tmp/ack.ack-7b63c5c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-7b63c5c.k"
+          ],
+          "compactInput": {
+            "bytes": 462,
+            "sha256": "fb7f32e59b9554bc2a842e9aa8e72892e90823bc975b9dfb0be00e3d49b289b7",
+            "base64": "rQCfenp8/5v5fG1haW6e+XthZGSb+X5zdHJsZW6b+X5zdHJjbXCb+X5zdHJjcHmb+X5wcmludGag+XthZGR4n4F8/597enp4eP+fe3h6eHj/SXhJegN6EnnwAgh28AFYeph4oPl8bWFpbpKfgXj/n3tmenh4/597ZHp4eP+fe2B8eHj/n3teenh4/0V4cWQ8eWVgRfb//wAAcV6d8gE58gEEeDpoBHgU+X5zdHJjcHkIgJ3yAjpoBHgU+X5zdHJsZW4IfEB8PHwffIJ7En7wBjnyAgR4OmgEeBT5fnN0cmNtcAiAQHpFeBx6gnsSfPADRXkSefAERXlxZvAKSWZFfhx6gIESf/AJSWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWDwCElmRXkDenFmEoLwB53yA0leRXkGej9gSWQ6aAR4OfIDBHgU+X5wcmludGYIiElkRY0ceoKFEoPwCz9gPPXQAhx8goUShPANRXkShvAMRXjwDhJ58AIIdvABWHqYkvIDofqZJXMgc3VtPSVkIGZhY3RvcmlhbD0lbGQgd3JhcD0ldQoA//ICofp9Q1AvTQD/8gGh+n1DUC9NAP+ffJT6f21haW4uYwD/"
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "newzip/integers",
+      "level": 0,
+      "stopSuffix": "k",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-375356a5.i",
+            "optimization.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 462,
+        "sha256": "fb7f32e59b9554bc2a842e9aa8e72892e90823bc975b9dfb0be00e3d49b289b7",
+        "base64": "rQCfenp8/5v5fG1haW6e+XthZGSb+X5zdHJsZW6b+X5zdHJjbXCb+X5zdHJjcHmb+X5wcmludGag+XthZGR4n4F8/597enp4eP+fe3h6eHj/SXhJegN6EnnwAgh28AFYeph4oPl8bWFpbpKfgXj/n3tmenh4/597ZHp4eP+fe2B8eHj/n3teenh4/0V4cWQ8eWVgRfb//wAAcV6d8gE58gEEeDpoBHgU+X5zdHJjcHkIgJ3yAjpoBHgU+X5zdHJsZW4IfEB8PHwffIJ7En7wBjnyAgR4OmgEeBT5fnN0cmNtcAiAQHpFeBx6gnsSfPADRXkSefAERXlxZvAKSWZFfhx6gIESf/AJSWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWDwCElmRXkDenFmEoLwB53yA0leRXkGej9gSWQ6aAR4OfIDBHgU+X5wcmludGYIiElkRY0ceoKFEoPwCz9gPPXQAhx8goUShPANRXkShvAMRXjwDhJ58AIIdvABWHqYkvIDofqZJXMgc3VtPSVkIGZhY3RvcmlhbD0lbGQgd3JhcD0ldQoA//ICofp9Q1AvTQD/8gGh+n1DUC9NAP+ffJT6f21haW4uYwD/"
+      }
+    },
+    {
+      "label": "newzip/integers",
+      "level": 1,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-503c3f31.i",
+            "/tmp/ack.ack-3bea35c1.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-3bea35c1.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-5e80dfd.m"
+          ],
+          "compactInput": {
+            "bytes": 361,
+            "sha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e",
+            "base64": "rQCfenp8/6D5e2FkZHife3h6eHn/n3t6enh5/597/5+BfP9JeEl6A3pYeph4m/l8bWFpbqD5fG1haW6Sn3teenh6/597YHx4ff+fe2R6eH3/n3tmenh+/597/5+GeXp5/5+BeP+FZDx5ZWBF9v//AABxXp3yATnyATpoFPl+c3RyY3B5CIA6aBT5fnN0cmxlbgh8QHw8fB58gnud8gI58gI6aBT5fnN0cmNtcAiAQHp8fLdFeRJ5uEV5cWa+SWZFfgx/SWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWA2ZhKCu0leRXkGej9gSWQ6aJ3yAznyAxT5fnByaW50ZgiISWRFjRGFP2A89dACHnx8hMFFeRJ5wEV4tVh6mJLyA6H6mSVzIHN1bT0lZCBmYWN0b3JpYWw9JWxkIHdyYXA9JXUKAP/yAqH6fUNQL00A//IBofp9Q1AvTQD/n3yU+n9tYWluLmMA/w=="
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "newzip/integers",
+      "level": 1,
+      "stopSuffix": "m",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-4289aeef.i",
+            "/tmp/ack.ack-1e37efee.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-1e37efee.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 361,
+        "sha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e",
+        "base64": "rQCfenp8/6D5e2FkZHife3h6eHn/n3t6enh5/597/5+BfP9JeEl6A3pYeph4m/l8bWFpbqD5fG1haW6Sn3teenh6/597YHx4ff+fe2R6eH3/n3tmenh+/597/5+GeXp5/5+BeP+FZDx5ZWBF9v//AABxXp3yATnyATpoFPl+c3RyY3B5CIA6aBT5fnN0cmxlbgh8QHw8fB58gnud8gI58gI6aBT5fnN0cmNtcAiAQHp8fLdFeRJ5uEV5cWa+SWZFfgx/SWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWA2ZhKCu0leRXkGej9gSWQ6aJ3yAznyAxT5fnByaW50ZgiISWRFjRGFP2A89dACHnx8hMFFeRJ5wEV4tVh6mJLyA6H6mSVzIHN1bT0lZCBmYWN0b3JpYWw9JWxkIHdyYXA9JXUKAP/yAqH6fUNQL00A//IBofp9Q1AvTQD/n3yU+n9tYWluLmMA/w=="
+      }
+    },
+    {
+      "label": "oldzip/hello",
+      "level": 0,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-2c12ffde.i",
+            "/tmp/ack.ack-2ac0aa5c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-2ac0aa5c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-6269e9e0.m"
+          ],
+          "compactInput": {
+            "bytes": 84,
+            "sha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a",
+            "base64": "rQCfenp8/5v5fG1haW6g+XxtYWlueJ97/5+BeP+d8gE58gEU+XxwdXRzCHxFeFh6mHjyAaH6h0FDSyB3YXNtIEMvQ1BNAP+ffH/6f21haW4uYwD/"
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "oldzip/hello",
+      "level": 0,
+      "stopSuffix": "k",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-92e91e9.i",
+            "optimization.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 98,
+        "sha256": "5627765ff5093c320a6ead9de7a1193fb5354ed6358027739dc57c261ef0f527",
+        "base64": "rQCfenp8/5v5fG1haW6b+XxwdXRzoPl8bWFpbnifgXj/nfIBOfIBBHgU+XxwdXRzCHxFeBJ58AIIdvABWHqYePIBofqHQUNLIHdhc20gQy9DUE0A/598f/p/bWFpbi5jAP8="
+      }
+    },
+    {
+      "label": "oldzip/hello",
+      "level": 1,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-1b3af764.i",
+            "/tmp/ack.ack-379950f1.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-379950f1.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-3ddba15b.m"
+          ],
+          "compactInput": {
+            "bytes": 84,
+            "sha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a",
+            "base64": "rQCfenp8/5v5fG1haW6g+XxtYWlueJ97/5+BeP+d8gE58gEU+XxwdXRzCHxFeFh6mHjyAaH6h0FDSyB3YXNtIEMvQ1BNAP+ffH/6f21haW4uYwD/"
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "oldzip/hello",
+      "level": 1,
+      "stopSuffix": "m",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-13279216.i",
+            "/tmp/ack.ack-14f4385.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-14f4385.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 84,
+        "sha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a",
+        "base64": "rQCfenp8/5v5fG1haW6g+XxtYWlueJ97/5+BeP+d8gE58gEU+XxwdXRzCHxFeFh6mHjyAaH6h0FDSyB3YXNtIEMvQ1BNAP+ffH/6f21haW4uYwD/"
+      }
+    },
+    {
+      "label": "oldzip/integers",
+      "level": 0,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-7a753783.i",
+            "/tmp/ack.ack-26d85db6.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-26d85db6.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-47db5553.m"
+          ],
+          "compactInput": {
+            "bytes": 361,
+            "sha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e",
+            "base64": "rQCfenp8/6D5e2FkZHife3h6eHn/n3t6enh5/597/5+BfP9JeEl6A3pYeph4m/l8bWFpbqD5fG1haW6Sn3teenh6/597YHx4ff+fe2R6eH3/n3tmenh+/597/5+GeXp5/5+BeP+FZDx5ZWBF9v//AABxXp3yATnyATpoFPl+c3RyY3B5CIA6aBT5fnN0cmxlbgh8QHw8fB58gnud8gI58gI6aBT5fnN0cmNtcAiAQHp8fLdFeRJ5uEV5cWa+SWZFfgx/SWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWA2ZhKCu0leRXkGej9gSWQ6aJ3yAznyAxT5fnByaW50ZgiISWRFjRGFP2A89dACHnx8hMFFeRJ5wEV4tVh6mJLyA6H6mSVzIHN1bT0lZCBmYWN0b3JpYWw9JWxkIHdyYXA9JXUKAP/yAqH6fUNQL00A//IBofp9Q1AvTQD/n3yU+n9tYWluLmMA/w=="
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "oldzip/integers",
+      "level": 0,
+      "stopSuffix": "k",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-225ba928.i",
+            "optimization.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 462,
+        "sha256": "fb7f32e59b9554bc2a842e9aa8e72892e90823bc975b9dfb0be00e3d49b289b7",
+        "base64": "rQCfenp8/5v5fG1haW6e+XthZGSb+X5zdHJsZW6b+X5zdHJjbXCb+X5zdHJjcHmb+X5wcmludGag+XthZGR4n4F8/597enp4eP+fe3h6eHj/SXhJegN6EnnwAgh28AFYeph4oPl8bWFpbpKfgXj/n3tmenh4/597ZHp4eP+fe2B8eHj/n3teenh4/0V4cWQ8eWVgRfb//wAAcV6d8gE58gEEeDpoBHgU+X5zdHJjcHkIgJ3yAjpoBHgU+X5zdHJsZW4IfEB8PHwffIJ7En7wBjnyAgR4OmgEeBT5fnN0cmNtcAiAQHpFeBx6gnsSfPADRXkSefAERXlxZvAKSWZFfhx6gIESf/AJSWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWDwCElmRXkDenFmEoLwB53yA0leRXkGej9gSWQ6aAR4OfIDBHgU+X5wcmludGYIiElkRY0ceoKFEoPwCz9gPPXQAhx8goUShPANRXkShvAMRXjwDhJ58AIIdvABWHqYkvIDofqZJXMgc3VtPSVkIGZhY3RvcmlhbD0lbGQgd3JhcD0ldQoA//ICofp9Q1AvTQD/8gGh+n1DUC9NAP+ffJT6f21haW4uYwD/"
+      }
+    },
+    {
+      "label": "oldzip/integers",
+      "level": 1,
+      "stopSuffix": "e",
+      "exitCode": 1,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\ndecode main.m\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-593f7f30.i",
+            "/tmp/ack.ack-1a49be7c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-1a49be7c.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_decode",
+          "args": [
+            "decode",
+            "/tmp/ack.ack-2d9c138a.m"
+          ],
+          "compactInput": {
+            "bytes": 361,
+            "sha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e",
+            "base64": "rQCfenp8/6D5e2FkZHife3h6eHn/n3t6enh5/597/5+BfP9JeEl6A3pYeph4m/l8bWFpbqD5fG1haW6Sn3teenh6/597YHx4ff+fe2R6eH3/n3tmenh+/597/5+GeXp5/5+BeP+FZDx5ZWBF9v//AABxXp3yATnyATpoFPl+c3RyY3B5CIA6aBT5fnN0cmxlbgh8QHw8fB58gnud8gI58gI6aBT5fnN0cmNtcAiAQHp8fLdFeRJ5uEV5cWa+SWZFfgx/SWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWA2ZhKCu0leRXkGej9gSWQ6aJ3yAznyAxT5fnByaW50ZgiISWRFjRGFP2A89dACHnx8hMFFeRJ5wEV4tVh6mJLyA6H6mSVzIHN1bT0lZCBmYWN0b3JpYWw9JWxkIHdyYXA9JXUKAP/yAqH6fUNQL00A//IBofp9Q1AvTQD/n3yU+n9tYWluLmMA/w=="
+          },
+          "exitCode": 127
+        }
+      ],
+      "hostErrors": [],
+      "output": null
+    },
+    {
+      "label": "oldzip/integers",
+      "level": 1,
+      "stopSuffix": "m",
+      "exitCode": 0,
+      "stdout": "cpp main.c\ncem main.i\nopt main.k\n",
+      "stderr": "",
+      "stages": [
+        {
+          "program": "/ack/lib/ack/cpp.ansi",
+          "args": [
+            "cpp",
+            "-D__unix",
+            "-D_ATARI_ST",
+            "-D__m68k2",
+            "-D__minix68k",
+            "-D__ACK",
+            "-I/ack/lib/minixST/include",
+            "-I/ack/lib/minix/include",
+            "-I/ack/share/ack/minix/include",
+            "-I/ack/share/ack/minix68k/include",
+            "-I/ack/share/ack/include/ansi",
+            "-Dm68k2",
+            "-DEM_WSIZE=2",
+            "-DEM_PSIZE=4",
+            "-DEM_SSIZE=2",
+            "-DEM_LSIZE=4",
+            "-DEM_FSIZE=4",
+            "-DEM_DSIZE=8",
+            "-D_EM_WSIZE=2",
+            "-D_EM_PSIZE=4",
+            "-D_EM_SSIZE=2",
+            "-D_EM_LSIZE=4",
+            "-D_EM_FSIZE=4",
+            "-D_EM_DSIZE=8",
+            "main.c"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_cemcom.ansi",
+          "args": [
+            "cem",
+            "-Vw2.2i2.2p4.2f4.2s2.2l4.2d8.2x8.2",
+            "-L",
+            "/tmp/ack.ack-3d5308d3.i",
+            "/tmp/ack.ack-5067aff.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "program": "/ack/lib/ack/em_opt",
+          "args": [
+            "opt",
+            "-ml10",
+            "/tmp/ack.ack-5067aff.k"
+          ],
+          "exitCode": 0
+        }
+      ],
+      "hostErrors": [],
+      "output": {
+        "bytes": 361,
+        "sha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e",
+        "base64": "rQCfenp8/6D5e2FkZHife3h6eHn/n3t6enh5/597/5+BfP9JeEl6A3pYeph4m/l8bWFpbqD5fG1haW6Sn3teenh6/597YHx4ff+fe2R6eH3/n3tmenh+/597/5+GeXp5/5+BeP+FZDx5ZWBF9v//AABxXp3yATnyATpoFPl+c3RyY3B5CIA6aBT5fnN0cmxlbgh8QHw8fB58gnud8gI58gI6aBT5fnN0cmNtcAiAQHp8fLdFeRJ5uEV5cWa+SWZFfgx/SWZJZBT5e2FkZAh8QHpxZElmRXpFfBk/YFF8ZWA2ZhKCu0leRXkGej9gSWQ6aJ3yAznyAxT5fnByaW50ZgiISWRFjRGFP2A89dACHnx8hMFFeRJ5wEV4tVh6mJLyA6H6mSVzIHN1bT0lZCBmYWN0b3JpYWw9JWxkIHdyYXA9JXUKAP/yAqH6fUNQL00A//IBofp9Q1AvTQD/n3yU+n9tYWluLmMA/w=="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "driver": "oldzip",
+      "fixture": "hello",
+      "flag": "-O0",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 84,
+      "compactSha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a"
+    },
+    {
+      "driver": "oldzip",
+      "fixture": "hello",
+      "flag": "-O1",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 84,
+      "compactSha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a"
+    },
+    {
+      "driver": "oldzip",
+      "fixture": "integers",
+      "flag": "-O0",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 361,
+      "compactSha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e"
+    },
+    {
+      "driver": "oldzip",
+      "fixture": "integers",
+      "flag": "-O1",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 361,
+      "compactSha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e"
+    },
+    {
+      "driver": "newzip",
+      "fixture": "hello",
+      "flag": "-O0",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "decode"
+      ],
+      "compactBytes": 98,
+      "compactSha256": "5627765ff5093c320a6ead9de7a1193fb5354ed6358027739dc57c261ef0f527"
+    },
+    {
+      "driver": "newzip",
+      "fixture": "hello",
+      "flag": "-O1",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 84,
+      "compactSha256": "698ee5236362c4f50aeced2d77154958517e5a62f3fb8760088711aa14d8663a"
+    },
+    {
+      "driver": "newzip",
+      "fixture": "integers",
+      "flag": "-O0",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "decode"
+      ],
+      "compactBytes": 462,
+      "compactSha256": "fb7f32e59b9554bc2a842e9aa8e72892e90823bc975b9dfb0be00e3d49b289b7"
+    },
+    {
+      "driver": "newzip",
+      "fixture": "integers",
+      "flag": "-O1",
+      "observedStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "decode"
+      ],
+      "compactBytes": 361,
+      "compactSha256": "9fee2685733e218e7bd0dfe9162bad003651b00a76a2248156501be5cdd6564e"
+    }
+  ],
+  "scope": "Wasm-hosted MINIX68K preprocessing, C frontend, optimizer, eight completed compact outputs, eight deliberate stops at the missing decoder. Native MINIX linking and guest execution are separate.",
+  "engine": {
+    "upstream": "esbuild/esbuild.github.io",
+    "source": "8472e0b7b43ff84b9c729cecfcb67bf07eead2c6",
+    "path": "try/worker.js",
+    "blob": "c64a544550d9ce829d267a9a676961eaff92f089",
+    "implementation": "polywasm"
+  }
+}
