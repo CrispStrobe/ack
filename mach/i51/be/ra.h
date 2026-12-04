@@ -5047,60 +5047,12 @@ static char** peep_lab;
  */
 #define ROTBODY 40
 
-/* Lines i+1.. (the test) start with the high byte of a signed compare's
- * right operand into B, "mov a,X; xrl a,#0x80; mov 0xf0,a": the indices
- * of those lines in t[], if X (a direct address outside the bit space)
- * and B stay as they are in lines j+1..e-1 (the body), and nothing but
- * the loop's own lines jumps to Lh. Then the three can run once, before
- * the loop. */
-static int hoist_b(char** ln, size_t i, size_t j, size_t e, size_t n, const char* lh, size_t t[3])
-{
-	char x[64], w[80];
-	size_t k, m = 0, lhl = strlen(lh);
-	for (k = i + 1; k < j && m < 3; k++)
-		if (ln[k][0])
-			t[m++] = k;
-	if (m < 3 || sscanf(ln[t[0]], "	mov a,%63s", x) != 1 || strcmp(ln[t[1]], "	xrl a,#0x80")
-	    || strcmp(ln[t[2]], "	mov 0xf0,a")
-	    || !(x[0] == '_' || x[0] == '.' || (x[0] == '0' && x[1] == 'x' && strlen(x) == 4
-	                                         && (x[2] < '2' || x[2] > '2'))))
-		return 0;
-	for (k = j + 1; k < e; k++)
-	{
-		const char* l = ln[k];
-		const char* a = strchr(l, ' ');
-		if (!l[0] || is_label(l))
-			continue;
-		if (l[0] != '\t' || strstr(l, "0xf0") || strstr(l, " ab") || strstr(l, "@r")
-		    || strstr(l, "call") || !strncmp(l, "\tjmp", 5) || !strncmp(l, "\tpop", 4)
-		    || strstr(l, "xch"))
-			return 0;
-		snprintf(w, sizeof w, " %s,", x);
-		if (a && !strncmp(a, w, strlen(w)))
-			return 0; /* X the destination */
-		snprintf(w, sizeof w, " %s", x);
-		if (a && !strcmp(a, w))
-			return 0; /* inc X, dec X */
-	}
-	for (k = 0; k < n; k++)
-	{
-		const char* l = ln[k];
-		const char* c = strstr(l, lh);
-		if ((k > i && k <= e) || !c || c == l)
-			continue;
-		if (!c[lhl] || c[lhl] == '\n')
-			return 0; /* another jump to Lh */
-	}
-	return 1;
-}
-
 static int rotate_loop(char** ln, size_t i, size_t n)
 {
 	char lh[64], lx[64], op[8], bit[72], buf[1024];
 	size_t j, k, e, used;
 	const char* inv;
-	int nc = 0, nb = 0, hb;
-	size_t t[3];
+	int nc = 0, nb = 0;
 	if (ln[i][0] != '.' || ln[i][1] != 'I' || sscanf(ln[i], "%63[^:]:", lh) != 1
 	    || strlen(ln[i]) != strlen(lh) + 1)
 		return 0;
@@ -5146,7 +5098,6 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 	if (k >= n || !ln[k][0] || !is_label(ln[k]))
 		return 0;
 	/* the test, moved behind the body */
-	hb = hoist_b(ln, i, j, e, n, lh, t);
 	skiplab++;
 	used = (size_t)snprintf(buf, sizeof buf, "%s:", lh);
 	for (k = i + 1; k <= j; k++)
@@ -5156,7 +5107,7 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 	{
 		if (peep_lab[k])
 			used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", peep_lab[k]);
-		if (ln[k][0] && !(hb && (k == t[0] || k == t[1] || k == t[2])))
+		if (ln[k][0])
 		{
 			if (used + strlen(ln[k]) + 2 >= sizeof buf)
 				return 0;
@@ -5169,10 +5120,7 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 		return 0;
 	snprintf(buf + used, sizeof buf - used, "\n\t%s %s.S%d", inv, bit, skiplab);
 	ln[e] = dup_bytes(buf, strlen(buf)); /* (not freed) */
-	if (hb)
-		ln[i] = idf_text("%s\n%s\n%s\n\tsjmp %s\n.S%d:", ln[t[0]], ln[t[1]], ln[t[2]], lh, skiplab);
-	else
-		ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
+	ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
 	for (k = i + 1; k <= j; k++)
 	{
 		ln[k][0] = 0;
