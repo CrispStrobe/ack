@@ -1,0 +1,213 @@
+{
+  "artifactId": 15808213669,
+  "baselineFilesVerified": 150,
+  "browserAutomation": "1.62.0",
+  "checks": [
+    {
+      "bytes": 1615,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "c",
+      "sha256": "a8b6a53e858ad44ddecb108570099a19a1c4e9f217b6b5dee86879533ad969e5",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 2273,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "pascal",
+      "sha256": "b1824c3ca5fed3380268d7a2ef3dcbc3462a9343d96c55ef4c0ac33a809eaa96",
+      "stderr": "",
+      "stdout": "ACK wasm Pascal/CPM\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 9805,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "modula2",
+      "sha256": "74475628b013227881ef761ad0bdc70f8397603dce13ebd5f7166a22ae67bf41",
+      "stderr": "",
+      "stdout": "ACK wasm Modula-2/CPM\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 16777,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "basic",
+      "sha256": "84c4c0e99ec927d1d931c9612503664b79123959a0e8343d82959cb30e44bc22",
+      "stderr": "",
+      "stdout": "ACK wasm BASIC/CPM\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 26375,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "fortran",
+      "sha256": "8c662ab7ada44d07601f5cf959dd3ab3788c3fb79d2fdeef8b419d24dc0227eb",
+      "stderr": "",
+      "stdout": "ACK wasm Fortran\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 14140,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "occam",
+      "sha256": "3436599fb878c178b263688d263b9232ec022c69afe58b9c89254b7b55d1acd5",
+      "stderr": "",
+      "stdout": "ACK\n",
+      "target": "em22"
+    },
+    {
+      "bytes": 1813,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "c",
+      "sha256": "cf88cd428bb685793ab4e278aeda069c1118d9c5c47b644923a0a72de84ccd2e",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 2735,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "pascal",
+      "sha256": "7f79ca70ac515d83d4f381ad2c61b404e6b746d31e187a12375ce0cab474312d",
+      "stderr": "",
+      "stdout": "ACK wasm Pascal/CPM\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 10369,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "modula2",
+      "sha256": "f35613faa44563a4cf48c919e1f24faf10b42d6f669caf1620bfdbad80e9d39f",
+      "stderr": "",
+      "stdout": "ACK wasm Modula-2/CPM\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 18449,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "basic",
+      "sha256": "450d366a16740cf86315a1cf6d242a503ec81b81504046e0d7782bfb978fa56c",
+      "stderr": "",
+      "stdout": "ACK wasm BASIC/CPM\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 28378,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "fortran",
+      "sha256": "a7290a04622b9d68a2c521a410bef7c56e956ee783cd46c95a288262dec995bd",
+      "stderr": "",
+      "stdout": "ACK wasm Fortran\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 15293,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "occam",
+      "sha256": "dd8695940ebabcfabd68532e4a330214b6a147e2b246cbce78bcdcefd2c36a62",
+      "stderr": "",
+      "stdout": "ACK\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 28186,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "algol68",
+      "sha256": "d3c1ac68ed68b136e3fb3722d1c27cf642918103d99ff9c009f0e8613a008094",
+      "stderr": "",
+      "stdout": "STARTING ...\nACK Algol 68\n\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n",
+      "target": "em44"
+    },
+    {
+      "bytes": 5513,
+      "check": "compile-download-native-identical-run",
+      "exitCode": 0,
+      "language": "c",
+      "sha256": "d7a958393b8219de428dbe2d764abd987be98de99c099147661decd5f0e4760c",
+      "stderr": "",
+      "stdout": "ACK wasm C/CPM\r\n",
+      "target": "cpm"
+    },
+    {
+      "bytes": 2436,
+      "check": "download-only-native-byte-identity",
+      "language": "c",
+      "sha256": "06f1b1ef2bc05836c93a3ada64075e97c2eaa4b99f650ddafe113a3db2987772",
+      "target": "em24"
+    },
+    {
+      "bytes": 1609,
+      "check": "download-only-native-byte-identity",
+      "language": "c",
+      "sha256": "cea4d8f70d1ff754025650a595db991b9d3853e859ef4868d2bf64f94dbad9bf",
+      "target": "emvm"
+    },
+    {
+      "check": "fresh-stdin-stdout-stderr-exit",
+      "exitCode": 7,
+      "stdin": "7",
+      "target": "em22"
+    },
+    {
+      "check": "fresh-stdin-stdout-stderr-exit",
+      "exitCode": 0,
+      "stdin": "A",
+      "target": "em22"
+    },
+    {
+      "check": "cancel-live-loop-preserve-image-rerun",
+      "target": "em22"
+    },
+    {
+      "check": "fresh-stdin-stdout-stderr-exit",
+      "exitCode": 7,
+      "stdin": "7",
+      "target": "em44"
+    },
+    {
+      "check": "fresh-stdin-stdout-stderr-exit",
+      "exitCode": 0,
+      "stdin": "A",
+      "target": "em44"
+    },
+    {
+      "check": "cancel-live-loop-preserve-image-rerun",
+      "target": "em44"
+    }
+  ],
+  "compilerRevision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "composition": "Original hosted compiler stages and files overlaid with four current tracked editor/runtime assets, runner metadata and target notes from the candidate catalog, and refreshed inventory hashes. Local compatibility replay, not a fresh candidate build.",
+  "editorAssets": {
+    "editor.mjs": "70cb3dd279deb3c2c5ecb94a4fdaadde6ed065b8572e14374cad70813ec4634c",
+    "index.html": "fd0a23b8b33fed658e13936c4dbc7b81c2ce331400f9b7de0a3cfacd9602d6c9",
+    "offline-worker.js": "68cb6dd98c146464a06a2e4abe1b50e93377a356829a64aac07ce4a76c7fcf53",
+    "runtime.mjs": "39792021bcc4bb7b1cb2e978eeb82187157a8ffecc2662174f31ca3420dc3329"
+  },
+  "editorRevision": "4a7789606d8b281c0dc4d49b21670f40e9f6dc04",
+  "engine": "webkit",
+  "errors": [],
+  "fixtureSource": "wasm/targets/chromium/cases.json",
+  "fullHostedArtifactSha256": "9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732",
+  "localManifestSha256": "1656437cd2118ffee8849f8056c54058eb315ec3952938532e5326f574002d90",
+  "nativeOracle": "wasm/targets/chromium/native/{target}/{fixture}-O0/program.{out,com}",
+  "outsidePackage": [],
+  "status": "passed",
+  "upstreamPackageSha256": "3c9d5acdcb40e117238a6a4891b49fd1d4c30939b671d3b014b8c4530cf9c1f1",
+  "version": "26.5",
+  "workflowRun": 47259834789
+}
