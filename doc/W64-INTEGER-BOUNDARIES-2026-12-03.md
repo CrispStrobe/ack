@@ -1,5 +1,9 @@
 # W64-1: exact integer boundary audit and repairs
 
+Current combined-source qualification and delivery are recorded in the
+[4 December continuation](EM64-QUALIFICATION-2026-12-04.md). The observations
+below retain their original source, run and artifact identities.
+
 Status, 3 December 2026: current combined candidate
 `333e3903f0c44f0f2d051d59b58579239dd61b38`, tree
 `fcf07749998e5a6f72630d1559ff820bf0e7132b`, preserves the bounded repairs,

@@ -313,6 +313,11 @@ complete compiler build across host platforms.
   implementation; `wchar_t` remains byte-sized. Other frontends retain their
   documented historical dialects. ACK BASIC is not BBC BASIC.
 - **Numeric models:** exact64 integer support is not complete across ACK.
+  The [current W64 increment](doc/EM64-QUALIFICATION-2026-12-04.md) combines
+  native C boundary repairs with full-EM I8/U8 constants, comparisons and
+  unsigned add/subtract/multiply/divide/remainder; its report records exact
+  source and qualification. Signed full-EM arithmetic and conversions remain
+  separate work.
   Existing native long-long paths, binary64 floating point, four-byte EM words
   and a 64-bit compiler host are different capabilities. Full IEEE behavior,
   formatted floating precision and small-target capacity have separate limits.

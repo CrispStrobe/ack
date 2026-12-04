@@ -1,6 +1,6 @@
 # ACK development plan
 
-## Current scope — 3 December 2026
+## Current scope — 4 December 2026
 
 This plan coordinates existing ACK work and the newly scoped ACK/Cowgol/
 CrispBASIC program. The canonical task definitions, owners, dependencies and
@@ -9,128 +9,56 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-The current combined W64 candidate is
-`333e3903f0c44f0f2d051d59b58579239dd61b38`, tree
-`fcf07749998e5a6f72630d1559ff820bf0e7132b`. It preserves SC01 dependency
-`b41bc840e517ec1abeb1805c1c74e44492d357b4`, main `7938d152`/#148 and the
-volatile/setjmp repair/evidence at `4a42ef5e`. Fresh qualification of this
-combined source and integration remain pending.
+The current continuation reconciles all pending SC01/W64 work in
+[#151](https://github.com/CrispStrobe/ack/pull/151). Its initial combined
+checkpoint is `1c33bb44a9a9a7390485efab8688050c98e8607f`, tree
+`3746b1f102a0f8422267b1861bcf0249dc04fcbc`. This preserves complete histories
+from #134, #136, #149, #150 and #151, plus main
+`5c3397562c445045bc0b906ef22dd87c2696dc59` with the newly merged i51 #153 and
+8086 division repair #152. The [continuation report](doc/EM64-QUALIFICATION-2026-12-04.md)
+records the final implementation, fresh gates and delivery status.
 
-The completed earlier qualification is bound to W64 source
-`68ea90ee35ea307e9a7d95fd6a3e03864f769403`, tree
-`50332b29b07e97d3fb745a96b21e63cff1894ad8`. That composition preserves main
-[`81627adeed23d4f65bbe4de2fd6b3b76e74d815f`](https://github.com/CrispStrobe/ack/tree/81627adeed23d4f65bbe4de2fd6b3b76e74d815f),
-tree `a4eeff92ab1a3d05f9165fcd8ef46c8b660f7525`, and the shared DOS capture
-repair. The [intake preservation record](https://github.com/CrispStrobe/ack/tree/4384f8a9c55f245df762c2688027b428fadbc719/doc/audit/2026-12-03/w64-integers/reconciliation/i51-intake)
-confirms all twelve incoming #146 paths are retained unchanged, including i51
-code generation, startup, setjmp/libc and the i51 `-O` linker route.
-**Qualification of this `68ea90ee` composition is complete across the required
-CI hosts; integration remains pending.** Linux, numerical, consumers, full
-Wasm and Windows passed, and the previously cancelled Mac job passed on retry.
-The [retained closeout](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md#completed-qualification-of-the-68ea90ee-composition)
-keeps the new source/artifact audits separate from the earlier matrix and Mac
-source comparison. Neither #134 nor #136 is delivered by this checkpoint.
+The intake read this plan and the shared roadmap, inspected all **157** remote
+branches and the **25** most recently updated PRs, and separately checked all
+six open PRs. The [saved inventory](doc/audit/2026-12-04/em64-continuation/intake.json)
+and [ancestry proof](doc/audit/2026-12-04/em64-continuation/composition.json)
+keep that reconciliation reproducible. #127 remains an independent MINIX68K
+pilot. GitHub's configured default branch is `main`; the compatibility branch
+`default` was still at `13eee468`. No integration or ref alignment is implied
+by the combined checkpoint.
 
-Subsequently, [#148](https://github.com/CrispStrobe/ack/pull/148) merged into
-main as `7938d152b58e0c483d30877be7dc52ed2849d683` at 21:37:16 CET. That
-new i51 composition and the volatile/setjmp repair in
-[#150](https://github.com/CrispStrobe/ack/pull/150) are now reconciled in
-`333e3903`; fresh combined qualification must precede integration. The completed
-`68ea90ee` receipts qualify the earlier `81627ade` main composition, not these
-new inputs.
-
-GitHub's configured default branch is `main`; the separate compatibility
-`default` ref was observed at `13eee468` during intake. No new `main`/`default`
-alignment is claimed. The original planning and qualification sources remain
-preserved below; [PR #134](https://github.com/CrispStrobe/ack/pull/134) and
-[PR #136](https://github.com/CrispStrobe/ack/pull/136) record current review status.
-
-Merged [#130](https://github.com/CrispStrobe/ack/pull/130) provides bounded
-native external EM44 ingress. Merged
-[#133](https://github.com/CrispStrobe/ack/pull/133) adds public Wasm `.e`/`.k`
-EM44 ingress and `createEmRunner()`; merged
-[#135](https://github.com/CrispStrobe/ack/pull/135) adds its release gate.
-Merged [#137](https://github.com/CrispStrobe/ack/pull/137) and
-[#140](https://github.com/CrispStrobe/ack/pull/140) add native and Wasm
-EM22/CP-M; [#141](https://github.com/CrispStrobe/ack/pull/141) adds native
-pc86; [#144](https://github.com/CrispStrobe/ack/pull/144) adds the Wasm
-compiler route to PC86 boot images, qualified with the native emulator.
-Merged [#145](https://github.com/CrispStrobe/ack/pull/145) and
-[#147](https://github.com/CrispStrobe/ack/pull/147) add native and public
-Wasm compilation to MS-DOS `.COM` programs. DOS execution uses DOSBox-X;
-neither PC86 nor MS-DOS has a packaged browser runner.
-[#138](https://github.com/CrispStrobe/ack/pull/138) supplies a
-deterministic interpreter instruction budget. EM01/EM05 remain partial: the
-integrated consumer, three-browser, editor, source-debugger, bounded host-service,
-native full-runtime port and durable desktop release gates are the next scope.
-The native assembler wrapper #132 and DOS386 loader repair #128 remain
-delivered changes with their own evidence.
-
-| Reconciled work | Exact source or candidate | Boundary |
+| Preserved increment | Bounded behavior | Remaining acceptance |
 | --- | --- | --- |
-| [#134](https://github.com/CrispStrobe/ack/pull/134), W64-1 boundaries | `333e3903f0c44f0f2d051d59b58579239dd61b38`; SC01 dependency `b41bc840e517ec1abeb1805c1c74e44492d357b4` | Earlier `68ea90ee` passes the required gates and retained artifact audits. New main #148 and repair #150 are reconciled; fresh `333e3903` qualification and integration remain pending. No full-interpreter integer64, address64 or native64-output claim. |
-| [#136](https://github.com/CrispStrobe/ack/pull/136), bounded SC01 storage adapter | `b41bc840e517ec1abeb1805c1c74e44492d357b4` | The six-route storage adapter passes the completed `68ea90ee` package/layout and full-matrix audit. The later #148/#150 composition and integration require fresh qualification. Broader semantics/evidence schema stays open. |
-| [#149](https://github.com/CrispStrobe/ack/pull/149), full-EM exact64 transport/comparison | `bd8bdd8c8fd5cc29c12e3d414d78b81d86e7e692`, based on corrected W64 composition `333e3903` | Clean local replay passes 343 parser cases and 76 native checks with 36 images across EM22/EM24/EM44. Actual ELF32/ELF64 and public Node/three-browser gates are requested; general arithmetic/conversions and public EM24 execution remain open. |
-| [#150](https://github.com/CrispStrobe/ack/pull/150), i51 volatile/setjmp repair | Production `b215e92`; evidence `4a42ef5e` | The defect reached main through externally merged #148. All 20 original regression cells fail and all 20 repaired cells pass; 40 nonvolatile controls pass with 20 byte-identical image pairs. Hosted qualification and integration remain separate; the repair is included in both combined candidates. |
-| [#127](https://github.com/CrispStrobe/ack/pull/127), MINIX68K C pilot (draft) | `a6d738d9c168ab4c01394b64383b8ae623d3d7d7` | Four C cells, not the full 28-cell/OS/hardware claim. |
+| #134 / W64-1 | Exact C integer-boundary repairs on existing i386/m68020 routes and independent constant/runtime oracles | Final combined-source qualification and integration; complete W64 semantics remain open. |
+| #136 / SC01 | Source-bound declared word/pointer/storage metadata and descriptor verification | Final combined package/layout gates; the wider semantics/evidence schema remains open. |
+| #149 / W64-1 | Exact I8/U8 initializers, legacy-compatible byte-data encoding and full-interpreter CMI8/CMU8 | Corrected public Node/Chromium/Firefox/WebKit gate and final integration. Public EM24 remains an explicit refusal. |
+| #151 / W64-1 | Full-interpreter ADU8, SBU8, MLU8, DVU8 and RMU8; exact modulo arithmetic and fatal/masked divide-zero behavior | Fresh native and public-runner arithmetic gates; signed arithmetic, shifts, conversions and installed SIG/RTT divide-trap handlers are not qualified by this increment. |
+| #150 / i51 correctness | Preserve modified volatile arguments across longjmp | Preserved with #153's optimizer/runtime changes; current combined i51 execution must pass. |
+| #127 / independent pilot | Bounded MINIX68K C application runner | Separate review and its four-cell qualification; no full 28-cell, OS or hardware claim. |
 
-The original #136 head `e4f3a179` retains its historical passes. Earlier
-qualification at `08dbcd67` passed the full Wasm, Linux and numerical
-workflows. Both consumer jobs passed with harness `4b3465d7`: fork-head built
-the implementation-identical candidate, while consumer-pin built `7afa32a0`.
-The [retained artifact and independent reviews](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification)
-verify all 24 descriptors, 46 positive layout links and 46 deliberate frontend
-refusals. The complete matrix has 592 compilation cells, 460 checked executions
-and 132 explicit exclusions per compiler host. Target executions use native
-qualification runners, with guest-exit availability retained per route.
+The preceding #149 and #151 Wasm runs stopped at a test-contract defect:
+expected fatal interpreter traps correctly returned `int.core`, but the harness
+required an empty file map. The continuation validates that diagnostic artifact
+explicitly while retaining strict normal-run file checks, rejection controls and
+fresh-session tests. It changes no production runner behavior. Earlier native
+and host passes remain bound to their actual sources; the failed browser runs
+remain failures. The new combined source needs its own complete gates.
 
-Reviewed composition `88234b32` preserves the earlier main checkpoint, including i51 #131/#142,
-asm51 #143 and roadmap #139. Its only changes after the tested implementation
-are fourteen Markdown files and four unchanged test/workflow files from
-separately qualified #143. This qualifies the bounded storage adapter without
-relabeling the original source or archive identities.
-The later PC86-aware checkpoint `2bb507e4` passed Linux, numerical, both
-consumer, full-Wasm and Windows checks. Its [retained evidence](https://github.com/CrispStrobe/ack/tree/3c037a510145c7510e0e64c3490d8bb846172667/doc/audit/2026-12-03/w64-integers/reconciliation/pc86-integration/completed-2bb)
-keeps actual PR checkout `53493b99` separate. The Mac job was cancelled before
-any steps, leaving the native workflow aggregate failed. The earlier successful
-Mac result at `6f155abf` supports only the separately reviewed unchanged native
-implementation/build/test payloads through `2bb`; no fresh Mac execution or
-additional host architecture is inferred.
+The earlier W64/SC01 and i51 receipts remain in their
+[boundary report](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md),
+[value report](doc/EM64-VALUES-2026-12-03.md),
+[unsigned arithmetic report](doc/EM64-UNSIGNED-2026-12-03.md) and
+[volatile repair report](doc/I51-VOLATILE-SETJMP-2026-12-03.md).
+The [previous complete planning checkpoint](https://github.com/CrispStrobe/ack/blob/0bcbc3475e8d6e8c517d3fc9944cb11221a1f81c/PLAN.md)
+preserves the older reconciliation chronology. Published Wasm assets and
+native CI archives retain their separate source and release identities.
 
-The earlier `0f35b2f2`/`9a850f69` DOS checkpoint
-[retains its controls and source review](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
-with 134 passing metadata controls, 44 external-EM
-request controls and 37 dependency-free DOS controls. A focused **test overlay**
-passed 23 checks using the `2bb` compiled package with the newer API/metadata;
-149 base payload files remain unchanged. It is not a fresh package build and
-does not establish compact-input support, native-byte parity, DOS guest execution
-or a new full matrix. Those focused input bytes are unchanged in
-`b41bc840`/`68ea90ee`; #146 changes the native and Wasm compiler/runtime boundary.
-Those initial pending/queued requests now have completed results:
-[full Wasm](https://github.com/CrispStrobe/ack/actions/runs/47175844407),
-[Linux](https://github.com/CrispStrobe/ack/actions/runs/47175844406),
-[numerical](https://github.com/CrispStrobe/ack/actions/runs/47175844409),
-[consumers](https://github.com/CrispStrobe/ack/actions/runs/47175844509) and
-[native-host PR](https://github.com/CrispStrobe/ack/actions/runs/47175863337)
-passed. Windows and the Mac retry checked out
-`d42044089a6b8bebc420cdc2eb4a7f6fe26cf385`, whose full tree is the tested
-`50332b29` tree. The independent audits verify 150 hosted payloads, 551
-filesystem payloads, 24 descriptors, 46 positive layout links and 46 frontend
-refusals. Each hosted compiler retains 592 compilation cells, 460 checked
-native-runner executions and 132 exclusions; browser compiler hosting does not
-mean those guests executed in the browser. The source-bound
-[closeout](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md#completed-qualification-of-the-68ea90ee-composition)
-retains the original Mac cancellation, retry and separately dated DOS overlay.
-The new main #148 and repair #150, now combined in `333e3903`, are outside
-these completed results.
-
-Continue the existing SC01/W64 and MINIX68K candidates before overlapping work.
-Their production changes retain separate qualification and delivery. Historical hosted
-matrix source `51c3e61b`, the published
-[Wasm package at `4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
-and package `4c9ee7a2` retain their own source identities. Native CI
-archives/installers remain temporary artifacts; current host/run/release
-boundaries are recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoint).
+Merged external-EM work supplies native and packaged EM22/EM44 ingress,
+CP/M/PC86/MS-DOS output and `createEmRunner()`. PC86 and MS-DOS still need
+native qualification runners; neither has a packaged browser runner. The
+instruction budget is delivered, while versioned standalone runtime/desktop
+packages, complete consumer pipelines, bounded host services and source
+session debugging remain in the integrated milestone below.
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -144,9 +72,9 @@ boundaries are recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-chec
 
 **Next implementation increments:** deliver the
 [integrated EM44 and desktop milestone](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
-using the existing SC/EM/W64 task IDs. Preserve the completed `68ea90ee`
-qualification and complete fresh gates for combined candidate `333e3903`
-before SC01/W64 integration. Then package one versioned
+using the existing SC/EM/W64 task IDs. Complete the combined EM64/browser
+qualification and integrate the reconciled SC01/W64 work before extending
+the operation set. Then package one versioned
 full-interpreter core for native/Wasm, complete actual Cowgol/compact CrispBASIC
 pipelines and qualify native CLI,
 Node and three browsers. Extend the delivered instruction budget with bounded
@@ -1299,46 +1227,28 @@ Interpreted EM execution does not imply a direct Wasm application backend.
 
 ### F4. Exact64 values, wider models and native64 targets (W64-1–W64-4)
 
-**First bounded W64-1 increment:**
-[#134](https://github.com/CrispStrobe/ack/pull/134) records the
-[C integer boundary audit and repairs](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
-on existing Linux i386/m68020 targets. It adds independent execution oracles,
-compiler-diagnostic controls and retained failures before the repairs. The
-[EM transport and language inventory](doc/W64-EM-TRANSPORT-2026-12-03.md)
-measures exact typed-constant transport and the remaining assembler/interpreter
-refusals. Full-image initializer and integer-execution/conversion gaps remain;
-8-byte stack/result storage does not establish integer64 arithmetic.
-Qualification and delivery status live in that audit. Earlier W64 source
-`68ea90ee` includes the not-yet-merged SC01 dependency `b41bc840`, preserving
-#145/#147's DOS routes, the capture repair and #146's i51 changes. Earlier
-`2bb507e4` and `0f35b2f2`/`9a850f69` receipts keep their own source identities;
-the `68ea90ee` composition now has completed CI and retained artifact audits.
-Current candidate `333e3903` now reconciles later main #148 and repair #150;
-fresh combined qualification remains required before integration. This increment does not close the complete
-operation/target/serialization matrix below.
+The bounded increments are now reconciled in #151 with current main and the
+complete #150 repair/evidence history. The
+[4 December continuation](doc/EM64-QUALIFICATION-2026-12-04.md) owns current
+qualification and delivery status; its earlier reports retain source-specific
+observations rather than a second current roadmap.
 
-The next bounded [full-EM exact64 increment, #149](https://github.com/CrispStrobe/ack/pull/149),
-now reconciled at `bd8bdd8c8fd5cc29c12e3d414d78b81d86e7e692`, adds exact I8/U8
-initializer transport and CMI8/CMU8 comparisons. Its earlier clean `aa99ef23`
-local Linux receipt passes 343 parser cases and 76 native checks with 36
-runtime images across EM22/EM24/EM44. Those results keep their original source;
-the clean `bd8bdd8c` composition also passes the same local gate in a
-[separate retained replay](doc/audit/2026-12-03/em64-values/bd8bdd8c/README.md).
-The targeted build reused the unchanged, hash-verified native tools. All fresh
-combined hosted gates remain pending. General eight-byte arithmetic,
-conversions, wider pointers and native64 targets remain outside that increment.
+- [#134 native C boundaries](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md): exact
+  integer diagnostics and existing Linux i386/m68020 runtime/codegen repairs.
+- [#149 full-EM values](doc/EM64-VALUES-2026-12-03.md): exact I8/U8 initializer
+  transport, CMI8/CMU8 comparisons, legacy-reader and narrow-image controls.
+- [#151 unsigned arithmetic](doc/EM64-UNSIGNED-2026-12-03.md):
+  ADU8/SBU8/MLU8/DVU8/RMU8 with independent Python integer/raw-byte oracles,
+  native EM22/24/44 checks, public EM22/44 checks and explicit public EM24
+  refusal. The continuation repairs the test's handling of expected fatal
+  core dumps before final combined-source integration.
 
-The dependent [unsigned64 arithmetic increment, #151](doc/EM64-UNSIGNED-2026-12-03.md)
-is saved at implementation `1ce683f6061071053a195d105c90bd427f7bc7e7`, based on
-#149 head `55b684ba`. It adds ADU8/SBU8/MLU8/DVU8/RMU8 on EM22/24/44 and
-independent Python integer/raw-byte oracles, preserved zero-divisor traps,
-baseline refusal, narrow-byte compatibility and native/browser gates. The
-153-branch intake preserves the existing candidate lanes. No new arithmetic
-execution pass is claimed: local execution became unavailable before the suite
-ran, and the fresh hosted gates were queued. The preceding #149 browser step
-also failed and is under a retained-artifact diagnostic. #151 remains draft;
-signed arithmetic, shifts, conversions, public EM24 execution, wide addresses
-and native64 output remain open.
+Signed arithmetic, shifts, conversions, installed SIG/RTT divide-trap
+handlers, full language/target serialization coverage, wider pointers and
+native64 outputs remain outside these bounded increments. The historical
+[EM transport inventory](doc/W64-EM-TRANSPORT-2026-12-03.md) retains its original
+refusal observations and other language mappings. It does not override later
+implemented operation support.
 
 - [ ] W64-1: audit the existing Linux i386 long-long path; implement exact
   signed/unsigned64 parsing, constants, EM encoding, optimization, interpreter,

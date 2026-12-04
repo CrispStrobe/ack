@@ -12,6 +12,7 @@ interfaces, but do not establish current runtime qualification.
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Current scope, prioritized ACK lanes and preserved delivery history |
 | [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4; merged/candidate checkpoint, integrated EM44/full-runtime/six-desktop delivery, exact64 versus wide-address/native64 gates and conditional platform selection |
+| [Reconciled EM64 qualification](EM64-QUALIFICATION-2026-12-04.md) | Current SC01/W64/i51 composition, expected core-dump validation, native/Node/three-browser qualification and delivery status |
 | [Exact integer boundary audit](W64-INTEGER-BOUNDARIES-2026-12-03.md) | C constant diagnostics, existing i386/m68020 long-long repairs, independent boundary oracles and source-bound qualification |
 | [Wide EM transport and language inventory](W64-EM-TRANSPORT-2026-12-03.md) | Exact typed-constant transport, measured full-EM refusals and current non-C integer mappings |
 | [DOS86 matrix execution](WASM-DOS-MATRIX-2026-12-03.md) | Strict guest-status/output adapter, source-bound local and CI qualification, retained bytes and integration gates |
@@ -57,22 +58,20 @@ addenda preserve earlier receipts and unfinished work. Historical audit and
 completion files remain source-bound evidence, not parallel current roadmaps.
 
 
-The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
-records merged native/public-Wasm EM22/EM44 ingress, including PC86 boot-image
-and MS-DOS `.COM` compilation. Execution checks use the native PC86 emulator
-and DOSBox-X; no browser runners for those targets are packaged. Earlier
-SC01/W64 implementation source `68ea90ee` preserves #146's i51 compiler,
-startup/runtime and `-O` linker-route changes unchanged. Its required CI and
-[retained-artifact audits](W64-INTEGER-BOUNDARIES-2026-12-03.md#completed-qualification-of-the-68ea90ee-composition)
-have completed, including the retried Mac job. Current candidate `333e3903`
-reconciles newer main #148 and repair #150; its fresh combined qualification
-and integration remain pending. Earlier `0f35b2f2`/`9a850f69` focused controls,
-`2bb507e4` results and its Mac cancellation keep their own source boundaries. The
-[integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--4-december-2026)
+records merged external EM22/EM44 routes and the reconciled SC01/W64 candidates,
+including exact64 constants/comparisons, unsigned arithmetic and the i51
+volatile/setjmp repair preserved with newer main #152/#153. The
+[EM64 continuation](EM64-QUALIFICATION-2026-12-04.md) records the test-contract
+repair, actual qualification and integration status. Earlier successful or
+failed runs retain their own source identities. Public PC86 and MS-DOS
+compilation still uses native runners for execution qualification.
+
+The [integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 coordinates complete consumer pipelines, a shared full native/Wasm interpreter,
 budgets/debugging and durable desktop releases. A compiler host, emitted ISA/OS,
-EM profile and execution/release receipt are separate dimensions. Existing
-historical Darwin, PDP, MINIX and VideoCore work remains independently scoped.
+EM profile and execution/release receipt are separate dimensions. Historical
+Darwin, PDP, MINIX and VideoCore work remains independently scoped.
 
 ## Architecture and tools
 
