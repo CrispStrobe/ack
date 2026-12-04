@@ -12,11 +12,12 @@ The current harness uses the same fixture, target, driver and explicit flag
 for a second compilation ending at readable EM (`-c.e`). At that point the
 driver can reach `decode` directly after the C frontend, or pass through
 `opt` first. Each of the four cells records the stage trace and intermediate
-file as well as the actual MINIX program's exit and output. The native backend
-accepts optimized EM as input, so a fully linked MINIX program can require the
-local optimizer at either level. The linked images may therefore be identical.
-The independent audit checks each trace and command against its raw files.
-[Combined Linux qualification](https://github.com/CrispStrobe/ack/pull/168/checks)
+file as well as the actual MINIX program's exit and output. The [independent Linux replay](https://github.com/CrispStrobe/ack/blob/67bcc144686358c2b317243bf6f1a488240da84d/doc/audit/2026-12-04/minix68k-driver-selection/README.md#hosted-linux-compiler-and-guest-replay-at-52a30d27)
+at `52a30d27` reproduced the original audit byte for byte. Readable EM for
+`hello` measured 188 bytes at `-O0` and 157 at `-O1`. For `integers` the sizes
+were 1,159 and 925. Four additional verbose full links confirmed that the MINIX
+native backend received optimized EM at both settings. Each fixture produced
+identical linked bytes and instruction counts across the two settings.
 
 The preceding [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) completed
 at `ea20570b4`. The [delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)

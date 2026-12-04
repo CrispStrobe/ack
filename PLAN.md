@@ -29,18 +29,24 @@ covers both link orders and calls across C and EM in both directions.
 [#166](https://github.com/CrispStrobe/ack/pull/166) delivered the instruction count
 and next EM byte offset on a budget stop. Both shared branches reached
 [`734ac299`](https://github.com/CrispStrobe/ack/commit/734ac2999c30323dda7d699130ee4fa4abbd3ff5).
-The current [integration PR #168](https://github.com/CrispStrobe/ack/pull/168)
-combines the driver correction and mixed linker from #165, the i51 changes
-from #156, the reduced external-EM package from #167, and the
-[bounded MINIX68K C pilot](doc/WASM-MINIX68K-PILOT-2026-12-03.md) from #127.
-The pilot's original four guest runs used a driver that selected level one for
-both explicit flags. Fresh qualification must observe the compiler's stage
-selection for each fixture as well as the linked program's output and exit.
-The 28-cell hosted MINIX matrix is a separate milestone.
+[Integration PR #168](https://github.com/CrispStrobe/ack/pull/168) contains the
+driver and native mixed linker from #165, i51 round six from #156, the reduced
+external-EM compiler from #167, the MINIX68K C pilot from #127 and the standalone
+Linux/Wasm runners from #169. The [two-parent commit](https://github.com/CrispStrobe/ack/commit/85c8e4140dec6c7f978236703427a6a7e2772f50)
+preserves both former PR heads. The [combined-source replay](https://github.com/CrispStrobe/ack/tree/85ff56357d4283d1d6e68e2af95bdc4266e1463e/doc/audit/2026-12-04/standalone-em-runner/combined-85c8e414)
+covers mixed C/EM at both optimizer levels and the first Cowgol and compact
+CrispBASIC programs across native Linux, Node, Chromium, Firefox and WebKit.
 
-Remaining W64-1 work includes signed arithmetic, shifts, conversions and
-guest-installed division trap handlers. Public EM24, wider addresses and
-native 64-bit output retain separate gates.
+| Qualified increment | Source and result |
+| --- | --- |
+| Standalone EM22/EM44 runner | The [original hosted Wasm SDK and runner](https://github.com/CrispStrobe/ack/blob/5df8dd17d1ade9977fa38b0c71459092a4381bbd/doc/audit/2026-12-04/standalone-em-runner/candidate-175292eb/hosted-wasm/README.md) passed integrity checks and a fresh five-host replay. Repackaging reproduced the runner ZIP byte for byte. |
+| MINIX68K native C pilot | The [relocated compiler and runner](https://github.com/CrispStrobe/ack/blob/67bcc144686358c2b317243bf6f1a488240da84d/doc/audit/2026-12-04/minix68k-driver-selection/README.md#hosted-linux-compiler-and-guest-replay-at-52a30d27) reproduced four guest results and 29 controls. Readable EM bypassed `opt` at `-O0`. The native backend used it for both final links. The 28-cell hosted MINIX matrix remains open. |
+| i51 round six | The [five-board emulator replay](https://github.com/CrispStrobe/ack/blob/776f13564f080858a53f2c311ef9777c408edc18/doc/audit/2026-12-04/i51-round-six/batch-52a30d27/README.md) matched all 407 retained firmware executions. Five targeted programs across five boards and four optimizer settings passed 100 fresh guest runs. |
+| W64-1 installed handlers | The [unsigned64 divide/remainder regression and execution receipts](https://github.com/CrispStrobe/ack/blob/8213899be4ab7b547084c7f64681e6a81d82ca83/doc/audit/2026-12-04/w64-installed-traps/README.md) cover a masked zero divisor, delivery of `EIDIVZ`, one-shot handler reset, reinstallation and stack recovery after `RTT`. Both host-long widths passed 253 checks on native EM22/24/44 and produced 198 identical linked fixtures. Each public host executed 114 EM22/44 cases and refused 57 EM24 requests. |
+
+Track [qualification of the current PR head](https://github.com/CrispStrobe/ack/pull/168/checks).
+Remaining W64-1 work includes signed arithmetic, shifts and conversions.
+Wider addresses and native 64-bit output have separate acceptance criteria.
 
 The earlier W64/SC01 and i51 receipts remain in their
 [boundary report](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md),
@@ -54,9 +60,8 @@ native CI archives retain their separate source and release identities.
 Merged external-EM work supplies native and packaged EM22/EM44 ingress,
 CP/M/PC86/MS-DOS output and `createEmRunner()`. The native qualification uses an 8086 emulator for PC86 and
 DOSBox-X for MS-DOS. Packaged browser runners for these machines remain open. The
-instruction budget is delivered, while versioned standalone runtime/desktop
-packages, complete consumer pipelines, bounded host services and source
-session debugging remain in the integrated milestone below.
+instruction budget and its stop location have landed. The standalone packages
+and initial consumer pipelines are in the integration candidate.
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -70,14 +75,11 @@ session debugging remain in the integrated milestone below.
 
 **Next implementation increments:** deliver the
 [integrated EM44 and desktop milestone](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
-using the existing SC/EM/W64 task IDs. The bounded SC01/W64 and editor increments are integrated. Qualify genuine
-level-zero output across the delivered profiles, then package one versioned
-full-interpreter core for native/Wasm, complete actual Cowgol/compact CrispBASIC
-pipelines and qualify native CLI,
-Node and three browsers. Extend the delivered instruction budget with bounded
-host operations and source/session debugging, then source-bound
-SDK/runner/application releases with real installation and relocation evidence
-in the six desktop host cells.
+using the existing SC/EM/W64 task IDs. Integrate the current batch after its
+selected hosted checks pass. Then extend the installed runner's bounded host
+operations and source/session debugging, qualify downstream package pins, and
+produce SDK, runner and application releases with installation and relocation
+evidence for the six desktop host cells.
 
 Do not block useful EM44 releases on W64-2/W64-3. Exact64 semantics progress
 through W64-1 and consumer W64-4 independently; wide addresses and native64
@@ -94,10 +96,8 @@ Active scoped plans are [Brickwright integration](doc/BRICKWRIGHT-PLAN.md),
 [remaining target execution](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 The [documentation index](doc/README.md) links the implementation records.
 
-The [standalone full EM runner](doc/FULL-EM-RUNNER.md) packages the checked
-interpreter for Linux x86-64 and Wasm. [PR #169](https://github.com/CrispStrobe/ack/pull/169)
-tracks its package and relocation gates alongside the separate [driver, i51
-and MINIX68K integration](https://github.com/CrispStrobe/ack/pull/168).
+The [standalone full EM runner guide](doc/FULL-EM-RUNNER.md) gives the native
+and Wasm entry points, package contents and relocation checks.
 
 ## Historical delivery notes — 29 November to 3 December 2026
 
@@ -1251,9 +1251,9 @@ qualification, and the opening section records the hosted gates on the delivered
   refusal. The continuation repairs the test's handling of expected fatal
   core dumps on the delivered tree.
 
-Signed arithmetic, shifts, conversions, installed SIG/RTT divide-trap
-handlers, full language/target serialization coverage, wider pointers and
-native64 outputs remain outside these bounded increments. The historical
+The [#168 installed-handler regression](https://github.com/CrispStrobe/ack/blob/8213899be4ab7b547084c7f64681e6a81d82ca83/doc/audit/2026-12-04/w64-installed-traps/README.md) extends DVU8 and RMU8
+coverage through `SIG` and `RTT`. Signed arithmetic, shifts, conversions,
+full language/target serialization, wider pointers and native64 output remain open. The historical
 [EM transport inventory](doc/W64-EM-TRANSPORT-2026-12-03.md) retains its original
 refusal observations and other language mappings. It does not override later
 implemented operation support.
