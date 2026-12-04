@@ -55,26 +55,79 @@ The focused ELF32/ELF64 workflow now watches the shared public-runner test
 inputs as well as native fixtures, so changes to their common contract request
 fresh actual-host validation.
 
-## Qualification and delivery status
+## Qualification checkpoint
 
-Fresh complete-source gates are required before integration. The retained
-package replay diagnoses and checks the harness repair against unchanged
-compiler/runtime bytes; it is not a new package build and does not qualify
-the newer i51 composition. Final source, run and artifact identities are
-recorded in the following qualification checkpoint when observed.
+The published implementation is
+[`ef95f1f1e092f2700339b171aa474db5e7d28e6e`](https://github.com/CrispStrobe/ack/commit/ef95f1f1e092f2700339b171aa474db5e7d28e6e),
+tree `6981177a6beee1dd58b50bb9bcc356c81c610909`. Its two harness blobs exactly
+match the independently reviewed local source; the native gates also watch
+these shared test inputs. Subsequent documentation and evidence commits do
+not change those compiler, runner, test or workflow bytes.
 
-An independent source review found no new defect in the unsigned64 operations,
-fixed-width stack helpers, exact initializer parser or sign-bit comparison
-mapping. This is review evidence, not an execution result. The intended native
-223-check arithmetic suite and 141 public-runner fixtures must be tied to
-their actual reports and source identities.
+### Retained-package reproduction and repair
+
+The [retained replay summary](audit/2026-12-04/em64-continuation/diagnostic-replay-summary.json)
+and [complete compact evidence](audit/2026-12-04/em64-continuation/diagnostic-replay-evidence.tar.xz)
+preserve the original failure, repaired observations, image payloads, native
+ELF64 artifact, source snapshots, core bytes and independent review. The
+archive is 1,962,564 bytes, SHA-256
+`69bbdbc76e2614d3efea486f3f9c33b25e2f41f47e6fb1df550622550b4c36b2`.
+
+These replays use unchanged package source
+`1ce683f6061071053a195d105c90bd427f7bc7e7` and Node 24.22.3 with the repaired
+harness. They diagnose the test contract; they do not qualify the newer i51
+composition or establish a fresh package build.
+
+| Retained-package suite | Original checker | Repaired checker |
+| --- | --- | --- |
+| Values/comparisons | Eight fatal-core file assertions fail | 24 EM22/EM44 executions, 12 explicit unexecuted EM24 refusals and four control groups pass. |
+| Unsigned arithmetic | 36 fatal-core file assertions fail | 94 EM22/EM44 executions, 47 explicit unexecuted EM24 refusals and four control groups pass. |
+| Independent checker review | Three original real fatal observations accepted | All 39 deliberate corruptions are rejected, including missing/incorrect cores, extra files, wrong diagnostic/status/model and wrong package/source identities. |
+
+Core validation binds structure, length and executable text to the input EM
+image. It does not claim exact equality of every mutable heap, stack or FRA
+byte across native/Wasm hosts. The minimal retained runtime subset separately
+passes the values replay. Both local browser launches failed before execution
+because their browser binaries are unavailable; neither supplies browser
+qualification. These failures are retained without fallback pass claims.
+
+### Fresh complete-source gates
+
+All rows below are requested for implementation `ef95f1f1`; their initial
+queued states are preserved here until execution and artifact review complete.
+Same-repository duplicate Wasm and focused-native PR jobs are deliberately
+skipped and are not execution passes.
+
+| Gate | Exact request | Initial state |
+| --- | --- | --- |
+| Actual ELF32/ELF64 and exact predecessors | [47259834649](https://github.com/CrispStrobe/ack/actions/runs/47259834649) | Queued |
+| Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | Queued |
+| Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Queued |
+| Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Queued |
+| Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Queued |
+| PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Queued |
+
+The exact earlier native ELF64 artifact from `1ce683f6` verifies 76 value
+checks and 223 arithmetic checks with 141 arithmetic images. Earlier #134 and
+#150 native-host aggregates still include cancelled Mac jobs with no steps;
+#151's earlier Mac/Windows gate passed. Those different source receipts do not
+replace current-source execution or artifact inspection.
 
 Local source `1c33bb44` passes all 343 initializer-parser cases on an actual
 ELF64 host. Its ELF32 build preflight stops on missing multilib headers, and
 the full native build preflight stops on the missing C `libconfig` dependency.
-Those local preflight failures execute no interpreter/arithmetic cases and
-are not semantic failures or passes. The hosted gates retain the complete
-build and cross-ABI responsibilities.
+The [local receipt](audit/2026-12-04/em64-continuation/local-parser-receipt.json)
+and [raw evidence](audit/2026-12-04/em64-continuation/native-preflight-and-parser.tar.xz)
+retain those separate outcomes. No local interpreter/arithmetic pass is
+claimed. Independent production review found no new unsigned64, stack,
+initializer or comparison defect; that is review evidence, not execution.
+
+### Delivery boundary
+
+The current PR remains draft until the fresh required gates and their actual
+checkouts/artifacts pass review. Main and compatibility `default` alignment
+are still pending. No new release or consumer pin is published by this
+qualification checkpoint.
 
 ## Behavior and remaining boundaries
 

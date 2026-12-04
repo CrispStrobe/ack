@@ -1,0 +1,66 @@
+{
+  "scope": "Diagnostic-contract harness repair tested against retained pre-repair package. Not fresh qualification of the composed branch.",
+  "source": {
+    "package": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+    "localPatch": "5e0e7cacb37f2e6234870f0c6f1ed9626df903b5",
+    "publishedPatch": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+  },
+  "sourceFiles": {
+    "tests/wasm/em64-values.mjs": "54529394601e2d4055863ae35e009507d3c457a73acb753d0ef13026ff688259",
+    "scripts/test-wasm-em64.py": "292a1dd212c7dfc4c2fbe02c1a9d21c4c6722d98aefc27afab7df15da6752b44"
+  },
+  "upstreamArtifacts": [
+    {
+      "id": 15778733165,
+      "run": 47208850123,
+      "source": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "bytes": 42171942,
+      "sha256": "4394f6ecc3449937429216c516c361fa3ecf7c746ce25f71ad54efa478b2687b",
+      "all150ManifestFileHashesVerified": true,
+      "retained": "Complete runner dependency subset and original manifest; full ZIP remains in local failed-151.zip"
+    },
+    {
+      "id": 15779016163,
+      "run": 47208850127,
+      "source": "1ce683f6061071053a195d105c90bd427f7bc7e7",
+      "bytes": 3347307,
+      "sha256": "754afe1be0af2e781a461d488ba31151ad75d5d6dc2b6fe6bdaae821142fcdfa",
+      "retained": "native-long64-151.zip"
+    },
+    {
+      "id": 15777382374,
+      "run": 47209432207,
+      "bytes": 181278,
+      "sha256": "9f90c598d57985bcc77909bba2632a482377aa1569fe32988b617b71f6eeb8e1",
+      "retained": "diagnostic.zip"
+    }
+  ],
+  "observed": {
+    "nodeVersion": "v24.22.3",
+    "originalValuesFileFailures": 8,
+    "originalUnsignedFileFailures": 36,
+    "repairedValues": {
+      "executed": 24,
+      "explicitUnexecutedEm24Refusals": 12,
+      "controlGroups": 4
+    },
+    "repairedUnsigned": {
+      "executed": 94,
+      "explicitUnexecutedEm24Refusals": 47,
+      "controlGroups": 4
+    },
+    "independentMutationRejections": 39,
+    "nativeArtifact": {
+      "valuesChecks": 76,
+      "unsignedChecks": 223,
+      "unsignedRuntimeImages": 141,
+      "qualification": "Observed prior CI receipt at original1ce source, not local re-execution"
+    }
+  },
+  "limits": [
+    "No local browser executed: Playwright Chromium binary absent; system Chromium wrapper target absent. Both failed launch receipts retained.",
+    "Node24 local overlay uses original1ce package; fresh Node22/Chromium/Firefox/WebKit CI on published combined source remains separately required.",
+    "Public EM24 is refused, not executed. Existing EM22/24/44 address models stay unchanged.",
+    "Runner-package is a minimal exact-byte runtime replay subset. Its full original manifest is retained; no new distributable package is claimed."
+  ]
+}
