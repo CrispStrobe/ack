@@ -76,6 +76,7 @@
 .dee         A C DPTR R2 R3 R6 R7 SP
 .del         A C DPTR R2 R3 R6 R7 SP
 .dptrwin     A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.dpwin       A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .dup2        A C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .dup4        A C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .dupn        A C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
