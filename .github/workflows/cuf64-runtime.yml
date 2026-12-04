@@ -4,8 +4,6 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:

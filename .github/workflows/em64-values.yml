@@ -2,40 +2,6 @@ name: Full EM exact64 values
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'util/ass/**'
-      - 'util/int/**'
-      - 'util/misc/**'
-      - 'util/opt/**'
-      - 'modules/**'
-      - 'h/**'
-      - 'build/**'
-      - 'build.py'
-      - 'Makefile'
-      - 'config.py'
-      - 'scripts/brickwright_provenance.py'
-      - 'scripts/test-wasm-em64.py'
-      - 'tests/wasm/em64-values.mjs'
-      - 'tests/wide-integers/**'
-      - '.github/workflows/em64-values.yml'
-  pull_request:
-    paths:
-      - 'util/ass/**'
-      - 'util/int/**'
-      - 'util/misc/**'
-      - 'util/opt/**'
-      - 'modules/**'
-      - 'h/**'
-      - 'build/**'
-      - 'build.py'
-      - 'Makefile'
-      - 'config.py'
-      - 'scripts/brickwright_provenance.py'
-      - 'scripts/test-wasm-em64.py'
-      - 'tests/wasm/em64-values.mjs'
-      - 'tests/wide-integers/**'
-      - '.github/workflows/em64-values.yml'
 
 permissions:
   contents: read

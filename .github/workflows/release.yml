@@ -1,9 +1,6 @@
 name: Compiler packages and versioned releases
 
 on:
-  push:
-    branches: [main, default]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
