@@ -1,0 +1,119 @@
+{
+  "softwareTree": "d970a9c8db38214048de583ab0d31b409885e1e4",
+  "publishedCommit": "8da55364870206e1cab22a4c9e8137f341f5dbc1",
+  "packageBuild": "d51245e0b5de9d604a68bc3464dcb0032dd5a589",
+  "packageZIP": "d0a0f3b56712a8b7bd7f468f98d3922c32379c5050d135fe89e874f654011d54",
+  "nativeOracleArchive": "69687edcc264c81ad32815c7434dba8a9c43fa1e2cecb365d9e68478e2b5a6d9",
+  "assetVerification": "All 13 compiler/editor/runner HTML/JS package assets were byte-compared with the refreshed worktree and matched. The compiler stages and native comparison images were retained from the earlier package build.",
+  "engines": [
+    {
+      "browser": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "nativeIdenticalDownloads": 19,
+      "inPageEMExecutions": 13,
+      "passedEditorControls": 16,
+      "offline": [
+        {
+          "target": "em22",
+          "sha256": "a8b6a53e858ad44ddecb108570099a19a1c4e9f217b6b5dee86879533ad969e5",
+          "exitCode": 0
+        },
+        {
+          "target": "em44",
+          "sha256": "cf88cd428bb685793ab4e278aeda069c1118d9c5c47b644923a0a72de84ccd2e",
+          "exitCode": 0
+        },
+        {
+          "target": "cpm",
+          "sha256": "d7a958393b8219de428dbe2d764abd987be98de99c099147661decd5f0e4760c",
+          "exitCode": 0
+        }
+      ],
+      "onlineReceipt": "a1f44719a8b54cf8fff62cf23da68ff2b8509d8f9ce26ba07a95d86d62fe163d",
+      "offlineReceipt": "594f7f1ac146d3d845439de0447bc05a3fda884407fbfb630d2e6ed44331aceb"
+    },
+    {
+      "browser": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "nativeIdenticalDownloads": 19,
+      "inPageEMExecutions": 13,
+      "passedEditorControls": 16,
+      "offline": [
+        {
+          "target": "em22",
+          "sha256": "a8b6a53e858ad44ddecb108570099a19a1c4e9f217b6b5dee86879533ad969e5",
+          "exitCode": 0
+        },
+        {
+          "target": "em44",
+          "sha256": "cf88cd428bb685793ab4e278aeda069c1118d9c5c47b644923a0a72de84ccd2e",
+          "exitCode": 0
+        },
+        {
+          "target": "cpm",
+          "sha256": "d7a958393b8219de428dbe2d764abd987be98de99c099147661decd5f0e4760c",
+          "exitCode": 0
+        }
+      ],
+      "onlineReceipt": "f400338f73630bf41a57f1063f0e0d0d67b5b98b0aedf6dee43c4f896913a0aa",
+      "offlineReceipt": "f6ece032f68009d1247eb5988b0c9c1d5569d2574e786ed51c8cf3349211946c"
+    },
+    {
+      "browser": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "nativeIdenticalDownloads": 19,
+      "inPageEMExecutions": 13,
+      "passedEditorControls": 16,
+      "offline": [
+        {
+          "target": "em22",
+          "sha256": "a8b6a53e858ad44ddecb108570099a19a1c4e9f217b6b5dee86879533ad969e5",
+          "exitCode": 0
+        },
+        {
+          "target": "em44",
+          "sha256": "cf88cd428bb685793ab4e278aeda069c1118d9c5c47b644923a0a72de84ccd2e",
+          "exitCode": 0
+        },
+        {
+          "target": "cpm",
+          "sha256": "d7a958393b8219de428dbe2d764abd987be98de99c099147661decd5f0e4760c",
+          "exitCode": 0
+        }
+      ],
+      "onlineReceipt": "0a8a3e2a8e302bc5a71dfe03b10f2e99fa5c821048897b3b9c13998470be1739",
+      "offlineReceipt": "22abfe3fd39b9a56aad6494e6552d9ed2bcb8ef629f2ba52ac8e4a010e1b2d4b"
+    }
+  ],
+  "compilerArchiveSource": "0ffe2a04cbb66f01624e7e658dca72cefbbfd081",
+  "packageManifestSha256": "2b0fa885a27f16457b452b710adac85bb5180ccb4907bde35a8ad1b5a2204fda",
+  "verifiedAssets": {
+    "ack.mjs": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43",
+    "cpm-runtime.mjs": "e755964cdc3d96b6366fb2c8631ed8d923ca0644499ff0a0d7379f3e24feee93",
+    "cpm-worker.mjs": "aa136679d637584a5a62c961d120d4d1ebdf50dae029a969c827f933aa5cde2f",
+    "cpm.mjs": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91",
+    "editor.mjs": "70cb3dd279deb3c2c5ecb94a4fdaadde6ed065b8572e14374cad70813ec4634c",
+    "em-runtime.mjs": "5edef5120675888c51b2f3e771bb72d25e83557dc62d8c7ed0c169eb0a3618d4",
+    "em-worker.mjs": "2c401b3c3f3c2ef92d4c6eafd531b92b008a1890627d18b90deb46db44233ac2",
+    "em.mjs": "3311a64f2973b83b3cd5a6285b079fb6a53d5f19270a3b80e4bc0c72d9d528c6",
+    "index.html": "fd0a23b8b33fed658e13936c4dbc7b81c2ce331400f9b7de0a3cfacd9602d6c9",
+    "offline-worker.js": "68cb6dd98c146464a06a2e4abe1b50e93377a356829a64aac07ce4a76c7fcf53",
+    "offline.mjs": "fff92ddf1e35a81d959cbf4cf1bb5173540fee3e84c9e40ef9765fc5c34b0ce9",
+    "runtime.mjs": "39792021bcc4bb7b1cb2e978eeb82187157a8ffecc2662174f31ca3420dc3329",
+    "worker.mjs": "675774ab9ce0ab2130eb6170bf6fbf225920904599675d585a8e398f295267ff"
+  },
+  "harness": {
+    "scripts/test-wasm-target-editor.py": "66b1131316ba64fa535942161ceb4ef6fbac85bd3b701d39c2b77b5c392b4892",
+    "scripts/test-wasm-embedding.py": "d6a1920ab76b9682d6a53564978968a0fa0c1c7e6f633dbbc48f1577d25cd05b"
+  },
+  "observationsSha256": "9a58b4df80eb1cc204cd16cd2bb33964734154407ef8a5509c7cdc32da758239"
+}

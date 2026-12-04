@@ -1,0 +1,9 @@
+# EM editor browser replay after the 4 December main update
+
+[PR #155](https://github.com/CrispStrobe/ack/pull/155) at [8da55364](https://github.com/CrispStrobe/ack/commit/8da55364870206e1cab22a4c9e8137f341f5dbc1) uses the same 13 shipped editor, compiler and runner JavaScript and HTML files as the [three-target package built from d51245e0](https://github.com/CrispStrobe/ack/blob/0ffe2a04cbb66f01624e7e658dca72cefbbfd081/doc/audit/2026-12-04/editor-full-em/README.md). Each file was compared byte for byte with the refreshed checkout, tree `d970a9c8db38214048de583ab0d31b409885e1e4`. The replay used that retained compiler and its native reference images. The compiler stages were built at `d51245e0`.
+
+Chromium 151.0.7922.34, Firefox 153.0 and WebKit 26.5 each downloaded 19 programs that matched native output byte for byte. In each browser the editor executed all six EM22 starter programs and all seven EM44 starters. Each engine stopped an EM44 program and ran the saved image again with new input, printing `restarted` and exiting with status 7. The online harness recorded zero page errors and zero forbidden requests across all three engines.
+
+In a separate test each browser saved the compiler, closed its process and reopened the editor after the local server shut down. Each compiled, downloaded and ran C for EM22, EM44 and CP/M. All nine offline executions matched their native fixture images and expected output and exited with status 0.
+
+The [summary](summary.json) includes hashes for all 13 assets, the compiler ZIP, the matrix archive, the package manifest, the editor test scripts and the [six original browser reports](observations.tar.xz). The native reference inventory was checked against its original source checkout. The refreshed checkout supplied the same editor test harness for all three engines. A fresh compiler build and the broader hosted workflow have their own qualification results.
