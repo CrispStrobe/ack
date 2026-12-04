@@ -369,9 +369,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   table, the console (.uart, .putc and .exit, in the five free bytes
   after each vector) and the stack limits of section 4. The
   startup code (libem/start.s) sets SP above the idata variables,
-  clears idata up to there, copies initialised data from code memory,
-  clears BSS, copies the initialised idata variables, sets .sp and .hp
-  and calls _m_a_i_n. The exit status follows the program's UART output
+  clears 0x16..0x2F (the trap state, the scratch and HIN/HOUT/HIN2),
+  copies initialised data from code memory, clears BSS, copies the
+  initialised idata variables and clears the uninitialised ones (only
+  those: the linker's begidata, endidata and endibss bound them), sets
+  .sp and .hp and calls _m_a_i_n. The exit status follows the
+  program's UART output
   as one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 
