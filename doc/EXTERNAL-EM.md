@@ -156,13 +156,25 @@ and recovery controls in Node workers. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
+**C modules in the same program.** An external-EM request may also name ANSI
+C sources in `entrypoints`, for example `['prog.e', 'helper.c']`. ACK
+compiles them for the selected target and links them with the EM in one
+driver run, exactly as `ack -m<target> -.c prog.e helper.c` does natively.
+At least one entrypoint must be `.e` or `.k`; C files that are only supplied,
+not named, stay auxiliary; other languages are refused; and every
+entrypoint needs a distinct basename, because ACK names intermediates by
+basename. Calls between the two halves use the C convention above.
+`tests/external-em/mixed22.e`, `mixed44.e` and `mixed_c.c` call C from EM and
+EM back from C; the live check runs them on every target and compares the
+bytes with native ACK.
+
 The Wasm compiler emits a raw `.COM` for `msdos86`. Run it in DOS or a DOS emulator.
 The package checks compare the compiled bytes against native ACK, and the
 native qualification exercises the resulting program in DOSBox-X.
 
 Not covered yet: EM24, other native targets, a
-browser-engine gate for the EM runner, and mixed-language calls beyond the C
-runtime.
+browser-engine gate for the EM runner, and mixed-language programs other than
+EM with C modules.
 
 The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
 preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native
