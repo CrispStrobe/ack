@@ -293,9 +293,15 @@ await control('timeout-then-recovery', async () => {
 await control('instruction-limit-then-recovery', async () => {
     const started = Date.now();
     await assert.rejects(runner.run({artifact: loop, instructionLimit: 1000000}, {timeoutMs: 20000}),
-        error => error.code === 'INSTRUCTION_LIMIT' && error.exitCode === 152 &&
-            /instruction limit of 1000000 exceeded\n$/.test(Buffer.from(error.stderr).toString('latin1')) ||
-            assert.fail(`expected INSTRUCTION_LIMIT, got ${error.code}: ${error.message}`));
+        error => {
+            assert.equal(error.code, 'INSTRUCTION_LIMIT');
+            assert.equal(error.exitCode, 152);
+            assert.equal(error.instructionsExecuted, 1000000);
+            assert.ok(Number.isSafeInteger(error.nextPC) && error.nextPC >= 0);
+            assert.ok(Buffer.from(error.stderr).toString('latin1').endsWith(
+                `instruction limit of 1000000 exceeded (1000000 executed, next EM PC ${error.nextPC})\n`));
+            return true;
+        });
     assert.ok(Date.now() - started < 15000, 'instruction limit did not stop the run promptly');
     exact(await runner.run({artifact: images[0]}));
 });
@@ -313,20 +319,29 @@ await control('instruction-limit-boundary', async () => {
         }
     }
     exact(await runner.run({artifact: images[0], instructionLimit: low}));
-    await assert.rejects(runner.run({artifact: images[0], instructionLimit: low - 1}),
-        error => error.code === 'INSTRUCTION_LIMIT');
+    let nextPC;
+    await assert.rejects(runner.run({artifact: images[0], instructionLimit: low - 1}), error => {
+        assert.equal(error.code, 'INSTRUCTION_LIMIT');
+        assert.equal(error.instructionsExecuted, low - 1);
+        assert.ok(Number.isSafeInteger(error.nextPC) && error.nextPC >= 0);
+        nextPC = error.nextPC;
+        return true;
+    });
     if (args['--native-ackdir']) {
         // Native em_int agrees on the byte-identical native image.
         const nativeRun = budget => spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
             ['-n' + budget, 'em44-O0.out'], {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
         assert.equal(nativeRun(low).status, 42, 'native em_int at the exact count');
-        assert.equal(nativeRun(low - 1).signal, 'SIGXCPU', 'native em_int below the exact count');
+        const stopped = nativeRun(low - 1);
+        assert.equal(stopped.signal, 'SIGXCPU', 'native em_int below the exact count');
+        assert.ok(stopped.stderr.endsWith(`(${low - 1} executed, next EM PC ${nextPC})\n`),
+            'native and Wasm stopped at different EM instructions');
     }
     const unlimited = await runner.run({artifact: images[0]});
     const generous = await runner.run({artifact: images[0], instructionLimit: 1e12});
     assert.deepEqual([generous.exitCode, generous.stdout, generous.stderr],
         [unlimited.exitCode, unlimited.stdout, unlimited.stderr]);
-    return {instructionCount: low};
+    return {instructionCount: low, nextPCBeforeExit: nextPC};
 });
 await control('cancellation', async () => {
     const controller = new AbortController();
