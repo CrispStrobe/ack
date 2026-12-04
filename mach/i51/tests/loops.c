@@ -5,8 +5,9 @@
  * back after its store, bytes changed in place, and volatile variables
  * whose every access stays; locals initialised from constants (be
  * folds them) beside a chain of procedures whose eight locals a level
- * are not (led picks their static or frame variants). Every result must
- * be what the plain C semantics give. */
+ * are not (led picks their static or frame variants); a switch whose
+ * arms return constants (the word passes in R6:R7, not on the EM
+ * stack). Every result must be what the plain C semantics give. */
 #include "test.h"
 
 static int w;                  /* file statics: idata */
@@ -64,6 +65,23 @@ static unsigned int minus(unsigned int u, int n)
 		x -= 7;
 	}
 	return v - x;
+}
+
+/* arms that return constants, and a value through a ternary */
+static int pick(int k, int v)
+{
+	switch (k)
+	{
+		case 1: return 300;
+		case 2: return -2;
+		case 3: return v;
+		case 5: return 0x1234;
+		case 6: return 7;
+		case 7: return 8;
+		case 8: return 9;
+		case 9: return 10;
+		default: return k > 20 ? 21 : v + odd_sum(2);
+	}
 }
 
 /* constants in locals: folded into the code */
@@ -148,6 +166,8 @@ int main(void)
 	vb = vb + 1;
 	ASSERT(vb == 3);
 
+	ASSERT(pick(1, 0) == 300 && pick(2, 0) == -2 && pick(3, 44) == 44 && pick(5, 0) == 0x1234);
+	ASSERT(pick(6, 0) == 7 && pick(9, 0) == 10 && pick(4, 5) == 6 && pick(30, 5) == 21);
 	ASSERT(consts(5) == 91 && consts(-3) == -21 && consts(101) == 1436);
 	ASSERT(c1(1) == 200 && c1(10) == 349);
 

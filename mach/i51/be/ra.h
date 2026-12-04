@@ -4552,6 +4552,98 @@ static int fold_acc_const(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* DPTR is dead after line i: set (mov dptr,#) before any read, a ret,
+ * or an EM label (nothing lives across one), in straight-line code. */
+static int dptr_dead_after(char** ln, size_t i, size_t n)
+{
+	size_t j;
+	int k = 0;
+	for (j = i + 1; j < n && k < 12; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		k++;
+		if (local_label(l))
+			continue;
+		if ((l[0] == '.' && l[1] == 'I') || !strcmp(l, "\tret") || !strncmp(l, "\tmov dptr,#", 11)
+		    || !strncmp(l, "\tsjmp .I", 8) || !strncmp(l, "\tljmp .I", 8))
+			return 1;
+		if (l[0] != '\t' || strstr(l, "dptr") || strstr(l, "0x82") || strstr(l, "0x83")
+		    || strchr(l, '@'))
+			return 0;
+		if (!strncmp(l, "\tlcall ", 7))
+		{
+			if (l[7] == '_' || !strcmp(l, "\tlcall .push16") || !strcmp(l, "\tlcall .pushab"))
+				return 1; /* (they set DPTR or leave it alone) */
+			return 0;
+		}
+		if (stops_scan(l))
+			return 0;
+	}
+	return 0;
+}
+
+/* A word pushed just before a jump to a label that pops it:
+ *	mov dptr,#K; lcall .pushd; sjmp L ... L: lcall .pop16
+ *	-> mov r6,#lo; mov r7,#hi; sjmp L2 ... L: lcall .pop16; L2:
+ * (and "lcall .push16; sjmp L" with the word in R6:R7 already), when
+ * A and DPTR are dead after the pop: the EM stack is left alone. */
+static int fold_push_jump(char** ln, size_t i, size_t n)
+{
+	size_t j, t, pp, q, pv = (size_t)-1;
+	char lab[64];
+	long k = 0;
+	int d = !strcmp(ln[i], "\tlcall .pushd");
+	if (!d && strcmp(ln[i], "\tlcall .push16"))
+		return 0;
+	if (d)
+	{
+		char* e;
+		for (pv = i; pv-- > 0 && !ln[pv][0];)
+			;
+		if (pv == (size_t)-1 || strncmp(ln[pv], "\tmov dptr,#", 11))
+			return 0;
+		k = strtol(ln[pv] + 11, &e, 0);
+		if (*e || e == ln[pv] + 11)
+			return 0;
+	}
+	for (j = i + 1; j < n && !ln[j][0]; j++)
+		;
+	if (j >= n || (strncmp(ln[j], "\tsjmp ", 6) && strncmp(ln[j], "\tljmp ", 6))
+	    || strlen(ln[j] + 6) >= sizeof lab)
+		return 0;
+	strcpy(lab, ln[j] + 6);
+	t = find_label(ln, n, lab, strlen(lab));
+	if (t >= n)
+		return 0;
+	for (pp = t + 1; pp < n && !ln[pp][0]; pp++)
+		;
+	if (pp >= n || strcmp(ln[pp], "\tlcall .pop16") || !acc_dead_after(ln, pp, n, 'a')
+	    || !dptr_dead_after(ln, pp, n))
+		return 0;
+	/* the label after the pop: one there already, or a new one */
+	for (q = pp + 1; q < n && !ln[q][0]; q++)
+		;
+	if (q < n && local_label(ln[q]) && ln[q][1] == 'S')
+	{
+		char l2[64];
+		if (sscanf(ln[q], "%63[^:]:", l2) != 1)
+			return 0;
+		ln[j] = idf_text("\tsjmp %s", l2);
+	}
+	else
+	{
+		skiplab++;
+		ln[pp] = idf_text("\tlcall .pop16\n.S%d:", skiplab);
+		ln[j] = idf_text("\tsjmp .S%d", skiplab);
+	}
+	if (d)
+		ln[pv] = idf_text("\tmov r6,#%ld\n\tmov r7,#%ld", k & 0xff, (k >> 8) & 0xff);
+	ln[i][0] = 0;
+	return 1;
+}
+
 /* "mov rN,S; mov a,rN" with rN dead after: "mov a,S" (a byte less). */
 static int fold_reg_to_a(char** ln, size_t i, size_t n)
 {
@@ -4833,7 +4925,7 @@ static void peephole(char* text)
 			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
 			    || fold_inc16(ln, i, n) || fold_dec16(ln, i, n) || fold_ram(ln, i, n)
 			    || fold_byte_rmw(ln, i, n) || fold_reg_to_a(ln, i, n) || fold_same_again(ln, i)
-			    || fold_acc_const(ln, i, n)
+			    || fold_acc_const(ln, i, n) || fold_push_jump(ln, i, n)
 			    || fold_dead_store_ret(ln, i, n)
 			    || fold_reg_hop(ln, i, n))
 			{
