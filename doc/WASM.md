@@ -15,7 +15,10 @@ restoration and CP/M receipts retain their original source/package identities.
 
 The API's `target` selects the native driver's platform description and output
 format. Existing requests keep the CP/M default. Both `-O0` and `-O1` are
-supported. The package's capability query supplies target IDs, languages,
+supported. Level 0 selects the same driver path as omitting the optimization
+flag. Packages built from the earlier driver (including source `0845a659`)
+treated explicit `-O0` as level 1. Earlier native/Wasm comparisons record
+the behavior of those packages. The package's capability query supplies target IDs, languages,
 output extensions and resource profiles:
 
 ```js
