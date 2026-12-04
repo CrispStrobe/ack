@@ -437,6 +437,20 @@ jobs:
       run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
     - name: Qualify the extracted Linux package
       run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json
+    - name: Package and execute the relocated standalone Linux EM runner
+      run: |
+        sdk=".obj/release/ack-${GITHUB_SHA}-linux-x86_64.tar.gz"
+        out=".obj/standalone-em"
+        python3 scripts/package-native-em-runner.py --sdk "$sdk" --output "$out"
+        python3 tests/external-em/native-package-controls.py --sdk "$sdk"
+        python3 tests/external-em/standalone-native.py --sdk "$sdk" \
+          --archive "$out/ack-em-runner-${GITHUB_SHA}-linux-x86_64.tar.gz" --receipt "$out/qualification.json"
+    - name: Preserve the standalone Linux EM runner and its qualification
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-runner-linux-x86_64-${{ github.sha }}
+        path: .obj/standalone-em/
+        if-no-files-found: error
     - name: Upload package qualification diagnostics
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
