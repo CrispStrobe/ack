@@ -114,7 +114,9 @@ argument. Give each input a distinct basename before the extension, even when
 the inputs live in different directories, and avoid leading hyphens in these
 names. ACK derives intermediate filenames from them.
 
-Relative driver and SDK paths start at the invoking directory. The wrapper
+Relative driver, SDK and temporary-directory paths start at the invoking
+directory. ACK uses the first nonempty setting among `TMPDIR`, `TMP`, `temp`
+and `TEMP` for temporary files. The wrapper
 builds in a private temporary directory beside the requested output and
 publishes the result after the link and applicable format checks succeed.
 A failed build preserves any previous output.

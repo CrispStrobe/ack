@@ -143,8 +143,11 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
         raise ExternalEMError("at least one EM entrypoint (.e, .k or .m) is required")
 
     env = dict(os.environ if env is None else env)
-    if env.get("ACKDIR"):
-        env["ACKDIR"] = os.path.abspath(env["ACKDIR"])
+    # Keep caller-relative SDK and temporary directories meaningful after
+    # chdir. Empty/unset values retain the driver's normal fallback order.
+    for variable in ("ACKDIR", "TMPDIR", "TMP", "temp", "TEMP"):
+        if env.get(variable):
+            env[variable] = os.path.abspath(env[variable])
     command = [str(driver_path(ack, env)), *flags] + (["-O"] if optimize else [])
     command += [str(path) for path in sources]
     # ACK derives intermediates from basenames. Keep them private even when

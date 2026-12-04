@@ -274,6 +274,22 @@ def live(args, report):
     cli = [sys.executable, ROOT / "scripts/external-em.py", "--ack", os.path.relpath(ack, work),
            "--runtime", "c"]
     mixed_stdout = (HERE / "mixed.stdout").read_bytes()
+    # The wrapper builds in a private directory, but the native driver resolves
+    # its temporary-directory setting relative to the original invocation.
+    temp_variables = ("TMPDIR", "TMP", "temp", "TEMP")
+    (work / "caller-tmp").mkdir(exist_ok=True)
+    for index, variable in enumerate(temp_variables):
+        temp_env = dict(cli_env)
+        for position, key in enumerate(temp_variables):
+            temp_env[key] = "" if position < index else "missing-tmp"
+        temp_env[variable] = "caller-tmp"
+        image = work / ("relative-" + variable + ".out")
+        linked = run([*cli, "--model", "em44", "-o", image, HERE / "mixed44.e", HERE / "mixed_c.c"],
+                     env=temp_env)
+        executed = run([interpreter, image]) if linked.returncode == 0 else None
+        expect("caller-relative-" + variable, executed is not None and executed.returncode == EXPECTED_EXIT
+               and executed.stdout == mixed_stdout and not executed.stderr,
+               linked.stderr.decode(errors="replace"))
     for model, (fixture, fixture_stdout) in FIXTURES.items():
         em_source = HERE / ("mixed%s.e" % model[2:])
         c_source = HERE / "mixed_c.c"
