@@ -4,8 +4,32 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 on:
+  # Linux/m68k/rpi runtime checks: skip pushes that only touch docs or
+  # the i51 target.
   push:
+    branches-ignore:
+      # Lanes push already-tested commits there as evidence; their CI
+      # result is the one on the work branch (workflow_dispatch if needed).
+      - 'evidence/**'
+    paths-ignore:
+      - 'doc/**'
+      - 'mach/i51/**'
+      - 'plat/mcs51/**'
+      - 'plat/stc*/**'
+      - 'scripts/*i51*'
+      - 'scripts/*asm51*'
+      - 'scripts/*sdas*'
+      - 'scripts/stc12-run/**'
   pull_request:
+    paths-ignore:
+      - 'doc/**'
+      - 'mach/i51/**'
+      - 'plat/mcs51/**'
+      - 'plat/stc*/**'
+      - 'scripts/*i51*'
+      - 'scripts/*asm51*'
+      - 'scripts/*sdas*'
+      - 'scripts/stc12-run/**'
   workflow_dispatch:
 
 permissions:
@@ -17,6 +41,9 @@ concurrency:
 
 jobs:
   cuf64:
+    # A same-repository PR already runs this on push; only fork PRs need
+    # the pull_request run.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

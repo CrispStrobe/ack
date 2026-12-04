@@ -3,6 +3,8 @@ name: Wasm hosted compiler
 on:
   workflow_dispatch:
   push:
+    branches-ignore:
+      - 'evidence/**'
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'

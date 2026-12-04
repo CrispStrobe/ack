@@ -9,7 +9,15 @@ concurrency:
 
 on:
   push:
+    branches-ignore:
+      # Lanes push already-tested commits there as evidence; their CI
+      # result is the one on the work branch (workflow_dispatch if needed).
+      - 'evidence/**'
+    paths-ignore:
+      - 'doc/**'
   pull_request:
+    paths-ignore:
+      - 'doc/**'
     types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
 

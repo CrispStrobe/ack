@@ -3,6 +3,10 @@ name: Brickwright DOS and CP/M compile matrix
 on:
   workflow_dispatch:
   push:
+    branches-ignore:
+      # Lanes push already-tested commits there as evidence; their CI
+      # result is the one on the work branch (workflow_dispatch if needed).
+      - 'evidence/**'
     paths:
       - 'scripts/*brickwright*'
       - 'examples/brickwright/**'
@@ -40,14 +44,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && (github.event_name == 'push' || github.event_name == 'pull_request') }}
+
 jobs:
   compile:
+    # A same-repository PR already runs this on push; only fork PRs need
+    # the pull_request run.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        compiler: [consumer-pin, fork-head]
+        # The consumer pin is a fixed commit: branches can't change its
+        # result, so only main and manual runs rebuild it.
+        compiler: ${{ fromJSON((github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && '["consumer-pin","fork-head"]' || '["fork-head"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install host build dependencies
