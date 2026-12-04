@@ -191,6 +191,15 @@ working-file sizes and counts after execution. Enforcing those limits during
 guest file growth remains part of bounded host-service work; the interpreter's
 instruction counter and wall deadline are separate limits.
 
+`createEmRunner().run()` reads the linked image header before starting its
+worker. The assembler writes format version **3**, also exported as
+`EM_LOAD_IMAGE_VERSION` by `em.mjs`. A different version raises
+`UNSUPPORTED_IMAGE_VERSION`. Unresolved references and incomplete headers
+raise `INVALID_REQUEST`. As in the native interpreter, the first eight
+little-endian 16-bit fields are followed by eight pointer-sized fields.
+The complete header occupies 32 bytes for EM22 and 48 bytes for EM44.
+The worker's interpreter reads the image contents and executes the program.
+
 The full route is already useful beyond minimal bytecode examples. Existing
 [C I/O](../scripts/test-em-io-widths.py),
 [Pascal pointer](../scripts/test-pascal-pointer-widths.py),
