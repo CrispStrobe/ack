@@ -1,0 +1,1802 @@
+{
+  "schema": "ack-current-wasm-target-matrix-review-v1",
+  "observedAtUtc": "2026-12-04T04:31:54.882594+00:00",
+  "status": "passed",
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "tree": "6981177a6beee1dd58b50bb9bcc356c81c610909",
+  "workflowRun": 47259834789,
+  "limitations": [
+    "Retained-byte/source review only; no new compiler, guest, emulator or browser execution.",
+    "The broad matrix uses fixed maintained fixtures, not complete language conformance.",
+    "Node/browser compiler outputs are executed by native target runners. This does not claim browser-side target execution.",
+    "PC86 and z80bench lack a guest process exit-status contract; their explicit terminal-loop/output contracts remain distinct.",
+    "DOS retains raw guest/host files and PC86 retains hexadecimal output. Other native runners retain UTF-8-decoded process streams; these are checked exactly as retained, without claiming unavailable original stream bytes.",
+    "Native staging and emulator fingerprints are source-bound receipts, not an independent rehash of all native executable/dependency files absent from this artifact.",
+    "Package assets, EM regeneration, exact64 public EM and unrelated runtime/control suites are owned by separate audits.",
+    "The retained DOS helper is reused only for source fixture reconstruction and matrix DOS byte checks. Historical reports/probes are not counted as current outcomes."
+  ],
+  "artifact": {
+    "id": 15808213669,
+    "bytes": 212674218,
+    "sha256": "9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732"
+  },
+  "sourceDerivedScope": {
+    "targets": 23,
+    "targetLanguagePairs": 148,
+    "fixtures": 26,
+    "cellsPerFullReport": 592,
+    "fixtureInputs": {
+      "tests/a68-bootstrap/hello.8": {
+        "bytes": 59,
+        "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4"
+      },
+      "tests/a68-bootstrap/runtime.8": {
+        "bytes": 1292,
+        "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+      },
+      "tests/fortran/integer-arrays.f": {
+        "bytes": 323,
+        "sha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb"
+      },
+      "tests/fortran/integer-core.f": {
+        "bytes": 468,
+        "sha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a"
+      },
+      "tests/occam-i51/arrays.ocm": {
+        "bytes": 350,
+        "sha256": "e8b6b466782fc22dd88a566cf2ebeeff4b0cbded46d6db262006154a22c7eb9a"
+      },
+      "tests/occam-i51/integers.ocm": {
+        "bytes": 453,
+        "sha256": "44f2fc87249d5d3e0dcbab1a2a915328bda35966813086bf84590504aaaae316"
+      },
+      "tests/occam/channels.ocm": {
+        "bytes": 995,
+        "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+      },
+      "tests/occam/hello.ocm": {
+        "bytes": 29,
+        "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+      },
+      "tests/smallboard-runtime/basic-arithmetic.bas": {
+        "bytes": 86,
+        "sha256": "3af5282d87ba382a8dbe2a58088eadb301c273ea6ea5949fce595bbc760f0e3a"
+      },
+      "tests/smallboard-runtime/basic-branches.bas": {
+        "bytes": 115,
+        "sha256": "5f7dd63d917eb273e05ec9e9c6d099086d558d4d846bb076065384cf7f4005de"
+      },
+      "tests/smallboard-runtime/c-arithmetic.c": {
+        "bytes": 348,
+        "sha256": "a4f5eb13246abbac185f9f35a7e8ce3451d74f54d90ec14768c8d44e7cf5374d"
+      },
+      "tests/smallboard-runtime/c-arrays.c": {
+        "bytes": 222,
+        "sha256": "8d337333cf4532d1a5acbe40da347e88de31db5139a2a619dd8b110f4cdd3aac"
+      },
+      "tests/smallboard-runtime/modula2-arithmetic.mod": {
+        "bytes": 344,
+        "sha256": "47b54e3f881c14b82f912a6ab8849a71e4f021d1e94a4db59b080f4f17db5f0e"
+      },
+      "tests/smallboard-runtime/modula2-arrays.mod": {
+        "bytes": 197,
+        "sha256": "ad1d194b1421f16fbe9007e4a51e5a1e5f4330df0922b1e1dbbcc947df8fff69"
+      },
+      "tests/smallboard-runtime/pascal-arithmetic.p": {
+        "bytes": 366,
+        "sha256": "fa56fa121c6e9fc97a0a9fae4b1f31dbfd9c5526c01a1cd40b058e50b55d3135"
+      },
+      "tests/smallboard-runtime/pascal-arrays.p": {
+        "bytes": 205,
+        "sha256": "89ffce8feaca64cd16d9b43b6af31d457e3abd94e9b0c82cb06fddd717fe8415"
+      },
+      "tests/wasm/basic/hello.bas": {
+        "bytes": 37,
+        "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+      },
+      "tests/wasm/basic/integers.bas": {
+        "bytes": 348,
+        "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+      },
+      "tests/wasm/basic/strings.bas": {
+        "bytes": 168,
+        "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+      },
+      "tests/wasm/basic/syntax.bas": {
+        "bytes": 380,
+        "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+      },
+      "tests/wasm/fortran/hello.f": {
+        "bytes": 72,
+        "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9"
+      },
+      "tests/wasm/fortran/integers.f": {
+        "bytes": 281,
+        "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed"
+      },
+      "tests/wasm/fortran/square.f": {
+        "bytes": 89,
+        "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13"
+      },
+      "tests/wasm/fortran/values.inc": {
+        "bytes": 27,
+        "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73"
+      },
+      "tests/wasm/hello.c": {
+        "bytes": 81,
+        "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+      },
+      "tests/wasm/integers.c": {
+        "bytes": 546,
+        "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      "tests/wasm/modula2/hello.mod": {
+        "bytes": 119,
+        "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+      },
+      "tests/wasm/modula2/integers.mod": {
+        "bytes": 612,
+        "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+      },
+      "tests/wasm/modula2/multiple/Values.def": {
+        "bytes": 87,
+        "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+      },
+      "tests/wasm/modula2/multiple/Values.mod": {
+        "bytes": 138,
+        "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+      },
+      "tests/wasm/modula2/multiple/main.mod": {
+        "bytes": 189,
+        "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+      },
+      "tests/wasm/multiple/include/value.h": {
+        "bytes": 116,
+        "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+      },
+      "tests/wasm/multiple/lib/value.c": {
+        "bytes": 95,
+        "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+      },
+      "tests/wasm/multiple/main.c": {
+        "bytes": 163,
+        "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+      },
+      "tests/wasm/pascal/hello.p": {
+        "bytes": 67,
+        "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+      },
+      "tests/wasm/pascal/integers.p": {
+        "bytes": 515,
+        "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+      },
+      "tests/wasm/pascal/sets.pas": {
+        "bytes": 357,
+        "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+      },
+      "tests/wasm/source-path/nested/identity.h": {
+        "bytes": 50,
+        "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+      },
+      "tests/wasm/source-path/nested/main.c": {
+        "bytes": 143,
+        "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+      }
+    },
+    "catalog": {
+      "bytes": 18330,
+      "sha256": "d5b8713c06910dd9d5dba756cb85a7399aed9af8eaf0fcc766d9183408b40406"
+    }
+  },
+  "crossFullReportNativeComparison": {
+    "uniqueCells": 592,
+    "differentCells": [],
+    "scope": "Additional comparison of repeated native builds; required byte comparisons remain per-report native versus hosted artifacts."
+  },
+  "counts": {
+    "assertions": 87358,
+    "retainedArtifactInstances": 4200,
+    "retainedFixtureFileInstances": 2012,
+    "retainedTargetExecutionObservations": 3276,
+    "interpreterLogs": 560,
+    "dosGuestFileExecutions": 364,
+    "nativeHostedBinaryComparisons": 2396
+  },
+  "pinnedSources": {
+    "doc/audit/2026-12-03/dos386-matrix/audit/verify-dos-artifact.py": {
+      "bytes": 49167,
+      "sha256": "10263cc3f5f9b7fe29a92163b65f0678e97e20175d9a058cf6219c7700eabbd8"
+    },
+    "tests/wasm/target-node.mjs": {
+      "bytes": 1261,
+      "sha256": "27b3fc2dfbe45554cda9e793f78e0fb7ac33f951f3e466a1e39bee87ef17bec8"
+    },
+    "tests/occam/dos-test-dependencies.json": {
+      "bytes": 6718,
+      "sha256": "8a5c0a31ea5d27b7d195714757c5e0479f2541390b0de22c7f7e032acaa9e151"
+    },
+    "scripts/fetch-dos-test-deps.py": {
+      "bytes": 6526,
+      "sha256": "66417dfcb86a00c1fac884ab621c949b7d9ade8b1a9607601fcc04ae21ed78ae"
+    },
+    "tests/occam/dos-runner.s": {
+      "bytes": 1812,
+      "sha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43"
+    },
+    "tests/wasm/dos-dpmi-probe.s": {
+      "bytes": 1015,
+      "sha256": "ee75ea5a71e109bab04843a2b9503ae422d4372296fcc8b483d007bfd95bb023"
+    },
+    "tests/wasm/dos-execution.py": {
+      "bytes": 37065,
+      "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+    },
+    "scripts/test-occam-bare-platforms.py": {
+      "bytes": 11522,
+      "sha256": "99d066d3da40fdff5a9e0a6ae78011e513537729b63c96bec47fb9375a16ac7e"
+    },
+    "wasm/ack.mjs": {
+      "bytes": 19936,
+      "sha256": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43"
+    },
+    "tests/wasm/target-contract.mjs": {
+      "bytes": 5436,
+      "sha256": "fb875b935dd2f62d2d5d92ad2013b7e10ae7513cbd92082d9705bb8c62323e9a"
+    },
+    "wasm/targets.json": {
+      "bytes": 18330,
+      "sha256": "d5b8713c06910dd9d5dba756cb85a7399aed9af8eaf0fcc766d9183408b40406"
+    },
+    "scripts/test-wasm.py": {
+      "bytes": 26290,
+      "sha256": "7032a3561259efd5ab0227834363291eab40207c98003d3439e29c90cea12102"
+    },
+    ".github/workflows/wasm.yml": {
+      "bytes": 35414,
+      "sha256": "50af1666f4b2e5e78ef1e4dc400513ac56ea2edf7a2889043e49e08267d9978a"
+    },
+    "scripts/build-wasm.py": {
+      "bytes": 37198,
+      "sha256": "302f2e6b5bb703d79df82347aa5f8e77482372e01928d43d9ee06846b3a42668"
+    },
+    "scripts/dos_execution.py": {
+      "bytes": 24379,
+      "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736"
+    },
+    "tests/wasm/dos386-control.s": {
+      "bytes": 1214,
+      "sha256": "b2804a1eec813ee2f5c5831e8fcba8a4f35fe2b4254c4c75946487ca7930ce9e"
+    },
+    "scripts/test-wasm-targets.py": {
+      "bytes": 41162,
+      "sha256": "43b802525e2e9cc862b01af54604a5783030be1730d49b2a49f9e23561f9cf14"
+    },
+    "wasm/runtime.mjs": {
+      "bytes": 28363,
+      "sha256": "f53dd1c39f1155caa068f2eac5aac8438fb34bfb28ba260cef45db16aeb80722"
+    }
+  },
+  "auditedUniqueMembers": 20198,
+  "auditor": {
+    "path": "audit-matrix.py",
+    "sha256": "86d0b1705016e8057e781e981ca326f28a7927e27044b85490afa60b1abbc79b"
+  },
+  "reports": [
+    {
+      "path": "wasm/targets/chromium/qualification.json",
+      "reportSha256": "092742ab7facc9b028bbf020337fd4c03392c851de525f2c9979339228b11f44",
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "requestedHosts": [
+        "node",
+        "chromium"
+      ],
+      "requestedTargets": [
+        "cpm",
+        "em22",
+        "em24",
+        "em44",
+        "emvm",
+        "linux386",
+        "linux68k",
+        "linuxmips",
+        "linuxppc",
+        "mcs51",
+        "minix68k",
+        "msdos386",
+        "msdos86",
+        "osx386",
+        "osxppc",
+        "pc86",
+        "pdpv7",
+        "rpi",
+        "stc12",
+        "stc15",
+        "stc15w",
+        "stc89",
+        "z80bench"
+      ],
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          }
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          }
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          },
+          "browserObservation": {
+            "engine": {
+              "name": "chromium",
+              "version": "151.0.7922.34",
+              "playwrightVersion": "1.62.0"
+            },
+            "workers": 592,
+            "localRequests": 23086,
+            "externalRequests": 0,
+            "pageErrors": 0,
+            "mainThreadTimerTicks": 22387,
+            "console": []
+          }
+        }
+      },
+      "runners": {
+        "cpm": {
+          "kind": "8080-cpm",
+          "sha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu"
+          ]
+        },
+        "em22": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em24": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em44": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "emvm": {
+          "kind": "ack-emvm-host",
+          "sha256": "e4047460d9b2a1e931ea015f1cf926ce03766ea2987078e4eeeb9cd7f7f24ce8",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/util/emvm/+emvm_host/emvm_host"
+          ]
+        },
+        "linux386": {
+          "kind": "qemu-i386",
+          "sha256": "c4871cbdb88b91a4591369dbd4978caa2c769571813a2d976c7ebb1116d398f9",
+          "command": [
+            "/usr/bin/qemu-i386"
+          ]
+        },
+        "linux68k": {
+          "kind": "qemu-m68k",
+          "sha256": "9c2a6b2ef36609504071ca84049fd22bbb26216ca6e64212fbcb97aaf7db3351",
+          "command": [
+            "/usr/bin/qemu-m68k"
+          ]
+        },
+        "linuxmips": {
+          "kind": "qemu-mipsel",
+          "sha256": "ca8e66681b6b117bdb7fcb1982964bfa8dc602470389cc175ebe89e018df03fd",
+          "command": [
+            "/usr/bin/qemu-mipsel"
+          ]
+        },
+        "linuxppc": {
+          "kind": "qemu-ppc",
+          "sha256": "d01dd01a33d8a8c9bff4e1a2d665ef65bf15f1c896f528c5d2ee3b6665bcdb44",
+          "command": [
+            "/usr/bin/qemu-ppc"
+          ]
+        },
+        "mcs51": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "msdos386": {
+          "kind": "dos386",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "msdos86": {
+          "kind": "dos86",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "pc86": {
+          "kind": "pc86-bios",
+          "sha256": "c60b6a6808816d6f3b7e473cf6ae66c51c7c34d406f88b18066e4eb553c085d6",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/pc86/emu/+emu/emu"
+          ]
+        },
+        "stc12": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "1",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15w": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "3",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc89": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "z80bench": {
+          "kind": "8080-z80bench",
+          "sha256": "7816c58953dbd9c0a2553486ed142b4f74a6c26d0f46772db42cd71ff27e6c21",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/z80bench/emu/+emu/emu",
+            "-i",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        }
+      },
+      "checkedInterpreterSummary": {
+        "observations": 240,
+        "cellsWithWarnings": 240,
+        "warningCodes": {
+          "5": 240,
+          "32": 228,
+          "43": 186,
+          "64": 174,
+          "47": 96,
+          "62": 96,
+          "94": 162,
+          "72": 372,
+          "93": 180,
+          "71": 234,
+          "66": 12,
+          "121": 72
+        },
+        "cellsWithTrapWarnings": 0,
+        "trapWarnings": 0
+      },
+      "nodeProcessStderr": ""
+    },
+    {
+      "path": "wasm/targets/firefox/qualification.json",
+      "reportSha256": "3be75a85572d462da1e0d98e90465e54595e98d7c1b6cdb598bc60fc6c127d7d",
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "requestedHosts": [
+        "firefox"
+      ],
+      "requestedTargets": [
+        "cpm",
+        "em22",
+        "em24",
+        "em44",
+        "emvm",
+        "linux386",
+        "linux68k",
+        "linuxmips",
+        "linuxppc",
+        "mcs51",
+        "minix68k",
+        "msdos386",
+        "msdos86",
+        "osx386",
+        "osxppc",
+        "pc86",
+        "pdpv7",
+        "rpi",
+        "stc12",
+        "stc15",
+        "stc15w",
+        "stc89",
+        "z80bench"
+      ],
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          }
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          },
+          "browserObservation": {
+            "engine": {
+              "name": "firefox",
+              "version": "153.0",
+              "playwrightVersion": "1.62.0"
+            },
+            "workers": 592,
+            "localRequests": 11842,
+            "externalRequests": 0,
+            "pageErrors": 0,
+            "mainThreadTimerTicks": 32043,
+            "console": []
+          }
+        }
+      },
+      "runners": {
+        "cpm": {
+          "kind": "8080-cpm",
+          "sha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu"
+          ]
+        },
+        "em22": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em24": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em44": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "emvm": {
+          "kind": "ack-emvm-host",
+          "sha256": "e4047460d9b2a1e931ea015f1cf926ce03766ea2987078e4eeeb9cd7f7f24ce8",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/util/emvm/+emvm_host/emvm_host"
+          ]
+        },
+        "linux386": {
+          "kind": "qemu-i386",
+          "sha256": "c4871cbdb88b91a4591369dbd4978caa2c769571813a2d976c7ebb1116d398f9",
+          "command": [
+            "/usr/bin/qemu-i386"
+          ]
+        },
+        "linux68k": {
+          "kind": "qemu-m68k",
+          "sha256": "9c2a6b2ef36609504071ca84049fd22bbb26216ca6e64212fbcb97aaf7db3351",
+          "command": [
+            "/usr/bin/qemu-m68k"
+          ]
+        },
+        "linuxmips": {
+          "kind": "qemu-mipsel",
+          "sha256": "ca8e66681b6b117bdb7fcb1982964bfa8dc602470389cc175ebe89e018df03fd",
+          "command": [
+            "/usr/bin/qemu-mipsel"
+          ]
+        },
+        "linuxppc": {
+          "kind": "qemu-ppc",
+          "sha256": "d01dd01a33d8a8c9bff4e1a2d665ef65bf15f1c896f528c5d2ee3b6665bcdb44",
+          "command": [
+            "/usr/bin/qemu-ppc"
+          ]
+        },
+        "mcs51": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "msdos386": {
+          "kind": "dos386",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "msdos86": {
+          "kind": "dos86",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "pc86": {
+          "kind": "pc86-bios",
+          "sha256": "c60b6a6808816d6f3b7e473cf6ae66c51c7c34d406f88b18066e4eb553c085d6",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/pc86/emu/+emu/emu"
+          ]
+        },
+        "stc12": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "1",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15w": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "3",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc89": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "z80bench": {
+          "kind": "8080-z80bench",
+          "sha256": "7816c58953dbd9c0a2553486ed142b4f74a6c26d0f46772db42cd71ff27e6c21",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/z80bench/emu/+emu/emu",
+            "-i",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        }
+      },
+      "checkedInterpreterSummary": {
+        "observations": 160,
+        "cellsWithWarnings": 160,
+        "warningCodes": {
+          "5": 160,
+          "32": 152,
+          "43": 124,
+          "64": 116,
+          "47": 68,
+          "62": 68,
+          "94": 108,
+          "72": 248,
+          "93": 120,
+          "71": 156,
+          "66": 8,
+          "121": 48
+        },
+        "cellsWithTrapWarnings": 0,
+        "trapWarnings": 0
+      },
+      "nodeProcessStderr": null
+    },
+    {
+      "path": "wasm/targets/webkit/qualification.json",
+      "reportSha256": "dd9fe085df412c135fa72610abd313e076dee5ed9c9894fcbd26389845c16ce6",
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "requestedHosts": [
+        "webkit"
+      ],
+      "requestedTargets": [
+        "cpm",
+        "em22",
+        "em24",
+        "em44",
+        "emvm",
+        "linux386",
+        "linux68k",
+        "linuxmips",
+        "linuxppc",
+        "mcs51",
+        "minix68k",
+        "msdos386",
+        "msdos86",
+        "osx386",
+        "osxppc",
+        "pc86",
+        "pdpv7",
+        "rpi",
+        "stc12",
+        "stc15",
+        "stc15w",
+        "stc89",
+        "z80bench"
+      ],
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          }
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132,
+          "guestStatusUnavailablePasses": 48,
+          "noOutputDiagnosticContractPasses": 4,
+          "byTarget": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "executionsNotRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "executionsNotRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24,
+              "guestStatusUnavailablePasses": 24
+            }
+          },
+          "browserObservation": {
+            "engine": {
+              "name": "webkit",
+              "version": "26.5",
+              "playwrightVersion": "1.62.0"
+            },
+            "workers": 592,
+            "localRequests": 23086,
+            "externalRequests": 0,
+            "pageErrors": 0,
+            "mainThreadTimerTicks": 17346,
+            "console": []
+          }
+        }
+      },
+      "runners": {
+        "cpm": {
+          "kind": "8080-cpm",
+          "sha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu"
+          ]
+        },
+        "em22": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em24": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "em44": {
+          "kind": "ack-em-interpreter",
+          "sha256": "a376367345582a944e45b1c15afad0279242f609920fe1f95c9b36ab5767e9dd",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/staging/lib/ack/em_int"
+          ]
+        },
+        "emvm": {
+          "kind": "ack-emvm-host",
+          "sha256": "e4047460d9b2a1e931ea015f1cf926ce03766ea2987078e4eeeb9cd7f7f24ce8",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/util/emvm/+emvm_host/emvm_host"
+          ]
+        },
+        "linux386": {
+          "kind": "qemu-i386",
+          "sha256": "c4871cbdb88b91a4591369dbd4978caa2c769571813a2d976c7ebb1116d398f9",
+          "command": [
+            "/usr/bin/qemu-i386"
+          ]
+        },
+        "linux68k": {
+          "kind": "qemu-m68k",
+          "sha256": "9c2a6b2ef36609504071ca84049fd22bbb26216ca6e64212fbcb97aaf7db3351",
+          "command": [
+            "/usr/bin/qemu-m68k"
+          ]
+        },
+        "linuxmips": {
+          "kind": "qemu-mipsel",
+          "sha256": "ca8e66681b6b117bdb7fcb1982964bfa8dc602470389cc175ebe89e018df03fd",
+          "command": [
+            "/usr/bin/qemu-mipsel"
+          ]
+        },
+        "linuxppc": {
+          "kind": "qemu-ppc",
+          "sha256": "d01dd01a33d8a8c9bff4e1a2d665ef65bf15f1c896f528c5d2ee3b6665bcdb44",
+          "command": [
+            "/usr/bin/qemu-ppc"
+          ]
+        },
+        "mcs51": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "msdos386": {
+          "kind": "dos386",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "msdos86": {
+          "kind": "dos86",
+          "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/dos-test-deps/root/usr/bin/dosbox-x"
+          ]
+        },
+        "pc86": {
+          "kind": "pc86-bios",
+          "sha256": "c60b6a6808816d6f3b7e473cf6ae66c51c7c34d406f88b18066e4eb553c085d6",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/pc86/emu/+emu/emu"
+          ]
+        },
+        "stc12": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "1",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc15w": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "3",
+            "-n",
+            "100000000"
+          ]
+        },
+        "stc89": {
+          "kind": "emu8051-stc",
+          "sha256": "ab80e590de0b6b41902ba516712f7ad98fe041c7d1f74aca0e69208b0962777d",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/emu8051-run",
+            "-p",
+            "2",
+            "-n",
+            "100000000"
+          ]
+        },
+        "z80bench": {
+          "kind": "8080-z80bench",
+          "sha256": "7816c58953dbd9c0a2553486ed142b4f74a6c26d0f46772db42cd71ff27e6c21",
+          "command": [
+            "/home/runner/work/ack/ack/.obj/wasm/native/plat/z80bench/emu/+emu/emu",
+            "-i",
+            "0",
+            "-n",
+            "100000000"
+          ]
+        }
+      },
+      "checkedInterpreterSummary": {
+        "observations": 160,
+        "cellsWithWarnings": 160,
+        "warningCodes": {
+          "5": 160,
+          "32": 152,
+          "43": 124,
+          "64": 116,
+          "47": 64,
+          "62": 64,
+          "94": 108,
+          "72": 248,
+          "93": 120,
+          "71": 156,
+          "66": 8,
+          "121": 48
+        },
+        "cellsWithTrapWarnings": 0,
+        "trapWarnings": 0
+      },
+      "nodeProcessStderr": null
+    },
+    {
+      "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "reportSha256": "398ac1cc70b8a263db80bc558f1b43b8f82b650b1969b652fa3e74ea39195b12",
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "366e9199f824befc99b59d8cf38e34b79aef4b9fd8ca9822c104f137afa08fc2",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "requestedHosts": [
+        "node"
+      ],
+      "requestedTargets": [
+        "linuxmips"
+      ],
+      "summary": {
+        "native": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 0,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0,
+          "guestStatusUnavailablePasses": 0,
+          "noOutputDiagnosticContractPasses": 0,
+          "byTarget": {
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            }
+          }
+        },
+        "node": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 28,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0,
+          "guestStatusUnavailablePasses": 0,
+          "noOutputDiagnosticContractPasses": 0,
+          "byTarget": {
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            }
+          }
+        }
+      },
+      "runners": {
+        "linuxmips": {
+          "kind": "qemu-mipsel",
+          "sha256": "ca8e66681b6b117bdb7fcb1982964bfa8dc602470389cc175ebe89e018df03fd",
+          "command": [
+            "/usr/bin/qemu-mipsel"
+          ]
+        }
+      },
+      "checkedInterpreterSummary": {
+        "observations": 0,
+        "cellsWithWarnings": 0,
+        "warningCodes": {},
+        "cellsWithTrapWarnings": 0,
+        "trapWarnings": 0
+      },
+      "nodeProcessStderr": ""
+    }
+  ]
+}

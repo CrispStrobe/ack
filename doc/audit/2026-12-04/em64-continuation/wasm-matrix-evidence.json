@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "archive": "wasm-matrix-evidence.tar.xz",
+  "bytes": 18994400,
+  "sha256": "22833c7f39b8ce6f47d75a67f5c76652f4fa84ea74fcf2fe5faa8fecedb04554",
+  "members": 20271,
+  "retainedOriginalArtifactMembers": 20198,
+  "parts": [
+    {
+      "path": "wasm-matrix-evidence.tar.xz.part01",
+      "bytes": 4000000,
+      "sha256": "cafe07ce17986aa1347a11422daff7369f1e7603da45221dabf1f883581e4c82"
+    },
+    {
+      "path": "wasm-matrix-evidence.tar.xz.part02",
+      "bytes": 4000000,
+      "sha256": "7f00d44249fd18d72b08ad349f1c3019f9eef07b65cf65e96f575aa6bd840ec4"
+    },
+    {
+      "path": "wasm-matrix-evidence.tar.xz.part03",
+      "bytes": 4000000,
+      "sha256": "f50e6bce1037f5292a32fcd27faa9cd35ba13078f26fc226f5bbf5ab90282c3f"
+    },
+    {
+      "path": "wasm-matrix-evidence.tar.xz.part04",
+      "bytes": 4000000,
+      "sha256": "790b9141259080ced93069480ff6cff142dea991f3bde56d71259ba2c7caca67"
+    },
+    {
+      "path": "wasm-matrix-evidence.tar.xz.part05",
+      "bytes": 2994400,
+      "sha256": "70de9146d6c37367a7e9cb2d84da4fa3db877544b9916d5d62c3587be9c33dac"
+    }
+  ],
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "originalArtifactId": 15808213669,
+  "scope": "Complete matrix audit evidence; all parts required. See the continuation report for execution and diagnostic boundaries."
+}

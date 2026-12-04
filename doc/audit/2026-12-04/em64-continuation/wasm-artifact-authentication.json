@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "status": "authenticated",
+  "artifactId": 15808213669,
+  "workflowRun": 47259834789,
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "bytes": 212674218,
+  "sha256": "9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732",
+  "verifiedAtUtc": "2026-12-04T04:31:34.139837+00:00"
+}

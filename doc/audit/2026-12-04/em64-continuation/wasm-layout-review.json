@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "manifestSha256": "855ab453068bd8c5661266bb06194306e7184a7e9abe9a4c0ceee4e6c74f7e79",
+  "liveReportSha256": "1e3ce48ebfb2e25b3a7d2db1c871287a361506d817e121f85e99703831bb0d7a",
+  "engine": {
+    "name": "node",
+    "version": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "targets": 23,
+  "positiveLinkedArtifacts": 46,
+  "deliberateFrontendRefusals": 46,
+  "linkedArtifacts": [
+    {
+      "target": "cpm",
+      "optimization": 0,
+      "bytes": 426,
+      "sha256": "bce6d32eccc1d3c668bbd1269f5e66addf310aeb9517a8833b4aa9fe5915a596"
+    },
+    {
+      "target": "cpm",
+      "optimization": 1,
+      "bytes": 426,
+      "sha256": "bce6d32eccc1d3c668bbd1269f5e66addf310aeb9517a8833b4aa9fe5915a596"
+    },
+    {
+      "target": "em22",
+      "optimization": 0,
+      "bytes": 117,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df"
+    },
+    {
+      "target": "em22",
+      "optimization": 1,
+      "bytes": 117,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df"
+    },
+    {
+      "target": "em24",
+      "optimization": 0,
+      "bytes": 196,
+      "sha256": "74ccc5137c7d8c24ab08c5559e8293be72438bacb32a691a6d014b2143d825d7"
+    },
+    {
+      "target": "em24",
+      "optimization": 1,
+      "bytes": 196,
+      "sha256": "74ccc5137c7d8c24ab08c5559e8293be72438bacb32a691a6d014b2143d825d7"
+    },
+    {
+      "target": "em44",
+      "optimization": 0,
+      "bytes": 179,
+      "sha256": "b95c8632cf2ec1ae9f9d341ede7afdd1de78c5464de2e6fba3bd6bc98d4ae767"
+    },
+    {
+      "target": "em44",
+      "optimization": 1,
+      "bytes": 179,
+      "sha256": "b95c8632cf2ec1ae9f9d341ede7afdd1de78c5464de2e6fba3bd6bc98d4ae767"
+    },
+    {
+      "target": "emvm",
+      "optimization": 0,
+      "bytes": 117,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df"
+    },
+    {
+      "target": "emvm",
+      "optimization": 1,
+      "bytes": 117,
+      "sha256": "9a64d2cb7c5c76179d5e882f45823cc0968faefd93d40bac00cc45d20712d5df"
+    },
+    {
+      "target": "linux386",
+      "optimization": 0,
+      "bytes": 1287,
+      "sha256": "96dd900cdf2324bbce91eefe6a3772a401635f087893e6bf0c541e5955131b79"
+    },
+    {
+      "target": "linux386",
+      "optimization": 1,
+      "bytes": 1287,
+      "sha256": "96dd900cdf2324bbce91eefe6a3772a401635f087893e6bf0c541e5955131b79"
+    },
+    {
+      "target": "linux68k",
+      "optimization": 0,
+      "bytes": 1432,
+      "sha256": "e832f45960d05ad84f1c5ffcbb18f8f4b4398224897f5ecb4a6a29611f2fce71"
+    },
+    {
+      "target": "linux68k",
+      "optimization": 1,
+      "bytes": 1432,
+      "sha256": "e832f45960d05ad84f1c5ffcbb18f8f4b4398224897f5ecb4a6a29611f2fce71"
+    },
+    {
+      "target": "linuxmips",
+      "optimization": 0,
+      "bytes": 1798,
+      "sha256": "79a8cccf2dfff9af022270b396da3897cc7a395cfa733a1516e1677671414370"
+    },
+    {
+      "target": "linuxmips",
+      "optimization": 1,
+      "bytes": 1798,
+      "sha256": "79a8cccf2dfff9af022270b396da3897cc7a395cfa733a1516e1677671414370"
+    },
+    {
+      "target": "linuxppc",
+      "optimization": 0,
+      "bytes": 1419,
+      "sha256": "6503ddd0faac8e0ae8c7ca910e596e7465ed581bb2d78500aabf353f9827dab5"
+    },
+    {
+      "target": "linuxppc",
+      "optimization": 1,
+      "bytes": 1419,
+      "sha256": "6503ddd0faac8e0ae8c7ca910e596e7465ed581bb2d78500aabf353f9827dab5"
+    },
+    {
+      "target": "mcs51",
+      "optimization": 0,
+      "bytes": 832,
+      "sha256": "ca1c41e4778353b61418c851758cfefceae8a5290510774ffb1c8f200fb295f8"
+    },
+    {
+      "target": "mcs51",
+      "optimization": 1,
+      "bytes": 832,
+      "sha256": "ca1c41e4778353b61418c851758cfefceae8a5290510774ffb1c8f200fb295f8"
+    },
+    {
+      "target": "minix68k",
+      "optimization": 0,
+      "bytes": 900,
+      "sha256": "c0f800c1b4f640750aa8bd9ba411970c8079980720a1019f551684e812be1ab9"
+    },
+    {
+      "target": "minix68k",
+      "optimization": 1,
+      "bytes": 900,
+      "sha256": "c0f800c1b4f640750aa8bd9ba411970c8079980720a1019f551684e812be1ab9"
+    },
+    {
+      "target": "msdos386",
+      "optimization": 0,
+      "bytes": 1936,
+      "sha256": "8bbd7d64ecb9ec66808adc0ca4015856ba2f907fec7c63ec0059a9b420be778c"
+    },
+    {
+      "target": "msdos386",
+      "optimization": 1,
+      "bytes": 1936,
+      "sha256": "8bbd7d64ecb9ec66808adc0ca4015856ba2f907fec7c63ec0059a9b420be778c"
+    },
+    {
+      "target": "msdos86",
+      "optimization": 0,
+      "bytes": 660,
+      "sha256": "a41a3e68260dfc838fac3f3323c2b2b02e6842396435e9a65dfed7b39aecdc74"
+    },
+    {
+      "target": "msdos86",
+      "optimization": 1,
+      "bytes": 660,
+      "sha256": "a41a3e68260dfc838fac3f3323c2b2b02e6842396435e9a65dfed7b39aecdc74"
+    },
+    {
+      "target": "osx386",
+      "optimization": 0,
+      "bytes": 4558,
+      "sha256": "7cb76488c49b2dc0fd853ea60e0283cace0636ef89504858cd91c83c078d0fd9"
+    },
+    {
+      "target": "osx386",
+      "optimization": 1,
+      "bytes": 4558,
+      "sha256": "7cb76488c49b2dc0fd853ea60e0283cace0636ef89504858cd91c83c078d0fd9"
+    },
+    {
+      "target": "osxppc",
+      "optimization": 0,
+      "bytes": 4541,
+      "sha256": "2c582475e5b057a3a21c54537107059aa7a4767a293ef7327e69bcf916e39053"
+    },
+    {
+      "target": "osxppc",
+      "optimization": 1,
+      "bytes": 4541,
+      "sha256": "2c582475e5b057a3a21c54537107059aa7a4767a293ef7327e69bcf916e39053"
+    },
+    {
+      "target": "pc86",
+      "optimization": 0,
+      "bytes": 602,
+      "sha256": "4fedf27e66b41db8e29b6df0753fbda995e97ab2ff21182b7cf93ec17a6e3401"
+    },
+    {
+      "target": "pc86",
+      "optimization": 1,
+      "bytes": 602,
+      "sha256": "4fedf27e66b41db8e29b6df0753fbda995e97ab2ff21182b7cf93ec17a6e3401"
+    },
+    {
+      "target": "pdpv7",
+      "optimization": 0,
+      "bytes": 1502,
+      "sha256": "327bee6f6074217da7114ee61f7250402304955de8ef92d619298d4f331c1365"
+    },
+    {
+      "target": "pdpv7",
+      "optimization": 1,
+      "bytes": 1502,
+      "sha256": "327bee6f6074217da7114ee61f7250402304955de8ef92d619298d4f331c1365"
+    },
+    {
+      "target": "rpi",
+      "optimization": 0,
+      "bytes": 776,
+      "sha256": "d7f5c079a2a613c19af7ac2e9f5ab388e3a32947a3ad6a49100d72cb135bc05d"
+    },
+    {
+      "target": "rpi",
+      "optimization": 1,
+      "bytes": 776,
+      "sha256": "d7f5c079a2a613c19af7ac2e9f5ab388e3a32947a3ad6a49100d72cb135bc05d"
+    },
+    {
+      "target": "stc12",
+      "optimization": 0,
+      "bytes": 866,
+      "sha256": "b1a8db6c0c98fe9534bf8cfb0b71925e02039f17f9f570541c9b4e6638274c4f"
+    },
+    {
+      "target": "stc12",
+      "optimization": 1,
+      "bytes": 866,
+      "sha256": "b1a8db6c0c98fe9534bf8cfb0b71925e02039f17f9f570541c9b4e6638274c4f"
+    },
+    {
+      "target": "stc15",
+      "optimization": 0,
+      "bytes": 932,
+      "sha256": "8efe05c3321111c4fb887a44ce70d1cc24b20d134b5c65426593e7c188cda9b1"
+    },
+    {
+      "target": "stc15",
+      "optimization": 1,
+      "bytes": 932,
+      "sha256": "8efe05c3321111c4fb887a44ce70d1cc24b20d134b5c65426593e7c188cda9b1"
+    },
+    {
+      "target": "stc15w",
+      "optimization": 0,
+      "bytes": 964,
+      "sha256": "49bd30db573508472f23f893dea6b3ce40bd1bdb00ca850138580c444dff6d68"
+    },
+    {
+      "target": "stc15w",
+      "optimization": 1,
+      "bytes": 964,
+      "sha256": "49bd30db573508472f23f893dea6b3ce40bd1bdb00ca850138580c444dff6d68"
+    },
+    {
+      "target": "stc89",
+      "optimization": 0,
+      "bytes": 864,
+      "sha256": "8ebfda9bd217184579824e2b19bff476eddffb1bceba73e5d881802f4b0faeb9"
+    },
+    {
+      "target": "stc89",
+      "optimization": 1,
+      "bytes": 864,
+      "sha256": "8ebfda9bd217184579824e2b19bff476eddffb1bceba73e5d881802f4b0faeb9"
+    },
+    {
+      "target": "z80bench",
+      "optimization": 0,
+      "bytes": 259,
+      "sha256": "8aecd5c09bb8f1fdf0911d4a00638f5b6915ea6cbb28458ce15786190ce9dda8"
+    },
+    {
+      "target": "z80bench",
+      "optimization": 1,
+      "bytes": 259,
+      "sha256": "8aecd5c09bb8f1fdf0911d4a00638f5b6915ea6cbb28458ce15786190ce9dda8"
+    }
+  ],
+  "scope": "Independent review of retained compiler observations and linked bytes; no new execution and no target execution or arithmetic claim.",
+  "descriptorSourceReview": "Run scripts/verify-wasm-data-models.py separately against the authenticated extracted package and exact source."
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "ack-current-matrix-diagnostic-observations-v1",
+  "source": "ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "artifact": {
+    "id": 15808213669,
+    "bytes": 212674218,
+    "sha256": "9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732"
+  },
+  "status": "passed",
+  "method": "Read authenticated retained bytes only. No compiler, guest, emulator or browser was rerun.",
+  "numberedWarningCountMeaning": "Counts printed numbered warning lines, including continuation lines; the interpreter throttles repeated warnings, so these are not total underlying warning occurrences.",
+  "limitation": "These observations qualify exact fixture output/exit contracts, not warning-free checked-EM execution or installed SIG/RTT handlers.",
+  "programExitMessages": {
+    "0": 560
+  },
+  "checkedInterpreterLogs": 560,
+  "trapWarningLines": 0,
+  "numberedWarningLines": {
+    "5": 560,
+    "32": 532,
+    "43": 434,
+    "64": 406,
+    "47": 228,
+    "62": 228,
+    "94": 378,
+    "72": 868,
+    "93": 420,
+    "71": 546,
+    "66": 28,
+    "121": 168
+  },
+  "firstExampleByWarningCode": {
+    "5": {
+      "path": "wasm/targets/chromium/native/em22/hello-O0/int.mess",
+      "identity": {
+        "bytes": 159,
+        "sha256": "011c0c796f060b39cc86be89f8e6c6afec675b6cc00c9dfdf01d2facbbe88072"
+      },
+      "text": "(Warning 5, #1): Maximum line number in header was 0 at \"<unknown>\", line 0, INR = 0\n(Message): program exits with status 0 at \"<unknown>\", line 0, INR = 1118"
+    },
+    "32": {
+      "path": "wasm/targets/chromium/native/em22/modula2-hello-O0/int.mess",
+      "identity": {
+        "bytes": 968,
+        "sha256": "2ea5a44519ef67f494cb5403f1db10541588b9657eb42a5cd6db80abd8016277"
+      },
+      "text": "(Warning 5, #1): Maximum line number in header was 0 at \"<unknown>\", line 0, INR = 0\n(Warning 32, #1): SIGTRP - signo argument is a synchronous trap at \"<unknown>\", line 0, INR = 98\n(Warning 32, #4): SIGTRP - signo argument is a synchronous trap at \"<unknown>\", line 0, INR = 170\n(Warning 43, #1): Local integer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766"
+    },
+    "43": {
+      "path": "wasm/targets/chromium/native/em22/modula2-hello-O0/int.mess",
+      "identity": {
+        "bytes": 968,
+        "sha256": "2ea5a44519ef67f494cb5403f1db10541588b9657eb42a5cd6db80abd8016277"
+      },
+      "text": "(Warning 32, #4): SIGTRP - signo argument is a synchronous trap at \"<unknown>\", line 0, INR = 170\n(Warning 43, #1): Local integer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766\n(Warning 64, cont.): Actual memory contains a data pointer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766\n(Warning 47, #1): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767"
+    },
+    "64": {
+      "path": "wasm/targets/chromium/native/em22/modula2-hello-O0/int.mess",
+      "identity": {
+        "bytes": 968,
+        "sha256": "2ea5a44519ef67f494cb5403f1db10541588b9657eb42a5cd6db80abd8016277"
+      },
+      "text": "(Warning 43, #1): Local integer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766\n(Warning 64, cont.): Actual memory contains a data pointer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766\n(Warning 47, #1): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 62, cont.): Actual memory contains an integer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767"
+    },
+    "47": {
+      "path": "wasm/targets/chromium/native/em22/modula2-hello-O0/int.mess",
+      "identity": {
+        "bytes": 968,
+        "sha256": "2ea5a44519ef67f494cb5403f1db10541588b9657eb42a5cd6db80abd8016277"
+      },
+      "text": "(Warning 64, cont.): Actual memory contains a data pointer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 766\n(Warning 47, #1): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 62, cont.): Actual memory contains an integer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 47, #4): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767"
+    },
+    "62": {
+      "path": "wasm/targets/chromium/native/em22/modula2-hello-O0/int.mess",
+      "identity": {
+        "bytes": 968,
+        "sha256": "2ea5a44519ef67f494cb5403f1db10541588b9657eb42a5cd6db80abd8016277"
+      },
+      "text": "(Warning 47, #1): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 62, cont.): Actual memory contains an integer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 47, #4): Local data pointer expected at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767\n(Warning 62, cont.): Actual memory contains an integer at \"lang/m2/libm2/Storage.mod\", line 345, INR = 767"
+    },
+    "94": {
+      "path": "wasm/targets/chromium/native/em22/occam-channels-O0/int.mess",
+      "identity": {
+        "bytes": 5866,
+        "sha256": "8dd381c1ef0274a5c2ceb94cfff10383c1593e9d89f8414e1a0e4593b2893096"
+      },
+      "text": "(Warning 5, #1): Maximum line number in header was 0 at \"<unknown>\", line 0, INR = 0\n(Warning 94, #1): Subtracting pointers to different segments at \"main.ocm\", line 0, INR = 985\n(Warning 72, #1): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070\n(Warning 72, #4): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070"
+    },
+    "72": {
+      "path": "wasm/targets/chromium/native/em22/occam-channels-O0/int.mess",
+      "identity": {
+        "bytes": 5866,
+        "sha256": "8dd381c1ef0274a5c2ceb94cfff10383c1593e9d89f8414e1a0e4593b2893096"
+      },
+      "text": "(Warning 94, #1): Subtracting pointers to different segments at \"main.ocm\", line 0, INR = 985\n(Warning 72, #1): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070\n(Warning 72, #4): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070\n(Warning 72, #16): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070"
+    },
+    "93": {
+      "path": "wasm/targets/chromium/native/em22/occam-channels-O0/int.mess",
+      "identity": {
+        "bytes": 5866,
+        "sha256": "8dd381c1ef0274a5c2ceb94cfff10383c1593e9d89f8414e1a0e4593b2893096"
+      },
+      "text": "(Warning 72, #16): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1070\n(Warning 93, #1): Pointer arithmetic yields pointer to bad segment at \"main.ocm\", line 0, INR = 1379\n(Warning 72, #64): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1400\n(Warning 71, #1): Destroying contents of ROM (at or near loc 0) at \"main.ocm\", line 0, INR = 1404"
+    },
+    "71": {
+      "path": "wasm/targets/chromium/native/em22/occam-channels-O0/int.mess",
+      "identity": {
+        "bytes": 5866,
+        "sha256": "8dd381c1ef0274a5c2ceb94cfff10383c1593e9d89f8414e1a0e4593b2893096"
+      },
+      "text": "(Warning 72, #64): Destroying contents of Return Status Block at \"main.ocm\", line 0, INR = 1400\n(Warning 71, #1): Destroying contents of ROM (at or near loc 0) at \"main.ocm\", line 0, INR = 1404\n(Warning 71, #4): Destroying contents of ROM (at or near loc 0) at \"main.ocm\", line 0, INR = 1405\n(Warning 43, #1): Local integer expected at \"main.ocm\", line 0, INR = 1631"
+    },
+    "66": {
+      "path": "wasm/targets/chromium/native/em24/fortran-hello-O0/int.mess",
+      "identity": {
+        "bytes": 430,
+        "sha256": "e51d689e7139da3b95e4c7b570c9e37fe8f797be2c3a60ad5f50b80014fc8968"
+      },
+      "text": "(Warning 43, #1): Local integer expected at \"<unknown>\", line 0, INR = 5382\n(Warning 66, cont.): Actual memory contains mixed information at \"<unknown>\", line 0, INR = 5382\n(Message): program exits with status 0 at \"<unknown>\", line 0, INR = 14130"
+    },
+    "121": {
+      "path": "wasm/targets/chromium/native/em24/algol68-hello-O0/int.mess",
+      "identity": {
+        "bytes": 1123,
+        "sha256": "be0ae6028dd24b1d0e5edbb3899e90cf4ed223f2cafbe17fc307d5b93a9ccf99"
+      },
+      "text": "(Warning 32, #4): SIGTRP - signo argument is a synchronous trap at \"<unknown>\", line 0, INR = 956\n(Warning 121, #1): Stack Pointer too large in RET at \"<unknown>\", line 0, INR = 1665\n(Warning 43, #1): Local integer expected at \"<unknown>\", line 0, INR = 7001\n(Warning 64, cont.): Actual memory contains a data pointer at \"<unknown>\", line 0, INR = 7001"
+    }
+  },
+  "nodeEngines": {
+    "wasm/targets/chromium": {
+      "name": "node",
+      "version": "v22.16.0",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "wasm-mips-only/.obj/wasm/targets-node": {
+      "name": "node",
+      "version": "v22.16.0",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "additionalPinnedSources": {
+    "util/int/main.c": {
+      "bytes": 5625,
+      "sha256": "08726eef24993b56b222b8840a1e996bedf02ceffc2489d80683239424de8a3e"
+    },
+    "util/int/warn.c": {
+      "bytes": 2866,
+      "sha256": "69550a9584614a0aa521b2e976e3d43ac3a13f9908dc5859a950fef504de9cb3"
+    },
+    "util/int/io.c": {
+      "bytes": 4685,
+      "sha256": "c4e0626139500d02d17f3ea43f564a26f03025598b5251edaf29206e5c051fff"
+    }
+  }
+}

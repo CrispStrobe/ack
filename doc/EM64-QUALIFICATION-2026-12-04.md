@@ -102,12 +102,12 @@ skipped and are not execution passes.
 | Gate | Exact request | Observed state at this checkpoint |
 | --- | --- | --- |
 | Actual ELF32/ELF64 and exact predecessors | [47259834649](https://github.com/CrispStrobe/ack/actions/runs/47259834649) | Both passed; original artifacts independently audited. |
-| Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | Both exact64 public-runner steps passed; broader matrix running and final artifact pending. |
+| Full Wasm, native oracle, Node and three browsers | [47259834789](https://github.com/CrispStrobe/ack/actions/runs/47259834789) | All 73 recorded steps passed; package, layouts, regeneration, full matrix and exact64 public-runner artifacts independently audited. |
 | Linux compiler/runtime/package | [47259834679](https://github.com/CrispStrobe/ack/actions/runs/47259834679) | Passed; source, package, relocation and native exact64 artifacts audited. i51 retention gap documented below. |
 | Numerical/W64 regressions | [47259834643](https://github.com/CrispStrobe/ack/actions/runs/47259834643) | Passed; W64/constant and retained numerical/runtime streams independently audited. |
 | Candidate and pinned consumer compile modes | [47259834626](https://github.com/CrispStrobe/ack/actions/runs/47259834626) | Both passed and audited: 20 compile-only outcomes per compiler, zero target executions. |
 | PR Mac/Windows | [47259845228](https://github.com/CrispStrobe/ack/actions/runs/47259845228) | Windows passed and audited. Mac cancelled before assignment; aggregate failure, with no Mac execution. Actual PR merge tree equals the implementation tree. |
-| Isolated Intel macOS | [47266477604](https://github.com/CrispStrobe/ack/actions/runs/47266477604) | Requested after the original Mac job remained unassigned for nearly an hour; exact source and current test commands pinned. |
+| Isolated Intel macOS | [47266477604](https://github.com/CrispStrobe/ack/actions/runs/47266477604) | Running the current build/regressions after source/host checks, dependencies and MIPS controls passed; final artifacts pending. |
 
 The [native-host summary](audit/2026-12-04/em64-continuation/native-hosts-summary.json)
 and [self-contained native evidence](audit/2026-12-04/em64-continuation/native-hosts-evidence.tar.xz)
@@ -206,7 +206,93 @@ Explicit source, Darwin/x86-64 and bounded no-Rosetta observations are required,
 with source/host and complete command logs retained outside the checkout.
 The historical 60-minute job and 55-minute build limits are preserved.
 This request neither marks the original PR job successful nor establishes
-Apple Silicon qualification. Its executed result is still pending here.
+Apple Silicon qualification. The Intel runner has started and passed its
+source/host, dependency and MIPS-control steps; the complete build/regression
+result and retained-artifact review are still pending here.
+
+### Completed Wasm artifact review
+
+The original current-source Wasm artifact is `15808213669`, 212,674,218 bytes,
+SHA-256 `9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732`.
+Its [GitHub metadata](audit/2026-12-04/em64-continuation/wasm-artifact-metadata.json),
+[download authentication](audit/2026-12-04/em64-continuation/wasm-artifact-authentication.json)
+and [complete successful job](audit/2026-12-04/em64-continuation/wasm-completed-jobs.json)
+retain the original source/run/artifact identity.
+
+The [public EM review](audit/2026-12-04/em64-continuation/public-em-review.json)
+checks actual CI results from Node 22.16.0, Chromium 151.0.7922.34, Firefox
+153.0 and WebKit 26.5, with Playwright 1.62.0 for browsers. Each engine passes:
+
+| Public suite | Actual fixture executions | Explicit unexecuted EM24 refusals | Validated fatal cores | Recorded control groups |
+| --- | ---: | ---: | ---: | ---: |
+| Values/comparisons | 24 | 12 | 8 | 4 |
+| Unsigned arithmetic | 94 | 47 | 36 | 4 |
+
+Across all four engines, that is 472 fixture executions, 236 API refusals,
+176 independently parsed core dumps and 32 named control groups. All 177
+native fixture images match the independently audited focused ELF64 outputs.
+Every browser records positive timer progress, the expected dedicated-worker
+starts (378 in total), no external requests and no page errors. The control
+groups have exact source-bound pass records; individual extra-run results
+are not separately retained. Node worker telemetry is not separately retained.
+The [complete public EM evidence](audit/2026-12-04/em64-continuation/public-em-evidence.tar.xz)
+contains 1,015 verified members, including the exact seven runtime assets,
+unchanged manifest, raw native/browser receipts and auditor. It supports
+offline receipt review and future Node replay after original CI artifact
+expiry. It is 459,252 bytes, SHA-256
+`3f1c4900efa204ea8433e318d386614959f27d0fd901a58342b2666a7be9e468`.
+
+The [package review](audit/2026-12-04/em64-continuation/wasm-package-review.json)
+rehashes all 150 manifest-listed assets, 551 filesystem payloads and 218
+normalized runtime archives. The source inventory matches all 9,766 entries
+at `ef95f1f1`. The [descriptor review](audit/2026-12-04/em64-continuation/wasm-descriptor-review.json)
+matches all 24 source descriptors/frontend files; the separate
+[layout review](audit/2026-12-04/em64-continuation/wasm-layout-review.json)
+verifies 46 linked layout fixtures and 46 deliberate C-frontend refusals.
+All 2,460 regenerated library members and 34 normalized archives match their
+package bytes, with all 2,528 expected recipes executed. Independent full and
+isolated MIPS builds within this Linux job match across 103 common payloads
+and 17 common Wasm modules. This is not a cross-host or whole-package
+reproducibility claim. The [compact package audit records](audit/2026-12-04/em64-continuation/wasm-package-evidence.tar.xz)
+are 1,506,116 bytes, SHA-256
+`b2574e6e7193675e011240054ffd601e69e937108fb26b9b37dd5c9925a8954e`.
+They retain auditors and raw receipts; repeating the complete package-byte
+audit requires the original full ZIP, which is not duplicated here.
+
+The [independent matrix review](audit/2026-12-04/em64-continuation/wasm-matrix-summary.json)
+reconstructs 23 targets, 148 language/target pairs and 592 unique cells per
+full compiler group from pinned source. Node and all three browser compilers
+match native bytes in every cell. Each group has 460 execution-contract
+passes and 132 explicit compile-only cells; the separate MIPS native/Node
+matrix executes all 28 cells per group. The complete review checks 4,200
+binary instances, 2,396 native/hosted comparisons, 3,276 retained target-run
+observations and 364 DOS guest-file executions. Target programs run in native
+runners; this broad compiler matrix does not imply browser-side execution
+of every target architecture.
+
+The 132 exclusions belong to MINIX68K, OS X 386/PPC, PDP V7 and RPi. Within
+each full group's 460 passes, 48 PC86/z80bench observations use their explicit
+output/terminal contracts without a guest process exit-status contract.
+The [checked-EM diagnostics](audit/2026-12-04/em64-continuation/wasm-matrix-diagnostics.json)
+retain numbered warnings in all 560 logs; all record exit status zero and
+none records a trap-warning entry or fatal error. These are bounded fixture
+output/status results, not warning-free checked-EM execution or installed
+SIG/RTT-handler qualification. DOS and PC86 retain raw/hex output; other
+native runners retain decoded UTF-8 streams, checked exactly as retained.
+
+The complete matrix evidence retains every one of the 20,198 original ZIP
+members consumed by the audit, with 20,271 total archived members. Its
+18,994,400-byte archive has SHA-256
+`22833c7f39b8ce6f47d75a67f5c76652f4fa84ea74fcf2fe5faa8fecedb04554`.
+The [part manifest](audit/2026-12-04/em64-continuation/wasm-matrix-evidence.json)
+records five exact pieces. Reassemble and verify them from the repository with:
+
+```sh
+python3 doc/audit/2026-12-04/em64-continuation/reassemble-matrix-evidence.py \
+  --output /tmp/wasm-matrix-evidence.tar.xz
+```
+
+### Earlier local and source-specific checks
 
 The exact earlier native ELF64 artifact from `1ce683f6` verifies 76 value
 checks and 223 arithmetic checks with 141 arithmetic images. Earlier #134 and
@@ -226,9 +312,11 @@ initializer or comparison defect; that is review evidence, not execution.
 ### Delivery boundary
 
 The current PR remains draft until the fresh required gates and their actual
-checkouts/artifacts pass review. Main and compatibility `default` alignment
-are still pending. No new release or consumer pin is published by this
-qualification checkpoint.
+checkouts/artifacts pass review. Only the isolated Intel Mac completion and
+artifact review remain open; main and compatibility `default` alignment are
+still pending. No release or consumer pin is published by this qualification
+checkpoint. Existing main-branch Wasm publication has its own source-bound
+workflow and assets; any later publication must retain that separate identity.
 
 ## Behavior and remaining boundaries
 

@@ -1,0 +1,19 @@
+{
+  "id": 15808213669,
+  "name": "ack-wasm-targets-ef95f1f1e092f2700339b171aa474db5e7d28e6e",
+  "size_in_bytes": 212674218,
+  "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15808213669",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15808213669/zip",
+  "expired": false,
+  "created_at": "2026-12-04T04:28:38Z",
+  "expires_at": "2027-03-04T03:31:31Z",
+  "updated_at": "2026-12-04T04:28:38Z",
+  "digest": "sha256:9da9ccb89f79f6d130e78fb7920e46c4e06e2f06ec6529e63f5bd421e69e0732",
+  "workflow_run": {
+    "id": 47259834789,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "work/em64-arithmetic-20261203",
+    "head_sha": "ef95f1f1e092f2700339b171aa474db5e7d28e6e"
+  }
+}
