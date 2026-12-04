@@ -221,8 +221,10 @@ def load_targets(path, selection):
                 or not re.fullmatch(r"\.[a-z0-9]+", details["extension"])
                 or type(details.get("maxArtifactBytes")) is not int
                 or not 1 <= details["maxArtifactBytes"] <= 16 * 1024 * 1024
-                or details.get("runner") not in (None, "cpm")):
+                or details.get("runner") not in (None, "cpm", "em")):
             raise ValueError("invalid capability contract for " + name)
+        if details.get("runner") == "em" and name not in ("em22", "em44"):
+            raise ValueError("the full EM runner cannot execute " + name)
         if details.get("runner") == "cpm" and name != "cpm":
             raise ValueError("the CP/M runner cannot execute " + name)
     if selection == ["all"]:

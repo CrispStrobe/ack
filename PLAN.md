@@ -1157,7 +1157,9 @@ checks; #137/#140 extend native/Wasm EM22 and CP/M, and #141 adds native pc86.
 #144 adds Wasm compilation to PC86 boot images; execution checks use the native
 emulator, with no public PC86 browser runner.
 The full public runner accepts EM22/EM44, with #138 instruction budgeting.
-Complete consumer/editor integration, all three browser engines, bounded
+The standalone editor runs its supported frontends' linked EM22/EM44 images
+and retains downloads and the CP/M runner. External EM source selection,
+complete consumer integration in all three browser engines, bounded
 host operations, debugger/session APIs and versioned native full-runtime
 packages remain explicit work. The compact integer-only `emvm`
 route, full EM execution, CP/M worker and direct Wasm application output remain
@@ -1213,7 +1215,7 @@ target; complete build/link/runtime artifacts and supplier identities exist.
 - [ ] Support rich CrispBASIC shared typed lowering/runtime after exact64 and
   floating/string/array/error contracts are qualified; no automatic C99 claim.
 - [ ] Complete the delivered EM44 API's packaged-stage inventory, editor
-  source/model/runtime/download/run path and actual Cowgol/CrispBASIC toolchains
+  external source/model/runtime controls and actual Cowgol/CrispBASIC toolchains
   (EM05). Run the whole pipeline in Node, Chromium, Firefox and WebKit with
   offline assets, exact results and invalid-input/lifecycle controls.
 - [ ] Package one maintained full-interpreter semantic core for native and

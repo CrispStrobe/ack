@@ -37,6 +37,10 @@ explains how to select a guest machine or produce an EM program.
 | Install, verify or publish toolchain packages | [Release workflow](doc/RELEASING.md) |
 | Work on a compiler pass, runtime or backend | [Architecture and tools](doc/README.md#architecture-and-tools) |
 
+In the standalone browser editor, choose **Run** after compiling for CP/M,
+EM22 or EM44. **Download** saves the compiled image. See the
+[editor guide](doc/WASM.md#offline-editor-continuation) for offline use.
+
 The [documentation index](doc/README.md) collects language, target and
 qualification references. Include the language, target, compiler command
 and a small runnable example when reporting compiler behavior.
