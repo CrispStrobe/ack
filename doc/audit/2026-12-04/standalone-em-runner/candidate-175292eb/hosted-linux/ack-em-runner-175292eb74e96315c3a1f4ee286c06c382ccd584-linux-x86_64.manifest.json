@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "product": "ack-em-runner",
+  "version": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+  "host": "linux-x86_64",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "revision": "175292eb74e96315c3a1f4ee286c06c382ccd584",
+  "sourceTree": "23e4976d5d0d4f8ccc3b2daa7f9b952a611f1571",
+  "sourceUrl": "https://github.com/CrispStrobe/ack/tree/175292eb74e96315c3a1f4ee286c06c382ccd584",
+  "sourceSdkArtifact": {
+    "filename": "ack-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz",
+    "bytes": 17960427,
+    "sha256": "c99a6ab5108f6be9c2704af046a0d5a20df6068e058aec276e5f3256fc5f98c2"
+  },
+  "runner": {
+    "runtimeVersion": 1,
+    "apiVersion": 1,
+    "imageVersion": 3,
+    "profileVersion": 1,
+    "models": [
+      "em22",
+      "em44"
+    ],
+    "entrypoint": "bin/em_int",
+    "core": "em_int",
+    "instructionBudgetOption": "-n<decimal>"
+  },
+  "files": {
+    "SOURCE.json": {
+      "bytes": 546,
+      "sha256": "93e3a8dfbdbae4dc0140024a8e5770081842f4c361e47ca1805594516bf5c645"
+    },
+    "bin/em_int": {
+      "bytes": 566112,
+      "sha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d"
+    },
+    "share/doc/ack/Copyright": {
+      "bytes": 1649,
+      "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+    },
+    "share/doc/ack/SOURCE.txt": {
+      "bytes": 337,
+      "sha256": "b7705290e73ee97b92e85b915b594f27cb3df1939caf1dab055bf0ca6c80bc3a"
+    }
+  },
+  "artifact": {
+    "filename": "ack-em-runner-175292eb74e96315c3a1f4ee286c06c382ccd584-linux-x86_64.tar.gz",
+    "bytes": 226600,
+    "sha256": "cd113d803da3728ef5329adea06aa26f1f46581240308bebcf6ca4768831e897"
+  }
+}
