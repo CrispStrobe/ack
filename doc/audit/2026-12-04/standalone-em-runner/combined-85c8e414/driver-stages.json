@@ -1,0 +1,301 @@
+{
+  "status": "passed",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+    "sourceFileCount": 9869,
+    "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+  },
+  "results": [
+    {
+      "id": "em22-c-O0",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem22",
+        "-O0",
+        "integers.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "integers.c": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      "nativeStages": [
+        "cpp",
+        "cem",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 0,
+      "wasmOptimizerVisits": 0,
+      "artifactBytes": 11278,
+      "nativeSha256": "6b25a935e7d96833ef3544f50945e92a0f6b6c732f027c1127bf125b10e3a31a",
+      "wasmSha256": "6b25a935e7d96833ef3544f50945e92a0f6b6c732f027c1127bf125b10e3a31a",
+      "guestExit": 0,
+      "stdout": "CP/M sum=21 factorial=720 wrap=0\n",
+      "stderr": ""
+    },
+    {
+      "id": "em22-c-O1",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem22",
+        "-O1",
+        "integers.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "integers.c": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      "nativeStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 1,
+      "wasmOptimizerVisits": 1,
+      "artifactBytes": 11230,
+      "nativeSha256": "41672d6bd00a128deb5eab31cab886f654ea01974d2f933ec2d2afb26fa984cc",
+      "wasmSha256": "41672d6bd00a128deb5eab31cab886f654ea01974d2f933ec2d2afb26fa984cc",
+      "guestExit": 0,
+      "stdout": "CP/M sum=21 factorial=720 wrap=0\n",
+      "stderr": ""
+    },
+    {
+      "id": "em22-mixed-O0",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem22",
+        "-O0",
+        "-.c",
+        "mixed22.e",
+        "mixed_c.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "mixed22.e": "d882621f2299c35010e8dd4587895884fdd10b987d08f2a0949954c68cb1b2fc",
+        "mixed_c.c": "72326153ccb9d314be6b2b85724da0c694fc2ab25cf544b8a05679d8854fd9f8"
+      },
+      "nativeStages": [
+        "encode",
+        "cpp",
+        "cem",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/em_encode",
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 0,
+      "wasmOptimizerVisits": 0,
+      "artifactBytes": 11060,
+      "nativeSha256": "75983d789586aa38eff5acd91aea3729ad1549c0fe20766659160ece6fd48ab8",
+      "wasmSha256": "75983d789586aa38eff5acd91aea3729ad1549c0fe20766659160ece6fd48ab8",
+      "guestExit": 42,
+      "stdout": "mixed from C\n",
+      "stderr": ""
+    },
+    {
+      "id": "em22-mixed-O1",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem22",
+        "-O1",
+        "-.c",
+        "mixed22.e",
+        "mixed_c.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "mixed22.e": "d882621f2299c35010e8dd4587895884fdd10b987d08f2a0949954c68cb1b2fc",
+        "mixed_c.c": "72326153ccb9d314be6b2b85724da0c694fc2ab25cf544b8a05679d8854fd9f8"
+      },
+      "nativeStages": [
+        "encode",
+        "opt",
+        "cpp",
+        "cem",
+        "opt",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/em_encode",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 2,
+      "wasmOptimizerVisits": 2,
+      "artifactBytes": 11052,
+      "nativeSha256": "79f27fa349d7abd7a58cc601018acd761d2565ec6542f8c2866325d255db2603",
+      "wasmSha256": "79f27fa349d7abd7a58cc601018acd761d2565ec6542f8c2866325d255db2603",
+      "guestExit": 42,
+      "stdout": "mixed from C\n",
+      "stderr": ""
+    },
+    {
+      "id": "em44-c-O0",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem44",
+        "-O0",
+        "integers.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "integers.c": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      "nativeStages": [
+        "cpp",
+        "cem",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 0,
+      "wasmOptimizerVisits": 0,
+      "artifactBytes": 11778,
+      "nativeSha256": "cb4615a19925eeca93e496529490473d899cc9da1addb481a14f1c477fead15c",
+      "wasmSha256": "cb4615a19925eeca93e496529490473d899cc9da1addb481a14f1c477fead15c",
+      "guestExit": 0,
+      "stdout": "CP/M sum=21 factorial=720 wrap=65536\n",
+      "stderr": ""
+    },
+    {
+      "id": "em44-c-O1",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem44",
+        "-O1",
+        "integers.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "integers.c": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      "nativeStages": [
+        "cpp",
+        "cem",
+        "opt",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 1,
+      "wasmOptimizerVisits": 1,
+      "artifactBytes": 11730,
+      "nativeSha256": "e9dfdeb44fad70644124f35e50bedd84ea6f3fa8ac0f433e1eff60ea021e1f71",
+      "wasmSha256": "e9dfdeb44fad70644124f35e50bedd84ea6f3fa8ac0f433e1eff60ea021e1f71",
+      "guestExit": 0,
+      "stdout": "CP/M sum=21 factorial=720 wrap=65536\n",
+      "stderr": ""
+    },
+    {
+      "id": "em44-mixed-O0",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem44",
+        "-O0",
+        "-.c",
+        "mixed44.e",
+        "mixed_c.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "mixed44.e": "3e5cc137caf185eadf17b5044d3fddea3cf39f03382eb17cf65e08d0c3d6cc67",
+        "mixed_c.c": "72326153ccb9d314be6b2b85724da0c694fc2ab25cf544b8a05679d8854fd9f8"
+      },
+      "nativeStages": [
+        "encode",
+        "cpp",
+        "cem",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/em_encode",
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 0,
+      "wasmOptimizerVisits": 0,
+      "artifactBytes": 11566,
+      "nativeSha256": "1a87ce1a1c10a9e7805472a4534daf001a3ba77676be8a3315352188e6f25fcc",
+      "wasmSha256": "1a87ce1a1c10a9e7805472a4534daf001a3ba77676be8a3315352188e6f25fcc",
+      "guestExit": 42,
+      "stdout": "mixed from C\n",
+      "stderr": ""
+    },
+    {
+      "id": "em44-mixed-O1",
+      "nativeDriverArguments": [
+        "-v",
+        "-mem44",
+        "-O1",
+        "-.c",
+        "mixed44.e",
+        "mixed_c.c",
+        "-o",
+        "native.out"
+      ],
+      "sourceHashes": {
+        "mixed44.e": "3e5cc137caf185eadf17b5044d3fddea3cf39f03382eb17cf65e08d0c3d6cc67",
+        "mixed_c.c": "72326153ccb9d314be6b2b85724da0c694fc2ab25cf544b8a05679d8854fd9f8"
+      },
+      "nativeStages": [
+        "encode",
+        "opt",
+        "cpp",
+        "cem",
+        "opt",
+        "asld"
+      ],
+      "wasmStages": [
+        "/ack/lib/ack/em_encode",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/cpp.ansi",
+        "/ack/lib/ack/em_cemcom.ansi",
+        "/ack/lib/ack/em_opt",
+        "/ack/lib/ack/em_ass"
+      ],
+      "nativeOptimizerVisits": 2,
+      "wasmOptimizerVisits": 2,
+      "artifactBytes": 11558,
+      "nativeSha256": "055936230af9b6bf8dd9336957790fedbd9bee88bff6febdf9c1184a9449495a",
+      "wasmSha256": "055936230af9b6bf8dd9336957790fedbd9bee88bff6febdf9c1184a9449495a",
+      "guestExit": 42,
+      "stdout": "mixed from C\n",
+      "stderr": ""
+    }
+  ]
+}

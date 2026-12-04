@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+  "gitTree": "7ab8fa12609b7a543b09feeb5f03530b86a28397",
+  "parentCommits": [
+    "52a30d27886396be39b7cadf12fde22974cfb444",
+    "175292eb74e96315c3a1f4ee286c06c382ccd584"
+  ],
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "85c8e4140dec6c7f978236703427a6a7e2772f50",
+    "sourceFileCount": 9869,
+    "sourceTreeSha256": "97a2e65f4b8696ce60dc2b1bbe1d2dd0eeeb2673035f1ad8c6fd5f18666192be"
+  },
+  "sourceCheckout": {
+    "sparseOmissions": [
+      "doc/audit",
+      "doc/dist"
+    ],
+    "beganWithEmptyBuildDirectory": true
+  },
+  "targets": [
+    "em22",
+    "em44",
+    "cpm"
+  ],
+  "commands": [
+    "python3 scripts/build-wasm.py --targets em22 em44 cpm --jobs 8 --emcc /workspace/scratch/2df2fc8233ab/fresh-wasm-proof/sdk/emscripten/emcc",
+    "python3 scripts/test-driver-optimization.py --staging .obj/wasm/native/staging",
+    "bash ../qualify-native.sh",
+    "bash ../qualify-wasm.sh",
+    "node ../driver-stage-witness.mjs"
+  ],
+  "nativeBuildTools": {
+    "bison": "bison (GNU Bison) 3.8.2",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "flex": "flex 2.6.4",
+    "hostcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "libconfig": "1.7.3",
+    "lua": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio",
+    "m4": "m4 (GNU M4) 1.4.19",
+    "make": "GNU Make 4.4.1",
+    "ninja": "1.12.1",
+    "pkg-config": "1.8.1",
+    "python": "Python 3.12.16"
+  },
+  "browserInstall": "/tmp/ack-proof-browsers",
+  "hostVersions": {
+    "node": "24.22.3",
+    "chromium": "151.0.7922.34",
+    "firefox": "153.0",
+    "webkit": "26.5"
+  },
+  "files": {
+    "sdk/ack-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.manifest.json": {
+      "bytes": 754,
+      "sha256": "5bd6f13bfcac6d6a4b3549e14541c786f3e88233f16712affead3abdeea67789"
+    },
+    "sdk/ack-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.sha256": {
+      "bytes": 269,
+      "sha256": "c611b8b530ccabfcf0f298df1b8d78eec2e9f7fd16e5173e68fbfbe4abf76deb"
+    },
+    "sdk/ack-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.tar.gz": {
+      "bytes": 3988260,
+      "sha256": "d4906704f407db81ee148e6327821e6869295dfa3f7394c88a48b6763e33543b"
+    },
+    "products/ack-em-runner-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.manifest.json": {
+      "bytes": 1674,
+      "sha256": "641d57aa7fcb5cd80c4511326aa776ada4c83c7cc675197f233e880c5772e3f6"
+    },
+    "products/ack-em-runner-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.sha256": {
+      "bytes": 289,
+      "sha256": "b4a3cd1c9ff360821ea3d89c1815a2f518fb36de8dd10ead857f9f433b8511be"
+    },
+    "products/ack-em-runner-85c8e4140dec6c7f978236703427a6a7e2772f50-linux-x86_64.tar.gz": {
+      "bytes": 203976,
+      "sha256": "3d16734433f0489094d859e6466192d1c37e32c3ba0124d69686fc51580e4440"
+    },
+    "products/ack-em-runner-wasm.zip": {
+      "bytes": 115698,
+      "sha256": "82d939cc1f4f5a78098ca410d216da3d3efaf8a382ed8161058587a97baa39b0"
+    },
+    "products/five-host/qualification.json": {
+      "bytes": 14422,
+      "sha256": "0a1fd1e8f255e57e30738247a35c6f3d0eb07907a49d4600bca98226392e9b5e"
+    },
+    "products/native-qualification.json": {
+      "bytes": 1964,
+      "sha256": "bd08c7ffd4d0713e268803d60d0245b9b751ab9f0221078e6b10eba9885bfb92"
+    },
+    "logs/build-wasm.log": {
+      "bytes": 1547901,
+      "sha256": "0eff28e5979866a946f993773b0a68dac4bcbf44588d4c797abe791d625533c7"
+    },
+    "logs/driver-optimization.log": {
+      "bytes": 160,
+      "sha256": "5f9d8d1e373d974e283da391061977808d8414e76fc3fdb53d0d3c093cd8832d"
+    },
+    "logs/driver-stage-witness.log": {
+      "bytes": 864,
+      "sha256": "49a129411c538d9ee5903fb88467208031adbf196ebe0f743e20cb7c3aadfc89"
+    },
+    "logs/emcc-version.txt": {
+      "bytes": 335,
+      "sha256": "9d0856e278fb7d79f7a6a2cdbfcc8bdbb64a5f166026cc53e11f520facb37a48"
+    },
+    "logs/five-host.log": {
+      "bytes": 330,
+      "sha256": "c4ef5a5d78b992e07642313ee7edf0b65e53c13c5bd864f081c84ae565f2ef8d"
+    },
+    "logs/native-controls.log": {
+      "bytes": 365,
+      "sha256": "f91624944a1cb08be48d2230618e10d81441edc0bebe9b74e45dd3bc91ac4a9c"
+    },
+    "logs/native-gate.log": {
+      "bytes": 80,
+      "sha256": "4ec32b98d6407f4f073ffecd2887a06fc7b4339e8e057886f30db87274ee499f"
+    },
+    "logs/package-native-sdk.log": {
+      "bytes": 301,
+      "sha256": "8279762f5b9b9f442f980824b49f80fd807373ad8785b734ecade7c4d782a5b4"
+    },
+    "logs/package-native.log": {
+      "bytes": 113,
+      "sha256": "9ea058cc52e58c4c4b3872daef4a9feeae97144098f28545727411be01d2d113"
+    },
+    "logs/package-wasm.log": {
+      "bytes": 61,
+      "sha256": "31b2982626f0383501ac71586fad6c79251d0cc9a3358525ba346152fa19b60e"
+    },
+    "logs/source-git.txt": {
+      "bytes": 345,
+      "sha256": "9279855879ef4c25695c970c19ad33bbc99d9594ed48ed11d31a20d899796440"
+    },
+    "logs/wasm-controls.log": {
+      "bytes": 138,
+      "sha256": "05b0378a1d3b5bd04beb20ae3bfa9ded735060597e5022100a4cb84f42b6f002"
+    },
+    "src/.obj/wasm/ack-wasm.zip": {
+      "bytes": 1988760,
+      "sha256": "b8bb68524b9e05a4c9b25ab968acb0ace44bbbc58cd49383f7df260305d3bdf7"
+    },
+    "src/.obj/wasm/build-receipt.json": {
+      "bytes": 592493,
+      "sha256": "f5a6e6308db09c637ac6fb70b8a64be29867e5a3ee6eafe132d3bd538e2cf7dd"
+    },
+    "driver-stage-witness.mjs": {
+      "bytes": 5534,
+      "sha256": "6f5f35ad1066250db9fa83e3297d0adec0c2e6c595d2ac80d7d98739ee904924"
+    },
+    "stage-witness/qualification.json": {
+      "bytes": 8355,
+      "sha256": "8a117b8955ee32e34a52a032c4ed16f68236e7c2f33b8a21b6ae4b255e4442cc"
+    },
+    "qualify-native.sh": {
+      "bytes": 763,
+      "sha256": "bda940998adc69440723f47e384f641401b6d0efab7c51ecae2a02b0ba7556fa"
+    },
+    "qualify-wasm.sh": {
+      "bytes": 703,
+      "sha256": "a342e25c8e3a426dae605fd403d6c48045ed2718a20899f2648d3a07f3484cf1"
+    }
+  }
+}
