@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "52a30d27886396be39b7cadf12fde22974cfb444",
+  "zipSha256": "9c81556a8691d6bb21998ee3395d5c2cd39c85d048fb5c716231b003a99fd3a2",
+  "members": 1431,
+  "emulatorSource": "df59238dbd557083b1270a1f8d615099431b722a",
+  "localRunnerSha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+  "matchingExitStdoutStderr": 407,
+  "byBoard": {
+    "mcs51": {
+      "pass": 85,
+      "replayed": 85
+    },
+    "stc12": {
+      "pass": 81,
+      "replayed": 82,
+      "no-mem (expected)": 4
+    },
+    "stc15": {
+      "pass": 82,
+      "replayed": 82,
+      "no-mem (expected)": 3
+    },
+    "stc15w": {
+      "pass": 77,
+      "replayed": 79,
+      "no-mem (expected)": 7,
+      "skipped": 1
+    },
+    "stc89": {
+      "pass": 77,
+      "replayed": 79,
+      "no-mem (expected)": 7,
+      "skipped": 1
+    }
+  },
+  "candidateCounts": {
+    "memoryAccepted": 30,
+    "memoryRejected": 15,
+    "pass": 402,
+    "replayed": 407,
+    "no-mem (expected)": 21,
+    "skipped": 2
+  }
+}
