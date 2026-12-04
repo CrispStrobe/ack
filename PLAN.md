@@ -1157,6 +1157,14 @@ checkboxes below are not completed by these bounded increments.
 **DoD:** clean-package examples and malformed/mismatched-profile controls pass;
 no promise that one target-specialized EM artifact runs under every model.
 
+[PR #160](https://github.com/CrispStrobe/ack/pull/160) added ordered
+mixed C/EM links to the Wasm compiler. Its native-wrapper continuation in
+[PR #164](https://github.com/CrispStrobe/ack/pull/164) uses the same C↔EM
+fixture to check both argument orders on EM22, EM44, Linux i386, CP/M, pc86
+and DOS. Each order has its own direct-driver byte comparison and execution
+check. The examples and target-specific result conventions are in the
+[native external-EM guide](doc/EXTERNAL-EM.md#the-runtime-must-be-explicit).
+
 ### F2. Cowgol and compact CrispBASIC proofs (EM02/EM03)
 
 
