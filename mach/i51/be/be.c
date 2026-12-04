@@ -2174,7 +2174,7 @@ static void emit_all(void)
 #define WC 0 /* outside the variants */
 #define WS 1
 #define WF 2
-#define RUN 16 /* longest run outlined */
+#define RUN 18 /* longest run outlined */
 
 struct asmtext {
 	char** ln;    /* the lines, without the line labels */
