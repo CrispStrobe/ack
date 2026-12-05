@@ -71,7 +71,9 @@ Where the interpreter cannot terminate by SIGXCPU (the WebAssembly build)
 it exits with status 152 instead and notifies its host directly.
 .IP \fB\-E\fP\fIN\fP
 Source line stops: skip the first \fIN\fP line events (default 0).
-A line event is one executed LIN or LNI instruction; programs carry them
+A line event is one executed LIN or LNI instruction; a LIN or LNI that
+immediately follows one for the same line and file is not a new event.
+Programs carry them
 when compiled with \fBack \-NL\fP.
 With \fB\-E\fP, \fB\-B\fP or \fB\-S\fP the machine stops at the first
 later event whose line is a breakpoint or that satisfies the step mode,

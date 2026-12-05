@@ -42,7 +42,8 @@ function integer(value, maximum, label) {
 }
 
 /* {after, breakpoints, step, frame}: stop at the first line event (one
- * executed LIN or LNI) after `after` events that is a breakpoint line or
+ * executed LIN or LNI; an immediate repeat of the same line is not a new
+ * event) after `after` events that is a breakpoint line or
  * satisfies the step: into any frame, over the same or an outer frame, out of
  * it. `frame` is the Local Base a previous stop reported. */
 function lineStopOptions(value) {
