@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Reduced Wasm full-EM runner via public createEmRunner",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "067f507a49c13923408a27f1c9775380668adae8",
+    "sourceFileCount": 9883,
+    "sourceTreeSha256": "8530c9fc1bc39e0cbc28e009d6abc772c03ec56d99b22d78e39053fe699a32b8"
+  },
+  "nativeReportSha256": "4fa2d5df43ea46f36efcc2cc01900283a2027e13dcc41d2081bf1a3a083e6abf",
+  "publicReportSha256": "e242fcdf8583c7a57ab71521a89af8df6df9dc14603bf90f48041616513b3317",
+  "inputCasesSha256": "3e730ddf32123d714a63833e9e8e7daec62ff60ef6088eb582176ed2d7c66637",
+  "packageManifestSha256": "8c5b6afd2951870eae7efb634909f1dca0aafcb4fffdb90b089b422edd8e7022",
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emscriptenVersion": "4.0.23"
+  },
+  "assets": [
+    {
+      "bytes": 9915,
+      "path": "cpm-runtime.mjs",
+      "sha256": "e755964cdc3d96b6366fb2c8631ed8d923ca0644499ff0a0d7379f3e24feee93"
+    },
+    {
+      "bytes": 8589,
+      "path": "cpm.mjs",
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "bytes": 7308,
+      "path": "em-runtime.mjs",
+      "sha256": "da562a12542f062354a8e1fb841f416689e6aa986909137554cad5ea6723b364"
+    },
+    {
+      "bytes": 1627,
+      "path": "em-worker.mjs",
+      "sha256": "0cbfca58431976496a540d445464559ceff0c9e2533c21cd0c443fd0089b77ce"
+    },
+    {
+      "bytes": 13761,
+      "path": "em.mjs",
+      "sha256": "069054255462572c8d98aac60a46a9d40bc1185020962807dd07ca9a01b9b312"
+    },
+    {
+      "bytes": 78156,
+      "path": "stage-em-int.mjs",
+      "sha256": "cd899081656c18d5a2b87a005ea045150b8011f706c2b2fe2374af500ccc4335"
+    },
+    {
+      "bytes": 180864,
+      "path": "stage-em-int.wasm",
+      "sha256": "d5cee6b710322bdb2529aaedf921de6b7479b0b97d4b854b669264b5bed01e09"
+    }
+  ],
+  "engines": {
+    "node": {
+      "engine": {
+        "name": "node",
+        "version": "24.22.3"
+      },
+      "summary": {
+        "executedCases": 112,
+        "refusedEm24Cases": 56,
+        "controls": 4
+      },
+      "modelCounts": {
+        "em22": {
+          "passed": 56
+        },
+        "em24": {
+          "refused-as-required": 56
+        },
+        "em44": {
+          "passed": 56
+        }
+      },
+      "controls": {
+        "oracle-rejects-wrong-status-and-bytes": "passed",
+        "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap": "passed",
+        "fresh-state-after-interpreter-refusal": "passed",
+        "fresh-files-and-repeat-on-one-runner": "passed"
+      }
+    },
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "summary": {
+        "executedCases": 112,
+        "refusedEm24Cases": 56,
+        "controls": 4
+      },
+      "modelCounts": {
+        "em22": {
+          "passed": 56
+        },
+        "em24": {
+          "refused-as-required": 56
+        },
+        "em44": {
+          "passed": 56
+        }
+      },
+      "controls": {
+        "oracle-rejects-wrong-status-and-bytes": "passed",
+        "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap": "passed",
+        "fresh-state-after-interpreter-refusal": "passed",
+        "fresh-files-and-repeat-on-one-runner": "passed"
+      },
+      "workers": 116,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "sourceTree": "7aa1b46465111034fe271bdcc112672f63a77bbb",
+  "parents": [
+    "067f507a49c13923408a27f1c9775380668adae8",
+    "71b24d3e707fa0ab25a4f8957c8307aeaee483dd"
+  ],
+  "reports": {
+    "combined-cuu": {
+      "status": "passed",
+      "checks": 234,
+      "passed": 234,
+      "runtimeImages": 168,
+      "sourceCheckout": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "418f269e6933527b0c4dc7f251587dc0d2d3ef86",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "80c2e9880f5803133e1da208dfe46f9427e81f37f6a8856aed0cced196928a16",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "uncompressedReportSha256": "d902e0862de08c7a5bed9463bc25188609e8cd2e25398dabd2a5235bafe5bf30"
+    },
+    "combined-unsigned": {
+      "status": "passed",
+      "checks": 264,
+      "passed": 264,
+      "runtimeImages": 195,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "418f269e6933527b0c4dc7f251587dc0d2d3ef86",
+        "sha256": "80c2e9880f5803133e1da208dfe46f9427e81f37f6a8856aed0cced196928a16"
+      },
+      "uncompressedReportSha256": "81e241c1660adb58774025713dadcb967cdaf0f7353e4ff9bd3b74ecd1944adf"
+    }
+  }
+}

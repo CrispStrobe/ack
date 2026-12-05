@@ -1,0 +1,65 @@
+{
+  "files": [
+    {
+      "bytes": 9915,
+      "path": "cpm-runtime.mjs",
+      "sha256": "e755964cdc3d96b6366fb2c8631ed8d923ca0644499ff0a0d7379f3e24feee93"
+    },
+    {
+      "bytes": 8589,
+      "path": "cpm.mjs",
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "bytes": 7308,
+      "path": "em-runtime.mjs",
+      "sha256": "da562a12542f062354a8e1fb841f416689e6aa986909137554cad5ea6723b364"
+    },
+    {
+      "bytes": 1627,
+      "path": "em-worker.mjs",
+      "sha256": "0cbfca58431976496a540d445464559ceff0c9e2533c21cd0c443fd0089b77ce"
+    },
+    {
+      "bytes": 13761,
+      "path": "em.mjs",
+      "sha256": "069054255462572c8d98aac60a46a9d40bc1185020962807dd07ca9a01b9b312"
+    },
+    {
+      "bytes": 78156,
+      "path": "stage-em-int.mjs",
+      "sha256": "cd899081656c18d5a2b87a005ea045150b8011f706c2b2fe2374af500ccc4335"
+    },
+    {
+      "bytes": 180864,
+      "path": "stage-em-int.wasm",
+      "sha256": "d5cee6b710322bdb2529aaedf921de6b7479b0b97d4b854b669264b5bed01e09"
+    }
+  ],
+  "profile": "reduced full EM runner",
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "067f507a49c13923408a27f1c9775380668adae8",
+    "sourceFileCount": 9883,
+    "sourceTreeSha256": "8530c9fc1bc39e0cbc28e009d6abc772c03ec56d99b22d78e39053fe699a32b8"
+  },
+  "sourceExcludedPaths": [
+    ".obj",
+    ".ninja_log",
+    "compile_commands.json",
+    "bdos.img"
+  ],
+  "stages": {
+    "/ack/lib/ack/em_int": {
+      "module": "stage-em-int.mjs",
+      "wasm": "stage-em-int.wasm"
+    }
+  },
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emscriptenVersion": "4.0.23"
+  }
+}

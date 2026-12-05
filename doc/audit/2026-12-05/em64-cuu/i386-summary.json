@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "checks": 234,
+  "models": {
+    "em22": 56,
+    "em24": 56,
+    "em44": 56
+  },
+  "imageCount": 168,
+  "runtimeStatus": {
+    "0": 66,
+    "41": 6,
+    "1": 96
+  },
+  "baselineStatus": {
+    "0": 27,
+    "1": 39
+  },
+  "imageListSHA256": "2d8b4ec78e17cc1767b04cc57b4278cfa6239e614cd3fdea40eba497065c4063",
+  "source": {
+    "revision": "067f507a49c13923408a27f1c9775380668adae8",
+    "dirty": false,
+    "sha256": "8530c9fc1bc39e0cbc28e009d6abc772c03ec56d99b22d78e39053fe699a32b8"
+  },
+  "sourceStable": true,
+  "candidateTools": {
+    "em_encode": {
+      "sha256": "cff1718696f97d9973ed28c346f5b3b3c17ec2774c266cca0b66efa90fc13487",
+      "bytes": 779764
+    },
+    "em_decode": {
+      "sha256": "40c281ff6ee266b1e0e6de2cae1afd83c0e1317aa6458559b91bd1bbf991ddd4",
+      "bytes": 769248
+    },
+    "em_opt": {
+      "sha256": "11dbe505183fe2b6481c109801bdc6a872da7dbc3f26db4d84a294f60ee9a591",
+      "bytes": 916304
+    },
+    "em_opt2": {
+      "sha256": "13dbfce0d1d53fd19e4ffb70a8d6a955cc073e472f2096685c58985cf922b3d7",
+      "bytes": 916236
+    },
+    "em_ass": {
+      "sha256": "7142d40a26d5ceee4e75567484a9e95f7da91f23bf6ce727489974f46121141d",
+      "bytes": 857700
+    },
+    "em_int": {
+      "sha256": "8f7479b81ffcb27ccdd465df1c4af6f7f14eb099e2322596ec5df9a989dbe853",
+      "bytes": 1391956
+    }
+  },
+  "baselineInterpreter": {
+    "sha256": "e51a5933a07c4daa6356102c9f4af74e1123b43390a015bafec14c64d23832da",
+    "bytes": 1391508
+  }
+}
