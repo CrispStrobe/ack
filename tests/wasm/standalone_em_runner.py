@@ -171,8 +171,10 @@ def browser_run(name, web_root, payload):
                 return await qualify(base, payload);
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
-            # One worker per accepted image, one deterministic stop, two post-stop executions.
-            check(workers == [origin + WEB_PATH + "em-worker.mjs"] * (len(payload["cases"]) + 3), f"unexpected workers in {name}: {workers}")
+            # Each live output control creates one worker; invalid options fail before creation.
+            stream_runs = 5 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
+            expected_workers = len(payload["cases"]) + 3 + stream_runs
+            check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
             context.close()
             browser.close()
@@ -212,7 +214,7 @@ def main():
             node("fixtures-with-host-io" if args.native_archive else "fixtures", root / "compiler", case_path)
             shutil.rmtree(root / "compiler")
             cases = json.loads(case_path.read_text())
-            ids = ["em22", "em44", "host-io"] if args.native_archive else ["em22", "em44"]
+            ids = ["em22", "em44", "host-io", "stream-io"] if args.native_archive else ["em22", "em44"]
             check([c["id"] for c in cases] == ids, "missing fixture")
             payload = {**identity, "cases": cases}
             payload_path = root / "payload.json"

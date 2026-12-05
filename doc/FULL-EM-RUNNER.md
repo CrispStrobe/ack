@@ -62,6 +62,24 @@ EM44 example, use a separate SDK and link its C startup with
 are in [the external EM fixtures](../tests/external-em/). That program
 deliberately exits with status 42.
 
+### Live stdout from a worker
+
+Supply a synchronous callback as the **second** argument to `run` to observe stdout during execution.
+Each notification contains the next owned `Uint8Array` of guest bytes. For example, a terminal can pass
+`await runner.run({artifact}, {signal, onStdout: bytes => terminal.write(bytes)})`.
+The resolved `result.stdout` still contains the complete byte sequence, and `result.stderr` is separate.
+
+The worker emits its first 16 short lines promptly and coalesces subsequent writes. It sends
+pending bytes when 4,096 accumulate, when the interpreter returns or hits its output limit, or
+when a running interpreter polls after the 32 ms batching interval. With an observer, the Wasm
+interpreter polls once per 4,096 EM instructions, including during a loop that performs no more I/O.
+This also delivers a partial line that has reached the host. Guest stdio can require an explicit
+`fflush(stdout)` before bytes reach the host. The interval is checked at instruction boundaries,
+so each host's speed determines the observed latency. Earlier Wasm interpreter binaries have no
+poll hook and can retain a final short burst until another write or interpreter exit. Notifications count against the existing combined stdout/stderr
+`maxOutputBytes` budget once. The callback can abort the supplied signal to stop a running guest.
+An exception from the callback rejects the run and terminates its worker. Each new run starts with fresh buffers.
+
 ## Produce packages from an SDK
 
 Use the Linux SDK tarball alongside its original `.manifest.json`. Native
