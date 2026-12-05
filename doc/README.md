@@ -19,7 +19,8 @@ interfaces, but do not establish current runtime qualification.
 | Document | Purpose |
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
-| [Development plan](../PLAN.md) | Current scope, prioritized ACK lanes and preserved delivery history |
+| [Development plan](../PLAN.md) | Forward scope, current baseline and scoped open tasks |
+| [Delivery history](../HISTORY.md) | Completed work, source-bound evidence and closed task IDs |
 | [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4; merged/candidate checkpoint, integrated EM44/full-runtime/six-desktop delivery, exact64 versus wide-address/native64 gates and conditional platform selection |
 | [Reconciled EM64 qualification](EM64-QUALIFICATION-2026-12-04.md) | Current SC01/W64/i51 composition, expected core-dump validation, native/Node/three-browser qualification and delivery status |
 | [Exact integer boundary audit](W64-INTEGER-BOUNDARIES-2026-12-03.md) | C constant diagnostics, existing i386/m68020 long-long repairs, independent boundary oracles and source-bound qualification |
@@ -60,8 +61,9 @@ interfaces, but do not establish current runtime qualification.
 ## Active planning entry points
 
 The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) is the canonical cross-project
-scope; [PLAN.md](../PLAN.md) maps it into ACK's lanes. The specialized active
-plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
+scope; [PLAN.md](../PLAN.md) maps it into ACK's current tasks, and
+[HISTORY.md](../HISTORY.md) records completed work and evidence. The
+specialized active plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
 [DOS86](WASM-DOS-MATRIX-PLAN.md), [DOS386](WASM-DOS386-MATRIX-PLAN.md) and
 [remaining target execution](WASM-REMAINING-EXECUTION-PLAN.md). Their current
 addenda preserve earlier receipts and unfinished work. Historical audit and
