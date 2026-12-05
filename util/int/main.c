@@ -52,10 +52,17 @@ static unsigned long long insn_budget;
  * line or satisfies the step mode. Frames are compared by Local Base: the
  * EM stack grows down, so a deeper call has a smaller LB. */
 #define MAX_BREAKPOINTS 64
+#define MAX_BREAKPOINT_FILE 240
+struct breakpoint
+{
+	long line;
+	const char* file; /* optional, points into argv */
+	size_t file_length;
+};
 static int line_stops;
 static unsigned long long line_skip;
 static unsigned long long line_events;
-static long breakpoints[MAX_BREAKPOINTS];
+static struct breakpoint breakpoints[MAX_BREAKPOINTS];
 static int nbreakpoints;
 static int step_mode; /* 0 none, 'i' into, 'o' over, 'u' out */
 static unsigned long step_frame;
@@ -68,8 +75,18 @@ static int line_stop_due(void)
 	if (line_events <= line_skip)
 		return 0;
 	for (i = 0; i < nbreakpoints; i++)
-		if (breakpoints[i] == getLIN())
+	{
+		const struct breakpoint* point = &breakpoints[i];
+		ptr fil = getFIL();
+
+		if (point->line != getLIN())
+			continue;
+		/* FIL designates global data. Include the terminating NUL in the
+		 * bounded comparison so a prefix cannot match a longer name. */
+		if (!point->file || (fil != 0 && fil < HB && HB - fil > point->file_length
+		        && memcmp(dt_fname(fil), point->file, point->file_length + 1) == 0))
 			return 1;
+	}
 	switch (step_mode)
 	{
 		case 'i':
@@ -82,26 +99,57 @@ static int line_stop_due(void)
 	return 0;
 }
 
-/* Parse a decimal instruction budget; returns 0 for an invalid value. Digits
+/* Parse a decimal count; returns 0 for an invalid value. Digits
  * are accumulated by hand: <em_abs.h> redefines ERANGE as an EM trap number. */
-static int parse_budget(const char* text, unsigned long long* budget)
+static int parse_decimal(const char* text, const char* end, unsigned long long* count)
 {
 	unsigned long long value = 0;
 
-	if (*text == '\0')
+	if (text == end)
 		return 0;
-	for (; *text; text++)
+	for (; text != end; text++)
 	{
 		unsigned digit = (unsigned)(*text - '0');
 		if (*text < '0' || *text > '9' || value > (ULLONG_MAX - digit) / 10)
 			return 0;
 		value = value * 10 + digit;
 	}
-	*budget = value;
+	*count = value;
 	return 1;
 }
 
-#define parse_count parse_budget
+static int parse_count(const char* text, unsigned long long* count)
+{
+	return parse_decimal(text, text + strlen(text), count);
+}
+
+static int add_breakpoint(const char* text)
+{
+	const char* colon = strchr(text, ':');
+	const char* file = colon ? colon + 1 : NULL;
+	size_t length = 0;
+	unsigned long long line;
+	struct breakpoint* point;
+
+	if (nbreakpoints == MAX_BREAKPOINTS
+	    || !parse_decimal(text, colon ? colon : text + strlen(text), &line)
+	    || line == 0 || line > 0x7fffffffUL)
+		return 0;
+	if (file)
+	{
+		for (; file[length]; length++)
+			if (length == MAX_BREAKPOINT_FILE || (unsigned char)file[length] < 0x20
+			    || (unsigned char)file[length] > 0x7e)
+				return 0;
+		if (length == 0)
+			return 0;
+	}
+	point = &breakpoints[nbreakpoints++];
+	point->line = (long)line;
+	point->file = file;
+	point->file_length = length;
+	return 1;
+}
 
 static void bad_option(const char* option)
 {
@@ -160,7 +208,7 @@ int em_int_main(int argc, char* argv[])
 						PreIgnMask = BIT(atoi(argv[i] + 2));
 					break;
 				case 'n': /* instruction budget */
-					if (!parse_budget(argv[i] + 2, &insn_budget))
+					if (!parse_count(argv[i] + 2, &insn_budget))
 					{
 						fprintf(stderr, "%s: bad instruction limit: %s\n", prog_name, argv[i]);
 						exit(1);
@@ -171,17 +219,11 @@ int em_int_main(int argc, char* argv[])
 						bad_option(argv[i]);
 					line_stops = 1;
 					break;
-				case 'B': /* line stops: breakpoint line */
-				{
-					unsigned long long line;
-
-					if (nbreakpoints == MAX_BREAKPOINTS || !parse_count(argv[i] + 2, &line)
-					    || line == 0 || line > 0x7fffffffUL)
+				case 'B': /* line stops: breakpoint line or line:file */
+					if (!add_breakpoint(argv[i] + 2))
 						bad_option(argv[i]);
-					breakpoints[nbreakpoints++] = (long)line;
 					line_stops = 1;
 					break;
-				}
 				case 'S': /* line stops: step i, o<LB> or u<LB> */
 				{
 					unsigned long long frame = 0;
