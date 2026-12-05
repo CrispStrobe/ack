@@ -40,9 +40,9 @@ WRITE_LOOP = (" mes 2,4,4\n exp $main\n exp $write\nmsg\n rom 'before\\012\\012'
 PAD = 50
 STRAIGHT = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n" + " loc 51966\n asp 4\n" * PAD
             + " loc 7\n loc 1\n mon\n end 0\n")
-# Five instructions enter the handler. Its RTT resumes the three-instruction exit.
+# Five instructions enter the handler. RTT returns to LIN 37, then exit(7).
 RESUME_TRAP = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
-               " lpi $handler\n sig\n asp 4\n loc 1\n trp\n loc 7\n loc 1\n mon\n end 0\n"
+               " lpi $handler\n sig\n asp 4\n loc 1\n trp\n lin 37\n loc 7\n loc 1\n mon\n end 0\n"
                " pro $handler,0\n rtt\n end 0\n")
 LIMIT_STATUS = -signal.SIGXCPU
 
@@ -186,8 +186,21 @@ def main():
     expect("trap and return consume one instruction each",
            None not in (before_trap, in_handler, after_return)
            and before_trap < after_return < in_handler
-           and limited(run(trap, "-n8"), 8) and run(trap, "-n9").returncode == 7,
+           and limited(run(trap, "-n9"), 9) and run(trap, "-n10").returncode == 7,
            "next PCs %s, %s, %s" % (before_trap, in_handler, after_return))
+
+    line_only = run(trap, "-B37")
+    at_boundary = run(trap, "-n7", "-B37")
+    marker = rb"line stop: event 1, instructions 7, line 37, frame \d+, next EM PC (\d+), file <unknown>\n\Z"
+    expect("handled trap counts at a line stop with or without a budget",
+           line_only.returncode == at_boundary.returncode == LIMIT_STATUS
+           and re.search(marker, line_only.stderr) and line_only.stderr == at_boundary.stderr,
+           "line only %r, budget 7 %r" % (line_only.stderr, at_boundary.stderr))
+    expect("budget 6 stops before the resumed LIN",
+           after_return is not None and stop_pc(run(trap, "-n6", "-B37"), 6) == after_return)
+    missed = run(trap, "-B38")
+    expect("missing the resumed line leaves the trap return and exit intact",
+           missed.returncode == 7 and not missed.stderr and not missed.stdout)
 
     # Minimal passing budget = exact instruction count of the program.
     count = minimal_budget(program, EXPECTED_EXIT, 10 ** 7)
