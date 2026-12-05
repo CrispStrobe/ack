@@ -100,6 +100,23 @@ class PackageTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.verify()
 
+    def test_malformed_checksum(self):
+        self.package()
+        self.checksum.write_text("not a checksum\n", encoding="ascii")
+        with self.assertRaisesRegex(ValueError, "malformed checksum entry"):
+            self.verify()
+
+    def test_missing_artifact(self):
+        self.package()
+        self.payload.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verify()
+
+    def test_unknown_host(self):
+        self.package()
+        with self.assertRaisesRegex(ValueError, "unsupported native package host"):
+            self.verify(host="linux-aarch64")
+
     def test_path_escape(self):
         self.package()
         self.manifest["artifact"]["filename"] = "../" + self.payload.name
