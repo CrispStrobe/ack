@@ -85,6 +85,7 @@ jobs:
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em64-parser
         python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em64-values
         python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em64-unsigned
+        python3 tests/wide-integers/em64-cuu.py --staging .obj/staging --output .obj/em64-cuu
     - name: Preserve exact64 EM evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -94,6 +95,7 @@ jobs:
           .obj/em64-parser/
           .obj/em64-values/
           .obj/em64-unsigned/
+          .obj/em64-cuu/
         if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps
       run: >-
