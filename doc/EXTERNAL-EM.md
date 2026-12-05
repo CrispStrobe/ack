@@ -193,7 +193,9 @@ line event after `after` events that is a breakpoint line or satisfies `step`
 not an error: `result.lineStop` carries `events`, `instructionsExecuted`,
 `line`, `file`, `frame` and `nextPC`, `exitCode` is `null`, and the output
 written so far is kept. When the program ends first, `result.lineStop` is
-`null`. Line events exist only in code compiled with line information
+`null`. A LIN repeated for the same line and file with no instruction in
+between (unoptimized C emits one per statement and expression) counts once.
+Line events exist only in code compiled with line information
 (`ack -NL`). A debugger resumes by running again with `after` set to the
 stopped event; the input is fixed per request, so the replay is exact.
 `scripts/test-em-int-lines.py` checks the native interpreter: the step trace,
