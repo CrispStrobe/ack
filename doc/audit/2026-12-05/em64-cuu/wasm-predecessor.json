@@ -1,0 +1,427 @@
+{
+  "status": "passed",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+    "sourceFileCount": 9881,
+    "sourceTreeSha256": "0eddb55c481b108ffbae4556a96244f4eed16f117b2bc4c07abffa76a3aa8711"
+  },
+  "assets": [
+    {
+      "bytes": 9915,
+      "path": "cpm-runtime.mjs",
+      "sha256": "e755964cdc3d96b6366fb2c8631ed8d923ca0644499ff0a0d7379f3e24feee93"
+    },
+    {
+      "bytes": 8589,
+      "path": "cpm.mjs",
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "bytes": 7308,
+      "path": "em-runtime.mjs",
+      "sha256": "da562a12542f062354a8e1fb841f416689e6aa986909137554cad5ea6723b364"
+    },
+    {
+      "bytes": 1627,
+      "path": "em-worker.mjs",
+      "sha256": "0cbfca58431976496a540d445464559ceff0c9e2533c21cd0c443fd0089b77ce"
+    },
+    {
+      "bytes": 13761,
+      "path": "em.mjs",
+      "sha256": "069054255462572c8d98aac60a46a9d40bc1185020962807dd07ca9a01b9b312"
+    },
+    {
+      "bytes": 78156,
+      "path": "stage-em-int.mjs",
+      "sha256": "cd899081656c18d5a2b87a005ea045150b8011f706c2b2fe2374af500ccc4335"
+    },
+    {
+      "bytes": 180935,
+      "path": "stage-em-int.wasm",
+      "sha256": "f0367fa80832cd9259e8b166642ed695a34bc5e90bcf3e7f0a07b61497b973c8"
+    }
+  ],
+  "baselineManifestSha256": "2ab1a5094030f6b74fd0a50acc0e3a3421b3e5d148e9f53b27ca3230a15dc8fd",
+  "candidateSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "067f507a49c13923408a27f1c9775380668adae8",
+    "sourceFileCount": 9883,
+    "sourceTreeSha256": "8530c9fc1bc39e0cbc28e009d6abc772c03ec56d99b22d78e39053fe699a32b8"
+  },
+  "candidateManifestSha256": "8c5b6afd2951870eae7efb634909f1dca0aafcb4fffdb90b089b422edd8e7022",
+  "candidateReportSha256": "e242fcdf8583c7a57ab71521a89af8df6df9dc14603bf90f48041616513b3317",
+  "inputCasesSha256": "3e730ddf32123d714a63833e9e8e7daec62ff60ef6088eb582176ed2d7c66637",
+  "engine": "24.22.3",
+  "cases": [
+    {
+      "name": "em22-cuu-2-to-2-plain",
+      "imageSha256": "5cc4ed8141b566c0eb5777fa1e77ba466b20bec59f4061f64ee8cfaf943f9415",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-2-em_opt",
+      "imageSha256": "4191327c590c087582037b3516043f214764fb1b18f91911ed4a1e88393df780",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-2-em_opt2",
+      "imageSha256": "4191327c590c087582037b3516043f214764fb1b18f91911ed4a1e88393df780",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-4-plain",
+      "imageSha256": "4a0ba18de4258693f5863300554c30af0ae7adfd7eb4947201d141f8a9660f28",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-4-em_opt",
+      "imageSha256": "4a53b43ac22b3b42a36a262b34a7fb4a36f6db414efb6bfe26b7e6eabe511f5b",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-4-em_opt2",
+      "imageSha256": "4a53b43ac22b3b42a36a262b34a7fb4a36f6db414efb6bfe26b7e6eabe511f5b",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-2-to-8-plain",
+      "imageSha256": "8e33381e4ebf2e44917879228555d6bb123ede1ed7da7a44f8301542d9292998",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-2-to-8-em_opt",
+      "imageSha256": "fe33188140aaa1d8c66f55a1e0b697f64624c7c5e4eedd26b3d2bd5d222cd037",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-2-to-8-em_opt2",
+      "imageSha256": "fe33188140aaa1d8c66f55a1e0b697f64624c7c5e4eedd26b3d2bd5d222cd037",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-4-to-2-plain",
+      "imageSha256": "5833eb70c5579a229d4671ebc05b1ac694f8def6252cb25cde17e67c4aafc33a",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-2-em_opt",
+      "imageSha256": "022c23b99d1ce7aa285c7627ae4e602b944d1b03cc8bb87fed78d2b42eed6150",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-2-em_opt2",
+      "imageSha256": "022c23b99d1ce7aa285c7627ae4e602b944d1b03cc8bb87fed78d2b42eed6150",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-4-plain",
+      "imageSha256": "e625f77a2740d2923f6421620410301cbbd042c6d02afd470d3dc83938067224",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-4-em_opt",
+      "imageSha256": "3709db945fac4d35d24242a268aff87335ef24dd5cd89c8a7ce1d28574999343",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-4-em_opt2",
+      "imageSha256": "3709db945fac4d35d24242a268aff87335ef24dd5cd89c8a7ce1d28574999343",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em22-cuu-4-to-8-plain",
+      "imageSha256": "333f11883f921b4402c51cc51c4ceed2dd7ecbb3a7fe212b5ee8e3d099d538b7",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-4-to-8-em_opt",
+      "imageSha256": "4357716dbf596ad2f461e4cb04296a773ce9e2fe3459af8732159267f7dddb74",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-4-to-8-em_opt2",
+      "imageSha256": "4357716dbf596ad2f461e4cb04296a773ce9e2fe3459af8732159267f7dddb74",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-2-plain",
+      "imageSha256": "935c452feda742dedf1cc98ee5c0b3b716df974d7a97e9b08b0913dced6da756",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-2-em_opt",
+      "imageSha256": "43e53a371e2f0339f729991cff110a6e12a05092129a2a1821ded2b1aa23844a",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-2-em_opt2",
+      "imageSha256": "43e53a371e2f0339f729991cff110a6e12a05092129a2a1821ded2b1aa23844a",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-4-plain",
+      "imageSha256": "90b932cac20ff2aca2cbceb819b6c24ced19da63e16989dd1445a6a579da810b",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-4-em_opt",
+      "imageSha256": "c9710fc41078149d00594a1972481bda5527cd1426f705621d1ca504839ed1ea",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-4-em_opt2",
+      "imageSha256": "c9710fc41078149d00594a1972481bda5527cd1426f705621d1ca504839ed1ea",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-8-plain",
+      "imageSha256": "fb45d7584c8d94cb19be465058f4f75cfc5bb8165ece239879b8090221998027",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-8-em_opt",
+      "imageSha256": "e3ce23cd436a9ca9f0ec6b87d378f56f8af8169c7d19086de2e28e14c8716b6d",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em22-cuu-8-to-8-em_opt2",
+      "imageSha256": "e3ce23cd436a9ca9f0ec6b87d378f56f8af8169c7d19086de2e28e14c8716b6d",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-4-to-4-plain",
+      "imageSha256": "87076708dc337d722477b6ae32135845d0cdeee8377538e1c61a7ad99bf5ef5e",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em44-cuu-4-to-4-em_opt",
+      "imageSha256": "9f85dd8f600344384afa6c0679176a025874647bd40a961d73f93b49f7b1b936",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em44-cuu-4-to-4-em_opt2",
+      "imageSha256": "9f85dd8f600344384afa6c0679176a025874647bd40a961d73f93b49f7b1b936",
+      "predecessorExit": 0,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "",
+      "predecessorFiles": []
+    },
+    {
+      "name": "em44-cuu-4-to-8-plain",
+      "imageSha256": "4537e4675c4049aded00e6e4cfbe5effed6f38e908c37949cc280cfe478c9252",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-4-to-8-em_opt",
+      "imageSha256": "d5467705cf61de09d22092bc3372f5c06fcdde89f0cef0dbc69d08e411a8fea2",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-4-to-8-em_opt2",
+      "imageSha256": "d5467705cf61de09d22092bc3372f5c06fcdde89f0cef0dbc69d08e411a8fea2",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-4-plain",
+      "imageSha256": "9dba2fd8904caab05823dd6c1709fb6a49023145b506810282650d9e9e947208",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-4-em_opt",
+      "imageSha256": "a1041e16eb91d0cdd71ccadd5d250b39391301c73a1b1bc4968f42868f0afb19",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-4-em_opt2",
+      "imageSha256": "a1041e16eb91d0cdd71ccadd5d250b39391301c73a1b1bc4968f42868f0afb19",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-8-plain",
+      "imageSha256": "dc9ff1d4a346e9b93f9c4f21a505e215cbb5f6e81a06e08268e065dafe81fdab",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-8-em_opt",
+      "imageSha256": "7c11116b5dd14a6a9eb1aeb7446abfb158c87d893e3851e4e4b8dcc0ca8e632a",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    },
+    {
+      "name": "em44-cuu-8-to-8-em_opt2",
+      "imageSha256": "7c11116b5dd14a6a9eb1aeb7446abfb158c87d893e3851e4e4b8dcc0ca8e632a",
+      "predecessorExit": 1,
+      "candidateExit": 0,
+      "predecessorDiagnostic": "em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 5",
+      "predecessorFiles": [
+        "int.core"
+      ]
+    }
+  ],
+  "summary": {
+    "wideRefusedThenPassed": 24,
+    "narrowPassedBoth": 15
+  }
+}

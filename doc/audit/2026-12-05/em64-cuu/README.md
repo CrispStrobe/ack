@@ -19,3 +19,11 @@ fixture order is
 on both host widths. The Wasm results cover the public worker adapter and its
 reduced interpreter package built from this same checkout. The full release
 archive has a separate qualification workflow.
+
+The [Node predecessor replay](wasm-predecessor.json) runs the same 39 valid
+EM22/EM44 images against both interpreter revisions. The predecessor returned
+the illegal-instruction diagnostic and an `int.core` file on all 24 wide
+cases. The candidate returned zero on all 24. All 15 narrow controls returned
+zero on both. The [replay script](replay-predecessor.mjs) accepts the
+predecessor package directory, candidate cases JSON, candidate public
+qualification JSON and output filename as its four positional arguments.
