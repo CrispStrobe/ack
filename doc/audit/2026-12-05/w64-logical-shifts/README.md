@@ -4,7 +4,9 @@
 `SRU 8` to the full EM interpreter. The qualification compares implementation
 `f6f6bed6f341c07e2ef188cfafbba54899c70c84` with its main-branch predecessor
 `366bc16c4472c4d3ace4157cd4f17b7e3fbccb66`. The [receipt](qualification.json)
-identifies the builds and the linked images used for the comparison.
+identifies the builds and the linked images used for the comparison. The
+[archived JSON reports](reports.tar.xz) contain the per-case results and byte
+oracles for the native and public-runner checks.
 
 ## Execution and optimizer behavior
 
@@ -16,8 +18,8 @@ outside that range EM leaves the result undefined. The full interpreter
 uses a count of 63 for recovery and emits warning 92 in checked images.
 
 Older optimizers mishandled the compact EM44 sequence `ldc 1; loc 40; slu 8`.
-The Linux x86-64 optimizer emitted `ldc 0` and the Wasm32 optimizer emitted
-`ldc 256`. The mathematical value is 1,099,511,627,776. Both optimizer
+The Linux x86-64 optimizer emitted `ldc 0`. The Linux i386 and Wasm32
+optimizers emitted `ldc 256`. The mathematical value is 1,099,511,627,776. Both optimizer
 variants now preserve the wide shift. The test decodes their compact output
 directly because the full EM44 runner still refuses `ldc`. Execution fixtures
 load eight-byte values from raw `U1` data and compare the result against
@@ -42,6 +44,7 @@ independently generated Python bytes.
 | Host and tool build | Observed result |
 | --- | --- |
 | GNU/Linux x86-64, GCC 14.2.0 | All 126 focused checks against the predecessor passed. The full unsigned suite passed 264 checks, the value suite passed 52 and the initializer parser passed 343 cases. |
+| Linux i386 ELF32, GCC 14.2.0, executed under QEMU user mode 10.0.13 | Both revisions supplied six statically linked tools. All 126 focused checks, 264 unsigned checks, 52 value checks and 343 parser cases passed with a four-byte host `long`. All 18 wide-shift images matched the x86-64 build byte for byte. |
 | Node 24.22.3 and Chromium 151.0.7922.34, reduced full-runner package built with Emscripten 4.0.23 | Each executed 65 EM22 and 65 EM44 images, refused all 65 EM24 images and passed four controls. Chromium opened 134 dedicated workers with zero external requests or page errors. |
 
 This run qualifies the reduced interpreter package. Publication of an SDK

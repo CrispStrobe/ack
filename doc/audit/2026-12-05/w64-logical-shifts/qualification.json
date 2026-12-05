@@ -258,5 +258,50 @@
       "pageErrors": 0
     },
     "checkedImageReplaySha256": "cb2be3e70ce3fb55ed1444288e32c63000f427a74bc1f65617fd862b999a10a6"
+  },
+  "linuxI386UnderQemu": {
+    "host": "static Linux i386 ELF32 under qemu-i386 10.0.13",
+    "suites": {
+      "focused": {
+        "checks": 126,
+        "replayImages": 39,
+        "reportSha256": "b6aa9dc685ea6f789acca79d02d45c7d97a25bf6f82b9c54552d8517eb3ea1f4"
+      },
+      "unsigned": {
+        "checks": 264,
+        "replayImages": 195,
+        "reportSha256": "c8d251939ebbd060a5aac339260534c8a17a32c2da2dacd77fa55c251e7beeac"
+      },
+      "values": {
+        "checks": 52,
+        "replayImages": 36,
+        "reportSha256": "25d0fbf23049eb415ca7e37caa714542b999710dbaeebd2a2276d285e35fd0e0"
+      },
+      "parser": {
+        "cases": 343,
+        "hostLongBits": 32,
+        "reportSha256": "d61e9ea0127f440369ca9cd59c5cf08b5440a65696e0423c70ebbff816a1f64f"
+      }
+    },
+    "toolSha256": {
+      "baseline/em_ass": "9f5b8ae38bc213997308f7e475415a41ed90aa32044444f27b872111239e6261",
+      "baseline/em_decode": "608086e084027ea7b5761dfce1e94f9deae6ffb5868148aa8745c3e585a3fb6b",
+      "baseline/em_encode": "dfee5f8109dd7de73feb8033308ce1e2587b8949fca29bffbddb60d8388ef3b5",
+      "baseline/em_int": "631549ed61a08a80a48e9cf89cb5f5afe2829943f2b81ca32527e89f6303c03a",
+      "baseline/em_opt": "b821056af484b255b55b2e9bd811e1f669f04f430500923522a55554b04b56c8",
+      "baseline/em_opt2": "56593338ea96e6d7daf0a0407820942b9c3edc4fbe4d71cc87b4de34578fc486",
+      "candidate/em_ass": "c6cb49f75b531c3daa8ca41225933932cc1a1d6ec5bc3310ea25210a3f475047",
+      "candidate/em_decode": "8eaa535c847ab6182260e09a49b59ba17254a284ec8730b3fefbc74c3d05979e",
+      "candidate/em_encode": "d70c0ebf8026c0c4dd0ef3e98898b0e5eb38fe893a7a05ca3f416c21a6173e42",
+      "candidate/em_int": "3e48d555a0dc2c5528c2b12d8d25ffa808bbc800b85ee2bba76e63c83a1763cf",
+      "candidate/em_opt": "69fe444cc8454848332158cbdf57fa8cb2506ee15fb0a95c53154e765013e5ba",
+      "candidate/em_opt2": "25978558c166c18249db4f391fa46eb5a7e949fe334a39162c0a15a1e145da76"
+    },
+    "shiftImageMatchesWithLinuxX86_64": 18
+  },
+  "reportsArchive": {
+    "path": "reports.tar.xz",
+    "sha256": "333ef72e611dc7faaed64c9cd53701f1370e36bf253472e9c5c712e9c1c02e99",
+    "bytes": 304848
   }
 }
