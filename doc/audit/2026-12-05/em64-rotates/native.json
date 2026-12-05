@@ -1,0 +1,541 @@
+{
+  "candidateCommit": "5be0d4c82c01d00e4135784c535fe556ea96a72f",
+  "predecessorCommit": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "fixture": "tests/wide-integers/em64-rotate.py",
+  "optimizerDifferential": "Compile each candidate compact input with the predecessor optimizer, then use the candidate assembler and interpreter. Compare guest status, stdout, stderr and expected native warnings with the same fixture oracle.",
+  "imageManifestDigest": "SHA-256 over UTF-8 lines sorted by filename, each consisting of its lowercase SHA-256, two spaces, the filename ending in .out, and LF.",
+  "hosts": {
+    "linux-x86_64": {
+      "execution": "Native Linux x86-64",
+      "candidateChecksPassed": 222,
+      "candidateImages": 204,
+      "candidateImageManifestSha256": "7d45594ac1b55a0cb51394f8aff05776c24d5e4627f5253883bf687451c4c730",
+      "predecessorInterpreterRefusals": 18,
+      "oldOptimizerCases": 132,
+      "oldOptimizerMismatches": 36,
+      "oldOptimizerImageManifestSha256": "4405d387cb09216178588aad484eedf529af4eeb4699e93323138a6bee90550e",
+      "toolSha256": {
+        "candidate": {
+          "em_int": "0f1438d9742ed6f9d0c09e3fa8ce713752b73e045c1aafb9761695dfe3687a6f",
+          "em_ass": "1aaf6c8cbb067c2511baf3dd8ca201f3a345205950b9cb5eda7057ea4665261a",
+          "em_encode": "31bb2479bfdebeaa118d04d4da7bf3877ec835b5b6c5010c6e9c2b30abf3212d",
+          "em_opt": "352bff7779a80814f94daa5c72b1c3a99c183553f27c494a24f1f68a44d7813e",
+          "em_opt2": "a8661d3d1a8b33c092ecef86972a7fe7619ffedd65de7e8c7bd4aee92c38c4ec"
+        },
+        "predecessor": {
+          "em_int": "c64e105189e9715fa369d5b370a529ecd3f901e93abbcf87bbe119574f68586b",
+          "em_opt": "a5bcfcb910cc7133d45e27de5299fd839cdaf4cbb5704135b666331e298ae76a",
+          "em_opt2": "208c615007b1a80a4bfcefb32961477c9296192e291a7c5d0578ab76e5979727"
+        }
+      }
+    },
+    "linux-i386": {
+      "execution": "QEMU user mode i386",
+      "candidateChecksPassed": 222,
+      "candidateImages": 204,
+      "candidateImageManifestSha256": "7d45594ac1b55a0cb51394f8aff05776c24d5e4627f5253883bf687451c4c730",
+      "predecessorInterpreterRefusals": 18,
+      "oldOptimizerCases": 132,
+      "oldOptimizerMismatches": 32,
+      "oldOptimizerImageManifestSha256": "0659ae31750529e9d76187deef93d0e0b8acb83d4c072cb86cabcf80d999f559",
+      "toolSha256": {
+        "candidate": {
+          "em_int": "b19dddcf00590a94bdc0712afed970dfb2c72ce4207af954a90aa8a32be9f2a9",
+          "em_ass": "a97035939b1e00cab5f0f4aaae7c6180efbaeeb529c7b5ff08b8a53c4a0c0fee",
+          "em_encode": "d8529930b5815c91e471de6e01bd61ca3ebf978b9753195811e0dd685934cafd",
+          "em_opt": "bb397db5d43d63e0c8d467afbab931265bc5398902b9597754b83b4fb3edd09e",
+          "em_opt2": "c51d26c90c1d4f6d19112c385ea586dad02198c97ea25f48bd55f181044a8535"
+        },
+        "predecessor": {
+          "em_int": "12da7c0a5148b56fe56dbe0f48f6522b92c7eaa4cc5b69ed2fd72612ebc29e24",
+          "em_opt": "466121180f4c8d8e26ea2e31ae26a8cd396789bf99dd77055a95066aa8883828",
+          "em_opt2": "a7438afdb1e525b19afaccba5f3d673d5fb4524bf7fb645649d37f45671fb8e8"
+        }
+      },
+      "qemuVersion": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+      "qemuSha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443"
+    }
+  },
+  "crossHostImages": {
+    "candidate": {
+      "sameFilenames": true,
+      "identicalImages": 204,
+      "comparedImages": 204
+    },
+    "oldOptimizer": {
+      "sameFilenames": true,
+      "identicalImages": 128,
+      "comparedImages": 132
+    }
+  },
+  "optimizerDeltas": [
+    {
+      "case": "em22-rol-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "837e8f7b713d32cabcde66dc5492a29903c875e634eea26e8dce7ff365473478",
+      "candidateImageSha256": "60ba98b8515157db19e092ac59e1887732a7abfe77223eaa3e7907af056b77d4"
+    },
+    {
+      "case": "em22-rol-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "837e8f7b713d32cabcde66dc5492a29903c875e634eea26e8dce7ff365473478",
+      "candidateImageSha256": "60ba98b8515157db19e092ac59e1887732a7abfe77223eaa3e7907af056b77d4"
+    },
+    {
+      "case": "em22-rol-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "5ae1047ac656d22d91f5cb9d2b106e9c8d127b970993a1e934cdf3a67f5af191",
+      "candidateImageSha256": "4dbe9cf4c294fd9f0ed792131f56ed841a69803e9151b517fb21998816f6c92c"
+    },
+    {
+      "case": "em22-rol-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "5ae1047ac656d22d91f5cb9d2b106e9c8d127b970993a1e934cdf3a67f5af191",
+      "candidateImageSha256": "4dbe9cf4c294fd9f0ed792131f56ed841a69803e9151b517fb21998816f6c92c"
+    },
+    {
+      "case": "em22-rol-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "b93d544b8e19a4deadc863a8312aafe5bb2ff161cab78f9d72946f353c62c4ca",
+      "candidateImageSha256": "0a8868754a8fa0e3c4da4f76ff2e998071677bd6d0248f04e2d904a8139825aa"
+    },
+    {
+      "case": "em22-rol-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "b93d544b8e19a4deadc863a8312aafe5bb2ff161cab78f9d72946f353c62c4ca",
+      "candidateImageSha256": "0a8868754a8fa0e3c4da4f76ff2e998071677bd6d0248f04e2d904a8139825aa"
+    },
+    {
+      "case": "em22-ror-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "837e8f7b713d32cabcde66dc5492a29903c875e634eea26e8dce7ff365473478",
+      "candidateImageSha256": "60ba98b8515157db19e092ac59e1887732a7abfe77223eaa3e7907af056b77d4"
+    },
+    {
+      "case": "em22-ror-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "837e8f7b713d32cabcde66dc5492a29903c875e634eea26e8dce7ff365473478",
+      "candidateImageSha256": "60ba98b8515157db19e092ac59e1887732a7abfe77223eaa3e7907af056b77d4"
+    },
+    {
+      "case": "em22-ror-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "5ae1047ac656d22d91f5cb9d2b106e9c8d127b970993a1e934cdf3a67f5af191",
+      "candidateImageSha256": "2e9edf78bfd5769dfe1c6baf3d0529a2b6ee2b68fbdba3e8b8b30c3e2632e93b"
+    },
+    {
+      "case": "em22-ror-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "5ae1047ac656d22d91f5cb9d2b106e9c8d127b970993a1e934cdf3a67f5af191",
+      "candidateImageSha256": "2e9edf78bfd5769dfe1c6baf3d0529a2b6ee2b68fbdba3e8b8b30c3e2632e93b"
+    },
+    {
+      "case": "em22-ror-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "b93d544b8e19a4deadc863a8312aafe5bb2ff161cab78f9d72946f353c62c4ca",
+      "candidateImageSha256": "013b399d70bad7aba7672a759e84ba9248146c9ac6d4e1763f30092dfd490427"
+    },
+    {
+      "case": "em22-ror-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "b93d544b8e19a4deadc863a8312aafe5bb2ff161cab78f9d72946f353c62c4ca",
+      "candidateImageSha256": "013b399d70bad7aba7672a759e84ba9248146c9ac6d4e1763f30092dfd490427"
+    },
+    {
+      "case": "em24-rol-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "f041762cc506a7f2c596481c6d2746377660854e00ab2d2cabb55182bc97c685",
+      "candidateImageSha256": "c37f78427ef10cbaed9c52c7a1dc550e0eb913c69c460173947418769f419ac4"
+    },
+    {
+      "case": "em24-rol-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "f041762cc506a7f2c596481c6d2746377660854e00ab2d2cabb55182bc97c685",
+      "candidateImageSha256": "c37f78427ef10cbaed9c52c7a1dc550e0eb913c69c460173947418769f419ac4"
+    },
+    {
+      "case": "em24-rol-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "07ab25093d59af26cf14f6b9babeebaead03042b9cb6a8f2d1b04dd85c861c9b",
+      "candidateImageSha256": "50bda117c558320f52e6a0da46dc2c5cb2fe63779ec25b4bccd3c3dd6839a2fc"
+    },
+    {
+      "case": "em24-rol-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "07ab25093d59af26cf14f6b9babeebaead03042b9cb6a8f2d1b04dd85c861c9b",
+      "candidateImageSha256": "50bda117c558320f52e6a0da46dc2c5cb2fe63779ec25b4bccd3c3dd6839a2fc"
+    },
+    {
+      "case": "em24-rol-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "9efbd6c9516ab2e2b70ee09deb895e2af12d27b6a80b9002a0d949805c6a776c",
+      "candidateImageSha256": "f05a0d5c99a5411f93f71df65c38192eeec90afee1817375b11beb9c1d418227"
+    },
+    {
+      "case": "em24-rol-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "9efbd6c9516ab2e2b70ee09deb895e2af12d27b6a80b9002a0d949805c6a776c",
+      "candidateImageSha256": "f05a0d5c99a5411f93f71df65c38192eeec90afee1817375b11beb9c1d418227"
+    },
+    {
+      "case": "em24-ror-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "f041762cc506a7f2c596481c6d2746377660854e00ab2d2cabb55182bc97c685",
+      "candidateImageSha256": "c37f78427ef10cbaed9c52c7a1dc550e0eb913c69c460173947418769f419ac4"
+    },
+    {
+      "case": "em24-ror-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true
+      },
+      "oldImageSha256": "f041762cc506a7f2c596481c6d2746377660854e00ab2d2cabb55182bc97c685",
+      "candidateImageSha256": "c37f78427ef10cbaed9c52c7a1dc550e0eb913c69c460173947418769f419ac4"
+    },
+    {
+      "case": "em24-ror-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "07ab25093d59af26cf14f6b9babeebaead03042b9cb6a8f2d1b04dd85c861c9b",
+      "candidateImageSha256": "037c49cf68cf4a9e95a8002f8938e4347f2945079f77ca9ee460604671617aa3"
+    },
+    {
+      "case": "em24-ror-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "07ab25093d59af26cf14f6b9babeebaead03042b9cb6a8f2d1b04dd85c861c9b",
+      "candidateImageSha256": "037c49cf68cf4a9e95a8002f8938e4347f2945079f77ca9ee460604671617aa3"
+    },
+    {
+      "case": "em24-ror-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "9efbd6c9516ab2e2b70ee09deb895e2af12d27b6a80b9002a0d949805c6a776c",
+      "candidateImageSha256": "9c2cad352f5e5afd5cf43d5d952ee85baf45164d5c6f83731acb4125536ca3df"
+    },
+    {
+      "case": "em24-ror-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "9efbd6c9516ab2e2b70ee09deb895e2af12d27b6a80b9002a0d949805c6a776c",
+      "candidateImageSha256": "9c2cad352f5e5afd5cf43d5d952ee85baf45164d5c6f83731acb4125536ca3df"
+    },
+    {
+      "case": "em44-rol-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "linux-x86_64": {
+          "status": 0,
+          "stdoutHex": "",
+          "stderrEmpty": true
+        },
+        "linux-i386": "matched oracle"
+      },
+      "oldImageSha256": {
+        "linux-x86_64": "ab97167e05fe175ff3960be6469e6ce9c61dc2c6453ca9bb771bc56470952535",
+        "linux-i386": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+      },
+      "candidateImageSha256": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+    },
+    {
+      "case": "em44-rol-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "linux-x86_64": {
+          "status": 0,
+          "stdoutHex": "",
+          "stderrEmpty": true
+        },
+        "linux-i386": "matched oracle"
+      },
+      "oldImageSha256": {
+        "linux-x86_64": "ab97167e05fe175ff3960be6469e6ce9c61dc2c6453ca9bb771bc56470952535",
+        "linux-i386": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+      },
+      "candidateImageSha256": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+    },
+    {
+      "case": "em44-rol-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "414fc5f0e385bb2d61e7512d0fda6da6d6251ff45501383e6bdde6f726693da6",
+      "candidateImageSha256": "3522a3c22a53da763858e602e8dc5b742e7d93f0c9187d1d25147392a5644d2c"
+    },
+    {
+      "case": "em44-rol-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "414fc5f0e385bb2d61e7512d0fda6da6d6251ff45501383e6bdde6f726693da6",
+      "candidateImageSha256": "3522a3c22a53da763858e602e8dc5b742e7d93f0c9187d1d25147392a5644d2c"
+    },
+    {
+      "case": "em44-rol-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "4b61e49bbe6fc3d6ae4230af8c48d260597b6532cf8a467f6c5242d0ac48ddb5",
+      "candidateImageSha256": "f94f595972b263a2efed27903789a36f3aff4c6b34f0795e9781a172af5405d6"
+    },
+    {
+      "case": "em44-rol-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "4b61e49bbe6fc3d6ae4230af8c48d260597b6532cf8a467f6c5242d0ac48ddb5",
+      "candidateImageSha256": "f94f595972b263a2efed27903789a36f3aff4c6b34f0795e9781a172af5405d6"
+    },
+    {
+      "case": "em44-ror-folded-sign-em_opt",
+      "expectedExit": 1,
+      "oldResult": {
+        "linux-x86_64": {
+          "status": 0,
+          "stdoutHex": "",
+          "stderrEmpty": true
+        },
+        "linux-i386": "matched oracle"
+      },
+      "oldImageSha256": {
+        "linux-x86_64": "ab97167e05fe175ff3960be6469e6ce9c61dc2c6453ca9bb771bc56470952535",
+        "linux-i386": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+      },
+      "candidateImageSha256": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+    },
+    {
+      "case": "em44-ror-folded-sign-em_opt2",
+      "expectedExit": 1,
+      "oldResult": {
+        "linux-x86_64": {
+          "status": 0,
+          "stdoutHex": "",
+          "stderrEmpty": true
+        },
+        "linux-i386": "matched oracle"
+      },
+      "oldImageSha256": {
+        "linux-x86_64": "ab97167e05fe175ff3960be6469e6ce9c61dc2c6453ca9bb771bc56470952535",
+        "linux-i386": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+      },
+      "candidateImageSha256": "3f131ff65e6d688de1aa23e2690e194aadaba9a7c546a564ae9b229ac791fca6"
+    },
+    {
+      "case": "em44-ror-invalid-0-literal-stack-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "414fc5f0e385bb2d61e7512d0fda6da6d6251ff45501383e6bdde6f726693da6",
+      "candidateImageSha256": "32349e604d77b2a4a18ef1b7a134936d4761f67367ce7df313f29e179aa216b9"
+    },
+    {
+      "case": "em44-ror-invalid-0-literal-stack-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "414fc5f0e385bb2d61e7512d0fda6da6d6251ff45501383e6bdde6f726693da6",
+      "candidateImageSha256": "32349e604d77b2a4a18ef1b7a134936d4761f67367ce7df313f29e179aa216b9"
+    },
+    {
+      "case": "em44-ror-invalid-16-immediate-em_opt",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "4b61e49bbe6fc3d6ae4230af8c48d260597b6532cf8a467f6c5242d0ac48ddb5",
+      "candidateImageSha256": "9a4a308b534db00af72d892ab6e98786146522062ed35fe728f59201023b07d0"
+    },
+    {
+      "case": "em44-ror-invalid-16-immediate-em_opt2",
+      "expectedExit": 1,
+      "expectedDiagnostic": "Illegal odd or zero argument",
+      "oldResult": {
+        "status": 0,
+        "stdoutHex": "",
+        "stderrEmpty": true,
+        "expectedDiagnosticSeen": false
+      },
+      "oldImageSha256": "4b61e49bbe6fc3d6ae4230af8c48d260597b6532cf8a467f6c5242d0ac48ddb5",
+      "candidateImageSha256": "9a4a308b534db00af72d892ab6e98786146522062ed35fe728f59201023b07d0"
+    }
+  ]
+}
