@@ -380,8 +380,10 @@ await control('instruction-limit-boundary', async () => {
 });
 await control('line-stops', async () => {
     // main runs lines 1 and 2, calls sub (lines 10, 11), then runs line 3.
-    const linesModule = ' mes 2,4,4\n exp $main\n exp $sub\n pro $main,0\n lin 1\n lin 2\n cal $sub\n' +
-        ' lin 3\n loc 0\n ret 4\n end 0\n pro $sub,0\n lin 10\n lin 11\n ret 0\n end 0\n';
+    // Each line has code: the EM optimizer drops a lin followed by lin or ret.
+    const linesModule = ' mes 2,4,4\n exp $main\n exp $sub\n pro $main,0\n lin 1\n loc 1\n asp 4\n' +
+        ' lin 2\n cal $sub\n lin 3\n loc 0\n ret 4\n end 0\n' +
+        ' pro $sub,0\n lin 10\n loc 1\n asp 4\n lin 11\n loc 2\n asp 4\n ret 0\n end 0\n';
     const artifact = (await compile({'lines.e': linesModule})).artifact;
     const stop = async lineStop => {
         const result = await runner.run({artifact, lineStop});
