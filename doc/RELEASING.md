@@ -173,8 +173,29 @@ export TMPDIR="$PWD/ack-tmp"
 "$ACKDIR/bin/ack" -mlinux386 -ansi -o hello hello.c
 ```
 
-On Windows, verify the installer hash with `Get-FileHash -Algorithm SHA256` before
-running it. Keep the manifest alongside the installer.
+For either native package, the offline verifier checks the three downloaded
+files against an explicitly selected source revision and host. Obtain the
+expected full Git commit from the trusted release record, and use the actual
+manifest filename (the version can be a tag or a commit).
+
+```sh
+python3 scripts/verify-native-package.py --manifest ack-VERSION-linux-x86_64.manifest.json \
+    --revision FULL_GIT_COMMIT --host linux-x86_64
+```
+
+On Windows, use the same command with `python`, the Windows manifest filename
+and `--host windows-x86_64`. The checker verifies the exact two-entry checksum
+inventory, artifact filename, size and digest, source revision and host; on
+Linux it also compares the embedded `ack/SOURCE.json` without extracting the
+archive. It exits nonzero for missing or inconsistent files. Keep the manifest
+and checksums alongside the installer. This is a byte-identity check, not an
+independent signature, safe-extraction check or evidence that the compiler runs.
+Only use packages and expected source identities from a trusted distribution.
+
+Synthetic positive and negative controls run without building the compiler:
+`python3 -B scripts/test-verify-native-package.py`. Native CI additionally
+checks its actual Linux archive and Windows installer when those jobs run.
+The extracted-package execution gate below remains independent.
 
 Use installation paths without spaces, as required by the historical Windows
 installer. `ACKDIR` names the installation root, including `bin`, `lib`, and

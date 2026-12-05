@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Synthetic offline package checks; no compiler build or network required."""
+
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import tarfile
+import tempfile
+import unittest
+
+
+spec = importlib.util.spec_from_file_location(
+    "verify_native_package", Path(__file__).with_name("verify-native-package.py"))
+verifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verifier)
+REV = "a" * 40
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def package(self, host="linux-x86_64", embedded_changes=None, duplicate=False):
+        self.host = host
+        self.manifest = {"schemaVersion": 1, "revision": REV, "sourceTree": "b" * 40,
+                         "host": host, "version": "v0.1.0"}
+        stem = "ack-v0.1.0-" + host
+        self.path = self.root / (stem + ".manifest.json")
+        self.checksum = self.root / (stem + ".sha256")
+        self.payload = self.root / (stem + (".tar.gz" if host == "linux-x86_64"
+                                             else "-setup.exe"))
+        if host == "linux-x86_64":
+            record = dict(self.manifest, **(embedded_changes or {}))
+            data = json.dumps(record).encode()
+            with tarfile.open(self.payload, "w:gz") as archive:
+                for _ in range(2 if duplicate else 1):
+                    info = tarfile.TarInfo("ack/SOURCE.json")
+                    info.size = len(data)
+                    archive.addfile(info, io.BytesIO(data))
+        else:
+            self.payload.write_bytes(b"synthetic installer bytes")
+        self.manifest["artifact"] = {"filename": self.payload.name,
+                                     "bytes": self.payload.stat().st_size,
+                                     "sha256": self.hash(self.payload)}
+        self.write_manifest()
+
+    @staticmethod
+    def hash(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def write_manifest(self):
+        self.path.write_text(json.dumps(self.manifest), encoding="utf-8")
+        self.checksum.write_text(
+            self.hash(self.payload) + "  " + self.payload.name + "\n" +
+            self.hash(self.path) + "  " + self.path.name + "\n", encoding="ascii")
+
+    def verify(self, revision=REV, host=None):
+        return verifier.verify(self.path, revision, host or self.host)
+
+    def test_linux(self):
+        self.package()
+        self.assertEqual(self.verify()["sha256"], self.hash(self.payload))
+
+    def test_windows(self):
+        self.package("windows-x86_64")
+        self.assertEqual(self.verify()["host"], "windows-x86_64")
+
+    def test_wrong_expected_source_and_host(self):
+        self.package()
+        with self.assertRaisesRegex(ValueError, "revision mismatch"):
+            self.verify("c" * 40)
+        with self.assertRaisesRegex(ValueError, "host mismatch"):
+            self.verify(host="windows-x86_64")
+
+    def test_modified_bytes(self):
+        self.package("windows-x86_64")
+        self.payload.write_bytes(b"x" * self.payload.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "artifact bytes mismatch"):
+            self.verify()
+
+    def test_modified_manifest(self):
+        self.package()
+        self.path.write_bytes(self.path.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "checksum inventory mismatch"):
+            self.verify()
+
+    def test_duplicate_checksum(self):
+        self.package()
+        self.checksum.write_bytes(self.checksum.read_bytes() * 2)
+        with self.assertRaisesRegex(ValueError, "duplicate checksum"):
+            self.verify()
+
+    def test_missing_checksum(self):
+        self.package()
+        self.checksum.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verify()
+
+    def test_malformed_checksum(self):
+        self.package()
+        self.checksum.write_text("not a checksum\n", encoding="ascii")
+        with self.assertRaisesRegex(ValueError, "malformed checksum entry"):
+            self.verify()
+
+    def test_missing_artifact(self):
+        self.package()
+        self.payload.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verify()
+
+    def test_unknown_host(self):
+        self.package()
+        with self.assertRaisesRegex(ValueError, "unsupported native package host"):
+            self.verify(host="linux-aarch64")
+
+    def test_path_escape(self):
+        self.package()
+        self.manifest["artifact"]["filename"] = "../" + self.payload.name
+        self.write_manifest()
+        with self.assertRaisesRegex(ValueError, "artifact filename mismatch"):
+            self.verify()
+
+    def test_embedded_identity(self):
+        self.package(embedded_changes={"sourceTree": "c" * 40})
+        with self.assertRaisesRegex(ValueError, "embedded source record mismatch"):
+            self.verify()
+
+    def test_duplicate_embedded_identity(self):
+        self.package(duplicate=True)
+        with self.assertRaisesRegex(ValueError, "invalid embedded source record"):
+            self.verify()
+
+    def test_unsupported_schema(self):
+        self.package()
+        self.manifest["schemaVersion"] = True
+        self.write_manifest()
+        with self.assertRaisesRegex(ValueError, "unsupported manifest schema"):
+            self.verify()
+
+
+if __name__ == "__main__":
+    unittest.main()
