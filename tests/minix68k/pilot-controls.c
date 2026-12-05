@@ -1,0 +1,38 @@
+/* Independent guest observations for the native MINIX68K C pilot.
+ * These exercise actual target libc/traps. The harness must recognize the
+ * specified result, rather than accepting any unsuccessful host process.
+ */
+#include <unistd.h>
+
+#ifndef CONTROL_KIND
+#error CONTROL_KIND is required
+#endif
+
+int main(void)
+{
+#if CONTROL_KIND == 0
+    return write(1, "OK\n", 3) == 3 ? 0 : 99;
+#elif CONTROL_KIND == 1
+    if (write(1, "OK\n", 3) != 3)
+        return 99;
+    return 7;
+#elif CONTROL_KIND == 2
+    return write(1, "WRONG\n", 6) == 6 ? 0 : 99;
+#elif CONTROL_KIND == 3
+    if (write(1, "OK\n", 3) != 3 || write(2, "ERR\n", 4) != 4)
+        return 99;
+    return 0;
+#elif CONTROL_KIND == 4
+    if (write(1, "LOOP\n", 5) != 5)
+        return 99;
+    for (;;)
+        ;
+#elif CONTROL_KIND == 5
+    *(volatile unsigned long*)0x00fffffeUL = 0x12345678UL;
+    return 0;
+#elif CONTROL_KIND == 6
+    return getpid(); /* MM GETPID=20 is outside the pilot ABI. */
+#else
+#error Unknown CONTROL_KIND
+#endif
+}

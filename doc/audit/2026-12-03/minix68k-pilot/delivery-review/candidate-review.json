@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "implementation-identical-delivery-pending",
+  "observedAtUtc": "2026-12-03T06:17:07.898994+00:00",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 127,
+  "qualifiedLocalImplementation": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+  "reviewedEvidenceCandidate": "8855f2c37c7ebdcfe71f7da095de0896ea28f6fd",
+  "qualifiedTree": "4c3462fb86d5b3719d428ba34edfc788c0810eb9",
+  "candidateTree": "d235ed16aa91ca6aa7982d3a703e1c5afc09e61a",
+  "implementationIdentity": {
+    "entries": 8006,
+    "canonicalGitEntriesSha256": "9de8fe695d801ee700ac410997da368cb1509c3075c273320378afdfdbd83a9e",
+    "canonicalEncoding": "UTF-8 JSON, sorted path list of path/mode/type/sha objects, sorted object keys, compact separators",
+    "equalAt": [
+      "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "8855f2c37c7ebdcfe71f7da095de0896ea28f6fd"
+    ],
+    "documentationExclusions": [
+      "PLAN.md",
+      "README.md",
+      "doc/"
+    ],
+    "changedImplementationPaths": []
+  },
+  "localQualification": {
+    "canonicalCCells": 4,
+    "independentExecutionAndLoaderControls": 29,
+    "rawExecutionObservations": 33,
+    "processCleanupControls": 2,
+    "independentAudit": "passed",
+    "portableRetainedReplay": "passed",
+    "compilerSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "runnerAndHarnessSource": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae"
+  },
+  "delivery": {
+    "status": "pending",
+    "reason": "Applicable exact-source remote CI is incomplete; the native, numerical and one consumer job have now started. The required native pilot artifact is not yet available.",
+    "main": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "default": "ea20570b4f8c89230c24812a943c06126b7b3759"
+  },
+  "concurrentWork": {
+    "pullRequest": 128,
+    "branch": "fix/dos386-full-width-realloc-stack",
+    "source": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+    "base": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "status": "separate runtime change under review; not included in this pilot candidate",
+    "qualificationImpact": "The loader change alters DOS386 executable prefixes and compiler filesystem payloads; the old unchanged-package identity does not qualify the new runtime."
+  },
+  "limits": [
+    "This receipt verifies Git implementation identity; it does not rerun compiler, target, browser or hardware execution.",
+    "Local compiler and fresh runner retain their distinct source identities.",
+    "A queued or skipped CI job is not a successful qualification.",
+    "The bounded pilot does not promote the full 28-cell MINIX matrix.",
+    "PR #128 needs its own fresh source-bound native/WASM package and DOS execution qualification before integration."
+  ]
+}

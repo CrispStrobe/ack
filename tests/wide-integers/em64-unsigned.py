@@ -63,8 +63,8 @@ def pairs(operation):
     return result
 
 
-def guard_check(model):
-    return " loc 1234\n cmi %d\n zne *1\n" % MODELS[model][0]
+def guard_check(model, expected_guard=1234):
+    return " loc %d\n cmi %d\n zne *1\n" % (expected_guard, MODELS[model][0])
 
 
 def byte_check(label, width=8):
@@ -129,6 +129,29 @@ def zero_divisor(model, operation, mode):
         # Re-enable EIDIVZ after proving the ignored path actually returned zero.
         body += " loc 0\n sim\n lae numerator\n loi 8\n lae zero\n loi 8\n %s 8\n asp 8\n" % operation
     return prefix(model) + declarations + finish(body)
+
+
+def handled_zero_divisor(model, operation, *, expected_guard=1234, expected_trap=6):
+    pointer = MODELS[model][1]
+    declarations = raw("numerator", MASK) + raw("zero", 0) + "caught\n con 0\n"
+    declarations += f"initial\n bss {pointer},0,0\n"
+    install = f" lpi $handler\n sig\n lae initial\n sti {pointer}\n"
+    operands = " loc 1234\n lae numerator\n loi 8\n lae zero\n loi 8\n"
+    # The EM reference interpreter pops both operands and takes EIDIVZ before
+    # pushing a result. RTT resumes at the next instruction with the guard on top.
+    fault = operands + f" {operation} 8\n" + guard_check(model, expected_guard)
+    # With the mask set, the same installed handler stays armed and the
+    # interpreter yields zero. Clearing the mask must then dispatch the handler.
+    masked = operands + f" {operation} 8\n" + byte_check("zero") + guard_check(model)
+    body = (install + " loc 64\n sim\n" + masked + " loe caught\n zne *1\n loc 0\n sim\n"
+            + fault + " loe caught\n loc 1\n bne *1\n")
+    # SIG returns the previous handler. Compare the reset value to the one
+    # observed on a fresh interpreter instead of hardcoding a sentinel pointer.
+    body += (f" lpi $handler\n sig\n lae initial\n loi {pointer}\n cmp\n zne *1\n"
+             + fault + " loe caught\n loc 2\n bne *1\n")
+    handler = (f" pro $handler,0\n lol 0\n loc {expected_trap}\n bne *2\n ine caught\n rtt\n"
+               "2\n loc 42\n loc 1\n mon\n end 0\n")
+    return prefix(model) + declarations + finish(body, handler)
 
 
 def fra_invalidation(model, operation=None):
@@ -265,6 +288,16 @@ def main():
                             image = build(name, zero_divisor(model, operation, mode), route)
                             execute(name, model, image, 0 if mode == "ignored" else 1,
                                     None if mode == "ignored" else DIVZERO)
+                    for route in ROUTES:
+                        name = model + "-" + operation + "-zero-handled-" + route
+                        image = build(name, handled_zero_divisor(model, operation), route)
+                        execute(name, model, image)
+                    # Exercise the guest's two independent failure exits on real images.
+                    for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
+                                                  ("wrong-stack", {"expected_guard": 1235}, 41)):
+                        name = model + "-" + operation + "-zero-handled-" + label
+                        image = build(name, handled_zero_divisor(model, operation, **change))
+                        execute(name, model, image, status)
                 name = model + "-fra-" + operation
                 image = build(name, fra_invalidation(model, operation))
                 execute(name, model, image, publish=False, fra_warning=True)

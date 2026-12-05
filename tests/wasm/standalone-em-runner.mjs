@@ -1,0 +1,122 @@
+/* Shared guest assertions for the extracted full interpreter in Node and browsers. */
+function check(ok, message) {
+    if (!ok) throw new Error(message);
+}
+
+function bytes(base64) {
+    return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+}
+
+async function rejected(action, code) {
+    try { await action(); }
+    catch (error) {
+        check(error.code === code, 'expected ' + code + ', got ' + (error.code ?? error.message));
+        return error;
+    }
+    throw new Error('expected rejection: ' + code);
+}
+
+export async function qualify(baseURL, payload) {
+    const {createEmRunner} = await import(new URL('em.mjs', baseURL));
+    // Exercise the default relative asset URLs from the relocated entry point.
+    const runner = createEmRunner();
+    const controls = [];
+    const images = Object.fromEntries(payload.cases.map(item => [item.id, bytes(item.image)]));
+    const decode = data => new TextDecoder('utf-8', {fatal: true}).decode(data);
+    const sentinel = Uint8Array.of(0, 127, 128, 255);
+    async function execute(item, withFile = false) {
+        const result = await runner.run({artifact: images[item.id], args: item.args,
+            files: withFile ? {'sentinel.bin': sentinel} : {}});
+        check(result.exitCode === item.exitCode, item.id + ': exit was ' + result.exitCode);
+        check(result.stdout instanceof Uint8Array && decode(result.stdout) === item.stdout,
+            item.model + ': unexpected console output');
+        check(result.stderr instanceof Uint8Array && result.stderr.length === 0, item.model + ': unexpected stderr');
+        check(result.model === item.model && result.target === item.model, item.model + ': wrong model or target');
+        check(result.manifestSha256 === payload.manifestSha256
+            && result.runner.moduleSha256 === payload.moduleSha256
+            && result.runner.wasmSha256 === payload.wasmSha256, 'unexpected runtime identity');
+        check(JSON.stringify(result.source) === JSON.stringify(payload.source), 'unexpected runtime source');
+        const filesHex = Object.fromEntries(Object.entries(result.files).map(([name, data]) => {
+            check(data instanceof Uint8Array, 'unexpected file representation for ' + name);
+            return [name, Array.from(data, byte => byte.toString(16).padStart(2, '0')).join('')];
+        }));
+        const expectedFiles = withFile ? {'sentinel.bin': '007f80ff'} : item.filesHex;
+        check(Object.keys(filesHex).length === Object.keys(expectedFiles).length
+            && Object.entries(expectedFiles).every(([name, value]) => filesHex[name] === value),
+            item.id + ': incorrect guest file names or contents');
+        return {id: item.id, model: result.model, imageSha256: item.imageSha256, exitCode: result.exitCode,
+            stdout: decode(result.stdout), stderr: decode(result.stderr), files: Object.keys(filesHex), filesHex};
+    }
+
+    try {
+        const runs = [];
+        for (const item of payload.cases) runs.push(await execute(item));
+        const original = images.em44;
+        const unsupported = original.slice();
+        unsupported[8] = 2; // EM24 word/pointer pair.
+        const badVersion = original.slice();
+        badVersion[6] = 2;
+        for (const [name, artifact, code] of [
+            ['truncated-header', original.subarray(0, 16), 'INVALID_REQUEST'],
+            ['unsupported-version', badVersion, 'UNSUPPORTED_IMAGE_VERSION'],
+            ['unsupported-em24', unsupported, 'UNSUPPORTED_OPTION'],
+        ]) {
+            await rejected(() => runner.run({artifact}), code);
+            controls.push({name, code});
+        }
+        const stop = await rejected(() => runner.run({artifact: original, instructionLimit: 1}), 'INSTRUCTION_LIMIT');
+        check(stop.exitCode === 152 && stop.instructionsExecuted === 1 && Number.isSafeInteger(stop.nextPC)
+            && stop.nextPC >= 0 && stop.stdout instanceof Uint8Array && stop.stdout.length === 0,
+            'incorrect instruction stop context');
+        const diagnostic = decode(stop.stderr);
+        check(diagnostic.endsWith('instruction limit of 1 exceeded (1 executed, next EM PC ' + stop.nextPC + ')\n'),
+            'incorrect instruction stop diagnostic: ' + diagnostic);
+        controls.push({name: 'instruction-limit', code: stop.code, exitCode: stop.exitCode,
+            instructionsExecuted: stop.instructionsExecuted, nextPC: stop.nextPC, stderr: diagnostic});
+        const sameImage = payload.cases.find(item => item.id === 'em44');
+        runs.push(await execute(sameImage, true), await execute(sameImage));
+        return {runs, controls};
+    } finally {
+        runner.dispose();
+    }
+}
+
+if (typeof process !== 'undefined' && process.versions?.node) {
+    const {pathToFileURL} = await import('node:url');
+    const {readFile, writeFile} = await import('node:fs/promises');
+    const {resolve} = await import('node:path');
+    const [action, packageDir, jsonFile] = process.argv.slice(2);
+    const baseURL = pathToFileURL(resolve(packageDir) + '/');
+    if (action === 'fixtures' || action === 'fixtures-with-host-io') {
+        const {createCompiler} = await import(new URL('ack.mjs', baseURL));
+        const compiler = createCompiler();
+        try {
+            const cases = [];
+            const {createHash} = await import('node:crypto');
+            const record = (id, model, source, artifact, args, exitCode, stdout, filesHex) => {
+                const image = Buffer.from(artifact);
+                cases.push({id, model, args, exitCode, stdout, filesHex,
+                    sourceSha256: createHash('sha256').update(source).digest('hex'),
+                    imageSha256: createHash('sha256').update(image).digest('hex'), image: image.toString('base64')});
+            };
+            for (const [model, name] of [['em22', 'program22'], ['em44', 'program']]) {
+                const fixture = suffix => new URL('../external-em/' + name + suffix, import.meta.url);
+                const source = await readFile(fixture('.e'));
+                const result = await compiler.compile({language: 'em', model, target: model,
+                    runtime: 'c', optimize: 0, files: {[name + '.e']: source}});
+                record(model, model, source, result.artifact, [], 42, await readFile(fixture('.stdout'), 'utf8'), {});
+            }
+            if (action === 'fixtures-with-host-io') {
+                const source = await readFile(new URL('../int/host.c', import.meta.url));
+                const result = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'host.c': source}});
+                record('host-io', 'em44', source, result.artifact, ['marker', 'host.bin'], 0,
+                    'argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n',
+                    {'host.bin': '4100420a'});
+            }
+            await writeFile(jsonFile, JSON.stringify(cases));
+        } finally { compiler.dispose(); }
+    } else if (action === 'run') {
+        const result = await qualify(baseURL, JSON.parse(await readFile(jsonFile, 'utf8')));
+        console.log(JSON.stringify({...result, version: process.versions.node}));
+    } else throw new Error('expected fixtures or run');
+}

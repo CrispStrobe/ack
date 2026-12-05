@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Derive the standalone Linux full EM runner from a source-identified ACK SDK."""
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import signal
+import stat
+import struct
+import subprocess
+import tarfile
+import tempfile
+
+
+HOST = "linux-x86_64"
+REPOSITORY = "https://github.com/CrispStrobe/ack"
+PRODUCT = "ack-em-runner"
+ENTRY = "bin/em_int"
+COPYRIGHT = "share/doc/ack/Copyright"
+SOURCE_TEXT = "share/doc/ack/SOURCE.txt"
+MEMBERS = {
+    "ack/lib/ack/em_int": ENTRY,
+    "ack/SOURCE.json": "SOURCE.json",
+    "ack/" + COPYRIGHT: COPYRIGHT,
+    "ack/" + SOURCE_TEXT: SOURCE_TEXT,
+}
+
+
+def json_bytes(value):
+    return (json.dumps(value, indent=2) + "\n").encode()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def artifact(name, data):
+    return {"filename": name, "bytes": len(data), "sha256": digest(data)}
+
+
+def read_sdk(sdk):
+    if not sdk.name.endswith(".tar.gz"):
+        raise ValueError("expected an SDK .tar.gz")
+    manifest_path = sdk.with_name(sdk.name[:-7] + ".manifest.json")
+    manifest = json.loads(manifest_path.read_bytes())
+    archive_bytes = sdk.read_bytes()
+    sdk_artifact = manifest.pop("artifact")
+    if sdk_artifact != artifact(sdk.name, archive_bytes):
+        raise ValueError("SDK filename, length or SHA-256 disagrees with its adjacent manifest")
+    if (manifest["schemaVersion"] != 1 or manifest["repository"] != REPOSITORY
+            or manifest["host"] != HOST or not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"])
+            or not re.fullmatch(r"[0-9a-f]{40}", manifest["sourceTree"])
+            or manifest["sourceUrl"] != REPOSITORY + "/tree/" + manifest["revision"]
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", manifest["version"])):
+        raise ValueError("unsupported SDK source, host or version")
+
+    payload = {}
+    # Read only named regular members. No SDK-controlled paths are extracted.
+    with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r|gz") as archive:
+        for member in archive:
+            name = MEMBERS.get(member.name)
+            if name is None:
+                continue
+            if name in payload or not member.isfile():
+                raise ValueError("duplicate or non-regular SDK member: " + member.name)
+            if name == ENTRY and not member.mode & 0o111:
+                raise ValueError("SDK interpreter lacks execute permission")
+            payload[name] = archive.extractfile(member).read()
+    if set(payload) != set(MEMBERS.values()):
+        raise ValueError("SDK is missing the full interpreter, source identity or notices")
+    if json.loads(payload["SOURCE.json"]) != manifest:
+        raise ValueError("SDK internal and adjacent source identities disagree")
+    pointer = payload[SOURCE_TEXT].decode().splitlines()
+    if (not payload[COPYRIGHT].strip()
+            or "Source and full historical notices: " + manifest["sourceUrl"] not in pointer
+            or "Git revision: " + manifest["revision"] not in pointer
+            or "Git tree: " + manifest["sourceTree"] not in pointer):
+        raise ValueError("invalid SDK copyright notice or source pointer")
+    return manifest, sdk_artifact, payload
+
+
+def exit_image(width):
+    # Linked output for 'pro $_m_a_i_n,0; loc 7; loc 1; mon; end 0',
+    # with 'mes 2,width,width' and exported entry. Exactly three instructions.
+    header = struct.pack("<8H", 0x0EAD, 1, 0, 3, width, width, 0, 0)
+    sizes = (4, 2, 1, 0, 0, 8, 0, 0)
+    header += b"".join(size.to_bytes(width, "little") for size in sizes)
+    text = bytes.fromhex("07 01 fe 59")
+    # The assembler reserves the first eight data bytes for LIN and FIL.
+    # One initialised zero word, followed by a repeat descriptor to fill
+    # the remaining words. The procedure has zero locals and entry PC zero.
+    data = bytes((3, 1)) + bytes(width) + b"\x00" + (8 // width - 1).to_bytes(width, "little")
+    return header + text + data + bytes(2 * width)
+
+
+def check_runner(executable, work):
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        raise ValueError("native execution qualification requires a Linux x86_64 host")
+    if (len(executable) < 64 or executable[:7] != b"\x7fELF\x02\x01\x01"
+            or struct.unpack_from("<H", executable, 18)[0] != 62):
+        raise ValueError("SDK interpreter is not a little-endian x86_64 ELF executable")
+    program = work / "em_int"
+    program.write_bytes(executable)
+    program.chmod(0o755)
+    for width in (2, 4):
+        image = work / ("em%d%d.out" % (width, width))
+        image.write_bytes(exit_image(width))
+        # A source label alone cannot distinguish older builds lacking the
+        # budget option or its exact next-PC diagnostic. Probe the actual ELF.
+        for options in ([], ["-n1"]):
+            result = subprocess.run([program, *options, image.name], cwd=work, env={},
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+            if options:
+                expected = b"instruction limit of 1 exceeded (1 executed, next EM PC 1)\n"
+                passed = (result.returncode == -signal.SIGXCPU
+                          and result.stderr.endswith(expected))
+            else:
+                passed = result.returncode == 7 and not result.stderr
+            if not passed or result.stdout:
+                raise ValueError("SDK interpreter failed %s %s: status %s, stderr %r"
+                                 % (image.name, options, result.returncode, result.stderr[-240:]))
+
+
+def archive_bytes(payload):
+    raw = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+            for name, data in sorted(payload.items()):
+                member = tarfile.TarInfo(PRODUCT + "/" + name)
+                member.size = len(data)
+                member.mode = 0o755 if name == ENTRY else 0o644
+                archive.addfile(member, io.BytesIO(data))
+    return raw.getvalue()
+
+
+def existing_matches(path, data):
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(mode) or path.read_bytes() != data:
+        raise ValueError("conflicting existing runner package file: " + str(path))
+    return True
+
+
+def package(sdk, output):
+    source, input_artifact, payload = read_sdk(sdk)
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output) as temporary:
+        work = Path(temporary).resolve()
+        check_runner(payload[ENTRY], work)
+        manifest = {
+            "schemaVersion": 1,
+            "product": PRODUCT,
+            "version": source["version"],
+            "host": HOST,
+            "repository": REPOSITORY,
+            "revision": source["revision"],
+            "sourceTree": source["sourceTree"],
+            "sourceUrl": source["sourceUrl"],
+            "sourceSdkArtifact": input_artifact,
+            "runner": {
+                "runtimeVersion": 1, "apiVersion": 1, "imageVersion": 3, "profileVersion": 1,
+                "models": ["em22", "em44"], "entrypoint": ENTRY, "core": "em_int",
+                "instructionBudgetOption": "-n<decimal>",
+            },
+            "files": {name: {"bytes": len(data), "sha256": digest(data)}
+                      for name, data in sorted(payload.items())},
+        }
+        payload["RUNNER.json"] = json_bytes(manifest)
+        stem = PRODUCT + "-" + source["version"] + "-" + HOST
+        archive_name = stem + ".tar.gz"
+        manifest_name = stem + ".manifest.json"
+        files = {archive_name: archive_bytes(payload)}
+        manifest["artifact"] = artifact(archive_name, files[archive_name])
+        files[manifest_name] = json_bytes(manifest)
+        files[stem + ".sha256"] = "".join(digest(data) + "  " + name + "\n"
+                                         for name, data in files.items()).encode()
+        # Check the complete destination first, including orphaned sidecars.
+        # The archive is the first atomic claim on this version/host. A writer
+        # with different SDK bytes cannot replace it or install its sidecars.
+        for name, data in files.items():
+            existing_matches(output / name, data)
+            (work / name).write_bytes(data)
+        for name, data in files.items():
+            try:
+                os.link(work / name, output / name)
+            except FileExistsError:
+                if not existing_matches(output / name, data):
+                    raise
+    return output / archive_name
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", type=Path, required=True, help="Linux SDK archive and adjacent .manifest.json")
+    parser.add_argument("--output", type=Path, required=True, help="destination for runner archive, manifest and checksums")
+    args = parser.parse_args()
+    try:
+        print(package(args.sdk, args.output))
+    except (KeyError, TypeError, ValueError, OSError, EOFError, tarfile.TarError, subprocess.TimeoutExpired) as error:
+        parser.exit(1, f"cannot package native EM runner: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

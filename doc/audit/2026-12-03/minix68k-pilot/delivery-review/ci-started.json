@@ -1,0 +1,698 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "source": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+  "observedAt": "2026-12-03 06:19:24 UTC",
+  "workflows": {
+    "workflow_runs": [
+      {
+        "id": 47047189404,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "queued",
+        "conclusion": null,
+        "run_number": 673,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189404/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189404/logs",
+        "workflow_id": 434357050
+      },
+      {
+        "id": 47047189202,
+        "name": "Wasm hosted compiler",
+        "status": "pending",
+        "conclusion": null,
+        "run_number": 554,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189202/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189202/logs",
+        "workflow_id": 435551110
+      },
+      {
+        "id": 47047189219,
+        "name": "cuf64 runtime",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_number": 881,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189219/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189219/logs",
+        "workflow_id": 434653984
+      },
+      {
+        "id": 47047189226,
+        "name": "C/C++ CI",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_number": 958,
+        "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189226/jobs",
+        "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47047189226/logs",
+        "workflow_id": 434357052
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "runId": 47047189226,
+      "metadata": {
+        "jobs": [
+          {
+            "id": 144049904827,
+            "name": "build-linux",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_id": 47047189226,
+            "logs_url": null,
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "apt",
+                "status": "in_progress",
+                "conclusion": null,
+                "number": 3
+              },
+              {
+                "name": "Python build dependencies",
+                "status": "pending",
+                "conclusion": null,
+                "number": 4
+              },
+              {
+                "name": "Check reproducible MIPS assembler tables",
+                "status": "pending",
+                "conclusion": null,
+                "number": 5
+              },
+              {
+                "name": "Preserve MIPS table reproducibility controls",
+                "status": "pending",
+                "conclusion": null,
+                "number": 6
+              },
+              {
+                "name": "make",
+                "status": "pending",
+                "conclusion": null,
+                "number": 7
+              },
+              {
+                "name": "Check bounded MINIX68K C application pilot",
+                "status": "pending",
+                "conclusion": null,
+                "number": 8
+              },
+              {
+                "name": "Preserve MINIX68K C pilot evidence",
+                "status": "pending",
+                "conclusion": null,
+                "number": 9
+              },
+              {
+                "name": "Check logical C source records and archive padding",
+                "status": "pending",
+                "conclusion": null,
+                "number": 10
+              },
+              {
+                "name": "Preserve EM library reproducibility controls",
+                "status": "pending",
+                "conclusion": null,
+                "number": 11
+              },
+              {
+                "name": "Check 8080 range checks and resumable traps",
+                "status": "pending",
+                "conclusion": null,
+                "number": 12
+              },
+              {
+                "name": "Preserve 8080 range and trap regression",
+                "status": "pending",
+                "conclusion": null,
+                "number": 13
+              },
+              {
+                "name": "Check MIPS aggregate initializer layout",
+                "status": "pending",
+                "conclusion": null,
+                "number": 14
+              },
+              {
+                "name": "Preserve MIPS aggregate layout regression",
+                "status": "pending",
+                "conclusion": null,
+                "number": 15
+              },
+              {
+                "name": "Check large archive member lists",
+                "status": "pending",
+                "conclusion": null,
+                "number": 16
+              },
+              {
+                "name": "Check optimizer binary library output",
+                "status": "pending",
+                "conclusion": null,
+                "number": 17
+              },
+              {
+                "name": "Preserve optimizer binary-output regression",
+                "status": "pending",
+                "conclusion": null,
+                "number": 18
+              },
+              {
+                "name": "i51 assembler against sdas8051",
+                "status": "pending",
+                "conclusion": null,
+                "number": 19
+              },
+              {
+                "name": "em_ass library selection",
+                "status": "pending",
+                "conclusion": null,
+                "number": 20
+              },
+              {
+                "name": "Check out emu8051-stc (pinned)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 21
+              },
+              {
+                "name": "Build the emu8051-stc runner",
+                "status": "pending",
+                "conclusion": null,
+                "number": 22
+              },
+              {
+                "name": "Execute all five compact Occam profiles and retained i51 arguments",
+                "status": "pending",
+                "conclusion": null,
+                "number": 23
+              },
+              {
+                "name": "Check interrupted main-stack preservation on all five i51 platforms",
+                "status": "pending",
+                "conclusion": null,
+                "number": 24
+              },
+              {
+                "name": "Execute compact small-board language runtimes",
+                "status": "pending",
+                "conclusion": null,
+                "number": 25
+              },
+              {
+                "name": "Check MCG conversion classes against independent IEEE values",
+                "status": "pending",
+                "conclusion": null,
+                "number": 26
+              },
+              {
+                "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+                "status": "pending",
+                "conclusion": null,
+                "number": 27
+              },
+              {
+                "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+                "status": "pending",
+                "conclusion": null,
+                "number": 28
+              },
+              {
+                "name": "Preserve Pascal division boundary receipts",
+                "status": "pending",
+                "conclusion": null,
+                "number": 29
+              },
+              {
+                "name": "Check MIPS decomposition, masks and instruction encodings",
+                "status": "pending",
+                "conclusion": null,
+                "number": 30
+              },
+              {
+                "name": "Execute restored Fortran and Occam language runtimes",
+                "status": "pending",
+                "conclusion": null,
+                "number": 31
+              },
+              {
+                "name": "Reject missing and contradictory retained Occam evidence",
+                "status": "pending",
+                "conclusion": null,
+                "number": 32
+              },
+              {
+                "name": "Check compact Occam host and original EMVM compatibility",
+                "status": "pending",
+                "conclusion": null,
+                "number": 33
+              },
+              {
+                "name": "Execute installed Algol programs and retain explicit link-only routes",
+                "status": "pending",
+                "conclusion": null,
+                "number": 34
+              },
+              {
+                "name": "Execute CP/M Occam and check VideoCore UART protocols",
+                "status": "pending",
+                "conclusion": null,
+                "number": 35
+              },
+              {
+                "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+                "status": "pending",
+                "conclusion": null,
+                "number": 36
+              },
+              {
+                "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+                "status": "pending",
+                "conclusion": null,
+                "number": 37
+              },
+              {
+                "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+                "status": "pending",
+                "conclusion": null,
+                "number": 38
+              },
+              {
+                "name": "Check full EM C I/O and Pascal pointer widths",
+                "status": "pending",
+                "conclusion": null,
+                "number": 39
+              },
+              {
+                "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+                "status": "pending",
+                "conclusion": null,
+                "number": 40
+              },
+              {
+                "name": "Preserve empty EM initializers and malformed-label rejection",
+                "status": "pending",
+                "conclusion": null,
+                "number": 41
+              },
+              {
+                "name": "Preserve restored runtime qualification",
+                "status": "pending",
+                "conclusion": null,
+                "number": 42
+              },
+              {
+                "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 43
+              },
+              {
+                "name": "i51 SFR headers and boot.s match mach/i51/parts",
+                "status": "pending",
+                "conclusion": null,
+                "number": 44
+              },
+              {
+                "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+                "status": "pending",
+                "conclusion": null,
+                "number": 45
+              },
+              {
+                "name": "Check strict Pascal heap-exhaustion classification",
+                "status": "pending",
+                "conclusion": null,
+                "number": 46
+              },
+              {
+                "name": "Link-time RAM boundaries match the linked startup layout",
+                "status": "pending",
+                "conclusion": null,
+                "number": 47
+              },
+              {
+                "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+                "status": "pending",
+                "conclusion": null,
+                "number": 48
+              },
+              {
+                "name": "Preserve i51 execution and capacity receipts",
+                "status": "pending",
+                "conclusion": null,
+                "number": 49
+              },
+              {
+                "name": "C and Modula-2 exit callbacks on three 8051 boards",
+                "status": "pending",
+                "conclusion": null,
+                "number": 50
+              },
+              {
+                "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 51
+              },
+              {
+                "name": "i51 floating point against binary32",
+                "status": "pending",
+                "conclusion": null,
+                "number": 52
+              },
+              {
+                "name": "Preserve i51 binary32 operands, images and execution receipts",
+                "status": "pending",
+                "conclusion": null,
+                "number": 53
+              },
+              {
+                "name": "i51 register allocator checks (clobber table, differential fuzz)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 54
+              },
+              {
+                "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 55
+              },
+              {
+                "name": "Preserve ASM51 reference and independent macro controls",
+                "status": "pending",
+                "conclusion": null,
+                "number": 56
+              },
+              {
+                "name": "i51 debug artifacts (listing and address map)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 57
+              },
+              {
+                "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 58
+              },
+              {
+                "name": "Check out bw-board (pinned)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 59
+              },
+              {
+                "name": "Blink in bw-board's circuit model (LED on P1.0)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 60
+              },
+              {
+                "name": "Upload z80bench parity receipt",
+                "status": "pending",
+                "conclusion": null,
+                "number": 61
+              },
+              {
+                "name": "Description schema tests",
+                "status": "pending",
+                "conclusion": null,
+                "number": 62
+              },
+              {
+                "name": "Description reader tests",
+                "status": "pending",
+                "conclusion": null,
+                "number": 63
+              },
+              {
+                "name": "Check integer parsing algorithms",
+                "status": "pending",
+                "conclusion": null,
+                "number": 64
+              },
+              {
+                "name": "Check numeric algorithms and formatted I/O bounds",
+                "status": "pending",
+                "conclusion": null,
+                "number": 65
+              },
+              {
+                "name": "Check temporary-file failures and compiler callers",
+                "status": "pending",
+                "conclusion": null,
+                "number": 66
+              },
+              {
+                "name": "Package the Linux compiler",
+                "status": "pending",
+                "conclusion": null,
+                "number": 67
+              },
+              {
+                "name": "Qualify the extracted Linux package",
+                "status": "pending",
+                "conclusion": null,
+                "number": 68
+              },
+              {
+                "name": "Upload package qualification diagnostics",
+                "status": "pending",
+                "conclusion": null,
+                "number": 69
+              },
+              {
+                "name": "Upload Linux compiler and source manifest",
+                "status": "pending",
+                "conclusion": null,
+                "number": 70
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "pending",
+                "conclusion": null,
+                "number": 140
+              }
+            ]
+          },
+          {
+            "id": 144049906413,
+            "name": "build-windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "run_id": 47047189226,
+            "logs_url": null,
+            "steps": null
+          },
+          {
+            "id": 144049906852,
+            "name": "build-macos",
+            "status": "completed",
+            "conclusion": "skipped",
+            "run_id": 47047189226,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    },
+    {
+      "runId": 47047189219,
+      "metadata": {
+        "jobs": [
+          {
+            "id": 144049876986,
+            "name": "cuf64",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_id": 47047189219,
+            "logs_url": null,
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "dependencies",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "build ACK",
+                "status": "in_progress",
+                "conclusion": null,
+                "number": 4
+              },
+              {
+                "name": "Run bounded numeric and integer-library regressions",
+                "status": "pending",
+                "conclusion": null,
+                "number": 5
+              },
+              {
+                "name": "Check C, Pascal and BASIC on i386",
+                "status": "pending",
+                "conclusion": null,
+                "number": 6
+              },
+              {
+                "name": "Check C, Pascal and BASIC on m68k",
+                "status": "pending",
+                "conclusion": null,
+                "number": 7
+              },
+              {
+                "name": "Language link/run matrix on Linux targets",
+                "status": "pending",
+                "conclusion": null,
+                "number": 8
+              },
+              {
+                "name": "Compile Pascal sets and ISO 7185 for vc4",
+                "status": "pending",
+                "conclusion": null,
+                "number": 9
+              },
+              {
+                "name": "Verify qualification left the source checkout clean",
+                "status": "pending",
+                "conclusion": null,
+                "number": 10
+              },
+              {
+                "name": "Upload runtime diagnostics",
+                "status": "pending",
+                "conclusion": null,
+                "number": 11
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "pending",
+                "conclusion": null,
+                "number": 22
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "runId": 47047189202,
+      "metadata": {
+        "jobs": [
+          {
+            "id": 144049998692,
+            "name": "multi-language-cpm",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 47047189202,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    },
+    {
+      "runId": 47047189404,
+      "metadata": {
+        "jobs": [
+          {
+            "id": 144049776857,
+            "name": "compile (consumer-pin)",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_id": 47047189404,
+            "logs_url": null,
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2
+              },
+              {
+                "name": "Install host build dependencies",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3
+              },
+              {
+                "name": "Check receipt integrity",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4
+              },
+              {
+                "name": "Build and compile the established consumer pin",
+                "status": "in_progress",
+                "conclusion": null,
+                "number": 5
+              },
+              {
+                "name": "Build and compile the candidate fork head",
+                "status": "pending",
+                "conclusion": null,
+                "number": 6
+              },
+              {
+                "name": "Upload compile receipts and binaries",
+                "status": "pending",
+                "conclusion": null,
+                "number": 7
+              },
+              {
+                "name": "Upload BASIC FOR regression receipts and binaries",
+                "status": "pending",
+                "conclusion": null,
+                "number": 8
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "pending",
+                "conclusion": null,
+                "number": 16
+              }
+            ]
+          },
+          {
+            "id": 144049777234,
+            "name": "compile (fork-head)",
+            "status": "queued",
+            "conclusion": null,
+            "run_id": 47047189404,
+            "logs_url": null,
+            "steps": null
+          }
+        ]
+      }
+    }
+  ]
+}

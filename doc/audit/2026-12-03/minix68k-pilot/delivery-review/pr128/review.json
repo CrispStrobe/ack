@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "status": "review-complete-qualification-pending",
+  "recordedAtUtc": "2026-12-03T06:17:56.929054+00:00",
+  "scope": "Read-only reconciliation of concurrent PR128; static review and bounded stub reassembly only.",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "pullRequest": 128,
+  "reviewedSource": {
+    "base": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "baseTree": "a0d349e38e508048130b20448d9893d5f7ee381c",
+    "head": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+    "headTree": "c72633775227a16f03b97b88cb187b333da671d7",
+    "branch": "fix/dos386-full-width-realloc-stack",
+    "changedPaths": [
+      "plat/msdos386/stub.s",
+      "tests/wasm/brickwright-package.mjs"
+    ],
+    "implementationPatch": {
+      "path": "implementation.patch",
+      "bytes": 1737,
+      "sha256": "8cd0f909f2f5fb08f5b93947bec863c79cddcf74011d2f4fc1b573bbd8d947ac"
+    }
+  },
+  "compiler": {
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "sourceTree": "ec3fb965a7abba79721e8fc7394036617c1fba5d",
+    "sourceInventorySha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2",
+    "provenanceKind": "authenticated-source-bound-CI-package",
+    "packageManifest": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "sourceTree": "ec3fb965a7abba79721e8fc7394036617c1fba5d",
+      "sourceCommitTime": "2026-12-03T05:37:16+01:00",
+      "host": "linux-x86_64",
+      "version": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-51c3e61b190763f50ec0fa6d0576d6bb7a2954ef-linux-x86_64.tar.gz",
+        "bytes": 17724320,
+        "sha256": "4887e5b045a286717b3e4d59bdf61e027e7e188dccc4779ac4e8db949ab3e790"
+      }
+    },
+    "githubArtifact": {
+      "id": 15687435567,
+      "workflowRun": 47036603042,
+      "bytes": 17676098,
+      "sha256": "b0980aafd9dbddfddfee33a9c905e943e06c7d0160d38eaac0f3446b6779b9c9",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef"
+    },
+    "toolchainSha256": "65df2dfd2f695056433f2bc76e91fb101616df0b43aaafdc9605d50ac183b09c",
+    "toolchainFileCount": 770,
+    "buildTools": [
+      {
+        "pathInStaging": "bin/ack",
+        "bytes": 123256,
+        "sha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+        "matchesPackageInventory": true
+      },
+      {
+        "pathInStaging": "lib/ack/msdos386/as",
+        "bytes": 233888,
+        "sha256": "7c2a957e15c7bfa2088d99057ef03b0b0565fc9c11f23073016fe71f69f0066f",
+        "matchesPackageInventory": true
+      },
+      {
+        "pathInStaging": "lib/ack/cpp.ansi",
+        "bytes": 168232,
+        "sha256": "779aae43e0a298c3248f1ea07a76958107e1eee70f5d9a15487c8031ef5b0957",
+        "matchesPackageInventory": true
+      },
+      {
+        "pathInStaging": "lib/ack/em_led",
+        "bytes": 214528,
+        "sha256": "b2e5166870996c21870c592c7dd9267913556beddd882ef955d92a314535433f",
+        "matchesPackageInventory": true
+      },
+      {
+        "pathInStaging": "bin/aslod",
+        "bytes": 33672,
+        "sha256": "7a1f66fa1c3367dc784c8e9e031fe05aa79c1d968df080fb4eecddb3116d6f21",
+        "matchesPackageInventory": true
+      }
+    ],
+    "qualificationLimit": "Reused authenticated native package; no fresh compiler build or CI artifact download in this review."
+  },
+  "sharedAssemblyHeader": {
+    "repositoryPath": "plat/msdos386/libsys/libsysasm.h",
+    "bytes": 442,
+    "sha256": "11b3f808f16103367ecceb6e1a48a95382dd6b8a84b9d2d5969676b20f2315d8",
+    "matchesBothReviewedGitRevisions": true
+  },
+  "reassembly": [
+    {
+      "ref": "ea20570b4f8c89230c24812a943c06126b7b3759",
+      "kind": "before",
+      "sha256": "0e5e47c0cfe596d94c20312919b7e1abd56779d310f8b2b21869355c9ed3fea0",
+      "bytes": 804,
+      "stackSwitches": [
+        {
+          "offset": 440,
+          "bytes": "8e166003bc7407fb60"
+        }
+      ],
+      "retainedStagingStubEqual": true,
+      "source": {
+        "path": "before/stub.s",
+        "bytes": 9921,
+        "sha256": "f211c4af9f034b55c1ec1f037f0736d054a3b45161a3ddcfaf700cacc8e25d3c"
+      },
+      "outputs": [
+        {
+          "path": "before/stub.o",
+          "bytes": 2876,
+          "sha256": "e9b3fab618a2c8dedca54d526b9d514fce0e9e2042b2384f3866921f0cef1b8e"
+        },
+        {
+          "path": "before/stub.out",
+          "bytes": 2034,
+          "sha256": "b1f3a33f2452c34e0072c900777d67358ad98de7a9c8778092aa554cc944e17c"
+        },
+        {
+          "path": "before/stub.exe",
+          "bytes": 804,
+          "sha256": "0e5e47c0cfe596d94c20312919b7e1abd56779d310f8b2b21869355c9ed3fea0"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+            "-mmsdos386",
+            "-c",
+            "-I/workspace/scratch/160c1cd219fc/ack/plat/msdos386/libsys",
+            "-o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.s"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/before",
+          "stdout": {
+            "path": "before/0.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "before/0.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/lib/ack/em_led",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.o",
+            "-o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.out"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/before",
+          "stdout": {
+            "path": "before/1.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "before/1.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/aslod",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.out",
+            "/workspace/scratch/160c1cd219fc/pr128-review/before/stub.exe"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/before",
+          "stdout": {
+            "path": "before/2.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "before/2.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ],
+      "environmentOverride": {
+        "ACKDIR": "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack"
+      },
+      "environmentDisclosure": "Remaining inherited environment was not captured."
+    },
+    {
+      "ref": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+      "kind": "after",
+      "sha256": "0c865f5c65aff4e683c0bba1c410f9c679fd2a8081e60b88ea01a8fb929a5724",
+      "bytes": 808,
+      "stackSwitches": [
+        {
+          "offset": 440,
+          "bytes": "8e16640366bc78070000fb60"
+        }
+      ],
+      "retainedStagingStubEqual": false,
+      "source": {
+        "path": "after/stub.s",
+        "bytes": 9980,
+        "sha256": "6f3df803adffc8a8dea6272906e7655062cade4b82d311e2da0b3079aa216db6"
+      },
+      "outputs": [
+        {
+          "path": "after/stub.o",
+          "bytes": 2879,
+          "sha256": "78c1b52d2d46aa715253304e8214ccf31c15e4468ac6d3dcfb1357e739a4746c"
+        },
+        {
+          "path": "after/stub.out",
+          "bytes": 2037,
+          "sha256": "63a5d3f33074114b4f33956587d3f161933d4ff700e14a7f73e199a191ad7755"
+        },
+        {
+          "path": "after/stub.exe",
+          "bytes": 808,
+          "sha256": "0c865f5c65aff4e683c0bba1c410f9c679fd2a8081e60b88ea01a8fb929a5724"
+        }
+      ],
+      "commands": [
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+            "-mmsdos386",
+            "-c",
+            "-I/workspace/scratch/160c1cd219fc/ack/plat/msdos386/libsys",
+            "-o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.s"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/after",
+          "stdout": {
+            "path": "after/0.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "after/0.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/lib/ack/em_led",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.o",
+            "-o",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.out"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/after",
+          "stdout": {
+            "path": "after/1.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "after/1.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "argv": [
+            "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/aslod",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.out",
+            "/workspace/scratch/160c1cd219fc/pr128-review/after/stub.exe"
+          ],
+          "exitCode": 0,
+          "timeoutSeconds": 20,
+          "workingDirectory": "/workspace/scratch/160c1cd219fc/pr128-review/after",
+          "stdout": {
+            "path": "after/2.stdout",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "path": "after/2.stderr",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ],
+      "environmentOverride": {
+        "ACKDIR": "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack"
+      },
+      "environmentDisclosure": "Remaining inherited environment was not captured."
+    }
+  ],
+  "codeAssessment": {
+    "blockingDefectsFound": [],
+    "conclusion": "The operand-size-overridden MOV ESP correctly clears its upper half after loading the temporary stack selector. Existing full-width save/restore and CLI/STI ordering are preserved.",
+    "regression": "The new packaged-byte assertion requires the MOV SS / 66 BC imm32 / STI / PUSHA sequence with zero upper immediate. The exact old stub has the 16-bit BC imm16 sequence and the patched stub has the required 32-bit sequence.",
+    "regressionLimit": "This structural encoding check does not itself execute a poisoned-high-ESP realloc under a 32-bit stack descriptor."
+  },
+  "deliveryInteraction": {
+    "priorDelivery": 126,
+    "priorQualifiedSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "impact": "The loader grows from 804 to 808 bytes; all generated DOS386 EXE prefixes and the filesystem payload containing stub.exe change. Fresh native-versus-hosted equality must compare artifacts built with the new stub on both sides.",
+    "expectedUnchangedScope": "Compiler stage source and other target runtime source are unchanged by this two-path delta; their actual package bytes still require comparison rather than assumption.",
+    "preservePriorEvidence": "PR126 receipts and its 460 checked/132 excluded matrix remain historical evidence for 51c3e61b. Its unchanged-package claim does not qualify 632f934d.",
+    "minixInteraction": "No changed path overlaps the optional MINIX68K runner. A later combined merge still needs exact source/tree reconciliation and its applicable gates."
+  },
+  "liveRemoteObservation": {
+    "prState": "open",
+    "draft": false,
+    "mergeable": true,
+    "observedHead": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+    "observedBase": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "prospectiveMerge": "4910a79696e6ff90818a7763f9740b7875f5114d",
+    "pushWorkflowsAtObservation": [
+      {
+        "id": 47047345353,
+        "name": "Wasm hosted compiler",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 47047345323,
+        "name": "C/C++ CI",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 47047345392,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 47047345274,
+        "name": "cuf64 runtime",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "observationLimit": "These statuses were observed earlier in this review, not asserted to remain current at receipt time.",
+    "comments": 0,
+    "reviews": 0,
+    "retainedEvidenceInPr": "None: the reviewed commit changes only the stub and package assertion. Seven-language Brickwright and DOSBox comparisons are PR-body claims without linked raw receipts."
+  },
+  "requiredBeforeIntegration": [
+    "Re-read the live PR head/base, intervening PR127/main changes and prospective combined tree; preserve the reviewed implementation and do not infer qualification from matching branch names.",
+    "Complete applicable Linux native, numerical, consumer-pin and fork-head gates, plus the full WASM workflow and its package regression. Record skipped macOS/Windows as skipped, not newly qualified.",
+    "Audit the exact-source built package and emitted DOS386 stub; independently verify full native/Node/Chromium/Firefox/WebKit artifact comparisons and all 28 DOS386 plus 24 DOS86 checked executions with the existing guest-status/output controls.",
+    "Preserve source/artifact identities and actual failing/passing observations for the claimed Brickwright 32-bit stack reproducer before advertising that environment as qualified. DOSBox passing both old and new artifacts establishes compatibility, not reproduction of the repaired failure.",
+    "Update delivery documents to identify the changed runtime payload. Retain the old package/evidence under its original revision and only advance refs through the existing guarded delivery procedure."
+  ],
+  "notPerformed": [
+    "No main-worktree edits or branch/ref mutations.",
+    "No emulator or Brickwright execution.",
+    "No complete compiler/package build.",
+    "No fresh full CI qualification or retained-artifact audit.",
+    "No merge, release or default alignment."
+  ]
+}

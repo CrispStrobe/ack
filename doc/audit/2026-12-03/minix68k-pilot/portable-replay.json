@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "source": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+  "errors": [],
+  "replayer": {
+    "bytes": 6103,
+    "sha256": "6af7941e8c7b906acd35acc981aceffc96b03f82c7b22c2dc7db72cb591aba77"
+  },
+  "auditCommand": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/scratch/160c1cd219fc/ack/doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py",
+    "--repo",
+    "/workspace/scratch/160c1cd219fc/ack",
+    "--revision",
+    "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+    "--evidence-dir",
+    "/workspace/scratch/160c1cd219fc/minix-portable-replay/evidence",
+    "--output",
+    "/workspace/scratch/160c1cd219fc/minix-portable-replay/independent-audit.json"
+  ],
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 19586256,
+    "sha256": "40f6661cd938e6056bac040f87066e54a8181080b1896c14aa454a670cd8fa0c"
+  },
+  "parts": 5,
+  "retainedFiles": 375,
+  "retainedBytes": 39587380,
+  "allBytesAndModesVerified": true,
+  "pilot": {
+    "nativeCells": 4,
+    "checkedExecutions": 4,
+    "independentControls": 29
+  },
+  "actualExecutionObservations": 33,
+  "compilerStagedFiles": 770,
+  "independentAudit": {
+    "bytes": 122757,
+    "sha256": "5a7bfc0f1a6d32ad0029cae46b426ace0a4df9b9db0a9abe073949a1de72c911"
+  },
+  "limits": [
+    "Retained-byte/source replay; no new compiler, CPU or browser execution.",
+    "Local retained archive and original compiler/Actions artifacts retain distinct identities."
+  ]
+}
