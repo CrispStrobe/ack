@@ -66,9 +66,16 @@
       "provider/crc16.c"
     ]
   },
+  "mainSources": {
+    "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa": "#\n{ SPDX-License-Identifier: MIT }\nprogram checksum(output);\n#include \"crc16-type.p.inc\"\nvar hi, lo, status, i: integer;\n    passed: boolean;\n    words: array[1..7] of integer;\n    bytes: clcrcdata;\n\n#ifdef CRISP_PASCAL_ONLY\n#include \"crc16.p.inc\"\n#else\n{ Use the ACK foreign routine declarations. }\n#include \"crc16-external.p.inc\"\n#endif\n\nprocedure expect(wantHi, wantLo, wantStatus: integer);\nbegin\n  if (hi <> wantHi) or (lo <> wantLo) or (status <> wantStatus) then\n    passed := false\nend;\n\nbegin\n  passed := true; hi := 255; lo := 255;\n  clcrcblock(hi, lo, bytes, 0, status); expect(255, 255, 0);\n  for i := 1 to 4 do bytes[i] := chr(48 + i);\n  clcrcblock(hi, lo, bytes, 4, status); expect(83, 73, 0);\n  for i := 53 to 57 do clcrcstep(hi, lo, i, status);\n  expect(41, 177, 0);\n  clcrcstep(hi, lo, 256, status); expect(41, 177, 1);\n  clcrcblock(hi, lo, bytes, 17, status); expect(41, 177, 1);\n  clcrcblock(hi, lo, bytes, -1, status); expect(41, 177, 1);\n  hi := -1;\n  clcrcstep(hi, lo, 0, status); expect(-1, 177, 1);\n  hi := 255; lo := 255;\n  clcrcstep(hi, lo, 0, status);\n  clcrcstep(hi, lo, 128, status);\n  clcrcstep(hi, lo, 255, status); expect(201, 244, 0);\n  hi := 255; lo := 255;\n  bytes[1] := chr(0); bytes[2] := chr(128); bytes[3] := chr(255);\n  clcrcblock(hi, lo, bytes, 3, status); expect(201, 244, 0);\n  hi := 255; lo := 255;\n  for i := 1 to 16 do bytes[i] := chr(i-1);\n  clcrcblock(hi, lo, bytes, 16, status); expect(59, 55, 0);\n  hi := 255; lo := 255;\n  for i := 0 to 255 do clcrcstep(hi, lo, i, status);\n  expect(63, 189, 0);\n  for i := 1 to 7 do words[i] := 12345;\n  words[2] := 255; words[4] := 255;\n  clcrcblock(words[2], words[4], bytes, 16, words[6]);\n  if (words[2] <> 59) or (words[4] <> 55) or (words[6] <> 0) or\n     (words[1] <> 12345) or (words[3] <> 12345) or\n     (words[5] <> 12345) or (words[7] <> 12345) then passed := false;\n  if passed then writeln('CRC16 OK') else writeln('CRC16 FAILED')\nend.\n",
+    "cbff7deed7488ddd16876cf2dc3d38227083399e0cf02ced07f598ce3d2ea65c": "#\n{ SPDX-License-Identifier: MIT }\nprogram checksum(output);\n#include \"crc16-type.p.inc\"\nvar hi, lo, status, i: integer;\n    passed: boolean;\n    words: array[1..7] of integer;\n    bytes: clcrcdata;\n\n#ifdef CRISP_PASCAL_ONLY\n#include \"crc16.p.inc\"\n#else\n{ Use the ACK foreign routine declarations. }\n#include \"crc16-external.p.inc\"\n#endif\n\nprocedure expect(wantHi, wantLo, wantStatus: integer);\nbegin\n  if (hi <> wantHi) or (lo <> wantLo) or (status <> wantStatus) then\n    passed := false\nend;\n\nbegin\n  passed := true; hi := 255; lo := 255;\n  clcrcblock(hi, lo, bytes, 0, status); expect(255, 255, 0);\n  for i := 1 to 4 do bytes[i] := chr(48 + i);\n  clcrcblock(hi, lo, bytes, 4, status); expect(83, 73, 0);\n  for i := 53 to 57 do clcrcstep(hi, lo, i, status);\n  expect(41, 176, 0);\n  clcrcstep(hi, lo, 256, status); expect(41, 177, 1);\n  clcrcblock(hi, lo, bytes, 17, status); expect(41, 177, 1);\n  clcrcblock(hi, lo, bytes, -1, status); expect(41, 177, 1);\n  hi := -1;\n  clcrcstep(hi, lo, 0, status); expect(-1, 177, 1);\n  hi := 255; lo := 255;\n  clcrcstep(hi, lo, 0, status);\n  clcrcstep(hi, lo, 128, status);\n  clcrcstep(hi, lo, 255, status); expect(201, 244, 0);\n  hi := 255; lo := 255;\n  bytes[1] := chr(0); bytes[2] := chr(128); bytes[3] := chr(255);\n  clcrcblock(hi, lo, bytes, 3, status); expect(201, 244, 0);\n  hi := 255; lo := 255;\n  for i := 1 to 16 do bytes[i] := chr(i-1);\n  clcrcblock(hi, lo, bytes, 16, status); expect(59, 55, 0);\n  hi := 255; lo := 255;\n  for i := 0 to 255 do clcrcstep(hi, lo, i, status);\n  expect(63, 189, 0);\n  for i := 1 to 7 do words[i] := 12345;\n  words[2] := 255; words[4] := 255;\n  clcrcblock(words[2], words[4], bytes, 16, words[6]);\n  if (words[2] <> 59) or (words[4] <> 55) or (words[6] <> 0) or\n     (words[1] <> 12345) or (words[3] <> 12345) or\n     (words[5] <> 12345) or (words[7] <> 12345) then passed := false;\n  if passed then writeln('CRC16 OK') else writeln('CRC16 FAILED')\nend.\n",
+    "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d": "#\nprogram checksum(output);\n#include \"crc16-type.p.inc\"\nvar hi, lo, i, status: integer;\n    inputBytes: packed array[1..9] of char;\n    bytes: clcrcdata;\n#ifdef CRISP_PASCAL_ONLY\n#include \"crc16.p.inc\"\n#else\n{ The C89 adapter exports these two Pascal procedures. }\n#include \"crc16-external.p.inc\"\n#endif\nbegin\n  inputBytes := '123456789';\n  hi := 255; lo := 255; status := 0;\n  for i := 1 to 8 do bytes[i] := inputBytes[i];\n  clcrcblock(hi, lo, bytes, 8, status);\n  if status = 0 then clcrcstep(hi, lo, ord(inputBytes[9]), status);\n  if status = 0 then writeln(hi * 256 + lo:1)\n  else writeln('CRC16 ERROR')\nend.\n",
+    "cd5541fea06670d1aa78cf9f459004dc8621de5903369806b802ceb0936f35a6": "#\nprogram checksum(output);\n#include \"crc16-type.p.inc\"\nvar hi, lo, i, status: integer;\n    inputBytes: packed array[1..9] of char;\n    bytes: clcrcdata;\n#ifdef CRISP_PASCAL_ONLY\n#include \"crc16.p.inc\"\n#else\n{ The C89 adapter exports these two Pascal procedures. }\n#include \"crc16-external.p.inc\"\n#endif\nbegin\n  inputBytes := '123456788';\n  hi := 255; lo := 255; status := 0;\n  for i := 1 to 8 do bytes[i] := inputBytes[i];\n  clcrcblock(hi, lo, bytes, 8, status);\n  if status = 0 then clcrcstep(hi, lo, ord(inputBytes[9]), status);\n  if status = 0 then writeln(hi * 256 + lo:1)\n  else writeln('CRC16 ERROR')\nend.\n"
+  },
   "runs": [
     {
       "name": "standalone",
+      "mixed": false,
       "inputFiles": [
         "main.p",
         "crc16-type.p.inc",
@@ -107,6 +114,7 @@
     },
     {
       "name": "c89",
+      "mixed": true,
       "inputFiles": [
         "main.p",
         "crc16-type.p.inc",
@@ -154,6 +162,7 @@
     },
     {
       "name": "edited-c89",
+      "mixed": true,
       "inputFiles": [
         "main.p",
         "crc16-type.p.inc",
@@ -194,6 +203,180 @@
       "nativeExitCode": 0,
       "workerExitCode": 0,
       "stdout": "CRC16 FAILED\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "editor-standalone",
+      "mixed": false,
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16.p.inc"
+      ],
+      "sourceSha256": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-DCRISP_PASCAL_ONLY",
+        "main.p",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3631,
+      "imageSha256": "b8ba296f6a62a809d11ee00dc9026f4dab5f64116e8a2f51a5ede6edcfd65c04",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "10673\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "editor-c89",
+      "mixed": true,
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16-external.p.inc",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "provider/include/crisp/crc16.h",
+        "provider/include/crisp/types.h"
+      ],
+      "sourceSha256": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-.p",
+        "-Iprovider/include",
+        "main.p",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "crc_adapter.m",
+        "crc16.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3531,
+      "imageSha256": "fb3b9bae1d9d94b32cab286ab720a6b2b7dd9948eb5e2b6875b4129ed6f6f18b",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "10673\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "edited-input-standalone",
+      "mixed": false,
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16.p.inc"
+      ],
+      "sourceSha256": "cd5541fea06670d1aa78cf9f459004dc8621de5903369806b802ceb0936f35a6",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-DCRISP_PASCAL_ONLY",
+        "main.p",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3631,
+      "imageSha256": "5c1fbf335e923628b0f30cac0f2b3aca0328d01ab1a343a24c569119d2a45f7d",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "14736\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "edited-input-c89",
+      "mixed": true,
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16-external.p.inc",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "provider/include/crisp/crc16.h",
+        "provider/include/crisp/types.h"
+      ],
+      "sourceSha256": "cd5541fea06670d1aa78cf9f459004dc8621de5903369806b802ceb0936f35a6",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-.p",
+        "-Iprovider/include",
+        "main.p",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "crc_adapter.m",
+        "crc16.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3531,
+      "imageSha256": "5a1dd5c2b40235bef095584971287de4779a2e91d8f5220fc41930fc2e355d12",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "14736\n",
       "runner": {
         "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
         "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"

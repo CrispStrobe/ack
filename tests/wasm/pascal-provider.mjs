@@ -42,7 +42,7 @@ const report = {
     workerRuntimeSha256: sha(await readFile(new URL('runtime.mjs', baseURL))),
     nativeDriverSha256: sha(await readFile(native)), nativeInterpreterSha256: sha(await readFile(emInt)),
     crispLibRevision: revision, files: Object.fromEntries(Object.entries(files).map(([name, data]) =>
-        [name, {path: paths[name], sha256: sha(data)}])), options: base, provider, runs: [], refusals: []
+        [name, {path: paths[name], sha256: sha(data)}])), options: base, provider, mainSources: {}, runs: [], refusals: []
 };
 const compiler = createCompiler({baseURL, timeoutMs: 90000});
 const runner = createEmRunner({baseURL, timeoutMs: 30000});
@@ -55,10 +55,21 @@ async function refusal(name, request, code, message) {
     });
 }
 try {
-    for (const [name, mixed, edit] of [['standalone', false, false], ['c89', true, false], ['edited-c89', true, true]]) {
+    const editor = await readFile(new URL('./pascal/crc-editor.p', import.meta.url), 'utf8');
+    const editedInput = editor.replace('123456789', '123456788');
+    for (const [name, mixed, source, expected] of [
+        ['standalone', false, files['main.p'], 'CRC16 OK\n'],
+        ['c89', true, files['main.p'], 'CRC16 OK\n'],
+        ['edited-c89', true, files['main.p'].replace('expect(41, 177, 0)', 'expect(41, 176, 0)'), 'CRC16 FAILED\n'],
+        ['editor-standalone', false, editor, '10673\n'],
+        ['editor-c89', true, editor, '10673\n'],
+        ['edited-input-standalone', false, editedInput, '14736\n'],
+        ['edited-input-c89', true, editedInput, '14736\n']
+    ]) {
         const selected = Object.fromEntries(Object.entries(files).filter(([path]) => mixed
             ? path !== 'crc16.p.inc' : ['main.p', 'crc16-type.p.inc', 'crc16.p.inc'].includes(path)));
-        if (edit) selected['main.p'] = selected['main.p'].replace('expect(41, 177, 0)', 'expect(41, 176, 0)');
+        selected['main.p'] = source;
+        report.mainSources[sha(source)] = source;
         const extra = mixed ? {pascalProvider: provider} : {defines: {CRISP_PASCAL_ONLY: null}};
         const result = await compiler.compile({...base, files: selected, ...extra});
         assert.deepEqual(result.pascalProvider, extra.pascalProvider);
@@ -82,13 +93,12 @@ try {
             assert.deepEqual(image, Buffer.from(result.artifact), 'Native/worker image mismatch: ' + name);
             const nativeOutput = execFileSync(emInt, ['program.out'], {cwd, timeout: 30000});
             const run = await runner.run({artifact: result.artifact});
-            const expected = edit ? 'CRC16 FAILED\n' : 'CRC16 OK\n';
             assert.equal(nativeOutput.toString(), expected);
             assert.deepEqual(Buffer.from(run.stdout), nativeOutput);
             assert.equal(run.model, 'em44');
             assert.equal(run.exitCode, 0);
             assert.equal(run.stderr.byteLength, 0);
-            report.runs.push({name, inputFiles: Object.keys(selected), sourceSha256: sha(selected['main.p']),
+            report.runs.push({name, mixed, inputFiles: Object.keys(selected), sourceSha256: sha(selected['main.p']),
                 nativeArgs: args, linkArgs: link.args, bytes: image.length, imageSha256: sha(image),
                 nativeExitCode: 0, workerExitCode: run.exitCode, stdout: expected, runner: run.runner});
         } finally {
@@ -112,7 +122,7 @@ try {
         'COMPILE_FAILED', /global pro 'cl_crc16_byte' redeclared/);
     await mkdir(dirname(resolve(receiptPath)), {recursive: true});
     await writeFile(receiptPath, JSON.stringify(report, null, 2) + '\n');
-    console.log('EM44 Pascal CRC: three native/worker image and execution comparisons, nine refusals passed');
+    console.log('EM44 Pascal CRC: seven native/worker image and execution comparisons, nine refusals passed');
 } finally {
     runner.dispose();
     compiler.dispose();

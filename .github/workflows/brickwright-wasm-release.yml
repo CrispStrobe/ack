@@ -12,6 +12,7 @@ on:
       - 'tests/wasm/pascal-em44.mjs'
       - 'tests/wasm/pascal-provider.mjs'
       - 'tests/wasm/pascal/classical-console.p'
+      - 'tests/wasm/pascal/crc-editor.p'
       - 'tests/wasm/external-em*.mjs'
       - 'tests/wasm/runtime-archive-order.py'
       - 'build/archive.py'

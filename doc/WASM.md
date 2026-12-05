@@ -153,6 +153,9 @@ The standalone request uses only the Pascal main and its two includes.
 Each request uses an independent native compile as its byte oracle. Both full
 interpreters must report the success line and exit zero. An edit changes one
 expected octet and must make the same program print its failure line.
+A second editable driver changes its input from `123456789` to `123456788`
+and prints the computed checksum. Both providers must print `10673` (0x29B1)
+and then `14736` (0x3990) from the actual inputs.
 
 ```sh
 node tests/wasm/pascal-provider.mjs "$ACK_WASM_DIR" "$ACKDIR" "$CRISPLIB_CHECKOUT" pascal-provider.json

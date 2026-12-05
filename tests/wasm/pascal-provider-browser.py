@@ -36,11 +36,9 @@ for record in reference["runs"]:
                                         reference["crispLibRevision"] + ":" + item["path"]])
         assert hashlib.sha256(data).hexdigest() == item["sha256"]
         files[name] = data.decode()
-    if record["name"] == "edited-c89":
-        files["main.p"] = files["main.p"].replace("expect(41, 177, 0)", "expect(41, 176, 0)")
+    files["main.p"] = reference["mainSources"][record["sourceSha256"]]
     assert hashlib.sha256(files["main.p"].encode()).hexdigest() == record["sourceSha256"]
-    options = ({"defines": {"CRISP_PASCAL_ONLY": None}} if record["name"] == "standalone"
-               else {"pascalProvider": reference["provider"]})
+    options = {"pascalProvider": reference["provider"]} if record["mixed"] else {"defines": {"CRISP_PASCAL_ONLY": None}}
     inputs.append({**reference["options"], **options, "files": files})
 
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(PackageHandler, directory=args.package)) as server:

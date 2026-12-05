@@ -31,6 +31,46 @@
       "stdout": "CRC16 FAILED\n",
       "stderr": "",
       "name": "edited-c89"
+    },
+    {
+      "imageSha256": "b8ba296f6a62a809d11ee00dc9026f4dab5f64116e8a2f51a5ede6edcfd65c04",
+      "bytes": 3631,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "10673\n",
+      "stderr": "",
+      "name": "editor-standalone"
+    },
+    {
+      "imageSha256": "fb3b9bae1d9d94b32cab286ab720a6b2b7dd9948eb5e2b6875b4129ed6f6f18b",
+      "bytes": 3531,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "10673\n",
+      "stderr": "",
+      "name": "editor-c89"
+    },
+    {
+      "imageSha256": "5c1fbf335e923628b0f30cac0f2b3aca0328d01ab1a343a24c569119d2a45f7d",
+      "bytes": 3631,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "14736\n",
+      "stderr": "",
+      "name": "edited-input-standalone"
+    },
+    {
+      "imageSha256": "5a1dd5c2b40235bef095584971287de4779a2e91d8f5220fc41930fc2e355d12",
+      "bytes": 3531,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "14736\n",
+      "stderr": "",
+      "name": "edited-input-c89"
     }
   ]
 }
