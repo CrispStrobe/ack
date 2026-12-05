@@ -5,6 +5,7 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {qualifyPackagedStdout} from './standalone-em-runner.mjs';
 
 const [path, revision, emulator] = process.argv.slice(2);
 assert.ok(path && /^[a-f0-9]{40}$/.test(revision) && emulator,
@@ -72,6 +73,8 @@ int main(void) {
 }`;
 const scratch = await mkdtemp(join(tmpdir(), 'ack-wasm-i51-'));
 try {
+    const stdout = await qualifyPackagedStdout(compiler, baseURL);
+    console.log('Offline EM44 live stdout passed', JSON.stringify(stdout));
     for (const [language, [entry, source]] of Object.entries(examples)) {
         const {target, artifact} = await compiler.compile({language, target: 'cpm', files: {[entry]: source},
             entrypoints: [entry], output: 'program.com', optimize: 1});
