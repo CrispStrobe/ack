@@ -420,6 +420,15 @@ await control('line-stops', async () => {
     assert.deepEqual(await stop({breakpoints: [calleeBreakpoint, 1]}), caller);
     assert.equal(await stop({breakpoints: [{file: 'unit.c', line: 1}]}), null);
     assert.equal(await stop({breakpoints: [{file: calleeFile, line: 2}]}), null);
+
+    const unmarked = await compile({'unknown.e': ' mes 2,4,4\n exp $main\n pro $main,0\n lin 7\n loc 0\n ret 4\n end 0\n'});
+    const unknown = await runner.run({artifact: unmarked.artifact, lineStop: {breakpoints: [7]}});
+    assert.equal(unknown.exitCode, null);
+    assert.deepEqual([unknown.lineStop.file, unknown.lineStop.line], ['<unknown>', 7]);
+    const placeholder = await runner.run({artifact: unmarked.artifact,
+        lineStop: {breakpoints: [{file: '<unknown>', line: 7}]}});
+    assert.equal(placeholder.lineStop, null);
+    assert.equal(placeholder.exitCode, 0);
     for (const lineStop of [{step: 'over'}, {step: 'into', frame: 1}, {}, {breakpoints: [0]}, {after: -1, step: 'into'},
         {step: 'sideways'}, {unknown: 1, step: 'into'}, {breakpoints: [{file: '', line: 1}]},
         {breakpoints: [{file: 'a'.repeat(241), line: 1}]}, {breakpoints: [{file: 'a\nb', line: 1}]},
