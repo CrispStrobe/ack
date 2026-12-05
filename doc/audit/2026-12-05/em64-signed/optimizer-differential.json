@@ -1,0 +1,1190 @@
+{
+  "baseCommit": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "candidateCommit": "ec9616a3ab6bebf5f37668935c092dd833bf60db",
+  "fixture": "tests/wide-integers/em64_signed_peepholes.py",
+  "fixtureBlob": "ca9d415df2efa416d85a18d9f881ef3d0a49ca3d",
+  "patternBlob": "45a45fb09790dfb62c2290e89841fd79a7fc8843",
+  "method": "Use each revision's em_encode, em_ass and selected optimizer with the same candidate interpreter on each host. Assemble with -sx -+t and run em_int -n1000000. Plain skips the optimizer. Check exit status, empty stdout and diagnostic. Both optimizers failed 23/23 before and passed 23/23 after on each host. Before the fix, 17 cases exited zero and six reported the wrong first trap.",
+  "summary": {
+    "i386/base/plain": [
+      23,
+      23
+    ],
+    "i386/base/em_opt": [
+      23,
+      0
+    ],
+    "i386/base/em_opt2": [
+      23,
+      0
+    ],
+    "i386/cand/plain": [
+      23,
+      23
+    ],
+    "i386/cand/em_opt": [
+      23,
+      23
+    ],
+    "i386/cand/em_opt2": [
+      23,
+      23
+    ],
+    "x64/base/plain": [
+      23,
+      23
+    ],
+    "x64/base/em_opt": [
+      23,
+      0
+    ],
+    "x64/base/em_opt2": [
+      23,
+      0
+    ],
+    "x64/cand/plain": [
+      23,
+      23
+    ],
+    "x64/cand/em_opt": [
+      23,
+      23
+    ],
+    "x64/cand/em_opt2": [
+      23,
+      23
+    ]
+  },
+  "nativeToolSha256": {
+    "i386/base/em_encode": "eaf014a70015e8f70a147997a6c257ffc668394f52214171a8c13a9d896ef611",
+    "i386/base/em_ass": "f229903fd145fa315befc0db5dbc752482205c6999e835d711e56f4e22324de3",
+    "i386/base/em_opt": "3fb7483bb726d7adfa9cdb0293e1272ebae25c6a96c2a04f50082dca729cb9a5",
+    "i386/base/em_opt2": "0007a7fb40cc89fad44e8a409ed9e0f966a983929b28adbb9ad020836bc0a0a9",
+    "i386/cand/em_encode": "9065998c85032bf647fe7070904c630526b2dd1458b3842f262bd26151d1995d",
+    "i386/cand/em_ass": "5895e9ad88989568c999be40f25cd038f14c7ea7163324046bf44aaaf791361a",
+    "i386/cand/em_opt": "a118568bc60210fd88c7d6ab4b9e56d04b11bbd3751d115555248471087ede65",
+    "i386/cand/em_opt2": "c638a56230424d29d83ddbfe9086ca2e61dea4ba242314ee53058abef054a197",
+    "i386/cand/em_int": "345f204ee15677226be4bcdd983d9d8d63832e320915ff88d7d00d29471ce0ab",
+    "x64/base/em_encode": "47a22e1c91c6d2fae4b10ad73a34f7c18ed5424beddd72b80106553bbb8e77a0",
+    "x64/base/em_ass": "b7bcc4b13a994cdc9cb56c5651220bff860a97e671bc2f564cbeda9da6ce67e7",
+    "x64/base/em_opt": "f4c18e98931fc8ce67e13d9bc4de733579de3e942ac20a2b3ecfe0f2a7ae4b6d",
+    "x64/base/em_opt2": "409bc8e7601b550572c39f696886024623d4c3d07d1bfb6e253730592ad41c70",
+    "x64/cand/em_encode": "377cc59ac3d498675eaa8dc45dd771d991cc64b85a2169873c576eb1a06f92fd",
+    "x64/cand/em_ass": "7b1462d38a655cf10e7c238bd06a924a875b57224065ee65f9a7c8f1c56be4c2",
+    "x64/cand/em_opt": "70426cca34d7392300dead192d2eb0c9c06d833e0442179d9f632a7e67df2742",
+    "x64/cand/em_opt2": "89093659d70c835c27fa7d774be5f3ed92758afb0dabe8add2ff9968e3ebb523",
+    "x64/cand/em_int": "cf362228e830f2de2d29fdc40ab3a30a069603229584587d1768c04d158cb62b"
+  },
+  "images": {
+    "base/em22/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a67a42bce647a604674c1369f37c510cd1a0d47b091030dd513c2d905cf0ba0b",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "base/em22/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "c3e7b6fb36414566688a5d1d58d5c25db2e2d917ada6df9ed28248fba9dc91b0",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "base/em22/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "c3e7b6fb36414566688a5d1d58d5c25db2e2d917ada6df9ed28248fba9dc91b0",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "cand/em22/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a67a42bce647a604674c1369f37c510cd1a0d47b091030dd513c2d905cf0ba0b",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "cand/em22/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a67a42bce647a604674c1369f37c510cd1a0d47b091030dd513c2d905cf0ba0b",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "cand/em22/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a67a42bce647a604674c1369f37c510cd1a0d47b091030dd513c2d905cf0ba0b",
+      "sourceSha256": "aabec132f5c4dc6229f4a71f58d8d33b86e02589d71fb02fe80fbdb99748a97d"
+    },
+    "base/em22/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "84c59db934e37a22201fff45fa9bdbf9a5ef43d5d6ffbb5f9d9339a6dce8394f",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "base/em22/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "6db1bfebca4e25e6c0430784fe7990e409e54f24d4633b46b1d5f616a67a6184",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "base/em22/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "6db1bfebca4e25e6c0430784fe7990e409e54f24d4633b46b1d5f616a67a6184",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "cand/em22/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "84c59db934e37a22201fff45fa9bdbf9a5ef43d5d6ffbb5f9d9339a6dce8394f",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "cand/em22/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "84c59db934e37a22201fff45fa9bdbf9a5ef43d5d6ffbb5f9d9339a6dce8394f",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "cand/em22/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "84c59db934e37a22201fff45fa9bdbf9a5ef43d5d6ffbb5f9d9339a6dce8394f",
+      "sourceSha256": "14e1eef11d3c04faac19a23d64224891d3a2548393b06f2d524ee5b8db05ebd4"
+    },
+    "base/em22/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b59fd239dd0cbeb4b1f85be07a6e200297e8c34b1228c89cd76699afaf2d012f",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "base/em22/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "a28c3008b36cf24823fddfc8d6a2514f0527c2041210e6036e53c35b61c3c8dd",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "base/em22/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "a28c3008b36cf24823fddfc8d6a2514f0527c2041210e6036e53c35b61c3c8dd",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "cand/em22/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b59fd239dd0cbeb4b1f85be07a6e200297e8c34b1228c89cd76699afaf2d012f",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "cand/em22/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b59fd239dd0cbeb4b1f85be07a6e200297e8c34b1228c89cd76699afaf2d012f",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "cand/em22/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b59fd239dd0cbeb4b1f85be07a6e200297e8c34b1228c89cd76699afaf2d012f",
+      "sourceSha256": "cc9819e2328e8f99c3b92e68a6d4e79623bff0661a5ff503e2bf83d20786ea0c"
+    },
+    "base/em22/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "4a98fe87845acf9731e8ed7f25cd81bf73642bea1560171ae58e15f4935801c3",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "base/em22/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "e8b8c9066f71f285c79bd0f44b4115977c66e47dca16040db637637968272d4d",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "base/em22/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "e8b8c9066f71f285c79bd0f44b4115977c66e47dca16040db637637968272d4d",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "cand/em22/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "4a98fe87845acf9731e8ed7f25cd81bf73642bea1560171ae58e15f4935801c3",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "cand/em22/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "4a98fe87845acf9731e8ed7f25cd81bf73642bea1560171ae58e15f4935801c3",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "cand/em22/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "4a98fe87845acf9731e8ed7f25cd81bf73642bea1560171ae58e15f4935801c3",
+      "sourceSha256": "240e9ab56ef1d08a60fe97a3c9737b5fcae09aecb316e053617b276a8253bc76"
+    },
+    "base/em22/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "0f4f54dfb4ded2fb9f5273485ef72c4040bf073df75d0056f893cb67ada01894",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "base/em22/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "63963450924fab56f810fa1e38ee042dc42c4a4489bf11bf9f384bc318ba9227",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "base/em22/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "63963450924fab56f810fa1e38ee042dc42c4a4489bf11bf9f384bc318ba9227",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "cand/em22/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "0f4f54dfb4ded2fb9f5273485ef72c4040bf073df75d0056f893cb67ada01894",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "cand/em22/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "0f4f54dfb4ded2fb9f5273485ef72c4040bf073df75d0056f893cb67ada01894",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "cand/em22/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "0f4f54dfb4ded2fb9f5273485ef72c4040bf073df75d0056f893cb67ada01894",
+      "sourceSha256": "9be99e8d607dee33098a7908f797e49c30ce4840f3c042a870926f907418a940"
+    },
+    "base/em24/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d8d870659d80f633c7c17dabb3cabe2651fd74b09f8894db7d2428a7c9b1c671",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "base/em24/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "4710c2d915ea6a5c22131c11ffc024222cc2cd6c9f8a9cec598aacdf76c330f4",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "base/em24/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "4710c2d915ea6a5c22131c11ffc024222cc2cd6c9f8a9cec598aacdf76c330f4",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "cand/em24/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d8d870659d80f633c7c17dabb3cabe2651fd74b09f8894db7d2428a7c9b1c671",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "cand/em24/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d8d870659d80f633c7c17dabb3cabe2651fd74b09f8894db7d2428a7c9b1c671",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "cand/em24/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d8d870659d80f633c7c17dabb3cabe2651fd74b09f8894db7d2428a7c9b1c671",
+      "sourceSha256": "c8d946e6bca28846ab42857e3975ede9cb8bda121de287d7c36fcd84dfe1aa18"
+    },
+    "base/em24/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "4f5a7f9291a5c813e2746bb1a9402e6a1b198e7d1773c1655cf01260c0f44fbe",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "base/em24/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "21eefa42d05cc8dd6469a61d19e636d69b60bb9bd71e9e869bf77ad01528a0df",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "base/em24/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "21eefa42d05cc8dd6469a61d19e636d69b60bb9bd71e9e869bf77ad01528a0df",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "cand/em24/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "4f5a7f9291a5c813e2746bb1a9402e6a1b198e7d1773c1655cf01260c0f44fbe",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "cand/em24/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "4f5a7f9291a5c813e2746bb1a9402e6a1b198e7d1773c1655cf01260c0f44fbe",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "cand/em24/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "4f5a7f9291a5c813e2746bb1a9402e6a1b198e7d1773c1655cf01260c0f44fbe",
+      "sourceSha256": "5ab8af9da8c5ebf24e427f522d49eed024e3a575f54b4faacd0527838400ec38"
+    },
+    "base/em24/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "34bd66d4b019e1a8423385cb82f5a6e7220a8bb37d88ce0df7da878ad84a9a76",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "base/em24/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "6ca77aced996a0d8924825181f45232e534abf37c447d7fd9e7ae29d12398384",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "base/em24/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "6ca77aced996a0d8924825181f45232e534abf37c447d7fd9e7ae29d12398384",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "cand/em24/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "34bd66d4b019e1a8423385cb82f5a6e7220a8bb37d88ce0df7da878ad84a9a76",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "cand/em24/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "34bd66d4b019e1a8423385cb82f5a6e7220a8bb37d88ce0df7da878ad84a9a76",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "cand/em24/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "34bd66d4b019e1a8423385cb82f5a6e7220a8bb37d88ce0df7da878ad84a9a76",
+      "sourceSha256": "3a8f1ba87adbcc1beb1dfaa33fd666e862f2833390c015d4b3032bf9a1a8aae5"
+    },
+    "base/em24/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "612911bb3335a26de4a085d8cc94adefea8cde18f0c4cfc6fff39adde3e69156",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "base/em24/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "fc64fa1cd4eed3f717cd2133ed96172f3317e6ef0e1ccb9a47d3c902b65fe252",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "base/em24/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "fc64fa1cd4eed3f717cd2133ed96172f3317e6ef0e1ccb9a47d3c902b65fe252",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "cand/em24/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "612911bb3335a26de4a085d8cc94adefea8cde18f0c4cfc6fff39adde3e69156",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "cand/em24/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "612911bb3335a26de4a085d8cc94adefea8cde18f0c4cfc6fff39adde3e69156",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "cand/em24/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "612911bb3335a26de4a085d8cc94adefea8cde18f0c4cfc6fff39adde3e69156",
+      "sourceSha256": "8cd4a56a558549ef36590e1bb5096a7965ab74d6f98c3ff1047de1f0c27e989d"
+    },
+    "base/em24/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "420dbee1ea34256a0bba6093555dc540dadb6abbbdc0443c49518d8ccc1af661",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "base/em24/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "154468dbc973440ffd679b1d5212e0b40e4f16fd58e376fea910bd747c3b943a",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "base/em24/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "154468dbc973440ffd679b1d5212e0b40e4f16fd58e376fea910bd747c3b943a",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "cand/em24/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "420dbee1ea34256a0bba6093555dc540dadb6abbbdc0443c49518d8ccc1af661",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "cand/em24/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "420dbee1ea34256a0bba6093555dc540dadb6abbbdc0443c49518d8ccc1af661",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "cand/em24/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "420dbee1ea34256a0bba6093555dc540dadb6abbbdc0443c49518d8ccc1af661",
+      "sourceSha256": "6afecb9e8c35ef06ccac913f78f12fc91e418c0995d5f7b0615c386b1a5a7d28"
+    },
+    "base/em44/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "94b510115799759f3bbf22bc430f3a7a561dad0299489aacef3614c2472629b5",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "base/em44/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "f09a5e8d530342df6bd03125efc18bed12200412184f929733ff53cc4c39ef0a",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "base/em44/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "f09a5e8d530342df6bd03125efc18bed12200412184f929733ff53cc4c39ef0a",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "cand/em44/neg-then-ngi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "94b510115799759f3bbf22bc430f3a7a561dad0299489aacef3614c2472629b5",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "cand/em44/neg-then-ngi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b35369da0fb719d771a2dc01ee9cbd5b819e420000a45440bb09507dafcf5441",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "cand/em44/neg-then-ngi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b35369da0fb719d771a2dc01ee9cbd5b819e420000a45440bb09507dafcf5441",
+      "sourceSha256": "a199ff42c3c9054cc09a2faa5f372b2017f8aa2ab69ab2dfaf4a94dc5ef93da6"
+    },
+    "base/em44/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a7bef40ea4800e58d057e24e726180f128e6108a4e6e3c4b34e683a5b346b67f",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "base/em44/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "b45e1178be720d4e080f9b43e66961184ad84651d05d8b44b662bb48c55b5a99",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "base/em44/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "b45e1178be720d4e080f9b43e66961184ad84651d05d8b44b662bb48c55b5a99",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "cand/em44/neg-then-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a7bef40ea4800e58d057e24e726180f128e6108a4e6e3c4b34e683a5b346b67f",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "cand/em44/neg-then-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "dd8c3580fed65276edf838c2b0f3f1c15f88bc3d3ab426fb5a6af45e899a5de3",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "cand/em44/neg-then-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "dd8c3580fed65276edf838c2b0f3f1c15f88bc3d3ab426fb5a6af45e899a5de3",
+      "sourceSha256": "86eca417f91dbd43575354aa54207f9161065d408ad6a135d341166f4333fd44"
+    },
+    "base/em44/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b7bee88a4ec5a72f93ea7a87fef09a0489da414d80fdfb18bcec9b3a0babeae4",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "base/em44/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "ea4c8e757936c56c4c3631e7e057c0df4f0425c3429ad3a227d611d507b82d0f",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "base/em44/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "ea4c8e757936c56c4c3631e7e057c0df4f0425c3429ad3a227d611d507b82d0f",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "cand/em44/neg-then-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "b7bee88a4ec5a72f93ea7a87fef09a0489da414d80fdfb18bcec9b3a0babeae4",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "cand/em44/neg-then-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a3024a39d90772cc93aa64919f63866c31c5ad20be7380028ef52f4b2edcd750",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "cand/em44/neg-then-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a3024a39d90772cc93aa64919f63866c31c5ad20be7380028ef52f4b2edcd750",
+      "sourceSha256": "dc80bd1664b91473e03c1999192cce6072c7d813556170c42c4ff6a03892fe2c"
+    },
+    "base/em44/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "31c986bc9b4cbd17c2db901ed08d985ff2d67933712f6b7f06964702914abfa4",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "base/em44/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "5486b34af9a7cf4693005cda5e470b3d376603b8ff4898409c5a6a26c5f1939b",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "base/em44/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "5486b34af9a7cf4693005cda5e470b3d376603b8ff4898409c5a6a26c5f1939b",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "cand/em44/mli-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "31c986bc9b4cbd17c2db901ed08d985ff2d67933712f6b7f06964702914abfa4",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "cand/em44/mli-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "3f6e78b087a14ce49bc00e0f16c34898df5aa207a0dd3a7f492661d11f411e6c",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "cand/em44/mli-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "3f6e78b087a14ce49bc00e0f16c34898df5aa207a0dd3a7f492661d11f411e6c",
+      "sourceSha256": "84a0aee1f3de997af415e6274ac441167bbe82502515c023842edc8b8c6935c7"
+    },
+    "base/em44/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "61d13c14b3abae892529380095ac65fcffee180372165c8688ba4b681e46ad51",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "base/em44/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "e81a63f960c6aa83a6ac6087d9dc1273478e00cf3ce415b37bb408aeb00752d8",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "base/em44/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "e81a63f960c6aa83a6ac6087d9dc1273478e00cf3ce415b37bb408aeb00752d8",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "cand/em44/dvi-then-neg/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "61d13c14b3abae892529380095ac65fcffee180372165c8688ba4b681e46ad51",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "cand/em44/dvi-then-neg/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "c977fd654c5577b631051730917ccbeeb14d05f0ec65dfa49a4cee999752c9a2",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "cand/em44/dvi-then-neg/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal odd or zero argument",
+      "actualStatus": 1,
+      "actualTrap": "Illegal odd or zero argument",
+      "imageSha256": "c977fd654c5577b631051730917ccbeeb14d05f0ec65dfa49a4cee999752c9a2",
+      "sourceSha256": "52d42ca193d70763d9bc1d8655932e6de5a997790d9c9b540706c7736d8370e8"
+    },
+    "base/em44/ldc-adi-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "8d6f7cb73dce26cca70207374b54faeb0344918f23c9039ea1f717e2b3604c46",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "base/em44/ldc-adi-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "base/em44/ldc-adi-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "cand/em44/ldc-adi-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "8d6f7cb73dce26cca70207374b54faeb0344918f23c9039ea1f717e2b3604c46",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "cand/em44/ldc-adi-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "09dafd2183f4d6eb3c6b35437103c16c1093fc48d06d27ea10c2fc2d928da0ec",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "cand/em44/ldc-adi-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "09dafd2183f4d6eb3c6b35437103c16c1093fc48d06d27ea10c2fc2d928da0ec",
+      "sourceSha256": "7e16e278716ad7d4ec91fabba02c4573647d3549077e648787aceccc8b6bf430"
+    },
+    "base/em44/ldc-adi-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "80a7b57c26e01c01bcbc9e1d795a009e3f481ca08643e491a519da914d78a944",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "base/em44/ldc-adi-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "base/em44/ldc-adi-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "cand/em44/ldc-adi-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "80a7b57c26e01c01bcbc9e1d795a009e3f481ca08643e491a519da914d78a944",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "cand/em44/ldc-adi-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "21c62132bcd5d11500d09056c2667279e93f92b52cd62d2bafd387f22405e98f",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "cand/em44/ldc-adi-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "21c62132bcd5d11500d09056c2667279e93f92b52cd62d2bafd387f22405e98f",
+      "sourceSha256": "00a08cab7456acd24b162a41cbc2805fa2da2bd6b49330837a6150339950e478"
+    },
+    "base/em44/ldc-sbi-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "c2a85873200661ec11e0e9f5e78873eeff099e62a42541587495bbb03500aac8",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "base/em44/ldc-sbi-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "base/em44/ldc-sbi-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "cand/em44/ldc-sbi-adi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "c2a85873200661ec11e0e9f5e78873eeff099e62a42541587495bbb03500aac8",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "cand/em44/ldc-sbi-adi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "424acfe81d5ad6959089ef1f231412ad8fcbfdd70940fe50fd6b4300e6c61bda",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "cand/em44/ldc-sbi-adi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "424acfe81d5ad6959089ef1f231412ad8fcbfdd70940fe50fd6b4300e6c61bda",
+      "sourceSha256": "8a3d074996969ab9ef2af96f650b1353ce401c7559615a9f25e8f87e252ebe88"
+    },
+    "base/em44/ldc-sbi-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "4e6cd50a62592587e3a6d603a5c6bd05c03a22e8dfb28ca3bc300076146a6d9c",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "base/em44/ldc-sbi-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "base/em44/ldc-sbi-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "9970a96c28b9ef536c552dbdb816a75fdb6a7e2dbacc48358e9e5df9b379f0db",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "cand/em44/ldc-sbi-sbi/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "4e6cd50a62592587e3a6d603a5c6bd05c03a22e8dfb28ca3bc300076146a6d9c",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "cand/em44/ldc-sbi-sbi/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "4ef4216a5ee384d24b27853f8d4545a86bcc0c61bcc28de99aab19c626c0d8a9",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "cand/em44/ldc-sbi-sbi/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Illegal instruction",
+      "actualStatus": 1,
+      "actualTrap": "Illegal instruction",
+      "imageSha256": "4ef4216a5ee384d24b27853f8d4545a86bcc0c61bcc28de99aab19c626c0d8a9",
+      "sourceSha256": "40f3189542eef2d0bef42e41e45cbd063413cbb3cdf55dba63225becc6e77f97"
+    },
+    "base/em44/local-adi-1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "eefcd1bb83a8f9578a6b541fbe4a1f8b2571fb42201c66f8863a740375c5ee8b",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "base/em44/local-adi-1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "8734fa9510c6aceb24f6f1e9ee05e1e561324b61e5a09b056d00f4a12105ccf2",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "base/em44/local-adi-1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "8734fa9510c6aceb24f6f1e9ee05e1e561324b61e5a09b056d00f4a12105ccf2",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "cand/em44/local-adi-1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "eefcd1bb83a8f9578a6b541fbe4a1f8b2571fb42201c66f8863a740375c5ee8b",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "cand/em44/local-adi-1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "c6111cd17f1d1eafcc66d5982cad8871fd41a4f3e94f248fcdbd7798a5cf120f",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "cand/em44/local-adi-1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "c6111cd17f1d1eafcc66d5982cad8871fd41a4f3e94f248fcdbd7798a5cf120f",
+      "sourceSha256": "cafd750f03ea32b3dd42a5c982bf3079f7c840c20e254215cf7bc1b368a8ace0"
+    },
+    "base/em44/local-adi--1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "69c6e202b3d93588bb5fd0881baf4e794ab66e3ffce71b2e75f70a33f620814c",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "base/em44/local-adi--1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "3104211c844a2a7dae910121a16c02ef0fbe9e423a20f9bb072ac91d54b3f511",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "base/em44/local-adi--1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "3104211c844a2a7dae910121a16c02ef0fbe9e423a20f9bb072ac91d54b3f511",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "cand/em44/local-adi--1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "69c6e202b3d93588bb5fd0881baf4e794ab66e3ffce71b2e75f70a33f620814c",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "cand/em44/local-adi--1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "8740fb955fe1815dec2e899c9f6d468e2879ed64661f93b713fe2a771858d68d",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "cand/em44/local-adi--1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "8740fb955fe1815dec2e899c9f6d468e2879ed64661f93b713fe2a771858d68d",
+      "sourceSha256": "e7dda22068991fd201b83dd5b9fd97cd7aa9832a4a4f3ebdf3802e0e8b275edb"
+    },
+    "base/em44/local-sbi-1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "18ed307d70fc02fe737cf330c9aaab4ebcd60b17aef44d7bbd84814200bcc0de",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "base/em44/local-sbi-1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "36ab081ce56b1bfb5a164ebf6ae1cf0290eaf58c7a99a1088c6b9c3c155bda67",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "base/em44/local-sbi-1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "36ab081ce56b1bfb5a164ebf6ae1cf0290eaf58c7a99a1088c6b9c3c155bda67",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "cand/em44/local-sbi-1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "18ed307d70fc02fe737cf330c9aaab4ebcd60b17aef44d7bbd84814200bcc0de",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "cand/em44/local-sbi-1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d6902f9e9b161acd9ecc0a84469be39e8a7f1073f093254a0d8765b79c5bb635",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "cand/em44/local-sbi-1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "d6902f9e9b161acd9ecc0a84469be39e8a7f1073f093254a0d8765b79c5bb635",
+      "sourceSha256": "6ec5aec7aa4930070ccc0c466fbac8c8f6379bf2fe50262ac7f0719b9cbd0be9"
+    },
+    "base/em44/local-sbi--1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "fbc33eb2411a522deab39addcb5caa713bd17b6ccc88290c234ff7072236b07f",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    },
+    "base/em44/local-sbi--1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "b41f019d0784b13bc6caffb1042097c718f96f0ae004be4ce32fa3886e686f60",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    },
+    "base/em44/local-sbi--1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 0,
+      "actualTrap": null,
+      "imageSha256": "b41f019d0784b13bc6caffb1042097c718f96f0ae004be4ce32fa3886e686f60",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    },
+    "cand/em44/local-sbi--1/plain": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "fbc33eb2411a522deab39addcb5caa713bd17b6ccc88290c234ff7072236b07f",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    },
+    "cand/em44/local-sbi--1/em_opt": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a3d28bde41984f4bc83ac8ec2d69afe3624b1dc8bdd3f0f820193396eb1aacdc",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    },
+    "cand/em44/local-sbi--1/em_opt2": {
+      "expectedStatus": 1,
+      "expectedTrap": "Integer overflow",
+      "actualStatus": 1,
+      "actualTrap": "Integer overflow",
+      "imageSha256": "a3d28bde41984f4bc83ac8ec2d69afe3624b1dc8bdd3f0f820193396eb1aacdc",
+      "sourceSha256": "462261f6ad55b185e7fe0baf6f4f492da43ffe2eedcadbadbcba7f3e549c3bd7"
+    }
+  },
+  "summaryColumns": [
+    "programs",
+    "passed"
+  ],
+  "crossHostImageComparisons": 138,
+  "crossHostOutcomeDifferences": 0
+}
