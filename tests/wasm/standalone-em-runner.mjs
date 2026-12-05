@@ -133,7 +133,25 @@ export async function qualify(baseURL, payload) {
     }
 }
 
-if (typeof process !== 'undefined' && process.versions?.node) {
+async function compileStdoutFixture(compiler) {
+    const {readFile} = await import('node:fs/promises');
+    const source = await readFile(new URL('em44-stdout.c', import.meta.url));
+    const {artifact} = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'stream.c': source}});
+    return {source, artifact};
+}
+
+export async function qualifyPackagedStdout(compiler, baseURL) {
+    const {artifact} = await compileStdoutFixture(compiler);
+    const {createEmRunner} = await import(new URL('em.mjs', baseURL));
+    const runner = createEmRunner();
+    try {
+        return await qualifyStdout(runner, artifact);
+    } finally {
+        runner.dispose();
+    }
+}
+
+async function nodeMain() {
     const {pathToFileURL} = await import('node:url');
     const {readFile, writeFile} = await import('node:fs/promises');
     const {resolve} = await import('node:path');
@@ -164,9 +182,8 @@ if (typeof process !== 'undefined' && process.versions?.node) {
                 record('host-io', 'em44', source, result.artifact, ['marker', 'host.bin'], 0,
                     'argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n',
                     {'host.bin': '4100420a'});
-                const stream = await readFile(new URL('em44-stdout.c', import.meta.url));
-                const program = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'stream.c': stream}});
-                record('stream-io', 'em44', stream, program.artifact, [], 0, 'ready\n', {});
+                const stream = await compileStdoutFixture(compiler);
+                record('stream-io', 'em44', stream.source, stream.artifact, [], 0, 'ready\n', {});
             }
             await writeFile(jsonFile, JSON.stringify(cases));
         } finally { compiler.dispose(); }
@@ -174,4 +191,9 @@ if (typeof process !== 'undefined' && process.versions?.node) {
         const result = await qualify(baseURL, JSON.parse(await readFile(jsonFile, 'utf8')));
         console.log(JSON.stringify({...result, version: process.versions.node}));
     } else throw new Error('expected fixtures or run');
+}
+
+if (typeof process !== 'undefined' && process.versions?.node && process.argv[1]) {
+    const {pathToFileURL} = await import('node:url');
+    if (import.meta.url === pathToFileURL(process.argv[1]).href) await nodeMain();
 }
