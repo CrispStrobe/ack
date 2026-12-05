@@ -561,34 +561,50 @@ static void pool_plan(struct proc* f)
 	if (banned)
 		return;
 	/* The C front end gives no register messages to a procedure that
-	 * calls setjmp. Its word arguments are candidates still if no
-	 * argument's address is taken: each counts its word accesses (the
-	 * check below drops one accessed otherwise). */
+	 * calls setjmp. Its word arguments and locals are candidates still
+	 * if no argument's address is taken: each counts its word accesses
+	 * (the checks below drop one accessed otherwise). Not a volatile
+	 * one: the front end marks each volatile read or store with a nop
+	 * after it, and such a variable keeps its last value through
+	 * longjmp, while the pool returns to what it was at the setjmp. A
+	 * nop that follows no access of a local or argument (a volatile
+	 * object through a pointer, ...) leaves everything in the frame. */
 	if (sj && !nc)
 	{
+		arith vol[16];
+		int nvol = 0, noargs = 0;
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
 			if (p->em_type != EM_MNEM)
 				continue;
-			/* The C front end marks volatile reads with nop. Unlike
-			 * other changed automatics, their values must survive
-			 * longjmp, not revert to the pool saved by __setjmp.
-			 * This inferred candidate list has no per-variable
-			 * qualifiers, so leave arguments in their frame when
-			 * a volatile-access barrier is present. */
-			if (p->em_opcode == op_nop)
-				return;
+			/* #150: with a volatile access (a front-end nop) in the
+			 * procedure, its arguments stay in their frame. Locals
+			 * still go by the access each nop follows. */
+			if (p->em_opcode == op_nop && p->em_argtype == VOLNOP)
+				noargs = 1;
 			if (p->em_argtype == cst_ptyp && p->em_cst >= 0
 			    && (p->em_opcode == op_lal || p->em_opcode == op_ldl
 			        || p->em_opcode == op_sdl))
 				return;
+			if (p->em_type != EM_MNEM || p->em_opcode != op_nop || p->em_argtype != VOLNOP
+			    || p->em_cst == VOL_NOLOCAL)
+				continue;
+			if (p->em_cst == VOL_UNKNOWN || nvol == 16)
+				return;
+			vol[nvol++] = p->em_cst;
 		}
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
-			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp || p->em_cst < 0
+			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp
 			    || (p->em_cst & 1) || !ovl_word(p->em_opcode))
+				continue;
+			if (noargs && p->em_cst >= 0)
+				continue;
+			for (j = 0; j < nvol && (vol[j] < p->em_cst - 3 || vol[j] > p->em_cst + 1); j++)
+				; /* (a volatile long or byte overlapping it too) */
+			if (j < nvol)
 				continue;
 			for (j = 0; j < nc && cand[j].off != p->em_cst; j++)
 				;
@@ -600,6 +616,27 @@ static void pool_plan(struct proc* f)
 				cand[nc++].count = 0;
 			}
 			cand[j].count++;
+		}
+		/* A local's address: used at once by one load or store (a byte
+		 * local), it covers that many bytes; otherwise the object may
+		 * extend up to the arguments, and no word above it is taken. */
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			struct e_instr* q = i + 1 < f->to ? &body[i + 1] : 0;
+			arith o, n;
+			if (p->em_type != EM_MNEM || p->em_opcode != op_lal
+			    || p->em_argtype != cst_ptyp || p->em_cst >= 0)
+				continue;
+			o = p->em_cst;
+			if (q && q->em_type == EM_MNEM && (q->em_opcode == op_loi || q->em_opcode == op_sti)
+			    && q->em_argtype == cst_ptyp)
+				n = q->em_cst;
+			else
+				n = -o;
+			for (j = 0; j < nc; j++)
+				if (cand[j].off < 0 && cand[j].off + 2 > o && cand[j].off < o + n)
+					cand[j].off = -99999;
 		}
 	}
 	/* every frame access must be a 2-byte one at the candidate's offset */
@@ -614,7 +651,14 @@ static void pool_plan(struct proc* f)
 			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
 			case op_lil: case op_sil:
 				sz = 0; break; /* exact 2-byte access (lil, sil: of the pointer) */
-			case op_lal: sz = 2; break;
+			case op_lal:
+				/* used at once by one load or store: that many bytes */
+				sz = 2;
+				if (i + 1 < f->to && body[i + 1].em_type == EM_MNEM
+				    && (body[i + 1].em_opcode == op_loi || body[i + 1].em_opcode == op_sti)
+				    && body[i + 1].em_argtype == cst_ptyp && body[i + 1].em_cst > 0)
+					sz = body[i + 1].em_cst;
+				break;
 			case op_ldl: case op_sdl: sz = 4; break;
 			default: continue;
 		}
@@ -1891,6 +1935,142 @@ static int ra_logic4(int op)
 	return 1;
 }
 
+/* p and q name the same idata variable. */
+static int same_idata(struct e_instr* p, struct e_instr* q)
+{
+	if (p->em_argtype != q->em_argtype || (p->em_off & 0xffff) != (q->em_off & 0xffff))
+		return 0;
+	if (p->em_argtype == nof_ptyp)
+		return p->em_dlb == q->em_dlb;
+	return p->em_argtype == sof_ptyp && !strcmp(p->em_dnam, q->em_dnam);
+}
+
+/*
+ * lde x (a long in idata), an operation with a constant or a negation,
+ * sde x: the operation on x in place, without R4..R7 (anl/orl/xrl
+ * direct,#c, or A through the bytes for a sum). The constant is on the
+ * model already (ldc before the lde) or follows (ldc; op): then a
+ * difference too. A logic operation followed by dup 4 leaves the result
+ * on the model, read back from x. 1 if done (ra_next: the sde).
+ */
+static int ra_inplace4(struct e_instr* p)
+{
+	struct e_instr *q = ra_next, *st, *dup = NULL;
+	unsigned long c = 0;
+	int before = 0, op, i, k, dq = Q47;
+	char name[160];
+
+	if (!q || !is_idata(p) || (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4)))
+		return 0;
+	snprintf(name, sizeof name, "%s", idata_addr(p, 0));
+	if (volatile_label(name))
+		return 0;
+	if (nv >= 2 && vs[nv - 1].k == VC && vs[nv - 2].k == VC)
+	{
+		before = 1;
+		c = ((unsigned long)vs[nv - 1].v & 0xffff) | ((unsigned long)vs[nv - 2].v & 0xffff) << 16;
+	}
+	else if (q->em_opcode == op_ldc && q->em_argtype == cst_ptyp)
+	{
+		c = (unsigned long)q->em_cst & 0xffffffffUL;
+		q = code_after(q);
+	}
+	else if (!(q->em_opcode == op_ngi && is4(q)))
+		return 0;
+	if (!q || !is4(q))
+		return 0;
+	op = q->em_opcode;
+	switch (op)
+	{
+		case op_and: case op_ior: case op_xor: case op_adi: case op_adu:
+			break;
+		case op_sbi: case op_sbu:
+			if (before)
+				return 0;
+			c = (0 - c) & 0xffffffffUL;
+			op = op_adi;
+			break;
+		case op_ngi:
+			if (before)
+				return 0;
+			break;
+		default:
+			return 0;
+	}
+	st = code_after(q);
+	if (st && st->em_opcode == op_dup && is4(st) && (op == op_and || op == op_ior || op == op_xor))
+	{
+		dup = st;
+		st = code_after(st);
+	}
+	if (!st || st->em_opcode != op_sde || !same_idata(p, st))
+		return 0;
+	if (dup && (dq = alloc_quad(before ? 2 : 0)) < 0)
+		return 0;
+	if (before)
+		pop_n(2);
+	k = op == op_and ? 0 : op == op_ior ? 1 : 2;
+	switch (op)
+	{
+		case op_and: case op_ior: case op_xor:
+			for (i = 0; i < 4; i++)
+			{
+				static const char* const ins[] = { "anl", "orl", "xrl" };
+				int b = (int)(c >> (8 * i)) & 0xff;
+				if ((k == 0 && b == 0xff) || (k != 0 && b == 0))
+					continue;
+				if ((k == 0 && b == 0) || (k == 1 && b == 0xff))
+					emitf("\tmov %s,#%d\n", idata_addr(p, i), b);
+				else
+					emitf("\t%s %s,#%d\n", ins[k], idata_addr(p, i), b);
+			}
+			break;
+		case op_adi: case op_adu:
+			for (i = 0; i < 4 && !((c >> (8 * i)) & 0xff); i++)
+				; /* low bytes plus 0 */
+			{
+				int last = 3;
+				while (last > i && !((c >> (8 * last)) & 0xff))
+					last--; /* above it a carry only: INC */
+				int one = i < 3 && last == i && ((c >> (8 * i)) & 0xff) == 1;
+				ralab++;
+				if (one) /* plus 1 at byte i: INC up to the first that is not 0 */
+					emitf("\tinc %s\n\tmov a,%s\n\tjnz .R%d\n", idata_addr(p, i),
+					    idata_addr(p, i), ralab);
+				for (k = i; k <= last && i < 4 && !one; k++)
+					emitf("\tmov a,%s\n\t%s a,#%d\n\tmov %s,a\n", idata_addr(p, k),
+					    k == i ? "add" : "addc", (int)(c >> (8 * k)) & 0xff, idata_addr(p, k));
+				if (i < 4 && last < 3)
+				{
+					if (!one)
+						emitf("\tjnc .R%d\n", ralab);
+					for (k = last + 1; k < 4; k++)
+					{
+						emitf("\tinc %s\n", idata_addr(p, k));
+						if (k < 3)
+							emitf("\tmov a,%s\n\tjnz .R%d\n", idata_addr(p, k), ralab);
+					}
+					emitf(".R%d:\n", ralab);
+				}
+			}
+			break;
+		case op_ngi:
+			emitf("\tclr c\n");
+			for (i = 0; i < 4; i++)
+				emitf("\tclr a\n\tsubb a,%s\n\tmov %s,a\n", idata_addr(p, i), idata_addr(p, i));
+			break;
+	}
+	if (dup)
+	{
+		for (k = 0; k < 4; k++)
+			emitf("\tmov r%d,%s\n", (dq == Q47 ? 4 : 0) + k, idata_addr(p, k));
+		push_quad(dq);
+	}
+	ra_next = st;
+	ra_used_next = 1;
+	return 1;
+}
+
 /* q stores 4 bytes that this path can store from registers. */
 static int quad_store(struct e_instr* q)
 {
@@ -1947,6 +2127,8 @@ static int ra_quad(struct e_instr* p)
 				return 0;
 			if (op == op_lde && p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 				return 0;
+			if (op == op_lde && ra_inplace4(p))
+				return 1;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
 			if (op == op_lde && is_idata(p))
@@ -4864,6 +5046,7 @@ static char** peep_lab;
  * ROTBODY lines (the jump back stays short).
  */
 #define ROTBODY 40
+
 static int rotate_loop(char** ln, size_t i, size_t n)
 {
 	char lh[64], lx[64], op[8], bit[72], buf[1024];

@@ -139,6 +139,7 @@ to a string containing the name of the routine.
 .IP \-O\fIopt1,opt2,...\fP
 Try to use the named optimizers, or, if no optimizers are given,
 try to use the optimizers with optimization level <= \fInum\fP (default 1).
+An explicit \-O0 selects the same default transformation path as omitting \-O.
 For optimizer names, see the table at the end of this manual page.
 Currently, only the global optimizer has a level > 1.
 Higher levels will invoke more passes of the global optimizer.

@@ -153,8 +153,14 @@ def main():
                         cell_name = f"{target}-{name}-negative{int(negative)}-O{opt}"
                         directory = out / cell_name
                         directory.mkdir(exist_ok=True)
-                        if (directory / "state.dat").exists():
-                            raise ValueError("file-test directory is not clean: " + str(directory))
+                        guest = directory / "guest"
+                        guest.mkdir(exist_ok=True)
+                        full_em = target in ("em22", "em24", "em44")
+                        interpreter_log = guest / "int.mess"
+                        if full_em:
+                            interpreter_log.unlink(missing_ok=True)
+                        if name == "files" and any(guest.iterdir()):
+                            raise ValueError("file-test directory is not clean: " + str(guest))
                         (directory / "main.f").write_text(source)
                         artifact = directory / ("program.ihx" if target in I51 else "program.bin")
                         artifact.unlink(missing_ok=True)
@@ -170,15 +176,13 @@ def main():
                                 row["imageBytes"] = image_size(artifact)
                             data, expected = CASES[name]
                             diagnostic = b"STOP 1 statement executed\n" if negative else b""
-                            separate_stderr = target in LINUX or target in ("em22", "em24", "em44")
+                            separate_stderr = target in LINUX or full_em
                             expected_error = diagnostic if separate_stderr else b""
                             if not separate_stderr:
                                 expected += diagnostic
                             if target in I51:
                                 expected += b"\x00"
-                            interpreter_log = directory / "int.mess"
-                            interpreter_log.unlink(missing_ok=True)
-                            run = command([*runners[target], str(artifact)], directory, env,
+                            run = command([*runners[target], str(artifact)], guest, env,
                                           data=data, timeout=30)
                             stdout = bytes.fromhex(run["stdoutHex"])
                             if target == "cpm":
@@ -187,7 +191,7 @@ def main():
                                        expectedStderrHex=expected_error.hex(),
                                        passed=run["exitCode"] == 0 and stdout == expected
                                        and bytes.fromhex(run["stderrHex"]) == expected_error)
-                            if target in ("em22", "em24", "em44"):
+                            if full_em:
                                 if interpreter_log.is_file():
                                     row["interpreterLog"] = {"path": interpreter_log.relative_to(out).as_posix(),
                                                              "sha256": sha(interpreter_log)}
@@ -195,9 +199,8 @@ def main():
                                     row["passed"] = False
                                     row["error"] = "checked interpreter did not retain its diagnostic log"
                             if name == "files":
-                                leftovers = sorted(p.name for p in directory.iterdir()
-                                    if p.name not in ("main.f", "main.o", artifact.name)
-                                    and not (target in ("em22", "em24", "em44") and p.name in ("main.m", "int.mess")))
+                                leftovers = sorted(p.name for p in guest.iterdir()
+                                    if not (full_em and p == interpreter_log))
                                 row["remainingFiles"] = leftovers
                                 row["passed"] &= not leftovers
                         failed |= not row["passed"]

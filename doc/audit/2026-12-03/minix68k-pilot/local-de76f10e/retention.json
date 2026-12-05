@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "source": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+  "compilerSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 19586256,
+    "sha256": "40f6661cd938e6056bac040f87066e54a8181080b1896c14aa454a670cd8fa0c"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz.part01",
+      "bytes": 4194304,
+      "sha256": "302c5894cb1984c60ccf858f104c1cc4987d890df7a98de01a6436cc26e00221"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part02",
+      "bytes": 4194304,
+      "sha256": "9c4aedb170a635a31811f61885fc340fdf7e2e9ab67d4a419dd510c59d6dab83"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part03",
+      "bytes": 4194304,
+      "sha256": "f01049f181676374770ec4fbe256a42c8cfd48141d616b45f84be5a376725946"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part04",
+      "bytes": 4194304,
+      "sha256": "fc1702a0d014aee740f43cd4adb4009b01a5e4d07d7f1567b62c935e944814fc"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part05",
+      "bytes": 2809040,
+      "sha256": "a7bb4784fc71c6fa07d7ec60a0ec645692bb8a19d1b2f1170c231e1eef6671a5"
+    }
+  ],
+  "inventory": {
+    "path": "retained-files.json.gz",
+    "bytes": 13013,
+    "sha256": "a4dfc25cf124602898aca7ccf211c8c110a03192edb72803b96f69a02a126b18",
+    "decodedBytes": 73339,
+    "decodedSha256": "9ae73dc71ee63cc22ed0ebcfbe768c5b71113ba0cc1b561e2f25638013d71364"
+  },
+  "files": 375,
+  "fileBytes": 39587380,
+  "scope": "Complete original local clean-source build and pilot output, including exact compiler staging archive, runner, generated sources/build commands and raw guest observations.",
+  "limits": [
+    "Selected local evidence archive; not an original GitHub Actions ZIP or published compiler release.",
+    "No additional guest execution is implied by retention."
+  ]
+}

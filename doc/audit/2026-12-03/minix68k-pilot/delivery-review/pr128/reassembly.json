@@ -1,0 +1,28 @@
+[
+  {
+    "ref": "ea20570b4f8c89230c24812a943c06126b7b3759",
+    "kind": "before",
+    "sha256": "0e5e47c0cfe596d94c20312919b7e1abd56779d310f8b2b21869355c9ed3fea0",
+    "bytes": 804,
+    "stackSwitches": [
+      {
+        "offset": 440,
+        "bytes": "8e166003bc7407fb60"
+      }
+    ],
+    "retainedStagingStubEqual": true
+  },
+  {
+    "ref": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+    "kind": "after",
+    "sha256": "0c865f5c65aff4e683c0bba1c410f9c679fd2a8081e60b88ea01a8fb929a5724",
+    "bytes": 808,
+    "stackSwitches": [
+      {
+        "offset": 440,
+        "bytes": "8e16640366bc78070000fb60"
+      }
+    ],
+    "retainedStagingStubEqual": false
+  }
+]

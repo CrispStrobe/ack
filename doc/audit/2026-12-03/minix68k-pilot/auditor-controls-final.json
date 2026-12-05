@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "auditor": {
+    "bytes": 38399,
+    "sha256": "6c4375c08b0c6cbfb9f4d0bc8c56af190a8f1d96d717dcf7be9fc052edc7bf0e"
+  },
+  "controller": {
+    "bytes": 7059,
+    "sha256": "3e7140a6ad2195af392a4d3542daa529f203f67fe48bae6372ef256e390c4d55"
+  },
+  "scope": "Independent auditor rejection controls, with no source/evidence edits or guest execution.",
+  "controls": [
+    {
+      "id": "unchanged-complete-evidence",
+      "passed": true,
+      "source": {
+        "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+        "files": 9632,
+        "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296"
+      },
+      "observations": 33
+    },
+    {
+      "id": "repaired-hash-nonzero-guest-exit",
+      "passed": true,
+      "rejected": true,
+      "error": "unexpected command exit, timeout or spawn failure: pilot/hello-O0-run/execution",
+      "expectedError": "unexpected command exit, timeout or spawn failure",
+      "modifiedReads": [
+        "pilot/hello-O0-run/execution.json",
+        "pilot/hello-O0-run/observation.json",
+        "pilot/hello-O0-run/result.json",
+        "pilot/qualification.json",
+        "summary.json"
+      ],
+      "missingReads": [],
+      "mode": "in-memory reader substitution; original files unchanged"
+    },
+    {
+      "id": "repaired-hash-nonzero-guest-despite-host-zero",
+      "passed": true,
+      "rejected": true,
+      "error": "missing actual guest exit or wrong guest status",
+      "expectedError": "missing actual guest exit or wrong guest status",
+      "modifiedReads": [
+        "pilot/hello-O0-run/execution.json",
+        "pilot/hello-O0-run/observation.json",
+        "pilot/hello-O0-run/result.json",
+        "pilot/qualification.json",
+        "summary.json"
+      ],
+      "missingReads": [],
+      "mode": "in-memory reader substitution; original files unchanged"
+    },
+    {
+      "id": "repaired-hash-wrong-guest-output",
+      "passed": true,
+      "rejected": true,
+      "error": "raw guest output differs from independent expectation",
+      "expectedError": "raw guest output differs from independent expectation",
+      "modifiedReads": [
+        "pilot/hello-O0-run/execution.json",
+        "pilot/hello-O0-run/execution.stdout",
+        "pilot/hello-O0-run/observation.json",
+        "pilot/hello-O0-run/result.json",
+        "pilot/qualification.json",
+        "summary.json"
+      ],
+      "missingReads": [],
+      "mode": "in-memory reader substitution; original files unchanged"
+    },
+    {
+      "id": "required-raw-stderr-unavailable",
+      "passed": true,
+      "rejected": true,
+      "error": "required original file absent: pilot/hello-O0-run/execution.stderr",
+      "expectedError": "required original file absent",
+      "modifiedReads": [],
+      "missingReads": [
+        "pilot/hello-O0-run/execution.stderr"
+      ],
+      "mode": "in-memory reader substitution; original files unchanged"
+    },
+    {
+      "id": "repaired-hash-source-inventory-tamper",
+      "passed": true,
+      "rejected": true,
+      "error": "source inventory differs from pinned Git",
+      "expectedError": "source inventory differs from pinned Git",
+      "modifiedReads": [
+        "source-before.json"
+      ],
+      "missingReads": [],
+      "mode": "in-memory reader substitution; original files unchanged"
+    },
+    {
+      "id": "repaired-hash-control-omission",
+      "passed": true,
+      "rejected": true,
+      "error": "missing/duplicate/extra independent controls",
+      "expectedError": "missing/duplicate/extra independent controls",
+      "modifiedReads": [
+        "pilot/qualification.json",
+        "summary.json"
+      ],
+      "missingReads": [],
+      "mode": "in-memory reader substitution; original files unchanged"
+    }
+  ],
+  "errors": []
+}

@@ -96,18 +96,31 @@ parameters (as Cowgol does) — as long as calls *into* the runtime follow the
 C convention above. Names without `$`/`.` prefixes must not collide with
 libc symbols; declare module-private data with `ina`.
 
-`scripts/external-em.py` enforces the contract:
+The native wrapper links one or more EM modules with optional ANSI C sources
+in the order supplied. From the repository root, these commands build the
+same example for the EM44 interpreter and for DOS:
 
 ```sh
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
+    --model em44 --runtime c -o mixed.out \
+    tests/external-em/mixed44.e tests/external-em/mixed_c.c
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em22 --runtime c [--target cpm|pc86|msdos86] [-O] -o prog.out prog.e
+    --model em22 --runtime c --target msdos86 -O -o mixed.com \
+    tests/external-em/mixed22.e tests/external-em/mixed_c.c
 ```
 
-It refuses an unknown model, a missing or unknown runtime, an unqualified
-target, a non-EM input and a header that does not match the model, then
-validates the selected destination's load image or executable format.
+A single `.e`, `.k` or `.m` still works. Every readable `.e` must declare the
+selected model. To include a C translation unit, pass its `.c` path as another
+argument. Give each input a distinct basename before the extension, even when
+the inputs live in different directories, and avoid leading hyphens in these
+names. ACK derives intermediate filenames from them.
+
+Relative driver, SDK and temporary-directory paths start at the invoking
+directory. ACK uses the first nonempty setting among `TMPDIR`, `TMP`, `temp`
+and `TEMP` for temporary files. The wrapper
+builds in a private temporary directory beside the requested output and
+publishes the result after the link and applicable format checks succeed.
+A failed build preserves any previous output.
 
 ## Qualification
 
@@ -124,6 +137,13 @@ has one (the DOS termination word `2a 00` on `msdos86`), deterministic `.k`
 encoding and execution of the encoded module for both models, and the
 negative controls above, including an EM44 module refused by `em22`. CI runs
 it in the Linux job of `ccpp.yml`.
+
+The mixed fixture calls C from EM to print `mixed from C`, then calls back
+into EM to compute the result 42. The native CLI gate builds it in both input
+orders on all six destinations, with and without `-O`. Each image must match
+the bytes of a direct ACK link in the same order and produce the expected
+console output. The EM interpreter, Linux and DOS also report the program's
+exit status.
 
 The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
 plus `pc86` and `msdos86` (the default `PLATS = all` has them), the CP/M and
@@ -143,9 +163,11 @@ python3 tests/external-em/check.py --staging .obj/staging \
 The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
 model. EM22 can target `em22`, `cpm`, `pc86`, or `msdos86`. EM44 can target
 `em44` or `linux386`. A package advertises its available targets per model.
-It refuses the same inputs as `scripts/external-em.py` before any worker
-starts, plus `.k` input without the compact-EM magic and preprocessor
-defines. Readable input runs through the packaged `em_encode` stage. The
+The Wasm API accepts readable `.e` and compact `.k` entrypoints with optional
+C modules. It validates readable headers, compact magic, model, runtime and
+target before starting a worker and rejects preprocessor defines on EM
+requests. The native wrapper additionally accepts optimized `.m` modules.
+Readable input runs through the packaged `em_encode` stage. The
 public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
 full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
@@ -162,7 +184,37 @@ reports the same count and offset. Older Wasm interpreter modules can signal
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-**Linking C with EM.** Include the C source in the request’s `entrypoints`,
+### Building the external-EM-only Wasm package
+
+From a checkout with the native ACK prerequisites and pinned Emscripten SDK
+activated, run:
+
+```sh
+python3 scripts/build-wasm.py --profile external-em
+```
+
+The distributable is `.obj/wasm/profiles/external-em/ack-external-em-wasm.zip`
+with its own source and toolchain receipt beside it. Source-addressed releases
+publish the archive with `external-em-manifest.json`, `external-em-build-receipt.json`,
+`external-em-qualification.json`, and `external-em-SHA256SUMS`. Verify the
+downloaded files with `sha256sum -c external-em-SHA256SUMS`. The producer builds the
+driver, readable-EM encoder, optimizer, target backends and two runners. Its
+virtual filesystem exports the native descriptors, C startup and target
+runtime libraries for the six destinations above. The C compiler and headers
+are native build inputs for those libraries. The distributed compiler accepts
+only external EM entrypoints. Both standalone C and mixed C/EM requests return
+`UNSUPPORTED_LANGUAGE`. Use the general package for mixed C/EM.
+
+Extract the archive and serve the flat directory. Import `ack.mjs`, `em.mjs`
+or `cpm.mjs` from it. The manifest reports `capabilities.profile` as
+`external-em` and `capabilities.languages` as `["em"]`. Hashes of both the
+physical files and the decoded target libraries are included. The archive
+includes the original notices for the target C library, CPU core and host
+toolchain components. No editor or offline installer is bundled in this profile.
+
+### Linking C with EM in the general Wasm package
+
+Include the C source in the request’s `entrypoints`,
 for example `['prog.e', 'helper.c']`. ACK compiles both for the selected
 target and links them in a single driver invocation. The native equivalent
 is `ack -m<target> -.c prog.e helper.c`. At least one entrypoint must be
@@ -191,6 +243,9 @@ history. Current source and historical release observations are separated in
 [the plan](../PLAN.md) and [release guide](RELEASING.md#desktop-delivery-checkpoint).
 
 ## Full interpreter and compact EMVM
+
+To deploy a linked EM22 or EM44 program with the full interpreter, see the
+[standalone Linux and Wasm runner guide](FULL-EM-RUNNER.md).
 
 These are different execution profiles and products. Their source is already
 present; the next work packages and qualifies the full core consistently

@@ -1,0 +1,40 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144049904827,
+        "name": "build-linux",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47047189226,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144049906413,
+        "name": "build-windows",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47047189226,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144049906852,
+        "name": "build-macos",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 47047189226,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}
