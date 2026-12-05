@@ -305,7 +305,7 @@ def main():
             image = build(name, fra_invalidation(model))
             execute(name, model, image, publish=False, fra_warning=False)
             for suffix, code, message in (
-                ("adi8", " zer 8\n zer 8\n adi 8\n asp 8\n", ODD),
+                ("adi16", " zer 16\n zer 16\n adi 16\n asp 16\n", ODD),
                 ("mli8", " zer 8\n zer 8\n mli 8\n asp 8\n", ODD),
                 ("slu8", " zer 8\n loc 1\n slu 8\n asp 8\n", ODD),
                 ("sru8", " zer 8\n loc 1\n sru 8\n asp 8\n", ODD),
