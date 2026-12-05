@@ -1277,6 +1277,104 @@ Wide integers, wide addresses, binary64 floats, 64-bit hosts and native64 output
 are recorded separately. The [canonical W64 scope](doc/SHARED-TOOLCHAIN-ROADMAP.md#complete-64-bit-program)
 contains the full operation/format/runtime matrix and implementation gates.
 
+## ACK Pascal deliverables for Brickwright
+
+ACK owns its classical Pascal compiler, language startup/runtime, packaged compiler
+and runner interfaces, and evidence for their use. The [Brickwright Code tab
+plan](https://github.com/CrispStrobe/brickwright/blob/main/PLAN.md#pascal-variants-in-the-code-tab)
+owns editor integration. The [CrispLib Pascal SDK
+plan](https://github.com/CrispStrobe/CrispLib/blob/main/PLAN.md#pascal-variant-sdk-for-brickwright)
+owns libraries, feature fixtures and bindings. Use [the ACK integration
+contract](doc/BRICKWRIGHT-PLAN.md) and existing SC01/02/03/04/05/06/07/08,
+EM06 and CLIB03/04/10/13/14 work. Upstream P-machines, Pascal-to-C engines and
+guest-resident compilers have their own dialects and runtimes.
+
+**Starting evidence, 5 December 2026.** Main `734ac2999c30` is the native ACK
+SDK used in [CrispLib's CRC-16 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/docs/ack-crc16.md).
+It compiled both Pascal providers for EM22, EM44, Linux i386, CP/M and DOS86.
+The Node/Wasm replays there ran *native-compiled* EM images. The separate ACK
+Wasm compiler accepts `language: 'pascal'`, `.p` and `.pas`. Its ordinary
+entrypoints must share one language. Its mixed external-EM/C facility selects a
+C runtime. See [Wasm request and target details](doc/WASM.md). Recheck main,
+the package the consumer actually pins and [#168](https://github.com/CrispStrobe/ack/pull/168)
+before starting. At intake, that branch contained driver-level true `-O0`,
+standalone-runner and i51 work. Keep prior receipts attached to their source.
+
+- [ ] **ACK-PAS-01 — Export the ACK profile and verify its first runnable row.**
+  Start in `wasm/targets.json`, `wasm/ack.mjs`, `wasm/runtime.mjs`,
+  `tests/wasm/pascal/`, `examples/brickwright/smoke.p` and `tests/frontend/`.
+  Extend the existing capability/version contract with only missing facts for the
+  consumer. Identify language, qualified feature set, host, target and ABI,
+  linked format, startup, runtime, available runner, limits and receipt. Reuse
+  `getCompilerCapabilities()`. Support older packages by withholding optional
+  features when their fields are absent. Start with EM44 and one bounded source
+  that prints an exact result using a nested procedure, a fixed array and integer
+  arithmetic. Cover a syntax/type error with a file/line diagnostic and an
+  unsupported dialect feature from the shared corpus. Compare native ACK and the
+  packaged `createCompiler()` on identical virtual paths, then execute both in
+  the full EM interpreter. Set ACKDIR to the installed SDK root. Preflight with `python3 tests/wasm/build.py`. With
+  built tools run `python3 scripts/test-wasm-targets.py --targets em44 --em-int "$ACKDIR/lib/ack/em_int"` and extend the actual JS public-package fixture.
+  **Done** when source, package, options, linked bytes and actual runner results
+  accompany the row, and a compile-only or wrong-model artifact cannot receive
+  an execution claim. An ACK feature assertion needs its own probe, including
+  model-dependent integer, set, pointer or record behavior where claimed.
+
+- [ ] **ACK-PAS-02 — Compile a selected CrispLib provider from editor inputs.**
+  Depends on ACK-PAS-01 and a pinned CrispLib P0 module. First pass the standalone
+  Pascal source and its includes through the public worker API. Then qualify one
+  explicit same-target C89 adapter/provider with the Pascal startup. Use
+  `tests/ack/check.p`, `bindings/ack/crc_adapter.c`, `c/core/crc16.c` and the
+  include files named in the linked CrispLib guide. From that SDK checkout run
+  `python3 tools/test-ack.py --ack "$ACKDIR" --target em44 --target em22` for
+  the native baseline. In ACK preserve same-language legacy requests and explicit
+  EM/C mode. Add a versioned, bounded multi-input contract or an equivalently
+  qualified prebuilt-provider link path that identifies the provider and ABI.
+  Use the correct Pascal link mode (native equivalent `-.p`). Emit actionable
+  errors for a missing provider, mismatched EM22/44 or wrong startup. Cover
+  selected-provider inputs, duplicate symbols and files outside accepted paths.
+  **Done** for the first row when native and public worker compile/link produce
+  checked EM44 images from the user's Pascal source for both providers and the
+  full interpreter prints exactly `CRC16 OK` with the expected exit status.
+  Retain the independent CRC vectors and negative controls. Add EM22 in its
+  own row. Publish the request/manifest example for Brickwright to replay.
+  List any modules unavailable through this API until separately qualified.
+
+- [ ] **ACK-PAS-03 — Package, measure and hand off individual target routes.**
+  Depends on ACK-PAS-01. Use ACK-PAS-02 for a row offering the C-backed SDK.
+  Follow `.github/workflows/brickwright-wasm-release.yml`, including its
+  `tests/wasm/brickwright-package.mjs` command with the extracted package,
+  full source revision and matching emulator. Inventory the chosen compiler,
+  runtime, loader, target libraries, notices and build-only/reference tools.
+  Record raw/transfer package bytes, runner bytes, linked minimal image and
+  incremental library bytes. Record peak RAM/stack only with a stated method.
+  Verify digest/notice closure and offline cold start with a clean cache. First
+  deliver EM44. Extend to EM22 and CP/M (8080 COM, `createCpmRunner()`) one row
+  at a time. DOS86 COM needs the DOS guest. The filename alone cannot choose a
+  runner. Record other targets as downloadable artifacts or measured executions
+  according to the exact harness. For 8051, preserve the
+  [measured STC profiles](doc/I51-MATRIX-CAPACITY-2026-12-01.md) and memory
+  limits. Physical boards require independent board receipts.
+  **Done** per row when immutable assets, source/fixture/runner SHA-256s,
+  native-vs-hosted comparison, output/status and an incompatible or missing asset
+  refusal are available to the consumer. Give the exact reproduction command,
+  dependency notices and evidence URL. A consumer pin or UI promotion belongs
+  in a separate Brickwright change.
+
+- [ ] **ACK-PAS-04 — Supply source mapping and a bounded EM44 debug pilot.**
+  Depends on ACK-PAS-01 and the SC06 full-interpreter session API. A single-file
+  source-line mapping pilot can proceed while source-level stepping is pending.
+  Use `lang/pc/comp/`, the existing full interpreter, `wasm/em.mjs` and
+  `wasm/em-worker.mjs`. Test real unoptimized EM44 after verifying the driver's
+  `-O0` selection. Map an original caller, a nested procedure and one composed
+  P0 library include to distinct source spans. Bind the map to file hashes,
+  compiled image, provider and build options. Supply a small session fixture
+  for break/continue, step into/over/out, frame/source identification, cancel
+  and restart. Reject stale source/maps and unsupported optimization levels.
+  **Done** when a headless full-runner test replays expected locations and caller
+  frames, a second run gets clean state, and Brickwright can consume a versioned
+  example. Expose each verified operation separately. Until then advertise
+  ordinary execution/diagnostics and the limits already enforced by the runner.
+
 ## Lane G — additional machines and embedded platforms (P2/P3)
 
 ### G1. Survey backends and current cross-project target overlap
