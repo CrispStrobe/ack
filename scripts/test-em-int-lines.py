@@ -3,7 +3,8 @@
 
     python3 scripts/test-em-int-lines.py --staging .obj/staging --output DIR
 
-A line event is one executed LIN or LNI instruction. em_int stops at the first
+A line event is one executed LIN or LNI instruction (an immediate repeat for the
+same line and file counts once). em_int stops at the first
 event after -E<k> events that is a -B<line> breakpoint or satisfies the step
 (-Si into, -So<LB> over, -Su<LB> out); it then ends like an exhausted -n budget
 (SIGXCPU natively) after one machine-readable stderr line. Builds small C and
@@ -50,6 +51,7 @@ int main(void)
 """
 # Lines of main and square that execute, in order.
 C_TRACE = [11, 12, 12] + [13, 5, 6, 12, 12] * 3 + [15, 16]
+TWICE_PROGRAM = "int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n"
 PASCAL_PROGRAM = "program p(output);\nvar i: integer;\nbegin\n  for i := 1 to 2 do\n    writeln(i)\nend.\n"
 STOP = re.compile(r"line stop: event (\d+), instructions (\d+), line (\d+), frame (\d+), "
                   r"next EM PC (\d+), file (.*)")
@@ -188,6 +190,18 @@ def main():
     miss = run(pair, "-B4:Callee.c")
     expect("a different filename leaves the exit unchanged",
            miss.returncode == 42 and miss.stops == 0 and not miss.stdout, str(miss.stop))
+
+    # Unoptimized cemcom emits each statement's LIN twice in a row (the -O0
+    # .e has "lin 8 / lin 8"); with no code in between that is one line event.
+    for level in ("-O0", "-O1"):
+        twice = build("twice%s.c" % level, TWICE_PROGRAM, "-NL", level)
+        twice_trace = []
+        for skip in range(4):
+            result = run(twice, "-E%d" % skip, "-Si")
+            if not stopped(result):
+                break
+            twice_trace.append(result.stop["line"])
+        expect("a repeated LIN is one event at %s" % level, twice_trace == [8, 3], str(twice_trace))
 
     pascal = build("p.p", PASCAL_PROGRAM, "-NL")
     first = run(pascal, "-Si")

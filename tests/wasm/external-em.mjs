@@ -460,9 +460,10 @@ await control('line-stops', async () => {
     const traces = [];
     try {
         if (args['--native-ackdir']) await writeFile(resolve(nativeDir, 'lines.c'), source);
-        // At -O0 the frontend emits two line events for each return expression.
-        // The EM optimizer removes the redundant events at -O1.
-        for (const [optimize, expected] of [[0, [8, 8, 3, 3]], [1, [8, 3]]]) {
+        // The VM coalesces consecutive LIN instructions for the same source location.
+        // Check the emitted C program before and after the EM optimizer.
+        const expected = [8, 3];
+        for (const optimize of [0, 1]) {
             const {artifact} = await compiler.compile({...request, optimize, lineNumbers: true});
             if (args['--native-ackdir']) {
                 const file = `lines-c-O${optimize}.out`;

@@ -57,7 +57,8 @@ static char* dflt_av[] = { "e.out", 0 }; /* default arguments */
 /* Instruction budget (-n): 0 means unlimited. */
 static unsigned long long insn_budget;
 
-/* Source line stops (-E, -B, -S). A line event is one executed LIN or LNI.
+/* Source line stops (-E, -B, -S). A line event is one executed LIN or LNI;
+ * an immediate repeat for the same line and file is not a new event.
  * The stop comes at the first event after line_skip that is a breakpoint
  * line or satisfies the step mode. Frames are compared by Local Base: the
  * EM stack grows down, so a deeper call has a smaller LB. */
@@ -76,6 +77,10 @@ static struct breakpoint breakpoints[MAX_BREAKPOINTS];
 static int nbreakpoints;
 static int step_mode; /* 0 none, 'i' into, 'o' over, 'u' out */
 static unsigned long step_frame;
+/* The previous instruction was a counted LIN/LNI for this line and file. */
+static int previous_was_line;
+static long previous_line;
+static ptr previous_file;
 
 static int line_stop_due(void)
 {
@@ -366,9 +371,19 @@ int em_int_main(int argc, char* argv[])
 		{
 			if (!insn_budget)
 				insn_count++;
-			if (line_event)
+			if (!line_event)
+				previous_was_line = 0;
+			else if (previous_was_line && getLIN() == previous_line && getFIL() == previous_file)
+				/* An unoptimized front end may emit the same LIN twice in a row
+				 * (statement and expression). No code ran in between, so the
+				 * repeat is not a new source line event. */
+				line_event = 0;
+			else
 			{
 				line_event = 0;
+				previous_was_line = 1;
+				previous_line = getLIN();
+				previous_file = getFIL();
 				line_events++;
 				if (line_stop_due())
 				{
