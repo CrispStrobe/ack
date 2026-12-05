@@ -22,30 +22,21 @@ and qualification changes.
 
 ## Current implementation checkpoint — 4 December 2026
 
-The continuation in [#151](https://github.com/CrispStrobe/ack/pull/151) preserves
-all pending SC01/W64 histories (#134/#136/#149/#150/#151), current main
-`5c3397562c445045bc0b906ef22dd87c2696dc59` and its #152/#153 fixes. The initial
-combined checkpoint is `1c33bb44a9a9a7390485efab8688050c98e8607f`, tree
-`3746b1f102a0f8422267b1861bcf0249dc04fcbc`. The
-[4 December qualification report](EM64-QUALIFICATION-2026-12-04.md) owns the
-final implementation identity, fresh results and integration status. The
-[157-branch inventory and PR reconciliation](audit/2026-12-04/em64-continuation/intake.json)
-preserve the observed intake. MINIX68K #127 remains independent.
+[PR #151](https://github.com/CrispStrobe/ack/pull/151) merged the full EM editor,
+load-image validation, storage declarations, exact integer values/comparisons
+and unsigned arithmetic at `1f76d460`. The [ACK development plan](../PLAN.md)
+records the delivered tree and all eight hosted jobs. The earlier
+[qualification report](EM64-QUALIFICATION-2026-12-04.md) and
+[branch inventory](audit/2026-12-04/em64-continuation/intake.json) retain
+their own revisions and measurements.
 
-| Work | Implemented increment in this composition | Boundary |
+| Work | Delivered increment | Next acceptance boundary |
 | --- | --- | --- |
-| EM01/EM05 | Native and public Wasm EM22/EM44 ingress; CP/M, PC86 and MS-DOS outputs; public full-EM runner | PC86/MS-DOS execution uses native runners. EM24 public ingress/runner, complete consumers, editor and source debugger remain open. |
-| W64-1 | Native C long-long boundary fixes; exact I8/U8 constants and CMI8/CMU8; full-EM ADU8/SBU8/MLU8/DVU8/RMU8 | Complete combined-source qualification is required. Signed arithmetic, shifts, conversions, installed SIG/RTT division handlers, wide addresses, native64 outputs and consumer adoption remain separate. |
-| SC01 | Source-bound word/pointer/storage declarations and descriptor verification | The bounded metadata adapter does not complete arithmetic semantics, resource models or stage-specific consumer evidence. |
-| SC02/SC06 | Existing deterministic instruction budget and worker cancellation | Bounded host operations, work/trap reporting and source pause/step/frame/value sessions remain open. |
-| i51 correctness | #150 volatile/setjmp repair preserved with #153's newer optimizer/runtime | Current combined regression and runtime gates required; original before/after receipts retain their source identity. |
-
-The previous #149/#151 public-runner gates correctly reached fatal traps, then
-failed because the test rejected the expected `int.core` diagnostic. The
-continuation repairs that expectation with explicit artifact checks, strict
-unexpected-file refusal and fresh-run controls. It does not filter diagnostics
-from the runner or reinterpret failed workflows as passes. Native, Node and
-three-browser execution and final integration each retain their own evidence.
+| EM01/EM05 | Native and public Wasm EM22/EM44 ingress, C/EM linking in Wasm, CP/M/PC86/MS-DOS output, full-EM editor in three browsers | Integrate the mixed CLI, level-zero driver, versioned standalone runners and first consumer pilots in #168. Downstream pins, public EM24 and source debugging remain open. |
+| W64-1 | Exact I8/U8 constants, CMI8/CMU8 and ADU8/SBU8/MLU8/DVU8/RMU8 in full EM, with native i386/m68020 C repairs | Integrate the installed DVU8/RMU8 handler gate from #168, then cover signed arithmetic, shifts and conversions. Wide addresses, native64 output and consumer adoption have their own tasks. |
+| SC01 | Source-bound word, pointer and storage declarations with descriptor and layout checks | Resource, semantics and stage-specific consumer evidence. |
+| SC02/SC06 | Instruction budget, executed count and next EM PC on exhaustion, and worker cancellation | Bounded host operations, trap diagnostics, source stepping and value access. |
+| i51 | Volatile argument preservation across longjmp (#150) | Round six passed five-board emulator qualification on the batch parent. Track integration in #168. |
 
 The earlier [W64/SC01 closeout](W64-INTEGER-BOUNDARIES-2026-12-03.md),
 [EM64 values](EM64-VALUES-2026-12-03.md),
@@ -72,6 +63,13 @@ and adoption receipts. Each PR names the responsible maintainer/reviewer.
 | Complete external-EM consumer path — Cowgol/CrispBASIC with ACK (EM02/EM03/EM05, SC03/SC07) | Qualified EM44 runtime; consumer supplier pin and every required stage | Start with Cowgol 8/16/32-bit static-workspace programs and CrispBASIC compact checked32. In native CLI, Node, Chromium, Firefox and WebKit: source → EM or compact C bridge → ACK encoding/optimization/link → linked EM44 → full runner. Exact output, status, files and deliberate semantic failures agree. Include every frontend/runtime asset and prove offline operation; rich EM04 retains its separate semantics gate. |
 | Bounded execution and shared debugging — ACK and consumer adapters (SC02/SC06, EM01/EM05) | Versioned runtime/session and source maps | Count EM execution work with an instruction budget, including a defined policy for host operations; retain deadlines/cancel for blocking work. Native and Wasm adapters support the first unoptimized source-level breakpoint/step/frame/value scenarios, stale-map refusal and clean restart. Trace output alone is not a debugger. |
 | Durable SDK, runner and named application releases — each supplier/consumer (SC04/SC05/SC07/SC08) | Above product's actual host/profile gates, not all future W64 work | Source-bound immutable assets, complete dependency/notices inventory, package verification, relocation, fresh-machine launch, signed/attested release verification and downstream receipts. CI retention downloads remain evidence rather than the permanent distribution interface. |
+
+The [standalone runner](FULL-EM-RUNNER.md) accepts linked EM22 and EM44 images.
+Its [hosted package replay](https://github.com/CrispStrobe/ack/blob/5df8dd17d1ade9977fa38b0c71459092a4381bbd/doc/audit/2026-12-04/standalone-em-runner/candidate-175292eb/hosted-wasm/README.md)
+records the Linux and portable archive hashes, parent SDK, version refusal,
+instruction-budget stop, recovery and five-host execution. The
+[combined qualification](https://github.com/CrispStrobe/ack/pull/168) also
+covers driver stage selection with the standalone runners.
 
 The first release may cover a smaller explicitly named passing host set, with
 remaining cells marked planned. Completing the desktop milestone requires
@@ -611,6 +609,20 @@ boot images; execution checks use the native emulator, with no public PC86
 browser runner. The original 25/13 counts above retain their original EM44
 source identity; newer controls have separate receipts.
 
+- [ ] Produce a separate external-EM Wasm profile for Cowgol. Build and package
+  only the driver, encoder, optimizer, destination tools, full interpreter,
+  CP/M runner, and C startup and libraries used by the six supported
+  EM22/EM44 destinations. Check both the physical modules and the decoded
+  virtual filesystem. The general ACK distribution retains its language
+  frontends. The external-EM profile must reject mixed C requests unless a
+  separately qualified profile ships its C frontend and headers.
+- [ ] Carry the Joypace termcap attribution with every Wasm distribution
+  containing the C library member. Track individual component grants and
+  link evidence before approving an offline consumer release. Qualify both
+  models from the produced package, explicit unsupported requests, and fresh
+  recovery. The [combined-source stage traces](https://github.com/CrispStrobe/ack/blob/85ff56357d4283d1d6e68e2af95bdc4266e1463e/doc/audit/2026-12-04/standalone-em-runner/combined-85c8e414/driver-stages.json)
+  record genuine level zero and level one for pure C and mixed C/EM on EM22 and EM44.
+
 - [ ] Complete the existing bounded `.e`/`.k` API's stage and compatibility
   inventory, including versioned profile/runtime capability fields, optional
   decode/inspection and optimizer paths. Verify all actually required files
@@ -693,8 +705,8 @@ repairs C constant-folding and existing i386/m68020 runtime/codegen defects.
 [#151](EM64-UNSIGNED-2026-12-03.md) adds unsigned arithmetic. Their complete
 histories, SC01 and the i51 volatile repair are reconciled with current main
 in the [4 December qualification continuation](EM64-QUALIFICATION-2026-12-04.md).
-That report owns fresh execution and delivery status; older source/package
-receipts remain preserved in the increment reports. The earlier
+The delivery table in [PLAN.md](../PLAN.md) links the final hosted runs. Earlier
+source and package receipts remain in the increment reports. The earlier
 [EM inventory](W64-EM-TRANSPORT-2026-12-03.md) retains its original transport,
 refusal and language-mapping observations. The complete matrix, signed
 full-EM arithmetic/conversions, small-target helpers and browser serialization
@@ -738,9 +750,11 @@ unsupported target capacity produces a clear refusal rather than truncation.
 The [combined qualification continuation](EM64-QUALIFICATION-2026-12-04.md)
 keeps exact64 values and unsigned arithmetic source-bound across native hosts,
 Node and three browsers. Public EM24 remains an explicit unexecuted refusal.
-The diagnostic-core assertion repair changes only test expectations; it does
-not change runner behavior or broaden the operation contract. Installed
-SIG/RTT division handlers are not qualified by the fatal/masked trap cases.
+The [installed-handler qualification](https://github.com/CrispStrobe/ack/blob/8213899be4ab7b547084c7f64681e6a81d82ca83/doc/audit/2026-12-04/w64-installed-traps/README.md)
+adds real guest `SIG` and `RTT` for both unsigned eight-byte division operations.
+It checks masked and handled execution, trap 6, stack recovery, one-shot reset
+and reinstallation on the plain and two optimized EM paths. Signed operations,
+shifts and conversions retain their own W64-1 gates.
 
 ### W64-2
 

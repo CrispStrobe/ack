@@ -14,8 +14,8 @@ on 3 December 2026; `main` and `default` were observed there at that checkpoint.
 Later publication preflight observed #128 merged into `main` at `13eee468`,
 while `default` remained at `ea20570b`. The later loader/package change has its
 own source boundary: the qualifying `51c3e61b` receipts and published
-`4c9ee7a2` package do not qualify it by inheritance. Merge observations do not
-substitute for any remaining guarded delivery receipt. The
+`4c9ee7a2` package do not qualify it by inheritance. The [#126 delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+records the exact reviewed tree, both remote refs and a fresh retained-byte replay. The
 [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
 new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
@@ -66,9 +66,8 @@ DOS386 runner is required.
 - [x] Complete portable verification of the full retained evidence: all 24,476
   files/modes, original inventory binding and three rejection/acceptance
   controls pass.
-- [ ] Record any remaining guarded delivery closeout, preserving the
-  observed #126 merge and existing actual totals without rewriting shared
-  history or changing the qualifying artifact's identity.
+- [x] Verify the #126 delivery at `ea20570b` against the reviewed tree
+  and the source-bound `51c3e61b` artifacts in the linked delivery receipt.
 
 All 28 cells pass after the 24-cell DOS86 expansion. Actual complete reports
 now record 460 checked executions and 132 unexecuted cells per host.

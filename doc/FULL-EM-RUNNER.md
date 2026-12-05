@@ -1,0 +1,107 @@
+# Standalone full EM runner
+
+Use these packages to execute a **linked EM load image** when the compiler lives
+elsewhere. Both contain the full checked interpreter built from `util/int`.
+The common package profile covers EM22 (two-byte words and pointers) and EM44
+(four-byte words and pointers). The first native package targets Linux x86-64.
+The portable package exposes the existing worker API to Node and browsers.
+
+| Contract | Native | Wasm |
+| --- | --- | --- |
+| Entry point | `ack-em-runner/bin/em_int` | `createEmRunner()` from `em.mjs` |
+| Version metadata | `RUNNER.json` | `manifest.json` |
+| Runtime / API / profile versions | 1 / 1 / 1 | 1 / 1 / 1 |
+| Linked image version | 3 | 3 |
+| Console, arguments and files | Process streams, guest arguments after the image, working directory | Buffered streams, `args` array, flat in-memory `files` per run |
+| Guest exit | Process exit status | `result.exitCode` |
+| Instruction budget | `-nN` before the image | Positive integer `instructionLimit` on the request |
+| Budget exhaustion | SIGXCPU and a diagnostic with the executed count and next EM byte offset | `INSTRUCTION_LIMIT` rejection. The qualified build supplies `instructionsExecuted` and `nextPC`. |
+
+The manifest identifies the exact core source and parent artifact independently
+of the interface versions. EM24 remains available on its existing native routes.
+The public Wasm API refuses EM24. The compact interpreter for constrained boards
+has its own contract.
+
+## Run an image
+
+For a local Linux archive, run the checksum check from the directory containing
+the archive, manifest and checksum file. The resulting binary uses the system
+C runtime. It can run from a relocated directory without an ACK installation.
+
+```sh
+sha256sum -c ack-em-runner-*-linux-x86_64.sha256
+tar -xzf ack-em-runner-*-linux-x86_64.tar.gz
+./ack-em-runner/bin/em_int -n1000000 program.out
+```
+
+Extract the Wasm ZIP as a single directory. Node can import the entry point
+from disk. A browser can import it from an HTTP origin that also serves the
+worker, Wasm and manifest files. This Node example forwards console bytes and
+the guest's exit status.
+
+```js
+// run.mjs beside the extracted runner/ directory
+import { readFile } from 'node:fs/promises';
+import { createEmRunner } from './runner/em.mjs';
+
+const runner = createEmRunner();
+try {
+  const artifact = await readFile(process.argv[2]);
+  const result = await runner.run({ artifact, args: process.argv.slice(3), instructionLimit: 1000000 });
+  process.stdout.write(result.stdout);
+  process.stderr.write(result.stderr);
+  process.exitCode = result.exitCode;
+} finally {
+  runner.dispose();
+}
+```
+
+Run it with `node run.mjs program.out`. To create an image from the supplied
+EM44 example, use a separate SDK and link its C startup with
+`ack -mem44 -.c -O0 -o program.out program.e`. The input and expected output
+are in [the external EM fixtures](../tests/external-em/). That program
+deliberately exits with status 42.
+
+## Produce packages from an SDK
+
+Use the Linux SDK tarball alongside its original `.manifest.json`. Native
+packaging runs short EM22 and EM44 capability probes on Linux x86-64. The
+Wasm packager accepts a full or compatible external-EM SDK ZIP and checks its
+inventory. Pass the expected SDK digest with `--package-sha256` when pinning
+an upstream build.
+
+```sh
+python3 scripts/package-native-em-runner.py --sdk "$SDK_TAR" --output dist/linux
+python3 scripts/package-wasm-em-runner.py --package "$SDK_ZIP" --output dist/ack-em-runner-wasm.zip
+```
+
+The native archive preserves the SDK executable and notices. The Wasm ZIP
+retains the public EM modules, the interpreter and its generated JS, the
+shared asset-loading modules and six notice files. Two shared modules have
+`cpm` in their names because the EM worker uses their loading functions.
+The standalone ZIP has one executable stage, `em_int`.
+
+## Qualification
+
+The Linux gate links two original programs, removes its extracted SDK, and
+executes the standalone interpreter under a path containing spaces. It checks
+exact output and status, version refusal, the instruction budget and a fresh
+execution after each stop. The Wasm gate deploys only the runner at a different
+path and exercises Node, Chromium, Firefox and WebKit. With the native archive
+from the same source revision it also runs common linked images, including
+the file and argument fixture, across the five hosts.
+
+```sh
+python3 tests/external-em/standalone-native.py \
+    --sdk "$SDK_TAR" --archive "$NATIVE_RUNNER_TAR" --receipt native.json
+python3 tests/wasm/standalone_em_runner.py \
+    --parent "$SDK_ZIP" --archive dist/ack-em-runner-wasm.zip \
+    --native-archive "$NATIVE_RUNNER_TAR" --output results
+```
+
+The second command uses Node, Python Playwright and its installed Chromium,
+Firefox and WebKit engines. The standalone artifact checks and their results
+are scoped to the source revisions, package digests and host versions in the
+receipts. Tagged releases, signatures, other native desktop hosts, source-level
+debugging and bounded guest host operations have separate [roadmap
+requirements](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery).

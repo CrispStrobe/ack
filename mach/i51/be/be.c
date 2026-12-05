@@ -1298,6 +1298,15 @@ static char* dup_bytes(const char* s, size_t n)
 static char** vol_labels;
 static size_t nvol;
 
+/* The front end's nops are marked here, apart from the folding's: em_argtype
+ * VOLNOP, em_cst the EM offset of the local or argument the access before
+ * it names (a word or byte one), VOL_NOLOCAL if it names none (a data
+ * label, a load or store through a pointer), VOL_UNKNOWN if there is no
+ * access before it to look at. (ra.h, pool_plan) */
+#define VOLNOP 0x4000
+#define VOL_NOLOCAL 0x7ffffffeL
+#define VOL_UNKNOWN 0x7fffffffL
+
 static void note_volatile(void)
 {
 	size_t i, j;
@@ -1305,6 +1314,24 @@ static void note_volatile(void)
 	{
 		if (body[i].em_type != EM_MNEM || body[i].em_opcode != op_nop)
 			continue;
+		body[i].em_cst = VOL_UNKNOWN;
+		if (i > 0 && body[i - 1].em_type == EM_MNEM)
+		{
+			struct e_instr* q = &body[i - 1];
+			body[i].em_cst = VOL_NOLOCAL;
+			if ((q->em_opcode == op_loi || q->em_opcode == op_sti) && i > 1
+			    && body[i - 2].em_type == EM_MNEM && body[i - 2].em_opcode == op_lal)
+				q = &body[i - 2]; /* lal x; loi n */
+			switch (q->em_opcode)
+			{
+				case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				case op_lil: case op_sil: case op_ldl: case op_sdl: case op_lal:
+					if (q->em_argtype == cst_ptyp)
+						body[i].em_cst = q->em_cst;
+					break;
+			}
+		}
+		body[i].em_argtype = VOLNOP;
 		for (j = i; j-- > 0 && i - j <= 4;)
 		{
 			struct e_instr* q = &body[j];

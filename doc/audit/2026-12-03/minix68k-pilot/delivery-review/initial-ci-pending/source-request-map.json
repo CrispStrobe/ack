@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "savedAtUtc": "2026-12-03T06:16:55Z",
+  "savedAtEuropeBerlin": "2026-12-03T07:16:55+01:00",
+  "lastWorkflowConfirmationAtUtc": "2026-12-03T06:15:56Z",
+  "lastWorkflowConfirmationAtEuropeBerlin": "2026-12-03T07:15:56+01:00",
+  "capture": "Normalized GitHub connector results already observed during this read-only review; no new run/job polls were made to create this checkpoint.",
+  "sourceQueries": [
+    {
+      "file": "pr127-push-runs.json",
+      "tool": "github_fetch_commit_workflow_runs",
+      "commit_sha": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "event": "push"
+    },
+    {
+      "file": "pr128-push-runs.json",
+      "tool": "github_fetch_commit_workflow_runs",
+      "commit_sha": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+      "event": "push"
+    },
+    {
+      "file": "pr127-predecessor-push-runs.json",
+      "tool": "github_fetch_commit_workflow_runs",
+      "commit_sha": "60e6204ea0b66e46b5897bc2d587ee2584ba861c",
+      "event": "push"
+    },
+    {
+      "file": "pr127-pull-request-runs.json",
+      "tool": "github_fetch_commit_workflow_runs",
+      "commit_sha": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "event": "pull_request"
+    },
+    {
+      "file": "pr128-pull-request-runs.json",
+      "tool": "github_fetch_commit_workflow_runs",
+      "commit_sha": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+      "event": "pull_request"
+    },
+    {
+      "file": "pr127-native-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047189226
+    },
+    {
+      "file": "pr127-wasm-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047189202
+    },
+    {
+      "file": "pr127-numerical-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047189219
+    },
+    {
+      "file": "pr127-consumer-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047189404
+    },
+    {
+      "file": "pr128-native-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047345323
+    },
+    {
+      "file": "pr128-wasm-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047345353
+    },
+    {
+      "file": "pr128-numerical-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047345274
+    },
+    {
+      "file": "pr128-consumer-jobs.json",
+      "tool": "github_fetch_workflow_run_jobs",
+      "run_id": 47047345392
+    },
+    {
+      "file": "pr127-native-artifacts.json",
+      "tool": "github_fetch_workflow_run_artifacts",
+      "run_id": 47047189226
+    }
+  ],
+  "storageDetails": "The first seven records are copied from stored complete normalized tool returns. The remaining records are exact transcriptions of the previously displayed normalized tool returns; timestamps were not exposed for individual job observations.",
+  "excluded": "No unrelated environment data, account credentials, or status-page response content."
+}

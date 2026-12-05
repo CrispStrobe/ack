@@ -2,8 +2,11 @@
 
 Status: full source-bound qualification and independent original-artifact
 audit pass at `51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`.
-All five applicable CI jobs and portable retained replay pass. Guarded delivery remains open in
-[PR #126](https://github.com/CrispStrobe/ack/pull/126). The existing local
+All five applicable CI jobs and portable retained replay pass.
+[PR #126](https://github.com/CrispStrobe/ack/pull/126) is delivered at
+`ea20570b4f8c89230c24812a943c06126b7b3759`. The
+[delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+verifies the reviewed candidate tree, both remote refs and a fresh full replay. The existing local
 Occam negative-control timeouts below remain failures, separately from the
 passing new matrix and adapter controls.
 
@@ -232,7 +235,7 @@ The following workflows identify exact implementation `51c3e61b`:
 The [source-bound CI records](audit/2026-12-03/dos386-matrix/ci/summary.json)
 record all five successful jobs, the two policy-skipped jobs and their exact
 completion times. Original-artifact verification, package comparison and portable full retained
-replay pass; integration remains open at this checkpoint.
+replay pass; integration completed at `ea20570b4`.
 macOS and Windows are skipped by the existing workflow policy and are not
 newly qualified by this test-infrastructure change. The consumer-pin job is a
 compatibility control for its historical compiler; fork-head checks this
