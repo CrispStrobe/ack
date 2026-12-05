@@ -16,6 +16,57 @@ async function rejected(action, code) {
     throw new Error('expected rejection: ' + code);
 }
 
+async function qualifyStdout(runner, artifact) {
+    const ready = [114, 101, 97, 100, 121, 10];
+    const same = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+    const observed = [];
+    const stop = new AbortController();
+    await rejected(() => runner.run({artifact, args: ['spin']}, {timeoutMs: 10000, signal: stop.signal,
+        onStdout(chunk) {
+            observed.push(...chunk);
+            if (observed.length >= ready.length) stop.abort();
+        }}), 'ABORTED');
+    check(same(observed, ready), 'the live line must precede cancellation of the running guest');
+
+    const burst = new TextEncoder().encode('ready\n' + 'prelude\n'.repeat(30) + 'ready-after-burst\npartial');
+    const observedBurst = [];
+    const stopAfterBurst = new AbortController();
+    await rejected(() => runner.run({artifact, args: ['burst']}, {timeoutMs: 10000, signal: stopAfterBurst.signal,
+        onStdout(chunk) {
+            observedBurst.push(...chunk);
+            if (observedBurst.length >= burst.length) stopAfterBurst.abort();
+        }}), 'ABORTED');
+    check(same(observedBurst, burst), 'the running interpreter must flush its tail after the last guest write');
+
+    const observerError = new Error('stop from output observer');
+    let failure;
+    try {
+        await runner.run({artifact, args: ['spin']}, {timeoutMs: 10000, onStdout() { throw observerError; }});
+    } catch (error) { failure = error; }
+    check(failure === observerError, 'a throwing observer must terminate the worker and reject the run');
+
+    const prefix = [];
+    await rejected(() => runner.run({artifact, args: ['flood'], maxOutputBytes: 5},
+        {onStdout: bytes => prefix.push(...bytes)}), 'OUTPUT_LIMIT');
+    check(same(prefix, ready.slice(0, 5)), 'stdout must flush the accepted prefix before the combined output limit');
+
+    let notifications = 0;
+    const streamed = [];
+    const result = await runner.run({artifact, args: ['flood']}, {onStdout(chunk) {
+        check(chunk instanceof Uint8Array && chunk.length > 0 && chunk.length <= 4096, 'invalid stdout chunk');
+        notifications++;
+        streamed.push(...chunk);
+        chunk.fill(85); // No shared storage with a later notification or the final result.
+    }});
+    const expected = [...ready, ...new Array(9000).fill(10), 0, 233, 255];
+    check(same(streamed, expected) && same(result.stdout, expected), 'ordered stdout bytes differ after recovery');
+    check(result.exitCode === 7 && new TextDecoder().decode(result.stderr) === 'diagnostic', 'exit or stderr changed');
+    check(notifications < 1000, 'rapid tiny lines must be coalesced');
+    await rejected(() => runner.run({artifact}, {onStdout: true}), 'INVALID_REQUEST');
+    return {name: 'live-stdout', stoppedAfter: 'ready\\n', streamedBytes: streamed.length,
+        burstBytesBeforeStop: observedBurst.length, notifications, exitCode: result.exitCode, limitPrefixBytes: prefix.length};
+}
+
 export async function qualify(baseURL, payload) {
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     // Exercise the default relative asset URLs from the relocated entry point.
@@ -51,6 +102,7 @@ export async function qualify(baseURL, payload) {
     try {
         const runs = [];
         for (const item of payload.cases) runs.push(await execute(item));
+        if (images['stream-io']) controls.push(await qualifyStdout(runner, images['stream-io']));
         const original = images.em44;
         const unsupported = original.slice();
         unsupported[8] = 2; // EM24 word/pointer pair.
@@ -81,7 +133,25 @@ export async function qualify(baseURL, payload) {
     }
 }
 
-if (typeof process !== 'undefined' && process.versions?.node) {
+async function compileStdoutFixture(compiler) {
+    const {readFile} = await import('node:fs/promises');
+    const source = await readFile(new URL('em44-stdout.c', import.meta.url));
+    const {artifact} = await compiler.compile({language: 'c', target: 'em44', optimize: 0, files: {'stream.c': source}});
+    return {source, artifact};
+}
+
+export async function qualifyPackagedStdout(compiler, baseURL) {
+    const {artifact} = await compileStdoutFixture(compiler);
+    const {createEmRunner} = await import(new URL('em.mjs', baseURL));
+    const runner = createEmRunner();
+    try {
+        return await qualifyStdout(runner, artifact);
+    } finally {
+        runner.dispose();
+    }
+}
+
+async function nodeMain() {
     const {pathToFileURL} = await import('node:url');
     const {readFile, writeFile} = await import('node:fs/promises');
     const {resolve} = await import('node:path');
@@ -112,6 +182,8 @@ if (typeof process !== 'undefined' && process.versions?.node) {
                 record('host-io', 'em44', source, result.artifact, ['marker', 'host.bin'], 0,
                     'argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n',
                     {'host.bin': '4100420a'});
+                const stream = await compileStdoutFixture(compiler);
+                record('stream-io', 'em44', stream.source, stream.artifact, [], 0, 'ready\n', {});
             }
             await writeFile(jsonFile, JSON.stringify(cases));
         } finally { compiler.dispose(); }
@@ -119,4 +191,9 @@ if (typeof process !== 'undefined' && process.versions?.node) {
         const result = await qualify(baseURL, JSON.parse(await readFile(jsonFile, 'utf8')));
         console.log(JSON.stringify({...result, version: process.versions.node}));
     } else throw new Error('expected fixtures or run');
+}
+
+if (typeof process !== 'undefined' && process.versions?.node && process.argv[1]) {
+    const {pathToFileURL} = await import('node:url');
+    if (import.meta.url === pathToFileURL(process.argv[1]).href) await nodeMain();
 }
