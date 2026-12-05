@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "target": "em44",
+  "provider": "standalone-pascal",
+  "package": {
+    "revision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+    "zipBytes": 13653589,
+    "zipSha256": "b51baf6255c9ad109d5eb6b17d78609347e2296557c4e1c127880a7b95794ca8",
+    "uncompressedBytes": 42974283,
+    "filesIncludingManifest": 151,
+    "virtualFiles": 551,
+    "manifestSha256": "8d7d6d85248aabce3f09459a83b9760f589b1c51122d2d69ffe512b111026ee4",
+    "notices": [
+      {
+        "bytes": 188,
+        "path": "8080-NOTICE.txt",
+        "sha256": "305cc8e84ab7c75474baace9c23cb3c55fdeca87ac31251c6cde6ffc52e08392"
+      },
+      {
+        "bytes": 1649,
+        "path": "ACK-Copyright.txt",
+        "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+      },
+      {
+        "bytes": 5093,
+        "path": "Emscripten-LICENSE.txt",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "bytes": 1183,
+        "path": "Fortran-NOTICE.txt",
+        "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+      },
+      {
+        "bytes": 16708,
+        "path": "compiler-rt-LICENSE.txt",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "bytes": 16706,
+        "path": "libcxxabi-LICENSE.txt",
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "bytes": 16706,
+        "path": "libunwind-LICENSE.txt",
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      {
+        "bytes": 6204,
+        "path": "musl-COPYRIGHT.txt",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      }
+    ]
+  },
+  "crisplibSdk": {
+    "bytes": 4658,
+    "sha256": "e7a027cb7e31ebad43a652f61d7553931f0dfe8ddde744fb866934ad4bb833d8"
+  },
+  "native": {
+    "driverSha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+    "runnerSha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d",
+    "arguments": [
+      "-mem44",
+      "-O1",
+      "main.p",
+      "-o",
+      "program.out"
+    ]
+  },
+  "browser": {
+    "engine": "Chromium",
+    "version": "151.0.7922.34",
+    "freshCacheAtInstall": true,
+    "processRestartedWithListenerClosed": true,
+    "offlineAtExecution": true,
+    "missingRunnerRefusal": {
+      "code": "OFFLINE_INSTALL_FAILED",
+      "message": "Cannot read offline asset: stage-em-int.wasm"
+    }
+  },
+  "compileAndRun": {
+    "minimal": {
+      "sourceSha256": "5d2a6b2eb89882a0f85f055149b80058ccd9048da17bf775ab927c38b4a99b0e",
+      "artifactSha256": "27f946cf9b98a8961f37d6a989b32f3bb018d3941bfd0d6bdf43ce6ed096816c",
+      "bytes": 2465,
+      "stdout": "",
+      "stderr": "",
+      "exitCode": 0
+    },
+    "stub": {
+      "sourceSha256": "de8eec4b2b5c8ac418c5f6d52e95ffe71d9b6b0d95b348a7b3e57d06dd29c1f5",
+      "artifactSha256": "065712e6f5131800b9bd9807bc8cbe2b20614f27a36b1d59d4db7bce86f22d9a",
+      "bytes": 3041,
+      "stdout": "65535\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    "original": {
+      "sourceSha256": "247d95ecddd595491d9038139f0f13cedf4ea8f9976f949ea44789234fecd567",
+      "artifactSha256": "a97cb97311bb1e367987c68364ba6af000a72d3f34fac519ab87b9f643cf130c",
+      "bytes": 3597,
+      "stdout": "10673\n",
+      "stderr": "",
+      "exitCode": 0
+    },
+    "edited": {
+      "sourceSha256": "f65aa3ed0c373e0609876ea5dbf1b61b1d51e27f9ce4408aa5ec8d48a176f590",
+      "artifactSha256": "2c2ade2de86f14b3eb23504c9f311d523f2ceb9f57d2f3027aacbf816c99eeb2",
+      "bytes": 3597,
+      "stdout": "14736\n",
+      "stderr": "",
+      "exitCode": 0
+    }
+  },
+  "requestStages": [
+    "/ack/lib/ack/em_pc",
+    "/ack/lib/ack/em_opt",
+    "/ack/lib/ack/em_ass"
+  ],
+  "packageFiles": [
+    {
+      "bytes": 67207,
+      "path": "ack-driver.mjs",
+      "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+    },
+    {
+      "bytes": 44962,
+      "path": "ack-driver.wasm",
+      "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+    },
+    {
+      "bytes": 20452,
+      "path": "ack.mjs",
+      "sha256": "74b3a4ea6cb3a5589f3a43569931bff266e0787510e0fae013511b1cb383fa8e"
+    },
+    {
+      "bytes": 18104,
+      "path": "editor.mjs",
+      "sha256": "70cb3dd279deb3c2c5ecb94a4fdaadde6ed065b8572e14374cad70813ec4634c"
+    },
+    {
+      "bytes": 5653,
+      "path": "em-runtime.mjs",
+      "sha256": "7e023990560a020ce60b0b4c7192b26d412372f42447ed5d3df187bf08f367e2"
+    },
+    {
+      "bytes": 1530,
+      "path": "em-worker.mjs",
+      "sha256": "dd2d17e710e29fb8992bb19373f9f293ab7904ff9c84031f823c42c6f55c9396"
+    },
+    {
+      "bytes": 10597,
+      "path": "em.mjs",
+      "sha256": "8ca8f2e35a1eae0ceb78f87354ff5c674095eb3bedee75a41d43b6396955f2fa"
+    },
+    {
+      "bytes": 33333859,
+      "path": "filesystem.json",
+      "sha256": "176b8335199d852b59db81deae57c4c806993fb2abddacbae63159e516bed946"
+    },
+    {
+      "bytes": 3770,
+      "path": "index.html",
+      "sha256": "fd0a23b8b33fed658e13936c4dbc7b81c2ce331400f9b7de0a3cfacd9602d6c9"
+    },
+    {
+      "bytes": 11272,
+      "path": "offline-worker.js",
+      "sha256": "68cb6dd98c146464a06a2e4abe1b50e93377a356829a64aac07ce4a76c7fcf53"
+    },
+    {
+      "bytes": 8839,
+      "path": "offline.mjs",
+      "sha256": "fff92ddf1e35a81d959cbf4cf1bb5173540fee3e84c9e40ef9765fc5c34b0ce9"
+    },
+    {
+      "bytes": 28840,
+      "path": "runtime.mjs",
+      "sha256": "059a83ac3bc215a88373a0d808f5d493f85fa650ec00448e6400099fea2422d4"
+    },
+    {
+      "bytes": 77445,
+      "path": "stage-em-int.mjs",
+      "sha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd"
+    },
+    {
+      "bytes": 179107,
+      "path": "stage-em-int.wasm",
+      "sha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+    },
+    {
+      "bytes": 65951,
+      "path": "stage-lib-ack-em_ass.mjs",
+      "sha256": "ce56fe7895c28e8767af7f63706f062f9e5ce7031f50b596279f71d63d05a694"
+    },
+    {
+      "bytes": 59786,
+      "path": "stage-lib-ack-em_ass.wasm",
+      "sha256": "a4b179f01c5cddc72820f68b55c0f429088ebf2bcbf10f23710a57e95941c3d9"
+    },
+    {
+      "bytes": 66793,
+      "path": "stage-opt.mjs",
+      "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+    },
+    {
+      "bytes": 59830,
+      "path": "stage-opt.wasm",
+      "sha256": "7b8a39865733a15623db7e40605ff1a8b48e3ad3b1f2204cdb4ecfc5aa8f2cee"
+    },
+    {
+      "bytes": 65351,
+      "path": "stage-pc.mjs",
+      "sha256": "649572fd9ea1420053024692ff85f8300f7e6eb0733678b46895c51424d5bff6"
+    },
+    {
+      "bytes": 120013,
+      "path": "stage-pc.wasm",
+      "sha256": "2a5524be5aa09a848490028a06c2c736ce6b3f9c1053728cb6ccd39605ff367c"
+    },
+    {
+      "bytes": 1290,
+      "path": "worker.mjs",
+      "sha256": "675774ab9ce0ab2130eb6170bf6fbf225920904599675d585a8e398f295267ff"
+    }
+  ],
+  "linkArguments": [
+    "asld",
+    "-sx",
+    "/ack/share/ack/em44/pascal.m",
+    "-o",
+    "program.out",
+    "main.m",
+    "/ack/share/ack/em44/libpascal.a",
+    "/ack/share/ack/em44/libc.a",
+    "/ack/share/ack/em44/libsys.a",
+    "/ack/share/ack/em44/libend.a"
+  ],
+  "linkedInputs": [
+    {
+      "bytes": 7,
+      "nativeSha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1",
+      "path": "/ack/share/ack/em44/pascal.m",
+      "sha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1"
+    },
+    {
+      "bytes": 23496,
+      "nativeSha256": "f1fa79c79ad8acec4f686e27b9cc86c5dc2a66c0c8d71f660c9946383a494a84",
+      "path": "/ack/share/ack/em44/libpascal.a",
+      "sha256": "53a985da838118ef3b6ff943e9f47b333dc126d10e817c54ac6d4900888308b6"
+    },
+    {
+      "bytes": 92500,
+      "nativeSha256": "fb7af682b650b0adb556b1ca626e0cd6f932ced7fe05d789c701dadb158388c8",
+      "path": "/ack/share/ack/em44/libc.a",
+      "sha256": "f8af9e20a0790df545ebacccf3b0a4d70fa0eebcf91028260183ebe1b901f18d"
+    },
+    {
+      "bytes": 7254,
+      "nativeSha256": "c7985d0b755db7bc9c74a52de22f1a4126c57cc9a34a0719d86ab72e9f18fe6f",
+      "path": "/ack/share/ack/em44/libsys.a",
+      "sha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5"
+    },
+    {
+      "bytes": 246,
+      "nativeSha256": "eac457926e512a81034b0f898f883c689ca04bd008cdf90b5404d40f32f80ccd",
+      "path": "/ack/share/ack/em44/libend.a",
+      "sha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff"
+    }
+  ],
+  "fullInterpreterSha256": {
+    "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+    "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+  },
+  "fullInterpreterModuleAndWasmBytes": 256552,
+  "providerDeltaVersusStubBytes": 556
+}
