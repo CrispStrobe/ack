@@ -14,6 +14,7 @@ em = runpy.run_path(str(Path(__file__).with_name("em64-values.py")))
 MODELS, raw, require, sha256 = (em[key] for key in ("MODELS", "raw", "require", "sha256"))
 ROUTES = ("plain", "em_opt", "em_opt2")
 BAD_WIDTH = "Illegal odd or zero argument"
+LARGE_WARNING = "Shift over too large distance"
 
 
 def source_identity():
@@ -59,10 +60,50 @@ def rotation_program(model, operation, width, wrong_bit=None):
     return source, oracle
 
 
-def invalid_program(model, operation, width, dynamic):
-    # A zero rotation count must still validate its width. In the dynamic
-    # case the width and count are separate words on the EM stack.
-    instruction = f" loe width\n {operation}\n" if dynamic else f" {operation} {width}\n"
+def literal_word_program(model, operation):
+    word = MODELS[model][0]
+    bits = 8 * word
+    declarations, body = [], []
+    for value in (-(1 << (bits - 1)), -2):
+        for count in (0, 1, bits - 1):
+            answer = expected(operation, value % (1 << bits), count, word)
+            label = f"e{len(declarations)}"
+            declarations.append(raw(label, answer, word))
+            # LOC/LOC/ROL (or ROR) selects the word constant-folding rule.
+            body.append(f" loc {value}\n loc {count}\n {operation} {word}\n"
+                        f" lae {label}\n loi {word}\n cms {word}\n zne *1\n")
+    return em["prefix"](model) + "".join(declarations) + em["finish"]("".join(body))
+
+
+def folded_sign_program(model, operation):
+    word = MODELS[model][0]
+    count = 1 if operation == "ror" else 8 * word - 1
+    # The sign of the folded LOC must survive the following TLT peephole.
+    # A raw-byte check alone cannot distinguish two host constants with the
+    # same low word and different signs.
+    return (em["prefix"](model) + " pro $_m_a_i_n,0\n" +
+            f" loc 1\n loc {count}\n {operation} {word}\n tlt\n loc 1\n mon\n end 0\n")
+
+
+def oversized_program(model, operation, count):
+    # EM leaves this result undefined. The checked full interpreter clamps
+    # each oversized count and issues WSHLARGE. Use one process per count so
+    # warning coalescing cannot conceal a missed diagnostic.
+    value = 0x832194FA17BCEA56
+    declarations = raw("value", value) + raw("answer", expected(operation, value, 63, 8))
+    body = (f" lae value\n loi 8\n loc {count}\n {operation} 8\n"
+            " lae answer\n loi 8\n cms 8\n zne *1\n")
+    return em["prefix"](model) + declarations + em["finish"](body)
+
+
+def invalid_program(model, operation, width, form):
+    # A zero rotation count must still validate its width. A separate
+    # literal stack width of zero must survive the peephole optimizer.
+    instruction = {
+        "immediate": f" {operation} {width}\n",
+        "stack": f" loe width\n {operation}\n",
+        "literal-stack": f" loc {width}\n {operation}\n",
+    }[form]
     return (em["prefix"](model) + f"width\n con {width}\n" +
             em["finish"](" zer 16\n loc 0\n" + instruction + " asp 16\n"))
 
@@ -98,22 +139,28 @@ def main():
             with optimized.open("wb") as stream:
                 subprocess.run([lib / route, compact], cwd=work, env=env, stdout=stream, timeout=30, check=True)
             compact = optimized
-        subprocess.run([lib / "em_ass", "-sx", "-o", image, compact], cwd=work, env=env, timeout=30, check=True)
+        subprocess.run([lib / "em_ass", "-sx", "-+t", "-o", image, compact], cwd=work, env=env, timeout=30, check=True)
         return image
 
-    def check(name, runner, image, status, diagnostic):
+    def check(name, runner, image, status, diagnostic, warning=None):
+        messages = work / "int.mess"
+        messages.unlink(missing_ok=True)
         result = subprocess.run([runner, "-n1000000", image], cwd=work, env=env,
                                 capture_output=True, timeout=30)
         stderr = result.stderr.decode(errors="replace")
         ok = result.returncode == status and not result.stdout and (diagnostic in stderr if diagnostic else not stderr)
+        if warning:
+            seen = messages.read_text(errors="replace") if messages.is_file() else ""
+            require(warning in seen, f"{name}: missing interpreter warning {warning!r}: {seen}")
         report["checks"].append({"name": name, "pass": ok, "status": result.returncode,
+                                 "verifiedWarning": warning,
                                  "stderr": stderr, "stdoutHex": result.stdout.hex()})
         require(ok, f"{name}: expected exit {status}, {diagnostic!r}; got {result.returncode}, {stderr!r}")
 
-    def fixture(model, label, source, route, status=0, diagnostic=None, baseline_refusal=False):
+    def fixture(model, label, source, route, status=0, diagnostic=None, baseline_refusal=False, warning=None):
         name = f"{model}-{label}-{route}"
         image = build(name, source, route)
-        check(name, lib / "em_int", image, status, diagnostic)
+        check(name, lib / "em_int", image, status, diagnostic, warning)
         case = {"name": name, "model": model, "image": image.name, "imageSha256": sha256(image),
                 "expectStatus": status, "expectStdoutHex": "", "expectStderrEmpty": diagnostic is None}
         if diagnostic:
@@ -135,14 +182,20 @@ def main():
                         fixture(model, label, source, route, baseline_refusal=width == 8)
                 source, _ = rotation_program(model, operation, 8, wrong_bit=63)
                 fixture(model, operation + "-wrong-high-bit", source, "plain", 41)
+                for route in ROUTES:
+                    fixture(model, operation + "-word-literals", literal_word_program(model, operation), route)
+                    fixture(model, operation + "-folded-sign", folded_sign_program(model, operation), route, 1)
+                    for count in (64, 65):
+                        fixture(model, f"{operation}-count-{count}", oversized_program(model, operation, count),
+                                route, warning=LARGE_WARNING)
                 # EM44 rejects half-word widths. All three models reject 16
-                # bytes and dynamic zero. A literal zero width is unencodable.
-                invalid = [(16, False), (16, True), (0, True)]
+                # bytes and dynamic zero. A zero width can be passed on the stack.
+                invalid = [(16, "immediate"), (16, "stack"), (0, "stack"), (0, "literal-stack")]
                 if word == 4:
-                    invalid.append((2, False))
-                for width, dynamic in invalid:
-                    label = f"{operation}-invalid-{width}-" + ("stack" if dynamic else "immediate")
-                    source = invalid_program(model, operation, width, dynamic)
+                    invalid.append((2, "stack"))
+                for width, form in invalid:
+                    label = f"{operation}-invalid-{width}-{form}"
+                    source = invalid_program(model, operation, width, form)
                     for route in ROUTES:
                         fixture(model, label, source, route, 1, BAD_WIDTH)
         require(all(sha256(Path(path)) == digest for path, digest in fingerprints.items()),

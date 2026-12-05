@@ -279,6 +279,14 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-unsigned-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-unsigned-hosts/$browser"
           done
+      - name: Replay full EM rotations in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-rotate.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-rotate-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-rotate-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-rotate-hosts/$browser"
+          done
       - name: Check logical source records and archive padding in the rebuilt toolchain
         run: |
           python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
@@ -649,6 +657,8 @@ jobs:
             .obj/wasm/standalone-em/
             .obj/wasm/em64-unsigned-native/
             .obj/wasm/em64-unsigned-hosts/
+            .obj/wasm/em64-rotate-native/
+            .obj/wasm/em64-rotate-hosts/
             .obj/wasm/package/
             .obj/wasm/check/
             .obj/wasm/cpm-runner/
