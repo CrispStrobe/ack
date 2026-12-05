@@ -196,6 +196,21 @@ written so far is kept. When the program ends first, `result.lineStop` is
 `null`. Line events exist only in code compiled with line information
 (`ack -NL`). A debugger resumes by running again with `after` set to the
 stopped event; the input is fixed per request, so the replay is exact.
+
+Each of the 64 breakpoint slots accepts a line number or a `{file, line}`
+pair. A number matches that line in any source file. A pair also matches the
+exact, case-sensitive filename recorded by the image's EM `FIL` instruction.
+For example, `{breakpoints: [{file: 'lib/check.c', line: 5}]}` skips line 5
+in the caller and stops when line 5 in `lib/check.c` executes. The native
+equivalent is `em_int -B5:lib/check.c program.out`. The filename may contain
+1–240 printable ASCII characters, including spaces, slashes and colons.
+Quote the whole argument in a shell if needed.
+
+Use the filename reported by a previous stop or supplied by the compiler's
+debug information. An image with line events and no current source filename
+still supports numeric breakpoints. Mapping a concatenated source back to its
+original includes requires additional compiler or consumer information.
+
 `scripts/test-em-int-lines.py` checks the native interpreter: the step trace,
 breakpoints, over/into/out against frames, unchanged runs without a stop,
 and refusal of malformed options.
