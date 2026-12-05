@@ -193,6 +193,9 @@ def main():
     first = run(pascal, "-Si")
     expect("Pascal stops at its first statement line", stopped(first) and first.stop["line"] == 4
            and first.stop["file"] == "p.p", str(first.stop))
+    qualified = run(pascal, "-B4:p.p")
+    expect("Pascal accepts a breakpoint qualified by its emitted filename",
+           stopped(qualified) and qualified.stop == first.stop, str(qualified.stop))
     second = run(pascal, "-E2", "-B5")
     expect("output written before a stop is preserved", stopped(second) and second.stop["line"] == 5
            and second.stdout.split() == [b"1"], repr(second.stdout))
