@@ -44,6 +44,10 @@ STRAIGHT = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n" + " loc 51966\n asp
 RESUME_TRAP = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
                " lpi $handler\n sig\n asp 4\n loc 1\n trp\n lin 37\n loc 7\n loc 1\n mon\n end 0\n"
                " pro $handler,0\n rtt\n end 0\n")
+TRAP_SAME_LINE = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
+                  " lpi $handler\n sig\n asp 4\n loc 1\n lin 37\n trp\n"
+                  " loc 7\n loc 1\n mon\n end 0\n"
+                  " pro $handler,0\n lin 37\n rtt\n end 0\n")
 LIMIT_STATUS = -signal.SIGXCPU
 
 
@@ -201,6 +205,16 @@ def main():
     missed = run(trap, "-B38")
     expect("missing the resumed line leaves the trap return and exit intact",
            missed.returncode == 7 and not missed.stderr and not missed.stdout)
+
+    same_line_trap = build("trap-same-line", TRAP_SAME_LINE, runtime=False)
+    caller_line = run(same_line_trap, "-B37")
+    handler_line = run(same_line_trap, "-E1", "-B37")
+    caller = re.search(rb"event 1, instructions 5, line 37, frame (\d+),", caller_line.stderr)
+    handler = re.search(rb"event 2, instructions 7, line 37, frame (\d+),", handler_line.stderr)
+    expect("handler on the same line is a separate stop in a new frame",
+           caller_line.returncode == handler_line.returncode == LIMIT_STATUS
+           and caller and handler and caller[1] != handler[1],
+           "caller %r, handler %r" % (caller_line.stderr, handler_line.stderr))
 
     # Minimal passing budget = exact instruction count of the program.
     count = minimal_budget(program, EXPECTED_EXIT, 10 ** 7)
