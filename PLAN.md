@@ -1300,6 +1300,19 @@ the package the consumer actually pins and [#168](https://github.com/CrispStrobe
 before starting. At intake, that branch contained driver-level true `-O0`,
 standalone-runner and i51 work. Keep prior receipts attached to their source.
 
+**EM44 implementation and release handoff, 5 December 2026.** [#171](https://github.com/CrispStrobe/ack/pull/171)
+supplies the versioned standalone profile and [#172](https://github.com/CrispStrobe/ack/pull/172)
+adds the C89 request on that branch. Its seven builds compared native, Node
+and Chromium output using candidate JS with the released compiler binaries.
+The [standalone package receipt in #173](https://github.com/CrispStrobe/ack/blob/1ad0808341e4548b08415a2d0f548a31fc185ddb/doc/audit/2026-12-05/pascal-em44/released-standalone.md)
+qualifies the already released `734ac299` archive for the editable CrispLib
+SDK. Native ACK and a disconnected Chromium restart produced the same 3,597-byte
+images per input and printed `10673` and `14736`. The provider adds 556 linked
+bytes over the signature-matched stub. The next C89 handoff needs a published
+archive advertising `pascalCProviderVersion: 1`, the two edited checksum
+executions in that exact archive and a corresponding Brickwright package pin.
+EM22, CP/M and source stepping retain their own gates below.
+
 - [ ] **ACK-PAS-01 — Export the ACK profile and verify its first runnable row.**
   Start in `wasm/targets.json`, `wasm/ack.mjs`, `wasm/runtime.mjs`,
   `tests/wasm/pascal/`, `examples/brickwright/smoke.p` and `tests/frontend/`.
