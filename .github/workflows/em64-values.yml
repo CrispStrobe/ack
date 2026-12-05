@@ -107,6 +107,11 @@ jobs:
           python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging
           --baseline-staging .obj/em64-arithmetic-baseline-source/.obj/staging
           --baseline-source .obj/em64-arithmetic-baseline-source --output .obj/em64-unsigned
+      - name: Check unsigned conversions against the byte oracle
+        run: >-
+          python3 tests/wide-integers/em64-cuu.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-cuu
       - name: Retain parser, source, image and runtime evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -116,4 +121,5 @@ jobs:
             .obj/em64-parser/
             .obj/em64-values/
             .obj/em64-unsigned/
+            .obj/em64-cuu/
           if-no-files-found: error
