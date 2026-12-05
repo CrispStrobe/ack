@@ -218,6 +218,13 @@ export function compilerCapabilities(manifest) {
           path.split('/').some(part => part === '..') || !Object.hasOwn(manifest.stages, path))) {
       throw manifestError('Invalid compiler target details: ' + target);
     }
+    const hasPascalProfile = Object.hasOwn(detail, 'pascalConsoleProfile');
+    if (hasPascalProfile && (detail.pascalConsoleProfile !== 'classical-console-v1' ||
+        target !== 'em44' || detail.runner !== 'em' || detail.extension !== '.out' ||
+        !detail.languages.includes('pascal') || !detail.stages.includes('/ack/lib/ack/em_pc') ||
+        !detail.stages.includes('/ack/lib/ack/em_ass'))) {
+      throw manifestError('Invalid Pascal console profile for ' + target);
+    }
     if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
       throw manifestError('Compiler package omits or mixes declared data models');
     }
@@ -225,6 +232,7 @@ export function compilerCapabilities(manifest) {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
       optimization: [...detail.optimization], maxArtifactBytes: detail.maxArtifactBytes,
       runner: detail.runner, stages: [...detail.stages],
+      ...(hasPascalProfile ? {pascalConsoleProfile: detail.pascalConsoleProfile} : {}),
       note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
       ...(hasDataModels ? {dataModel: dataModelContract(detail.dataModel, target, manifest.filesystemInventory)} : {}),
     };

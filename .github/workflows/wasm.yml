@@ -280,6 +280,10 @@ jobs:
         run: >-
           node tests/wasm/brickwright-package.mjs .obj/wasm/extracted
           "$(git rev-parse HEAD)" .obj/emu8051-run
+      - name: Qualify edited EM44 Pascal with the public compiler and full interpreter
+        run: >-
+          node tests/wasm/pascal-em44.mjs .obj/wasm/extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-em44.json
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -627,6 +631,7 @@ jobs:
             .obj/wasm/embedding/
             .obj/wasm/offline/
             .obj/wasm/offline-lifecycle/
+            .obj/wasm/pascal-em44.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/

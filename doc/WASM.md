@@ -68,6 +68,63 @@ Native CPU/model execution evidence is recorded separately from
 native/hosted artifact equality; desktop browser gates do not establish
 physical hardware, mobile or embedded-webview behavior.
 
+## Classical Pascal on the EM44 console
+
+`(await getCompilerCapabilities({baseURL})).targetDetails.em44?.pascalConsoleProfile`
+can advertise `classical-console-v1`. A consumer that needs this qualified feature
+set should check the explicit value. A missing field leaves the package's
+previous target and runner declarations available. This profile covers a nested
+procedure accessing its enclosing integer parameter, a three-element fixed
+integer array, indexed assignment, integer multiplication/addition and formatted
+integer output. The [fixture](../tests/wasm/pascal/classical-console.p) is the
+executable specification. The profile uses the existing target limits and the
+full interpreter's `EM_LIMITS` exported by `em.mjs`.
+
+Use `createCompiler({baseURL}).compile({language: 'pascal', target: 'em44',
+optimize: 1, files: {'main.p': source}, entrypoints: ['main.p'], output: 'program.out'})`.
+Its linked EM load image has four-byte words and pointers. The link stage loads
+`em44/pascal.m` and `em44/libpascal.a`. Run its returned `artifact` with
+`createEmRunner({baseURL}).run({artifact})`. Dispose of both instances after use.
+
+Run the following command with an extracted offline compiler and an installed
+native ACK SDK from the same source revision. Both compile `main.p` from identical
+text at optimization level one. It compares the images byte for byte and runs
+both the native and Wasm full interpreters. The edit from 7 to 9 must change
+the exact output from `42\n` to `54\n`. A type mismatch on line four and a
+Turbo-style unit on line one must both produce filename and line diagnostics.
+
+```sh
+node tests/wasm/pascal-em44.mjs "$ACK_WASM_DIR" "$ACKDIR" pascal-em44.json
+```
+
+The [recorded native and Node worker replay](audit/2026-12-05/pascal-em44/734ac299.json)
+uses the [734ac299 Wasm package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-734ac2999c30323dda7d699130ee4fa4abbd3ff5)
+and [native Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/47364995067/artifacts/15860094022).
+The evidence identifies the two sources, both runner binaries, request, startup
+and linked image hashes, diagnostics and exact guest exits. The package used in
+this recorded replay predates the optional capability field. New release builds
+run the fixture on the archive they publish and attach `pascal-em44.json`.
+
+### CrispLib CRC-16 provider boundary
+
+On the same ACK release, the standalone Pascal provider from
+[CrispLib c01a533d](https://github.com/CrispStrobe/CrispLib/tree/c01a533da25b42ab70c35d2cbcabfff32e487dd2)
+passes through the public worker. Map `tests/ack/check.p` to `main.p`.
+Supply `pascal/core/crc16-type.p.inc` and `pascal/core/crc16.p.inc` under their
+basenames in `files`. Set `defines: {CRISP_PASCAL_ONLY: null}` and use the
+entrypoint and options above. The 4,083-byte linked image matches native
+`ack -mem44 -O1 -DCRISP_PASCAL_ONLY main.p -o program.out` byte for byte
+(SHA-256 `8084c08339033bdc8fd197a771e9eca6a0f0cdce8ee8a21c79a1d496691747f4`).
+Both full interpreters print exactly `CRC16 OK\n` and return zero.
+
+For the C89 provider, omit the define, supply `bindings/ack/crc16-external.p.inc`
+and the C implementation and adapter. In the public API the entrypoints
+`['main.p', 'crc_adapter.c', 'crc16.c']` return `INVALID_REQUEST` because
+all entrypoints must share one language. Selecting only `main.p` reaches the
+linker and returns `COMPILE_FAILED` with unresolved `clcrcstep` and `clcrcblock`.
+Adding `runtime: 'pascal'` to the Pascal request returns `UNSUPPORTED_OPTION`.
+A provider-aware Pascal startup and public multi-input link remain ACK-PAS-02.
+
 ## Run an external EM program
 
 Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
