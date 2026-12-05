@@ -420,6 +420,9 @@ await control('line-stops', async () => {
         assert.match(native.stderr, new RegExp(`line stop: event 4, instructions ${hit.instructionsExecuted}, ` +
             `line 11, frame ${hit.frame}, next EM PC ${hit.nextPC},`));
     }
+    // The external-EM package tests these stops using the linked EM module.
+    if (externalOnly) return {trace};
+
     // C compiled with lineNumbers stops on its own source lines and file.
     const compiler = createCompiler({baseURL: packageURL});
     const source = 'int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n';
@@ -435,7 +438,10 @@ await control('line-stops', async () => {
         assert.equal(result.lineStop.file, 'lines.c');
         cTrace.push(result.lineStop.line);
     }
-    assert.deepEqual(cTrace, [8, 3]);
+    // Without -O the C frontend emits each statement's lin twice in a row
+    // (native em_int steps the same 8, 8, 3, 3); the EM optimizer merges them.
+    // Consumers treat a repeat of the line in the same frame as one line.
+    assert.deepEqual(cTrace, [8, 8, 3, 3]);
     assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
     return {trace, cTrace};
 });

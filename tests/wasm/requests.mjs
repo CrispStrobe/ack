@@ -94,6 +94,30 @@ try {
         rejected({'main.c': '\u00e9'.repeat(MAX_INPUT_BYTES / 2) + 'x'}, 'INPUT_LIMIT'));
     await control('cumulative-multibyte-encoding-exceeds-limit', () =>
         rejected({'main.c': source, 'unused.h': '\u00e9'.repeat(MAX_INPUT_BYTES / 2)}, 'INPUT_LIMIT'));
+    const providerFiles = {'main.p': 'program main; begin end.', 'second.p': '', 'provider/crc.c': ''};
+    const provider = {schemaVersion: 1, id: 'crisplib.crc16.c89', model: 'em44', sources: ['provider/crc.c']};
+    const request = {language: 'pascal', target: 'em44', entrypoints: ['main.p'], pascalProvider: provider};
+    await control('explicit Pascal provider', () => rejected(providerFiles, 'ABORTED', request));
+    for (const [name, change] of [
+        ['unknown provider version', {schemaVersion: 2}],
+        ['unknown provider field', {startup: 'c'}],
+        ['missing provider identity', {id: ''}],
+        ['non-source provider', {sources: ['main.p']}],
+        ['duplicate provider source', {sources: ['provider/crc.c', 'provider/crc.c']}],
+        ['sparse provider list', {sources: Array(1)}]
+    ]) {
+        await control(name, () => rejected(providerFiles, 'INVALID_REQUEST',
+            {...request, pascalProvider: {...provider, ...change}}));
+    }
+    await control('provider snapshots indexed source names', () => {
+        class Names extends Array {
+            [Symbol.iterator]() { throw new Error('caller iterator must not run'); }
+        }
+        return rejected(providerFiles, 'ABORTED',
+            {...request, pascalProvider: {...provider, sources: Names.of('provider/crc.c')}});
+    });
+    await control('one Pascal main', () => rejected(providerFiles, 'INVALID_REQUEST',
+        {...request, entrypoints: ['main.p', 'second.p']}));
 } finally {
     compiler.dispose();
 }
