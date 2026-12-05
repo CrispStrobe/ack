@@ -284,6 +284,21 @@ jobs:
         run: >-
           node tests/wasm/pascal-em44.mjs .obj/wasm/extracted .obj/wasm/native/staging
           .obj/wasm/pascal-em44.json
+      - name: Check out the CRC qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: c01a533da25b42ab70c35d2cbcabfff32e487dd2
+          path: .obj/pascal-provider-fixture
+          persist-credentials: false
+      - name: Qualify the standalone and C89-backed Pascal CRC programs
+        run: >-
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging
+          .obj/pascal-provider-fixture .obj/wasm/pascal-provider.json
+      - name: Replay the Pascal provider images in Chromium
+        run: >-
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture
+          .obj/wasm/pascal-provider.json .obj/wasm/pascal-provider-chromium.json
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -632,6 +647,8 @@ jobs:
             .obj/wasm/offline/
             .obj/wasm/offline-lifecycle/
             .obj/wasm/pascal-em44.json
+            .obj/wasm/pascal-provider.json
+            .obj/wasm/pascal-provider-chromium.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/

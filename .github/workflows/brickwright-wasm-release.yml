@@ -10,6 +10,7 @@ on:
       - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
       - 'tests/wasm/pascal-em44.mjs'
+      - 'tests/wasm/pascal-provider.mjs'
       - 'tests/wasm/pascal/classical-console.p'
       - 'tests/wasm/external-em*.mjs'
       - 'tests/wasm/runtime-archive-order.py'
@@ -87,6 +88,17 @@ jobs:
           node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           node tests/wasm/pascal-em44.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging .obj/wasm/pascal-em44.json
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
+      - name: Check out the CRC qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: c01a533da25b42ab70c35d2cbcabfff32e487dd2
+          path: .obj/pascal-provider-fixture
+          persist-credentials: false
+      - name: Qualify Pascal and C89 providers from source
+        run: >-
+          node tests/wasm/pascal-provider.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
+          .obj/pascal-provider-fixture .obj/wasm/pascal-provider.json
       - name: Qualify external EM on the packaged compiler and execution targets
         env:
           PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
@@ -99,7 +111,7 @@ jobs:
       - name: Generate release checksums
         run: |
           cd .obj/wasm
-          sha256sum ack-wasm.zip manifest.json build-receipt.json pascal-em44.json > SHA256SUMS
+          sha256sum ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: brickwright-ack-wasm
@@ -108,6 +120,7 @@ jobs:
             .obj/wasm/manifest.json
             .obj/wasm/build-receipt.json
             .obj/wasm/pascal-em44.json
+            .obj/wasm/pascal-provider.json
             .obj/wasm/SHA256SUMS
           if-no-files-found: error
 
@@ -140,7 +153,7 @@ jobs:
           tag="brickwright-wasm-$revision"
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release download "$tag" --pattern ack-wasm.zip --pattern manifest.json \
-              --pattern build-receipt.json --pattern pascal-em44.json --pattern SHA256SUMS --dir published
+              --pattern build-receipt.json --pattern pascal-em44.json --pattern pascal-provider.json --pattern SHA256SUMS --dir published
             (cd published && sha256sum --strict --check SHA256SUMS)
             test "$(jq -er .source.revision published/manifest.json)" == "$revision"
             exit 0
@@ -148,4 +161,4 @@ jobs:
           gh release create "$tag" --target "$revision" --prerelease \
             --title "ACK Wasm $revision" \
             --notes "Source revision $revision. This archive passed offline CP/M, 8051 and external EM44 execution tests." \
-            ack-wasm.zip manifest.json build-receipt.json pascal-em44.json SHA256SUMS
+            ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json SHA256SUMS

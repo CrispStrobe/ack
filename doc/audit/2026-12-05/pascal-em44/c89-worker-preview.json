@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+    "sourceFileCount": 9781,
+    "sourceTreeSha256": "dd83de45fd05776d1c67bf88230179f48b5e7d254c3d792db04a5968f92596f2"
+  },
+  "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+  "facadeSha256": "c7a21e702fb8fc505d762803cec9d74ea378e584b6cb14f1f5c13280534df6a0",
+  "workerRuntimeSha256": "746d7e999f20cec1c737aea14d3b60519435aa275050facf37ad80ea1a425d3b",
+  "nativeDriverSha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+  "nativeInterpreterSha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d",
+  "crispLibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "files": {
+    "main.p": {
+      "path": "tests/ack/check.p",
+      "sha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa"
+    },
+    "crc16-type.p.inc": {
+      "path": "pascal/core/crc16-type.p.inc",
+      "sha256": "2390c686a8af580a026a09f94532bfd31d6879926684f8eaeec4ad3430f355f0"
+    },
+    "crc16.p.inc": {
+      "path": "pascal/core/crc16.p.inc",
+      "sha256": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184"
+    },
+    "crc16-external.p.inc": {
+      "path": "bindings/ack/crc16-external.p.inc",
+      "sha256": "a19d180b63422a0c1f19a2b334f8be08be740fe9f07d62916ad5a093970e1b1b"
+    },
+    "provider/crc_adapter.c": {
+      "path": "bindings/ack/crc_adapter.c",
+      "sha256": "c944c969698a7e945d2aa117f55f40ca85ff43d8322f6cbdae9b6d5a76b65180"
+    },
+    "provider/crc16.c": {
+      "path": "c/core/crc16.c",
+      "sha256": "b407677b1f99ce7174b5d0c8d2d17edca409672612b461fe908b694574e7907c"
+    },
+    "provider/include/crisp/crc16.h": {
+      "path": "include/crisp/crc16.h",
+      "sha256": "ad0d3451810e4ba06f2938b72a533d2bc4281b64199a1cf208f838f86d9a7d28"
+    },
+    "provider/include/crisp/types.h": {
+      "path": "include/crisp/types.h",
+      "sha256": "f90f279512b2aa4c71be5371e6344c5c9e04e3b1f5e516ab7374d566de114fef"
+    }
+  },
+  "options": {
+    "language": "pascal",
+    "target": "em44",
+    "optimize": 1,
+    "entrypoints": [
+      "main.p"
+    ],
+    "output": "program.out"
+  },
+  "provider": {
+    "schemaVersion": 1,
+    "id": "crisplib.crc16.c89",
+    "model": "em44",
+    "sources": [
+      "provider/crc_adapter.c",
+      "provider/crc16.c"
+    ]
+  },
+  "runs": [
+    {
+      "name": "standalone",
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16.p.inc"
+      ],
+      "sourceSha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-DCRISP_PASCAL_ONLY",
+        "main.p",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 4083,
+      "imageSha256": "8084c08339033bdc8fd197a771e9eca6a0f0cdce8ee8a21c79a1d496691747f4",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "CRC16 OK\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "c89",
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16-external.p.inc",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "provider/include/crisp/crc16.h",
+        "provider/include/crisp/types.h"
+      ],
+      "sourceSha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-.p",
+        "-Iprovider/include",
+        "main.p",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "crc_adapter.m",
+        "crc16.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3983,
+      "imageSha256": "881c9d91c5f6f0865024ca515e5d93c71492b12098b49c00c5f664de9b8897b2",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "CRC16 OK\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "edited-c89",
+      "inputFiles": [
+        "main.p",
+        "crc16-type.p.inc",
+        "crc16-external.p.inc",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "provider/include/crisp/crc16.h",
+        "provider/include/crisp/types.h"
+      ],
+      "sourceSha256": "cbff7deed7488ddd16876cf2dc3d38227083399e0cf02ced07f598ce3d2ea65c",
+      "nativeArgs": [
+        "-mem44",
+        "-O1",
+        "-.p",
+        "-Iprovider/include",
+        "main.p",
+        "provider/crc_adapter.c",
+        "provider/crc16.c",
+        "-o",
+        "program.out"
+      ],
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "crc_adapter.m",
+        "crc16.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "bytes": 3983,
+      "imageSha256": "d396ade2c5ba200214faab3de4ec2713bbabe52876aa09f6399022d22debe012",
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "CRC16 FAILED\n",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "name": "unselected C files",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "Unresolved references\n  Procedures:\n    clcrcstep\n    clcrcblock\n  Data:\n"
+    },
+    {
+      "name": "legacy mixed request",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "entrypoints must use one language and match the requested language"
+    },
+    {
+      "name": "provider model",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and the EM44 target and model"
+    },
+    {
+      "name": "requested target",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and the EM44 target and model"
+    },
+    {
+      "name": "runtime override",
+      "code": "UNSUPPORTED_OPTION",
+      "diagnostic": "model and runtime apply only to language em"
+    },
+    {
+      "name": "missing source",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "outside namespace",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "intermediate collision",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Entrypoints need unique basenames and must not overwrite supplied .m files or directories"
+    },
+    {
+      "name": "duplicate symbol",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "asld: file second.m: line 3: global pro 'cl_crc16_byte' redeclared\nasld: file second.m: line 61: global pro 'cl_crc16_update' redeclared\nasld: file second.m: line 120: global pro 'cl_crc16' redeclared\n"
+    }
+  ]
+}

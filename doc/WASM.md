@@ -117,13 +117,64 @@ entrypoint and options above. The 4,083-byte linked image matches native
 (SHA-256 `8084c08339033bdc8fd197a771e9eca6a0f0cdce8ee8a21c79a1d496691747f4`).
 Both full interpreters print exactly `CRC16 OK\n` and return zero.
 
-For the C89 provider, omit the define, supply `bindings/ack/crc16-external.p.inc`
-and the C implementation and adapter. In the public API the entrypoints
-`['main.p', 'crc_adapter.c', 'crc16.c']` return `INVALID_REQUEST` because
-all entrypoints must share one language. Selecting only `main.p` reaches the
-linker and returns `COMPILE_FAILED` with unresolved `clcrcstep` and `clcrcblock`.
-Adding `runtime: 'pascal'` to the Pascal request returns `UNSUPPORTED_OPTION`.
-A provider-aware Pascal startup and public multi-input link remain ACK-PAS-02.
+On that historical release a mixed Pascal/C entrypoint list returns
+`INVALID_REQUEST`; the Pascal-only entrypoint with the C files present reaches
+the linker and reports unresolved `clcrcstep` and `clcrcblock`.
+
+### EM44 with an explicitly selected C89 provider
+
+Look for `targetDetails.em44?.pascalCProviderVersion === 1` in the public
+capabilities. The versioned request takes a single Pascal main. It compiles the
+named C translation units in the same worker and invokes the driver with
+`-.p -Iprovider/include`, selecting `em44/pascal.m` and `em44/libpascal.a`.
+Supply library headers beneath `provider/include/` and list the C sources
+beneath `provider/` in link order. Use a stable provider ID for project metadata.
+The caller is responsible for verifying the supplied source bytes; the ID is a
+label. The compile result echoes the provider selection.
+
+```js
+const artifactRequest = {
+  language: 'pascal', target: 'em44', optimize: 1,
+  entrypoints: ['main.p'], output: 'program.out', files,
+  pascalProvider: {
+    schemaVersion: 1, id: 'crisplib.crc16.c89', model: 'em44',
+    sources: ['provider/crc_adapter.c', 'provider/crc16.c']
+  }
+};
+const {artifact} = await compiler.compile(artifactRequest);
+const result = await runner.run({artifact});
+```
+
+The [reproduction test](../tests/wasm/pascal-provider.mjs) lists the exact
+CrispLib source-to-virtual-path mapping and reads immutable Git blobs from
+`c01a533da25b42ab70c35d2cbcabfff32e487dd2`. The C-backed request uses
+`main.p`, the two Pascal declarations, two C sources and the two C headers.
+The standalone request uses only the Pascal main and its two includes.
+Each request uses an independent native compile as its byte oracle. Both full
+interpreters must report the success line and exit zero. An edit changes one
+expected octet and must make the same program print its failure line.
+
+```sh
+node tests/wasm/pascal-provider.mjs "$ACK_WASM_DIR" "$ACKDIR" "$CRISPLIB_CHECKOUT" pascal-provider.json
+```
+
+The [native/Node receipt](audit/2026-12-05/pascal-em44/c89-worker-preview.json)
+and [Chromium replay](audit/2026-12-05/pascal-em44/c89-chromium-preview.json)
+used the candidate JavaScript facade and worker runtime identified by their SHA-256s over compiler
+binaries from the released `734ac299` archive. The local manifest declared the two
+new capability fields and updated the hashes for the two JavaScript files.
+The C-backed image was 3,983 bytes and the standalone image 4,083 bytes at
+`-O1`. Both matched native ACK and executed in Chromium 151.0.7922.34.
+The Wasm CI builds the complete candidate archive from its own source and
+repeats the native, Node and Chromium comparisons.
+
+The unchanged single-language and external-EM APIs retain their entrypoint rules.
+An explicit provider is limited to EM44 and at most 31 distinct, supplied
+C sources. A model mismatch, C startup override, absent source, out-of-scope
+path, intermediate file collision or duplicate definition produces a diagnostic.
+The first checked module is CRC-16. Other ABI models and other library modules
+each require a separate qualification receipt.
+
 
 ## Run an external EM program
 

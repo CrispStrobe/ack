@@ -146,12 +146,21 @@ function normalizePascalProvider(provider, language, target, files, mains) {
   if (language !== 'pascal' || mains.length !== 1 || target !== 'em44' || provider.model !== target) {
     throw failure('TypeError', 'INVALID_REQUEST', 'A Pascal C provider requires one Pascal main and the EM44 target and model');
   }
-  if (!Array.isArray(provider.sources) || !provider.sources.length || provider.sources.length > 31 ||
-      [...provider.sources].some(path => !relativePath(path) || !path.startsWith('provider/') ||
-        sourceLanguage(path) !== 'c' || !Object.hasOwn(files, path))) {
-    throw failure('TypeError', 'INVALID_REQUEST', 'Provider sources must name 1–31 supplied .c files under provider/');
+  const sources = provider.sources;
+  if (!Array.isArray(sources) || !sources.length || sources.length > 31) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'List between 1 and 31 C provider sources');
   }
-  return {schemaVersion: 1, id: provider.id, model: provider.model, sources: [...provider.sources]};
+  const paths = [];
+  const count = sources.length;
+  for (let i = 0; i < count; ++i) {
+    const path = sources[i];
+    if (!relativePath(path) || !path.startsWith('provider/') || sourceLanguage(path) !== 'c' ||
+        !Object.hasOwn(files, path)) {
+      throw failure('TypeError', 'INVALID_REQUEST', 'Provider sources must name supplied .c files under provider/');
+    }
+    paths.push(path);
+  }
+  return {schemaVersion: 1, id: provider.id, model: provider.model, sources: paths};
 }
 
 function normalizeRequest(request) {

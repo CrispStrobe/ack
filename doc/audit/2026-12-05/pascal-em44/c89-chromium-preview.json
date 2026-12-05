@@ -1,0 +1,36 @@
+{
+  "host": "Chromium",
+  "version": "151.0.7922.34",
+  "runs": [
+    {
+      "imageSha256": "8084c08339033bdc8fd197a771e9eca6a0f0cdce8ee8a21c79a1d496691747f4",
+      "bytes": 4083,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\n",
+      "stderr": "",
+      "name": "standalone"
+    },
+    {
+      "imageSha256": "881c9d91c5f6f0865024ca515e5d93c71492b12098b49c00c5f664de9b8897b2",
+      "bytes": 3983,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\n",
+      "stderr": "",
+      "name": "c89"
+    },
+    {
+      "imageSha256": "d396ade2c5ba200214faab3de4ec2713bbabe52876aa09f6399022d22debe012",
+      "bytes": 3983,
+      "model": "em44",
+      "manifestSha256": "601961856a4b567132068d98cafd8200ff2134239e7c1415eefe4b52a6cfe92a",
+      "exitCode": 0,
+      "stdout": "CRC16 FAILED\n",
+      "stderr": "",
+      "name": "edited-c89"
+    }
+  ]
+}

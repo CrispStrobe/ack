@@ -98,6 +98,14 @@ control(() => {
     assert.equal(compilerCapabilities(withEm).targetDetails.em44.pascalConsoleProfile, undefined);
     detail.pascalConsoleProfile = 'classical-console-v1';
     assert.equal(compilerCapabilities(withEm).targetDetails.em44.pascalConsoleProfile, 'classical-console-v1');
+    assert.equal(compilerCapabilities(withEm).targetDetails.em44.pascalCProviderVersion, undefined);
+    detail.pascalCProviderVersion = 1;
+    assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    stages.push(stage);
+    assert.equal(compilerCapabilities(withEm).targetDetails.em44.pascalCProviderVersion, 1);
+    detail.pascalCProviderVersion = 2;
+    assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    delete detail.pascalCProviderVersion;
     caps.targets.push('em22');
     caps.targetDetails.em22 = {...detail};
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
