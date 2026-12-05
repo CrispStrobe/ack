@@ -1,7 +1,9 @@
 /* Run an EM22 or EM44 load image in ACK's full checked EM interpreter (em_int), with a
  * fresh worker and interpreter instance for each run. The deadline and worker
  * termination bound every run; an optional instructionLimit is a deterministic
- * em_int instruction budget (em_int -n) that ends the run as INSTRUCTION_LIMIT. */
+ * em_int instruction budget (em_int -n) that ends the run as INSTRUCTION_LIMIT.
+ * An optional lineStop ends the run early, as a result, at a source line event
+ * (em_int -E/-B/-S); runs are deterministic, so a debugger resumes by replay. */
 export const EM_LIMITS = Object.freeze({
   artifactBytes: 16 * 1024 * 1024,
   stdinBytes: 1024 * 1024,
@@ -12,7 +14,10 @@ export const EM_LIMITS = Object.freeze({
   defaultTimeoutMs: 30000,
   maximumTimeoutMs: 300000,
   maximumInstructions: 1e12,
+  breakpoints: 64,
 });
+
+const STEP_MODES = Object.freeze({into: 'i', over: 'o', out: 'u'});
 
 export const EM_FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
 // The assembler writes VERSION from local.h and em_int checks it in rd_header().
@@ -36,6 +41,52 @@ function integer(value, maximum, label) {
   return value;
 }
 
+/* {after, breakpoints, step, frame}: stop at the first line event (one
+ * executed LIN or LNI) after `after` events that is a breakpoint line or
+ * satisfies the step: into any frame, over the same or an outer frame, out of
+ * it. `frame` is the Local Base a previous stop reported. */
+function lineStopOptions(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'lineStop must be an object');
+  }
+  for (const key of Object.keys(value)) {
+    if (!['after', 'breakpoints', 'step', 'frame'].includes(key)) {
+      throw failure('TypeError', 'UNSUPPORTED_OPTION', `Unsupported lineStop option: ${key}`);
+    }
+  }
+  const after = value.after ?? 0;
+  if (!Number.isSafeInteger(after) || after < 0 || after > EM_LIMITS.maximumInstructions) {
+    throw failure('RangeError', 'INVALID_REQUEST', 'lineStop.after must be a non-negative integer');
+  }
+  const breakpoints = value.breakpoints ?? [];
+  if (!Array.isArray(breakpoints) || breakpoints.length > EM_LIMITS.breakpoints ||
+      breakpoints.some(line => !Number.isSafeInteger(line) || line < 1 || line > 0x7fffffff)) {
+    throw failure('RangeError', 'INVALID_REQUEST', `lineStop.breakpoints must be at most ${EM_LIMITS.breakpoints} line numbers`);
+  }
+  const step = value.step ?? null;
+  if (step !== null && !Object.hasOwn(STEP_MODES, step)) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'lineStop.step must be into, over or out');
+  }
+  const frame = value.frame ?? null;
+  if ((step === 'over' || step === 'out') !== (frame !== null) ||
+      frame !== null && (!Number.isSafeInteger(frame) || frame < 0 || frame > 0xffffffff)) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'lineStop.frame is required exactly for step over and out');
+  }
+  if (!step && !breakpoints.length) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'lineStop needs breakpoints or a step');
+  }
+  return {after, breakpoints: [...new Set(breakpoints)], step, frame};
+}
+
+/** em_int options for a normalized lineStop. */
+export function lineStopArguments(lineStop) {
+  if (!lineStop) return [];
+  const {after, breakpoints, step, frame} = lineStop;
+  return ['-E' + after, ...breakpoints.map(line => '-B' + line),
+    ...(step ? ['-S' + STEP_MODES[step] + (frame ?? '')] : [])];
+}
+
 function deadline(value) {
   if (!Number.isFinite(value) || value <= 0 || value > EM_LIMITS.maximumTimeoutMs) {
     throw failure('RangeError', 'INVALID_REQUEST', 'timeoutMs must be greater than zero and at most 300000');
@@ -47,7 +98,7 @@ function normalize(request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'Supply an EM run request');
   }
-  const supported = new Set(['artifact', 'stdin', 'args', 'files', 'maxOutputBytes', 'instructionLimit']);
+  const supported = new Set(['artifact', 'stdin', 'args', 'files', 'maxOutputBytes', 'instructionLimit', 'lineStop']);
   for (const key of Object.keys(request)) {
     if (!supported.has(key)) throw failure('TypeError', 'UNSUPPORTED_OPTION', `Unsupported runner option: ${key}`);
   }
@@ -119,11 +170,14 @@ function normalize(request) {
       EM_LIMITS.maximumOutputBytes, 'maxOutputBytes'),
     instructionLimit: request.instructionLimit === undefined ? null
       : integer(request.instructionLimit, EM_LIMITS.maximumInstructions, 'instructionLimit'),
+    lineStop: lineStopOptions(request.lineStop),
   };
 }
 
 /** Buffered console input/output and an ephemeral flat working directory. No
- * host directories or environment are exposed. Guest nonzero exits are results;
+ * host directories or environment are exposed. Guest nonzero exits are results,
+ * and so is a requested line stop (result.lineStop; null when the program ended
+ * first, exitCode null when it stopped);
  * host limits (including INSTRUCTION_LIMIT when request.instructionLimit EM
  * instructions have run), interpreter failures and cancellation are errors. Error
  * stdout/stderr, when present, are Uint8Array values like result streams.

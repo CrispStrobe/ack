@@ -27,6 +27,7 @@
 #include "switch.h"
 #include "whatever.h"
 #include "host.h"
+#include "linfil.h"
 
 char mess_file[64] = "int.mess"; /* name of message file */
 
@@ -46,6 +47,41 @@ static char* dflt_av[] = { "e.out", 0 }; /* default arguments */
 /* Instruction budget (-n): 0 means unlimited. */
 static unsigned long long insn_budget;
 
+/* Source line stops (-E, -B, -S). A line event is one executed LIN or LNI.
+ * The stop comes at the first event after line_skip that is a breakpoint
+ * line or satisfies the step mode. Frames are compared by Local Base: the
+ * EM stack grows down, so a deeper call has a smaller LB. */
+#define MAX_BREAKPOINTS 64
+static int line_stops;
+static unsigned long long line_skip;
+static unsigned long long line_events;
+static long breakpoints[MAX_BREAKPOINTS];
+static int nbreakpoints;
+static int step_mode; /* 0 none, 'i' into, 'o' over, 'u' out */
+static unsigned long step_frame;
+
+static int line_stop_due(void)
+{
+	int i;
+	unsigned long frame = (unsigned long)p2i(LB);
+
+	if (line_events <= line_skip)
+		return 0;
+	for (i = 0; i < nbreakpoints; i++)
+		if (breakpoints[i] == getLIN())
+			return 1;
+	switch (step_mode)
+	{
+		case 'i':
+			return 1;
+		case 'o':
+			return frame >= step_frame;
+		case 'u':
+			return frame > step_frame;
+	}
+	return 0;
+}
+
 /* Parse a decimal instruction budget; returns 0 for an invalid value. Digits
  * are accumulated by hand: <em_abs.h> redefines ERANGE as an EM trap number. */
 static int parse_budget(const char* text, unsigned long long* budget)
@@ -63,6 +99,14 @@ static int parse_budget(const char* text, unsigned long long* budget)
 	}
 	*budget = value;
 	return 1;
+}
+
+#define parse_count parse_budget
+
+static void bad_option(const char* option)
+{
+	fprintf(stderr, "%s: bad option: %s\n", prog_name, option);
+	exit(1);
 }
 
 /** Check dynamically that the interpreter can run on the target machine. */
@@ -122,6 +166,36 @@ int em_int_main(int argc, char* argv[])
 						exit(1);
 					}
 					break;
+				case 'E': /* line stops: skip this many line events */
+					if (!parse_count(argv[i] + 2, &line_skip))
+						bad_option(argv[i]);
+					line_stops = 1;
+					break;
+				case 'B': /* line stops: breakpoint line */
+				{
+					unsigned long long line;
+
+					if (nbreakpoints == MAX_BREAKPOINTS || !parse_count(argv[i] + 2, &line)
+					    || line == 0 || line > 0x7fffffffUL)
+						bad_option(argv[i]);
+					breakpoints[nbreakpoints++] = (long)line;
+					line_stops = 1;
+					break;
+				}
+				case 'S': /* line stops: step i, o<LB> or u<LB> */
+				{
+					unsigned long long frame = 0;
+					char mode = argv[i][2];
+
+					if (mode == 'i' ? argv[i][3] != '\0'
+					    : (mode != 'o' && mode != 'u') || !parse_count(argv[i] + 3, &frame)
+					        || frame > 0xffffffffUL)
+						bad_option(argv[i]);
+					step_mode = mode;
+					step_frame = (unsigned long)frame;
+					line_stops = 1;
+					break;
+				}
 				case 'm': /* messagefile name override */
 					strcpy(mess_file, argv[i] + 2);
 					break;
@@ -221,6 +295,25 @@ int em_int_main(int argc, char* argv[])
 
 		newPC(PC); /* just check for validity */
 		do_instr(nextPCbyte()); /* here it happens */
+
+		if (line_stops)
+		{
+			if (!insn_budget)
+				insn_count++;
+			if (line_event)
+			{
+				line_event = 0;
+				line_events++;
+				if (line_stop_due())
+				{
+					running = 0;
+					if (must_tally)
+						out_tally();
+					close_down_line_stop(line_events, insn_count, getLIN(), dt_fname(getFIL()),
+					    (unsigned long)p2i(LB), (unsigned long)p2i(PC));
+				}
+			}
+		}
 
 		if (must_tally)
 		{

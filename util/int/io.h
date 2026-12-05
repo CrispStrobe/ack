@@ -17,6 +17,9 @@ extern void close_down(int rc);
 /* Status 152 (128 + SIGXCPU) where the interpreter cannot end by SIGXCPU. */
 #define INSTRUCTION_LIMIT_STATUS 152
 extern void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc);
+#define LINE_STOP_STATUS 153
+extern void close_down_line_stop(unsigned long long events, unsigned long long executed, long line,
+    const char* file, unsigned long frame, unsigned long next_pc);
 extern void incr_mess_id(void);
 extern FILE* fcreat_high(char* fn);
 

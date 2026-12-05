@@ -169,7 +169,7 @@ function normalizeRequest(request) {
     throw failure('TypeError', 'INVALID_REQUEST', 'files must map relative paths to source text or bytes');
   }
   const supported = new Set(['files', 'entrypoints', 'language', 'target', 'output', 'optimize', 'defines',
-    'model', 'runtime', 'pascalProvider']);
+    'model', 'runtime', 'pascalProvider', 'lineNumbers']);
   for (const key of Object.keys(request)) {
     if (!supported.has(key)) {
       throw failure('TypeError', 'UNSUPPORTED_OPTION', `Unsupported compiler option: ${key}`);
@@ -290,7 +290,14 @@ function normalizeRequest(request) {
   }
   if (external) normalizeExternalEm(request, files, entrypoints, target);
   const defines = normalizeDefines(request.defines);
+  // lineNumbers emits LIN/FIL line information (ack -NL), which em_int line
+  // stops (EM runner lineStop) need. External EM carries its own lin.
+  const lineNumbers = request.lineNumbers ?? false;
+  if (typeof lineNumbers !== 'boolean' || (lineNumbers && external)) {
+    throw failure('TypeError', 'UNSUPPORTED_OPTION', 'lineNumbers is a boolean for source languages');
+  }
   return { files, entrypoints: [...entrypoints], language, target, output, optimize, defines,
+    ...(lineNumbers ? { lineNumbers } : {}),
     ...(external ? { model: request.model, runtime: request.runtime } : {}),
     ...(provider ? {pascalProvider: provider} : {}) };
 }

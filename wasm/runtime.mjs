@@ -551,6 +551,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
     // External EM names its runtime explicitly: ACK otherwise selects startup
     // code and libraries only from a source-language suffix.
     exitCode = runMain(driver, ['-m' + target, '-O' + request.optimize,
+      ...(request.lineNumbers ? ['-NL'] : []),
       ...(request.language === 'em' ? ['-.' + request.runtime] : []),
       ...(request.pascalProvider ? ['-.p', '-Iprovider/include'] : []),
       ...Object.entries(request.defines ?? {}).map(([name, value]) =>
