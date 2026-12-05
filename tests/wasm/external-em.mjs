@@ -435,7 +435,10 @@ await control('line-stops', async () => {
         assert.equal(result.lineStop.file, 'lines.c');
         cTrace.push(result.lineStop.line);
     }
-    assert.deepEqual(cTrace, [8, 3]);
+    // Without -O the C frontend emits each statement's lin twice in a row
+    // (native em_int steps the same 8, 8, 3, 3); the EM optimizer merges them.
+    // Consumers treat a repeat of the line in the same frame as one line.
+    assert.deepEqual(cTrace, [8, 8, 3, 3]);
     assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
     return {trace, cTrace};
 });
