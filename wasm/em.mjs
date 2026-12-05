@@ -139,6 +139,10 @@ export function createEmRunner({baseURL = new URL('./', import.meta.url), timeou
       if (active) throw failure('Error', 'BUSY', 'This runner already has an active job');
       const normalized = normalize(request);
       const timeout = deadline(options.timeoutMs ?? timeoutMs);
+      const onStdout = options.onStdout;
+      if (onStdout != null && typeof onStdout !== 'function') {
+        throw failure('TypeError', 'INVALID_REQUEST', 'onStdout must be a function');
+      }
       const signal = options.signal;
       if (signal != null && (typeof signal.aborted !== 'boolean' ||
           typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
@@ -170,6 +174,9 @@ export function createEmRunner({baseURL = new URL('./', import.meta.url), timeou
               try { options.onProgress(message.progress); }
               catch (error) { finish(error); }
             }
+          } else if (message.type === 'stdout' && onStdout) {
+            try { onStdout(message.bytes); }
+            catch (error) { finish(error); }
           } else if (message.type === 'result') finish(null, message.result);
           else if (message.type === 'error') {
             const {name, code, message: text, ...details} = message.error;
@@ -195,7 +202,7 @@ export function createEmRunner({baseURL = new URL('./', import.meta.url), timeou
               });
             }
             if (settled) { void worker.terminate(); return; }
-            worker.postMessage({type: 'run', request: normalized, baseURL: packageURL.href});
+            worker.postMessage({type: 'run', request: normalized, baseURL: packageURL.href, streamStdout: Boolean(onStdout)});
           } catch (error) { finish(failure('Error', 'WORKER_ERROR', error.message)); }
         };
         void start();

@@ -29,7 +29,7 @@ function snapshotFiles(FS) {
 
 /* onFatal reports a host limit immediately, so the parent can terminate the
  * worker even if the guest ignores the resulting write error. */
-export async function runEm(base, request, onProgress = () => {}, onFatal = () => {}) {
+export async function runEm(base, request, onProgress = () => {}, onFatal = () => {}, onStdout) {
   const started = performance.now();
   const baseURL = new URL(base);
   const manifestBytes = await readBytes(new URL('manifest.json', baseURL));
@@ -49,6 +49,18 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   const factory = await loadFactory(moduleBytes);
   const stdout = [];
   const stderr = [];
+  // The interpreter runs synchronously. Send directly from its stdout writes
+  // so a line remains observable even if the guest then spins indefinitely.
+  let delivered = 0;
+  let shortLines = 0;
+  let nextLineFlush = 0;
+  const flushStdout = () => {
+    if (onStdout && delivered < stdout.length) {
+      const bytes = Uint8Array.from(stdout.slice(delivered));
+      delivered = stdout.length;
+      onStdout(bytes);
+    }
+  };
   let outputBytes = 0;
   let inputPosition = 0;
   let trapped = null;
@@ -58,12 +70,21 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     if (outputBytes === request.maxOutputBytes) {
       if (!trapped) {
         trapped = failure('OUTPUT_LIMIT', `EM console output exceeded ${request.maxOutputBytes} bytes`);
+        flushStdout();
         onFatal(trapped);
       }
       throw trapped;
     }
     outputBytes++;
     destination.push(byte & 255);
+    if (destination === stdout && onStdout) {
+      if (stdout.length - delivered >= 4096) flushStdout();
+      else if (byte === 10 && (shortLines < 16 || performance.now() >= nextLineFlush)) {
+        shortLines++;
+        nextLineFlush = performance.now() + 32;
+        flushStdout();
+      }
+    }
   };
   let initialized = false;
   const module = await factory({
@@ -100,6 +121,8 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     } catch (error) {
       if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;
       else throw error;
+    } finally {
+      flushStdout();
     }
     if (trapped) throw trapped;
     if (instructionStop) {
