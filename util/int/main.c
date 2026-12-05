@@ -301,8 +301,10 @@ int em_int_main(int argc, char* argv[])
 					out_tally();
 				close_down_instruction_limit(insn_count, (unsigned long)p2i(PC));
 			}
-			insn_count++;
 		}
+		/* A handled trap can leave do_instr() through longjmp. */
+		if (insn_budget || line_stops)
+			insn_count++;
 #ifdef LOGGING
 		inr++;
 		if (must_log && inr >= log_start)
@@ -322,8 +324,6 @@ int em_int_main(int argc, char* argv[])
 
 		if (line_stops)
 		{
-			if (!insn_budget)
-				insn_count++;
 			if (line_event)
 			{
 				line_event = 0;
