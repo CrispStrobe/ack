@@ -268,18 +268,19 @@ int em_int_main(int argc, char* argv[])
 	insn_count = 0;
 	while (running)
 	{
-		if (insn_budget || line_stops)
+		if (insn_budget)
 		{
-			if (insn_budget && insn_count == insn_budget)
+			if (insn_count == insn_budget)
 			{
 				running = 0;
 				if (must_tally)
 					out_tally();
 				close_down_instruction_limit(insn_count, (unsigned long)p2i(PC));
 			}
-			/* A handled trap can leave do_instr() through longjmp. */
-			insn_count++;
 		}
+		/* A handled trap can leave do_instr() through longjmp. */
+		if (insn_budget || line_stops)
+			insn_count++;
 #ifdef LOGGING
 		inr++;
 		if (must_log && inr >= log_start)
