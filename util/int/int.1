@@ -69,6 +69,29 @@ status, distinguishes this outcome from a normal exit and from a trap
 (status 1).
 Where the interpreter cannot terminate by SIGXCPU (the WebAssembly build)
 it exits with status 152 instead and notifies its host directly.
+.IP \fB\-E\fP\fIN\fP
+Source line stops: skip the first \fIN\fP line events (default 0).
+A line event is one executed LIN or LNI instruction; programs carry them
+when compiled with \fBack \-NL\fP.
+With \fB\-E\fP, \fB\-B\fP or \fB\-S\fP the machine stops at the first
+later event whose line is a breakpoint or that satisfies the step mode,
+just after the LIN or LNI, before the line runs.
+It then reports the event number, instructions executed, line, frame (the
+Local Base), next EM PC and file name in one line on standard error
+(\fIline stop: event\fP ...) and in the message file, and ends like an
+exhausted \fB\-n\fP budget (SIGXCPU; in WebAssembly status 153 and a
+direct notification).
+Runs are deterministic for a given input, so a debugger resumes by running
+again with \fB\-E\fP set to the event it stopped at.
+.IP \fB\-B\fP\fIN\fP
+Source line stops: stop at a line event for line \fIN\fP (at most 64 flags).
+.IP \fB\-Si\fP, \fB\-So\fP\fIF\fP, \fB\-Su\fP\fIF\fP
+Source line stops: step into (any next event), over (an event whose frame is
+\fIF\fP or an outer one) or out (an outer frame only).
+\fIF\fP is a frame a previous stop reported; the EM stack grows down, so
+outer frames have larger Local Base values.
+Malformed \fB\-E\fP, \fB\-B\fP and \fB\-S\fP options are refused with
+exit status 1 before the program runs.
 .IP \fB\-r\fP\fIN\fP
 Determines the size of the Function Return Area.
 Default: 2 \(mu pointer size.

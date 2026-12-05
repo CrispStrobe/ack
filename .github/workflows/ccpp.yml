@@ -78,6 +78,8 @@ jobs:
         if-no-files-found: warn
     - name: Check the em_int instruction budget
       run: python3 scripts/test-em-int-budget.py --staging .obj/staging --output .obj/em-int-budget
+    - name: Check the em_int source line stops
+      run: python3 scripts/test-em-int-lines.py --staging .obj/staging --output .obj/em-int-lines
     - name: Check exact64 EM constants and comparisons
       run: |
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em64-parser

@@ -378,6 +378,48 @@ await control('instruction-limit-boundary', async () => {
         [unlimited.exitCode, unlimited.stdout, unlimited.stderr]);
     return {instructionCount: low, nextPCBeforeExit: nextPC};
 });
+await control('line-stops', async () => {
+    // main runs lines 1 and 2, calls sub (lines 10, 11), then runs line 3.
+    const linesModule = ' mes 2,4,4\n exp $main\n exp $sub\n pro $main,0\n lin 1\n lin 2\n cal $sub\n' +
+        ' lin 3\n loc 0\n ret 4\n end 0\n pro $sub,0\n lin 10\n lin 11\n ret 0\n end 0\n';
+    const artifact = (await compile({'lines.e': linesModule})).artifact;
+    const stop = async lineStop => {
+        const result = await runner.run({artifact, lineStop});
+        assert.equal(result.exitCode, result.lineStop ? null : 0);
+        return result.lineStop;
+    };
+    const trace = [];
+    for (let after = 0; ; after++) {
+        const at = await stop({after, step: 'into'});
+        if (!at) break;
+        assert.equal(at.events, after + 1);
+        assert.equal(typeof at.file, 'string');
+        trace.push([at.line, at.frame]);
+    }
+    assert.deepEqual(trace.map(([line]) => line), [1, 2, 10, 11, 3]);
+    const [mainFrame, subFrame] = [trace[0][1], trace[2][1]];
+    assert.ok(subFrame < mainFrame, 'the callee frame is deeper (smaller Local Base)');
+    assert.equal((await stop({after: 2, step: 'over', frame: mainFrame})).line, 3);
+    assert.equal((await stop({after: 3, step: 'out', frame: subFrame})).line, 3);
+    const hit = await stop({breakpoints: [11]});
+    assert.deepEqual([hit.events, hit.line, hit.frame], [4, 11, subFrame]);
+    assert.equal(await stop({breakpoints: [99]}), null);
+    for (const lineStop of [{step: 'over'}, {step: 'into', frame: 1}, {}, {breakpoints: [0]}, {after: -1, step: 'into'},
+        {step: 'sideways'}, {unknown: 1, step: 'into'}]) {
+        await assert.rejects(runner.run({artifact, lineStop}),
+            error => ['INVALID_REQUEST', 'UNSUPPORTED_OPTION'].includes(error.code), JSON.stringify(lineStop));
+    }
+    if (args['--native-ackdir']) {
+        // Native em_int reports the same stop for the byte-identical image.
+        await writeFile(resolve(nativeDir, 'lines.out'), artifact);
+        const native = spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'), ['-B11', 'lines.out'],
+            {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+        assert.equal(native.signal, 'SIGXCPU');
+        assert.match(native.stderr, new RegExp(`line stop: event 4, instructions ${hit.instructionsExecuted}, ` +
+            `line 11, frame ${hit.frame}, next EM PC ${hit.nextPC},`));
+    }
+    return {trace};
+});
 await control('cancellation', async () => {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 300);

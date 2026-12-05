@@ -11,6 +11,7 @@
 /* these should be EM machine registers */
 extern long LIN;
 extern ptr FIL; /* address in data[] */
+extern int line_event; /* a LIN or LNI instruction has executed */
 
 #define getLIN() (LIN)
 #define getFIL() (FIL)
