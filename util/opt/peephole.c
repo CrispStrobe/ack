@@ -6,6 +6,7 @@
  */
 #include "warnings.h"
 #include <assert.h>
+#include <stdint.h>
 #include "param.h"
 #include "types.h"
 #include "tes.h"
@@ -257,20 +258,19 @@ static line_p repline(eval_t ev, int patlen)
 	}
 }
 
+/* Fold only word-sized rotates with a count strictly inside the word.
+ * LOC must carry the signed target-word value for subsequent peepholes. */
 static offset rotate(offset w, offset amount)
 {
-	offset highmask, lowmask;
+	unsigned int bits = 8 * wordsize;
+	uint32_t mask = UINT32_MAX >> (32 - bits);
+	uint32_t value = (uint32_t)w & mask;
 
-#ifndef LONGOFF
-	assert(wordsize<=4);
-#endif
-	/* shift unsigned: a left shift of a negative value is undefined */
-	highmask = (offset)(~(unsigned long)0 << amount);
-	lowmask = ~highmask;
-	if (wordsize != 4)
-		highmask &= wordsize == 2 ? 0xFFFF : 0xFF;
-	return (((offset)((unsigned long)w << amount) & highmask)
-			| ((w >> (8 * wordsize - amount)) & lowmask));
+	assert(amount > 0 && amount < bits);
+	value = ((value << amount) | (value >> (bits - amount))) & mask;
+	if (value & (UINT32_C(1) << (bits - 1)))
+		return -1 - (offset)(mask ^ value);
+	return (offset)value;
 }
 
 eval_t undefres =
