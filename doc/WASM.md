@@ -277,6 +277,8 @@ qualify physical mobile devices or embedded webviews.
 
 ## Offline editor continuation
 
+The [released EM44 Pascal package handoff](audit/2026-12-05/pascal-em44/released-standalone.md) records a disconnected Chromium restart, native-to-worker image comparisons and incremental linked CRC-16 sizes for the editable CrispLib example.
+
 The distribution now also contains a flat `index.html` editor and an explicit
 offline installer. Its [continuation report](WASM-OFFLINE-2026-11-30.md) and
 [PR #55](https://github.com/CrispStrobe/ack/pull/55) track the new package's

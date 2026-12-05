@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure one released ACK EM44 package and replay the CrispLib SDK in a disconnected browser."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -56,10 +57,19 @@ def package_inventory(args, directory):
                 item = records[name]
                 require((len(data), sha(data)) == (item["bytes"], item["sha256"]), "bad asset: " + name)
             (directory / name).write_bytes(data)
+        virtual = {item["path"]: item for item in manifest["filesystemInventory"]}
+        filesystem = json.loads(archive.read(manifest["filesystem"]))["files"]
+        require(len(filesystem) == len(virtual) == manifest["filesystemFileCount"]
+                and {item["path"] for item in filesystem} == set(virtual), "virtual filesystem differs from manifest")
+        for item in filesystem:
+            data = base64.b64decode(item["data"], validate=True)
+            expected = virtual[item["path"]]
+            require((len(data), sha(data)) == (expected["bytes"], expected["sha256"]), "bad virtual file: " + item["path"])
         raw = sum(item.file_size for item in archive.infolist())
     return manifest, {
         "revision": args.revision, "zipBytes": args.package.stat().st_size, "zipSha256": archive_digest,
-        "uncompressedBytes": raw, "filesIncludingManifest": len(names), "manifestSha256": sha(manifest_data),
+        "uncompressedBytes": raw, "filesIncludingManifest": len(names), "virtualFiles": len(virtual),
+        "manifestSha256": sha(manifest_data),
         "notices": [records[name] for name in sorted(NOTICES)],
     }
 
@@ -109,7 +119,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 INSTALL = """async () => {
     const {installOfflineCompiler} = await import('./offline.mjs');
-    return installOfflineCompiler({baseURL: new URL('./', location.href)});
+    try {return await installOfflineCompiler({baseURL: new URL('./', location.href)});}
+    catch (error) {return {code: error.code, message: error.message};}
 }"""
 
 RUN = """async cases => {
@@ -151,11 +162,8 @@ def browser_replay(directory, profile, executable, cases):
                     with playwright.chromium.launch(**options) as browser:
                         page = browser.new_page()
                         page.goto(url)
-                        refusal = page.evaluate("""async run => {
-                            try { await (0,eval)('(' + run + ')')(); return null; }
-                            catch (e) {return {code:e.code, message:e.message};}
-                        }""", INSTALL)
-                        require(refusal and refusal["code"] == "OFFLINE_INSTALL_FAILED"
+                        refusal = page.evaluate(INSTALL)
+                        require(refusal.get("code") == "OFFLINE_INSTALL_FAILED"
                                 and asset.name in refusal["message"], "missing runner must refuse installation")
                 finally:
                     withheld.rename(asset)
@@ -165,7 +173,7 @@ def browser_replay(directory, profile, executable, cases):
                     page.goto(url)
                     require(not page.evaluate("caches.keys()"), "expected empty package cache")
                     installed = page.evaluate(INSTALL)
-                    require(installed["state"] == "ready", "release did not install")
+                    require(installed.get("state") == "ready", f"release did not install: {installed}")
                 finally:
                     context.close()
             finally:
@@ -215,17 +223,22 @@ def main():
     payload = {item["path"]: item for item in manifest["files"]}
     system = {item["path"]: item for item in manifest["filesystemInventory"]}
     used = set(record["stages"]) | {"/ack/lib/ack/em_int"}
-    stage_files = {asset for stage in used for asset in manifest["stages"][stage].values()
-                   if isinstance(asset, str) and asset in payload}
+    stage_files = {manifest["stages"][stage][kind] for stage in used for kind in ("module", "wasm")}
+    interpreter = manifest["stages"]["/ack/lib/ack/em_int"]
+    require(record["runner"] == {kind + "Sha256": payload[interpreter[kind]]["sha256"]
+                                 for kind in ("module", "wasm")}, "unexpected full EM interpreter")
+    runner_bytes = sum(payload[interpreter[kind]]["bytes"] for kind in ("module", "wasm"))
     public_assets = {"ack.mjs", "worker.mjs", "runtime.mjs", "em.mjs", "em-worker.mjs", "em-runtime.mjs",
-                     "ack-driver.mjs", "ack-driver.wasm", "filesystem.json"}
+                     "ack-driver.mjs", "ack-driver.wasm", "filesystem.json",
+                     "index.html", "editor.mjs", "offline.mjs", "offline-worker.js"}
     require(all(arg in system for arg in record["link"] if arg.startswith("/ack/")), "unmeasured link input")
     report = {"schemaVersion": 1, "target": "em44", "provider": "standalone-pascal", "package": package,
               "crisplibSdk": {"bytes": args.crisplib.stat().st_size, "sha256": SDK_SHA256}, "native": reference,
               "browser": host, "compileAndRun": native, "requestStages": record["stages"],
               "packageFiles": [payload[name] for name in sorted(public_assets | stage_files)],
               "linkArguments": record["link"], "linkedInputs": [system[arg] for arg in record["link"] if arg in system],
-              "fullInterpreterSha256": record["runner"], "providerDeltaVersusStubBytes": native["original"]["bytes"] - native["stub"]["bytes"]}
+              "fullInterpreterSha256": record["runner"], "fullInterpreterModuleAndWasmBytes": runner_bytes,
+              "providerDeltaVersusStubBytes": native["original"]["bytes"] - native["stub"]["bytes"]}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Verified {len(native)} native and offline EM44 runs; report: {args.output}")
