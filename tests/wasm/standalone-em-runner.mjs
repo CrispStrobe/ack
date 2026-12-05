@@ -28,6 +28,16 @@ async function qualifyStdout(runner, artifact) {
         }}), 'ABORTED');
     check(same(observed, ready), 'the live line must precede cancellation of the running guest');
 
+    const burst = new TextEncoder().encode('ready\n' + 'prelude\n'.repeat(30) + 'ready-after-burst\npartial');
+    const observedBurst = [];
+    const stopAfterBurst = new AbortController();
+    await rejected(() => runner.run({artifact, args: ['burst']}, {timeoutMs: 10000, signal: stopAfterBurst.signal,
+        onStdout(chunk) {
+            observedBurst.push(...chunk);
+            if (observedBurst.length >= burst.length) stopAfterBurst.abort();
+        }}), 'ABORTED');
+    check(same(observedBurst, burst), 'the running interpreter must flush its tail after the last guest write');
+
     const observerError = new Error('stop from output observer');
     let failure;
     try {
@@ -54,7 +64,7 @@ async function qualifyStdout(runner, artifact) {
     check(notifications < 1000, 'rapid tiny lines must be coalesced');
     await rejected(() => runner.run({artifact}, {onStdout: true}), 'INVALID_REQUEST');
     return {name: 'live-stdout', stoppedAfter: 'ready\\n', streamedBytes: streamed.length,
-        exitCode: result.exitCode, limitPrefixBytes: prefix.length};
+        burstBytesBeforeStop: observedBurst.length, notifications, exitCode: result.exitCode, limitPrefixBytes: prefix.length};
 }
 
 export async function qualify(baseURL, payload) {

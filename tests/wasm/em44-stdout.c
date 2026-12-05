@@ -9,6 +9,14 @@ int main(int argc, char **argv)
     fflush(stdout);
     if (argc == 1)
         return 0;
+    if (argv[1][0] == 'b')
+    {
+        for (i = 0; i < 30; ++i)
+            fputs("prelude\n", stdout);
+        fputs("ready-after-burst\npartial", stdout);
+        fflush(stdout);
+        for (;;) {}
+    }
     if (argv[1][0] == 's')
         for (;;) {}
     for (i = 0; i < 9000; ++i)

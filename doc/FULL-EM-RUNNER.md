@@ -69,10 +69,14 @@ Each notification contains the next owned `Uint8Array` of guest bytes. For examp
 `await runner.run({artifact}, {signal, onStdout: bytes => terminal.write(bytes)})`.
 The resolved `result.stdout` still contains the complete byte sequence, and `result.stderr` is separate.
 
-The worker emits the first 16 short newline-terminated lines promptly. It groups subsequent short lines
-within 32 ms and sends a chunk whenever pending output reaches 4,096 bytes. A final partial chunk
-is sent when the interpreter returns or reports an output limit. A short unterminated line can remain
-buffered while the guest is idle. Notifications count against the existing combined stdout/stderr
+The worker emits its first 16 short lines promptly and coalesces subsequent writes. It sends
+pending bytes when 4,096 accumulate, when the interpreter returns or hits its output limit, or
+when a running interpreter polls after the 32 ms batching interval. With an observer, the Wasm
+interpreter polls once per 4,096 EM instructions, including during a loop that performs no more I/O.
+This also delivers a partial line that has reached the host. Guest stdio can require an explicit
+`fflush(stdout)` before bytes reach the host. The interval is checked at instruction boundaries,
+so each host's speed determines the observed latency. Earlier Wasm interpreter binaries have no
+poll hook and can retain a final short burst until another write or interpreter exit. Notifications count against the existing combined stdout/stderr
 `maxOutputBytes` budget once. The callback can abort the supplied signal to stop a running guest.
 An exception from the callback rejects the run and terminates its worker. Each new run starts with fresh buffers.
 

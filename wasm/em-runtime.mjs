@@ -91,6 +91,16 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     noInitialRun: true, wasmBinary,
     locateFile: name => assetURL(name, baseURL).href,
     thisProgram: 'em_int',
+    // New interpreter builds poll from their dispatch loop. The worker cannot
+    // run JS timers while a guest spins inside the synchronous Wasm call.
+    onStdoutPoll: onStdout && (() => {
+      if (delivered === stdout.length) return;
+      const now = performance.now();
+      if (now >= nextLineFlush) {
+        nextLineFlush = now + 32;
+        flushStdout();
+      }
+    }),
     stdin: () => inputPosition < request.stdin.length ? request.stdin[inputPosition++] : null,
     stdout: capture(stdout), stderr: capture(stderr),
     onRuntimeInitialized() { initialized = true; },

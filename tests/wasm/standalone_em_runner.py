@@ -172,7 +172,7 @@ def browser_run(name, web_root, payload):
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
             # Each live output control creates one worker; invalid options fail before creation.
-            stream_runs = 4 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
+            stream_runs = 5 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
             expected_workers = len(payload["cases"]) + 3 + stream_runs
             check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
