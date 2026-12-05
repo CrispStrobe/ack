@@ -324,7 +324,7 @@ def select_targets(source, selection, external_only):
     targets, all_targets = load_targets(source / "wasm/targets.json", selection or ["all"])
     if external_only:
         for detail in targets.values():
-            for key in ("languageProfiles", "unsupportedLanguages", "note"):
+            for key in ("languageProfiles", "pascalConsoleProfile", "unsupportedLanguages", "note"):
                 detail.pop(key, None)
             detail["languages"] = ["em"]
     return targets, all_targets
