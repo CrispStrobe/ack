@@ -456,21 +456,38 @@ await control('line-stops', async () => {
     // C compiled with lineNumbers stops on its own source lines and file.
     const compiler = createCompiler({baseURL: packageURL});
     const source = 'int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n';
-    const lined = await compiler.compile({language: 'c', target: 'em44', files: {'lines.c': source}, lineNumbers: true});
-    const plainC = await compiler.compile({language: 'c', target: 'em44', files: {'lines.c': source}});
-    await assert.rejects(compiler.compile({language: 'em', model: 'em44', runtime: 'c', target: 'em44',
-        files: {'lines.e': linesModule}, lineNumbers: true}), error => error.code === 'UNSUPPORTED_OPTION');
-    compiler.dispose();
-    const cTrace = [];
-    for (let after = 0; ; after++) {
-        const result = await runner.run({artifact: lined.artifact, lineStop: {after, step: 'into'}});
-        if (!result.lineStop) { assert.equal(result.exitCode, 0); break; }
-        assert.equal(result.lineStop.file, 'lines.c');
-        cTrace.push(result.lineStop.line);
-    }
-    assert.deepEqual(cTrace, [8, 3]);
-    assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
-    return {trace, cTrace, caller, callee};
+    const request = {language: 'c', target: 'em44', files: {'lines.c': source}};
+    const traces = [];
+    try {
+        if (args['--native-ackdir']) await writeFile(resolve(nativeDir, 'lines.c'), source);
+        // At -O0 the frontend emits two line events for each return expression.
+        // The EM optimizer removes the redundant events at -O1.
+        for (const [optimize, expected] of [[0, [8, 8, 3, 3]], [1, [8, 3]]]) {
+            const {artifact} = await compiler.compile({...request, optimize, lineNumbers: true});
+            if (args['--native-ackdir']) {
+                const file = `lines-c-O${optimize}.out`;
+                native(['-mem44', '-O' + optimize, '-NL', 'lines.c', '-o', file], nativeDir);
+                assert.equal(sha(artifact), sha(await readFile(resolve(nativeDir, file))), file);
+            }
+            const lines = [];
+            for (let after = 0; after < expected.length; after++) {
+                const {lineStop} = await runner.run({artifact, lineStop: {after, step: 'into'}});
+                assert.equal(lineStop?.file, 'lines.c');
+                assert.equal(lineStop.events, after + 1);
+                lines.push(lineStop.line);
+            }
+            assert.deepEqual(lines, expected);
+            const end = await runner.run({artifact, lineStop: {after: lines.length, step: 'into'}});
+            assert.equal(end.lineStop, null);
+            assert.equal(end.exitCode, 0);
+            traces.push(lines);
+        }
+        const plainC = await compiler.compile(request);
+        assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
+        await assert.rejects(compiler.compile({language: 'em', model: 'em44', runtime: 'c', target: 'em44',
+            files: {'lines.e': linesModule}, lineNumbers: true}), error => error.code === 'UNSUPPORTED_OPTION');
+    } finally { compiler.dispose(); }
+    return {trace, cTrace: traces[0], cTraceOptimized: traces[1], caller, callee};
 });
 await control('cancellation', async () => {
     const controller = new AbortController();
