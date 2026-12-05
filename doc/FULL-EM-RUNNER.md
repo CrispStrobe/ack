@@ -62,6 +62,20 @@ EM44 example, use a separate SDK and link its C startup with
 are in [the external EM fixtures](../tests/external-em/). That program
 deliberately exits with status 42.
 
+### Live stdout from a worker
+
+Supply a synchronous callback as the **second** argument to `run` to observe stdout during execution.
+Each notification contains the next owned `Uint8Array` of guest bytes. For example, a terminal can pass
+`await runner.run({artifact}, {signal, onStdout: bytes => terminal.write(bytes)})`.
+The resolved `result.stdout` still contains the complete byte sequence, and `result.stderr` is separate.
+
+The worker emits the first 16 short newline-terminated lines promptly. It groups subsequent short lines
+within 32 ms and sends a chunk whenever pending output reaches 4,096 bytes. A final partial chunk
+is sent when the interpreter returns or reports an output limit. A short unterminated line can remain
+buffered while the guest is idle. Notifications count against the existing combined stdout/stderr
+`maxOutputBytes` budget once. The callback can abort the supplied signal to stop a running guest.
+An exception from the callback rejects the run and terminates its worker. Each new run starts with fresh buffers.
+
 ## Produce packages from an SDK
 
 Use the Linux SDK tarball alongside its original `.manifest.json`. Native
