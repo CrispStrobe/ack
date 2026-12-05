@@ -23,8 +23,10 @@ else:
 Toolchain.CC = ["$(CC) -c -o $[outs[0]] $[ins[0]] $(CFLAGS) $[cflags]"]
 Toolchain.CPP = ["$(CC) -E -P -o $[outs] $[cflags] -x c $[ins]"]
 Toolchain.CXX = ["$(CXX) -c -o $[outs[0]] $[ins[0]] $(CXXFLAGS) $[cflags]"]
-Toolchain.AR = ["$(AR) cqs $[outs[0]] $[ins]"]
-Toolchain.ARXX = ["$(AR) cqs $[outs[0]] $[ins]"]
+# `ar q` appends, so an archive left by an earlier build would keep stale
+# members that the linker finds first; start each archive afresh.
+Toolchain.AR = ["rm -f $[outs[0]]", "$(AR) cqs $[outs[0]] $[ins]"]
+Toolchain.ARXX = ["rm -f $[outs[0]]", "$(AR) cqs $[outs[0]] $[ins]"]
 Toolchain.CLINK = [
     "$(CC) -o $[outs[0]] $(STARTGROUP) $[ins] $[ldflags] $(LDFLAGS) $(ENDGROUP)"
 ]
@@ -72,8 +74,8 @@ Toolchain.find_c_header_targets = _toolchain_find_header_targets
 HostToolchain.CC = ["$(HOSTCC) -c -o $[outs[0]] $[ins[0]] $(HOSTCFLAGS) $[cflags]"]
 HostToolchain.CPP = ["$(HOSTCC) -E -P -o $[outs] $[cflags] -x c $[ins]"]
 HostToolchain.CXX = ["$(HOSTCXX) -c -o $[outs[0]] $[ins[0]] $(HOSTCFLAGS) $[cflags]"]
-HostToolchain.AR = ["$(HOSTAR) cqs $[outs[0]] $[ins]"]
-HostToolchain.ARXX = ["$(HOSTAR) cqs $[outs[0]] $[ins]"]
+HostToolchain.AR = ["rm -f $[outs[0]]", "$(HOSTAR) cqs $[outs[0]] $[ins]"]
+HostToolchain.ARXX = ["rm -f $[outs[0]]", "$(HOSTAR) cqs $[outs[0]] $[ins]"]
 HostToolchain.CLINK = [
     "$(HOSTCC) -o $[outs[0]] $(STARTGROUP) $[ins] $[ldflags] $(HOSTLDFLAGS) $(ENDGROUP)"
 ]

@@ -176,21 +176,13 @@ void close_down(int rc)
  * status, so a native interpreter ends by SIGXCPU instead, without a core
  * file. The Wasm build has no signals: it notifies its host through
  * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
-void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc)
+/* Stop the process the way an exhausted budget does: SIGXCPU natively, so no
+ * guest exit status can be mistaken for it, and `status` in Wasm. */
+static void stop_machine(int status)
 {
-	fprintf(stderr, "%s: instruction limit of %llu exceeded (%llu executed, next EM PC %lu)\n",
-	        prog_name, executed, executed, next_pc);
-	message("instruction limit of %llu exceeded; program stopped at next EM PC %lu",
-	        executed, next_pc);
 	close_files();
 	fflush(NULL);
-#ifdef __EMSCRIPTEN__
-	/* Public runner budgets are at most 10^12 and EM pointers at most 32 bits. */
-	EM_ASM({
-		if (typeof Module['onInstructionLimit'] === 'function')
-			Module['onInstructionLimit']($0, $1 >>> 0);
-	}, (double)executed, next_pc);
-#elif defined(SIGXCPU)
+#if !defined(__EMSCRIPTEN__) && defined(SIGXCPU)
 	{
 		sigset_t set;
 #ifdef __linux__
@@ -210,7 +202,49 @@ void close_down_instruction_limit(unsigned long long executed, unsigned long nex
 	}
 #endif
 	/* Not reached where SIGXCPU terminates the process. */
-	exit(INSTRUCTION_LIMIT_STATUS);
+	exit(status);
+}
+
+/* The instruction budget (-n) is exhausted. A program can exit with any
+ * status, so a native interpreter ends by SIGXCPU instead, without a core
+ * file. The Wasm build has no signals: it notifies its host through
+ * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
+void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc)
+{
+	fprintf(stderr, "%s: instruction limit of %llu exceeded (%llu executed, next EM PC %lu)\n",
+	        prog_name, executed, executed, next_pc);
+	message("instruction limit of %llu exceeded; program stopped at next EM PC %lu",
+	        executed, next_pc);
+#ifdef __EMSCRIPTEN__
+	/* Public runner budgets are at most 10^12 and EM pointers at most 32 bits. */
+	EM_ASM({
+		if (typeof Module['onInstructionLimit'] === 'function')
+			Module['onInstructionLimit']($0, $1 >>> 0);
+	}, (double)executed, next_pc);
+#endif
+	stop_machine(INSTRUCTION_LIMIT_STATUS);
+}
+
+/* A source line stop (-E, -B, -S) was reached, just after the LIN or LNI
+ * that starts the line: the line has not run yet. One machine-readable
+ * stderr line natively; Module.onLineStop in Wasm. */
+void close_down_line_stop(unsigned long long events, unsigned long long executed, long line,
+    const char* file, unsigned long frame, unsigned long next_pc)
+{
+#ifndef __EMSCRIPTEN__
+	/* The Wasm host gets the stop by callback and keeps the guest's stderr clean. */
+	fprintf(stderr, "%s: line stop: event %llu, instructions %llu, line %ld, frame %lu, "
+	        "next EM PC %lu, file %s\n", prog_name, events, executed, line, frame, next_pc, file);
+#endif
+	message("line stop at \"%s\", line %ld (line event %llu)", file, line, events);
+#ifdef __EMSCRIPTEN__
+	EM_ASM({
+		if (typeof Module['onLineStop'] === 'function')
+			Module['onLineStop']({events: $0, instructionsExecuted: $1, line: $2,
+				file: UTF8ToString($3), frame: $4 >>> 0, nextPC: $5 >>> 0});
+	}, (double)events, (double)executed, (double)line, file, frame, next_pc);
+#endif
+	stop_machine(LINE_STOP_STATUS);
 }
 
 static void do_fatal(FILE* fp, char* fmt, va_list ap)

@@ -184,6 +184,22 @@ reports the same count and offset. Older Wasm interpreter modules can signal
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
+### Source line stops
+
+A request's optional `lineStop` (`{after, breakpoints,
+step, frame}`) maps to `em_int -E/-B/-S` (see `int.1`). The run ends at the first
+line event after `after` events that is a breakpoint line or satisfies `step`
+(`'into'`, or `'over'`/`'out'` relative to `frame`). That outcome is a result,
+not an error: `result.lineStop` carries `events`, `instructionsExecuted`,
+`line`, `file`, `frame` and `nextPC`, `exitCode` is `null`, and the output
+written so far is kept. When the program ends first, `result.lineStop` is
+`null`. Line events exist only in code compiled with line information
+(`ack -NL`). A debugger resumes by running again with `after` set to the
+stopped event; the input is fixed per request, so the replay is exact.
+`scripts/test-em-int-lines.py` checks the native interpreter: the step trace,
+breakpoints, over/into/out against frames, unchanged runs without a stop,
+and refusal of malformed options.
+
 ### Building the external-EM-only Wasm package
 
 From a checkout with the native ACK prerequisites and pinned Emscripten SDK

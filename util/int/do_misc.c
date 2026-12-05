@@ -198,6 +198,7 @@ void DoLIM(void)
 void DoLIN(unsigned long l)
 {
 	LOG(("@M6 DoLIN(%lu)", l));
+	line_event = 1;
 	spoilFRA();
 	putLIN((long)arg_lin(l));
 }
@@ -206,6 +207,7 @@ void DoLIN(unsigned long l)
 void DoLNI(void)
 {
 	LOG(("@M6 DoLNI()"));
+	line_event = 1;
 	spoilFRA();
 	putLIN((long)getLIN() + 1);
 }
@@ -400,6 +402,9 @@ static void gto(ptr p)
     The values of LIN and FIL are kept in EM machine registers
     (variables LIN and FIL) and in the data space.
 */
+
+/* Set by LIN and LNI (never by a return restoring LIN): one source line event. */
+int line_event;
 
 void putLIN(long lin)
 {

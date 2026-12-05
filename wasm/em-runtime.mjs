@@ -1,5 +1,5 @@
 /* Internal isolated worker host for ACK's full checked EM interpreter. */
-import {EM_FILE_NAME, EM_LIMITS} from './em.mjs';
+import {EM_FILE_NAME, EM_LIMITS, lineStopArguments} from './em.mjs';
 import {assetURL, loadFactory, readBytes, sha256, verifiedAsset} from './cpm-runtime.mjs';
 
 const INTERPRETER = '/ack/lib/ack/em_int';
@@ -53,6 +53,7 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   let inputPosition = 0;
   let trapped = null;
   let instructionStop = null;
+  let lineStop = null;
   const capture = destination => byte => {
     if (byte === undefined || byte === null) return;
     if (outputBytes === request.maxOutputBytes) {
@@ -78,6 +79,11 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
       // Older interpreter modules signal the stop without supplying details.
       instructionStop = instructionsExecuted === undefined ? {} : {instructionsExecuted, nextPC};
     },
+    // Called by em_int itself (never by the guest) at a requested -E/-B/-S stop.
+    onLineStop(stop) {
+      lineStop = {events: stop.events, instructionsExecuted: stop.instructionsExecuted, line: stop.line,
+        file: stop.file, frame: stop.frame, nextPC: stop.nextPC};
+    },
     preRun: [instance => {
       // Do not expose host environment values to the guest program.
       for (const key of Object.keys(instance.ENV)) instance.ENV[key] = undefined;
@@ -95,7 +101,8 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   try {
     try {
       const budget = request.instructionLimit ? ['-n' + request.instructionLimit] : [];
-      const status = module.callMain([...budget, IMAGE, ...request.args]);
+      const lines = lineStopArguments(request.lineStop);
+      const status = module.callMain([...budget, ...lines, IMAGE, ...request.args]);
       exitCode = Number.isInteger(status) ? status : 0;
     } catch (error) {
       if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;
@@ -106,11 +113,12 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
       throw failure('INSTRUCTION_LIMIT',
         `EM execution exceeded its limit of ${request.instructionLimit} instructions`, instructionStop);
     }
+    if (lineStop) exitCode = null;
     const files = snapshotFiles(module.FS);
     const messages = files['int.mess'] ?? new Uint8Array();
     delete files['int.mess'];
     onProgress({event: 'end', stage: 'em_int', exitCode});
-    return {...details(), files, messages, elapsedMs: performance.now() - started,
+    return {...details(), files, messages, ...(request.lineStop ? {lineStop} : {}), elapsedMs: performance.now() - started,
       model: request.model, target: request.model, manifestSha256, source: manifest.source,
       runner: {moduleSha256: await sha256(moduleBytes), wasmSha256: await sha256(wasmBinary)}};
   } catch (error) {
