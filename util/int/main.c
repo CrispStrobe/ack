@@ -9,6 +9,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <setjmp.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+EM_JS(int, has_stdout_observer, (void), {
+	return typeof Module['onStdoutPoll'] === 'function';
+});
+EM_JS(void, poll_stdout_observer, (void), {
+	Module['onStdoutPoll']();
+});
+#endif
 
 #include <em_abs.h>
 #include "e.out.h"
@@ -134,6 +144,13 @@ int em_int_main(int argc, char* argv[])
 	int must_tally = 0;
 	/* Preserve the count across longjmp from a guest trap handler. */
 	static unsigned long long insn_count;
+#ifdef __EMSCRIPTEN__
+	/* The poll supplies a flush opportunity even when the guest stops writing.
+	 * Preserve the counter across longjmp from a guest trap. */
+	static unsigned stdout_poll_count;
+	const int observe_stdout = has_stdout_observer();
+	stdout_poll_count = 0;
+#endif
 
 	prog_name = argv[0];
 
@@ -268,6 +285,13 @@ int em_int_main(int argc, char* argv[])
 	insn_count = 0;
 	while (running)
 	{
+#ifdef __EMSCRIPTEN__
+		if (observe_stdout && ++stdout_poll_count == 4096)
+		{
+			stdout_poll_count = 0;
+			poll_stdout_observer();
+		}
+#endif
 		if (insn_budget)
 		{
 			if (insn_count == insn_budget)
