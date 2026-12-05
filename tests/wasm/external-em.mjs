@@ -379,11 +379,14 @@ await control('instruction-limit-boundary', async () => {
     return {instructionCount: low, nextPCBeforeExit: nextPC};
 });
 await control('line-stops', async () => {
-    // main runs lines 1 and 2, calls sub (lines 10, 11), then runs line 3.
-    // Each line has code: the EM optimizer drops a lin followed by lin or ret.
-    const linesModule = ' mes 2,4,4\n exp $main\n exp $sub\n pro $main,0\n lin 1\n loc 1\n asp 4\n' +
+    // Both source files execute line 1. Each LIN has code or the optimizer may drop it.
+    const callerFile = 'src/unit.c';
+    const calleeFile = 'lib/part: 1/unit.c';
+    const linesModule = ' mes 2,4,4\n exp $main\n exp $sub\n ina srcmain\n ina srcsub\n' +
+        `srcmain\n rom '${callerFile}',0\nsrcsub\n rom '${calleeFile}',0\n` +
+        ' pro $main,0\n fil srcmain\n lin 1\n loc 1\n asp 4\n' +
         ' lin 2\n cal $sub\n lin 3\n loc 0\n ret 4\n end 0\n' +
-        ' pro $sub,0\n lin 10\n loc 1\n asp 4\n lin 11\n loc 2\n asp 4\n ret 0\n end 0\n';
+        ' pro $sub,0\n fil srcsub\n lin 1\n loc 1\n asp 4\n lin 11\n loc 2\n asp 4\n ret 0\n end 0\n';
     const artifact = (await compile({'lines.e': linesModule})).artifact;
     const stop = async lineStop => {
         const result = await runner.run({artifact, lineStop});
@@ -398,7 +401,7 @@ await control('line-stops', async () => {
         assert.equal(typeof at.file, 'string');
         trace.push([at.line, at.frame]);
     }
-    assert.deepEqual(trace.map(([line]) => line), [1, 2, 10, 11, 3]);
+    assert.deepEqual(trace.map(([line]) => line), [1, 2, 1, 11, 3]);
     const [mainFrame, subFrame] = [trace[0][1], trace[2][1]];
     assert.ok(subFrame < mainFrame, 'the callee frame is deeper (smaller Local Base)');
     assert.equal((await stop({after: 2, step: 'over', frame: mainFrame})).line, 3);
@@ -406,8 +409,30 @@ await control('line-stops', async () => {
     const hit = await stop({breakpoints: [11]});
     assert.deepEqual([hit.events, hit.line, hit.frame], [4, 11, subFrame]);
     assert.equal(await stop({breakpoints: [99]}), null);
+
+    const caller = await stop({breakpoints: [1]});
+    assert.deepEqual([caller.file, caller.line, caller.events, caller.frame], [callerFile, 1, 1, mainFrame]);
+    assert.deepEqual(await stop({breakpoints: [{line: 1, file: callerFile}]}), caller);
+    const calleeBreakpoint = {file: calleeFile, line: 1};
+    const callee = await stop({breakpoints: [calleeBreakpoint]});
+    assert.deepEqual([callee.file, callee.line, callee.events, callee.frame], [calleeFile, 1, 3, subFrame]);
+    assert.deepEqual(await stop({after: caller.events, breakpoints: [calleeBreakpoint]}), callee);
+    assert.deepEqual(await stop({breakpoints: [calleeBreakpoint, 1]}), caller);
+    assert.equal(await stop({breakpoints: [{file: 'unit.c', line: 1}]}), null);
+    assert.equal(await stop({breakpoints: [{file: calleeFile, line: 2}]}), null);
+
+    const unmarked = await compile({'unknown.e': ' mes 2,4,4\n exp $main\n pro $main,0\n lin 7\n loc 0\n ret 4\n end 0\n'});
+    const unknown = await runner.run({artifact: unmarked.artifact, lineStop: {breakpoints: [7]}});
+    assert.equal(unknown.exitCode, null);
+    assert.deepEqual([unknown.lineStop.file, unknown.lineStop.line], ['<unknown>', 7]);
+    const placeholder = await runner.run({artifact: unmarked.artifact,
+        lineStop: {breakpoints: [{file: '<unknown>', line: 7}]}});
+    assert.equal(placeholder.lineStop, null);
+    assert.equal(placeholder.exitCode, 0);
     for (const lineStop of [{step: 'over'}, {step: 'into', frame: 1}, {}, {breakpoints: [0]}, {after: -1, step: 'into'},
-        {step: 'sideways'}, {unknown: 1, step: 'into'}]) {
+        {step: 'sideways'}, {unknown: 1, step: 'into'}, {breakpoints: [{file: '', line: 1}]},
+        {breakpoints: [{file: 'a'.repeat(241), line: 1}]}, {breakpoints: [{file: 'a\nb', line: 1}]},
+        {breakpoints: [{file: 'a\0b', line: 1}]}, {breakpoints: [{file: 'a', line: 0}]}]) {
         await assert.rejects(runner.run({artifact, lineStop}),
             error => ['INVALID_REQUEST', 'UNSUPPORTED_OPTION'].includes(error.code), JSON.stringify(lineStop));
     }
@@ -419,7 +444,15 @@ await control('line-stops', async () => {
         assert.equal(native.signal, 'SIGXCPU');
         assert.match(native.stderr, new RegExp(`line stop: event 4, instructions ${hit.instructionsExecuted}, ` +
             `line 11, frame ${hit.frame}, next EM PC ${hit.nextPC},`));
+        const qualified = spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
+            ['-B1:' + calleeFile, 'lines.out'], {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+        assert.equal(qualified.signal, 'SIGXCPU');
+        assert.ok(qualified.stderr.split(/\r?\n/).some(line => line.endsWith(
+            `line stop: event ${callee.events}, instructions ${callee.instructionsExecuted}, ` +
+            `line 1, frame ${callee.frame}, next EM PC ${callee.nextPC}, file ${calleeFile}`)), qualified.stderr);
     }
+    // The reduced package can run the same FIL fixture without a C frontend.
+    if (externalOnly) return {trace, caller, callee};
     // C compiled with lineNumbers stops on its own source lines and file.
     const compiler = createCompiler({baseURL: packageURL});
     const source = 'int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n';
@@ -437,7 +470,7 @@ await control('line-stops', async () => {
     }
     assert.deepEqual(cTrace, [8, 3]);
     assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
-    return {trace, cTrace};
+    return {trace, cTrace, caller, callee};
 });
 await control('cancellation', async () => {
     const controller = new AbortController();
