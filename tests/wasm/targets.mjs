@@ -91,7 +91,7 @@ control(() => {
 control(() => {
     const withEm = structuredClone(manifest);
     const caps = withEm.capabilities;
-    const stages = ['em_int', 'em_pc', 'em_ass'].map(name => '/ack/lib/ack/' + name);
+    const stages = ['em_int', 'em_pc', 'em_opt', 'em_ass'].map(name => '/ack/lib/ack/' + name);
     for (const path of stages) withEm.stages[path] = {module: 'stage.mjs', wasm: 'stage.wasm'};
     caps.targets.push('em44');
     const detail = caps.targetDetails.em44 = {...caps.targetDetails.cpm, runner: 'em', extension: '.out', stages};
@@ -102,6 +102,10 @@ control(() => {
     detail.pascalCProviderVersion = 1;
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
     stages.push(stage);
+    assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    const cpp = '/ack/lib/ack/cpp.ansi';
+    withEm.stages[cpp] = {module: 'cpp.mjs', wasm: 'cpp.wasm'};
+    stages.push(cpp);
     assert.equal(compilerCapabilities(withEm).targetDetails.em44.pascalCProviderVersion, 1);
     detail.pascalCProviderVersion = 2;
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
@@ -111,8 +115,9 @@ control(() => {
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
     caps.targets.pop();
     delete caps.targetDetails.em22;
-    for (const change of [{runner: null}, {extension: '.k'}, {languages: ['c']},
+    for (const change of [{runner: null}, {extension: '.k'}, {optimization: [0]}, {languages: ['c']},
         {stages: stages.filter(path => !path.endsWith('em_pc'))},
+        {stages: stages.filter(path => !path.endsWith('em_opt'))},
         {stages: stages.filter(path => !path.endsWith('em_ass'))}, {pascalConsoleProfile: 'unknown'}]) {
         caps.targetDetails.em44 = {...detail, ...change};
         assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
