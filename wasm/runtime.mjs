@@ -221,6 +221,7 @@ export function compilerCapabilities(manifest) {
     const hasPascalProfile = Object.hasOwn(detail, 'pascalConsoleProfile');
     if (hasPascalProfile && (detail.pascalConsoleProfile !== 'classical-console-v1' ||
         target !== 'em44' || detail.runner !== 'em' || detail.extension !== '.out' ||
+        !detail.optimization.includes(1) || !detail.stages.includes('/ack/lib/ack/em_opt') ||
         !detail.languages.includes('pascal') || !detail.stages.includes('/ack/lib/ack/em_pc') ||
         !detail.stages.includes('/ack/lib/ack/em_ass'))) {
       throw manifestError('Invalid Pascal console profile for ' + target);
