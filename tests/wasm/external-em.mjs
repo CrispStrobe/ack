@@ -418,7 +418,24 @@ await control('line-stops', async () => {
         assert.match(native.stderr, new RegExp(`line stop: event 4, instructions ${hit.instructionsExecuted}, ` +
             `line 11, frame ${hit.frame}, next EM PC ${hit.nextPC},`));
     }
-    return {trace};
+    // C compiled with lineNumbers stops on its own source lines and file.
+    const compiler = createCompiler({baseURL: packageURL});
+    const source = 'int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n';
+    const lined = await compiler.compile({language: 'c', target: 'em44', files: {'lines.c': source}, lineNumbers: true});
+    const plainC = await compiler.compile({language: 'c', target: 'em44', files: {'lines.c': source}});
+    await assert.rejects(compiler.compile({language: 'em', model: 'em44', runtime: 'c', target: 'em44',
+        files: {'lines.e': linesModule}, lineNumbers: true}), error => error.code === 'UNSUPPORTED_OPTION');
+    compiler.dispose();
+    const cTrace = [];
+    for (let after = 0; ; after++) {
+        const result = await runner.run({artifact: lined.artifact, lineStop: {after, step: 'into'}});
+        if (!result.lineStop) { assert.equal(result.exitCode, 0); break; }
+        assert.equal(result.lineStop.file, 'lines.c');
+        cTrace.push(result.lineStop.line);
+    }
+    assert.deepEqual(cTrace, [8, 3]);
+    assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
+    return {trace, cTrace};
 });
 await control('cancellation', async () => {
     const controller = new AbortController();
