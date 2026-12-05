@@ -142,6 +142,11 @@ JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
 native64 output stay in W64-2/W64-3. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
+Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
+as the byte and trap oracle pattern. Cover negative operands, signed minimum
+divided by minus one, a zero divisor, and the first trap after optimization.
+
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
 - [ ] Qualify merged #128's own loader/package and downstream FreeDOS/CWSDPMI
