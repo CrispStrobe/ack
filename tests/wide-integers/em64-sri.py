@@ -146,6 +146,12 @@ def main():
                 source = prefix(model) + raw("answer", answer, word)
                 source += finish(f" loc -3\n loc {count}\n sri {word}\n" + checked_value("answer", word))
                 fixture(model, f"word-literal-{count}", source, warning=warning)
+            if model == "em22":
+                # Two loads straddling the optimizer's second pseudo batch
+                # must preserve distinct addresses. No shift participates.
+                source = (prefix(model) + "first\n con 4\n" + " rom 0\n" * 398
+                          + "second\n rom 7\n" + finish(" loe second\n loe first\n sbi 2\n loc 3\n bne *1\n"))
+                fixture(model, "distinct-batch-labels", source)
             if word == 2:
                 # The linked LOC contains the 16-bit sign bit. Folding the
                 # positive textual immediate on a wider host produces +16384.
