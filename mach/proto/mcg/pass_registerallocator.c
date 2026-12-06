@@ -74,26 +74,72 @@ static bool register_used(register_assignment_t* regs, struct hreg* hreg)
     return false;
 }
 
+/* One stack slot per vreg (or phi congruence group), reused for the whole
+ * function: a value that lives in memory lives in exactly one place, so no
+ * move ever has to go from stack slot to stack slot with a different
+ * destination.  The caller appends the hreg to the register table, which is
+ * what gives it an offset in layout_stack_frame(). */
+
+static struct hreg* stack_slot_for(struct vreg* vreg, uint32_t type)
+{
+    struct hreg* hreg = vreg->evicted;
+
+    if (!hreg)
+    {
+        if (vreg->congruence)
+            hreg = vreg->evicted = vreg->congruence->evicted;
+        if (!hreg)
+        {
+            hreg = vreg->evicted = new_stacked_hreg(type);
+            if (vreg->congruence)
+                vreg->congruence->evicted = hreg;
+        }
+    }
+
+    return hreg;
+}
+
 static struct hreg* allocate_phi_hreg(register_assignment_t* regs,
     struct vreg* vreg, uint32_t type)
 {
     int i;
+    struct hreg* hreg;
 
     /* We need a new register at the beginning of the block to put a phi value
-     * into. */
+     * into.  Stacked hregs are other values' spill slots, not registers. */
 
     for (i=0; i<hregs.count; i++)
     {
-        struct hreg* hreg = hregs.item[i];
-        if (!register_used(regs, hreg) && (hreg->attrs & type))
+        hreg = hregs.item[i];
+        if (!hreg->is_stacked && !register_used(regs, hreg) &&
+            (hreg->attrs & type))
         {
             /* This one is unused. Use it. */
             return hreg;
         }
     }
 
-    /* We'll need to allocate a new stack slot for it. */
-    fatal("no register available for phi value");
+    /* No register is free on entry to the block: the phi value gets a stack
+     * slot of its own.  The edge moves (insert_phi_copies) then write each
+     * incoming value into that slot instead of into a register, and the
+     * instruction that first uses the value reloads it there (add_input_register
+     * handles an input whose home is a stacked hreg). */
+
+    tracef('R', "R: no register free for %%%d, spilling the phi value\n",
+        vreg->id);
+    hreg = stack_slot_for(vreg, type);
+    array_append(&hregs, hreg);
+    return hreg;
+}
+
+static bool is_hop_operand(struct vreg* vreg)
+{
+    /* An operand of the instruction being selected: one the machine code will
+     * name via a %V substitution.  Such a value must be in a hardware
+     * register for the duration of the instruction, so it may never be
+     * evicted to a stack slot *by* that instruction. */
+    return array_contains(&current_hop->ins, vreg) ||
+        array_contains(&current_hop->outs, vreg);
 }
 
 static struct hreg* evict(struct vreg* vreg)
@@ -108,7 +154,8 @@ static struct hreg* evict(struct vreg* vreg)
     for (i=0; i<hregs.count; i++)
     {
         struct hreg* hreg = hregs.item[i];
-        if ((hreg->attrs & vreg->type) && constraints_match(hreg, vreg))
+        if (!hreg->is_stacked && (hreg->attrs & vreg->type) &&
+            constraints_match(hreg, vreg))
         {
             /* Our vreg can be stored in this hreg. But it's only safe to
              * evict the hreg if we can also evict all the hreg's aliases. */
@@ -121,6 +168,12 @@ static struct hreg* evict(struct vreg* vreg)
 				struct vreg* candidateout = pmap_findleft(current_outs, alias);
 				/* Check this is a through. */
 				if (candidatein != candidateout)
+					goto next_hreg;
+				/* A value that this instruction reads or writes cannot be
+				 * moved out of its register: the emitted code addresses it
+				 * directly.  Only a value that is merely live across the
+				 * instruction can be spilled here. */
+				if (candidatein && is_hop_operand(candidatein))
 					goto next_hreg;
 			}
 
@@ -232,7 +285,9 @@ static struct hreg* find_through_reg(struct vreg* vreg)
     for (i=0; i<hregs.count; i++)
     {
         hreg = hregs.item[i];
-        if (allocatable_through(hreg, vreg))
+        /* A stacked hreg is some other value's spill slot, never a register
+         * that an instruction template can name. */
+        if (!hreg->is_stacked && allocatable_through(hreg, vreg))
         {
             return hreg;
         }
@@ -445,18 +500,7 @@ static void find_new_home_for_evicted_register(struct vreg* vreg, struct hreg* s
     /* No more registers --- allocate a stack slot. Ensure that we use the same stack
      * slot for this vreg throughout the function. */
 
-	hreg = vreg->evicted;
-	if (!hreg)
-	{
-		if (vreg->congruence)
-			hreg = vreg->evicted = vreg->congruence->evicted;
-		if (!hreg)
-		{
-			hreg = vreg->evicted = new_stacked_hreg(srctype);
-			if (vreg->congruence)
-				vreg->congruence->evicted = hreg;
-		}
-	}
+	hreg = stack_slot_for(vreg, srctype);
     array_append(&hregs, hreg);
 
 found:
@@ -768,6 +812,10 @@ static void insert_phi_copies(void)
                 {
                     /* We inserted critical edges to guarantee this. */
                     assert(prevbb->nexts.count == 1);
+
+                    if (!src)
+                        fatal("phi value %%%d is live out of %s but has no register assignment there",
+                            phi->ir->result->id, prevbb->name);
 
                     tracef('R', "R: phi map %%%d (%s) -> %%%d (%s)\n",
                         phi->ir->result->id, src->id,
