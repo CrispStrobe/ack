@@ -30,17 +30,18 @@ addresses and new boards each need their own qualification.
   comparison in Node and three browser engines.
 - DOS86 and DOS386 execution matrices are qualified and merged; CP/M programs
   run in a bounded worker; the editor runs CP/M and linked EM22/EM44 images.
-- Full EM22/24/44 interpreter runs natively and in Wasm. External EM22/EM44
-  ingress, mixed C/EM links, instruction budgets and source-line stops work.
-- Exact64 initializers, comparisons, unsigned arithmetic and installed
-  divide/remainder traps are delivered.
+- Full EM runs EM22/24/44 natively and EM22/44 through the public Wasm runner.
+  External EM22/EM44 ingress, mixed C/EM links, instruction budgets and
+  source-line stops work.
+- Full EM supports exact64 initializers, comparisons, unsigned arithmetic,
+  logical shifts and installed divide/remainder traps.
 - A released EM44 Pascal standalone package is verified offline; the Pascal
   C89 provider and its release are in progress.
 
 **Open gates**
 
 - Pascal C89 provider, versioned release handoff and source mapping.
-- Signed/shifted/converted exact64 operations; wide models and native64.
+- Signed exact64 arithmetic and shifts, conversions, wide models and native64.
 - Post-merge requalification of the changed DOS loader and the full MINIX68K
   execution matrix.
 - Bounded full-runner host operations and a versioned session/debug API.

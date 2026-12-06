@@ -15,6 +15,14 @@ documents and in `git log -- PLAN.md`.
   Chromium, Firefox and WebKit each executed the 90 EM22/EM44 images.
   [Reproduction and per-host evidence](doc/audit/2026-12-06/em64-sri/README.md).
 
+## 2026-12-05 — unsigned 64-bit EM shifts
+
+Full EM executes `SLU 8` and `SRU 8` on EM22, EM24 and EM44. Both EM
+optimizers preserve eight-byte shifts that could lose high bits during
+constant folding. The [qualification](doc/audit/2026-12-05/w64-logical-shifts/README.md)
+records raw-byte results for every defined count, predecessor refusals and
+host coverage. [PR #181](https://github.com/CrispStrobe/ack/pull/181).
+
 ## 2026-12-05 — Pascal EM44 handoff and source stepping
 
 - **Released EM44 Pascal package qualified.** Release `734ac299` compiles and
