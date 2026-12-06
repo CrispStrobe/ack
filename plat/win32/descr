@@ -17,7 +17,10 @@ var xa={x}
 var ARCH=i386
 var PLATFORM=win32
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
-var CPP_F=-D__WIN32__ -D_EM_LLSIZE={q}
+var CPP_F=-D__WIN32__ -D_EM_LLSIZE={q} -DACKCONF_M2_UNIX_SIGNALS=0
+# (ACKCONF_M2_UNIX_SIGNALS=0: there are no Unix signals to install handlers
+# for on Windows, and libm2 would otherwise link signal() and kill() for the
+# sake of a trap path that cannot happen here.)
 # The ack segments go on 0x1000 boundaries relative to the image base; apelod
 # turns them into PE sections and refuses anything else.  The text segment
 # base is where the PE image's entry point lands.
@@ -78,6 +81,8 @@ name led
 		{FLOATS?} \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libc.a \
+		           {PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libend.a)
 	linker
 end

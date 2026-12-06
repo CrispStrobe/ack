@@ -26,19 +26,25 @@ static char* heap; /* start of the reserved region */
 static char* used; /* end of what sbrk has handed out */
 static char* committed; /* end of what VirtualAlloc has committed */
 
-/* Make at least [heap, end) accessible, reserving the heap on first use. */
+/* Reserve the heap's address range, once. */
+
+static int ensure_heap(void)
+{
+	if (heap != NULL)
+		return 0;
+
+	heap = k32_VirtualAlloc(NULL, HEAP_RESERVE, WIN32_MEM_RESERVE, WIN32_PAGE_READWRITE);
+	if (heap == NULL)
+		return -1;
+	used = heap;
+	committed = heap;
+	return 0;
+}
+
+/* Make at least [heap, end) accessible.  The heap must be reserved already. */
 
 static int commit_to(char* end)
 {
-	if (heap == NULL)
-	{
-		heap = k32_VirtualAlloc(NULL, HEAP_RESERVE, WIN32_MEM_RESERVE, WIN32_PAGE_READWRITE);
-		if (heap == NULL)
-			return -1;
-		used = heap;
-		committed = heap;
-	}
-
 	if (end < heap || end > heap + HEAP_RESERVE)
 		return -1;
 
@@ -55,7 +61,7 @@ static int commit_to(char* end)
 
 int brk(void* end)
 {
-	if (commit_to(end) != 0)
+	if (ensure_heap() != 0 || commit_to(end) != 0)
 		return -1;
 	used = end;
 	return 0;
@@ -65,7 +71,7 @@ void* sbrk(int increment)
 {
 	char* old;
 
-	if (commit_to(used + 1) != 0)
+	if (ensure_heap() != 0)
 		return OUT_OF_MEMORY;
 
 	old = used;

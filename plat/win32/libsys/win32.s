@@ -23,7 +23,8 @@
 	.align 4
 .define __imp_GetStdHandle, __imp_WriteFile, __imp_ReadFile
 .define __imp_ExitProcess, __imp_VirtualAlloc, __imp_GetCommandLineA
-.define __imp_GetFileType, __imp_SetFilePointer
+.define __imp_GetFileType, __imp_SetFilePointer, __imp_CloseHandle
+.define __imp_CreateFileA, __imp_GetCurrentProcessId
 __imp_GetStdHandle:
 	.space 4
 __imp_WriteFile:
@@ -39,6 +40,12 @@ __imp_GetCommandLineA:
 __imp_GetFileType:
 	.space 4
 __imp_SetFilePointer:
+	.space 4
+__imp_CloseHandle:
+	.space 4
+__imp_CreateFileA:
+	.space 4
+__imp_GetCurrentProcessId:
 	.space 4
 
 .sect .text
@@ -118,4 +125,27 @@ _k32_SetFilePointer:            ! (handle, distance, distancehigh, method)
 	push 16(esp)
 	push 16(esp)
 	call (__imp_SetFilePointer)
+	ret
+
+.define _k32_CloseHandle
+_k32_CloseHandle:               ! (handle)
+	push 4(esp)
+	call (__imp_CloseHandle)
+	ret
+
+.define _k32_CreateFileA
+_k32_CreateFileA:               ! (path, desired, share, security, disposition, attributes, template)
+	push 28(esp)
+	push 28(esp)
+	push 28(esp)
+	push 28(esp)
+	push 28(esp)
+	push 28(esp)
+	push 28(esp)
+	call (__imp_CreateFileA)
+	ret
+
+.define _k32_GetCurrentProcessId
+_k32_GetCurrentProcessId:       ! ()
+	call (__imp_GetCurrentProcessId)
 	ret

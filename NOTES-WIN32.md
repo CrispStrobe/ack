@@ -420,3 +420,93 @@ $ACKDIR/bin/ack -mlinux386 .obj/t/win32/ret42.c -o .obj/t/win32/ret42l.out   # O
 $ACKDIR/bin/ack -mmsdos386 .obj/t/win32/ret42.c -o .obj/t/win32/ret42d.exe   # OK
 ```
 
+### M2 follow-ups: what Pascal, Modula-2 and malloc needed
+
+The C programs worked, but the language runtimes and a heap test found six
+gaps, all now closed:
+
+1. **`hol0`** (Pascal). Every Pascal statement references the EM line-number
+   pair `hol0`; plat/linux/libsys/_hol0.s provides it, and win32 now has the
+   same file (8 bytes in .bss, defined as both `hol0` and `.hol0`).
+
+2. **`_close`, `_open`, `_creat`** (Pascal and Modula-2). libpascal's cls.o
+   and opn.o close and open files, and libm2's Streams.o (behind InOut) opens
+   one, so even a Modula-2 `WriteString` needs them. `close()` is CloseHandle
+   (a no-op for descriptors 0 to 2), and `open()`/`creat()` are CreateFileA:
+   the access mode becomes GENERIC_READ/GENERIC_WRITE, O_CREAT becomes
+   OPEN_ALWAYS or CREATE_ALWAYS with O_TRUNC, O_TRUNC alone becomes
+   TRUNCATE_EXISTING, and O_APPEND seeks to the end. There is no descriptor
+   table: a descriptor above 2 *is* the handle, which is safe because Windows
+   handle values are multiples of four and never 0, 1 or 2.
+
+3. **`_getpid`** (Modula-2's random.o and libc's mktemp): GetCurrentProcessId.
+
+4. **`signal`/`kill`** (libm2). catch.c installs a handler for every Unix
+   signal and, on a trap, redelivers it with kill(). Windows has no Unix
+   signals to install handlers for, so instead of stubs that pretend, the
+   platform's CPP_F passes `-DACKCONF_M2_UNIX_SIGNALS=0`, which removes that
+   path (init.c and catch.c are both written to be compiled without it).
+   (plat.h cannot do it: catch.c and init.c only include <ack/plat.h> when
+   `__ACK` is defined, and ACK's preprocessor does not define it.)
+
+5. **`ECASE` undefined when linking Pascal** although trapno.o defines it.
+   led searches an archive once: libc's setlocale.o is only pulled in late,
+   it needs `.csa4` from libem.a, and csa4.o in turn refers to the trap
+   numbers in libsys.a, which led had already passed (listing libsys.a twice
+   did not help). The trap numbers now live in boot.s, which is linked
+   unconditionally; plat/win32/libsys/trapno.s is gone. This is the same
+   ordering problem that plat/msdos386/descr works around by naming libem.a
+   twice, so the tail lists libem.a twice here as well.
+
+6. **The first `sbrk()` always failed.** `commit_to(used + 1)` was called
+   before the heap was reserved, so on the first call `used` was NULL and
+   `1 < heap` looked like an out-of-range request. A heap test showed it:
+
+   ```
+   em44  reference: smallest=0 largest=100 middle=50 / sum=10009 / big[0]=x big[99999]=x / realloc kept v[0]=0 v[399]=4242
+   win32 under wine: malloc failed                                     (exit 1)
+   ```
+
+   and a debug program (`dbg/va.c` calling `sbrk(0)`, `sbrk(4096)` and
+   `malloc(16)`) showed `sbrk(0) = 0xffffffff` -- failure -- while the second
+   call succeeded. Reservation is now a separate `ensure_heap()` and
+   `commit_to()` only walks a reserved heap. After the fix the same program
+   prints
+
+   ```
+   sbrk(0) = 0x7d0000
+   sbrk(4096) = 0x7d0408
+   wrote xy
+   malloc(16) = 0x7d15f8
+   ```
+
+   (`sbrk(4096)` is 8 bytes past the base because the `printf` before it had
+   already taken its stdio buffer from the heap.)
+
+The image of a real program now imports eleven kernel32 functions, as
+llvm-readobj sees them:
+
+```
+  Section { Name: .text (2E 74 65 78 74 00 00 00)  VirtualSize: 0x4000  VirtualAddress: 0x1000 ... }
+  Section { Name: .rdata ... VirtualAddress: 0x5000 }
+  Section { Name: .data  ... VirtualAddress: 0x6000 }
+  Section { Name: .bss   ... VirtualSize: 0x2000  VirtualAddress: 0x7000  RawDataSize: 0 }
+  Section { Name: .idata ... VirtualSize: 0x110   VirtualAddress: 0x9000 }
+  Name: kernel32.dll
+  Symbol: GetStdHandle (0)
+  Symbol: WriteFile (0)
+  Symbol: ReadFile (0)
+  Symbol: ExitProcess (0)
+  Symbol: VirtualAlloc (0)
+  Symbol: GetCommandLineA (0)
+  Symbol: GetFileType (0)
+  Symbol: SetFilePointer (0)
+  Symbol: CloseHandle (0)
+  Symbol: CreateFileA (0)
+  Symbol: GetCurrentProcessId (0)
+```
+
+(Truncated fields are marked "..." here; the full dumps are in the M3 section
+below, produced by
+`llvm-readobj --coff-imports --sections .obj/t/win32/exe/hello48.exe`.)
+

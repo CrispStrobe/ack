@@ -67,6 +67,23 @@ BRK:
 .sect .rom;        begrom:
 .sect .bss;        begbss:
 
+! The EM trap numbers, which mach/i386/libem refers to by name.  They are
+! defined here rather than in libsys because led only searches an archive
+! once: a trap number that libem starts referring to while libsys.a is
+! already past would stay undefined (that is what happened with ECASE before
+! it moved here).  boot.o is linked unconditionally.
+
+.define ERANGE, ESET, EIDIVZ, EHEAP, EILLINS, EODDZ, ECASE, EBADMON
+
+ERANGE          = 1
+ESET            = 2
+EIDIVZ          = 6
+EHEAP           = 17
+EILLINS         = 18
+EODDZ           = 19
+ECASE           = 20
+EBADMON         = 25
+
 ! Some magic data. All EM systems need these.
 
 .define .trppc, .ignmask, _errno, .reghp, .limhp
