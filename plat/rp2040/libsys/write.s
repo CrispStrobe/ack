@@ -70,10 +70,10 @@ _putc:
 ! nothing (a pushed result would leak four bytes per call).
 .define _write
 _write:
+	push	{lr}			! bl _putc clobbers lr
 	ldr	r2, =0x40034000
-	ldr	r3, [sp, #4]		! buffer
-	ldr	r0, [sp, #8]		! count
-	adds	r3, #0
+	ldr	r3, [sp, #8]		! buffer
+	ldr	r0, [sp, #12]		! count
 	cmp	r0, #0
 	beq	2f
 1:	ldrb	r1, [r3]
@@ -83,8 +83,9 @@ _write:
 	adds	r3, r3, #1
 	subs	r0, r0, #1
 	bne	1b
-2:	ldr	r0, [sp, #8]		! all bytes written, as the result
-	bx	lr
+2:	ldr	r0, [sp, #12]		! all bytes written, as the result
+	pop	{r1}			! the return address
+	bx	r1
 
 ! _read(fd, buffer, count) -> 0: no input device on the test platform
 .define _read

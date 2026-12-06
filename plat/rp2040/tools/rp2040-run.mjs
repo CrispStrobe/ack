@@ -109,7 +109,7 @@ function printable(bytes) {
 }
 
 /** Run on bw-board's rp2040js adapter.  Returns {uart, status, cycles}. */
-async function runRp2040js(uf2, maxCycles) {
+async function runRp2040js(uf2, maxCycles, dumpRanges) {
   register(join(HERE, 'rp2040js-hooks.mjs'), pathToFileURL(join(HERE, 'rp2040js-hooks.mjs')));
   const { createRp2040jsAdapter } = await import(
     pathToFileURL(join(BW, 'src', 'rp2040js-adapter.js')).href);
@@ -130,6 +130,12 @@ async function runRp2040js(uf2, maxCycles) {
     if (a.core.waiting) break;
   }
   const status = a.rp2040.readUint32(EXIT_WORD) >>> 0;
+  const memory = {};
+  for (const [addr, len] of Object.entries(dumpRanges)) {
+    const words = [];
+    for (let i = 0; i < len; i += 4) words.push(a.rp2040.readUint32(Number(addr) + i) >>> 0);
+    memory['0x' + Number(addr).toString(16)] = words;
+  }
   const eot = uart.indexOf(EOT);
   return {
     name: 'rp2040js',
@@ -138,6 +144,7 @@ async function runRp2040js(uf2, maxCycles) {
     status,
     cycles,
     parked: a.core.PC,
+    memory,
   };
 }
 
@@ -181,12 +188,17 @@ let uf2Path = null;
 let engine = 'both';
 let maxCycles = 5_000_000;
 let json = false;
+const dumpRanges = {};
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--uf2') uf2Path = args[++i];
   else if (a === '--engine') engine = args[++i];
   else if (a === '--max-steps') maxCycles = Number(args[++i]);
   else if (a === '--json') json = true;
+  else if (a === '--dump') {
+    const [addr, len] = String(args[++i]).split(':');
+    dumpRanges[Number(addr)] = Number(len || 64);
+  }
   else die(`unknown argument ${a}`);
 }
 if (!uf2Path) die('usage: rp2040-run.mjs --uf2 image.uf2 [--engine ...]');
@@ -195,7 +207,7 @@ const uf2 = readFileSync(uf2Path);
 const results = [];
 const wantJs = engine === 'both' || engine === 'rp2040js';
 const wantLw = engine === 'both' || engine === 'labwired';
-if (wantJs) results.push(await runRp2040js(uf2, maxCycles));
+if (wantJs) results.push(await runRp2040js(uf2, maxCycles, dumpRanges));
 if (wantLw) results.push(await runLabwired(uf2, maxCycles));
 
 let mismatch = false;
@@ -207,6 +219,8 @@ for (const r of results) {
   if (!json) {
     console.log(`[${r.name}] uart: ${JSON.stringify(printable(r.uart))}`);
     console.log(`[${r.name}] exit: ${r.status}`);
+    if (r.memory) for (const [addr, words] of Object.entries(r.memory))
+      console.log(`[${r.name}] ${addr}: ` + words.map(w => w.toString(16).padStart(8, '0')).join(' '));
   }
 }
 if (results.length === 2 && !results[0].skipped && !results[1].skipped) {
