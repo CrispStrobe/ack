@@ -22,6 +22,11 @@ enum
 
     /* MISCELLANEOUS PROCEDURE(S) */
     R_HALT,
+    R_INC,  /* Turbo Pascal: inc(v), inc(v, n) */
+    R_DEC,  /* Turbo Pascal: dec(v), dec(v, n) */
+    R_EXIT, /* Turbo Pascal: leave the current routine */
+    R_BREAK,    /* Turbo Pascal: leave the innermost loop */
+    R_CONTINUE, /* Turbo Pascal: next iteration of the innermost loop */
 
     /* TRANSFER */
     R_PACK,

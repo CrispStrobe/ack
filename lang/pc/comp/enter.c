@@ -16,6 +16,7 @@
 #include	"type.h"
 #include	"progs.h"
 #include	"enter.h"
+#include	"lookup.h"
 #ifdef DBSYMTAB
 #include	"stab.h"
 #endif
@@ -94,6 +95,31 @@ void EnterProgList(struct node *Idlist)
 		}
 
 	FreeNode(Idlist);
+}
+
+void EnterImplicitStdFiles(void)
+{
+	/*	A program heading without program parameters, as Turbo
+	 * Pascal accepts it, behaves as if "(input, output)" had been
+	 * given: both required textfiles become global variables that
+	 * are bound to standard input and output.
+	 */
+	struct node *nd = MkLeaf(Name, &dot);
+
+	nd->nd_IDF = str2idf(input, 0);
+	nd->nd_next = MkLeaf(Name, &dot);
+	nd->nd_next->nd_IDF = str2idf(output, 0);
+	EnterProgList(nd);
+
+	/* Nobody asked for them: do not warn when they stay unused. */
+	{
+		struct def *df;
+
+		if ((df = lookup(str2idf(input, 0), CurrentScope, D_INUSE)))
+			df->df_flags |= D_USED;
+		if ((df = lookup(str2idf(output, 0), CurrentScope, D_INUSE)))
+			df->df_flags |= D_USED;
+	}
 }
 
 void EnterEnumList(struct node *Idlist, struct type *type)

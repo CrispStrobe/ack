@@ -79,7 +79,18 @@ ProgramHeading(struct def** df;)
     [
         '(' ProgramParameters ')'
             { make_extfl(); }
-    ]?
+        |
+        /* Turbo Pascal extension: a heading without program
+         * parameters implicitly provides input and output.
+         */
+            {
+                if (!options['s'])
+                {
+                    EnterImplicitStdFiles();
+                    make_extfl();
+                }
+            }
+    ]
     ;
 
 ProgramParameters

@@ -210,11 +210,10 @@ The message file default (`int.mess`, `main.c:42`), the `int.tally` name
 
 ### lang/pc/comp/em_pc.6
 
-All documented options are live (`DoOption` in `options.c` plus the
-`options[]` table read all over `lang/pc/comp`). No Turbo Pascal extensions
-exist in the code, so a paragraph now says they are proposed in an open pull
-request and are deliberately not documented here until merged — no
-duplication of the PR's work.
+The [Pascal compiler manual](lang/pc/comp/em_pc.6) lists the supported
+ISO 10206 and Turbo Pascal extensions from #190. It also documents strict
+ISO 7185 mode, enabled through the driver with `ack -Rpc-s`. The option
+handling is in `lang/pc/comp/options.c`.
 
 ### util/led/led.6
 
