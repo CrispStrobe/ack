@@ -6,7 +6,7 @@ off origin/main of CrispStrobe/ack. Build host: macOS arm64.
 ## Build recipe
 
     mkdir -p .obj/nat/tmp
-    sed 's/^PLATS = all$/PLATS = em22 em44 cpm z80bench/' Makefile > .obj/nat/Makefile
+    sed 's/^PLATS = all$/PLATS = em22 em44 cpm z80bench z80native/' Makefile > .obj/nat/Makefile
     TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=/Users/christianstrobele/code/local/ack/.obj/python-deps \
       gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
       NINJA='ninja -j3' AB_SANDBOX=no +compiler +em-interpreter
