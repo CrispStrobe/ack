@@ -141,6 +141,27 @@ Module(struct def* df; arith* i;)
         }
     VariableDeclarationPart
         {
+            /* Turbo Pascal (FPC, Delphi): "result" names the result of the
+             * function whose body this is; it is an ordinary variable at the
+             * result's stack offset.  It is created after the declarations,
+             * so that a program may declare a result of its own.
+             */
+            if (!options['s'] && CurrentFuncDef != 0 && CurrentResultDef == 0
+                && CurrentFuncDef->prc_res != 0
+                && lookup(str2idf("result", 0), CurrentScope, D_INUSE) == 0)
+            {
+                struct def* rdf = define(str2idf("result", 0), CurrentScope,
+                                         D_VARIABLE);
+
+                if (rdf)
+                {
+                    rdf->df_type = ResultType(CurrentFuncDef->df_type);
+                    rdf->var_off = CurrentFuncDef->prc_res;
+                    rdf->var_result = CurrentFuncDef;
+                    rdf->df_flags |= D_RESULT | D_USED;
+                    CurrentResultDef = rdf;
+                }
+            }
             if (!proclevel)
             {
                 chk_prog_params();
@@ -526,20 +547,7 @@ FunctionDeclaration
                     savefunc = CurrentFuncDef;
                     saveres = CurrentResultDef;
                     CurrentFuncDef = df;
-                    if (!options['s'])
-                    {
-                        struct def* rdf = define(str2idf("result", 0),
-                                                 CurrVis->sc_scope, D_VARIABLE);
-
-                        if (rdf)
-                        {
-                            rdf->df_type = ResultType(df->df_type);
-                            rdf->var_off = df->prc_res;
-                            rdf->var_result = df;
-                            rdf->df_flags |= D_RESULT | D_USED;
-                            CurrentResultDef = rdf;
-                        }
-                    }
+                    CurrentResultDef = 0;
     #ifdef DBSYMTAB
                     if (options['g'])
                         stb_string(df, D_FUNCTION);
