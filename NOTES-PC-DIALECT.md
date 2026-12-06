@@ -303,3 +303,66 @@ the procedure declarations,
 which ISO 7185 allows nowhere and which the grammar rejects, after which
 every later identifier is undeclared.  Other files in the group use `uses`
 (units) or declare types the front end does not know yet.
+
+### Batch D: declaration parts after the routines (10f3b8236)
+
+| batch | files | build ok | rate | new | regressed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| before        | 2573 | 841 | 32.69 % | - | - |
+| D: late decls | 2573 | 887 | 34.47 % | 9 (46 vs baseline) | 0 |
+
+The census of the 951 files that still fail, by first non-warning
+diagnostic, is now:
+
+     73  identifier X not declared
+     31  identifier deleted                       (parse)
+     21  ; missing before identifier              (parse)
+     21  identifier missing before end            (parse)
+     19  / deleted                                (parse)
+     18  : deleted                                (parse)
+     15  type incompatibility in assignment
+     15  identifier missing before ;              (parse)
+     15  identifier missing before )
+     14  , missing before identifier
+     12  = deleted
+     12  begin missing before identifier
+     12  garbage at end of program
+
+so the largest single group is no longer a missing builtin but the
+*parser*: `identifier deleted`, `; missing`, `: deleted`, `garbage at end
+of program` are mostly Turbo/P6 syntax the grammar stops at (`arrayinit`,
+`default`, `inline`, `boolops`, `cap` in lacsap).  A parse-level survey of
+those, one construct at a time, is the next cheap batch.
+
+What is left of the user's list (C): typed constants, compound assignment
+(`+=`), string results of user functions, string var-parameters of any
+capacity, `read(f, s)`.  None of them appeared in the census's top bucket,
+and each costs a compiler change of its own:
+
+  * typed constants need initialised data (a read-only constant written to
+    an EM block at load time), which the bss/data encoding does not do yet;
+  * compound assignment needs a fresh designator for the right-hand side
+    (the AST node is already resolved, so it cannot simply be shared);
+  * a string function result needs a different calling convention (the
+    caller must supply the 256-byte block), which touches CodeCall,
+    CodeFuncDesig and the -nfa flag.
+
+### Next task's brief: units
+
+392 of the corpus files have a `uses` clause; in 17 currently-failing files
+`uses` is what the compiler reports.  A unit is not a parser trick: it needs
+`unit U; interface ... implementation ... end.`, a symbol table per unit,
+`-u` search paths, and the archive members the linker must pull in.  Even a
+stub that accepts and discards the clause only helps where the program does
+not use the unit's symbols; measure that first by accepting the clause and
+re-running the corpus, before deciding.
+
+### Next task's brief: dynamic strings
+
+135 corpus files mention `setlength`; 32 of the currently-failing files
+reach it, 2 have it as their first diagnostic.  `setlength`/`length` on a
+`string` with no capacity, `+`, `copy`, `delete` and the heap: this is the
+dynamic-string implementation (a descriptor with capacity on the heap),
+which the current Turbo string (a fixed `array[0..cap] of char`) cannot
+express.  It touches the type system, codegen and libpc; not a batch, a
+task of its own.
