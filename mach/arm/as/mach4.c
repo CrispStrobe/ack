@@ -1,7 +1,7 @@
 /* $Id: mach4.c, v1.9 15-Mar-89 AJM */
 
 operation	: BRANCH optlink expr
-			{branch($1, $2, $3.val);}
+			{branch($1, $2, $3.val, $3.typ);}
 		| DATA1 optcond opts optp REG ',' REG ',' operand
 			{data($1,$2|$3|$4|$5<<12|$7<<16,$9.val,$9.typ);}
 		| DATA2 optcond opts optp REG ',' operand
@@ -9,7 +9,7 @@ operation	: BRANCH optlink expr
 		| DATA3 optcond opts optp REG ',' operand
 			{data($1,$2|$3|$4|$5<<16,$7.val,$7.typ);}
 		| SDT optcond optb optt REG ',' address
-			{strldr($1,$2|$3|$4|$5<<12,$7);}
+			{strldr($1,$2|$3|$4|$5<<12,$7, addtype);}
 		| BDT optcond REG optexc ',' reglist optpsr
 			{emit4($1|$2|$3<<16|$4|$6|$7);}
 		| SWI optcond expr
@@ -20,6 +20,8 @@ operation	: BRANCH optlink expr
 			{emit4($1|$2|$3<<16|$5|$7<<8);}
 		| MLA optcond REG ',' REG ',' REG ',' REG
 			{emit4($1|$2|$3<<16|$5|$7<<8|$9<<12);}
+		| MULL optcond REG ',' REG ',' REG ',' REG
+			{emit4($1|$2|$5<<16|$3<<12|$7<<8|$9);}
 		;
 
 optlink		: 	{$$=0;}
@@ -91,13 +93,13 @@ shftcnt		: '#' expr
 		;
 
 address		: expr
-			{success = 0; $$ = $1.val;}
+			{success = 0; $$ = $1.val; addtype = $1.typ;}
 		| '[' REG ']'
-			{success = 1; $$ = 0x01000000|$2<<16;}
+			{success = 1; $$ = 0x01000000|$2<<16; addtype = S_REG;}
 		| '[' REG ',' offset ']' optexc
-			{success = 1; $$ = $2<<16|$4|$6|0x01000000;}
+			{success = 1; $$ = $2<<16|$4|$6|0x01000000; addtype = S_REG;}
 		| '[' REG ']' ',' offset
-			{success = 1; $$ = $2<<16|$5;}
+			{success = 1; $$ = $2<<16|$5; addtype = S_REG;}
 		;
 
 offset		: '#' expr

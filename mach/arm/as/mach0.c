@@ -1,7 +1,7 @@
 /* $Header; mach0.c, v1.2 06-Mar-89 AJM */
 
 #define LISTING
-#define ASLD
+#define RELOCATION	/* generate relocatable code; em_led links */
 #define THREE_PASS
 #define DEBUG 0
 /*
@@ -25,6 +25,9 @@
 
 #define S_REG		0xF
 #define S_NUM		0x8
+
+/* Type of the last address operand (S_REG for a register form). */
+short addtype;
 
 #define	ADC	0x00A00000
 #define	ADD	0x00800000

@@ -177,6 +177,9 @@ static void showrelo(void)
 		case RELOMIPS:
 			printf("\tMIPS b or j instruction\n");
 			break;
+		case RELOARM:
+			printf("\tARM mode b or bl instruction\n");
+			break;
 		default:
 			printf("\tunknown relocation type %d\n", relrec.or_type & RELSZ);
 			break;
