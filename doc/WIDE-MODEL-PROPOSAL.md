@@ -182,7 +182,7 @@ kind rather than a change to 22 shared assemblers.
 | `util/ego` | `pointer_size=8` descriptor, audit `cs`/`ra`/`sr` at `ps=2*ws`, new descr validator entries | 2 weeks |
 | `util/opt` (`em_opt`, `em_opt2`) | re-generate peepholes for the new `-m` descriptor; no code change expected | 3-5 days |
 | C frontend | `pa_type` for LLP64, pointer-difference width, 8-byte struct alignment, regression on 23 targets | 1-2 weeks |
-| x86-64 backend (`ncgg` table + `mach.c` + `as` + `libem` + `libend` + `libsys` + boot) | new, ~5 kLOC of table + helper code for i386 today | 5-8 weeks |
+| x86-64 backend (`ncgg` table + `mach.c` + `as` + `libem` + `libend` + `libsys` + boot) | new; `mach/i386` (ncg table + `as`) is 5,020 lines today and the runtime parts are separate | 5-8 weeks |
 | AArch64 backend (same, from `mach/arm` as prior art) | new | 5-8 weeks |
 | ELF64 loader (`aelflod` today is ELF32) | new writer, ~1 kLOC | 1-2 weeks |
 | Mach-O 64 / PE32+ writers | new, `cvmach` is `MH_MAGIC`-only | 1-2 weeks each |
