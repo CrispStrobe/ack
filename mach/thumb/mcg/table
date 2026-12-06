@@ -154,12 +154,11 @@ PATTERNS
         cost 10;
 
     out:(int)reg = LOAD.I(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldr %out, [r6]"
         cost 10;
 
@@ -194,12 +193,11 @@ PATTERNS
         cost 10;
 
     out:(int)reg = LOADB.I(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldrb %out, [r6]"
         cost 10;
 
@@ -225,12 +223,11 @@ PATTERNS
         cost 12;
 
     out:(int)reg = EXTENDB.I(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldrb %out, [r6]"
         emit "sxtb %out, %out"
         cost 14;
@@ -258,12 +255,11 @@ PATTERNS
         cost 10;
 
     out:(int)reg = LOADH.I(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldrh %out, [r6]"
         cost 10;
 
@@ -289,12 +285,11 @@ PATTERNS
         cost 12;
 
     out:(int)reg = EXTENDH.I(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldrh %out, [r6]"
         emit "sxth %out, %out"
         cost 14;
@@ -322,12 +317,11 @@ PATTERNS
         cost 10;
 
     STORE.I(in:LOCAL.I, value:(int)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "str %value, [r6]"
         cost 10;
 
@@ -353,12 +347,11 @@ PATTERNS
         cost 8;
 
     STOREB.I(in:LOCAL.I, value:(int)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "strb %value, [r6]"
         cost 10;
 
@@ -384,12 +377,11 @@ PATTERNS
         cost 8;
 
     STOREH.I(in:LOCAL.I, value:(int)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "strh %value, [r6]"
         cost 10;
 
@@ -846,12 +838,11 @@ PATTERNS
         cost 4;
 
     out:(int)reg = LOAD.L(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldr %out, [r6]"
         cost 10;
 
@@ -875,12 +866,11 @@ PATTERNS
         cost 4;
 
     STORE.L(in:LOCAL.I, value:(int)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "str %value, [r6]"
         cost 10;
 
@@ -918,12 +908,11 @@ PATTERNS
         cost 4;
 
     out:(int)reg = LOAD.F(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldr %out, [r6]"
         cost 10;
 
@@ -940,12 +929,11 @@ PATTERNS
         cost 4;
 
     STORE.F(in:LOCAL.I, value:(int)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "str %value, [r6]"
         cost 10;
 
@@ -1079,12 +1067,11 @@ PATTERNS
         cost 12;
 
     out:(double)reg = LOAD.D(in:LOCAL.I)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "ldr %out.0, [r6]"
         emit "ldr %out.1, [r6, #4]"
         cost 14;
@@ -1113,12 +1100,11 @@ PATTERNS
         cost 12;
 
     STORE.D(in:LOCAL.I, value:(double)reg)
-        emit "mov r6, r7"
-        emit "ldr r5, =$in"
+        emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "adds r6, r6, r5"
+        emit "adds r6, r6, r7"
         emit "str %value.0, [r6]"
         emit "str %value.1, [r6, #4]"
         cost 14;

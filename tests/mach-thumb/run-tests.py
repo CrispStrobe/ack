@@ -435,6 +435,149 @@ def test_thumbfunc(tools):
 
 
 
+
+def test_plat_printf(tools):
+    """M5: the C library's printf, linked for ARMv6-M and run on qemu.
+
+    This is the gate the whole register-pressure line of work exists for: the
+    library's own printf core (doprnt.c) has more live values than the six
+    allocatable Thumb registers, so it needs the allocator to spill and
+    reload.  Skipped (77) unless libc.a has been built for the platform, which
+    only the platform build does:
+        gmake ... plat/mps2an385/+all
+    """
+    ackdir = tools.ackdir
+    plat = os.path.join(ackdir, "plat/mps2an385")
+    libdir = os.path.join(tools.obj, "staging/share/ack/mps2an385")
+    libc = os.path.join(libdir, "libc.a")
+    if not os.path.exists(libc):
+        skip("printf", "libc.a for mps2an385 not built "
+             "(gmake ... plat/mps2an385/+all)")
+        return
+
+    source = """#include <stdio.h>
+int main(void)
+{
+	int i;
+	long l = -1234567L;
+	unsigned long u = 4000000000UL;
+
+	printf("hello from printf\\n");
+	printf("int %d hex %x octal %o\\n", 42, 0xbeef, 8);
+	printf("string [%s] char %c [%5d] [%-5d] [%05d]\\n",
+		"thumb", 'A', 42, 42, 42);
+	printf("long %ld unsigned %lu\\n", l, u);
+	for (i = 0; i < 2; i++)
+		printf("loop %d\\n", i);
+	printf("%s %d%%\\ndone\\n", "percent", 100);
+	return 0;
+}
+"""
+    expected = (
+        "hello from printf\n"
+        "int 42 hex beef octal 10\n"
+        "string [thumb] char A [   42] [42   ] [00042]\n"
+        "long -1234567 unsigned 4000000000\n"
+        "loop 0\n"
+        "loop 1\n"
+        "percent 100%\n"
+        "done\n")
+
+    tmp = tempfile.mkdtemp()
+    objs = []
+    for src in [os.path.join(plat, "boot.s"),
+                os.path.join(plat, "libsys/semihost.s")] + [
+                    os.path.join(ackdir, "mach/thumb/libem", f) for f in
+                    sorted(os.listdir(os.path.join(ackdir, "mach/thumb/libem")))
+                    if f.endswith(".s")]:
+        obj = os.path.join(tmp, os.path.basename(src) + ".o")
+        ack_assemble(tools, src, obj)
+        objs.append(obj)
+
+    includes = []
+    for d in ["lang/cem/libcc.ansi/headers",
+              ".obj/nat/lang/cem/libcc.ansi/headers/+headers_hdr",
+              ".obj/nat/plat/mps2an385/include/+include_hdr"]:
+        path = os.path.join(ackdir, d)
+        if os.path.isdir(path):
+            includes += ["-I" + path]
+    c = os.path.join(tmp, "printf.c")
+    open(c, "w").write(source)
+    i = os.path.join(tmp, "printf.i")
+    em = os.path.join(tmp, "printf.m")
+    with open(c, "rb") as f:
+        r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
+                 "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
+                 "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
+                + includes, stdin=f)
+    if r.returncode:
+        fail("printf", "cpp failed: " + r.stdout.decode()[:200])
+        return
+    open(i, "wb").write(r.stdout)
+    r = run([tools.cem, "-Vw4.4i4.4p4.4f4.4s2.2l4.4d8.8x8.8", i, em])
+    if r.returncode:
+        fail("printf", "cem failed: " + r.stdout.decode()[:200])
+        return
+    gen = os.path.join(tmp, "printf.s")
+    r = run([tools.mcg, "-o", gen, em])
+    if r.returncode:
+        fail("printf", "mcg failed: " + r.stdout.decode()[-200:])
+        return
+    objs.append(ack_assemble(tools, gen, os.path.join(tmp, "printf.o")))
+
+    # the console and the exit call come from libsys, which is compiled the
+    # same way the platform build does it
+    write_c = os.path.join(plat, "libsys/write.c")
+    wi = os.path.join(tmp, "write.i")
+    wm = os.path.join(tmp, "write.m")
+    with open(write_c, "rb") as f:
+        r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
+                 "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
+                 "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
+                + includes, stdin=f)
+    if r.returncode:
+        fail("printf", "cpp failed on write.c")
+        return
+    open(wi, "wb").write(r.stdout)
+    r = run([tools.cem, "-Vw4.4i4.4p4.4f4.4s2.2l4.4d8.8x8.8", wi, wm])
+    if r.returncode:
+        fail("printf", "cem failed on write.c")
+        return
+    ws = os.path.join(tmp, "write.s")
+    r = run([tools.mcg, "-o", ws, wm])
+    if r.returncode:
+        fail("printf", "mcg failed on write.c")
+        return
+    objs.append(ack_assemble(tools, ws, os.path.join(tmp, "write.o")))
+
+    out = os.path.join(tmp, "printf.out")
+    r = ack_link(tools, objs + [
+        os.path.join(libdir, "libem.a"),
+        os.path.join(libdir, "libc.a"),
+        os.path.join(libdir, "libend.a")], out)
+    if r.returncode:
+        fail("printf", "led failed: " + r.stdout.decode()[-200:])
+        return
+    img = os.path.join(tmp, "printf.bin")
+    r = run([sys.executable, os.path.join(BASEDIR, "aout2bin.py"), out, img])
+    if r.returncode:
+        fail("printf", "aout2bin failed")
+        return
+    if not have(QEMU):
+        skip("printf", "qemu-system-arm not installed")
+        return
+    r = run([QEMU, "-M", "mps2-an385", "-nographic",
+             "-semihosting-config", "enable=on,target=native",
+             "-kernel", img], timeout=60)
+    got = r.stdout.decode(errors="replace")
+    if r.returncode != 0:
+        fail("printf", "qemu exit status %d" % r.returncode)
+    elif got != expected:
+        fail("printf", "output was %r" % got[:200])
+    else:
+        ok("printf", "%d characters of printf output on qemu" % len(got))
+
+
 def test_plat(tools):
     """M4: C programs through the mps2an385 platform, run on qemu.
 
@@ -573,7 +716,7 @@ def main(argv):
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
     for t in (test_instructions, test_link, test_bl_range, test_thumbfunc,
-              test_large, test_plat, test_m3):
+              test_large, test_plat, test_plat_printf, test_m3):
         try:
             t(tools)
         except RuntimeError as e:
