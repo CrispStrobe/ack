@@ -9,23 +9,33 @@ a65lod \- ACK 6500 ROM image builder
 converts an absolute ack.out file produced by led for the MOS 6500
 backend (mach/6500) into a flat ROM image.
 .PP
-The input must have no relocation records left and must consist of the
-five sections the 6500 code generator emits, in this order:
-.BR .zero ,
+The input must have no relocation records left and must use the section
+order the 6500 code generator and runtime declare (sections are merged by
+index, so every module must agree):
 .BR .text ,
 .BR .rom ,
 .BR .data ,
 .BR .bss ,
-optionally followed by the linker's
-.B .end
-marker.
-Only
-.B .text
-and
+.BR .end ,
+.BR .zero ,
+.BR .vectors ,
+.BR .datacopy .
+.PP
+.B .text ,
 .B .rom
-may carry contents; they must lie inside the image window and must not
-overlap.  Contents in any other section are refused, because they would
-need a ROM-to-RAM copy convention that does not exist yet.
+and
+.B .vectors
+are copied to their linked addresses and must lie inside the window
+without overlapping.  The initial contents of
+.B .data
+are written at the
+.B .datacopy
+address (a ROM slot the startup code copies to RAM).
+.B .bss ,
+.B .zero
+and
+.B .end
+must be empty.
 .PP
 The output is
 .I size

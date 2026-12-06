@@ -158,4 +158,58 @@ led extract every library member (and then fail on Mon/Cmu/Rolw/Rorw,
 which libem does not implement).  `modhead` now only defines BASE/F_DUM
 and the section order.
 
+## M3 — plat/eater65c02 (mostly done)
+
+New platform `plat/eater65c02` for the bw-board GPASCAL machine
+(`bw-board/src/m6502-machine.js`): RAM `$0000-$3FFF`, 32 KiB ROM
+`$8000-$FFFF`, VIA at `$7FF0`, bit-banged 4800 8N1 serial on PA1.
+
+Memory map / descriptor:
+
+    sections (fixed order in every module, cg modhead and boot.s agree):
+      0 .text  1 .rom  2 .data  3 .bss  4 .end  5 .zero  6 .vectors  7 .datacopy
+    -a0:256 -a1:256 -a2:256 -a3:256 -a4:256 -a5:256 -a6:1 -a7:256
+    -b0:0x8000  -b2:0x0200  -b5:0x0000  -b6:0xFFFA  -b7:0xF000
+
+* `.text`/`.rom` live in ROM, `.vectors` is the 6502 vector table at
+  `$FFFA` (six bytes, NMI/RESET/IRQ pointing at `__irq`/`__start`).
+* `.zero` holds the zero-page pseudo registers (BASE=240, LB/LBl/SP/...;
+  layout copied from libmon/head_em.s, 145 bytes incl. the free monitor
+  area).  `.zero` is not zeroed by the startup but the emulator RAM starts
+  at 0 and the startup initialises every register it uses.
+* `.data` is at `$0200` in RAM; its image is stored in ROM at the
+  `.datacopy` address `$F000` and copied by `__start`.
+* `.bss` follows `.data`; `__start` clears `begbss..endbss`.
+* software stack: `[SP]=0x3F00`, Y=0xF0, so it starts at `$3FF0` and grows
+  down; the hardware stack is page 1.  The heap (`sbrk`, used by stdio
+  when buffering is on) starts at `endbss` and fails at `$3F00`.
+* `ARCH=mos6500` in the descr: the driver passes `-D{ARCH}` to cpp, so
+  the architecture name has to be a C identifier (mach/6500 is not).
+
+Console: the board's own bit-banged VIA serial, no debug port, so the
+same ROM runs on the breadboard and in the machine model.  PA1 is driven
+at 4800 baud (`1e6/4800 = 208` cycles/bit); `txdelay` is an LDY-looped
+busy wait tuned so one bit is ~208 cycles.  Gotchas found the hard way:
+
+* set the port A output level high *before* enabling DDRA, otherwise the
+  DDR write's 0->1 transition is a spurious start bit;
+* each data bit must clear PA1 (`and #$FD`) before OR-ing it back for a
+  1, or every bit after the first 1 stays high;
+* the C runtime's `putc_raw` reads its argument at `BASE+2` from `LBl`
+  like any cg procedure.
+
+libsys (`plat/eater65c02/libsys`): `head.s` (zero page, Push/Pop,
+`__start`, `__irq`, `__exit`, `sbrk`, `putc_raw`, txchar) and `console.c`
+(write/read/isatty/close/lseek, `int errno`).  `__start` sets argc=1,
+argv={"NULL"}, envp=NULL and calls `__m_a_i_n`, which is the C runtime's
+new `lang/cem/libcc.ansi/head_65.s` (calls `_main`, pops the arguments,
+calls `exit`, which runs atexit/stdio cleanup and then our `_exit`).
+`ACKCONF_WANT_STDIO_BUFFERING 0` in `include/ack/plat.h`: a console is
+unbuffered, so stdio needs no malloc and no exit-time flush.
+
+`ack -meater65c02 hello.c -o hello.rom` builds a 32 KiB image; a65lod's
+`-v` map is `.text 8000..d7d5`, `.rom`, `.data f000..f106`, `.vectors
+fffa..10000`, ~23 KiB used, and `plat/eater65c02/tools/run-rom.mjs`
+prints the output and the cycle count.
+
 

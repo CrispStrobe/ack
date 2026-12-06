@@ -31,9 +31,17 @@ simplerule(
 for plat in PLATS:
     # The i51 platforms start C in assembly (head_i51.s): head_ac.e's EM
     # copies main's arguments and costs about 100 bytes of code there.
+    # The 6500 platforms need a 6502 C entry of their own (head_65.s).
+    if plat == "eater65c02":
+        crt_src = "./head_65.s"
+    elif plat in I51_PLATS:
+        crt_src = "./head_i51.s"
+    else:
+        crt_src = "./head_ac.e"
+
     crt = ackcfile(
         name=f"crt_{plat}",
-        srcs=["./head_i51.s" if plat in I51_PLATS else "./head_ac.e"],
+        srcs=[crt_src],
         plat=plat,
         deps=["h"],
     )
