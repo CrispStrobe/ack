@@ -13,6 +13,7 @@
 .define LB, LBl, NBYTES, RETSIZE, RETURN, SIGN, SP, STACK
 .define TRAPVAL, UNSIGN, Ytmp, hol0
 .define Push, Pop, __start, __irq, __exit, _putc_raw, _sbrk
+.define CVDST, CVSRC, CVAL, CFILL
 
 VIA_ORB		= 0x7FF0	! output register B
 VIA_ORA		= 0x7FF1	! output register A (TX on PA1)
@@ -59,6 +60,10 @@ CPYDST:		.space 2	! block copy destination
 VIAOUT:		.space 1	! shadow of the VIA port A output
 txbyte:		.space 1
 txcnt:		.space 1
+CVDST:		.space 2	! Cii/Cuu: destination size
+CVSRC:		.space 2	! Cii/Cuu: source size
+CVAL:		.space 4	! Cii/Cuu: bytes being converted
+CFILL:		.space 1	! Cii/Cuu: 0x00 zero-extend, 0xFF sign-extend
 
 ! BASE is an absolute equate the code generator also emits; libem and
 ! this file need the same value, and it has to be visible at link time.
@@ -111,11 +116,16 @@ txdelay:
 	rts
 
 ! void putc_raw(int c) -- one character to the console (C-callable).
+! Returns 0: putc() checks the return value, so a stale RETURN word would
+! make stdio believe the output failed.
 _putc_raw:
 	jsr Pro
 	ldy #BASE+2
 	lda (LBl),y
 	jsr txchar
+	lda #0
+	sta RETURN
+	sta RETURN+1
 	ldy #0
 	jmp Ret
 
