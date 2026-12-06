@@ -351,3 +351,59 @@ A related datum: the same `printf("hello %d\n", 42)` source runs on the em22
 target (`em_int hello.exe` prints `hello 42`), and its linked `.out` is
 11014 bytes including boot, libsys and debug info — a weak upper bound, not
 a flash estimate.
+
+## 11. M1: the assembler (mach/avr/as)
+
+Six fragment files in the shape the shared assembler expects (`mach0.c`
+options, `mach1.c` declarations, `mach2.c` tokens and `%type`s, `mach3.c`
+keyword table, `mach4.c` grammar, `mach5.c` encoders), imported by
+`mach/avr/build.py` through `mach.proto.as.build`.  No `BYTES_REVERSED`/
+`WORDS_REVERSED`: an AVR halfword and its 16-bit data are little-endian.
+
+    $ ninja -f .obj/nat/build.ninja mach/avr/+as mach/avr/+mcg util/led/+led util/amisc/+all
+    [1/11] CHEADERS mach/avr/+as/arch_hdr
+    ...
+    [11/11] CLINK mach/avr/+as
+
+The acceptance test compares the *linked* bytes with `avr-as
+-mmcu=atmega328p` (see section 12 for why linking is necessary):
+
+    $ python3 tests/mach-avr/run-tests.py
+    PASS instructions   instructions.s .text: 416 bytes identical to GNU as
+    PASS instructions   data.s .text: 44 bytes identical to GNU as
+    PASS instructions   data.s .data: 20 bytes identical to GNU as
+
+(all checks passed)
+
+`instructions.s` has 190 instructions covering every form the grammar
+encodes - the two-register group, the one-register group, `ldi`-style
+immediates, `adiw`/`sbiw`, `movw`, `in`/`out`, the bit and status-register
+forms, all nine pointer modes of `ld`/`st`, `ldd`/`std`, `lds`/`sts`, `lpm`,
+`jmp`/`call`/`rjmp`/`rcall`, all 18 conditional branches and `brbs`/`brbc` -
+plus a 100-byte backward branch.  `data.s` covers `lo8`/`hi8`/`pm_lo8`/
+`pm_hi8` immediates, `.data1`/`.data2`/`.data4`, `.asciz` and `.space`, and
+`pm()`/`lo8()`/`hi8()` in data directives.
+
+Facts that cost time:
+
+* **Keyword values are `short`s.** `word_t` is `short`, so a table value of
+  `0xc000` arrives as a negative number: `opc | (rd << 4)` still works (the
+  mask in `emit2` cleans it up) but `opc == 0xc000` is false.  Compare with
+  `(opc & 0xffff) == 0xc000`, or give the token a small selector value.
+* **`$n` counts punctuation.** `IMM8 REG ',' LOFN '(' expr ')'` has seven
+  symbols, so `expr` is `$6`, not `$4`.  Bison reports the miss as
+  "`$3 of operation has no declared type`", naming the `','`.
+* **Two mnemonics may not share an opcode value if the encoder tests it.**
+  `andi` and `cbr` both map to `0x7000`; `avr_imm8` complemented every
+  `andi` immediate until `cbr` got a token of its own.
+* **`ldi` and friends want r16-r31**, four bits of register in the encoding,
+  so the register check is `rd < 16 || rd > 31` and the encoded field is
+  `rd - 16`.
+* **`ld`/`ldd` displacement forms.** GNU as for AVR does *not* accept
+  `ld r0, Y+5` (only `ldd r0, Y+5`), but this assembler does, as an
+  extension; the shared test file uses `ldd`/`std` so that GNU as accepts it.
+* **`ldi` `<-> lo8()` interplay.** `lo8()` is not in the shared expression
+  grammar (which has no call syntax), so `lo8`, `hi8`, `pm_lo8`, `pm_hi8` and
+  `pm` are tokens of the *operand* grammar: `IMM8 REG ',' LOFN '(' expr ')'`.
+  The code generator's `emit "ldi %out.0, lo8($value)"` therefore needs no
+  change.
