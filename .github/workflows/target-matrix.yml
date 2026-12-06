@@ -46,7 +46,7 @@ jobs:
       - name: Build every platform
         run: make
       - name: Build the platform emulators the matrix runs on
-        run: make plat/cpm/emu/+emu/emu plat/pc86/emu/+emu/emu plat/z80bench/emu/+emu/emu
+        run: make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run every target suite
         run: >-
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj
@@ -73,7 +73,7 @@ jobs:
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           make
-          make plat/cpm/emu/+emu/emu plat/pc86/emu/+emu/emu plat/z80bench/emu/+emu/emu
+          make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run the targets this host can execute
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
