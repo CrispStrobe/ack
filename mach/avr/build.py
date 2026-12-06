@@ -1,0 +1,16 @@
+import importlib
+
+from mach.proto.mcg.build import build_mcg
+
+# The assembler (mach/avr/as).  The AVR encodings depend on the operand shape
+# (one register, two registers, an immediate spread over two nibbles), so the
+# grammar encodes them by hand instead of from an instructions.dat table; see
+# doc/AVR-FEASIBILITY.md section 11.
+build_as = importlib.import_module("mach.proto.as.build").build_as
+build_as(name="as", arch="avr")
+
+# AVR (ATmega328P: Arduino Nano/Uno) code generator --- skeleton.
+#
+# EM22 model (16-bit int and pointers, 32-bit long).
+build_mcg(name="mcg", arch="avr")
+

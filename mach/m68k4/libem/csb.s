@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+ECASE = 20
+
 	.sect .text
 .csb4:
 	! case descriptor in a0

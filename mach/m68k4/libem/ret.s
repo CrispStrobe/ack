@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+EILLINS = 18
+
 	.sect .text
 .ret:
 	beq 3f

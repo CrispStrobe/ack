@@ -183,6 +183,79 @@ static uint32_t get_lis_valu(char* addr, uint16_t type)
 	return valu;
 }
 
+/* AVR (mach/avr/as).  Two families of fixups:
+ *
+ *  - the branch fields hold a signed *word* offset, while every other AVR
+ *    fixup and the whole linker work in byte addresses, so the getters here
+ *    double the stored offset (and the putters halve it);
+ *  - the lo8/hi8 family stores the *encoded* byte (the low byte, the high
+ *    byte, or one of those of a code *word* address, which the assembler
+ *    already divided by two), so the getter has to put it back on the same
+ *    scale as a byte address before the symbol's value is added and the
+ *    putter extracts the byte again.  That keeps the arithmetic exact as
+ *    long as the section base of the code shares its alignment, which the
+ *    ATmega328P platform guarantees (code at 0).
+ */
+static int avr_sign(int v, int bits)
+{
+	if (v & (1 << (bits - 1)))
+		v -= 1 << bits;
+	return v;
+}
+
+static uint32_t get_avr13_valu(char* addr)
+{
+	return (uint32_t)(avr_sign(read2(addr, 0) & 0x0fff, 12) * 2);
+}
+
+static uint32_t get_avr7_valu(char* addr)
+{
+	return (uint32_t)(avr_sign((read2(addr, 0) >> 3) & 0x7f, 7) * 2);
+}
+
+/* The 22-bit word address of jmp/call in the second halfword. */
+static uint32_t get_avr_call_valu(char* addr)
+{
+	uint16_t hi = read2(addr, 0);
+	uint16_t lo = read2(addr + 2, 0);
+	uint32_t k = ((uint32_t)(hi >> 8) & 1) << 21
+		| ((uint32_t)(hi >> 4) & 0xf) << 17
+		| ((uint32_t)hi & 1) << 16 | lo;
+
+	return k << 1;
+}
+
+/* The 8 bits of an LDI immediate, split over two nibbles. */
+static uint32_t get_avr_ldi8(char* addr)
+{
+	return (UBYTE(addr[0]) & 0x0f) | ((uint32_t)(UBYTE(addr[1]) & 0x0f) << 4);
+}
+
+static uint32_t get_avr_hi8_valu(char* addr)
+{
+	return get_avr_ldi8(addr) << 8;
+}
+
+static uint32_t get_avr_lo8pm_valu(char* addr)
+{
+	return get_avr_ldi8(addr) << 1;
+}
+
+static uint32_t get_avr_hi8pm_valu(char* addr)
+{
+	return get_avr_ldi8(addr) << 9;
+}
+
+static uint32_t get_avr8hi_valu(char* addr)
+{
+	return (uint32_t)UBYTE(addr[0]) << 8;
+}
+
+static uint32_t get_avrpm_valu(char* addr)
+{
+	return (uint32_t)read2(addr, 0) << 1;
+}
+
 /* RELOTHUMBBL stores a signed 24-bit offset split over the two halfwords of
  * a Thumb-2 BL instruction: S and imm10 in the first halfword, J1, J2 and
  * imm11 in the second (see mach/thumb/as/mach5.c). */
@@ -254,6 +327,24 @@ static uint32_t getvalu(char* addr, uint16_t type)
 			return get_thumbbl_valu(addr);
 		case RELO8051A: /* the low 11 bits; relocate() adds the page */
 			return ((UBYTE(addr[0]) >> 5) & 7) << 8 | UBYTE(addr[1]);
+		case RELOAVR13:
+			return get_avr13_valu(addr);
+		case RELOAVR7:
+			return get_avr7_valu(addr);
+		case RELOAVRCALL:
+			return get_avr_call_valu(addr);
+		case RELOAVRLO8:
+			return get_avr_ldi8(addr);
+		case RELOAVRHI8:
+			return get_avr_hi8_valu(addr);
+		case RELOAVRLO8PM:
+			return get_avr_lo8pm_valu(addr);
+		case RELOAVRHI8PM:
+			return get_avr_hi8pm_valu(addr);
+		case RELOAVR8HI:
+			return get_avr8hi_valu(addr);
+		case RELOAVRPM:
+			return get_avrpm_valu(addr);
 		default:
 			fatal("can't read relocation type %x", type & RELSZ);
 	}
@@ -476,6 +567,36 @@ static void put_mips_valu(char* addr, uint32_t value)
 	write4(opcode | value, addr, 0);
 }
 
+/* AVR (see the getters above): put the byte address back on the scale the
+ * field uses before extracting the offset or the byte. */
+static void put_avr_ldi8(char* addr, uint32_t value)
+{
+	addr[0] = (addr[0] & 0xf0) | (value & 0xf);
+	addr[1] = (addr[1] & 0xf0) | ((value >> 4) & 0xf);
+}
+
+static void put_avr13_valu(char* addr, uint32_t value)
+{
+	write2((read2(addr, 0) & 0xf000) | ((value >> 1) & 0x0fff), addr, 0);
+}
+
+static void put_avr7_valu(char* addr, uint32_t value)
+{
+	write2((read2(addr, 0) & 0xfc07) | (((value >> 1) & 0x7f) << 3), addr, 0);
+}
+
+static void put_avr_call_valu(char* addr, uint32_t value)
+{
+	uint32_t k = value >> 1;
+	uint16_t hi = read2(addr, 0) & 0xfe0e;	/* keep the opcode bits */
+
+	hi |= ((k >> 17) & 0xf) << 4;
+	hi |= ((k >> 21) & 1) << 8;
+	hi |= (k >> 16) & 1;
+	write2(hi, addr, 0);
+	write2((uint16_t)(k & 0xffff), addr + 2, 0);
+}
+
 /*
  * The bits in type indicate how many bytes the value occupies and what
  * significance should be attributed to each byte.
@@ -519,6 +640,33 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 		case RELO8051A:
 			addr[0] = (addr[0] & 0x1f) | (((valu >> 8) & 7) << 5);
 			addr[1] = valu;
+			break;
+		case RELOAVR13:
+			put_avr13_valu(addr, valu);
+			break;
+		case RELOAVR7:
+			put_avr7_valu(addr, valu);
+			break;
+		case RELOAVRCALL:
+			put_avr_call_valu(addr, valu);
+			break;
+		case RELOAVRLO8:
+			put_avr_ldi8(addr, valu);
+			break;
+		case RELOAVRHI8:
+			put_avr_ldi8(addr, valu >> 8);
+			break;
+		case RELOAVRLO8PM:
+			put_avr_ldi8(addr, valu >> 1);
+			break;
+		case RELOAVRHI8PM:
+			put_avr_ldi8(addr, valu >> 9);
+			break;
+		case RELOAVR8HI:
+			addr[0] = (valu >> 8) & 0xff;
+			break;
+		case RELOAVRPM:
+			write2(valu >> 1, addr, 0);
 			break;
 		default:
 			fatal("can't write relocation type %x", type & RELSZ);
@@ -662,6 +810,30 @@ void relocate(
 	 */
 	if (relo->or_type & RELPC)
 		valu -= relorig[sectindex].org_size + outsect[sectindex].os_base;
+
+	/*
+	 * The AVR branch fields hold a word offset counted from the end of
+	 * the branch, and the assembler stores the target's offset in its
+	 * own section (0 for an undefined name, since the name's value is
+	 * added here).  The generic pc-relative correction above only knows
+	 * about the referenced section's origin, so the AVR types subtract
+	 * the address of the branch itself and check the result.
+	 */
+	if ((relo->or_type & RELSZ) == RELOAVR13
+	    || (relo->or_type & RELSZ) == RELOAVR7)
+	{
+		int bits = (relo->or_type & RELSZ) == RELOAVR13 ? 12 : 7;
+
+		valu -= (long)realaddress + 2;
+		if (!(flagword & RFLAG)
+		    && ((valu & 1) || valu < -(1L << bits)
+			|| valu > (1L << bits) - 2))
+			fatal("avr %s at 0x%lx: target 0x%lx is outside "
+			      "the %d-bit word range",
+			    bits == 12 ? "rjmp/rcall" : "branch",
+			    (unsigned long)realaddress, (unsigned long)valu,
+			    bits);
+	}
 
 	/*
 	 * A Thumb function symbol carries the Thumb state bit (bit 0) in its
