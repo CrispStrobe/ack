@@ -131,6 +131,14 @@ async function runRp2040js(uf2, maxCycles, dumpRanges) {
     if (b === EOT) done = true;
   });
   a.bootFromFlash(image);
+  // Count retired instructions: an instruction-proportional cycle estimate
+  // for the report (ARMv6-M is otherwise not cycle-accurate here).
+  let retired = 0;
+  const step = a.core.executeInstruction;
+  a.core.executeInstruction = function (...args) {
+    retired++;
+    return step.apply(this, args);
+  };
   const clockNsPerSlice = 100_000; // 100 us, ~12.5k cycles
   let cycles = 0;
   while (!done && cycles < maxCycles) {
@@ -152,6 +160,7 @@ async function runRp2040js(uf2, maxCycles, dumpRanges) {
     eot: eot >= 0,
     status,
     cycles,
+    retired,
     parked: a.core.PC,
     memory,
   };
@@ -227,7 +236,8 @@ for (const r of results) {
   }
   if (!json) {
     console.log(`[${r.name}] uart: ${JSON.stringify(printable(r.uart))}`);
-    console.log(`[${r.name}] exit: ${r.status}`);
+    console.log(`[${r.name}] exit: ${r.status}` +
+      (r.retired !== undefined ? ` (${r.retired} instructions)` : ''));
     if (r.memory) for (const [addr, words] of Object.entries(r.memory))
       console.log(`[${r.name}] ${addr}: ` + words.map(w => w.toString(16).padStart(8, '0')).join(' '));
   }
