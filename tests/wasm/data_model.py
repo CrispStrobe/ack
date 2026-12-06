@@ -34,6 +34,7 @@ class MaintainedModels(unittest.TestCase):
             "cpm": (2, 2, "i80"), "em22": (2, 2, "em22"),
             "em24": (2, 4, "em24"), "em44": (4, 4, "em44"),
             "emvm": (2, 2, "em22"), "linux386": (4, 4, "i386"),
+            "linux68000": (4, 4, "m68k4"),
             "linux68k": (4, 4, "m68020"), "linuxmips": (4, 4, "mips"),
             "linuxppc": (4, 4, "powerpc"), "mcs51": (2, 2, "i51"),
             "minix68k": (2, 4, "m68k2"), "msdos386": (4, 4, "i386"),

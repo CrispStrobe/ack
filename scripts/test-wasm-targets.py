@@ -197,6 +197,7 @@ def runner_catalog(args, targets):
             'sha256': sha256(args.z80_emu), 'normalizeCRLF': False,
             'guestExitStatusUnavailable': True}
     for target, name in [('linux386', 'qemu-i386'), ('linux68k', 'qemu-m68k'),
+                         ('linux68000', 'qemu-m68k'),
                          ('linuxmips', 'qemu-mipsel'), ('linuxppc', 'qemu-ppc')]:
         if target not in catalog:
             continue
@@ -204,7 +205,8 @@ def runner_catalog(args, targets):
         if executable:
             path = Path(executable).resolve()
             observed = BASE.command([str(path), '--version'], ROOT, 10)
-            catalog[target] = {'status': 'available', 'kind': name, 'command': [str(path)],
+            cpu_args = ['-cpu', 'm68000'] if target == 'linux68000' else []
+            catalog[target] = {'status': 'available', 'kind': name, 'command': [str(path), *cpu_args],
                 'sha256': sha256(path), 'version': observed, 'normalizeCRLF': False}
         elif target == 'linux386' and platform.system() == 'Linux' and platform.machine() in ('x86_64', 'i386', 'i686'):
             catalog[target] = {'status': 'available', 'kind': 'native-linux-i386', 'command': [],
