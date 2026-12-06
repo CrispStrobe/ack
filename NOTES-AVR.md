@@ -471,3 +471,59 @@ Facts that cost time:
 * **A relocation must be created in every pass.**  Returning early when
   `pass != PASS_3` dropped the record for `rcall b_func` entirely; the
   assembler then linked a call to address 0 without complaint.
+
+## 13. M3: the code generator, the platform hooks and libem
+
+`mach/avr/mcg/table` is a complete table for EM22, not a skeleton any more:
+16-bit ints in register pairs (r16-r27, six pairs), 32-bit longs in quads
+(r2-r5 saved across calls, r6-r9 the return quad), Y as the frame pointer,
+Z as the scratch pointer, comparisons as flag-setting `cp/cpc` with `cr`/
+`ucr` fragments that carry the signedness to the branch pattern.
+
+Two design constraints shaped it:
+
+* **Only r16..r31 take an immediate**, so every allocatable *int* pair has to
+  live there; a long quad does not need immediates (its constants are built
+  in r16-r19 and moved) and can sit in r2-r9.
+* **mcg has no reload for a spilled value used inside a basic block.**
+  `add_input_register` accepts a stacked hreg as an instruction input, so a
+  `%name` in the emit string renders `stacked_1_id_2.0` and mcg dies with
+  "vreg N still in stacked hreg" (I added the hop and rule name to that
+  message in `mach/proto/mcg/hop.c`).  The mitigation is register width: with
+  four int pairs the failure rate over the libc set is high, with six it
+  drops to four files.  A proper fix belongs in the allocator, not here.
+
+`op_ldc` was missing from `mach/proto/mcg/treebuilder.c` ("unknown ivalue
+instruction 'ldc'"); it is now a 4-byte `IR_CONST`, which is what EM's `ldc`
+means (see `lang/cem/cemcom.ansi/eval.c`, `load_cst`).
+
+The sweep: every `.o` of `lang/cem/libcc.ansi/+lib_em22` (179 files) is run
+through `mcg`.
+
+    $ for f in $(find .obj/nat/lang/cem/libcc.ansi/+lib_em22 -name "*.o"); do
+          .obj/nat/mach/avr/+mcg/mcg $f > /dev/null 2>&1 || echo $f; done | wc -l
+    33
+
+146 of 179 compile.  The 33 that do not:
+
+* 27 are float/double code (`sin.c`, `pow.c`, `fltpr.c`, `difftime.c`, ...):
+  the backend has no float register class and no soft-float runtime, so the
+  treebuilder's `pop(8)` fails with "expected an item on stack of size 8, but
+  got 4".  This is by design for now: EM22 declares `f=4 d=8`, and a program
+  that uses `float`/`double` is not supported yet.
+* `doprnt.o` (printf's core), `termcap.o`, `fwrite.o` and `setjmp.o` hit the
+  register-allocator limits described above: "no register available for phi
+  value" and "still in stacked hreg".
+
+`mach/avr/libem/libem.s` provides the wide helpers the table calls: 16-bit
+signed and unsigned divide and modulo, 16- and 32-bit shifts, 32-bit
+multiply, plus `.trp`/`.trap_ecase`.  They take both operands from the EM
+stack and leave the result there, so a table pattern pushes, calls and pops.
+32-bit divide and modulo are *not* implemented: the restoring division needs
+a 64-bit shift register and there are no spare registers; the code generator
+still emits `.dvi4`/`.dvu4`/`.rmi4`/`.rmu4`, so a program that divides a
+`long` fails at link time instead of computing a wrong answer.
+
+    $ .obj/nat/mach/avr/+as/as -o /tmp/libem.o mach/avr/libem/libem.s
+    $ .obj/nat/staging/bin/asize /tmp/libem.o
+    458+0+0+0 = 458 = 0x1ca

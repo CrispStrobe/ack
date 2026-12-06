@@ -969,6 +969,15 @@ static void insn_ivalue(int opcode, arith value)
             );
             break;
 
+        case op_ldc:
+            /* `ldc c' pushes a constant of dword size, which is the only
+             * constant EM cannot express with `loc' (see
+             * lang/cem/cemcom.ansi/eval.c, load_cst). */
+            push(
+                new_constir(EM_wordsize*2, value)
+            );
+            break;
+
         case op_loi:
         {
             struct ir* ptr = pop(EM_pointersize);
