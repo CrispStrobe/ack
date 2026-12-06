@@ -246,6 +246,8 @@ A * in the match expression matches any sequence of characters,
 a * in the right hand part of the assignment is
 replaced by the characters matched by
 the * in the expression.
+A trailing [letters]+ matches one or more characters from the literal list.
+In that form, * on the right expands to the matched characters.
 The right hand part is also subject to variable replacement.
 The variable will probably be used in the program arguments.
 The \fB\-l\fP flags are special,
