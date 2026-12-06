@@ -180,3 +180,71 @@ new front end, only a table whose `int`/`long` registers are byte pairs and a
 runtime that does 16/32-bit arithmetic byte by byte; (b) the relocation work
 is where these targets differ, so `h/out.h`/`util/led/relocate.c` should get
 the byte-half and split-field kinds once, shared by 6502 and AVR.
+
+## 10. The skeleton as committed
+
+`mach/avr/` contains a working `mcg` backend for one shape of program:
+
+    mach/avr/build.py        build_mcg(name="mcg", arch="avr")
+    mach/avr/mcg/table       int registers r18:r19, r20:r21, r22:r23 and
+                             r24:r25 (iret) as byte pairs; PAIR, PUSH, POP,
+                             SETRET, CONST, LABEL, BLOCK, ANY, JUMP
+    mach/avr/mcg/platform.c  Y-based frame (bottom-of-frame convention so every
+                             LDD/STD displacement is 0..63), prologue,
+                             epilogue, pair moves, swap, label mangling
+    mach/avr/tests/          prog.c, stub.s, avr-run.mjs, run.sh (oracle)
+
+It is built as part of `make all` (the same way `mach/i51+as`/`+be` are listed
+in the root `build.py`), so a plain build keeps it compiling.
+
+Feeding it the EM22 of `int main(void){return 6*7;}` produces:
+
+    main:
+    ! locals_size = 0
+    ! spills_size = 0
+    ! saved_size = 0
+    ! params @ Y+4
+    push r28
+    push r29
+    in r28, 0x3d
+    in r29, 0x3e
+    in r0, 0x3f
+    cli
+    out 0x3e, r29
+    out 0x3f, r0
+    out 0x3d, r28
+    ldi r18, lo8(42)
+    ldi r19, hi8(42)
+    rjmp .main_I1
+    .main_I1:
+    mov r24, r18
+    mov r25, r19
+    rjmp .anon_bb_0
+    .anon_bb_0:
+    out 0x3d, r28
+    out 0x3e, r29
+    pop r29
+    pop r28
+    ret
+
+and that program, assembled with `avr-gcc -mmcu=atmega328p -nostartfiles
+-nostdlib stub.s prog.gas.s` and executed on avr8js, exits with 42 — the same
+value as the avr-gcc control build of the same C file (NOTES-AVR.md §7):
+
+    $ sh mach/avr/tests/run.sh
+    ACK mcg: instructions=25 exit=42
+    avr-gcc: instructions=8 exit=42
+    PASS: both images exit with 42
+
+Deliberate limitations: only volatile registers are allocated (so nothing is
+saved across calls), no locals, no load/store, no calls, no arithmetic, no
+float. `SETRET` accepts only a value already in r24:r25; the allocator puts
+the constant there via two `mov`s. The non-constant path, the local-variable
+path and the ACK assembler are not implemented.
+
+The frame differs from mips/powerpc on purpose: `LDD`/`STD` take an unsigned
+6-bit displacement off Y, so the backend makes Y the *bottom* of the frame
+(as avr-gcc does) and reports `fp_to_ab = frame + 4`, `fp_to_sb = saved`,
+`fp_to_lb = saved + spills`, every one of them a non-negative offset.
+Frames above 63 bytes will need a scratch pointer, the `add_fp_access`
+pattern from `mach/mips/mcg/platform.c`.

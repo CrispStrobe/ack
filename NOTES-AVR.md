@@ -188,3 +188,108 @@ host) to `.obj/nat/mach/avr/+mcg/mcg`.
     $ mkdir -p .obj/avrjs && cd .obj/avrjs && npm init -y && npm install --no-audit --no-fund avr8js@0.21.1
     added 1 package in 4s
 
+## 6. M2 skeleton: EM22 from the ACK front end into the AVR table
+
+    $ .obj/nat/staging/bin/ack -mem22 -c prog.c -o prog.o      # prog.c: int main(void){return 6*7;}
+    (exit 0; prog.o is 53 bytes of EM)
+
+    $ .obj/nat/lib/ack/em_decode prog.o
+    mes 2,2,2
+     exp $main
+     pro $main,0
+     mes 9,0
+     loc 42
+     bra *1
+    2
+     asp -2
+    1
+     ret 2
+     end 0
+     mes 4,1,'prog.c\000'
+
+    $ .obj/nat/mach/avr/+mcg/mcg prog.o
+    .sect .text
+    .sect .rom
+    .sect .data
+    .sect .bss
+    .extern main
+
+    .sect .text
+    main:
+    ! locals_size = 0
+    ! spills_size = 0
+    ! saved_size = 0
+    ! params @ Y+4
+    push r28
+    push r29
+    in r28, 0x3d
+    in r29, 0x3e
+    in r0, 0x3f
+    cli
+    out 0x3e, r29
+    out 0x3f, r0
+    out 0x3d, r28
+    ldi r18, lo8(42)
+    ldi r19, hi8(42)
+    rjmp .main_I1
+    .main_I1:
+    mov r24, r18
+    mov r25, r19
+    ! setret.i: value already in r24:r25
+    rjmp .anon_bb_0
+    .anon_bb_0:
+    out 0x3d, r28
+    out 0x3e, r29
+    pop r29
+    pop r28
+    ret
+
+Two notes on the table language: `named("r18","r19")` works for an `int`
+register (the register data keeps a name per index, there is no check that the
+class is two words), and the fragments are `%in.0`/`%in.1`, not `%0H` (the
+digit-prefix spelling exists only for `hop_add_insel` in platform.c; the table
+scanner only accepts `%name` and `%name.N`).
+
+## 7. Oracle: GNU avr-as accepts the emitted code, avr8js executes it
+
+`mach/avr/tests/run.sh` does: `ack -mem22 -c` -> `mcg` -> syntax mapping
+(`.sect` -> `.section`, `!` -> `;`, `.global main`) -> `avr-gcc -mmcu=atmega328p
+-nostartfiles -nostdlib stub.s prog.gas.s` -> `avr-objcopy -O ihex` ->
+`node mach/avr/tests/avr-run.mjs`.
+
+    $ sh mach/avr/tests/run.sh
+    ACK mcg: instructions=25 exit=42
+    avr-gcc: instructions=8 exit=42
+    PASS: both images exit with 42
+
+`stub.s` stands in for a platform: `call main`, store r24:r25 at SRAM 0x0100,
+`rjmp .-2`. The avr-gcc control costs 8 instructions, ACK's output 25 (two
+`mov`s for the constant, two `rjmp`s between blocks, the full prologue).
+
+The USART0 write path was verified the same way (a hand-written probe that
+sets UBRR0/UCSR0C/UCSR0B and stores `A`, `B` to UDR0):
+
+    $ AVR8JS_DIR=$PWD/.obj/avrjs node mach/avr/tests/avr-run.mjs uart.hex
+    uart="AB"
+    instructions=14 exit=0
+
+simavr runs the same ELF but has no exit status in this build:
+
+    $ timeout 3 simavr -m atmega328p -f 16000000 ack.elf
+    Loaded 56 .text at address 0x0
+    Loaded 0 .data
+    signal caught, simavr terminating
+
+That is why the pass/fail gate is avr8js.
+
+## 8. Assemble/execute details that cost time
+
+* avr8js's `CPU` takes *16-bit words* (`cpu.progMem[pc]` is one instruction);
+  handing it the raw Intel HEX bytes executes 0x00 (NOP) at every address.
+  `cpu.pc` is a word address and the SP setter is `cpu.SP` (data-space 0x5D).
+* Its ESM build has extensionless imports, so `import 'avr8js'` fails under
+  node's ESM resolver; `createRequire(...)('avr8js')` loads the CJS build.
+* GNU as wants `main` declared global: the ACK assembler exports symbols by
+  default, GNU as does not, hence the `.global main` line in the mapping.
+* `stub.s` must link *first*: avr8js starts at program word 0 and GNU ld puts
+  the first input file at address 0.
