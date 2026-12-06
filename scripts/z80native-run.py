@@ -7,7 +7,7 @@ Z80Machine, the same core scripts/z80bench-parity.py uses for its ack-z80
 column.  plat/z80bench/emu cannot run these images: its 8080 core treats the
 0xDD/0xED/0xFD prefixes (IX/IY/ED), DJNZ and JR as undefined no-ops.
 
-    z80native-run.py [-t] [-i byte] [-n budget] image.bin
+    z80native-run.py [-t] [-q] [-i byte] [-n budget] image.bin
 
 By default each byte written to port 0 is copied to stdout, which is what the
 plat test suite reads.  With -t, each write is printed as "OUT 00 xx" instead.
@@ -29,6 +29,7 @@ ROM_SIZE = 0x8000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-t", action="store_true", help="trace port writes")
+    parser.add_argument("-q", "--quiet", action="store_true", help="omit the cycle summary")
     parser.add_argument("-i", type=lambda s: int(s, 0), default=0,
                         help="byte returned by port 0 reads")
     parser.add_argument("-n", type=lambda s: int(s, 0), default=100_000_000,
@@ -70,7 +71,8 @@ def main():
             machine.ticks_to_stop = chunk
     cycles += chunk - machine.ticks_to_stop
 
-    print("cycles %d" % cycles, file=sys.stderr)
+    if not args.quiet:
+        print("cycles %d" % cycles, file=sys.stderr)
     return 0
 
 

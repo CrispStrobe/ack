@@ -196,6 +196,18 @@ def runner_catalog(args, targets):
             'command': [str(args.z80_emu), '-i', '0', '-n', '100000000'],
             'sha256': sha256(args.z80_emu), 'normalizeCRLF': False,
             'guestExitStatusUnavailable': True}
+    if args.z80native_python and 'z80native' in catalog:
+        python = args.z80native_python.absolute()
+        require(python.is_file() and os.access(python, os.X_OK), 'requested Z80 Python interpreter missing')
+        runner = ROOT / 'scripts/z80native-run.py'
+        version_probe = BASE.command([str(python), '-c',
+            'import z80; from importlib.metadata import version; print(version("z80"))'], ROOT, 10)
+        require(version_probe['exitCode'] == 0 and not version_probe['timedOut'],
+                'requested Python interpreter cannot import the z80 package')
+        catalog['z80native'] = {'status': 'available', 'kind': 'z80native-port0',
+            'command': [str(python), str(runner), '-q'], 'sha256': sha256(runner),
+            'pythonSha256': sha256(python), 'z80Version': version_probe['stdout'].strip(),
+            'normalizeCRLF': False, 'guestExitStatusUnavailable': True}
     for target, name in [('linux386', 'qemu-i386'), ('linux68k', 'qemu-m68k'),
                          ('linuxmips', 'qemu-mipsel'), ('linuxppc', 'qemu-ppc')]:
         if target not in catalog:
@@ -476,6 +488,8 @@ def main():
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
+    parser.add_argument('--z80native-python', type=Path,
+                        help='require execution on a Z80 core using this Python interpreter with z80 installed')
     parser.add_argument('--dosbox', type=Path, help='require msdos86 execution with DOS guest status and exact output; add --cwsdpmi for msdos386')
     parser.add_argument('--dosbox-flavor', choices=('dosbox', 'dosbox-x'), default='dosbox-x')
     parser.add_argument('--cwsdpmi', type=Path,
