@@ -101,7 +101,11 @@ int Compile(char *src, char *dst)
 	InitTypes();
 
 	if( options['c'] ) tkclass['"'] = STSTR;
-	if( options['u'] || options['U'] ) {
+	/* Underscores in identifiers (ISO 10206, Turbo Pascal) are allowed
+	 * by default; -s (standard ISO 7185 Pascal) rejects them again.
+	 * -u and -U are kept for compatibility.
+	 */
+	if( !options['s'] ) {
 		tkclass['_'] = STIDF;
 		inidf['_'] = 1;
 	}
