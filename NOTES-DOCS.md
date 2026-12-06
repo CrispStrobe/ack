@@ -243,3 +243,38 @@ $ anm t.o
 `ashow.1`, `asize.1` and `esize.1` match their programs; `esize` is not built
 by `util/misc/build.py` (only `em_decode`/`em_encode` are), which the index
 now records.
+
+## M4 — doc/ARCHITECTURE.md
+
+Written from the tree, not from the papers. Sources used:
+
+```
+$ grep -n '^name ' lib/descr/fe
+12:name cpp  38:name f77  55:name cem  84:name pc  109:name m2
+133:name ocm 147:name basic 163:name a68s 174:name encode 182:name opt
+195:name ego 213:name opt2 224:name decode
+$ sed -n '1,110p' plat/cpm/descr          # var w/p/l/f/d, be/asopt/as/led/cv
+$ sed -n '20,45p' plat/em44/descr         # asld: .k.m.a.g -> e.out via em_ass
+$ grep -n 'build_ncg\|build_mcg\|build_cg\|build_top' plat/*/build.py
+$ sed -n '1,20p' mach/proto/ncg/build.py  # ncgg + mach/<arch>/ncg/table + mach.c
+$ grep -n 'O2phases\|O3phases\|O4phases' util/ego/em_ego/em_ego.c
+$ grep -n 'all_' lang/cem/libcc.ansi/build.py    # 270: name=f"all_{plat}"
+```
+
+Cross-checks that actually ran:
+
+```
+$ ack -mem44 -c prog.c && em_int prog.e ; echo $?      # EM route (asld/e.out)
+42
+$ ack -mcpm prog.c -o m.com && file m.com               # native route incl. cv
+m.com: data                                             # 426-byte CP/M image
+$ ack -mBOGUS prog.c
+ack: Cannot find description for BOGUS
+```
+
+Two corrections found while writing it and applied: `em24` builds its own
+libraries in `mach/em24` (not shared with `mach/em22`), and the EM platforms
+have no `as`/`led`/`cv` steps — they use one `asld` transformation
+(`plat/em44/descr:29-33`). The `.e` → `.e.out` claim was dropped for the
+front-end description for the same reason: that route is `asld` in the
+platform description, and `lib/descr/fe` has no `emass` entry.

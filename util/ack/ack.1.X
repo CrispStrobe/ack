@@ -236,7 +236,7 @@ When linking multiple \fI.o\fP or \fI.m\fP files created by
 separate calls of \fIack\fP together, \fIack\fP cannot deduce
 the run-time system needed,
 unless called as one of the front-end call names
-(\fIf2c\fP, \fIacc\fP, \fIapc\fP, \fIpc\fP, \fIm2\fP,
+(\fIf2c\fP, \fIacc\fP, \fIcc\fP, \fIapc\fP, \fIpc\fP, \fIm2\fP,
 \fIocm\fP, \fIbasic\fP or \fIa68s\fP in \fIlib/descr/fe\fP).
 This flag serves to tell \fIack\fP which runtime system is
 needed in such a case.
