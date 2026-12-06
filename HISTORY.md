@@ -51,6 +51,15 @@ documents and in `git log -- PLAN.md`.
   providers for EM22, EM44, Linux i386, CP/M and DOS86 in CrispLib's
   [CRC-16 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/docs/ack-crc16.md).
 
+## 2026-12-05 — unsigned integer conversion in full EM
+
+Full EM zero-extends and truncates unsigned values at two, four and eight
+bytes, subject to the model's word size. Both compact optimizers retain traps
+for unsupported widths. Linux x86-64 executed 168 linked fixtures on EM22,
+EM24 and EM44. The predecessor refused all 39 wide-conversion fixtures.
+[Qualification and reproduction](doc/EM64-UNSIGNED-CONVERSIONS.md) ·
+[PR #182](https://github.com/CrispStrobe/ack/pull/182).
+
 ## 2026-12-04 — integrated batch: driver, mixed links, budget, runners
 
 Merged through PR [#168](https://github.com/CrispStrobe/ack/pull/168),

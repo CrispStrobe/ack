@@ -143,6 +143,10 @@ example. Expose only verified operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
 - [ ] Use independent Python integer/raw-byte oracles and negative controls.
 
+The unsigned-to-unsigned `CUU` cases have a [byte-level regression](doc/EM64-UNSIGNED-CONVERSIONS.md).
+Next, qualify `CII`, `CUI` and `CIU` with signed boundaries and the specified
+conversion-trap behavior. Track integer/floating conversions separately.
+
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
 native64 output stay in W64-2/W64-3. For signed shifts, extend the
