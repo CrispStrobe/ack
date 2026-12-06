@@ -258,3 +258,165 @@ WINEPREFIX=/root/win32-tests/prefix WINEDEBUG=-all \
 No display is needed (console subsystem); wine prints a FreeType warning
 because the static build has no font library, which is cosmetic for console
 programs.
+
+## M2 — the plat/win32 platform
+
+Files:
+
+```
+plat/win32/descr                the platform description (be, as, led, cv)
+plat/win32/build.py             build wiring: i386 as + ncg, plat libs, boot
+plat/win32/boot.s               entry point, argv marshalling, EXIT and BRK
+plat/win32/README               what the target is and what it is not
+plat/win32/include/ack/plat.h   no O_TEXT/O_BINARY, no termios
+plat/win32/include/sys/types.h  pid_t/mode_t/time_t, needed by the C headers
+plat/win32/libsys/build.py      the runtime library
+plat/win32/libsys/win32.s       the __imp_ IAT slots and the kernel32 thunks
+plat/win32/libsys/win32.h       their prototypes
+plat/win32/libsys/handle.c      descriptor 0/1/2 to GetStdHandle
+plat/win32/libsys/write.c       WriteFile
+plat/win32/libsys/read.c        ReadFile
+plat/win32/libsys/lseek.c       SetFilePointer (stdio needs it to link)
+plat/win32/libsys/isatty.c      GetFileType == FILE_TYPE_CHAR
+plat/win32/libsys/_exit.c       ExitProcess
+plat/win32/libsys/sbrk.c        VirtualAlloc: reserve 64 MiB, commit in 64 KiB
+plat/win32/libsys/initmain.c    GetCommandLineA to argc/argv
+plat/win32/libsys/trapno.s      the EM trap numbers mach/i386/libem needs
+```
+
+descr: same ncg/assembler/led as linux386, with `ALIGN=-a0:0x1000 -a1:0x1000
+-a2:0x1000 -a3:0x1000 -b0:0x401000` so that every ack segment lands on a
+0x1000 boundary relative to the image base (apelod refuses anything else), and
+`CPP_F=-D__WIN32__ -D_EM_LLSIZE={q}` (no `__unix`). The `cv` stage is
+`{EM}/bin/apelod`.
+
+boot.s gets nothing from the loader except a stack, so it calls
+`__sys_initmain` (initmain.c), which splits GetCommandLineA() into argc/argv in
+static storage and returns a pointer to `{argc, argv, envp}`; boot.s then
+pushes environ, argv, argc and a dummy return argument, exactly as
+plat/linux386/boot.s does, and jumps to `__m_a_i_n` (which comes from
+`c-ansi.o`, i.e. libcc.ansi's head_ac.e). `EXIT` maps to `__exit` (ExitProcess)
+and `BRK` to `_brk` (the string heap in mach/i386/libem/strhp.s grows through
+it). envp is NULL: getenv() returns NULL.
+
+The kernel32 calls go through `call (__imp_<name>)` in
+plat/win32/libsys/win32.s. That file also holds the IAT slots themselves:
+
+```
+__imp_GetStdHandle:   .space 4
+__imp_WriteFile:      .space 4
+...
+```
+
+so apelod finds them in the symbol table and builds the import directory.
+
+### The calling-convention trap in the thunks
+
+The first version of the thunks was a tail jump:
+
+```
+_k32_WriteFile:
+	jmp (__imp_WriteFile)
+```
+
+That is wrong, and a `printf` program proved it. ACK's C compiler cleans the
+arguments after a call (like cdecl), while Win32 stdcall functions pop them
+themselves, so a tail jump pops every argument twice: the C caller's
+`add esp, n` then eats n bytes of its own frame. The observed failure,
+
+```
+WINEDEBUG=-all wine argtest.exe hello "two words" 3
+Unhandled exception: page fault on write access to 0x0040110e in wow64 32-bit code (0x004012d9)
+=>0 0x004012d9 in argtest (+0x12d9)
+```
+
+was `orl $0x20, 8(%esi)` in `__flushbuf` with ESI holding a return address
+(0x401106) instead of the FILE*, because `isatty()`'s frame had already been
+shifted by four bytes. The fix: each thunk pushes a copy of its arguments and
+calls the real function with the copy, so stdcall pops the copy and the
+caller's arguments are still there when the thunk returns:
+
+```
+_k32_WriteFile:                 ! (handle, buffer, count, written, overlapped)
+	push 20(esp)
+	push 20(esp)
+	push 20(esp)
+	push 20(esp)
+	push 20(esp)
+	call (__imp_WriteFile)
+	ret
+```
+
+Each push moves the stack down by four and the next argument is four bytes
+higher, so the displacement is the argument list size for every push, and the
+return value in eax passes through untouched.
+
+### M2 check
+
+```
+mkdir -p .obj/nat/tmp
+sed 's/^PLATS = all$/PLATS = em44 linux386 msdos386 cpm win32/' Makefile > .obj/nat/Makefile
+TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=/Users/christianstrobele/code/local/ack/.obj/python-deps \
+  gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
+  NINJA='ninja -j3' AB_SANDBOX=no +compiler plat/win32/+all
+```
+
+(Two things about this build: the ack build target is `plat/win32/+all`, with a
+slash; and adding a header to plat/win32/include needs `touch
+plat/win32/include/build.py` before the next build, otherwise the generated
+ninja file still has the old file list and libc fails with "cannot open
+include file sys/types.h". The first attempt failed exactly that way.)
+
+`ret42.c`:
+
+```
+int main(int argc, char** argv) { return 42; }
+```
+
+```
+$ACKDIR/bin/ack -mwin32 .obj/t/win32/ret42.c -o .obj/t/win32/ret42w.out
+scp .obj/t/win32/ret42w.out vps:~/win32-tests/ret42.exe
+ssh vps 'cd ~/win32-tests && WINEPREFIX=/root/win32-tests/prefix WINEDEBUG=-all \
+  ./wine-11.23-amd64/bin/wine ret42.exe 2>/dev/null; echo "exit=$?"'
+exit=42
+```
+
+`argtest.c` (printf, argv, a computed value):
+
+```
+#include <stdio.h>
+
+int main(int argc, char** argv)
+{
+	int i;
+
+	printf("argc=%d\n", argc);
+	for (i = 0; i < argc; i++)
+		printf("argv[%d]=%s\n", i, argv[i]);
+	printf("sum=%d\n", 1 + 2 + 3);
+	return 7;
+}
+```
+
+```
+ssh vps 'cd ~/win32-tests && WINEPREFIX=/root/win32-tests/prefix WINEDEBUG=-all \
+  ./wine-11.23-amd64/bin/wine argtest.exe hello "two words" 3 2>/dev/null; echo "exit=$?"'
+argc=4
+argv[0]=Z:\root\win32-tests\argtest.exe
+argv[1]=hello
+argv[2]=two words
+argv[3]=3
+sum=6
+exit=7
+```
+
+So GetCommandLineA splitting (including a quoted argument with a space),
+printf through WriteFile, and the exit code through ExitProcess all work.
+
+The other i386 targets still link the same program after the changes:
+
+```
+$ACKDIR/bin/ack -mlinux386 .obj/t/win32/ret42.c -o .obj/t/win32/ret42l.out   # OK
+$ACKDIR/bin/ack -mmsdos386 .obj/t/win32/ret42.c -o .obj/t/win32/ret42d.exe   # OK
+```
+

@@ -1,0 +1,90 @@
+var w=4
+var wa=4
+var p={w}
+var pa={w}
+var s=2
+var sa={s}
+var l={w}
+var la={w}
+var q=8
+var qa=4
+var f={w}
+var fa={w}
+var d=8
+var da={d}
+var x=8
+var xa={x}
+var ARCH=i386
+var PLATFORM=win32
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
+var CPP_F=-D__WIN32__ -D_EM_LLSIZE={q}
+# The ack segments go on 0x1000 boundaries relative to the image base; apelod
+# turns them into PE sections and refuses anything else.  The text segment
+# base is where the PE image's entry point lands.
+var ALIGN=-a0:0x1000 -a1:0x1000 -a2:0x1000 -a3:0x1000 -b0:0x401000
+var C_LIB={PLATFORMDIR}/libc.a
+# bitfields reversed for compatibility with (g)cc.
+# long long enabled.
+var CC_ALIGN=-Vrq{q}.{qa}n1
+var OLD_C_LIB={C_LIB}
+var MACHOPT_F=-m10
+var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr
+
+# Windows keeps its own system headers and has no <sys/stat.h> of its own in
+# this port, so only the platform's include directory is searched.
+
+var C_INCLUDES=-I{PLATFORMDIR}/include -I{EM}/share/ack/include/ansi
+
+name be
+	from .m.g
+	to .s
+	program {EM}/lib/ack/{PLATFORM}/ncg
+	mapflag -gdb GF=-gdb
+	args {GF?} <
+	stdout
+	need .e
+end
+name as
+	from .s.so
+	to .o
+	program {EM}/lib/ack/{PLATFORM}/as
+	args - -o > <
+	prep cond
+end
+name led
+	from .o.a
+	to .out
+	program {EM}/lib/ack/em_led
+	# The maths functions are in libc.a: -lm links that.
+	mapflag -lm LNAME={PLATFORMDIR}/libc.a
+	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
+	mapflag -fp FLOATS={EM}/{LIB}fp
+	args {ALIGN} \
+		({RTS}:.b=-u _i_main) \
+	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
+		({RTS}:.p.8={PLATFORMDIR}/pascal.o) \
+		-o > < \
+		(.8:{TAIL}={PLATFORMDIR}/liba68s.a) \
+		(.p.8:{TAIL}={PLATFORMDIR}/libpascal.a) \
+		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
+		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
+		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
+		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
+		(.ocm.bas.mod.b.c.p.f.8:{TAIL}={PLATFORMDIR}/libc.a) \
+		{FLOATS?} \
+		(.e:{TAIL}={PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libend.a)
+	linker
+end
+name cv
+	from .out
+	to .exe
+	program {EM}/bin/apelod
+	args < >
+	outfile win32.exe
+end
