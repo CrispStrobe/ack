@@ -264,3 +264,42 @@ it, and the corpus was re-measured with the fixed compiler (same numbers).
   was not run with `-Rpc-s`; the PVS conformance suites inside it are compiled
   in default mode, so the extensions are visible to them (DEV094 now builds by
   default, which is the intended Turbo behaviour).
+
+## Round 2: closing the measured gaps
+
+Measurement after each batch with the same harness, `.obj/corpus/`:
+
+| batch | files | build ok | rate | new | regressed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| before          | 2573 | 841 | 32.69 % | - | - |
+| A: cheap builtins | 2573 | 875 | 34.01 % | 34 | 0 |
+| B: "result"       | 2573 | 878 | 34.12 % | 37 | 0 |
+
+(A's `ack-a.jsonl`, B's `ack-b2.jsonl`; both diffed against
+`.obj/corpus/ack-before.jsonl` on the build verdict.)
+
+Batch A (`f709355de`): random, random(n), randomize, sizeof, inttostr,
+copy, pos, delete, insert, upcase, str, val, paramcount, paramstr, byte,
+shortint, word, longword, and write of an enumerated value as its ordinal.
+The runtime work is `libpc/rnd2.c` and `libpc/strfn.c`.
+
+Batch B (`9443eeba6`, fixed by `b2ce74599`): "result" as the function result
+inside a function, readable and assignable; assigning it also sets the
+run-time "function result assigned" flag.  The first version defined
+`result` in the function heading, which broke the two corpus programs that
+declare their own `result` local (`factorial-1`, `temperature-conversion`);
+the variable is now defined after the body's declarations and only when the
+body did not declare one.
+
+Why the ~100 single-letter "identifier not declared" files (batch D):
+sampled by hand, they are mostly *cascades*, not a missing var handling.
+`lacsap/sieve.pas` is the pattern: it has a second `var` section *after*
+the procedure declarations,
+
+    procedure Sieve; ... end;
+    var i: integer;
+    begin ... end.
+
+which ISO 7185 allows nowhere and which the grammar rejects, after which
+every later identifier is undeclared.  Other files in the group use `uses`
+(units) or declare types the front end does not know yet.
