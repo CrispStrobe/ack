@@ -232,6 +232,12 @@ improvement, and nothing in the library needs more than a 1 KB frame today.
    a time through it.  SYS_EXIT_EXTENDED (0x20) only exits with the status
    when its parameter block is in static data (a block on the stack exits 0).
 
+Open item: the *driver* route `ack -mmps2an385 hello.c -o hello.bin` links an
+image that does not boot (qemu starts at 0xe0014e00, not at the vector table),
+while the manual link that `tests/mach-thumb/run-tests.py` performs on the
+same objects works.  The difference is in the descriptor's led/cv wiring
+(section bases and the c-ansi.o/`-RTS` selection), not in the compiler.
+
 Also: the platform name is a C identifier -- the shared front-end description
 passes `-D__{PLATFORM}` -- so the platform is `plat/mps2an385` now (the qemu
 machine name stays `mps2-an385`); the assembler's per-file literal table was
