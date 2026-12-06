@@ -9,6 +9,11 @@ this script).  The checks:
 
   instructions  every instruction form: the bytes ACK's `as' produces, after
                 linking, must be identical to `avr-as -mmcu=atmega328p'.
+  link          two modules; rcall, call/jmp, lo8/hi8/pm_* of data and code,
+                and lds/sts all cross the module boundary.  The linked image
+                must be identical to GNU as + ld.
+  range         a branch further away than its field reaches is refused by
+                `as'; the same across modules is refused by `led'.
 
 Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (the GNU
 AVR toolchain is missing).
@@ -167,6 +172,62 @@ def test_instructions(tools):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_link(tools):
+    a_src = os.path.join(HERE, "link-a.s")
+    b_src = os.path.join(HERE, "link-b.s")
+    tmp = tempfile.mkdtemp()
+    try:
+        names = cmpmod.sections_of(a_src)
+        bases = [cmpmod.BASES[n] for n in names]
+        out = ack_link(tools, tmp, [a_src, b_src], bases)
+        ack = cmpmod.ack_sections(out)
+        if not gas_toolchain():
+            skip("link", "the GNU AVR toolchain is not installed")
+            return
+        elf = gas_link(tmp, [a_src, b_src])
+        report_sections("link", "two modules", ack, names,
+                        {n: gas_section(elf, tmp, n) for n in names})
+    except RuntimeError as e:
+        fail("link", str(e).replace("\n", " ")[:300])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_range(tools):
+    """What cannot be expressed must be refused, not truncated."""
+    tmp = tempfile.mkdtemp()
+    try:
+        for src, tag, what in ((os.path.join(HERE, "far.s"), "range-asm",
+                                "rjmp 4 KB away"),
+                               (os.path.join(HERE, "far7.s"), "range-asm7",
+                                "breq 300 bytes away")):
+            r = run([tools.asm, "-o", os.path.join(tmp, "f.o"), src])
+            text = r.stdout.decode()
+            if r.returncode and "does not fit" in text:
+                ok(tag, "refused %s: %s"
+                   % (what, text.strip().splitlines()[-1]))
+            else:
+                fail(tag, "as accepted %s (rc=%d): %s"
+                     % (what, r.returncode, text[-200:]))
+        # Across modules: A is at 0, B's code section is placed 8 KB away, so
+        # A's rcall cannot reach B and led has to say so.
+        objs = []
+        for i, n in enumerate(("far-a.s", "far-b.s")):
+            o = os.path.join(tmp, "fa%d.o" % i)
+            r = run([tools.asm, "-o", o, os.path.join(HERE, n)])
+            objs.append(o)
+        r = run([tools.led, "-o", os.path.join(tmp, "far.out"),
+                 "-b1:0x2000"] + objs)
+        text = r.stdout.decode()
+        if r.returncode and "outside the 12-bit word range" in text:
+            ok("range-link", "refused: " + text.strip().splitlines()[-1])
+        else:
+            fail("range-link", "led accepted an rcall 8 KB away (rc=%d): %s"
+                 % (r.returncode, text[-200:]))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main(argv):
     ackdir = argv[1] if len(argv) > 1 else os.path.dirname(
         os.path.dirname(HERE))
@@ -176,7 +237,7 @@ def main(argv):
     if missing:
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
-    for t in (test_instructions,):
+    for t in (test_instructions, test_link, test_range):
         try:
             t(tools)
         except RuntimeError as e:

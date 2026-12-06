@@ -407,3 +407,67 @@ Facts that cost time:
   `pm` are tokens of the *operand* grammar: `IMM8 REG ',' LOFN '(' expr ')'`.
   The code generator's `emit "ldi %out.0, lo8($value)"` therefore needs no
   change.
+
+## 12. M2: relocations and the two-module link
+
+The nine relocation kinds (section 11 lists them) are implemented twice: the
+assembler writes the field and the record, `util/led/relocate.c` recomputes it
+and `util/amisc/ashow.c` names it.  Two conventions separate the AVR from the
+other targets:
+
+* **Branches work in words, everything else in bytes.**  `RELOAVR13`/
+  `RELOAVR7` store a word offset; led's `get_*` double it and the `put_*`
+  halve it, so the rest of the linker keeps working in byte addresses.
+* **`pc-relative` is not used.**  led's `RELPC` correction only knows the
+  *referenced* section's origin; a 12-bit word offset needs the distance from
+  the branch itself.  The AVR types therefore subtract `realaddress + 2` in
+  `relocate()`, which works for a name in another section as well.  A target
+  the assembler can already see gets no record at all: it is resolved in
+  PASS_3 and refused when the field cannot hold it.
+* **The lo8/hi8 family stores the encoded byte.**  The field of an LDI holds
+  8 bits, so the assembler stores `lo8(x)`, `hi8(x)`, `(x>>1)&0xff` or
+  `(x>>9)&0xff` and the getters shift it back onto the byte-address scale
+  before the symbol's value is added.  That is exact while the code section
+  base shares its alignment - the ATmega328P platform puts code at 0 - and
+  the arithmetic is modulo 256/512 otherwise, which is what the field width
+  allows anyway.
+
+    $ python3 tests/mach-avr/run-tests.py
+    PASS instructions   instructions.s .text: 416 bytes identical to GNU as
+    PASS instructions   data.s .text: 44 bytes identical to GNU as
+    PASS instructions   data.s .data: 20 bytes identical to GNU as
+    PASS link           two modules .text: 54 bytes identical to GNU as
+    PASS link           two modules .data: 9 bytes identical to GNU as
+    PASS range-asm      refused rjmp 4 KB away: "far.s", line 7: avr: rjmp: target 4100 bytes away does not fit in 12 bits
+    PASS range-asm7     refused breq 300 bytes away: "far7.s", line 6: avr: branch: target 300 bytes away does not fit in 7 bits
+    PASS range-link     refused: .../led: .../fa0.o: avr rjmp/rcall at 0x0: target 0x1ffe is outside the 12-bit word range (fatal)
+
+    all checks passed
+
+`link-a.s`/`link-b.s` cross the module boundary with every kind: `rcall`,
+`breq`, `call` and `jmp` to a name in the other module, `lo8`/`hi8` of its
+data object, `pm_lo8`/`pm_hi8` of its function, and `lds`/`sts` of its data.
+The linked image is byte-identical to `avr-as` + `avr-ld` with `.text` at 0
+and `.data` at 0x100 (`-b0:0x0 -b1:0x100` here, a two-line linker script
+there).
+
+Facts that cost time:
+
+* **led merges sections by position, not by name.**  `extract.c` takes
+  `max(oh_nsect)` and section *i* of every module lands in the output's
+  section *i*; a module that starts with `.sect .rom` puts its code into the
+  `.text` of the module that starts with `.sect .text`.  Every module of a
+  program must use the same section order, and an empty `.sect .text` at the
+  top is the way to keep a later section at its index (see `far-b.s`).
+* **GNU as defers every branch and address to the linker.**  Comparing object
+  bytes is useless: `avr-as` leaves `rjmp` at `0x0000` plus `R_AVR_13_PCREL`.
+  The test links both sides first.
+* **`avr-objcopy -j .data` needs a linker script.**  The default AVR script
+  keeps `.data` above 0x800000 and refuses 0x100 ("is not within region
+  `data'"); `-T avr.ld` with the two sections at 0 and 0x100 puts them where
+  the ACK side puts them, which is also what makes `hi8(buf)` comparable.
+* **led does not store a section's trailing zeros**: `os_flen` < `os_size`,
+  so the comparison pads with zeros to the section size.
+* **A relocation must be created in every pass.**  Returning early when
+  `pass != PASS_3` dropped the record for `rcall b_func` entirely; the
+  assembler then linked a call to address 0 without complaint.
