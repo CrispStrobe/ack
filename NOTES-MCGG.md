@@ -59,7 +59,7 @@ the frame pointer, so a loop join with seven live values is enough.
     mcg: fatal: vreg %15 still in stacked hreg stacked_1_id_2 at hop render
 
 (`-mlinuxarm` from the original report does not exist in this tree; the EM44
-model of `plat/em44` has the same sizes as `plat/mps2-an385` -- w4 p4 l4 f4
+model of `plat/em44` has the same sizes as `plat/mps2an385` -- w4 p4 l4 f4
 d8 s2 -- so the EM produced is the one the Thumb platform consumes.)
 
 The phi message needs the real `printf` core:

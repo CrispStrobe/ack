@@ -105,7 +105,7 @@ def compile_case(tools, src, workdir):
     inc = make_include_overlay(workdir)
     includes = ["-I" + os.path.join(libc_root, "headers"),
                 "-I" + inc,
-                "-I" + os.path.join(ACKDIR, "plat/mps2-an385/include"),
+                "-I" + os.path.join(ACKDIR, "plat/mps2an385/include"),
                 "-I" + os.path.dirname(src)]
 
     i = os.path.join(workdir, "a.i")

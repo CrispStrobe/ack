@@ -74,6 +74,8 @@ class Tools:
         self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
         self.led = os.path.join(obj, "util/led/+led/led")
         self.cem = os.path.join(obj, "staging/lib/ack/em_cemcom.ansi")
+        self.cpp = os.path.join(obj, "staging/lib/ack/cpp.ansi")
+        self.obj = obj
 
     def missing(self):
         return [p for p in (self.asm, self.led) if not os.path.exists(p)]
@@ -434,7 +436,7 @@ def test_thumbfunc(tools):
 
 
 def test_plat(tools):
-    """M4: C programs through the mps2-an385 platform, run on qemu.
+    """M4: C programs through the mps2an385 platform, run on qemu.
 
     boot.s (vector table), libsys (semihosting write/exit) and libem (divide,
     block move) are assembled with ACK's own Thumb tools; each C program goes
@@ -442,7 +444,7 @@ def test_plat(tools):
     must be the value main returned.
     """
     ackdir = os.path.dirname(os.path.dirname(BASEDIR))
-    plat = os.path.join(ackdir, "plat/mps2-an385")
+    plat = os.path.join(ackdir, "plat/mps2an385")
     libem = os.path.join(ackdir, "mach/thumb/libem")
     cem = os.path.join(ackdir, ".obj/nat/staging/lib/ack/em_cemcom.ansi")
     if not os.path.exists(cem):
@@ -481,12 +483,46 @@ def test_plat(tools):
     try:
         objs = []
         for src in [os.path.join(plat, "boot.s"),
-                    os.path.join(plat, "libsys/write.s")] + [
+                    os.path.join(plat, "libsys/semihost.s")] + [
                         os.path.join(libem, f) for f in
                         sorted(os.listdir(libem)) if f.endswith(".s")]:
             obj = os.path.join(tmp, os.path.basename(src) + ".o")
             ack_assemble(tools, src, obj)
             objs.append(obj)
+
+        # The console is C (plat/mps2an385/libsys/write.c) on top of the
+        # semihosting trampoline, so it goes through the preprocessor and
+        # needs the library headers.
+        includes = []
+        for d in ["lang/cem/libcc.ansi/headers",
+                  ".obj/nat/lang/cem/libcc.ansi/headers/+headers_hdr",
+                  ".obj/nat/plat/mps2an385/include/+include_hdr"]:
+            path = os.path.join(ackdir, d)
+            if os.path.isdir(path):
+                includes += ["-I" + path]
+        c = os.path.join(plat, "libsys/write.c")
+        i = os.path.join(tmp, "write.i")
+        em = os.path.join(tmp, "write.m")
+        with open(c, "rb") as f:
+            r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
+                     "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
+                     "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
+                    + includes, stdin=f)
+        if r.returncode:
+            fail("plat", "cpp failed on write.c: " + r.stdout.decode())
+            return
+        with open(i, "wb") as f:
+            f.write(r.stdout)
+        r = run([cem, "-Vw4.4i4.4p4.4f4.4s2.2l4.4d8.8x8.8", i, em])
+        if r.returncode:
+            fail("plat", "cem failed on write.c: " + r.stdout.decode())
+            return
+        gen = os.path.join(tmp, "write.s")
+        r = run([tools.mcg, "-o", gen, em])
+        if r.returncode:
+            fail("plat", "mcg failed on write.c: " + r.stdout.decode()[-200:])
+            return
+        objs.append(ack_assemble(tools, gen, os.path.join(tmp, "write.o")))
         for name, (text, want) in sorted(sources.items()):
             c = os.path.join(tmp, name + ".c")
             open(c, "w").write(text + "\n")

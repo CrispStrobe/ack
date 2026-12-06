@@ -19,9 +19,8 @@
 .sect .bss
 
 .define _reset
-.define _exit
-.define _write
-.define _read
+! The C library's _exit is the assembly-level __exit (libsys/write.c).
+.define __exit
 .extern _main
 
 .sect .text
@@ -49,7 +48,7 @@ _reset:
 	! argument (the EM convention: the caller pushes, the callee never
 	! returns).
 	push	{r0}
-	bl	_exit
+	bl	__exit
 1:	b	1b			! _exit does not return
 
 .thumb_func
@@ -66,7 +65,7 @@ blk01:
 	.data4 0x20026			! ADP_Stopped_ApplicationExit
 	.data4 3			! a fault: not a program exit status
 	! The stack top is the top of the MPS2's 4 MB SSRAM.
-	! (see plat/mps2-an385/include/ack/plat.h)
+	! (see plat/mps2an385/include/ack/plat.h)
 	.ltorg
 
 .define .stacktop
