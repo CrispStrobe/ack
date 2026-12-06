@@ -1,0 +1,29 @@
+.TH AIHEXLOD 1 "$Revision$"
+.ad
+.SH NAME
+aihexlod \- convert an absolute ACK a.out file into Intel HEX for the AVR
+.SH SYNOPSIS
+.B aihexlod
+[ \fB\-o\fP \fIout.hex\fP ] \fIprog.out\fP
+.SH DESCRIPTION
+.B aihexlod
+converts an absolute ack.out file produced by
+.IR led (1)
+for the ATmega328P platform into Intel HEX, the format avrdude writes into
+flash.
+.PP
+The ATmega328P has separate address spaces: code is in 32 KiB of flash
+(0x0000-0x7FFF bytes) and variables are in 2 KiB of SRAM (0x0100-0x08FF).
+Only the sections named
+.B .text
+and
+.B .rom
+go into the HEX file; any other section with contents (for instance
+.BR .data ,
+which the linker places at 0x0100) is reported and left out, because a flash
+image cannot carry initialised SRAM.
+.SH BUGS
+There is no support yet for emitting the initialised data as a flash image
+that the startup code copies into SRAM.
+.SH SEE ALSO
+led(1), aelflod(1), avrdude(1)
