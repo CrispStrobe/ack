@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+EILLINS = 18
+
 	.sect .text
 .lfr:
 	move.l (sp)+,a0

@@ -130,6 +130,15 @@
       "runner": null,
       "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
+    "linux68000": {
+      "label": "Linux Motorola 68000",
+      "languages": ["c", "pascal", "modula2"],
+      "extension": ".exe",
+      "optimization": [0, 1],
+      "maxArtifactBytes": 1048576,
+      "runner": null,
+      "note": "The plain 68000 profile covers integer and text programs. Floating point requires a separate runtime."
+    },
     "linux68k": {
       "label": "Linux m68k",
       "languages": [
