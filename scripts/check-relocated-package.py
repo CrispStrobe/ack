@@ -190,6 +190,12 @@ def main():
             runners = {"em22": str(interpreter), "em44": str(interpreter)}
         record["runners"] = {}
         for name, executable in runners.items():
+            if is_darwin:
+                # em_int has no --version; its identity is the packaged file.
+                record["runners"][name] = {"version": "packaged EM interpreter",
+                                           "executable": executable,
+                                           "sha256": digest(Path(executable))}
+                continue
             version = run([executable, "--version"], work, env,
                           output / (name + "-version.json"), 30)
             if version["returncode"] != 0:
