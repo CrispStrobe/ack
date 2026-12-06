@@ -224,13 +224,15 @@ loc sbi $1==1 && $2==w: dec
 loc loc sli $3==w && (sfit($1<<$2,8*w) || ufit($1<<$2,8*w)):	loc ($1 << $2)
 loc loc slu $3==w && (sfit($1<<$2,8*w) || ufit($1<<$2,8*w)):	loc ($1 << $2)
 ldc loc sli $3==2*w && (sfit($1<<$2,16*w) || ufit($1<<$2,16*w)):	ldc ($1 << $2)
-ldc loc slu $3==2*w && (sfit($1<<$2,16*w) || ufit($1<<$2,16*w)):	ldc ($1 << $2)
+/* Compact LDC operands carry at most 32 bits. Leave eight-byte unsigned
+ * shifts to the target; folding in host long can discard the high word. */
+ldc loc slu $3<=4 && $3==2*w && (sfit($1<<$2,16*w) || ufit($1<<$2,16*w)):	ldc ($1 << $2)
 /* Fold SRI only when LOC/LDC accepts the operand, the distance is defined,
  * and the compact optimizer can represent the value on a 32-bit host. */
 loc loc sri $3==w && $3<=4 && sfit($1,8*w) && $2>=0 && $2<8*w:	loc ($1 >> $2)
 loc loc sru $1 >= 0 && $3==w:	loc ($1 >> $2)
 ldc loc sri $3==2*w && $3<=4 && $2>=0 && $2<16*w:	ldc ($1 >> $2)
-ldc loc sru $1 >= 0 && $3==2*w:	ldc ($1 >> $2)
+ldc loc sru $3<=4 && $1 >= 0 && $3==2*w:	ldc ($1 >> $2)
 loc loe mlu $3==w:      loe $2  loc $1  mlu w
 loc lol mlu $3==w:      lol $2  loc $1  mlu w
 ldc lde mlu $3==2*w:    lde $2  ldc $1  mlu 2*w
@@ -331,10 +333,12 @@ loc ass $2==w:	asp $1
 loc bls $2==w:	blm $1
 loc dus $2==w:	dup $1
 loc loc cii $1==$2:
-loc loc cuu $1==$2:
+/* Keep unsupported CUU widths observable as illegal conversions. */
+#define CUU_WIDTH(n) ((n)==w || (n)==4 || (n)==8)
+loc loc cuu $1==$2 && CUU_WIDTH($1):
 loc loc cff $1==$2:
 loc loc cii loc loc cii $1==$5 && $2==$4 && $1<$2:
-loc loc cuu loc loc cuu $1==$5 && $2==$4 && $1<$2:
+loc loc cuu loc loc cuu $1==$5 && $2==$4 && $1<$2 && CUU_WIDTH($1) && CUU_WIDTH($2):
 loc loc cff loc loc cff $1==$5 && $2==$4 && $1<$2:
 loc and !defined($2):   and $1
 loc ior !defined($2):   ior $1
