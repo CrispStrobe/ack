@@ -1,8 +1,11 @@
-.sect .zero
 .sect .text
 .sect .rom
 .sect .data
 .sect .bss
+.sect .end
+.sect .zero
+.sect .vectors
+.sect .datacopy
 .extern target
 .define start
 .sect .text

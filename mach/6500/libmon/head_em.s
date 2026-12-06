@@ -10,11 +10,14 @@
 .define start, Push, Pop, STACKTh, STACKTl
 .define F_DUM
 .define EXIT
-.sect .zero
 .sect .text
 .sect .rom
 .sect .data
 .sect .bss
+.sect .end
+.sect .zero
+.sect .vectors
+.sect .datacopy
 .sect .text
 
 ! DEFINITIONS

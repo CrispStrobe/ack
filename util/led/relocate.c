@@ -220,6 +220,10 @@ static uint32_t getvalu(char* addr, uint16_t type)
 		case RELO1HI:
 			/* The byte holds bits 15..8 of the addend. */
 			return UBYTE(addr[0]) << 8;
+		case RELO1HC:
+			/* The byte is a 0..255 addend; the carry into the high
+			 * byte must happen after the symbol value is added. */
+			return UBYTE(addr[0]);
 		case RELO2:
 		case RELO2HI:
 		case RELO2HISAD:
@@ -459,6 +463,9 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 			addr[0] = valu;
 			break;
 		case RELO1HI:
+			addr[0] = valu >> 8;
+			break;
+		case RELO1HC:
 			addr[0] = valu >> 8;
 			break;
 		case RELO2:

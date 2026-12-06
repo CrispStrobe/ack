@@ -254,6 +254,12 @@ typedef	struct sect_t	sect_t;
  * object file (newrelo() strips it).
  */
 #define	S_HBYTE		0x0800
+/*
+ * Companion to S_HBYTE: the byte holds a small (0..255) addend that must be
+ * added to the symbol before taking the high byte (RELO1HC), rather than
+ * the high half of a larger offset (RELO1HI).
+ */
+#define	S_HCAR		0x2000
 /* should be tested by preprocessor
  * due to error in preprocessor it cannot
  * test performed at compiletime by a switch now

@@ -88,6 +88,11 @@ no relocations at all.  It is now a normal RELOCATION assembler
 * New relocation type `RELO1HI` (11) in `h/out.h`: the byte holds bits
   15..8 of the addend; led adds the symbol's address and writes the high
   byte.  `RELO1` (1 byte) already covers the low byte, addend in the byte.
+* `RELO1HC` (12): the byte is a 0..255 addend; led computes
+  (symbol + byte) and writes the high byte, so the carry is exact.  The
+  cg's `lae sym+1` (external data blocks) needs this.  Offsets up to 255
+  use RELO1HC, page-aligned offsets use RELO1HI, and an unaligned offset
+  above 255 is refused (it cannot be expressed in one byte).
 * `as`: the `.l`/`.h` operators on a relocatable value are now allowed
   (`mach/6500/as/mach4.c`); `.h` sets a new expression flag `S_HBYTE`
   (mach/proto/as/comm0.h), which `newrelo` strips and `relo_byte()`
@@ -131,4 +136,26 @@ The two modules are at 0x8000 and 0x8007 and reference each other through
 `.h`, `.l` and a 16-bit jmp; the section-relative case puts a label 0x104
 into .rom at 0x9000 so the high byte must come out as 0x91 while the low
 byte is 0x04.  All six C programs still assemble under the stricter rules.
+
+### M2 follow-up: the cg emits `.h sym+off`
+
+`printf` in libc made the first real requirement visible: the code
+generator emits `lda #>___ctype+1` for external data blocks.  That offset
+cannot be carried by RELO1HI (high half only), so `RELO1HC` was added
+(byte = 0..255 addend, led adds it to the symbol and writes the high
+byte, carry included).  `.h` of a section-relative symbol still uses
+RELO1HI with the high half of the offset, and the assembler now sets
+`ALIGNSECT 256`: led pads every module's contribution to every section to
+a page, which is what makes that relocation exact.  Consequence: every
+module starts on a 256-byte boundary, which costs up to 255 bytes per
+module per section.
+
+The strict assembler also needed `-u` in the platform descriptor: the cg
+names external data labels without declaring them (it relied on the old
+combined assembler/linker).  The machine's `modhead` no longer emits a
+fixed `.extern` list: declaring the whole runtime in every module made
+led extract every library member (and then fail on Mon/Cmu/Rolw/Rorw,
+which libem does not implement).  `modhead` now only defines BASE/F_DUM
+and the section order.
+
 

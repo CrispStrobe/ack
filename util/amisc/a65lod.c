@@ -6,15 +6,19 @@
  * useful output is a raw ROM window (32 KiB at 0x8000 on the eater65c02)
  * rather than everything the linker emitted.
  *
- * The section order is the one the 6500 code generator and runtime use:
+ * The section order is the one the 6500 code generator and runtime use
+ * (sections are merged by index, so every module must declare the same
+ * order):
  *
- *      0 .zero     zero-page pseudo registers (must be empty)
- *      1 .text     code (goes in the ROM window)
- *      2 .rom      read-only data (goes in the ROM window)
- *      3 .data     initialised data (must be empty until a startup copy
- *                  routine and its ROM source are defined)
- *      4 .bss      uninitialised data (must be empty: cleared at startup)
- *      5 .end      the linker's end marker (must be empty)
+ *      0 .text      code (goes in the ROM window)
+ *      1 .rom       read-only data (goes in the ROM window)
+ *      2 .data      initialised data (copied to the .datacopy address and
+ *                   moved to RAM by the startup code)
+ *      3 .bss       uninitialised data (must be empty: cleared at startup)
+ *      4 .end       the linker's end marker (must be empty)
+ *      5 .zero      zero-page pseudo registers (must be empty)
+ *      6 .vectors   reset/IRQ vectors at 0xFFFA (goes in the ROM window)
+ *      7 .datacopy  ROM address for the .data image (itself empty)
  *
  * Anything outside that shape is refused rather than silently dropped.
  */
@@ -29,12 +33,14 @@
 #include "object.h"
 #include "out.h"
 
-#define SECT_ZERO 0
-#define SECT_TEXT 1
-#define SECT_ROM 2
-#define SECT_DATA 3
-#define SECT_BSS 4
-#define SECT_END 5
+#define SECT_TEXT 0
+#define SECT_ROM 1
+#define SECT_DATA 2
+#define SECT_BSS 3
+#define SECT_END 4
+#define SECT_ZERO 5
+#define SECT_VECTORS 6
+#define SECT_DATACOPY 7
 
 static const char* program = "a65lod";
 
@@ -164,9 +170,9 @@ int main(int argc, char** argv)
 	if (head.oh_nrelo != 0)
 		fatal("%s still contains %u relocation records; link it first",
 		    infile, (unsigned)head.oh_nrelo);
-	if (head.oh_nsect < 5 || head.oh_nsect > SECT_END + 1)
+	if (head.oh_nsect < 5 || head.oh_nsect > SECT_DATACOPY + 1)
 		fatal("%s has %u sections; a 6500 image must have 5 or 6 "
-		      "(.zero .text .rom .data .bss [.end])",
+		      "(.text .rom .data .bss .end .zero .vectors .datacopy)",
 		    infile, (unsigned)head.oh_nsect);
 	rd_sect(sect, head.oh_nsect);
 
@@ -179,17 +185,22 @@ int main(int argc, char** argv)
 	{
 		const char* what;
 		unsigned char* buf = NULL;
+		uint32_t dst;
+		bool copy = false;
 
 		switch (i)
 		{
-			case SECT_ZERO:
-				what = ".zero";
-				break;
 			case SECT_TEXT:
 				what = ".text";
+				copy = true;
 				break;
 			case SECT_ROM:
 				what = ".rom";
+				copy = true;
+				break;
+			case SECT_VECTORS:
+				what = ".vectors";
+				copy = true;
 				break;
 			case SECT_DATA:
 				what = ".data";
@@ -200,25 +211,40 @@ int main(int argc, char** argv)
 			case SECT_END:
 				what = ".end";
 				break;
+			case SECT_ZERO:
+				what = ".zero";
+				break;
+			case SECT_DATACOPY:
+				what = ".datacopy";
+				break;
 			default:
 				fatal("unexpected section %u", i);
 		}
 
-		if (sect[i].os_flen != 0)
-		{
-			if (i != SECT_TEXT && i != SECT_ROM)
-				fatal("%s has %lu bytes of contents: initialised "
-				      "data needs a ROM-to-RAM copy and there is "
-				      "no startup convention for it yet",
-				    what, (unsigned long)sect[i].os_flen);
-		}
 		if (sect[i].os_flen == 0)
 			continue;
-		if (sect[i].os_base < base
-		    || (uint64_t)sect[i].os_base + sect[i].os_flen > (uint64_t)base + size)
+
+		if (i == SECT_DATA)
+		{
+			/* The .data image lives in ROM at the .datacopy base;
+			 * the startup code copies it to the RAM .data base. */
+			if (head.oh_nsect <= SECT_DATACOPY || sect[SECT_DATACOPY].os_flen != 0)
+				fatal(".data has contents but there is no empty .datacopy "
+				      "section to hold its ROM image");
+			dst = sect[SECT_DATACOPY].os_base;
+		}
+		else if (copy)
+			dst = sect[i].os_base;
+		else
+			fatal("%s has %lu bytes of contents; only .text, .rom, .vectors "
+			      "and .data may carry data",
+			    what, (unsigned long)sect[i].os_flen);
+
+		if (dst < base
+		    || (uint64_t)dst + sect[i].os_flen > (uint64_t)base + size)
 			fatal("%s (0x%lx..0x%lx) is outside the 0x%lx..0x%lx image",
-			    what, (unsigned long)sect[i].os_base,
-			    (unsigned long)(sect[i].os_base + sect[i].os_flen),
+			    what, (unsigned long)dst,
+			    (unsigned long)(dst + sect[i].os_flen),
 			    (unsigned long)base, (unsigned long)(base + size));
 
 		buf = malloc(sect[i].os_flen);
@@ -227,19 +253,19 @@ int main(int argc, char** argv)
 		rd_outsect((int)i);
 		rd_emit((char*)buf, (long)sect[i].os_flen);
 
-		foff = (long)(sect[i].os_base - base);
+		foff = (long)(dst - base);
 		for (addr = 0; addr < sect[i].os_flen; addr++)
 		{
 			if (used[foff + addr])
 				fatal("%s overlaps another section at 0x%lx", what,
-				    (unsigned long)(sect[i].os_base + addr));
+				    (unsigned long)(dst + addr));
 			used[foff + addr] = 1;
 			image[foff + addr] = buf[addr];
 		}
 		if (verbose)
-			fprintf(stderr, "%-6s %04lx..%04lx (file 0x%lx)\n", what,
-			    (unsigned long)sect[i].os_base,
-			    (unsigned long)(sect[i].os_base + sect[i].os_flen),
+			fprintf(stderr, "%-9s %04lx..%04lx (file 0x%lx)\n", what,
+			    (unsigned long)dst,
+			    (unsigned long)(dst + sect[i].os_flen),
 			    (unsigned long)sect[i].os_foff);
 		free(buf);
 	}

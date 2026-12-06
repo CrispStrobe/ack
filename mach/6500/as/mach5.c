@@ -19,6 +19,8 @@ void relo_byte(expr_t exp, int n)
 {
 	if ((exp.typ & S_HBYTE) != 0)
 		newrelo(exp.typ, RELO1HI);
+	else if ((exp.typ & S_HCAR) != 0)
+		newrelo(exp.typ, RELO1HC);
 	else
 		newrelo(exp.typ, n);
 }

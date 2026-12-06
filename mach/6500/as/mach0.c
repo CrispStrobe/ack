@@ -14,3 +14,12 @@
  * machine used to be built as a combined assembler/linker (ASLD), which
  * could not relocate the high byte of an undefined symbol at all.) */
 #define	RELOCATION
+/*
+ * Every module starts on a 256-byte boundary in every section.  A .h
+ * operand of a section-relative symbol is relocated against the section
+ * with the high half of the offset (RELO1HI); that is only exact when the
+ * section base and the module's origin in it are page aligned, so let
+ * led pad each module to a page (it aligns os_size to os_lign).
+ */
+#undef	ALIGNSECT
+#define	ALIGNSECT	256

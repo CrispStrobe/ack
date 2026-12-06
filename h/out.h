@@ -79,6 +79,10 @@ struct outname {
                                    holds bits 15..8 of the addend (the low
                                    byte must be zero; led checks that the
                                    referenced section is 256-byte aligned) */
+#define RELO1HC     12          /* high byte of a 16-bit address with an
+                                   8-bit addend in the byte: led computes
+                                   (symbol + byte) and writes the high byte,
+                                   so the carry is exact for offsets 0..255 */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

@@ -45,23 +45,35 @@ expr
 			  if (($1.typ & S_TYP) != S_ABS) {
 				/* Relocatable .l is fine: led adds the symbol's
 				 * address to the byte and keeps the low byte.
-				 * .h needs a byte-half relocation whose addend
-				 * lives in the byte, so only the high byte of
-				 * an offset can be carried.  For a symbol that
-				 * is not section-relative (undefined external
-				 * or common) the low byte of the offset would
-				 * be lost, so refuse it.  A section-relative
-				 * value is exact as long as led keeps the
-				 * section 256-byte aligned (relocate.c checks
-				 * that). */
+				 * .h needs a byte-half relocation.  A
+				 * section-relative value (local label) is exact
+				 * for any offset as long as led keeps the
+				 * section 256-byte aligned.  For a symbol that
+				 * led resolves by name (undefined external or
+				 * common) the offset lives in the byte: offsets
+				 * up to 255 use RELO1HC, which adds the byte to
+				 * the symbol and takes the high byte, so the
+				 * carry is exact; page-aligned offsets use
+				 * RELO1HI.  Anything else cannot be expressed
+				 * in one byte and is refused. */
 				if ($2 == 8) {
-					if ((($1.typ & S_TYP) == S_UND
-					     || ($1.typ & S_COM))
-					    && ($1.val & 0xFF))
+				  if (($1.typ & S_TYP) == S_UND
+				      || ($1.typ & S_COM)) {
+					if ($1.val < 0 || $1.val > 0xFFFF)
+						serror("offset out of range for "
+						       "a high-byte relocation");
+					else if (($1.val & 0xFF) == 0) {
+						$$.val = ($1.val >> 8) & 0xFF;
+						$$.typ |= S_HBYTE;
+					} else if ($1.val <= 0xFF) {
+						$$.val = $1.val;
+						$$.typ |= S_HCAR;
+					} else
 						serror("high byte of an external "
-						       "symbol plus a non-page-"
-						       "aligned offset cannot "
+						       "symbol plus an unaligned "
+						       "offset above 255 cannot "
 						       "be relocated");
+				  } else
 					$$.typ |= S_HBYTE;
 				}
 			  }
