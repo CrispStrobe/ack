@@ -2,15 +2,17 @@
 #
 # Windows x86 console target check.
 #
-#   sh tests/win32/check.sh <ackdir> [--wine <wine-command>]
+#   sh tests/win32/check.sh <ackdir> [--wine <wine-command> | --native]
 #
 # <ackdir> is an ACK staging directory (the one with bin/ack, lib/ack/em_int
 # and share/ack/win32 in it).  Every program in tests/win32/programs is built
 # twice: for em44, which is run through the EM interpreter here and whose
 # output is the reference, and for win32.  If --wine is given, the win32
-# images are run under that wine and their standard output, standard error
-# and exit status are compared with the reference; without --wine the check
-# only builds, which is what a CI runner without wine can do.
+# images are run under that wine, and with --native they are run directly;
+# either way their standard output, standard error and exit status are
+# compared with the reference.  --native is what a Windows runner does, so
+# the target is qualified on the system it is for and not only under wine.
+# Without either flag the check only builds.
 #
 # A program's arguments, if any, come from programs/<name>.args (one line,
 # shell-quoted).
@@ -22,7 +24,7 @@ set -e
 ORIGPWD=$PWD
 
 usage() {
-	echo "usage: $0 <ackdir> [--wine <wine-command>]" >&2
+	echo "usage: $0 <ackdir> [--wine <wine-command> | --native]" >&2
 	exit 2
 }
 
@@ -35,9 +37,24 @@ case "$ACKDIR" in
 esac
 
 WINE=
+RUN=
 if [ $# -gt 0 ]; then
-	[ "$1" = "--wine" ] && [ $# -ge 2 ] || usage
-	WINE=$2
+	case "$1" in
+	--native)
+		RUN=native
+		;;
+	--wine)
+		[ $# -ge 2 ] || usage
+		RUN=wine
+		WINE=$2
+		shift
+		;;
+	*)
+		usage
+		;;
+	esac
+	shift
+	[ $# -eq 0 ] || usage
 	case "$WINE" in
 		/*) ;;
 		*/*) WINE=$ORIGPWD/$WINE ;;
@@ -87,10 +104,15 @@ for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
 		> "$WORK/reference/$name.out" 2> "$WORK/reference/$name.err" && status=0 || status=$?
 	echo "$status" > "$WORK/reference/$name.status"
 
-	if [ -n "$WINE" ]; then
+	if [ -n "$RUN" ]; then
 		# shellcheck disable=SC2086
-		eval "\"$WINE\" \"$WORK/win32/$name.exe\" $args" \
-			> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" && status=0 || status=$?
+		if [ "$RUN" = native ]; then
+			eval "\"$WORK/win32/$name.exe\" $args" \
+				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" && status=0 || status=$?
+		else
+			eval "\"$WINE\" \"$WORK/win32/$name.exe\" $args" \
+				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" && status=0 || status=$?
+		fi
 		echo "$status" > "$WORK/win32/$name.status"
 	fi
 done
@@ -98,7 +120,7 @@ done
 cd "$WORK"
 for f in reference/*.out; do
 	name=$(basename "$f" .out)
-	if [ -z "$WINE" ]; then
+	if [ -z "$RUN" ]; then
 		echo "built $name"
 		continue
 	fi
@@ -117,4 +139,4 @@ for f in reference/*.out; do
 done
 
 [ $fail = 0 ] || exit 1
-echo "win32 check: ${WINE:-build} ok"
+echo "win32 check: ${RUN:-build} ok"
