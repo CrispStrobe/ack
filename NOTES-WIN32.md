@@ -40,6 +40,21 @@ means adding one `.space 4` slot in the platform's assembly, and the writer
 needs no change. apelod refuses instead of mis-linking when the slots are not
 a contiguous array.
 
+The refusals were exercised as well (apelod removes a half-written output
+file when it gives up, so nothing is left behind):
+
+```
+$ A=.obj/nat/staging
+$ $A/lib/ack/em_led -a0:4 -a1:4 -a2:4 -a3:4 -b0:0x08048054 \
+    -o .obj/t/win32/m1l.out .obj/t/win32/m1exit.o
+$ $A/bin/apelod .obj/t/win32/m1l.out /tmp/no4.exe
+.obj/nat/staging/bin/apelod: segment 0 at 0x8048054 is not on a 0x1000-byte boundary relative to the image base.
+$ $A/bin/apelod .obj/t/win32/ret42l.out /tmp/no.exe
+.obj/nat/staging/bin/apelod: this isn't an ack object file.
+$ ls /tmp/no*.exe
+ls: /tmp/no*.exe: No such file or directory
+```
+
 Build:
 
 ```
@@ -643,6 +658,25 @@ WINEPREFIX=/root/win32-tests/prefix sh tests/win32/check.sh .obj/staging \
 which printed the same twelve `pass` lines and `win32 check: ... ok`. The
 compiler, the runtime and the writer are host-independent, and the PE images
 are the same shape from both hosts.
+
+### The committed tree builds by itself
+
+Last check: a pristine copy of the tree as committed (no untracked helper
+files) builds and passes.
+
+```
+mkdir -p .obj/clean && git archive HEAD | tar -x -C .obj/clean
+sed 's/^PLATS = all$/PLATS = em44 win32/' .obj/clean/Makefile > .obj/clean/M && mv .obj/clean/M .obj/clean/Makefile
+cd .obj/clean && mkdir -p .obj/tmp
+TMPDIR=$PWD/.obj/tmp PYTHONPATH=<libconf dir> gmake -f Makefile OBJ=.obj \
+  PREFIX=$PWD/.obj/staging LUA=lua NINJA='ninja -j3' AB_SANDBOX=no +compiler
+   -> 2224 steps, no failures
+sh .obj/clean/tests/win32/check.sh .obj/clean/.obj/staging
+   -> built argv ... built structs / "win32 check: build ok"
+```
+
+and the twelve images from that fresh build, run under wine on the VPS,
+print the same twelve `pass` lines.
 
 ### CI
 
