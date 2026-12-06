@@ -42,10 +42,12 @@ EILLINS = 18
 	bra	5f
 4:	
 	move.l	a0,-(sp)
+	move.l	d2, -(sp)
 	move.l	d0, -(sp)
 	move.l	d2, -(sp)
 	jsr	.mlu
-	move.l	(sp)+,a0
+	move.l	(sp)+, d2		! element size, .mlu destroys d2
+	move.l	(sp)+, a0
 	add.l	d1, a0		! address of 4n byte element
 	add.l	d2, a0		! because of predecrement
 	asr.l	#2, d2

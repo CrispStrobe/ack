@@ -213,6 +213,14 @@ there, both found by `rck` and the `E*`-constant tests:
   long mask into d1 and uses `btst d0,d1` like the m68020 `trp.s`, and saves
   d0/d1/a0 across a returning trap handler.  `rck` went from
   `@@FAIL 0x112` + SIGSEGV to `@@FINISHED`.
+* `lar.s`/`sar.s` kept the 4n-byte element size in d2 and read it again
+  after calling `.mlu`, but `.mlu` destroys d2 (the 1986 conversion only
+  saves d3/d4/d6), so a copied array with more than 32767 elements took the
+  multi-word path and added a garbage size.  The 4n path now pushes an
+  extra copy of the size below the two `.mlu` arguments and reloads it
+  after the call.  Found by inspection while reviewing the multiply helper;
+  the full 58-test run passes before and after the change.  (Using d5 instead made the Modula-2 tests
+  fail, so d5 is not safe scratch here.)
 
 Tests not exercised: `floats` (no FPU/soft-float libfp on this route).
 
