@@ -554,6 +554,8 @@ export async function runCompilation(base, request, onProgress = () => {}) {
       ...(request.lineNumbers ? ['-NL'] : []),
       ...(request.language === 'em' ? ['-.' + request.runtime] : []),
       ...(request.pascalProvider ? ['-.p', '-Iprovider/include'] : []),
+      ...(request.circuitProvider ? ['-Iprovider/include',
+        ...({basic: ['-.bas'], pascal: ['-.p']}[request.language] || [])] : []),
       ...Object.entries(request.defines ?? {}).map(([name, value]) =>
         '-D' + name + (value === null ? '' : '=' + value)),
       ...request.entrypoints, '-o', outputName]);
@@ -564,6 +566,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   const result = {
     target, language: request.language, filename: outputName,
     ...(request.pascalProvider ? {pascalProvider: request.pascalProvider} : {}),
+    ...(request.circuitProvider ? {circuitProvider: request.circuitProvider} : {}),
     exitCode, stdout: decode(stdout), stderr: decode(stderr),
     stages, elapsedMs: performance.now() - started,
   };
