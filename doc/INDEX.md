@@ -109,6 +109,28 @@ assemblers for targets that are still built are installed; see
 | [util/grind/grind.1](../util/grind/grind.1) | `grind` | Source-level debugger. | historical |
 | [plat/osx/cvmach/cvmach.6](../plat/osx/cvmach/cvmach.6) | `cvmach` | Convert `ack.out` to Mach-O. | partly outdated |
 
+### Library man pages
+
+The `modules/src` runtime-support libraries are documented in section 3; the
+target libraries in section 7. These are the interfaces front ends and back
+ends are written against.
+
+| Page | Library | Description | Status |
+| --- | --- | --- | --- |
+| [modules/src/alloc/alloc.3](../modules/src/alloc/alloc.3) | `alloc` | `Malloc`/`Salloc`/`Realloc` and the `st_alloc` string table. | current |
+| [modules/src/system/system.3](../modules/src/system/system.3) | `system` | Portable system-call interface (`sys_filesize`, `sys_lock`, ...). | current |
+| [modules/src/string/string.3](../modules/src/string/string.3) | `string` | `long2str`, `str2long` and friends. | current |
+| [modules/src/idf/idf.3](../modules/src/idf/idf.3) | `idf` | Identifier list module. | current |
+| [modules/src/input/input.3](../modules/src/input/input.3) | `input` | Buffered input with push-back. | current |
+| [modules/src/object/object.3](../modules/src/object/object.3) | `object` | Reading and writing `ack.out` object files. | current |
+| [modules/src/read_em/read_em.3](../modules/src/read_em/read_em.3) | `read_em` | Reading compact/readable EM. | current |
+| [modules/src/em_mes/em_mes.3](../modules/src/em_mes/em_mes.3) | `em_mes` | Generating EM messages (`mes`). | current |
+| [modules/src/em_opt/em_opt.3](../modules/src/em_opt/em_opt.3) | `em_opt` | Calling the EM peephole optimizer from a front end. | partly outdated |
+| [modules/src/flt_arith/flt_arith.3](../modules/src/flt_arith/flt_arith.3) | `flt_arith` | High-precision floating point for constant folding. | current |
+| [man/libmon.7](../man/libmon.7) | `libmon` | The monitor-call library. | partly outdated |
+| [man/libpc.7](../man/libpc.7) | `libpc` | The Pascal runtime library. | partly outdated |
+| [man/pc_prlib.7](../man/pc_prlib.7) | `libpc` | The Pascal print/read library. | partly outdated |
+
 ## White papers
 
 The ACK 5.5-era papers. The troff sources stay where they are; readable
@@ -120,7 +142,7 @@ this fork" box stating what was verified against this tree.
 | [ack.doc](ack.doc) | [papers/ack.md](papers/ack.md) | Ack description file reference manual (Ed Keizer). | partly outdated |
 | [em/](em/) | [papers/em.md](papers/em.md) | The EM assembly language, abstract machine and message formats. | partly outdated |
 | [ncg.doc](ncg.doc) | [papers/ncg.md](papers/ncg.md) | The new (table-driven) code generator. | current |
-| [cg.doc](cg.doc) | [papers/cg.md](papers/cg.md) | The old code generator manual. | historical |
+| [cg.doc](cg.doc) | [papers/cg.md](papers/cg.md) | The old (table-driven) code generator manual; still used by `plat/pdpv7`. | partly outdated |
 | [peep.doc](peep.doc) | [papers/peep.md](papers/peep.md) | Peephole optimization on EM (pre-`em_opt`). | historical |
 | [nopt.doc](nopt.doc) | [papers/nopt.md](papers/nopt.md) | The EM peephole optimizer (`em_opt`). | partly outdated |
 | [ego/](ego/) | [papers/ego.md](papers/ego.md) | The EM global optimizer: its phases and description files. | partly outdated |

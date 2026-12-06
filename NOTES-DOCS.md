@@ -53,3 +53,78 @@ directory). Only `util/ack`, `util/amisc`, `util/arch` (`aal` only),
 
 `README.md` gained a link to the index in the "Find a workflow" table and in
 the closing paragraph.
+
+## M2 — white papers to Markdown
+
+No `groff`/`troff`/`tbl`/`eqn` on this host, and pandoc 3.5 has no ms reader:
+
+```
+$ command -v groff nroff troff tbl eqn
+$                                   # (no output, exit 1)
+$ pandoc --version | head -1
+pandoc 3.5
+```
+
+So two small deterministic scripts were written:
+
+- `scripts/doc-troff2md.py` — the converter. Handles the -ms subset these
+  papers use (`TL/AU/AI/AB`, `NH/SH/CH`, `PP/LP/IP/QP/RS/RE`, `DS/DE`, `nf/fi`,
+  `EQ/EN`, `TS/TE` with `tab(x)`, font requests with/without arguments,
+  `\(xx`, `\e`, `\-`, `\s`, `\v`, `\h`, `\*x`, plus the macros the papers
+  define themselves: em's `P1..P4/AP/QQ`, ansi_C's `NS`, `ce`, `tr ~`).
+- `scripts/doc-papers.py` — fixes the chapter order from each `proto.make`
+  and prepends the hand-written "Status in this fork" box.
+
+Regeneration is reproducible:
+
+```
+$ python3 scripts/doc-papers.py
+ack        partly outdated   17081 bytes  <- doc/ack.doc
+...
+v7bugs     historical         6609 bytes  <- doc/v7bugs.doc
+$ wc -l doc/papers/*.md | tail -1
+   19947 total
+```
+
+28 papers converted (the set `doc/Makefile` lists as RESFILES); `doc/sparc/`
+is not in that set and no SPARC back end is built, so it stayed unconverted.
+
+Reported starting bugs fixed during development, all visible in the output:
+`.PP` was being parsed as a font request inside payloads of `.TL`/`.AB`
+(`take_text` matched `.P` + `P`); `.ds` (string definition) and `.DS` (display)
+collided, so one `pcref.doc` string definition swallowed the following pages;
+font changes did not carry across source lines, so `\fB` on one line and its
+text on the next lost the emphasis; `.ft CW` inside displays leaked into the
+text; `T{`/`T}` tables mis-parsed.
+
+Checks run over the result:
+
+```
+$ grep -c '^\.' doc/papers/*.md | grep -v ':0'      # stray troff requests
+doc/papers/ceg.md:1                                  # "..icon" inside a code listing
+$ python3 - <<'X'   # every link in INDEX.md and papers/README.md resolves
+...
+BROKEN doc/INDEX.md -> ARCHITECTURE.md               # written in M4
+BROKEN README.md -> doc/ARCHITECTURE.md              # written in M4
+```
+
+Known artifacts (documented in `doc/papers/README.md`): `pic` diagrams are
+kept as their pic source, `refer` citation keys stay as bare words, `eqn`
+input stays in a code block, `T{`/`T}` tables stay as a code block, and source
+typos are preserved unchanged.
+
+Status claims were checked against the tree, e.g.:
+
+```
+$ grep -rn 'build_ncg' plat/*/build.py | wc -l
+26
+$ grep -n 'build_cg' plat/pdpv7/build.py
+3:from mach.proto.cg.build import build_cg
+11:build_cg(name="cg", arch="pdp")
+$ ls util/ego
+Action bo build.py ca cf cj cs descr em_ego ic il lv ra share sp sr ud
+$ grep -rn 6500 --include=build.py . | wc -l
+0
+$ grep -c callname lib/descr/fe
+11
+```
