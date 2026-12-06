@@ -63,6 +63,7 @@ ackclibrary(
         "./time.c",
         "./_trap.s",
         "./write.c",
+        "./write_em.s",
         "./asm.h",
         "./libsys.h",
     ],

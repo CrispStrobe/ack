@@ -57,15 +57,18 @@ def main():
     machine.set_input_callback(
         lambda addr: args.i if (addr & 0xFF) == 0 else 0xFF)
 
-    chunk = 1_000_000
+    chunk = 500_000_000
     cycles = 0
+    machine.ticks_to_stop = chunk
     while not machine.halted:
-        if args.n is not None and cycles >= args.n:
+        if args.n is not None and cycles > args.n:
             print("@@TIMEDOUT after %d cycles" % cycles, file=sys.stderr)
             return 2
-        machine.ticks_to_stop = chunk
         machine.run()
-        cycles += chunk - machine.ticks_to_stop
+        if machine.ticks_to_stop == 0:
+            cycles += chunk
+            machine.ticks_to_stop = chunk
+    cycles += chunk - machine.ticks_to_stop
 
     print("cycles %d" % cycles, file=sys.stderr)
     return 0

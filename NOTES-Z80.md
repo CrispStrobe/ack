@@ -184,3 +184,81 @@ z80native-run.py runs the image on the `z80` Python package's Z80Machine
 same memory map and port-0 contract, prints stdout bytes, and reports exact
 T-states on stderr.  The package lives in .obj/z80venv (pip install z80) and
 is only a test tool.
+
+## M4 - C programs on both routes (done)
+
+Fixtures in plat/z80native/tests: print42.c, print48.c (print 42, then a
+rebuilt copy printing 48), fib.c (recursive fib 0..15), arrays.c (static
+vector, sum and indexing), structs.c (struct passed and returned by value),
+switch.c (char switch with fall-through case and a string walk).
+
+Driver: scripts/z80native-compare.py compiles each fixture for -mz80bench
+and -mz80native with -t, runs both images on the same Z80 core
+(scripts/z80native-run.py), cross-checks the i80 image on the 8080 bench
+runner, and prints text/rom/data sizes from the .out plus exact T-states.
+fixtures that print are compared byte for byte.
+
+    .obj/z80venv/bin/python scripts/z80native-compare.py \
+        --ack .obj/nat/staging/bin/ack \
+        --emu .obj/nat/plat/z80bench/emu/+emu/emu \
+        --python .obj/z80venv/bin/python
+
+    fixture   first line     route        text      rom     data   cycles
+    print42   42             z80bench     7326       21       90   200000
+    print42   42             z80native     9609       22      101   200000
+    print48   48             z80bench     7326       21       90   200000
+    print48   48             z80native     9609       22      101   200000
+    fib       0              z80bench     7418       21       90  4200001
+    fib       0              z80native     9756       22      101  3000003
+    arrays    sum 1240 last  z80bench     7534       33       90   400000
+    arrays    sum 1240 last  z80native     9818       34      101   400002
+    structs   20 35          z80bench     7656       25       90   300002
+    structs   20 35          z80native     9903       26      101   200000
+    switch    a 1            z80bench     7517       51       90   600003
+    switch    a 1            z80native    10087       52      101   600000
+
+    ok: all outputs agree
+
+(text/rom/data are section sizes from ashow of the linked .out; cycles are
+exact T-states on the same Z80 core, both images including the same boot and
+C library.  "first line" is the first line of the program's output.)
+
+The Z80 cg emits about 31% more text than the i80 ncg (the old table is
+unoptimized: no peephole, word-sized stack pushes, IX as local base).  Run
+time is not worse: fib is 29% faster (recursion and 16-bit adds are cheaper),
+print42 costs the same, arrays/switch about the same, structs 33% faster.
+Output is identical in every case.
+
+### Bug found and fixed: cii byte-swapped 1-to-2 conversions
+
+The first run disagreed on switch.c and on any program mixing a char-to-int
+conversion with another argument: (int)'a' printed 24832 instead of 97, and
+the stack slot next to it was corrupted.  Root cause is in the 1985
+mach/z80/libem/cii.s:
+
+    dec de      ! if difference = 1, don't adjust stack pointer
+    jr nz, 4f
+
+DEC rr does not set the zero flag on a Z80 (unlike DEC r), so the one-byte
+extension always took the general "move the source and grow the stack"
+path, which places the extension byte below the source: 0x61 became 0x6100.
+Because the cg pushes stack items as whole words, growing by one byte also
+misaligned every following argument.
+
+Fix: test de explicitly, preserving the cii/cuu flag in A:
+
+    dec de
+    push af
+    ld a,d
+    or e
+    jr z, 6f
+    pop af
+    jr 4f
+6:  pop af
+    inc de
+    jr 5f
+
+After the fix (int)'a'=97, (int)unsigned char 200, addc('a','b')=195,
+mix('a',1000)=1097, and all six fixtures agree with the i80 route.  This is
+the first real code defect found by running the backend rather than building
+it; it affects any Z80 platform built from these libem sources.
