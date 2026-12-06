@@ -69,8 +69,8 @@ EM ones.
 the lower case and upper case letters are treated differently.
 .IP "\fB\-u\fR, \fB\-U\fR"
 allow underscores in identifiers.
-It is not allowed to start an identifier
-with an underscore.
+This is now the default (see EXTENSIONS); the options are still
+accepted.
 .IP \fB\-a\fR
 don't generate code for assertions.
 .IP \fB\-c\fR
@@ -83,13 +83,78 @@ allow the type 'long'.
 set the size of integer sets to \fIn\fR. When not used, a default value is
 retained.
 .IP \fB\-s\fR
-allow only standard Pascal.
+allow only standard Pascal (ISO 7185).
 This disables the \fB\-c\fR, \fB\-d\fR, \fB\-u\fR,
-\fB\-U\fR and \fB\-C\fR options.
+\fB\-U\fR and \fB\-C\fR options and all of the extensions listed
+under EXTENSIONS.
 Furthermore, assertions are not recognized at all (instead of just
 being skipped).
+With \fIack\fR(1), pass it as \fB\-Rpc\-s\fR.
 .IP \fB\-t\fR
 trace calls and exits of procedures and functions.
+.SH EXTENSIONS
+Unless \fB\-s\fR is given, the compiler accepts these extensions from
+ISO 10206 (Extended Pascal) and Turbo Pascal:
+.IP \(bu
+Underscores in identifiers, also as the first character, as in
+\fImy_var\fR.
+Identifiers that start with an underscore may clash with run-time
+library names.
+.IP \(bu
+A program heading without program parameters, \fBprogram\fR\ \fIp\fR\fB;\fR,
+behaves as \fBprogram\fR\ \fIp\fR\fB(input, output);\fR.
+.IP \(bu
+Hexadecimal integer constants \fB$\fR\fIhhh\fR, for example \fB$7F\fR.
+A value above \fImaxint\fR draws an "overflow in constant" warning and is
+replaced by \fImaxint\fR, as for decimal constants.
+.IP \(bu
+Character constants \fB#\fR\fInn\fR and \fB#$\fR\fIhh\fR, and character
+strings that join quoted strings and such constants without blanks in
+between, as in \fB\(aqline\(aq#13#10\fR.
+A \fB#\fR followed by a digit or \fB$\fR in the first column is such a
+constant, not a line directive.
+.IP \(bu
+Case label ranges \fIlo\fB..\fIhi\fR, as in
+\fB\(aqa\(aq..\(aqz\(aq:\fR.
+Overlapping labels are reported as "multiple case entry", and an empty
+range (\fIlo\fR > \fIhi\fR) is an error.
+Short ranges are dispatched through the EM \fBcsa\fR or \fBcsb\fR table;
+ranges of more than 8 values that would make the table sparse or larger
+than 1024 entries are tested with two comparisons each instead.
+.IP \(bu
+An \fBelse\fR (Turbo Pascal) or \fBotherwise\fR (ISO 10206) part after the
+last case list element: a statement sequence executed when no label
+matches.
+\fBotherwise\fR must be preceded by a semicolon.
+Without such a part, a selector that matches no label still causes a run-time
+case error.
+.IP \(bu
+The procedures \fBinc\fR(\fIv\fR), \fBinc\fR(\fIv\fR,\ \fIn\fR),
+\fBdec\fR(\fIv\fR) and \fBdec\fR(\fIv\fR,\ \fIn\fR) for a variable
+\fIv\fR of an ordinal type.
+The designator is evaluated once, and the result is range checked like an
+assignment to \fIv\fR (unless \fB\-R\fR is given).
+.IP \(bu
+The procedure \fBexit\fR leaves the current procedure or function, or
+ends the main program.
+A function result assigned before \fBexit\fR is returned; an unassigned
+result is still reported at run time.
+.IP \(bu
+The procedures \fBbreak\fR and \fBcontinue\fR leave the innermost
+\fBfor\fR, \fBwhile\fR or \fBrepeat\fR loop, or start its next
+iteration (\fBcontinue\fR in a \fBrepeat\fR loop evaluates the
+\fBuntil\fR condition).
+Outside of a loop they are an error.
+.IP \(bu
+The type \fBlongint\fR, a synonym for \fBinteger\fR; on targets with
+integers narrower than 32 bits and with \fB\-d\fR, it is \fBlong\fR.
+.PP
+The new predefined names (\fBinc\fR, \fBdec\fR, \fBexit\fR,
+\fBbreak\fR, \fBcontinue\fR, \fBlongint\fR) are ordinary required
+identifiers: a program may redeclare them.
+\fBotherwise\fR is not reserved either.
+Turbo Pascal's \fBstring\fR type, \fBhigh\fR and \fBlow\fR are not
+supported.
 .SH FILES
 .IR ~em/lib/em_pc :
 binary of the Pascal compiler.

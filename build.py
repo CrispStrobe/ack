@@ -82,6 +82,7 @@ export(
             "examples+all",
             "mach/i51+as",
             "mach/i51+be",
+            "mach/thumb+mcg",
             "mach/6500+as",
             "mach/6500+cg",
         ]

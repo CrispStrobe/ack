@@ -40,6 +40,16 @@ void CodeDAddress(struct node *nd);
  */
 void CodeDStore(struct node *nd);
 
+/* Loops, for the Turbo Pascal break and continue procedures */
+struct loopstate {
+	int ls_depth;
+	label ls_break, ls_continue;
+};
+extern int LoopDepth;			/* nesting depth of loops */
+extern label BreakLabel, ContinueLabel;	/* 0 until needed */
+void EnterLoop(struct loopstate *save, label cont);
+void LeaveLoop(struct loopstate *save);
+
 /* Generate code to convert long to int */
 void Long2Int(void);
 /* Generate code to convert int to long */
