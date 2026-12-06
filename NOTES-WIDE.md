@@ -154,3 +154,86 @@ Per-stage estimates in the proposal are labelled *(estimate)*; the only
 measured inputs to them are the LOC counts above and the 22 existing
 assemblers (none of which emits `RELO8`, which is why the new relocation
 kind needs no change to any of them).
+
+## M3 — vertical slice, specification, header changes
+
+### M3-1 the slice
+
+`tests/wide-model/slice.c` + `tests/wide-model/run.py`. Exact commands and
+output:
+
+```
+$ python3 tests/wide-model/run.py --output .obj/wide-model/report.json
+default descriptor refuses long long       PASS "...line 29: no long long for this machine
+build slice.c (-mem44 -Vq8.4)              PASS
+em_int exit status 0                       PASS exit=0
+stdout equals Python oracle                PASS 'model: int=4 long=4 llong=8 ptr=4\nmix:3f2800d6569e01b4\nbad=0\n'
+negative control rejects a wrong oracle    PASS
+run.py exit=0
+```
+
+The oracle is computed in Python (`x ^ (x<<13); x ^ (x>>7); x ^ (x<<17)`
+mod 2^64) and is `3f2800d6569e01b4`, i.e. the same bytes the target produced.
+The program's own checks cover: exact 64-bit constants, addition and
+subtraction, masking, logical shifts, a 4-byte constant widened to 8, a
+comparison above 2^32 and against zero, a byte-wise memory round trip, and
+pointer arithmetic on `int *` (`q - p`, `*q`, byte difference). Its
+`model:` line reports `int=4 long=4 llong=8 ptr=4`: the value model of em44
+with `-Vq8.4` is 8-byte `long long` on a **4-byte pointer**.
+
+### M3-2 the specification
+
+`doc/WIDE-EM-SPEC.md` defines the model (`w=4`, `p=8`), the unchanged
+mnemonic set, the 32 pointer-sized instructions, the loadfile header
+(`p`-byte fields already), the object additions (`HF_WIDE`,
+`O_STAMP_WIDE`, `RELO8`), the `ms_emx` pair and a refusal matrix. The
+mnemonic list is generated from `h/em_table`, not typed: 32 rows contain a
+`p` item, and `spec-check.py` fails if the document drifts from the table.
+
+### M3-3 header changes (inert, and they compile)
+
+```
+$ git diff --stat HEAD~1 -- h/out.h lang/cem/libcc.ansi/headers/stdint.h
+ h/out.h                                |  8 +++++++-
+ lang/cem/libcc.ansi/headers/stdint.h   | 33 ++++++++++++++++++++++++++++++++-
+```
+
+* `h/out.h`: `O_STAMP_WIDE 1`, `HF_WIDE 0x0010`, `RELO8 11`. No existing
+  number changed; `RELO8` does not collide with `RELO1..RELO8051A`, and
+  `HF_WIDE` shares no bit with `HF_LINK`/`HF_8086`.
+* `stdint.h`: a real `#elif _EM_PSIZE == 8` branch (it previously said
+  "Pointers can be either 16 or 32 bits" and fell through to 32-bit), plus
+  an `#error` when an 8-byte pointer has neither an 8-byte `long` nor an
+  8-byte `long long`.
+
+Proof they compile and change nothing for existing models:
+
+```
+$ python3 tests/wide-model/spec-check.py ; echo $?
+ok: h/out.h RELO8=11 unique, HF_WIDE=0x0010 disjoint
+ok: spec lists 32 pointer-sized mnemonics, equal to h/em_table
+ok: stdint.h selects 8/8/4/2-byte pointer types and refuses p=8 without an 8-byte integral type
+0
+```
+
+The `p=8` probes are compiled with the host compiler (size assertions only).
+The `p=4` path was additionally exercised by the real frontend: with the
+edited header installed into the staging tree,
+
+```
+$ ack -mem44  sz.c -o sz_em44.out       # size_t/intptr_t/void* == 4
+$ .obj/nat/staging/lib/ack/em_int sz_em44.out ; echo $?
+0
+$ ack -mlinux386 sz.c -o sz_linux386.out ; echo $?
+0
+$ gmake ... util/led/+led                 # only consumer of out.h rebuilt here
+gmake exit=0
+```
+
+`util/led` (16 sources including `h/out.h`) rebuilt cleanly; its only
+warning (`nrelo > SIZE_MAX / sizeof(struct outrelo)`) predates this change.
+The full libc rebuild for every platform was **not** run — the header
+change is additive and both C targets that use it were exercised above.
+
+Nothing was pushed. Three local commits: M1 (inventory), M2 (proposal),
+M3 (slice, spec, headers).
