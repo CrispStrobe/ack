@@ -63,11 +63,17 @@ _putc:
 	bx	lr
 
 ! _write(fd, buffer, count) -> count written
+!
+! Arguments, as mach/thumb/mcg emits them: the first argument is on top
+! ([sp]=fd, [sp+4]=buffer, [sp+8]=count), and the result comes back in r0 --
+! the Thumb backend returns EM results in a register, so the callee pushes
+! nothing (a pushed result would leak four bytes per call).
 .define _write
 _write:
 	ldr	r2, =0x40034000
 	ldr	r3, [sp, #4]		! buffer
-	ldr	r0, [sp, #0]		! count, also the result
+	ldr	r0, [sp, #8]		! count
+	adds	r3, #0
 	cmp	r0, #0
 	beq	2f
 1:	ldrb	r1, [r3]
@@ -77,9 +83,7 @@ _write:
 	adds	r3, r3, #1
 	subs	r0, r0, #1
 	bne	1b
-2:	ldr	r0, [sp, #0]		! all bytes written
-	sub	sp, #4
-	str	r0, [sp]
+2:	ldr	r0, [sp, #8]		! all bytes written, as the result
 	bx	lr
 
 ! _read(fd, buffer, count) -> 0: no input device on the test platform
