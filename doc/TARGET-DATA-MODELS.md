@@ -224,6 +224,7 @@ declarations, with arithmetic and execution support qualified separately.
 | [`em44`](../plat/em44/descr) | `em44` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | — | 4/4 | 8/4 | 8/4 |
 | [`emvm`](../plat/emvm/descr) | `em22` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
 | [`linux386`](../plat/linux386/descr) | `i386` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | 8/4 | 4/4 | 8/8 | 8/8 |
+| [`linux68000`](../plat/linux68000/descr) | `m68k4` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | — | 4/4 | 8/8 | 8/8 |
 | [`linux68k`](../plat/linux68k/descr) | `m68020` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | 8/4 | 4/4 | 8/8 | 8/8 |
 | [`linuxmips`](../plat/linuxmips/descr) | `mips` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | — | 4/4 | 8/8 | 8/8 |
 | [`linuxppc`](../plat/linuxppc/descr) | `powerpc` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | — | 4/4 | 8/8 | 8/8 |

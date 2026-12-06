@@ -21,9 +21,12 @@ permissions:
   contents: read
 
 jobs:
-  # A label can skip every job. Only selected jobs should supersede earlier builds.
+  # This workflow is the qualification record, not a per-commit check: it runs
+  # on the main branches, on dispatch, and on a pull request that carries the
+  # ci:full label. Work in progress is tested locally; a PR asks for CI when it
+  # is ready to merge, and a merge re-runs it on the merged tree anyway.
   build-linux:
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
+    if: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')) }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-linux
       cancel-in-progress: true

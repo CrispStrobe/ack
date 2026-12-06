@@ -96,5 +96,5 @@
 	jmp	(a1)
 
 EIDIVZ	= 6
-9:	move.w	#EIDIVZ,-(sp)
+9:	move.l	#EIDIVZ,-(sp)
 	jsr	.trp

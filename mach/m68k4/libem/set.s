@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+ESET = 2
+
 .sect .text
 .set:	! d0 bitnumber
 	! d1 setsize in bytes

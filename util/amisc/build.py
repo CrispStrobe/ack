@@ -16,6 +16,7 @@ def simpleprogram(name):
 
 
 simpleprogram("aelflod")
+simpleprogram("aihexlod")
 simpleprogram("anm")
 simpleprogram("ashow")
 simpleprogram("asize")
