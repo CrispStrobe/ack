@@ -510,3 +510,164 @@ llvm-readobj sees them:
 below, produced by
 `llvm-readobj --coff-imports --sections .obj/t/win32/exe/hello48.exe`.)
 
+## M3 — running the programs under wine
+
+The target qualification kit has not landed on origin/main (it is on
+`origin/feat/target-qualification-kit`), so these are my own programs, kept in
+`tests/win32/programs/` with the runner `tests/win32/check.sh`:
+
+| program | language | what it exercises |
+| --- | --- | --- |
+| `hello42.c` | C | printf, `return 42` |
+| `hello48.c` | C | printf with an argument, `return 48` |
+| `fib.c` | C | loops, recursion, function calls, printf |
+| `arrays.c` | C | local arrays, 2D arrays, char arrays, strcpy/strcat/strlen |
+| `structs.c` | C | structs, pointer to struct, array of structs, nested struct |
+| `printfmt.c` | C | %d %u %ld %lu %x %X %o %c %s, widths, precision, printf's return |
+| `argv.c` | C | argc/argv, exit status = argc |
+| `exitcode.c` | C | exit(), fprintf(stderr, ...) |
+| `echo.c` | C | read()/write() on redirected handles |
+| `heap.c` | C | malloc, qsort, realloc, free (sbrk through VirtualAlloc) |
+| `hello.p` | Pascal | writeln of strings and integers, a `packed array` of char |
+| `hellom.mod` | Modula-2 | InOut WriteString/WriteInt |
+
+How the check works: each program is built twice, `-mem44` and `-mwin32`. The
+em44 image is run through `em_int` on the Mac and its standard output,
+standard error and exit status are the reference. The win32 image is run under
+wine and compared with the reference; `--wine` supplies the wine command.
+Without `--wine` the script only builds, which is what CI does.
+
+### Result: 12 of 12 programs match the em44 reference
+
+```
+sh tests/win32/check.sh .obj/nat/staging \
+  --wine /root/win32-tests/wine-11.23-amd64/bin/wine
+pass  argv (exit 4)
+pass  arrays (exit 0)
+pass  echo (exit 0)
+pass  exitcode (exit 0)
+pass  fib (exit 0)
+pass  heap (exit 0)
+pass  hello (exit 0)          <- Pascal
+pass  hello42 (exit 42)
+pass  hello48 (exit 48)
+pass  hellom (exit 0)         <- Modula-2
+pass  printfmt (exit 0)
+pass  structs (exit 0)
+win32 check: /root/win32-tests/wine-11.23-amd64/bin/wine ok
+```
+
+That run was on the VPS, with wine 11.23; the same script with
+`.obj/nat/staging` and no `--wine` on the Mac prints `built <name>` for all
+twelve.
+
+Some of that output, for the record (identical in both runs):
+
+```
+$ wine hello48.exe ; echo $?
+Hello from C on win32, 48.
+48
+$ wine printfmt.exe
+-1234 4294967295 123456789 305419896
+ff FF 10 A str
+[   42][42   ][00042][   ab][ab   ]
+[abc][     abc]
+counted
+that line had 8 characters
+buf=0123456789
+$ wine hello.exe            # Pascal
+Hello from Pascal on win32
+sum 1..10 = 55
+string = pascal00
+$ wine hellom.exe           # Modula-2
+Hello from Modula-2 on win32
+sum 1..10 = 55
+$ wine heap.exe
+smallest=0 largest=100 middle=50
+sum=10009
+big[0]=x big[99999]=x
+realloc kept v[0]=0 v[399]=4242
+```
+
+(The one failure on the first run was `argv`, and only in stderr: the first
+wine start of a session wrote `wineboot`, `wineusb` and `winemenubuilder`
+diagnostics there. check.sh now exports `WINEDEBUG=-all` for the wine run, so
+wine's own messages stay out of the comparison; the program's stderr, as in
+`exitcode.c`, is still compared.)
+
+### Exit codes, standard input, and the reader again
+
+```
+$ wine exitcode.exe 3 ; echo $?          ->  exiting with 3        / 3
+$ wine exitcode.exe 42 ; echo $?         ->  exiting with 42       / 42
+$ wine echo.exe < stdin.txt              ->  the input, then "echo: 44 bytes"
+$ cat stdin.txt | wine echo.exe          ->  the same, 44 bytes
+```
+
+So ReadFile works on a redirect from a file *and* from a pipe, and the byte
+count is right (two 21-byte lines plus one byte each = 44).
+
+`objdump -x` (GNU binutils on the VPS) on a real program:
+
+```
+.obj/win32-smoke.exe:     file format pei-i386
+MajorSubsystemVersion	4
+MinorSubsystemVersion	0
+Subsystem		00000003	(Windows CUI)
+```
+
+Sizes, as built here: a C program is 25872 bytes, the Pascal one 13584, the
+Modula-2 one 29968. Most of that is the 0x1000-per-section padding and the
+runtime.
+
+### Independent build: Linux host, same results
+
+To show the result does not depend on this Mac, the same tree was built on the
+VPS (Ubuntu 24.04 x86_64, gcc 13) with
+
+```
+sed 's/^PLATS = all$/PLATS = em44 win32/' Makefile > .obj/Makefile
+TMPDIR=$PWD/.obj/tmp PYTHONPATH=$PWD/.obj/python-deps \
+  gmake -f .obj/Makefile OBJ=.obj PREFIX=$PWD/.obj/staging LUA=lua \
+  NINJA='ninja -j2' AB_SANDBOX=no +compiler
+```
+
+(2224 steps, no failures, nothing extra installed: the box already had gcc,
+gmake, ninja, lua, bison, flex, pkg-config and libconfig) and then
+
+```
+WINEPREFIX=/root/win32-tests/prefix sh tests/win32/check.sh .obj/staging \
+  --wine /root/win32-tests/wine-11.23-amd64/bin/wine
+```
+
+which printed the same twelve `pass` lines and `win32 check: ... ok`. The
+compiler, the runtime and the writer are host-independent, and the PE images
+are the same shape from both hosts.
+
+### CI
+
+`.github/workflows/ccpp.yml` gets one cheap step after `make`, which builds one
+program that returns 42, requires `objdump -x` to recognise the file as
+`pei-i386`, and runs it under wine only if the runner happens to have wine:
+
+```
+    - name: Check win32 PE output
+      run: |
+        set -e
+        printf 'int main(void) { return 42; }\n' > .obj/win32-smoke.c
+        ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -mwin32 .obj/win32-smoke.c -o .obj/win32-smoke.exe
+        objdump -x .obj/win32-smoke.exe | grep -q 'pei-i386'
+        if command -v wine >/dev/null 2>&1; then
+          code=0
+          WINEDEBUG=-all wine .obj/win32-smoke.exe || code=$?
+          test "$code" = 42
+        else
+          echo "wine is not installed on this runner; checked the PE headers only"
+        fi
+```
+
+Both branches were exercised here: the objdump pipeline and the wine run
+(exit code 42) on the VPS, and the "no wine" branch is what a stock runner
+takes. Building all platforms (`make`, which is what CI runs) also builds
+win32 now, because plat/*/build.py is discovered automatically.
+

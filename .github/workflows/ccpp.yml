@@ -48,6 +48,19 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check win32 PE output
+      run: |
+        set -e
+        printf 'int main(void) { return 42; }\n' > .obj/win32-smoke.c
+        ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -mwin32 .obj/win32-smoke.c -o .obj/win32-smoke.exe
+        objdump -x .obj/win32-smoke.exe | grep -q 'pei-i386'
+        if command -v wine >/dev/null 2>&1; then
+          code=0
+          WINEDEBUG=-all wine .obj/win32-smoke.exe || code=$?
+          test "$code" = 42
+        else
+          echo "wine is not installed on this runner; checked the PE headers only"
+        fi
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging
