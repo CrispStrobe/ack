@@ -1,0 +1,36 @@
+from build.ab import export
+from build.ack import ackcfile
+from mach.proto.ncg.build import build_ncg
+from plat.build import build_plat_libs
+import importlib
+
+build_as = importlib.import_module("mach.proto.as.build").build_as
+
+build_as(name="as", arch="arm")
+build_ncg(name="ncg", arch="arm")
+build_plat_libs(name="plat_libs", arch="arm", plat="linuxarm")
+
+ackcfile(name="boot", srcs=["./boot.s"], plat="linuxarm")
+
+export(
+    name="tools",
+    items={
+        "$(PLATDEP)/linuxarm/as$(EXT)": ".+as",
+        "$(PLATDEP)/linuxarm/ncg$(EXT)": ".+ncg",
+        "$(PLATIND)/descr/linuxarm": "./descr",
+    },
+)
+
+export(
+    name="all",
+    items={
+        "$(PLATIND)/linuxarm/boot.o": ".+boot",
+        "$(PLATIND)/linuxarm/libsys.a": "./libsys",
+    },
+    deps=[
+        ".+tools",
+        ".+plat_libs",
+        "util/ack+all",
+        "plat/linuxarm/include+all",
+    ],
+)
