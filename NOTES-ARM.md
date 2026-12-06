@@ -267,12 +267,20 @@ What was ruled out, with the evidence:
     the token still keeps the base live across the next instruction's
     operand coercion.
 
+  - **Taking R11 out of the allocatable set** (so no coercion can pick the
+    register the stack-pushing rules use as scratch) was tried: it cascades
+    into every instruction declaration in the table — with R11 no longer a
+    `GENREG`, ncgg rejects `move %1, R11` and `{regind, R11}` with "No such
+    move defined" and "Attribute regind.reg given wrong type of value" — so it
+    needs the token and instruction operand types widened throughout, which is
+    a rewrite of the table, not a fix.
+
 So the defect is in ncgg's operand coercion: a register that holds the base of
 a pending lvalue token is not protected while another operand of the same or a
 following instruction is materialised, and the table has no way to express
-that liveness (the obvious table-side fixes all change the semantics, as
-shown).  A real fix belongs in `util/ncgg` (or in a backend that does not use
-deferred memory operands).
+that liveness (every table-side attempt either changes the semantics or needs
+the whole operand-type system widened).  A real fix belongs in `util/ncgg`
+(or in a backend that does not use deferred memory operands).
 
 ## M4 — Pascal and Modula-2
 
