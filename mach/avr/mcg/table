@@ -1,0 +1,90 @@
+/* AVR (ATmega328P / Arduino Nano, Uno) code generator for ACK --- skeleton.
+ *
+ * This backend is deliberately incomplete: it compiles a procedure that
+ * returns a constant, and nothing else.  See doc/AVR-FEASIBILITY.md for the
+ * plan and doc/MCG-BACKEND-GUIDE.md for what the table language means.
+ *
+ * Target: AVR 8-bit core (avr5, like avr-gcc's -mmcu=atmega328p), EM22 model
+ * (16-bit int and pointers, 32-bit long, no hardware FPU).
+ *
+ * Register conventions (avr-gcc ABI, see AVR-FEASIBILITY.md §3):
+ *
+ *   - an EM22 "word" is 16 bits, so one int-class hreg is an AVR register
+ *     *pair*.  The table names both halves: names[0] is the low byte,
+ *     names[1] the high byte, exactly as avr-gcc orders a 16-bit value
+ *     (r24:r25 holds a return value with r24 = low).
+ *   - r24/r25 is the integer return register (iret), as in avr-gcc.
+ *   - r0 (__tmp_reg__) and r1 (__zero_reg__) are reserved by the ABI: r1 is
+ *     permanently zero and is not clobbered by a call, r0 is scratch.
+ *   - X (r26:r27), Y (r28:r29) and Z (r30:r31) are 16-bit address registers.
+ *     Y is the frame pointer, Z will later be used for flash (LPM) accesses.
+ *   - The skeleton allocates only volatile registers r18..r25, so nothing is
+ *     saved across calls and platform.c needs no callee-saved bookkeeping.
+ */
+
+REGISTERS
+
+    r18 named("r18", "r19")                                          int volatile;
+    r20 named("r20", "r21")                                          int volatile;
+    r22 named("r22", "r23")                                          int volatile;
+    r24 named("r24", "r25")                                          int volatile iret;
+
+DECLARATIONS
+
+    /* Nothing yet: no addressing-mode fragments, no sub-word classes. */
+
+PATTERNS
+
+/* The EM stack convention needs exactly this pair rule. */
+
+    PAIR(BLOCK.I, BLOCK.I);
+
+/* The EM stack.  One EM22 word is two AVR bytes, so PUSH/POP are two
+ * instructions; push low then high, pop high then low. */
+
+    PUSH.I(in:(int)reg)
+        emit "push %in.0"
+        emit "push %in.1"
+        cost 4;
+
+    out:(int)reg = POP.I
+        emit "pop %out.1"
+        emit "pop %out.0"
+        cost 4;
+
+/* Return.  The value has to be in the iret pair (r24:r25). */
+
+    SETRET.I(in:(iret)reg)
+        emit "! setret.i: value already in r24:r25"
+        cost 1;
+
+/* Constants and addresses.  AVR has an 8-bit immediate only, so a 16-bit
+ * value is two LDI instructions with lo8()/hi8() of the value. */
+
+    out:(int)reg = value:CONST.I
+        emit "ldi %out.0, lo8($value)"
+        emit "ldi %out.1, hi8($value)"
+        cost 4;
+
+    out:(int)reg = value:LABEL.I
+        emit "ldi %out.0, lo8($value)"
+        emit "ldi %out.1, hi8($value)"
+        cost 4;
+
+    out:(int)reg = value:BLOCK.I
+        emit "ldi %out.0, lo8($value)"
+        emit "ldi %out.1, hi8($value)"
+        cost 4;
+
+/* Anything the table does not otherwise select can be copied as is. */
+
+    out:(int)reg = ANY.I
+        cost 1;
+
+/* Control flow. */
+
+    JUMP(addr:BLOCK.I)
+        emit "rjmp $addr"
+        cost 2;
+
+/* vim: set sw=4 ts=4 expandtab : */

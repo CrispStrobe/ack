@@ -1,0 +1,353 @@
+# NOTES-AVR — measurements for T-AVR (ATmega328P), 6 December 2026
+
+Every command below was run on this Mac (macOS 26.2, 8-core, load average
+> 10) or, where marked, on the VPS. Outputs are quoted verbatim, only long
+uninteresting runs elided with `...`.
+
+## 1. Toolchain already present (no install was needed)
+
+    $ which avr-gcc avr-as avr-objdump avr-objcopy avrdude simavr
+    /opt/homebrew/bin/avr-gcc
+    /opt/homebrew/bin/avr-as
+    /opt/homebrew/bin/avr-objdump
+    /opt/homebrew/bin/avr-objcopy
+    /opt/homebrew/bin/avrdude
+    /opt/homebrew/bin/simavr
+
+    $ avr-gcc --version | head -1
+    avr-gcc (Homebrew AVR GCC 9.5.0) 9.5.0
+
+    $ avr-as --version | head -1
+    GNU assembler (GNU Binutils) 2.47.20260726
+
+    $ brew list --formula | grep -i 'avr\|simavr'
+    avr-binutils
+    avr-gcc@14
+    avr-gcc@9
+    avrdude
+    simavr
+
+    $ npm view avr8js version
+    0.21.1
+
+    $ node --version; npm --version
+    v26.4.0
+    11.17.0
+
+VPS (`ssh vps`, x86_64 Ubuntu 24.04):
+
+    $ apt-cache policy simavr | head -4
+    simavr:
+      Installed: 1.6+dfsg-3build2
+      Candidate: 1.6+dfsg-3build2
+    $ which avr-gcc simavr
+    /usr/bin/avr-gcc
+    /usr/bin/simavr
+
+## 2. ATmega328P memory map and USART0 (avr-libc header + cpp -dM)
+
+    $ grep -n 'define UDR0\|define UCSR0A\|define UCSR0B\|define UCSR0C\|define UBRR0L\|define UBRR0H\|RAMSTART\|RAMEND\|FLASHEND' \
+        /opt/homebrew/Cellar/avr-gcc@9/*/avr/include/avr/iom328p.h
+    737:#define UCSR0A _SFR_MEM8(0xC0)
+    747:#define UCSR0B _SFR_MEM8(0xC1)
+    757:#define UCSR0C _SFR_MEM8(0xC2)
+    771:#define UBRR0L _SFR_MEM8(0xC4)
+    781:#define UBRR0H _SFR_MEM8(0xC5)
+    787:#define UDR0 _SFR_MEM8(0xC6)
+    883:#define RAMSTART     (0x100)
+    884:#define RAMEND       0x8FF     /* Last On-Chip SRAM Location */
+    889:#define FLASHEND     0x7FFF
+
+    $ grep -n 'E2END' /opt/homebrew/Cellar/avr-gcc@9/*/avr/include/avr/iom328p.h
+    887:#define E2END        0x3FF
+
+    $ avr-gcc -mmcu=atmega328p -dM -E probe.c | grep -i 'SPL\|SPH\|SREG\|UDR0 '
+    #define SREG _SFR_IO8(0x3F)
+    #define SPH _SFR_IO8(0x3E)
+    #define SPL _SFR_IO8(0x3D)
+    #define UDR0 _SFR_MEM8(0xC6)
+
+So: 2 KiB SRAM at 0x0100-0x08FF, 32 KiB flash (0x0000-0x3FFF words),
+1 KiB EEPROM, USART0 data register UDR0 at 0xC6.
+
+## 3. Instruction oracle: which relocations the AVR forms need
+
+Probe assembled by GNU as, disassembled with relocation records:
+
+    $ cat r.s
+        .section .text
+        .global _start
+    _start:
+        rjmp lbl
+        rcall lbl
+        jmp lbl
+        call lbl
+        ldi r24, lo8(lbl)
+        ldi r25, hi8(lbl)
+        ldi r16, pm_lo8(lbl)
+        ldi r17, pm_hi8(lbl)
+        .word lbl
+        .byte lo8(0x1234), hi8(0x1234)
+    lbl:
+        ret
+    $ avr-gcc -mmcu=atmega328p -nostdlib -nostartfiles -x assembler-with-cpp -c r.s -o r.o \
+      && avr-objdump -dr r.o
+    00000000 <_start>:
+       0:  00 c0       rjmp    .+0     ; 0x2 <_start+0x2>
+                0: R_AVR_13_PCREL       lbl
+       2:  00 d0       rcall   .+0     ; 0x4 <_start+0x4>
+                2: R_AVR_13_PCREL       lbl
+       4:  0c 94 00 00 jmp     0       ; 0x0 <_start>
+                4: R_AVR_CALL           lbl
+       8:  0e 94 00 00 call    0       ; 0x0 <_start>
+                8: R_AVR_CALL           lbl
+       c:  80 e0       ldi     r24, 0x00
+                c: R_AVR_LO8_LDI        lbl
+       e:  90 e0       ldi     r25, 0x00
+                e: R_AVR_HI8_LDI        lbl
+      10:  00 e0       ldi     r16, 0x00
+               10: R_AVR_LO8_LDI_PM     lbl
+      12:  10 e0       ldi     r17, 0x00
+               12: R_AVR_HI8_LDI_PM     lbl
+      14:  00 00       nop
+               14: R_AVR_16             lbl
+      16:  34 12       cpse    r3, r20
+    00000018 <lbl>:
+      18:  08 95       ret
+
+`R_AVR_13_PCREL` is a 12-bit word offset, `R_AVR_CALL` a 22-bit word
+address; the `_PM` variants shift a byte address to a flash word address.
+
+## 4. avr-gcc calling convention and helpers (measured from -S output)
+
+    $ avr-gcc -mmcu=atmega328p -Os -S cc.c     # add/mul/div/long/float/double/store
+    .file "cc.c"
+    __SP_H__ = 0x3e
+    __SP_L__ = 0x3d
+    __SREG__ = 0x3f
+    __tmp_reg__ = 0
+    __zero_reg__ = 1
+    add:
+        add r24,r22
+        adc r25,r23
+        ret
+    mul16:                       ; 16-bit multiply = three 8-bit MULs
+        movw r18,r24
+        mul r18,r22
+        movw r24,r0
+        mul r18,r23
+        add r25,r0
+        mul r19,r22
+        add r25,r0
+        clr r1
+        ret
+    divu:
+        call __divmodhi4
+        movw r24,r22
+        ret
+    lm:                          ; long multiply -> runtime helper, static frame at Y
+        push r28
+        push r29
+        in r28,__SP_L__
+        in r29,__SP_H__
+        sbiw r28,8
+        in __tmp_reg__,__SREG__
+        cli
+        out __SP_H__,r29
+        out __SREG__,__tmp_reg__
+        out __SP_L__,r28
+        std Y+5,r18
+        ...
+        call __mulsi3
+    fa:
+        call __addsf3
+    g:
+        sts 256+1,r25
+        sts 256,r24
+
+16-bit return in r24:r25 (low:high), arguments r25:r24 then r23:r22, `r1`
+zero register, `r0` scratch, static frame at Y, 16-bit access via `std Y+q`.
+
+## 5. Native ACK build (this worktree)
+
+    $ mkdir -p .obj/nat/tmp
+    $ sed 's/^PLATS = all$/PLATS = em22 em44 cpm linuxppc/' Makefile > .obj/nat/Makefile
+    $ TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=/Users/christianstrobele/code/local/ack/.obj/python-deps \
+      gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
+      NINJA='ninja -j3' AB_SANDBOX=no +compiler +em-interpreter .
+    ...
+    [5264/5264] EXPORT plat/linuxppc/+all/.obj/nat/staging/share/ack/linuxppc/boot.o
+    ninja: no work to do.
+
+After adding `mach/avr+mcg` to the `all` deps, `ninja -f .obj/nat/build.ninja
+mach/avr/+mcg` builds the code generator (42 steps, ~20 s on this loaded
+host) to `.obj/nat/mach/avr/+mcg/mcg`.
+
+`avr8js` was installed locally, not system-wide:
+
+    $ mkdir -p .obj/avrjs && cd .obj/avrjs && npm init -y && npm install --no-audit --no-fund avr8js@0.21.1
+    added 1 package in 4s
+
+## 6. M2 skeleton: EM22 from the ACK front end into the AVR table
+
+    $ .obj/nat/staging/bin/ack -mem22 -c prog.c -o prog.o      # prog.c: int main(void){return 6*7;}
+    (exit 0; prog.o is 53 bytes of EM)
+
+    $ .obj/nat/lib/ack/em_decode prog.o
+    mes 2,2,2
+     exp $main
+     pro $main,0
+     mes 9,0
+     loc 42
+     bra *1
+    2
+     asp -2
+    1
+     ret 2
+     end 0
+     mes 4,1,'prog.c\000'
+
+    $ .obj/nat/mach/avr/+mcg/mcg prog.o
+    .sect .text
+    .sect .rom
+    .sect .data
+    .sect .bss
+    .extern main
+
+    .sect .text
+    main:
+    ! locals_size = 0
+    ! spills_size = 0
+    ! saved_size = 0
+    ! params @ Y+4
+    push r28
+    push r29
+    in r28, 0x3d
+    in r29, 0x3e
+    in r0, 0x3f
+    cli
+    out 0x3e, r29
+    out 0x3f, r0
+    out 0x3d, r28
+    ldi r18, lo8(42)
+    ldi r19, hi8(42)
+    rjmp .main_I1
+    .main_I1:
+    mov r24, r18
+    mov r25, r19
+    ! setret.i: value already in r24:r25
+    rjmp .anon_bb_0
+    .anon_bb_0:
+    out 0x3d, r28
+    out 0x3e, r29
+    pop r29
+    pop r28
+    ret
+
+Two notes on the table language: `named("r18","r19")` works for an `int`
+register (the register data keeps a name per index, there is no check that the
+class is two words), and the fragments are `%in.0`/`%in.1`, not `%0H` (the
+digit-prefix spelling exists only for `hop_add_insel` in platform.c; the table
+scanner only accepts `%name` and `%name.N`).
+
+## 7. Oracle: GNU avr-as accepts the emitted code, avr8js executes it
+
+`mach/avr/tests/run.sh` does: `ack -mem22 -c` -> `mcg` -> syntax mapping
+(`.sect` -> `.section`, `!` -> `;`, `.global main`) -> `avr-gcc -mmcu=atmega328p
+-nostartfiles -nostdlib stub.s prog.gas.s` -> `avr-objcopy -O ihex` ->
+`node mach/avr/tests/avr-run.mjs`.
+
+    $ sh mach/avr/tests/run.sh
+    ACK mcg: instructions=25 exit=42
+    avr-gcc: instructions=8 exit=42
+    PASS: both images exit with 42
+
+`stub.s` stands in for a platform: `call main`, store r24:r25 at SRAM 0x0100,
+`rjmp .-2`. The avr-gcc control costs 8 instructions, ACK's output 25 (two
+`mov`s for the constant, two `rjmp`s between blocks, the full prologue).
+
+The USART0 write path was verified the same way (a hand-written probe that
+sets UBRR0/UCSR0C/UCSR0B and stores `A`, `B` to UDR0):
+
+    $ AVR8JS_DIR=$PWD/.obj/avrjs node mach/avr/tests/avr-run.mjs uart.hex
+    uart="AB"
+    instructions=14 exit=0
+
+simavr runs the same ELF but has no exit status in this build:
+
+    $ timeout 3 simavr -m atmega328p -f 16000000 ack.elf
+    Loaded 56 .text at address 0x0
+    Loaded 0 .data
+    signal caught, simavr terminating
+
+That is why the pass/fail gate is avr8js.
+
+## 8. Assemble/execute details that cost time
+
+* avr8js's `CPU` takes *16-bit words* (`cpu.progMem[pc]` is one instruction);
+  handing it the raw Intel HEX bytes executes 0x00 (NOP) at every address.
+  `cpu.pc` is a word address and the SP setter is `cpu.SP` (data-space 0x5D).
+* Its ESM build has extensionless imports, so `import 'avr8js'` fails under
+  node's ESM resolver; `createRequire(...)('avr8js')` loads the CJS build.
+* GNU as wants `main` declared global: the ACK assembler exports symbols by
+  default, GNU as does not, hence the `.global main` line in the mapping.
+* `stub.s` must link *first*: avr8js starts at program word 0 and GNU ld puts
+  the first input file at address 0.
+## 9. Encodings measured for the assembler plan (M3)
+
+Assembled by `avr-as -mmcu=atmega328p`, disassembled by `avr-objdump -d`
+(probe `enc.s`, 52 instructions):
+
+    ldi r24,0x2a    8a e2      ldd r24,Y+5     8d 81
+    ldi r16,0x10    00 e1      std Y+5,r24     8d 83
+    mov r24,r18     82 2f      ld  r24,Y       88 81
+    movw r24,r18    c9 01      st  Y,r24       88 83
+    add r24,r18     82 0f      lds r24,0x0100  80 91 00 01
+    adc r25,r19     93 1f      sts 0x0100,r24  80 93 00 01
+    sub r24,r18     82 1b      sbiw r28,8      28 97
+    sbc r25,r19     93 0b      adiw r28,8      28 96
+    and r24,r18     82 23      in  r24,0x3d    8d b7
+    or  r24,r18     82 2b      out 0x3d,r24    8d bf
+    eor r24,r18     82 27      push r24        8f 93
+    com r24         80 95      pop  r24        8f 91
+    neg r24         81 95      ret             08 95
+    inc r24         83 95      rjmp lbl        00 c0
+    dec r24         8a 95      rcall lbl       00 d0
+    cp  r24,r18     82 17      jmp lbl         0c 94 00 00
+    cpc r25,r19     93 07      call lbl        0e 94 00 00
+    cpi r24,42      8a 32      breq .+0        01 f0 (7-bit word offset)
+    subi r24,1      81 50      brne .+0        01 f4
+    sbci r25,0      90 40      brcs .+0        00 f0
+    andi r24,0xf0   80 7f      brcc .+0        00 f4
+    ori  r24,0x0f   8f 60      brlt .+0        04 f0
+    swap r24        82 95      brge .+0        04 f4
+    bst r24,3       83 fb      brpl .+0        02 f4
+    bld r24,3       83 f9      brmi .+0        02 f0
+    sbrc r24,3      83 fd      reti            18 95
+    sbrs r24,3      83 ff      nop             00 00
+
+Pseudos avr-as assembles to different instructions: `lsl r24` -> `add r24,r24`
+(88 0f), `rol r24` -> `adc r24,r24` (88 1f), `tst r24` -> `and r24,r24`,
+`clr r24` -> `eor r24,r24`, `ser r24` -> `ldi r24,0xff` (8f ef). LDI's
+immediate is split `1110 KKKK dddd KKKK` (high nibble in bits 11..8, low in
+3..0); SBIW/ADIW's 6-bit immediate is split `(K & 0x30) << 2 | (K & 0xf)`.
+
+## 10. Tooling gap found while preparing M3
+
+`asize`, `anm`, `ashow`, `aelflod` all refuse the EM22 `.out`/`.o` built by
+the `em22` platform ("bad format" / "this isn't an ack object file"): EM22 on
+that platform is big-endian (`BYTES_REVERSED`). This is why the AVR port must
+*not* set the byte/word reversal flags — AVR instruction halfwords and 16-bit
+data are both little-endian — and then the existing host tools will read its
+objects. Measured:
+
+    $ ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -mem22 hello.c -o hello.out
+    $ .obj/nat/staging/bin/asize hello.out
+    asize: hello.out-- bad format
+    $ .obj/nat/staging/bin/aelflod -m83 -l hello.out hello83.elf
+    aelflod: this isn't an ack object file.
+
+A related datum: the same `printf("hello %d\n", 42)` source runs on the em22
+target (`em_int hello.exe` prints `hello 42`), and its linked `.out` is
+11014 bytes including boot, libsys and debug info — a weak upper bound, not
+a flash estimate.
