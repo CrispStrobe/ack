@@ -128,3 +128,59 @@ The script also assembles the same program in 8080 syntax with
 .obj/nat/staging/lib/ack/z80bench/as (the current i80 assembler) and checks
 that the linked image is byte-identical.  It is, so z80 and i80 objects use
 the same out.h format and relocation conventions.
+
+## M3 - plat/z80native (done)
+
+Chosen option: a sibling platform, not an ARCH switch in plat/z80bench.  The
+bench runtime (boot.s, libsys) is written in 8080 mnemonics and mach/z80/as
+only accepts Z80 mnemonics, so either option needs translated sources; a
+sibling leaves the working i80 route intact for the M4 A/B comparison and
+keeps the memory map and port contract identical.
+
+    PLATS = em22 em44 cpm z80bench z80native
+
+Files: plat/z80native/{descr,boot.s,README,build.py,include/,libsys/}.  The
+C part of libsys is unchanged; the assembly files were translated one
+instruction at a time (lxi h -> ld hl, mov a,m -> ld a,(hl), sta -> ld (x),a,
+in 0 -> in a,0, out 0 -> out 0,a, hlt -> halt, ...).  boot.s runs in .text
+(ROM) and copies .data from endrom to RAM exactly like z80bench.
+
+descr changes from z80bench: ARCH=z80, PLATFORM=z80native, CPP_F
+-D__z80native, be runs cg instead of ncg, and there is no asopt step
+(mach/z80/top/table is an 8080 peephole table that rewrites ld pairs into
+`mov`, which the Z80 assembler would reject).
+
+Runtime fixes (old sources, minimal):
+* mach/z80/libend/em_end.s did not define `endrom` (the i80 one does); added
+  `.sect .rom / endrom:`.
+* mach/z80/libem/{trp,unim}.s read the global `ignmask` without the dot while
+  boot defined `.ignmask`; the platform boot now defines `ignmask` and
+  libsys/_trap.s uses it.
+
+Full build of the platform's libraries runs every C source through
+cg + as + aal:
+
+    TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=... gmake ... +compiler
+    [383/383] EXPORT plat/z80native/+all/.../include/ack/plat.h
+    no errors; libc.a, libpascal.a, libmodula2.a, libbasic.a, libfortran.a,
+    libem.a (from mach/z80/libem), libend.a, libsys.a, boot.o all built.
+
+First program:
+
+    ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -mz80native \
+        hello.c -o hello-z80.bin
+    .obj/z80venv/bin/python scripts/z80native-run.py hello-z80.bin
+    hello 42
+    cycles 200002
+
+(for `#include <stdio.h>; int main(void){printf("hello %d\n",42);}`)
+
+Execution: plat/z80bench/emu is an 8080 core and cannot run these images - it
+treats the 0xDD/0xED/0xFD prefixes (IX/IY/ED), DJNZ and JR as undefined
+no-ops, so hello-z80.bin loops there until the instruction budget
+(`emu: instruction budget of 100000000 exhausted`, exit 2).  scripts/
+z80native-run.py runs the image on the `z80` Python package's Z80Machine
+(the core scripts/z80bench-parity.py uses for its ack-z80 column) with the
+same memory map and port-0 contract, prints stdout bytes, and reports exact
+T-states on stderr.  The package lives in .obj/z80venv (pip install z80) and
+is only a test tool.
