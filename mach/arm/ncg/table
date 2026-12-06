@@ -836,11 +836,6 @@ pat lil	leaving lol $1 loi 4
 
 pat lof
 with GENREG			yields {regrel, %1, $1}
-/* A field of a local stays a local: "lol p; lof 8; loi 4" then needs
-   one load with a displacement instead of loading the base into a
-   register that has to survive the evaluation of the other operand
-   of the next instruction (see new_stackptr in libm2/confarray.c). */
-with exact lb_local			yields {lb_local, %1.ind+$1}
 with exact addr_local		yields {lb_local, %1.ind+$1}
 with exact addr_external	yields {absolute, %1.add+$1}
 with exact regconst		yields {regrel, %1.reg, $1+%1.ind}
