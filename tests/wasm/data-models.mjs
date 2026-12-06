@@ -11,6 +11,7 @@ import {compilerCapabilities, verifyDataModelFiles} from '../../wasm/runtime.mjs
 const root = new URL('../../', import.meta.url);
 const models = JSON.parse(execFileSync(process.env.PYTHON || 'python3',
   [fileURLToPath(new URL('scripts/generate-target-data-models.py', root)), '--json'], {encoding: 'utf8'})).targets;
+const catalog = JSON.parse(await readFile(new URL('wasm/targets.json', root), 'utf8'));
 const stage = '/ack/lib/ack/em_cemcom.ansi';
 function fixture(selected = Object.keys(models)) {
   const inventory = new Map();
@@ -45,7 +46,9 @@ function externalFixture(externalModels = {
 let controls = 0;
 function check(test) { test(); controls++; }
 check(() => {
-  assert.equal(Object.keys(models).length, 24);
+  assert.deepEqual(Object.keys(models).sort(), Object.keys(catalog.targets).sort());
+  assert.equal(models.linux68000.architecture, 'm68k4');
+  assert.equal(models.z80native.architecture, 'z80');
   const caps = compilerCapabilities(fixture());
   assert.equal(caps.dataModelSchemaVersion, 1);
   for (const [target, model] of Object.entries(models)) assert.deepEqual(caps.targetDetails[target].dataModel, model);
