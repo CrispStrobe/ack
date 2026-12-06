@@ -2,8 +2,10 @@
 
 Factual log: what was built, the exact commands, the real output, and the
 problems found. Branch `feat/target-qualification-kit` in
-`/Users/christianstrobele/code/local/ack-targetkit`, based on `origin/main`
-1c6334940. Nothing was pushed.
+`/Users/christianstrobele/code/local/ack-targetkit`. The branch was rebased onto
+`origin/main`, now `b774954b8` (merge of PR #190, "Accept common Turbo Pascal
+and ISO 10206 extensions in em_pc"); the first pass was built on 1c6334940.
+Nothing was pushed.
 
 ## Builds
 
@@ -16,7 +18,9 @@ macOS arm64, this worktree (background job, ~9 minutes wall, `ninja -j3`):
       NINJA='ninja -j3' AB_SANDBOX=no +compiler +em-interpreter
 
 Last lines: `[6561/6561] EXPORT util/int/+all/.obj/nat/staging/lib/ack/em_int`,
-`ninja: no work to do.`, `EXIT=0`.
+`ninja: no work to do.`, `EXIT=0`. After the rebase onto b774954b8 the same
+command rebuilt the changed front end, its libraries and everything downstream
+(`.obj/nat/build2.log`: `[4667/4667]`, `ninja: no work to do.`, `EXIT=0`).
 
 The two emulators are separate targets (a few seconds):
 
@@ -56,17 +60,26 @@ wrapper is what `--dosbox` points at (the runner records its SHA-256 and the
 
 ## Runs (real summary output)
 
-macOS, `.obj/nat/staging`:
+macOS, `.obj/nat/staging`, after the rebase onto b774954b8:
 
     python3 tests/targets/run.py --staging .obj/nat/staging \
-      --platform em22 --platform em44 --platform cpm --platform pc86
+      --platform em22 --platform em44 --platform cpm
     platform   status   passed failed skipped refused timeout
-    em22       passed       57      0       7       5       0
-    em44       passed       58      0       6       5       0
+    em22       passed       61      0       7       1       0
+    em44       passed       62      0       6       1       0
     cpm        passed       16      0      53       0       0
-    pc86       passed       10      0      59       0       0
 
-VPS, `.obj/lin/staging`:
+Before the rebase (base 1c6334940) the same three platforms gave
+em22 57/0/7/5, em44 58/0/6/5, cpm 16/0/53: the four Turbo/ISO 10206 probes
+32-35 now compile and pass, so `refused` drops from five to one. The pc86 run
+of the first pass was 10 passed / 0 failed and is unchanged by the rebase
+(no C route changed); it was not repeated here because the request covered
+em22, em44 and cpm.
+
+VPS, `.obj/lin/staging`, measured on the pre-rebase base (1c6334940); PR #190
+only changes the Pascal front end, so the only difference on that host today is
+em44's four extra Pascal passes (58 -> 62 passed, 5 -> 1 refused). linux386,
+cpm, pc86 and msdos86 build C/BASIC only and are unaffected:
 
     python3 tests/targets/run.py --staging .obj/lin/staging \
       --platform linux386 --platform em44 --platform cpm --platform pc86 \
@@ -78,8 +91,9 @@ VPS, `.obj/lin/staging`:
     pc86       passed       10      0      59       0       0
     msdos86    passed       16      0      53       0       0
 
-`refused` = the five Turbo Pascal probes (31–35), which ISO `em_pc` refuses by
-design. `skipped` = programs whose language this platform does not have (CP/M
+`refused` = `31_tp_string`, the only probe `em_pc` still refuses (the Turbo
+string type). Probes 32-35 (`Inc`/`Exit`, case-`else`, `$hex` constants, case
+ranges) pass since PR #190. `skipped` = programs whose language this platform does not have (CP/M
 and pc86 have no Pascal/Modula-2 route, BASIC is CP/M and DOS only) plus the
 listed restrictions below.
 
@@ -111,6 +125,13 @@ EM sizes come from the load-file header (`textBytes` = ROM, `dataBytes + bssByte
 
 ## Findings while writing the fixtures
 
+* **Turbo/ISO 10206 extensions are accepted by default since PR #190.** The four
+  probes `32_tp_inc_exit`, `33_tp_case_else`, `34_tp_hex_const` and
+  `35_tp_case_range` compile unchanged and print the expected output on em22
+  and em44; only the Turbo string type (`31_tp_string`) is still refused, and
+  `runners.json` now lists that one alone. Their expectations needed no edit:
+  probe 32/34 print integers without a width, which the probes' token
+  comparison already tolerates. Strict ISO is still available as `-s`.
 * **Pascal `mod` is a non-negative remainder.** `-7 div 3` is -2 but `-7 mod 3`
   is 2 on em_pc, so `i - (i div j) * j` does not hold for negative `i`;
   `lang/pc/comp/cstoper.c` cites `0 <= r < j` and `scripts/test-pascal-division.py`

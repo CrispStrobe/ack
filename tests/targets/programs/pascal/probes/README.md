@@ -11,6 +11,8 @@ harness compares them. The kit's own programs in `../` do specify widths and
 are compared byte exactly.
 
 Five probes use Turbo Pascal extensions that ISO 7185 does not have (string
-type, `Inc`/`Exit`, case-`else`, hex constants, case ranges). `em_pc` refuses
-them; `runners.json` lists them under `refusals` so the expected outcome is a
+type, `Inc`/`Exit`, case-`else`, hex constants, case ranges). Since PR #190
+`em_pc` accepts four of them (`32`–`35` pass on em22 and em44; strict ISO is
+`-s`); only the Turbo string type, `31_tp_string`, is still refused.
+`runners.json` lists that one under `refusals` so its expected outcome is a
 refusal, not a pass or a silent skip.

@@ -18,11 +18,7 @@
     }
   },
   "refusals": {
-    "pascal/probes/31_tp_string.pas": "Turbo Pascal string type is not ISO 7185; em_pc refuses it (the baseline records 30 of 35 probes passing)",
-    "pascal/probes/32_tp_inc_exit.pas": "Turbo Pascal Inc/Exit procedures are not ISO 7185; em_pc refuses them",
-    "pascal/probes/33_tp_case_else.pas": "Turbo Pascal case-else is not ISO 7185; em_pc refuses it",
-    "pascal/probes/34_tp_hex_const.pas": "Turbo Pascal hex constants are not ISO 7185; em_pc refuses them",
-    "pascal/probes/35_tp_case_range.pas": "Turbo Pascal case ranges are not ISO 7185; em_pc refuses them"
+    "pascal/probes/31_tp_string.pas": "the Turbo Pascal string type is not accepted by em_pc (only this probe stays refused); the other Turbo/ISO 10206 probes pass since PR #190, strict ISO is -s"
   },
   "platforms": {
     "em22": {
