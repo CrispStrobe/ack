@@ -129,7 +129,9 @@ void DoSRI(size l)
 	}
 	l = arg_wi(l);
 	value = spop(l);
-	npush(value >> sri_distance(count, l), l);
+	count = sri_distance(count, l);
+	/* -1 - value is nonnegative even for the most negative host long. */
+	npush(value < 0 ? -1 - ((-1 - value) >> count) : value >> count, l);
 }
 
 #define i_maxs(n) ((n == 2) ? I_MAXS2 : I_MAXS4)
