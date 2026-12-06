@@ -35,6 +35,8 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
+    - name: Test offline native package verification
+      run: python3 -B scripts/test-verify-native-package.py
     - name: Check reproducible MIPS assembler tables
       run: python3 scripts/test-mips-table-reproducibility.py
     - name: Preserve MIPS table reproducibility controls
@@ -459,6 +461,8 @@ jobs:
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
     - name: Package the Linux compiler
       run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+    - name: Verify the native Linux package identity offline
+      run: python3 scripts/verify-native-package.py --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json --revision ${{ github.sha }} --host linux-x86_64
     - name: Qualify the extracted Linux package
       run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json
     - name: Package and execute the relocated standalone Linux EM runner
@@ -613,6 +617,7 @@ jobs:
         python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack.exe --compiler-source "$(git rev-parse HEAD)" --output .obj/em-library-reproducibility/wide-constants
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 32 --output .obj/em-library-reproducibility/em64-parser
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
+        python3 scripts/verify-native-package.py --manifest ".obj/release/ack-$(git rev-parse HEAD)-windows-x86_64.manifest.json" --revision "$(git rev-parse HEAD)" --host windows-x86_64
     - name: Preserve optimizer binary-output regression
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

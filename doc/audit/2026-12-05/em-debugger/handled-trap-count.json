@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "source": "78dab2a99fc07b32ecb92bfbfd1e4ef98438acae",
+  "baseMain": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "node": "24.22.3",
+  "chromium": "151.0.7922.34",
+  "emscripten": "4.0.23",
+  "core": {
+    "nativeSha256": "6bb385d1a40e269b09664963aee3710c12e5498ff2d80977b31f45e57478aab3",
+    "wasmSha256": "16fcb893c17b3ab455052090b6d852f6982777a724fa010a63de328bb3ab3124"
+  },
+  "commands": [
+    "python3 scripts/test-em-int-lines.py --staging STAGING --output RESULTS/lines",
+    "python3 scripts/test-em-int-budget.py --staging STAGING --output RESULTS/budget"
+  ],
+  "fixture": "RESUME_TRAP in scripts/test-em-int-budget.py",
+  "imageSha256": "e537af020395fed625cf7aec794b57d0f7e0c238dbf35ad736aa2b54c81fa7f2",
+  "nativeBudgets": {
+    "passed": 30,
+    "total": 30,
+    "reportSha256": "b0b8f275cd60da4aba8d167b841f40fab26a9d6b104800e032fe25d0a7b8ed0e"
+  },
+  "nativeLineStops": {
+    "passed": 28,
+    "total": 28,
+    "reportSha256": "a3082116da8c932a588e833af0290f771968964428138678ea55c6e52496b130"
+  },
+  "browserControl": {
+    "withoutFixAt89e56cba": {
+      "plain": {
+        "events": 1,
+        "instructionsExecuted": 6,
+        "line": 37,
+        "file": "<unknown>",
+        "frame": 2147483608,
+        "nextPC": 12
+      },
+      "budget": {
+        "events": 1,
+        "instructionsExecuted": 7,
+        "line": 37,
+        "file": "<unknown>",
+        "frame": 2147483608,
+        "nextPC": 12
+      },
+      "miss": 7,
+      "exhaustion": {
+        "code": "INSTRUCTION_LIMIT",
+        "count": 6,
+        "nextPC": 10
+      }
+    },
+    "withFixAt78dab2a9": {
+      "plain": {
+        "events": 1,
+        "instructionsExecuted": 7,
+        "line": 37,
+        "file": "<unknown>",
+        "frame": 2147483608,
+        "nextPC": 12
+      },
+      "budget": {
+        "events": 1,
+        "instructionsExecuted": 7,
+        "line": 37,
+        "file": "<unknown>",
+        "frame": 2147483608,
+        "nextPC": 12
+      },
+      "miss": 7,
+      "exhaustion": {
+        "code": "INSTRUCTION_LIMIT",
+        "count": 6,
+        "nextPC": 10
+      }
+    }
+  },
+  "nativeCombined": {
+    "tree": "f744328383858374b24248e02ee5b323ab2146c6",
+    "partnerSource": "89e56cbab35ac82b8b935e62f3ff3946c52c65de",
+    "lineStops": {
+      "passed": 39,
+      "total": 39,
+      "reportSha256": "353829c04ba392bd9ff84515f86a654163056612185127c0878d1aa674853da4"
+    },
+    "budgets": {
+      "passed": 30,
+      "total": 30,
+      "reportSha256": "b08e5d928a4e8f0c7a9f4ef0e8fb4c4fd56593a26d88949d885cdc483266bd30"
+    }
+  }
+}

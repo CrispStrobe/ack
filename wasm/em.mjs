@@ -15,6 +15,7 @@ export const EM_LIMITS = Object.freeze({
   maximumTimeoutMs: 300000,
   maximumInstructions: 1e12,
   breakpoints: 64,
+  breakpointFileBytes: 240,
 });
 
 const STEP_MODES = Object.freeze({into: 'i', over: 'o', out: 'u'});
@@ -41,8 +42,26 @@ function integer(value, maximum, label) {
   return value;
 }
 
+function normalizeBreakpoint(point) {
+  if (typeof point === 'number') return integer(point, 0x7fffffff, 'breakpoint line');
+  if (!point || typeof point !== 'object' || Array.isArray(point) ||
+      !Object.hasOwn(point, 'line') || !Object.hasOwn(point, 'file') ||
+      Object.keys(point).some(key => key !== 'line' && key !== 'file')) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'A breakpoint must be a line number or a {file, line} pair');
+  }
+  const line = integer(point.line, 0x7fffffff, 'breakpoint line');
+  const file = point.file;
+  if (typeof file !== 'string' || !file.length || file.length > EM_LIMITS.breakpointFileBytes ||
+      /[^\x20-\x7e]/.test(file)) {
+    throw failure('TypeError', 'INVALID_REQUEST',
+      `breakpoint file must contain 1–${EM_LIMITS.breakpointFileBytes} printable ASCII characters`);
+  }
+  return {file, line};
+}
+
 /* {after, breakpoints, step, frame}: stop at the first line event (one
- * executed LIN or LNI) after `after` events that is a breakpoint line or
+ * executed LIN or LNI; an immediate repeat of the same line is not a new
+ * event) after `after` events that is a breakpoint line or
  * satisfies the step: into any frame, over the same or an outer frame, out of
  * it. `frame` is the Local Base a previous stop reported. */
 function lineStopOptions(value) {
@@ -60,9 +79,8 @@ function lineStopOptions(value) {
     throw failure('RangeError', 'INVALID_REQUEST', 'lineStop.after must be a non-negative integer');
   }
   const breakpoints = value.breakpoints ?? [];
-  if (!Array.isArray(breakpoints) || breakpoints.length > EM_LIMITS.breakpoints ||
-      breakpoints.some(line => !Number.isSafeInteger(line) || line < 1 || line > 0x7fffffff)) {
-    throw failure('RangeError', 'INVALID_REQUEST', `lineStop.breakpoints must be at most ${EM_LIMITS.breakpoints} line numbers`);
+  if (!Array.isArray(breakpoints) || breakpoints.length > EM_LIMITS.breakpoints) {
+    throw failure('RangeError', 'INVALID_REQUEST', `Supply at most ${EM_LIMITS.breakpoints} breakpoints`);
   }
   const step = value.step ?? null;
   if (step !== null && !Object.hasOwn(STEP_MODES, step)) {
@@ -76,14 +94,18 @@ function lineStopOptions(value) {
   if (!step && !breakpoints.length) {
     throw failure('TypeError', 'INVALID_REQUEST', 'lineStop needs breakpoints or a step');
   }
-  return {after, breakpoints: [...new Set(breakpoints)], step, frame};
+  const points = [];
+  for (let i = 0; i < breakpoints.length; i++) points.push(normalizeBreakpoint(breakpoints[i]));
+  return {after, breakpoints: points, step, frame};
 }
 
 /** em_int options for a normalized lineStop. */
 export function lineStopArguments(lineStop) {
   if (!lineStop) return [];
   const {after, breakpoints, step, frame} = lineStop;
-  return ['-E' + after, ...breakpoints.map(line => '-B' + line),
+  const points = breakpoints.map(point =>
+    typeof point === 'number' ? '-B' + point : `-B${point.line}:${point.file}`);
+  return ['-E' + after, ...new Set(points),
     ...(step ? ['-S' + STEP_MODES[step] + (frame ?? '')] : [])];
 }
 
