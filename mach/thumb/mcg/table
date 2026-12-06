@@ -513,17 +513,21 @@ PATTERNS
         emit "lsrs %out, %left, #$right"
         cost 4;
 
-/* Compare and branch.  A conditional branch reaches +/-256 bytes, so the
- * true target is reached through an unconditional b: b<cond> skips the
- * b $false, and both targets may then be anywhere within +/-2046 bytes. */
+/* Compare and branch.  A conditional branch reaches +/-256 bytes, so each
+ * target is reached through an unconditional jump: b<cond> skips the jump to
+ * $false, and both targets may then be anywhere in the function.  The jump is
+ * the 32-bit `bl` (+/-16 MB) rather than the 16-bit `b` (+/-2046 bytes): mcg
+ * lays blocks out in dominance order, so a big function's branches routinely
+ * exceed the 16-bit range, and `bl` is the only 32-bit branch ARMv6-M has.
+ * Clobbering lr is harmless, the prologue has saved it. */
 
 #define CJUMP2(name, cond) \
     name(left:(int)reg, PAIR(true:BLOCK.I, false:BLOCK.I)) \
         emit "cmp %left, #0" \
         emit "b" cond " 1f" \
-        emit "b $false" \
+        emit "bl $false" \
         emit "1:" \
-        emit "b $true" \
+        emit "bl $true" \
         emit ".ltorg" \
         cost 8;
 
@@ -534,27 +538,27 @@ PATTERNS
     CJUMPEQ(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "cmp %left, %right"
         emit "beq 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
     CJUMPLT(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "cmp %left, %right"
         emit "blt 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
     CJUMPLE(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
         emit "cmp %left, %right"
         emit "ble 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -562,9 +566,9 @@ PATTERNS
         when constant_within_inclusive_range(%value, 0, 255)
         emit "cmp %left, #$value"
         emit "beq 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -572,9 +576,9 @@ PATTERNS
         when constant_within_inclusive_range(%value, 0, 255)
         emit "cmp %left, #$value"
         emit "blt 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -582,9 +586,9 @@ PATTERNS
         when constant_within_inclusive_range(%value, 0, 255)
         emit "cmp %left, #$value"
         emit "ble 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -595,9 +599,9 @@ PATTERNS
         when specific_constant(%zero, 0)
         emit "cmp %left, %right"
         emit "beq 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -605,9 +609,9 @@ PATTERNS
         when specific_constant(%zero, 0)
         emit "cmp %left, %right"
         emit "blo 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
@@ -615,14 +619,14 @@ PATTERNS
         when specific_constant(%zero, 0)
         emit "cmp %left, %right"
         emit "bls 1f"
-        emit "b $false"
+        emit "bl $false"
         emit "1:"
-        emit "b $true"
+        emit "bl $true"
         emit ".ltorg"
         cost 10;
 
     JUMP(addr:BLOCK.I)
-        emit "b $addr"
+        emit "bl $addr"
         emit ".ltorg"
         cost 4;
 

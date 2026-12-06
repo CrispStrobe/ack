@@ -66,11 +66,19 @@ def main(argv):
         f.write("#ifndef _SYS_TYPES_H\n#define _SYS_TYPES_H\n"
                 "typedef int pid_t;\ntypedef int mode_t;\n"
                 "typedef long time_t;\ntypedef long suseconds_t;\n#endif\n")
+    # <unistd.h> declares sigaction() and sigprocmask(); the types have to
+    # exist or the declaration aborts the parse.  Same content as the
+    # platform's own include/ack/signal.h.
     with open(os.path.join(tmpdir, "inc/ack/signal.h"), "w") as f:
         f.write("#ifndef _ACK_SIGNAL_H\n#define _ACK_SIGNAL_H\n"
                 "typedef int sig_atomic_t;\n"
+                "typedef unsigned long sigset_t;\n"
+                "struct sigaction { void (*sa_handler)(int); sigset_t sa_mask;"
+                " int sa_flags; };\n"
+                "#define SA_NOCLDSTOP 1\n"
                 "#define SIGINT 2\n#define SIGILL 4\n#define SIGABRT 6\n"
                 "#define SIGFPE 8\n#define SIGSEGV 11\n#define SIGTERM 15\n"
+                "#define _NSIG 16\n"
                 "#define SIG_DFL ((void (*)(int))0)\n"
                 "#define SIG_IGN ((void (*)(int))1)\n#endif\n")
     with open(os.path.join(tmpdir, "inc/ack/fcntl.h"), "w") as f:
@@ -134,7 +142,7 @@ def main(argv):
             failures[key] += 1
             failed.append((rel, key))
             continue
-        r = run([tools["as"], "-o", o, s])
+        r = run([tools["as"], "-u", "-o", o, s])
         if r.returncode:
             why = r.stdout.decode(errors="replace").strip().splitlines()
             key = "as: " + (why[0] if why else "?")

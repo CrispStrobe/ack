@@ -40,7 +40,11 @@ name as
 	from .s.so
 	to .o
 	program {EM}/lib/ack/{PLATFORM}/as
-	args - -o > <
+	# -u: the code generator emits a reference to an external data symbol as a
+	# plain name (the C front end leaves `environ` and `__sys_errlist`
+	# undeclared), so `as` must treat an undefined symbol as external instead
+	# of refusing it; `led` resolves it against the library.
+	args -u - -o > <
 	prep cond
 end
 
