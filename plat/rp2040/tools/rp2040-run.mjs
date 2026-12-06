@@ -26,7 +26,7 @@
  * the two UART streams are byte-identical; 1 on a mismatch; 77 when an
  * engine is not installed.
  */
-import { readFileSync, mkdtempSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -130,27 +130,33 @@ async function runRp2040js(uf2, maxCycles) {
     if (a.core.waiting) break;
   }
   const status = a.rp2040.readUint32(EXIT_WORD) >>> 0;
-  return { name: 'rp2040js', uart, status, cycles, parked: a.core.PC };
+  const eot = uart.indexOf(EOT);
+  return {
+    name: 'rp2040js',
+    uart: eot >= 0 ? uart.slice(0, eot) : uart,
+    eot: eot >= 0,
+    status,
+    cycles,
+    parked: a.core.PC,
+  };
 }
 
 /** Run on labwired-core's rp2040 chip descriptor through its CLI. */
-function runLabwired(uf2, maxSteps) {
+async function runLabwired(uf2, maxSteps) {
   if (!existsSync(LABWIRED)) {
     return { name: 'labwired', skipped: `no labwired binary at ${LABWIRED}` };
   }
   const dir = mkdtempSync(join(tmpdir(), 'rp2040-labwired-'));
   const elfPath = join(dir, 'image.elf');
+  const chipPath = join(dir, 'rp2040.yaml');
   // bw-board's UF2 -> ELF: the blocks already say where every byte loads.
-  const conv = spawnSync(process.execPath, ['-e', `
-    import { uf2ToElf } from ${JSON.stringify(pathToFileURL(join(BW, 'src', 'uf2-to-elf.js')).href)};
-    import { readFileSync, writeFileSync } from 'node:fs';
-    const elf = uf2ToElf(readFileSync(process.argv[1]));
-    writeFileSync(process.argv[2], elf);
-  `, uf2Path, elfPath], { encoding: 'utf8' });
-  if (conv.status !== 0) {
-    return { name: 'labwired', skipped: 'UF2->ELF conversion failed: ' + (conv.stderr || '').trim() };
-  }
-  const run = spawnSync(LABWIRED, ['run', '--chip', 'rp2040', '--firmware', elfPath,
+  const { uf2ToElf } = await import(pathToFileURL(join(BW, 'src', 'uf2-to-elf.js')).href);
+  writeFileSync(elfPath, uf2ToElf(uf2).elf);
+  // The CLI's --chip takes a descriptor FILE; bw-board carries labwired's own
+  // rp2040 descriptor text, so the second path runs the same chip model.
+  const { LABWIRED_CATALOG } = await import(pathToFileURL(join(BW, 'src', 'labwired-catalog.js')).href);
+  writeFileSync(chipPath, LABWIRED_CATALOG.rp2040.chipYaml);
+  const run = spawnSync(LABWIRED, ['run', '--chip', chipPath, '--firmware', elfPath,
     '--max-steps', String(maxSteps)], { encoding: 'buffer', maxBuffer: 64 * 1024 * 1024 });
   const out = new Uint8Array(run.stdout || []);
   const eot = out.indexOf(EOT);
@@ -190,7 +196,7 @@ const results = [];
 const wantJs = engine === 'both' || engine === 'rp2040js';
 const wantLw = engine === 'both' || engine === 'labwired';
 if (wantJs) results.push(await runRp2040js(uf2, maxCycles));
-if (wantLw) results.push(runLabwired(uf2, maxCycles));
+if (wantLw) results.push(await runLabwired(uf2, maxCycles));
 
 let mismatch = false;
 for (const r of results) {
