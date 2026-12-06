@@ -24,6 +24,15 @@ documents and in `git log -- PLAN.md`.
   [#170](https://github.com/CrispStrobe/ack/pull/170) records the released
   EM44 evidence and the C89-provider handoff; the C89 provider itself remains
   open in PLAN.md.
+- **Signed eight-byte integer operations in full EM.** At `ec9616a`, native
+  EM22, EM24 and EM44 execute `ADI 8`, `SBI 8` and `NGI 8` with checked
+  overflow and masked wraparound. Each host ABI passed the 232-check signed
+  suite, including 27 refusals on the preceding interpreter. The optimized
+  output preserves the first guest trap in all 23 targeted programs. Node,
+  Chromium, Firefox and WebKit each executed 144 EM22/EM44 images and
+  refused all 60 EM24 inputs at the public API boundary.
+  [Qualification data](doc/audit/2026-12-05/em64-signed/qualification.json) and
+  [reproduction commands](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation).
 - **Consumer baseline.** Native ACK SDK `734ac299` compiled both Pascal
   providers for EM22, EM44, Linux i386, CP/M and DOS86 in CrispLib's
   [CRC-16 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/docs/ack-crc16.md).

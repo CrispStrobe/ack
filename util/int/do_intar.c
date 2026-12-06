@@ -19,12 +19,34 @@ static long adi(long, long, size), sbi(long, long, size), dvi(long, long, size);
 static long mli(long, long, size), rmi(long, long), ngi(long, size);
 static long sli(long, long, size), sri(long, long, size);
 
+#define SIGN_BIT64 (UINT64_C(1) << 63)
+
+/* Compute in unsigned bits so that masked overflow wraps on every host. */
+static void push_signed64(uint64_t result, int overflow)
+{
+	if (overflow && must_test && !(IgnMask & BIT(EIOVFL)))
+		trap(EIOVFL);
+	upush64(result);
+}
+
 /** ADI w: Addition (*) */
 void DoADI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoADI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t result = left + right;
+
+		spoilFRA();
+		/* Overflow if both operands have the opposite sign to the sum. */
+		push_signed64(result, (((left ^ result) & (right ^ result)) & SIGN_BIT64) != 0);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(adi(spop(l), t, l), l);
 }
@@ -32,9 +54,21 @@ void DoADI(size l)
 /** SBI w: Subtraction (*) */
 void DoSBI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoSBI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t result = left - right;
+
+		spoilFRA();
+		/* Overflow if the signs differ and the result changes the left sign. */
+		push_signed64(result, (((left ^ right) & (left ^ result)) & SIGN_BIT64) != 0);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(sbi(spop(l), t, l), l);
 }
@@ -74,6 +108,12 @@ void DoNGI(size l)
 {
 	LOG(("@I6 DoNGI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t value = upop64();
+		push_signed64(-value, value == SIGN_BIT64);
+		return;
+	}
 	l = arg_wi(l);
 	npush(ngi(spop(l), l), l);
 }
