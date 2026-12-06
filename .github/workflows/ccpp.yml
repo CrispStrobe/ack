@@ -48,6 +48,10 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check the wide-model specification and slice
+      run: |
+        python3 tests/wide-model/spec-check.py
+        python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging

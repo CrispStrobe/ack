@@ -237,3 +237,31 @@ change is additive and both C targets that use it were exercised above.
 
 Nothing was pushed. Three local commits: M1 (inventory), M2 (proposal),
 M3 (slice, spec, headers).
+
+## M4 — decision record
+
+`doc/WIDE-MODEL-DECISION.md`: recommendation (EM44W, `w=4`, `p=8`), the four
+options with costs, the sequencing, the four expensive places, what would
+have to be true to choose `w=8`, and an explicit "what this record does not
+claim" section. The per-stage numbers there are the ones from the M2
+proposal and stay labelled *(estimate)*; the only measured inputs are the
+LOC counts and the 81 `h/out.h` consumers recorded above.
+
+One cheap CI step was added to the Linux job after `make`
+(`.github/workflows/ccpp.yml`):
+
+```
+    - name: Check the wide-model specification and slice
+      run: |
+        python3 tests/wide-model/spec-check.py
+        python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
+```
+
+`run.py` exits 77 when the staged compiler is absent, so the step skips
+instead of failing on a tree without a build:
+
+```
+$ python3 tests/wide-model/run.py --staging /nonexistent --output /tmp/x.json ; echo $?
+SKIP: no staged ack/em_int at /nonexistent
+77
+```
