@@ -145,7 +145,9 @@ example. Expose only verified operations.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
-native64 output stay in W64-2/W64-3. See the
+native64 output stay in W64-2/W64-3. For signed shifts, extend the
+[rotate byte and optimizer checks](doc/audit/2026-12-05/em64-rotates/README.md)
+with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
 Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.

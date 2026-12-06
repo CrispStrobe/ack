@@ -24,6 +24,11 @@ documents and in `git log -- PLAN.md`.
   `14736`. The CRC provider adds 556 linked bytes over the signature-matched
   stub. Evidence: [receipt](doc/audit/2026-12-05/pascal-em44/released-standalone.md),
   [machine-readable data](doc/audit/2026-12-05/pascal-em44/released-standalone.json).
+- **Eight-byte rotates in full EM.** At `5be0d4c8`, `ROL 8` and `ROR 8`
+  passed on EM22, EM24 and EM44. Both optimizers preserve width traps and
+  the sign of a folded target word. The two native host builds produced 204
+  byte-identical images. Four public Wasm hosts replayed the EM22/44 images
+  and refused EM24. [Evidence and reproduction](doc/audit/2026-12-05/em64-rotates/README.md).
 - **SC06 source-line stops delivered.** `em_int` stops on LIN/FIL events for
   breakpoints and stepping; the Wasm compiler accepts `lineNumbers` and emits
   `ack -NL`. The external-EM fixture covers C source stops, code on every

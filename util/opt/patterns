@@ -340,10 +340,10 @@ loc and !defined($2):   and $1
 loc ior !defined($2):   ior $1
 loc xor !defined($2):   xor $1
 loc com !defined($2):   com $1
-loc rol !defined($2):   rol $1
-loc rol $1==0:
-loc ror !defined($2):   ror $1
-loc ror $1==0:
+loc rol !defined($2) && $1>0 && $1<=32767 && $1%w==0:   rol $1
+loc rol $1==0 && ($2==w || ($2==4 && w==2)):
+loc ror !defined($2) && $1>0 && $1<=32767 && $1%w==0:   ror $1
+loc ror $1==0 && ($2==w || ($2==4 && w==2)):
 loc inn !defined($2):   inn $1
 loc set !defined($2):   set $1
 loc cmi !defined($2):   cmi $1
@@ -573,8 +573,8 @@ loc loc ior $3==w :	loc $1|$2
 loc loc ior $1==0 && $2==0 && $3==2*w :	
 loc loc xor $3==w :	loc $1^$2
 loc loc xor $1==0 && $2==0 && $3==2*w :	
-loc loc rol $3==w :	loc rotate($1,$2)
-loc loc ror $3==w :	loc rotate($1,8*w-$2)
+loc loc rol $3==w && w<=4 && $2>0 && $2<8*w && sfit($1,8*w):	loc rotate($1,$2)
+loc loc ror $3==w && w<=4 && $2>0 && $2<8*w && sfit($1,8*w):	loc rotate($1,8*w-$2)
 loc ngi $2==w && sfit(-$1,8*w) : loc -$1
 loc com $2==w :	loc ~$1
 ldc ngi $2==2*w && $2!=8: ldc -$1

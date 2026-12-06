@@ -1,0 +1,87 @@
+{
+  "scope": "Stage-only public full EM interpreter build and replay. Uses the 47 interpreter object recipes and production Wasm stage link flags. Native report and stage source inventory match.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "5be0d4c82c01d00e4135784c535fe556ea96a72f",
+    "sourceFileCount": 9882,
+    "sourceTreeSha256": "a39f8d6c15e66ade4b559d6faf915b4a1276ca31ed17b7ffad3f041275a6f4d8"
+  },
+  "wasmToolchain": {
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23-git (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "releaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  },
+  "interpreter": {
+    "stage-em-int.wasm": "49b89d994bce1c74cb71892f70257fc7f5dffbe0be332dd39b95df456fbedfae",
+    "stage-em-int.mjs": "cd899081656c18d5a2b87a005ea045150b8011f706c2b2fe2374af500ccc4335",
+    "manifest.json": "0e4c613c7332beee1b04ba636d7ebb5257e10cb086cd73d586b73b7594df71eb"
+  },
+  "hosts": {
+    "node": {
+      "engine": {
+        "name": "node",
+        "version": "24.22.3"
+      },
+      "summary": {
+        "executedCases": 136,
+        "refusedEm24Cases": 68,
+        "controls": 4
+      },
+      "reportSha256": "827e205efd5910991cdb6e8c1b01341c86e269e2634fde74752a8eeb5a794c06"
+    },
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "summary": {
+        "executedCases": 136,
+        "refusedEm24Cases": 68,
+        "controls": 4
+      },
+      "reportSha256": "c45da29fd18cbf1210799acb275cd5440518fb369e4f8687bee03561f6e25339",
+      "workers": 140,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    "firefox": {
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "summary": {
+        "executedCases": 136,
+        "refusedEm24Cases": 68,
+        "controls": 4
+      },
+      "reportSha256": "3126323faec825db48cabe1228e2a0f424fed59abfee20a1d28488cb2296097e",
+      "workers": 140,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    "webkit": {
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "summary": {
+        "executedCases": 136,
+        "refusedEm24Cases": 68,
+        "controls": 4
+      },
+      "reportSha256": "f61c23e33636f536ece6c62150ee35f1c337e11c7cce31481ef70fe85839d492",
+      "workers": 140,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  },
+  "oversizeCountObserver": {
+    "host": "node",
+    "warning": 92,
+    "cases": 24
+  }
+}

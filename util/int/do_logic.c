@@ -95,14 +95,43 @@ void DoCOM(size l)
 	}
 }
 
+/* The count is one EM word. Only the rotated value is eight bytes. */
+static void rotate64(unsigned long count, int right)
+{
+	uint64_t value = upop64();
+
+	if (count >= 64)
+	{
+#ifdef LOGGING
+		if (must_test)
+			warning(WSHLARGE);
+#endif
+		count = 63;
+	}
+	if (count != 0)
+	{
+		if (right)
+			value = (value >> count) | (value << (64 - count));
+		else
+			value = (value << count) | (value >> (64 - count));
+	}
+	upush64(value);
+}
+
 /** ROL w: Rotate left a group of w bytes */
 void DoROL(size l)
 {
-	long s, t = uwpop();
+	long s, t;
 	long signbit;
 
 	LOG(("@X6 DoROL(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		rotate64(uwpop(), 0);
+		return;
+	}
+	t = uwpop();
 	signbit = (arg_wi(l) == 2) ? SIGNBIT2 : SIGNBIT4;
 	s = upop(l);
 
@@ -134,11 +163,17 @@ void DoROL(size l)
 /** ROR w: Rotate right a group of w bytes */
 void DoROR(size l)
 {
-	long s, t = uwpop();
+	long s, t;
 	long signbit;
 
 	LOG(("@X6 DoROR(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		rotate64(uwpop(), 1);
+		return;
+	}
+	t = uwpop();
 	signbit = (arg_wi(l) == 2) ? SIGNBIT2 : SIGNBIT4;
 	s = upop(l);
 
