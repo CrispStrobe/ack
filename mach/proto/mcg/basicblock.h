@@ -7,12 +7,24 @@ struct phi
     struct ir* ir;           /* IR of variable definition */
 };
 
+/* A block that was merged into another one by the trivial-block pass.  The
+ * name survives because data (a switch descriptor block) can still refer to
+ * it, so the emitter prints it as an extra label. */
+
+struct blockalias
+{
+    const char* name;
+    struct basicblock* block;
+};
+
 struct basicblock
 {
     const char* name;
     ARRAYOF(struct em) ems;
     ARRAYOF(struct ir) irs;
     ARRAYOF(struct hop) hops;
+
+    ARRAYOF(struct blockalias) aliases;
 
     ARRAYOF(struct basicblock) prevs;
     ARRAYOF(struct basicblock) nexts;
