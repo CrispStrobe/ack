@@ -1,0 +1,75 @@
+{
+  "revision": "9deb5e635e94fed04cc64309c1ee85fba2876cbe",
+  "sourceTreeSha256": "c2c8f69a13b7e166bf40bd52ade8183bd478163742ecd997ff2430361bb7e2f5",
+  "predecessor": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "native": {
+    "toolHostAbis": [
+      "Linux x86-64",
+      "Linux i386 under QEMU user mode 10.0.13"
+    ],
+    "perHostChecks": 146,
+    "byteIdenticalImages": 135,
+    "imagesPerModel": {
+      "em22": 48,
+      "em24": 45,
+      "em44": 42
+    },
+    "predecessorRefusals": 9,
+    "driverChecks": 90,
+    "predecessorOptimizerMismatches": 30,
+    "candidateOptimizerMismatches": 0,
+    "optimizerComparisons": 92,
+    "existingValueChecks": 52,
+    "existingUnsignedChecks": 190
+  },
+  "wasm": {
+    "profile": "external-em",
+    "emscriptenVersion": "4.0.23",
+    "packageBytes": 1414798,
+    "packageSha256": "6a658e7245adebc80242ea22bd8c49b82fd35d39219254854dd3489f60e68ca4",
+    "runnerSha256": "c220832bc5d4c90a77fcc669e3c46c9491adf312607deed34732de6e810acdee",
+    "hosts": {
+      "node": {
+        "name": "node",
+        "version": "24.22.3",
+        "executedCases": 90,
+        "refusedEm24Cases": 45,
+        "controls": 4,
+        "countDiagnosticsMatched": 45
+      },
+      "chromium": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0",
+        "executedCases": 90,
+        "refusedEm24Cases": 45,
+        "controls": 4,
+        "countDiagnosticsMatched": 45
+      },
+      "firefox": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0",
+        "executedCases": 90,
+        "refusedEm24Cases": 45,
+        "controls": 4,
+        "countDiagnosticsMatched": 45
+      },
+      "webkit": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0",
+        "executedCases": 90,
+        "refusedEm24Cases": 45,
+        "controls": 4,
+        "countDiagnosticsMatched": 45
+      }
+    },
+    "publicCompilerByteIdenticalRuns": 10
+  },
+  "reports": {
+    "file": "reports.tar.xz",
+    "sha256": "bf6e7b09095acf956543a5f8591cc84680166d20ed0eabc47c26ad4253d80f59",
+    "bytes": 139196
+  }
+}
