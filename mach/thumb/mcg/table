@@ -59,6 +59,9 @@ PATTERNS
 
     SETRET.I(value:CONST.I)
         emit "ldr r0, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
 /* Stack adjustment.  EM's `asp`. */
@@ -70,6 +73,9 @@ PATTERNS
 
     STACKADJUST.I(delta:CONST.I)
         emit "ldr r6, =$delta"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "add sp, sp, r6"
         cost 6;
 
@@ -92,8 +98,9 @@ PATTERNS
         cost 4;
 
     out:(int)reg = FPTOAB.I(GETFP.I)
-        emit "add %out, r7, #8"
-        cost 2;
+        emit "mov %out, r7"
+        emit "adds %out, #8"
+        cost 4;
 
     out:(int)reg = FPTOAB.I(in:(int)reg)
         emit "mov %out, %in"
@@ -139,6 +146,9 @@ PATTERNS
 
     out:(int)reg = LOAD.I(in:ADD.I(addr:(int)reg, off:CONST.I))
         emit "ldr r6, =$off"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, %addr, r6"
         emit "ldr %out, [r6]"
         cost 10;
@@ -146,12 +156,18 @@ PATTERNS
     out:(int)reg = LOAD.I(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldr %out, [r6]"
         cost 10;
 
     out:(int)reg = LOAD.I(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldr %out, [r6]"
         cost 8;
 
@@ -170,6 +186,9 @@ PATTERNS
 
     out:(int)reg = LOADB.I(in:ADD.I(addr:(int)reg, off:CONST.I))
         emit "ldr r6, =$off"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, %addr, r6"
         emit "ldrb %out, [r6]"
         cost 10;
@@ -177,12 +196,18 @@ PATTERNS
     out:(int)reg = LOADB.I(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldrb %out, [r6]"
         cost 10;
 
     out:(int)reg = LOADB.I(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldrb %out, [r6]"
         cost 8;
 
@@ -202,6 +227,9 @@ PATTERNS
     out:(int)reg = EXTENDB.I(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldrb %out, [r6]"
         emit "sxtb %out, %out"
@@ -222,6 +250,9 @@ PATTERNS
 
     out:(int)reg = LOADH.I(in:ADD.I(addr:(int)reg, off:CONST.I))
         emit "ldr r6, =$off"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, %addr, r6"
         emit "ldrh %out, [r6]"
         cost 10;
@@ -229,12 +260,18 @@ PATTERNS
     out:(int)reg = LOADH.I(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldrh %out, [r6]"
         cost 10;
 
     out:(int)reg = LOADH.I(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldrh %out, [r6]"
         cost 8;
 
@@ -254,6 +291,9 @@ PATTERNS
     out:(int)reg = EXTENDH.I(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldrh %out, [r6]"
         emit "sxth %out, %out"
@@ -274,6 +314,9 @@ PATTERNS
 
     STORE.I(in:ADD.I(addr:(int)reg, off:CONST.I), value:(int)reg)
         emit "ldr r6, =$off"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, %addr, r6"
         emit "str %value, [r6]"
         cost 10;
@@ -281,12 +324,18 @@ PATTERNS
     STORE.I(in:LOCAL.I, value:(int)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "str %value, [r6]"
         cost 10;
 
     STORE.I(label:LABEL.I, value:(int)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "str %value, [r6]"
         cost 8;
 
@@ -306,12 +355,18 @@ PATTERNS
     STOREB.I(in:LOCAL.I, value:(int)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "strb %value, [r6]"
         cost 10;
 
     STOREB.I(label:LABEL.I, value:(int)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "strb %value, [r6]"
         cost 8;
 
@@ -331,12 +386,18 @@ PATTERNS
     STOREH.I(in:LOCAL.I, value:(int)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "strh %value, [r6]"
         cost 10;
 
     STOREH.I(label:LABEL.I, value:(int)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "strh %value, [r6]"
         cost 8;
 
@@ -345,15 +406,24 @@ PATTERNS
     out:(int)reg = in:LOCAL.I
         emit "mov %out, r7"
         emit "ldr r6, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds %out, %out, r6"
         cost 8;
 
     out:(int)reg = value:LABEL.I
         emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
     out:(int)reg = value:BLOCK.I
         emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
     out:(int)reg = value:CONST.I
@@ -363,6 +433,9 @@ PATTERNS
 
     out:(int)reg = value:CONST.I
         emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
 /* Sub-word truncation intrinsics. */
@@ -410,11 +483,17 @@ PATTERNS
 
     out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
         emit "ldr r6, =$right"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds %out, %left, r6"
         cost 8;
 
     out:(int)reg = ADD.I(left:CONST.I, right:(int)reg)
         emit "ldr r6, =$left"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds %out, %right, r6"
         cost 8;
 
@@ -430,11 +509,17 @@ PATTERNS
 
     out:(int)reg = SUB.I(left:(int)reg, right:CONST.I)
         emit "ldr r6, =$right"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "subs %out, %left, r6"
         cost 8;
 
     out:(int)reg = SUB.I(left:CONST.I, right:(int)reg)
         emit "ldr r6, =$left"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "subs %out, r6, %right"
         cost 8;
 
@@ -457,6 +542,9 @@ PATTERNS
 
     out:(int)reg = AND.I(left:(int)reg, right:CONST.I)
         emit "ldr r6, =$right"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "movs %out, %left"
         emit "ands %out, r6"
         cost 10;
@@ -637,6 +725,9 @@ PATTERNS
     FARJUMP(addr:LABEL.I)
         with corrupted(volatile)
         emit "ldr r6, =$addr"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "bx r6"
         emit ".ltorg"
         cost 6;
@@ -757,6 +848,9 @@ PATTERNS
     out:(int)reg = LOAD.L(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldr %out, [r6]"
         cost 10;
@@ -770,6 +864,9 @@ PATTERNS
 
     out:(int)reg = LOAD.L(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldr %out, [r6]"
         cost 8;
 
@@ -780,12 +877,18 @@ PATTERNS
     STORE.L(in:LOCAL.I, value:(int)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "str %value, [r6]"
         cost 10;
 
     STORE.L(label:LABEL.I, value:(int)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "str %value, [r6]"
         cost 8;
 
@@ -796,6 +899,9 @@ PATTERNS
 
     out:(int)reg = value:CONST.L
         emit "ldr %out, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
     out:(int)reg = ANY.L
@@ -814,12 +920,18 @@ PATTERNS
     out:(int)reg = LOAD.F(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldr %out, [r6]"
         cost 10;
 
     out:(int)reg = LOAD.F(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldr %out, [r6]"
         cost 8;
 
@@ -830,12 +942,18 @@ PATTERNS
     STORE.F(in:LOCAL.I, value:(int)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "str %value, [r6]"
         cost 10;
 
     STORE.F(label:LABEL.I, value:(int)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "str %value, [r6]"
         cost 8;
 
@@ -896,6 +1014,9 @@ PATTERNS
 
     SETRET.L(value:CONST.L)
         emit "ldr r0, =$value"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         cost 4;
 
     out:(int)reg = FROMSL.I(in:(int)reg)
@@ -960,6 +1081,9 @@ PATTERNS
     out:(double)reg = LOAD.D(in:LOCAL.I)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "ldr %out.0, [r6]"
         emit "ldr %out.1, [r6, #4]"
@@ -967,6 +1091,9 @@ PATTERNS
 
     out:(double)reg = LOAD.D(label:LABEL.I)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldr %out.0, [r6]"
         emit "ldr %out.1, [r6, #4]"
         cost 12;
@@ -988,6 +1115,9 @@ PATTERNS
     STORE.D(in:LOCAL.I, value:(double)reg)
         emit "mov r6, r7"
         emit "ldr r5, =$in"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "adds r6, r6, r5"
         emit "str %value.0, [r6]"
         emit "str %value.1, [r6, #4]"
@@ -995,6 +1125,9 @@ PATTERNS
 
     STORE.D(label:LABEL.I, value:(double)reg)
         emit "ldr r6, =$label"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "str %value.0, [r6]"
         emit "str %value.1, [r6, #4]"
         cost 12;
@@ -1009,6 +1142,9 @@ PATTERNS
 
     out:(double)reg = value:CONST.D
         emit "ldr r6, =$value ! low word of a double constant"
+        emit "b 1f"
+        emit ".ltorg"
+        emit "1:"
         emit "ldr %out.0, [r6]"
         emit "ldr %out.1, [r6, #4]"
         cost 12;
@@ -1046,6 +1182,14 @@ PATTERNS
 
     out:(int)reg = FROMSD.F(in:(double)reg)
         with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+/* float -> double widening: real arithmetic, so it traps like the rest. */
+
+    out:(double)reg = FROMSF.D(in:(int)reg)
+        with corrupted(volatile)
+        emit "mov r0, %in"
         emit "bl .notimp"
         cost 30;
 
