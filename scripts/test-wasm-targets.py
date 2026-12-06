@@ -195,9 +195,12 @@ def runner_catalog(args, targets):
         machine = board / 'src/m6502-machine.js'
         require(machine.is_file(), 'requested Eater 65C02 board source missing')
         adapter = ROOT / 'plat/eater65c02/tools/run-rom.mjs'
+        node = shutil.which(args.node)
+        require(node is not None, 'requested Eater 65C02 runner needs Node')
         catalog['eater65c02'] = {'status': 'available', 'kind': 'eater65c02-via',
-            'command': [shutil.which(args.node) or args.node, str(adapter), '--bw-board', str(board), '--quiet'],
-            'sha256': sha256(adapter), 'boardMachineSha256': sha256(machine),
+            'command': [node, str(adapter), '--bw-board', str(board), '--quiet'],
+            'sha256': sha256(Path(node)), 'adapterSha256': sha256(adapter),
+            'boardSource': staged_inventory(board / 'src'),
             'normalizeCRLF': True, 'guestExitStatusUnavailable': True}
     if args.z80_emu and 'z80bench' in catalog:
         require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
@@ -612,6 +615,11 @@ def main():
         for runner in runners.values():
             if runner.get('kind') in ('dos86', 'dos386'):
                 verify_dos_runner(runner)
+            if runner.get('kind') == 'eater65c02-via':
+                require(sha256(Path(runner['command'][1])) == runner['adapterSha256'],
+                        'Eater 65C02 adapter changed during qualification')
+                require(staged_inventory(args.eater65c02_board.resolve() / 'src') == runner['boardSource'],
+                        'Eater 65C02 board source changed during qualification')
             if 'sha256' in runner:
                 require(sha256(Path(runner['command'][0])) == runner['sha256'], 'execution runner changed during qualification')
         retained = []
@@ -633,17 +641,18 @@ def main():
                 failures.append(name)
         for target, requested, field in (
                 ('msdos86', args.dosbox, 'requiredDos86Executions'),
-                ('msdos386', args.cwsdpmi, 'requiredDos386Executions')):
+                ('msdos386', args.cwsdpmi, 'requiredDos386Executions'),
+                ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions')):
             if not requested or target not in targets:
                 continue
-            required_dos = sum(cell['target'] == target for cell in cells)
+            required_executions = sum(cell['target'] == target for cell in cells)
             groups = {'native': report['nativeCells'],
                       **{name: engine['cells'] for name, engine in report['engines'].items()}}
-            report[field] = required_dos
+            report[field] = required_executions
             for name, group in groups.items():
-                executed_dos = [cell for cell in group if cell['target'] == target
+                executed = [cell for cell in group if cell['target'] == target
                                 and cell['execution']['status'] == 'passed']
-                require(len(executed_dos) == required_dos,
+                require(len(executed) == required_executions,
                         name + ': a required ' + target + ' execution failed or was omitted')
         require(not failures, 'failed compilation, byte comparison or execution cells: ' + ', '.join(failures))
         report['status'] = 'passed'
