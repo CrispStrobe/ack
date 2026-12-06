@@ -109,23 +109,22 @@ PLATFORMS = [
     {
         "name": "cpm",
         "targets": ["cpm"],
-        "requires": ["scripts/test-occam-cpm.py", "plat/cpm/emu/build.py"],
-        "cmd": ["sh", "-c",
-                "{make} plat/cpm/emu/+emu/emu && python3 scripts/test-occam-cpm.py "
-                "--staging {staging} --emulator {obj}/plat/cpm/emu/+emu/emu "
-                "--output {obj}/target-matrix/cpm-occam"],
+        "requires": ["scripts/test-occam-cpm.py", "plat/cpm/emu/build.py",
+                     "{obj}/plat/cpm/emu/+emu/emu"],
+        "cmd": ["python3", "scripts/test-occam-cpm.py", "--staging", "{staging}",
+                "--emulator", "{obj}/plat/cpm/emu/+emu/emu",
+                "--output", "{obj}/target-matrix/cpm-occam"],
         "note": "8080 CP/M programs executed by ACK's own CP/M emulator",
     },
     {
         "name": "pc86-z80bench",
         "targets": ["pc86", "z80bench"],
-        "requires": ["scripts/test-occam-bare-platforms.py"],
-        "cmd": ["sh", "-c",
-                "{make} plat/pc86/emu/+emu/emu plat/z80bench/emu/+emu/emu && "
-                "python3 scripts/test-occam-bare-platforms.py --staging {staging} "
-                "--pc86-emulator {obj}/plat/pc86/emu/+emu/emu "
-                "--z80bench-emulator {obj}/plat/z80bench/emu/+emu/emu "
-                "--output {obj}/target-matrix/bare-platforms"],
+        "requires": ["scripts/test-occam-bare-platforms.py",
+                     "{obj}/plat/pc86/emu/+emu/emu", "{obj}/plat/z80bench/emu/+emu/emu"],
+        "cmd": ["python3", "scripts/test-occam-bare-platforms.py", "--staging", "{staging}",
+                "--pc86-emulator", "{obj}/plat/pc86/emu/+emu/emu",
+                "--z80bench-emulator", "{obj}/plat/z80bench/emu/+emu/emu",
+                "--output", "{obj}/target-matrix/bare-platforms"],
         "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself",
     },
     {
@@ -269,7 +268,14 @@ def main():
     rows = []
     for entry in selected:
         mapping["env"]["ACKMATRIX_PLATFORM"] = entry["name"]
-        missing = [path for path in entry.get("requires", []) if not (ROOT / path).exists()]
+        missing = []
+        for path in entry.get("requires", []):
+            try:
+                path = path.format(**mapping)
+            except KeyError:
+                pass
+            if not Path(path if os.path.isabs(path) else ROOT / path).exists():
+                missing.append(path)
         absent = [tool for tool in entry.get("tools", []) if shutil.which(tool) is None]
         if missing or absent:
             reason = []
