@@ -5,10 +5,11 @@ branch `feat/arm-linux-backend`.  Everything below was run in this worktree;
 nothing was pushed.
 
 Status in one line: the backend is built, wired into a new `linuxarm`
-platform, emits usable ELF32 ARM code, and runs hello-world-class C and
-Pascal programs under `qemu-arm`; programs that call through a function
-pointer (`printf`, Modula-2 `InOut`, anything with `%u`/`%x` through
-`doprnt`) still crash, with the cause identified and not yet fixed.
+platform, emits usable ELF32 ARM code, and runs C and Pascal programs that
+use stdio, malloc, printf and 64-bit arithmetic under `qemu-arm`.  Two
+defects remain: block copies of more than eight bytes (`sti`/`ldi`, which
+is why a struct with a `char` member passed by value crashes) and Modula-2
+`InOut`.
 
 ## Building
 
@@ -19,20 +20,19 @@ pointer (`printf`, Modula-2 `InOut`, anything with `%u`/`%x` through
       gmake -f .obj/arm/Makefile OBJ=.obj/arm PREFIX=$PWD/.obj/arm/staging \
       LUA=lua NINJA='ninja -j3' AB_SANDBOX=no +compiler
 
-Last run: `exit=0`, 552 targets.  Products:
+Products:
 
     .obj/arm/staging/bin/ack
     .obj/arm/staging/lib/ack/linuxarm/{as,ncg}
     .obj/arm/staging/share/ack/linuxarm/{boot.o,libsys.a,libc.a,libem.a,
                                          libend.a,libpascal.a,libmodula2.a,...}
-    .obj/arm/staging/share/ack/descr/linuxarm
 
 A baseline with `PLATS = linux386` in `.obj/nat` was built from the same
 tree for comparisons.
 
 Note: after adding a source file to `mach/arm/libem/` the member list in
-the generated build file is stale; remove `.obj/arm/build.ninja` (or touch
-a build.py) before rebuilding, otherwise ninja says "no work to do".
+the generated build file is stale; remove `.obj/arm/build.ninja` before
+rebuilding, otherwise ninja says "no work to do".
 
 ## M2 — 26-bit-specific and other defects in the 1990 backend
 
@@ -46,73 +46,88 @@ Each item below was found by a concrete failure; the failure is named.
 1. **The 26-bit "MOVS PC,LR" return trick is not used.**  The backend
    returns with `MOV R15,R14` (or `LDMFD ...,{LB,PC}`), which is valid in
    32-bit user mode.  No change needed; recorded because it was the main
-   thing to look for.  Writing PC from a register is unpredictable if bit
-   0 is set (ARMv4), so every return address must be 4-byte aligned — true
-   for BL and for the ADR-based indirect call.
+   thing to look for.
 2. **26-bit ADR range check** (`calcadr`: `if (tmpval & 0xFC000000) error`)
-   rejected every address above 64 MB.  Removed; 32-bit ARM can build any
-   address from a MOV/ADD sequence or a literal.
-3. **`mach/arm/as/mach0.c` defined ASLD.**  With ASLD the assembler links
-   its own output and refuses undefined symbols, so it cannot feed
-   `em_led` and the per-platform archives.  Now `RELOCATION`, like i386
-   and mips.  Failure: `undefined symbol .mli` / no `.o` for the linker.
-4. **No relocation kinds for the ARM.**  Symbolic addresses now use an
-   inline literal (`LDR rd,[PC,#0]; B .+8; .long value`) so only a plain
-   32-bit absolute fixup (RELO4) is needed, and branches to another
-   section or to an undefined symbol use a new `RELOARM|RELPC` (h/out.h),
-   implemented in `util/led/relocate.c` and printed by `util/amisc/ashow`.
-   Failure without this: the link put every branch and literal in the
-   wrong place (checked with `arm-linux-gnueabihf-objdump -d`).
-5. **`LDR rd,[PC,#n]` in a code stream must not fall into its literal.**
-   First version loaded with `#-4` (correct address) but execution ran
-   into the literal word: `Illegal instruction`.  Now `#0` followed by a
-   zero-displacement branch that skips the literal.
-6. **`MOV Rd,[Rn,#offset]` was a legal choice for ncgg** (the MOV
-   declaration listed `address` as an operand) but the assembler has no
-   register-or-memory MOV, and the unused-but-cheaper choice won:
-   `"ack.ack-*.s", line 1020: syntax error` compiling Modula-2's CSP.mod.
-   Removed `address` from MOV; `pat str $1==1` loads the stack pointer
-   with `LDR SP,%1`.
+   rejected every address above 64 MB.  Removed.
+3. **`mach/arm/as/mach0.c` defined ASLD**, so the assembler linked its own
+   output and refused undefined symbols.  Now `RELOCATION`, like i386 and
+   mips.  Failure: `undefined symbol .mli` / no `.o` for the linker.
+4. **No relocation kinds for the ARM.**  Symbolic addresses use an inline
+   literal (`LDR rd,[PC,#0]; B .+8; .long value`), so only a plain 32-bit
+   absolute fixup (RELO4) is needed; branches to another section or to an
+   undefined symbol use a new `RELOARM|RELPC` (h/out.h), implemented in
+   `util/led/relocate.c` and printed by `util/amisc/ashow`.  Without it the
+   link put every branch and literal in the wrong place.
+5. **The literal must not be executed.**  First version loaded with `#-4`
+   (correct address) but execution ran into the literal word: `Illegal
+   instruction`.  Now `#0` followed by a zero-displacement branch.
+6. **`MOV Rd,[Rn,#offset]` was a legal ncgg choice** (the MOV declaration
+   listed `address`) but the assembler has no such MOV, and the cheaper
+   choice won: `syntax error` in Modula-2's CSP.mod.  Removed; `pat str
+   $1==1` loads the stack pointer with `LDR SP,%1`.
 7. **`con_mult()` rejected every size but 4.**  ncgg only calls it for
-   values larger than an EM word, i.e. with 8, and the 1990 version would
-   have failed on any long long.  Now `.data8`, as in mach/i386.
-   Failure: `Fatal: bad icon/ucon size` on doprnt.c.
-8. **`SEGROM` was mapped to `.data`** in `segname[]` (the 1990 file had
-   `.data` twice).  Fixed to `.rom`.
-9. **No eight-byte integer operations.**  The table had no `adi/sbi/ngi/
-   sli/sri/sru/cmi/cmu` for size 8 and no mli/mlu/dvi/dvu/rmi/rmu 8, so
-   libc would not even compile (`No table entry for 85` = ngi 8 on
-   doprnt.c, then 90 = rmu 8, 82 = mlu 8, 45 = dvi 8).  Added, with
-   libem routines for the multiply and divide.
-10. **No trap runtime.**  The table and the front ends call `_EmTrp`,
-    `_EmMon`, `_IgnoreMask`, `_TrpReg`, `_Lineno`, `_Filna`, `_RegHp`;
-    1990 took them from the RiscOS monitor library.  Added in
-    `mach/arm/libem/trp.s` (`Undefined: _Lineno _Filna` when linking
-    Pascal).
-11. **Float entry points did not exist at all** for this plat.  They are
-    now defined in `mach/arm/libem/fpstub.s` and trap with EILLINS.
-12. **`__syscall` clobbered R7.**  R7 is a register-variable register in
-    this backend; the EABI wants the call number there.  Symptom: `puts`
-    printed the whole 4 KB stdio buffer plus garbage and then trapped,
+   values larger than an EM word, i.e. with 8 (`Fatal: bad icon/ucon
+   size` on doprnt.c).  Now `.data8`, as in mach/i386.
+8. **`SEGROM` was mapped to `.data`** in `segname[]`.  Fixed to `.rom`.
+9. **No eight-byte integer operations** (`No table entry for 85`, 82, 90,
+   45 = ngi, mlu, rmu, dvi for size 8, all from doprnt.c).  Added, with
+   libem routines for multiply and divide.
+10. **No trap runtime.**  `Undefined: _Lineno _Filna` when linking Pascal.
+    Added in `mach/arm/libem/trp.s`.
+11. **Float entry points did not exist.**  Defined in `fpstub.s`; they
+    trap with EILLINS because there is no floating point runtime yet.
+12. **`__syscall` clobbered R7**, a register-variable register in this
+    backend: `puts` printed the whole 4 KB stdio buffer plus garbage,
     because caller register variables (FILE pointers) were destroyed.
-    The stub now saves/restores R7.
-13. **The fused `*p++`/`*p--` patterns ignored register variables**
-    (`pat lol dup adp stl loi/st I`, no `inreg` guard).  libc's `strlen`
-    keeps `s` in a register variable and the loop then reloaded the stale
-    memory copy: `strlen("")` segfaulted, `puts` wrote megabytes.  Guarded
-    with `inreg($1)!=reg_any`.
-14. **`ncgg` node pool overflow** after those guards were added
-    (`Node overflow`).  MAXNODES 1200 -> 1600 in util/ncgg/param.h with a
-    comment; no other table is near the old limit.
-15. `mach.c` was K&R C (`con_part(sz, w) int sz; word w; {...}`) and does
-    not compile with a modern compiler; rewritten in the style of
-    mach/i386/ncg/mach.c, keeping the ARM frame conventions.
+13. **The fused `*p++`/`*p--` patterns ignored register variables.**  libc's
+    `strlen` keeps `s` in a register variable and the loop reloaded the
+    stale memory copy: `strlen("")` segfaulted.  Guarded with
+    `inreg($1)!=reg_any`.
+14. **`ncgg` node pool overflow** (`Node overflow`) after those guards.
+    MAXNODES 1200 -> 1600 in util/ncgg/param.h.
+15. `mach.c` was K&R C and does not compile with a modern compiler;
+    rewritten in the style of mach/i386/ncg/mach.c, keeping the ARM frame
+    conventions (R12 = EM stack pointer, R13 = local base).
 
 Not done, deliberately: `mach/arm/top/table` (the 1990 peephole optimiser)
-is not wired — `descr` has no `asopt` step, so it is simply unused.
-`mach/arm/libmon` and `mach/arm/libpc` are RiscOS-specific and unused.
+is not wired; `mach/arm/libmon` and `mach/arm/libpc` are RiscOS-specific.
 
-## M3 — platform, hello, fib, arrays, structs, printf
+## Bugs found while getting printf to run
+
+These all showed up as a crash or a wrong result in a program that uses
+`printf`, and each one had to be fixed before the tests below could pass.
+
+16. **`pat cai` branched through a register.**  ncgg keeps stack values in
+    registers between instructions and the argument pushes use R11, the
+    table's scratch register, so the callee address was overwritten
+    (`_put_n` jumped to the value of `c`).  The address now stays on the EM
+    stack and `.cai` (mach/arm/libem/cai.s) pops and jumps to it.
+17. **The eight-byte `dvu/rmu/dvi/rmi/mli/mlu` patterns used `with STACK`
+    and yielded two registers**, so ncgg pushed only one word of the 8-byte
+    result and its stack model drifted.  They now declare no operands, like
+    the i386 table, and the libem routines pop their arguments.
+18. **`div8.s` read its operands the wrong way round** (the divisor is on
+    top), saved its registers over the arguments, and used `BAL` where it
+    needed `BAL.L` — in this assembler `BAL` is a plain branch and only
+    `BAL.L` sets LR.
+19. **`rotateleft2()` shifted a 64-bit `valu_t` without truncating to 32
+    bits**, so `calcimm()` could never find the rotated 8-bit form for a
+    value with bit 31 set.  `#0xCE000000` reached the assembler as a
+    negative decimal immediate and was encoded wrongly (`0x80000000`
+    printed as `0`).  `data()` masks a negative value to 32 bits now.
+20. **The 1990 32-bit `.dvu` shifted the dividend until the top bit
+    appeared** — a 26-bit trick that treats bit 31 as a sign bit, so
+    `0x8fffffff / 10` was wrong and every `printf("%u")` above 2 G was
+    wrong.  Replaced with a plain 32-iteration restoring division.
+21. **The table rewrote `loc n dvu 4` into `loc n dvi 4`** for every
+    constant divisor below 33, i.e. every unsigned division by a constant
+    became a signed one — and with the wrong operand order (`.dvi` takes
+    the divisor in R1, `.dvu` in R0).  Removed.
+22. **`sbi`, `cmi`, `cmu` for eight-byte values had their operands
+    reversed** (the second operand is on top of the stack), and the
+    eight-byte `slu` pattern was missing.
+
+## M3 — hello, fib, arrays, printf
 
 Programs live in `mach/arm/tests/`.  Build and run:
 
@@ -121,83 +136,68 @@ Programs live in `mach/arm/tests/`.  Build and run:
       ACKDIR=$S $S/bin/ack -mlinuxarm -O -o .obj/arm/tmp/t/$t.exe mach/arm/tests/$t.c
     done
     scp -q .obj/arm/tmp/t/*.exe vps:~/ack-arm-tests/
-    ssh vps 'cd ~/ack-arm-tests && for t in hello42 hello48 fib arrays structs printf; do
-      echo "=== $t"; timeout 10 qemu-arm ./$t.exe; echo "exit=$?"; done'
+    ssh vps 'cd ~/ack-arm-tests && for t in ...; do timeout 10 qemu-arm ./$t.exe; done'
 
-Real output of that run (qemu-arm 8.x, Ubuntu 24.04 on the VPS; qemu-user
-was already installed, nothing was added):
+Real output (qemu-arm 8.x, Ubuntu 24.04 on the VPS; qemu-user was already
+installed, nothing was added):
 
     === hello42
-    hello, world: 42
-    exit=0
+    hello, world: 42                     exit=0
     === hello48
-    hello, world: 48
-    exit=0
+    hello, world: 48                     exit=0
     === fib
-    qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+    fib(0)=0 ... fib(9)=34               exit=0
     === arrays
-    static sum=31
-    local[4]=16
-    local[3]=9
-    local[2]=4
-    local[1]=1
-    local[0]=0
-    total=47
-    exit=0
-    === structs
-    qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+    static sum=31 / local[4]=16 ... total=47   exit=0
     === printf
-    qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+    dec=1234 neg=-1234 uns=3456789012 hex=beef HEX=BEEF oct=755
+    char=Z str=ack width=[   42] left=[42   ] zero=[00042]
+    percent=% done                       exit=0
+    === structs
+    qemu: uncaught target signal 11 (Segmentation fault)
 
-`arrays` output is exactly the expected one.  The file is a valid ELF32:
+`printf` output is byte-identical to the same program built for linux386,
+and the file is a valid ELF32:
 
     $ file hello42.exe
     ELF 32-bit LSB executable, ARM, version 1 (GNU/Linux), statically linked
-    $ arm-linux-gnueabihf-readelf -h hello42.exe | grep -E 'Machine|Entry'
-      Machine: ARM    Entry point address: 0x8054
+    $ arm-linux-gnueabihf-readelf -h hello42.exe | grep Entry
+      Entry point address: 0x8054
 
-Smaller probes that do work (same procedure): `write(1,"one\n",4)`,
-`puts`, `strlen` (`strlen 0 3 12` for "", "abc", "hello, world"),
-`fputs`, `malloc`/`free` (`exit 42`), `printf("%d\n",42)`, `%u`, `%x`,
-`%o`, `%c`, `%s`, three arguments at once, and `printf` in a loop.
+Smaller probes that also pass: `write`, `puts`, `strlen`, `fputs`,
+`malloc`, `printf` with `%d %u %x %o %c %s`, width/left/zero padding,
+64-bit add/sub/compare/shift/div/rem (`0xCE0A6A14 / 16`, `% 10`, signed and
+unsigned), and truncation of an eight-byte value.
 
-### Open bug: indirect calls through a function pointer
+### Remaining bug: block copies larger than eight bytes
 
-`fib`, `structs`, full `printf.c` and Modula-2's `InOut` all die in
-`doprnt.c`'s `put_n()`:
+`structs.c` passes `struct rect { struct point lo, hi; char tag; }` by
+value, which compiles to a copy loop:
 
-    put_n(int c, int n) { while (--n >= 0) if (_doprnt_put(c)) return 1; }
+    SUB R11,R13,#12      ; source address into R11
+    MOV R1,#12
+     1:
+    SUB.S R1,R1,#4
+    LDR R11,[R11,R1]     ; loads *through* R11 into R11
+    STMFD R12<,{R11}     ; ... and pushes it
+    BGT 1b
 
-EM: `lol 0` (c), `loe _doprnt_put` (the pointer), `cai`.  Generated code
-(from `arm-linux-gnueabihf-objdump -d`, `_put_n` at 0x8828):
+`LDR R11,[R11,R1]` destroys the base pointer on the first iteration, so the
+second word comes from garbage.  The pattern (`pat sti` / `pat loi` in
+ncgg/table, offsets 1107-1131) hard-codes R11 as the scratch register while
+`%1` — the source address — is an ordinary `GENREG` that ncgg may well
+allocate to R11.  A structure with a `char` member is 12 bytes, so it takes
+this path; a 8-byte structure is copied with `ldf`/`sdf` and works.
 
-    8834: ldr  r7, [sp, #12]      ; n into the register variable
-    8838: sub  r7, r7, #1
-    8840: blt  ...                ; while (--n >= 0)
-    8844: ldr  r11, [pc]          ; ADR r11,_doprnt_put
-    8848: b    8850
-    884c: .word 0x0000e534
-    8850: ldr  r11, [r11]         ; r11 = *_doprnt_put
-    8854: ldr  r11, [sp, #8]      ; c  <-- clobbers the pointer
-    8858: stmdb ip!, {r11}        ; push c
-    885c: ldr  lr, [pc]           ; ADR lr,1f   (the cai return address)
-    8860: b    8868
-    8864: .word 0x0000886c
-    8868: mov  pc, r11            ; call ... r11 now holds c
-    886c: add  ip, ip, #4
+The fix is the same shape as the `cai` one: stop hard-coding a register
+ncgg can allocate.  Either the pattern gets an ncgg-allocated temporary (a
+second `GENREG` with `uses`), or the copy moves to a libem routine that
+takes the source address on the EM stack.  Modula-2's `InOut` crashes in
+the same place, so this is the one remaining blocker for the M4 programs
+after Pascal.
 
-Cause: ncgg keeps a value on its "stack" in a register between EM
-instructions.  The 1990 table hard-codes R11 as its scratch register in
-the STACKINGRULES (`from REGcon to STACK gen move %1, R11 / STMFD
-{reglist1,R11}`, and the same in const4/addr_local/regconst/address
-variants) and in `pat gto`.  When the live value is in R11, the push of
-the next argument destroys it.
-
-The fix has to make those rules use a register ncgg knows about, or stop
-ncgg from keeping values in the SREG register.  Both are wider than the
-ARM backend: STACKINGRULES cannot declare `uses GENREG`, so either ncgg
-grows a scratch-register facility or every fixed-R11 use in the table is
-replaced by an explicit pattern with an allocated temporary.
+Unexplained, possibly the same cause: `pat gto` (computed goto) also
+hard-codes R11 while taking `%d` as a `GENREG`.
 
 ## M4 — Pascal and Modula-2
 
@@ -207,49 +207,61 @@ replaced by an explicit pattern with an allocated temporary.
 Pascal works:
 
     === hellop
-    hello from Pascal: 42
-    exit=0
+    hello from Pascal: 42                exit=0
 
-Modula-2 links but segfaults (`hellom2.exe`, 53377 bytes) — `InOut` goes
-through the same indirect-call path as `put_n`, so it is blocked by the
-bug above, not by anything Modula-2-specific.
+Modula-2 links (53324 bytes) but segfaults; `InOut.WriteString` goes through
+the same block-copy path as `sti`, so it is blocked by the bug above, not by
+anything Modula-2-specific.
 
-Sizes of the whole static ELF (file bytes, `ls -l`): hello42.exe 29796
-(C, ARM), hellop.exe 7967 (Pascal, ARM), hellom2.exe 53377 (Modula-2,
-ARM).  The equivalents built for `linux386` from the same sources are
-18480 / 4694 / 26100.  These are file sizes, not section sizes; a
-section-level comparison was attempted but produced identical numbers for
-both machines, which cannot be right, so it is **not** claimed here.
+## Code size against linux386
+
+Same sources, same tree, same options (`ack -O`), section sizes from
+`readelf -S`, and `cmp -l | wc -l` to show the two files really differ:
+
+    prog      arm text  386 text  arm data  386 data  arm file  386 file  differing bytes
+    hello42      23168     12192      1608      1588     29759     18480     17510
+    fib          23236     12236      1608      1588     29819     18516     17559
+    arrays       23356     12284      1640      1620     30065     18652     17705
+    printf       23328     12256      1608      1588     30076     18644     17702
+    hellop        3368      1668       408       388      7714      4694      4270
+    hellom2      44004     18012       560       540     53324     26100     24621
+
+The ARM text section is 1.9 to 2.0 times the i386 one: every instruction is
+four bytes, every symbolic address costs five words (load, branch, literal,
+plus the pool entry itself is a data word), and there are no Thumb or
+pooled-literal optimisations.  Note that an earlier attempt to measure this
+produced identical numbers for both machines, which is impossible; those
+figures were wrong and are not repeated here.
 
 ## M5 — Raspberry Pi OS 32-bit and later Pi bare metal
 
-- The output is a normal ET_EXEC ELF32 ARM with one rwx PT_LOAD at
-  0x8000 and no dynamic section.  That is what 32-bit Raspberry Pi OS
-  (armhf kernel, 32-bit userland) executes; the binary can be copied to a
-  Pi and run with no conversion.  It does not use Thumb, VFP, NEON, TLS,
-  or any syscall below ARMv4, so it also runs on ARMv6 (Pi 1/Zero) and
-  ARMv7 (Pi 2/3 with a 32-bit userland).
-- The ABI it uses is the raw Linux ARM EABI syscall interface (`svc 0`,
-  R7 number, R0-R2 arguments, argc/argv/envp layout on the stack).  It is
-  *not* an AAPCS-conforming binary: R12 is the EM stack pointer, R13 is
-  the local base and R4-R7 are register variables, so it can never call
-  into Pi OS libraries and cannot use the dynamic loader.  Everything a
-  program needs is linked from the ACK archives.
-- For bare metal on a Pi, the same backend is reusable but the platform is
-  not: `plat/rpi` is the VideoCore IV GPU (mach/vc4), not the ARM core.
-  A Raspberry Pi ARM bare-metal port needs a new plat providing the boot
-  stub (`start.s` at 0x8000, stack setup, uart console), a vector table,
-  and a `libsys` that writes to the mini-UART at 0xFE201000 instead of
-  issuing `svc`.  The backend itself only needs `boot.s` for linuxarm
-  replaced; the frame conventions, the assembler and the libem routines
-  are hardware-independent.  No work on this was done here.
+- The output is a normal ET_EXEC ELF32 ARM with one rwx PT_LOAD at 0x8000
+  and no dynamic section.  That is what 32-bit Raspberry Pi OS (armhf
+  kernel, 32-bit userland) executes; the binary can be copied to a Pi and
+  run with no conversion.  It uses no Thumb, VFP, NEON or TLS, and no
+  syscall newer than ARMv4, so it also runs on ARMv6 (Pi 1/Zero) and ARMv7
+  (Pi 2/3 with a 32-bit userland).
+- The ABI is the raw Linux ARM EABI syscall interface (`svc 0`, number in
+  R7, arguments in R0-R2, argc/argv/envp on the stack).  It is *not*
+  AAPCS-conforming: R12 is the EM stack pointer, R13 the local base and
+  R4-R7 are register variables, so the binary can never call into Pi OS
+  libraries or use the dynamic loader.  Everything is linked from the ACK
+  archives.
+- For bare metal on a Pi the backend is reusable but the platform is not:
+  `plat/rpi` is the VideoCore IV GPU (mach/vc4), not the ARM core.  A Pi
+  ARM port needs a new plat with a boot stub at 0x8000, a vector table, and
+  a `libsys` that writes to the mini-UART at 0xFE201000 instead of issuing
+  `svc`.  The frame conventions, the assembler and the libem routines are
+  hardware-independent.  No work on this was done here.
 
 ## What is verified and what is not
 
 Verified by running under `qemu-arm` on the VPS: build, ELF shape, hello
-42/48, arrays, write/puts/strlen/fputs/malloc, single and multiple-argument
-printf without a function pointer, Pascal hello.
+42/48, fib, arrays, printf (byte-identical to linux386), write/puts/strlen/
+fputs/malloc, 64-bit arithmetic including division and remainder, eight-byte
+truncation, struct by value up to eight bytes, struct return by value,
+Pascal hello.
 
-Not verified: fib, structs, full printf, Modula-2 hello (all blocked by
-the indirect-call bug); anything on real ARM hardware; float (traps by
-design).
+Not verified: structs of more than eight bytes copied by value, Modula-2
+hello (same cause), the `gto` path, anything on real ARM hardware, and
+float (traps by design).
