@@ -527,3 +527,38 @@ still emits `.dvi4`/`.dvu4`/`.rmi4`/`.rmu4`, so a program that divides a
     $ .obj/nat/mach/avr/+as/as -o /tmp/libem.o mach/avr/libem/libem.s
     $ .obj/nat/staging/bin/asize /tmp/libem.o
     458+0+0+0 = 458 = 0x1ca
+
+## 14. M4 (in progress): the Intel HEX writer
+
+`util/amisc/aihexlod` converts an absolute ack.out into Intel HEX: 16-byte
+type-00 records, the two's-complement checksum and the `:00000001FF` end
+record, refusing anything that would leave the 32 KiB flash window.
+
+    $ .obj/nat/mach/avr/+as/as -o /tmp/d.o tests/mach-avr/data.s
+    $ .obj/nat/util/led/+led/led -b0:0x0 -b1:0x100 -o /tmp/d.out /tmp/d.o
+    $ .obj/nat/staging/bin/aihexlod -o /tmp/a.hex /tmp/d.out
+    aihexlod: warning: section not flash at 0x100 is not flash; left out of the HEX file
+    $ tr -d '\r' < /tmp/g.hex | diff - /tmp/a.hex   # /tmp/g.hex: avr-objcopy -O ihex
+    (identical)
+
+Three facts cost time here:
+
+* **`struct outname` is wider than its on-disk form.**  Its union holds a
+  `char*`, so on a 64-bit host `sizeof(struct outname)` > `SZ_NAME` (12) and
+  reading the name table straight into it reads garbage.  aihexlod uses its
+  own 12-byte `struct diskname` (offset/type/desc/value).
+* **`on_foff` is a file offset, not an index into the string area** (ashow
+  subtracts `OFF_CHAR` before using it).
+* **A linked ack.out has no section *names*.**  led's
+  `generate_section_names()` writes them with a zero name offset, so the HEX
+  writer cannot tell `.text` from `.data` by name; it uses the section base
+  instead (code at 0 is flash, `.data`/`.bss` at 0x100 is SRAM).
+* avr-objcopy writes CRLF line endings; the comparison strips `\r`.
+
+Still missing for M4 as specified: `plat/atmega328p` (vectors at 0, startup
+that sets SP to RAMEND, copies initialised `.data` out of flash and clears
+`.bss`; libsys console on USART0 and `exit`), the avr8js runner for the
+platform image, and the C program set (42, 48, fib, arrays, structs, switch,
+printf).  The C route needs libc built for the platform, which is blocked by
+the four allocator-limited libc objects listed in section 13 (`doprnt`,
+`termcap`, `fwrite`, `setjmp`) - printf needs `doprnt`.
