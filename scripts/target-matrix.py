@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import shlex
 import shutil
 import subprocess
@@ -28,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Each entry: name, targets (the -m values it covers), requires (repo paths),
 # tools (programs on PATH), cmd (what to run), note.
+HOST = {"Linux": "linux", "Darwin": "darwin", "Windows": "windows"}.get(platform.system(), "other")
+
 PLATFORMS = [
     {
         "name": "em22",
@@ -109,6 +112,10 @@ PLATFORMS = [
     {
         "name": "cpm",
         "targets": ["cpm"],
+        # The CP/M emulator's BDOS console-status path answers differently on
+        # macOS (bdos-input prints "BDOS readiness mismatch" with piped stdin),
+        # so this suite is qualified on the Linux host, where CI runs it.
+        "hosts": ["linux"],
         "requires": ["scripts/test-occam-cpm.py", "plat/cpm/emu/build.py",
                      "{obj}/plat/cpm/emu/+emu/emu"],
         "cmd": ["python3", "scripts/test-occam-cpm.py", "--staging", "{staging}",
@@ -259,6 +266,9 @@ def main():
         "env": {"ACKMATRIX_STAGING": staging, "ACKMATRIX_OBJ": obj},
     }
 
+    # Each suite refuses a stale output directory, so start from a clean one.
+    shutil.rmtree(Path(obj) / "target-matrix", ignore_errors=True)
+
     selected = [entry for entry in PLATFORMS
                 if not args.platform or entry["name"] in args.platform]
     unknown = set(args.platform) - {entry["name"] for entry in PLATFORMS}
@@ -268,6 +278,12 @@ def main():
     rows = []
     for entry in selected:
         mapping["env"]["ACKMATRIX_PLATFORM"] = entry["name"]
+        hosts = entry.get("hosts")
+        if hosts and HOST not in hosts:
+            rows.append({"name": entry["name"], "targets": entry["targets"], "note": entry["note"],
+                         "status": "SKIP", "seconds": 0.0,
+                         "detail": "qualified on " + ", ".join(hosts) + " only (this host is " + HOST + ")"})
+            continue
         missing = []
         for path in entry.get("requires", []):
             try:
