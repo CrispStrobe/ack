@@ -217,6 +217,9 @@ static uint32_t getvalu(char* addr, uint16_t type)
 	{
 		case RELO1:
 			return UBYTE(addr[0]);
+		case RELO1HI:
+			/* The byte holds bits 15..8 of the addend. */
+			return UBYTE(addr[0]) << 8;
 		case RELO2:
 		case RELO2HI:
 		case RELO2HISAD:
@@ -455,6 +458,9 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 		case RELO1:
 			addr[0] = valu;
 			break;
+		case RELO1HI:
+			addr[0] = valu >> 8;
+			break;
 		case RELO2:
 			write2(valu, addr, type);
 			break;
@@ -492,6 +498,23 @@ extern struct outsect outsect[];
 extern struct orig relorig[];
 
 /*
+ * RELO1HI stores only the high half of the addend in the byte, so the
+ * target section has to start on a 256-byte boundary and so does this
+ * module's part of it; otherwise the carry out of the low half would be
+ * lost and the link would silently be wrong.
+ */
+static void check_high_byte_section(struct outrelo* relo, int sectindex)
+{
+	if ((relo->or_type & RELSZ) != RELO1HI || (flagword & RFLAG))
+		return;
+	if (((relorig[sectindex].org_size | outsect[sectindex].os_base) & 0xff) != 0)
+		fatal("high-byte relocation into section %d: module offset 0x%lx and "
+		      "base 0x%lx must both be 256-byte aligned",
+		    sectindex, (unsigned long)relorig[sectindex].org_size,
+		    (unsigned long)outsect[sectindex].os_base);
+}
+
+/*
  * There are two cases: `local' is an undefined external or common name,
  * or `local' is a section name.
  * First case: if the name has been defined in another module,
@@ -516,6 +539,7 @@ static unsigned addrelo(
 	{
 		int sectindex = (local->on_type & S_TYP) - S_MIN;
 
+		check_high_byte_section(relo, sectindex);
 		valu += relorig[sectindex].org_size;
 		valu += outsect[sectindex].os_base;
 		index += NGlobals + sectindex;
@@ -531,6 +555,7 @@ static unsigned addrelo(
 		{
 			int sectindex = local_typ - S_MIN;
 
+			check_high_byte_section(relo, sectindex);
 			valu += local->on_valu;
 			valu += relorig[sectindex].org_size;
 			valu += outsect[sectindex].os_base;
@@ -555,7 +580,9 @@ static unsigned addrelo(
 				index += NGlobals + outhead.oh_nsect;
 			}
 			else
+			{
 				index += NGlobals + (name->on_type & S_TYP) - S_MIN;
+			}
 		}
 	}
 	*valu_out = valu;

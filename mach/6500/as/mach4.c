@@ -41,12 +41,33 @@ expr
 	:	expr	EXTENSION
 			{ $$.val = ($1.val >> $2) & 0xFF;
 #ifdef RELOCATION
-			  $$.typ = combine($1.typ, S_ABS, '&');
-			                    /* This will generate an 'invalid operator'      */
-			                    /* error if $1.typ is not absolute after pass 1. */
+			  $$.typ = $1.typ;
+			  if (($1.typ & S_TYP) != S_ABS) {
+				/* Relocatable .l is fine: led adds the symbol's
+				 * address to the byte and keeps the low byte.
+				 * .h needs a byte-half relocation whose addend
+				 * lives in the byte, so only the high byte of
+				 * an offset can be carried.  For a symbol that
+				 * is not section-relative (undefined external
+				 * or common) the low byte of the offset would
+				 * be lost, so refuse it.  A section-relative
+				 * value is exact as long as led keeps the
+				 * section 256-byte aligned (relocate.c checks
+				 * that). */
+				if ($2 == 8) {
+					if ((($1.typ & S_TYP) == S_UND
+					     || ($1.typ & S_COM))
+					    && ($1.val & 0xFF))
+						serror("high byte of an external "
+						       "symbol plus a non-page-"
+						       "aligned offset cannot "
+						       "be relocated");
+					$$.typ |= S_HBYTE;
+				}
+			  }
 #else
 			  $$.typ = $1.typ;  /* Even if $1.typ is relocatable, it should be   */
-			                    /* absolute by the final pass.                   */
+					    /* absolute by the final pass.                   */
 #endif /* RELOCATION */
 			}
 	;
@@ -79,7 +100,7 @@ operation
 	|	LDXOP	'#' expr
 			{ emit1(0xA2);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -90,7 +111,7 @@ operation
 	|	LDYOP	'#' expr
 			{ emit1(0xA0);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -103,7 +124,7 @@ operation
 	|	STXOP	expr ',' Y
 			{ emit1($1+0x16);
 #ifdef RELOCATION
-			  newrelo($2.typ, RELO1);
+			  relo_byte($2, RELO1);
 #endif
 			  emit1(lowb($2.val));
 			}
@@ -112,7 +133,7 @@ operation
 	|	STYOP	expr ',' X
 			{ emit1($1+0x14);
 #ifdef RELOCATION
-			  newrelo($2.typ, RELO1);
+			  relo_byte($2, RELO1);
 #endif
 			  emit1(lowb($2.val));
 			}
@@ -120,7 +141,7 @@ operation
 			{ if ($1==0x80) serror("no store immediate");
 			  emit1($1+0x09);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -138,14 +159,14 @@ operation
 	|	addop	'(' expr ',' X ')'
 			{ emit1($1+0x01);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1(lowb($3.val));
 			}
 	|	addop	'(' expr ')' ',' Y
 			{ emit1($1+0x11);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1(lowb($3.val));
 			}
@@ -162,7 +183,7 @@ operation
 	|	CPXOP	'#' expr
 			{ emit1($1+0x00);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}

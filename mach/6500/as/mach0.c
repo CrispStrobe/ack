@@ -9,4 +9,8 @@
  */
 #define	THREE_PASS	/* Distinguish short and long branches. */
 #define	LISTING		/* Enable listing facilities. */
-#define ASLD
+/* Relocatable output: the 6500 backend emits .l/.h byte operands as
+ * separate relocations so a linked program can span modules.  (This
+ * machine used to be built as a combined assembler/linker (ASLD), which
+ * could not relocate the high byte of an undefined symbol at all.) */
+#define	RELOCATION

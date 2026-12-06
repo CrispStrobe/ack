@@ -75,6 +75,10 @@ struct outname {
                                    opcode bits 7..5, bits 7..0 in the next
                                    byte; same 2 KB page as the next
                                    instruction (led checks) */
+#define RELO1HI     11          /* high byte of a 16-bit address: the byte
+                                   holds bits 15..8 of the addend (the low
+                                   byte must be zero; led checks that the
+                                   referenced section is 256-byte aligned) */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

@@ -78,3 +78,57 @@ in h/out.h.
 registers (LB, LBl, SP, HP, ARTH, ...) used by every libem helper; it is
 BBC-Micro-specific (OSBYTE/WRCH/RDCH, `.base 0x0E02`), so plat/eater65c02
 needs its own equivalent plus reset/console code.
+
+## M2 — byte-half relocations and a linked image (done)
+
+The 6500 assembler was ASLD (combined assembler+linker) and therefore had
+no relocations at all.  It is now a normal RELOCATION assembler
+(`mach/6500/as/mach0.c`) so led links it like every other machine.
+
+* New relocation type `RELO1HI` (11) in `h/out.h`: the byte holds bits
+  15..8 of the addend; led adds the symbol's address and writes the high
+  byte.  `RELO1` (1 byte) already covers the low byte, addend in the byte.
+* `as`: the `.l`/`.h` operators on a relocatable value are now allowed
+  (`mach/6500/as/mach4.c`); `.h` sets a new expression flag `S_HBYTE`
+  (mach/proto/as/comm0.h), which `newrelo` strips and `relo_byte()`
+  (mach5.c) turns into RELO1HI.  If the value is an *undefined external or
+  a common* and its offset has a non-zero low byte, the assembler refuses:
+  the byte can only carry the high half of the offset and the lost low
+  half could carry into it.  A *section-relative* value (local label,
+  `_i_` data label) is exact for any offset provided the section base and
+  the module's offset in it are 256-byte aligned.
+* `led` (util/led/relocate.c) reads/writes RELO1HI and refuses (fatal)
+  a high-byte relocation into a section whose `os_base` or module
+  `org_size` is not 256-byte aligned.  Section-symbol relocations get the
+  check; name-based ones do not need it because the assembler already
+  guaranteed a page-aligned addend.
+* cg output now declares its runtime imports: `modhead` in
+  mach/6500/cg/mach.h emits `BASE = 240`, `F_DUM = 0` and `.extern` for
+  every libem/libmon helper the table can emit.  Without this the strict
+  (non-ASLD) assembler rejects `jsr Pro` etc.  `Cmu`, `Rolw`, `Rorw` are
+  declared but do not exist in libem: those are the table's unsupported
+  cases (cmu/rol/ror with a size other than 2 or 4) and the link fails
+  loudly if they are ever used.
+* New tool `util/amisc/a65lod`: reads an absolute out file (no relocs),
+  requires the 6500 section order (.zero .text .rom .data .bss [.end]),
+  copies only .text/.rom into a base/size window (default 32 KiB at
+  0x8000) and refuses contents anywhere else.  `-v` prints the section
+  map and the CRC-32 of the image; `-x` writes Intel HEX.
+* `ashow` names RELO1HI.  Sanity note: `rd_sect()` must be called once
+  for all sections; calling it per section leaves `offset[]` wrong and
+  `rd_emit` then reads from the file header (found the hard way).
+
+Tests: `mach/6500/tests/run-link-test.sh` (needs the three binaries in
+.obj/nat; uses .obj/6500-link-test for scratch):
+
+    sh mach/6500/tests/run-link-test.sh
+    ok two-module link: a980a2074c0780eaa980a20060
+    ok section-relative high byte: a991a20460
+    ok assembler refuses .h of external symbol + offset: ... cannot be relocated
+    ok led refuses unaligned high-byte target: ... must both be 256-byte aligned
+
+The two modules are at 0x8000 and 0x8007 and reference each other through
+`.h`, `.l` and a 16-bit jmp; the section-relative case puts a label 0x104
+into .rom at 0x9000 so the high byte must come out as 0x91 while the low
+byte is 0x04.  All six C programs still assemble under the stricter rules.
+

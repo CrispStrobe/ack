@@ -12,3 +12,6 @@
 
 void branch(int opc, expr_t exp);
 void code(expr_t exp, int opc1, int opc2);
+#ifdef RELOCATION
+void relo_byte(expr_t exp, int n);
+#endif

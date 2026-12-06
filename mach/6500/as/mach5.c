@@ -8,6 +8,22 @@
  * Mostek 6500 special routines.
  */
 
+#ifdef RELOCATION
+/*
+ * Emit the relocation for a one-byte immediate operand.  A plain low byte
+ * is RELO1; the high byte of a relocatable value (flagged S_HBYTE by the
+ * .h operator in mach4.c) needs RELO1HI so led reads the byte as the high
+ * half of the addend and writes the high byte of the final address.
+ */
+void relo_byte(expr_t exp, int n)
+{
+	if ((exp.typ & S_HBYTE) != 0)
+		newrelo(exp.typ, RELO1HI);
+	else
+		newrelo(exp.typ, n);
+}
+#endif
+
 void branch(int opc, expr_t exp)
 {
 	int	dist;

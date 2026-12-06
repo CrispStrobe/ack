@@ -247,6 +247,13 @@ typedef	struct sect_t	sect_t;
  */
 #define	S_VAR		0x0200
 #define	S_DOT		0x0400
+/*
+ * Scratched into an expression type by an assembler's .h operator: the
+ * operand is the high (second) byte of a relocatable 16-bit value.  It
+ * selects a byte-half relocation at emission time and never reaches the
+ * object file (newrelo() strips it).
+ */
+#define	S_HBYTE		0x0800
 /* should be tested by preprocessor
  * due to error in preprocessor it cannot
  * test performed at compiletime by a switch now
