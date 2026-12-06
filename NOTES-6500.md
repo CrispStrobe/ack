@@ -212,4 +212,52 @@ unbuffered, so stdio needs no malloc and no exit-time flush.
 fffa..10000`, ~23 KiB used, and `plat/eater65c02/tools/run-rom.mjs`
 prints the output and the cycle count.
 
+## M4 — running it
+
+Runner: `node plat/eater65c02/tools/run-rom.mjs <rom>` loads the 32 KiB
+image at $8000, takes the reset vector, runs bw-board's `M6502Machine`
+(GPASCAL preset) and prints the serial bytes; it stops on EOT (0x04) or
+after `--max-ms`.  The emulator is read, never modified: `--bw-board`
+or `$BW_BOARD` point at the checkout (default `../bw-board-master`).
+
+Programs in `plat/eater65c02/tests`, each `ack -meater65c02 x.c -o
+x.rom`:
+
+    file        output  ROM image  bytes used  cycles
+    hello42.c   42      32768      15680       65002
+    (edited)    48      32768      15680       65002
+    fib.c       55      32768      15680      245002   fib(10), recursion
+    arrays.c    285     32768      16192      140000   sum of i*i, i<10
+    structs.c   25      32768      15936      100000   struct point (3,4)
+
+Every image is the full 32 KiB window; "bytes used" is what a65lod -v
+reports for the $8000-$10000 window.  printf works for %d, %x, %c, %s
+and returns the right count (fmt2: "s=xy", "d=7", "ret=4").
+
+### What had to be fixed to get here
+
+* `putc_raw` returned a stale RETURN word, so `putc()` looked like a
+  failure after the first character and printf gave up; it returns 0 now.
+* stdio is unbuffered (`ACKCONF_WANT_STDIO_BUFFERING 0`), so no malloc
+  and no exit-time flush on a machine with 16 KiB of RAM.
+* `mach/6500/cg/table`: `loc lol sbi` used the constant as the operand
+  stack index and `lol sbi` subtracted the frame offset's high byte
+  instead of the value's.  Symptom: `INT_MAX - j` was 0x8fff, so
+  doprnt's `precision > INT_MAX - j - prefix` guard always fired and %d
+  printed nothing.
+* `mach/6500/libem/cii.s` was dead code: the cg pushes the source size
+  and leaves the destination size in X, while Cii expected both on the
+  stack and dispatched on X (a register it does not own).  Half of the
+  2->4 conversions therefore ran the 4->2 path and produced
+  value<<16 (`%x` of 255 printed "ff0000").  Rewritten; unsigned
+  conversions got their own entry point `Cuu`, which the table now uses
+  for cuu/cui.
+
+The build has one trap: the two `cg` table rules (`mach/6500/+cg` and
+`plat/eater65c02/+cg`) both run `cgg` which writes `tables.c`/`tables.h`
+into the working directory and then `mv`s them; under `ninja -j6` they
+race and the second `mv` fails with "tables.c: No such file".  Build the
+cg targets serially (`ninja -j1`) or one at a time.
+
+
 
