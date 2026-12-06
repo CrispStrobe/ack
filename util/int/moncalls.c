@@ -58,6 +58,33 @@ struct timeb
 #include "hostio.h"
 #include "em_mon.h"
 
+#if defined(__EMSCRIPTEN__) && defined(ACK_CIRCUIT_HOST)
+#include <emscripten.h>
+
+/* The Circuit runner alone mounts this endpoint in the private guest FS.
+ * Ordinary console reads and writes keep their original native behavior. */
+EM_JS(int, circuit_fd, (int fd), {
+    const fs = Module['FS'];
+    const device = Module['circuitNode'];
+    return device && fs.getStream(fd)?.node === device ? 1 : 0;
+});
+
+EM_JS(int, circuit_write, (const char *bytes, int length), {
+    if (length !== 10 || typeof Module['circuitWrite'] !== 'function') return -1;
+    return Module['circuitWrite'](HEAPU8.slice(bytes, bytes + length)) ? length : -1;
+});
+
+EM_ASYNC_JS(int, circuit_read, (char *bytes, int length), {
+    if (length !== 2 || typeof Module['circuitRead'] !== 'function') return -1;
+    const value = await Module['circuitRead']();
+    if (!Number.isInteger(value) || value < -32768 || value > 32767) return -1;
+    HEAPU8[bytes] = value & 255;
+    HEAPU8[bytes + 1] = (value >>> 8) & 255;
+    return length;
+});
+#endif
+
+
 /* Detect supported system calls. */
 
 #if !defined __CYGWIN__
@@ -252,7 +279,16 @@ void moncall(void)
 			}
 
 			check_buf(0, (size)nbytes);
-			if ((n = em_read(fd, buf[0], nbytes)) == -1)
+#if defined(__EMSCRIPTEN__) && defined(ACK_CIRCUIT_HOST)
+			if (circuit_fd(fd))
+			{
+				n = circuit_read(buf[0], nbytes);
+				if (n < 0) errno = EIO;
+			}
+			else
+#endif
+				n = em_read(fd, buf[0], nbytes);
+			if (n == -1)
 				goto read_error;
 
 #ifdef LOGGING
@@ -358,7 +394,16 @@ void moncall(void)
 			}
 #endif /* LOGGING */
 
-			if ((n = write(fd, buf[0], nbytes)) == -1)
+#if defined(__EMSCRIPTEN__) && defined(ACK_CIRCUIT_HOST)
+			if (circuit_fd(fd))
+			{
+				n = circuit_write(buf[0], nbytes);
+				if (n < 0) errno = EIO;
+			}
+			else
+#endif
+				n = write(fd, buf[0], nbytes);
+			if (n == -1)
 				goto write_error;
 
 			push_unsp(n);
