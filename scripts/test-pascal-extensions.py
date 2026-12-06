@@ -4,7 +4,8 @@ extensions (tests/pascal-extensions).
 
 Every NAME.p with a NAME.out must compile for em44 and print exactly NAME.out
 (with NAME.in as standard input, if present) under the EM interpreter.
-Programs listed in TRAPS must compile and then stop with a run-time error
+Programs listed in SILENT are compiled with the given options and must exit
+with status 0 without output.  Programs listed in TRAPS must compile and then stop with a run-time error
 whose message contains the given text.  Programs listed in REJECTS must fail
 to compile with all of the given diagnostics, with the given compiler
 options.
@@ -22,6 +23,12 @@ TESTS = ROOT / 'tests' / 'pascal-extensions'
 TRAPS = {
     'case_trap': 'case',
     'inc_range': 'range',
+}
+
+# Programs run with extra compiler options that must exit with status 0
+# and print nothing.
+SILENT = {
+    'gotomain': ['-Rpc-s'],
 }
 
 REJECTS = {
@@ -79,7 +86,7 @@ def main():
                     print('ok  %-18s rejected: %s' % (name, '; '.join(messages)))
                 count += 1
                 continue
-            result, image = compile_(name)
+            result, image = compile_(name, SILENT.get(name, ()))
             if result.returncode != 0:
                 failures.append('%s: compile failed:\n%s'
                                 % (name, (result.stdout + result.stderr).decode(errors='replace')))
@@ -90,7 +97,13 @@ def main():
             executed = run([em_int, image], env, stdin=stdin, cwd=tmp)
             output = executed.stdout.decode(errors='replace')
             diagnostics = executed.stderr.decode(errors='replace')
-            if name in TRAPS:
+            if name in SILENT:
+                if executed.returncode != 0 or output or diagnostics:
+                    failures.append('%s: expected silent exit 0, got exit %d\nstdout: %s\nstderr: %s'
+                                    % (name, executed.returncode, output, diagnostics))
+                else:
+                    print('ok  %-18s exits 0 silently' % name)
+            elif name in TRAPS:
                 want = TRAPS[name]
                 if executed.returncode == 0 or 'not reached' in output or \
                         want not in (output + diagnostics).lower():
