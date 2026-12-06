@@ -43,7 +43,7 @@ class MaintainedModels(unittest.TestCase):
             "pdpv7": (2, 2, "pdp"), "rpi": (4, 4, "vc4"),
             "stc12": (2, 2, "i51"), "stc15": (2, 2, "i51"),
             "stc15w": (2, 2, "i51"), "stc89": (2, 2, "i51"),
-            "z80bench": (2, 2, "i80"),
+            "z80bench": (2, 2, "i80"), "z80native": (2, 2, "z80"),
         }
         catalog = json.loads((ROOT / "wasm/targets.json").read_text())
         self.assertEqual(set(catalog["targets"]), set(expected))

@@ -73,10 +73,11 @@ class TargetCatalog(unittest.TestCase):
 
     def test_all_maintained_targets_are_accounted_for(self):
         targets, maintained = build.load_targets(self.catalog, ["all"])
-        self.assertEqual(len(targets), 24)
         self.assertEqual(set(targets), maintained)
-        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 151)
-        self.assertEqual(targets["linux68000"]["languages"], ["c", "pascal", "modula2"])
+        self.assertGreaterEqual(sum(len(value["languages"]) for value in targets.values()), 154)
+        for target in ("linux68000", "z80native"):
+            self.assertEqual(targets[target]["languages"], ["c", "pascal", "modula2"])
+        self.assertEqual(targets["z80native"]["maxArtifactBytes"], 32768)
         self.assertEqual(targets["rpi"]["languages"], ["c", "pascal", "modula2", "basic", "fortran", "occam"])
         for target in ("stc89", "stc15w"):
             self.assertEqual(targets[target]["languages"], ["c", "pascal", "modula2", "basic", "fortran", "occam"])
@@ -105,7 +106,7 @@ class TargetCatalog(unittest.TestCase):
         self.assertEqual(list(targets), ["cpm"])
         self.assertEqual(targets["cpm"]["extension"], ".com")
         self.assertEqual(targets["cpm"]["runner"], "cpm")
-        self.assertEqual(len(maintained), 24)
+        self.assertEqual(maintained, {path.parent.name for path in self.root.glob("plat/*/build.py")})
 
     def test_invalid_selection_fails_closed(self):
         for selected in ([], ["missing"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):

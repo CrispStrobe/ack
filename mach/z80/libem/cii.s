@@ -77,7 +77,13 @@
 	ld hl,0
 	add hl,sp	! hl := sp
 	dec de		! if difference = 1, don't adjust stack pointer
-	jr nz, 4f
+	push af		! DEC rr does not set the Z flag on a Z80,
+	ld a,d		! so test the value explicitly without
+	or e		! disturbing the cii/cuu flag in a
+	jr z, 6f
+	pop af
+	jr 4f
+6:	pop af
 	inc de
 	jr 5f
 4:

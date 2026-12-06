@@ -242,5 +242,6 @@ declarations, with arithmetic and execution support qualified separately.
 | [`stc15w`](../plat/stc15w/descr) | `i51` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 4/2 | 4/2 |
 | [`stc89`](../plat/stc89/descr) | `i51` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 4/2 | 4/2 |
 | [`z80bench`](../plat/z80bench/descr) | `i80` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
+| [`z80native`](../plat/z80native/descr) | `z80` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
 
 <!-- END GENERATED DATA MODELS -->
