@@ -133,6 +133,8 @@ static void emit_procedure(struct procedure* proc)
     {
         struct basicblock* bb = dominance.preorder.item[i];
         
+        if ((bb == proc->entry) && platform_procedure_prefix())
+            fprintf(outputfile, "%s\n", platform_procedure_prefix());
         fprintf(outputfile, "%s:\n", platform_label(bb->name));
         for (j=0; j<bb->hops.count; j++)
         {

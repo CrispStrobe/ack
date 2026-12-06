@@ -1,0 +1,11 @@
+import importlib
+
+from mach.proto.mcg.build import build_mcg
+
+# The assembler (mach/thumb/as). The Thumb-1 encodings depend on the operand
+# shapes, so the grammar encodes them by hand instead of from an
+# instructions.dat table; see doc/THUMB-FEASIBILITY.md section 9.
+build_as = importlib.import_module("mach.proto.as.build").build_as
+build_as(name="as", arch="thumb")
+
+build_mcg(name="mcg", arch="thumb")

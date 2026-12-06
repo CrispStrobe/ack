@@ -21,5 +21,6 @@ simpleprogram("ashow")
 simpleprogram("asize")
 simpleprogram("aslod")
 simpleprogram("astrip")
+simpleprogram("aout2bin")
 
 export(name="all", items=i)
