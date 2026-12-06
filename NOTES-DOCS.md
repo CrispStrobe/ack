@@ -128,3 +128,118 @@ $ grep -rn 6500 --include=build.py . | wc -l
 $ grep -c callname lib/descr/fe
 11
 ```
+
+## M3 — man pages
+
+Rendered and lint-checked every page that changed with
+`mandoc -man -T lint <page>` (mandoc auto-detects mdoc otherwise and reports
+".TH: skipping unknown macro"); all are clean apart from two pre-existing
+80-column style notes, which were fixed.
+
+Build used for the behaviour checks: the TASK-DOCS command, 4519/4519 steps:
+
+```
+$ ls .obj/nat/staging/bin
+aal ack aelflod anm ashow asize aslod astrip
+$ .obj/nat/staging/bin/ack -mem44 t.c -o t.e && .obj/nat/staging/lib/ack/em_int t.e; echo $?
+42
+```
+
+### util/ack/ack.1.X
+
+- Added a **TARGETS** section. The page named no target at all. It now lists
+  the 23 platforms that have a `plat/*/build.py` (the build derives `PLATS`
+  from exactly those), with backend and assembler, and says so; `plat/qemuppc`
+  has a descriptor but no build file and is called out separately. Verified:
+  `ls plat/*/build.py | wc -l` = 23, `ls plat/*/descr | wc -l` = 24.
+- Descriptor location corrected to `{EM}/share/ack/descr/<target>`
+  (`Makefile: PLATIND = $(INSDIR)/share/ack`); confirmed by
+  `ls .obj/nat/staging/share/ack/descr` (cpm em22 em44 fe) after the build.
+- `-O4` phase list was missing `CF`; `util/ego/em_ego/em_ego.c` has
+  `O4phases[] = { IL, CF, CS, SR, CJ, BO, SP, UD, LV, RA, 0 }`.
+- The page referred to "the table at the end of this manual page" for
+  optimizer names, but has no such table. Replaced by naming the
+  transformations: `opt`, `ego`, `opt2` (`grep -n '^name ' lib/descr/fe`).
+- `SA` (a phase name that does not exist) → `RA` in the phase-ordering rules.
+- The `-.suffix` paragraph listed `abc` (not a call name any more) and missed
+  the current ones; now names `f2c acc apc pc m2 ocm basic a68s` from
+  `lib/descr/fe`.
+- Re-wrapped the two >80-column lines.
+
+Checked but left unchanged: `-O0` really does select the same path as leaving
+`-O` out —
+
+```
+$ ack -mem44 -c o.c -o /tmp/o_none.e ; ack -mem44 -O0 -c o.c -o /tmp/o_O0.e
+$ md5 /tmp/o_none.e /tmp/o_O0.e
+MD5 (/tmp/o_none.e) = 6de64a5a15dd9e108db11f592b77bf93
+MD5 (/tmp/o_O0.e)  = 6de64a5a15dd9e108db11f592b77bf93
+```
+(and bare `-O` differs, `d570496eac4c1982ca234d79372937c3`).
+
+### util/int/int.1
+
+Already documents `-E`, `-B`, `-S`, `-n`, `-i`… `-W`. Verified against the
+built interpreter instead of editing:
+
+```
+$ em_int t.e ; echo $?                          # 42 = the program's return value
+$ em_int -n5 t.e ; echo $?
+em_int: instruction limit of 5 exceeded (5 executed, next EM PC 13)
+152                                             # SIGXCPU, as documented
+$ em_int -n0 t.e ; echo $?
+42                                              # -n0 means no limit
+$ em_int -n abc123 t.e ; echo $?
+em_int: bad instruction limit: -n
+1
+$ em_int -B4 l.e ; echo $?
+em_int: line stop: event 2, instructions 13, line 4, frame 2147483572, next EM PC 28, file .obj/probe/l.c
+152
+$ em_int -B4:.obj/probe/l.c l.e ; echo $?      # file-qualified form
+152
+$ em_int -E2 -B4 l.e ; echo $?
+42                                              # -E2 skips the event that -B4 wanted
+```
+The message file default (`int.mess`, `main.c:42`), the `int.tally` name
+(`tally.c:116`) and `e.out` default (`main.c:55`) match the page. No edit.
+
+### lang/pc/comp/em_pc.6
+
+All documented options are live (`DoOption` in `options.c` plus the
+`options[]` table read all over `lang/pc/comp`). No Turbo Pascal extensions
+exist in the code, so a paragraph now says they are proposed in an open pull
+request and are deliberately not documented here until merged — no
+duplication of the PR's work.
+
+### util/led/led.6
+
+`-S` (statistics) existed in `main.c` but was undocumented; added, and
+described from `do_statistics()` (prints `mem 0: full .., free ..` per memory
+area on stderr). `-O` (i51 static frames) checked against `util/led/ovl.c`
+(`ovl_pass0`), so the text stays.
+
+### util/arch/aal.1
+
+`l` ("put temporary files in the local directory") is no longer implemented:
+`archiver.c`'s option switch has no `l` and unknown keys reach `usage()`.
+Temporary files come from `sys_maketempfile()` (`archiver.c:501`), i.e. from
+the host temp directory. Removed the `l` paragraph; documented `u` (only with
+`r`, `archiver.c:512`/`:733`), `p` (print members) and `s` (accepted and
+ignored under `#ifdef AAL`), which were missing.
+
+### util/amisc/anm.1
+
+The section column can print `S` for a section symbol (`anm.c:275`) but the
+page only listed `F`, `M`, `E` and `-` as type indicators; `S` added. Verified
+against real output:
+
+```
+$ anm t.o
+       0  3  S .bss
+       0  2  S .data
+       0  U  E .pro0
+```
+
+`ashow.1`, `asize.1` and `esize.1` match their programs; `esize` is not built
+by `util/misc/build.py` (only `em_decode`/`em_encode` are), which the index
+now records.

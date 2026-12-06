@@ -140,7 +140,9 @@ to a string containing the name of the routine.
 Try to use the named optimizers, or, if no optimizers are given,
 try to use the optimizers with optimization level <= \fInum\fP (default 1).
 An explicit \-O0 selects the same default transformation path as omitting \-O.
-For optimizer names, see the table at the end of this manual page.
+The optimizer names are the names of the optimizing transformations in
+the description file: \fIopt\fP, \fIego\fP and \fIopt2\fP in
+\fIlib/descr/fe\fP.
 Currently, only the global optimizer has a level > 1.
 Higher levels will invoke more passes of the global optimizer.
 For the global optimizer, it is also possible to indicate explicitly which
@@ -189,9 +191,9 @@ may even be run more than once. However, the following rules must be obeyed:
 .RS
 .IP -
 the Live Variable analysis phase (LV) must be run prior to the
-Register Allocation phase (SA), as SA uses information produced by LV.
+Register Allocation phase (RA), as RA uses information produced by LV.
 .IP -
-SA should be the last phase.
+RA should be the last phase.
 .RE
 .IP ""
 Also, the following may be of use:
@@ -215,7 +217,7 @@ for \-O2: CJ, BO, SP;
 .IP -
 for \-O3: CS, SR, CJ, BO, SP, UD, LV, RA;
 .IP -
-for \-O4: IL, CS, SR, CJ, BO, SP, UD, LV, RA;
+for \-O4: IL, CF, CS, SR, CJ, BO, SP, UD, LV, RA;
 .IP -
 for higher levels: as for \-O4.
 .RE
@@ -233,7 +235,9 @@ routines for systems calls needed by both C and Pascal.
 When linking multiple \fI.o\fP or \fI.m\fP files created by
 separate calls of \fIack\fP together, \fIack\fP cannot deduce
 the run-time system needed,
-unless called as \fIapc\fP, \fIabc\fP, \fIocm\fP, \fIm2\fP, \fIf2c\fP, or \fIacc\fP.
+unless called as one of the front-end call names
+(\fIf2c\fP, \fIacc\fP, \fIapc\fP, \fIpc\fP, \fIm2\fP,
+\fIocm\fP, \fIbasic\fP or \fIa68s\fP in \fIlib/descr/fe\fP).
 This flag serves to tell \fIack\fP which runtime system is
 needed in such a case.
 For example: "ack \-c x.c ; ack \-.c x.o".
@@ -308,6 +312,53 @@ Sparc, Vax, Intel 80386.
 All arguments without a suffix or with an unrecognized suffix
 are passed to the loaders, as for flags.
 .
+.SH TARGETS
+The available targets are not fixed when
+\fIack\fP is built: each one is a platform directory with a
+\fIdescr\fP file, installed as
+\fI{EM}/share/ack/descr/<target>\fP.
+The platforms this distribution builds are listed below, with the code
+generator (\fImach/\fP) and the assembler that consumes its output.
+.sp 1
+.TS
+tab(:);
+l l l.
+target:back end:assembler and notes
+cpm:NCG (i80):i80, CP/M 2.2 and 3, .com images
+em22:EM (virtual):util/ass, 2-byte words and pointers, e.out
+em24:EM (virtual):util/ass, 2-byte words, 4-byte pointers, e.out
+em44:EM (virtual):util/ass, 4-byte words and pointers, e.out
+emvm:NCG (em22):compact EM interpreter image, e.out
+linux386:NCG (i386):i386, Linux a.out
+linux68k:NCG (m68020):m68020 code, m68k2 assembler, Linux
+linuxmips:MCG (mips):mips, Linux
+linuxppc:NCG (powerpc):powerpc, Linux
+mcs51:i51 back end (mach/i51):i51, generic 8052 with 32 KB xdata
+minix68k:NCG (m68020):m68k2 assembler, MINIX
+msdos86:NCG (i86):8086, MS-DOS .com
+msdos386:NCG (i386):80386 protected mode, MS-DOS
+osx386:NCG (i386):i386, Mac OS X (cvmach converts to Mach-O)
+osxppc:NCG (powerpc):PowerPC, Mac OS X
+pc86:NCG (i86):8086, PC boot image
+pdpv7:CG (pdp):PDP-11, Version 7 UNIX
+rpi:NCG (vc4):VideoCore IV, Raspberry Pi
+stc12:i51 back end (mach/i51):STC12C5A60S2
+stc15:i51 back end (mach/i51):STC15F2K60S2
+stc15w:i51 back end (mach/i51):STC15W408AS
+stc89:i51 back end (mach/i51):STC89C52RC
+z80bench:NCG (i80):i80 code with a Z80 descriptor
+.TE
+.PP
+\fIplat/qemuppc\fP has a descriptor but no build file, so it is not
+built by default.
+The set is ``the directories with a \fIbuild.py\fP under \fIplat/\fP'';
+run
+.br
+.ti +5
+ls plat/*/build.py
+.br
+in a checkout to list it.
+
 .SH PREPROCESSOR
 All C source programs are run through the preprocessor
 before they are fed to the compiler proper.

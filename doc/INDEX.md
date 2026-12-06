@@ -35,7 +35,7 @@ formats), 6 (games/tools — ACK installs its development tools there).
 | [util/led/ack.out.5](../util/led/ack.out.5) | `ack.out` | Object-file and executable format. | partly outdated |
 | [util/int/int.1](../util/int/int.1) | `int` | Full EM interpreter: options, monitor calls, traps, line stops. | current |
 | [util/misc/em_decode.6](../util/misc/em_decode.6) | `em_decode`, `em_encode` | Convert between compact and readable EM. | current |
-| [util/misc/esize.1](../util/misc/esize.1) | `esize` | Print sizes from an `e.out` header. | partly outdated |
+| [util/misc/esize.1](../util/misc/esize.1) | `esize` | Print sizes from an `e.out` header. Source only: `util/misc/build.py` installs `em_decode`/`em_encode`, not `esize`. | historical |
 | [util/opt/em_opt.6](../util/opt/em_opt.6) | `em_opt` | EM peephole optimizer. | partly outdated |
 | [modules/src/em_opt/em_nopt.6](../modules/src/em_opt/em_nopt.6) | `em_nopt` | Older EM peephole optimizer (source kept, not built). | historical |
 | [mach/mantra/int/em.1](../mach/mantra/int/em.1), [mach/pdp/int/em.1](../mach/pdp/int/em.1) | `em` | Calling program for the compact EM interpreters. | historical |
