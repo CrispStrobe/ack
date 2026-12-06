@@ -436,6 +436,87 @@ multi-module link; execution on both 6502 cores with exact output; sizes,
 cycles, stack bounds and language restrictions documented; no board claim
 before a physical run.
 
+## P3 — Target matrix: every CPU, OS and board we aim to support
+
+Owner decision (6 December 2026): ACK should reach, as far as possible,
+Windows, macOS, Linux (x86, ARM, 64-bit), Raspberry Pi, RP2040/Pico,
+STM32, micro:bit, Arduino Nano/Uno, ESP8266, 6502, Z80, 68000 and the existing
+retro targets. This section turns that into scoped work. It supersedes the
+"do not start" wording of P2-1/P2-2 for the items listed here; each item still
+passes its own feasibility gate before coding and its execution gate before
+any claim.
+
+### Layers and rules
+
+Every target is five separate deliverables, claimed separately:
+**backend** (EM to assembly for a CPU) → **object/linker features**
+(relocations, sections) → **platform** (`plat/<x>`: startup, memory map,
+`libsys` console/exit, `descr`, output format) → **runner** (an emulator or
+host that executes the output as the oracle) → **board** (a physical run;
+required before any hardware claim).
+
+- One backend serves many boards: Thumb serves RP2040, STM32, micro:bit and
+  nRF52; AVR serves Nano/Uno/Mega; RV32 serves ESP32-C3, Pico 2 (Hazard3) and
+  CH32V.
+- New CPU backends use `mcg` (the maintained generator behind
+  `mach/powerpc/mcg` and `mach/mips/mcg`) unless a dormant `ncg`/`cg` table
+  already exists and can be revived.
+- CI policy: this repository is public; CI per target is a build plus at most
+  one emulator smoke program. Corpus matrices, benchmarks and long runs are done
+  on the maintainer's Mac or the VPS and recorded as receipts. The private
+  `*-corpus` repositories run no GitHub Actions.
+- Agents work in their own worktree per item, commit locally, and a reviewer
+  builds, tests and pushes (see the `ack-compiler-development` skill).
+
+### Shared infrastructure (do first; every target needs them)
+
+| ID | Deliverable | Gate |
+| --- | --- | --- |
+| T-S1 | Target qualification kit: `tests/targets/` common programs (C, Pascal, Modula-2, BASIC: 42 then edited 48, fib, arrays, structs, switch, printf, the Pascal feature probes) with expected output; one runner command per platform; receipts with ROM/RAM bytes, cycles or time, and max stack depth | Runs on em44 and cpm today; every new platform plugs in |
+| T-S2 | Output writers: raw binary, Intel HEX, UF2, ELF32 (extend `aelflod`), ELF64, PE/COFF, Mach-O 64 with an ad-hoc code signature | Each writer checked against an independent reader (`objdump`, `llvm-readobj`, `uf2conv`, `codesign -v`) |
+| T-S3 | Relocation kinds in `as`/`led`: byte halves (done in the 6502 PR), Thumb BL/branch and literal pools, AArch64 ADRP/ADD/LDR, x86-64 RIP-relative, AVR word addresses | A two-module link test with exact bytes per kind |
+| T-S4 | Shared soft-float runtime for FPU-less targets (6502, Z80, AVR, Cortex-M0, Xtensa), single then double | Results bit-identical to host IEEE on a fixed vector set |
+| T-S5 | `mcg` backend guide and skeleton from powerpc/mips (instruction selection, registers, calling convention, frame layout, helpers) | A new backend starts from the skeleton |
+| T-S6 | Emulator oracle inventory with install recipes for the Mac and the VPS: qemu-user (arm, aarch64, riscv32, m68k, i386, x86_64), qemu-system (microbit, stm32 boards, mps2), rp2040js, avr8js/simavr, bw-board cores, wine | Each runner executes a hello program |
+
+### Targets
+
+| ID | Target | Backend | Platform and output | Runner | State |
+| --- | --- | --- | --- | --- | --- |
+| T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | bw-board M6502Machine | Backend + eater65c02 in PR #193; next: soft float, KIM-1/CP/M-65, CI smoke |
+| T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
+| T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | `linux68000` test ELF; later bare-metal vectors/ROM | qemu-m68k (VPS) | Revival in progress |
+| T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
+| T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `stm32f030`/`stm32f103`/`stm32f411`, `microbit1` (nRF51), `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | Not started; feasibility first |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
+| T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
+| T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | wine (VPS), real Windows | Not started |
+| T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract |
+| T-A64 | AArch64: macOS on Apple Silicon, Linux arm64, Pi 64-bit | new `mcg` AArch64 backend | `osxarm64` Mach-O + ad-hoc signature, `linuxarm64` ELF64 | the Mac itself, qemu-aarch64 | After the wide-model contract |
+
+Existing and kept: i80/i86/i386/m68020/mips/powerpc/pdp/vc4/i51 platforms,
+`osx386`/`osxppc` (legacy hosts that modern macOS cannot run), DOS, MINIX,
+CP/M and the EM/EMVM interpreters. Dormant backends with low demand
+(`z8000`, `ns`, `vax4`, `sparc`, `m68k2`) and assembler-only directories
+(`6800`, `6805`, `6809`, `s2650`) are revived only on request.
+
+### Order of work
+
+1. **Wave A (now):** 6502 platform finish, Z80 and 68000 revivals, ARM-mode
+   revival, documentation refresh, T-S1 kit with em44/cpm/eater65c02.
+2. **Wave B:** T-S2 (HEX, UF2, ELF32), T-S3 (Thumb), T-S5, T-S6, then T-THUMB
+   with `rp2040` and `microbit1` first (both have JS/qemu runners), then STM32.
+3. **Wave C:** T-AVR (Nano/Uno), T-RV32 (ESP32-C3, Pico 2), T-S4 soft float.
+4. **Wave D:** T-WIN32 (no new backend), then T-X64 and T-A64 with ELF64,
+   PE32+ and Mach-O writers.
+5. **Wave E:** T-XTENSA once an execution oracle exists.
+
+**Gate per target:** reproducible build from source; the T-S1 kit passes on
+its runner with exact output; sizes, cycles and stack bounds recorded; CI smoke
+added; restrictions (word size, float, memory) documented; a physical board run
+before a board is claimed.
+
 ## Milestones
 
 | Milestone | Required work | Status |
@@ -448,6 +529,7 @@ before a physical run.
 | M6: integrated EM44 and desktop delivery | Pascal P0-1–P0-4, P0-7, P1-1, P1-4; SC01–SC08 and EM pilots | Current focus |
 | M7: exact64 and rich browser routes | P0-5, P1-4, P1-5; W64-1/W64-4, EM04–EM06 | Open |
 | M8: wide models and native64 | W64-2/W64-3 | Open; separate from EM44 delivery |
+| M9: target matrix | P3 waves A–E (T-S1…T-S6, T-6502 … T-A64) | Wave A in progress |
 
 M0 (reviewed foundation) is complete and recorded in `HISTORY.md`. Do not
 date-promise M4–M8 before their feasibility steps.
