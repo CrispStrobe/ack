@@ -293,3 +293,61 @@ That is why the pass/fail gate is avr8js.
   default, GNU as does not, hence the `.global main` line in the mapping.
 * `stub.s` must link *first*: avr8js starts at program word 0 and GNU ld puts
   the first input file at address 0.
+## 9. Encodings measured for the assembler plan (M3)
+
+Assembled by `avr-as -mmcu=atmega328p`, disassembled by `avr-objdump -d`
+(probe `enc.s`, 52 instructions):
+
+    ldi r24,0x2a    8a e2      ldd r24,Y+5     8d 81
+    ldi r16,0x10    00 e1      std Y+5,r24     8d 83
+    mov r24,r18     82 2f      ld  r24,Y       88 81
+    movw r24,r18    c9 01      st  Y,r24       88 83
+    add r24,r18     82 0f      lds r24,0x0100  80 91 00 01
+    adc r25,r19     93 1f      sts 0x0100,r24  80 93 00 01
+    sub r24,r18     82 1b      sbiw r28,8      28 97
+    sbc r25,r19     93 0b      adiw r28,8      28 96
+    and r24,r18     82 23      in  r24,0x3d    8d b7
+    or  r24,r18     82 2b      out 0x3d,r24    8d bf
+    eor r24,r18     82 27      push r24        8f 93
+    com r24         80 95      pop  r24        8f 91
+    neg r24         81 95      ret             08 95
+    inc r24         83 95      rjmp lbl        00 c0
+    dec r24         8a 95      rcall lbl       00 d0
+    cp  r24,r18     82 17      jmp lbl         0c 94 00 00
+    cpc r25,r19     93 07      call lbl        0e 94 00 00
+    cpi r24,42      8a 32      breq .+0        01 f0 (7-bit word offset)
+    subi r24,1      81 50      brne .+0        01 f4
+    sbci r25,0      90 40      brcs .+0        00 f0
+    andi r24,0xf0   80 7f      brcc .+0        00 f4
+    ori  r24,0x0f   8f 60      brlt .+0        04 f0
+    swap r24        82 95      brge .+0        04 f4
+    bst r24,3       83 fb      brpl .+0        02 f4
+    bld r24,3       83 f9      brmi .+0        02 f0
+    sbrc r24,3      83 fd      reti            18 95
+    sbrs r24,3      83 ff      nop             00 00
+
+Pseudos avr-as assembles to different instructions: `lsl r24` -> `add r24,r24`
+(88 0f), `rol r24` -> `adc r24,r24` (88 1f), `tst r24` -> `and r24,r24`,
+`clr r24` -> `eor r24,r24`, `ser r24` -> `ldi r24,0xff` (8f ef). LDI's
+immediate is split `1110 KKKK dddd KKKK` (high nibble in bits 11..8, low in
+3..0); SBIW/ADIW's 6-bit immediate is split `(K & 0x30) << 2 | (K & 0xf)`.
+
+## 10. Tooling gap found while preparing M3
+
+`asize`, `anm`, `ashow`, `aelflod` all refuse the EM22 `.out`/`.o` built by
+the `em22` platform ("bad format" / "this isn't an ack object file"): EM22 on
+that platform is big-endian (`BYTES_REVERSED`). This is why the AVR port must
+*not* set the byte/word reversal flags — AVR instruction halfwords and 16-bit
+data are both little-endian — and then the existing host tools will read its
+objects. Measured:
+
+    $ ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -mem22 hello.c -o hello.out
+    $ .obj/nat/staging/bin/asize hello.out
+    asize: hello.out-- bad format
+    $ .obj/nat/staging/bin/aelflod -m83 -l hello.out hello83.elf
+    aelflod: this isn't an ack object file.
+
+A related datum: the same `printf("hello %d\n", 42)` source runs on the em22
+target (`em_int hello.exe` prints `hello 42`), and its linked `.out` is
+11014 bytes including boot, libsys and debug info — a weak upper bound, not
+a flash estimate.

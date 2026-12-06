@@ -248,3 +248,109 @@ The frame differs from mips/powerpc on purpose: `LDD`/`STD` take an unsigned
 `fp_to_lb = saved + spills`, every one of them a non-negative offset.
 Frames above 63 bytes will need a scratch pointer, the `add_fp_access`
 pattern from `mach/mips/mcg/platform.c`.
+
+## 11. Next concrete steps
+
+Four items, in dependency order. Each has a gate that can be checked without
+hardware.
+
+### 11.1 `mach/avr/as`: the ACK AVR assembler
+
+Model it on `mach/i51/as` (hand-written `mach0.c`..`mach5.c`, `RELOCATION`,
+`THREE_PASS`, no `instructions.dat` table), **not** on `mach/mips/as`: the
+MIPS tables are fixed 32-bit patterns, while AVR instructions are 16 bits
+with a few 2-word forms (`LDS`/`STS`/`JMP`/`CALL`) and the immediate and
+displacement fields depend on the register number (`r16..r31` for `LDI`,
+`Y+q`/`Z+q` for `LDD`/`STD`). Three passes are needed because `RJMP` range
+depends on the final layout.
+
+Byte order: one convention covers everything — instruction halfwords and
+16-bit data are both little-endian, so unlike the 8051 (big-endian operands
+in instructions, little-endian data) and unlike EM22's big-endian `.out`,
+the AVR assembler defines neither `BYTES_REVERSED` nor `WORDS_REVERSED`.
+That also means `asize`/`aelflod`/`em_led` can read an AVR `.out` on the
+host, which the EM22 (`em22` plat) objects cannot.
+
+Minimum instruction set for the skeleton plus M3 of TASK-AVR.md, with the
+encodings measured from avr-as (NOTES-AVR.md §9): `LDI` (imm 8, r16+),
+`MOV`, `MOVW`, `ADD`, `ADC`, `SUB`, `SBC`, `AND`, `OR`, `EOR`, `COM`, `NEG`,
+`INC`, `DEC`, `CP`, `CPC`, `CPI`, `SUBI`, `SBCI`, `ANDI`, `ORI`, `PUSH`,
+`POP`, `IN`, `OUT`, `LDD`/`STD Y+q|Z+q`, `LD`/`ST Y`, `LDS`/`STS` (32-bit
+address), `SBIW`/`ADIW`, `BREQ`/`BRNE`/`BRCS`/`BRCC`/`BRLT`/`BRGE`/`BRPL`/
+`BRMI` (7-bit word offset), `RJMP`/`RCALL` (12-bit), `JMP`/`CALL`
+(22-bit), `RET`, `RETI`, `NOP`, `CLI`, `SEI`, `SLEEP`, `WDR`, `LPM`.
+Pseudo-instructions to support because the table's emit strings use them
+(or to spell out in the table instead): `LSL`, `LSR`, `ASR`, `ROL`, `ROR`,
+`TST`, `CLR`, `SER`, `SBRC`, `SBRS`, `BST`, `BLD`.
+
+Directives: `.sect .text|.rom|.data|.bss`, `.align`, `.space`, `.ascii`,
+`.data1`/`.data2`/`.data4` (little-endian), `.extern`, label definitions,
+and the `$`-less `<label> = <label>` alias form the mcg data emitter uses.
+
+**Gate:** assemble `mcg`'s output for the fixtures with ACK's `as` and
+byte-compare `.text` with `avr-as`'s result; assemble and link two modules
+with `em_led` and run the `stub.s` image in avr8js.
+
+### 11.2 Relocations: `h/out.h`, `util/led/relocate.c`, `ashow`
+
+Five kinds, all packing: the value does not sit in a contiguous aligned
+field, so `RELO2`/`RELPC` cannot express them. Numbers: PR #193 claims 11
+(`RELO1HI`) and 12 (`RELO1HC`) for the 6502, so AVR should start at 13 to
+keep a merged 6502 branch from colliding, or share 11/12 as `RELO1HI` if the
+byte-half form is made generic.
+
+| kind | bits | encoding |
+| --- | --- | --- |
+| `RELOAVR_RJ12` | 12-bit signed *word* displacement | `1100/1101 kkkk kkkk kkkk`, value = target-(pc+2), `>>1` |
+| `RELOAVR_CALL` | 22-bit absolute *word* address | bits 21..17 in word0 bits 8..4, bits 16..0 in word1 |
+| `RELOAVR_LDI_LO` / `_HI` | low/high 8 bits of a byte address | LDI imm field: `1110 KKKK dddd KKKK` |
+| `RELOAVR_LDI_LO_PM` / `_HI_PM` | low/high 8 bits of a *word* address | same, value `>>1` before packing |
+| `RELO2` (existing) | 16-bit data word | `.word lbl` tables, no new kind |
+
+Refusals that `led` must implement rather than mis-link: RJMP displacement
+outside -2046..+2046 words, CALL address above 0x3FFFFF words, an odd
+`pm()` address, and a `RELPC` combined with any of the packed kinds.
+`ashow` needs names for the new kinds.
+
+**Gate (T-S3):** two-module link in both directions, exact bytes compared
+against `avr-as` + `avr-ld` output, plus one refusal test per kind.
+
+### 11.3 `plat/atmega328p`: startup, `libsys`, HEX output
+
+* `plat/atmega328p/descr`: `w=2, p=2, s=2, l=4, d=8`; section bases
+  (`-b0:0` for `.text`/`.rom` in flash, `.data` at 0x0100 in SRAM);
+  `as`/`mcg`/`top`/`led`/`cv` steps.
+* `boot.s` at word 0: `clr r1` (the ABI zero register), set
+  `SP = RAMEND (0x08FF)`, zero `.bss` (SRAM contents are undefined after
+  reset), `rcall __m_a_i_n`, then `cli; rjmp .-2` because there is no OS to
+  return to. No vector table is needed until interrupts are used; the real
+  reset entry is word 0.
+* `libsys`: `write` polls UCSR0A bit UDRE0 (bit 5) and stores to UDR0
+  (0xC6); `__syscall` refuses everything else; `exit` is the `cli`/self-jump
+  above. UBRR0L = 103 for 9600 8N1 at 16 MHz (adjust for the board clock).
+* `libem`/`libend` for EM22: the 16-bit helpers the table needs
+  (`LDA`-style locals, 16x16 multiply using three `MUL`s, `DIV`/`MOD`
+  through a helper, 32-bit long arithmetic, shifts by a variable count),
+  modelled on `mach/mips/libem`; `T-S4` will add the soft float later.
+* Constants in flash: `.rom` data is in flash, so the first version copies
+  `.rom` to SRAM in `boot.s` if it fits (2 KiB total) and otherwise reads
+  them with `LPM` through Z; decide after the first `printf` link.
+* Intel HEX: ship `util/amisc/aovrlod` (`.out` -> Intel HEX, 16-byte data
+  records, `:00000001FF` EOF, refuse anything outside flash/SRAM), the same
+  place `a65lod` lives for the 6502. For a bootstrap check only,
+  `aelflod -m83` (EM_AVR) plus GNU `avr-objcopy -O ihex` produces the same
+  format, but the shipped route must not need an AVR toolchain.
+
+**Gate:** `.out` for `hello`/`42`/`fib` links against the new `boot.o`,
+`libem.a`, `libsys.a`, `libend.a`; `aovrlod` output loads in avr8js and in
+simavr; sizes recorded (flash bytes, SRAM bytes, stack depth).
+
+### 11.4 Runners and CI
+
+* Keep `mach/avr/tests/run.sh` as the local gate; it already skips (exit
+  77) when avr-gcc/avr8js are missing.
+* One CI smoke step (public repo, so at most a build plus one program):
+  `mach/avr+tests` that runs `run.sh` and is allowed to skip. Do not add a
+  matrix.
+* avr8js is a JS dependency; vendoring it in CI needs `npm install
+  avr8js@0.21.1` under `.obj/avrjs`, which is why the skip path matters.
