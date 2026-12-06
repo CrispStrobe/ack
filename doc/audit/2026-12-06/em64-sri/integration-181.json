@@ -1,0 +1,31 @@
+{
+  "privateMergeHead": "85edd73ddf8ade579c006bf9a18134e05f9a2800",
+  "tree": "9810fb925d1ebb2c1682894494edf2d70192f13b",
+  "parents": [
+    "9deb5e635e94fed04cc64309c1ee85fba2876cbe",
+    "71b24d3e707fa0ab25a4f8957c8307aeaee483dd"
+  ],
+  "conflictFiles": [
+    "util/opt/patterns"
+  ],
+  "suites": {
+    "signed": {
+      "checksPassed": 146,
+      "checks": 146,
+      "images": 135,
+      "imagesIdenticalToStandalonePR": 135,
+      "differences": [],
+      "qualificationSha256": "c83d8f36973cc26b9a1889123d197d26ab35d5a17d3ad42119d0a1dc541919c5",
+      "isolatedQualificationSha256": "8f44294673ef00691bb1fac07340fc62a41c42722be37e286791dc5aeb290217"
+    },
+    "logical": {
+      "checksPassed": 126,
+      "checks": 126,
+      "images": 39,
+      "imagesIdenticalToStandalonePR": 39,
+      "differences": [],
+      "qualificationSha256": "a9e8dad5cc516896cb694719a58a04fdd7412061223865db84cbfd6cb77bad79",
+      "isolatedQualificationSha256": "9372e25cddd1f0b933d2141dfb5bf5c983d59d007ee9831bf1c287875b081377"
+    }
+  }
+}

@@ -6,6 +6,15 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-06 — Full EM signed right shift qualification
+
+- [#187](https://github.com/CrispStrobe/ack/pull/187) qualified `SRI 8` and
+  repaired a compact optimizer error that could replace a shift count with
+  a different data label's value. At `9deb5e63`, Linux x86-64 and i386
+  produced the same 135 images. The native driver passed 90 runs and Node,
+  Chromium, Firefox and WebKit each executed the 90 EM22/EM44 images.
+  [Reproduction and per-host evidence](doc/audit/2026-12-06/em64-sri/README.md).
+
 ## 2026-12-05 — Pascal EM44 handoff and source stepping
 
 - **Released EM44 Pascal package qualified.** Release `734ac299` compiles and

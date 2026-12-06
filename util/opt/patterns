@@ -225,9 +225,11 @@ loc loc sli $3==w && (sfit($1<<$2,8*w) || ufit($1<<$2,8*w)):	loc ($1 << $2)
 loc loc slu $3==w && (sfit($1<<$2,8*w) || ufit($1<<$2,8*w)):	loc ($1 << $2)
 ldc loc sli $3==2*w && (sfit($1<<$2,16*w) || ufit($1<<$2,16*w)):	ldc ($1 << $2)
 ldc loc slu $3==2*w && (sfit($1<<$2,16*w) || ufit($1<<$2,16*w)):	ldc ($1 << $2)
-loc loc sri $3==w:	loc ($1 >> $2)
+/* Fold SRI only when LOC/LDC accepts the operand, the distance is defined,
+ * and the compact optimizer can represent the value on a 32-bit host. */
+loc loc sri $3==w && $3<=4 && sfit($1,8*w) && $2>=0 && $2<8*w:	loc ($1 >> $2)
 loc loc sru $1 >= 0 && $3==w:	loc ($1 >> $2)
-ldc loc sri $3==2*w:	ldc ($1 >> $2)
+ldc loc sri $3==2*w && $3<=4 && $2>=0 && $2<16*w:	ldc ($1 >> $2)
 ldc loc sru $1 >= 0 && $3==2*w:	ldc ($1 >> $2)
 loc loe mlu $3==w:      loe $2  loc $1  mlu w
 loc lol mlu $3==w:      lol $2  loc $1  mlu w
@@ -301,7 +303,7 @@ loc dvi !defined($2):   dvi $1
 loc rmi !defined($2):   rmi $1
 loc ngi !defined($2):   ngi $1
 loc sli !defined($2):   sli $1
-loc sri !defined($2):   sri $1
+loc sri !defined($2) && $1>0 && $1<=32767 && $1%w==0:   sri $1
 loc adu !defined($2):   adu $1
 loc sbu !defined($2):   sbu $1
 loc mlu !defined($2):   mlu $1
