@@ -157,18 +157,19 @@ A string is a packed array [0..\fIn\fR] of char: element 0 holds the
 current length and the characters follow it, so \fIs\fR\fB[0]\fR is the
 length as an ordinal and \fIs\fR\fB[\fIi\fR\fB]\fR a character.
 A string can be assigned from a character string (written without blanks in
-between, as in \fB\('ab'#13\fR) or from another string; the value is
+between, as in \fB'ab'#13\fR) or from another string; the value is
 truncated to the capacity and the length is adjusted.
-The empty string \fB\(''\)\fR is allowed.
+The empty string \fB''\fR is allowed.
 Strings are compared with \fB=\fR, \fB<>\fR, \fB<\fR, \fB>\fR, \fB<=\fR
 and \fB>=\fR (lexicographically, shorter before longer when one is a
 prefix of the other), concatenated with \fB+\fR, and written with
 \fBwrite\fR and \fBwriteln\fR, with an optional field width.
 \fBlength\fR(\fIs\fR) yields the current length, and is a constant for a
 character string.
-A value parameter of a string type copies the whole array, so its capacity
-must equal that of the actual parameter; a variable parameter passes the
-address.
+A value parameter of a string type copies the array into a temporary of its
+own capacity, so the actual parameter may be a string of any other capacity
+(the value is truncated); a variable parameter passes the address and needs
+the same type.
 A function cannot return a string.
 The runtime support (\fB_tasc\fR, \fB_tcmp\fR, \fB_tcc\fR) is part of
 \fIlibpascal\fR.
