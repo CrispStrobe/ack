@@ -462,7 +462,7 @@ static int ChkBinOper(struct node *expp)
 	 * the result of a comparison is boolean and that of a concatenation
 	 * is a string.
 	 */
-	if (StrOperandType(tpl) && StrOperandType(tpr) &&
+	if (!options['s'] && StrOperandType(tpl) && StrOperandType(tpr) &&
 	    (IsTurboString(tpl) || IsTurboString(tpr) ||
 	     tpl->tp_fund == T_STRINGCONST || tpr->tp_fund == T_STRINGCONST ||
 	     expp->nd_symb == '+'))

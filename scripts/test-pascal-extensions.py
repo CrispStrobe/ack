@@ -43,7 +43,9 @@ REJECTS = {
                             'standard input/output not defined']),
     'neg_strict_strings': (['-Rpc-s'], ['identifier "string" not declared',
                                         'identifier "length" not declared',
-                                        'identifier "high" not declared']),
+                                        'identifier "high" not declared',
+                                        # ISO 6.4.5: strings must have equal lengths
+                                        '"<": incompatible types']),
 }
 
 

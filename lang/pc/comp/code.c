@@ -195,11 +195,12 @@ static void CodeStrConcat(struct node *expr)
 	C_lae_dlb(result, (arith) 0);
 }
 
-/* A character string passed to a string value parameter: build a
- * length-prefixed copy in a data block of the parameter size, and push that
- * value, because the callee receives a copy of the array.
+/* A string passed to a string value parameter of capacity cap: the callee
+ * receives a copy of the array, with the length of the actual parameter
+ * truncated at that capacity (which may differ from the actual's), so build
+ * the copy in a data block of the parameter size and push it.
  */
-static void CodeStrConstant(struct node *nd, struct type *tp)
+static void CodeStrParamValue(struct node *nd, struct type *tp)
 {
 	label blk = ++data_label;
 	arith tmp = NewPtr(0);
@@ -207,12 +208,10 @@ static void CodeStrConstant(struct node *nd, struct type *tp)
 	C_df_dlb(blk);
 	C_bss_cst(tp->tp_size > 0 ? tp->tp_size : (arith) 1, (arith) 0, 1);
 
-	C_lae_dlb(blk, (arith) 0);
-	CodeAddrToTmp(tmp);
-	C_loc(nd->nd_type->tp_psize);		/* srclen */
-	C_lae_dlb(nd->nd_SLA, (arith) 0);	/* src */
+	SaveStringOperand(nd, tmp);
+	PushStringArg(nd, tmp);			/* srclen, src */
 	C_loc(TurboStringCap(tp));		/* cap */
-	CodeAddrFromTmp(tmp);			/* dst */
+	C_lae_dlb(blk, (arith) 0);		/* dst */
 	C_cal("_tasc");
 	C_asp(2 * pointer_size + 2 * int_size);
 
@@ -1071,14 +1070,15 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg)
 		CodeDAddress(left);
 		return tp;
 	}
+	if (IsTurboString(tp))
+	{
+		/* value parameter of a string type: a copy is passed */
+		CodeStrParamValue(left, tp);
+		return tp;
+	}
 	if (left_tp->tp_fund == T_STRINGCONST)
 	{
-		/* A character string is not length-prefixed, so it cannot be
-		 * copied into a string value parameter as it stands. */
-		if (IsTurboString(tp))
-			CodeStrConstant(left, tp);
-		else
-			CodePString(left, tp);
+		CodePString(left, tp);
 		return tp;
 	}
 

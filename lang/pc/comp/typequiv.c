@@ -202,15 +202,6 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 	/*	Check type compatibility for a parameter in a procedure call.
 	*/
 
-	/* Turbo Pascal string value parameters are copied by size, so a string
-	 * of a different capacity cannot be passed; a character string is
-	 * copied into a length-prefixed temporary first.
-	 */
-	if( formaltype != actualtype && !VARflag && IsTurboString(formaltype) &&
-	    actualtype->tp_fund != T_STRINGCONST &&
-	    (!IsTurboString(actualtype) ||
-	     TurboStringCap(formaltype) != TurboStringCap(actualtype)) )
-		return 0;
 
 	if(
 		TstTypeEquiv(formaltype, actualtype)
