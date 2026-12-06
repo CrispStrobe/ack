@@ -32,6 +32,7 @@ explains how to select a guest machine or produce an EM program.
 | Build and test the compiler or compile a first example | [Native workflows](doc/WORKFLOWS.md) |
 | Compile and run in a browser or Node worker | [WebAssembly API and packaging](doc/WASM.md) |
 | Link EM from Cowgol, CrispBASIC or another frontend | [External EM](doc/EXTERNAL-EM.md) |
+| Compile Logo: CrispLogo's `logoc --target c89` emits compact C89 for ACK (EM22/EM44, CP/M, DOS, Linux/i386) | [CrispLogo compact C89](https://github.com/CrispStrobe/CrispLogo/blob/main/docs/COMPACT-C89.md) |
 | Check integer widths, alignments and exact64 operations | [Target data models](doc/TARGET-DATA-MODELS.md) and [full-EM integer qualification](doc/EM64-QUALIFICATION-2026-12-04.md) |
 | Understand EM instructions or interpreter options | [Language references](doc/README.md#language-references) and [interpreter manual](util/int/int.1) |
 | Install, verify or publish toolchain packages | [Release workflow](doc/RELEASING.md) |
