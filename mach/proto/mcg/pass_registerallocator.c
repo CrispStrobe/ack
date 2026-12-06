@@ -870,6 +870,32 @@ static int pack_stackframe(int stacksize, int size, uint32_t attr)
     return stacksize;
 }
 
+static int pack_leftover_slots(int stacksize)
+{
+    int i;
+
+    /* Every stacked hreg is a frame slot and must get an offset, whatever its
+     * attributes say: a phi value in a congruence group whose members have no
+     * inferred type is created with attributes 0, and a slot with no offset
+     * (the -1 from new_stacked_hreg) would be reached as fp-1 and corrupt the
+     * frame.  The width comes from the two-word classes, and everything else
+     * is one word. */
+
+    for (i=0; i<hregs.count; i++)
+    {
+        struct hreg* hreg = hregs.item[i];
+        if (hreg->is_stacked && (hreg->offset < 0))
+        {
+            int size = (hreg->attrs & (burm_long_ATTR | burm_double_ATTR))
+                ? EM_wordsize*2 : EM_wordsize;
+            hreg->offset = stacksize;
+            stacksize += size;
+        }
+    }
+
+    return stacksize;
+}
+
 static void layout_stack_frame(void)
 {
     int stacksize = 0;
@@ -877,6 +903,7 @@ static void layout_stack_frame(void)
     stacksize = pack_stackframe(stacksize, EM_wordsize*2, burm_long_ATTR);
     stacksize = pack_stackframe(stacksize, EM_wordsize*1, burm_float_ATTR);
     stacksize = pack_stackframe(stacksize, EM_wordsize*1, burm_int_ATTR);
+    stacksize = pack_leftover_slots(stacksize);
     current_proc->spills_size = stacksize;
 }
 
