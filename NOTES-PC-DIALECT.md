@@ -118,3 +118,73 @@ world
   with the BDOS delete call and both the ISO and the assign program link.  The
   binaries were not run: there is no CP/M boot image in this fleet.
 
+
+## M4: measurement on the corpus (same 2,573 files)
+
+The same harness, the same binary directory as the baseline, results in
+`.obj/corpus/ack-before.jsonl` and `.obj/corpus/ack-final.jsonl`:
+
+```sh
+ACKDIR_NATIVE=$PWD/.obj/nat/staging python3 tools/compare_pascal_variants.py \
+  --engines ack --jobs 6 --out /Users/christianstrobele/code/local/ack-pc-dialect/.obj/corpus/ack-final.jsonl
+```
+
+| run | files | build ok | rate |
+| --- | ---: | ---: | ---: |
+| before (main as it was) | 2573 | 841 | 32.69 % |
+| after (this branch)     | 2573 | 865 | 33.62 % |
+
+24 files build now that did not before, **none of the 841 files that built
+before fails now** (set difference on `id` where `build == "ok"`).
+
+```
+github/pascal/fpc-iso/tests/test/tisoreset.pas
+github/pascal/gopas/testdata/pvs/DEVIANCE/DEV094.PAS
+github/pascal/lacsap/test/Basic/calcwords.pas
+github/pascal/lacsap/test/Basic/wc.pas
+github/pascal/lacsap/test/File/copyfile.pas
+github/pascal/lacsap/test/File/copyfile2.pas
+github/pascal/pascal-compiler-testing/test/shouldPass/multipleVar.pas
+github/pascal/pascal-compiler-testing/test/shouldPass/vonVolker/test12.pas
+github/pascal/pascal-compiler-testing/test/shouldPass/vonVolker/test13.pas
+github/pascal/psharp-pc/examples/conditionals.pas
+github/pascal/psharp-pc/examples/filecopy.pas
+github/pascal/psharp-pc/examples/fileread.pas
+github/pascal/psharp-pc/examples/filetest.pas
+github/pascal/psharp-pc/examples/filewrite.pas
+github/pascal/psharp-pc/examples/records.pas
+github/pascal/psharp-pc/examples/students.pas
+github/pascal/psharp-pc/examples/typecheck_valid.pas
+rosettacode/pascal/angle-difference-between-two-bearings-1
+rosettacode/pascal/leonardo-numbers-1
+rosettacode/pascal/read-a-file-character-by-character-utf8
+rosettacode/pascal/read-a-file-line-by-line
+rosettacode/pascal/reverse-a-string-4
+rosettacode/pascal/subleq
+rosettacode/pascal/user-input-text
+```
+
+Of the 841 files that built in both runs, 839 print exactly the same
+normalised output.  The two that differ are the same program cut short by
+the harness' 10 CPU-second limit under the machine's load, not a change of
+behaviour:
+
+- `anti-primes-2` (marked "Very slow"): before, 133.7 s of wall time and output
+  up to 2520; after, 10.2 s and output up to 5040.  Run by hand with
+  `ulimit -t 25` it continues to 7560, so both records are prefixes of the same
+  output.
+- `square-free-integers-2`: `exit=1` at 108 s before, `exit=0` at 6.1 s after,
+  with the same first and last lines.
+
+`DEV094.PAS` is a PVS DEVIANCE test: it requires that `'CAT' < 'HOUND'`
+(character strings of different lengths) be *rejected* by ISO 7185 6.4.5.
+It is accepted by default now, like by Turbo Pascal and FPC, and rejected
+again with `-Rpc-s` (`"<": incompatible types`), which `neg_strict_strings.p`
+checks.
+
+Why 24 and not the ~62 the task estimated: the corpus files that use strings
+almost always use other unsupported things too.  Of the 286 still failing
+files that declare a string, only two would build if only the remaining Turbo
+string *helpers* were added; the first error is an undeclared identifier
+(mostly `uses`d units, `pi`, `random`) in 23, a function with a string result
+in 9, a compound assignment (`s += ...`) or other syntax in the rest.
