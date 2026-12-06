@@ -175,4 +175,12 @@ const char* platform_label(const char* label)
     return aprintf("_%s", label);
 }
 
+/* Mark every procedure as a Thumb function (`.thumb_func` in mach/thumb/as):
+ * its symbol value then carries the Thumb state bit, so an address taken as
+ * data -- a function pointer, the vector table -- works with blx/bx. */
+const char* platform_procedure_prefix(void)
+{
+    return ".thumb_func";
+}
+
 /* vim: set sw=4 ts=4 expandtab : */

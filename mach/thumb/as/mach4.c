@@ -125,6 +125,8 @@ operation
 	/* directives */
 	|	LTORG
 			{ th_ltorg(); }
+	|	THUMBFUNC
+			{ th_thumb_func(); }
 	;
 
 reglist	:	'{' regitems '}'

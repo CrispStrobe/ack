@@ -50,3 +50,4 @@
 %token <y_word> PUSH
 %token <y_word> POP
 %token <y_word> LTORG
+%token <y_word> THUMBFUNC

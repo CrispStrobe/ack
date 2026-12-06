@@ -44,6 +44,7 @@ void th_ldst(int mnem, int rd, int rn, int rm, int regform, expr_t imm);
 void th_ldr_lit(int mnem, int rd, expr_t e);
 void th_adr(expr_t e, int rd);
 void th_ltorg(void);
+void th_thumb_func(void);
 
 /* misc */
 void th_push(int mask, int bad);

@@ -17,6 +17,43 @@
 
 #define LITSZ	512
 
+/* Set by `.thumb_func`, consumed by the next label (see mach0.c). */
+static int th_funcnext;
+static struct {
+	void*	ip;
+} th_funclabels[LITSZ];
+static int th_nfunclabels;
+
+void th_thumb_func(void)
+{
+	th_funcnext = 1;
+}
+
+/*
+ * Called from newlabel() (through MACH_LABEL_VALUE) for every label
+ * definition: returns 1 if this label is a Thumb function, so that its value
+ * gets the Thumb state bit.  The marking is remembered per symbol, because
+ * the value is recomputed in every pass.
+ */
+int th_mark_label(void* ip)
+{
+	int i;
+	int wanted = th_funcnext;
+
+	th_funcnext = 0;
+	for (i = 0; i < th_nfunclabels; i++)
+		if (th_funclabels[i].ip == ip)
+			return 1;
+	if (!wanted)
+		return 0;
+	if (th_nfunclabels >= LITSZ) {
+		fatal("thumb: too many .thumb_func labels");
+		return 0;
+	}
+	th_funclabels[th_nfunclabels++].ip = ip;
+	return 1;
+}
+
 int rl_mask;
 int rl_bad;
 expr_t th_zero = { S_ABS, 0 };
@@ -495,7 +532,7 @@ void th_b(expr_t e)
 		if (t != S_ABS && t != DOTTYP) {
 			serror("thumb: b: the target must be in this section");
 		} else {
-			d = (int)e.val - ((int)DOTVAL + 4);
+			d = (int)(e.val & ~1) - ((int)DOTVAL + 4);
 			if (d < -2048 || d > 2046 || (d & 1))
 				serror("thumb: b: target out of range (+/-2046 bytes)");
 		}
@@ -513,7 +550,7 @@ void th_bcond(int cond, expr_t e)
 		if (t != S_ABS && t != DOTTYP) {
 			serror("thumb: conditional branch: the target must be in this section");
 		} else {
-			d = (int)e.val - ((int)DOTVAL + 4);
+			d = (int)(e.val & ~1) - ((int)DOTVAL + 4);
 			if (d < -256 || d > 254 || (d & 1))
 				serror("thumb: conditional branch out of range (+/-254 bytes)");
 		}
@@ -561,7 +598,7 @@ void th_bl(expr_t e)
 		return;
 	}
 	if (pass == PASS_3) {
-		int d = (int)e.val - ((int)DOTVAL + 4);
+		int d = (int)(e.val & ~1) - ((int)DOTVAL + 4);
 
 		if (d < -16777216 || d > 16777214)
 			serror("thumb: bl: target out of range (+/-16 MB)");

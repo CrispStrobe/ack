@@ -404,3 +404,54 @@ is 14 bytes and identical to GNU as.
   `mach/powerpc/libend/+lib_em44` with `ack: warning, Unknown suffix in
   mach/powerpc/libend/edata.s`. The documented `+compiler` build and every
   `mach/thumb` target are clean.
+
+# NOTES — Thumb code generation and platforms (branch feat/thumb-codegen-platform)
+
+All commands below were run in
+`/Users/christianstrobele/code/local/ack-thumb-plat`. Outputs are copied from
+the terminal.
+
+## 17. M1: the Thumb bit on function symbols
+
+Decision: the *assembler* sets it, at symbol definition, exactly the way GNU
+does in ELF. A `.thumb_func` directive marks the next label as a Thumb
+function; the label's value then has bit 0 set (the Thumb state bit) in both
+the in-memory symbol and the `.o` symbol table. Branch encoders mask the bit
+off (a `bl`/`b`/`beq` target is an instruction address), and `led` masks it
+for a `RELOTHUMBBL` relocation; any address taken as *data* keeps it.
+
+Measured with GNU as 16.1.0 as the oracle (`.obj/probe`):
+
+    .thumb_func f: ... .word f        -> symbol value 1 (FUNC), word 0x00000000
+    two modules: .word f (global)     -> linked word 0x00000001
+
+so GNU puts the bit in the symbol table and applies it when the *linker*
+relocates; a same-section reference is resolved locally and loses it. ACK's
+assembler has one value per symbol, so a same-section `.word func` here is
+odd where GNU's is even. Nothing in the cg does that (a procedure address
+always crosses into `.data` or another module), and the odd value is the
+correct one for a function pointer.
+
+Files:
+
+    mach/thumb/as/mach0.c   MACH_LABEL_VALUE(): hook used by newlabel()
+    mach/thumb/as/mach5.c   th_thumb_func(), th_mark_label(), branch masking
+    mach/thumb/as/mach[1234].c  the .thumb_func directive (token, keyword, rule)
+    mach/proto/as/comm6.c   newlabel() honours MACH_LABEL_VALUE (shared; the
+                            hook is #ifdef'd, so other assemblers are unchanged)
+    mach/proto/mcg/mcg.h    new optional hook platform_procedure_prefix()
+    mach/proto/mcg/procedure.c  emits it before a procedure's entry label
+    mach/thumb/mcg/platform.c   returns ".thumb_func"
+    mach/mips/mcg/platform.c, mach/powerpc/mcg/platform.c   return NULL
+    util/led/relocate.c     masks bit 0 of a RELOTHUMBBL target
+
+The new test (`tests/mach-thumb/thumbfunc-a.s` + `-b.s`) puts the reset vector
+and a function pointer in a *different module* from the functions, so both
+words go through `led`:
+
+    python3 tests/mach-thumb/run-tests.py .
+    PASS thumbfunc      56 bytes, identical to GNU as + ld
+    PASS thumbfunc-qemu indirect call through a function pointer, exit status 42
+
+The image's word 1 is 0x0000002d (the reset entry at 0x2c, Thumb bit set);
+without the bit qemu locks up instead of returning 42.

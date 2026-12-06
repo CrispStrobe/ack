@@ -663,6 +663,14 @@ void relocate(
 	if (relo->or_type & RELPC)
 		valu -= relorig[sectindex].org_size + outsect[sectindex].os_base;
 
+	/*
+	 * A Thumb function symbol carries the Thumb state bit (bit 0) in its
+	 * value, the GNU convention.  A BL target is an instruction address,
+	 * so the bit has to go before the offset is encoded.
+	 */
+	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
+		valu &= ~1L;
+
 	/* The final target must still be in the instruction's page: this
 	 * fails if the section does not start on a 2 KB boundary. */
 	if ((relo->or_type & RELSZ) == RELOTHUMBBL && !(flagword & RFLAG)

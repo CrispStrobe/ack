@@ -92,8 +92,23 @@ newlabel(item_t *ip)
 		nosect();
 	ip->i_type &= ~S_TYP;
 	ip->i_type |= DOTTYP;
+#ifdef MACH_LABEL_VALUE
+	{
+		/*
+		 * Arch-specific label hook: the Thumb assembler sets the
+		 * Thumb state bit on `.thumb_func` symbols here, because a
+		 * label's value is recomputed in every pass.
+		 */
+		valu_t value = (valu_t) DOTVAL;
+
+		MACH_LABEL_VALUE(ip, value);
+		if (store(ip, value) == 0)
+			return;
+	}
+#else
 	if (store(ip, (valu_t) DOTVAL) == 0)
 		return;
+#endif
 #ifdef THREE_PASS
 	assert(pass != PASS_2 || oldval - (ADDR_T) ip->i_valu == DOTGAIN);
 #endif

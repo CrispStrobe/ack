@@ -336,6 +336,47 @@ def test_m3(tools):
              % (r.returncode, r.stdout.decode()[-300:]))
 
 
+def test_thumbfunc(tools):
+    """M1: `.thumb_func` symbols carry the Thumb state bit in their value.
+
+    Both the vector table word and the function pointer are addresses taken
+    as data across modules; if the bit were missing, qemu would lock up
+    instead of exiting with 42.
+    """
+    a_src = os.path.join(BASEDIR, "thumbfunc-a.s")
+    b_src = os.path.join(BASEDIR, "thumbfunc-b.s")
+    image = link_images(tools, a_src, b_src, ())
+    if have(GAS) and have(LD) and have(OBJCOPY):
+        globs = ("_f", "_reset", "_main", "exit_with_r0")
+        g = gas_assemble([a_src, b_src], (), ["-Ttext=0", "-z",
+                                              "max-page-size=4"], globs)
+        if image == g:
+            ok("thumbfunc", "%d bytes, identical to GNU as + ld" % len(image))
+        else:
+            fail("thumbfunc", "%d bytes vs gas %d: %s"
+                 % (len(image), len(g), first_diff(image, g)))
+    else:
+        skip("thumbfunc", "GNU ARM toolchain not installed")
+    if not have(QEMU):
+        skip("thumbfunc-qemu", "qemu-system-arm not installed")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        img = os.path.join(tmp, "tf.bin")
+        open(img, "wb").write(image)
+        r = run([QEMU, "-M", "mps2-an385", "-nographic",
+                 "-semihosting-config", "enable=on,target=native",
+                 "-kernel", img], timeout=60)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode == 42:
+        ok("thumbfunc-qemu", "indirect call through a function pointer, "
+           "exit status 42")
+    else:
+        fail("thumbfunc-qemu", "exit status %d (want 42): %s"
+             % (r.returncode, r.stdout.decode()[-300:]))
+
+
 def main(argv):
     ackdir = argv[1] if len(argv) > 1 else os.path.dirname(
         os.path.dirname(BASEDIR))
@@ -345,7 +386,8 @@ def main(argv):
     if missing:
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
-    for t in (test_instructions, test_link, test_bl_range, test_m3):
+    for t in (test_instructions, test_link, test_bl_range, test_thumbfunc,
+              test_m3):
         try:
             t(tools)
         except RuntimeError as e:

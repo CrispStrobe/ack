@@ -154,3 +154,4 @@
 
 /* directives */
 {0,	LTORG,	0,	".ltorg"},
+{0,	THUMBFUNC,	0,	".thumb_func"},
