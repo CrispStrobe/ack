@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "description": "Runner table for the target qualification kit. Every platform is one compile template plus one run template; {ack}, {model}, {opt}, {source}, {artifact}, {work}, {staging}, {obj} and {emulator} are substituted, and an argument that expands to the empty string is dropped.",
+  "defaults": {
+    "optimization": {
+      "0": [],
+      "1": ["-O1"]
+    }
+  },
+  "capabilities": {
+    "basic": {
+      "unsupported": {
+        "structs": "ACK BASIC has no record type; the kit has no structs program in this language",
+        "stackprobe": "the stack probe is a C program; it is measured once per platform, not once per language"
+      }
+    }
+  },
+  "refusals": {
+    "pascal/probes/31_tp_string.pas": "Turbo Pascal string type is not ISO 7185; em_pc refuses it (the baseline records 30 of 35 probes passing)",
+    "pascal/probes/32_tp_inc_exit.pas": "Turbo Pascal Inc/Exit procedures are not ISO 7185; em_pc refuses them",
+    "pascal/probes/33_tp_case_else.pas": "Turbo Pascal case-else is not ISO 7185; em_pc refuses it",
+    "pascal/probes/34_tp_hex_const.pas": "Turbo Pascal hex constants are not ISO 7185; em_pc refuses them",
+    "pascal/probes/35_tp_case_range.pas": "Turbo Pascal case ranges are not ISO 7185; em_pc refuses them"
+  },
+  "platforms": {
+    "em22": {
+      "model": "em22",
+      "languages": ["c", "pascal", "modula2"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run": ["{staging}/lib/ack/em_int", "{artifact}"],
+      "requires": ["{staging}/bin/ack", "{staging}/lib/ack/em_int"],
+      "artifacts": {
+        "suffix": ".out",
+        "format": "em"
+      },
+      "console": {
+        "line_endings": ["\r\n"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": true,
+      "notes": "EM22 load file executed by the em_int interpreter; sizes come from the EM header (text = ROM, data + BSS = RAM)."
+    },
+    "em44": {
+      "model": "em44",
+      "languages": ["c", "pascal", "modula2"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run": ["{staging}/lib/ack/em_int", "{artifact}"],
+      "requires": ["{staging}/bin/ack", "{staging}/lib/ack/em_int"],
+      "artifacts": {
+        "suffix": ".out",
+        "format": "em"
+      },
+      "console": {
+        "line_endings": ["\r\n"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": true,
+      "notes": "EM44 load file executed by the em_int interpreter; sizes come from the EM header (text = ROM, data + BSS = RAM)."
+    },
+    "cpm": {
+      "model": "cpm",
+      "languages": ["c", "basic"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run": ["{obj}/plat/cpm/emu/+emu/emu", "{artifact}"],
+      "requires": ["{staging}/bin/ack", "{obj}/plat/cpm/emu/+emu/emu"],
+      "artifacts": {
+        "suffix": ".com",
+        "format": "com"
+      },
+      "console": {
+        "line_endings": ["\r\n"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": false,
+      "notes": "8080 CP/M .COM executed by ACK's own plat/cpm emulator. CP/M warm boot has no exit status; exact console bytes are the oracle, and the emulator pads its last 128-byte record with blanks."
+    },
+    "pc86": {
+      "model": "pc86",
+      "languages": ["c"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run": ["{obj}/plat/pc86/emu/+emu/emu", "{artifact}"],
+      "requires": ["{staging}/bin/ack", "{obj}/plat/pc86/emu/+emu/emu"],
+      "artifacts": {
+        "suffix": ".img",
+        "format": "pc86-floppy"
+      },
+      "console": {
+        "line_endings": ["\n\r", "\r\n"],
+        "read_until": "\n\rHalted.\n\r",
+        "strip": ["\\AACKBOOT\n.*?\nRunning\\.\n", "\nHalted\\.\n\\Z"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": false,
+      "notes": "Bare 8086 boot floppy executed by ACK's plat/pc86 emulator: the console is read to the 'Halted.' marker and the banner plus halt framing are removed; there is no exit status."
+    },
+    "linux386": {
+      "model": "linux386",
+      "languages": ["c"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run": ["{emulator}", "{artifact}"],
+      "requires": ["{staging}/bin/ack"],
+      "artifacts": {
+        "suffix": "",
+        "format": "elf32"
+      },
+      "console": {
+        "line_endings": ["\r\n"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": true,
+      "notes": "i386 Linux ELF. Runs natively on an x86_64 Linux host (static i386 binaries execute on a 64-bit kernel) or under qemu-i386 passed with --emulator."
+    },
+    "msdos86": {
+      "model": "msdos86",
+      "languages": ["c", "basic"],
+      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "run_runner": "dosbox",
+      "requires": ["{staging}/bin/ack"],
+      "artifacts": {
+        "suffix": ".com",
+        "format": "com"
+      },
+      "console": {
+        "line_endings": ["\r\n"],
+        "strip_trailing_blank": true
+      },
+      "exit_status": true,
+      "notes": "DOS .COM under DOSBox-X through scripts/dos_execution.py: the INT 21h launcher records STDOUT/STDERR files and the DOS termination word, so pass --dosbox (or set ACK_DOSBOX). No emulator is packaged with ACK."
+    }
+  }
+}
