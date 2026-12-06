@@ -366,3 +366,34 @@ dynamic-string implementation (a descriptor with capacity on the heap),
 which the current Turbo string (a fixed `array[0..cap] of char`) cannot
 express.  It touches the type system, codegen and libpc; not a batch, a
 task of its own.
+
+### Batch C1: compound assignment (9931808f6)
+
+| batch | files | build ok | rate | new | regressed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| before          | 2573 | 841 | 32.69 % | - | - |
+| C1: += -= *=    | 2573 | 888 | 34.51 % | 1 (47 vs baseline) | 0 |
+
+`+= -= *=` for ordinals, real and Turbo strings.  One corpus file is
+unblocked; the value is compatibility (93 files use it, almost none of them
+build under fpc either, so it cannot move the score much).
+
+### What is still open in C, and why it is not a batch
+
+  * typed constants (`const s: string = 'x'; k: integer = 5;`,
+    `a: array[1..3] of integer = (1,2,3)`).  39 corpus files have the
+    shape.  They need *initialised* data: a variable whose contents are
+    written by a rom at load time.  EM can do it (`rom` + `blm` in an
+    initialisation call, or a data block copied by the startup code), but
+    the compiler has no notion of a variable with an initial value today:
+    BssVar() writes a zero-initialised block for every global.  The clean
+    way is a new def kind (D_TYPEDCONST) with a rom image and a startup
+    pass that copies it, which is also what the string form needs.
+  * a string result of a user function: the caller must supply the 256
+    byte block, so CodeCall, CodeFuncDesig and the -nfa flag all change.
+    14 corpus files report "function has an illegal result type".
+  * string var-parameters of any capacity: unsafe without passing the
+    actual's capacity at run time (the callee truncates to its own
+    capacity and would overrun a shorter actual), so it is left alone.
+  * read(f, s): Turbo Pascal only allows read into char/integer/real;
+    nothing to add.
