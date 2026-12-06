@@ -3,6 +3,8 @@
 .sect .rom
 .sect .data
 .sect .bss
+
+ESET = 2
 .sect .text
 
 .inn:	! d0 bitnumber

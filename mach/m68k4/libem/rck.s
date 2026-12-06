@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+ERANGE = 1
+
 	.sect .text
 .rck:
 	move.l	(sp)+,a1

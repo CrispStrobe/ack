@@ -4,10 +4,10 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current package catalog has
-**148 language/platform pairs** on all 23 maintained platforms. C, Pascal,
-Modula-2, ACK BASIC and Fortran cover every target with documented profiles;
-Occam has 23 runtime routes with explicit profiles; Algol 68S has ten routes using distinct 2/4
-and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
+**151 language/platform pairs** across 24 maintained platforms. Linux Motorola 68000
+offers C, Pascal and Modula-2 for integer and console programs. The other 23
+platforms also offer ACK BASIC, Fortran and Occam with documented profiles.
+Algol 68S has ten routes using distinct 2/4 and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
 records the earlier restoration qualification, and the [catalog](../wasm/targets.json)
 records exact per-target capabilities. The [current plan](../PLAN.md) separates
 merged implementation from pending work and source-bound releases. Earlier
@@ -656,7 +656,7 @@ budget.
 | Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
 | Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
 | Source languages | C, Pascal, Modula-2, BASIC-EM, Fortran 77, Occam 1 and Algol 68S within advertised target profiles |
-| Targets | All 23 maintained platforms in `targets.json`; CP/M remains the default |
+| Targets | All 24 maintained platforms in `targets.json`; CP/M remains the default |
 | Optimization | Default/`-O0` and `-O1`; higher optimization levels require separate qualification |
 | Target libraries | Native-built, ABI-specific startup objects, archives, headers and historical language images from the same source tree |
 | Application output | The selected platform's existing executable, firmware or EM image format |
@@ -950,7 +950,7 @@ The offline gate also executes those programs with the HTTP origin stopped.
 Each engine records its own results; one engine's pass does not qualify another.
 
 The wider target suite selects two independent fixtures at both optimization
-levels for each of the 148 advertised pairs, requiring 592 native/hosted
+levels for each of the 151 advertised pairs, requiring 604 native/hosted
 comparisons per JavaScript host. It runs in Node, Chromium, Firefox and WebKit.
 Target execution is required where a recorded runner supports the profile;
 other cells retain compile/link and byte-comparison scope. The target editor

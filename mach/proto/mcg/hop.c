@@ -243,8 +243,11 @@ char* hop_render(struct hop* hop)
                 if (hreg && hreg->brd)
                     appendf("%s", hreg->brd->names[insel->index]);
                 else if (hreg)
-                    fatal("vreg %%%d still in stacked hreg %s at hop render",
-                        vreg->id, hreg->id);
+                    fatal("vreg %%%d still in stacked hreg %s at hop render "
+                        "(%s hop %d)",
+                        vreg->id, hreg->id,
+                        hop->insndata ? hop->insndata->name : "platform",
+                        hop->id);
                 else
                     appendf("%%%d.%d", vreg->id, insel->index);
 				break;
