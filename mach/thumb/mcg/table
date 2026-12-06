@@ -802,6 +802,43 @@ PATTERNS
         emit "! copy"
         cost 1;
 
+/* Float values.  ARMv6-M has no floating-point unit and the arithmetic traps
+ * (.notimp), but a 4-byte float value still has to be loaded and stored:
+ * the C library's scanf (doscan.c) declares `float` objects and stores
+ * through a computed pointer. */
+
+    out:(int)reg = LOAD.F(addr:address)
+        emit "ldr %out, [%addr]"
+        cost 4;
+
+    out:(int)reg = LOAD.F(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldr %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOAD.F(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldr %out, [r6]"
+        cost 8;
+
+    STORE.F(addr:address, value:(int)reg)
+        emit "str %value, [%addr]"
+        cost 4;
+
+    STORE.F(in:LOCAL.I, value:(int)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "str %value, [r6]"
+        cost 10;
+
+    STORE.F(label:LABEL.I, value:(int)reg)
+        emit "ldr r6, =$label"
+        emit "str %value, [r6]"
+        cost 8;
+
     out:(int)reg = ADD.L(left:(int)reg, right:(int)reg)
         emit "adds %out, %left, %right"
         cost 4;

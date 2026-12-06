@@ -183,6 +183,29 @@ struct hop* platform_epilogue(void)
     return hop;
 }
 
+/* `reg = fp - distance-to-slot`, without a literal pool.
+
+ * A slot lives at fp + %S with %S negative, so its distance below the frame
+ * pointer is -%S.  ARMv6-M's `subs rX, #imm8` takes 0..255, so a big frame
+ * takes a few of them.  Building the address with arithmetic instead of
+ * `ldr rX, =N` keeps the literal pool out of the prologue and out of every
+ * spill/reload, which matters twice over: the pool has a 1020-byte reach from
+ * its `ldr`, and a long straight-line block can exceed it. */
+
+static void emit_slot_address(struct hop* hop, struct hreg* slot, const char* reg)
+{
+    int distance = -(current_proc->fp_to_sb + slot->offset);
+
+    hop_add_insel(hop, "mov %s, r7", reg);
+    while (distance > 255)
+    {
+        hop_add_insel(hop, "subs %s, #255", reg);
+        distance -= 255;
+    }
+    if (distance > 0)
+        hop_add_insel(hop, "subs %s, #%d", reg, distance);
+}
+
 struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
     struct hreg* src, struct hreg* dest)
 {
@@ -217,40 +240,25 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
     }
     else if (!src->is_stacked && dest->is_stacked)
     {
-        /* The slot is at fp + %S, and %S is negative, so -%S is the
-         * positive distance below fp. */
-        hop_add_insel(hop, "push {r5}");
-        hop_add_insel(hop, "mov r6, r7");
-        hop_add_insel(hop, "ldr r5, =-%S", dest, dest);
-        hop_add_insel(hop, "subs r6, r6, r5");
-        hop_add_insel(hop, "pop {r5}");
+        emit_slot_address(hop, dest, "r6");
         hop_add_insel(hop, "str %H, [r6]", src);
         if (words == 2)
             hop_add_insel(hop, "str %1H, [r6, #4]", src, src);
     }
     else if (src->is_stacked && !dest->is_stacked)
     {
-        hop_add_insel(hop, "push {r5}");
-        hop_add_insel(hop, "mov r6, r7");
-        hop_add_insel(hop, "ldr r5, =-%S", src, src);
-        hop_add_insel(hop, "subs r6, r6, r5");
-        hop_add_insel(hop, "pop {r5}");
+        emit_slot_address(hop, src, "r6");
         hop_add_insel(hop, "ldr %H, [r6]", dest);
         if (words == 2)
             hop_add_insel(hop, "ldr %1H, [r6, #4]", dest, dest);
     }
     else
     {
-        /* Both sides are memory slots.  Only two registers are free (r5,
-         * r6), so the destination address goes into r6 while the whole
-         * callee-saved r4 is borrowed to hold the source address. */
-        hop_add_insel(hop, "push {r4, r5}");
-        hop_add_insel(hop, "mov r6, r7");
-        hop_add_insel(hop, "ldr r5, =-%S", src, src);
-        hop_add_insel(hop, "subs r6, r6, r5 ! r6 = source");
-        hop_add_insel(hop, "mov r4, r7");
-        hop_add_insel(hop, "ldr r5, =-%S", dest, dest);
-        hop_add_insel(hop, "subs r4, r4, r5 ! r4 = destination");
+        /* Both sides are memory slots.  r6 holds the source address and the
+         * callee-saved r4 is borrowed for the destination address. */
+        hop_add_insel(hop, "push {r4}");
+        emit_slot_address(hop, src, "r6");
+        emit_slot_address(hop, dest, "r4");
         hop_add_insel(hop, "ldr r5, [r6]");
         hop_add_insel(hop, "str r5, [r4]");
         if (words == 2)
@@ -258,7 +266,7 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
             hop_add_insel(hop, "ldr r5, [r6, #4]");
             hop_add_insel(hop, "str r5, [r4, #4]");
         }
-        hop_add_insel(hop, "pop {r4, r5}");
+        hop_add_insel(hop, "pop {r4}");
     }
 
     return hop;
