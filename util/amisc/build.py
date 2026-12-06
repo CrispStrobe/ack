@@ -4,10 +4,10 @@ from build.c import cprogram
 i = {}
 
 
-def simpleprogram(name):
+def simpleprogram(name, srcs=None):
     p = cprogram(
         name=name,
-        srcs=[f"./{name}.c"],
+        srcs=srcs or [f"./{name}.c"],
         deps=["h", "modules/src/object", "modules/src/system"],
     )
 
@@ -21,6 +21,10 @@ simpleprogram("ashow")
 simpleprogram("asize")
 simpleprogram("aslod")
 simpleprogram("astrip")
-simpleprogram("aout2bin")
+# The image writers share the a.out section/symbol reader in aimage.c and all
+# three take the same -b/-B/-r options (see aimage.h).
+simpleprogram("aout2bin", srcs=["./aout2bin.c", "./aimage.c"])
+simpleprogram("aout2hex", srcs=["./aout2hex.c", "./aimage.c"])
+simpleprogram("aout2uf2", srcs=["./aout2uf2.c", "./aimage.c"])
 
 export(name="all", items=i)
