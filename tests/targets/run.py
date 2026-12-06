@@ -252,41 +252,49 @@ def compile_program(ack, platform_conf, program, work, opt_flags, staging, obj):
 
 
 def run_program(platform_conf, artifact, work, stdin_data, timeout, emulator,
-                dosbox, staging, obj):
+                dosbox, staging, obj, expected):
     console = platform_conf.get("console", {})
     if platform_conf.get("run_runner") == "dosbox":
-        return run_dos(artifact, work, stdin_data, timeout, dosbox, staging, obj)
+        return run_dos(artifact, work, stdin_data, timeout, dosbox, staging,
+                       obj, expected)
     values = {"artifact": str(artifact), "work": str(work),
               "emulator": emulator or "", "staging": str(staging),
-              "obj": str(obj)}
+              "obj": str(obj), "ack": str(staging / "bin/ack"),
+              "model": platform_conf["model"], "opt": "", "source": ""}
     argv = expand(platform_conf["run"], values)
     return run_command(argv, work, stdin_data, timeout,
                        read_until=console.get("read_until"))
 
 
-def run_dos(artifact, work, stdin_data, timeout, dosbox, staging, obj):
+def run_dos(artifact, work, stdin_data, timeout, dosbox, staging, obj, expected):
     """MS-DOS: constraints live in scripts/dos_execution.py (INT 21h launcher)."""
     if not dosbox:
-        raise MissingRunner("DOS execution needs --dosbox (or ACK_DOSBOX)")
+        raise MissingRunner(
+            "DOS execution needs --dosbox (or ACK_DOSBOX): no emulator is "
+            "packaged with ACK")
     sys.path.insert(0, str(ROOT / "scripts"))
     import dos_execution
-    runner_dir = work / "dos-runner"
-    runner_dir.mkdir(exist_ok=True)
     prepared = dos_execution.prepare_dos86_runner(staging / "bin/ack", dosbox,
-                                                  "dosbox-x", runner_dir,
-                                                  timeout)
-    executed = dos_execution.execute_dos_artifact(artifact, b"", prepared,
-                                                  work / "dos-run", timeout)
-    files = executed.get("files", {})
-    stdout = files.get("STDOUT.TXT", b"")
-    stderr = files.get("STDERR.TXT", b"")
-    return {"argv": executed.get("command", []),
-            "exitCode": executed.get("termination", {}).get("code"),
-            "timedOut": executed.get("timedOut", False),
-            "cpuSeconds": executed.get("cpuSeconds"),
-            "wallSeconds": executed.get("wallSeconds"),
-            "stdout": stdout, "stderr": stderr,
-            "dosTermination": executed.get("termination")}
+                                                  "dosbox-x",
+                                                  work / "dos-runner", timeout)
+    started_cpu = cpu_times()
+    started_wall = time.monotonic()
+    report = dos_execution.execute_dos_artifact(artifact, expected,
+                                               prepared, work / "dos-run",
+                                               timeout)
+    outdir = work / "dos-run"
+    def read(name):
+        path = outdir / name
+        return path.read_bytes() if path.is_file() else b""
+    termination = report.get("termination") or {}
+    return {"argv": report.get("command", []),
+            "exitCode": termination.get("code"),
+            "timedOut": report.get("timedOut", False),
+            "cpuSeconds": round(cpu_times() - started_cpu, 4),
+            "wallSeconds": round(time.monotonic() - started_wall, 4),
+            "stdout": read("STDOUT.TXT"), "stderr": read("STDERR.TXT"),
+            "dosStatus": report.get("status"),
+            "dosTermination": termination}
 
 
 class MissingRunner(RuntimeError):
@@ -391,10 +399,26 @@ def main(argv=None):
                    "optimization": args.opt,
                    "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                    "runner": {"run": spec.get("run"),
+                              "emulator": args.emulator or None,
                               "runRunner": spec.get("run_runner", "process"),
                               "console": spec.get("console", {}),
                               "notes": spec.get("notes", "")},
                    "programs": []}
+        if spec.get("unavailable"):
+            receipt["status"] = "skipped"
+            receipt["reason"] = spec["unavailable"]
+            summaries.append((name, "skipped", 0, 0, 0, 0, 0))
+            (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
+            print("%s: skipped (%s)" % (name, receipt["reason"]))
+            continue
+        if spec.get("run_runner") == "dosbox" and not dosbox:
+            receipt["status"] = "skipped"
+            receipt["reason"] = ("DOS execution needs --dosbox or ACK_DOSBOX; "
+                                 "no emulator is packaged with ACK")
+            summaries.append((name, "skipped", 0, 0, 0, 0, 0))
+            (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
+            print("%s: skipped (%s)" % (name, receipt["reason"]))
+            continue
         missing = [path for path in expand(
             spec.get("requires", []),
             {"staging": str(staging), "obj": str(obj), "ack": str(ack),
@@ -408,14 +432,17 @@ def main(argv=None):
             (output / ("%s.json" % name)).write_text(json.dumps(receipt, indent=2) + "\n")
             print("%s: skipped (%s)" % (name, receipt["reason"]))
             continue
-        receipt["runner"]["executable"] = [
-            tool(argument) for argument in
-            expand(spec.get("run", []), {"staging": str(staging),
-                                         "obj": str(obj), "artifact": "",
-                                         "model": spec["model"], "opt": "",
-                                         "source": "", "work": "",
-                                         "emulator": ""})[:1]
-            if Path(argument).is_file()]
+        expanded_run = expand(spec.get("run", []),
+                              {"staging": str(staging), "obj": str(obj),
+                               "artifact": "", "model": spec["model"],
+                               "opt": "", "source": "", "work": "",
+                               "emulator": args.emulator or ""})
+        executable = []
+        for argument in expanded_run[:2 if args.emulator else 1]:
+            resolved = shutil.which(argument) or argument
+            if Path(resolved).is_file():
+                executable.append(tool(resolved))
+        receipt["runner"]["executable"] = executable
         work_root = output / name / "work"
         counts = {"passed": 0, "failed": 0, "skipped": 0, "refused": 0, "timeout": 0}
         for program in programs:
@@ -447,7 +474,8 @@ def main(argv=None):
                 receipt["programs"].append(row)
                 continue
             work = work_root / relative.replace("/", "-")
-            work.mkdir(parents=True, exist_ok=True)
+            shutil.rmtree(work, ignore_errors=True)
+            work.mkdir(parents=True)
             stdin_path = program["source"].with_suffix(".stdin")
             stdin_data = stdin_path.read_bytes() if stdin_path.is_file() else b""
             compiled, artifact = compile_program(ack, spec, program, work,
@@ -478,7 +506,8 @@ def main(argv=None):
             row["artifact"] = sizes
             stack_probe = program["source"].name == STACK_PROBE
             actual = run_program(spec, artifact, work, stdin_data, args.timeout,
-                                 args.emulator, dosbox, staging, obj)
+                                 args.emulator, dosbox, staging, obj,
+                                 program["expect"].read_text())
             row["run"] = {"argv": actual["argv"], "exitCode": actual["exitCode"],
                           "timedOut": actual["timedOut"],
                           "cpuSeconds": actual["cpuSeconds"],

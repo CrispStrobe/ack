@@ -4,7 +4,9 @@
   "defaults": {
     "optimization": {
       "0": [],
-      "1": ["-O1"]
+      "1": [
+        "-O1"
+      ]
     }
   },
   "capabilities": {
@@ -25,16 +27,35 @@
   "platforms": {
     "em22": {
       "model": "em22",
-      "languages": ["c", "pascal", "modula2"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["{staging}/lib/ack/em_int", "{artifact}"],
-      "requires": ["{staging}/bin/ack", "{staging}/lib/ack/em_int"],
+      "languages": [
+        "c",
+        "pascal",
+        "modula2"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "{staging}/lib/ack/em_int",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack",
+        "{staging}/lib/ack/em_int"
+      ],
       "artifacts": {
         "suffix": ".out",
         "format": "em"
       },
       "console": {
-        "line_endings": ["\r\n"],
+        "line_endings": [
+          "\r\n"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": true,
@@ -42,16 +63,35 @@
     },
     "em44": {
       "model": "em44",
-      "languages": ["c", "pascal", "modula2"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["{staging}/lib/ack/em_int", "{artifact}"],
-      "requires": ["{staging}/bin/ack", "{staging}/lib/ack/em_int"],
+      "languages": [
+        "c",
+        "pascal",
+        "modula2"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "{staging}/lib/ack/em_int",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack",
+        "{staging}/lib/ack/em_int"
+      ],
       "artifacts": {
         "suffix": ".out",
         "format": "em"
       },
       "console": {
-        "line_endings": ["\r\n"],
+        "line_endings": [
+          "\r\n"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": true,
@@ -59,16 +99,34 @@
     },
     "cpm": {
       "model": "cpm",
-      "languages": ["c", "basic"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["{obj}/plat/cpm/emu/+emu/emu", "{artifact}"],
-      "requires": ["{staging}/bin/ack", "{obj}/plat/cpm/emu/+emu/emu"],
+      "languages": [
+        "c",
+        "basic"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "{obj}/plat/cpm/emu/+emu/emu",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack",
+        "{obj}/plat/cpm/emu/+emu/emu"
+      ],
       "artifacts": {
         "suffix": ".com",
         "format": "com"
       },
       "console": {
-        "line_endings": ["\r\n"],
+        "line_endings": [
+          "\r\n"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": false,
@@ -76,18 +134,39 @@
     },
     "pc86": {
       "model": "pc86",
-      "languages": ["c"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["{obj}/plat/pc86/emu/+emu/emu", "{artifact}"],
-      "requires": ["{staging}/bin/ack", "{obj}/plat/pc86/emu/+emu/emu"],
+      "languages": [
+        "c"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "{obj}/plat/pc86/emu/+emu/emu",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack",
+        "{obj}/plat/pc86/emu/+emu/emu"
+      ],
       "artifacts": {
         "suffix": ".img",
         "format": "pc86-floppy"
       },
       "console": {
-        "line_endings": ["\n\r", "\r\n"],
+        "line_endings": [
+          "\n\r",
+          "\r\n"
+        ],
         "read_until": "\n\rHalted.\n\r",
-        "strip": ["\\AACKBOOT\n.*?\nRunning\\.\n", "\nHalted\\.\n\\Z"],
+        "strip": [
+          "\\AACKBOOT\n.*?\nRunning\\.\n",
+          "\nHalted\\.\n\\Z"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": false,
@@ -95,16 +174,32 @@
     },
     "linux386": {
       "model": "linux386",
-      "languages": ["c"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
-      "run": ["{emulator}", "{artifact}"],
-      "requires": ["{staging}/bin/ack"],
+      "languages": [
+        "c"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "{emulator}",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack"
+      ],
       "artifacts": {
         "suffix": "",
         "format": "elf32"
       },
       "console": {
-        "line_endings": ["\r\n"],
+        "line_endings": [
+          "\r\n"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": true,
@@ -112,20 +207,76 @@
     },
     "msdos86": {
       "model": "msdos86",
-      "languages": ["c", "basic"],
-      "compile": ["{ack}", "-m{model}", "{opt}", "-o", "{artifact}", "{source}"],
+      "languages": [
+        "c",
+        "basic"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
       "run_runner": "dosbox",
-      "requires": ["{staging}/bin/ack"],
+      "requires": [
+        "{staging}/bin/ack"
+      ],
       "artifacts": {
         "suffix": ".com",
         "format": "com"
       },
       "console": {
-        "line_endings": ["\r\n"],
+        "line_endings": [
+          "\r\n"
+        ],
         "strip_trailing_blank": true
       },
       "exit_status": true,
       "notes": "DOS .COM under DOSBox-X through scripts/dos_execution.py: the INT 21h launcher records STDOUT/STDERR files and the DOS termination word, so pass --dosbox (or set ACK_DOSBOX). No emulator is packaged with ACK."
+    },
+    "eater65c02": {
+      "model": "eater65c02",
+      "unavailable": "PR #193 (plat/eater65c02 and mach/6500 wiring) is not on origin/main; this entry is the hook: once the platform lands, the paths below exist and the platform runs like any other",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "compile": [
+        "{ack}",
+        "-m{model}",
+        "{opt}",
+        "-o",
+        "{artifact}",
+        "{source}"
+      ],
+      "run": [
+        "node",
+        "{staging}/../plat/eater65c02/tools/run-rom.mjs",
+        "{artifact}"
+      ],
+      "requires": [
+        "{staging}/bin/ack",
+        "{obj}/plat/eater65c02/tools/run-rom.mjs"
+      ],
+      "artifacts": {
+        "suffix": ".rom",
+        "format": "rom"
+      },
+      "console": {
+        "line_endings": [
+          "\r\n"
+        ],
+        "strip_trailing_blank": true
+      },
+      "exit_status": false,
+      "environment": {
+        "BW_BOARD_DIR": "/Users/christianstrobele/code/local/bw-board-master"
+      },
+      "notes": "32 KiB ROM for bw-board's Eater-style 65C02; run-rom.mjs needs node and BW_BOARD_DIR pointing at a bw-board checkout."
     }
   }
 }
