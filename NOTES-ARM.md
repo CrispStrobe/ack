@@ -171,8 +171,16 @@ unsigned), and truncation of an eight-byte value.
 
 ### Remaining bug: block copies larger than eight bytes
 
-`structs.c` passes `struct rect { struct point lo, hi; char tag; }` by
-value, which compiles to a copy loop:
+Fixed (see the commit "block copies"): the `loi`/`sti` copy loops hard-coded
+R11 as the word buffer while `%1` — the source address — is an ordinary
+`GENREG` that ncgg may allocate to R11, so the base pointer was destroyed on
+the first pass and the second word came from garbage.  They now use a
+register ncgg allocates.  A 12-byte structure with a `char` member passed by
+value (`st3` probe) works after that.
+
+`structs.c` still crashes; it passes `struct rect { struct point lo, hi;
+char tag; }` by value *and* returns a struct, and the copy loop it compiles
+to is:
 
     SUB R11,R13,#12      ; source address into R11
     MOV R1,#12
@@ -189,12 +197,12 @@ ncgg/table, offsets 1107-1131) hard-codes R11 as the scratch register while
 allocate to R11.  A structure with a `char` member is 12 bytes, so it takes
 this path; a 8-byte structure is copied with `ldf`/`sdf` and works.
 
-The fix is the same shape as the `cai` one: stop hard-coding a register
-ncgg can allocate.  Either the pattern gets an ncgg-allocated temporary (a
-second `GENREG` with `uses`), or the copy moves to a libem routine that
-takes the source address on the EM stack.  Modula-2's `InOut` crashes in
-the same place, so this is the one remaining blocker for the M4 programs
-after Pascal.
+After the `loi`/`sti` fix the same shape of loop still appears for this
+case, so something else in the by-value/by-return path is wrong as well;
+that and Modula-2's `InOut` are the two remaining failures.  The next thing
+to look at is the frame layout for a struct argument that is copied in one
+go (the loop's source address `SUB R11,R13,#12` points into the caller's
+locals, which the callee then overwrites by pushing).
 
 Unexplained, possibly the same cause: `pat gto` (computed goto) also
 hard-codes R11 while taking `%d` as a `GENREG`.
