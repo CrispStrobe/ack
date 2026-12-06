@@ -5,11 +5,11 @@ branch `feat/arm-linux-backend`.  Everything below was run in this worktree;
 nothing was pushed.
 
 Status in one line: the backend is built, wired into a new `linuxarm`
-platform, emits usable ELF32 ARM code, and runs C and Pascal programs that
-use stdio, malloc, printf and 64-bit arithmetic under `qemu-arm`.  Two
-defects remain: block copies of more than eight bytes (`sti`/`ldi`, which
-is why a struct with a `char` member passed by value crashes) and Modula-2
-`InOut`.
+platform, emits usable ELF32 ARM code, and runs C, Pascal and Modula-2
+programs that use stdio, malloc, printf, 64-bit arithmetic, struct
+by value and open arrays under `qemu-arm`.  The two defects this note used
+to end with (block copies over eight bytes, Modula-2 `InOut`) are fixed;
+see "The lvalue base register" at the end.
 
 ## Building
 
@@ -282,6 +282,10 @@ that liveness (every table-side attempt either changes the semantics or needs
 the whole operand-type system widened).  A real fix belongs in `util/ncgg`
 (or in a backend that does not use deferred memory operands).
 
+That conclusion was one step short; see "The lvalue base register" below.  The
+liveness *is* expressed (reference counts read by `match()` and `DO_ALLOCATE`
+in mach/proto/ncg); the table wrote a register behind the allocator's back.
+
 ## M4 — Pascal and Modula-2
 
     $S/bin/ack -mlinuxarm -O -o .obj/arm/tmp/t/hellop.exe  mach/arm/tests/hello.p
@@ -343,8 +347,99 @@ Verified by running under `qemu-arm` on the VPS: build, ELF shape, hello
 42/48, fib, arrays, printf (byte-identical to linux386), write/puts/strlen/
 fputs/malloc, 64-bit arithmetic including division and remainder, eight-byte
 truncation, struct by value up to eight bytes, struct return by value,
-Pascal hello.
+Pascal hello, 12/16/24-byte structs by value and returned by value
+(`structs.c`, including a struct with a `char` member), and Modula-2 hello
+and open arrays (`hello.mod`, `m2openarray.mod`).
 
-Not verified: structs of more than eight bytes copied by value, Modula-2
-hello (same cause), the `gto` path, anything on real ARM hardware, and
-float (traps by design).
+Not verified: the `gto` path, anything on real ARM hardware, and float
+(traps by design).
+
+## The lvalue base register — the real cause, and the fix
+
+The diagnosis in "M4 — Modula-2 open arrays" was right about the mechanism
+(a register holding the base of a pending lvalue is overwritten while the
+second operand of the same instruction is materialised) and wrong about the
+cure.  ncg does express that liveness: every token on its fake stack
+reference-counts the registers it mentions (`tref`/`chrefcount`/`getrefcount`
+in `mach/proto/ncg/{subr,reg}.c`), and both `match()` (`subr.c`) and the
+`uses`-allocation case `DO_ALLOCATE` (`codegen.c`) refuse a register whose
+count is non-zero.  What defeated the invariant is the table: 43 lines in 20
+`MOVES`, `STACKINGRULES` and `COERCIONS` rules write **R11** literally ("every
+push uses R11"), and R11 was also a `GENREG` member, so the allocator was free
+to put values in it.
+
+Reduced to EM (this is the shape of `new_stackptr` in
+`lang/m2/libm2/confarray.c`), with the old table:
+
+    lol 0 / lof 8 / loc 1 / adu 4 / lol 0 / lof 12 / mlu 4
+
+    LDR R11,[R13,#8]     ; base for lof 8
+    LDR R0,[R11,#8]      ; the field
+    LDR R11,[R13,#8]     ; base for lof 12 -- pending lvalue
+    ADD R11,R0,#1        ; 'from regconst ... to STACK' writes R11
+    STMFD R12<,{R11}
+    LDR R11,[R11,#12]    ; reads p->size through the clobbered base
+
+`tests/ncgg/lvalue-liveness.py` is that reduction as a script: four EM
+sequences whose generated assembly is checked for "an lvalue base register was
+written before it was used", plus a static assertion that no register a `uses`
+clause may allocate is written literally in a move, stacking rule or coercion.
+On the old table it reports those 43 lines and the miscompiled case; it is
+silent now.
+
+The fix is in `mach/arm/ncg/table` and nowhere else.  Taking R11 out of
+`GENREG` does not work (it is the *type* of every operand: `move %1,R11`,
+`{regind,R11}`, `{reglist1,R11}` then fail to compile), so the two roles are
+split:
+
+    PROPERTIES
+    GENREG                  /* R0-R11 -- operand and token types */
+    VREG                    /* the same registers without R11 -- what `uses` asks for */
+    SREG                    /* R11 */
+
+    R0,R1,R2,R3,R8,R9,R10   :GENREG, VREG, REG .
+    R4,R5,R6,R7             :GENREG, VREG regvar(reg_any).
+    R11                     :GENREG, SREG .
+
+ncg builds `reglist[property]` from the property a `uses` clause names, so no
+value is ever allocated to R11 and the hard-coded scratch in the push rules
+cannot collide with a live base.  `SREG` is the property the 1990 table
+declared for R11 and never used.  The same sequence now compiles to
+
+    LDR R0,[R13,#8]      ; base for lof 8
+    LDR R1,[R0,#8]       ; the field
+    LDR R0,[R13,#8]      ; base for lof 12
+    ADD R11,R1,#1        ; scratch in a register ncgg never allocates
+    STMFD R12<,{R11}
+    LDR R11,[R0,#12]     ; the base survived
+
+This removes the *reason* for the individual R11 avoidance earlier in these
+notes (the `loi`/`sti` copy loops, `cai`, `gto`): they were the same bug found
+one symptom at a time.  Those changes stay and are correct either way, but a
+table that keeps its scratch register out of the allocation set does not need
+them.  Details, the invariant and the
+proof are in `doc/NCGG-LVALUE-LIVENESS.md`.
+
+### M3 — no regression
+
+- `PLATS = all` build on the Mac: 20965/20965 targets, no FAILED.
+- Same program set (hello42, fib, arrays, printf, structs, hellop, hello.mod,
+  m2openarray.mod), same `.m` input, old versus new staging, each platform's
+  own code generator: **identical assembly on linux386, linux68k (m68020),
+  linuxmips and linuxppc**.  ARM differs only in register assignment
+  (arrays 18 lines, structs 237 of 486, hellop 6; the Modula-2 programs' own
+  code is identical because the fixed code is in `libmodula2.a`).  Every ARM
+  difference is a value that used to sit in R11 and now sits in R0..R3, plus
+  one extra `LDR R11,[R13,#-4]` in `structs` where a parameter is reloaded
+  instead of kept in R11 — an allocation decision, not a different operation.
+  `mach/6500/cg` is not wired into the build system at all (no `build.py`), so
+  it is unaffected by a table change elsewhere; there is nothing to compare.
+- On the VPS with a native build of this tree: `tests/frontend/check.py` for
+  linux386 and for linux68k, 59 checks each; `scripts/test-pascal-extensions.py`
+  14/14; `mach/arm/tests/run.py --runner qemu-arm`, 9/9 programs;
+  `tests/ncgg/lvalue-liveness.py`, all cases and the table assertion.
+- Environment note: the VPS has gcc 13, which defaults to
+  `-fno-common`; `mach/proto/as`'s `addtype` is a tentative definition in
+  `mach0.c`, so the assembler only links with `-fcommon`.  Wrapping `cc` in a
+  script that adds it (`~/bin/cc` first on `PATH`) is enough; no source
+  change is needed or wanted for that.
