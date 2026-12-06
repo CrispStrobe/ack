@@ -420,6 +420,9 @@ await control('line-stops', async () => {
         assert.match(native.stderr, new RegExp(`line stop: event 4, instructions ${hit.instructionsExecuted}, ` +
             `line 11, frame ${hit.frame}, next EM PC ${hit.nextPC},`));
     }
+    // The external-EM package tests these stops using the linked EM module.
+    if (externalOnly) return {trace};
+
     // C compiled with lineNumbers stops on its own source lines and file.
     const compiler = createCompiler({baseURL: packageURL});
     const source = 'int square(int n)\n{\n\treturn n * n;\n}\n\nint main(void)\n{\n\treturn square(3) - 9;\n}\n';
@@ -435,6 +438,7 @@ await control('line-stops', async () => {
         assert.equal(result.lineStop.file, 'lines.c');
         cTrace.push(result.lineStop.line);
     }
+    // Consecutive LIN instructions for the same file and line count as one event.
     assert.deepEqual(cTrace, [8, 3]);
     assert.equal((await runner.run({artifact: plainC.artifact, lineStop: {step: 'into'}})).lineStop, null);
     return {trace, cTrace};
