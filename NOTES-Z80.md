@@ -92,3 +92,39 @@ paranoia, startrek - all cg exit 0.  mandelbrot/paranoia warn
   programs assemble and link but compute garbage (same as cpm/z80bench today).
 * 4-byte integer (long) EM ops do exist in the table: a t2.c with long,
   unsigned, float, double compiled and ran cg exit 0 (single cst4 warning).
+
+## M2 - relocatable objects and a two-module link (done)
+
+mach/z80/as/mach0.c defines RELOCATION (no ASLD): the assembler writes
+normal out.h objects with section headers and RELO1/RELO2 records, exactly
+like mach/i80/as, so led needs no z80-specific knowledge. Files use the
+usual four sections .text .rom .data .bss; led's -a/-b flags lay them out
+and aslod converts to an image.
+
+Test (committed as mach/z80/tests/run-link-test.sh):
+
+    sh mach/z80/tests/run-link-test.sh
+    ok z80 two-module link: 210400c9110000c3000004000000
+    ok i80 assembler produces the same image: 210400c9110000c3000004000000
+
+Two modules, each defining one symbol and referring to the other in both
+text and data:
+
+    a.s: _a: ld hl,_b / ret ; .data2 _b ; .comm _cv,4
+    b.s: _b: ld de,_a / jp _a ; .data2 _a
+
+    <as> -u -o a.o a.s ; <as> -u -o b.o b.s
+    <em_led> -a0:1 -a1:1 -a2:1 -a3:1 -o out a.o b.o
+    <aslod> -l 32768 out > img.bin
+
+With default sequential bases: _a=0, _b=4, .data=0xa.  Image bytes
+21 04 00 c9 11 00 00 c3 00 00 04 00 00 00: the two RELO2s in text resolve
+to 0x0004 and 0x0000, the two .data2 RELO2s to 0x0004 and 0x0000, and the
+.comm lands in .bss (not in the image).  ashow on the linked file shows
+_d1=0x100/_d2=0x102 when bases are given explicitly, so section placement
+is led's doing, not the assembler's.
+
+The script also assembles the same program in 8080 syntax with
+.obj/nat/staging/lib/ack/z80bench/as (the current i80 assembler) and checks
+that the linked image is byte-identical.  It is, so z80 and i80 objects use
+the same out.h format and relocation conventions.
