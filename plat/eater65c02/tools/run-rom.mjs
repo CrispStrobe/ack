@@ -7,7 +7,7 @@
 // decoder (GPASCAL preset: PA1, 4800 8N1); the program signals the end by
 // sending EOT (0x04), which our libsys __exit does.
 //
-// Usage: node run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>]
+// Usage: node run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet]
 //
 // bw-board defaults to $BW_BOARD or ../../bw-board-master relative to the
 // repository root.
@@ -20,14 +20,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../../..');
 
 function parseArgs(argv) {
-    const out = { rom: null, bwBoard: process.env.BW_BOARD || join(repo, '..', 'bw-board-master'), maxMs: 20000 };
+    const out = { rom: null, bwBoard: process.env.BW_BOARD || join(repo, '..', 'bw-board-master'), maxMs: 20000, quiet: false };
     for (let i = 0; i < argv.length; i++) {
         if (argv[i] === '--bw-board') out.bwBoard = resolve(argv[++i]);
         else if (argv[i] === '--max-ms') out.maxMs = Number(argv[++i]);
+        else if (argv[i] === '--quiet') out.quiet = true;
         else if (argv[i].startsWith('-')) throw new Error(`unknown option ${argv[i]}`);
         else out.rom = argv[i];
     }
-    if (!out.rom) throw new Error('usage: run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>]');
+    if (!out.rom) throw new Error('usage: run-rom.mjs <rom> [--bw-board <dir>] [--max-ms <n>] [--quiet]');
     return out;
 }
 
@@ -61,11 +62,13 @@ while (!done && t < opts.maxMs) {
 const text = Buffer.from(bytes.filter((b) => b !== 0x04)).toString('latin1');
 process.stdout.write(text);
 
-const cycles = m.cycles;
-process.stderr.write(
-    `rom ${rom.length} bytes, reset $${(m.mem[0xfffc] | (m.mem[0xfffd] << 8)).toString(16)}, ` +
-    `${cycles} cycles, ${(cycles / GPASCAL.clockHz * 1000).toFixed(1)} ms, ` +
-    `${bytes.length} serial bytes${done ? '' : ' (no EOT: timed out)'}\n`
-);
+if (!opts.quiet || !done) {
+    const cycles = m.cycles;
+    process.stderr.write(
+        `rom ${rom.length} bytes, reset $${(m.mem[0xfffc] | (m.mem[0xfffd] << 8)).toString(16)}, ` +
+        `${cycles} cycles, ${(cycles / GPASCAL.clockHz * 1000).toFixed(1)} ms, ` +
+        `${bytes.length} serial bytes${done ? '' : ' (no EOT: timed out)'}\n`
+    );
+}
 
 process.exit(done ? 0 : 1);

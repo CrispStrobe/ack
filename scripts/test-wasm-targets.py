@@ -196,9 +196,9 @@ def runner_catalog(args, targets):
         require(machine.is_file(), 'requested Eater 65C02 board source missing')
         adapter = ROOT / 'plat/eater65c02/tools/run-rom.mjs'
         catalog['eater65c02'] = {'status': 'available', 'kind': 'eater65c02-via',
-            'command': [shutil.which(args.node) or args.node, str(adapter), '--bw-board', str(board)],
+            'command': [shutil.which(args.node) or args.node, str(adapter), '--bw-board', str(board), '--quiet'],
             'sha256': sha256(adapter), 'boardMachineSha256': sha256(machine),
-            'normalizeCRLF': True}
+            'normalizeCRLF': True, 'guestExitStatusUnavailable': True}
     if args.z80_emu and 'z80bench' in catalog:
         require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
         catalog['z80bench'] = {'status': 'available', 'kind': '8080-z80bench',
