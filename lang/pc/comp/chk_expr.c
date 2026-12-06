@@ -31,6 +31,7 @@
 #include	"cstoper.h"
 #include	"error.h"
 #include	"lookup.h"
+#include	"code.h"
 
 static int ChkValue(struct node *);
 static int ChkUnOper(struct node *);
@@ -1284,6 +1285,47 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 			FreeNode(expp->nd_right->nd_right);
 			expp->nd_right->nd_right = NULLNODE;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_INC:
+	case R_DEC:
+		/* inc(v) / inc(v, n): v := succ(v, n) for an ordinal variable
+		 * v, with the usual range check against v's type.
+		 */
+		if (!(left = getarg(&arg, T_ORDINAL, 2, name, NULLTYPE )))
+			return 0;
+		if (left->nd_class == Def && (left->nd_def->df_flags & D_INLOOP))
+		{
+			node_error(left, "assignment to a control variable");
+			return 0;
+		}
+		if (arg->nd_right)
+		{
+			struct node *amount;
+			if (!(amount = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE )))
+				return 0;
+			if (BaseType(left->nd_type) != long_type &&
+			    BaseType(amount->nd_type) == long_type)
+			{
+				arg->nd_left = MkNode(IntReduc, NULLNODE, arg->nd_left, &dot);
+				arg->nd_left->nd_type = int_type;
+			}
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_EXIT:
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_BREAK:
+	case R_CONTINUE:
+		if (!LoopDepth)
+		{
+			Xerror(name, "not inside a loop");
+			return 0;
 		}
 		expp->nd_type = NULLTYPE;
 		break;

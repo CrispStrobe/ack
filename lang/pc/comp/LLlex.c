@@ -153,43 +153,100 @@ static void SkipComment(void)
 	}
 }
 
+static void AddChar(struct string *str, char **pp, int *plen, int ch)
+{
+	**pp = ch;
+	(*pp)++;
+	if( *pp - str->s_str == *plen )	{
+		str->s_str = realloc(str->s_str, (unsigned int) *plen + RSTRSIZE);
+		*pp = str->s_str + *plen;
+		*plen += RSTRSIZE;
+	}
+}
+
+static int ControlChar(void)
+{
+	/*	Turbo Pascal control string: the '#' has been read; read the
+		character code, decimal or $hexadecimal.
+	*/
+	int ch, val = 0, digits = 0, hex = 0;
+
+	LoadChar(ch);
+	if( ch == '$' )	{
+		hex = 1;
+		LoadChar(ch);
+	}
+	for( ;; LoadChar(ch) )	{
+		int d;
+
+		if( ch >= '0' && ch <= '9' ) d = ch - '0';
+		else if( hex && ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
+		else if( hex && ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
+		else break;
+		if( val <= 255 ) val = val * (hex ? 16 : 10) + d;
+		digits++;
+	}
+	PushBack();
+	if( !digits )
+		lexerror("character code expected after #");
+	else if( val > 255 )	{
+		lexerror("character code after # out of range");
+		val = 0;
+	}
+	return val;
+}
+
 static struct string *GetString(int delim)
 {
 	/*	Read a Pascal string, delimited by the character ' or ".
+		Unless -s is given, a string may also be a Turbo Pascal
+		character string: a sequence of quoted strings and control
+		characters #nn, without separating blanks, as in 'a'#13#10.
+		In that case delim may be '#'.
 	*/
 	int ch;
 	struct string *str = (struct string *)
 				malloc((unsigned) sizeof(struct string));
 	char *p;
 	int len = ISTRSIZE;
+	int empty = 0;
 
 	str->s_str = p = malloc((unsigned int) ISTRSIZE);
-	for( ; ; )	{
-		LoadChar(ch);
-		if( class(ch) == STNL )	{
-			lexerror("newline in string");
-			LineNumber++;
-#ifdef DEBUG
-			cntlines++;
-#endif
-			break;
-		}
-		if( ch == EOI )	{
-			lexerror("end-of-file in string");
-			break;
-		}
-		if( ch == delim )	{
+	for( ; ; )	{	/* for each piece */
+		char *start = p;
+
+		if( delim == '#' )	{
+			AddChar(str, &p, &len, ControlChar());
 			LoadChar(ch);
-			if( ch != delim )
+		}
+		else for( ; ; )	{
+			LoadChar(ch);
+			if( class(ch) == STNL )	{
+				lexerror("newline in string");
+				LineNumber++;
+#ifdef DEBUG
+				cntlines++;
+#endif
 				break;
+			}
+			if( ch == EOI )	{
+				lexerror("end-of-file in string");
+				break;
+			}
+			if( ch == delim )	{
+				LoadChar(ch);
+				if( ch != delim )
+					break;
+			}
+			AddChar(str, &p, &len, ch);
 		}
-		*p++ = ch;
-		if( p - str->s_str == len )	{
-			str->s_str = realloc(str->s_str,
-					(unsigned int) len + RSTRSIZE);
-			p = str->s_str + len;
-			len += RSTRSIZE;
+		if( p == start )
+			empty = 1;
+		if( delim != '"' && !options['s'] && (ch == '\'' || ch == '#') )	{
+			delim = ch;
+			continue;
 		}
+		break;
 	}
 	if( ch == EOI ) eofseen = 1;
 	else PushBack();
@@ -198,15 +255,17 @@ static struct string *GetString(int delim)
 	*p++ = '\0';
 
 	/* ISO 6.1.7: string length at least 1 */
-	if( str->s_length == 0 )	{
+	if( empty )	{
 		lexerror("character-string: at least one character expected");
-		str->s_length = 1;
+		if( str->s_length == 0 )
+			str->s_length = 1;
 	}
 
 	return str;
 }
 
 static char *s_error = "illegal line directive";
+static int hashseen;	/* a '#' was read by CheckForLineDirective */
 
 void CheckForLineDirective(void)
 {
@@ -220,6 +279,18 @@ void CheckForLineDirective(void)
 	if( ch != '#' ) {
 		PushBack();
 		return;
+	}
+	if( !options['s'] )	{
+		/* Not a line directive ("# 12 \"file\"" or "#line 12"),
+		 * but a Turbo Pascal control character such as #13 that
+		 * happens to start a line.
+		 */
+		LoadChar(ch);
+		PushBack();
+		if( (ch >= '0' && ch <= '9') || ch == '$' )	{
+			hashseen = 1;
+			return;
+		}
 	}
 	do {	/*
 		 * Skip to next digit. Do not skip newlines.
@@ -297,6 +368,10 @@ again1:
 		eofseen = 0;
 		ch = EOI;
 	}
+	else if( hashseen )	{
+		hashseen = 0;
+		ch = '#';
+	}
 	else	{
 again:
 		LoadChar(ch);
@@ -321,6 +396,45 @@ again:
 	case STGARB:
 		if( !tokenseen && (ch == '"' || ch == '_') ) {
 			return tk->tk_symb = ch;
+		}
+		if( ch == '#' && !options['s'] )
+			goto string_token;	/* Turbo Pascal #nn */
+		if( ch == '$' )	{
+			/* Turbo Pascal hexadecimal integer literal: $1F */
+			int digits = 0, ovfl = 0;
+			arith val = 0;
+
+			/* Like decimal literals, a value above maxint draws an
+			 * "overflow in constant" warning; it is clamped to
+			 * maxint instead of wrapping.
+			 */
+			for( ;; )	{
+				int d;
+
+				LoadChar(ch);
+				if( ch >= '0' && ch <= '9' ) d = ch - '0';
+				else if( ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
+				else if( ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
+				else break;
+				if( val > (max_int - d) / 16 ) ovfl = 1;
+				else val = val * 16 + d;
+				digits++;
+			}
+			if( ch == EOI ) eofseen = 1;
+			else PushBack();
+			if( !digits )	{
+				lexerror("hexadecimal digit expected after $");
+				goto again;
+			}
+			if( options['s'] )
+				lexerror("hexadecimal constant is not standard Pascal");
+			if( ovfl )	{
+				lexwarning("overflow in constant");
+				val = max_int;
+			}
+			tk->TOK_INT = val;
+			toktype = int_type;
+			return tk->tk_symb = INTEGER;
 		}
 		if( (unsigned) ch < 0177 && ch >= ' ' )
 			lexerror("garbage char %c", ch);
@@ -415,8 +529,11 @@ again:
 		return tk->tk_symb = id->id_reserved ? id->id_reserved : IDENT;
 	}
 
-	case STSTR:	{
+	case STSTR:
+	string_token:	{
 		struct string *str = GetString(ch);
+
+		if( ch == '#' ) ch = '\'';	/* a character string */
 
 		if( str->s_length == 1 && ch == '\'')	{
 #ifdef DEBUG

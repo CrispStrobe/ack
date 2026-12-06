@@ -101,7 +101,11 @@ int Compile(char *src, char *dst)
 	InitTypes();
 
 	if( options['c'] ) tkclass['"'] = STSTR;
-	if( options['u'] || options['U'] ) {
+	/* Underscores in identifiers (ISO 10206, Turbo Pascal) are allowed
+	 * by default; -s (standard ISO 7185 Pascal) rejects them again.
+	 * -u and -U are kept for compatibility.
+	 */
+	if( !options['s'] ) {
 		tkclass['_'] = STIDF;
 		inidf['_'] = 1;
 	}
@@ -213,8 +217,15 @@ void AddRequired(void)
 	(void) Enter("dispose", D_PROCEDURE, std_type, R_DISPOSE);
 
 	/* MISCELLANEOUS PROCEDURE(S) */
-	if( !options['s'] )
+	if( !options['s'] ) {
 		(void) Enter("halt", D_PROCEDURE, std_type, R_HALT);
+		/* Turbo Pascal extensions */
+		(void) Enter("inc", D_PROCEDURE, std_type, R_INC);
+		(void) Enter("dec", D_PROCEDURE, std_type, R_DEC);
+		(void) Enter("exit", D_PROCEDURE, std_type, R_EXIT);
+		(void) Enter("break", D_PROCEDURE, std_type, R_BREAK);
+		(void) Enter("continue", D_PROCEDURE, std_type, R_CONTINUE);
+	}
 
 	/* TRANSFER PROCEDURES */
 	(void) Enter("pack", D_PROCEDURE, std_type, R_PACK);
@@ -257,6 +268,12 @@ void AddRequired(void)
 
 	if( options['d'] )
 		(void) Enter("long", D_TYPE, long_type, 0);
+	/* Turbo Pascal longint: the widest integer type at hand, which is
+	 * integer itself on targets with 32-bit integers.
+	 */
+	if( !options['s'] )
+		(void) Enter("longint", D_TYPE,
+			(int_size < 4 && options['d']) ? long_type : int_type, 0);
 	if( options['c'] )
 		(void) Enter("string", D_TYPE, string_type, 0);
 
