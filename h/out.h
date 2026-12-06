@@ -75,14 +75,26 @@ struct outname {
                                    opcode bits 7..5, bits 7..0 in the next
                                    byte; same 2 KB page as the next
                                    instruction (led checks) */
-#define RELO1HI     11          /* high byte of a 16-bit address: the byte
+#define RELO1HI     20          /* high byte of a 16-bit address: the byte
                                    holds bits 15..8 of the addend (the low
                                    byte must be zero; led checks that the
                                    referenced section is 256-byte aligned) */
-#define RELO1HC     12          /* high byte of a 16-bit address with an
+#define RELO1HC     21          /* high byte of a 16-bit address with an
                                    8-bit addend in the byte: led computes
                                    (symbol + byte) and writes the high byte,
                                    so the carry is exact for offsets 0..255 */
+#define RELOAVR13   11          /* AVR rjmp/rcall: 12-bit signed word offset
+                                   from the end of the instruction */
+#define RELOAVR7    12          /* AVR conditional branch: 7-bit signed word
+                                   offset from the end of the instruction */
+#define RELOAVRCALL 13          /* AVR jmp/call: 22-bit absolute word
+                                   address in the second halfword */
+#define RELOAVRLO8  14          /* lo8 of a byte address in an LDI */
+#define RELOAVRHI8  15          /* hi8 of a byte address in an LDI */
+#define RELOAVRLO8PM 16         /* lo8 of a code *word* address in an LDI */
+#define RELOAVRHI8PM 17         /* hi8 of a code *word* address in an LDI */
+#define RELOAVR8HI  18          /* hi8 of a byte address in one data byte */
+#define RELOAVRPM   19          /* code word address in a data word */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */
