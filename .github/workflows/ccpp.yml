@@ -21,9 +21,39 @@ permissions:
   contents: read
 
 jobs:
-  # A label can skip every job. Only selected jobs should supersede earlier builds.
+  # The pull-request gate. It builds the compiler and the EM interpreter and
+  # runs the fast suites, so a pull request always has a green check to merge
+  # on, in minutes rather than an hour. The full matrix below stays the
+  # qualification record: main, dispatch, and a pull request that asks for it
+  # with ci:full.
+  quick:
+    if: ${{ github.event_name == 'pull_request' }}
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-quick
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: apt
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib
+    - name: Python build dependencies
+      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
+    - name: Build the compiler and the EM interpreter
+      run: make +compiler +em-interpreter
+    - name: Pascal extensions
+      run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
+    - name: Target qualification kit on the EM targets
+      run: >-
+        python3 tests/targets/run.py --staging .obj/staging --obj .obj
+        --platform em44 --platform em22 --receipt .obj/target-kit-quick/receipt.json
+
+  # This workflow is the qualification record, not a per-commit check: it runs
+  # on the main branches, on dispatch, and on a pull request that carries the
+  # ci:full label. Work in progress is tested locally; a PR asks for CI when it
+  # is ready to merge, and a merge re-runs it on the merged tree anyway.
   build-linux:
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
+    if: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')) }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-linux
       cancel-in-progress: true
@@ -82,6 +112,20 @@ jobs:
       run: python3 scripts/test-em-int-budget.py --staging .obj/staging --output .obj/em-int-budget
     - name: Check the em_int source line stops
       run: python3 scripts/test-em-int-lines.py --staging .obj/staging --output .obj/em-int-lines
+    - name: Target qualification kit (one program per already-built platform)
+      run: |
+        make plat/cpm/emu/+emu plat/pc86/emu/+emu
+        python3 tests/targets/run.py --staging .obj/staging --program hello42 \
+          --platform em44 --platform cpm --platform pc86
+        python3 tests/targets/run.py --staging .obj/staging --program hello42 \
+          --platform linux386 --emulator qemu-i386
+    - name: Preserve target qualification receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-target-kit-${{ github.sha }}
+        path: .obj/targets/*.json
+        if-no-files-found: warn
     - name: Check exact64 EM constants and comparisons
       run: |
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em64-parser

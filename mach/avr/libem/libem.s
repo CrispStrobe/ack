@@ -1,0 +1,355 @@
+! libem for the AVR (ATmega328P), EM22 model.
+!
+! Conventions of this backend (see mach/avr/mcg/table): the wide helpers take
+! their two operands from the EM stack and leave their result there, so a
+! caller pushes the right operand, then the left one, calls, and pops the
+! result.  Inside a helper [sp] is the left operand, [sp+size] the right one;
+! the helper leaves the result at [sp+size] and raises sp by one operand
+! size.
+!
+! Registers a helper may clobber: r0, r1, r16-r27, Z (r30:r31) and the
+! hardware stack.  It must leave the frame pointer (r28:r29) and the
+! non-volatile long quad (r2-r5) alone.
+
+.define __trap
+
+.sect .text; .sect .rom; .sect .data; .sect .bss
+
+.sect .text
+
+! ============================================================ 16-bit
+
+! unsigned divide: dividend r24:r25, divisor r22:r23
+! result: quotient r18:r19, remainder r20:r21
+.audiv2:
+	clr r18
+	clr r19
+	clr r20
+	clr r21
+	ldi r26, 16
+1:	lsl r24
+	rol r25
+	rol r20
+	rol r21
+	cp r20, r22
+	cpc r21, r23
+	brlo 2f
+	sub r20, r22
+	sbc r21, r23
+	sec
+	rjmp 3f
+2:	clc
+3:	rol r18
+	rol r19
+	dec r26
+	brne 1b
+	ret
+
+! the two 16-bit operands: left -> r24:r25, right -> r22:r23
+.aget2:
+	in r30, 0x3d
+	in r31, 0x3e
+	ld r24, Z+
+	ld r25, Z+
+	ld r22, Z+
+	ld r23, Z
+	ret
+
+! the result (r18:r19) at [sp+2], dropping one slot
+.aput2:
+	in r30, 0x3d
+	in r31, 0x3e
+	st Z+, r18
+	st Z, r19
+	adiw r30, 2
+	out 0x3d, r30
+	out 0x3e, r31
+	ret
+
+.aput2neg:
+	com r19
+	neg r18
+	sbci r19, 0xff
+	rjmp .aput2
+
+.aneg2:
+	com r23
+	neg r22
+	sbci r23, 0xff
+	ret
+
+.define .dvu2
+.dvu2:
+	rcall .aget2
+	rcall .audiv2
+	rjmp .aput2
+
+.define .rmu2
+.rmu2:
+	rcall .aget2
+	rcall .audiv2
+	mov r18, r20
+	mov r19, r21
+	rjmp .aput2
+
+! signed divide
+.define .dvi2
+.dvi2:
+	rcall .aget2
+	clr r0			! bit 0 of r0: the sign of the result
+	sbrs r25, 7
+	rjmp 1f
+	rcall .aneg2		! dividend = -dividend
+	inc r0
+1:	sbrc r23, 7
+	rjmp 2f
+	rjmp 3f
+2:	rcall .aneg2		! divisor = -divisor
+	inc r0
+3:	rcall .audiv2
+	sbrc r0, 0
+	rjmp .aput2neg
+	rjmp .aput2
+
+! signed modulo: the sign follows the dividend
+.define .rmi2
+.rmi2:
+	rcall .aget2
+	clr r0
+	sbrs r25, 7
+	rjmp 1f
+	rcall .aneg2
+	inc r0
+1:	sbrc r23, 7
+	rcall .aneg2
+	rcall .audiv2
+	mov r18, r20
+	mov r19, r21
+	sbrc r0, 0
+	rjmp .aput2neg
+	rjmp .aput2
+
+! ============================================================ 16-bit shifts
+
+.asl2core:
+	tst r26
+	breq 2f
+1:	lsl r18
+	rol r19
+	dec r26
+	brne 1b
+2:	ret
+
+.lsr2core:
+	tst r26
+	breq 2f
+1:	lsr r19
+	ror r18
+	dec r26
+	brne 1b
+2:	ret
+
+.asr2core:
+	tst r26
+	breq 2f
+1:	asr r19
+	ror r18
+	dec r26
+	brne 1b
+2:	ret
+
+! value -> r18:r19, count -> r26
+.aget2s:
+	in r30, 0x3d
+	in r31, 0x3e
+	ld r18, Z+
+	ld r19, Z+
+	ld r26, Z
+	ret
+
+.asput2s:
+	in r30, 0x3d
+	in r31, 0x3e
+	st Z+, r18
+	st Z, r19
+	adiw r30, 2
+	out 0x3d, r30
+	out 0x3e, r31
+	ret
+
+.define .asl2
+.asl2:
+	rcall .aget2s
+	rcall .asl2core
+	rjmp .asput2s
+
+.define .lsr2
+.lsr2:
+	rcall .aget2s
+	rcall .lsr2core
+	rjmp .asput2s
+
+.define .asr2
+.asr2:
+	rcall .aget2s
+	rcall .asr2core
+	rjmp .asput2s
+
+! ============================================================ 32-bit
+
+! left -> r16-r19, right -> r20-r23
+.aget4:
+	in r30, 0x3d
+	in r31, 0x3e
+	ld r16, Z+
+	ld r17, Z+
+	ld r18, Z+
+	ld r19, Z+
+	ld r20, Z+
+	ld r21, Z+
+	ld r22, Z+
+	ld r23, Z
+	ret
+
+! r16-r19 as the result at [sp+4], dropping one 4-byte slot
+.aput4:
+	in r30, 0x3d
+	in r31, 0x3e
+	st Z+, r16
+	st Z+, r17
+	st Z+, r18
+	st Z, r19
+	adiw r30, 4
+	out 0x3d, r30
+	out 0x3e, r31
+	ret
+
+! 32x32 -> 32 multiply, low half.  The accumulator is r20-r23, the multiplicand
+! shifts left in r16-r19 and the multiplier shifts right in r24-r27; the loop
+! ends when the multiplier is zero (no immediate is needed for a counter).
+.define .mu4
+.mu4:
+	rcall .aget4
+	movw r24, r20
+	movw r26, r22
+	clr r20
+	clr r21
+	clr r22
+	clr r23
+1:	mov r0, r24
+	or r0, r25
+	or r0, r26
+	or r0, r27
+	breq 3f
+	sbrs r24, 0
+	rjmp 2f
+	add r20, r16
+	adc r21, r17
+	adc r22, r18
+	adc r23, r19
+2:	lsl r16
+	rol r17
+	rol r18
+	rol r19
+	lsr r27
+	ror r26
+	ror r25
+	ror r24
+	rjmp 1b
+3:	movw r16, r20
+	movw r18, r22
+	rjmp .aput4
+
+! 32-bit shifts: value -> r16-r19, count -> r0
+.aget4s:
+	in r30, 0x3d
+	in r31, 0x3e
+	ld r16, Z+
+	ld r17, Z+
+	ld r18, Z+
+	ld r19, Z+
+	ld r0, Z
+	ret
+
+.asl4core:
+	tst r0
+	breq 2f
+1:	lsl r16
+	rol r17
+	rol r18
+	rol r19
+	dec r0
+	brne 1b
+2:	ret
+
+.lsr4core:
+	tst r0
+	breq 2f
+1:	lsr r19
+	ror r18
+	ror r17
+	ror r16
+	dec r0
+	brne 1b
+2:	ret
+
+.asr4core:
+	tst r0
+	breq 2f
+1:	asr r19
+	ror r18
+	ror r17
+	ror r16
+	dec r0
+	brne 1b
+2:	ret
+
+.define .asl4
+.asl4:
+	rcall .aget4s
+	rcall .asl4core
+	rjmp .aput4
+
+.define .lsr4
+.lsr4:
+	rcall .aget4s
+	rcall .lsr4core
+	rjmp .aput4
+
+.define .asr4
+.asr4:
+	rcall .aget4s
+	rcall .asr4core
+	rjmp .aput4
+
+! 32-bit division and modulo are not implemented: the algorithm needs a
+! 64-bit shift register and the AVR has no spare registers for it.  The code
+! generator still emits calls to .dvi4/.dvu4/.rmi4/.rmu4, so a program that
+! divides a long fails at link time with an undefined symbol rather than
+! silently computing the wrong answer.  See NOTES-AVR.md, M3.
+
+! ============================================================ divergences
+
+! .trp: the trap handler.  The trap number is the EM stack top (see
+! treebuilder: helper_function_with_arg(".trp", ...)); the platform's libsys
+! decides what to do with it.
+.define .trp
+.trp:
+	in r30, 0x3d
+	in r31, 0x3e
+	ld r24, Z+
+	ld r25, Z
+	rjmp __trap
+
+! .trap_ecase: falling out of a switch statement with no default.
+.define .trap_ecase
+.trap_ecase:
+	ldi r24, 9
+	ldi r25, 0
+	rjmp __trap
+
+! The EM set helpers (.and, .ior, .xor, .com, .cms) are not implemented:
+! they only arise from Pascal and Modula-2 set operations, and the first
+! version of this platform does not support them (NOTES-AVR.md, M3).
+
+! vim: set sw=4 ts=4 expandtab :

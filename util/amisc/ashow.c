@@ -177,6 +177,32 @@ static void showrelo(void)
 		case RELOMIPS:
 			printf("\tMIPS b or j instruction\n");
 			break;
+		case RELOAVR13:
+			printf("\tAVR rjmp/rcall (12-bit word offset)\n");
+			break;
+		case RELOAVR7:
+			printf("\tAVR branch (7-bit word offset)\n");
+			break;
+		case RELOAVRCALL:
+			printf("\tAVR jmp/call (22-bit word address)\n");
+			break;
+		case RELOAVRLO8:
+			printf("\tAVR lo8 of an address in an LDI\n");
+			break;
+		case RELOAVRHI8:
+			printf("\tAVR hi8 of an address in an LDI\n");
+			break;
+		case RELOAVRLO8PM:
+			printf("\tAVR lo8 of a code word address in an LDI\n");
+			break;
+		case RELOAVRHI8PM:
+			printf("\tAVR hi8 of a code word address in an LDI\n");
+			break;
+		case RELOAVR8HI:
+			printf("\tAVR hi8 of an address in one data byte\n");
+			break;
+		case RELOAVRPM:
+			printf("\tAVR code word address in a data word\n");
 		case RELOARM:
 			printf("\tARM mode b or bl instruction\n");
 			break;
