@@ -59,7 +59,10 @@
         "strip_trailing_blank": true
       },
       "exit_status": true,
-      "notes": "EM22 load file executed by the em_int interpreter; sizes come from the EM header (text = ROM, data + BSS = RAM)."
+      "notes": "EM22 load file executed by the em_int interpreter; sizes come from the EM header (text = ROM, data + BSS = RAM).",
+      "restrictions": {
+        "pascal/probes/30_file_of.pas": "em22 traps with 'Addressing non existent memory' (pointer arithmetic to a bad segment) on the headerless 'file of integer' probe; EM44 passes it"
+      }
     },
     "em44": {
       "model": "em44",

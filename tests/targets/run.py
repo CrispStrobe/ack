@@ -481,6 +481,14 @@ def main(argv=None):
             compiled, artifact = compile_program(ack, spec, program, work,
                                                  opt_flags, staging, obj)
             row["compile"] = compiled
+            restricted = spec.get("restrictions", {}).get(key)
+            if restricted:
+                row["status"] = "skipped"
+                row["reason"] = restricted
+                counts["skipped"] += 1
+                receipt["programs"].append(row)
+                print("%s/%s: skipped (restriction)" % (name, row["name"]))
+                continue
             if key in refusals:
                 if compiled.get("exitCode") not in (0, None) and artifact is None:
                     row["status"] = "refused"
@@ -530,7 +538,8 @@ def main(argv=None):
                 row["measurements"]["stackProbe"] = measurement
                 if measurement is None:
                     row["measurements"]["stackProbe"] = \
-                        {"error": "probe printed no measurement"}
+                        {"error": "probe printed no measurement line"}
+                    row["status"] = "failed"
             counts[row["status"]] = counts.get(row["status"], 0) + 1
             receipt["programs"].append(row)
             print("%s/%s: %s (cpu %ss)" % (name, row["name"], row["status"],

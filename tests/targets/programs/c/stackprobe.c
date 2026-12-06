@@ -39,9 +39,10 @@ int main(void)
 	note(&local);
 	reached = descend(1);
 	printf("stack ok\n");
-	/* The measurement goes to stderr so stdout stays identical on every
-	 * platform; the kit runner records it in the receipt. */
-	fprintf(stderr, "depth %d span %ld stride %ld\n", reached,
+	/* The measurement line is removed before the exact-output comparison and
+	 * stored in the receipt; it is on stdout because stderr is not a separate
+	 * console on every target (CP/M writes fd 2 to the console). */
+	printf("depth %d span %ld stride %ld\n", reached,
 	        (long)(high_water - low_water),
 	        (long)((high_water - low_water) / (reached - 1)));
 	return 0;
