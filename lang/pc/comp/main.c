@@ -130,7 +130,11 @@ int Compile(char *src, char *dst)
 		C_ms_std(FileName, N_SO, 0);
 	}
 #endif /* DBSYMTAB */
-	AddRequired();
+	/* The program name goes into the first data block: the run-time
+	 * library refers to data block 1 for the name it reports with a
+	 * trap, so nothing else may claim it (see AddRequired, which
+	 * allocates descriptors of its own).
+	 */
 	C_df_dlb(++data_label);
 	{
 		/* -b: only the base name; the program carries this string in
@@ -140,6 +144,7 @@ int Compile(char *src, char *dst)
 		if( options['b'] && (slash = strrchr(FileName, '/')) ) name = slash + 1;
 		C_rom_scon(name,(arith) strlen(name) + 1);
 	}
+	AddRequired();
 	LLparse();
 	C_ms_src((int)LineNumber - 1, FileName);
 	if( fp_used ) C_ms_flt();
