@@ -133,7 +133,10 @@ void backward(void)
 					for (n = 0; n < rc; n++)
 						sp->s_rom[n] = rombuf[n];
 				}
-				sp->s_frag = curfrag;
+				/* A batch can end between a label and its initializer.
+				 * Keep its unique fragment until we know its data type. */
+				if (curdtyp != 0)
+					sp->s_frag = curfrag;
 				break;
 			case ps_hol:
 				curdtyp = DTYPHOL;

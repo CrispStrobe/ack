@@ -17,14 +17,36 @@
 
 static long adi(long, long, size), sbi(long, long, size), dvi(long, long, size);
 static long mli(long, long, size), rmi(long, long), ngi(long, size);
-static long sli(long, long, size), sri(long, long, size);
+static long sli(long, long, size);
+
+#define SIGN_BIT64 (UINT64_C(1) << 63)
+
+/* Compute in unsigned bits so that masked overflow wraps on every host. */
+static void push_signed64(uint64_t result, int overflow)
+{
+	if (overflow && must_test && !(IgnMask & BIT(EIOVFL)))
+		trap(EIOVFL);
+	upush64(result);
+}
 
 /** ADI w: Addition (*) */
 void DoADI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoADI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t result = left + right;
+
+		spoilFRA();
+		/* Overflow if both operands have the opposite sign to the sum. */
+		push_signed64(result, (((left ^ result) & (right ^ result)) & SIGN_BIT64) != 0);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(adi(spop(l), t, l), l);
 }
@@ -32,9 +54,21 @@ void DoADI(size l)
 /** SBI w: Subtraction (*) */
 void DoSBI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoSBI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t result = left - right;
+
+		spoilFRA();
+		/* Overflow if the signs differ and the result changes the left sign. */
+		push_signed64(result, (((left ^ right) & (left ^ result)) & SIGN_BIT64) != 0);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(sbi(spop(l), t, l), l);
 }
@@ -74,6 +108,12 @@ void DoNGI(size l)
 {
 	LOG(("@I6 DoNGI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t value = upop64();
+		push_signed64(-value, value == SIGN_BIT64);
+		return;
+	}
 	l = arg_wi(l);
 	npush(ngi(spop(l), l), l);
 }
@@ -89,15 +129,49 @@ void DoSLI(size l)
 	npush(sli(spop(l), t, l), l);
 }
 
-/** SRI w: Shift right (*) */
+/* Clamp even when diagnostics are disabled: C requires an in-range count. */
+static long sri_distance(long count, size width)
+{
+	if (count < 0)
+	{
+#ifdef LOGGING
+		if (must_test)
+			warning(WSHNEG);
+#endif
+		return 0;
+	}
+	if (count >= width * 8)
+	{
+#ifdef LOGGING
+		if (must_test)
+			warning(WSHLARGE);
+#endif
+		return width * 8 - 1;
+	}
+	return count;
+}
+
+/** SRI w: Arithmetic shift right, with a signed word count. */
 void DoSRI(size l)
 {
-	long t = swpop();
+	long count = swpop();
+	long value;
 
 	LOG(("@I6 DoSRI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t bits = upop64();
+		count = sri_distance(count, l);
+		/* Complementing before and after a logical shift fills with ones. */
+		upush64((bits >> 63) ? ~(~bits >> count) : bits >> count);
+		return;
+	}
 	l = arg_wi(l);
-	npush(sri(spop(l), t, l), l);
+	value = spop(l);
+	count = sri_distance(count, l);
+	/* -1 - value is nonnegative even for the most negative host long. */
+	npush(value < 0 ? -1 - ((-1 - value) >> count) : value >> count, l);
 }
 
 #define i_maxs(n) ((n == 2) ? I_MAXS2 : I_MAXS4)
@@ -266,28 +340,4 @@ static long sli(long w1, long w2, size nbytes)
 
 	/* calculate result */
 	return (w1 << w2);
-}
-
-/*ARGSUSED*/
-static long sri(long w1, long w2, size nbytes) /* w1 >> w2 */
-{
-#ifdef LOGGING
-	if (must_test)
-	{
-		/* check shift distance */
-		if (w2 < 0)
-		{
-			warning(WSHNEG);
-			w2 = 0;
-		}
-		if (w2 >= nbytes * 8)
-		{
-			warning(WSHLARGE);
-			w2 = nbytes * 8 - 1;
-		}
-	}
-#endif /* LOGGING */
-
-	/* calculate result */
-	return (w1 >> w2);
 }

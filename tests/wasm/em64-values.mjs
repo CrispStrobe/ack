@@ -8,7 +8,7 @@ const unbase64 = text => Uint8Array.from(atob(text), character => character.char
 const sha256 = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
 const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === 'object'
     && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
-const fatalDiagnostics = new Set(['Illegal odd or zero argument', 'Illegal instruction', 'Divide by 0']);
+const fatalDiagnostics = new Set(['Illegal odd or zero argument', 'Illegal instruction', 'Divide by 0', 'Integer overflow']);
 const coreFields = ['wsize', 'psize', 'ML', 'HB', 'DB', 'NProc', 'PI', 'PC', 'HP', 'SP', 'LB', 'AB',
     'ES', 'ES_def', 'OnTrap', 'IgnMask', 'TrapPI', 'FRASize', 'FRA_def', 'HL', 'SL'];
 

@@ -24,7 +24,7 @@ from brickwright_provenance import BUILD_PRODUCTS, source_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/wasm/em64-values.mjs"
-FATAL_DIAGNOSTICS = {"Illegal odd or zero argument", "Illegal instruction", "Divide by 0"}
+FATAL_DIAGNOSTICS = {"Illegal odd or zero argument", "Illegal instruction", "Divide by 0", "Integer overflow"}
 
 
 def require(condition, message):
