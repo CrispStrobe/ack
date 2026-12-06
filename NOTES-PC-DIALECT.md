@@ -122,11 +122,12 @@ world
 ## M4: measurement on the corpus (same 2,573 files)
 
 The same harness, the same binary directory as the baseline, results in
-`.obj/corpus/ack-before.jsonl` and `.obj/corpus/ack-final.jsonl`:
+`.obj/corpus/ack-before.jsonl` and `.obj/corpus/ack-final2.jsonl`
+(the run of the committed tree, after the data-block-1 fix below):
 
 ```sh
 ACKDIR_NATIVE=$PWD/.obj/nat/staging python3 tools/compare_pascal_variants.py \
-  --engines ack --jobs 6 --out /Users/christianstrobele/code/local/ack-pc-dialect/.obj/corpus/ack-final.jsonl
+  --engines ack --jobs 6 --out /Users/christianstrobele/code/local/ack-pc-dialect/.obj/corpus/ack-final2.jsonl
 ```
 
 | run | files | build ok | rate |
@@ -188,3 +189,78 @@ files that declare a string, only two would build if only the remaining Turbo
 string *helpers* were added; the first error is an undeclared identifier
 (mostly `uses`d units, `pi`, `random`) in 23, a function with a string result
 in 9, a compound assignment (`s += ...`) or other syntax in the rest.
+
+## M5: tests
+
+`scripts/test-pascal-extensions.py` (a Linux CI job runs it after the Pascal
+division test) with `--staging .obj/nat/staging`:
+
+```
+20/20 Pascal extension tests passed
+```
+
+New programs in `tests/pascal-extensions/`:
+
+- `turbo_string.p` / `.out` — truncating assignment, length, concatenation,
+  the six comparisons, `s[0]`, `s[i]`, `length` of a character string and of
+  the empty string.
+- `turbo_string_ops.p` / `.out` — strings in arrays, as value and variable
+  parameters (with truncation to the formal capacity), nested concatenation,
+  `firsts('')`, `ord(a[1][0])`.
+- `high_low.p` / `.out` — arrays (also two-dimensional), strings, a subrange,
+  an enumeration, the predefined ordinal types, and a `for` loop over
+  `low(k)..high(k)`.
+- `text_files.p` / `.out` — `assign`, `rewrite`, `writeln(f, ...)`, `close`,
+  `assign`, `reset`, `readln(f, s)`, `eof`, and truncation of a long line.
+- `neg_strict_strings.p` — rejected under `-Rpc-s`: `string`, `length`,
+  `high`, and `'CAT' < 'HOUND'` (ISO 6.4.5).
+- `trap_name.p` — a run-time error message must start with the source file
+  name, which the runtime reads from data block 1.
+
+Other Pascal suites of the tree, run against the same staging:
+
+```sh
+python3 scripts/test-pascal-file-layout.py --frontend .obj/nat/staging/lib/ack/em_pc
+{"status": "passed", "summary": {"layoutCases": 6, "layoutCasesPassed": 6,
+ "invalidFlags": 5, "invalidFlagsRejected": 5}, ...}
+
+python3 scripts/test-pascal-division.py --staging .obj/nat/staging --target em44 \
+        --em-interpreter .obj/nat/staging/lib/ack/em_int
+12/12 cases passed       # linux386 cases need a Linux host, not run here
+
+python3 scripts/test-pascal-pointer-widths.py --staging .obj/nat/staging \
+        --runner .obj/nat/staging/lib/ack/em_int
+passed
+```
+
+`test-pascal-writes.py` needs an 8051 emulator (`--emu8051-run`), which is not
+installed here; it was not run.
+
+### A regression the suites caught
+
+`test-pascal-division` failed the em44 *pascal* fixture with
+`, 5: assertion failed` instead of `main.p, 5: assertion failed`: the run-time
+library reports `<program name>, line N: ...` and finds the name through
+`fil .1`, i.e. in data block 1, which main.c fills before reading the
+declarations.  Creating the predefined string[255] type in `AddRequired()`
+allocated its array descriptor first and took block 1.  Fixed by emitting the
+name block before `AddRequired()` (commit e7c3b692e); `trap_name.p` now guards
+it, and the corpus was re-measured with the fixed compiler (same numbers).
+
+## Open problems
+
+- A function cannot have a `string` result (Turbo allows it); 9 of the
+  remaining string-using corpus files fail there first.
+- `read(f, s)` (without `ln`) is not accepted for strings, and `copy`, `pos`,
+  `delete`, `insert`, `upcase`, `str`, `val` are not predefined.  Adding them
+  alone would unblock only two of the 286 still failing string-using files.
+- A `var` parameter of a string type still requires the same type (same
+  capacity), because a variable parameter passes the address rather than a
+  copy.
+- Turbo units (`uses`), typed constants (`s: string = 'x'`), compound
+  assignment (`s += 'x'`), `writeln` of an enumeration and FPC/Delphi syntax
+  remain unsupported; they dominate the remaining corpus failures.
+- The `-s` mode is checked by the tests above, but the whole 2,573-file corpus
+  was not run with `-Rpc-s`; the PVS conformance suites inside it are compiled
+  in default mode, so the extensions are visible to them (DEV094 now builds by
+  default, which is the intended Turbo behaviour).

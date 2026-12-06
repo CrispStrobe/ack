@@ -23,6 +23,8 @@ TESTS = ROOT / 'tests' / 'pascal-extensions'
 TRAPS = {
     'case_trap': 'case',
     'inc_range': 'range',
+    # the trap message names the source file: data block 1 holds it
+    'trap_name': 'trap_name.p',
 }
 
 # Programs run with extra compiler options that must exit with status 0
