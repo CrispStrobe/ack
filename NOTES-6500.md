@@ -226,9 +226,10 @@ x.rom`:
     file        output  ROM image  bytes used  cycles
     hello42.c   42      32768      15680       65002
     (edited)    48      32768      15680       65002
-    fib.c       55      32768      15680      245002   fib(10), recursion
-    arrays.c    285     32768      16192      140000   sum of i*i, i<10
-    structs.c   25      32768      15936      100000   struct point (3,4)
+    fib.c       55      32768      15680      245001   fib(10), recursion
+    arrays.c    285     32768      16192      140002   sum of i*i, i<10
+    structs.c   25      32768      15936      100002   struct point (3,4)
+    arith.c     arith.expected 32768 17472   1425002   21 lines, see below
 
 Every image is the full 32 KiB window; "bytes used" is what a65lod -v
 reports for the $8000-$10000 window.  printf works for %d, %x, %c, %s
