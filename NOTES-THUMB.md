@@ -455,3 +455,41 @@ words go through `led`:
 
 The image's word 1 is 0x0000002d (the reset entry at 0x2c, Thumb bit set);
 without the bit qemu locks up instead of returning 42.
+
+## 18. M2: 32-bit section addresses
+
+`ADDR_T` is `unsigned short` in `mach/proto/as/comm0.h` and that is what
+limits one section to 64 KiB. `comm0.h` includes the arch's `mach0.c` *before*
+the default, so the Thumb assembler overrides it there:
+
+    #undef ADDR_T
+    #define ADDR_T unsigned int
+
+Two places in `mach/thumb/as/mach5.c` had the same limit in their own data:
+`struct th_lit.site` and the literal-pool map (`th_map.site`/`.pool`) were
+`unsigned short`, so a literal more than 64 KiB from the section start got a
+truncated offset. They are `ADDR_T` now, and pass 3 correctly reports
+"literal N out of reach of its ldr" instead of encoding a wrapped immediate.
+
+Test (`tests/mach-thumb/large-a.s` + `large-b.s`): module B's `.text` is
+`.space 65600` long with `_big` past the boundary and its own address as a
+data word; module A's BL reaches into it across modules.
+
+    python3 tests/mach-thumb/run-tests.py .
+    PASS large          65648-byte image, _big at 0x10068 past the 64 KiB boundary
+    PASS large-qemu     BL into a .text past 64 KiB, exit status 42
+
+The linked image ends `4770202a 00010069`: `_big` at 0x10068, data word
+0x10069 (Thumb bit set).
+
+Open problem, pre-existing and framework-wide: the debug assert in
+`newlabel` (`comm6.c`) that a label moves by `DOTGAIN` between pass 1 and
+pass 2 does not hold when `align()` (which pass 1 calls with the pessimistic
+gap `bytes-1` and pass 2 with the real gap) is followed by a `.space` in the
+same section: the delayed-zero count absorbs the difference, so the label does
+not move while `DOTGAIN` does. Any program that has a `.ltorg` and a
+multi-KB `.space`/`.blkb` in the same section trips it (it is an `assert`, so
+only a debug build). The M2 test avoids it by keeping the padded section
+free of pools. Nothing in the cg's output for the sections exercised so far
+combines the two; if it appears, the fix belongs in `align()`'s gain
+bookkeeping, not in the Thumb backend.

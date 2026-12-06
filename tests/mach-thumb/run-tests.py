@@ -336,6 +336,45 @@ def test_m3(tools):
              % (r.returncode, r.stdout.decode()[-300:]))
 
 
+def test_large(tools):
+    """M2: a .text past 64 KiB keeps 32-bit addresses.
+
+    Module B's .text is padded past 65536 bytes; module A calls into it with a
+    BL and module B's last word holds the address of _big (odd: Thumb bit), so
+    both the assembler and the linker have to handle an address above 64 KiB.
+    """
+    a_src = os.path.join(BASEDIR, "large-a.s")
+    b_src = os.path.join(BASEDIR, "large-b.s")
+    image = link_images(tools, a_src, b_src, ())
+    if len(image) <= 65536:
+        fail("large", "image is only %d bytes" % len(image))
+        return
+    addr = struct.unpack_from("<I", image, len(image) - 4)[0]
+    if addr & 1 and (addr & ~1) == len(image) - 8:
+        ok("large", "%d-byte image, _big at 0x%x past the 64 KiB boundary"
+           % (len(image), addr & ~1))
+    else:
+        fail("large", "address word 0x%x: want 0x%x (len %d)"
+             % (addr, (len(image) - 8) | 1, len(image)))
+    if have(QEMU):
+        tmp = tempfile.mkdtemp()
+        try:
+            img = os.path.join(tmp, "lg.bin")
+            open(img, "wb").write(image)
+            r = run([QEMU, "-M", "mps2-an385", "-nographic",
+                     "-semihosting-config", "enable=on,target=native",
+                     "-kernel", img], timeout=60)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if r.returncode == 42:
+            ok("large-qemu", "BL into a .text past 64 KiB, exit status 42")
+        else:
+            fail("large-qemu", "exit status %d (want 42): %s"
+                 % (r.returncode, r.stdout.decode()[-300:]))
+    else:
+        skip("large-qemu", "qemu-system-arm not installed")
+
+
 def test_thumbfunc(tools):
     """M1: `.thumb_func` symbols carry the Thumb state bit in their value.
 
@@ -387,7 +426,7 @@ def main(argv):
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
     for t in (test_instructions, test_link, test_bl_range, test_thumbfunc,
-              test_m3):
+              test_large, test_m3):
         try:
             t(tools)
         except RuntimeError as e:

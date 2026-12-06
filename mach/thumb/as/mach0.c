@@ -16,6 +16,16 @@
 #define THREE_PASS
 
 /*
+ * Section addresses are 32 bits here, not the framework's `unsigned short`:
+ * a Thumb program's .text is easily past 64 KiB (the test in
+ * tests/mach-thumb/large.s links a .text over 64 KiB).  Everything that
+ * indexes sections or emits an address in the framework goes through ADDR_T,
+ * so the width is the only thing that has to change.
+ */
+#undef ADDR_T
+#define ADDR_T unsigned int
+
+/*
  * `.thumb_func` (GNU's spelling) marks the *next* label defined in the
  * current section as a Thumb function.  The value of such a symbol has bit 0
  * set -- the Thumb state bit of GNU's ELF symbol convention -- so that an

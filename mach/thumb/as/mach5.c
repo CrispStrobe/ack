@@ -62,14 +62,14 @@ struct th_lit {
 	expr_t	e;
 	int	nami;			/* relonami for an undefined symbol */
 	int	seq;			/* index in the per-pass order */
-	unsigned short site;		/* address of the ldr instruction */
+	ADDR_T	site;			/* address of the ldr instruction */
 };
 
 static struct th_lit th_pending[LITSZ];
 static int th_npending;
 static struct {
-	unsigned short site;
-	unsigned short pool;
+	ADDR_T	site;
+	ADDR_T	pool;
 } th_map[LITSZ];
 static int th_nmap;
 static int th_seq;
