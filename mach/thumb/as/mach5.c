@@ -373,7 +373,7 @@ void th_ldr_lit(int mnem, int rd, expr_t e)
 		}
 	}
 	th_npending++;
-	th_emit16(0x4800 | (imm8 << 8) | rd);
+	th_emit16(0x4800 | (rd << 8) | imm8);
 }
 
 void th_ltorg(void)
@@ -532,13 +532,25 @@ void th_bl(expr_t e)
 {
 	int t = e.typ & S_TYP;
 
-	if (pass >= PASS_2 && t != S_ABS && t != DOTTYP) {
-		/* another section or an external symbol: the linker decides */
+	if (t != S_ABS && t != DOTTYP) {
+		/* Another section or an external symbol: the linker decides.
+		 * The stored value is the displacement from the BL itself, so
+		 * that adding the target's absolute address (which led does for
+		 * an undefined name) and subtracting the referencing section's
+		 * base (RELPC) gives the encoded offset.
+		 *
+		 * For a label in another section led adds that section's base
+		 * only, so the label's own offset has to be part of the stored
+		 * value; a pass-3 value is the label's offset in its section.
+		 */
+		int stored = (t == S_UND) ? -((int)DOTVAL + 4)
+			: (int)e.val - ((int)DOTVAL + 4);
+
 #ifdef RELOCATION
 		if (rflag != 0 && PASS_RELO)
 			newrelo(e.typ, RELOTHUMBBL | RELPC);
 #endif
-		th_bl_emit(-((int)DOTVAL + 4));
+		th_bl_emit(stored);
 		return;
 	}
 	if (pass == PASS_3) {

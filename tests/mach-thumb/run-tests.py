@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""Regression tests for the ACK Thumb (ARMv6-M) assembler and its
+relocations.
+
+    run-tests.py [ackdir]
+
+ackdir is the work tree that holds `.obj/nat` (default: two directories above
+this script).  Three things are checked:
+
+  instructions  every instruction form: the bytes ACK's `as` produces must be
+                identical to `arm-none-eabi-as -mcpu=cortex-m0`.
+  link          two modules, a BL across them and a literal-pool word holding
+                the address of an external data object: the linked image must
+                be identical to GNU as + ld, and must run on qemu
+                (-M mps2-an385) and exit with 42.
+  bl-range      a BL 64 MB away must be refused by led, not mis-linked.
+  m3            `cg output -> ACK as -> led` for return 6*7, run on qemu; the
+                generated code must also match GNU as byte for byte.
+
+Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (the
+GNU ARM toolchain or qemu is missing).
+"""
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+GAS = "arm-none-eabi-as"
+OBJCOPY = "arm-none-eabi-objcopy"
+LD = "arm-none-eabi-ld"
+QEMU = "qemu-system-arm"
+BASEDIR = os.path.dirname(os.path.abspath(__file__))
+
+SZ_HEAD = 20
+SZ_SECT = 20
+
+failures = []
+skipped = []
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw)
+
+
+def have(tool):
+    return shutil.which(tool) is not None
+
+
+def ok(name, msg=""):
+    print("PASS %-14s %s" % (name, msg))
+
+
+def fail(name, msg):
+    print("FAIL %-14s %s" % (name, msg))
+    failures.append(name)
+
+
+def skip(name, why):
+    print("SKIP %-14s %s" % (name, why))
+    skipped.append(name)
+
+
+class Tools:
+    def __init__(self, ackdir, objdir=None):
+        self.ackdir = ackdir
+        obj = objdir or os.path.join(ackdir, ".obj/nat")
+        if objdir is None and not os.path.isdir(obj) and os.path.isdir(
+                os.path.join(ackdir, ".obj/mach")):
+            obj = os.path.join(ackdir, ".obj")
+        self.asm = os.path.join(obj, "mach/thumb/+as/as")
+        self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
+        self.led = os.path.join(obj, "util/led/+led/led")
+        self.cem = os.path.join(obj, "staging/lib/ack/em_cemcom.ansi")
+
+    def missing(self):
+        return [p for p in (self.asm, self.led) if not os.path.exists(p)]
+
+
+def ack_assemble(tools, src, obj):
+    r = run([tools.asm, "-o", obj, src])
+    if r.returncode:
+        raise RuntimeError("as failed on %s:\n%s" % (src, r.stdout.decode()))
+    return obj
+
+
+def ack_link(tools, objs, out, extra=()):
+    r = run([tools.led] + list(extra) + ["-o", out] + objs)
+    return r
+
+
+def aout_text(path):
+    """The first (text) section's emitted bytes."""
+    data = open(path, "rb").read()
+    magic, _s, _f, nsect, _nr, _nn, _ne, _nc = struct.unpack_from("<6H2I", data, 0)
+    assert magic == 0x0202, "not an ack.out file"
+    for i in range(nsect):
+        _base, _size, foff, flen, _lign = struct.unpack_from(
+            "<5I", data, SZ_HEAD + i * SZ_SECT)
+        return data[foff:foff + flen]
+    raise RuntimeError("no sections in " + path)
+
+
+def gas_source(src, globals_=(), funcs=()):
+    """Translate an ACK .s file into what GNU as wants.
+
+    Only the names in globals_ are exported: a global definition makes GNU as
+    leave its references to the linker, which the byte comparison does not
+    want for a single module."""
+    sect = {".text": ".text", ".rom": ".section .rom",
+            ".data": ".data", ".bss": ".bss"}
+    directive = {".data4": ".word", ".data2": ".short", ".data1": ".byte"}
+    out = [".syntax unified\n.thumb\n"]
+    for line in open(src):
+        line = line.rstrip("\n")
+        m = re.match(r"^\.sect\s+(\S+)", line)
+        if m:
+            out.append(sect[m.group(1)] + "\n")
+            continue
+        if line.startswith((".define", ".extern", ".ltorg")):
+            continue
+        line = line.split("!", 1)[0]
+        m = re.match(r"^([A-Za-z_.][A-Za-z0-9_.]*):", line)
+        if m:
+            if m.group(1) in globals_:
+                out.append(".global %s\n" % m.group(1))
+            if m.group(1) in funcs:
+                out.append(".thumb_func\n")
+        for k, v in directive.items():
+            line = re.sub(r"^(\s*)" + re.escape(k), r"\1" + v, line)
+        out.append(line + "\n")
+    return "".join(out)
+
+
+def gas_assemble(src, funcs=(), extra_ld=(), globals_=()):
+    """Assemble (and optionally link) with GNU as; return the image."""
+    tmp = tempfile.mkdtemp()
+    try:
+        if isinstance(src, str):
+            src = [src]
+        objs = []
+        for i, s in enumerate(src):
+            g = os.path.join(tmp, "gas%d.s" % i)
+            open(g, "w").write(gas_source(s, funcs=funcs, globals_=globals_))
+            o = os.path.join(tmp, "gas%d.o" % i)
+            r = run([GAS, "-mcpu=cortex-m0", "-o", o, g])
+            if r.returncode:
+                raise RuntimeError("arm-none-eabi-as failed on %s:\n%s"
+                                   % (s, r.stdout.decode()))
+            objs.append(o)
+        if extra_ld:
+            elf = os.path.join(tmp, "gas.elf")
+            r = run([LD] + list(extra_ld) + ["-o", elf] + objs)
+            if r.returncode:
+                raise RuntimeError("ld failed:\n%s" % r.stdout.decode())
+            binimg = os.path.join(tmp, "gas.bin")
+            run([OBJCOPY, "-O", "binary", elf, binimg])
+            return open(binimg, "rb").read()
+        bins = []
+        for i, o in enumerate(objs):
+            b = os.path.join(tmp, "gas%d.bin" % i)
+            run([OBJCOPY, "-O", "binary", "-j", ".text", o, b])
+            bins.append(open(b, "rb").read())
+        return b"".join(bins)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def first_diff(a, b):
+    for i in range(max(len(a), len(b))):
+        av = a[i] if i < len(a) else None
+        bv = b[i] if i < len(b) else None
+        if av != bv:
+            return "first difference at 0x%x: ack %r gas %r" % (i, av, bv)
+    return "identical"
+
+
+# ---------------------------------------------------------------- tests
+
+
+def test_instructions(tools):
+    src = os.path.join(BASEDIR, "instructions.s")
+    if not have(GAS) or not have(OBJCOPY):
+        skip("instructions", "arm-none-eabi-as/objcopy not installed")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        obj = ack_assemble(tools, src, os.path.join(tmp, "i.o"))
+        linked = os.path.join(tmp, "i.out")
+        r = ack_link(tools, [obj], linked)
+        if r.returncode:
+            fail("instructions", "led failed: " + r.stdout.decode())
+            return
+        a = aout_text(linked)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    g = gas_assemble(src)
+    if a == g:
+        ok("instructions", "%d bytes, identical to GNU as" % len(a))
+    else:
+        fail("instructions", "%d bytes vs gas %d bytes: %s"
+             % (len(a), len(g), first_diff(a, g)))
+
+
+def link_images(tools, a_src, b_src, funcs, extra=()):
+    tmp = tempfile.mkdtemp()
+    try:
+        ao = ack_assemble(tools, a_src, os.path.join(tmp, "a.o"))
+        bo = ack_assemble(tools, b_src, os.path.join(tmp, "b.o"))
+        out = os.path.join(tmp, "ab.out")
+        r = ack_link(tools, [ao, bo], out, extra)
+        if r.returncode:
+            raise RuntimeError("led failed: " + r.stdout.decode())
+        img = os.path.join(tmp, "ab.bin")
+        r = run([sys.executable, os.path.join(BASEDIR, "aout2bin.py"), out, img])
+        if r.returncode:
+            raise RuntimeError("aout2bin failed: " + r.stdout.decode())
+        return open(img, "rb").read()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_link(tools):
+    a_src = os.path.join(BASEDIR, "link-a.s")
+    b_src = os.path.join(BASEDIR, "link-b.s")
+    funcs = ("reset", "_main", "exit_with_r0", "_f")
+    image = link_images(tools, a_src, b_src, funcs)
+    if have(GAS) and have(LD) and have(OBJCOPY):
+        globs = ("reset", "exit_with_r0", "_f", "_g")
+        g = gas_assemble([a_src, b_src], funcs, ["-Ttext=0", "-z",
+                                                 "max-page-size=4"], globs)
+        if image == g:
+            ok("link", "%d bytes, identical to GNU as + ld" % len(image))
+        else:
+            fail("link", "%d bytes vs gas %d: %s"
+                 % (len(image), len(g), first_diff(image, g)))
+    else:
+        skip("link", "GNU ARM toolchain not installed")
+    if not have(QEMU):
+        skip("link-qemu", "qemu-system-arm not installed")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        img = os.path.join(tmp, "ab.bin")
+        open(img, "wb").write(image)
+        r = run([QEMU, "-M", "mps2-an385", "-nographic",
+                 "-semihosting-config", "enable=on,target=native",
+                 "-kernel", img], timeout=60)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode == 42:
+        ok("link-qemu", "exit status 42")
+    else:
+        fail("link-qemu", "exit status %d (want 42): %s"
+             % (r.returncode, r.stdout.decode()[-300:]))
+
+
+def test_bl_range(tools):
+    a_src = os.path.join(BASEDIR, "far-a.s")
+    b_src = os.path.join(BASEDIR, "far-b.s")
+    tmp = tempfile.mkdtemp()
+    try:
+        ao = ack_assemble(tools, a_src, os.path.join(tmp, "a.o"))
+        bo = ack_assemble(tools, b_src, os.path.join(tmp, "b.o"))
+        r = ack_link(tools, [ao, bo], os.path.join(tmp, "ab.out"),
+                     ["-b1:0x04000000"])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    text = r.stdout.decode()
+    if r.returncode != 0 and "outside +/-16 MB" in text:
+        ok("bl-range", "refused: " + text.strip().splitlines()[-1])
+    else:
+        fail("bl-range", "led accepted a 64 MB BL (rc=%d): %s"
+             % (r.returncode, text[-200:]))
+
+
+def test_m3(tools):
+    if not os.path.exists(tools.mcg) or not os.path.exists(tools.cem):
+        skip("m3", "mach/thumb/+mcg or em_cemcom.ansi not built")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        c = os.path.join(tmp, "t.c")
+        open(c, "w").write("int main(void){ return 6*7; }\n")
+        em = os.path.join(tmp, "t.m")
+        r = run([tools.cem, c, em])
+        if r.returncode:
+            fail("m3", "cem failed: " + r.stdout.decode())
+            return
+        gen = os.path.join(tmp, "t.s")
+        r = run([tools.mcg, "-o", gen, em])
+        if r.returncode:
+            fail("m3", "mcg failed: " + r.stdout.decode())
+            return
+        start = os.path.join(BASEDIR, "qemu-start.s")
+        go = ack_assemble(tools, gen, os.path.join(tmp, "t.o"))
+        so = ack_assemble(tools, start, os.path.join(tmp, "start.o"))
+        out = os.path.join(tmp, "prog.out")
+        r = ack_link(tools, [so, go], out)
+        if r.returncode:
+            fail("m3", "led failed: " + r.stdout.decode())
+            return
+        img = os.path.join(tmp, "prog.bin")
+        run([sys.executable, os.path.join(BASEDIR, "aout2bin.py"), out, img])
+        image = open(img, "rb").read()
+        text = aout_text(go)
+        g = gas_assemble(gen) if have(GAS) and have(OBJCOPY) else None
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if g is not None:
+        if text == g:
+            ok("m3-asm", "%d bytes of cg output, identical to GNU as" % len(text))
+        else:
+            fail("m3-asm", "cg output differs from GNU as: " + first_diff(text, g))
+    if not have(QEMU):
+        skip("m3", "qemu-system-arm not installed")
+        return
+    tmp = tempfile.mkdtemp()
+    try:
+        img = os.path.join(tmp, "prog.bin")
+        open(img, "wb").write(image)
+        r = run([QEMU, "-M", "mps2-an385", "-nographic",
+                 "-semihosting-config", "enable=on,target=native",
+                 "-kernel", img], timeout=60)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if r.returncode == 42:
+        ok("m3", "cg -> as -> led -> qemu, exit status 42")
+    else:
+        fail("m3", "exit status %d (want 42): %s"
+             % (r.returncode, r.stdout.decode()[-300:]))
+
+
+def main(argv):
+    ackdir = argv[1] if len(argv) > 1 else os.path.dirname(
+        os.path.dirname(BASEDIR))
+    ackdir = os.path.abspath(ackdir)
+    tools = Tools(ackdir)
+    missing = tools.missing()
+    if missing:
+        print("missing tools (build them first): " + ", ".join(missing))
+        return 77
+    for t in (test_instructions, test_link, test_bl_range, test_m3):
+        try:
+            t(tools)
+        except RuntimeError as e:
+            fail(t.__name__[5:], str(e).replace("\n", " ")[:300])
+    print()
+    if failures:
+        print("%d test(s) failed: %s" % (len(failures), ", ".join(failures)))
+        return 1
+    print("all checks passed%s" % (
+        (", %d skipped" % len(skipped)) if skipped else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

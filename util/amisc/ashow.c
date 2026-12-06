@@ -177,6 +177,9 @@ static void showrelo(void)
 		case RELOMIPS:
 			printf("\tMIPS b or j instruction\n");
 			break;
+		case RELOTHUMBBL:
+			printf("\tThumb BL (split 24-bit offset)\n");
+			break;
 		default:
 			printf("\tunknown relocation type %d\n", relrec.or_type & RELSZ);
 			break;
