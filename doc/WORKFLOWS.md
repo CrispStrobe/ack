@@ -73,6 +73,13 @@ are preserved in [README](../README).
 
 Use `ack -mTARGET` to select a native driver target. The target sets the runtime, calling conventions and output format. Consult the [target inventory](../wasm/targets.json) for the browser driver and the [external EM guide](EXTERNAL-EM.md) for EM model width and foreign-frontend inputs.
 
+The EM linker records interpreter options in the linked image. For example,
+`ack -mem44 --t -o program.out program.e` clears the TEST bit, while `-+t`
+enables the checked interpreter behavior. The default is enabled. Repeated
+options apply in command-line order. `em22`, `em24`, `em44` and `emvm` write
+these flags into the image. The selected runner determines which flags it
+honors. Pascal's `--d` still enables the frontend's `long` type.
+
 ## Browser use
 
 The Wasm package hosts ACK's real driver and compiler stages. Its JavaScript

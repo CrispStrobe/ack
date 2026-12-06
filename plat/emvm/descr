@@ -37,7 +37,7 @@ name asld
 	# and em_ass cannot take a library twice.
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
 	mapflag -+* ASS_F={ASS_F?} -+*
-	mapflag --* ASS_F={ASS_F?} --*
+	mapflag --[tpfce]+ ASS_F={ASS_F?} --*
 	mapflag -s* SIZE_FLAG=-s*
 	mapflag -ansi C_LIB={EM}/{LIB}ac
 	args {SIZE_FLAG} {ASS_F?} \
