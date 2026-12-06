@@ -112,6 +112,11 @@ jobs:
           python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging
           --baseline-staging .obj/em64-arithmetic-baseline-source/.obj/staging
           --baseline-source .obj/em64-arithmetic-baseline-source --output .obj/em64-unsigned
+      - name: Check unsigned conversions against the byte oracle
+        run: >-
+          python3 tests/wide-integers/em64-cuu.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-cuu
       - name: Check signed right shifts and both compact optimizers
         run: >-
           python3 tests/wide-integers/em64-sri.py --staging .obj/staging
@@ -127,5 +132,6 @@ jobs:
             .obj/em64-parser/
             .obj/em64-values/
             .obj/em64-unsigned/
+            .obj/em64-cuu/
             .obj/em64-sri/
           if-no-files-found: error
