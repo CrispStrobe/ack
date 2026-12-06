@@ -189,8 +189,10 @@ BGT  		 label 						cost(4,4) .
 BLT  		 label 						cost(4,4) .
 BLE  	 	 label 						cost(4,4) .
 BGE  		 label 						cost(4,4) .
+BHI  		 label 						cost(4,4) .
+BLO  		 label 						cost(4,4) .
 
-LDR  		 REG+LOCALBASE+GENREG+address:wo, address:rw 	cost(4,4) .
+LDR  		 REG+LOCALBASE+GENREG+STACKPOINTER+PCPSR:wo, address:rw 	cost(4,4) .
 LDR		 LOCAL+GENREG:rw,
 			mem4+absolute+addr_external:ro		cost(4,4) .
 STR  		 GENREG+REG:ro, REGrel+address:rw 		cost(4,4) .
@@ -205,6 +207,7 @@ LDMIA 		 GENREG:rw, reglist:wo 				cost(4,7) .
 
 ADC  		 REG+GENREG:wo, REG+GENREG:ro, REGcon:ro  	cost(4,1) .
 ADD  		 GENREG+REG:wo, GENREG:ro, REGcon+const4:ro  	cost(4,1) .
+ADD_S "ADD.S"  GENREG+REG:wo, GENREG:ro, REGcon+const4:ro  	cost(4,1) .
 ADD  		 GENREG+STACKPOINTER:wo, GENREG+STACKPOINTER:ro,
 			STACKPOINTER+REGcon+const4:ro  		cost(4,1) .
 ADD  		 LOCAL+GENREG+REG:wo,
@@ -221,8 +224,10 @@ EOR  		 GENREG+REG:wo, GENREG:ro, GENREG+REGcon:ro	cost(4,1) .
 EOR_S  "EOR.S"   REG+GENREG:wo:cc, GENREG:ro, REGcon:ro  	cost(4,1) .
 MOV  		 REG:wo, REGcon+const4:ro  			cost(4,1) .
 MOV		 REG:rw, LOCAL:ro				cost(4,1).
-MOV		 LOCALBASE+PCPSR+STACKPOINTER+GENREG:rw, 
-		 REGcon+address+LOCALBASE+PCPSR+
+/* No address operand: loading from memory must use LDR (the assembler
+   has no register-or-memory MOV). */
+MOV		 LOCALBASE+PCPSR+STACKPOINTER+GENREG:rw,
+		 REGcon+LOCALBASE+PCPSR+
 				STACKPOINTER+GENREG+LOCAL:ro	cost(4,1).
 MOV		 LOCAL+GENREG:rw, GENREG+rhs+register+REG:ro	cost(4,1).
 MOV  		 LOCALBASE+GENREG:wo, REGcon+const4:ro  	cost(4,1) .
@@ -936,14 +941,20 @@ with GENREG
 uses GENREG, GENREG
 gen LDMIA %1, {reglist2, %a, %b}		yields %b %a
 
-pat loi defined($1)
-with GENREG STACK
-uses GENREG = {const4, $1}
-gen LABEL {label, "1:"}
-    SUB_S %a, %a, {fitcon, 4}
-    move {regregrel, %1, %a}, R11
-    STMFD {autoid, SP}, {reglist1, R11}
-    BGT {label, "1b"}
+/* Load indirect for sizes the register pairs do not cover.  The address is
+   taken from the EM stack rather than held in a register: ncgg keeps stack
+   values in registers between instructions and every push uses R11, the
+   table's scratch register, so an address parked in a register was
+   destroyed as soon as another argument was pushed (a 24-byte structure
+   passed by value read from a clobbered base).  .los in libem pops the
+   size and then the address, so pushing the size on top of the address is
+   all this has to do. */
+pat loi defined($1) && legal($1)
+with STACK
+kills ALL
+gen move {const4, $1}, R0
+    STMFD {autoid, SP}, {reglist1, R0}
+    BAL_L {label, ".los"}
 
 pat loi loc and $1==2 && $2>0 && $2<256  leaving loi 1 loc $2 and $3
 
@@ -1105,23 +1116,23 @@ kills address
 pat sti defined($1) && legal($1)
 with GENREG STACK
 kills address
-uses GENREG={fitcon, $1}
+uses GENREG={fitcon, $1}, GENREG
 gen	LABEL {label, "1:"}
 	SUB_S %a, %a, {fitcon, 4}
-	move {st_regregrel, SP, %a}, R11
-	move R11, {regregrel, %1, %a}
+	move {st_regregrel, SP, %a}, %b
+	move %b, {regregrel, %1, %a}
 	BGT {label,"1B"}
 	ADD SP, SP, {fitcon, $1}
 
 pat sti defined($1)
 with GENREG STACK
 kills address
-uses GENREG={const4, $1}, GENREG
+uses GENREG={const4, $1}, GENREG, GENREG
 gen	move %a, %b
 	LABEL {label, "1:"}
 	SUB_S %a, %a, {fitcon, 4}
-	move {st_regregrel, SP, %a}, R11
-	move R11, {regregrel, %1, %a}
+	move {st_regregrel, SP, %a}, %c
+	move %c, {regregrel, %1, %a}
 	BGT {label,"1B"}
 	ADD SP, SP, %b
 
@@ -1299,8 +1310,13 @@ with STACK
 kills ALL
 gen	BAL_L {label, ".mlu"}		yields R0
 
-pat loc dvu $1<33 && $1>0 && $2==4	leaving loc $1
-						dvi 4
+pat mli $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".mli8"}		yields R1 R0
+
+pat mlu $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".mlu8"}		yields R1 R0
 
 pat dvu $1==4
 with STACK
@@ -1312,6 +1328,22 @@ with STACK
 kills ALL
 gen	BAL_L {label, ".dvu"}		yields R2
 
+pat dvu $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".dvu8"}		yields R1 R0
+
+pat rmu $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".rmu8"}		yields R1 R0
+
+pat dvi $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".dvi8"}		yields R1 R0
+
+pat rmi $1==8
+kills ALL				/* the libem routine pops its arguments */
+gen	BAL_L {label, ".rmi8"}		yields R1 R0
+
 pat slu $1==4
 with GENREG GENREG			yields {regS, %2, "LSL", %1}
 with const4+fitcon GENREG		yields {imS, %2, "LSL", %1.num}
@@ -1319,6 +1351,122 @@ with const4+fitcon GENREG		yields {imS, %2, "LSL", %1.num}
 pat sru $1==4
 with GENREG GENREG			yields {regS, %2, "LSR", %1}
 with const4+fitcon GENREG		yields {imS, %2, "LSR", %1.num}
+
+/* Eight-byte integers.  A value is two words with its low word on top of
+   the stack, so %1/%2 are low/high of the first operand and %3/%4 of the
+   second. */
+
+pat adi $1==8
+with GENREG GENREG GENREG GENREG
+gen ADD_S %1, %1, %3
+    ADC %2, %2, %4			yields %2 %1
+
+pat sbi $1==8
+with GENREG GENREG GENREG GENREG
+gen SUB_S %1, %3, %1
+    SBC %2, %4, %2			yields %2 %1
+
+pat ngi $1==8
+with GENREG GENREG
+gen RSB %1, %1, {fitcon, 0}
+    RSC %2, %2, {fitcon, 0}		yields %2 %1
+
+pat sli $1==8
+with REGcon GENREG GENREG
+uses GENREG, GENREG
+gen move %1, %a
+    AND %a, %a, {fitcon, 63}
+    CMP %a, {fitcon, 32}
+    BGE {label, "1F"}
+    RSB %b, %a, {fitcon, 32}
+    MOV %3, {regS, %3, "LSL", %a}
+    ORR %3, %3, {regS, %2, "LSR", %b}
+    MOV %2, {regS, %2, "LSL", %a}
+    BAL {label, "2F"}
+    LABEL {label, "1:"}
+    SUB %b, %a, {fitcon, 32}
+    MOV %3, {regS, %2, "LSL", %b}
+    MOV %2, {fitcon, 0}
+    LABEL {label, "2:"}			yields %3 %2
+
+/* A left shift does not care about signedness. */
+pat slu $1==8				leaving sli 8
+
+pat sru $1==8
+with REGcon GENREG GENREG
+uses GENREG, GENREG
+gen move %1, %a
+    AND %a, %a, {fitcon, 63}
+    CMP %a, {fitcon, 32}
+    BGE {label, "1F"}
+    RSB %b, %a, {fitcon, 32}
+    MOV %2, {regS, %2, "LSR", %a}
+    ORR %2, %2, {regS, %3, "LSL", %b}
+    MOV %3, {regS, %3, "LSR", %a}
+    BAL {label, "2F"}
+    LABEL {label, "1:"}
+    SUB %b, %a, {fitcon, 32}
+    MOV %2, {regS, %3, "LSR", %b}
+    MOV %3, {fitcon, 0}
+    LABEL {label, "2:"}			yields %3 %2
+
+pat sri $1==8
+with REGcon GENREG GENREG
+uses GENREG, GENREG
+gen move %1, %a
+    AND %a, %a, {fitcon, 63}
+    CMP %a, {fitcon, 32}
+    BGE {label, "1F"}
+    RSB %b, %a, {fitcon, 32}
+    MOV %2, {regS, %2, "LSR", %a}
+    ORR %2, %2, {regS, %3, "LSL", %b}
+    MOV %3, {regS, %3, "ASR", %a}
+    BAL {label, "2F"}
+    LABEL {label, "1:"}
+    SUB %b, %a, {fitcon, 32}
+    MOV %2, {regS, %3, "ASR", %b}
+    MOV %3, {imS, %3, "ASR", 31}
+    LABEL {label, "2:"}			yields %3 %2
+
+pat cmi $1==8
+with REGcon REGcon GENREG GENREG
+uses GENREG, GENREG, GENREG
+gen move %1, %a
+    move %2, %b
+    CMP %4, %2
+    BGT {label, "1F"}
+    BLT {label, "2F"}
+    CMP %3, %1
+    BHI {label, "1F"}
+    BLO {label, "2F"}
+    move {fitcon, 0}, %c
+    BAL {label, "3F"}
+    LABEL {label, "1:"}
+    move {fitcon, 1}, %c
+    BAL {label, "3F"}
+    LABEL {label, "2:"}
+    MVN %c, {fitcon, 0}
+    LABEL {label, "3:"}			yields %c
+
+pat cmu $1==8
+with REGcon REGcon GENREG GENREG
+uses GENREG, GENREG, GENREG
+gen move %1, %a
+    move %2, %b
+    CMP %4, %2
+    BHI {label, "1F"}
+    BLO {label, "2F"}
+    CMP %3, %1
+    BHI {label, "1F"}
+    BLO {label, "2F"}
+    move {fitcon, 0}, %c
+    BAL {label, "3F"}
+    LABEL {label, "1:"}
+    move {fitcon, 1}, %c
+    BAL {label, "3F"}
+    LABEL {label, "2:"}
+    MVN %c, {fitcon, 0}
+    LABEL {label, "3:"}			yields %c
 
 /************************************************************************
  *									*
@@ -1766,7 +1914,7 @@ pat lal lar $2==4 leaving lal $1 aar 4 lal $1 adp 8 loi 4 los
  *									*
  ************************************************************************/
 
-pat cmi
+pat cmi $1==4
 with GENREG REGcon
 uses reusing %1, GENREG=%1
 gen RSB_S %a, %1, %2				yields %a
@@ -1962,13 +2110,14 @@ with STACK
 kills ALL
 gen BAL_L {label, $1}
 
+/* Indirect call: the address is on top of the EM stack and is popped by
+   .cai (mach/arm/libem/cai.s).  Branching through a register here is
+   unsafe: ncgg keeps stack values in registers between instructions, and
+   pushing the arguments uses R11, the table's scratch register. */
 pat cai
-with GENREG STACK
+with STACK
 kills ALL
-gen /* the trick is to set up R14 properly */
-    ADR LR, {label, "1F"}
-    MOV PC, %1
-    LABEL {label, "1:"}
+gen BAL_L {label, ".cai"}
 
 pat lfr $1==4				yields R0
 
@@ -2239,7 +2388,7 @@ gen move %1, LB
 
 pat str $1==1
 with address
-gen MOV SP, %1
+gen LDR SP, %1
 with REGcon
 gen MOV SP, %1
 
@@ -2250,14 +2399,14 @@ gen move %1, {absolute, "_RegHp"}
 /***********************************************************************/
 
 /* code for *p++ and *p-- (integers)*/
-pat lol dup adp stl loi $1==$4 && $2==4 && $5==4
+pat lol dup adp stl loi $1==$4 && $2==4 && $5==4 && inreg($1)!=reg_any
 kills GENREG
 uses GENREG, GENREG
 gen move {lb_local, $1}, %a
     LDR %b, {regrelpi, %a, $5}
     STR %a, {lb_local, $1}		yields %b
 
-pat lol dup adp stl sti $1==$4 && $2==4 && $5==4
+pat lol dup adp stl sti $1==$4 && $2==4 && $5==4 && inreg($1)!=reg_any
 with GENREG
 kills GENREG
 uses GENREG
@@ -2266,14 +2415,14 @@ gen move {lb_local,$1}, %a
     STR %a, {lb_local, $1}
 
 /* code for *p++ and *p-- (bytes)*/
-pat lol dup adp stl loi $1==$4 && $2==4 && $5==1
+pat lol dup adp stl loi $1==$4 && $2==4 && $5==1 && inreg($1)!=reg_any
 kills GENREG
 uses GENREG, GENREG
 gen move {lb_local, $1}, %a
     LDR_B %b, {regrelpi, %a, $5}
     STR %a, {lb_local, $1}		yields %b
 
-pat lol dup adp stl sti $1==$4 && $2==4 && $5==1
+pat lol dup adp stl sti $1==$4 && $2==4 && $5==1 && inreg($1)!=reg_any
 with GENREG
 kills GENREG
 uses GENREG

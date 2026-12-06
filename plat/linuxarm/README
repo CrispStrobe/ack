@@ -1,0 +1,56 @@
+The linuxarm platform
+=====================
+
+linuxarm is a little-endian 32-bit ARM (ARMv4 and later, ARM mode only)
+BSP that produces Linux ELF executables for the ARM EABI.  It runs on
+qemu-arm, on 32-bit Raspberry Pi OS and on any other ARM Linux system
+with a v4 or newer core.
+
+This port only implements a very limited number of system calls; basically,
+just enough to make the demo apps run.  Adding more is easy, but there are some
+subtleties that require more thought. The port should be considered only in
+proof-of-concept stage right now.
+
+Important note: you *can't* link against ELF shared libraries from these
+executables. In other words, you have to do all your work from inside ACK.
+
+IEEE floating point is available, but requires an FPU.
+
+The executables are generated with aelflod and are extremely simple; there's
+one rwx ELF segment which contains all the application's code and data. This
+is not optimal, but it does work.  Symbols are provided.
+
+The load address is 0x8000 and the entry point 0x8054, so the program lands
+in the same place as a classic arm-none-eabi Linux binary.
+
+ABI notes
+=========
+
+R12 is the EM stack pointer and R13 the local base, so the processor stack
+pointer is only used by boot.s to read argc/argv/envp before jumping into
+__m_a_i_n.  R4-R7 are register variable registers; hand-written assembly that
+clobbers them (__syscall needs R7 for the call number) has to save them.
+
+There is no floating point library yet: every float and conversion entry
+point traps with EILLINS (see mach/arm/libem/fpstub.s).
+
+Bugs
+====
+
+isatty() is a stub and always returns 0.
+
+Programs that take the address of a function and call it through the pointer
+(a pattern printf's doprnt.c uses) are miscompiled: the code generator keeps
+the pointer in R11 while the table's stack-push rules use R11 as scratch.
+See NOTES-ARM.md at the top of the tree.
+
+Example command line
+====================
+
+ack -mlinuxarm -O -o linuxarm.exe examples/hilo.c
+qemu-arm ./linuxarm.exe
+
+The file linuxarm.exe can also be copied to a 32-bit Raspberry Pi OS
+installation and run there directly.
+
+The backend is the revived Acorn Risc Machine backend in mach/arm.

@@ -22,7 +22,9 @@
 #define MAXSETS BORS(200,100)
 #define MAXINSTR BORS(200,125)
 #define MAXSTRINGS BORS(300,200)
-#define MAXNODES BORS(1200,350)
+/* 1600: mach/arm's table is larger than the others (its *p++ and eight-byte
+   patterns carry extra conditions). */
+#define MAXNODES BORS(1600,350)
 #define EMPATMAX BORS(20,10)
 #define MAXPATTERNS BORS(40,30)
 #define MAXALLREG 5
