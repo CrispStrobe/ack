@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "profile": "classical-console-v1",
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "734ac2999c30323dda7d699130ee4fa4abbd3ff5",
+    "sourceFileCount": 9781,
+    "sourceTreeSha256": "dd83de45fd05776d1c67bf88230179f48b5e7d254c3d792db04a5968f92596f2"
+  },
+  "manifestSha256": "8d7d6d85248aabce3f09459a83b9760f589b1c51122d2d69ffe512b111026ee4",
+  "nativeDriverSha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+  "nativeRunnerSha256": "15b97b5c2b1d64f82804099a205f292bcc489ddb2ddc641886e287158b31f87d",
+  "nativeArgs": [
+    "-mem44",
+    "-O1",
+    "main.p",
+    "-o",
+    "program.out"
+  ],
+  "options": {
+    "language": "pascal",
+    "target": "em44",
+    "optimize": 1,
+    "entrypoints": [
+      "main.p"
+    ],
+    "output": "program.out"
+  },
+  "runs": [
+    {
+      "name": "original",
+      "source": "program probe(output);\nvar values: array[1..3] of integer;\n\nprocedure fill(base: integer);\n  procedure item(i: integer);\n  begin\n    values[i] := base * i\n  end;\nbegin\n  item(1); item(2); item(3)\nend;\n\nbegin\n  fill(7);\n  writeln(values[1] + values[2] + values[3]:1)\nend.\n",
+      "sourceSha256": "2d0e078cc1d3508a866b4708935380b6aab53e40670deae8483ec5607330fa18",
+      "bytes": 2965,
+      "imageSha256": "ff82417c366e96fb0b213bf26710512e7fb7b58be7a491b92e739013fa902d95",
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    },
+    {
+      "name": "edited",
+      "source": "program probe(output);\nvar values: array[1..3] of integer;\n\nprocedure fill(base: integer);\n  procedure item(i: integer);\n  begin\n    values[i] := base * i\n  end;\nbegin\n  item(1); item(2); item(3)\nend;\n\nbegin\n  fill(9);\n  writeln(values[1] + values[2] + values[3]:1)\nend.\n",
+      "sourceSha256": "2571af3761b521daa4a625ae3fda87d535cc4ccfccf7e36e035d2de61e16a706",
+      "bytes": 2965,
+      "imageSha256": "15cd6aa114d214474e7411efd2acf072d95f072ea3851078fa334774ea53b6c2",
+      "linkArgs": [
+        "asld",
+        "-sx",
+        "/ack/share/ack/em44/pascal.m",
+        "-o",
+        "program.out",
+        "main.m",
+        "/ack/share/ack/em44/libpascal.a",
+        "/ack/share/ack/em44/libc.a",
+        "/ack/share/ack/em44/libsys.a",
+        "/ack/share/ack/em44/libend.a"
+      ],
+      "nativeExitCode": 0,
+      "workerExitCode": 0,
+      "stdout": "54\n",
+      "stderr": "",
+      "runner": {
+        "moduleSha256": "4f77f28cf7c9c45387ea2fdbd0c7202cb2482182fb907b76bed4ffde122299cd",
+        "wasmSha256": "0276f4402a0ea45c859d2a87f31d2ae9fd364aa3edba29eddf63b0244dc645ab"
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "name": "assignment",
+      "source": "program probe(output);\nvar value: integer;\nbegin\n  value := true\nend.\n",
+      "sourceSha256": "1c1b17bbafaa674aa97a57f483961bd745fd52795a2039284d4532c48afdb134",
+      "nativeExitCode": 1,
+      "nativeDiagnostic": "\"main.p\", line 4: type incompatibility in assignment\n\"main.p\", line 5: (warning) \"value\" unused in \"probe\"\n\"main.p\", line 5: (warning) \"output\" unused in \"probe\"\n",
+      "workerDiagnostic": "\"main.p\", line 4: type incompatibility in assignment\n\"main.p\", line 5: (warning) \"value\" unused in \"probe\"\n\"main.p\", line 5: (warning) \"output\" unused in \"probe\"\n"
+    },
+    {
+      "name": "unsupported-unit",
+      "source": "unit example;\ninterface\nimplementation\nend.\n",
+      "sourceSha256": "1ca66ff01995cf3d2f3751a34f4b7e424e743605bc78e3ea0e33b290092416ee",
+      "nativeExitCode": 1,
+      "nativeDiagnostic": "\"main.p\", line 1: identifier deleted\n\"main.p\", line 1: identifier deleted\n\"main.p\", line 1: ; deleted\n\"main.p\", line 2: identifier deleted\n\"main.p\", line 3: identifier deleted\n\"main.p\", line 4: end deleted\n\"main.p\", line 4: . deleted\n",
+      "workerDiagnostic": "\"main.p\", line 1: identifier deleted\n\"main.p\", line 1: identifier deleted\n\"main.p\", line 1: ; deleted\n\"main.p\", line 2: identifier deleted\n\"main.p\", line 3: identifier deleted\n\"main.p\", line 4: end deleted\n\"main.p\", line 4: . deleted\n"
+    }
+  ]
+}

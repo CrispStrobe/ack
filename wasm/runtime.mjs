@@ -220,6 +220,20 @@ export function compilerCapabilities(manifest) {
           path.split('/').some(part => part === '..') || !Object.hasOwn(manifest.stages, path))) {
       throw manifestError('Invalid compiler target details: ' + target);
     }
+    const hasPascalProfile = Object.hasOwn(detail, 'pascalConsoleProfile');
+    if (hasPascalProfile && (detail.pascalConsoleProfile !== 'classical-console-v1' ||
+        target !== 'em44' || detail.runner !== 'em' || detail.extension !== '.out' ||
+        !detail.optimization.includes(1) || !detail.stages.includes('/ack/lib/ack/em_opt') ||
+        !detail.languages.includes('pascal') || !detail.stages.includes('/ack/lib/ack/em_pc') ||
+        !detail.stages.includes('/ack/lib/ack/em_ass'))) {
+      throw manifestError('Invalid Pascal console profile for ' + target);
+    }
+    const hasProvider = Object.hasOwn(detail, 'pascalCProviderVersion');
+    if (hasProvider && (detail.pascalCProviderVersion !== 1 || !hasPascalProfile ||
+        !detail.languages.includes('c') || !detail.stages.includes('/ack/lib/ack/cpp.ansi') ||
+        !detail.stages.includes('/ack/lib/ack/em_cemcom.ansi'))) {
+      throw manifestError('Invalid Pascal C provider declaration for ' + target);
+    }
     if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
       throw manifestError('Compiler package omits or mixes declared data models');
     }
@@ -227,6 +241,8 @@ export function compilerCapabilities(manifest) {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
       optimization: [...detail.optimization], maxArtifactBytes: detail.maxArtifactBytes,
       runner: detail.runner, stages: [...detail.stages],
+      ...(hasProvider ? {pascalCProviderVersion: 1} : {}),
+      ...(hasPascalProfile ? {pascalConsoleProfile: detail.pascalConsoleProfile} : {}),
       note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
       ...(hasDataModels ? {dataModel: dataModelContract(detail.dataModel, target, manifest.filesystemInventory)} : {}),
     };
@@ -314,6 +330,10 @@ function compilationTarget(manifest, request) {
       {name: 'CompileError', code: 'UNSUPPORTED_TARGET', target, language: request.language});
   }
   const detail = capabilities.targetDetails[target];
+  if (request.pascalProvider && detail.pascalCProviderVersion !== 1) {
+    throw Object.assign(new Error('Package does not support version 1 Pascal C providers on ' + target),
+      {name: 'CompileError', code: 'UNSUPPORTED_LANGUAGE', target, language: request.language});
+  }
   if (request.language === 'em') {
     const em = capabilities.externalEm;
     if (!em || !em.models[request.model]?.targets?.includes(target) ||
@@ -533,6 +553,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
     exitCode = runMain(driver, ['-m' + target, '-O' + request.optimize,
       ...(request.lineNumbers ? ['-NL'] : []),
       ...(request.language === 'em' ? ['-.' + request.runtime] : []),
+      ...(request.pascalProvider ? ['-.p', '-Iprovider/include'] : []),
       ...Object.entries(request.defines ?? {}).map(([name, value]) =>
         '-D' + name + (value === null ? '' : '=' + value)),
       ...request.entrypoints, '-o', outputName]);
@@ -542,6 +563,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   const decode = bytes => new TextDecoder().decode(new Uint8Array(bytes));
   const result = {
     target, language: request.language, filename: outputName,
+    ...(request.pascalProvider ? {pascalProvider: request.pascalProvider} : {}),
     exitCode, stdout: decode(stdout), stderr: decode(stderr),
     stages, elapsedMs: performance.now() - started,
   };
