@@ -44,9 +44,12 @@ void _ini(char *args, int c, struct file **p, char *mainlb)
 	_sig(_catch);
 	_extfl = p;
 	_extflc = c;
+	/* _gto needs the main program's LB for a non-local goto to a
+	 * label of the main program, also without program parameters.
+	 */
+	_m_lb = mainlb;
 	if (!c)
 		return;
-	_m_lb = mainlb;
 	if ((f = _extfl[0]) != (struct file*)0)
 	{
 		f->ptr = f->bufadr;

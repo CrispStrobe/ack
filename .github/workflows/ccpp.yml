@@ -177,6 +177,8 @@ jobs:
       run: |
         make +em-interpreter
         python3 scripts/test-pascal-division.py --staging .obj/staging --em-interpreter .obj/staging/lib/ack/em_int --output .obj/pascal-division
+    - name: Compile and run Pascal Turbo/ISO 10206 extension tests on em44
+      run: python3 scripts/test-pascal-extensions.py --staging .obj/staging --em-interpreter .obj/staging/lib/ack/em_int
     - name: Check ACK driver optimization levels and named optimizer selection
       run: python3 scripts/test-driver-optimization.py --staging .obj/staging
     - name: Check interpreter option headers and checked execution through the native driver

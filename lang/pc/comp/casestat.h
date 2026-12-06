@@ -11,7 +11,7 @@
 struct node;
 
 void CaseExpr(struct node *nd);
-void CaseEnd(struct node *nd, label exit_label);
+void CaseEnd(struct node *nd, label exit_label, label default_label);
 
 
 

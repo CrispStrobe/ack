@@ -45,6 +45,37 @@ extern void call_ini(void);
 
 
 
+/* Label in front of the epilogue of the routine (or main program) whose
+ * statement part is being compiled; allocated by the first exit.
+ * Statement parts do not nest, so one variable suffices.
+ */
+static label ExitLabel;
+
+/* Innermost loop, for break and continue (Turbo Pascal).  The labels
+ * are allocated by the first break or continue that needs them, so
+ * loops without them compile exactly as before.
+ */
+int LoopDepth;
+label BreakLabel, ContinueLabel;
+
+void EnterLoop(struct loopstate *save, label cont)
+{
+	save->ls_depth = LoopDepth++;
+	save->ls_break = BreakLabel;
+	save->ls_continue = ContinueLabel;
+	BreakLabel = NO_LABEL;
+	ContinueLabel = cont;
+}
+
+void LeaveLoop(struct loopstate *save)
+{
+	if (BreakLabel)
+		C_df_ilb(BreakLabel);
+	LoopDepth = save->ls_depth;
+	BreakLabel = save->ls_break;
+	ContinueLabel = save->ls_continue;
+}
+
 static void CodeFil(void)
 {
 	if (!options['L'])
@@ -140,6 +171,9 @@ arith CodeBeginBlock(struct def *df)
 	arith offset = 0; /* offset to save StackPointer */
 
 	TmpOpen(df->prc_vis->sc_scope);
+	ExitLabel = NO_LABEL;
+	LoopDepth = 0;
+	BreakLabel = ContinueLabel = NO_LABEL;
 
 	if (df->df_kind == D_MODULE) /* nothing */
 		;
@@ -266,6 +300,12 @@ arith CodeBeginBlock(struct def *df)
 
 void CodeEndBlock(struct def *df, arith StackAdjustment)
 {
+	if (ExitLabel)
+	{
+		/* target of exit: the routine's normal epilogue */
+		C_df_ilb(ExitLabel);
+		ExitLabel = NO_LABEL;
+	}
 	if (df->df_kind == D_PROGRAM)
 	{
 		C_loc((arith) 0);
@@ -928,13 +968,92 @@ void CodeCall(struct node *nd)
 		C_lfr(result_tp->tp_size);
 }
 
+static void CodeIncDec(struct node *arg, int req)
+{
+	/*	inc(v[, n]) and dec(v[, n]): evaluate the designator v only
+		once, add or subtract n (default 1), check the range of v's
+		type and store the result back.
+	 */
+	struct node *left = arg->nd_left;
+	struct node *amount = arg->nd_right ? arg->nd_right->nd_left : NULLNODE;
+	struct type *tp = BaseType(left->nd_type);
+	arith size = tp == long_type ? long_size : word_size;
+	struct desig ds, val;
+	arith tmp = 0;
+
+	ds = InitDesig;
+	CodeDesig(left, &ds);
+	if (ds.dsg_kind != DSG_FIXED && ds.dsg_kind != DSG_PFIXED)
+	{
+		/* keep the address in a temporary, so that index
+		 * expressions and pointer dereferences are evaluated once
+		 */
+		CodeAddress(&ds);
+		tmp = NewPtr(0);
+		if (pointer_size == word_size)
+			C_stl(tmp);
+		else
+			C_sdl(tmp);
+		ds.dsg_kind = DSG_PFIXED;
+		ds.dsg_name = (char *) 0;
+		ds.dsg_offset = tmp;
+	}
+	val = ds;
+	CodeValue(&val, left->nd_type);
+	if (amount)
+	{
+		CodePExpr(amount);
+		if (tp == long_type && BaseType(amount->nd_type) != long_type)
+			Int2Long();
+	}
+	else
+	{
+		C_loc((arith) 1);
+		if (tp == long_type)
+			Int2Long();
+	}
+	if (req == R_INC)
+		C_adi(size);
+	else
+		C_sbi(size);
+	if (bounded(left->nd_type))
+		genrck(left->nd_type);
+	CodeStore(&ds, left->nd_type);
+	if (tmp)
+		FreePtr(tmp);
+}
+
 static void CodeStd(struct node *nd)
 {
 	struct node *arg = nd->nd_right;
-	struct node *left = arg->nd_left;
-	struct type *tp = BaseType(left->nd_type);
+	struct node *left;
+	struct type *tp;
 	int req = nd->nd_left->nd_def->df_value.df_reqname;
 
+	if (req == R_EXIT)
+	{
+		if (!ExitLabel)
+			ExitLabel = ++text_label;
+		C_bra(ExitLabel);
+		return;
+	}
+	if (req == R_BREAK)
+	{
+		if (!BreakLabel)
+			BreakLabel = ++text_label;
+		C_bra(BreakLabel);
+		return;
+	}
+	if (req == R_CONTINUE)
+	{
+		if (!ContinueLabel)
+			ContinueLabel = ++text_label;
+		C_bra(ContinueLabel);
+		return;
+	}
+
+	left = arg->nd_left;
+	tp = BaseType(left->nd_type);
 	assert(arg->nd_class == Link && arg->nd_symb == ',');
 
 	switch (req)
@@ -1218,6 +1337,11 @@ static void CodeStd(struct node *nd)
 		C_asp(pointer_size + word_size);
 		break;
 	}
+
+	case R_INC:
+	case R_DEC:
+		CodeIncDec(arg, req);
+		break;
 
 	case R_HALT:
 		if (left)
