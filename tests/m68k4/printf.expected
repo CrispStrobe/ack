@@ -1,0 +1,7 @@
+str=[hello]
+dec=-12345 hex=ffffcfc7 oct=37777747707
+uns=3735928559 hex=deadbeef
+long=-123456789
+char=Z
+width=[      42] [42      ] [00000042]
+precision=[0007] [hel]
