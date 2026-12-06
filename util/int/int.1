@@ -85,8 +85,16 @@ exhausted \fB\-n\fP budget (SIGXCPU; in WebAssembly status 153 and a
 direct notification).
 Runs are deterministic for a given input, so a debugger resumes by running
 again with \fB\-E\fP set to the event it stopped at.
-.IP \fB\-B\fP\fIN\fP
-Source line stops: stop at a line event for line \fIN\fP (at most 64 flags).
+.IP \fB\-B\fP\fIN\fP[\fB:\fP\fIfile\fP]
+Stop at a line event for line \fIN\fP, a decimal number from 1 to 2147483647.
+With a file name, stop only when the current EM FIL names that exact file.
+Comparison is case-sensitive and uses the name as recorded in the image.
+Without a file name, a matching line in any file, including an unknown file,
+can trigger the stop.
+The name is 1 to 240 printable ASCII bytes.
+Spaces, slashes and further colons are literal; quote the whole option in the
+shell if it contains spaces, for example \fB'\-B12:lib/math helpers.p'\fP.
+The two forms share a total limit of 64 breakpoints.
 .IP \fB\-Si\fP, \fB\-So\fP\fIF\fP, \fB\-Su\fP\fIF\fP
 Source line stops: step into (any next event), over (an event whose frame is
 \fIF\fP or an outer one) or out (an outer frame only).

@@ -12,6 +12,7 @@ Pascal programs with line information (ack -NL) and checks:
   * stepping into from every event reproduces the line trace of the run, and
     replay is deterministic: -E<k> -Si stops at event k + 1;
   * a breakpoint in a called procedure stops in a deeper frame (smaller LB);
+  * a file-qualified breakpoint distinguishes equal lines in two translation units;
   * step over a call stays in the caller's frame, step into enters the callee,
     step out of the callee returns to the caller's frame;
   * a breakpoint on a line that never runs, and a program without line
@@ -166,6 +167,30 @@ def main():
     expect("a program without line information never stops",
            unmarked.returncode == 0 and unmarked.stdout == b"14\n" and unmarked.stops == 0)
 
+    # Both return statements are on line 4. The caller reaches it first.
+    (work / "callee.c").write_text("int callee(void)\n\n{\n    return 42;\n}\n")
+    pair = build("caller.c", "extern int callee(void);\nint main(void)\n{\n    return callee();\n}\n",
+                 "-NL", "callee.c")
+    numeric = run(pair, "-B4")
+    caller = run(pair, "-B4:caller.c")
+    callee = run(pair, "-B4:callee.c")
+    expect("unqualified breakpoint hits the caller first", stopped(numeric)
+           and numeric.stop["file"] == "caller.c" and numeric.stop["line"] == 4, str(numeric.stop))
+    expect("file-qualified caller matches the numeric stop", stopped(caller) and caller.stop == numeric.stop)
+    expect("same line in the callee has its own stop", stopped(callee) and stopped(caller)
+           and callee.stop["file"] == "callee.c" and callee.stop["line"] == 4
+           and callee.stop["frame"] < caller.stop["frame"], str(callee.stop))
+    if stopped(caller):
+        replay = run(pair, "-E%d" % caller.stop["events"], "-B4:callee.c")
+        expect("continuing to the qualified callee replays the same stop",
+               stopped(replay) and replay.stop == callee.stop, str(replay.stop))
+    mixed = run(pair, "-B4:callee.c", "-B4")
+    expect("numeric and file-qualified breakpoints stop at the earliest match",
+           stopped(mixed) and mixed.stop == caller.stop)
+    miss = run(pair, "-B4:Callee.c")
+    expect("a different filename leaves the exit unchanged",
+           miss.returncode == 42 and miss.stops == 0 and not miss.stdout, str(miss.stop))
+
     # Unoptimized cemcom emits each statement's LIN twice in a row (the -O0
     # .e has "lin 8 / lin 8"); with no code in between that is one line event.
     for level in ("-O0", "-O1"):
@@ -182,11 +207,15 @@ def main():
     first = run(pascal, "-Si")
     expect("Pascal stops at its first statement line", stopped(first) and first.stop["line"] == 4
            and first.stop["file"] == "p.p", str(first.stop))
+    qualified = run(pascal, "-B4:p.p")
+    expect("Pascal accepts a breakpoint qualified by its emitted filename",
+           stopped(qualified) and qualified.stop == first.stop, str(qualified.stop))
     second = run(pascal, "-E2", "-B5")
     expect("output written before a stop is preserved", stopped(second) and second.stop["line"] == 5
            and second.stdout.split() == [b"1"], repr(second.stdout))
 
-    for option in ("-Sx", "-Si1", "-So", "-Su", "-So-1", "-B0", "-B", "-Bx", "-E", "-E-1"):
+    for option in ("-Sx", "-Si1", "-So", "-Su", "-So-1", "-B0", "-B", "-Bx", "-B4:", "-B0:file",
+                   "-B4:bad\tfile", "-B4:" + "a" * 241, "-E", "-E-1"):
         refused = run(program, option)
         expect("%s is refused" % option, refused.returncode == 1 and not refused.stdout
                and b"bad option" in refused.stderr, repr(refused.stderr[-200:]))
