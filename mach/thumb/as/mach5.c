@@ -24,6 +24,7 @@ expr_t th_zero = { S_ABS, 0 };
 struct th_lit {
 	expr_t	e;
 	int	nami;			/* relonami for an undefined symbol */
+	int	seq;			/* index in the per-pass order */
 	unsigned short site;		/* address of the ldr instruction */
 };
 
@@ -34,6 +35,7 @@ static struct {
 	unsigned short pool;
 } th_map[LITSZ];
 static int th_nmap;
+static int th_seq;
 static short th_pass = -1;
 
 static void th_pool_sync(void)
@@ -41,6 +43,7 @@ static void th_pool_sync(void)
 	if (pass != th_pass) {
 		th_pass = pass;
 		th_npending = 0;
+		th_seq = 0;
 		if (pass == PASS_2)
 			th_nmap = 0;
 	}
@@ -357,22 +360,24 @@ void th_ldr_lit(int mnem, int rd, expr_t e)
 		relonami = 0;
 	}
 	th_pending[th_npending].site = DOTVAL;
+	th_pending[th_npending].seq = th_seq;
 	if (pass == PASS_3) {
 		int off;
 
-		if (th_npending >= th_nmap)
+		if (th_seq >= th_nmap)
 			serror("thumb: literal pool layout changed between passes");
 		else {
-			off = (int)th_map[th_npending].pool
-				- (((int)th_map[th_npending].site + 4) & ~3);
+			off = (int)th_map[th_seq].pool
+				- (((int)th_map[th_seq].site + 4) & ~3);
 			if (off < 0 || off > 1020 || (off & 3))
 				serror("thumb: literal %d out of reach of its ldr (%d bytes)",
-					th_npending, off);
+					th_seq, off);
 			else
 				imm8 = off >> 2;
 		}
 	}
 	th_npending++;
+	th_seq++;
 	th_emit16(0x4800 | (rd << 8) | imm8);
 }
 
@@ -384,11 +389,13 @@ void th_ltorg(void)
 	align(4);
 	for (i = 0; i < th_npending; i++) {
 		if (pass == PASS_2) {
-			if (th_nmap >= LITSZ)
+			int seq = th_pending[i].seq;
+
+			if (seq >= LITSZ)
 				fatal("thumb: literal pool overflow");
-			th_map[th_nmap].site = th_pending[i].site;
-			th_map[th_nmap].pool = DOTVAL;
-			th_nmap++;
+			th_map[seq].site = th_pending[i].site;
+			th_map[seq].pool = DOTVAL;
+			th_nmap = seq + 1;
 		}
 		if (th_pending[i].nami)
 			relonami = th_pending[i].nami;

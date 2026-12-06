@@ -181,27 +181,30 @@ def first_diff(a, b):
 
 
 def test_instructions(tools):
-    src = os.path.join(BASEDIR, "instructions.s")
     if not have(GAS) or not have(OBJCOPY):
         skip("instructions", "arm-none-eabi-as/objcopy not installed")
         return
-    tmp = tempfile.mkdtemp()
-    try:
-        obj = ack_assemble(tools, src, os.path.join(tmp, "i.o"))
-        linked = os.path.join(tmp, "i.out")
-        r = ack_link(tools, [obj], linked)
-        if r.returncode:
-            fail("instructions", "led failed: " + r.stdout.decode())
-            return
-        a = aout_text(linked)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    g = gas_assemble(src)
-    if a == g:
-        ok("instructions", "%d bytes, identical to GNU as" % len(a))
-    else:
-        fail("instructions", "%d bytes vs gas %d bytes: %s"
-             % (len(a), len(g), first_diff(a, g)))
+    for name in ("instructions.s", "pools.s"):
+        src = os.path.join(BASEDIR, name)
+        tmp = tempfile.mkdtemp()
+        try:
+            obj = ack_assemble(tools, src, os.path.join(tmp, "i.o"))
+            linked = os.path.join(tmp, "i.out")
+            r = ack_link(tools, [obj], linked)
+            if r.returncode:
+                fail("instructions", name + ": led failed: "
+                     + r.stdout.decode())
+                return
+            a = aout_text(linked)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        g = gas_assemble(src)
+        if a == g:
+            ok("instructions", "%s: %d bytes, identical to GNU as"
+               % (name, len(a)))
+        else:
+            fail("instructions", "%s: %d bytes vs gas %d bytes: %s"
+                 % (name, len(a), len(g), first_diff(a, g)))
 
 
 def link_images(tools, a_src, b_src, funcs, extra=()):

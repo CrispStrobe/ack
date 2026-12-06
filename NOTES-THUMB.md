@@ -330,7 +330,8 @@ section's base only, so the label's own section offset is added here.
 
     python3 tests/mach-thumb/run-tests.py .
 
-    PASS instructions   238 bytes, identical to GNU as
+    PASS instructions   instructions.s: 238 bytes, identical to GNU as
+    PASS instructions   pools.s: 28 bytes, identical to GNU as
     PASS link           64 bytes, identical to GNU as + ld
     PASS link-qemu      exit status 42
     PASS bl-range       refused: .../led: .../a.o: thumb bl at 0x0: offset 0x3fffffc is outside +/-16 MB (fatal)
@@ -339,8 +340,10 @@ section's base only, so the label's own section offset is added here.
 
     all checks passed
 
-`instructions.s` has one line per encodable form (108 instructions) and
-is assembled twice: by ACK's `as` + `led` and by
+`instructions.s` has one line per encodable form (108 instructions),
+`pools.s` two literal pools in one section (so that a mistake in the
+per-pass pool bookkeeping shows up in the bytes), and both are assembled
+twice: by ACK's `as` + `led` and by
 `arm-none-eabi-as -mcpu=cortex-m0`. The two `.text` byte strings must be
 equal, and are. `link-a.s` + `link-b.s` are the two-module test: `_main`
 calls `_f` in the other module (BL relocation) and loads the address of `_g`
