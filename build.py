@@ -77,7 +77,7 @@ export(name="em-interpreter", deps=["util/int+all"])
 export(
     name="all",
     deps=(
-        [".+compiler", "examples+all", "mach/i51+as", "mach/i51+be"]
+        [".+compiler", "examples+all", "mach/i51+as", "mach/i51+be", "mach/thumb+mcg"]
         + (
             []
             if IS_WINDOWS

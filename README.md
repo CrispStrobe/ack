@@ -29,6 +29,7 @@ explains how to select a guest machine or produce an EM program.
 
 | I want to | Read |
 | --- | --- |
+| Find any document in this tree, with its status | [Documentation index](doc/INDEX.md) |
 | Build and test the compiler or compile a first example | [Native workflows](doc/WORKFLOWS.md) |
 | Compile and run in a browser or Node worker | [WebAssembly API and packaging](doc/WASM.md) |
 | Link EM from Cowgol, CrispBASIC or another frontend | [External EM](doc/EXTERNAL-EM.md) |
@@ -42,9 +43,13 @@ In the standalone browser editor, choose **Run** after compiling for CP/M,
 EM22 or EM44. **Download** saves the compiled image. See the
 [editor guide](doc/WASM.md#offline-editor-continuation) for offline use.
 
-The [documentation index](doc/README.md) collects language, target and
-qualification references. Include the language, target, compiler command
-and a small runnable example when reporting compiler behavior.
+The [documentation index](doc/INDEX.md) lists every man page, white paper and
+engineering note with a one-line description and whether it is current, partly
+outdated or historical. The [architecture note](doc/ARCHITECTURE.md) describes
+the compilation pipeline. The [language, target and qualification
+table](doc/README.md) collects the reference material. Include the language,
+target, compiler command and a small runnable example when reporting compiler
+behavior.
 
 ## History and license
 
