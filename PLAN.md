@@ -322,7 +322,8 @@ advertised by being listed here.
       linker/startup/loader, device ownership, dependencies and costs.
 - [ ] Compare i51 static-frame/linker proofs and Cowgol workspace/liveness
       analysis for stack bounds and main/ISR overlap (SC03).
-- [ ] Select one pilot. Deliver codegen/platform/linker/startup/console and
+- [ ] Select one pilot (6502/65C02 from `mach/6500` is proposed in P2-5).
+      Deliver codegen/platform/linker/startup/console and
       integer runtime first; build and inspect actual bytes, not only EM.
 - [ ] Validate a console fixture on an emulator/model, then add C, Pascal,
       Modula-2 and BASIC runtimes incrementally. Uno and Pico have separate
@@ -373,6 +374,54 @@ Do not block useful EM44 releases on this work.
 
 **Gate:** a named owner and useful consumer program justify each port; resource,
 ABI, runtime and dependency gates are reviewable before coding.
+
+### P2-5. MOS 6502/65C02 platform from `mach/6500` (G1 pilot candidate)
+
+Why: Brickwright's 6502 Breadboard (bw-board's Eater-style 65C02) and the
+KIM-1 now run only resident guest compilers. On the shared 35-program Pascal
+feature probe, the G-Pascal v4.07 ROM passes 5 (integer/char only, no records,
+sets, reals, var or typed parameters); ACK em_pc passes all 30 ISO probes on
+EM44. ACK's 6502 backend would give these boards ISO Pascal, C, Modula-2 and
+BASIC with one toolchain, keeping G-Pascal and Pascal-M as authentic guest
+experiences.
+
+What exists: `mach/6500` has an assembler (`as/mach0-5.c`), an old-style `cg`
+table for the 16-bit EM22 model (`em_bsize 2`, zero-page pseudo registers at
+`BASE 240`), 88 `libem` helpers (2- and 4-byte integer arithmetic, sets,
+`csa`/`csb`, `lar`/`sar`, `gto`; floating point is the `dum_float.s` stub),
+`libend`, a `libmon` console and a `dl` downloader. Nothing has a `build.py`,
+and there is no platform, `descr` or test. `as/READ_ME` records the main
+design gap: `.h`/`.l` (high/low byte) operands of an external symbol cannot be
+relocated, so multi-module links are wrong. Upstream revived `mach/mc6800` the
+same way (b1b8543fa: `cg/build.py` over `mach/proto/cg`); follow that pattern.
+
+- [ ] Wire `mach/6500/{as,cg,libem,libend}` into the build like `mach/mc6800`;
+      regenerate the `cg` tables with current `cgg`; inventory unsupported EM
+      instructions and compiler warnings.
+- [ ] Add byte-half relocations (low/high byte of a symbol plus offset) to the
+      object format, `as`, `led` and the image converter, with a two-module
+      link test; refuse rather than silently mis-link anything still unsupported.
+- [ ] Platform `plat/eater65c02` (name to settle with bw-board): memory map
+      from bw-board's GPASCAL preset (32 KiB ROM at `$8000`, RAM `$0000-$3FFF`,
+      VIA at `$7FF0`), zero-page and software-stack placement, reset/IRQ
+      vectors, BSS clear, `libsys` console over the VIA (bit-banged 4800 8N1,
+      the ROM's own convention) and a raw 32 KiB ROM image output. KIM-1
+      (paper tape / RAM load) and CP/M-65 `.COM` are separate later platforms.
+- [ ] Languages on EM22 in order: C, then Pascal (resolve the EM22 library
+      symbol collisions that made upstream disable Pascal examples), Modula-2,
+      BASIC. No floating point at first: refuse `real` with a clear diagnostic
+      until a soft-float runtime is qualified.
+- [ ] Qualify on bw-board's `M6502Machine` (the same core Brickwright runs)
+      and one independent 6502 core: 42 -> 48 edit, the shared Pascal probes,
+      CrispLib CRC vectors, Stop/reset. Record ROM/RAM bytes, cycles and
+      maximum stack depth beside G-Pascal on the same programs.
+- [ ] Hand off to Brickwright as a Code route (compile in the Wasm package,
+      flash the image into the board's ROM, Controller via the VIA serial).
+
+**Gate:** a reproducible ROM image with checksum built from source; a correct
+multi-module link; execution on both 6502 cores with exact output; sizes,
+cycles, stack bounds and language restrictions documented; no board claim
+before a physical run.
 
 ## Milestones
 
