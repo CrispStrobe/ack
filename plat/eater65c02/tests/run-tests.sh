@@ -29,4 +29,21 @@ check arrays c 285
 check structs c 25
 # Pascal writes integers in a six-wide field
 check hello p "    42"
+
+# Whole-output comparison, for the arithmetic regression test.
+checkfile() {
+	name=$1
+	ACKDIR=$S "$S/bin/ack" -meater65c02 "$root/plat/eater65c02/tests/$name.c" \
+		-o "$out/$name.rom" || { echo "FAIL $name: compile"; fail=1; return; }
+	node "$root/plat/eater65c02/tools/run-rom.mjs" "$out/$name.rom" \
+		> "$out/$name.out" 2>/dev/null
+	if diff -u "$root/plat/eater65c02/tests/$name.expected" "$out/$name.out"; then
+		echo "ok   $name: format"
+	else
+		echo "FAIL $name: output differs"
+		fail=1
+	fi
+}
+
+checkfile arith
 exit $fail

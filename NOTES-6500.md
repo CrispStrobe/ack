@@ -252,6 +252,20 @@ and returns the right count (fmt2: "s=xy", "d=7", "ret=4").
   value<<16 (`%x` of 255 printed "ff0000").  Rewritten; unsigned
   conversions got their own entry point `Cuu`, which the table now uses
   for cuu/cui.
+* `mach/6500/libem/cmi.s` and `cmi4.s` tested only the N flag after the
+  subtraction.  A signed comparison needs N xor V: 32767 - (-1) is
+  0x8000 with N=1 and V=1 and it is positive, so `big > -1` was false
+  and `(long)val < 0` was false for a negative long, which printed
+  -200 as 4294967096.  Both now invert the sign test on overflow;
+  Cmi4 takes the sign from the top byte because Sbi4 leaves its loop
+  with `inx`, which overwrites N.
+
+`plat/eater65c02/tests/arith.c` is the regression test for exactly
+those two: constant minus local (`INT_MAX - j`), local minus local and
+both mixed forms, a register-pair result as either operand, and signed,
+unsigned and word-boundary comparisons for 2- and 4-byte values.  Its
+expected output is `arith.expected` and run-tests.sh diffs the whole
+output against it.
 
 The build has one trap: the two `cg` table rules (`mach/6500/+cg` and
 `plat/eater65c02/+cg`) both run `cgg` which writes `tables.c`/`tables.h`
