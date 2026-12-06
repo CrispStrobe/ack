@@ -671,3 +671,163 @@ Both branches were exercised here: the objdump pipeline and the wine run
 takes. Building all platforms (`make`, which is what CI runs) also builds
 win32 now, because plat/*/build.py is discovered automatically.
 
+### One more program: floating point
+
+Not part of the twelve (the target matrix asks for no `real` until a soft-float
+runtime is qualified), but worth knowing whether the 80387 path works:
+
+```
+$ cat float.c
+int main(void) { float f = 1.5f; double d = f * 2.25; printf("f=%f d=%f\n", f, d); ... }
+em44 (em_int):   f=1.500000 d=3.375000 / sum=3.500000
+win32 (wine):    f=1.500000 d=3.375000 / sum=3.500000     exit=0
+```
+
+So hardware floating point works here, exactly as on linux386, and like there
+it needs an FPU. There is no soft-float runtime, so a target without one
+(e.g. a 386SX) would fault.
+
+## M4 — what a real Windows run needs, and the way to win64
+
+Everything above ran under wine 11.23 (reported as Windows 10 32-bit-on-wow64)
+on the VPS. **Nothing has run on a real Windows machine.** What follows
+separates what is verified from what is expected and should be checked once
+there is one.
+
+### What the image does right
+
+- It imports only `kernel32.dll`. There is no C runtime dependency at all, so
+  no `vcruntime140.dll`/`msvcr100.dll` class of failure, and no DLL search
+  order problem: the image is self-contained apart from kernel32.
+- The header layout is the ordinary one: MZ header with `e_lfanew` 0x80, PE
+  signature, one file header, one PE32 optional header, five section headers,
+  `SizeOfHeaders` 0x400, `SectionAlignment` 0x1000 with `FileAlignment` 0x200
+  (legal, and what modern linkers emit), subsystem 3 (console), subsystem
+  version 4.0.
+- `CheckSum` 0 is fine for a user-mode image (Windows only requires it for
+  kernel-mode and boot-time images).
+- `IMAGE_FILE_RELOCS_STRIPPED` with `ImageBase` 0x400000 is how a fixed-base
+  32-bit EXE has always looked; the loader either puts it at 0x400000 or
+  refuses to load it, and 0x400000 is free in a normal process.
+- Wine agrees with all of the above, including `objdump -x` reading the file
+  as `pei-i386` with `Subsystem 00000003 (Windows CUI)`.
+
+### What to check on a real Windows machine, in order of risk
+
+1. **Newline handling on a *console* handle.** All our tests wrote to a pipe or
+   a file. A console handle goes through the console's processed output, where
+   LF moves down a line and, with the default console mode (newline auto-return
+   enabled), also returns to column 0 -- so our LF-only output should be fine,
+   but that is the first thing to look at. A parent that sets
+   `DISABLE_NEWLINE_AUTO_RETURN` would turn every printf into a staircase, and
+   the fix would be to translate `\n` to `\r\n` in `write()` for console
+   handles.
+2. **Text read from the console.** `ReadFile` on a console handle is
+   line-edited: pressing Enter yields `\r\n` there, while a file or a pipe
+   yields `\n`. So a program using `getchar()` interactively would see the
+   carriage return. This port has no O_TEXT/O_BINARY translation (the ACK way
+   of handling it, see `ack/plat.h`), so it would need either the translation
+   flag or CR stripping in `read()`.
+3. **Code page.** We write bytes; the console interprets them in its output
+   code page (usually an OEM one, 437/850/…), so non-ASCII text comes out
+   mangled. A program that needs accented or non-Latin text would want
+   `SetConsoleOutputCP(65001)` plus UTF-8, or `WriteConsoleA`/`WriteConsoleW`.
+   Wine was permissive here (it converts UTF-8), which is exactly why this has
+   to be checked on Windows.
+4. **No console.** `GetStdHandle` can return NULL (a GUI-less process started
+   detached, or one that called `FreeConsole`); `write()` then returns -1 and
+   printf does nothing, while the exit code still works. That is a reasonable
+   degradation but it is untested there.
+5. **Ctrl-C / Ctrl-Break.** No `SetConsoleCtrlHandler` is installed, so the
+   default action (terminate the process) applies. Fine for a console program,
+   but a program cannot clean up after Ctrl-C.
+6. **argv rules.** `initmain.c` splits the command line in the simple way:
+   spaces and tabs separate, double quotes group. It does not implement the
+   backslash-escape rules of `CommandLineToArgvW` (`a\"b`), it truncates the
+   line at 4096 bytes, and it stops at 128 arguments. `argv[0]` is the program
+   path exactly as `cmd.exe` passed it.
+7. **Environment.** `envp` is NULL, so `getenv()` returns NULL. Adding
+   `GetEnvironmentStringsA` to `initmain.c` is a small, isolated change.
+8. **errno.** `write`, `read`, `open`, `lseek` return -1 on failure but do not
+   set `errno`; mapping `GetLastError()` would need a table of the few codes
+   that matter (`ERROR_FILE_NOT_FOUND`, `ERROR_ACCESS_DENIED`, …).
+9. **Paths.** `CreateFileA` takes the ANSI code page, so paths outside it need
+   `CreateFileW`. Long paths (`\\?\`) and UNC paths work as they do for any
+   Win32 program.
+10. **Signing and SmartScreen.** An unsigned EXE downloaded from the internet
+    gets a SmartScreen warning; local files don't. Not a correctness issue.
+11. **Debugging.** The image has no COFF symbol table and no PDB, so a Windows
+    debugger shows addresses only. A `.debug` section or a PDB writer would be
+    the next step (`apelod` knows the symbol table already).
+12. **Nothing runs on DOS.** The DOS stub is the classic message, but it is
+    hand-assembled here and only `e_lfanew` matters to Windows; a real DOS
+    would need the stub's `_TEXT` segment and stack to be right, which they are
+    not guaranteed to be.
+
+### The other restrictions of the port, as they stand
+
+- No POSIX surface beyond `read`, `write`, `open`, `creat`, `close`, `lseek`,
+  `isatty`, `getpid`, `sbrk`/`brk`, `_exit`. No `stat`, no directories, no
+  `unlink`, no `fork`/`exec`, no `signal`, no sockets, no threads, no `time`.
+  A program that calls them does not link -- a link error, not a wrong answer.
+- Heap: 64 MiB per program (the reserved range), committed in 64 KiB chunks,
+  never released.
+- No clock, so `time()`/`clock()` are unavailable (libc's emulated `time()`
+  needs `gettimeofday`).
+- 4-byte words and pointers (EM44), so `long` is 32 bits; `long long` works
+  because `{q}=8` and `{qa}=4`.
+
+### The way to win64 (PLAN T-X64)
+
+win32 needed no new backend: the i386 ncg already existed and only the writer
+and the platform were new. win64 is different -- it cannot be done by extending
+`apelod` alone, because the whole machine model changes:
+
+1. **The wide model first.** PLAN P2-3 (W64-2/W64-3) has to land: 64-bit words
+   and pointers, the EM06 pilot, 8-byte relocations and a versioned object
+   format, with EM22/24/44 layouts preserved. Today every ack object, `led`
+   and the i386 ncg produce 4-byte words and 4-byte pointers; PE32+ needs
+   8-byte pointers and 64-bit addressing.
+2. **The x86-64 backend.** T-X64 is a *new* `mcg` backend (the guide in
+   `doc/MCG-BACKEND-GUIDE.md`, following `mach/powerpc/mcg` and `mach/mips/mcg`),
+   together with a 64-bit assembler and the RIP-relative relocation kinds from
+   T-S3. That backend serves linux64 (ELF64), win64 (PE32+) and osx64 (Mach-O).
+3. **A PE32+ writer.** `apelod` is nearly the right shape: optional header
+   magic 0x20B (240 bytes instead of 224), `Machine` 0x8664, `ImageBase`
+   0x140000000, and `IAT_ENTRY_SIZE` 8 instead of 4 -- which also means the
+   platform declares `__imp_X: .space 8` and the thunks are `call (__imp_X)`
+   through an 8-byte slot. The discovery of imports from `__imp_` symbols, the
+   `.idata` construction and the fixed-base/no-relocation policy carry over
+   unchanged.
+4. **Nothing `.pdata`/`.xdata` yet.** Windows x64 unwinding needs unwind data
+   per function (SEH, debuggers, `RtlUnwind`); a leaf-function program can
+   often run without it, but a real port should emit `.pdata`/`.xdata`, which
+   means the backend has to report frame layout.
+5. **The calling convention gets *simpler*.** Win64 has no stdcall/callee
+   cleanup: the caller cleans, so the thunk problem in this port disappears (a
+   plain `jmp` would do). What does not disappear is that arguments arrive in
+   RCX/RDX/R8/R9 with 32 bytes of shadow space, whereas the SysV x64 ABI used
+   for linux64 uses RDI/RSI/RDX/RCX/R8/R9. So the backend needs a per-target
+   ABI choice, or the platform needs register-shuffling thunks.
+6. **Testing.** wine64 for the routine work, plus a real Windows x64 machine
+   for the console and code-page questions above; the same `tests/win32`
+   programs can be reused if the runner learns a second platform name
+   (`check.sh` currently hard-codes `-mwin32` and `-mem44`).
+
+Realistically the order is: wide model (P2-3), then T-X64's backend, then a
+PE32+ writer (a day's work on top of `apelod`), then the console platform
+again. T-A64 (AArch64) shares the wide model and the same output-writer
+question, with Mach-O and ELF64 instead.
+
+## Open problems
+
+- Nothing has been run on real Windows; the console, code page, text-mode and
+  argv-escape questions in M4 are the open items there.
+- No environment (`envp` NULL), no errno from `GetLastError`, no `stat`/`time`.
+- Soft float: absent, so an FPU-less x86 is unsupported for `real` (the same
+  restriction as linux386).
+- The one-pass archive behaviour of `led` is worked around twice (trap numbers
+  in `boot.o`, `libem.a` named twice) rather than fixed; a platform that needs
+  a third pass would trip over it again.
+- win64 waits on the wide model and a new backend (PLAN T-X64), as above.
+
