@@ -40,7 +40,7 @@
 	swap	d2
 	swap	d3
 	add.l	d2,d0
-	add.l	d3,a0
+	add.l	d3,d0
 	bra	3f
 2:	mulu	d0,d1
 	clr	d0

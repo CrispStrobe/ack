@@ -10,7 +10,7 @@
 	cmp.l	#16,8(sp)
 	bcc	1f
 	move.l	8(sp),d0
-	btst	d0,.trpim
+	btst	d0,.ignmask
 	bne	3f
 1:
 	move.l	a0,-(sp)
