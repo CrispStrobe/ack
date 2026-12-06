@@ -76,7 +76,12 @@ NOTES-AVR.md):
   out SPL,r28`. Locals at positive `Y+q` (measured: `std Y+5,r18`), params
   above the frame. The two-store SP update with interrupts masked is the
   idiom to copy.
-* multiplication: `mul` three times for 16x16 (measured in `mul16`).
+* multiplication: `mul` three times for 16x16 (measured in `mul16`);
+* shifts: LSL/LSR/ASR/ROL/ROR are one-bit or one-byte instructions only, so a
+  shift by a variable count is a loop (or a helper), and 32-bit shifts are
+  combinations of 8-bit shifts across the four bytes;
+* divide/32-bit/float have no instructions at all: each one is a helper call
+  into `mach/avr/libem`, the same pattern the mips and powerpc tables use.
 
 The skeleton deliberately does not implement all of this yet; §10 lists what
 a first useful ACK program needs and §11 the order of work.
