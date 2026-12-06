@@ -1,0 +1,260 @@
+# Windows x86 console target (PLAN P3, T-WIN32)
+
+Working branch: `feat/win32-target` in `/Users/christianstrobele/code/local/ack-win32`,
+from `origin/main` of CrispStrobe/ack. Backend: the existing i386 ncg, as used
+by `plat/linux386` and `plat/msdos386`; no new backend.
+
+Everything below was run. Where a step failed, the real error is quoted.
+
+## M1 — PE/COFF writer: util/amisc/apelod
+
+`util/amisc/apelod.c` (man page `apelod.1`, registered in
+`util/amisc/build.py`) reads an absolute ack.out file exactly like `aelflod`
+does and writes a PE32 console image for i386:
+
+- sections `.text`, `.rdata`, `.data`, `.bss` taken from the ack TEXT, ROM, DATA
+  and BSS segments, in that order. As in `aelflod`, a segment's size is the gap
+  up to the next segment's base, so the padding is written as zeros.
+- one extra section, `.idata`, which holds the import directory. It is placed
+  on the first 0x1000 boundary after `.bss`. The loader is the only reader of
+  that section, so no code refers to it and it does not disturb the fixed
+  addresses led computed.
+- `ImageBase` 0x400000, `SectionAlignment` 0x1000, `FileAlignment` 0x200,
+  subsystem 3 (console), `SizeOfStackReserve` 1 MiB, checksum 0,
+  `TimeDateStamp` 0 (reproducible), `IMAGE_FILE_RELOCS_STRIPPED` set: the image
+  has no relocation table and must load at its base.
+- 64-byte MZ header + classic "This program cannot be run in DOS mode" stub,
+  `e_lfanew` = 0x80, then the PE signature at 0x80.
+- imports are discovered from the symbol table, not from a fixed list: every
+  symbol named `__imp_<name>` in `.text`/`.rdata` is one 4-byte IAT slot, and
+  the platform code calls it with `call (__imp_<name>)`. The slots must be
+  adjacent and in ascending address order (apelod sorts them and refuses
+  otherwise), because a PE import address table is one contiguous array of
+  equally sized pointers. `FirstThunk` is that array; `OriginalFirstThunk`
+  points at the name table apelod builds in `.idata`. All imports are
+  attributed to `kernel32.dll`.
+
+Rationale for this over a fixed import list in the writer: the platform's
+assembly decides what it calls, so adding a kernel32 function to libsys only
+means adding one `.space 4` slot in the platform's assembly, and the writer
+needs no change. apelod refuses instead of mis-linking when the slots are not
+a contiguous array.
+
+Build:
+
+```
+mkdir -p .obj/nat/tmp
+sed 's/^PLATS = all$/PLATS = em44 linux386 msdos386 cpm/' Makefile > .obj/nat/Makefile
+TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=/Users/christianstrobele/code/local/ack/.obj/python-deps \
+  gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
+  NINJA='ninja -j3' AB_SANDBOX=no +compiler +em-interpreter .
+TMPDIR=$PWD/.obj/nat/tmp PYTHONPATH=/Users/christianstrobele/code/local/ack/.obj/python-deps \
+  gmake -f .obj/nat/Makefile OBJ=.obj/nat PREFIX=$PWD/.obj/nat/staging LUA=lua \
+  NINJA='ninja -j3' AB_SANDBOX=no util/amisc/+all
+```
+
+(Note the ACK build target syntax: `util/amisc/+all`, not `util/amisc+all`.)
+
+### M1 check without a platform yet
+
+The writer can be exercised before `plat/win32` exists by assembling a
+hand-written program that calls `ExitProcess` through an import slot and
+linking it by hand at the addresses win32 will use:
+
+`.obj/t/win32/m1exit.s`:
+```
+.sect .text
+.sect .rom
+.sect .data
+.sect .bss
+.define begtext, begdata, begbss, __imp_ExitProcess
+.sect .text
+begtext:
+	push 42
+	call (__imp_ExitProcess)
+	hlt
+.sect .rom
+	.align 4
+__imp_ExitProcess:
+	.space 4
+.sect .data
+	.align 4
+begdata:
+.comm .trppc, 4
+.comm .ignmask, 4
+.comm _errno, 4
+.sect .bss
+	.align 4
+begbss:
+```
+
+```
+A=.obj/nat/staging
+$A/lib/ack/linux386/as - -o .obj/t/win32/m1exit.o < .obj/t/win32/m1exit.s
+$A/lib/ack/em_led -a0:0x1000 -a1:0x1000 -a2:0x1000 -a3:0x1000 -b0:0x401000 \
+  -o .obj/t/win32/m1exit.out .obj/t/win32/m1exit.o
+$A/bin/apelod -v .obj/t/win32/m1exit.out .obj/t/win32/m1exit.exe
+```
+
+`apelod -v` output:
+
+```
+        rva      size     file     name
+  00001000 00001000 00001000 .text
+  00002000 00001000 00001000 .rdata
+  00003000 00001000 00001000 .data
+  00004000 00000000 00000000 .bss
+  00004000 0000004c 00000200 .idata
+image  : 00005000 headers 00000400 entry 00001000
+imports: 1 from kernel32.dll
+  00402000 ExitProcess
+```
+
+### M1 check with an independent reader
+
+llvm-readobj 23.1.6 from Homebrew (`/opt/homebrew/opt/llvm/bin/llvm-readobj`,
+not on PATH by default), with
+`--file-headers --sections --coff-imports`:
+
+```
+File: .obj/t/win32/m1exit.exe
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  SectionCount: 5
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  OptionalHeaderSize: 224
+  Characteristics [ (0x10F)
+    IMAGE_FILE_32BIT_MACHINE (0x100)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LINE_NUMS_STRIPPED (0x4)
+    IMAGE_FILE_LOCAL_SYMS_STRIPPED (0x8)
+    IMAGE_FILE_RELOCS_STRIPPED (0x1)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x10B
+  SizeOfCode: 4096
+  AddressOfEntryPoint: 0x1000
+  BaseOfCode: 0x1000
+  BaseOfData: 0x2000
+  ImageBase: 0x400000
+  SectionAlignment: 4096
+  FileAlignment: 512
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_CUI (0x3)
+  SizeOfImage: 20480
+  SizeOfHeaders: 1024
+  ...
+    ImportTableRVA: 0x4000
+    ImportTableSize: 0x28
+```
+
+and the section table it reports (`--sections`, one block per section):
+
+```
+  Section {
+    Name: .text (2E 74 65 78 74 00 00 00)
+    VirtualSize: 0x1000
+    VirtualAddress: 0x1000
+    RawDataSize: 4096
+    PointerToRawData: 0x400
+    Characteristics [ (0x60000020)
+      IMAGE_SCN_CNT_CODE (0x20)
+      IMAGE_SCN_MEM_EXECUTE (0x20000000)
+      IMAGE_SCN_MEM_READ (0x40000000)
+    ]
+  }
+  Section {
+    Name: .rdata (2E 72 64 61 74 61 00 00)
+    VirtualSize: 0x1000
+    VirtualAddress: 0x2000
+    RawDataSize: 4096
+    PointerToRawData: 0x1400
+    Characteristics [ (0x40000040)
+  ...
+  Section {
+    Name: .bss (2E 62 73 73 00 00 00 00)
+    VirtualSize: 0x0
+    VirtualAddress: 0x4000
+    RawDataSize: 0
+    PointerToRawData: 0x0
+    Characteristics [ (0xC0000080)
+      IMAGE_SCN_CNT_UNINITIALIZED_DATA (0x80)
+      IMAGE_SCN_MEM_READ (0x40000000)
+      IMAGE_SCN_MEM_WRITE (0x80000000)
+    ]
+  }
+  Section {
+    Name: .idata (2E 69 64 61 74 61 00 00)
+    VirtualSize: 0x4C
+    VirtualAddress: 0x4000
+    RawDataSize: 512
+    PointerToRawData: 0x3400
+    Characteristics [ (0x40000040)
+```
+
+and the import directory:
+
+```
+Import {
+  Name: kernel32.dll
+  ImportLookupTableRVA: 0x4028
+  ImportAddressTableRVA: 0x2000
+  Symbol: ExitProcess (0)
+}
+```
+
+(`objdump -i` on this Mac, Apple LLVM 17, lists no `pei-i386` target, so
+llvm-readobj is the reader used throughout.)
+
+### M1 check: it actually runs
+
+```
+scp .obj/t/win32/m1exit.exe vps:~/win32-tests/
+ssh vps 'cd ~/win32-tests && WINEPREFIX=/root/win32-tests/prefix WINEDEBUG=-all \
+  wine m1exit.exe; echo "exit=$?"'
+exit=42
+```
+
+That exercises the whole chain — MZ/PE headers, entry point, section table, the
+import directory, the loader patching the IAT slot in `.rdata`, and the
+absolute `call (__imp_ExitProcess)` in `.text` with no relocations — and
+returns 42 to the shell, so the exit code arrives through `ExitProcess`.
+
+### Emulator: wine on the VPS
+
+`apt-get install wine wine32:i386` does not work on this VPS. `wine32:i386`
+needs `libwine:i386` → `libgphoto2-6t64:i386` → `libgd3:i386`, and the amd64
+`libgd3` on this machine comes from the ondrej/php PPA at
+`2.3.3-13+ubuntu24.04.1+deb.sury.org+1`, which has no i386 build. Because
+`libgd3` is `Multi-Arch: same`, apt then refuses the i386 copy:
+
+```
+The following packages have unmet dependencies:
+ libgphoto2-6t64:i386 : Depends: libgd3:i386 (>= 2.1.0~alpha~) but it is not going to be installed
+E: Unable to correct problems, you have held broken packages.
+```
+
+Rather than downgrade the box's libgd3/php, wine was installed as an
+unprivileged static build with new-wow64 support (no i386 system packages at
+all), in `~/win32-tests`:
+
+```
+cd ~/win32-tests
+curl -sSL -O https://github.com/Kron4ek/Wine-Builds/releases/download/11.23/wine-11.23-amd64.tar.xz
+tar xf wine-11.23-amd64.tar.xz
+./wine-11.23-amd64/bin/wine --version   # wine-11.23
+```
+
+Tests run as:
+
+```
+WINEPREFIX=/root/win32-tests/prefix WINEDEBUG=-all \
+  /root/win32-tests/wine-11.23-amd64/bin/wine <program>.exe
+```
+
+No display is needed (console subsystem); wine prints a FreeType warning
+because the static build has no font library, which is cosmetic for console
+programs.
