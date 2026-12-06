@@ -30,6 +30,21 @@ check structs c 25
 # Pascal writes integers in a six-wide field
 check hello p "    42"
 
+# The M4 acceptance edit: same program, 42 -> 48.
+sed 's/"42\\n"/"48\\n"/' "$root/plat/eater65c02/tests/hello42.c" > "$out/hello48.c"
+if ACKDIR=$S "$S/bin/ack" -meater65c02 "$out/hello48.c" -o "$out/hello48.rom" 2>/dev/null; then
+	got=$(node "$root/plat/eater65c02/tools/run-rom.mjs" "$out/hello48.rom" | sed -n 1p)
+	if [ "$got" = 48 ]; then
+		echo "ok   hello48: $got"
+	else
+		echo "FAIL hello48: expected '48', got '$got'"
+		fail=1
+	fi
+else
+	echo "FAIL hello48: compile"
+	fail=1
+fi
+
 # Whole-output comparison, for the arithmetic regression test.
 checkfile() {
 	name=$1
