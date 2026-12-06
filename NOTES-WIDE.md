@@ -103,3 +103,54 @@ implements `CII` for widths 1, 2 and 4 only, so `8 -> 4` falls into
 (`util/int/do_intar.c:87-105`), and the em44 `printf` does not know the `ll`
 length modifier. These are W64-1 items, not wide-model items; they matter
 here because they limit what a 64-bit-value demo can claim.
+
+## M2 — the smallest model (proposal: `doc/WIDE-MODEL-PROPOSAL.md`)
+
+Measurements that the proposal rests on, all run in this worktree:
+
+```
+$ for d in util/led util/ass util/int util/ncgg util/opt util/amisc; do
+    echo "$d $(cat $d/*.c $d/*.h $d/*.y 2>/dev/null | wc -l)"; done
+util/led 5734
+util/ass 5383
+util/int 13199
+util/ncgg 5071
+util/opt 4796
+util/amisc 2325
+$ echo "ego $(cat $(find util/ego -name '*.c' -o -name '*.h' -o -name '*.y') | wc -l)"
+ego 25648
+$ echo "plats $(ls -d plat/*/ | wc -l) / mach as $(ls -d mach/*/as | wc -l) / mach ncg $(ls -d mach/*/ncg | wc -l)"
+plats 29 / mach as 22 / mach ncg 12
+$ grep -rln '#include <out.h>\|#include "out.h"' --include=*.c --include=*.h . | grep -v .obj | wc -l
+81
+```
+
+The `w=2,p=4` precedent is not an argument, it is shipped code:
+`plat/em24/descr` and `plat/minix68k/descr` set `w=2 p=4`,
+`util/ego/share/go.c:44-46` accepts `ps == 2*ws`, and
+`util/ego/ra/ra_xform.c:94-115` has the two-word pointer branch. `4/8` is the
+same relationship one step up, which is why the proposal picks it over a
+`w=8` model.
+
+The LLP64 blocker is a one-line read of the frontend:
+
+```
+$ sed -n '232,241p' lang/cem/cemcom.ansi/main.c
+	if ((int)pointer_size == (int)int_size)
+		pa_type = int_type;
+	else if ((int)pointer_size == (int)long_size)
+		pa_type = long_type;
+	else
+		fatal("pointer size incompatible with any integral size");
+
+	if ((int)int_size != (int)word_size)
+		fatal("int_size and word_size are not equal");
+```
+
+Windows x64 (`int` 4, `long` 4, pointer 8) matches neither branch, so a
+win64 descriptor cannot be expressed until `pa_type` may be `lnglng`.
+
+Per-stage estimates in the proposal are labelled *(estimate)*; the only
+measured inputs to them are the LOC counts above and the 22 existing
+assemblers (none of which emits `RELO8`, which is why the new relocation
+kind needs no change to any of them).
