@@ -1,0 +1,8 @@
+10 DIM R%(8)
+20 S%=0
+30 FOR I%=1 TO 8
+40 R%(I%)=I%*I%
+50 S%=S%+R%(I%)
+60 NEXT I%
+70 PRINT S%
+80 END

@@ -753,8 +753,11 @@ Node and three browsers. Public EM24 remains an explicit unexecuted refusal.
 The [installed-handler qualification](https://github.com/CrispStrobe/ack/blob/8213899be4ab7b547084c7f64681e6a81d82ca83/doc/audit/2026-12-04/w64-installed-traps/README.md)
 adds real guest `SIG` and `RTT` for both unsigned eight-byte division operations.
 It checks masked and handled execution, trap 6, stack recovery, one-shot reset
-and reinstallation on the plain and two optimized EM paths. Signed operations,
-shifts and conversions retain their own W64-1 gates.
+and reinstallation on the plain and two optimized EM paths.
+
+The [logical shift qualification](audit/2026-12-05/w64-logical-shifts/README.md)
+covers `SLU 8` and `SRU 8` with word-sized counts 0–63. The next W64-1
+interpreter work covers signed arithmetic, signed shifts and conversions.
 
 ### W64-2
 

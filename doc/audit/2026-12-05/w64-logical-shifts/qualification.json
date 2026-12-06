@@ -1,0 +1,307 @@
+{
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "f6f6bed6f341c07e2ef188cfafbba54899c70c84",
+    "sha256": "6dae8d5cf2135792892c0ef1b7cee4e0df928755c36e685e4b42ce6df533ed8a"
+  },
+  "baseline": {
+    "changedPaths": [],
+    "dirty": false,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+    "sha256": "0eddb55c481b108ffbae4556a96244f4eed16f117b2bc4c07abffa76a3aa8711"
+  },
+  "linuxX86_64": {
+    "compiler": "GCC 14.2.0",
+    "toolSha256": {
+      "em_ass": "de1fca6133dc4c03aef4f52990d0ed08e460d067c70835bccee97d2d7223c23d",
+      "em_decode": "073e82c88d5a1a4e520bc825a6836d03b8e6545c91abc33e32d6b90aa6607ae5",
+      "em_encode": "0e409c0b022ce188a63ed0f61b59d0cf4c02731e9889995dbe8274c1bdca9147",
+      "em_int": "1e8ccb5cdd606114d756a15e58267e0779b4a55088bcd45b7d400f88c75724d0",
+      "em_opt": "f25c8cdbb928f608615786ab48cd3fef4441cc7462e7d4cf320a0e4b64039bae",
+      "em_opt2": "cc0432635dffe5ca5bfbdcb0e21272c6185937666a24f9496de1f2df8f05baf6"
+    },
+    "baselineToolSha256": {
+      "em_ass": "ae427559527b17215896fb30668b89d131c5ea8c696e6090095c724cec5cbee1",
+      "em_decode": "76885783575ca3aeea2caae2973ef3772f2b6eb0542f6d818574ede062742af3",
+      "em_encode": "90c549f404e37e4b69d5d4482f207d6b63016d6b4d28aa223ecc16a96760896e",
+      "em_int": "d4756ff66c05700e3b69acc9be74e5d8596abd8a9a1bd747cc90851358adf148",
+      "em_opt": "04b4d94440d5352eac28fab917d77a020ec8818949f04cabe2b0d112fc80e6d9",
+      "em_opt2": "d4aa328e99c3bb91aa5e588c7b50df08a0bab523a49365e2b86ccbf41720a658"
+    },
+    "suites": {
+      "focused": {
+        "reportSha256": "9372e25cddd1f0b933d2141dfb5bf5c983d59d007ee9831bf1c287875b081377",
+        "checks": 126,
+        "replayImages": 39
+      },
+      "unsigned": {
+        "reportSha256": "744fc14fc215615cc4bc20d1491431ea1374f24e6d2595b0c0ba2ae0d86f27fa",
+        "checks": 264,
+        "replayImages": 195
+      },
+      "values": {
+        "reportSha256": "36abbafa9c6f92ac0b0ecb86e639d66b88f9f8e6e590440728aaaced8f3713b5",
+        "checks": 52,
+        "replayImages": 36
+      },
+      "parser": {
+        "reportSha256": "23d8b7b716186b72bbff5ae9116d016a20b0bd7caed2ba53a06942f45f9c4fc7",
+        "cases": 343,
+        "hostLongBits": 64
+      }
+    }
+  },
+  "shiftComparison": [
+    {
+      "name": "em22-slu8-plain",
+      "sourceSha256": "6b026014af3c976ab258363bf8e193a9599ab3853f1c95e6ac022bbce7729a90",
+      "compactSha256": "1d7720fddef054291fb61c1739a6221af9b63b6ddabc24dba62680c208fa042a",
+      "imageSha256": "9c827dc5a926c9a8d5178589e8b2b7ca02c390edfca44a6a2f115bab87f60be0",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em22-slu8-em_opt",
+      "sourceSha256": "6b026014af3c976ab258363bf8e193a9599ab3853f1c95e6ac022bbce7729a90",
+      "compactSha256": "112e2577ececb7f5c56505f8f1340b959ebbadbfc25df2e6eb6de49ac33fdae9",
+      "imageSha256": "4ebf4bd71cee273873ecddd485ec18a7a573e537c4014f4f9084aca3a32600a8",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em22-slu8-em_opt2",
+      "sourceSha256": "6b026014af3c976ab258363bf8e193a9599ab3853f1c95e6ac022bbce7729a90",
+      "compactSha256": "112e2577ececb7f5c56505f8f1340b959ebbadbfc25df2e6eb6de49ac33fdae9",
+      "imageSha256": "4ebf4bd71cee273873ecddd485ec18a7a573e537c4014f4f9084aca3a32600a8",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em22-sru8-plain",
+      "sourceSha256": "ade42fb107b2a339e7cd7cd2d33f10ec730326b4ca240af1f886c665deb49ac6",
+      "compactSha256": "8884a63cf75ab63168d65ba1a08d0d4493c4bb2decfd6e5bb5ee502bc829f467",
+      "imageSha256": "a54a0301f121d8dff69faf2e70f87fb344632213d03b22a34db791b386b78e5d",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em22-sru8-em_opt",
+      "sourceSha256": "ade42fb107b2a339e7cd7cd2d33f10ec730326b4ca240af1f886c665deb49ac6",
+      "compactSha256": "4f2eff9a1e2ec1f2f391577697e499365c941655745e42b294e373609333f866",
+      "imageSha256": "993bb6719910006ab7d7ba36818538de181e150e13ac87b958bbeca01f073101",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em22-sru8-em_opt2",
+      "sourceSha256": "ade42fb107b2a339e7cd7cd2d33f10ec730326b4ca240af1f886c665deb49ac6",
+      "compactSha256": "4f2eff9a1e2ec1f2f391577697e499365c941655745e42b294e373609333f866",
+      "imageSha256": "993bb6719910006ab7d7ba36818538de181e150e13ac87b958bbeca01f073101",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-slu8-plain",
+      "sourceSha256": "cff2edf692c6a3ae34e408454cf708b373225d4ef019f63c629604c342cc422f",
+      "compactSha256": "adda035e3818cf8243ae7841ffb3009662de4907f81a70f63770a26e66285946",
+      "imageSha256": "410f4a9f4db1f111fe7761aa33cd896694a30d17d1ea504812fa0c657fb718ca",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-slu8-em_opt",
+      "sourceSha256": "cff2edf692c6a3ae34e408454cf708b373225d4ef019f63c629604c342cc422f",
+      "compactSha256": "143ddb3c5db52001073e6b89986a228499a269423cdef9bc080b5cfde79038f3",
+      "imageSha256": "a09fc5e17fe286773aa82fe972af47a3385df3a72848ec5e7f028bd0bbefe745",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-slu8-em_opt2",
+      "sourceSha256": "cff2edf692c6a3ae34e408454cf708b373225d4ef019f63c629604c342cc422f",
+      "compactSha256": "143ddb3c5db52001073e6b89986a228499a269423cdef9bc080b5cfde79038f3",
+      "imageSha256": "a09fc5e17fe286773aa82fe972af47a3385df3a72848ec5e7f028bd0bbefe745",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-sru8-plain",
+      "sourceSha256": "74f4bfd2b749e401c780da05a2e44ae98d825a3af41e989b6ad4cbc0cd9b190b",
+      "compactSha256": "0c386a4a0e4a1cb3af4266540e8fc19f09a028dcd3a7bf7dcf078f068b8e54c0",
+      "imageSha256": "8df6387288f13cd7c41a352d4202be951eaee457c97f7c9aeb92967d048314f7",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-sru8-em_opt",
+      "sourceSha256": "74f4bfd2b749e401c780da05a2e44ae98d825a3af41e989b6ad4cbc0cd9b190b",
+      "compactSha256": "e8569c5b538477086d46a280a1c2b85d9d988d1240d299861441f6e686464a8f",
+      "imageSha256": "00cecd24a7db85b0bd34763cc61de7c33e0a5779e33fd059ebc37636149292b5",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em24-sru8-em_opt2",
+      "sourceSha256": "74f4bfd2b749e401c780da05a2e44ae98d825a3af41e989b6ad4cbc0cd9b190b",
+      "compactSha256": "e8569c5b538477086d46a280a1c2b85d9d988d1240d299861441f6e686464a8f",
+      "imageSha256": "00cecd24a7db85b0bd34763cc61de7c33e0a5779e33fd059ebc37636149292b5",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-slu8-plain",
+      "sourceSha256": "3ba5881f43f45ef6a36b2e12d8dbf7ca2264071ee7754ece49da95907f7adfbe",
+      "compactSha256": "6dc5877d1b9da8eeb45734e152e41e44f9fec3ff7286a273edc5dd7c1ffd2bfd",
+      "imageSha256": "c499e515284605952a5806c858b6fba8deec2bb9ac2e20076d529a702d2920f1",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-slu8-em_opt",
+      "sourceSha256": "3ba5881f43f45ef6a36b2e12d8dbf7ca2264071ee7754ece49da95907f7adfbe",
+      "compactSha256": "93111604d280db738b7445570d68e07cb33a2fd77c1b90f938f7a699666dbb08",
+      "imageSha256": "9a014683bb0af3f593c05c1e38c2987cdb5b7686d8f0ba9144339285c539e7cc",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-slu8-em_opt2",
+      "sourceSha256": "3ba5881f43f45ef6a36b2e12d8dbf7ca2264071ee7754ece49da95907f7adfbe",
+      "compactSha256": "93111604d280db738b7445570d68e07cb33a2fd77c1b90f938f7a699666dbb08",
+      "imageSha256": "9a014683bb0af3f593c05c1e38c2987cdb5b7686d8f0ba9144339285c539e7cc",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-sru8-plain",
+      "sourceSha256": "800910a8ccd5090cf202d156f8adc746d1a50d63d225c743b4e6c79325e51e96",
+      "compactSha256": "e7701b5c674195ce5084e24fa9c144762a9cc679220962ea1d16ec5f4b3076f2",
+      "imageSha256": "db185b3e0d9f14bae34f903bcb708d23f8fa84bf322684296d88a91947d33687",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-sru8-em_opt",
+      "sourceSha256": "800910a8ccd5090cf202d156f8adc746d1a50d63d225c743b4e6c79325e51e96",
+      "compactSha256": "0c1615acc815c02095e0cd84887ba1ac36c45598236be14ec8ca8f9001b5f196",
+      "imageSha256": "b2979e04bcd29c337b64fee40e763f8b36670b4617116c8b49b4a6b53dc6ef81",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    },
+    {
+      "name": "em44-sru8-em_opt2",
+      "sourceSha256": "800910a8ccd5090cf202d156f8adc746d1a50d63d225c743b4e6c79325e51e96",
+      "compactSha256": "0c1615acc815c02095e0cd84887ba1ac36c45598236be14ec8ca8f9001b5f196",
+      "imageSha256": "b2979e04bcd29c337b64fee40e763f8b36670b4617116c8b49b4a6b53dc6ef81",
+      "exitCode": 0,
+      "predecessorExitCode": 1
+    }
+  ],
+  "publicWasmRunner": {
+    "build": "Reduced full EM runner, Emscripten 4.0.23",
+    "package": {
+      "manifestSha256": "c23544402ad7a0aec7997c41c3f119ce4dab9dc3b734a2fa53ab7e92d17bf5cd",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "f6f6bed6f341c07e2ef188cfafbba54899c70c84",
+        "sourceFileCount": 9881,
+        "sourceTreeSha256": "6dae8d5cf2135792892c0ef1b7cee4e0df928755c36e685e4b42ce6df533ed8a"
+      },
+      "runner": {
+        "moduleSha256": "cd899081656c18d5a2b87a005ea045150b8011f706c2b2fe2374af500ccc4335",
+        "wasmSha256": "e7883a3a8654863bec9903fcdff02a80adc04e48539c82d9690a3dfec5715e3b"
+      }
+    },
+    "completeReplayReportSha256": "cd7a840e75c8c25501c1274ea571eed6f6cfa29a768b2f43be4347b8846e29fd",
+    "hosts": {
+      "node": {
+        "engine": {
+          "name": "node",
+          "version": "24.22.3"
+        },
+        "executedCases": 130,
+        "refusedEm24Cases": 65,
+        "controls": 4
+      },
+      "chromium": {
+        "engine": {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "playwrightVersion": "1.62.0"
+        },
+        "executedCases": 130,
+        "refusedEm24Cases": 65,
+        "controls": 4
+      }
+    },
+    "chromiumObservations": {
+      "requests": 1076,
+      "externalRequests": 0,
+      "workers": 134,
+      "pageErrors": 0
+    },
+    "checkedImageReplaySha256": "cb2be3e70ce3fb55ed1444288e32c63000f427a74bc1f65617fd862b999a10a6"
+  },
+  "linuxI386UnderQemu": {
+    "host": "static Linux i386 ELF32 under qemu-i386 10.0.13",
+    "suites": {
+      "focused": {
+        "checks": 126,
+        "replayImages": 39,
+        "reportSha256": "b6aa9dc685ea6f789acca79d02d45c7d97a25bf6f82b9c54552d8517eb3ea1f4"
+      },
+      "unsigned": {
+        "checks": 264,
+        "replayImages": 195,
+        "reportSha256": "c8d251939ebbd060a5aac339260534c8a17a32c2da2dacd77fa55c251e7beeac"
+      },
+      "values": {
+        "checks": 52,
+        "replayImages": 36,
+        "reportSha256": "25d0fbf23049eb415ca7e37caa714542b999710dbaeebd2a2276d285e35fd0e0"
+      },
+      "parser": {
+        "cases": 343,
+        "hostLongBits": 32,
+        "reportSha256": "d61e9ea0127f440369ca9cd59c5cf08b5440a65696e0423c70ebbff816a1f64f"
+      }
+    },
+    "toolSha256": {
+      "baseline/em_ass": "9f5b8ae38bc213997308f7e475415a41ed90aa32044444f27b872111239e6261",
+      "baseline/em_decode": "608086e084027ea7b5761dfce1e94f9deae6ffb5868148aa8745c3e585a3fb6b",
+      "baseline/em_encode": "dfee5f8109dd7de73feb8033308ce1e2587b8949fca29bffbddb60d8388ef3b5",
+      "baseline/em_int": "631549ed61a08a80a48e9cf89cb5f5afe2829943f2b81ca32527e89f6303c03a",
+      "baseline/em_opt": "b821056af484b255b55b2e9bd811e1f669f04f430500923522a55554b04b56c8",
+      "baseline/em_opt2": "56593338ea96e6d7daf0a0407820942b9c3edc4fbe4d71cc87b4de34578fc486",
+      "candidate/em_ass": "c6cb49f75b531c3daa8ca41225933932cc1a1d6ec5bc3310ea25210a3f475047",
+      "candidate/em_decode": "8eaa535c847ab6182260e09a49b59ba17254a284ec8730b3fefbc74c3d05979e",
+      "candidate/em_encode": "d70c0ebf8026c0c4dd0ef3e98898b0e5eb38fe893a7a05ca3f416c21a6173e42",
+      "candidate/em_int": "3e48d555a0dc2c5528c2b12d8d25ffa808bbc800b85ee2bba76e63c83a1763cf",
+      "candidate/em_opt": "69fe444cc8454848332158cbdf57fa8cb2506ee15fb0a95c53154e765013e5ba",
+      "candidate/em_opt2": "25978558c166c18249db4f391fa46eb5a7e949fe334a39162c0a15a1e145da76"
+    },
+    "shiftImageMatchesWithLinuxX86_64": 18
+  },
+  "reportsArchive": {
+    "path": "reports.tar.xz",
+    "sha256": "333ef72e611dc7faaed64c9cd53701f1370e36bf253472e9c5c712e9c1c02e99",
+    "bytes": 304848
+  }
+}

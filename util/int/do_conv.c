@@ -342,40 +342,33 @@ void DoCIU(void)
 	}
 }
 
+/* CUU accepts whole EM words, up to the fixed eight-byte integer width. */
+static int cuu_width(size n)
+{
+	return n == wsize || n == 4 || n == 8;
+}
+
 void DoCUU(void)
 {
-	/* CUU -: Convert unsigned to unsigned */
-	int newsize = swpop();
+	size newsize = swpop();
+	size oldsize = swpop();
+	uint64_t value;
 
 	LOG(("@C6 DoCUU()"));
 	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
+	if (!cuu_width(oldsize) || !cuu_width(newsize))
 	{
-		case 22:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			return;
-		case 24:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			npush((long)upop(2L), 4L);
-			return;
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			npush((long)upop(4L), 2L);
-			return;
-		case 44:
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
+		wtrap(WILLCONV, EILLINS);
+		return;
 	}
+	if (oldsize == newsize)
+		return;
+
+	value = oldsize == 8 ? upop64() : upop(oldsize);
+	if (newsize == 8)
+		upush64(value);
+	else
+		npush((long)(uint32_t)value, newsize);
 }
 
 void DoCFU(void)
