@@ -48,6 +48,13 @@ REJECTS = {
                                         'identifier "high" not declared',
                                         # ISO 6.4.5: strings must have equal lengths
                                         '"<": incompatible types']),
+    'neg_strict_builtins': (['-Rpc-s'], ['identifier "random" not declared',
+                                         'identifier "sizeof" not declared',
+                                         'identifier "inttostr" not declared',
+                                         'identifier "copy" not declared',
+                                         'identifier "upcase" not declared',
+                                         'identifier "paramcount" not declared',
+                                         'identifier "byte" not declared']),
 }
 
 

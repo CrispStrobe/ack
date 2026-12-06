@@ -78,6 +78,8 @@ for plat in PLATS:
             "./trap.e",
             "./trp.e",
             "./pasg.c",
+            "./rnd2.c",
+            "./strfn.c",
             "./tstr.c",
         ],
         deps=[

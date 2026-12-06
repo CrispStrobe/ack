@@ -327,6 +327,29 @@ struct type *turbo_string_type(arith cap)
 	return tp;
 }
 
+struct type *int_subrange_type(arith lo, arith hi)
+{
+	/*	The Turbo Pascal types byte, word, shortint and longword are
+		subranges of integer, so that range checks and conversions come
+		for free.
+	 */
+	struct node *lbn, *ubn;
+	struct type *tp;
+
+	lbn = new_node();
+	ubn = new_node();
+	lbn->nd_type = ubn->nd_type = int_type;
+	lbn->nd_INT = lo;
+	ubn->nd_INT = hi;
+
+	tp = subr_type(lbn, ubn);
+
+	free_node(lbn);
+	free_node(ubn);
+
+	return tp;
+}
+
 struct type *subr_type(struct node *lb, struct node *ub)
 {
 	/*	Construct a subrange type from the constant expressions

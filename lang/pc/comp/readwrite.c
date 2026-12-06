@@ -260,7 +260,7 @@ static int ChkWriteParameter(struct type *filetype, struct node *arg, char *name
 
 	if( filetype == text_type )	{
 		if( !(tp == bool_type ||
-				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING) ||
+				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING | T_ENUMERATION) ||
 				IsString(tp) || IsTurboString(tp)) )	{
 			node_error(arg->nd_left, "\"%s\": %s", name, mess);
 			return 0;
@@ -460,8 +460,13 @@ static void CodeWrite(struct node *file, struct node *arg)
 		}
 
 		switch( tp->tp_fund )	{
-			case T_ENUMERATION:	/* boolean */
-				C_cal(width ? "_wsb" : "_wrb");
+			case T_ENUMERATION:	/* boolean or another enumeration */
+				if (tp == bool_type)
+					C_cal(width ? "_wsb" : "_wrb");
+				else
+					/* Turbo Pascal writes an enumerated value as
+					 * its ordinal number */
+					C_cal(width ? "_wsi" : "_wri");
 				break;
 
 			case T_CHAR:

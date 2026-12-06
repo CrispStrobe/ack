@@ -135,6 +135,23 @@ static void PushStringArg(struct node *nd, arith tmp)
 	C_adp((arith) 1);
 }
 
+/* A data block for the result of a builtin that yields a string; the value
+ * of the expression is its address.
+ */
+static arith StrResultBlock(void)
+{
+	arith blk = ++data_label;
+
+	C_df_dlb(blk);
+	C_bss_cst((arith) 256, (arith) 0, 1);
+	return blk;
+}
+
+/* The base address of a string operand (element 0, the length byte), which
+ * is what the builtins that change the string in place expect.
+ */
+#define PushStringBase(nd)	CodePExpr(nd)
+
 /* Turbo Pascal string comparison: _tcmp(a, alen, b, blen) compares two
  * strings and pushes -1, 0 or 1.  The operands are pushed in reverse order,
  * as the ACK libraries expect.
@@ -1605,6 +1622,181 @@ static void CodeStd(struct node *nd)
 		C_cal("_cls");
 		C_asp(pointer_size);
 		break;
+	case R_RANDOMIZE:
+		CodePExpr(left);	/* the dummy parameter */
+		C_cal("_rndize");
+		C_asp(int_size);
+		break;
+
+	case R_RANDOM:
+		CodePExpr(left);
+		if (nd->nd_type == real_type)
+		{
+			/* random: no argument, only the dummy parameter */
+			C_cal("_rndr");
+			C_asp(int_size);
+			C_lfr(real_size);
+		}
+		else
+		{
+			C_cal("_rndm");
+			C_asp(int_size);
+			C_lfr(int_size);
+		}
+		break;
+
+	case R_PARAMCOUNT:
+		CodePExpr(left);	/* the dummy parameter */
+		C_cal("argc");
+		C_asp(int_size);
+		C_lfr(int_size);
+		C_loc((arith) 1);
+		C_sbi(int_size);
+		break;
+
+	case R_PARAMSTR:
+	{
+		/* paramstr(i): the i-th command line argument as a string */
+		arith blk = StrResultBlock();
+
+		C_lae_dlb(blk, (arith) 0);
+		CodePExpr(left);
+		C_cal("_pstr");
+		C_asp(int_size + pointer_size);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_INTTOSTR:
+	{
+		arith blk = StrResultBlock();
+
+		C_lae_dlb(blk, (arith) 0);
+		CodePExpr(left);
+		C_cal("_its");
+		C_asp(int_size + pointer_size);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_UPCASE:
+		CodePExpr(left);
+		C_cal("_upc");
+		C_asp(word_size);
+		C_lfr(word_size);
+		break;
+
+	case R_COPY:
+	{
+		/* copy(s, i, n) */
+		struct node *snd = arg->nd_left;
+		struct node *ind = arg->nd_right->nd_left;
+		struct node *nnd = arg->nd_right->nd_right->nd_left;
+		arith blk = StrResultBlock();
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		CodePExpr(nnd);
+		CodePExpr(ind);
+		PushStringArg(snd, stmp);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_tcpys");
+		C_asp(3 * int_size + 3 * pointer_size);
+		FreePtr(stmp);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_POS:
+	{
+		/* pos(sub, s) */
+		struct node *sub = arg->nd_left;
+		struct node *str = arg->nd_right->nd_left;
+		arith subtmp = NewPtr(0);
+		arith strtmp = NewPtr(0);
+
+		SaveStringOperand(sub, subtmp);
+		SaveStringOperand(str, strtmp);
+		PushStringArg(str, strtmp);
+		PushStringArg(sub, subtmp);
+		C_cal("_tpos");
+		C_asp(2 * pointer_size + 2 * int_size);
+		C_lfr(int_size);
+		FreePtr(strtmp);
+		FreePtr(subtmp);
+		break;
+	}
+
+	case R_DELETE:
+	{
+		/* delete(s, i, n) */
+		struct node *snd = arg->nd_left;
+		struct node *ind = arg->nd_right->nd_left;
+		struct node *nnd = arg->nd_right->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		CodePExpr(nnd);
+		CodePExpr(ind);
+		PushStringBase(snd);
+		C_cal("_tdels");
+		C_asp(2 * int_size + pointer_size);
+		break;
+	}
+
+	case R_INSERT:
+	{
+		/* insert(sub, s, i) */
+		struct node *sub = arg->nd_left;
+		struct node *snd = arg->nd_right->nd_left;
+		struct node *ind = arg->nd_right->nd_right->nd_left;
+		arith subtmp = NewPtr(0);
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(sub, subtmp);
+		SaveStringOperand(snd, stmp);
+		CodePExpr(ind);
+		CodeAddrFromTmp(stmp);
+		PushStringArg(sub, subtmp);
+		C_cal("_tins");
+		C_asp(2 * pointer_size + 2 * int_size);
+		FreePtr(stmp);
+		FreePtr(subtmp);
+		break;
+	}
+
+	case R_STR:
+	{
+		/* str(v, s) */
+		struct node *vnd = arg->nd_left;
+		struct node *snd = arg->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		PushStringBase(snd);
+		CodePExpr(vnd);
+		C_cal("_its");
+		C_asp(int_size + pointer_size);
+		break;
+	}
+
+	case R_VAL:
+	{
+		/* val(s, v, code) */
+		struct node *snd = arg->nd_left;
+		struct node *vnd = arg->nd_right->nd_left;
+		struct node *cnd = arg->nd_right->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		CodeDAddress(cnd);
+		CodeDAddress(vnd);
+		PushStringArg(snd, stmp);
+		C_cal("_tvali");
+		C_asp(2 * pointer_size + 2 * int_size);
+		FreePtr(stmp);
+		break;
+	}
+
 
 	case R_HALT:
 		if (left)

@@ -232,6 +232,11 @@ void AddRequired(void)
 		(void) Enter("continue", D_PROCEDURE, std_type, R_CONTINUE);
 		(void) Enter("assign", D_PROCEDURE, std_type, R_ASSIGN);
 		(void) Enter("close", D_PROCEDURE, std_type, R_CLOSE);
+		(void) Enter("randomize", D_PROCEDURE, std_type, R_RANDOMIZE);
+		(void) Enter("delete", D_PROCEDURE, std_type, R_DELETE);
+		(void) Enter("insert", D_PROCEDURE, std_type, R_INSERT);
+		(void) Enter("val", D_PROCEDURE, std_type, R_VAL);
+		(void) Enter("str", D_PROCEDURE, std_type, R_STR);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -280,6 +285,19 @@ void AddRequired(void)
 		 */
 		(void) Enter("high", D_FUNCTION, std_type, R_HIGH);
 		(void) Enter("low", D_FUNCTION, std_type, R_LOW);
+		(void) Enter("sizeof", D_FUNCTION, std_type, R_SIZEOF);
+		(void) Enter("random", D_FUNCTION, std_type, R_RANDOM);
+		(void) Enter("inttostr", D_FUNCTION, std_type, R_INTTOSTR);
+		(void) Enter("copy", D_FUNCTION, std_type, R_COPY);
+		(void) Enter("pos", D_FUNCTION, std_type, R_POS);
+		(void) Enter("upcase", D_FUNCTION, std_type, R_UPCASE);
+		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
+		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
+		/* Turbo Pascal's subranges of integer */
+		(void) Enter("byte", D_TYPE, int_subrange_type(0, 255), 0);
+		(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
+		(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
+		(void) Enter("longword", D_TYPE, int_subrange_type(0, max_int), 0);
 	}
 
 	/* TYPES */

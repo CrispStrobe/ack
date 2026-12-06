@@ -221,6 +221,10 @@ struct type *subr_type(struct node *lb, register struct node *ub);
 struct type *turbo_string_type(arith cap);
 /* The predefined type "string", i.e. string[255] (Turbo Pascal). */
 extern struct type *turbo_string255_type;
+/* A subrange of the predefined integer type with the given bounds, as used
+ * for the Turbo Pascal types byte, word, shortint and longword.
+ */
+struct type *int_subrange_type(arith lo, arith hi);
 /* Return the bounds of the specified type "tp", assert if this is not a bounded type. */
 void getbounds(struct type *tp, arith *plo, arith *phi);
 /* Construct a new set type. */
