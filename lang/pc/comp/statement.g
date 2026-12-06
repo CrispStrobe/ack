@@ -35,6 +35,15 @@
 
     int slevel = 0; /* nesting level of statements */
 
+    /* The ISO 10206 "otherwise" of a case statement is an ordinary
+     * identifier to the scanner; recognize it only where a case label
+     * could start.
+     */
+    static int is_otherwise(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "otherwise");
+    }
+
     /* Return R_READ/R_READLN/R_WRITE/R_WRITELN if nd resolves to the
      * predefined standard I/O procedure, or 0 if shadowed or unrelated.
      */
@@ -338,6 +347,7 @@ CaseStatement
     {
         struct node *casend, *nd;
         label exit_label;
+        label default_label = NO_LABEL;
     }
     :
     /* This is a changed rule, because the grammar as specified in the
@@ -355,12 +365,12 @@ CaseStatement
     OF
     CaseListElement(&(nd->nd_right), exit_label)
         { nd = nd->nd_right; }
-    CaseListElementTail(&(nd->nd_right), exit_label)
+    CaseListElementTail(&(nd->nd_right), exit_label, &default_label)
     END
-        { CaseEnd(casend, exit_label); }
+        { CaseEnd(casend, exit_label, default_label); }
     ;
 
-CaseListElementTail(struct node** pnd; label exit_label;)
+CaseListElementTail(struct node** pnd; label exit_label; label* pdefault;)
     :
     /* This is a new rule, all because of a silly semicolon
      */
@@ -369,13 +379,36 @@ CaseListElementTail(struct node** pnd; label exit_label;)
     ';'
     [
         /* empty */
+        | ELSE
+        CaseDefault(exit_label, pdefault)
+        | %if (is_otherwise())
+        IDENT
+        CaseDefault(exit_label, pdefault)
         | CaseListElement(pnd, exit_label)
-        CaseListElementTail(&((*pnd)->nd_right), exit_label)
+        CaseListElementTail(&((*pnd)->nd_right), exit_label, pdefault)
     ]
+    | ELSE
+    CaseDefault(exit_label, pdefault)
+    ;
+
+/* Turbo Pascal "else" and ISO 10206 "otherwise" part of a case
+ * statement: a statement sequence that is executed when no case label
+ * matches the selector.  Without it, an unmatched selector traps.
+ */
+CaseDefault(label exit_label; label* pdefault;)
+    :
+        {
+            if (options['s'])
+                error("case-statement: else/otherwise is not standard Pascal");
+            *pdefault = ++text_label;
+            C_df_ilb(*pdefault);
+        }
+    StatementSequence
+        { C_bra(exit_label); }
     ;
 
 CaseListElement(struct node** pnd; label exit_label;)
-    : CaseConstantList(pnd)
+    : CaseLabelList(pnd)
     ':'
         {
             *pnd = MkNode(Link, *pnd, NULLNODE, &dot);
@@ -387,6 +420,42 @@ CaseListElement(struct node** pnd; label exit_label;)
             C_bra(exit_label);
             chk_labels(slevel + 1);
         }
+    ;
+
+/* A list of case constants.  As an extension (Turbo Pascal, ISO 10206)
+ * a case label may be a range lo..hi; nd_right of lo then holds hi.
+ */
+CaseLabelList(struct node** pnd;)
+    {
+        struct node* nd1;
+    }
+    : CaseLabel(&nd1)
+        { *pnd = nd1; }
+    [
+        %persistent
+        ','
+        CaseLabel(&(nd1->nd_next))
+            { nd1 = nd1->nd_next; }
+    ]*
+    ;
+
+CaseLabel(struct node** pnd;)
+    {
+        struct node* hi;
+    }
+    : Constant(pnd)
+    [
+        UPTO
+        Constant(&hi)
+            {
+                if (options['s'])
+                    error("case-statement: case label range is not standard Pascal");
+                if ((*pnd)->nd_class == Value && !(*pnd)->nd_right)
+                    (*pnd)->nd_right = hi;
+                else
+                    FreeNode(hi);
+            }
+    ]?
     ;
 
 /* ISO section 6.8.3.7, p. 129 */
