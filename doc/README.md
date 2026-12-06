@@ -9,6 +9,8 @@ interfaces, but do not establish current runtime qualification.
 
 | I want to | Read |
 | --- | --- |
+| Find any document, with its status | [Documentation index](INDEX.md) |
+| Understand the pipeline and where each stage lives | [Architecture](ARCHITECTURE.md) |
 | Build ACK and compile a first program | [Native and browser workflows](WORKFLOWS.md) |
 | Use the browser compiler or run an artifact in a worker | [WebAssembly package and APIs](WASM.md) |
 | Link EM produced by another frontend | [External EM](EXTERNAL-EM.md) |
