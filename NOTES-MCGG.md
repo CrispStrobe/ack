@@ -127,8 +127,104 @@ became reachable once the library files compiled.
   `undefined symbol ._vfprintf_I73`.  The label is now kept (only for a name
   that a data word really refers to, so no other backend's output changes).
 
-## 5. Milestone commits
+## 5. M4: what changed in the generated code
+
+The only in-tree users of mcg are the Thumb backend and the C library built for
+it; `plat/linuxmips` and `plat/linuxppc` build ncg, so the i386, m68020, mips,
+powerpc, ARM and 6500 code generators are not affected at all:
+
+    $ git diff --stat b1b27b76b..HEAD -- mach/proto/ncg mach/proto/cg mach/i386 \
+          mach/mips mach/powerpc mach/arm mach/6500 mach/m68020 mach/em22
+    (no output)
+
+For the Thumb generator the comparison is direct: the same eight programs
+(return-constant, multiply call, fib, arrays, struct copy, switch, initialised
+aggregates, strings) through the pre-fix mcg (built from b1b27b76b) and the
+current one.  Every difference is one of the two deliberate changes of M3 --
+
+    b <block label>            -> bl <block label>        (32-bit range)
+    ldr rX, =<expr>            -> ldr rX, =<expr>
+                                  b 1f / .ltorg / 1:      (pool barrier)
+
+-- and after normalising exactly those two patterns the eight assemblies are
+byte-identical:
+
+    IDENTICAL-after-normalisation p1 ... p8
+
+The register allocator itself produces the same code for programs that never
+reach the limit; it differs only where the old generator aborted.
+
+Checks run on this tree (all green):
+
+    python3 tests/mcg/regpressure/run-tests.py .      2/2 pass
+    python3 tests/mach-thumb/run-tests.py .           18 checks pass
+    python3 scripts/test-pascal-extensions.py --staging .obj/nat/staging
+                                                      14/14 pass
+    gmake ... +compiler                               523 ninja steps, rc=0
+    ack -mem44 smoke.c / smoke.p, em_int              exit 42 / prints 42
+
+`tests/frontend/check.py` for linux386 and linux68k was **not** run: it needs a
+full ACK build on the VPS and those two generators are not part of this
+change (see the empty diff above).  The one gap that would matter for them --
+the shared `mach/proto/mcg` -- does not build for linux386/linux68k at all.
+
+## 6. M5: the C library and printf on ARMv6-M
+
+The whole C library now compiles for the platform: 130 of 130 sources
+(`python3 tests/mach-thumb/sweep.py .`), 227 procedures, and
+`plat/mps2an385` builds `libc.a` (305,594 bytes), `libem.a`, `libend.a`,
+`libsys.a` and `boot.o` with `plat/mps2an385/+all`.  A printf program compiles,
+links (boot.o + libc.a + libem.a + libsys.a + libend.a) and runs on qemu.
+
+Register-pressure headroom that remains (worst objects, spill area / slots):
+
+    584 bytes  146 slots  scanf/doscan.c      (locals 56)
+    304 bytes   76 slots  time/strftime.c     (locals 12)
+    300 bytes   75 slots  printf/doprnt.c     (locals 36)
+    216 bytes   54 slots  math/asin.c         (locals 16)
+    192 bytes   48 slots  misc/termcap.c      (locals 1164)
+
+That is a lot of stack per frame: the allocator keeps one slot per value it
+evicts and reuses it for the whole function, and on six registers the worst
+functions evict 75-146 values.  It works (the C library compiles and simple
+programs compute correctly on qemu), but a "slot per vreg" policy is the next
+thing to improve -- a liveness-based slot reuse would cut those numbers.
+
+### The blocker: printf prints garbage
+
+`printf("hi\n")`, `fputs("hi\n", stdout)` and a vararg-free `printf` all run
+to completion but write kilobytes of image memory instead of the string, so
+the `write(fd, buffer, count)` call that stdio makes into
+`plat/mps2an385/libsys/write.c` arrives with a bad buffer/count.  A *direct*
+`write(1, "hello\n", 6)` from the same compiler prints "hello" correctly, so
+the mismatch is between the library's stdio (putc/flushbuf) and the platform
+function, not in the console itself.  It is the next thing to root-cause; the
+console path below it is verified.
+
+Measured on qemu 11.0.2 while getting this far (all recorded here because they
+cost time):
+
+* `-semihosting-config target=native`: SYS_WRITE0 (0x04, r1 = string) prints.
+  SYS_WRITE (0x05) reports every byte as written and prints nothing, in both
+  its register form (r1/r2/r3) and its block form (r1 = block).  The console
+  therefore goes through SYS_WRITE0 one character at a time.
+* SYS_EXIT_EXTENDED (0x20) exits with the status only when the parameter block
+  is in static data; a block built on the stack exits 0.
+* The platform name must be a C identifier: the shared front-end description
+  passes `-D__{PLATFORM}`, so the platform is `plat/mps2an385` now (the qemu
+  machine name is still `mps2-an385`).
+* The assembler's literal table was sized per file (512) and overflowed on
+  scanf; it is 8192 now.
+
+## 7. Milestone commits
 
     c38f6b62d tests/mcg/regpressure: reproduce the two mcg allocator failures
-    (M2)      this note
-    (M3)      allocator and label fixes, expectations flipped to pass
+    7da4d58cb doc: what the two mcg allocator messages mean (M2)
+    dc1a052be mcg: never evict a value the current instruction reads or writes
+    9d7e832b7 mcg: give a phi value a spill slot when no register is free
+    9dc3abc47 mcg: keep the label of a block merged away while a switch names it
+    6ace16fe9 thumb: long jumps, and the platform headers libc needs
+    c1c07dff1 thumb: spill-slot addresses, float memory class
+    979322b33 mcg: give every spill slot a frame offset
+    07f12d46a thumb: keep every literal within reach of its ldr
+    e68191516 mps2an385: rename the platform, build its C library and console
