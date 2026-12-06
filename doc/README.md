@@ -57,6 +57,8 @@ interfaces, but do not establish current runtime qualification.
 | [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native/Wasm compilation to PC86 boot images with execution qualification using the native emulator, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
+| [Writing an mcg backend](MCG-BACKEND-GUIDE.md) | Pipeline, table syntax, register classes, frame-layout hooks, helper calls, adding relocation kinds and a new-backend checklist |
+| [Thumb/Cortex-M feasibility](THUMB-FEASIBILITY.md) | ARMv6-M subset measured with binutils, EM44 choice, relocations, output format, helpers, qemu/rp2040js runners and the skeleton's status |
 
 ## Active planning entry points
 

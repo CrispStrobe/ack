@@ -75,6 +75,9 @@ struct outname {
                                    opcode bits 7..5, bits 7..0 in the next
                                    byte; same 2 KB page as the next
                                    instruction (led checks) */
+#define RELOTHUMBBL 11          /* Thumb BL: a 24-bit signed offset split
+                                   over the two halfwords of the 32-bit
+                                   instruction (see mach/thumb/as) */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */
