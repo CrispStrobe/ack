@@ -36,6 +36,9 @@ def check(archive):
         assert set(caps["targets"]) == TARGETS
         assert set(caps["externalEm"]["targets"]) == TARGETS
         assert all(detail["languages"] == ["em"] for detail in caps["targetDetails"].values())
+        for target, detail in caps["targetDetails"].items():
+            assert "pascalConsoleProfile" not in detail, f"{target} advertises the Pascal frontend"
+            assert "pascalCProviderVersion" not in detail, f"{target} advertises the Pascal C provider"
 
         # Independent expectations for the programs named by the six descriptors.
         programs = {"/ack/bin/aslod", "/ack/bin/aelflod"}

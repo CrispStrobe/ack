@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "source": "379c6f6e46cd550370d54fcedd90b3d6265954ca",
+  "runtimeSource": "89e56cbab35ac82b8b935e62f3ff3946c52c65de",
+  "baseMain": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "node": "24.22.3",
+  "chromium": "151.0.7922.34",
+  "emscripten": "4.0.23",
+  "core": {
+    "nativeSha256": "91587b9c332588c9e7db20615512631bc074376e62bed7e06732c122b3b36a0b",
+    "wasmSha256": "1990bd8cbdea6216a2a6ad2937b575c756b1c64b7743536a1671a072fae5b50d"
+  },
+  "scope": "Local qualification. The driver, interpreter and hosted modules came from the reviewed sources. Other general compiler stages and runtime data came from SDK 734ac299. The reduced test used those stages with the external-EM profile's selected assets and virtual filesystem. Both Node runs used the native byte oracle. Linux386 and pc86 optional guest executors were omitted.",
+  "commands": [
+    "python3 scripts/test-em-int-lines.py --staging STAGING --output RESULTS/lines",
+    "python3 scripts/test-em-int-budget.py --staging STAGING --output RESULTS/budget",
+    "node tests/wasm/external-em.mjs --package PACKAGE --output RESULTS/external-em --native-ackdir STAGING"
+  ],
+  "nativeLineStops": {
+    "passed": 39,
+    "total": 39,
+    "reportSha256": "0de6bc20d4010b287914807bb04d9cba00ae7bbb6b2ab84b78a8f168bb5f3c2f"
+  },
+  "nativeBudgets": {
+    "passed": 27,
+    "total": 27,
+    "reportSha256": "502d2f83022746fb60f70e24412acf487587727be0499a73942b5871f3dfc473"
+  },
+  "generalNode": {
+    "passed": 43,
+    "total": 43,
+    "reportSha256": "8c0e7527cea2ef83fee0df7f6d3400f839512051a8ed9b06ff4ec6e0a797c824"
+  },
+  "externalOnlyNode": {
+    "passed": 35,
+    "total": 35,
+    "reportSha256": "7fde1b09cb1f67c61d9f365f10d86eaccb9fc52652c9411d8a3f39f98cef2025"
+  },
+  "nodeLineStops": {
+    "general": {
+      "name": "line-stops",
+      "status": "passed",
+      "trace": [
+        [
+          1,
+          2147483572
+        ],
+        [
+          2,
+          2147483572
+        ],
+        [
+          1,
+          2147483548
+        ],
+        [
+          11,
+          2147483548
+        ],
+        [
+          3,
+          2147483572
+        ]
+      ],
+      "cTrace": [
+        8,
+        8,
+        3,
+        3
+      ],
+      "cTraceOptimized": [
+        8,
+        3
+      ],
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 10,
+        "line": 1,
+        "file": "src/unit.c",
+        "frame": 2147483572,
+        "nextPC": 24
+      },
+      "callee": {
+        "events": 3,
+        "instructionsExecuted": 16,
+        "line": 1,
+        "file": "lib/part: 1/unit.c",
+        "frame": 2147483548,
+        "nextPC": 38
+      }
+    },
+    "externalOnly": {
+      "name": "line-stops",
+      "status": "passed",
+      "trace": [
+        [
+          1,
+          2147483572
+        ],
+        [
+          2,
+          2147483572
+        ],
+        [
+          1,
+          2147483548
+        ],
+        [
+          11,
+          2147483548
+        ],
+        [
+          3,
+          2147483572
+        ]
+      ],
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 10,
+        "line": 1,
+        "file": "src/unit.c",
+        "frame": 2147483572,
+        "nextPC": 24
+      },
+      "callee": {
+        "events": 3,
+        "instructionsExecuted": 16,
+        "line": 1,
+        "file": "lib/part: 1/unit.c",
+        "frame": 2147483548,
+        "nextPC": 38
+      }
+    }
+  },
+  "compilerImageAndTrace": [
+    {
+      "optimize": 0,
+      "bytes": 229,
+      "sha256": "8b3ec73f09b1467b127e15fa0189a48e5feb4112c77398194324583d55a891ac",
+      "trace": [
+        {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 8,
+          "file": "lines.c",
+          "frame": 2147483572,
+          "nextPC": 41
+        },
+        {
+          "events": 2,
+          "instructionsExecuted": 11,
+          "line": 8,
+          "file": "lines.c",
+          "frame": 2147483572,
+          "nextPC": 43
+        },
+        {
+          "events": 3,
+          "instructionsExecuted": 15,
+          "line": 3,
+          "file": "lines.c",
+          "frame": 2147483544,
+          "nextPC": 24
+        },
+        {
+          "events": 4,
+          "instructionsExecuted": 16,
+          "line": 3,
+          "file": "lines.c",
+          "frame": 2147483544,
+          "nextPC": 26
+        }
+      ]
+    },
+    {
+      "optimize": 1,
+      "bytes": 213,
+      "sha256": "819ea8156d92f2ce55b1ccbc151059d1581a19a6d0beb01e5c3db11af285194e",
+      "trace": [
+        {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 8,
+          "file": "lines.c",
+          "frame": 2147483572,
+          "nextPC": 33
+        },
+        {
+          "events": 2,
+          "instructionsExecuted": 14,
+          "line": 3,
+          "file": "lines.c",
+          "frame": 2147483544,
+          "nextPC": 24
+        }
+      ]
+    }
+  ],
+  "twoFileBrowserFixture": {
+    "sources": {
+      "a.c": "#include <stdio.h>\nextern int callee(int);\nint main(void)\n{\n    int val = callee(5);\n    printf(\"%d\\n\", val);\n    return 0;\n}\n",
+      "b.c": "int callee(int x)\n{\n    int v = x;\n    v += 1;\n    v += 2;\n    return v;\n}\n"
+    },
+    "images": {
+      "pair.out": "3d15cd4a7775f532053f2babfe30e2099f2cf8d3b79c3ea54d41ed13d03bc492",
+      "pair22.out": "57e77bf610db48009afce90717a2a009964309da5b8939dddf3caf8a751882d6"
+    }
+  },
+  "browser": {
+    "browser": "151.0.7922.34",
+    "pair.out/baseline": [
+      {
+        "lineStop": {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 5,
+          "file": "a.c",
+          "frame": 2147483572,
+          "nextPC": 24
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "code": "INVALID_REQUEST",
+        "message": "lineStop.breakpoints must be at most 64 line numbers"
+      },
+      {
+        "code": "INVALID_REQUEST",
+        "message": "lineStop.breakpoints must be at most 64 line numbers"
+      }
+    ],
+    "pair.out/candidate": [
+      {
+        "lineStop": {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 5,
+          "file": "a.c",
+          "frame": 2147483572,
+          "nextPC": 24
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "lineStop": {
+          "events": 4,
+          "instructionsExecuted": 22,
+          "line": 5,
+          "file": "b.c",
+          "frame": 2147483540,
+          "nextPC": 67
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "lineStop": null,
+        "exitCode": 0,
+        "stdout": "8\n",
+        "stderr": ""
+      }
+    ],
+    "pair22.out/baseline": [
+      {
+        "lineStop": {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 5,
+          "file": "a.c",
+          "frame": 65494,
+          "nextPC": 21
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "code": "INVALID_REQUEST",
+        "message": "lineStop.breakpoints must be at most 64 line numbers"
+      },
+      {
+        "code": "INVALID_REQUEST",
+        "message": "lineStop.breakpoints must be at most 64 line numbers"
+      }
+    ],
+    "pair22.out/candidate": [
+      {
+        "lineStop": {
+          "events": 1,
+          "instructionsExecuted": 10,
+          "line": 5,
+          "file": "a.c",
+          "frame": 65494,
+          "nextPC": 21
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "lineStop": {
+          "events": 4,
+          "instructionsExecuted": 22,
+          "line": 5,
+          "file": "b.c",
+          "frame": 65476,
+          "nextPC": 61
+        },
+        "exitCode": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "lineStop": null,
+        "exitCode": 0,
+        "stdout": "8\n",
+        "stderr": ""
+      }
+    ],
+    "stdout": {
+      "name": "live-stdout",
+      "stoppedAfter": "ready\\n",
+      "streamedBytes": 9009,
+      "burstBytesBeforeStop": 271,
+      "notifications": 20,
+      "exitCode": 7,
+      "limitPrefixBytes": 5
+    },
+    "pascal": {
+      "hit": {
+        "events": 1,
+        "instructionsExecuted": 72,
+        "line": 4,
+        "file": "p.p",
+        "frame": 2147483608,
+        "nextPC": 24
+      },
+      "miss": null,
+      "exit": 0,
+      "stdout": "          1\n          2\n"
+    }
+  },
+  "nodeLiveStdout": {
+    "name": "live-stdout",
+    "stoppedAfter": "ready\\n",
+    "streamedBytes": 9009,
+    "burstBytesBeforeStop": 271,
+    "notifications": 22,
+    "exitCode": 7,
+    "limitPrefixBytes": 5
+  }
+}
