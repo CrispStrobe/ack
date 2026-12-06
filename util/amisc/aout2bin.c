@@ -33,7 +33,7 @@ int main(int argc, char** argv)
 	FILE* in;
 	FILE* out;
 	unsigned char head[SZ_HEAD];
-	unsigned char sect[SZ_SECT];
+	unsigned char table[MAXSECT * SZ_SECT];
 	unsigned long nsect;
 	unsigned long i;
 	unsigned long image = 0;
@@ -60,13 +60,20 @@ int main(int argc, char** argv)
 		return 1;
 	}
 	nsect = rd16(head + 6);
+	if (nsect > MAXSECT) {
+		fprintf(stderr, "%s: too many sections\n", argv[1]);
+		return 1;
+	}
+	/* The whole section table first: the loop below seeks to the emitted
+	 * bytes of each section. */
+	if (fread(table, SZ_SECT, nsect, in) != nsect) {
+		fprintf(stderr, "%s: truncated section table\n", argv[1]);
+		return 1;
+	}
 	for (i = 0; i < nsect; i++) {
 		unsigned long base, size, foff, flen;
+		const unsigned char* sect = table + i * SZ_SECT;
 
-		if (fread(sect, 1, SZ_SECT, in) != SZ_SECT) {
-			fprintf(stderr, "%s: truncated section table\n", argv[1]);
-			return 1;
-		}
 		base = rd32(sect);
 		size = rd32(sect + 4);
 		foff = rd32(sect + 8);
