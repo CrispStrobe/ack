@@ -165,6 +165,7 @@ Custom programs (`tests/m68k4/`, expected output from the em44 route):
 | structs.c | struct return/copy, pointer to member | PASS |
 | switch.c | dense/sparse jump tables and strings | PASS |
 | printf.c | %d %u %x %o %s %c %ld width/precision | PASS |
+| larbig.c | dynamic index >32767, 400 KB BSS, 32-bit address scaling | PASS |
 
 Real output:
 
@@ -176,8 +177,9 @@ Real output:
     PASS printf
     PASS structs
     PASS switch
+    PASS larbig
     ...
-    7/7 passed
+    8/8 passed
 
 ACK plat tests (same sources and language/flag encoding as
 `tests/plat/build.py`; linked against `tests/plat/lib/test.c`; each binary
