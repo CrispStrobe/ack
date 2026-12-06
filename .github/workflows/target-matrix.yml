@@ -1,0 +1,134 @@
+name: Target matrix
+
+# Builds the whole toolchain and executes every target's own test suite on that
+# target's own emulator or host.  scripts/target-matrix.py holds the platform
+# table: an entry whose files or tools are missing is reported SKIP with the
+# reason, so a target that lands later starts being covered without editing
+# this workflow.
+#
+# Runs on demand, on a pull request labelled ci:targets, from the release
+# workflow, and on every push to the main branches.  It is deliberately not
+# triggered by every push to a pull request: the per-commit CI is the cheaper
+# workflow, and this one is the qualification record.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+  push:
+    branches: [main, default]
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  linux-targets:
+    if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'ci:targets' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install build tools and every target emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bison flex lua5.3 libconfig-dev pkg-config python3-pip \
+            gcc-multilib gcc-arm-none-eabi qemu-user qemu-system-arm \
+            gcc-avr avr-libc binutils-avr nodejs npm sdcc \
+            $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
+      - name: Fetch the DOS test environment
+        run: python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+      - name: Build every platform
+        run: make
+      - name: Build the platform emulators the matrix runs on
+        run: make plat/cpm/emu/+emu/emu plat/pc86/emu/+emu/emu plat/z80bench/emu/+emu/emu
+      - name: Run every target suite
+        run: >-
+          python3 scripts/target-matrix.py --staging .obj/staging --obj .obj
+          --receipt .obj/target-matrix/receipt.json | tee target-matrix.txt
+      - name: Preserve the target matrix receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-target-matrix-linux-${{ github.sha }}
+          path: |
+            .obj/target-matrix/
+            target-matrix.txt
+          if-no-files-found: warn
+
+  macos-targets:
+    if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'ci:targets' }}
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install GNU make and the build libraries
+        run: brew install make bison flex lua libconfig pkg-config
+      - name: Build every platform
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make
+          make plat/cpm/emu/+emu/emu plat/pc86/emu/+emu/emu plat/z80bench/emu/+emu/emu
+      - name: Run the targets this host can execute
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          python3 scripts/target-matrix.py --staging .obj/staging --obj .obj \
+            --platform em22 --platform em24 --platform em44 \
+            --platform cpm --platform pc86-z80bench \
+            --receipt .obj/target-matrix/receipt.json | tee target-matrix.txt
+      - name: Preserve the target matrix receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-target-matrix-macos-${{ github.sha }}
+          path: |
+            .obj/target-matrix/
+            target-matrix.txt
+          if-no-files-found: warn
+
+  windows-targets:
+    # The Windows console target is qualified where it matters: on Windows,
+    # without an emulator in between.
+    if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'ci:targets' }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          update: true
+          msystem: UCRT64
+          install: >-
+            bison flex git make ninja diffutils zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-libconfig
+            mingw-w64-ucrt-x86_64-lua
+            mingw-w64-ucrt-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build every platform
+        run: |
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+          make AB_SANDBOX=no
+      - name: Run the targets this host can execute natively
+        run: |
+          if [ -f tests/win32/check.sh ]; then
+            sh tests/win32/check.sh .obj/staging --native
+          else
+            echo "SKIP: plat/win32 is not in this tree yet"
+          fi
+      - name: Preserve the target matrix receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-target-matrix-windows-${{ github.sha }}
+          path: .obj/win32-check/
+          if-no-files-found: warn
