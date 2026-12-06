@@ -463,10 +463,19 @@ RepeatStatement
     {
         struct node* nd;
         label repeatlb = ++text_label;
+        struct loopstate save;
     }
     : REPEAT
-        { C_df_ilb(repeatlb); }
+        {
+            C_df_ilb(repeatlb);
+            EnterLoop(&save, NO_LABEL);
+        }
     StatementSequence UNTIL
+        {
+            /* continue evaluates the condition */
+            if (ContinueLabel)
+                C_df_ilb(ContinueLabel);
+        }
     BooleanExpression(&nd)
         {
             struct desig ds;
@@ -475,6 +484,7 @@ RepeatStatement
             if (!err_occurred)
                 CodeExpr(nd, &ds, repeatlb);
             FreeNode(nd);
+            LeaveLoop(&save);
         }
     ;
 
@@ -484,6 +494,7 @@ WhileStatement
         struct node* nd;
         label whilelb = ++text_label;
         label exitlb = ++text_label;
+        struct loopstate save;
     }
     : WHILE
         { C_df_ilb(whilelb); }
@@ -495,11 +506,13 @@ WhileStatement
             if (!err_occurred)
                 CodeExpr(nd, &ds, exitlb);
             FreeNode(nd);
+            EnterLoop(&save, whilelb);
         }
     DO Statement
         {
             C_bra(whilelb);
             C_df_ilb(exitlb);
+            LeaveLoop(&save);
             chk_labels(slevel + 1);
         }
     ;
@@ -512,6 +525,7 @@ ForStatement
         label l1 = ++text_label;
         label l2 = ++text_label;
         arith tmp2 = (arith)0;
+        struct loopstate save;
     }
     : FOR
     /* ControlVariable must be an EntireVariable */
@@ -535,11 +549,19 @@ ForStatement
                 tmp2 = CodeInitFor(nd->nd_right, 2);
                 CodeFor(nd, stepsize, l1, l2);
             }
+            EnterLoop(&save, NO_LABEL);
         }
     DO Statement
         {
+            /* continue goes to the next iteration test; break
+             * leaves after the exit code, which pops the copy of
+             * the control variable left on the stack at l2
+             */
+            if (ContinueLabel)
+                C_df_ilb(ContinueLabel);
             if (!err_occurred)
                 CodeEndFor(nd, stepsize, l1, l2, tmp2);
+            LeaveLoop(&save);
             EndForStat(nd);
             chk_labels(slevel + 1);
             FreeNode(nd);
