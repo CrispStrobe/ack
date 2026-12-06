@@ -17,7 +17,7 @@ console, and a UF2 (family `0xe48bff56`) for the ROM's mass-storage boot.
 
 ## Building
 
-    make plat/rp2040+all            # or `make rp2040` from the root
+    make plat/rp2040+all            # or `make plat/rp2040/+all` from the root
 
 installs into `.obj/nat/staging/share/ack/rp2040/`: `boot.o`, `boot2.bin`,
 `libsys.a`, `libem.a`, `libend.a` and the headers, plus `as`/`mcg` under

@@ -254,7 +254,7 @@ order: `probe(1,"AC",2)` lands as `[sp]=1, [sp+4]=ptr, [sp+8]=2`).
 ## 5. M5 — build, CI, target matrix
 
 * root `build.py`: `export(name="rp2040", deps=["plat/rp2040+all"])`, so
-  `make rp2040` builds the platform; the platform is discovered from
+  `make plat/rp2040/+all` builds the platform; the platform is discovered from
   `plat/*/build.py` like every other one.
 * `.github/workflows/ccpp.yml`: one cheap step after the Thumb tests - builds
   `plat/rp2040+all`, best-effort `npm install rp2040js@1.4.3` in

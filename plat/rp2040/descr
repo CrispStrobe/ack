@@ -88,6 +88,6 @@ name cv
 	from .out
 	to .uf2
 	program {EM}/bin/aout2uf2
-	args -b 0x10000000 -B {PLATFORMDIR}/boot2.bin -r < > >/dev/null
+	args -b 0x10000000 -B {PLATFORMDIR}/boot2.bin -r < >
 	outfile a.out.uf2
 end
