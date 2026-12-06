@@ -207,49 +207,72 @@ locals, which the callee then overwrites by pushing).
 Unexplained, possibly the same cause: `pat gto` (computed goto) also
 hard-codes R11 while taking `%d` as a `GENREG`.
 
-### M4 — Modula-2 open arrays (unresolved)
+### M4 — Modula-2 open arrays (unresolved, root cause located)
 
-`InOut.WriteString` and `InOut.WriteInt` segfault under `qemu-arm`; `InOut.WriteLn`
-and an empty module are fine, and the same programs are correct when built for
-linux386, so it is ARM-specific.  Reproducer: `mach/arm/tests/m2openarray.mod`.
+`InOut.WriteString` and `InOut.WriteInt` segfault under `qemu-arm`; `InOut.WriteLn`,
+an empty module, a value parameter and a `VAR` parameter are all fine, and the
+same programs are correct for linux386.  Reproducers: `mach/arm/tests/m2openarray.mod`
+and, smaller, `MODULE d3; PROCEDURE open1(s: ARRAY OF CHAR); ...` — a procedure
+with an `ARRAY OF CHAR` (open array) parameter.  The C functions that
+implement it are `new_stackptr`/`copy_array` in `lang/m2/libm2/confarray.c`.
 
-What was established, in order:
+Text EM is available: `$S/lib/ack/em_decode < x.m`.  For `new_stackptr` it is
 
-  - The crash is not in the M2 front end and not in arithmetic: with
-    `qemu-arm -d in_asm` the first fault is inside `new_stackptr`
-    (libm2/confarray.c), the routine that computes the size of the copy a
-    conformant array parameter needs.  `mul.exe` probes show `.mlu`, `.mli`,
-    and the exact expression `((p->highminlow+1)*p->size+3) & ~3` are correct.
-  - `new_stackptr` used to compile to
+    lol 0        /* the descriptor pointer, parameter 0 */
+    lof 8        /* pdescr->highminlow */
+    loc 1
+    adu 4
+    lol 0
+    lof 12       /* pdescr->size */
+    mlu 4
 
-        LDR R11,[R13,#8]      ; base (the descriptor pointer)
-        LDR R0,[R11,#8]       ; highminlow
-        LDR R11,[R13,#8]      ; base again ...
-        ADD R11,R0,#1         ; ... and clobbered by the other operand
-        STMFD R12<,{R11}
-        LDR R11,[R11,#12]     ; size, read through the clobbered base
+and ncgg compiles the first two instructions to
 
-    i.e. a coercion chain where a base register has to stay live while the
-    other operand of the following instruction is evaluated, and ncgg picks
-    the same register for both.  Adding `with exact lb_local` to `pat lof`
-    (so `lol p; lof 8; loi 4` is one load with a displacement and no base
-    register at all) fixed that; `new_stackptr` now loads
-    `[R13,#16]` and `[R13,#20]` directly.  The same alernation added to
-    `pat adp`, and an `naddr_local` variant, were tried too and broke
-    printf and structs.c, so only the `lof`/`lb_local` one was kept.
-  - It still crashes, later: the value `new_stackptr` returns is used by the
-    caller (`add ip,ip,#4; add ip,ip,r0`) to make room for the array copy,
-    and r0 there is garbage, so `ip` leaves the stack and the next `STMFD`
-    faults.  What was ruled out for that second fault: the descriptor the
-    M2 caller pushes (`{1,1,0,addr}`) is read at the right offsets
-    (LB+16, LB+20), `copy_array` and `.los`/`.sts` are not reached, and the
-    prologue/epilogue of `new_stackptr` is balanced.
+    LDR R11,[R13,#8]     ; pointer, via the coercion lb_local -> GENREG
+    LDR R0,[R11,#8]      ; the field
+    LDR R11,[R13,#8]     ; pointer again for the second field
+    ADD R11,R0,#1        ; ... but the same register is reused here
+    STMFD R12<,{R11}
+    LDR R11,[R11,#12]    ; pdescr->size, read through the clobbered base
+    STMFD R12<,{R11}
+    BAL.L .mlu
 
-Not fixed.  The remaining suspicion is the interaction between the
-`EM_BSIZE = 8` frame convention and the M2 stack-descriptor ABI on a
-descending stack (the descriptor address and the 8-byte scratch block), which
-needs somebody to read `lang/m2/comp/walk.c`'s `new_stackptr`/`copy_array`
-sequence together with the ARM frame layout rather than more table patching.
+`lof` yields the *lvalue* `{regrel, reg, 8}`, so the base register has to stay
+live until the token is consumed — here until the operands of `mlu` are pushed.
+The coercion that materialises the other operand then picks the same register.
+
+What was ruled out, with the evidence:
+
+  - **Not the front end.** The EM above is identical for linux386, which runs
+    the program correctly, so the difference is in the table's implementation
+    of these patterns.
+  - **Not the arithmetic.** Probes show `.mlu`, `.mli`, `.dvu` and the exact
+    expression `((p->highminlow+1)*p->size+3) & ~3` all give correct results.
+  - **Not `new_stackptr`'s own logic.** Its prologue/epilogue is balanced and
+    the offsets it reads (LB+16, LB+20) are the right ones for a descriptor at
+    LB+8.
+  - **Folding the field offset into the local (`lof`/`adp` with
+    `exact lb_local`) is wrong.** `lol` yields a *memory location*, not an
+    address: `{lb_local, n}` means "the word at LB+n", so adding a field
+    offset to it makes the callee read its descriptor 20 bytes off (it then
+    returns a stack address as the array size, which is exactly the garbage
+    `new_stackptr` returned).  This alternation was in the tree briefly and
+    has been removed again.
+  - **Loading the field eagerly is also wrong.** `lof` yields an lvalue that
+    later instructions may store through (`lol p; lof 8; stf 4` stores into
+    p->field), so dereferencing it early changes the meaning; a fused
+    `pat lol lof` that loads did fix `new_stackptr` but broke printf and every
+    other libc program, for this reason.
+  - **Fusing `lol lof` while still yielding the token** does not help either:
+    the token still keeps the base live across the next instruction's
+    operand coercion.
+
+So the defect is in ncgg's operand coercion: a register that holds the base of
+a pending lvalue token is not protected while another operand of the same or a
+following instruction is materialised, and the table has no way to express
+that liveness (the obvious table-side fixes all change the semantics, as
+shown).  A real fix belongs in `util/ncgg` (or in a backend that does not use
+deferred memory operands).
 
 ## M4 — Pascal and Modula-2
 
