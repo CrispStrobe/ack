@@ -189,7 +189,7 @@ A printf program links against them and runs on qemu:
     loop 0
     loop 1
     loop 2
-    percent trick 100%
+    percent 100%
     done
 
 (`tests/mach-thumb/run-tests.py` runs exactly this as the "printf" check: 155
