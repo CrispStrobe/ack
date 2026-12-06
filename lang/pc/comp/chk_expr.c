@@ -8,6 +8,7 @@
 
 #include    <stdlib.h>
 #include    <stdio.h>
+#include    <string.h>
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em_arith.h>

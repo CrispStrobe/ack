@@ -44,6 +44,12 @@ extern int	fp_used;	/* set if floating point used */
 extern void LLparse(void);
 
 int Compile(char *src, char *dst);
+/* The function whose body is being compiled, for Turbo Pascal's "result":
+ * the name of the function result inside the function.
+ */
+struct def *CurrentFuncDef;
+struct def *CurrentResultDef;
+
 void AddRequired(void);
 #ifdef DEBUG
 void LexScan(void);

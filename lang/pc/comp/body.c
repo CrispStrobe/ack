@@ -4,6 +4,8 @@
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em.h>
+#include	<stdio.h>
+#include	<stdlib.h>
 
 #include	"LLlex.h"
 #include	"chk_expr.h"
@@ -34,6 +36,10 @@ void MarkDef(struct node *nd, unsigned short flags, int on)
 	}
 	if (nd && (nd->nd_class == Def))
 	{
+		/* Turbo Pascal's "result": assigning it assigns the function */
+		if ((flags & D_SET) && on && nd->nd_def == CurrentResultDef
+		    && CurrentFuncDef != 0)
+			CurrentFuncDef->df_flags |= D_SET;
 		if ((flags & D_SET) && on && BlockScope != nd->nd_def->df_scope)
 			nd->nd_def->df_flags |= D_SETINHIGH;
 		if (on)

@@ -489,6 +489,8 @@ FunctionDeclaration
         struct type* tp;
         register struct scopelist* scl;
         register struct def* df;
+        struct def* savefunc;
+        struct def* saveres;
     }
     :
     /* This is a changed rule, because the grammar as specified in the
@@ -517,6 +519,27 @@ FunctionDeclaration
                 {
                     df->prc_res = -ResultType(df->df_type)->tp_size;
                     df->prc_bool = CurrentScope->sc_off = df->prc_res - int_size;
+                    /* Turbo Pascal (FPC, Delphi): "result" names the
+                     * function result inside the function; it is an
+                     * ordinary variable at the result's stack offset.
+                     */
+                    savefunc = CurrentFuncDef;
+                    saveres = CurrentResultDef;
+                    CurrentFuncDef = df;
+                    if (!options['s'])
+                    {
+                        struct def* rdf = define(str2idf("result", 0),
+                                                 CurrVis->sc_scope, D_VARIABLE);
+
+                        if (rdf)
+                        {
+                            rdf->df_type = ResultType(df->df_type);
+                            rdf->var_off = df->prc_res;
+                            rdf->var_result = df;
+                            rdf->df_flags |= D_RESULT | D_USED;
+                            CurrentResultDef = rdf;
+                        }
+                    }
     #ifdef DBSYMTAB
                     if (options['g'])
                         stb_string(df, D_FUNCTION);
@@ -525,6 +548,11 @@ FunctionDeclaration
             }
         Block(df)
             {
+                if (df)
+                {
+                    CurrentFuncDef = savefunc;
+                    CurrentResultDef = saveres;
+                }
                 if (df)
                 {
     #ifdef DBSYMTAB
