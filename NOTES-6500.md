@@ -259,5 +259,47 @@ into the working directory and then `mv`s them; under `ninja -j6` they
 race and the second `mv` fails with "tables.c: No such file".  Build the
 cg targets serially (`ninja -j1`) or one at a time.
 
+## M5 — Pascal
+
+`plat/eater65c02/tests/hello.p` (`writeln(6*7)`) builds with
+
+    ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack \
+        -meater65c02 plat/eater65c02/tests/hello.p -o hello.rom
+    node plat/eater65c02/tools/run-rom.mjs hello.rom
+
+and prints "    42" (Pascal writes integers in a six-wide field) in
+185000 cycles; the image is the same 32 KiB.  Only two symbols were
+missing to link libpascal.a: `EXIT` and `Mprint`, which came from
+mach/6500/libmon.  head_em.s cannot be linked here (it also defines the
+zero page and `__start`), so libsys/head.s provides both: `EXIT` jumps
+to `__exit` (no monitor to return to on a ROM) and `Mprint` prints the
+A/X string with `txchar`, as libmon/print.s does.
+
+### The em22 Pascal "collision"
+
+examples/build.py lists em22 without hilo.p and says:
+
+    # Pascal doesn't work in em22 yet; AFAICT ass doesn't allow you to
+    # have multiple libraries defining the same symbol like led does, so
+    # some libc symbols conflict with libpc symbols.
+
+That comment is stale in this tree: `ack -mem22 examples/hilo.p` links
+and `em_int` runs it.  On eater65c02 there is no such problem by
+construction — the platform links with `led`, which pulls a library
+member in only when a symbol it defines is still undefined, so libc and
+libpc members that happen to export the same name never both land in the
+image.  `ack -meater65c02 examples/hilo.p` runs too and produces the same
+output as em22 up to the first readln:
+
+    Hi there! I'm written in Pascal. Before we start, what is your name?
+    > examples/hilo.p, 45: file INPUT: end of file
+
+which is expected: read() returns end of file because the platform has
+no input device yet (RX on PA0 with CB2 edge is not implemented).
+
+Open: floating point is still the dum_float.s stub, so a `real` program
+links but its arithmetic is not qualified; the plan wants `real` refused
+with a clear diagnostic until a soft-float runtime is qualified.
+
 
 

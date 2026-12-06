@@ -10,8 +10,9 @@ mkdir -p "$out"
 fail=0
 check() {
 	name=$1
-	expect=$2
-	ACKDIR=$S "$S/bin/ack" -meater65c02 "$root/plat/eater65c02/tests/$name.c" \
+	ext=$2
+	expect=$3
+	ACKDIR=$S "$S/bin/ack" -meater65c02 "$root/plat/eater65c02/tests/$name.$ext" \
 		-o "$out/$name.rom" || { echo "FAIL $name: compile"; fail=1; return; }
 	got=$(node "$root/plat/eater65c02/tools/run-rom.mjs" "$out/$name.rom" | sed -n 1p)
 	if [ "$got" = "$expect" ]; then
@@ -22,8 +23,10 @@ check() {
 	fi
 }
 
-check hello42 42
-check fib 55
-check arrays 285
-check structs 25
+check hello42 c 42
+check fib c 55
+check arrays c 285
+check structs c 25
+# Pascal writes integers in a six-wide field
+check hello p "    42"
 exit $fail

@@ -14,6 +14,7 @@
 .define TRAPVAL, UNSIGN, Ytmp, hol0
 .define Push, Pop, __start, __irq, __exit, _putc_raw, _sbrk
 .define CVDST, CVSRC, CVAL, CFILL
+.define EXIT, Mprint
 
 VIA_ORB		= 0x7FF0	! output register B
 VIA_ORA		= 0x7FF1	! output register A (TX on PA1)
@@ -128,6 +129,30 @@ _putc_raw:
 	sta RETURN+1
 	ldy #0
 	jmp Ret
+
+! ---------------------------------------------------------------- monitor
+! The Pascal runtime (lang/pc/libpc) and the old monitor interface call
+! these two; they are the only pieces of mach/6500/libmon this platform
+! needs, and head_em.s cannot be linked because it also owns the zero
+! page and the startup.
+
+! EXIT: the Pascal runtime's program exit.  Nothing to unwind on a ROM
+! without a monitor, so it is the same end as __exit.
+EXIT:
+	jmp __exit
+
+! Mprint: print the zero-terminated string whose address is in A(high)/
+! X(low), as print.s does on the other 6500 machines.
+Mprint:
+	stx ADDR
+	sta ADDR+1
+	ldy #0
+1:	lda (ADDR),y
+	beq 2f
+	jsr txchar
+	iny
+	bne 1b
+2:	rts
 
 ! Push the register pair A(high)/X(low) on the EM stack.
 Push:
