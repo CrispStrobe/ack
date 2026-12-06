@@ -27,20 +27,33 @@
 
 /*
  * `.thumb_func` (GNU's spelling) marks the *next* label defined in the
- * current section as a Thumb function.  The value of such a symbol has bit 0
- * set -- the Thumb state bit of GNU's ELF symbol convention -- so that an
- * address taken as data (a function pointer, the vector table) can be used
- * with bx/blx, which fault on an even Thumb address.  Branches mask the bit
- * off again (see th_b/th_bcond/th_bl in mach5.c).
+ * current section as a Thumb function.  Such a symbol's value in the object
+ * file has bit 0 set -- the Thumb state bit of GNU's ELF convention -- so
+ * that an address taken as data outside the defining module (a function
+ * pointer, the vector table) can be used with bx/blx, which fault on an even
+ * Thumb address.  Branches mask the bit off again (see the branch encoders in
+ * mach5.c), and a reference resolved inside the same assembly keeps the even
+ * address, exactly as GNU as does.
  *
- * The set of marked labels is kept in mach5.c, keyed by the symbol's
- * item_t, because a label's value is recomputed in every pass (newlabel in
- * comm6.c) and the expression type has no room for another flag.
+ * MACH_LABEL_MARK records the marked label (newlabel, comm6.c) and
+ * MACH_SYMBOL_VALUE sets the bit on the exported value (newident, comm6.c).
  */
-#define MACH_LABEL_VALUE(ip, v)					\
+#define MACH_LABEL_MARK(ip)	th_note_label(ip)
+/*
+ * A word that holds the address of a Thumb function defined in this
+ * assembly -- a literal-pool word or a `.data4` -- carries the Thumb state
+ * bit, the way GNU's linker applies the odd st_value.  The assembler resolves
+ * such a reference itself (it never reaches the linker), so the bit has to be
+ * added here.
+ */
+#define MACH_DATA_VALUE(e)	th_data_value(&(e))
+#define MACH_SYMBOL_VALUE(ip, v)				\
 	do {							\
-		if (th_mark_label(ip))				\
+		if (th_is_func(ip))				\
 			(v) |= 1;				\
 	} while (0)
 
-extern int th_mark_label(void* ip);
+extern void th_note_label(void* ip);
+extern int th_is_func(void* ip);
+extern void th_data_value(void* e); /* the expr_t of a data word */
+

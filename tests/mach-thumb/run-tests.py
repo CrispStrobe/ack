@@ -119,7 +119,14 @@ def gas_source(src, globals_=(), funcs=()):
         if m:
             out.append(sect[m.group(1)] + "\n")
             continue
-        if line.startswith((".define", ".extern", ".ltorg")):
+        if line.startswith((".define", ".extern")):
+            continue
+        # ACK's `.ltorg` aligns and emits the collected literals; GNU as
+        # places its own pool at the end of the section, which is the same
+        # byte stream whenever a pool is empty or a single source's pool is
+        # the last thing in the section (all the fixtures here).
+        if line.startswith(".ltorg"):
+            out.append(".balign 4, 0\n")
             continue
         line = line.split("!", 1)[0]
         m = re.match(r"^([A-Za-z_.][A-Za-z0-9_.]*):", line)
@@ -300,8 +307,17 @@ def test_m3(tools):
         start = os.path.join(BASEDIR, "qemu-start.s")
         go = ack_assemble(tools, gen, os.path.join(tmp, "t.o"))
         so = ack_assemble(tools, start, os.path.join(tmp, "start.o"))
+        # The code generator declares the libem helpers it may call, so the
+        # link needs the library even when this program calls none of them.
+        libem = []
+        libemdir = os.path.join(os.path.dirname(os.path.dirname(BASEDIR)),
+                                "mach/thumb/libem")
+        for f in sorted(os.listdir(libemdir)):
+            if f.endswith(".s"):
+                libem.append(ack_assemble(tools, os.path.join(libemdir, f),
+                                          os.path.join(tmp, f + ".o")))
         out = os.path.join(tmp, "prog.out")
-        r = ack_link(tools, [so, go], out)
+        r = ack_link(tools, [so, go] + libem, out)
         if r.returncode:
             fail("m3", "led failed: " + r.stdout.decode())
             return
@@ -416,6 +432,101 @@ def test_thumbfunc(tools):
              % (r.returncode, r.stdout.decode()[-300:]))
 
 
+
+def test_plat(tools):
+    """M4: C programs through the mps2-an385 platform, run on qemu.
+
+    boot.s (vector table), libsys (semihosting write/exit) and libem (divide,
+    block move) are assembled with ACK's own Thumb tools; each C program goes
+    through cem -> mcg -> as -> led -> aout2bin and qemu, and its exit status
+    must be the value main returned.
+    """
+    ackdir = os.path.dirname(os.path.dirname(BASEDIR))
+    plat = os.path.join(ackdir, "plat/mps2-an385")
+    libem = os.path.join(ackdir, "mach/thumb/libem")
+    cem = os.path.join(ackdir, ".obj/nat/staging/lib/ack/em_cemcom.ansi")
+    if not os.path.exists(cem):
+        skip("plat", "em_cemcom.ansi not built")
+        return
+    sources = {
+        "c42": ("int main(void) { return 42; }", 42),
+        "c48": ("int f(int a, int b) { return a * b; }\n"
+                "int main(void) { return f(6, 8); }", 48),
+        "fib": ("int fib(int n) { if (n < 2) return n; "
+                "return fib(n - 1) + fib(n - 2); }\n"
+                "int main(void) { return fib(10); }", 55),
+        "arrays": ("int a[5];\n"
+                   "int main(void) { int i, s = 0;\n"
+                   "  for (i = 0; i < 5; i++) a[i] = i * 3;\n"
+                   "  for (i = 4; i >= 0; i--) s = s + a[i] - i;\n"
+                   "  return s; }", 20),
+        "structs": ("struct s { int a; char b; short c; };\n"
+                    "struct s st;\n"
+                    "int main(void) { struct s t; t.a = 3; t.b = 2; "
+                    "t.c = 5; st = t;\n"
+                    "  return st.a + st.b + st.c; }", 10),
+        "switch": ("int f(int n) { switch (n) { case 0: return 10; "
+                   "case 1: return 20; case 2: return 30; case 3: return 7; "
+                   "default: return 1; } }\n"
+                   "int main(void) { return f(3); }", 7),
+        "initialised": ("int a[4] = { 1, 2, 3, 4 };\n"
+                        "struct s { int x; int y; };\n"
+                        "struct s tab[3] = { {1,2}, {3,4}, {5,6} };\n"
+                        "int main(void) { int i, t = 0;\n"
+                        "  for (i = 0; i < 4; i++) t = t + a[i];\n"
+                        "  for (i = 0; i < 3; i++) t = t + tab[i].x * tab[i].y;\n"
+                        "  return t % 100; }", 54),
+    }
+    tmp = tempfile.mkdtemp()
+    try:
+        objs = []
+        for src in [os.path.join(plat, "boot.s"),
+                    os.path.join(plat, "libsys/write.s")] + [
+                        os.path.join(libem, f) for f in
+                        sorted(os.listdir(libem)) if f.endswith(".s")]:
+            obj = os.path.join(tmp, os.path.basename(src) + ".o")
+            ack_assemble(tools, src, obj)
+            objs.append(obj)
+        for name, (text, want) in sorted(sources.items()):
+            c = os.path.join(tmp, name + ".c")
+            open(c, "w").write(text + "\n")
+            em = os.path.join(tmp, name + ".m")
+            r = run([cem, c, em])
+            if r.returncode:
+                fail("plat " + name, "cem failed: " + r.stdout.decode())
+                continue
+            gen = os.path.join(tmp, name + ".s")
+            r = run([tools.mcg, "-o", gen, em])
+            if r.returncode:
+                fail("plat " + name, "mcg failed: " + r.stdout.decode()[-200:])
+                continue
+            obj = ack_assemble(tools, gen, os.path.join(tmp, name + ".o"))
+            out = os.path.join(tmp, name + ".out")
+            r = ack_link(tools, objs + [obj], out)
+            if r.returncode:
+                fail("plat " + name, "led failed: " + r.stdout.decode()[-200:])
+                continue
+            img = os.path.join(tmp, name + ".bin")
+            r = run([sys.executable, os.path.join(BASEDIR, "aout2bin.py"),
+                     out, img])
+            if r.returncode:
+                fail("plat " + name, "aout2bin failed")
+                continue
+            if not have(QEMU):
+                skip("plat " + name, "qemu-system-arm not installed")
+                continue
+            r = run([QEMU, "-M", "mps2-an385", "-nographic",
+                     "-semihosting-config", "enable=on,target=native",
+                     "-kernel", img], timeout=60)
+            if r.returncode == want:
+                ok("plat " + name, "qemu exit status %d" % want)
+            else:
+                fail("plat " + name, "exit status %d (want %d)"
+                     % (r.returncode, want))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main(argv):
     ackdir = argv[1] if len(argv) > 1 else os.path.dirname(
         os.path.dirname(BASEDIR))
@@ -426,7 +537,7 @@ def main(argv):
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
     for t in (test_instructions, test_link, test_bl_range, test_thumbfunc,
-              test_large, test_m3):
+              test_large, test_plat, test_m3):
         try:
             t(tools)
         except RuntimeError as e:

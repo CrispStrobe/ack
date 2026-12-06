@@ -28,8 +28,11 @@ def main(argv):
     for i in range(nsect):
         (_base, size, foff, flen, _lign) = struct.unpack_from(
             "<5I", data, SZ_HEAD + i * SZ_SECT)
-        if base_of(i, data) != len(image):
-            sys.exit("section %d is not contiguous with its predecessor" % i)
+        # Section alignment leaves gaps; a loader sees them as zeroes.
+        base = base_of(i, data)
+        if base < len(image):
+            sys.exit("section %d starts inside its predecessor" % i)
+        image += bytes(base - len(image))
         image += data[foff:foff + flen]
         image += bytes(size - flen)
     open(argv[2], "wb").write(image)

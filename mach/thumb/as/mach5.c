@@ -30,12 +30,11 @@ void th_thumb_func(void)
 }
 
 /*
- * Called from newlabel() (through MACH_LABEL_VALUE) for every label
- * definition: returns 1 if this label is a Thumb function, so that its value
- * gets the Thumb state bit.  The marking is remembered per symbol, because
- * the value is recomputed in every pass.
+ * Called from newlabel() for every label definition: remembers the symbol of
+ * a `.thumb_func` directive, so that its exported value can carry the Thumb
+ * state bit (newident()).  A label's value itself stays even, like GNU as.
  */
-int th_mark_label(void* ip)
+void th_note_label(void* ip)
 {
 	int i;
 	int wanted = th_funcnext;
@@ -43,15 +42,42 @@ int th_mark_label(void* ip)
 	th_funcnext = 0;
 	for (i = 0; i < th_nfunclabels; i++)
 		if (th_funclabels[i].ip == ip)
-			return 1;
+			return;
 	if (!wanted)
-		return 0;
+		return;
 	if (th_nfunclabels >= LITSZ) {
 		fatal("thumb: too many .thumb_func labels");
-		return 0;
+		return;
 	}
 	th_funclabels[th_nfunclabels++].ip = ip;
-	return 1;
+}
+
+/*
+ * Called for every `.data4`-style word the grammar emits: if the expression is
+ * the address of a `.thumb_func` symbol of this assembly, set the Thumb state
+ * bit.  The expression itself no longer knows which symbol it came from, so
+ * the grammar's `last_it` is used, checked against the value to avoid adding
+ * the bit to an unrelated constant.
+ */
+void th_data_value(void* p)
+{
+	expr_t* e = p;
+	int t = e->typ & S_TYP;
+
+	if (t == S_ABS || t == S_UND || t == S_COM || last_it == NULL)
+		return;
+	if (th_is_func(last_it) && (valu_t)load(last_it) == e->val)
+		e->val |= 1;
+}
+
+int th_is_func(void* ip)
+{
+	int i;
+
+	for (i = 0; i < th_nfunclabels; i++)
+		if (th_funclabels[i].ip == ip)
+			return 1;
+	return 0;
 }
 
 int rl_mask;
@@ -390,6 +416,9 @@ void th_ldr_lit(int mnem, int rd, expr_t e)
 		serror("thumb: literal pool overflow");
 		return;
 	}
+	/* A literal that holds the address of a Thumb function of this
+	 * assembly carries the Thumb state bit (see th_data_value). */
+	th_data_value(&e);
 	th_pending[th_npending].e = e;
 	th_pending[th_npending].nami = 0;
 	if ((e.typ & S_TYP) == S_UND) {

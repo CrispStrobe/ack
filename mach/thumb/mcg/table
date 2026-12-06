@@ -1,30 +1,34 @@
-/* Thumb (ARMv6-M) code generator for ACK --- skeleton.
- *
- * This backend is deliberately incomplete: it can compile a procedure that
- * returns a constant, and nothing else. See doc/THUMB-FEASIBILITY.md for the
- * full plan and doc/MCG-BACKEND-GUIDE.md for what the table language means.
+/* Thumb (ARMv6-M) code generator for ACK.
  *
  * Target: ARMv6-M (Cortex-M0/M0+), Thumb state only, EM44 model.
+ * See doc/MCG-BACKEND-GUIDE.md for the table language and
+ * doc/THUMB-FEASIBILITY.md for the architecture notes.
  *
- * Register allocation notes:
- *   - r0 is the integer return register (iret).
- *   - Only low registers (r0-r7) can be used by the 16-bit instruction forms
- *     that ARMv6-M provides, so all four allocatable registers are r0-r3.
- *   - They are all volatile, so this skeleton saves nothing across calls and
- *     needs no callee-saved bookkeeping in platform.c.
- *   - r7 is the frame pointer, sp/lr are fixed; none of them are allocatable.
+ * Registers: r0 is the integer return register (iret); r0-r3 are volatile and
+ * are the only registers ARMv6-M's 16-bit forms can use; r4 is callee-saved
+ * and is saved by platform.c.  r5, r6 and r7 belong to the platform: r7 is
+ * the frame pointer, r5 and r6 are address scratch, and none of them are
+ * declared here, so the allocator never touches them.
+ *
+ * There is no 16-bit immediate materialisation on ARMv6-M (no movw/movt), so
+ * any constant outside 0..255 is a literal-pool load (`ldr rd, =value`).
+ * mcg emits `.ltorg` at every block end, which is where those literals go.
  */
 
 REGISTERS
 
-    r0                                                              int volatile iret;
-    r1                                                              int volatile;
-    r2                                                              int volatile;
-    r3                                                              int volatile;
+    r0 int volatile iret;
+    r1 int volatile;
+    r2 int volatile;
+    r3 int volatile;
+    r4 int;
+    r5 int;
+    r2r3 named("r2", "r3") aliases(r2, r3) double volatile;
+    r4r5 named("r4", "r5") aliases(r4, r5) double;
 
 DECLARATIONS
 
-    /* Nothing yet: no addressing-mode fragments, no sub-word classes. */
+    address fragment;
 
 PATTERNS
 
@@ -32,7 +36,7 @@ PATTERNS
 
     PAIR(BLOCK.I, BLOCK.I);
 
-/* The EM stack. PUSH/POP have 16-bit single-register forms on ARMv6-M. */
+/* The EM stack. */
 
     PUSH.I(in:(int)reg)
         emit "push {%in}"
@@ -42,23 +46,307 @@ PATTERNS
         emit "pop {%out}"
         cost 4;
 
-/* Return. Only a constant or an already-resident value is handled so far. */
+/* Return values. */
+
+    SETRET.I(in:(iret)reg)
+        emit "! setret: value already in r0"
+        cost 1;
 
     SETRET.I(value:CONST.I)
         when constant_within_inclusive_range(%value, 0, 255)
         emit "movs r0, #$value"
         cost 2;
 
-    SETRET.I(in:(iret)reg)
-        emit "! setret: value already in r0"
+    SETRET.I(value:CONST.I)
+        emit "ldr r0, =$value"
+        cost 4;
+
+/* Stack adjustment.  EM's `asp`. */
+
+    STACKADJUST.I(delta:CONST.I)
+        when constant_within_inclusive_range(%delta, 0, 508)
+        emit "add sp, #$delta"
+        cost 2;
+
+    STACKADJUST.I(delta:CONST.I)
+        emit "ldr r6, =$delta"
+        emit "add sp, sp, r6"
+        cost 6;
+
+    STACKADJUST.I(in:(int)reg)
+        emit "add sp, sp, %in"
+        cost 4;
+
+/* Frame pointer and stack pointer. */
+
+    out:(int)reg = GETFP.I
+        emit "mov %out, r7"
+        cost 2;
+
+    SETFP.I(in:(int)reg)
+        emit "mov r7, %in"
+        cost 2;
+
+    out:(int)reg = CHAINFP.I(in:(int)reg)
+        emit "ldr %out, [%in]"
+        cost 4;
+
+    out:(int)reg = FPTOAB.I(GETFP.I)
+        emit "add %out, r7, #8"
+        cost 2;
+
+    out:(int)reg = FPTOAB.I(in:(int)reg)
+        emit "mov %out, %in"
+        emit "adds %out, #8"
+        cost 4;
+
+    out:(int)reg = FPTOLB.I(in:(int)reg)
+        with %out == %in
+        emit "! copy: same register"
         cost 1;
 
-/* Constants. */
-
-    out:(int)reg = value:CONST.I
-        when constant_within_inclusive_range(%value, 0, 255)
-        emit "movs %out, #$value"
+    out:(int)reg = GETSP.I
+        emit "mov %out, sp"
         cost 2;
+
+    SETSP.I(in:(int)reg)
+        emit "mov sp, %in"
+        cost 2;
+
+    out:(int)reg = ANY.I
+        emit "! copy"
+        cost 1;
+
+/* Memory addressing: the base is always a register; every offset is
+ * materialised in the scratch register r6, because the 16-bit forms only
+ * reach 31 words with a word-scaled, non-negative immediate. */
+
+    address = addr:(int)reg
+        emit "%addr";
+
+    /* LOAD */
+
+    out:(int)reg = LOAD.I(addr:address)
+        emit "ldr %out, [%addr]"
+        cost 4;
+
+    out:(int)reg = LOAD.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldr %out, [r6]"
+        cost 8;
+
+    out:(int)reg = LOAD.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        emit "ldr r6, =$off"
+        emit "adds r6, %addr, r6"
+        emit "ldr %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOAD.I(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldr %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOAD.I(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldr %out, [r6]"
+        cost 8;
+
+    /* LOADB, and LOADB + EXTENDB */
+
+    out:(int)reg = LOADB.I(addr:address)
+        emit "ldrb %out, [%addr]"
+        cost 4;
+
+    out:(int)reg = LOADB.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrb %out, [r6]"
+        cost 8;
+
+    out:(int)reg = LOADB.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        emit "ldr r6, =$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrb %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOADB.I(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldrb %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOADB.I(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldrb %out, [r6]"
+        cost 8;
+
+    out:(int)reg = EXTENDB.I(in:(int)reg)
+        emit "movs %out, %in"
+        emit "sxtb %out, %out"
+        cost 4;
+
+    out:(int)reg = EXTENDB.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrb %out, [r6]"
+        emit "sxtb %out, %out"
+        cost 12;
+
+    out:(int)reg = EXTENDB.I(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldrb %out, [r6]"
+        emit "sxtb %out, %out"
+        cost 14;
+
+    /* LOADH, and LOADH + EXTENDH */
+
+    out:(int)reg = LOADH.I(addr:address)
+        emit "ldrh %out, [%addr]"
+        cost 4;
+
+    out:(int)reg = LOADH.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrh %out, [r6]"
+        cost 8;
+
+    out:(int)reg = LOADH.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        emit "ldr r6, =$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrh %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOADH.I(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldrh %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOADH.I(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldrh %out, [r6]"
+        cost 8;
+
+    out:(int)reg = EXTENDH.I(in:(int)reg)
+        emit "movs %out, %in"
+        emit "sxth %out, %out"
+        cost 4;
+
+    out:(int)reg = EXTENDH.I(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldrh %out, [r6]"
+        emit "sxth %out, %out"
+        cost 12;
+
+    out:(int)reg = EXTENDH.I(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldrh %out, [r6]"
+        emit "sxth %out, %out"
+        cost 14;
+
+    /* STORE */
+
+    STORE.I(addr:address, value:(int)reg)
+        emit "str %value, [%addr]"
+        cost 4;
+
+    STORE.I(in:ADD.I(addr:(int)reg, off:CONST.I), value:(int)reg)
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "str %value, [r6]"
+        cost 8;
+
+    STORE.I(in:ADD.I(addr:(int)reg, off:CONST.I), value:(int)reg)
+        emit "ldr r6, =$off"
+        emit "adds r6, %addr, r6"
+        emit "str %value, [r6]"
+        cost 10;
+
+    STORE.I(in:LOCAL.I, value:(int)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "str %value, [r6]"
+        cost 10;
+
+    STORE.I(label:LABEL.I, value:(int)reg)
+        emit "ldr r6, =$label"
+        emit "str %value, [r6]"
+        cost 8;
+
+    /* STOREB */
+
+    STOREB.I(addr:address, value:(int)reg)
+        emit "strb %value, [%addr]"
+        cost 4;
+
+    STOREB.I(in:ADD.I(addr:(int)reg, off:CONST.I), value:(int)reg)
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "strb %value, [r6]"
+        cost 8;
+
+    STOREB.I(in:LOCAL.I, value:(int)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "strb %value, [r6]"
+        cost 10;
+
+    STOREB.I(label:LABEL.I, value:(int)reg)
+        emit "ldr r6, =$label"
+        emit "strb %value, [r6]"
+        cost 8;
+
+    /* STOREH */
+
+    STOREH.I(addr:address, value:(int)reg)
+        emit "strh %value, [%addr]"
+        cost 4;
+
+    STOREH.I(in:ADD.I(addr:(int)reg, off:CONST.I), value:(int)reg)
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "strh %value, [r6]"
+        cost 8;
+
+    STOREH.I(in:LOCAL.I, value:(int)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "strh %value, [r6]"
+        cost 10;
+
+    STOREH.I(label:LABEL.I, value:(int)reg)
+        emit "ldr r6, =$label"
+        emit "strh %value, [r6]"
+        cost 8;
+
+/* Locals as addresses (taking the address of a local). */
+
+    out:(int)reg = in:LOCAL.I
+        emit "mov %out, r7"
+        emit "ldr r6, =$in"
+        emit "adds %out, %out, r6"
+        cost 8;
 
     out:(int)reg = value:LABEL.I
         emit "ldr %out, =$value"
@@ -68,15 +356,735 @@ PATTERNS
         emit "ldr %out, =$value"
         cost 4;
 
-/* Anything the table does not otherwise select can be copied as is. */
+    out:(int)reg = value:CONST.I
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "movs %out, #$value"
+        cost 2;
 
-    out:(int)reg = ANY.I
+    out:(int)reg = value:CONST.I
+        emit "ldr %out, =$value"
+        cost 4;
+
+/* Sub-word truncation intrinsics. */
+
+    out:(int)reg = TRUNCATEB.I(in:(int)reg)
+        emit "uxtb %out, %in"
+        cost 4;
+
+    out:(int)reg = TRUNCATEH.I(in:(int)reg)
+        emit "uxth %out, %in"
+        cost 4;
+
+    /* Conversions between the int classes: nothing to do on EM44, where
+     * wordsize == longsize == 4. */
+
+    out:(int)reg = FROMSI.I(in:(int)reg)
+        with %out == %in
+        emit "! copy: same register"
         cost 1;
 
-/* Control flow. */
+    out:(int)reg = FROMUI.I(in:(int)reg)
+        with %out == %in
+        emit "! copy: same register"
+        cost 1;
+
+/* Arithmetic.  The Thumb-1 data-processing forms are two-operand (Rd = Rd op
+ * Rm), so the result is built in the scratch register whenever the operand
+ * registers could alias. */
+
+    out:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
+        emit "adds %out, %left, %right"
+        cost 4;
+
+    out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 0, 255)
+        emit "movs %out, %left"
+        emit "adds %out, #$right"
+        cost 6;
+
+    out:(int)reg = ADD.I(left:CONST.I, right:(int)reg)
+        when constant_within_inclusive_range(%left, 0, 255)
+        emit "movs %out, %right"
+        emit "adds %out, #$left"
+        cost 6;
+
+    out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
+        emit "ldr r6, =$right"
+        emit "adds %out, %left, r6"
+        cost 8;
+
+    out:(int)reg = ADD.I(left:CONST.I, right:(int)reg)
+        emit "ldr r6, =$left"
+        emit "adds %out, %right, r6"
+        cost 8;
+
+    out:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
+        emit "subs %out, %left, %right"
+        cost 4;
+
+    out:(int)reg = SUB.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 0, 255)
+        emit "movs %out, %left"
+        emit "subs %out, #$right"
+        cost 6;
+
+    out:(int)reg = SUB.I(left:(int)reg, right:CONST.I)
+        emit "ldr r6, =$right"
+        emit "subs %out, %left, r6"
+        cost 8;
+
+    out:(int)reg = SUB.I(left:CONST.I, right:(int)reg)
+        emit "ldr r6, =$left"
+        emit "subs %out, r6, %right"
+        cost 8;
+
+    out:(int)reg = NEG.I(in:(int)reg)
+        emit "movs %out, %in"
+        emit "rsbs %out, %out, #0"
+        cost 4;
+
+#define ALU2(name, insn) \
+    out:(int)reg = name(left:(int)reg, right:(int)reg) \
+        emit "movs r6, %left" \
+        emit insn " r6, %right" \
+        emit "movs %out, r6" \
+        cost 8;
+
+    ALU2(AND.I, "ands")
+    ALU2(OR.I, "orrs")
+    ALU2(EOR.I, "eors")
+    ALU2(MUL.I, "muls")
+
+    out:(int)reg = AND.I(left:(int)reg, right:CONST.I)
+        emit "ldr r6, =$right"
+        emit "movs %out, %left"
+        emit "ands %out, r6"
+        cost 10;
+
+    out:(int)reg = NOT.I(in:(int)reg)
+        emit "movs %out, %in"
+        emit "mvns %out, %out"
+        cost 4;
+
+/* Shifts.  ARMv6-M: register shifts are two-operand (Rd = Rd shift Rs),
+ * immediate shifts are three-operand (Rd = Rm shift #imm5). */
+
+    out:(int)reg = ASL.I(left:(int)reg, right:(int)reg)
+        emit "movs r6, %left"
+        emit "lsls r6, %right"
+        emit "movs %out, r6"
+        cost 8;
+
+    out:(int)reg = LSL.I(left:(int)reg, right:(int)reg)
+        emit "movs r6, %left"
+        emit "lsls r6, %right"
+        emit "movs %out, r6"
+        cost 8;
+
+    out:(int)reg = ASR.I(left:(int)reg, right:(int)reg)
+        emit "movs r6, %left"
+        emit "asrs r6, %right"
+        emit "movs %out, r6"
+        cost 8;
+
+    out:(int)reg = LSR.I(left:(int)reg, right:(int)reg)
+        emit "movs r6, %left"
+        emit "lsrs r6, %right"
+        emit "movs %out, r6"
+        cost 8;
+
+    out:(int)reg = ASL.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 0, 31)
+        emit "lsls %out, %left, #$right"
+        cost 4;
+
+    out:(int)reg = LSL.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 0, 31)
+        emit "lsls %out, %left, #$right"
+        cost 4;
+
+    out:(int)reg = ASR.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 1, 32)
+        emit "asrs %out, %left, #$right"
+        cost 4;
+
+    out:(int)reg = LSR.I(left:(int)reg, right:CONST.I)
+        when constant_within_inclusive_range(%right, 1, 32)
+        emit "lsrs %out, %left, #$right"
+        cost 4;
+
+/* Compare and branch.  A conditional branch reaches +/-256 bytes, so the
+ * true target is reached through an unconditional b: b<cond> skips the
+ * b $false, and both targets may then be anywhere within +/-2046 bytes. */
+
+#define CJUMP2(name, cond) \
+    name(left:(int)reg, PAIR(true:BLOCK.I, false:BLOCK.I)) \
+        emit "cmp %left, #0" \
+        emit "b" cond " 1f" \
+        emit "b $false" \
+        emit "1:" \
+        emit "b $true" \
+        emit ".ltorg" \
+        cost 8;
+
+    CJUMP2(CJUMPEQ, "eq")
+    CJUMP2(CJUMPLT, "lt")
+    CJUMP2(CJUMPLE, "le")
+
+    CJUMPEQ(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
+        emit "cmp %left, %right"
+        emit "beq 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLT(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
+        emit "cmp %left, %right"
+        emit "blt 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLE(COMPARESI.I(left:(int)reg, right:(int)reg), PAIR(true:BLOCK.I, false:BLOCK.I))
+        emit "cmp %left, %right"
+        emit "ble 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPEQ(COMPARESI.I(left:(int)reg, value:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "cmp %left, #$value"
+        emit "beq 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLT(COMPARESI.I(left:(int)reg, value:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "cmp %left, #$value"
+        emit "blt 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLE(COMPARESI.I(left:(int)reg, value:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "cmp %left, #$value"
+        emit "ble 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    /* The unsigned comparisons arrive as COMPAREUI inside a COMPARESI
+     * against zero: test the carry flag. */
+
+    CJUMPEQ(COMPARESI.I(COMPAREUI.I(left:(int)reg, right:(int)reg), zero:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when specific_constant(%zero, 0)
+        emit "cmp %left, %right"
+        emit "beq 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLT(COMPARESI.I(COMPAREUI.I(left:(int)reg, right:(int)reg), zero:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when specific_constant(%zero, 0)
+        emit "cmp %left, %right"
+        emit "blo 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
+
+    CJUMPLE(COMPARESI.I(COMPAREUI.I(left:(int)reg, right:(int)reg), zero:CONST.I), PAIR(true:BLOCK.I, false:BLOCK.I))
+        when specific_constant(%zero, 0)
+        emit "cmp %left, %right"
+        emit "bls 1f"
+        emit "b $false"
+        emit "1:"
+        emit "b $true"
+        emit ".ltorg"
+        cost 10;
 
     JUMP(addr:BLOCK.I)
         emit "b $addr"
+        emit ".ltorg"
+        cost 4;
+
+    JUMP(dest:(int)reg)
+        emit "bx %dest"
+        cost 4;
+
+    FARJUMP(addr:LABEL.I)
+        with corrupted(volatile)
+        emit "ldr r6, =$addr"
+        emit "bx r6"
+        emit ".ltorg"
+        cost 6;
+
+/* Tristate comparisons: -1, 0 or 1. */
+
+    out:(int)reg = COMPARESI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "blt 1f"
+        emit "bgt 2f"
+        emit "movs %out, #0"
+        emit "b 3f"
+        emit "1:"
+        emit "movs %out, #1"
+        emit "rsbs %out, %out, #0"
+        emit "b 3f"
+        emit "2:"
+        emit "movs %out, #1"
+        emit "3:"
+        cost 20;
+
+    out:(int)reg = COMPAREUI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "blo 1f"
+        emit "bhi 2f"
+        emit "movs %out, #0"
+        emit "b 3f"
+        emit "1:"
+        emit "movs %out, #1"
+        emit "rsbs %out, %out, #0"
+        emit "b 3f"
+        emit "2:"
+        emit "movs %out, #1"
+        emit "3:"
+        cost 20;
+
+/* Booleans. */
+
+    out:(int)reg = IFEQ.I(in:(int)reg)
+        emit "cmp %in, #0"
+        emit "bne 1f"
+        emit "movs %out, #1"
+        emit "b 2f"
+        emit "1:"
+        emit "movs %out, #0"
+        emit "2:"
+        cost 10;
+
+    out:(int)reg = IFLT.I(in:(int)reg)
+        emit "cmp %in, #0"
+        emit "bge 1f"
+        emit "movs %out, #1"
+        emit "b 2f"
+        emit "1:"
+        emit "movs %out, #0"
+        emit "2:"
+        cost 10;
+
+    out:(int)reg = IFLE.I(in:(int)reg)
+        emit "cmp %in, #0"
+        emit "bgt 1f"
+        emit "movs %out, #1"
+        emit "b 2f"
+        emit "1:"
+        emit "movs %out, #0"
+        emit "2:"
+        cost 10;
+
+/* Calls.  The caller pushes the arguments and adjusts sp afterwards, so the
+ * callee leaves them in place. */
+
+    CALL(dest:LABEL.I)
+        with corrupted(volatile)
+        emit "bl $dest"
+        cost 4;
+
+    CALL(dest:(int)reg)
+        with corrupted(volatile)
+        emit "blx %dest"
+        cost 4;
+
+    out:(iret)reg = CALL.I(dest:LABEL.I)
+        with corrupted(volatile)
+        emit "bl $dest"
         cost 2;
+
+    out:(iret)reg = CALL.I(dest:(int)reg)
+        with corrupted(volatile)
+        emit "blx %dest"
+        cost 2;
+
+/* Division: ARMv6-M has no divide instruction.  The helpers take the
+ * dividend in r0 and the divisor in r1 and return in r0 (mach/thumb/libem). */
+
+#define DIVCALL(name, helper) \
+    out:(int)reg = name(left:(int)reg, right:(int)reg) \
+        with corrupted(volatile) \
+        emit "mov r0, %left" \
+        emit "mov r1, %right" \
+        emit "bl " helper \
+        emit "movs %out, r0" \
+        cost 30;
+
+    DIVCALL(DIV.I, ".dvi4")
+    DIVCALL(DIVU.I, ".dvu4")
+    DIVCALL(MOD.I, ".rmi4")
+    DIVCALL(MODU.I, ".rmu4")
+
+
+/* Long (4-byte) values: on EM44 wordsize == longsize, so a `.L` value is a
+ * word and uses the int registers.  These rules mirror the .I ones; only the
+ * nodes the front end really emits for `long` are given. */
+
+    out:(int)reg = LOAD.L(addr:address)
+        emit "ldr %out, [%addr]"
+        cost 4;
+
+    out:(int)reg = LOAD.L(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldr %out, [r6]"
+        cost 10;
+
+    out:(int)reg = LOAD.L(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldr %out, [r6]"
+        cost 8;
+
+    out:(int)reg = LOAD.L(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldr %out, [r6]"
+        cost 8;
+
+    STORE.L(addr:address, value:(int)reg)
+        emit "str %value, [%addr]"
+        cost 4;
+
+    STORE.L(in:LOCAL.I, value:(int)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "str %value, [r6]"
+        cost 10;
+
+    STORE.L(label:LABEL.I, value:(int)reg)
+        emit "ldr r6, =$label"
+        emit "str %value, [r6]"
+        cost 8;
+
+    out:(int)reg = value:CONST.L
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "movs %out, #$value"
+        cost 2;
+
+    out:(int)reg = value:CONST.L
+        emit "ldr %out, =$value"
+        cost 4;
+
+    out:(int)reg = ANY.L
+        emit "! copy"
+        cost 1;
+
+    out:(int)reg = ADD.L(left:(int)reg, right:(int)reg)
+        emit "adds %out, %left, %right"
+        cost 4;
+
+    out:(int)reg = SUB.L(left:(int)reg, right:(int)reg)
+        emit "subs %out, %left, %right"
+        cost 4;
+
+    out:(int)reg = COMPARESL.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "blt 1f"
+        emit "bgt 2f"
+        emit "movs %out, #0"
+        emit "b 3f"
+        emit "1:"
+        emit "movs %out, #1"
+        emit "rsbs %out, %out, #0"
+        emit "b 3f"
+        emit "2:"
+        emit "movs %out, #1"
+        emit "3:"
+        cost 20;
+
+    out:(int)reg = COMPAREUL.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "blo 1f"
+        emit "bhi 2f"
+        emit "movs %out, #0"
+        emit "b 3f"
+        emit "1:"
+        emit "movs %out, #1"
+        emit "rsbs %out, %out, #0"
+        emit "b 3f"
+        emit "2:"
+        emit "movs %out, #1"
+        emit "3:"
+        cost 20;
+
+    SETRET.L(in:(iret)reg)
+        emit "! setret.l: value already in r0"
+        cost 1;
+
+    PUSH.L(in:(int)reg)
+        emit "push {%in}"
+        cost 4;
+
+    out:(int)reg = POP.L
+        emit "pop {%out}"
+        cost 4;
+
+    SETRET.L(value:CONST.L)
+        when constant_within_inclusive_range(%value, 0, 255)
+        emit "movs r0, #$value"
+        cost 2;
+
+    SETRET.L(value:CONST.L)
+        emit "ldr r0, =$value"
+        cost 4;
+
+    out:(int)reg = FROMSL.I(in:(int)reg)
+        with %out == %in
+        emit "! copy: same register"
+        cost 1;
+
+    out:(int)reg = FROMUL.I(in:(int)reg)
+        with %out == %in
+        emit "! copy: same register"
+        cost 1;
+
+    CALL.L(dest:LABEL.I)
+        with corrupted(volatile)
+        emit "bl $dest"
+        cost 4;
+
+    out:(iret)reg = CALL.L(dest:LABEL.I)
+        with corrupted(volatile)
+        emit "bl $dest"
+        cost 2;
+
+    CALL.L(dest:(int)reg)
+        with corrupted(volatile)
+        emit "blx %dest"
+        cost 4;
+
+    out:(iret)reg = CALL.L(dest:(int)reg)
+        with corrupted(volatile)
+        emit "blx %dest"
+        cost 2;
+
+    DIVCALL(DIV.L, ".dvi4")
+    DIVCALL(DIVU.L, ".dvu4")
+    DIVCALL(MOD.L, ".rmi4")
+    DIVCALL(MODU.L, ".rmu4")
+
+
+/* 8-byte values (doubles, and `long long` if it ever appears) live in the
+ * r2r3 register pair or in the frame.  ARMv6-M has no ldrd/strd, so every
+ * access is two word loads or stores (%0H/%1H name the two registers).
+ *
+ * Floating point itself is *not* implemented: the arithmetic and conversion
+ * rules below call .notimp, which traps, so a program that uses floating
+ * point fails loudly instead of computing garbage.  See mach/thumb/libem.
+ */
+
+    out:(double)reg = LOAD.D(addr:address)
+        emit "movs r6, %addr"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 8;
+
+    out:(double)reg = LOAD.D(in:ADD.I(addr:(int)reg, off:CONST.I))
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 12;
+
+    out:(double)reg = LOAD.D(in:LOCAL.I)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 14;
+
+    out:(double)reg = LOAD.D(label:LABEL.I)
+        emit "ldr r6, =$label"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 12;
+
+    STORE.D(addr:address, value:(double)reg)
+        emit "movs r6, %addr"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 8;
+
+    STORE.D(in:ADD.I(addr:(int)reg, off:CONST.I), value:(double)reg)
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 12;
+
+    STORE.D(in:LOCAL.I, value:(double)reg)
+        emit "mov r6, r7"
+        emit "ldr r5, =$in"
+        emit "adds r6, r6, r5"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 14;
+
+    STORE.D(label:LABEL.I, value:(double)reg)
+        emit "ldr r6, =$label"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 12;
+
+    PUSH.D(in:(double)reg)
+        emit "push {%in.0, %in.1}"
+        cost 8;
+
+    out:(double)reg = POP.D
+        emit "pop {%out.1, %out.0}"
+        cost 8;
+
+    out:(double)reg = value:CONST.D
+        emit "ldr r6, =$value ! low word of a double constant"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 12;
+
+    out:(double)reg = ANY.D
+        emit "! copy"
+        cost 1;
+
+    out:(double)reg = COPYL.D(in:(int)reg)
+        emit "movs %out.0, %in"
+        emit "movs %out.1, %out.0"
+        emit "asrs %out.1, %out.0, #31"
+        cost 8;
+
+    out:(int)reg = COPYD.L(in:(double)reg)
+        emit "movs %out, %in.0"
+        cost 4;
+
+    out:(double)reg = COPYD.D(in:(double)reg)
+        with %out == %in
+        emit "! copy: double"
+        cost 1;
+
+    out:(double)reg = FROMSI.D(in:(int)reg)
+        with corrupted(volatile)
+        emit "mov r0, %in"
+        emit "bl .notimp"
+        cost 30;
+
+    out:(double)reg = FROMUI.D(in:(int)reg)
+        with corrupted(volatile)
+        emit "mov r0, %in"
+        emit "bl .notimp"
+        cost 30;
+
+    out:(int)reg = FROMSD.F(in:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(int)reg = FROMSD.I(in:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(int)reg = FROMUD.I(in:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+#define DHELPER(name, helper) \
+    out:(double)reg = name(left:(double)reg, right:(double)reg) \
+        with corrupted(volatile) \
+        emit "mov r0, %left.0" \
+        emit "mov r1, %left.1" \
+        emit "mov r2, %right.0" \
+        emit "mov r3, %right.1" \
+        emit "bl " helper \
+        emit "movs %out.0, r0" \
+        emit "movs %out.1, r1" \
+        cost 30;
+
+    DHELPER(ADDF.D, ".notimp")
+    DHELPER(SUBF.D, ".notimp")
+    DHELPER(MULF.D, ".notimp")
+    DHELPER(DIVF.D, ".notimp")
+
+    out:(double)reg = NEGF.D(in:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(int)reg = COMPAREF.I(left:(double)reg, right:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(int)reg = COMPARED.I(left:(double)reg, right:(double)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(double)reg = FROMSD.D(in:(double)reg)
+        with %out == %in
+        emit "! fromsd: double"
+        cost 1;
+
+
+/* NOP nodes (a value that is computed and not needed): iburg has a built-in
+ * rule, but it leaves the hop's output unset for the wide types, which the
+ * instruction selector asserts on.  Bind the result explicitly. */
+
+    out:(int)reg = NOP.I(in:(int)reg)
+        with %out == %in
+        emit "! nop"
+        cost 1;
+
+    out:(int)reg = NOP.L(in:(int)reg)
+        with %out == %in
+        emit "! nop"
+        cost 1;
+
+    out:(double)reg = NOP.D(in:(double)reg)
+        with %out == %in
+        emit "! nop"
+        cost 1;
+
+    out:(int)reg = COPYF.I(in:(int)reg)
+        with %out == %in
+        emit "! copyf.i: same register"
+        cost 1;
+
+/* The epilogue is built by platform_epilogue, which replaces every hop of
+ * the exit block; RET itself carries no code. */
+
+    RET
+        emit "! ret"
+        cost 1;
 
 /* vim: set sw=4 ts=4 expandtab : */
