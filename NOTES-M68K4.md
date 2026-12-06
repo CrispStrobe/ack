@@ -102,3 +102,202 @@ Sanity check of the scanner: on m68020 output it reports
 
     /tmp/isalnum68k.s:14: \bextb(?:\.[bwl])?\b: extb.l d0
     scanned 1 file(s), 1 68020-only construct(s)
+
+## M2 — plat/linux68000 tested under qemu-m68k -cpu m68000
+
+`plat/linux68000` is the Linux/m68k ELF platform described above.  It uses
+
+* the m68k4 ncg (m68020 table, `-DWORD_SIZE=4 -DTBL68000=1`),
+* the 68000-only `mach/m68k2/as` assembler,
+* `mach/m68k4/{libem,libend}`,
+* its own 68000-syntax `libsys/_syscall.s` plus the shared
+  `plat/linux/libsys` C stubs and `plat/linux68k` `struct stat`,
+* `lang/cem/libcc.ansi` (libc, crt) built for the platform.
+
+qemu host:
+
+    $ ssh vps 'uname -a; qemu-m68k --version | head -2; qemu-m68k -cpu help'
+    Linux ubuntu-2gb-fsn1-1 6.8.0-147-generic ... x86_64 GNU/Linux
+    qemu-m68k version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+    ...
+    m68000
+    m68010
+    m68020
+    ...
+
+First smoke test (an ELF built by the new platform):
+
+    $ ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -O \
+        -mlinux68000 -o /tmp/42.exe tests/m68k4/42.c
+    $ file /tmp/42.exe
+    ELF 32-bit MSB executable, Motorola m68k, 68020, version 1 (GNU/Linux),
+    statically linked, not stripped
+    $ ssh vps 'mkdir -p ~/m68k4-tests'
+    $ scp -q /tmp/42.exe vps:~/m68k4-tests/42.exe
+    $ ssh vps 'cd ~/m68k4-tests && qemu-m68k -cpu m68000 ./42.exe; echo EXIT=$?'
+    42
+    EXIT=0
+
+(The `68020` in the `file` output is binutils' label for e_flags=0; aelflod
+is invoked with `-m4`, i.e. ELF machine 4 = Motorola 68000.  qemu is run
+with `-cpu m68000` explicitly, so any MC68020-only instruction faults.)
+
+Repeatable harness:
+
+    python3 scripts/test-linux68000.py          # builds and runs tests/m68k4/*.c
+    python3 scripts/test-linux68000-plat.py --sets core,m2,bugs
+    python3 scripts/test-linux68000-langs.py    # Pascal/Modula-2, M4
+
+Reference outputs in `tests/m68k4/*.expected` were recorded with the
+platform-independent EM route (see `scripts/record-expected.sh`); the ACK
+plat tests use their `@@FINISHED` protocol instead.
+
+## M3 — C programs on the 68000 route
+
+Custom programs (`tests/m68k4/`, expected output from the em44 route):
+
+| program | what it exercises | result |
+|---|---|---|
+| 42.c | startup + stdio | PASS |
+| 48.c | constant arithmetic | PASS |
+| fib.c | 32-bit long arithmetic loop | PASS |
+| arrays.c | index arithmetic, 2-D arrays | PASS |
+| structs.c | struct return/copy, pointer to member | PASS |
+| switch.c | dense/sparse jump tables and strings | PASS |
+| printf.c | %d %u %x %o %s %c %ld width/precision | PASS |
+
+Real output:
+
+    $ python3 scripts/test-linux68000.py
+    PASS 42
+    PASS 48
+    PASS arrays
+    PASS fib
+    PASS printf
+    PASS structs
+    PASS switch
+    ...
+    7/7 passed
+
+ACK plat tests (same sources and language/flag encoding as
+`tests/plat/build.py`; linked against `tests/plat/lib/test.c`; each binary
+run under `qemu-m68k -cpu m68000`):
+
+    $ python3 scripts/test-linux68000-plat.py --sets core,m2
+    ...
+    core   newdispose         PASS       @@FINISHED
+    core   pascalsets         PASS       @@FINISHED
+    m2     ConvTest           PASS       @@FINISHED
+    m2     NestProc           PASS       @@FINISHED
+    m2     OpenArray          PASS       @@FINISHED
+    m2     SemaTest           PASS       @@FINISHED
+    m2     Set100             PASS       @@FINISHED
+    m2     StringTest         PASS       @@FINISHED
+
+    52/52 passed
+    $ python3 scripts/test-linux68000-plat.py --sets bugs
+    bugs   bug-22-inn         PASS       @@FINISHED
+    ...
+    6/6 passed
+
+That is 46/46 core (44 C/EM tests plus the two Pascal tests), 6/6 m2
+and 6/6 bugs (the Modula-2 bug-22-inn is included once the runner handles
+.mod sources); the combined run reports 58/58.  Two libem fixes were needed to get
+there, both found by `rck` and the `E*`-constant tests:
+
+* `rck.s`, `aar.s`, `lar.s`, `lfr.s`, `ret.s`, `sar.s`, `inn.s`, `set.s`,
+  `shp.s` used `ERANGE`/`EILLINS`/`ESET`/`EHEAP` without defining them.
+* `trp.s` tested the ignore mask with `btst d0,.ignmask`, which inspects a
+  byte at the most significant end of a big-endian long and therefore never
+  saw the bit for `sim` values such as `1 << ERANGE`.  It now loads the
+  long mask into d1 and uses `btst d0,d1` like the m68020 `trp.s`, and saves
+  d0/d1/a0 across a returning trap handler.  `rck` went from
+  `@@FAIL 0x112` + SIGSEGV to `@@FINISHED`.
+
+Tests not exercised: `floats` (no FPU/soft-float libfp on this route).
+
+## M4 — Pascal and Modula-2 on the 68000 route
+
+Sources `tests/m68k4/writeln42.p` (`writeln(6*7)`) and
+`tests/m68k4/writeln42.mod` (`InOut.WriteInt(6*7, 0); InOut.WriteLn`).
+
+    $ python3 scripts/test-linux68000-langs.py
+    program          result m68k4 output / m68020 output
+    writeln42.p      PASS   [42] / [42]
+    writeln42.mod    PASS   [42] / [42]
+
+    code size (bytes)
+    exe                           .text  .rodata    .data     file
+    writeln42.mod.m68020.exe      21212     1912      592    30503
+    writeln42.mod.m68k4.exe       20712     1380      604    29169
+    writeln42.p.m68020.exe         2812     1536      440     7027
+    writeln42.p.m68k4.exe          2780     1004      452     6427
+
+Both routes run under qemu (m68k4 with `-cpu m68000`, m68020 with
+`-cpu m68020`) and produce byte-identical stdout.  The Pascal line is
+`         42\n` on both real 68k routes (a 10-character default field);
+the em44 EM route prints `42\n`, so the language test compares the two
+real 68k routes against each other rather than against em44.
+
+Code size: the 68000 code is smaller on both programs — Pascal text 32
+bytes (-1.1%) and total ELF 600 bytes (-8.5%) smaller; Modula-2 text 500
+bytes (-2.4%) and total ELF 1334 bytes (-4.4%) smaller.  Strings/rodata and the total
+image are also smaller here; the reason was not analysed.
+
+## M5 — design notes for a bare-metal 68000 platform (not implemented)
+
+Goal: `plat/bare68k` producing a ROM image runnable on a plain 68000 board
+(or `qemu-system-m68k` for testing), with the same ncg/libem/libend core as
+linux68000 and a small console-only libsys.
+
+1. Memory map and image.  Reset vectors live at address 0: vector 0 holds
+   the initial supervisor stack pointer, vector 1 the initial PC.  A ROM
+   image starts with the 256-entry vector table (1 KB), then startup code,
+   then `.text`, `.rodata`, `.data` initialisers and the `.bss` extent.
+   RAM is assumed at a fixed address (e.g. 0x00010000 upwards); the startup
+   code copies `.data` from ROM to RAM and zeroes `.bss` before calling
+   `__m_a_i_n`.  Because the 68000 has a 24-bit external address bus, keep
+   code/data below 16 MB.
+
+2. Vectors and traps.  Fill at least: bus error (2), address error (3),
+   illegal instruction (4), zero divide (5), CHK (6), TRAPV (7), privilege
+   (8), trace (9), line A (10), line F (11), spurious (24), autovectors
+   IRQ1-7 (25-31), TRAP #0-15 (32-47).  Install default handlers that save
+   d0-d1/a0, load the EM error number and jump to `.trp`, matching the
+   `libem/trp.s` contract; `.ignmask`/`.trppc`/`_errno` live in `.bss` and
+   are initialised to zero.  TRAP #0 is reserved for system calls (the
+   Linux/m68k ABI happens to use it too), TRAP #1-15 stay available for EM.
+
+3. Console.  Simplest is a polled UART (an MC6850 ACIA on many 68000
+   boards, or whatever serial device the chosen QEMU machine model provides).  `libsys/write.s` sends fd 0/1/2 bytes to the
+   UART transmit register after testing the status bit; `read` polls the
+   receive register; `exit` disables interrupts and halts (`stop #0x2700`
+   or a board-specific reset).  That is enough for libc `printf` because
+   `_doprnt` ultimately calls `write(1, ...)`.  A timer or the UART can
+   drive `clock()`; everything else can return ENOSYS.
+
+4. Build wiring.  `plat/bare68k/build.py` mirrors linux68000:
+   `build_as(arch="m68k2")`, `build_ncg(arch="m68k4",
+   table="mach/m68020/ncg/table", cflags=["-DWORD_SIZE=4","-DTBL68000=1"])`,
+   `build_plat_libs(arch="m68k4", plat="bare68k")`, plus a `descr` with
+   `var ARCH=m68k4`, `var PLATFORM=bare68k`, no FPU and no host includes.
+   The linker step cannot use `aelflod` (it emits Linux ELF); either add a
+   raw-binary `cv` (strip the leading ELF headers, emit one flat image), or
+   keep ELF and let the board loader/objcopy produce the ROM.  For an
+   emulated board an ELF-loaded image is easiest for early testing; a flat
+   binary plus a 1 KB vector table is needed for real ROM.
+
+5. Startup sequence.  On reset: set SSP from vector 0, disable interrupts
+   (`move.w #0x2700,sr`), clear `.bss`, copy `.data`, set A6/SP for the EM
+   calling convention (the ACK boot code in `plat/linux68000/boot.s`
+   expects argc/argv/envp on the stack; a bare-metal version passes
+   argc=1, argv={NULL}, envp={NULL}), then `jsr __m_a_i_n`.  `EXIT` loops
+   forever after writing a final newline.
+
+6. What to test first.  The seven `tests/m68k4` C programs plus the core
+   plat tests are the right smoke set; they need only write/exit and libem.
+   Run them both on hardware and under `qemu-system-m68k` if that qemu
+   version supports the chosen board model.  The existing linux68000 ncg can
+   be reused unchanged, which is why this platform is a thin libsys/boot
+   exercise rather than another back end.
+
