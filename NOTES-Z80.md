@@ -79,14 +79,14 @@ paranoia, startrek - all cg exit 0.  mandelbrot/paranoia warn
 ### Uncovered / unsupported EM found in M1
 
 * ps_pro with **unknown local count** (pronarg: `pro name,cend` instead of
-  `pro name,<cst>`).  The Pascal and Modula-2 front ends emit this unless the
-  EM optimizer computed the frame; old cg's fillem.c ps_pro does
-  getarg(cst_ptyp) unconditionally and dies with
-  `Error: bad argument type 255`.  Verified: `ack -mem22 -c hilo.p` fails;
-  `ack -mem22 -O -c hilo.p` (em_opt inserts `pro $randomise,0` and `lfr`
-  instructions) passes cg with exit 0.  So the Z80 route needs -O for
-  Pascal/Modula-2 code; unoptimized Pascal EM is incompatible with every
-  old-style cg backend (pdpv7 has the same prolog contract), not just z80.
+  `pro name,<cst>`).  When cg is fed a plain EM22 object (e.g.
+  `ack -mem22 -c hilo.p`), fillem.c's ps_pro does getarg(cst_ptyp)
+  unconditionally and dies with `Error: bad argument type 255`; the same
+  Pascal source through the z80native driver builds and runs fine even
+  without -O (hilo.p, hello.p), so the driver's old-backend pipeline emits
+  the local counts cg needs.  The EM22-object failure is therefore an
+  artifact of feeding cg objects from an ncg-oriented driver, not a
+  limitation of the platform.
 * Floating point constants: mach/z80/cg/mach.c con_float emits dummy
   `.data4 0` words with a warning; there is no z80 fpp.s in libem.  Float
   programs assemble and link but compute garbage (same as cpm/z80bench today).
@@ -262,3 +262,47 @@ After the fix (int)'a'=97, (int)unsigned char 200, addc('a','b')=195,
 mix('a',1000)=1097, and all six fixtures agree with the i80 route.  This is
 the first real code defect found by running the backend rather than building
 it; it affects any Z80 platform built from these libem sources.
+
+## M5 - Pascal and Modula-2 (done)
+
+plat/z80native/tests/hello.p and hello.mod are the usual hello programs.
+scripts/z80native-languages.sh builds each for both platforms (no -O),
+runs the i80 image on the 8080 runner and the Z80 image on the Z80 core,
+and requires identical output:
+
+    sh scripts/z80native-languages.sh .obj/nat/staging/bin/ack \
+        .obj/nat/plat/z80bench/emu/+emu/emu .obj/z80venv/bin/python
+    ok hello.p   hello pascal
+    ok hello.mod hello modula
+
+examples/hilo.p also builds and links on -mz80native both with and without
+-O (11307-byte image either way).  Earlier cg failures on Pascal objects
+were from feeding cg EM22 objects produced by the em22 route
+(`ack -mem22 -c`), which emits `pro name,cend`; the z80native driver's
+old-backend pipeline gives cg the explicit local counts.
+
+One more runtime symbol was needed: the Pascal runtime and modula2.o
+reference `trapproc` (and libem's unim.s references `EMON`), so libsys's
+trap handler now defines `trapproc` (not `.trapproc`) and exports EMON=25,
+matching the old mach/z80/libsys/head_em.s names.
+
+### CP/M (.COM)
+
+Not done, and it is not trivial: plat/cpm is the same 8080 boot/monitor code
+with CP/M BDOS calls in 8080 assembler (boot.s, libsys/mon.s, its own
+libend), all of which would have to be translated to Z80 mnemonics like the
+z80bench runtime was.  The task allows skipping it; the z80bench-compatible
+plat/z80native already proves the backend end to end.
+
+## Open problems
+
+* No floating point: con_float emits dummy constants and there is no z80
+  fpp.s in libem (same as cpm/z80bench).
+* No asm-level optimizer: mach/z80/top/table is an 8080 peephole table, so
+  plat/z80native's descr has no asopt step.  EM-level -O still works.
+* The 1985 libem conversions were only partly exercised; cii is fixed, but
+  cuu/long conversions should be covered by the tests/plat core set before
+  trusting them broadly (no suite is wired for z80native yet: the standard
+  test runner is a host binary, and the Z80 core is a Python package).
+* plat/z80native is not in TEST_PLATS and has no tests/build.py, so
+  `make +all` builds it but does not run it in CI.

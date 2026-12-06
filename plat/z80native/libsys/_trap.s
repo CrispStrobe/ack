@@ -5,10 +5,10 @@
 ! version's inline self-modifying slot cannot be used). A fatal trap writes
 ! 0xEE to the port-0 latch and halts.
 
-.define .trp, .trapproc
+.define .trp, trapproc
 
 ! Trap numbers not already exported by errno.s.
-.define EARRAY, EIOVFL, EFOVFL, EFUNFL, EFDIVZ, EIUND, EFUND, ECONV
+.define EARRAY, EIOVFL, EFOVFL, EFUNFL, EFDIVZ, EIUND, EFUND, ECONV, EMON
 .define ESTACK, EMEMFLT, EBADPTR, EBADPC, EBADLAE, EBADLIN, EBADGTO, EUNIMPL
 
 	EARRAY	=  0
@@ -26,10 +26,11 @@
 	EBADLAE = 24
 	EBADLIN = 26
 	EBADGTO = 27
+	EMON    = 25
 	EUNIMPL = 63
 
 .sect .bss
-.comm .trapproc, 2
+.comm trapproc, 2
 
 .sect .text
 .trp:
@@ -51,13 +52,13 @@
 	pop hl			! remove trap number
 	ret
 3:
-	ld hl, (.trapproc)
+	ld hl, (trapproc)
 	ld a, l
 	or h
 	jp z, 1f		! no user handler
 	xor a
-	ld (.trapproc), a	! .trapproc := 0
-	ld (.trapproc+1), a
+	ld (trapproc), a	! trapproc := 0
+	ld (trapproc+1), a
 	ld de, 2f
 	push de
 	jp (hl)			! call user defined trap handler

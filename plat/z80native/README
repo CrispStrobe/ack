@@ -36,9 +36,10 @@ Differences from plat/z80bench
   `ignmask` without the leading dot, and libend's em_end.s did not define
   `endrom`; both were adapted (boot.s defines `ignmask`, em_end.s now
   defines `endrom` in .rom).
-- Pascal and Modula-2 sources need `-O`: the front ends emit `pro name,cend`
-  (unknown local count) unless em_opt has computed the frame, and the old cg's
-  parser accepts only `pro name,<cst>`. C programs do not need -O.
+- Pascal and Modula-2 hello and hilo.p build without -O on this platform:
+  the driver's old-backend pipeline supplies the procedure local counts the
+  old cg wants.  (Feeding cg a raw EM22 object built by the em22 route does
+  not, but that is not how this platform compiles anything.)
 - There is no floating point (as for z80bench/cpm).
 
 I/O and testing
