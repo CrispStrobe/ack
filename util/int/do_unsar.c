@@ -48,6 +48,20 @@ static uint64_t divide_wide(uint64_t dividend, uint64_t divisor, int remainder)
 	return remainder ? dividend % divisor : dividend / divisor;
 }
 
+static unsigned long wide_shift_count(unsigned long count)
+{
+	if (count < 64)
+		return count;
+	/* An out-of-range distance has no defined EM result. Use the checked
+	 * interpreter's recovery count even when warnings are disabled so the
+	 * host never evaluates an out-of-range shift. */
+#ifdef LOGGING
+	if (must_test)
+		warning(WSHLARGE);
+#endif
+	return 63;
+}
+
 static unsigned long dvu(unsigned long w1, unsigned long w2)
 {
 	if (w2 == 0)
@@ -228,6 +242,12 @@ void DoSLU(size l)
 
 	LOG(("@U6 DoSLU(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		t = wide_shift_count(t);
+		upush64(upop64() << t);
+		return;
+	}
 	l = arg_wi(l);
 	npush((long)slu(upop(l), t, l), l);
 }
@@ -239,6 +259,12 @@ void DoSRU(size l)
 
 	LOG(("@U6 DoSRU(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		t = wide_shift_count(t);
+		upush64(upop64() >> t);
+		return;
+	}
 	l = arg_wi(l);
 	npush((long)sru(upop(l), t, l), l);
 }
