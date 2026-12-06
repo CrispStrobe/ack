@@ -79,8 +79,11 @@ Regeneration is reproducible:
 
 ```
 $ python3 scripts/doc-papers.py
-ack        partly outdated   17081 bytes  <- doc/ack.doc
-...
+ack        partly outdated   17002 bytes  <- doc/ack.doc
+em         partly outdated  142926 bytes  <- doc/em/title.nr (+15)
+ncg        current           86575 bytes  <- doc/ncg.doc
+...                                            (28 papers in total)
+val        historical        12575 bytes  <- doc/val.doc
 v7bugs     historical         6609 bytes  <- doc/v7bugs.doc
 $ wc -l doc/papers/*.md | tail -1
    19947 total
@@ -88,6 +91,8 @@ $ wc -l doc/papers/*.md | tail -1
 
 28 papers converted (the set `doc/Makefile` lists as RESFILES); `doc/sparc/`
 is not in that set and no SPARC back end is built, so it stayed unconverted.
+The byte counts above are from the final generator; running the script again
+must reproduce them exactly (checked with `git status` after a rerun).
 
 Reported starting bugs fixed during development, all visible in the output:
 `.PP` was being parsed as a font request inside payloads of `.TL`/`.AB`
