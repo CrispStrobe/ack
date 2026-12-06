@@ -114,6 +114,15 @@ void data(long opc, long ins, valu_t val, short typ)
 		return;
 	}
 
+/*
+ * ncgg can hand over a 32-bit value sign-extended to 64 bits (it evaluates
+ * masks such as "0xCE000000" in signed 32-bit arithmetic and passes the
+ * result on as a negative number).  The ARM works on 32-bit values, so the
+ * encoder below sees the unsigned 32-bit form.
+ */
+	if (val < 0)
+		val = (valu_t) (uint32_t) val;
+
 /* Do a bit of optimisation here, since the backend might produce instructions
    of the type    MOV R0, R0, #0.   We can ignore these. */
 
@@ -451,16 +460,15 @@ word_t calcshft(valu_t val, short typ, word_t styp)
 	return ((val & 0x1F) << 7);
 }
 
+/* Rotate the low 32 bits left by two.  valu_t is 64 bits wide, so the shift
+   has to be truncated: without that the value grows instead of rotating and
+   calcimm never finds an 8-bit form (bit 31 set, e.g. #0xCE000000). */
 void rotateleft2(long *x)
 {
 	unsigned long bits;
 
-	bits = *x & 0xC0000000;
-	*x <<= 2;
-	if (bits) {
-		bits >>= 30;
-		*x |= bits;
-	}
+	bits = (unsigned long) *x & 0xC0000000UL;
+	*x = (long) ((uint32_t) (((unsigned long) *x) << 2) | (bits >> 30));
 	return;
 }
 

@@ -1305,13 +1305,11 @@ kills ALL
 gen	BAL_L {label, ".mlu"}		yields R0
 
 pat mli $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".mli8"}		yields R1 R0
 
 pat mlu $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".mlu8"}		yields R1 R0
 
 pat loc dvu $1<33 && $1>0 && $2==4	leaving loc $1
@@ -1328,23 +1326,19 @@ kills ALL
 gen	BAL_L {label, ".dvu"}		yields R2
 
 pat dvu $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".dvu8"}		yields R1 R0
 
 pat rmu $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".rmu8"}		yields R1 R0
 
 pat dvi $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".dvi8"}		yields R1 R0
 
 pat rmi $1==8
-with STACK
-kills ALL
+kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".rmi8"}		yields R1 R0
 
 pat slu $1==4
@@ -1366,8 +1360,8 @@ gen ADD_S %1, %1, %3
 
 pat sbi $1==8
 with GENREG GENREG GENREG GENREG
-gen SUB_S %1, %1, %3
-    SBC %2, %2, %4			yields %2 %1
+gen SUB_S %1, %3, %1
+    SBC %2, %4, %2			yields %2 %1
 
 pat ngi $1==8
 with GENREG GENREG
@@ -1391,6 +1385,9 @@ gen move %1, %a
     MOV %3, {regS, %2, "LSL", %b}
     MOV %2, {fitcon, 0}
     LABEL {label, "2:"}			yields %3 %2
+
+/* A left shift does not care about signedness. */
+pat slu $1==8				leaving sli 8
 
 pat sru $1==8
 with REGcon GENREG GENREG
@@ -1433,10 +1430,10 @@ with REGcon REGcon GENREG GENREG
 uses GENREG, GENREG, GENREG
 gen move %1, %a
     move %2, %b
-    CMP %b, %4
+    CMP %4, %2
     BGT {label, "1F"}
     BLT {label, "2F"}
-    CMP %a, %3
+    CMP %3, %1
     BHI {label, "1F"}
     BLO {label, "2F"}
     move {fitcon, 0}, %c
@@ -1453,10 +1450,10 @@ with REGcon REGcon GENREG GENREG
 uses GENREG, GENREG, GENREG
 gen move %1, %a
     move %2, %b
-    CMP %b, %4
+    CMP %4, %2
     BHI {label, "1F"}
     BLO {label, "2F"}
-    CMP %a, %3
+    CMP %3, %1
     BHI {label, "1F"}
     BLO {label, "2F"}
     move {fitcon, 0}, %c
@@ -2110,13 +2107,14 @@ with STACK
 kills ALL
 gen BAL_L {label, $1}
 
+/* Indirect call: the address is on top of the EM stack and is popped by
+   .cai (mach/arm/libem/cai.s).  Branching through a register here is
+   unsafe: ncgg keeps stack values in registers between instructions, and
+   pushing the arguments uses R11, the table's scratch register. */
 pat cai
-with GENREG STACK
+with STACK
 kills ALL
-gen /* the trick is to set up R14 properly */
-    ADR LR, {label, "1F"}
-    MOV PC, %1
-    LABEL {label, "1:"}
+gen BAL_L {label, ".cai"}
 
 pat lfr $1==4				yields R0
 

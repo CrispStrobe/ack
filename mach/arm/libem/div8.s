@@ -2,7 +2,8 @@
 !
 ! 64-bit division for the ARM (mach/arm/libem).
 !
-! Entry (EM stack, low word on top):  a0 a1 b0 b1
+! Entry (EM stack; the divisor is on top, low word of each value on top):
+! b0 b1 a0 a1   (a = dividend, b = divisor)
 ! Exit: quotient (.dvu8 .dvi8) or remainder (.rmu8 .rmi8) in R1:R0.
 ! The arguments are popped; the result is left in registers for the code
 ! generator to push (see the dvu/rmu/dvi/rmi eight-byte patterns in
@@ -17,23 +18,36 @@
 .sect .text
 
 .dvu8:
+	STMFD R12<, {R14}
 	MOV R10, #0			! unsigned
 	MOV R11, #0			! quotient
-	BAL   1F
+	BAL.L 1F
 .rmu8:
+	STMFD R12<, {R14}
 	MOV R10, #0			! unsigned
 	MOV R11, #1			! remainder
-	BAL   1F
+	BAL.L 1F
 .dvi8:
+	STMFD R12<, {R14}
 	MOV R10, #1			! signed
 	MOV R11, #0			! quotient
-	BAL   1F
+	BAL.L 1F
 .rmi8:
+	STMFD R12<, {R14}
 	MOV R10, #1			! signed
 	MOV R11, #1			! remainder
+	BAL.L 1F
 1:
+	LDMFD R12<, {R14}		! caller's return address (pushed last, on top)
+	LDMFD R12<, {R0,R1,R2,R3}	! b0 b1 a0 a1
 	STMFD R12<, {R4,R5,R6,R7,R8,R9,R10,R11}
-	LDMFD R12<, {R0,R1,R2,R3}	! a0 a1 b0 b1
+
+	MOV R4, R0			! dividend into R0:R1,
+	MOV R5, R1			! divisor into R2:R3
+	MOV R0, R2
+	MOV R1, R3
+	MOV R2, R4
+	MOV R3, R5
 
 	CMP R10, #0			! signed? take absolute values
 	BEQ   4F
@@ -64,7 +78,7 @@
 	ADD.S R6, R6, R6		! quotient <<= 1
 	ADC   R7, R7, R7
 
-	MOV.S R9, R5, LSR#31		! new high bit of the remainder
+	MOV R9, R5, LSR#31		! new high bit of the remainder
 	ADD.S R4, R4, R4		! remainder <<= 1
 	ADC   R5, R5, R5
 
