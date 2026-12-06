@@ -413,39 +413,53 @@ the terminal.
 
 ## 17. M1: the Thumb bit on function symbols
 
-Decision: the *assembler* sets it, at symbol definition, exactly the way GNU
-does in ELF. A `.thumb_func` directive marks the next label as a Thumb
-function; the label's value then has bit 0 set (the Thumb state bit) in both
-the in-memory symbol and the `.o` symbol table. Branch encoders mask the bit
-off (a `bl`/`b`/`beq` target is an instruction address), and `led` masks it
-for a `RELOTHUMBBL` relocation; any address taken as *data* keeps it.
+Decision: the *assembler* sets it, and it lands where GNU's does -- in the
+object's symbol value, applied by the linker when it relocates.  A
+`.thumb_func` directive marks the next label as a Thumb function;
+`th_note_label` (called from `newlabel`) remembers the symbol, `newident`
+sets bit 0 of the value it writes to the object file, and a reference the
+assembler resolves *itself* (a literal-pool word, a `.data4`) gets the bit
+from `th_data_value`, which looks the symbol up through the grammar's
+`last_it`.
 
 Measured with GNU as 16.1.0 as the oracle (`.obj/probe`):
 
     .thumb_func f: ... .word f        -> symbol value 1 (FUNC), word 0x00000000
     two modules: .word f (global)     -> linked word 0x00000001
+    .data4 _f, _f in .text, same module, _f .thumb_func
+                                      -> ACK writes 0x00000001 (GNU: the
+                                         symbol is odd, so the linker gives 1)
+    ldr r0, =_f (same)                -> 0x00000001
 
-so GNU puts the bit in the symbol table and applies it when the *linker*
-relocates; a same-section reference is resolved locally and loses it. ACK's
-assembler has one value per symbol, so a same-section `.word func` here is
-odd where GNU's is even. Nothing in the cg does that (a procedure address
-always crosses into `.data` or another module), and the odd value is the
-correct one for a function pointer.
+So a local reference resolved inside one assembly stays even in GNU (its
+assembler folds the address and loses the bit); ACK gives it the bit, which
+is the correct value for a function pointer.  Branches mask it off
+(`th_b`, `th_bcond`, `th_bl`) and `led` masks it for a `RELOTHUMBBL`
+relocation, where the target is an instruction address.
 
 Files:
 
-    mach/thumb/as/mach0.c   MACH_LABEL_VALUE(): hook used by newlabel()
-    mach/thumb/as/mach5.c   th_thumb_func(), th_mark_label(), branch masking
+    mach/thumb/as/mach0.c   MACH_LABEL_MARK / MACH_SYMBOL_VALUE / MACH_DATA_VALUE
+    mach/thumb/as/mach5.c   th_thumb_func, th_note_label, th_is_func,
+                            th_data_value, branch masking
     mach/thumb/as/mach[1234].c  the .thumb_func directive (token, keyword, rule)
-    mach/proto/as/comm6.c   newlabel() honours MACH_LABEL_VALUE (shared; the
-                            hook is #ifdef'd, so other assemblers are unchanged)
+    mach/proto/as/comm6.c   newlabel() calls MACH_LABEL_MARK, newident() calls
+                            MACH_SYMBOL_VALUE (both #ifdef'd: other assemblers
+                            are unchanged)
+    mach/proto/as/comm2.y   the data lists call MACH_DATA_VALUE (#ifdef'd)
     mach/proto/mcg/mcg.h    new optional hook platform_procedure_prefix()
     mach/proto/mcg/procedure.c  emits it before a procedure's entry label
     mach/thumb/mcg/platform.c   returns ".thumb_func"
     mach/mips/mcg/platform.c, mach/powerpc/mcg/platform.c   return NULL
     util/led/relocate.c     masks bit 0 of a RELOTHUMBBL target
 
-The new test (`tests/mach-thumb/thumbfunc-a.s` + `-b.s`) puts the reset vector
+An earlier version put the bit in the label's value itself (`newlabel`).
+That breaks the framework's pass-2 invariant (`oldval - newval == DOTGAIN`)
+whenever the address happens to be odd, and it also makes a same-section
+reference odd where GNU's is even; moving the bit to the symbol table fixed
+both.
+
+The test (`tests/mach-thumb/thumbfunc-a.s` + `-b.s`) puts the reset vector
 and a function pointer in a *different module* from the functions, so both
 words go through `led`:
 
