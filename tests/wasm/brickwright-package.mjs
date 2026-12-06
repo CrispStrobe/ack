@@ -38,8 +38,10 @@ assert.ok(dos386Stub, 'Missing the DOS386 loader stub');
 // on DPMI hosts using a 32-bit stack. Ignore link-dependent offsets.
 assert.match(Buffer.from(dos386Stub.data, 'base64').toString('latin1'),
     /\x8e\x16..\x66\xbc..\x00\x00\xfb\x60/s, 'DOS386 realloc must initialize the full ESP');
-const {createCompiler} = await import(new URL('ack.mjs', baseURL));
+const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs', baseURL));
 const {createCpmRunner} = await import(new URL('cpm.mjs', baseURL));
+const caps = await getCompilerCapabilities({baseURL});
+assert.equal(caps.targetDetails.em44.pascalConsoleProfile, 'classical-console-v1');
 const compiler = createCompiler({baseURL, timeoutMs: 90000});
 const runner = createCpmRunner({baseURL});
 const examples = {

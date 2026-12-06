@@ -92,6 +92,13 @@ class TargetCatalog(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not restored"):
             build.algol_models({"cpm": invalid})
 
+    def test_external_em_does_not_advertise_the_pascal_console(self):
+        general, _ = build.select_targets(self.root, ["em44"], external_only=False)
+        external, _ = build.select_targets(self.root, None, external_only=True)
+        self.assertEqual(general["em44"]["pascalConsoleProfile"], "classical-console-v1")
+        self.assertEqual(external["em44"]["languages"], ["em"])
+        self.assertNotIn("pascalConsoleProfile", external["em44"])
+
     def test_single_target_package(self):
         targets, maintained = build.load_targets(self.catalog, ["cpm"])
         self.assertEqual(list(targets), ["cpm"])

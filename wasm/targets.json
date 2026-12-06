@@ -84,6 +84,8 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": "em",
+      "pascalConsoleProfile": "classical-console-v1",
+      "pascalCProviderVersion": 1,
       "note": "Run the linked load image with the full checked EM interpreter. Occam uses its channel, file and terminal services."
     },
     "emvm": {
