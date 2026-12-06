@@ -9,6 +9,7 @@ libraries can be installed from the runner's distribution using the explicit
 import argparse
 import concurrent.futures
 import hashlib
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,9 @@ import platform
 import re
 import shlex
 import subprocess
+import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -33,6 +37,19 @@ CWS_BINARY_SHA256 = "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def fetch_archive(url):
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code != 429 and error.code < 500:
+                raise
+            if attempt == 2:
+                raise RuntimeError(f"could not download DOS test archive: {url}") from error
+            time.sleep(attempt + 1)
 
 
 def main():
@@ -62,11 +79,17 @@ def main():
         url, digest = request
         path = cache / url.rsplit("/", 1)[1]
         if not path.is_file() or sha(path) != digest:
-            with urllib.request.urlopen(url, timeout=60) as response:
-                data = response.read()
+            data = fetch_archive(url)
             if hashlib.sha256(data).hexdigest() != digest:
                 raise RuntimeError("download hash mismatch: " + url)
-            path.write_bytes(data)
+            with tempfile.NamedTemporaryFile(dir=cache, delete=False) as pending:
+                temporary = Path(pending.name)
+                try:
+                    pending.write(data)
+                    pending.close()
+                    temporary.replace(path)
+                finally:
+                    temporary.unlink(missing_ok=True)
         if sha(path) != digest:
             raise RuntimeError("cached archive hash mismatch: " + str(path))
         return path
