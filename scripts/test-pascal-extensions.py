@@ -41,6 +41,9 @@ REJECTS = {
     'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
                             'case label range is not standard Pascal',
                             'standard input/output not defined']),
+    'neg_strict_strings': (['-Rpc-s'], ['identifier "string" not declared',
+                                        'identifier "length" not declared',
+                                        'identifier "high" not declared']),
 }
 
 

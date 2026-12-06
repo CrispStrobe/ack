@@ -306,6 +306,30 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
         IDENT
             { nd1 = MkLeaf(Name, &dot); }
         [
+            /* Turbo Pascal string[cap]: the identifier must be the
+             * predefined "string" type, and the capacity is a constant
+             * expression.
+             */
+            '['
+            Expression(&nd2)
+            ']'
+                {
+                    if (ChkLinkOrName(nd1) && nd1->nd_class == Def
+                        && nd1->nd_def->df_type == turbo_string255_type)
+                    {
+                        if (nd2->nd_class != Value
+                            || BaseType(nd2->nd_type) != int_type)
+                            node_error(nd2, "string length must be an integer constant");
+                        else
+                            *ptp = turbo_string_type(nd2->nd_INT);
+                    }
+                    else
+                        node_error(nd1, "\"%s\": not a string type",
+                                   nd1->nd_IDF ? nd1->nd_IDF->id_text : "?");
+                    FreeNode(nd1);
+                    FreeNode(nd2);
+                }
+            |
             /* empty */
             /* at this point IDENT must be a TypeIdentifier !! */
                 {

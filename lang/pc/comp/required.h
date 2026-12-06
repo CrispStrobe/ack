@@ -57,4 +57,7 @@ enum
     R_ODD,
     R_EOF,
     R_EOLN,
+
+    /* Turbo Pascal strings */
+    R_LENGTH,   /* Turbo Pascal: length(s) */
 };

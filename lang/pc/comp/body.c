@@ -120,21 +120,29 @@ void AssignStat(struct node *left, struct node *right)
 
 	if (!err_occurred)
 	{
-		dsr = InitDesig;
-		CodeExpr(right, &dsr, NO_LABEL);
-
-		if (rtp->tp_fund & (T_ARRAY | T_RECORD))
-			CodeAddress(&dsr);
+		if (IsTurboString(ltp))
+		{
+			/* Turbo Pascal string assignment: truncating copy */
+			CodeStrAssign(left, right);
+		}
 		else
 		{
-			CodeValue(&dsr, rtp);
+			dsr = InitDesig;
+			CodeExpr(right, &dsr, NO_LABEL);
 
-			if (ltp == real_type && BaseType(rtp) == int_type)
-				Int2Real(rtp->tp_size);
+			if (rtp->tp_fund & (T_ARRAY | T_RECORD))
+				CodeAddress(&dsr);
+			else
+			{
+				CodeValue(&dsr, rtp);
 
-			RangeCheck(ltp, rtp);
+				if (ltp == real_type && BaseType(rtp) == int_type)
+					Int2Real(rtp->tp_size);
+
+				RangeCheck(ltp, rtp);
+			}
+			CodeMove(&dsr, left, rtp);
 		}
-		CodeMove(&dsr, left, rtp);
 	}
 
 	FreeNode(left);

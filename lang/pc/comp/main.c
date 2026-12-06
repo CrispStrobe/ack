@@ -258,6 +258,16 @@ void AddRequired(void)
 	(void) Enter("eof", D_FUNCTION, std_type, R_EOF);
 	(void) Enter("eoln", D_FUNCTION, std_type, R_EOLN);
 
+	/* Turbo Pascal string and array functions.  "string" is the
+	 * predefined string[255]; -c already gives the identifier the
+	 * C-string meaning, so the Turbo type is not entered then.
+	 */
+	if( !options['s'] && !options['c'] ) {
+		turbo_string255_type = turbo_string_type(255);
+		(void) Enter("string", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
+	}
+
 	/* TYPES */
 	(void) Enter("char", D_TYPE, char_type, 0);
 	(void) Enter("integer", D_TYPE, int_type, 0);

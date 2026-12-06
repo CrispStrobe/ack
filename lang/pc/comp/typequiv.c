@@ -66,6 +66,11 @@ int TstCompat(struct type *tp1, struct type *tp2)
 	/* clause a */
 	if( TstTypeEquiv(tp1, tp2) ) return 1;
 
+	/* Turbo Pascal: any two string types are compatible, whatever their
+	 * capacities; the assignment truncates.
+	 */
+	if( IsTurboString(tp1) && IsTurboString(tp2) ) return 1;
+
 	/* clause d */
 	if( TstStrCompat(tp1, tp2) ) return 1;
 
@@ -120,6 +125,13 @@ int TstAssCompat(struct type *tp1, struct type *tp2)
 	/* clause b */
 	if( tp1 == real_type )
 		return BaseType(tp2) == int_type || BaseType(tp2) == long_type;
+
+	/* Turbo Pascal: a character string or a single character may be
+	 * assigned to a string variable, and one string variable to another,
+	 * whatever their lengths; the value is truncated to the capacity.
+	 */
+	if( IsTurboString(tp1) &&
+	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR) ) return 1;
 
 	return 0;
 }
@@ -189,6 +201,16 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 {
 	/*	Check type compatibility for a parameter in a procedure call.
 	*/
+
+	/* Turbo Pascal string value parameters are copied by size, so a string
+	 * of a different capacity cannot be passed; a character string is
+	 * copied into a length-prefixed temporary first.
+	 */
+	if( formaltype != actualtype && !VARflag && IsTurboString(formaltype) &&
+	    actualtype->tp_fund != T_STRINGCONST &&
+	    (!IsTurboString(actualtype) ||
+	     TurboStringCap(formaltype) != TurboStringCap(actualtype)) )
+		return 0;
 
 	if(
 		TstTypeEquiv(formaltype, actualtype)

@@ -420,6 +420,16 @@ static int Boolean(int operator)
 	return operator == OR || operator == AND;
 }
 
+/* Types that can take part in a Turbo Pascal string operation: a string
+ * variable, a character string, or a single character (one-character
+ * string literals have type char).
+ */
+static int StrOperandType(struct type *tp)
+{
+	return IsTurboString(tp) || tp->tp_fund == T_STRINGCONST
+		|| tp->tp_fund == T_CHAR;
+}
+
 static int ChkBinOper(struct node *expp)
 {
 	/*	Check a binary operation.
@@ -446,6 +456,42 @@ static int ChkBinOper(struct node *expp)
 	tpr = BaseType(right->nd_type);
 
 	expp->nd_type = ResultOfOperation(expp->nd_symb, tpl, tpr);
+
+	/* Turbo Pascal strings: comparison and concatenation.  The operands
+	 * may be string variables, character strings, or single characters;
+	 * the result of a comparison is boolean and that of a concatenation
+	 * is a string.
+	 */
+	if (StrOperandType(tpl) && StrOperandType(tpr) &&
+	    (IsTurboString(tpl) || IsTurboString(tpr) ||
+	     tpl->tp_fund == T_STRINGCONST || tpr->tp_fund == T_STRINGCONST ||
+	     expp->nd_symb == '+'))
+	{
+		if (!retval)
+			return 0;
+		if (StrOperandType(tpl) && StrOperandType(tpr))
+		{
+			switch (expp->nd_symb)
+			{
+			case '=':
+			case NOTEQUAL:
+			case '<':
+			case '>':
+			case LESSEQUAL:
+			case GREATEREQUAL:
+				expp->nd_type = bool_type;
+				return 1;
+			case '+':
+				expp->nd_type = turbo_string255_type;
+				return 1;
+			default:
+				break;
+			}
+		}
+		node_error(expp, "\"%s\": illegal operand type(s)",
+				symbol2str(expp->nd_symb));
+		return 0;
+	}
 
 	/* Check that the application of the operator is allowed on the type
 	 of the operands.
@@ -1123,6 +1169,23 @@ static int ChkStandard(struct node *expp, struct node *left)
 		expp->nd_type = bool_type;
 		if (left->nd_class == Value)
 			cstcall(expp, R_ODD);
+		break;
+
+	case R_LENGTH:
+		/* Turbo Pascal length(s): the current length of a string, kept
+		 * in element 0 of the array, or the length of a character
+		 * string, which is known at compile time.
+		 */
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE )))
+			return 0;
+		expp->nd_type = int_type;
+		if (left->nd_type->tp_fund == T_STRINGCONST)
+			cstcall(expp, R_LENGTH);
+		else if (!IsTurboString(BaseType(left->nd_type)))
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
 		break;
 
 	case R_EOF:

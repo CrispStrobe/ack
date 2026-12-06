@@ -16,6 +16,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include	"code.h"
+#include	"tmpvar.h"
 #include	"chk_expr.h"
 #include	"typequiv.h"
 #include	"error.h"
@@ -259,7 +260,7 @@ static int ChkWriteParameter(struct type *filetype, struct node *arg, char *name
 	if( filetype == text_type )	{
 		if( !(tp == bool_type ||
 				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING) ||
-				IsString(tp)) )	{
+				IsString(tp) || IsTurboString(tp)) )	{
 			node_error(arg->nd_left, "\"%s\": %s", name, mess);
 			return 0;
 		}
@@ -405,6 +406,8 @@ static void CodeWrite(struct node *file, struct node *arg)
 	struct node *expp = arg->nd_left;
 	struct node *right = arg->nd_right;
 	struct type *tp = BaseType(expp->nd_type);
+	arith stmp = 0;
+	int turbo = 0;
 
 	if( err_occurred ) return;
 
@@ -412,11 +415,29 @@ static void CodeWrite(struct node *file, struct node *arg)
 	CodePExpr(expp);
 
 	if( file->nd_type == text_type )	{
-		if( tp->tp_fund & (T_ARRAY | T_STRINGCONST) )	{
+		if( IsTurboString(tp) )
+		{
+			/* A Turbo Pascal string keeps its length in element 0
+			 * and the characters in the elements after it, so save
+			 * the address, and write those characters. */
+			turbo = 1;
+			stmp = NewPtr(0);
+			CodeAddrToTmp(stmp);
+			nbpars += pointer_size + int_size;
+		}
+		else if( tp->tp_fund & (T_ARRAY | T_STRINGCONST) )	{
 			C_loc(IsString(tp));
 			nbpars += pointer_size + int_size;
 		}
 		else nbpars += tp->tp_size;
+
+		if( turbo )
+		{
+			CodeAddrFromTmp(stmp);
+			C_adp((arith) 1);	/* the characters */
+			CodeAddrFromTmp(stmp);
+			C_loi((arith) 1);	/* the length */
+		}
 
 		if( right )	{
 			width = 1;
@@ -465,6 +486,8 @@ static void CodeWrite(struct node *file, struct node *arg)
 				UNREACHABLE_CODE;
 		}
 		C_asp(nbpars);
+		if( turbo )
+			FreePtr(stmp);
 	}
 	else	{
 		arith sz = file->nd_type->next->tp_psize;

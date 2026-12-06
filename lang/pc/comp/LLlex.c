@@ -254,8 +254,10 @@ static struct string *GetString(int delim)
 	str->s_length = p - str->s_str;
 	*p++ = '\0';
 
-	/* ISO 6.1.7: string length at least 1 */
-	if( empty )	{
+	/* ISO 6.1.7: string length at least 1.  Turbo Pascal also has the
+	 * empty string, which is worth a zero-length character string.
+	 */
+	if( empty && options['s'] )	{
 		lexerror("character-string: at least one character expected");
 		if( str->s_length == 0 )
 			str->s_length = 1;
