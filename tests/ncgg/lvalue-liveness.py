@@ -100,9 +100,10 @@ WRITES_FIRST = re.compile(
     r"BIC|MUL|MULS|MLA|CMP|CMN|TST|TEQ|LDR|LDRB|LDR_B|LDRH|LDRSH|LDRSB|ADR)\s+"
     r"(R\d+)"
 )
-# instructions that leave a register holding an address
-ADDRESS_PRODUCERS_WITH_SRC = re.compile(
-    r"^(?:ADD|SUB|MOV|ADR|LDR|LDMFD|RSB|BAL|BAL_L)\b")
+
+REGISTER_NAME = re.compile(r"\b(R\d+|SP|LB|LR|PC)\b")
+TABLE_RULE_KEYWORDS = {"from", "to", "with", "uses", "pat", "kills", "cost",
+                       "gen", "leaving", "stackingrule", "coercion", "move"}
 
 
 def run(cmd, stdin=None):
@@ -156,11 +157,79 @@ def check(name, asm):
     return problems
 
 
+def check_table(table):
+    """Static assertion on the code table itself.
+
+    A register that ncgg's allocator may hand out for a value (a member of a
+    property named in a ``uses`` clause) must never be written literally in a
+    move, a stacking rule or a coercion: those rules run outside any pattern
+    and outside any ``kills``/``uses`` declaration, so the allocator cannot
+    know the value was destroyed.  That is how the ARM table's R11 scratch
+    register clobbered a pending lvalue base.
+    """
+    if not table.is_file():
+        return None
+    lines = table.read_text().splitlines()
+    try:
+        first = lines.index("REGISTERS")
+        last = lines.index("TOKENS")
+    except ValueError:
+        return None
+    members = {}
+    for line in lines[first + 1:last]:
+        if ":" not in line:
+            continue
+        names, props = line.split(":", 1)
+        props = [p.strip() for p in props.replace(".", " ").split(",") if p.strip()]
+        for name in names.split(","):
+            name = name.strip()
+            match = re.match(r"([A-Za-z0-9]+)(?:\\(\"([A-Za-z0-9]+)\"\\))?", name)
+            if not match:
+                continue
+            nm = match.group(2) or match.group(1)
+            for prop in props:
+                prop = prop.split()[0]
+                members.setdefault(prop, set()).add(nm)
+
+    used = set()
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("/*") or not (stripped.startswith("uses ")
+                                              or stripped.startswith("uses\t")):
+            continue
+        for ident in re.findall(r"[A-Z][A-Z0-9_]+", stripped[4:]):
+            used.add(ident)
+    allocatable = set()
+    for prop in used:
+        allocatable |= members.get(prop, set())
+
+    try:
+        start = lines.index("MOVES")
+        end = lines.index("PATTERNS")
+    except ValueError:
+        return None
+    problems = []
+    for lineno, line in enumerate(lines[start:end], start + 1):
+        code = line.split("yields")[0]
+        stripped = code.strip()
+        if not stripped or stripped.startswith("/*") or stripped.startswith("*"):
+            continue
+        for reg in REGISTER_NAME.findall(code):
+            if reg in allocatable:
+                problems.append("%s:%d: %s may be allocated, but the rule writes "
+                                "it literally: %s"
+                                % (table.name, lineno, reg, stripped))
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--staging", default=str(ROOT / ".obj/nat/staging"),
                     help="compiler staging tree (needs lib/ack/em_encode and lib/ack/linuxarm/ncg)")
     ap.add_argument("--ncg", default=None, help="ncg binary to test (default: <staging>/lib/ack/linuxarm/ncg)")
+    ap.add_argument("--table", default=str(ROOT / "mach/arm/ncg/table"),
+                    help="code table for the static check (default: the ARM table)")
+    ap.add_argument("--no-table-check", action="store_true")
     ap.add_argument("--dump", action="store_true", help="print the generated assembly for every case")
     args = ap.parse_args()
 
@@ -171,6 +240,18 @@ def main():
 
     failures = 0
     encoder = staging / "lib/ack/em_encode"
+    if not args.no_table_check:
+        table = Path(args.table)
+        table_problems = check_table(table)
+        if table_problems is None:
+            print("skip table check (no %s)" % table)
+        elif table_problems:
+            failures += 1
+            print("FAIL table (%s)" % table)
+            for p in table_problems:
+                print("     " + p)
+        else:
+            print("ok   table (%s)" % table)
     with tempfile.TemporaryDirectory(prefix="ncgg-lvalue-") as tmp:
         workdir = Path(tmp)
         for name, body in CASES:
