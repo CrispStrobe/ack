@@ -49,7 +49,7 @@ and a small runnable example when reporting compiler behavior.
 
 ACK originated at the Vrije Universiteit Amsterdam and was the default
 toolchain for MINIX 1 and MINIX 2. This work builds on the
-[original project](https://tack.sourceforge.net/about.html) and
+[original project](https://tack.sourceforge.net/about.html), [see tack.sf.net](http://tack.sf.net), and
 [David Given's continuation](https://github.com/davidgiven/ack).
 The historical [README](README) and original manuals remain in the repository.
 
