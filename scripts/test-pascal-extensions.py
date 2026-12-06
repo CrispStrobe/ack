@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Compile-and-run regression tests for em_pc's Turbo Pascal / ISO 10206
+extensions (tests/pascal-extensions).
+
+Every NAME.p with a NAME.out must compile for em44 and print exactly NAME.out
+(with NAME.in as standard input, if present) under the EM interpreter.
+Programs listed in TRAPS must compile and then stop with a run-time error
+whose message contains the given text.  Programs listed in REJECTS must fail
+to compile with all of the given diagnostics, with the given compiler
+options.
+"""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = ROOT / 'tests' / 'pascal-extensions'
+
+TRAPS = {
+    'case_trap': 'case',
+    'inc_range': 'range',
+}
+
+REJECTS = {
+    'neg_case_overlap': ([], ['multiple case entry']),
+    'neg_case_empty': ([], ['empty case label range']),
+    'neg_hex': ([], ['hexadecimal digit expected after $']),
+    'neg_inc_const': ([], ['"inc"']),
+    'neg_break': ([], ['"break": not inside a loop', '"continue": not inside a loop']),
+    # -s: standard ISO 7185 Pascal turns all extensions off again
+    'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
+                            'case label range is not standard Pascal',
+                            'standard input/output not defined']),
+}
+
+
+def run(command, env, stdin=None, cwd=None):
+    return subprocess.run([str(c) for c in command], env=env, cwd=cwd, input=stdin,
+                          capture_output=True, timeout=120)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--staging', type=Path, required=True)
+    parser.add_argument('--em-interpreter', type=Path)
+    parser.add_argument('--target', default='em44')
+    args = parser.parse_args()
+    staging = args.staging.resolve()
+    em_int = (args.em_interpreter or staging / 'lib/ack/em_int').resolve()
+    ack = staging / 'bin/ack'
+    env = os.environ | {'ACKDIR': str(staging)}
+    failures = []
+    count = 0
+
+    with tempfile.TemporaryDirectory(prefix='pascal-extensions-') as tmp:
+        tmp = Path(tmp)
+
+        def compile_(name, options=()):
+            image = tmp / (name + '.out')
+            result = run([ack, '-m' + args.target, *options, TESTS / (name + '.p'),
+                          '-o', image], env, cwd=tmp)
+            return result, image
+
+        for source in sorted(TESTS.glob('*.p')):
+            name = source.stem
+            expected = source.with_suffix('.out')
+            if name in REJECTS:
+                options, messages = REJECTS[name]
+                result, _ = compile_(name, options)
+                text = (result.stdout + result.stderr).decode(errors='replace')
+                missing = [m for m in messages if m not in text]
+                if result.returncode == 0 or missing:
+                    failures.append('%s: expected compile failure with %r, got exit %d:\n%s'
+                                    % (name, missing or messages, result.returncode, text))
+                else:
+                    print('ok  %-18s rejected: %s' % (name, '; '.join(messages)))
+                count += 1
+                continue
+            result, image = compile_(name)
+            if result.returncode != 0:
+                failures.append('%s: compile failed:\n%s'
+                                % (name, (result.stdout + result.stderr).decode(errors='replace')))
+                count += 1
+                continue
+            stdin_path = source.with_suffix('.in')
+            stdin = stdin_path.read_bytes() if stdin_path.exists() else b''
+            executed = run([em_int, image], env, stdin=stdin, cwd=tmp)
+            output = executed.stdout.decode(errors='replace')
+            diagnostics = executed.stderr.decode(errors='replace')
+            if name in TRAPS:
+                want = TRAPS[name]
+                if executed.returncode == 0 or 'not reached' in output or \
+                        want not in (output + diagnostics).lower():
+                    failures.append('%s: expected a run-time trap mentioning %r, got exit %d\n'
+                                    'stdout: %s\nstderr: %s'
+                                    % (name, want, executed.returncode, output, diagnostics))
+                else:
+                    print('ok  %-18s traps: %s' % (name, diagnostics.strip().splitlines()[-1:]))
+            elif expected.exists():
+                want = expected.read_text()
+                if executed.returncode != 0 or output != want:
+                    failures.append('%s: exit %d\nexpected:\n%s\ngot:\n%s\nstderr: %s'
+                                    % (name, executed.returncode, want, output, diagnostics))
+                else:
+                    print('ok  %-18s output matches' % name)
+            else:
+                failures.append('%s: no expected output and not listed as trap/reject' % name)
+            count += 1
+
+    for failure in failures:
+        print('FAIL ' + failure, file=sys.stderr)
+    print('%d/%d Pascal extension tests passed' % (count - len(failures), count))
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
