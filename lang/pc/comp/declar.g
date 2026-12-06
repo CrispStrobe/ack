@@ -43,6 +43,7 @@
     int parlevel = 0; /* nesting level of parametersections */
     int expect_label = 0; /* so the parser knows that we expect a label */
     static int in_type_defs; /* in type definition part or not */
+    static int LateDecls; /* in a declaration part after a routine */
 
     /* ISO 6.2.2 / 6.6.3.1: type identifiers used in a formal parameter list
      * prevent parameter-name clashes in the same heading (DEV044), but do not
@@ -224,7 +225,70 @@ ProcedureAndFunctionDeclarationPart
             | FunctionDeclaration
         ]
         ';'
+        /* Turbo Pascal also allows a const, type or var part between the
+         * routines and after them; ISO 7185 allows none of these.
+         */
+        LateDeclarationPart
     ]*
+    ;
+
+/* A declaration part that follows a procedure or function declaration.
+ * "proclevel" is 1 in the program's own block, so a variable part there
+ * holds global variables (whose bss has already been written, and must be
+ * written for the new ones); it is greater inside a routine, where they are
+ * locals like any other.
+ */
+LateDeclarationPart
+    {
+        struct def* mark;
+    }
+    :
+    [
+        {
+            mark = GlobalScope->sc_def;
+            LateDecls = 1;
+            if (options['s'])
+                error("declaration part after a routine is not standard Pascal");
+        }
+        VAR
+        [
+            %persistent
+            VariableDeclaration ';'
+        ]+
+            {
+                LateDecls = 0;
+                if (!err_occurred && proclevel == 1)
+                    BssVarUntil(mark);
+            }
+    |
+        {
+            if (options['s'])
+                error("declaration part after a routine is not standard Pascal");
+        }
+        CONST
+        [
+            %persistent
+            ConstantDefinition ';'
+        ]+
+    |
+        {
+            if (options['s'])
+                error("declaration part after a routine is not standard Pascal");
+            in_type_defs = 1;
+        }
+        TYPE
+        [
+            %persistent
+            TypeDefinition ';'
+        ]+
+            {
+                in_type_defs = 0;
+                chk_forw_types();
+            }
+    ]
+        LateDeclarationPart
+    |
+        /* empty */
     ;
 
 /* ISO section 6.1.6, p. 92 */
@@ -415,7 +479,8 @@ VariableDeclaration
     : IdentifierList(&VarList)
     ':'
     TypeDenoter(&tp)
-        { EnterVarList(VarList, tp, proclevel > 0); }
+        { EnterVarList(VarList, tp, proclevel > 1
+				|| (proclevel == 1 && !LateDecls)); }
     ;
 
 /* ISO section 6.6.1, p. 108 */

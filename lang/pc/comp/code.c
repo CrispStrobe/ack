@@ -345,6 +345,25 @@ void RomReal(struct node *nd)
 	}
 }
 
+void BssVarUntil(struct def *stop)
+{
+	/*	Emit bss for the global variables declared after "stop"; used
+		for a variable declaration part that follows the procedures
+		(Turbo Pascal allows it), where BssVar() has already run.
+	 */
+	struct def *df = GlobalScope->sc_def;
+
+	while (df && df != stop)
+	{
+		if (df->df_kind == D_VARIABLE && df->var_name)
+		{
+			C_df_dnam(df->var_name);
+			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+		}
+		df = df->df_nextinscope;
+	}
+}
+
 void BssVar(void)
 {
 	/* generate bss segments for global variables */

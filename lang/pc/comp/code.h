@@ -18,6 +18,7 @@ void routine_label(struct def * df);
 void RomString(struct node *nd);
 void RomReal(struct node *nd);
 void BssVar(void);
+void BssVarUntil(struct def *stop);
 arith CodeBeginBlock(struct def *df);
 void CodeEndBlock(struct def *df, arith StackAdjustment);
 void CodeExpr(struct node *nd, struct desig *ds,
