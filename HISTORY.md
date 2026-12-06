@@ -6,6 +6,15 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-06 — Full EM signed right shift qualification
+
+- [#187](https://github.com/CrispStrobe/ack/pull/187) qualified `SRI 8` and
+  repaired a compact optimizer error that could replace a shift count with
+  a different data label's value. At `9deb5e63`, Linux x86-64 and i386
+  produced the same 135 images. The native driver passed 90 runs and Node,
+  Chromium, Firefox and WebKit each executed the 90 EM22/EM44 images.
+  [Reproduction and per-host evidence](doc/audit/2026-12-06/em64-sri/README.md).
+
 ## 2026-12-05 — unsigned 64-bit EM shifts
 
 Full EM executes `SLU 8` and `SRU 8` on EM22, EM24 and EM44. Both EM
@@ -32,6 +41,15 @@ host coverage. [PR #181](https://github.com/CrispStrobe/ack/pull/181).
   [#170](https://github.com/CrispStrobe/ack/pull/170) records the released
   EM44 evidence and the C89-provider handoff; the C89 provider itself remains
   open in PLAN.md.
+- **Signed eight-byte integer operations in full EM.** At `ec9616a`, native
+  EM22, EM24 and EM44 execute `ADI 8`, `SBI 8` and `NGI 8` with checked
+  overflow and masked wraparound. Each host ABI passed the 232-check signed
+  suite, including 27 refusals on the preceding interpreter. The optimized
+  output preserves the first guest trap in all 23 targeted programs. Node,
+  Chromium, Firefox and WebKit each executed 144 EM22/EM44 images and
+  refused all 60 EM24 inputs at the public API boundary.
+  [Qualification data](doc/audit/2026-12-05/em64-signed/qualification.json) and
+  [reproduction commands](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation).
 - **Consumer baseline.** Native ACK SDK `734ac299` compiled both Pascal
   providers for EM22, EM44, Linux i386, CP/M and DOS86 in CrispLib's
   [CRC-16 qualification](https://github.com/CrispStrobe/CrispLib/blob/main/docs/ack-crc16.md).

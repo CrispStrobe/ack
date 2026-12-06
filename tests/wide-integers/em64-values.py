@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify full-EM exact64 transport/comparisons with Python integer oracles.
+"""Qualify full-EM exact64 transport, comparisons and signed arithmetic with Python integer oracles.
 
 No C frontend width or pointer model changes are assumed. Complete readable EM
 programs are encoded, optimized, assembled, and executed in EM22/24/44. Optional
@@ -20,6 +20,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata
+from em64_signed_peepholes import peephole_cases
 
 MODELS = {"em22": (2, 2), "em24": (2, 4), "em44": (4, 4)}
 SIGNED = [-(1 << 63), -(1 << 63) + 1, -(1 << 53) - 1, -(1 << 32), -1,
@@ -120,11 +121,119 @@ def narrow(model):
     return text + finish(body)
 
 
+def signed_arithmetic(model, operation, mode, wrong=False):
+    """Compute mathematical results first, then compare guest bytes or trap 3."""
+    low, high = -(1 << 63), (1 << 63) - 1
+    values = sorted(set(SIGNED + [-((1 << 32) - 1), (1 << 32) - 1, 1]))
+    pairs = ((value,) for value in values) if operation == "ngi" else itertools.product(values, repeat=2)
+    if wrong:
+        pairs = [(low + 1,)] if operation == "ngi" else [((1 << 32) - 1, 1)]
+    declarations, body, oracle = ["caught\n con 0\n"], [], []
+    if mode == "masked":
+        body.append(" loc 8\n sim\n")
+    pointer = MODELS[model][1]
+    caught = 0
+    for operands in pairs:
+        if operation == "adi":
+            answer = operands[0] + operands[1]
+        elif operation == "sbi":
+            answer = operands[0] - operands[1]
+        else:
+            answer = -operands[0]
+        overflow = not low <= answer <= high
+        if not overflow and mode != "checked":
+            continue
+        index = len(oracle)
+        # Keep a word below the operands to check both normal and RTT stack effects.
+        body.append(" loc 1234\n")
+        if overflow and mode == "checked":
+            body.append(f" lpi $handler\n sig\n asp {pointer}\n")
+        for number, value in enumerate(operands):
+            label = f"v{index}x{number}"
+            declarations.append(raw(label, value))
+            body.append(f" lae {label}\n loi 8\n")
+        body.append(f" {operation} 8\n")
+        if overflow and mode == "checked":
+            caught += 1
+            body.append(f" loe caught\n loc {caught}\n bne *1\n")
+        else:
+            label = f"e{index}"
+            declarations.append(raw(label, answer ^ (1 << 63) if wrong else answer))
+            body.append(f" lae {label}\n loi 8\n cms 8\n zne *1\n")
+        body.append(" loc 1234\n bne *1\n")
+        oracle.append({"operands": [str(value) for value in operands], "result": str(answer),
+                       "overflow": overflow, "lowBytesHex": (answer & MASK).to_bytes(8, "little").hex()})
+    # The instruction consumes its operands before entering the handler. RTT resumes at
+    # the following instruction without pushing a result.
+    handler = (" pro $handler,0\n lol 0\n loc 3\n bne *2\n ine caught\n rtt\n"
+               "2\n loc 42\n loc 1\n mon\n end 0\n")
+    return prefix(model) + "".join(declarations) + finish("".join(body), handler), oracle
+
+
+def runtime_widths(model):
+    """Load the operand width from writable EM data for the stack-size form."""
+    declarations, body = [], []
+    widths = (2, 4, 8) if MODELS[model][0] == 2 else (4, 8)
+    for width in widths:
+        left, right = (1 << (width * 8 - 2)) - 1, 2
+        declarations.extend((f"width{width}\n con {width}\n",
+                             raw(f"left{width}", left, width), raw(f"right{width}", right, width)))
+        for operation, answer in (("adi", left + right), ("sbi", left - right), ("ngi", -left)):
+            body.append(f" loc 1234\n lae left{width}\n loi {width}\n")
+            if operation != "ngi":
+                body.append(f" lae right{width}\n loi {width}\n")
+            label = f"expected{operation}{width}"
+            declarations.append(raw(label, answer, width))
+            body.append(f" loe width{width}\n {operation}\n lae {label}\n loi {width}\n"
+                        f" cms {width}\n zne *1\n loc 1234\n bne *1\n")
+    return prefix(model) + "".join(declarations) + finish("".join(body))
+
+
+def signed_checks(model, build, execute, oracles, baseline):
+    for route in ("plain", "em_opt", "em_opt2"):
+        name = f"{model}-signed-runtime-widths-{route}"
+        execute(name, model, build(name, runtime_widths(model), route))
+    for suffix, program, status, diagnostic in peephole_cases(model, prefix, finish, raw):
+        for route in ("plain", "em_opt", "em_opt2"):
+            name = f"{model}-signed-{suffix}-{route}"
+            execute(name, model, build(name, program, route), status, diagnostic)
+    for operation in ("adi", "sbi", "ngi"):
+        for mode in ("checked", "masked", "unchecked"):
+            program, oracle = signed_arithmetic(model, operation, mode)
+            oracles[f"{model}-{operation}-{mode}"] = oracle
+            for route in ("plain", "em_opt", "em_opt2"):
+                name = f"{model}-signed-{operation}-{mode}-{route}"
+                image = build(name, program, route, test_flag=mode != "unchecked")
+                execute(name, model, image)
+        program, _ = signed_arithmetic(model, operation, "checked", wrong=True)
+        for route in ("plain", "em_opt", "em_opt2"):
+            name = f"{model}-signed-{operation}-wrong-high-bit-{route}"
+            image = build(name, program, route)
+            execute(name, model, image, 41)
+            if baseline:
+                execute(name + " baseline refusal", model, image, 1, ODD,
+                        stage=baseline, publish=False)
+        # These must abort as EIOVFL even without an installed handler.
+        operands = {"adi": ((1 << 63) - 1, 1), "sbi": (0, -(1 << 63)), "ngi": (-(1 << 63),)}
+        data, body = [], []
+        for index, value in enumerate(operands[operation]):
+            data.append(raw(f"a{index}", value))
+            body.append(f" lae a{index}\n loi 8\n")
+        program = prefix(model) + "".join(data) + finish("".join(body) + f" {operation} 8\n asp 8\n")
+        name = f"{model}-signed-{operation}-uncaught"
+        execute(name, model, build(name, program), 1, "Integer overflow")
+        name = f"{model}-unsupported-{operation}16"
+        program = prefix(model) + finish(" zer 16\n" * len(operands[operation]) + f" {operation} 16\n asp 16\n")
+        execute(name, model, build(name, program), 1, ODD)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True)
     parser.add_argument("--baseline-staging", type=Path)
     parser.add_argument("--baseline-source", type=Path)
+    parser.add_argument("--signed-only", action="store_true",
+                        help="run only signed ADI/SBI/NGI, optionally against pre-signed baseline tools")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     output = args.output.resolve()
@@ -142,7 +251,8 @@ def main():
             tools[str(path)] = sha256(path)
     source = source_metadata(ROOT, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
     report = {"schemaVersion": 1, "status": "running",
-              "scope": "I8/U8 transport and CMI8/CMU8; unchanged EM22/24/44 address models",
+              "scope": ("ADI8/SBI8/NGI8" if args.signed_only else
+                        "I8/U8 transport, CMI8/CMU8 and ADI8/SBI8/NGI8"),
               "sourceCheckout": {k: v for k, v in source.items() if k != "files"},
               "tools": tools, "checks": [], "commands": [], "runtimeCases": [], "oracles": {}}
     if args.baseline_source:
@@ -162,7 +272,7 @@ def main():
         report["checks"].append({"name": name, "pass": bool(condition), **detail})
         require(condition, name + ": " + json.dumps(detail))
 
-    def build(name, text, route="plain", stage=staging, refuse=None):
+    def build(name, text, route="plain", stage=staging, refuse=None, test_flag=True):
         sourcefile = output / (name + ".e")
         sourcefile.write_text(text)
         encoded = output / (name + ".k")
@@ -177,7 +287,7 @@ def main():
             optimized = run([stage / ("lib/ack/" + route), encoded])
             require(optimized.returncode == 0, "optimize failed: " + name)
             compact.write_bytes(optimized.stdout)
-        result = run([stage / "lib/ack/em_ass", "-sx", "-o", image, compact])
+        result = run([stage / "lib/ack/em_ass", "-sx", "-+t" if test_flag else "--t", "-o", image, compact])
         if refuse:
             checked(name, result.returncode != 0 and refuse in result.stderr.decode(errors="replace"),
                     status=result.returncode, stderr=result.stderr.decode(errors="replace"))
@@ -203,6 +313,9 @@ def main():
 
     try:
         for model in MODELS:
+            signed_checks(model, build, execute, report["oracles"], baseline)
+            if args.signed_only:
+                continue
             image = build(model + "-narrow", narrow(model))
             execute(model + " narrow", model, image)
             if baseline:
@@ -235,7 +348,6 @@ def main():
             image = build(model + "-wrong-oracle", wrong)
             execute(model + " rejects wrong oracle", model, image, 41)
             for suffix, code, message in (
-                ("adi8", " zer 8\n zer 8\n adi 8\n asp 8\n", ODD),
                 ("mli8", " zer 8\n zer 8\n mli 8\n asp 8\n", ODD),
                 ("cii8", " loc 1\n loc %d\n loc 8\n cii\n asp 8\n" % MODELS[model][0], "Illegal instruction"),
                 ("cmi16", " zer 16\n zer 16\n cmi 16\n", ODD)):

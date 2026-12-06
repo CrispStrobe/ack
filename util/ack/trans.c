@@ -552,7 +552,8 @@ static int mapflag(list_head* maplist, const char* cflag)
 	/* Expand a flag expression */
 	/* The flag "cflag" is checked for each of the mapflags.
 	   A mapflag entry has the form
-	    -text NAME=replacement or -text*text NAME=replacement
+	    -text NAME=replacement, -text*text NAME=replacement, or
+	   -text[letters]+ NAME=replacement.
 	   The star matches anything as in the shell.
 	   If the entry matches the assignment will take place
 	   This replacement is subjected to argument matching only.
@@ -574,30 +575,35 @@ static int mapflag(list_head* maplist, const char* cflag)
 
 static int mapexpand(char* mapentry, const char* cflag)
 {
-	const char* star;
+	const char *star, *alphabet;
 	char *ptr, *space;
-	int length;
+	int length = 0;
 
-	star = strchr(mapentry, STAR);
 	space = firstblank(mapentry);
-	if (star > space)
-		star = (char*)0;
-	if (star)
+	star = memchr(mapentry, STAR, space - mapentry);
+	alphabet = memchr(mapentry, '[', space - mapentry);
+	if (alphabet && space - alphabet >= 4 && space[-2] == ']' && space[-1] == '+')
 	{
-		length = space - star - 1;
-		if (strncmp(mapentry, cflag, star - mapentry)
-		    || strncmp(star + 1, cflag + strlen(cflag) - length, length))
-		{
+		/* A trailing [letters]+ captures a nonempty group of option letters. */
+		size_t prefix = alphabet - mapentry;
+		if (strncmp(mapentry, cflag, prefix) != 0 || !cflag[prefix])
 			return 0;
-		}
-		/* Match */
-		/* Now set star to the first char of the star
-		   replacement and length to its length
-		*/
-		length = strlen(cflag) - (star - mapentry) - length;
-		if (length < 0)
+		star = cflag + prefix;
+		length = strlen(star);
+		for (const char* letter = star; *letter; letter++)
+			if (!memchr(alphabet + 1, *letter, space - alphabet - 3))
+				return 0;
+	}
+	else if (star)
+	{
+		size_t prefix = star - mapentry;
+		size_t suffix = space - star - 1;
+		size_t flaglen = strlen(cflag);
+		if (flaglen < prefix + suffix || strncmp(mapentry, cflag, prefix) != 0
+		    || strncmp(star + 1, cflag + flaglen - suffix, suffix) != 0)
 			return 0;
-		star = cflag + (star - mapentry);
+		star = cflag + prefix;
+		length = flaglen - prefix - suffix;
 #ifdef DEBUG
 		if (debug >= 6)
 		{

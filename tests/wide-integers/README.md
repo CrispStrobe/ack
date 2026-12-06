@@ -91,8 +91,8 @@ the distinct full-EM load-image and interpreter limits.
 
 The next bounded gate targets the full EM assembler/interpreter directly. It
 adds exact `I8`/`U8` initializer bytes and signed/unsigned `CMI8`/`CMU8` comparison
-without changing EM22/EM24/EM44 pointer or address widths. Other eight-byte
-integer arithmetic and conversions retain explicit refusal.
+on the existing EM22/EM24/EM44 pointer and address widths. The unsigned
+arithmetic and signed add/subtract/negate gates exercise further operations.
 
 Build the relevant tools and run the parser and complete native gate:
 
@@ -146,3 +146,37 @@ execution. EM22 and EM44 execute; EM24 must refuse before execution. A native
 pass does not qualify the Wasm module or any browser. The
 [implementation receipt](../../doc/EM64-VALUES-2026-12-03.md) records the exact
 qualified sources and outstanding gates.
+
+## Full EM signed addition, subtraction and negation
+
+`ADI 8`, `SBI 8` and `NGI 8` operate on eight-byte two's-complement integers.
+A checked image with overflow enabled dispatches trap 3 (`EIOVFL`) for a
+result outside −2⁶³ through 2⁶³−1. The instruction has consumed its operands
+when the handler runs. With the overflow mask set, or the image TEST bit
+clear, the result wraps modulo 2⁶⁴.
+
+Build the tools listed above at the revision under test and, for a
+before/after run, at `366bc16c4472c4d3ace4157cd4f17b7e3fbccb66`. Run the
+following command from the candidate checkout. The baseline flags are optional.
+
+```sh
+python3 tests/wide-integers/em64-values.py --signed-only \
+  --staging .obj/staging --baseline-staging /path/to/baseline/.obj/staging \
+  --baseline-source /path/to/baseline --output .obj/em64-signed
+```
+
+The fixture generator computes mathematical results in Python, encodes the
+expected bytes independently, and checks the guest stack after normal
+completion and after a handler returns. It also checks dynamic operand widths,
+a deliberately wrong high bit, and the first trap in instruction sequences
+that the peephole optimizer can rewrite. The same native images run through
+`scripts/test-wasm-em64.py` with the public runner on EM22 and EM44. The API
+must refuse EM24 before starting a worker.
+
+The [qualification record](../../doc/audit/2026-12-05/em64-signed/qualification.json)
+identifies the tested revision, tool binaries and host results. The
+[optimizer comparison](../../doc/audit/2026-12-05/em64-signed/optimizer-differential.json)
+holds the interpreter fixed while switching optimizer versions. The
+[archived reports and signed test images](../../doc/audit/2026-12-05/em64-signed/reports.tar.xz)
+include the native and public runner results, the Wasm stage build commands,
+and the manifest for the tested interpreter and worker adapters.

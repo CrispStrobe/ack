@@ -1,6 +1,6 @@
 # ACK development plan
 
-Updated 5 December 2026. This is the forward plan. Delivered work, revisions
+Updated 6 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
@@ -132,9 +132,15 @@ example. Expose only verified operations.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
-- [ ] Implement signed arithmetic, signed shifts, conversions, formatted I/O
-      and exact serialization. Supply helpers and explicit capacity refusal on
-      existing small targets.
+- [ ] Integrate the existing full-EM candidates for logical shifts (#181),
+      unsigned conversions (#182), signed add/subtract/negate (#185),
+      rotates (#186) and arithmetic right shift (#187). Re-run their gates
+      together after reconciling the adjacent optimizer rules.
+- [ ] Implement signed left shift (`SLI 8`) with checked overflow and
+      masked recovery. Qualify signed multiply, divide, remainder and the
+      remaining conversions as separate increments.
+- [ ] Qualify formatted I/O, exact serialization and small-target capacity
+      refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
 - [ ] Use independent Python integer/raw-byte oracles and negative controls.
 
@@ -142,6 +148,11 @@ example. Expose only verified operations.
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
 native64 output stay in W64-2/W64-3. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
+
+Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
+as the byte and trap oracle pattern. Cover negative operands, signed minimum
+divided by minus one, a zero divisor, and the first trap after optimization.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 

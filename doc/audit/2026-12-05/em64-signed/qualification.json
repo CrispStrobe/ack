@@ -1,0 +1,243 @@
+{
+  "candidate": "ec9616a3ab6bebf5f37668935c092dd833bf60db",
+  "baseline": "366bc16c4472c4d3ace4157cd4f17b7e3fbccb66",
+  "sourceTreeSha256": "195a0cd947e086699b83a34fe04caaf8caed8bd3740790c23c181b2a9d6f90ab",
+  "native": {
+    "x64": {
+      "differential": {
+        "passedChecks": 232,
+        "runtimeCasesByModel": {
+          "em22": 60,
+          "em24": 60,
+          "em44": 84
+        },
+        "reportSha256": "82efc22bae8dc21d8cd1ab1775458f525ce57bc7047574804aea97853305d682",
+        "baselineWidthRefusals": 27
+      },
+      "values": {
+        "passedChecks": 253,
+        "runtimeCasesByModel": {
+          "em22": 71,
+          "em24": 71,
+          "em44": 95
+        },
+        "reportSha256": "797815b65e2fe9651905348c9d21ef2cff009d3d9767c535c3a98b7934b97984"
+      },
+      "unsigned": {
+        "passedChecks": 190,
+        "runtimeCasesByModel": {
+          "em22": 57,
+          "em24": 57,
+          "em44": 57
+        },
+        "reportSha256": "2e70ec80138dbb8016d481d77f77067fb9ff9c61e67d8ee1a9da6eb9f4af2494"
+      }
+    },
+    "i386": {
+      "differential": {
+        "passedChecks": 232,
+        "runtimeCasesByModel": {
+          "em22": 60,
+          "em24": 60,
+          "em44": 84
+        },
+        "reportSha256": "e7918b37d78cedf15f4f4da244eb1ccf3f289ce2d5f7a915e3e843dd405e0d67",
+        "baselineWidthRefusals": 27
+      },
+      "values": {
+        "passedChecks": 253,
+        "runtimeCasesByModel": {
+          "em22": 71,
+          "em24": 71,
+          "em44": 95
+        },
+        "reportSha256": "0bc38e80d3c821360b150ac1312de98598f0206b92f6d56bef876bcd98bfba67"
+      },
+      "unsigned": {
+        "passedChecks": 190,
+        "runtimeCasesByModel": {
+          "em22": 57,
+          "em24": 57,
+          "em44": 57
+        },
+        "reportSha256": "4c5b962ec5665c9eea339ce09a8234b3fc631bc67f3a84547cceb5dc75644e29"
+      }
+    }
+  },
+  "publicRunner": {
+    "node": {
+      "name": "node",
+      "version": "24.22.3",
+      "executedCases": 144,
+      "refusedEm24Cases": 60,
+      "controls": 4,
+      "reportSha256": "1143ebb5c4a287388e87a7a614d4377ba8cfb357fed2531f12fa669dc5151cbd"
+    },
+    "chromium": {
+      "name": "chromium",
+      "version": "151.0.7922.34",
+      "playwrightVersion": "1.62.0",
+      "executedCases": 144,
+      "refusedEm24Cases": 60,
+      "controls": 4,
+      "reportSha256": "1143ebb5c4a287388e87a7a614d4377ba8cfb357fed2531f12fa669dc5151cbd",
+      "workerStarts": 148,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    "firefox": {
+      "name": "firefox",
+      "version": "153.0",
+      "playwrightVersion": "1.62.0",
+      "executedCases": 144,
+      "refusedEm24Cases": 60,
+      "controls": 4,
+      "reportSha256": "98bfcf0a346f01958f3c1bde64e65497c2633b6a4b99c2adc228fa36bc83ce34",
+      "workerStarts": 148,
+      "externalRequests": 0,
+      "pageErrors": 0
+    },
+    "webkit": {
+      "name": "webkit",
+      "version": "26.5",
+      "playwrightVersion": "1.62.0",
+      "executedCases": 144,
+      "refusedEm24Cases": 60,
+      "controls": 4,
+      "reportSha256": "4c9f209232de84af26ffa549b4af772abb9eff6b4ec62a074a3d31953943312b",
+      "workerStarts": 148,
+      "externalRequests": 0,
+      "pageErrors": 0
+    }
+  },
+  "nativeToolIdentities": {
+    "x64-base": {
+      "em_encode": {
+        "elfSha256": "47a22e1c91c6d2fae4b10ad73a34f7c18ed5424beddd72b80106553bbb8e77a0",
+        "bytes": 65464
+      },
+      "em_decode": {
+        "elfSha256": "a5f09a8278cfe30c568c9cb3bb608239cdf0be52068cf63edc4eaefc215248a8",
+        "bytes": 55128
+      },
+      "em_opt": {
+        "elfSha256": "f4c18e98931fc8ce67e13d9bc4de733579de3e942ac20a2b3ecfe0f2a7ae4b6d",
+        "bytes": 143728
+      },
+      "em_opt2": {
+        "elfSha256": "409bc8e7601b550572c39f696886024623d4c3d07d1bfb6e253730592ad41c70",
+        "bytes": 143672
+      },
+      "em_ass": {
+        "elfSha256": "b7bcc4b13a994cdc9cb56c5651220bff860a97e671bc2f564cbeda9da6ce67e7",
+        "bytes": 150264
+      },
+      "em_int": {
+        "elfSha256": "0525289550b9e7db19b72056b41d2671caf9df28eb3fcdd4495e95cdfbd69340",
+        "bytes": 512312
+      }
+    },
+    "x64-cand": {
+      "em_encode": {
+        "elfSha256": "377cc59ac3d498675eaa8dc45dd771d991cc64b85a2169873c576eb1a06f92fd",
+        "bytes": 65464
+      },
+      "em_decode": {
+        "elfSha256": "b8c2048f4012f7bbc10d1a022556b0ef9cf07b1784bfb33342d3194e1ed2b86d",
+        "bytes": 55128
+      },
+      "em_opt": {
+        "elfSha256": "70426cca34d7392300dead192d2eb0c9c06d833e0442179d9f632a7e67df2742",
+        "bytes": 143792
+      },
+      "em_opt2": {
+        "elfSha256": "89093659d70c835c27fa7d774be5f3ed92758afb0dabe8add2ff9968e3ebb523",
+        "bytes": 143736
+      },
+      "em_ass": {
+        "elfSha256": "7b1462d38a655cf10e7c238bd06a924a875b57224065ee65f9a7c8f1c56be4c2",
+        "bytes": 150264
+      },
+      "em_int": {
+        "elfSha256": "cf362228e830f2de2d29fdc40ab3a30a069603229584587d1768c04d158cb62b",
+        "bytes": 517464
+      }
+    },
+    "i386-base": {
+      "em_encode": {
+        "elfSha256": "eaf014a70015e8f70a147997a6c257ffc668394f52214171a8c13a9d896ef611",
+        "bytes": 779824
+      },
+      "em_decode": {
+        "elfSha256": "80faaf55c1c5206c51ed162510a18f400f31fead8f29577d4108e10c257b73f3",
+        "bytes": 769308
+      },
+      "em_opt": {
+        "elfSha256": "3fb7483bb726d7adfa9cdb0293e1272ebae25c6a96c2a04f50082dca729cb9a5",
+        "bytes": 916284
+      },
+      "em_opt2": {
+        "elfSha256": "0007a7fb40cc89fad44e8a409ed9e0f966a983929b28adbb9ad020836bc0a0a9",
+        "bytes": 916220
+      },
+      "em_ass": {
+        "elfSha256": "f229903fd145fa315befc0db5dbc752482205c6999e835d711e56f4e22324de3",
+        "bytes": 857752
+      },
+      "em_int": {
+        "elfSha256": "f426abdfcce0eef8c25dbd9fae95a6b41b16fc46a494673e137f1da8643c08b5",
+        "bytes": 1391540
+      }
+    },
+    "i386-cand": {
+      "em_encode": {
+        "elfSha256": "9065998c85032bf647fe7070904c630526b2dd1458b3842f262bd26151d1995d",
+        "bytes": 779824
+      },
+      "em_decode": {
+        "elfSha256": "df2083fce971c4c48ab530dfac8bdf15f92c0c4887b9afbd61dbf5d8ebef9670",
+        "bytes": 769308
+      },
+      "em_opt": {
+        "elfSha256": "a118568bc60210fd88c7d6ab4b9e56d04b11bbd3751d115555248471087ede65",
+        "bytes": 916348
+      },
+      "em_opt2": {
+        "elfSha256": "c638a56230424d29d83ddbfe9086ca2e61dea4ba242314ee53058abef054a197",
+        "bytes": 916284
+      },
+      "em_ass": {
+        "elfSha256": "5895e9ad88989568c999be40f25cd038f14c7ea7163324046bf44aaaf791361a",
+        "bytes": 857752
+      },
+      "em_int": {
+        "elfSha256": "345f204ee15677226be4bcdd983d9d8d63832e320915ff88d7d00d29471ce0ab",
+        "bytes": 1392560
+      }
+    }
+  },
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "qemuI386": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "gcc": "14.2.0",
+  "matchingImagesAcrossHostAbis": {
+    "differential": 204,
+    "values": 237,
+    "unsigned": 171
+  },
+  "i386Execution": "Linux i386 ELF tools under QEMU user mode",
+  "optimizerDifferentialSha256": "375570cfd952b90701f32acf6839d502ed430dbb73b6d21f85b3747a0e7f4ad0",
+  "wasmBuild": {
+    "kind": "full EM interpreter stage with public worker adapters",
+    "emscripten": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emscriptenVersion": "4.0.23"
+    },
+    "manifestSha256": "bee4470760c61d1cc9fd7254b8156a492ef92c38b15a6862f48032eb1df0265d",
+    "wasmSha256": "31bdee7cbde614db4276efdb973c1002844edee211a8588fe622b6a2d2869281"
+  },
+  "reportsArchive": {
+    "path": "reports.tar.xz",
+    "bytes": 342876,
+    "sha256": "e4578a9aa054844006682b34746bbb401049e2ac25b20cb4519f0abe1c020dfa"
+  }
+}
