@@ -1312,9 +1312,6 @@ pat mlu $1==8
 kills ALL				/* the libem routine pops its arguments */
 gen	BAL_L {label, ".mlu8"}		yields R1 R0
 
-pat loc dvu $1<33 && $1>0 && $2==4	leaving loc $1
-						dvi 4
-
 pat dvu $1==4
 with STACK
 kills ALL
