@@ -17,6 +17,10 @@
 
 set -e
 
+# Remember where we were, so that a relative wine command still means the same
+# thing after the script changes directory.
+ORIGPWD=$PWD
+
 usage() {
 	echo "usage: $0 <ackdir> [--wine <wine-command>]" >&2
 	exit 2
@@ -34,6 +38,10 @@ WINE=
 if [ $# -gt 0 ]; then
 	[ "$1" = "--wine" ] && [ $# -ge 2 ] || usage
 	WINE=$2
+	case "$WINE" in
+		/*) ;;
+		*/*) WINE=$ORIGPWD/$WINE ;;
+	esac
 	# Wine prints its own diagnostics (wineboot, wineusb, ...) on stderr; those
 	# are not the program's output, so keep them out of the comparison.
 	WINEDEBUG=${WINEDEBUG:--all}
@@ -52,7 +60,10 @@ for tool in "$ACK" "$INT"; do
 	fi
 done
 
-rm -rf "$WORK"
+case "$WORK" in
+	*/.obj/win32-check) rm -rf "$WORK" ;;
+	*) echo "$0: refusing to clean $WORK" >&2; exit 1 ;;
+esac
 mkdir -p "$WORK/reference" "$WORK/win32"
 
 fail=0
