@@ -183,6 +183,18 @@ static uint32_t get_lis_valu(char* addr, uint16_t type)
 	return valu;
 }
 
+/* RELOARM is used for ARM mode B and BL instructions only: the low 24 bits
+ * hold the word displacement, the top eight bits are the condition and the
+ * instruction bits and are kept. */
+static uint32_t get_arm_valu(char* addr)
+{
+	uint32_t value = read4(addr, 0) & 0x00ffffff;
+
+	if (value & 0x00800000)
+		value |= 0xff000000; /* sign extension */
+	return value << 2;
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static uint32_t get_mips_valu(char* addr)
 {
@@ -231,6 +243,8 @@ static uint32_t getvalu(char* addr, uint16_t type)
 			return get_vc4_valu(addr);
 		case RELOMIPS:
 			return get_mips_valu(addr);
+		case RELOARM:
+			return get_arm_valu(addr);
 		case RELO8051A: /* the low 11 bits; relocate() adds the page */
 			return ((UBYTE(addr[0]) >> 5) & 7) << 8 | UBYTE(addr[1]);
 		default:
@@ -412,6 +426,19 @@ static void put_lis_valu(char* addr, uint32_t value, uint16_t type)
 	write4(opcode, addr, type);
 }
 
+/* RELOARM: insert the word displacement into bits 23..0 of the branch. */
+static void put_arm_valu(char* addr, uint32_t value)
+{
+	uint32_t opcode = read4(addr, 0);
+
+	if (value & 3)
+		fatal("invalid ARM branch relocation value 0x%lx",
+		    (unsigned long) value);
+
+	value = (value >> 2) & 0x00ffffff;
+	write4((opcode & 0xff000000) | value, addr, 0);
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static void put_mips_valu(char* addr, uint32_t value)
 {
@@ -478,6 +505,9 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 			break;
 		case RELOMIPS:
 			put_mips_valu(addr, valu);
+			break;
+		case RELOARM:
+			put_arm_valu(addr, valu);
 			break;
 		case RELO8051A:
 			addr[0] = (addr[0] & 0x1f) | (((valu >> 8) & 7) << 5);
