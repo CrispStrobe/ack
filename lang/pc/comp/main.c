@@ -49,6 +49,7 @@ int Compile(char *src, char *dst);
  */
 struct def *CurrentFuncDef;
 struct def *CurrentResultDef;
+int CompoundOp;
 
 void AddRequired(void);
 #ifdef DEBUG

@@ -241,7 +241,49 @@ static void CodeStrParamValue(struct node *nd, struct type *tp)
  * "cap" characters, sets the length byte of "dst" and leaves the rest of the
  * destination alone.
  */
+static void CodeStrCopy(struct node *left, struct node *right, char *name)
+{
+	struct desig dsl, dsr;
+	struct type *rtp = BaseType(right->nd_type);
+	arith cap = TurboStringCap(BaseType(left->nd_type));
+	arith dtmp = NewPtr(0);
+	arith stmp = NewPtr(0);
+
+	if (rtp->tp_fund != T_CHAR && right->nd_type->tp_fund != T_STRINGCONST)
+	{
+		dsr = InitDesig;
+		CodeExpr(right, &dsr, NO_LABEL);
+		if (dsr.dsg_kind != DSG_LOADED)
+			CodeAddress(&dsr);
+		CodeAddrToTmp(stmp);
+	}
+
+	dsl = InitDesig;
+	CodeDesig(left, &dsl);
+	CodeAddress(&dsl);
+	CodeAddrToTmp(dtmp);
+
+	PushStringArg(right, stmp);
+	C_loc(cap);
+	CodeAddrFromTmp(dtmp);
+	C_cal(name);
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	FreePtr(stmp);
+	FreePtr(dtmp);
+}
+
+void CodeStrAppend(struct node *left, struct node *right)
+{
+	CodeStrCopy(left, right, "_tapp");
+}
+
 void CodeStrAssign(struct node *left, struct node *right)
+{
+	CodeStrCopy(left, right, "_tasc");
+}
+
+static void CodeStrAssignOld(struct node *left, struct node *right)
 {
 	struct desig dsl, dsr;
 	struct type *rtp = BaseType(right->nd_type);

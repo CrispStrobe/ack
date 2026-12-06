@@ -46,6 +46,7 @@ void CodeDStore(struct node *nd);
 	length byte.
  */
 void CodeStrAssign(struct node *left, struct node *right);
+void CodeStrAppend(struct node *left, struct node *right);
 
 /*	Save the address on top of the stack in the compiler temporary "tmp",
 	and push it again.  Used where an address is needed twice.

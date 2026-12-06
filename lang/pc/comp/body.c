@@ -80,8 +80,48 @@ void AssertStat(struct node *expp, unsigned short line)
 	}
 }
 
+static struct node *CopyNode(struct node *nd)
+{
+	/*	Copy an unchecked designator, so that "l op= r" can be turned
+		into "l := l op r" without sharing nodes.
+	 */
+	struct node *cp;
+
+	if (nd == NULLNODE)
+		return NULLNODE;
+	cp = MkNode(nd->nd_class, NULLNODE, NULLNODE, &nd->nd_token);
+	*cp = *nd;
+	cp->nd_left = CopyNode(nd->nd_left);
+	cp->nd_right = CopyNode(nd->nd_right);
+	return cp;
+}
+
+void AssignStat(struct node *left, struct node *right);
+
+void CompoundStat(struct node *left, struct node *right, int op)
+{
+	/*	Turbo Pascal compound assignment: l op= r is l := l op r.
+		The designator is copied before it is checked, so both sides
+		are ordinary parses and the assignment does the checking.
+	 */
+	struct node *bin;
+
+	bin = MkNode(Boper, CopyNode(left), right, &dot);
+	bin->nd_symb = op;
+	AssignStat(left, bin);
+}
+
 void AssignStat(struct node *left, struct node *right)
 {
+	if (CompoundOp)
+	{
+		int op = CompoundOp;
+
+		CompoundOp = 0;
+		CompoundStat(left, right, op);
+		return;
+	}
+
 	struct type *ltp, *rtp;
 	int retval = 0;
 	struct desig dsr;

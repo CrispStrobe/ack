@@ -101,3 +101,23 @@ void _rds(struct file* f, char* s, int cap)
 	}
 	s[0] = (char) n;
 }
+
+/* dst += src : append src to the Turbo Pascal string dst */
+void _tapp(char* dst, int cap, char* src, int srclen)
+{
+	int cur = (unsigned char) dst[0];
+
+	if (srclen < 0)
+		srclen = 0;
+	if (cur > cap)
+		cur = cap;
+	if (cur + srclen > cap)
+		srclen = cap - cur;
+	{
+		int i;
+
+		for (i = 0; i < srclen; i++)
+			dst[cur + 1 + i] = src[i];
+	}
+	dst[0] = (char) (cur + srclen);
+}

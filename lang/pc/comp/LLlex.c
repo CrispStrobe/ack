@@ -463,6 +463,19 @@ again:
 			goto again1;
 		}
 		else if( ch == '@' ) ch = '^';		/* @ is ^ */
+		else if( ch == '+' || ch == '-' || ch == '*' )	{
+			/* Turbo Pascal compound assignment: += -= *= are an
+			 * assignment whose operator is remembered here
+			 */
+			LoadChar(nch);
+			if( nch == '=' )	{
+				if( options['s'] )
+					lexerror("compound assignment is not standard Pascal");
+				CompoundOp = ch;
+				return tk->tk_symb = BECOMES;
+			}
+			PushBack();
+		}
 
 		return tk->tk_symb = ch;
 
@@ -479,7 +492,10 @@ again:
 
 		case ':':
 			if( nch == '=' )			/* := */
+			{
+				CompoundOp = 0;
 				return tk->tk_symb = BECOMES;
+			}
 			break;
 
 		case '<':
