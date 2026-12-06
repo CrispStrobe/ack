@@ -172,10 +172,17 @@ address.
 A function cannot return a string.
 The runtime support (\fB_tasc\fR, \fB_tcmp\fR, \fB_tcc\fR) is part of
 \fIlibpascal\fR.
+.IP \(bu
+\fBhigh\fR(\fIx\fR) and \fBlow\fR(\fIx\fR) yield the upper and lower bound
+of the index type of an array or string, or of a subrange, enumeration,
+\fBchar\fR, \fBboolean\fR, \fBinteger\fR or \fBlongint\fR \fIx\fR;
+\fIx\fR may also be a type identifier.
+The bound is a compile-time constant.
+For a string, \fBlow\fR is 0 and \fBhigh\fR the capacity.
 .PP
 The new predefined names (\fBinc\fR, \fBdec\fR, \fBexit\fR,
-\fBbreak\fR, \fBcontinue\fR, \fBlongint\fR, \fBstring\fR,
-\fBlength\fR) are ordinary required identifiers: a program may
+\fBbreak\fR, \fBcontinue\fR, \fBlongint\fR, \fBstring\fR, \fBlength\fR,
+\fBhigh\fR, \fBlow\fR) are ordinary required identifiers: a program may
 redeclare them.
 \fBotherwise\fR is not reserved either.
 .SH FILES

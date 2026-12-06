@@ -1085,6 +1085,76 @@ static int ChkNameOrCall(struct node *expp)
 	return ChkExCall(expp);
 }
 
+/* Turbo Pascal high(x) and low(x): the upper and lower bound of the index
+ * type of an array or string, or of a subrange, enumeration, char,
+ * boolean or integer type.  The argument may also be a type identifier.
+ * The bound is a constant, so the call is replaced by its value.
+ */
+static int ChkHighLow(struct node *expp, struct node *arg, struct node *name,
+		int req)
+{
+	struct node *p, *left;
+	struct type *tp;
+	arith lo = 0, hi = 0;
+
+	p = arg->nd_right;
+	if (!p)
+	{
+		Xerror(name, "too few arguments supplied");
+		return 0;
+	}
+	left = p->nd_left;
+	if (p->nd_right)
+	{
+		Xerror(name, "too many arguments supplied");
+		return 0;
+	}
+
+	if ((left->nd_class == Name || left->nd_class == Def)
+		&& ChkLinkOrName(left) && left->nd_class == Def
+		&& (left->nd_def->df_kind & (D_TYPE | D_FTYPE)))
+		tp = left->nd_def->df_type;
+	else if (left->nd_class == Def)
+	{
+		/* an identified variable or field: ChkLinkOrName() has already
+		 * resolved it, so it must not go through ChkExpression() again
+		 */
+		if (!(left->nd_def->df_kind & (D_VARIABLE | D_FIELD
+				| D_FUNCTION | D_VALUE)))
+		{
+			Xerror(left, "\"high\"/\"low\": variable or type expected");
+			return 0;
+		}
+		MarkUsed(left);
+		tp = left->nd_type;
+	}
+	else
+	{
+		if (!ChkExpression(left))
+			return 0;
+		MarkUsed(left);
+		tp = left->nd_type;
+	}
+
+	if (tp && tp->tp_fund == T_ARRAY)
+		tp = IndexType(tp);
+	if (!tp || !bounded(tp))
+	{
+		Xerror(left, "\"high\"/\"low\": illegal parameter type");
+		return 0;
+	}
+	getbounds(tp, &lo, &hi);
+
+	expp->nd_class = Value;
+	expp->nd_symb = INTEGER;
+	expp->nd_type = int_type;
+	expp->nd_INT = (req == R_HIGH) ? hi : lo;
+	FreeNode(expp->nd_left);
+	FreeNode(expp->nd_right);
+	expp->nd_left = expp->nd_right = NULLNODE;
+	return 1;
+}
+
 static int ChkStandard(struct node *expp, struct node *left)
 {
 	/*	Check a call of a standard procedure or function
@@ -1186,6 +1256,12 @@ static int ChkStandard(struct node *expp, struct node *left)
 			Xerror(name, "unexpected parameter type");
 			return 0;
 		}
+		break;
+
+	case R_HIGH:
+	case R_LOW:
+		if (!ChkHighLow(expp, arg, name, req))
+			return 0;
 		break;
 
 	case R_EOF:

@@ -267,6 +267,13 @@ void AddRequired(void)
 		(void) Enter("string", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
+	if( !options['s'] ) {
+		/* Turbo Pascal high()/low() of an array, string, subrange or
+		 * other ordinal type; the bound is a compile-time constant.
+		 */
+		(void) Enter("high", D_FUNCTION, std_type, R_HIGH);
+		(void) Enter("low", D_FUNCTION, std_type, R_LOW);
+	}
 
 	/* TYPES */
 	(void) Enter("char", D_TYPE, char_type, 0);

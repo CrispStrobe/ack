@@ -60,4 +60,6 @@ enum
 
     /* Turbo Pascal strings */
     R_LENGTH,   /* Turbo Pascal: length(s) */
+    R_HIGH,     /* Turbo Pascal: high(a), high(t) */
+    R_LOW,      /* Turbo Pascal: low(a), low(t) */
 };
