@@ -190,6 +190,15 @@ def runner_catalog(args, targets):
             'normalizeCRLF': False, 'normalizeLFCR': True, 'pc86BootLoop': True,
             'guestExitStatusUnavailable': True,
             'adapterSha256': sha256(ROOT / 'scripts/test-occam-bare-platforms.py')}
+    if args.eater65c02_board and 'eater65c02' in catalog:
+        board = args.eater65c02_board.resolve()
+        machine = board / 'src/m6502-machine.js'
+        require(machine.is_file(), 'requested Eater 65C02 board source missing')
+        adapter = ROOT / 'plat/eater65c02/tools/run-rom.mjs'
+        catalog['eater65c02'] = {'status': 'available', 'kind': 'eater65c02-via',
+            'command': [shutil.which(args.node) or args.node, str(adapter), '--bw-board', str(board)],
+            'sha256': sha256(adapter), 'boardMachineSha256': sha256(machine),
+            'normalizeCRLF': True}
     if args.z80_emu and 'z80bench' in catalog:
         require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
         catalog['z80bench'] = {'status': 'available', 'kind': '8080-z80bench',
@@ -477,6 +486,8 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
+    parser.add_argument('--eater65c02-board', type=Path,
+                        help='require Eater 65C02 ROM execution through the bw-board VIA console')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
     parser.add_argument('--dosbox', type=Path, help='require msdos86 execution with DOS guest status and exact output; add --cwsdpmi for msdos386')
     parser.add_argument('--dosbox-flavor', choices=('dosbox', 'dosbox-x'), default='dosbox-x')

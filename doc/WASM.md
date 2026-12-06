@@ -4,7 +4,7 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current package catalog has
-**151 language/platform pairs** across 24 maintained platforms. Linux Motorola 68000
+**153 language/platform pairs** across 25 maintained platforms. Linux Motorola 68000
 offers C, Pascal and Modula-2 for integer and console programs. The other 23
 platforms also offer ACK BASIC, Fortran and Occam with documented profiles.
 Algol 68S has ten routes using distinct 2/4 and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)

@@ -73,9 +73,12 @@ class TargetCatalog(unittest.TestCase):
 
     def test_all_maintained_targets_are_accounted_for(self):
         targets, maintained = build.load_targets(self.catalog, ["all"])
-        self.assertEqual(len(targets), 24)
+        self.assertEqual(len(targets), 25)
         self.assertEqual(set(targets), maintained)
-        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 151)
+        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 153)
+        eater = targets["eater65c02"]
+        self.assertEqual(eater["languages"], ["c", "pascal"])
+        self.assertEqual((eater["extension"], eater["maxArtifactBytes"]), (".rom", 32768))
         self.assertEqual(targets["linux68000"]["languages"], ["c", "pascal", "modula2"])
         self.assertEqual(targets["rpi"]["languages"], ["c", "pascal", "modula2", "basic", "fortran", "occam"])
         for target in ("stc89", "stc15w"):
@@ -105,7 +108,7 @@ class TargetCatalog(unittest.TestCase):
         self.assertEqual(list(targets), ["cpm"])
         self.assertEqual(targets["cpm"]["extension"], ".com")
         self.assertEqual(targets["cpm"]["runner"], "cpm")
-        self.assertEqual(len(maintained), 24)
+        self.assertEqual(len(maintained), 25)
 
     def test_invalid_selection_fails_closed(self):
         for selected in ([], ["missing"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):
