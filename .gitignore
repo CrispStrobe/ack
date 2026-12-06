@@ -8,3 +8,4 @@ __pycache__/
 
 # Root-level compiler artifacts
 /*.o
+node_modules/

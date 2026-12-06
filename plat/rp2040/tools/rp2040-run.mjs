@@ -109,7 +109,16 @@ function printable(bytes) {
 }
 
 /** Run on bw-board's rp2040js adapter.  Returns {uart, status, cycles}. */
+function rp2040jsInstalled() {
+  return [
+    join(HERE, 'node_modules', 'rp2040js'),
+    join(HERE, '..', '..', '..', '.obj', 'tools', 'npm', 'node_modules', 'rp2040js'),
+  ].some(existsSync);
+}
+
 async function runRp2040js(uf2, maxCycles, dumpRanges) {
+  if (!rp2040jsInstalled())
+    return { name: 'rp2040js', skipped: 'rp2040js is not installed (npm install in plat/rp2040/tools)' };
   register(join(HERE, 'rp2040js-hooks.mjs'), pathToFileURL(join(HERE, 'rp2040js-hooks.mjs')));
   const { createRp2040jsAdapter } = await import(
     pathToFileURL(join(BW, 'src', 'rp2040js-adapter.js')).href);

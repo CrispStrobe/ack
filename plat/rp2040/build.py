@@ -1,6 +1,5 @@
 from build.ab import export, simplerule
 from build.ack import ackcfile
-from plat.build import build_plat_libs
 import importlib
 
 build_as = importlib.import_module("mach.proto.as.build").build_as
@@ -8,7 +7,13 @@ build_mcg = importlib.import_module("mach.proto.mcg.build").build_mcg
 
 build_as(name="as", arch="thumb")
 build_mcg(name="mcg", arch="thumb")
-build_plat_libs(name="plat_libs", arch="thumb", plat="rp2040")
+
+# build_plat_libs() would also demand the whole C/Pascal/Modula-2 library set
+# for rp2040, and that build stops in lang/cem/libcc.ansi (armv6-m has too few
+# registers for printf's phi values; see NOTES-RP2040.md).  The EM runtime and
+# the section markers are what every program links, so they are exported here
+# directly and the language libraries stay a separate, currently blocked
+# target.
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="rp2040")
 
@@ -53,6 +58,8 @@ export(
         "$(PLATIND)/rp2040/boot.o": ".+boot",
         "$(PLATIND)/rp2040/boot2.bin": ".+boot2",
         "$(PLATIND)/rp2040/libsys.a": "./libsys",
+        "$(PLATIND)/rp2040/libem.a": "mach/thumb/libem+lib_rp2040",
+        "$(PLATIND)/rp2040/libend.a": "mach/thumb/libend+lib_rp2040",
     },
-    deps=[".+tools", ".+plat_libs", "util/ack+all", "plat/rp2040/include+all"],
+    deps=[".+tools", "util/ack+all", "plat/rp2040/include+all"],
 )
