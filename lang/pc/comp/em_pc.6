@@ -173,6 +173,16 @@ A function cannot return a string.
 The runtime support (\fB_tasc\fR, \fB_tcmp\fR, \fB_tcc\fR) is part of
 \fIlibpascal\fR.
 .IP \(bu
+\fBassign\fR(\fIf\fR, \fIname\fR) and \fBclose\fR(\fIf\fR) for text files.
+The name, a character string or a string, is remembered with the file
+variable; the following \fBreset\fR opens it for reading and
+\fBrewrite\fR creates it.
+\fBclose\fR flushes and closes the file.
+A file variable without \fBassign\fR keeps the ISO 7185 behaviour of an
+anonymous file that \fBreset\fR and \fBrewrite\fR give a temporary file.
+\fBreadln\fR(\fIf\fR, \fIs\fR) reads the rest of the line into a string,
+truncating at its capacity.
+.IP \(bu
 \fBhigh\fR(\fIx\fR) and \fBlow\fR(\fIx\fR) yield the upper and lower bound
 of the index type of an array or string, or of a subrange, enumeration,
 \fBchar\fR, \fBboolean\fR, \fBinteger\fR or \fBlongint\fR \fIx\fR;

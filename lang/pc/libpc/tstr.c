@@ -84,3 +84,20 @@ void _tcc(char* dst, char* a, int alen, char* b, int blen)
 		dst[++n] = b[i];
 	dst[0] = (char) n;
 }
+
+/* readln(f, s): read the rest of the line into the string, truncating at its
+ * capacity.  The characters beyond the capacity are still consumed.
+ */
+void _rds(struct file* f, char* s, int cap)
+{
+	int n = 0;
+
+	_rf(f);
+	while ((f->flags & ELNBIT) == 0)
+	{
+		if (n < cap)
+			s[++n] = *f->ptr;
+		_incpt(f);
+	}
+	s[0] = (char) n;
+}

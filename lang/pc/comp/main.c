@@ -225,6 +225,8 @@ void AddRequired(void)
 		(void) Enter("exit", D_PROCEDURE, std_type, R_EXIT);
 		(void) Enter("break", D_PROCEDURE, std_type, R_BREAK);
 		(void) Enter("continue", D_PROCEDURE, std_type, R_CONTINUE);
+		(void) Enter("assign", D_PROCEDURE, std_type, R_ASSIGN);
+		(void) Enter("close", D_PROCEDURE, std_type, R_CLOSE);
 	}
 
 	/* TRANSFER PROCEDURES */

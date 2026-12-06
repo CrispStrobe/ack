@@ -27,6 +27,8 @@ enum
     R_EXIT, /* Turbo Pascal: leave the current routine */
     R_BREAK,    /* Turbo Pascal: leave the innermost loop */
     R_CONTINUE, /* Turbo Pascal: next iteration of the innermost loop */
+    R_ASSIGN,   /* Turbo Pascal: assign(f, name) */
+    R_CLOSE,    /* Turbo Pascal: close(f) */
 
     /* TRANSFER */
     R_PACK,

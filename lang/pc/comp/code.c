@@ -1584,6 +1584,28 @@ static void CodeStd(struct node *nd)
 		CodeIncDec(arg, req);
 		break;
 
+	case R_ASSIGN:
+	{
+		/* Turbo Pascal assign(f, name): _pasn(f, name, length) */
+		struct node* snd = arg->nd_right->nd_left;
+		arith tmp = NewPtr(0);
+
+		SaveStringOperand(snd, tmp);
+		PushStringArg(snd, tmp);
+		CodeDAddress(left);
+		C_cal("_pasn");
+		C_asp(2 * pointer_size + int_size);
+		FreePtr(tmp);
+		break;
+	}
+
+	case R_CLOSE:
+		/* Turbo Pascal close(f): flush and close the file */
+		CodeDAddress(left);
+		C_cal("_cls");
+		C_asp(pointer_size);
+		break;
+
 	case R_HALT:
 		if (left)
 			CodePExpr(left);

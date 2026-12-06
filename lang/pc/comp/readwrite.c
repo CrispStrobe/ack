@@ -141,7 +141,8 @@ void ChkReadln(struct node *arg)
 		assert(arg->nd_symb == ',');
 
 		if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
-					( T_CHAR | T_NUMERIC )) )	{
+					( T_CHAR | T_NUMERIC )) &&
+					!IsTurboString(BaseType(arg->nd_left->nd_type)) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -333,6 +334,18 @@ static void CodeRead(struct node *file, struct node *arg)
 	struct type *tp = BaseType(arg->nd_type);
 
 	if( err_occurred ) return;
+
+	if ( file->nd_type == text_type && IsTurboString(tp) )
+	{
+		/* readln(f, s): _rds(f, s, capacity) reads the rest of the line
+		 * into the string, truncating at its capacity. */
+		C_loc(TurboStringCap(tp));
+		CodeDAddress(arg);
+		CodeDAddress(file);
+		C_cal("_rds");
+		C_asp(2 * pointer_size + int_size);
+		return;
+	}
 
 	CodeDAddress(file);
 

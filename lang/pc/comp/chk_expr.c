@@ -1455,6 +1455,29 @@ static int ChkStandard(struct node *expp, struct node *left)
 		expp->nd_type = NULLTYPE;
 		break;
 
+	case R_ASSIGN:
+		/* Turbo Pascal assign(f, name) */
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left->nd_type->tp_fund == T_STRINGCONST ||
+		      IsTurboString(BaseType(left->nd_type)) ||
+		      BaseType(left->nd_type)->tp_fund == T_CHAR))
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_CLOSE:
+		/* Turbo Pascal close(f) */
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
 	case R_EXIT:
 		expp->nd_type = NULLTYPE;
 		break;
