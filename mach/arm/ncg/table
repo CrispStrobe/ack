@@ -941,17 +941,20 @@ with GENREG
 uses GENREG, GENREG
 gen LDMIA %1, {reglist2, %a, %b}		yields %b %a
 
-/* The word loaded is put in a register ncgg allocated, not in R11: R11 is
-   an ordinary GENREG and may well be the address register %1 itself, which
-   would destroy the base pointer on the first pass through the loop. */
-pat loi defined($1)
-with GENREG STACK
-uses GENREG = {const4, $1}, GENREG
-gen LABEL {label, "1:"}
-    SUB_S %a, %a, {fitcon, 4}
-    move {regregrel, %1, %a}, %b
-    STMFD {autoid, SP}, {reglist1, %b}
-    BGT {label, "1b"}
+/* Load indirect for sizes the register pairs do not cover.  The address is
+   taken from the EM stack rather than held in a register: ncgg keeps stack
+   values in registers between instructions and every push uses R11, the
+   table's scratch register, so an address parked in a register was
+   destroyed as soon as another argument was pushed (a 24-byte structure
+   passed by value read from a clobbered base).  .los in libem pops the
+   size and then the address, so pushing the size on top of the address is
+   all this has to do. */
+pat loi defined($1) && legal($1)
+with STACK
+kills ALL
+gen move {const4, $1}, R0
+    STMFD {autoid, SP}, {reglist1, R0}
+    BAL_L {label, ".los"}
 
 pat loi loc and $1==2 && $2>0 && $2<256  leaving loi 1 loc $2 and $3
 
@@ -1116,8 +1119,8 @@ kills address
 uses GENREG={fitcon, $1}, GENREG
 gen	LABEL {label, "1:"}
 	SUB_S %a, %a, {fitcon, 4}
-	move %b, {regregrel, %1, %a}
 	move {st_regregrel, SP, %a}, %b
+	move %b, {regregrel, %1, %a}
 	BGT {label,"1B"}
 	ADD SP, SP, {fitcon, $1}
 
@@ -1128,8 +1131,8 @@ uses GENREG={const4, $1}, GENREG, GENREG
 gen	move %a, %b
 	LABEL {label, "1:"}
 	SUB_S %a, %a, {fitcon, 4}
-	move %c, {regregrel, %1, %a}
 	move {st_regregrel, SP, %a}, %c
+	move %c, {regregrel, %1, %a}
 	BGT {label,"1B"}
 	ADD SP, SP, %b
 
