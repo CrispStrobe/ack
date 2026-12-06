@@ -131,7 +131,7 @@ became reachable once the library files compiled.
 
 The only in-tree users of mcg are the Thumb backend and the C library built for
 it; `plat/linuxmips` and `plat/linuxppc` build ncg, so the i386, m68020, mips,
-powerpc, ARM and 6500 code generators are not affected at all:
+powerpc, ARM and 6500 code generators are untouched:
 
     $ git diff --stat b1b27b76b..HEAD -- mach/proto/ncg mach/proto/cg mach/i386 \
           mach/mips mach/powerpc mach/arm mach/6500 mach/m68020 mach/em22
@@ -140,13 +140,16 @@ powerpc, ARM and 6500 code generators are not affected at all:
 For the Thumb generator the comparison is direct: the same eight programs
 (return-constant, multiply call, fib, arrays, struct copy, switch, initialised
 aggregates, strings) through the pre-fix mcg (built from b1b27b76b) and the
-current one.  Every difference is one of the two deliberate changes of M3 --
+current one.  Every difference is one of three deliberate changes --
 
-    b <block label>            -> bl <block label>        (32-bit range)
-    ldr rX, =<expr>            -> ldr rX, =<expr>
-                                  b 1f / .ltorg / 1:      (pool barrier)
+    b <block label>              -> bl <block label>       (32-bit range)
+    ldr rX, =<expr>              -> ldr rX, =<expr>
+                                    b 1f / .ltorg / 1:     (pool barrier)
+    mov r6,r7; ldr r5,=N; adds
+        r6,r6,r5                 -> ldr r6,=N
+                                    adds r6,r6,r7          (r5 is allocatable)
 
--- and after normalising exactly those two patterns the eight assemblies are
+-- and after normalising exactly those three patterns all eight assemblies are
 byte-identical:
 
     IDENTICAL-after-normalisation p1 ... p8
@@ -157,26 +160,44 @@ reach the limit; it differs only where the old generator aborted.
 Checks run on this tree (all green):
 
     python3 tests/mcg/regpressure/run-tests.py .      2/2 pass
-    python3 tests/mach-thumb/run-tests.py .           18 checks pass
+    python3 tests/mach-thumb/run-tests.py .           19 checks pass
+                                                      (incl. the printf gate)
     python3 scripts/test-pascal-extensions.py --staging .obj/nat/staging
                                                       14/14 pass
     gmake ... +compiler                               523 ninja steps, rc=0
     ack -mem44 smoke.c / smoke.p, em_int              exit 42 / prints 42
 
 `tests/frontend/check.py` for linux386 and linux68k was **not** run: it needs a
-full ACK build on the VPS and those two generators are not part of this
-change (see the empty diff above).  The one gap that would matter for them --
-the shared `mach/proto/mcg` -- does not build for linux386/linux68k at all.
+full ACK build on the VPS, and those two generators are not part of this
+change (see the empty diff above).
 
-## 6. M5: the C library and printf on ARMv6-M
+## 6. M5: printf on ARMv6-M
 
-The whole C library now compiles for the platform: 130 of 130 sources
-(`python3 tests/mach-thumb/sweep.py .`), 227 procedures, and
-`plat/mps2an385` builds `libc.a` (305,594 bytes), `libem.a`, `libend.a`,
-`libsys.a` and `boot.o` with `plat/mps2an385/+all`.  A printf program compiles,
-links (boot.o + libc.a + libem.a + libsys.a + libend.a) and runs on qemu.
+    $ python3 tests/mach-thumb/sweep.py .
+    130 of 130 sources compiled to Thumb assembly
 
-Register-pressure headroom that remains (worst objects, spill area / slots):
+All 227 procedures of the C library compile, and `plat/mps2an385` builds
+`libc.a` (305,594 bytes), `libem.a`, `libend.a`, `libsys.a` and `boot.o`.
+A printf program links against them and runs on qemu:
+
+    $ qemu-system-arm -M mps2-an385 -nographic \
+          -semihosting-config enable=on,target=native -kernel hello.bin
+    hello from printf
+    int 42 hex beef octal 10
+    string [thumb] char A puzzle [   42] [42   ] [00042]
+    long -1234567 unsigned 4000000000
+    loop 0
+    loop 1
+    loop 2
+    percent trick 100%
+    done
+
+(`tests/mach-thumb/run-tests.py` runs exactly this as the "printf" check: 155
+characters compared byte for byte.)
+
+Register-pressure headroom that remains, as spill area per frame (one 4-byte
+slot per value the allocator evicted; the slot is reused for the whole
+function):
 
     584 bytes  146 slots  scanf/doscan.c      (locals 56)
     304 bytes   76 slots  time/strftime.c     (locals 12)
@@ -184,37 +205,37 @@ Register-pressure headroom that remains (worst objects, spill area / slots):
     216 bytes   54 slots  math/asin.c         (locals 16)
     192 bytes   48 slots  misc/termcap.c      (locals 1164)
 
-That is a lot of stack per frame: the allocator keeps one slot per value it
-evicts and reuses it for the whole function, and on six registers the worst
-functions evict 75-146 values.  It works (the C library compiles and simple
-programs compute correctly on qemu), but a "slot per vreg" policy is the next
-thing to improve -- a liveness-based slot reuse would cut those numbers.
+So the worst library object wants 146 values live at once and the allocator
+handles it with 146 stack slots.  The "one slot per vreg" rule is what makes
+those numbers large; a liveness-based slot reuse is the obvious next
+improvement, and nothing in the library needs more than a 1 KB frame today.
 
-### The blocker: printf prints garbage
+### What was actually wrong with printf (three separate defects)
 
-`printf("hi\n")`, `fputs("hi\n", stdout)` and a vararg-free `printf` all run
-to completion but write kilobytes of image memory instead of the string, so
-the `write(fd, buffer, count)` call that stdio makes into
-`plat/mps2an385/libsys/write.c` arrives with a bad buffer/count.  A *direct*
-`write(1, "hello\n", 6)` from the same compiler prints "hello" correctly, so
-the mismatch is between the library's stdio (putc/flushbuf) and the platform
-function, not in the console itself.  It is the next thing to root-cause; the
-console path below it is verified.
+1. The table's `in:LOCAL.I` rules built the frame address with
 
-Measured on qemu 11.0.2 while getting this far (all recorded here because they
-cost time):
+       mov r6, r7 ; ldr r5, =offset ; adds r6, r6, r5
 
-* `-semihosting-config target=native`: SYS_WRITE0 (0x04, r1 = string) prints.
-  SYS_WRITE (0x05) reports every byte as written and prints nothing, in both
-  its register form (r1/r2/r3) and its block form (r1 = block).  The console
-  therefore goes through SYS_WRITE0 one character at a time.
-* SYS_EXIT_EXTENDED (0x20) exits with the status only when the parameter block
-  is in static data; a block built on the stack exits 0.
-* The platform name must be a C identifier: the shared front-end description
-  passes `-D__{PLATFORM}`, so the platform is `plat/mps2an385` now (the qemu
-  machine name is still `mps2-an385`).
-* The assembler's literal table was sized per file (512) and overflowed on
-  scanf; it is 8192 now.
+   and r5 is an *allocatable* register, so any value the allocator had put in
+   r5 was destroyed.  stdio calls `write(fd, &ch, 1)` with a stack address
+   that had been through that sequence, so printf printed image memory.  The
+   sequence now uses only r6 (`ldr r6, =offset ; adds r6, r6, r7`).
+
+2. A phi value in a congruence group with no inferred type was created with
+   attributes 0 and never got a frame offset (see section 3 of the commits);
+   its slot was addressed as fp-1.
+
+3. The console itself: qemu 11.0.2 with `-semihosting-config target=native`
+   accepts SYS_WRITE (0x05) and reports every byte written, but nothing reaches
+   the console, in either documented argument form.  SYS_WRITE0 (0x04, r1 =
+   NUL-terminated string) does print, so the platform writes one character at
+   a time through it.  SYS_EXIT_EXTENDED (0x20) only exits with the status
+   when its parameter block is in static data (a block on the stack exits 0).
+
+Also: the platform name is a C identifier -- the shared front-end description
+passes `-D__{PLATFORM}` -- so the platform is `plat/mps2an385` now (the qemu
+machine name stays `mps2-an385`); the assembler's per-file literal table was
+sized for small files (512) and is 8192.
 
 ## 7. Milestone commits
 
