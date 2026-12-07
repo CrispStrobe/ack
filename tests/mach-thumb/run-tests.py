@@ -408,6 +408,18 @@ def test_thumbfunc(tools):
     a_src = os.path.join(BASEDIR, "thumbfunc-a.s")
     b_src = os.path.join(BASEDIR, "thumbfunc-b.s")
     image = link_images(tools, a_src, b_src, ())
+    reset = struct.unpack_from("<I", image, 4)[0] & ~1
+    # In this fixture, reset+0 and reset+4 branch back to 0x08 (_main)
+    # and 0x10 (exit_with_r0). Check both Thumb encodings even on runners
+    # without GNU ARM tools or QEMU. Both displacements are multiples
+    # of four, so an ARM encoder can corrupt them without reporting an error.
+    want_branches = bytes.fromhex("ff f7 ec ff ff f7 ee ff")
+    branches = image[reset:reset + len(want_branches)]
+    if branches == want_branches:
+        ok("thumbfunc-bl", "both backward BL instructions retain their Thumb encoding")
+    else:
+        fail("thumbfunc-bl", "got %s, expected %s" % (
+             branches.hex(), want_branches.hex()))
     if have(GAS) and have(LD) and have(OBJCOPY):
         globs = ("_f", "_reset", "_main", "exit_with_r0")
         g = gas_assemble([a_src, b_src], (), ["-Ttext=0", "-z",
