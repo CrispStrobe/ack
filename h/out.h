@@ -105,6 +105,9 @@ struct outname {
                                    image; addend and result are 64-bit.
                                    20 is the Thumb BL relocation, 21 the ARM
                                    branch relocation. */
+#define RELOARM     23          /* ARM mode B/BL: signed 24-bit word
+                                   displacement in bits 23..0, the rest of
+                                   the instruction word is kept */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

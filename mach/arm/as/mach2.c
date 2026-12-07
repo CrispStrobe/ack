@@ -18,6 +18,7 @@
 %token <y_word> ADR
 %token <y_word> MUL
 %token <y_word> MLA
+%token <y_word> MULL
 
 %type <y_word> optlink optcond opts optt optp optb optexc reglist rlist
 %type <y_word> optsign optpsr optshift shftcnt address offset aoptshift

@@ -208,6 +208,8 @@ static void showrelo(void)
 			printf("\tAVR code word address in a data word\n");
 		case RELOTHUMBBL:
 			printf("\tThumb BL (split 24-bit offset)\n");
+		case RELOARM:
+			printf("\tARM mode b or bl instruction\n");
 			break;
 		default:
 			printf("\tunknown relocation type %d\n", relrec.or_type & RELSZ);
