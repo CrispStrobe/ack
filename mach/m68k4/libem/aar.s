@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+EILLINS = 18
+
 .sect .text
 	! (on entry d0 contains the integer size in the descriptor)
 .aar:

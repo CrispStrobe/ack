@@ -67,12 +67,15 @@ When used with
 .B t,
 it gives a long listing of all information about the files.
 .TP
-.B l
-Local.
-Normally
-.I aal
-places its temporary files in the directory /tmp.
-This option causes them to be placed in the local directory.
+.B u
+Used with
+.BR r :
+replace a member only when its file is newer than the archived copy.
+Without newer files the member is copied unchanged.
+.TP
+.B p
+Print the named members to standard output.
+If no names are given, all members are printed.
 .TP
 .B c
 Create. Normally
@@ -83,6 +86,11 @@ when it needs to.
 The create option supresses the normal message that is produced when
 .I afile
 is created.
+.TP
+.B s
+Accepted for compatibility with other archive tools and ignored.
+.I Aal
+writes no symbol table.
 .TP
 .B F
 Read the member names from exactly one

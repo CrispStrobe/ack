@@ -4,10 +4,14 @@ from util.ncgg.build import ncgg
 
 
 @Rule
-def build_ncg(self, name, arch, cflags=[], deps: Targets = []):
+def build_ncg(self, name, arch, cflags=[], deps: Targets = [], table=None):
+    # An architecture may share another architecture's table file, selected
+    # with preprocessor flags (m68k4 uses the m68020 table with TBL68000).
+    tablesrc = table or f"mach/{arch}/ncg/table"
+
     tables = ncgg(
         name=f"{self.localname}/tables",
-        srcs=[f"mach/{arch}/ncg/table"],
+        srcs=[tablesrc],
         cflags=cflags,
         deps=[f"mach/{arch}/ncg"] + deps,
     )

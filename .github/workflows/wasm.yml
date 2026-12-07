@@ -287,6 +287,14 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-unsigned-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-unsigned-hosts/$browser"
           done
+      - name: Execute unsigned EM conversions in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-cuu.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-cuu-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-cuu-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-cuu-hosts/$browser"
+          done
       - name: Execute signed right shifts in Node and three browsers
         run: |
           python3 tests/wide-integers/em64-sri.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-sri-native
@@ -686,6 +694,8 @@ jobs:
             .obj/wasm/standalone-em/
             .obj/wasm/em64-unsigned-native/
             .obj/wasm/em64-unsigned-hosts/
+            .obj/wasm/em64-cuu-native/
+            .obj/wasm/em64-cuu-hosts/
             .obj/wasm/em64-sri-native/
             .obj/wasm/em64-sri-hosts/
             .obj/wasm/package/

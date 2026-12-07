@@ -77,8 +77,18 @@ export(name="em-interpreter", deps=["util/int+all"])
 export(
     name="all",
     deps=(
-        [".+compiler", "examples+all", "mach/i51+as", "mach/i51+be", "mach/thumb+mcg",
-         "mach/thumb+as"]
+        [
+            ".+compiler",
+            "examples+all",
+            "mach/i51+as",
+            "mach/i51+be",
+            "mach/thumb+mcg",
+            "mach/thumb+as",
+            # The AVR code generator is built (and compiled in CI) before any
+            # plat/Avr exists; see doc/AVR-FEASIBILITY.md.
+            "mach/avr+as",
+            "mach/avr+mcg",
+        ]
         + (
             []
             if IS_WINDOWS
