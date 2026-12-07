@@ -87,14 +87,16 @@ jobs:
         # ack keeps the intermediate .o in the working directory, so work
         # inside .obj: a stray .o in the checkout fails the
         # no-intermediates-in-source-tree check.
+        export ACKDIR="$PWD/.obj/staging"
         work=.obj/win32-smoke
-        rm -rf "$work" && mkdir -p "$work"
-        printf 'int main(void) { return 42; }\n' > "$work/smoke.c"
-        ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -mwin32 "$work/smoke.c" -o "$work/smoke.exe"
-        objdump -x "$work/smoke.exe" | grep -q 'pei-i386'
+        mkdir -p "$work"
+        cd "$work"
+        printf 'int main(void) { return 42; }\n' > smoke.c
+        "$ACKDIR/bin/ack" -mwin32 smoke.c -o smoke.exe
+        objdump -x smoke.exe | grep -q 'pei-i386'
         if command -v wine >/dev/null 2>&1; then
           code=0
-          WINEDEBUG=-all wine "$work/smoke.exe" || code=$?
+          WINEDEBUG=-all wine ./smoke.exe || code=$?
           test "$code" = 42
         else
           echo "wine is not installed on this runner; checked the PE headers only"
