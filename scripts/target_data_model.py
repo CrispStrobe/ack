@@ -16,6 +16,24 @@ from pathlib import Path
 import re
 
 
+def maintained_platforms(root, catalog):
+    """Require one Wasm capability or an explicit native-only reason per platform."""
+    targets = catalog["targets"]
+    native_only = catalog.get("nativeOnlyTargets", {})
+    if not isinstance(native_only, dict) or any(
+        not isinstance(reason, str) or not reason.strip() for reason in native_only.values()
+    ):
+        raise ValueError("native-only platforms require a reason")
+    overlap = set(targets) & set(native_only)
+    if overlap:
+        raise ValueError("Wasm and native-only declarations overlap: " + repr(sorted(overlap)))
+    maintained = {p.parent.name for p in (root / "plat").glob("*/build.py")}
+    missing = (set(targets) | set(native_only)) ^ maintained
+    if missing:
+        raise ValueError("Wasm catalog must account for every maintained platform: " + repr(sorted(missing)))
+    return maintained
+
+
 ARCHITECTURES = frozenset((
     "em22", "em24", "em44", "i386", "i51", "i80", "i86", "m68020",
     "m68k2", "m68k4", "mips", "mos6500", "pdp", "powerpc", "vc4",

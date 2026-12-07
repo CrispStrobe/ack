@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
   "defaultTarget": "cpm",
+  "nativeOnlyTargets": {
+    "linuxarm": "Native ARM Linux toolchain and ELF runner have no Wasm package qualification.",
+    "mps2an385": "Native Thumb firmware and semihosting have no Wasm package qualification.",
+    "rp2040": "Native Pico firmware and UF2 packaging have no Wasm package qualification.",
+    "win32": "Native PE32 console export and runner have no Wasm package qualification."
+  },
   "targets": {
     "cpm": {
       "label": "CP/M (Intel 8080)",

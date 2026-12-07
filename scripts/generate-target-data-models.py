@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from target_data_model import descriptor_data_model
+from target_data_model import descriptor_data_model, maintained_platforms
 
 ROOT = Path(__file__).resolve().parents[1]
 BEGIN = "<!-- BEGIN GENERATED DATA MODELS -->"
@@ -18,9 +18,7 @@ def catalog_models(root=ROOT):
     if catalog.get("schemaVersion") != 1 or not isinstance(catalog.get("targets"), dict):
         raise ValueError("unsupported target catalog")
     targets = catalog["targets"]
-    maintained = {p.parent.name for p in (root / "plat").glob("*/build.py")}
-    if set(targets) != maintained:
-        raise ValueError("target catalog must describe every maintained platform")
+    maintained_platforms(root, catalog)
     return {"schemaVersion": 1,
             "scope": "Declared default layouts; not execution or arithmetic qualification.",
             "targets": {name: descriptor_data_model(root, name) for name in sorted(targets)}}

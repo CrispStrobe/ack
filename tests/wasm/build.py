@@ -74,7 +74,9 @@ class TargetCatalog(unittest.TestCase):
     def test_all_maintained_targets_are_accounted_for(self):
         targets, maintained = build.load_targets(self.catalog, ["all"])
         self.assertEqual(len(targets), 25)
-        self.assertEqual(set(targets), maintained)
+        native_only = json.loads(self.catalog.read_text())["nativeOnlyTargets"]
+        self.assertEqual(set(targets) | set(native_only), maintained)
+        self.assertFalse(set(targets) & set(native_only))
         self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 153)
         eater = targets["eater65c02"]
         self.assertEqual(eater["languages"], ["c", "pascal"])
@@ -108,7 +110,7 @@ class TargetCatalog(unittest.TestCase):
         self.assertEqual(list(targets), ["cpm"])
         self.assertEqual(targets["cpm"]["extension"], ".com")
         self.assertEqual(targets["cpm"]["runner"], "cpm")
-        self.assertEqual(len(maintained), 25)
+        self.assertEqual(maintained, {path.parent.name for path in self.root.glob("plat/*/build.py")})
 
     def test_invalid_selection_fails_closed(self):
         for selected in ([], ["missing"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):
