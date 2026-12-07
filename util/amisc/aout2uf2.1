@@ -1,0 +1,34 @@
+.TH AOUT2UF2 1 "" "ACK" "ACK miscellany"
+.SH NAME
+aout2uf2 \- convert an ACK a.out file into a UF2 image
+.SH SYNOPSIS
+.B aout2uf2
+.RB [ \-b
+.IR base ]
+.RB [ \-B
+.IR boot2 ]
+.RB [ \-r ]
+.RB [ \-f
+.IR family ]
+.I file.out file.uf2
+.SH DESCRIPTION
+.B aout2uf2
+writes a UF2 (USB Flashing Format) file: 512-byte blocks, each carrying up to
+256 bytes for one 256-byte window of the target address space, with the
+magic numbers 0x0A324655 / 0x9E5D5157, the end magic 0x0AB16F30, the family-ID
+flag 0x00002000 and the family id in the fileSize field.  The default family
+is 0xe48bff56 (RP2040), the default base 0x10000000 (its XIP flash window).
+.PP
+.B \-B
+places a 256-byte second-stage bootloader (already padded and checksummed by
+.BR boot2crc.py (1)
+or the pico-sdk) at the image base; the a.out's first section then starts at
+base+0x100, where the RP2040 application vector table belongs.
+.B \-r
+writes the ROMable layout: .text and .rom execute in place and .data's initial
+bytes are placed at the
+.B endrom
+symbol instead of at their linked address, for a startup routine to copy to
+RAM.
+.SH "SEE ALSO"
+aout2bin(1), aout2hex(1), aelflod(1)

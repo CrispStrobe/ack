@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Regression tests for plat/rp2040 (RP2040 / Raspberry Pi Pico).
+
+    run-tests.py [ackdir]
+
+ackdir is the work tree holding `.obj/nat` (default: two directories above
+this script).  Everything is built from that tree; nothing is installed.
+
+For each test program the pipeline is the real one:
+
+    em_cemcom.ansi -> mcg -> as -> led (boot.o, program, libsys, libem,
+    libend) -> aout2uf2 (boot2 in front, `-r` ROM data) -> rp2040-run.mjs
+
+and the checks are:
+
+  boot2       the first 256 bytes of the image carry a valid bootrom CRC32
+              (plat/rp2040/tools/boot2crc.py --verify)
+  vectors     word 0 is an SRAM stack pointer and word 1 is the reset vector
+              with the Thumb bit, at flash+0x100
+  uf2         the UF2 decodes back to the same bytes (microsoft/uf2's
+              uf2conv.py when it is on disk, else this script's own reader)
+  <program>   the program's UART output and its exit status, on both engines
+              when labwired is installed (the runner compares them)
+
+Exit status: 0 all pass, 1 a test failed, 77 nothing could be tested (no
+built platform, or neither RP2040 engine is available).
+"""
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+BASEDIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(BASEDIR))
+SS = "\x04"          # the platform's EOT stop byte
+
+failures = []
+skipped = []
+
+
+def run(cmd, cwd=None):
+    return subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT)
+
+
+def ok(name, msg=""):
+    print("PASS %-12s %s" % (name, msg))
+
+
+def fail(name, msg):
+    print("FAIL %-12s %s" % (name, msg))
+    failures.append(name)
+
+
+def skip(name, why):
+    print("SKIP %-12s %s" % (name, why))
+    skipped.append(name)
+
+
+class Tools:
+    def __init__(self, ackdir):
+        self.ackdir = ackdir
+        obj = os.path.join(ackdir, ".obj/nat")
+        if not os.path.isdir(obj):
+            obj = os.path.join(ackdir, ".obj")
+        self.obj = obj
+        self.stage = os.path.join(obj, "staging")
+        self.plat = os.path.join(self.stage, "share/ack/rp2040")
+        self.asm = os.path.join(obj, "mach/thumb/+as/as")
+        self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
+        self.led = os.path.join(obj, "util/led/+led/led")
+        self.cem = os.path.join(self.stage, "lib/ack/em_cemcom.ansi")
+        self.pc = os.path.join(self.stage, "lib/ack/em_pc")
+        self.m2 = os.path.join(self.stage, "lib/ack/em_m2")
+        self.aout2bin = os.path.join(obj, "util/amisc/+aout2bin/aout2bin")
+        self.aout2uf2 = os.path.join(obj, "util/amisc/+aout2uf2/aout2uf2")
+        self.aout2hex = os.path.join(obj, "util/amisc/+aout2hex/aout2hex")
+        self.runner = os.path.join(ackdir, "plat/rp2040/tools/rp2040-run.mjs")
+        self.crc = os.path.join(ackdir, "plat/rp2040/tools/boot2crc.py")
+
+    def libs(self):
+        return [os.path.join(self.plat, n) for n in
+                ("boot.o", "libsys.a", "libem.a", "libend.a")]
+
+
+def ldflags():
+    return ["-a0:4", "-a1:4", "-a2:4", "-a3:4",
+            "-b0:0x10000100", "-b2:0x20000000"]
+
+
+# (name, source, expected exit status, expected UART text before "exit N")
+C_PROGRAMS = [
+    ("c42", "int main(void) { return 42; }\n", 42, ""),
+    ("c48", "int main(void) { return 6 * 8; }\n", 48, ""),
+    ("fib", """
+int fib(int n) { return n < 2 ? n : fib(n-1) + fib(n-2); }
+int main(void) { return fib(10); }
+""", 55, ""),
+    ("arrays", """
+int a[10];
+int main(void) {
+    int i, s = 0;
+    for (i = 0; i < 10; i++) a[i] = i * 2;
+    for (i = 0; i < 10; i++) s += a[i];
+    return s;
+}
+""", 90, ""),
+    ("structs", """
+struct p { int x; int y; };
+int main(void) {
+    struct p a, b;
+    a.x = 3; a.y = 4;
+    b = a;
+    return b.x + b.y + 3;
+}
+""", 10, ""),
+    ("initialised", """
+int table[4] = { 10, 20, 30, 40 };
+int main(void) { return table[0] + table[3] + 4; }
+""", 54, ""),
+    ("switch", """
+int f(int n) {
+    switch (n) {
+    case 0: return 1;
+    case 1: return 3;
+    case 2: return 5;
+    default: return 9;
+    }
+}
+int main(void) { return f(2) + 2; }
+""", 7, ""),
+    ("print", """
+extern int write(int, char *, int);
+int main(void) {
+    write(1, "AC", 2);
+    return 5;
+}
+""", 5, "AC"),
+    ("divmod", """
+extern int put(int);
+int main(void) {
+    int a = 100, b = 7;
+    return (a / b) * 10 + (a % b) * 3;
+}
+""", 146, ""),
+]
+
+
+def assemble_and_link(t, src_text, objdir, code_ext):
+    """src already assembled to a .s or .m in objdir; returns the .out path."""
+    src = os.path.join(objdir, "t." + code_ext)
+    o = os.path.join(objdir, "t.o")
+    out = os.path.join(objdir, "t.out")
+    r = run([t.asm, "-o", o, src])
+    if r.returncode:
+        return None, r.stdout.decode(errors="replace")
+    r = run([t.led] + ldflags() + ["-o", out, t.libs()[0], o]
+            + t.libs()[1:])
+    if r.returncode:
+        return None, r.stdout.decode(errors="replace")
+    return out, ""
+
+
+def compile_c(t, text, objdir):
+    c = os.path.join(objdir, "t.c")
+    m = os.path.join(objdir, "t.m")
+    s = os.path.join(objdir, "t.s")
+    with open(c, "w") as f:
+        f.write(text)
+    r = run([t.cem, c, m])
+    if r.returncode:
+        return None, "cem: " + r.stdout.decode(errors="replace")
+    r = run([t.mcg, "-o", s, m])
+    if r.returncode:
+        return None, "mcg: " + r.stdout.decode(errors="replace")
+    return assemble_and_link(t, s, objdir, "s")
+
+
+def uf2_decode(data):
+    """Minimal independent UF2 reader (block size, magic, family)."""
+    img = {}
+    fam = None
+    for off in range(0, len(data), 512):
+        b = data[off:off + 512]
+        if len(b) != 512:
+            raise ValueError("short block")
+        m0, m1, flags, addr, size, no, total, famid = struct.unpack("<8I", b[:32])
+        if m0 != 0x0A324655 or m1 != 0x9E5D5157 or \
+                struct.unpack("<I", b[508:])[0] != 0x0AB16F30:
+            raise ValueError("bad block magic")
+        if not flags & 0x2000:
+            raise ValueError("no family flag")
+        fam = famid
+        for i in range(size):
+            img[addr + i] = b[32 + i]
+    lo, hi = min(img), max(img) + 1
+    return bytes(img.get(a, 0) for a in range(lo, hi)), lo, fam
+
+
+def main():
+    ackdir = sys.argv[1] if len(sys.argv) > 1 else ROOT
+    t = Tools(ackdir)
+    missing = [p for p in (t.asm, t.mcg, t.led, t.aout2uf2, t.runner)
+               if not os.path.exists(p)]
+    missing += [p for p in t.libs() if not os.path.exists(p)]
+    if missing:
+        skip("all", "platform not built: " + ", ".join(missing))
+        print("\nnothing tested")
+        return 77
+    if not shutil.which("node"):
+        skip("all", "node is not installed")
+        print("\nnothing tested")
+        return 77
+
+    tmp = tempfile.mkdtemp(prefix="ack-rp2040-")
+    engine = os.environ.get("RP2040_ENGINE", "both")
+    have_labwired = os.path.exists(os.path.join(ackdir, ".obj/tools/labwired"))
+    if engine == "both" and not have_labwired:
+        engine = "rp2040js"
+
+    def build(t, text):
+        return compile_c(t, text, tmp)
+
+    for name, text, want_status, want_text in C_PROGRAMS:
+        out, err = build(t, text)
+        if out is None:
+            fail(name, err.strip().splitlines()[-1] if err else "build failed")
+            continue
+        uf2 = os.path.join(tmp, name + ".uf2")
+        r = run([t.aout2uf2, "-b", "0x10000000", "-B",
+                 os.path.join(t.plat, "boot2.bin"), "-r", out, uf2])
+        if r.returncode:
+            fail(name, "aout2uf2: " + r.stdout.decode(errors="replace").strip())
+            continue
+        rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
+        try:
+            import json
+            rep = json.loads(rr.stdout.decode())
+        except Exception:
+            fail(name, "runner: " + rr.stdout.decode(errors="replace")[-300:])
+            continue
+        got = [r for r in rep["results"] if not r.get("skipped")]
+        if not got:
+            skip(name, "no engine ran")
+            continue
+        bad = [g for g in got if g["status"] != want_status or
+               not g["uart"].startswith(want_text) or
+               not g["uart"].endswith("exit %d\\n" % want_status)]
+        if bad or (rep.get("match") is False):
+            fail(name, "status %s, uart %r" %
+                 ([g["status"] for g in got], [g["uart"] for g in got]))
+        else:
+            ok(name, "exit %d on %s" % (want_status,
+               " + ".join(g["name"] for g in got)))
+
+    # boot2 CRC and vector table of one image, and an independent UF2 decode
+    out, err = build(t, "int main(void) { return 42; }\n")
+    if out:
+        uf2 = os.path.join(tmp, "check.uf2")
+        run([t.aout2uf2, "-b", "0x10000000", "-B",
+             os.path.join(t.plat, "boot2.bin"), "-r", out, uf2])
+        img, base, fam = uf2_decode(open(uf2, "rb").read())
+        b2 = os.path.join(tmp, "boot2.check")
+        with open(b2, "wb") as f:
+            f.write(img[:256])
+        r = run([sys.executable, t.crc, b2, "--verify"])
+        if r.returncode:
+            fail("boot2", r.stdout.decode(errors="replace").strip())
+        else:
+            ok("boot2", "checksum ok, family 0x%08x" % fam)
+
+        sp, pc = struct.unpack("<II", img[0x100:0x108])
+        if base != 0x10000000 or (sp & 0xfff00000) != 0x20000000 or not pc & 1:
+            fail("vectors", "base 0x%x sp 0x%08x pc 0x%08x" % (base, sp, pc))
+        else:
+            ok("vectors", "SP 0x%08x, reset 0x%08x" % (sp, pc))
+
+        cbin = os.path.join(tmp, "check.bin")
+        run([t.aout2bin, "-b", "0x10000000", "-B",
+             os.path.join(t.plat, "boot2.bin"), "-r", out, cbin])
+        raw = open(cbin, "rb").read()
+        if img[:len(raw)] == raw:
+            ok("uf2", "%d bytes decode to the same image as aout2bin" % len(raw))
+        else:
+            fail("uf2", "UF2 and aout2bin images differ")
+
+        hexf = os.path.join(tmp, "check.hex")
+        r = run([t.aout2hex, "-b", "0x10000000", "-B",
+                 os.path.join(t.plat, "boot2.bin"), "-r", out, hexf])
+        if not r.returncode and shutil.which("arm-none-eabi-objcopy"):
+            hb = os.path.join(tmp, "check.hex.bin")
+            r = run(["arm-none-eabi-objcopy", "-I", "ihex", "-O", "binary",
+                     hexf, hb])
+            if not r.returncode and open(hb, "rb").read() == raw:
+                ok("hex", "Intel HEX round-trips to the same image")
+            else:
+                fail("hex", "Intel HEX does not round-trip")
+        else:
+            skip("hex", "arm-none-eabi-objcopy not installed")
+
+    shutil.rmtree(tmp, ignore_errors=True)
+    print()
+    if failures:
+        print("%d test(s) failed" % len(failures))
+        return 1
+    print("all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

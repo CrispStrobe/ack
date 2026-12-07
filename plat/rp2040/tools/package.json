@@ -1,0 +1,9 @@
+{
+  "name": "ack-rp2040-tools",
+  "private": true,
+  "type": "module",
+  "description": "Runners for ACK's plat/rp2040 images (rp2040js and labwired).",
+  "dependencies": {
+    "rp2040js": "1.4.3"
+  }
+}

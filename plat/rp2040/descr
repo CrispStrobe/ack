@@ -1,0 +1,93 @@
+# Raspberry Pi Pico: RP2040 (Cortex-M0+), flash XIP at 0x10000000, 264 KiB SRAM
+# at 0x20000000.  A real Pico image:
+#
+#   flash+0x000  boot2, 256 bytes, bootrom CRC32 (plat/rp2040/boot2.s)
+#   flash+0x100  the Cortex-M0+ vector table and the startup (plat/rp2040/boot.s)
+#   flash+...    .text and .rom, execute in place
+#   flash+endrom .data's initial image, copied to RAM by the startup
+#   0x20000000   .data / .bss; the stack grows down from 0x20040000
+#
+# The section bases below are what implements that: section 0 starts at
+# flash+0x100 (boot2 occupies the first 256 bytes, and the image writer puts
+# it there), .data sits at the bottom of SRAM, and .rom follows .text.
+#
+# `cv` writes the UF2 the Pico's bootrom mass-storage boot accepts; the same
+# layout as Intel HEX and as a raw flash image comes from
+# `aout2hex -r` / `aout2bin -r` (see NOTES-RP2040.md).
+#
+# EM44 data model: EM words and pointers are 4 bytes, longs 4, doubles 8.
+
+var w=4
+var wa=4
+var p=4
+var pa=4
+var s=2
+var sa=2
+var l=4
+var la=4
+var f=4
+var fa=4
+var d=8
+var da=4
+var x=8
+var xa=4
+var ARCH=thumb
+var PLATFORM=rp2040
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
+var CPP_F=-D__unix -D__rp2040
+var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4 -b0:0x10000100 -b2:0x20000000
+var C_INCLUDES=-I{EM}/share/ack/{PLATFORM}/include -I{EM}/share/ack/include/ansi
+
+name be
+	from .m.g
+	to .s
+	program {EM}/lib/ack/{PLATFORM}/mcg
+	args <
+	stdout
+	need .e
+end
+
+name as
+	from .s.so
+	to .o
+	program {EM}/lib/ack/{PLATFORM}/as
+	args - -o > <
+	prep cond
+end
+
+name led
+	from .o.a
+	to .out
+	program {EM}/lib/ack/em_led
+	# The maths functions are in libc.a: -lm links that.
+	mapflag -lm LNAME={PLATFORMDIR}/libc.a
+	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
+	mapflag -i SEPID=-b0:0x10000100
+	args {ALIGN} {SEPID?} \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
+		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
+		({RTS}:.p={PLATFORMDIR}/pascal.o) \
+		-o > < \
+		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
+		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
+		(.c.p.8:{TAIL}={PLATFORMDIR}/libc.a) \
+		(.e:{TAIL}={PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libc.a \
+		           {PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libend.a)
+	linker
+end
+
+# The real product: a UF2 with boot2 in front and the initialised data behind
+# the code (`-r`), which is what the RP2040 bootrom's USB mass-storage boot
+# and picotool expect.
+name cv
+	from .out
+	to .uf2
+	program {EM}/bin/aout2uf2
+	args -b 0x10000000 -B {PLATFORMDIR}/boot2.bin -r < >
+	outfile a.out.uf2
+end
