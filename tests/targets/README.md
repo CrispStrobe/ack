@@ -205,11 +205,11 @@ DOS (needs a DOSBox-X binary; no emulator is packaged with ACK):
 * ISO 7185 requires a positive divisor for `mod`, so the Pascal program tests
   the sign combinations that the language allows and the C program tests all
   four.
-* Since PR #190 `em_pc` accepts the common Turbo Pascal and ISO 10206
-  extensions (`Inc`/`Exit`, case-`else`, `$hex` constants, case ranges,
-  underscores) by default, so probes 32-35 pass; strict ISO 7185 is `-s`. Only
-  the Turbo string type (`31_tp_string`) is still refused, which `runners.json`
-  records as the single expected refusal.
+* ACK's default Pascal dialect accepts `Inc`/`Exit`, case-`else`,
+  `$hex` constants, case ranges, and underscores. PR #213 added Turbo Pascal
+  strings, so probe `31_tp_string` now compares its output alongside probes
+  32–35. Use `-s` for strict ISO 7185.
+
 
 ## CI
 
