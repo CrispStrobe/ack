@@ -676,6 +676,7 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 			break;
 		case RELOTHUMBBL:
 			put_thumbbl_valu(addr, valu);
+			break;
 		case RELOARM:
 			put_arm_valu(addr, valu);
 			break;
