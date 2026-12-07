@@ -20,6 +20,7 @@ void MarkDef(struct node *nd, unsigned short flags, int on);
 void AssertStat(struct node *expp, unsigned short line);
 /** Assign statement */
 void AssignStat(struct node *left, struct node *right);
+void CompoundStat(struct node *left, struct node *right, int op);
 /** Procedure call statement */
 void ProcStat(struct node *nd);
 

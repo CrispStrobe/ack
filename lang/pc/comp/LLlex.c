@@ -254,8 +254,10 @@ static struct string *GetString(int delim)
 	str->s_length = p - str->s_str;
 	*p++ = '\0';
 
-	/* ISO 6.1.7: string length at least 1 */
-	if( empty )	{
+	/* ISO 6.1.7: string length at least 1.  Turbo Pascal also has the
+	 * empty string, which is worth a zero-length character string.
+	 */
+	if( empty && options['s'] )	{
 		lexerror("character-string: at least one character expected");
 		if( str->s_length == 0 )
 			str->s_length = 1;
@@ -461,6 +463,19 @@ again:
 			goto again1;
 		}
 		else if( ch == '@' ) ch = '^';		/* @ is ^ */
+		else if( ch == '+' || ch == '-' || ch == '*' )	{
+			/* Turbo Pascal compound assignment: += -= *= are an
+			 * assignment whose operator is remembered here
+			 */
+			LoadChar(nch);
+			if( nch == '=' )	{
+				if( options['s'] )
+					lexerror("compound assignment is not standard Pascal");
+				CompoundOp = ch;
+				return tk->tk_symb = BECOMES;
+			}
+			PushBack();
+		}
 
 		return tk->tk_symb = ch;
 
@@ -477,7 +492,10 @@ again:
 
 		case ':':
 			if( nch == '=' )			/* := */
+			{
+				CompoundOp = 0;
 				return tk->tk_symb = BECOMES;
+			}
 			break;
 
 		case '<':

@@ -124,8 +124,17 @@ def main():
     (output / "summary.json").unlink(missing_ok=True)
     manifest_path = args.manifest.resolve()
     manifest = json.loads(manifest_path.read_text())
-    if manifest["host"] != "linux-x86_64":
-        parser.error("this check currently qualifies the Linux x86-64 archive only")
+    # A package is qualified on the host it was built for and with the runners
+    # that host has.  The Linux archive is checked down to native Linux ELF
+    # images under qemu; a macOS archive is checked with the packaged EM
+    # interpreter, which is the target every host package carries.
+    host = manifest["host"]
+    if host == "linux-x86_64":
+        is_darwin = False
+    elif host.startswith("darwin-"):
+        is_darwin = True
+    else:
+        parser.error("this check qualifies linux-x86_64 and darwin-* archives only")
     artifact = manifest["artifact"]
     if Path(artifact["filename"]).name != artifact["filename"]:
         raise RuntimeError("artifact filename is not a basename")
@@ -135,9 +144,14 @@ def main():
     revision, source_tree = source_identity()
     if (manifest["revision"], manifest["sourceTree"]) != (revision, source_tree):
         raise RuntimeError("package identity differs from the fixtures/checker checkout")
-    runners = {"linux386": shutil.which("qemu-i386"), "linux68k": shutil.which("qemu-m68k")}
-    if not all(runners.values()):
-        parser.error("qemu-i386 and qemu-m68k are required")
+    if is_darwin:
+        targets = ("em22", "em44")
+        runners = {}
+    else:
+        targets = ("linux386", "linux68k", "msdos86", "cpm")
+        runners = {"linux386": shutil.which("qemu-i386"), "linux68k": shutil.which("qemu-m68k")}
+        if not all(runners.values()):
+            parser.error("qemu-i386 and qemu-m68k are required")
     workspace = Path(tempfile.mkdtemp(prefix="ack-relocation-", dir=parent)).resolve()
     if workspace == ROOT or ROOT in workspace.parents:
         shutil.rmtree(workspace)
@@ -168,8 +182,20 @@ def main():
         temporary.mkdir()
         env = dict(os.environ, ACKDIR=str(installation), TMPDIR=str(temporary))
         record["environment"] = {key: env[key] for key in ("ACKDIR", "TMPDIR")}
+        if is_darwin:
+            # The packaged interpreter is the runner for its own EM targets.
+            interpreter = installation / "lib" / "ack" / "em_int"
+            if not interpreter.is_file():
+                raise RuntimeError("the package has no lib/ack/em_int")
+            runners = {"em22": str(interpreter), "em44": str(interpreter)}
         record["runners"] = {}
         for name, executable in runners.items():
+            if is_darwin:
+                # em_int has no --version; its identity is the packaged file.
+                record["runners"][name] = {"version": "packaged EM interpreter",
+                                           "executable": executable,
+                                           "sha256": digest(Path(executable))}
+                continue
             version = run([executable, "--version"], work, env,
                           output / (name + "-version.json"), 30)
             if version["returncode"] != 0:
@@ -183,7 +209,7 @@ def main():
             sources[suffix] = {"path": str(source), "sha256": digest(source)}
         record["sources"] = sources
         with hidden_staging(staging, record):
-            for target in ("linux386", "linux68k", "msdos86", "cpm"):
+            for target in targets:
                 for optimization, flags in (("default", []), ("O6", ["-O6"])):
                     for suffix in sources:
                         name = target + "-" + suffix + "-" + optimization
@@ -244,7 +270,10 @@ def main():
         (output / "summary.json").write_text(json.dumps(record, indent=2) + "\n")
         if record["success"]:
             shutil.rmtree(workspace)
-    print("Relocation: 32 linked programs; 16 output-checked executions; original staging hidden.")
+    linked = len(record["checks"])
+    executed = sum(check["stage"] == "executed-output-checked" for check in record["checks"])
+    print("Relocation: " + str(linked) + " linked programs; " + str(executed) +
+          " output-checked executions; original staging hidden.")
 
 
 if __name__ == "__main__":

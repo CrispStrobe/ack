@@ -148,13 +148,54 @@ Outside of a loop they are an error.
 .IP \(bu
 The type \fBlongint\fR, a synonym for \fBinteger\fR; on targets with
 integers narrower than 32 bits and with \fB\-d\fR, it is \fBlong\fR.
+.IP \(bu
+Turbo Pascal strings.
+\fBstring\fR is \fBstring[255]\fR, and \fBstring[\fIn\fR\fB]\fR, with
+\fIn\fR a constant expression in 1..255, is a string of at most \fIn\fR
+characters.
+A string is a packed array [0..\fIn\fR] of char: element 0 holds the
+current length and the characters follow it, so \fIs\fR\fB[0]\fR is the
+length as an ordinal and \fIs\fR\fB[\fIi\fR\fB]\fR a character.
+A string can be assigned from a character string (written without blanks in
+between, as in \fB'ab'#13\fR) or from another string; the value is
+truncated to the capacity and the length is adjusted.
+The empty string \fB''\fR is allowed.
+Strings are compared with \fB=\fR, \fB<>\fR, \fB<\fR, \fB>\fR, \fB<=\fR
+and \fB>=\fR (lexicographically, shorter before longer when one is a
+prefix of the other), concatenated with \fB+\fR, and written with
+\fBwrite\fR and \fBwriteln\fR, with an optional field width.
+\fBlength\fR(\fIs\fR) yields the current length, and is a constant for a
+character string.
+A value parameter of a string type copies the array into a temporary of its
+own capacity, so the actual parameter may be a string of any other capacity
+(the value is truncated); a variable parameter passes the address and needs
+the same type.
+A function cannot return a string.
+The runtime support (\fB_tasc\fR, \fB_tcmp\fR, \fB_tcc\fR) is part of
+\fIlibpascal\fR.
+.IP \(bu
+\fBassign\fR(\fIf\fR, \fIname\fR) and \fBclose\fR(\fIf\fR) for text files.
+The name, a character string or a string, is remembered with the file
+variable; the following \fBreset\fR opens it for reading and
+\fBrewrite\fR creates it.
+\fBclose\fR flushes and closes the file.
+A file variable without \fBassign\fR keeps the ISO 7185 behaviour of an
+anonymous file that \fBreset\fR and \fBrewrite\fR give a temporary file.
+\fBreadln\fR(\fIf\fR, \fIs\fR) reads the rest of the line into a string,
+truncating at its capacity.
+.IP \(bu
+\fBhigh\fR(\fIx\fR) and \fBlow\fR(\fIx\fR) yield the upper and lower bound
+of the index type of an array or string, or of a subrange, enumeration,
+\fBchar\fR, \fBboolean\fR, \fBinteger\fR or \fBlongint\fR \fIx\fR;
+\fIx\fR may also be a type identifier.
+The bound is a compile-time constant.
+For a string, \fBlow\fR is 0 and \fBhigh\fR the capacity.
 .PP
 The new predefined names (\fBinc\fR, \fBdec\fR, \fBexit\fR,
-\fBbreak\fR, \fBcontinue\fR, \fBlongint\fR) are ordinary required
-identifiers: a program may redeclare them.
+\fBbreak\fR, \fBcontinue\fR, \fBlongint\fR, \fBstring\fR, \fBlength\fR,
+\fBhigh\fR, \fBlow\fR) are ordinary required identifiers: a program may
+redeclare them.
 \fBotherwise\fR is not reserved either.
-Turbo Pascal's \fBstring\fR type, \fBhigh\fR and \fBlow\fR are not
-supported.
 .SH FILES
 .IR ~em/lib/em_pc :
 binary of the Pascal compiler.
