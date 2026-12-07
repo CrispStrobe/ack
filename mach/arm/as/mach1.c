@@ -1,7 +1,7 @@
 /* $Header; mach1.c, v1.1 06-Mar-89 AJM */
 extern word_t opcode;
 extern int success;	/* LDR/STR address failure flag */
-extern short addtype;	/* type of the last address operand */
+extern short addtype;	/* type of the last address operand (storage: comm3.c) */
 
 
 /* ARM32 Specific routines */

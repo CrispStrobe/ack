@@ -8,9 +8,7 @@
  * and ARM branch relocations are needed.
  */
 
-/* Type of the last address operand, defined once for the whole assembler (see
-   mach0.c). */
-short addtype;
+/* addtype's storage comes from comm3.c; see mach0.c and mach1.c. */
 
 /* Choose a scratch register that clobbers neither the destination (rd) nor
    the source (rs) of an instruction.  R11 is the backend's own scratch

@@ -26,11 +26,10 @@
 #define S_REG		0xF
 #define S_NUM		0x8
 
-/* Type of the last address operand (S_REG for a register form).
-   Declared here because this header is included by every comm*.c unit, and
-   defined once in mach5.c (included by comm8.c alone): a tentative definition
-   in this header is a multiple definition under gcc's -fno-common default. */
-extern short addtype;
+/* addtype, the type of the last address operand, is declared in mach1.c and
+   gets its storage from comm3.c, which #defines `extern` to nothing for that
+   purpose.  It must not be declared or defined here or in mach5.c as well:
+   gcc 10+ defaults to -fno-common, so a second tentative definition collides. */
 
 #define	ADC	0x00A00000
 #define	ADD	0x00800000
