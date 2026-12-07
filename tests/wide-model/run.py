@@ -49,6 +49,7 @@ def main():
                         help="write a JSON report here")
     args = parser.parse_args()
 
+    source = args.source.resolve()
     staging = args.staging.resolve()
     ack = staging / "bin/ack"
     interp = staging / "lib/ack/em_int"
@@ -71,15 +72,15 @@ def main():
 
     try:
         # 1. the descriptor refuses long long without an explicit -Vq
-        refused = run([str(ack), "-mem44", "-c", str(args.source),
-                       "-o", str(work / "default.k")], env=env)
+        refused = run([str(ack), "-mem44", "-c", str(source),
+                       "-o", str(work / "default.k")], cwd=work, env=env)
         out = (refused.stdout + refused.stderr).strip()
         record("default descriptor refuses long long",
                refused.returncode != 0 and "no long long" in out, out)
 
         # 2. build and run with the 64-bit value model enabled
-        built = run([str(ack), "-mem44", "-Vq8.4", str(args.source),
-                     "-o", str(work / "slice.out")], env=env)
+        built = run([str(ack), "-mem44", "-Vq8.4", str(source),
+                     "-o", str(work / "slice.out")], cwd=work, env=env)
         if built.returncode != 0:
             record("build slice.c (-mem44 -Vq8.4)", False,
                    (built.stdout + built.stderr).strip())
@@ -96,7 +97,7 @@ def main():
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
-    report = {"staging": str(staging), "source": str(args.source),
+    report = {"staging": str(staging), "source": str(source),
               "oracle": oracle(), "ok": ok, "checks": checks}
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

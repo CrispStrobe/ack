@@ -17,7 +17,7 @@ console, and a UF2 (family `0xe48bff56`) for the ROM's mass-storage boot.
 
 ## Building
 
-    make plat/rp2040+all            # or `make plat/rp2040/+all` from the root
+    make plat/rp2040/+all
 
 installs into `.obj/nat/staging/share/ack/rp2040/`: `boot.o`, `boot2.bin`,
 `libsys.a`, `libem.a`, `libend.a` and the headers, plus `as`/`mcg` under
@@ -33,6 +33,9 @@ build yet (see NOTES-RP2040.md), so a program that calls `printf` fails in
 `mcg` with "no register available for phi value".
 
 ## Running
+
+The runner loads the bw-board checkout at `.obj/bw-board`. Set `BW_BOARD`
+when using a checkout at another path.
 
     node plat/rp2040/tools/rp2040-run.mjs --uf2 hello.uf2 --engine both
     node plat/rp2040/tools/rp2040-run.mjs --uf2 hello.uf2 --engine rp2040js --json

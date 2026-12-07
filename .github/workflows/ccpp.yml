@@ -87,14 +87,16 @@ jobs:
         # ack keeps the intermediate .o in the working directory, so work
         # inside .obj: a stray .o in the checkout fails the
         # no-intermediates-in-source-tree check.
+        export ACKDIR="$PWD/.obj/staging"
         work=.obj/win32-smoke
-        rm -rf "$work" && mkdir -p "$work"
-        printf 'int main(void) { return 42; }\n' > "$work/smoke.c"
-        ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -mwin32 "$work/smoke.c" -o "$work/smoke.exe"
-        objdump -x "$work/smoke.exe" | grep -q 'pei-i386'
+        mkdir -p "$work"
+        cd "$work"
+        printf 'int main(void) { return 42; }\n' > smoke.c
+        "$ACKDIR/bin/ack" -mwin32 smoke.c -o smoke.exe
+        objdump -x smoke.exe | grep -q 'pei-i386'
         if command -v wine >/dev/null 2>&1; then
           code=0
-          WINEDEBUG=-all wine "$work/smoke.exe" || code=$?
+          WINEDEBUG=-all wine ./smoke.exe || code=$?
           test "$code" = 42
         else
           echo "wine is not installed on this runner; checked the PE headers only"
@@ -103,13 +105,23 @@ jobs:
       run: |
         python3 tests/wide-model/spec-check.py
         python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
-    - name: RP2040 platform (boot2, UF2 and the two RP2040 engines)
-      # The tests skip (exit 77) when node or rp2040js is absent; the npm
-      # install is best-effort so a network-less runner still passes.
+    - name: Check out the pinned RP2040 simulation adapter
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: CrispStrobe/bw-board
+        ref: ad8c02e760bee67e8ada1f20d4e308cdd6a6c912
+        path: .obj/bw-board
+        persist-credentials: false
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 22
+    - name: RP2040 platform (boot2, UF2 and simulated UART)
+      env:
+        RP2040_ENGINE: rp2040js
       run: |
-        make plat/rp2040+all
-        (npm install --prefix plat/rp2040/tools --no-audit --no-fund rp2040js@1.4.3 || true)
-        python3 tests/rp2040/run-tests.py . || test $? -eq 77
+        make plat/rp2040/+all
+        npm install --prefix .obj/tools/npm --no-audit --no-fund rp2040js@1.4.3
+        python3 tests/rp2040/run-tests.py .
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging

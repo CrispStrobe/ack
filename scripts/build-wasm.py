@@ -22,7 +22,7 @@ import sys
 import zipfile
 
 from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata, staged_inventory
-from target_data_model import descriptor_data_model, verify_data_model
+from target_data_model import descriptor_data_model, maintained_platforms, verify_data_model
 
 
 EMSCRIPTEN_VERSION = "4.0.23"
@@ -207,10 +207,7 @@ def load_targets(path, selection):
     targets = catalog.get("targets")
     if not isinstance(targets, dict) or not targets:
         raise ValueError("Wasm target catalog must contain named targets")
-    maintained = {p.parent.name for p in Path("plat").glob("*/build.py")}
-    if set(targets) != maintained:
-        raise ValueError("Wasm catalog must account for every maintained platform: "
-                         + repr(sorted(set(targets) ^ maintained)))
+    maintained = maintained_platforms(Path.cwd(), catalog)
     for name, details in targets.items():
         if not re.fullmatch(r"[a-z][a-z0-9]*", name):
             raise ValueError("invalid target identifier: " + name)
@@ -243,7 +240,7 @@ def load_targets(path, selection):
     # when a descriptor introduces a layout the bounded adapter cannot describe.
     return {name: targets[name] | {
         "dataModel": descriptor_data_model(Path.cwd(), name)
-    } for name in sorted(selection)}, set(targets)
+    } for name in sorted(selection)}, maintained
 
 
 def descriptor_programs(path, target):
