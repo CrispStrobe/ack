@@ -370,7 +370,6 @@ jobs:
           python3 scripts/test-i80-ranges.py --staging .obj/wasm/native/staging
           --emu .obj/wasm/native/plat/cpm/emu/+emu/emu
           --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu --output .obj/wasm/i80-ranges
-              --eater65c02-board .obj/bw-board \
       - name: Check compact diagnostics and unchanged exit callback semantics
         run: |
           python3 scripts/test-runtime-diagnostics.py --output .obj/wasm/runtime-diagnostics
@@ -561,6 +560,7 @@ jobs:
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
+              --eater65c02-board .obj/bw-board \
               --dosbox "$ACK_DOSBOX" --cwsdpmi "$ACK_CWSDPMI" \
               --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \
               --i51-emu .obj/emu8051-run \
