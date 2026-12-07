@@ -45,8 +45,8 @@ jobs:
       run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
     - name: Target qualification kit on the EM targets
       run: >-
-        python3 tests/targets/run.py --staging .obj/staging --obj .obj
-        --platform em44 --platform em22 --receipt .obj/target-kit-quick/receipt.json
+        python3 tests/targets/run.py --staging .obj/staging
+        --platform em44 --platform em22 --output .obj/target-kit-quick
 
   # This workflow is the qualification record, not a per-commit check: it runs
   # on the main branches, on dispatch, and on a pull request that carries the
