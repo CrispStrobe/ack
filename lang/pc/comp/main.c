@@ -44,6 +44,13 @@ extern int	fp_used;	/* set if floating point used */
 extern void LLparse(void);
 
 int Compile(char *src, char *dst);
+/* The function whose body is being compiled, for Turbo Pascal's "result":
+ * the name of the function result inside the function.
+ */
+struct def *CurrentFuncDef;
+struct def *CurrentResultDef;
+int CompoundOp;
+
 void AddRequired(void);
 #ifdef DEBUG
 void LexScan(void);
@@ -130,7 +137,11 @@ int Compile(char *src, char *dst)
 		C_ms_std(FileName, N_SO, 0);
 	}
 #endif /* DBSYMTAB */
-	AddRequired();
+	/* The program name goes into the first data block: the run-time
+	 * library refers to data block 1 for the name it reports with a
+	 * trap, so nothing else may claim it (see AddRequired, which
+	 * allocates descriptors of its own).
+	 */
 	C_df_dlb(++data_label);
 	{
 		/* -b: only the base name; the program carries this string in
@@ -140,6 +151,7 @@ int Compile(char *src, char *dst)
 		if( options['b'] && (slash = strrchr(FileName, '/')) ) name = slash + 1;
 		C_rom_scon(name,(arith) strlen(name) + 1);
 	}
+	AddRequired();
 	LLparse();
 	C_ms_src((int)LineNumber - 1, FileName);
 	if( fp_used ) C_ms_flt();
@@ -225,6 +237,13 @@ void AddRequired(void)
 		(void) Enter("exit", D_PROCEDURE, std_type, R_EXIT);
 		(void) Enter("break", D_PROCEDURE, std_type, R_BREAK);
 		(void) Enter("continue", D_PROCEDURE, std_type, R_CONTINUE);
+		(void) Enter("assign", D_PROCEDURE, std_type, R_ASSIGN);
+		(void) Enter("close", D_PROCEDURE, std_type, R_CLOSE);
+		(void) Enter("randomize", D_PROCEDURE, std_type, R_RANDOMIZE);
+		(void) Enter("delete", D_PROCEDURE, std_type, R_DELETE);
+		(void) Enter("insert", D_PROCEDURE, std_type, R_INSERT);
+		(void) Enter("val", D_PROCEDURE, std_type, R_VAL);
+		(void) Enter("str", D_PROCEDURE, std_type, R_STR);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -257,6 +276,36 @@ void AddRequired(void)
 	(void) Enter("odd", D_FUNCTION, std_type, R_ODD);
 	(void) Enter("eof", D_FUNCTION, std_type, R_EOF);
 	(void) Enter("eoln", D_FUNCTION, std_type, R_EOLN);
+
+	/* Turbo Pascal string and array functions.  "string" is the
+	 * predefined string[255]; -c already gives the identifier the
+	 * C-string meaning, so the Turbo type is not entered then.
+	 */
+	if( !options['s'] && !options['c'] ) {
+		turbo_string255_type = turbo_string_type(255);
+		(void) Enter("string", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
+	}
+	if( !options['s'] ) {
+		/* Turbo Pascal high()/low() of an array, string, subrange or
+		 * other ordinal type; the bound is a compile-time constant.
+		 */
+		(void) Enter("high", D_FUNCTION, std_type, R_HIGH);
+		(void) Enter("low", D_FUNCTION, std_type, R_LOW);
+		(void) Enter("sizeof", D_FUNCTION, std_type, R_SIZEOF);
+		(void) Enter("random", D_FUNCTION, std_type, R_RANDOM);
+		(void) Enter("inttostr", D_FUNCTION, std_type, R_INTTOSTR);
+		(void) Enter("copy", D_FUNCTION, std_type, R_COPY);
+		(void) Enter("pos", D_FUNCTION, std_type, R_POS);
+		(void) Enter("upcase", D_FUNCTION, std_type, R_UPCASE);
+		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
+		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
+		/* Turbo Pascal's subranges of integer */
+		(void) Enter("byte", D_TYPE, int_subrange_type(0, 255), 0);
+		(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
+		(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
+		(void) Enter("longword", D_TYPE, int_subrange_type(0, max_int), 0);
+	}
 
 	/* TYPES */
 	(void) Enter("char", D_TYPE, char_type, 0);

@@ -147,6 +147,7 @@ ackclibrary(
         "./read.c",
         "./signal.c",
         "./time.c",
+        "./unlink.c",
         "./_trap.s",
         "./write.c",
         "./asm.h",

@@ -16,6 +16,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include	"code.h"
+#include	"tmpvar.h"
 #include	"chk_expr.h"
 #include	"typequiv.h"
 #include	"error.h"
@@ -140,7 +141,8 @@ void ChkReadln(struct node *arg)
 		assert(arg->nd_symb == ',');
 
 		if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
-					( T_CHAR | T_NUMERIC )) )	{
+					( T_CHAR | T_NUMERIC )) &&
+					!IsTurboString(BaseType(arg->nd_left->nd_type)) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -258,8 +260,8 @@ static int ChkWriteParameter(struct type *filetype, struct node *arg, char *name
 
 	if( filetype == text_type )	{
 		if( !(tp == bool_type ||
-				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING) ||
-				IsString(tp)) )	{
+				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING | T_ENUMERATION) ||
+				IsString(tp) || IsTurboString(tp)) )	{
 			node_error(arg->nd_left, "\"%s\": %s", name, mess);
 			return 0;
 		}
@@ -333,6 +335,18 @@ static void CodeRead(struct node *file, struct node *arg)
 
 	if( err_occurred ) return;
 
+	if ( file->nd_type == text_type && IsTurboString(tp) )
+	{
+		/* readln(f, s): _rds(f, s, capacity) reads the rest of the line
+		 * into the string, truncating at its capacity. */
+		C_loc(TurboStringCap(tp));
+		CodeDAddress(arg);
+		CodeDAddress(file);
+		C_cal("_rds");
+		C_asp(2 * pointer_size + int_size);
+		return;
+	}
+
 	CodeDAddress(file);
 
 	if( file->nd_type == text_type )	{
@@ -405,6 +419,8 @@ static void CodeWrite(struct node *file, struct node *arg)
 	struct node *expp = arg->nd_left;
 	struct node *right = arg->nd_right;
 	struct type *tp = BaseType(expp->nd_type);
+	arith stmp = 0;
+	int turbo = 0;
 
 	if( err_occurred ) return;
 
@@ -412,11 +428,29 @@ static void CodeWrite(struct node *file, struct node *arg)
 	CodePExpr(expp);
 
 	if( file->nd_type == text_type )	{
-		if( tp->tp_fund & (T_ARRAY | T_STRINGCONST) )	{
+		if( IsTurboString(tp) )
+		{
+			/* A Turbo Pascal string keeps its length in element 0
+			 * and the characters in the elements after it, so save
+			 * the address, and write those characters. */
+			turbo = 1;
+			stmp = NewPtr(0);
+			CodeAddrToTmp(stmp);
+			nbpars += pointer_size + int_size;
+		}
+		else if( tp->tp_fund & (T_ARRAY | T_STRINGCONST) )	{
 			C_loc(IsString(tp));
 			nbpars += pointer_size + int_size;
 		}
 		else nbpars += tp->tp_size;
+
+		if( turbo )
+		{
+			CodeAddrFromTmp(stmp);
+			C_adp((arith) 1);	/* the characters */
+			CodeAddrFromTmp(stmp);
+			C_loi((arith) 1);	/* the length */
+		}
 
 		if( right )	{
 			width = 1;
@@ -426,8 +460,13 @@ static void CodeWrite(struct node *file, struct node *arg)
 		}
 
 		switch( tp->tp_fund )	{
-			case T_ENUMERATION:	/* boolean */
-				C_cal(width ? "_wsb" : "_wrb");
+			case T_ENUMERATION:	/* boolean or another enumeration */
+				if (tp == bool_type)
+					C_cal(width ? "_wsb" : "_wrb");
+				else
+					/* Turbo Pascal writes an enumerated value as
+					 * its ordinal number */
+					C_cal(width ? "_wsi" : "_wri");
 				break;
 
 			case T_CHAR:
@@ -465,6 +504,8 @@ static void CodeWrite(struct node *file, struct node *arg)
 				UNREACHABLE_CODE;
 		}
 		C_asp(nbpars);
+		if( turbo )
+			FreePtr(stmp);
 	}
 	else	{
 		arith sz = file->nd_type->next->tp_psize;

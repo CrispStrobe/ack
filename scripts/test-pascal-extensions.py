@@ -23,6 +23,8 @@ TESTS = ROOT / 'tests' / 'pascal-extensions'
 TRAPS = {
     'case_trap': 'case',
     'inc_range': 'range',
+    # the trap message names the source file: data block 1 holds it
+    'trap_name': 'trap_name.p',
 }
 
 # Programs run with extra compiler options that must exit with status 0
@@ -41,6 +43,18 @@ REJECTS = {
     'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
                             'case label range is not standard Pascal',
                             'standard input/output not defined']),
+    'neg_strict_strings': (['-Rpc-s'], ['identifier "string" not declared',
+                                        'identifier "length" not declared',
+                                        'identifier "high" not declared',
+                                        # ISO 6.4.5: strings must have equal lengths
+                                        '"<": incompatible types']),
+    'neg_strict_builtins': (['-Rpc-s'], ['identifier "random" not declared',
+                                         'identifier "sizeof" not declared',
+                                         'identifier "inttostr" not declared',
+                                         'identifier "copy" not declared',
+                                         'identifier "upcase" not declared',
+                                         'identifier "paramcount" not declared',
+                                         'identifier "byte" not declared']),
 }
 
 
