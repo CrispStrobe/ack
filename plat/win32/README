@@ -1,0 +1,66 @@
+The win32 platform
+==================
+
+win32 is an i386 BSP that produces Windows PE32 console executables: 32-bit
+.exe files for the Windows console subsystem, which run on Windows and under
+wine.
+
+It reuses the i386 ncg backend and the i386 assembler, like plat/linux386 and
+plat/msdos386; there is no new backend. The output writer is a new program,
+util/amisc/apelod, which turns the absolute ack.out file into a PE32 image.
+
+Example command line
+====================
+
+    ack -mwin32 -o win32.exe examples/paranoia.c
+
+The file win32.exe is a console program. On a Windows machine it can be run
+from the command interpreter; on a Unix machine with wine installed,
+
+    WINEDEBUG=-all wine win32.exe
+
+runs it (the shell sees the program's exit code).
+
+The image
+=========
+
+The executable has image base 0x400000, one PE section per ack segment
+(.text, .rdata, .data and .bss, in that order), section alignment 0x1000,
+file alignment 0x200, subsystem 3 (console) and no relocation information:
+the image must load at its base. A fifth section, .idata, holds the import
+directory.
+
+The kernel32 functions the runtime uses are declared as import slots in
+plat/win32/libsys/win32.s, and apelod builds the import directory from those
+symbols (see apelod(1) and NOTES-WIN32.md). The ones used so far are
+GetStdHandle, WriteFile, ReadFile, ExitProcess, VirtualAlloc, GetCommandLineA
+and GetFileType.
+
+Starting a program
+==================
+
+The Windows loader calls the entry point with nothing useful on the stack, so
+boot.s asks libsys' __sys_initmain to split GetCommandLineA() into argc and
+argv, then enters __m_a_i_n as the Unix platforms do. The program exits with
+ExitProcess, so the exit status is the one the shell or cmd.exe sees.
+
+Restrictions
+============
+
+There is no file system layer yet. read(), write() and isatty() work on the
+three standard handles, so console input/output, printf, and redirection of
+the standard streams by the command interpreter all work; open(), creat(),
+lseek(), stat(), unlink() and the rest of the POSIX surface are not
+implemented, and a program that calls them will not link.
+
+There is no environment: envp is NULL, so getenv() returns NULL.
+
+sbrk() gets memory from VirtualAlloc: a 64 MiB address range is reserved on
+first use and committed in 64 KiB chunks. That bounds malloc() to 64 MiB per
+program and means a program that allocates nothing commits nothing.
+
+IEEE floating point is available, but requires an FPU: the same soft-float
+question as linux386.
+
+Debugging: there is no COFF symbol table in the image (only the import and
+section tables), so a Windows debugger sees addresses, not names.
