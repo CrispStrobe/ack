@@ -11,10 +11,12 @@
 void th_emit16(int hw);
 void th_emit32(int hw1, int hw2);
 
-/* state shared with the grammar (defined in mach5.c) */
+/* mach5.c owns this state. comm3.c erases extern when allocating shared storage. */
+#ifndef extern
 extern int rl_mask;		/* register list being built */
 extern int rl_bad;		/* register list contains something invalid */
 extern expr_t th_zero;		/* an absolute zero operand */
+#endif
 
 /* shift and data processing */
 void th_shift_imm(int op, expr_t imm, int rm, int rd);
