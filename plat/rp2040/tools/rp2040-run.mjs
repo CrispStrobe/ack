@@ -35,7 +35,7 @@ import { register } from 'node:module';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const BW = process.env.BW_BOARD || '/Users/christianstrobele/code/local/bw-board-master';
+const BW = process.env.BW_BOARD || join(ROOT, '.obj', 'bw-board');
 const LABWIRED = process.env.LABWIRED || join(ROOT, '.obj', 'tools', 'labwired');
 const FLASH_BASE = 0x10000000;
 const EXIT_WORD = 0x20041ffc;
