@@ -64,11 +64,12 @@ name led
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
 	mapflag -i SEPID=-b0:0x10000100
 	args {ALIGN} {SEPID?} \
-		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.c.bas={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
 		({RTS}:.p={PLATFORMDIR}/pascal.o {PLATFORMDIR}/pascal-start.o) \
 		-o > < \
+		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.c.p.8:{TAIL}={PLATFORMDIR}/libc.a) \

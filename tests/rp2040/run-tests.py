@@ -94,6 +94,18 @@ def ldflags():
 C_PROGRAMS = [
     ("c42", "int main(void) { return 42; }\n", 42, ""),
     ("c48", "int main(void) { return 6 * 8; }\n", 48, ""),
+    ("divide-live", """
+static int decode_bcd(int packed)
+{
+    if (packed % 16 > 9 || packed / 16 > 9)
+        return -1;
+    return packed / 16 * 10 + packed % 16;
+}
+int main(void)
+{
+    return decode_bcd(1) != 1 || decode_bcd(0x99) != 99 || decode_bcd(0x1f) != -1;
+}
+""", 0, ""),
     ("fib", """
 int fib(int n) { return n < 2 ? n : fib(n-1) + fib(n-2); }
 int main(void) { return fib(10); }
@@ -268,6 +280,16 @@ def main():
         fail("pascal", r.stdout.decode(errors="replace").strip())
     else:
         verify_run(t, "pascal", uf2, engine, 0, "PASCAL OK\\n")
+
+    source = os.path.join(tmp, "console.bas")
+    uf2 = os.path.join(tmp, "basic-console.uf2")
+    with open(source, "w") as f:
+        f.write('10 A$="BASIC":PRINT A$+" OK"\n20 END\n')
+    r = run([compiler, "-mrp2040", "-.bas", "-o", uf2, source], cwd=tmp)
+    if r.returncode:
+        fail("basic", r.stdout.decode(errors="replace").strip())
+    else:
+        verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
 
     # boot2 CRC and vector table of one image, and an independent UF2 decode
     out, err = build(t, "int main(void) { return 42; }\n")

@@ -8,8 +8,7 @@ build_mcg = importlib.import_module("mach.proto.mcg.build").build_mcg
 build_as(name="as", arch="thumb")
 build_mcg(name="mcg", arch="thumb")
 
-# This firmware target exports ANSI C and the Pascal subset used by the
-# wired board tests. The other language runtimes qualify separately.
+# ANSI C, EM BASIC and Pascal share the board startup and UART console.
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="rp2040")
 ackcfile(name="pascal_start", srcs=["./pascal-start.c"], plat="rp2040")
@@ -60,5 +59,6 @@ export(
         "$(PLATIND)/rp2040/libend.a": "mach/thumb/libend+lib_rp2040",
     },
     deps=[".+tools", "util/ack+all", "plat/rp2040/include+all",
-          "lang/cem/libcc.ansi+all_rp2040", "lang/pc/libpc+all_rp2040"],
+          "lang/cem/libcc.ansi+all_rp2040", "lang/pc/libpc+all_rp2040",
+          "lang/basic/lib+all_rp2040"],
 )
