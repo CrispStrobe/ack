@@ -87,6 +87,9 @@ struct outname {
 #define RELOAVRHI8PM 17         /* hi8 of a code *word* address in an LDI */
 #define RELOAVR8HI  18          /* hi8 of a byte address in one data byte */
 #define RELOAVRPM   19          /* code word address in a data word */
+#define RELOTHUMBBL 20          /* Thumb BL: a 24-bit signed offset split
+                                   over the two halfwords of the 32-bit
+                                   instruction (see mach/thumb/as) */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

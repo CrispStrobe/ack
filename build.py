@@ -83,6 +83,7 @@ export(
             "mach/i51+as",
             "mach/i51+be",
             "mach/thumb+mcg",
+            "mach/thumb+as",
             "mach/z80+as",
             "mach/z80+cg",
             # The AVR code generator is built (and compiled in CI) before any
