@@ -1,0 +1,18 @@
+.TH AOUT2BIN 1 2026-12-06
+.SH NAME
+aout2bin \- turn an ACK a.out into a flat binary image
+.SH SYNOPSIS
+.B aout2bin
+.I file.out file.bin
+.SH DESCRIPTION
+.B aout2bin
+reads the a.out file that
+.BR led (1)
+writes and produces the flat image a bare-metal loader expects: the sections
+are concatenated in order from the base address of the first one, with the
+zero-initialised tail of each section filled in.  A section that does not
+start where its predecessor ended is an error, because the image would load
+at the wrong address.
+.SH SEE ALSO
+.BR aelflod (1),
+.BR anm (1)

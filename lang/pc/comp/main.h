@@ -11,3 +11,8 @@ extern int err_occurred;
 
 extern label data_label;
 extern label text_label;
+
+struct def;
+extern struct def *CurrentFuncDef;
+extern struct def *CurrentResultDef;
+extern int CompoundOp;  /* '+', '-' or '*' while a compound assignment is parsed */
