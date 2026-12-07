@@ -67,7 +67,7 @@ name led
 		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		(.e:{HEAD}={PLATFORMDIR}/boot.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
-		({RTS}:.p={PLATFORMDIR}/pascal.o) \
+		({RTS}:.p={PLATFORMDIR}/pascal.o {PLATFORMDIR}/pascal-start.o) \
 		-o > < \
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
