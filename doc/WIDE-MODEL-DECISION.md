@@ -124,3 +124,26 @@ Pick `w=8` instead if any of these becomes true:
   the format could do.
 * The slice runs on the **current 32-bit pointer model**; it demonstrates
   64-bit values, not a 64-bit address space.
+
+## Decision taken (6 December 2026)
+
+**Adopted: EM44W (`w=4`, `p=8`)**, in the sequence W1–W9 of
+`doc/WIDE-MODEL-TASKS.md`, and **not started until the work in flight lands**
+(the 6502, Z80, Windows x86, target-matrix, ARM, em_pc dialect, RP2040 and
+mcg-allocator pull requests). The reason is practical, not technical: this
+model touches `h/out.h`, `util/led`, `util/ass`, `util/int` and `util/ego`,
+which is exactly what those branches also touch, so starting now would
+convert every one of them into a merge conflict.
+
+Two conditions attached to the adoption:
+
+1. **W1 is a gate.** A hello + printf program with 8-byte pointers on
+   AArch64 Linux, running under `qemu-aarch64`, before any multi-week
+   commitment. If the spike fails, the estimate in this record is wrong and
+   the owner is asked again with the measurements in hand.
+2. **The expensive estimate stays an estimate** until W1 reports. The
+   8–12 weeks for the model and 6–10 per target are judgements from file
+   sizes; W1 is what converts them into a measurement.
+
+`doc/WIDE-MODEL-TASKS.md` is the operative list: what each item produces, what
+must be true before it starts, and the check that ends it.
