@@ -1,0 +1,48 @@
+.TH APELOD 1 2026-12-06
+.SH NAME
+apelod \- ACK PE32 loader (Windows console executables)
+.SH SYNOPSIS
+.B apelod
+[\-h] [\-v]
+inputfile outputfile
+.SH DESCRIPTION
+.I apelod
+converts an absolute ack.out file into a Windows PE32 console
+executable.
+It is the output writer of the
+.I win32
+platform.
+.PP
+The input file must contain exactly four segments: TEXT, ROM, DATA and
+BSS, in that order, all occupying contiguous memory.
+The file must have all references resolved and be linked to a fixed
+address.
+The TEXT, ROM, DATA and BSS segments must all lie inside the image
+(that address must be 0x400000 or above) and, relative to the image base,
+on 0x1000-byte boundaries.
+.PP
+The created executable has image base 0x400000, subsystem 3 (console),
+section alignment 0x1000 and file alignment 0x200.
+It contains no relocation information and must be loaded at its image
+base.
+.PP
+The file has one section per ack segment (.text, .rdata, .data and
+.bss) plus an extra .idata section holding the import directory.
+Imported functions are taken from the symbol table: every symbol whose
+name starts with
+.B __imp_
+contributes one four-byte import address table slot, which must be
+adjacent to its neighbours and in ascending address order.
+They are all imported from
+.IR kernel32.dll .
+.PP
+.I apelod
+accepts the following flags:
+.TP
+.B \-h
+Print a help message and exit.
+.TP
+.B \-v
+Be verbose.
+.SH "SEE ALSO"
+aelflod(1), ack.out(5)

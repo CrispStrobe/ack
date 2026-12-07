@@ -1,0 +1,100 @@
+# MOS 6502/65C02 on the bw-board "G-Pascal" machine (the Eater 6502 with
+# the VIA at $7FF0 and bit-banged 4800 8N1 serial), see
+# bw-board/src/m6502-machine.js GPASCAL:
+#   RAM  $0000-$3FFF
+#   ROM  $8000-$FFFF (32 KiB image)
+#   VIA  $7FF0-$7FFF, PA1 = TX, PA0 = RX
+#
+# Sections are merged by index by led, so every module (code generator,
+# libem, libsys, libend) declares this order:
+#   0 .text  1 .rom  2 .data  3 .bss  4 .end  5 .zero  6 .vectors  7 .datacopy
+#
+# .text starts at $8000 and grows through .rom.  .data lives in RAM at
+# $0200; its initial contents are stored in ROM at the .datacopy address
+# ($F000) and moved by the startup code.  .zero holds the zero-page
+# pseudo registers at $00F0..; .vectors is the 6502 vector table at
+# $FFFA.  Everything but the vectors is 256-byte aligned because the
+# RELO1HI high-byte relocation is exact only then for section-relative
+# operands (mach/6500/as, util/led/relocate.c).
+
+var w=2
+var wa=2
+var p=2
+var pa=2
+var s=2
+var sa=2
+var l=4
+var la=2
+var f=4
+var fa=2
+var d=8
+var da=2
+var x=8
+var xa=2
+# The C preprocessor gets -D<ARCH>, so ARCH must be a C identifier
+# (mach/6500 is not: it would be -D6500).
+var ARCH=mos6500
+var PLATFORM=eater65c02
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
+var CPP_F=-D__unix
+var ALIGN=-a0:256 -a1:256 -a2:256 -a3:256 -a4:256 -a5:256 -a6:1 -a7:256 \
+          -b0:0x8000 -b2:0x0200 -b5:0x0000 -b6:0xFFFA -b7:0xF000
+var MACHOPT_F=-m8
+
+var C_INCLUDES=-I{EM}/share/ack/{PLATFORM}/include -I{EM}/share/ack/include/ansi
+
+name be
+	from .m.g
+	to .s
+	program {EM}/lib/ack/{PLATFORM}/cg
+	args < >
+	need .e
+end
+name as
+	from .s
+	to .o
+	program {EM}/lib/ack/{PLATFORM}/as
+	# -u: the code generator names external data labels without declaring
+	# them (it relied on the old combined assembler/linker), so undefined
+	# symbols are turned into externals instead of being rejected.
+	args -u -o > <
+	prep cond
+end
+name led
+	from .o.a
+	to .out
+	program {EM}/lib/ack/em_led
+	# The maths functions are in libc.a: -lm links that.
+	mapflag -lm LNAME={PLATFORMDIR}/libc.a
+	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
+	args {ALIGN} \
+		({RTS}:.b=-u _i_main) \
+	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
+		({RTS}:.p={PLATFORMDIR}/pascal.o) \
+		-o > < \
+		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
+		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
+		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
+		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
+		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
+		(.ocm.bas.mod.b.c.p.f:{TAIL}={PLATFORMDIR}/libc.a) \
+		{FLOATS?} \
+		(.e:{TAIL}={PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libc.a \
+		           {PLATFORMDIR}/libem.a \
+		           {PLATFORMDIR}/libsys.a \
+		           {PLATFORMDIR}/libend.a)
+	linker
+end
+name cv
+	from .out
+	to .rom
+	program {EM}/bin/a65lod
+	args < >
+	outfile eater65c02.rom
+end

@@ -475,15 +475,15 @@ adi ND	| R16 |
 					| %[1] | |
 loc lol sbi (IN($2) && $3==2)	| |
 		allocate(R16)
-		"ldy #BASE+$1"
+		"ldy #BASE+$2"
 		"sec"
 		"lda #[$1].l"
 		"sbc (LBl),y"
 		"tax"
 		"iny"
 		"lda #[$1].h"
- 		"sbc (LBl),y"
- 					| %[a] | |
+		"sbc (LBl),y"
+					| %[a] | |
 lol loc sbi	| | | | lol $1 loc 0-$2 adi $3 |
 lol lol sbi (IN($1) && IN($2) && $3==2) | |
 		allocate(R16)
@@ -583,7 +583,7 @@ lol sbi IN($1) && $2==2 | R16 |
 		"tax"
 		"iny"
 		"pla"
-		"sbc #[$1].h"
+		"sbc (LBl),y"
 					| %[1] | |
 loe sbi $2==2 | R16 |
 		"pha"
@@ -1556,12 +1556,13 @@ loc loc cii $1==1 && $2==2	| R16 |
 cii 	| R16 |
 		"jsr Cii"
 					| | |
-cui 	| | | | cii |
+cui 	| | | | cuu |
 ciu	| | | | cii |
-cuu 	| | | | cii |
+cuu 	| R16 |
+		"jsr Cuu"
+					| | |
 loc loc cui $1==$2	| | | | |
 loc loc ciu $1==$2	| | | | |
-loc loc cuu $1==2 && $2==4 | | | | loc 0 |
 
 
 /* GROUP 9 - LOGICAL */

@@ -18,7 +18,7 @@ import re
 
 ARCHITECTURES = frozenset((
     "em22", "em24", "em44", "i386", "i51", "i80", "i86", "m68020",
-    "m68k2", "m68k4", "mips", "pdp", "powerpc", "vc4",
+    "m68k2", "m68k4", "mips", "mos6500", "pdp", "powerpc", "vc4",
 ))
 TYPE_BYTES = {
     "pointer": (2, 4), "short": (2,), "int": (2, 4), "long": (4,), "longLong": (8,),
