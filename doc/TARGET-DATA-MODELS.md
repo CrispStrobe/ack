@@ -219,6 +219,7 @@ declarations, with arithmetic and execution support qualified separately.
 | Platform | Architecture | EM W/P | C short | C int | C long | C pointer | C long long | C float | C double | C long double |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [`cpm`](../plat/cpm/descr) | `i80` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
+| [`eater65c02`](../plat/eater65c02/descr) | `mos6500` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
 | [`em22`](../plat/em22/descr) | `em22` | 2/2 | 2/2 | 2/2 | 4/2 | 2/2 | — | 4/2 | 8/2 | 8/2 |
 | [`em24`](../plat/em24/descr) | `em24` | 2/4 | 2/2 | 2/2 | 4/2 | 4/2 | — | 4/2 | 8/2 | 8/2 |
 | [`em44`](../plat/em44/descr) | `em44` | 4/4 | 2/2 | 4/4 | 4/4 | 4/4 | — | 4/4 | 8/4 | 8/4 |

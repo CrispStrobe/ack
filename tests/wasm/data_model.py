@@ -31,6 +31,7 @@ class MaintainedModels(unittest.TestCase):
         # Literal model/architecture expectations do not use the adapter's
         # variable resolution or a second descriptor parser as their oracle.
         expected = {
+            "eater65c02": (2, 2, "mos6500"),
             "cpm": (2, 2, "i80"), "em22": (2, 2, "em22"),
             "em24": (2, 4, "em24"), "em44": (4, 4, "em44"),
             "emvm": (2, 2, "em22"), "linux386": (4, 4, "i386"),

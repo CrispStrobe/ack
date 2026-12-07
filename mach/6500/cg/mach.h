@@ -27,7 +27,11 @@
 #define con_ilb(x)      fprintf(codefile,".data2\t%s\n",x)
 #define con_dlb(x)      fprintf(codefile,".data2\t%s\n",x)
 
-#define modhead         ".sect .zero; .sect .text; .sect .rom; .sect .data; .sect .bss\n"
+#define modhead \
+	"BASE\t= 240\n" \
+	"F_DUM\t= 0\n" \
+	".sect .text; .sect .rom; .sect .data; .sect .bss; .sect .end\n" \
+	".sect .zero; .sect .vectors; .sect .datacopy\n"
 
 #define fmt_id(ft, fs)	sprintf(fs,"_%s",ft)
 
