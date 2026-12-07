@@ -43,6 +43,8 @@ jobs:
             gcc-avr avr-libc binutils-avr nodejs npm sdcc \
             $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
+      - name: Install the pinned AVR emulator
+        run: npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
       - name: Fetch the DOS test environment
         run: python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
       - name: Build every platform

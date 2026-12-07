@@ -106,7 +106,8 @@ PLATFORMS = [
         "targets": ["linux68000"],
         "requires": ["scripts/test-linux68000-plat.py"],
         "tools": ["qemu-m68k"],
-        "cmd": ["python3", "scripts/test-linux68000-plat.py", "--sets", "core,m2,bugs"],
+        "cmd": ["env", "ACKDIR={staging}", "python3", "scripts/test-linux68000-plat.py",
+                "--runner", "local", "--sets", "core,m2,bugs"],
         "note": "plain 68000 images under qemu-m68k -cpu m68000",
     },
     {
@@ -182,9 +183,10 @@ PLATFORMS = [
     {
         "name": "atmega328p",
         "targets": ["atmega328p", "avr"],
-        "requires": ["mach/avr/tests/run.sh"],
-        "tools": ["avr-as", "node"],
-        "cmd": ["sh", "mach/avr/tests/run.sh"],
+        "requires": ["mach/avr/tests/run.sh", "{obj}/avrjs/node_modules/avr8js/package.json"],
+        "tools": ["avr-gcc", "avr-as", "avr-ld", "avr-objcopy", "node"],
+        "cmd": ["env", "ACKDIR={staging}", "OBJ={obj}", "AVR8JS_DIR={obj}/avrjs",
+                "sh", "mach/avr/tests/run.sh"],
         "note": "AVR images in avr8js",
     },
     {
