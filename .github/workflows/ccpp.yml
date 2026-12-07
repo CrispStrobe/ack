@@ -103,6 +103,13 @@ jobs:
       run: |
         python3 tests/wide-model/spec-check.py
         python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
+    - name: RP2040 platform (boot2, UF2 and the two RP2040 engines)
+      # The tests skip (exit 77) when node or rp2040js is absent; the npm
+      # install is best-effort so a network-less runner still passes.
+      run: |
+        make plat/rp2040+all
+        (npm install --prefix plat/rp2040/tools --no-audit --no-fund rp2040js@1.4.3 || true)
+        python3 tests/rp2040/run-tests.py . || test $? -eq 77
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging

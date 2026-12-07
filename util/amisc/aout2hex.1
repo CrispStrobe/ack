@@ -1,0 +1,27 @@
+.TH AOUT2HEX 1 "" "ACK" "ACK miscellany"
+.SH NAME
+aout2hex \- convert an ACK a.out file into an Intel HEX image
+.SH SYNOPSIS
+.B aout2hex
+.RB [ \-b
+.IR base ]
+.RB [ \-B
+.IR boot2 ]
+.RB [ \-r ]
+.I file.out file.hex
+.SH DESCRIPTION
+.B aout2hex
+writes an Intel HEX file: type-00 data records of 16 bytes, a type-04 extended
+linear address record whenever the upper 16 address bits change, and the
+type-01 end record.  Record checksums are the two's complement of the byte sum,
+as the format requires.
+.PP
+.B \-b
+sets the image base (default 0x10000000),
+.B \-B
+prepends a 256-byte boot2 blob and
+.B \-r
+selects the ROMable layout, exactly as
+.BR aout2uf2 (1).
+.SH "SEE ALSO"
+aout2bin(1), aout2uf2(1)
