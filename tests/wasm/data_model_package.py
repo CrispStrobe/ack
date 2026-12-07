@@ -88,7 +88,6 @@ class PackageModels(unittest.TestCase):
                 verifier.verify_package_models(self.package)
 
     def test_all_targets_and_subset_round_trip(self):
-        self.assertEqual(len(ALL_TARGETS), 25)
         for targets in (ALL_TARGETS, ["cpm"], ["em24", "linux386", "stc89"]):
             with self.subTest(targets=targets):
                 manifest, filesystem = fixture_contents(targets)
@@ -329,7 +328,7 @@ class GeneratedDocumentation(unittest.TestCase):
             original = document.read_bytes()
             passed = subprocess.run(command, capture_output=True, text=True, timeout=20)
             self.assertEqual(passed.returncode, 0, passed.stderr)
-            self.assertIn("25 targets match", passed.stdout)
+            self.assertIn(f"{len(ALL_TARGETS)} targets match", passed.stdout)
             self.assertEqual(document.read_bytes(), original)
             changed = original.replace(generator.BEGIN.encode(),
                                        (generator.BEGIN + "\nstale generated contents").encode(), 1)

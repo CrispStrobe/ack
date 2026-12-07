@@ -222,6 +222,11 @@ jobs:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium firefox webkit
+      - name: Install the pinned Z80 ROM execution runner
+        run: |
+          printf '%s\n' 'z80==1.2.0 --hash=sha256:8bf713cd6cb93bb168927789dff1f147726541693216e9815acae76c5d1a14e9' > .obj/wasm-z80-requirements.txt
+          /usr/bin/python3.12 -m pip install --target .obj/python-deps --only-binary=:all: --no-deps --require-hashes -r .obj/wasm-z80-requirements.txt
+          /usr/bin/python3.12 -c 'import z80'
       - name: Check reproducible MIPS assembler tables
         run: >-
           python3 scripts/test-mips-table-reproducibility.py
@@ -560,6 +565,7 @@ jobs:
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
+              --z80native-python /usr/bin/python3.12 \
               --eater65c02-board .obj/bw-board \
               --dosbox "$ACK_DOSBOX" --cwsdpmi "$ACK_CWSDPMI" \
               --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \

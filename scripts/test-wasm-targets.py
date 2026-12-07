@@ -208,6 +208,18 @@ def runner_catalog(args, targets):
             'command': [str(args.z80_emu), '-i', '0', '-n', '100000000'],
             'sha256': sha256(args.z80_emu), 'normalizeCRLF': False,
             'guestExitStatusUnavailable': True}
+    if args.z80native_python and 'z80native' in catalog:
+        python = args.z80native_python.absolute()
+        require(python.is_file() and os.access(python, os.X_OK), 'requested Z80 Python interpreter missing')
+        runner = ROOT / 'scripts/z80native-run.py'
+        version_probe = BASE.command([str(python), '-c',
+            'import z80; from importlib.metadata import version; print(version("z80"))'], ROOT, 10)
+        require(version_probe['exitCode'] == 0 and not version_probe['timedOut'],
+                'requested Python interpreter cannot import the z80 package')
+        catalog['z80native'] = {'status': 'available', 'kind': 'z80native-port0',
+            'command': [str(python), str(runner), '-q'], 'sha256': sha256(python),
+            'scriptSha256': sha256(runner), 'z80Version': version_probe['stdout'].strip(),
+            'normalizeCRLF': False, 'guestExitStatusUnavailable': True}
     for target, name in [('linux386', 'qemu-i386'), ('linux68k', 'qemu-m68k'),
                          ('linux68000', 'qemu-m68k'),
                          ('linuxmips', 'qemu-mipsel'), ('linuxppc', 'qemu-ppc')]:
@@ -492,6 +504,8 @@ def main():
     parser.add_argument('--eater65c02-board', type=Path,
                         help='require Eater 65C02 ROM execution through the bw-board VIA console')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
+    parser.add_argument('--z80native-python', type=Path,
+                        help='require execution on a Z80 core using this Python interpreter with z80 installed')
     parser.add_argument('--dosbox', type=Path, help='require msdos86 execution with DOS guest status and exact output; add --cwsdpmi for msdos386')
     parser.add_argument('--dosbox-flavor', choices=('dosbox', 'dosbox-x'), default='dosbox-x')
     parser.add_argument('--cwsdpmi', type=Path,
@@ -622,6 +636,9 @@ def main():
                         'Eater 65C02 board source changed during qualification')
             if 'sha256' in runner:
                 require(sha256(Path(runner['command'][0])) == runner['sha256'], 'execution runner changed during qualification')
+            if runner.get('kind') == 'z80native-port0':
+                require(sha256(Path(runner['command'][1])) == runner['scriptSha256'],
+                        'Z80 runner script changed during qualification')
         retained = []
         for group in [report['nativeCells'], *(engine['cells'] for engine in report['engines'].values())]:
             for cell in group:
@@ -642,7 +659,8 @@ def main():
         for target, requested, field in (
                 ('msdos86', args.dosbox, 'requiredDos86Executions'),
                 ('msdos386', args.cwsdpmi, 'requiredDos386Executions'),
-                ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions')):
+                ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions'),
+                ('z80native', args.z80native_python, 'requiredZ80NativeExecutions')):
             if not requested or target not in targets:
                 continue
             required_executions = sum(cell['target'] == target for cell in cells)
@@ -650,9 +668,9 @@ def main():
                       **{name: engine['cells'] for name, engine in report['engines'].items()}}
             report[field] = required_executions
             for name, group in groups.items():
-                executed = [cell for cell in group if cell['target'] == target
+                executed_cases = [cell for cell in group if cell['target'] == target
                                 and cell['execution']['status'] == 'passed']
-                require(len(executed) == required_executions,
+                require(len(executed_cases) == required_executions,
                         name + ': a required ' + target + ' execution failed or was omitted')
         require(not failures, 'failed compilation, byte comparison or execution cells: ' + ', '.join(failures))
         report['status'] = 'passed'
