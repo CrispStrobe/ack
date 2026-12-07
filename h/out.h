@@ -90,7 +90,7 @@ struct outname {
 #define RELOTHUMBBL 20          /* Thumb BL: a 24-bit signed offset split
                                    over the two halfwords of the 32-bit
                                    instruction (see mach/thumb/as) */
-#define RELOARM     21          /* ARM mode B/BL: signed 24-bit word
+#define RELOARM     23          /* ARM mode B/BL: signed 24-bit word
                                    displacement in bits 23..0, the rest of
                                    the instruction word is kept */
 
