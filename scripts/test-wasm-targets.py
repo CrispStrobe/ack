@@ -190,6 +190,18 @@ def runner_catalog(args, targets):
             'normalizeCRLF': False, 'normalizeLFCR': True, 'pc86BootLoop': True,
             'guestExitStatusUnavailable': True,
             'adapterSha256': sha256(ROOT / 'scripts/test-occam-bare-platforms.py')}
+    if args.eater65c02_board and 'eater65c02' in catalog:
+        board = args.eater65c02_board.resolve()
+        machine = board / 'src/m6502-machine.js'
+        require(machine.is_file(), 'requested Eater 65C02 board source missing')
+        adapter = ROOT / 'plat/eater65c02/tools/run-rom.mjs'
+        node = shutil.which(args.node)
+        require(node is not None, 'requested Eater 65C02 runner needs Node')
+        catalog['eater65c02'] = {'status': 'available', 'kind': 'eater65c02-via',
+            'command': [node, str(adapter), '--bw-board', str(board), '--quiet'],
+            'sha256': sha256(Path(node)), 'adapterSha256': sha256(adapter),
+            'boardSource': staged_inventory(board / 'src'),
+            'normalizeCRLF': True, 'guestExitStatusUnavailable': True}
     if args.z80_emu and 'z80bench' in catalog:
         require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
         catalog['z80bench'] = {'status': 'available', 'kind': '8080-z80bench',
@@ -477,6 +489,8 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
+    parser.add_argument('--eater65c02-board', type=Path,
+                        help='require Eater 65C02 ROM execution through the bw-board VIA console')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
     parser.add_argument('--dosbox', type=Path, help='require msdos86 execution with DOS guest status and exact output; add --cwsdpmi for msdos386')
     parser.add_argument('--dosbox-flavor', choices=('dosbox', 'dosbox-x'), default='dosbox-x')
@@ -601,6 +615,11 @@ def main():
         for runner in runners.values():
             if runner.get('kind') in ('dos86', 'dos386'):
                 verify_dos_runner(runner)
+            if runner.get('kind') == 'eater65c02-via':
+                require(sha256(Path(runner['command'][1])) == runner['adapterSha256'],
+                        'Eater 65C02 adapter changed during qualification')
+                require(staged_inventory(args.eater65c02_board.resolve() / 'src') == runner['boardSource'],
+                        'Eater 65C02 board source changed during qualification')
             if 'sha256' in runner:
                 require(sha256(Path(runner['command'][0])) == runner['sha256'], 'execution runner changed during qualification')
         retained = []
@@ -622,17 +641,18 @@ def main():
                 failures.append(name)
         for target, requested, field in (
                 ('msdos86', args.dosbox, 'requiredDos86Executions'),
-                ('msdos386', args.cwsdpmi, 'requiredDos386Executions')):
+                ('msdos386', args.cwsdpmi, 'requiredDos386Executions'),
+                ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions')):
             if not requested or target not in targets:
                 continue
-            required_dos = sum(cell['target'] == target for cell in cells)
+            required_executions = sum(cell['target'] == target for cell in cells)
             groups = {'native': report['nativeCells'],
                       **{name: engine['cells'] for name, engine in report['engines'].items()}}
-            report[field] = required_dos
+            report[field] = required_executions
             for name, group in groups.items():
-                executed_dos = [cell for cell in group if cell['target'] == target
+                executed = [cell for cell in group if cell['target'] == target
                                 and cell['execution']['status'] == 'passed']
-                require(len(executed_dos) == required_dos,
+                require(len(executed) == required_executions,
                         name + ': a required ' + target + ' execution failed or was omitted')
         require(not failures, 'failed compilation, byte comparison or execution cells: ' + ', '.join(failures))
         report['status'] = 'passed'

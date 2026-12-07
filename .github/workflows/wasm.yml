@@ -316,6 +316,12 @@ jobs:
           repository: CrispStrobe/emu8051-stc
           ref: df59238dbd557083b1270a1f8d615099431b722a
           path: .obj/emu8051-stc
+      - name: Check out the pinned Eater 65C02 board
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/bw-board
+          ref: b63701e58f47b949503a0779eb8453bab3262c91
+          path: .obj/bw-board
       - name: Build the bounded STC CPU runner
         run: >-
           cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
@@ -554,6 +560,7 @@ jobs:
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
+              --eater65c02-board .obj/bw-board \
               --dosbox "$ACK_DOSBOX" --cwsdpmi "$ACK_CWSDPMI" \
               --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \
               --i51-emu .obj/emu8051-run \

@@ -76,6 +76,11 @@ class Tools:
         self.cem = os.path.join(obj, "staging/lib/ack/em_cemcom.ansi")
         self.cpp = os.path.join(obj, "staging/lib/ack/cpp.ansi")
         self.obj = obj
+        self.mps2_include_flags = [
+            "-I" + os.path.join(ackdir, "lang/cem/libcc.ansi/headers"),
+            "-I" + os.path.join(obj, "lang/cem/libcc.ansi/headers/+headers_hdr"),
+            "-I" + os.path.join(obj, "plat/mps2an385/include/+include_hdr"),
+        ]
 
     def missing(self):
         return [p for p in (self.asm, self.led) if not os.path.exists(p)]
@@ -494,13 +499,6 @@ int main(void)
         ack_assemble(tools, src, obj)
         objs.append(obj)
 
-    includes = []
-    for d in ["lang/cem/libcc.ansi/headers",
-              ".obj/nat/lang/cem/libcc.ansi/headers/+headers_hdr",
-              ".obj/nat/plat/mps2an385/include/+include_hdr"]:
-        path = os.path.join(ackdir, d)
-        if os.path.isdir(path):
-            includes += ["-I" + path]
     c = os.path.join(tmp, "printf.c")
     open(c, "w").write(source)
     i = os.path.join(tmp, "printf.i")
@@ -509,7 +507,7 @@ int main(void)
         r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
                  "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
                  "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
-                + includes, stdin=f)
+                + tools.mps2_include_flags, stdin=f)
     if r.returncode:
         fail("printf", "cpp failed: " + r.stdout.decode()[:200])
         return
@@ -534,7 +532,7 @@ int main(void)
         r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
                  "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
                  "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
-                + includes, stdin=f)
+                + tools.mps2_include_flags, stdin=f)
     if r.returncode:
         fail("printf", "cpp failed on write.c")
         return
@@ -586,10 +584,10 @@ def test_plat(tools):
     through cem -> mcg -> as -> led -> aout2bin and qemu, and its exit status
     must be the value main returned.
     """
-    ackdir = os.path.dirname(os.path.dirname(BASEDIR))
+    ackdir = tools.ackdir
     plat = os.path.join(ackdir, "plat/mps2an385")
     libem = os.path.join(ackdir, "mach/thumb/libem")
-    cem = os.path.join(ackdir, ".obj/nat/staging/lib/ack/em_cemcom.ansi")
+    cem = tools.cem
     if not os.path.exists(cem):
         skip("plat", "em_cemcom.ansi not built")
         return
@@ -636,13 +634,6 @@ def test_plat(tools):
         # The console is C (plat/mps2an385/libsys/write.c) on top of the
         # semihosting trampoline, so it goes through the preprocessor and
         # needs the library headers.
-        includes = []
-        for d in ["lang/cem/libcc.ansi/headers",
-                  ".obj/nat/lang/cem/libcc.ansi/headers/+headers_hdr",
-                  ".obj/nat/plat/mps2an385/include/+include_hdr"]:
-            path = os.path.join(ackdir, d)
-            if os.path.isdir(path):
-                includes += ["-I" + path]
         c = os.path.join(plat, "libsys/write.c")
         i = os.path.join(tmp, "write.i")
         em = os.path.join(tmp, "write.m")
@@ -650,7 +641,7 @@ def test_plat(tools):
             r = run([tools.cpp, "-D__ACK", "-D__thumb", "-D__mps2an385",
                      "-D_EM_WSIZE=4", "-D_EM_PSIZE=4", "-D_EM_SSIZE=2",
                      "-D_EM_LSIZE=4", "-D_EM_FSIZE=4", "-D_EM_DSIZE=8"]
-                    + includes, stdin=f)
+                    + tools.mps2_include_flags, stdin=f)
         if r.returncode:
             fail("plat", "cpp failed on write.c: " + r.stdout.decode())
             return

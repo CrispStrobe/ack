@@ -130,6 +130,15 @@
       "runner": null,
       "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
+    "eater65c02": {
+      "label": "Eater 65C02 VIA console",
+      "languages": ["c", "pascal"],
+      "extension": ".rom",
+      "optimization": [0, 1],
+      "maxArtifactBytes": 32768,
+      "runner": null,
+      "note": "The ROM starts at $8000 and uses VIA PA1 for serial output."
+    },
     "linux68000": {
       "label": "Linux Motorola 68000",
       "languages": ["c", "pascal", "modula2"],
