@@ -4,6 +4,35 @@
 static struct symbol* pending;
 static int current_section = SECTION_UNKNOWN;
 
+/* Every label that a .data word refers to.  A switch descriptor block holds
+ * the addresses of its case targets, and those names must still resolve even
+ * if the case target turned out to be a block that the trivial-block pass
+ * merged away. */
+
+static ARRAYOF(char) referenced_labels;
+
+static void note_referenced_label(const char* name)
+{
+    int i;
+
+    for (i=0; i<referenced_labels.count; i++)
+        if (strcmp(referenced_labels.item[i], name) == 0)
+            return;
+
+    array_append(&referenced_labels, strdup(name));
+}
+
+bool data_label_referenced(const char* name)
+{
+    int i;
+
+    for (i=0; i<referenced_labels.count; i++)
+        if (strcmp(referenced_labels.item[i], name) == 0)
+            return true;
+
+    return false;
+}
+
 void data_label(const char* label)
 {
     struct symbol* sym = symbol_get(label);
@@ -175,10 +204,12 @@ void data_offset(const char* label, arith offset, bool is_ro)
 {
 	bool had_pending = (pending != NULL);
 
+	note_referenced_label(label);
+
 	emit_header(is_ro ? SECTION_ROM : SECTION_DATA);
 	if (!had_pending)
 		align_to_word();
-    fprintf(outputfile, "\t.data%d %s+%ld\n",
+    fprintf(outputfile, "	.data%d %s+%ld\n",
         EM_pointersize, platform_label(label), offset);
 }
 

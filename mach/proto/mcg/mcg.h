@@ -97,6 +97,7 @@ extern void data_int(arith data, size_t size, bool is_ro);
 extern void data_float(const char* data, size_t size, bool is_ro);
 extern void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro);
 extern void data_offset(const char* label, arith offset, bool is_ro);
+extern bool data_label_referenced(const char* name);
 extern void data_bss(arith size, int init);
 
 extern void tb_filestart(void);
@@ -127,6 +128,9 @@ extern struct hop* platform_epilogue(void);
 extern struct hop* platform_move(struct basicblock* bb, struct vreg* vreg, struct hreg* src, struct hreg* dest);
 extern struct hop* platform_swap(struct basicblock* bb, struct hreg* src, struct hreg* dest);
 extern const char* platform_label(const char* label);
+/* Optional: a line to emit before a procedure's entry label (the Thumb
+ * backend emits `.thumb_func` there).  Return NULL for none. */
+extern const char* platform_procedure_prefix(void);
 
 extern FILE* outputfile;
 extern FILE* dominance_dot_file;
