@@ -78,6 +78,9 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Thumb (ARMv6-M) assembler and relocations
+      # Skips (exit 77) when arm-none-eabi-as or qemu-system-arm is absent.
+      run: python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging

@@ -317,6 +317,12 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src, struct hreg* 
     return hop;
 }
 
+const char* platform_procedure_prefix(void)
+{
+    /* No per-procedure label decoration on powerpc. */
+    return NULL;
+}
+
 const char* platform_label(const char* label)
 {
     /* Labels starting with . are internal, not exported, and don't need mangling. */

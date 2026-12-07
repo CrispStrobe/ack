@@ -281,6 +281,9 @@ externlist
 datalist
 	:	expr
 			{
+#ifdef MACH_DATA_VALUE
+				MACH_DATA_VALUE($1);
+#endif
 #ifdef RELOCATION
 				if (rflag != 0 && PASS_RELO)
 					newrelo($1.typ, (int)$<y_word>0|MACHREL_BWR);
@@ -289,6 +292,9 @@ datalist
 			}
 	|	datalist ',' expr
 			{
+#ifdef MACH_DATA_VALUE
+				MACH_DATA_VALUE($3);
+#endif
 #ifdef RELOCATION
 				if (rflag != 0 && PASS_RELO)
 					newrelo($3.typ, (int)$<y_word>0|MACHREL_BWR);
