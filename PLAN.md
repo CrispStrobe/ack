@@ -496,9 +496,12 @@ required before any hardware claim).
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
-| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | wine (VPS), real Windows | Not started |
-| T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract |
-| T-A64 | AArch64: macOS on Apple Silicon, Linux arm64, Pi 64-bit | new `mcg` AArch64 backend | `osxarm64` Mach-O + ad-hoc signature, `linuxarm64` ELF64 | the Mac itself, qemu-aarch64 | After the wide-model contract |
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | wine (VPS), real Windows | Not started | **Migrated to `plat/win64` once EM44W lands (W7).**
+
+| T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
+
+| T-A64 | AArch64: macOS on Apple Silicon, Linux arm64, Pi 64-bit | new `mcg` AArch64 backend | `osxarm64` Mach-O + ad-hoc signature, `linuxarm64` ELF64 | the Mac itself, qemu-aarch64 | After the wide-model contract | **Gated on EM44W: tasks W5 and W8; W1 is the spike that starts it.**
+
 
 Existing and kept: i80/i86/i386/m68020/mips/powerpc/pdp/vc4/i51 platforms,
 `osx386`/`osxppc` (legacy hosts that modern macOS cannot run), DOS, MINIX,
@@ -514,7 +517,10 @@ CP/M and the EM/EMVM interpreters. Dormant backends with low demand
    with `rp2040` and `microbit1` first (both have JS/qemu runners), then STM32.
 3. **Wave C:** T-AVR (Nano/Uno), T-RV32 (ESP32-C3, Pico 2), T-S4 soft float.
 4. **Wave D:** T-WIN32 (no new backend), then T-X64 and T-A64 with ELF64,
-   PE32+ and Mach-O writers.
+   PE32+ and Mach-O writers. The 64-bit half of this wave is gated on the wide
+   address model: see `doc/WIDE-MODEL-DECISION.md` (adopted: EM44W, `w=4`,
+   `p=8`) and the work items W1–W9 in `doc/WIDE-MODEL-TASKS.md`. It starts only
+   after the waves above land, and W1 is a spike that can stop it.
 5. **Wave E:** T-XTENSA once an execution oracle exists.
 
 **Gate per target:** reproducible build from source; the T-S1 kit passes on

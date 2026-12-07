@@ -5,32 +5,40 @@
 .sect .bss
 .sect .text
 
-! This subroutine compares on fourbyte integers.
+! This subroutine compares two signed fourbyte integers.
 ! If T is pushed first and than S, the routine will return:
 !    -1   if S < T,
 !     0   if S = T,
 !     1   if S > T.
-
+!
+! Sbi4 leaves the loop with "inx", so N does not describe the
+! subtraction; the sign comes from the top byte (in Y) instead.  V is
+! untouched by the loop and by Pop, so an overflowing difference (for
+! example 2147483647 - (-1)) is still recognised and its sign inverted.
 
 Cmi4:
-	jsr Sbi4	! subtract operands (T - S)
-	jsr Pop		! get result (lowbyte, lowbyte+1)
-	stx ARTH	! store lowbyte
-	sta ARTH+1	! store lowbyte+1
-	jsr Pop		! get result (lowbyte+2, lowbyte+3)
-	tay		! test lowbyte+3
-	bpl 1f		! S >= T
-	lda #0x0FF	! S < T
+	jsr Sbi4	! subtract operands
+	jsr Pop		! result (lowbyte, lowbyte+1)
+	stx ARTH
+	sta ARTH+1
+	jsr Pop		! result (lowbyte+2, lowbyte+3)
+	stx EXG		! lowbyte+2
+	tay		! Y = lowbyte+3; N is its sign bit
+	bvs 5f		! overflow: the sign is inverted
+	bmi 3f		! no overflow, negative: S < T
+	jmp 1f
+    5:	bpl 3f		! overflow, positive sign bit: S < T
+	jmp 1f
+    3:	lda #0x0FF	! S < T
 	tax		! AX becomes -1
 	rts
-    1:	cmp #0		! test lowbyte+3 on zero
+    1:	cpy #0		! the four bytes are zero?
 	bne 2f
-	cpx #0		! test lowbyte+2 on zero
+	lda EXG
 	bne 2f
-	lda #0
-	cmp ARTH+1	! test lowbyte+1 on zero
+	lda ARTH+1
 	bne 2f
-	cmp ARTH	! test lowbyte on zero
+	lda ARTH
 	bne 2f
 	lda #0		! S = T
 	tax		! AX becomes 0
@@ -38,5 +46,3 @@ Cmi4:
     2:	lda #0		! S > T
 	ldx #1		! AX becomes 1
 	rts
-
-

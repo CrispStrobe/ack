@@ -26,10 +26,13 @@ struct outhead {
 
 #define O_MAGIC	0x0202			/* magic number of output file */
 #define	O_STAMP	0			/* version stamp */
+#define O_STAMP_WIDE 1			/* 8-byte pointer slots (wide model);
+					   see doc/WIDE-EM-SPEC.md */
 #define MAXSECT	64			/* Maximum number of sections */
 
 #define	HF_LINK	0x0004			/* unresolved references left */
 #define	HF_8086	0x0008			/* os_base specially encoded */
+#define	HF_WIDE	0x0010			/* pointer slots are 8 bytes wide */
 
 struct outsect {
 	uint32_t os_base;		/* startaddress in machine */
@@ -90,6 +93,21 @@ struct outname {
 #define RELOTHUMBBL 20          /* Thumb BL: a 24-bit signed offset split
                                    over the two halfwords of the 32-bit
                                    instruction (see mach/thumb/as) */
+#define RELO1HC     21          /* high byte of a 16-bit address with an
+                                   8-bit addend in the byte: led computes
+                                   (symbol + byte) and writes the high byte,
+                                   so the carry is exact for offsets 0..255 */
+#define RELO1HI     22          /* high byte of a 16-bit address: the byte
+                                   holds bits 15..8 of the addend (the low
+                                   byte must be zero; led checks that the
+                                   referenced section is 256-byte aligned) */
+#define RELO8       24          /* 8 bytes, a whole pointer slot in a wide
+                                   image; addend and result are 64-bit.
+                                   20 is the Thumb BL relocation, 21 the ARM
+                                   branch relocation. */
+#define RELOARM     23          /* ARM mode B/BL: signed 24-bit word
+                                   displacement in bits 23..0, the rest of
+                                   the instruction word is kept */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

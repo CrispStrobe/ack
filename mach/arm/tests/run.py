@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Platform check for the ARM backend: compile and run mach/arm/tests/*.
+
+Every program in this directory is compiled with ACK for a Linux platform and
+executed under a user-mode emulator (``qemu-arm`` when the producer is a
+non-ARM host).  The expected output is the output the same source produces
+for ``linux386``; identical here means the ARM code generator, the ARM
+assembler, the runtime library and the Modula-2/Pascal front ends all agree
+with the reference platform.
+
+Usage:
+    python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --runner qemu-arm
+    python3 mach/arm/tests/run.py --ack .obj/staging/bin/ack --platform linux386
+
+CI's target matrix can call this with the staging tree it built; without
+``--runner`` (and on a host of the right architecture) the executables are run
+directly.
+"""
+
+import argparse
+import os
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+
+# name, source, exact stdout expected (see NOTES-ARM.md, "M3"/"M4")
+PROGRAMS = [
+    ("hello42", "hello42.c", "hello, world: 42\n"),
+    ("hello48", "hello48.c", "hello, world: 48\n"),
+    ("fib", "fib.c",
+     "fib(0)=0\nfib(1)=1\nfib(2)=1\nfib(3)=2\nfib(4)=3\n"
+     "fib(5)=5\nfib(6)=8\nfib(7)=13\nfib(8)=21\nfib(9)=34\n"),
+    ("arrays", "arrays.c",
+     "static sum=31\nlocal[4]=16\nlocal[3]=9\nlocal[2]=4\nlocal[1]=1\n"
+     "local[0]=0\ntotal=47\n"),
+    ("printf", "printf.c",
+     "dec=1234 neg=-1234 uns=3456789012 hex=beef HEX=BEEF oct=755\n"
+     "char=Z str=ack width=[   42] left=[42   ] zero=[00042]\n"
+     "percent=% done\n"),
+    ("structs", "structs.c",
+     "p=(3,4)\nrect area 50\nrs areas 2 and 6\ntagged A: 72\n"
+     "big sum 21, v[5] 6\nnested 10\n"),
+    ("hellop", "hello.p", "hello from Pascal: 42\n"),
+    ("hello-m2", "hello.mod", "hello from Modula-2: 42\n"),
+    ("m2openarray", "m2openarray.mod", "hi\n"),
+]
+
+
+def run(command, env, cwd, timeout=120):
+    command = [str(c) for c in command]
+    print("+ " + shlex.join(command), flush=True)
+    return subprocess.run(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ack", type=Path, required=True, help="the built ack driver")
+    ap.add_argument("--platform", default="linuxarm")
+    ap.add_argument("--runner", default="qemu-arm",
+                    help="emulator prefix for the executables (empty = run natively)")
+    ap.add_argument("--output", type=Path, default=ROOT / ".obj/arm-tests")
+    ap.add_argument("--only", help="comma separated program names")
+    args = ap.parse_args()
+
+    ack = args.ack.resolve()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, ACKDIR=str(ack.parent.parent))
+    runner = shlex.split(args.runner)
+    only = set(args.only.split(",")) if args.only else None
+
+    failures = 0
+    for name, source, expected in PROGRAMS:
+        if only and name not in only:
+            continue
+        src = HERE / source
+        exe = output / (name + ".exe")
+        exe.unlink(missing_ok=True)
+        compiled = run([ack, "-m" + args.platform, "-O", "-o", exe, src], env, output)
+        if compiled.returncode != 0:
+            failures += 1
+            print("FAIL %s: compile failed\n%s" % (name, compiled.stderr))
+            continue
+        if runner:
+            executed = run(runner + [exe], env, output)
+        else:
+            executed = run([exe], env, output)
+        ok = executed.returncode == 0 and executed.stdout == expected
+        if ok:
+            print("ok   %s (%d bytes)" % (name, exe.stat().st_size))
+        else:
+            failures += 1
+            print("FAIL %s: exit=%s" % (name, executed.returncode))
+            if executed.stdout != expected:
+                print("  expected:\n    " + expected.replace("\n", "\n    "))
+                print("  actual:\n    " + executed.stdout.replace("\n", "\n    "))
+            if executed.stderr:
+                print("  stderr:\n    " + executed.stderr.replace("\n", "\n    "))
+    if failures:
+        print("\n%d of %d program(s) failed on %s"
+              % (failures, len(only or PROGRAMS), args.platform))
+        return 1
+    print("\nall %d program(s) passed on %s" % (len(only or PROGRAMS), args.platform))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

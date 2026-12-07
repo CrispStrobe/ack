@@ -151,7 +151,10 @@ static void showrelo(void)
 	switch (relrec.or_type & RELSZ)
 	{
 		case RELO1:
-			printf("\t1 byte\n");
+			printf("	1 byte\n");
+			break;
+		case RELO1HI:
+			printf("	high byte of address\n");
 			break;
 		case RELO2:
 			printf("\t2 bytes\n");
@@ -205,6 +208,8 @@ static void showrelo(void)
 			printf("\tAVR code word address in a data word\n");
 		case RELOTHUMBBL:
 			printf("\tThumb BL (split 24-bit offset)\n");
+		case RELOARM:
+			printf("\tARM mode b or bl instruction\n");
 			break;
 		default:
 			printf("\tunknown relocation type %d\n", relrec.or_type & RELSZ);
