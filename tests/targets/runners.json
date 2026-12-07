@@ -17,9 +17,7 @@
       }
     }
   },
-  "refusals": {
-    "pascal/probes/31_tp_string.pas": "the Turbo Pascal string type is not accepted by em_pc (only this probe stays refused); the other Turbo/ISO 10206 probes pass since PR #190, strict ISO is -s"
-  },
+  "refusals": {},
   "platforms": {
     "em22": {
       "model": "em22",
