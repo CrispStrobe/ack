@@ -68,8 +68,8 @@ class Tools:
         self.obj = obj
         self.stage = os.path.join(obj, "staging")
         self.plat = os.path.join(self.stage, "share/ack/rp2040")
-        self.asm = os.path.join(obj, "mach/thumb/+as/as")
-        self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
+        self.asm = os.path.join(self.stage, "lib/ack/rp2040/as")
+        self.mcg = os.path.join(self.stage, "lib/ack/rp2040/mcg")
         self.led = os.path.join(obj, "util/led/+led/led")
         self.cem = os.path.join(self.stage, "lib/ack/em_cemcom.ansi")
         self.pc = os.path.join(self.stage, "lib/ack/em_pc")
@@ -199,6 +199,28 @@ def uf2_decode(data):
     return bytes(img.get(a, 0) for a in range(lo, hi)), lo, fam
 
 
+def verify_run(t, name, uf2, engine, want_status, want_text):
+    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
+    try:
+        import json
+        rep = json.loads(rr.stdout.decode())
+    except Exception:
+        fail(name, "runner: " + rr.stdout.decode(errors="replace")[-300:])
+        return
+    got = [r for r in rep["results"] if not r.get("skipped")]
+    if not got:
+        skip(name, "no engine ran")
+        return
+    bad = [g for g in got if g["status"] != want_status or
+           not g["uart"].startswith(want_text) or
+           not g["uart"].endswith("exit %d\\n" % want_status)]
+    if bad or (rep.get("match") is False):
+        fail(name, "status %s, uart %r" %
+             ([g["status"] for g in got], [g["uart"] for g in got]))
+    else:
+        ok(name, "exit %d on %s" % (want_status,
+           " + ".join(g["name"] for g in got)))
+
 def main():
     ackdir = sys.argv[1] if len(sys.argv) > 1 else ROOT
     t = Tools(ackdir)
@@ -234,26 +256,18 @@ def main():
         if r.returncode:
             fail(name, "aout2uf2: " + r.stdout.decode(errors="replace").strip())
             continue
-        rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
-        try:
-            import json
-            rep = json.loads(rr.stdout.decode())
-        except Exception:
-            fail(name, "runner: " + rr.stdout.decode(errors="replace")[-300:])
-            continue
-        got = [r for r in rep["results"] if not r.get("skipped")]
-        if not got:
-            skip(name, "no engine ran")
-            continue
-        bad = [g for g in got if g["status"] != want_status or
-               not g["uart"].startswith(want_text) or
-               not g["uart"].endswith("exit %d\\n" % want_status)]
-        if bad or (rep.get("match") is False):
-            fail(name, "status %s, uart %r" %
-                 ([g["status"] for g in got], [g["uart"] for g in got]))
-        else:
-            ok(name, "exit %d on %s" % (want_status,
-               " + ".join(g["name"] for g in got)))
+        verify_run(t, name, uf2, engine, want_status, want_text)
+
+    source = os.path.join(tmp, "console.p")
+    uf2 = os.path.join(tmp, "console.uf2")
+    with open(source, "w") as f:
+        f.write("program console(output); begin writeln('PASCAL OK') end.\n")
+    compiler = os.path.join(t.stage, "bin", "ack")
+    r = run([compiler, "-mrp2040", "-.p", "-o", uf2, source], cwd=tmp)
+    if r.returncode:
+        fail("pascal", r.stdout.decode(errors="replace").strip())
+    else:
+        verify_run(t, "pascal", uf2, engine, 0, "PASCAL OK\\n")
 
     # boot2 CRC and vector table of one image, and an independent UF2 decode
     out, err = build(t, "int main(void) { return 42; }\n")

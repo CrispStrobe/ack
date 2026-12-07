@@ -8,14 +8,11 @@ build_mcg = importlib.import_module("mach.proto.mcg.build").build_mcg
 build_as(name="as", arch="thumb")
 build_mcg(name="mcg", arch="thumb")
 
-# build_plat_libs() would also demand the whole C/Pascal/Modula-2 library set
-# for rp2040, and that build stops in lang/cem/libcc.ansi (armv6-m has too few
-# registers for printf's phi values; see NOTES-RP2040.md).  The EM runtime and
-# the section markers are what every program links, so they are exported here
-# directly and the language libraries stay a separate, currently blocked
-# target.
+# This firmware target exports ANSI C and the Pascal subset used by the
+# wired board tests. The other language runtimes qualify separately.
 
 ackcfile(name="boot", srcs=["./boot.s"], plat="rp2040")
+ackcfile(name="pascal_start", srcs=["./pascal-start.c"], plat="rp2040")
 
 # boot2 is not linked into the image: the RP2040 bootrom reads it as a
 # 256-byte blob and checks its CRC32, so it is assembled, linked on its own,
@@ -57,9 +54,11 @@ export(
     items={
         "$(PLATIND)/rp2040/boot.o": ".+boot",
         "$(PLATIND)/rp2040/boot2.bin": ".+boot2",
+        "$(PLATIND)/rp2040/pascal-start.o": ".+pascal_start",
         "$(PLATIND)/rp2040/libsys.a": "./libsys",
         "$(PLATIND)/rp2040/libem.a": "mach/thumb/libem+lib_rp2040",
         "$(PLATIND)/rp2040/libend.a": "mach/thumb/libend+lib_rp2040",
     },
-    deps=[".+tools", "util/ack+all", "plat/rp2040/include+all"],
+    deps=[".+tools", "util/ack+all", "plat/rp2040/include+all",
+          "lang/cem/libcc.ansi+all_rp2040", "lang/pc/libpc+all_rp2040"],
 )
