@@ -67,7 +67,10 @@ typedef int32_t         intmax_t;
 typedef uint32_t        uintmax_t;
 #endif
 
-/* Pointers can be either 16 or 32 bits. */
+/* Pointers can be 2, 4 or 8 bytes. The 8-byte case (the wide-address
+ * models: EM44 with a 64-bit address) needs a matching 8-byte integral
+ * type, because the frontend requires pointer_size to equal int_size or
+ * long_size. */
 
 #if _EM_PSIZE == 2
 typedef int16_t         intptr_t;
@@ -78,6 +81,30 @@ typedef int16_t         ssize_t;
 #define INTPTR_MAX      INT16_MAX
 #define INTPTR_MIN      INT16_MIN
 #define UINTPTR_MAX     UINT16_MAX
+#elif _EM_PSIZE == 8
+#if _EM_LSIZE == 8
+typedef signed long     intptr_t;
+typedef unsigned long   uintptr_t;
+typedef signed long     ptrdiff_t;
+typedef unsigned long   size_t;
+typedef signed long     ssize_t;
+#define INTPTR_MAX      INT64_MAX
+#define INTPTR_MIN      INT64_MIN
+#define UINTPTR_MAX     UINT64_MAX
+#elif _EM_LLSIZE == 8
+typedef signed long long    intptr_t;
+typedef unsigned long long  uintptr_t;
+typedef signed long long    ptrdiff_t;
+typedef unsigned long long  size_t;
+typedef signed long long    ssize_t;
+#define INTPTR_MAX      INT64_MAX
+#define INTPTR_MIN      INT64_MIN
+#define UINTPTR_MAX     UINT64_MAX
+#else
+/* An 8-byte pointer without an 8-byte long or long long cannot be
+ * described: the C frontend would not have a pointer arithmetic type. */
+#error "8-byte pointers require _EM_LSIZE == 8 or _EM_LLSIZE == 8"
+#endif
 #else
 typedef int32_t         intptr_t;
 typedef uint32_t        uintptr_t;

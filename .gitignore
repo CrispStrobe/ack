@@ -8,3 +8,7 @@ __pycache__/
 
 # Root-level compiler artifacts
 /*.o
+/*.k
+/int.mess
+/tests/wide-model/int.mess
+/tests/wide-model/*.k

@@ -26,10 +26,13 @@ struct outhead {
 
 #define O_MAGIC	0x0202			/* magic number of output file */
 #define	O_STAMP	0			/* version stamp */
+#define O_STAMP_WIDE 1			/* 8-byte pointer slots (wide model);
+					   see doc/WIDE-EM-SPEC.md */
 #define MAXSECT	64			/* Maximum number of sections */
 
 #define	HF_LINK	0x0004			/* unresolved references left */
 #define	HF_8086	0x0008			/* os_base specially encoded */
+#define	HF_WIDE	0x0010			/* pointer slots are 8 bytes wide */
 
 struct outsect {
 	uint32_t os_base;		/* startaddress in machine */
@@ -98,6 +101,10 @@ struct outname {
                                    holds bits 15..8 of the addend (the low
                                    byte must be zero; led checks that the
                                    referenced section is 256-byte aligned) */
+#define RELO8       24          /* 8 bytes, a whole pointer slot in a wide
+                                   image; addend and result are 64-bit.
+                                   20 is the Thumb BL relocation, 21 the ARM
+                                   branch relocation. */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */
