@@ -90,10 +90,21 @@ struct outname {
 #define RELOAVRHI8PM 17         /* hi8 of a code *word* address in an LDI */
 #define RELOAVR8HI  18          /* hi8 of a byte address in one data byte */
 #define RELOAVRPM   19          /* code word address in a data word */
-#define RELO8       21          /* 8 bytes, a whole pointer slot in a wide
+#define RELOTHUMBBL 20          /* Thumb BL: a 24-bit signed offset split
+                                   over the two halfwords of the 32-bit
+                                   instruction (see mach/thumb/as) */
+#define RELO1HC     21          /* high byte of a 16-bit address with an
+                                   8-bit addend in the byte: led computes
+                                   (symbol + byte) and writes the high byte,
+                                   so the carry is exact for offsets 0..255 */
+#define RELO1HI     22          /* high byte of a 16-bit address: the byte
+                                   holds bits 15..8 of the addend (the low
+                                   byte must be zero; led checks that the
+                                   referenced section is 256-byte aligned) */
+#define RELO8       22          /* 8 bytes, a whole pointer slot in a wide
                                    image; addend and result are 64-bit.
-                                   20 is spoken for by the Thumb BL and ARM
-                                   branch relocations in flight (#200, #208). */
+                                   20 is the Thumb BL relocation, 21 the ARM
+                                   branch relocation. */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

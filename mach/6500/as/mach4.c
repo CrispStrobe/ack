@@ -41,12 +41,45 @@ expr
 	:	expr	EXTENSION
 			{ $$.val = ($1.val >> $2) & 0xFF;
 #ifdef RELOCATION
-			  $$.typ = combine($1.typ, S_ABS, '&');
-			                    /* This will generate an 'invalid operator'      */
-			                    /* error if $1.typ is not absolute after pass 1. */
+			  $$.typ = $1.typ;
+			  if (($1.typ & S_TYP) != S_ABS) {
+				/* Relocatable .l is fine: led adds the symbol's
+				 * address to the byte and keeps the low byte.
+				 * .h needs a byte-half relocation.  A
+				 * section-relative value (local label) is exact
+				 * for any offset as long as led keeps the
+				 * section 256-byte aligned.  For a symbol that
+				 * led resolves by name (undefined external or
+				 * common) the offset lives in the byte: offsets
+				 * up to 255 use RELO1HC, which adds the byte to
+				 * the symbol and takes the high byte, so the
+				 * carry is exact; page-aligned offsets use
+				 * RELO1HI.  Anything else cannot be expressed
+				 * in one byte and is refused. */
+				if ($2 == 8) {
+				  if (($1.typ & S_TYP) == S_UND
+				      || ($1.typ & S_COM)) {
+					if ($1.val < 0 || $1.val > 0xFFFF)
+						serror("offset out of range for "
+						       "a high-byte relocation");
+					else if (($1.val & 0xFF) == 0) {
+						$$.val = ($1.val >> 8) & 0xFF;
+						$$.typ |= S_HBYTE;
+					} else if ($1.val <= 0xFF) {
+						$$.val = $1.val;
+						$$.typ |= S_HCAR;
+					} else
+						serror("high byte of an external "
+						       "symbol plus an unaligned "
+						       "offset above 255 cannot "
+						       "be relocated");
+				  } else
+					$$.typ |= S_HBYTE;
+				}
+			  }
 #else
 			  $$.typ = $1.typ;  /* Even if $1.typ is relocatable, it should be   */
-			                    /* absolute by the final pass.                   */
+					    /* absolute by the final pass.                   */
 #endif /* RELOCATION */
 			}
 	;
@@ -79,7 +112,7 @@ operation
 	|	LDXOP	'#' expr
 			{ emit1(0xA2);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -90,7 +123,7 @@ operation
 	|	LDYOP	'#' expr
 			{ emit1(0xA0);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -103,7 +136,7 @@ operation
 	|	STXOP	expr ',' Y
 			{ emit1($1+0x16);
 #ifdef RELOCATION
-			  newrelo($2.typ, RELO1);
+			  relo_byte($2, RELO1);
 #endif
 			  emit1(lowb($2.val));
 			}
@@ -112,7 +145,7 @@ operation
 	|	STYOP	expr ',' X
 			{ emit1($1+0x14);
 #ifdef RELOCATION
-			  newrelo($2.typ, RELO1);
+			  relo_byte($2, RELO1);
 #endif
 			  emit1(lowb($2.val));
 			}
@@ -120,7 +153,7 @@ operation
 			{ if ($1==0x80) serror("no store immediate");
 			  emit1($1+0x09);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}
@@ -138,14 +171,14 @@ operation
 	|	addop	'(' expr ',' X ')'
 			{ emit1($1+0x01);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1(lowb($3.val));
 			}
 	|	addop	'(' expr ')' ',' Y
 			{ emit1($1+0x11);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1(lowb($3.val));
 			}
@@ -162,7 +195,7 @@ operation
 	|	CPXOP	'#' expr
 			{ emit1($1+0x00);
 #ifdef RELOCATION
-			  newrelo($3.typ, RELO1);
+			  relo_byte($3, RELO1);
 #endif
 			  emit1($3.val);
 			}

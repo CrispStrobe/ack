@@ -399,6 +399,11 @@ void cstcall(struct node *expp, int req)
 		CutSize(expp);
 		break;
 
+	    case R_LENGTH:
+		/* Turbo Pascal: the length of a character string */
+		expp->nd_INT = expr->nd_type->tp_psize;
+		break;
+
 	    case R_ODD:
 		expp->nd_INT = (expr->nd_INT & 1);
 		break;

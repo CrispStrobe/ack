@@ -18,9 +18,11 @@ def simpleprogram(name):
 simpleprogram("aelflod")
 simpleprogram("aihexlod")
 simpleprogram("anm")
+simpleprogram("a65lod")
 simpleprogram("ashow")
 simpleprogram("asize")
 simpleprogram("aslod")
 simpleprogram("astrip")
+simpleprogram("aout2bin")
 
 export(name="all", items=i)

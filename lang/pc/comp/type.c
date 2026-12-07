@@ -50,6 +50,7 @@ struct type
 	*long_type,
 	*real_type,
 	*string_type,
+	*turbo_string255_type,
 	*std_type,
 	*text_type,
 	*nil_type,
@@ -291,6 +292,62 @@ void chk_type_id(struct type **ptp, struct node *nd)
 							df->df_idf->id_text);
 		}
 	}
+}
+
+struct type *turbo_string_type(arith cap)
+{
+	/*	Turbo Pascal string[cap]: the length is kept in element 0 and
+		the characters in elements 1..length, so the type is exactly a
+		packed array [0..cap] of char.  The array descriptor and the
+		element sizes come from ArraySizes(), which emits EM data, so
+		this may only be called once the output file is open.
+	 */
+	struct node *lbn, *ubn;
+	struct type *tp;
+
+	if( cap < 1 || cap > 255 ) {
+		error("string length must lie in [1..255]");
+		cap = 255;
+	}
+
+	lbn = new_node();
+	ubn = new_node();
+	lbn->nd_type = ubn->nd_type = int_type;
+	lbn->nd_INT = 0;
+	ubn->nd_INT = cap;
+
+	tp = construct_type(T_ARRAY, subr_type(lbn, ubn));
+	tp->tp_flags |= T_PACKED | T_TSTR;
+	tp->arr_elem = char_type;
+	ArraySizes(tp);
+
+	free_node(lbn);
+	free_node(ubn);
+
+	return tp;
+}
+
+struct type *int_subrange_type(arith lo, arith hi)
+{
+	/*	The Turbo Pascal types byte, word, shortint and longword are
+		subranges of integer, so that range checks and conversions come
+		for free.
+	 */
+	struct node *lbn, *ubn;
+	struct type *tp;
+
+	lbn = new_node();
+	ubn = new_node();
+	lbn->nd_type = ubn->nd_type = int_type;
+	lbn->nd_INT = lo;
+	ubn->nd_INT = hi;
+
+	tp = subr_type(lbn, ubn);
+
+	free_node(lbn);
+	free_node(ubn);
+
+	return tp;
 }
 
 struct type *subr_type(struct node *lb, struct node *ub)

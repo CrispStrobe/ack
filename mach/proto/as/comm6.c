@@ -72,12 +72,19 @@ newident(item_t *ip, int typ)
 		if (pass != PASS_3)
 			item_set_nami(ip, (unsigned short)outhead.oh_nname + 1);
 #endif
-		newsymb(
-			ip->i_name,
-			ip->i_type & (S_EXT|S_TYP),
-			0,
-			load(ip)
-		);
+		{
+			valu_t value = load(ip);
+
+#ifdef MACH_SYMBOL_VALUE
+			MACH_SYMBOL_VALUE(ip, value);
+#endif
+			newsymb(
+				ip->i_name,
+				ip->i_type & (S_EXT|S_TYP),
+				0,
+				value
+			);
+		}
 	}
 }
 
@@ -92,6 +99,9 @@ newlabel(item_t *ip)
 		nosect();
 	ip->i_type &= ~S_TYP;
 	ip->i_type |= DOTTYP;
+#ifdef MACH_LABEL_MARK
+	MACH_LABEL_MARK(ip);
+#endif
 	if (store(ip, (valu_t) DOTVAL) == 0)
 		return;
 #ifdef THREE_PASS
@@ -265,6 +275,7 @@ newrelo(int s, int n)
 	if (PASS_RELO == 0)
 		return;
 	s &= ~S_DOT;
+	s &= ~(S_HBYTE|S_HCAR);
 	assert((s & ~(S_COM|S_VAR|S_TYP)) == 0);
 #ifdef ASLD
 #ifndef THREE_PASS

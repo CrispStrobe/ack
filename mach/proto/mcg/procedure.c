@@ -126,14 +126,29 @@ static void print_hops(char k)
 
 static void emit_procedure(struct procedure* proc)
 {
-    int i, j;
+    int i, j, k;
 
     fprintf(outputfile, "\n.sect .text\n");
     for (i=0; i<dominance.preorder.count; i++)
     {
         struct basicblock* bb = dominance.preorder.item[i];
         
+        if ((bb == proc->entry) && platform_procedure_prefix())
+            fprintf(outputfile, "%s\n", platform_procedure_prefix());
         fprintf(outputfile, "%s:\n", platform_label(bb->name));
+
+        /* Labels for blocks merged into this one by the trivial-block pass.
+         * A switch descriptor in .data still names its case targets, and a
+         * target that was a trivial block has gone away with its label.  A
+         * block the dead-block pass kept needs no second label. */
+        for (k=0; k<bb->aliases.count; k++)
+        {
+            struct blockalias* alias = bb->aliases.item[k];
+
+            if (!array_contains(&dominance.preorder, alias->block))
+                fprintf(outputfile, "%s:\n", platform_label(alias->name));
+        }
+
         for (j=0; j<bb->hops.count; j++)
         {
             struct hop* hop = bb->hops.item[j];

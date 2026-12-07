@@ -83,6 +83,9 @@ export(
             "mach/i51+as",
             "mach/i51+be",
             "mach/thumb+mcg",
+            "mach/thumb+as",
+            "mach/6500+as",
+            "mach/6500+cg",
             # The AVR code generator is built (and compiled in CI) before any
             # plat/Avr exists; see doc/AVR-FEASIBILITY.md.
             "mach/avr+as",

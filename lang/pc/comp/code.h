@@ -18,6 +18,7 @@ void routine_label(struct def * df);
 void RomString(struct node *nd);
 void RomReal(struct node *nd);
 void BssVar(void);
+void BssVarUntil(struct def *stop);
 arith CodeBeginBlock(struct def *df);
 void CodeEndBlock(struct def *df, arith StackAdjustment);
 void CodeExpr(struct node *nd, struct desig *ds,
@@ -36,9 +37,22 @@ void CodePExpr(struct node *nd);
 void CodeDAddress(struct node *nd);
 
 /*	Generate code to store the expression on the stack
-    into the designator "nd".
+	into the designator "nd".
  */
 void CodeDStore(struct node *nd);
+
+/*	Generate code for a Turbo Pascal string assignment: copy "right" into
+	the string variable "left", truncating to its capacity and setting the
+	length byte.
+ */
+void CodeStrAssign(struct node *left, struct node *right);
+void CodeStrAppend(struct node *left, struct node *right);
+
+/*	Save the address on top of the stack in the compiler temporary "tmp",
+	and push it again.  Used where an address is needed twice.
+ */
+void CodeAddrToTmp(arith tmp);
+void CodeAddrFromTmp(arith tmp);
 
 /* Loops, for the Turbo Pascal break and continue procedures */
 struct loopstate {

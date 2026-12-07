@@ -45,7 +45,7 @@ function externalFixture(externalModels = {
 let controls = 0;
 function check(test) { test(); controls++; }
 check(() => {
-  assert.equal(Object.keys(models).length, 24);
+  assert.equal(Object.keys(models).length, 25);
   const caps = compilerCapabilities(fixture());
   assert.equal(caps.dataModelSchemaVersion, 1);
   for (const [target, model] of Object.entries(models)) assert.deepEqual(caps.targetDetails[target].dataModel, model);

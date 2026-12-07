@@ -3,7 +3,7 @@
 
 Four independent checks, no build required:
 
-  1. ``h/out.h``: ``RELO8`` is 21 and collides with no other ``RELO*`` value;
+  1. ``h/out.h``: ``RELO8`` is 22 and collides with no other ``RELO*`` value;
      ``HF_WIDE`` shares no bit with ``HF_LINK``/``HF_8086``.
   2. ``doc/WIDE-EM-SPEC.md``: the pointer-sized mnemonic list in the marked
      block still equals the list derived from ``h/em_table``.
@@ -54,8 +54,8 @@ def check_out_h():
     text = OUT_H.read_text()
     values = {name: int(value, 0) for name, value in
               re.findall(r"#\s*define\s+(RELO\w+)\s+(\d+)", text)}
-    if values.get("RELO8") != 21:
-        return fail("RELO8 is %r, expected 21" % values.get("RELO8"))
+    if values.get("RELO8") != 22:
+        return fail("RELO8 is %r, expected 22" % values.get("RELO8"))
     others = {n: v for n, v in values.items() if n != "RELO8"}
     if values["RELO8"] in others.values():
         clash = [n for n, v in others.items() if v == values["RELO8"]]
@@ -69,7 +69,7 @@ def check_out_h():
         return fail("HF_WIDE shares a bit with an existing flag")
     if "O_STAMP_WIDE" not in text:
         return fail("O_STAMP_WIDE missing from h/out.h")
-    print("ok: h/out.h RELO8=21 unique, HF_WIDE=0x%04x disjoint"
+    print("ok: h/out.h RELO8=22 unique, HF_WIDE=0x%04x disjoint"
           % flags["HF_WIDE"])
     return True
 

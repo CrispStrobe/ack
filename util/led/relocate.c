@@ -256,6 +256,25 @@ static uint32_t get_avrpm_valu(char* addr)
 	return (uint32_t)read2(addr, 0) << 1;
 }
 
+/* RELOTHUMBBL stores a signed 24-bit offset split over the two halfwords of
+ * a Thumb-2 BL instruction: S and imm10 in the first halfword, J1, J2 and
+ * imm11 in the second (see mach/thumb/as/mach5.c). */
+static uint32_t get_thumbbl_valu(char* addr)
+{
+	uint16_t hw1 = read2(addr, 0);
+	uint16_t hw2 = read2(addr + 2, 0);
+	uint32_t s = (hw1 >> 10) & 1;
+	uint32_t j1 = (hw2 >> 13) & 1;
+	uint32_t j2 = (hw2 >> 11) & 1;
+	uint32_t i1 = !(j1 ^ s);
+	uint32_t i2 = !(j2 ^ s);
+	uint32_t value = (s << 24) | (i1 << 23) | (i2 << 22)
+		| ((hw1 & 0x3ff) << 12) | ((hw2 & 0x7ff) << 1);
+
+	/* sign extend from bit 24 */
+	return (uint32_t)((int32_t)(value << 7) >> 7);
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static uint32_t get_mips_valu(char* addr)
 {
@@ -290,6 +309,13 @@ static uint32_t getvalu(char* addr, uint16_t type)
 	{
 		case RELO1:
 			return UBYTE(addr[0]);
+		case RELO1HI:
+			/* The byte holds bits 15..8 of the addend. */
+			return UBYTE(addr[0]) << 8;
+		case RELO1HC:
+			/* The byte is a 0..255 addend; the carry into the high
+			 * byte must happen after the symbol value is added. */
+			return UBYTE(addr[0]);
 		case RELO2:
 		case RELO2HI:
 		case RELO2HISAD:
@@ -304,6 +330,8 @@ static uint32_t getvalu(char* addr, uint16_t type)
 			return get_vc4_valu(addr);
 		case RELOMIPS:
 			return get_mips_valu(addr);
+		case RELOTHUMBBL:
+			return get_thumbbl_valu(addr);
 		case RELO8051A: /* the low 11 bits; relocate() adds the page */
 			return ((UBYTE(addr[0]) >> 5) & 7) << 8 | UBYTE(addr[1]);
 		case RELOAVR13:
@@ -503,6 +531,19 @@ static void put_lis_valu(char* addr, uint32_t value, uint16_t type)
 	write4(opcode, addr, type);
 }
 
+/* RELOTHUMBBL is the split 24-bit offset of a Thumb BL. */
+static void put_thumbbl_valu(char* addr, uint32_t value)
+{
+	uint32_t s = (value >> 24) & 1;
+	uint32_t i1 = (value >> 23) & 1;
+	uint32_t i2 = (value >> 22) & 1;
+	uint32_t j1 = !(i1 ^ s);
+	uint32_t j2 = !(i2 ^ s);
+
+	write2(0xf000 | (s << 10) | ((value >> 12) & 0x3ff), addr, 0);
+	write2(0xf800 | (j1 << 13) | (j2 << 11) | ((value >> 1) & 0x7ff), addr + 2, 0);
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static void put_mips_valu(char* addr, uint32_t value)
 {
@@ -576,6 +617,12 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 		case RELO1:
 			addr[0] = valu;
 			break;
+		case RELO1HI:
+			addr[0] = valu >> 8;
+			break;
+		case RELO1HC:
+			addr[0] = valu >> 8;
+			break;
 		case RELO2:
 			write2(valu, addr, type);
 			break;
@@ -599,6 +646,9 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 			break;
 		case RELOMIPS:
 			put_mips_valu(addr, valu);
+			break;
+		case RELOTHUMBBL:
+			put_thumbbl_valu(addr, valu);
 			break;
 		case RELO8051A:
 			addr[0] = (addr[0] & 0x1f) | (((valu >> 8) & 7) << 5);
@@ -640,6 +690,23 @@ extern struct outsect outsect[];
 extern struct orig relorig[];
 
 /*
+ * RELO1HI stores only the high half of the addend in the byte, so the
+ * target section has to start on a 256-byte boundary and so does this
+ * module's part of it; otherwise the carry out of the low half would be
+ * lost and the link would silently be wrong.
+ */
+static void check_high_byte_section(struct outrelo* relo, int sectindex)
+{
+	if ((relo->or_type & RELSZ) != RELO1HI || (flagword & RFLAG))
+		return;
+	if (((relorig[sectindex].org_size | outsect[sectindex].os_base) & 0xff) != 0)
+		fatal("high-byte relocation into section %d: module offset 0x%lx and "
+		      "base 0x%lx must both be 256-byte aligned",
+		    sectindex, (unsigned long)relorig[sectindex].org_size,
+		    (unsigned long)outsect[sectindex].os_base);
+}
+
+/*
  * There are two cases: `local' is an undefined external or common name,
  * or `local' is a section name.
  * First case: if the name has been defined in another module,
@@ -664,6 +731,7 @@ static unsigned addrelo(
 	{
 		int sectindex = (local->on_type & S_TYP) - S_MIN;
 
+		check_high_byte_section(relo, sectindex);
 		valu += relorig[sectindex].org_size;
 		valu += outsect[sectindex].os_base;
 		index += NGlobals + sectindex;
@@ -679,6 +747,7 @@ static unsigned addrelo(
 		{
 			int sectindex = local_typ - S_MIN;
 
+			check_high_byte_section(relo, sectindex);
 			valu += local->on_valu;
 			valu += relorig[sectindex].org_size;
 			valu += outsect[sectindex].os_base;
@@ -703,7 +772,9 @@ static unsigned addrelo(
 				index += NGlobals + outhead.oh_nsect;
 			}
 			else
+			{
 				index += NGlobals + (name->on_type & S_TYP) - S_MIN;
+			}
 		}
 	}
 	*valu_out = valu;
@@ -727,6 +798,12 @@ void relocate(
 	 * Pick up previous value at location to be relocated.
 	 */
 	valu = getvalu(emit + (relo->or_addr - off), relo->or_type);
+	/*
+	 * A Thumb BL holds a signed 24-bit offset; sign extend it before the
+	 * symbol value is added, so the arithmetic below stays signed.
+	 */
+	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
+		valu = (long)(int32_t)valu;
 	/*
 	 * An 8051 AJMP/ACALL holds 11 bits of its target. The assembler only
 	 * allows a target in the same section and the same 2 KB page (counted
@@ -791,9 +868,20 @@ void relocate(
 			    (unsigned long)realaddress, (unsigned long)valu,
 			    bits);
 	}
+	/*	 * A Thumb function symbol carries the Thumb state bit (bit 0) in its
+	 * value, the GNU convention.  A BL target is an instruction address,
+	 * so the bit has to go before the offset is encoded.
+	 */
+	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
+		valu &= ~1L;
 
 	/* The final target must still be in the instruction's page: this
 	 * fails if the section does not start on a 2 KB boundary. */
+	if ((relo->or_type & RELSZ) == RELOTHUMBBL && !(flagword & RFLAG)
+	    && (valu < -16777216L || valu > 16777214L || (valu & 1)))
+		fatal("thumb bl at 0x%lx: offset 0x%lx is outside +/-16 MB",
+		    (unsigned long)realaddress, (unsigned long)valu);
+
 	if ((relo->or_type & RELSZ) == RELO8051A && !(flagword & RFLAG)
 	    && ((valu ^ (realaddress + 2)) & 0xf800))
 		fatal("ajmp/acall at 0x%lx: target 0x%lx is outside its 2 KB page",
