@@ -275,6 +275,7 @@ newrelo(int s, int n)
 	if (PASS_RELO == 0)
 		return;
 	s &= ~S_DOT;
+	s &= ~(S_HBYTE|S_HCAR);
 	assert((s & ~(S_COM|S_VAR|S_TYP)) == 0);
 #ifdef ASLD
 #ifndef THREE_PASS

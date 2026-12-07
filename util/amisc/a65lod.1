@@ -1,0 +1,64 @@
+.TH A65LOD 1 2026-12-06
+.SH NAME
+a65lod \- ACK 6500 ROM image builder
+.SH SYNOPSIS
+.B a65lod
+[\-h] [\-v] [\-x] [\-b base] [\-l size] inputfile [outputfile]
+.SH DESCRIPTION
+.I a65lod
+converts an absolute ack.out file produced by led for the MOS 6500
+backend (mach/6500) into a flat ROM image.
+.PP
+The input must have no relocation records left and must use the section
+order the 6500 code generator and runtime declare (sections are merged by
+index, so every module must agree):
+.BR .text ,
+.BR .rom ,
+.BR .data ,
+.BR .bss ,
+.BR .end ,
+.BR .zero ,
+.BR .vectors ,
+.BR .datacopy .
+.PP
+.B .text ,
+.B .rom
+and
+.B .vectors
+are copied to their linked addresses and must lie inside the window
+without overlapping.  The initial contents of
+.B .data
+are written at the
+.B .datacopy
+address (a ROM slot the startup code copies to RAM).
+.B .bss ,
+.B .zero
+and
+.B .end
+must be empty.
+.PP
+The output is
+.I size
+bytes, addressed from
+.IR base ,
+zero-filled where no section supplies bytes.
+By default the window is
+.B 0x8000..0xFFFF
+(32 KiB), the ROM of the eater65c02 board.
+.PP
+With
+.BR \-x ,
+the image is written as Intel HEX records instead of a raw binary.
+.SH OPTIONS
+.TP
+.B \-b base
+First address of the image window (default 0x8000).
+.TP
+.B \-l size
+Size of the image window in bytes (default 0x8000).
+.TP
+.B \-v
+Print the section map, the number of bytes used and the CRC-32 of the
+image on standard error.
+.SH "SEE ALSO"
+aslod(1), ack.out(5)

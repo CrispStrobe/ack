@@ -81,6 +81,35 @@ jobs:
     - name: Thumb (ARMv6-M) assembler and relocations
       # Skips (exit 77) when arm-none-eabi-as or qemu-system-arm is absent.
       run: python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
+    - name: Check win32 PE output
+      run: |
+        set -e
+        # ack keeps the intermediate .o in the working directory, so work
+        # inside .obj: a stray .o in the checkout fails the
+        # no-intermediates-in-source-tree check.
+        work=.obj/win32-smoke
+        rm -rf "$work" && mkdir -p "$work"
+        printf 'int main(void) { return 42; }\n' > "$work/smoke.c"
+        ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -mwin32 "$work/smoke.c" -o "$work/smoke.exe"
+        objdump -x "$work/smoke.exe" | grep -q 'pei-i386'
+        if command -v wine >/dev/null 2>&1; then
+          code=0
+          WINEDEBUG=-all wine "$work/smoke.exe" || code=$?
+          test "$code" = 42
+        else
+          echo "wine is not installed on this runner; checked the PE headers only"
+        fi
+    - name: Check the wide-model specification and slice
+      run: |
+        python3 tests/wide-model/spec-check.py
+        python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
+    - name: RP2040 platform (boot2, UF2 and the two RP2040 engines)
+      # The tests skip (exit 77) when node or rp2040js is absent; the npm
+      # install is best-effort so a network-less runner still passes.
+      run: |
+        make plat/rp2040+all
+        (npm install --prefix plat/rp2040/tools --no-audit --no-fund rp2040js@1.4.3 || true)
+        python3 tests/rp2040/run-tests.py . || test $? -eq 77
     - name: Check bounded MINIX68K C application pilot
       run: >-
         python3 scripts/check-minix68k-pilot.py --staging .obj/staging

@@ -315,6 +315,8 @@ class GeneratedDocumentation(unittest.TestCase):
                      "wasm/targets.json", "lib/descr/fe", "doc/TARGET-DATA-MODELS.md"]
             files.extend("plat/" + target + "/" + name
                          for target in ALL_TARGETS for name in ("descr", "build.py"))
+            native_only = json.loads((ROOT / "wasm/targets.json").read_text())["nativeOnlyTargets"]
+            files.extend(f"plat/{target}/build.py" for target in native_only)
             for name in files:
                 destination = source / name
                 destination.parent.mkdir(parents=True, exist_ok=True)

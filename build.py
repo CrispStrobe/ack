@@ -74,6 +74,14 @@ export(
 # The full checked EM interpreter is an optional POSIX host tool.
 export(name="em-interpreter", deps=["util/int+all"])
 
+# The RP2040 (Raspberry Pi Pico) platform: the Thumb assembler and code
+# generator, the boot2 blob, the startup and the EM runtime.  Its `all` is
+# discovered from plat/*/build.py like every other platform (build it with
+# `make plat/rp2040/+all`); naming it here keeps it reachable from a parent
+# build file.  The C library for it is not part of that yet --
+# lang/cem/libcc.ansi does not compile for ARMv6-M (NOTES-RP2040.md).
+export(name="rp2040", deps=["plat/rp2040+all"])
+
 export(
     name="all",
     deps=(
@@ -86,6 +94,8 @@ export(
             "mach/thumb+as",
             "mach/z80+as",
             "mach/z80+cg",
+            "mach/6500+as",
+            "mach/6500+cg",
             # The AVR code generator is built (and compiled in CI) before any
             # plat/Avr exists; see doc/AVR-FEASIBILITY.md.
             "mach/avr+as",

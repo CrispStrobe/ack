@@ -49,6 +49,7 @@ check(() => {
   assert.deepEqual(Object.keys(models).sort(), Object.keys(catalog.targets).sort());
   assert.equal(models.linux68000.architecture, 'm68k4');
   assert.equal(models.z80native.architecture, 'z80');
+  assert.equal(models.eater65c02.architecture, 'mos6500');
   const caps = compilerCapabilities(fixture());
   assert.equal(caps.dataModelSchemaVersion, 1);
   for (const [target, model] of Object.entries(models)) assert.deepEqual(caps.targetDetails[target].dataModel, model);

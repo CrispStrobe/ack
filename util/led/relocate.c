@@ -275,6 +275,18 @@ static uint32_t get_thumbbl_valu(char* addr)
 	return (uint32_t)((int32_t)(value << 7) >> 7);
 }
 
+/* RELOARM is used for ARM mode B and BL instructions only: the low 24 bits
+ * hold the word displacement, the top eight bits are the condition and the
+ * instruction bits and are kept. */
+static uint32_t get_arm_valu(char* addr)
+{
+	uint32_t value = read4(addr, 0) & 0x00ffffff;
+
+	if (value & 0x00800000)
+		value |= 0xff000000; /* sign extension */
+	return value << 2;
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static uint32_t get_mips_valu(char* addr)
 {
@@ -309,6 +321,13 @@ static uint32_t getvalu(char* addr, uint16_t type)
 	{
 		case RELO1:
 			return UBYTE(addr[0]);
+		case RELO1HI:
+			/* The byte holds bits 15..8 of the addend. */
+			return UBYTE(addr[0]) << 8;
+		case RELO1HC:
+			/* The byte is a 0..255 addend; the carry into the high
+			 * byte must happen after the symbol value is added. */
+			return UBYTE(addr[0]);
 		case RELO2:
 		case RELO2HI:
 		case RELO2HISAD:
@@ -325,6 +344,8 @@ static uint32_t getvalu(char* addr, uint16_t type)
 			return get_mips_valu(addr);
 		case RELOTHUMBBL:
 			return get_thumbbl_valu(addr);
+		case RELOARM:
+			return get_arm_valu(addr);
 		case RELO8051A: /* the low 11 bits; relocate() adds the page */
 			return ((UBYTE(addr[0]) >> 5) & 7) << 8 | UBYTE(addr[1]);
 		case RELOAVR13:
@@ -537,6 +558,19 @@ static void put_thumbbl_valu(char* addr, uint32_t value)
 	write2(0xf800 | (j1 << 13) | (j2 << 11) | ((value >> 1) & 0x7ff), addr + 2, 0);
 }
 
+/* RELOARM: insert the word displacement into bits 23..0 of the branch. */
+static void put_arm_valu(char* addr, uint32_t value)
+{
+	uint32_t opcode = read4(addr, 0);
+
+	if (value & 3)
+		fatal("invalid ARM branch relocation value 0x%lx",
+		    (unsigned long) value);
+
+	value = (value >> 2) & 0x00ffffff;
+	write4((opcode & 0xff000000) | value, addr, 0);
+}
+
 /* RELOMIPS is used for j and b instructions only. */
 static void put_mips_valu(char* addr, uint32_t value)
 {
@@ -610,6 +644,12 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 		case RELO1:
 			addr[0] = valu;
 			break;
+		case RELO1HI:
+			addr[0] = valu >> 8;
+			break;
+		case RELO1HC:
+			addr[0] = valu >> 8;
+			break;
 		case RELO2:
 			write2(valu, addr, type);
 			break;
@@ -636,6 +676,8 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 			break;
 		case RELOTHUMBBL:
 			put_thumbbl_valu(addr, valu);
+		case RELOARM:
+			put_arm_valu(addr, valu);
 			break;
 		case RELO8051A:
 			addr[0] = (addr[0] & 0x1f) | (((valu >> 8) & 7) << 5);
@@ -677,6 +719,23 @@ extern struct outsect outsect[];
 extern struct orig relorig[];
 
 /*
+ * RELO1HI stores only the high half of the addend in the byte, so the
+ * target section has to start on a 256-byte boundary and so does this
+ * module's part of it; otherwise the carry out of the low half would be
+ * lost and the link would silently be wrong.
+ */
+static void check_high_byte_section(struct outrelo* relo, int sectindex)
+{
+	if ((relo->or_type & RELSZ) != RELO1HI || (flagword & RFLAG))
+		return;
+	if (((relorig[sectindex].org_size | outsect[sectindex].os_base) & 0xff) != 0)
+		fatal("high-byte relocation into section %d: module offset 0x%lx and "
+		      "base 0x%lx must both be 256-byte aligned",
+		    sectindex, (unsigned long)relorig[sectindex].org_size,
+		    (unsigned long)outsect[sectindex].os_base);
+}
+
+/*
  * There are two cases: `local' is an undefined external or common name,
  * or `local' is a section name.
  * First case: if the name has been defined in another module,
@@ -701,6 +760,7 @@ static unsigned addrelo(
 	{
 		int sectindex = (local->on_type & S_TYP) - S_MIN;
 
+		check_high_byte_section(relo, sectindex);
 		valu += relorig[sectindex].org_size;
 		valu += outsect[sectindex].os_base;
 		index += NGlobals + sectindex;
@@ -716,6 +776,7 @@ static unsigned addrelo(
 		{
 			int sectindex = local_typ - S_MIN;
 
+			check_high_byte_section(relo, sectindex);
 			valu += local->on_valu;
 			valu += relorig[sectindex].org_size;
 			valu += outsect[sectindex].os_base;
@@ -740,7 +801,9 @@ static unsigned addrelo(
 				index += NGlobals + outhead.oh_nsect;
 			}
 			else
+			{
 				index += NGlobals + (name->on_type & S_TYP) - S_MIN;
+			}
 		}
 	}
 	*valu_out = valu;

@@ -1,0 +1,52 @@
+{
+  "_note": [
+    "Runner entry for the parent tree's tests/targets/runners.json (the target",
+    "qualification kit). scripts/target-matrix.py does not exist in this",
+    "worktree, so this file is the entry alone: paste the 'rp2040' member into",
+    "that file's platforms object. The C library for rp2040 is not built yet",
+    "(NOTES-RP2040.md), so only programs that do not call libc are expected to",
+    "pass; the kit reports the rest as compile failures, which is the honest",
+    "state. The platform's console is UART0 and its exit convention prints",
+    "'exit <status>\\n' before a 0x04 EOT, which the runner turns into the",
+    "process exit status."
+  ],
+  "rp2040": {
+    "model": "rp2040",
+    "languages": [
+      "c"
+    ],
+    "compile": [
+      "{ack}",
+      "-m{model}",
+      "{opt}",
+      "-o",
+      "{artifact}",
+      "{source}"
+    ],
+    "run": [
+      "node",
+      "{repo}/plat/rp2040/tools/rp2040-run.mjs",
+      "--uf2",
+      "{artifact}",
+      "--engine",
+      "both"
+    ],
+    "requires": [
+      "{staging}/bin/ack",
+      "{staging}/share/ack/rp2040/boot2.bin",
+      "{repo}/plat/rp2040/tools/rp2040-run.mjs"
+    ],
+    "artifacts": {
+      "suffix": ".uf2",
+      "format": "uf2"
+    },
+    "console": {
+      "line_endings": [
+        "\n"
+      ],
+      "strip_trailing_blank": true
+    },
+    "exit_status": true,
+    "notes": "RP2040 (Raspberry Pi Pico), flash XIP at 0x10000000 with boot2 at +0x000 and the vector table at +0x100. `ack -mrp2040` writes the UF2 directly (descr cv). rp2040-run.mjs runs it on bw-board's rp2040js adapter (boot2 really executes) and on labwired-core's rp2040 chip descriptor (boot2 skipped, reset_vector_offset 0x100), and exits 1 when their UART streams or exit statuses differ. node and rp2040js are required; the runner exits 77 when neither engine is installed."
+  }
+}

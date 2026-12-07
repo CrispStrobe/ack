@@ -190,6 +190,18 @@ def runner_catalog(args, targets):
             'normalizeCRLF': False, 'normalizeLFCR': True, 'pc86BootLoop': True,
             'guestExitStatusUnavailable': True,
             'adapterSha256': sha256(ROOT / 'scripts/test-occam-bare-platforms.py')}
+    if args.eater65c02_board and 'eater65c02' in catalog:
+        board = args.eater65c02_board.resolve()
+        machine = board / 'src/m6502-machine.js'
+        require(machine.is_file(), 'requested Eater 65C02 board source missing')
+        adapter = ROOT / 'plat/eater65c02/tools/run-rom.mjs'
+        node = shutil.which(args.node)
+        require(node is not None, 'requested Eater 65C02 runner needs Node')
+        catalog['eater65c02'] = {'status': 'available', 'kind': 'eater65c02-via',
+            'command': [node, str(adapter), '--bw-board', str(board), '--quiet'],
+            'sha256': sha256(Path(node)), 'adapterSha256': sha256(adapter),
+            'boardSource': staged_inventory(board / 'src'),
+            'normalizeCRLF': True, 'guestExitStatusUnavailable': True}
     if args.z80_emu and 'z80bench' in catalog:
         require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
         catalog['z80bench'] = {'status': 'available', 'kind': '8080-z80bench',
@@ -489,6 +501,8 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
+    parser.add_argument('--eater65c02-board', type=Path,
+                        help='require Eater 65C02 ROM execution through the bw-board VIA console')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
     parser.add_argument('--z80native-python', type=Path,
                         help='require execution on a Z80 core using this Python interpreter with z80 installed')
@@ -615,6 +629,11 @@ def main():
         for runner in runners.values():
             if runner.get('kind') in ('dos86', 'dos386'):
                 verify_dos_runner(runner)
+            if runner.get('kind') == 'eater65c02-via':
+                require(sha256(Path(runner['command'][1])) == runner['adapterSha256'],
+                        'Eater 65C02 adapter changed during qualification')
+                require(staged_inventory(args.eater65c02_board.resolve() / 'src') == runner['boardSource'],
+                        'Eater 65C02 board source changed during qualification')
             if 'sha256' in runner:
                 require(sha256(Path(runner['command'][0])) == runner['sha256'], 'execution runner changed during qualification')
             if runner.get('kind') == 'z80native-port0':
@@ -640,6 +659,7 @@ def main():
         for target, requested, field in (
                 ('msdos86', args.dosbox, 'requiredDos86Executions'),
                 ('msdos386', args.cwsdpmi, 'requiredDos386Executions'),
+                ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions'),
                 ('z80native', args.z80native_python, 'requiredZ80NativeExecutions')):
             if not requested or target not in targets:
                 continue
