@@ -15,7 +15,11 @@
  */
 #define RCSID5 "$Id$"
 
-#define LITSZ	512
+/* Literals are numbered per file (see th_map): the code generator gives every
+ * `.ltorg` its own pool, so this is a total, not a per-pool limit.  A big
+ * source such as the C library's scanf needs more than a thousand. */
+
+#define LITSZ	8192
 
 /* Set by `.thumb_func`, consumed by the next label (see mach0.c). */
 static int th_funcnext;

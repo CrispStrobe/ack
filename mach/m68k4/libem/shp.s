@@ -4,6 +4,8 @@
 .sect .data
 .sect .bss
 
+EHEAP = 17
+
 	.sect .text
 .strhp:
 	move.l	4(sp), d1	! new heap pointer

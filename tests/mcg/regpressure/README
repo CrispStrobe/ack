@@ -1,0 +1,40 @@
+# Register-pressure regression for the shared `mcg` code generator
+
+Two failures, reported independently from the Thumb and AVR ports of mcg,
+share one cause: the allocator gives up instead of spilling.
+
+    vreg N still in stacked hreg ... at hop render
+    no register available for phi value
+
+Both are fatal in `mach/proto/mcg` (`hop.c` and `pass_registerallocator.c`).
+On ARMv6-M the Thumb table has six allocatable integer registers, which is
+few enough that ordinary C library code reaches the limits.
+
+## Running
+
+    python3 tests/mcg/regpressure/run-tests.py .
+
+The driver builds every `.c` here with `cpp.ansi` and `em_cemcom.ansi`, runs
+`mach/thumb/+mcg/mcg` and (when the generator succeeds) the Thumb assembler.
+Each case has a `.expect` file:
+
+    pass                      the generator must succeed
+    fail: <text>              it must fail with a message containing <text>
+
+and a `.before-fix` file with the output the generator produced before the
+fix, kept as the reproduction record.
+
+Exit status 0 all pass, 1 a case failed, 77 the tools are not built.
+
+## The cases
+
+`pressure.c` — five locals, seven values live across the loop join.  Before
+the fix, `evict()` was allowed to choose a value that the instruction being
+allocated *reads*, so the value ended up in a spill slot while the emitted
+instruction still named it as a register.
+
+`phi` — the C library's `printf` core, `lang/cem/libcc.ansi/core/printf/doprnt.c`.
+Not minimal: the phi path needs more than six values live on entry to a merge
+block whose incoming values come from SSA-promoted locals, and the smaller
+shapes that reach it trip the spill/reload bug first.  Before the fix,
+`allocate_phi_hreg()` had no fallback and called `fatal()`.

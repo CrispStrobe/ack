@@ -37,6 +37,21 @@
  * spills and sp.  (r5 is only used as scratch where a saved r5 is not live.)
  */
 
+
+/* A literal used by the frame code is flushed into the pool immediately: the
+ * assembler places pool words at `.ltorg`, and a long straight-line block
+ * would otherwise be more than the 1020 bytes an `ldr rd, =expr` can reach.
+ * `b 1f` steps over the word, so control never falls into it.  The table's
+ * own pool rule (values at block ends) is unaffected: `.ltorg` flushes
+ * whatever is pending. */
+
+static void emit_pool_barrier(struct hop* hop)
+{
+    hop_add_insel(hop, "b 1f");
+    hop_add_insel(hop, ".ltorg");
+    hop_add_insel(hop, "1:");
+}
+
 static ARRAYOF(struct hreg) saved_regs;
 
 void platform_calculate_offsets(void)
@@ -218,10 +233,13 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
     else if (!src->is_stacked && dest->is_stacked)
     {
         /* The slot is at fp + %S, and %S is negative, so -%S is the
-         * positive distance below fp. */
+         * positive distance below fp.  %S is an insel: it is rendered when
+         * the hop is, long after frame layout has run.  r5 is allocatable,
+         * so it is saved around the use. */
         hop_add_insel(hop, "push {r5}");
         hop_add_insel(hop, "mov r6, r7");
         hop_add_insel(hop, "ldr r5, =-%S", dest, dest);
+        emit_pool_barrier(hop);
         hop_add_insel(hop, "subs r6, r6, r5");
         hop_add_insel(hop, "pop {r5}");
         hop_add_insel(hop, "str %H, [r6]", src);
@@ -233,6 +251,7 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
         hop_add_insel(hop, "push {r5}");
         hop_add_insel(hop, "mov r6, r7");
         hop_add_insel(hop, "ldr r5, =-%S", src, src);
+        emit_pool_barrier(hop);
         hop_add_insel(hop, "subs r6, r6, r5");
         hop_add_insel(hop, "pop {r5}");
         hop_add_insel(hop, "ldr %H, [r6]", dest);
@@ -247,9 +266,11 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
         hop_add_insel(hop, "push {r4, r5}");
         hop_add_insel(hop, "mov r6, r7");
         hop_add_insel(hop, "ldr r5, =-%S", src, src);
+        emit_pool_barrier(hop);
         hop_add_insel(hop, "subs r6, r6, r5 ! r6 = source");
         hop_add_insel(hop, "mov r4, r7");
         hop_add_insel(hop, "ldr r5, =-%S", dest, dest);
+        emit_pool_barrier(hop);
         hop_add_insel(hop, "subs r4, r4, r5 ! r4 = destination");
         hop_add_insel(hop, "ldr r5, [r6]");
         hop_add_insel(hop, "str r5, [r4]");
