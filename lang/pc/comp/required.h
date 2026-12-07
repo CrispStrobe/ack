@@ -27,6 +27,13 @@ enum
     R_EXIT, /* Turbo Pascal: leave the current routine */
     R_BREAK,    /* Turbo Pascal: leave the innermost loop */
     R_CONTINUE, /* Turbo Pascal: next iteration of the innermost loop */
+    R_ASSIGN,   /* Turbo Pascal: assign(f, name) */
+    R_CLOSE,    /* Turbo Pascal: close(f) */
+    R_RANDOMIZE,/* Turbo Pascal: randomize */
+    R_DELETE,   /* Turbo Pascal: delete(s, i, n) */
+    R_INSERT,   /* Turbo Pascal: insert(sub, s, i) */
+    R_VAL,      /* Turbo Pascal: val(s, v, code) */
+    R_STR,      /* Turbo Pascal: str(v, s) */
 
     /* TRANSFER */
     R_PACK,
@@ -57,4 +64,17 @@ enum
     R_ODD,
     R_EOF,
     R_EOLN,
+
+    /* Turbo Pascal strings */
+    R_LENGTH,   /* Turbo Pascal: length(s) */
+    R_HIGH,     /* Turbo Pascal: high(a), high(t) */
+    R_LOW,      /* Turbo Pascal: low(a), low(t) */
+    R_SIZEOF,   /* Turbo Pascal: sizeof(x) */
+    R_RANDOM,   /* Turbo Pascal: random, random(n) */
+    R_INTTOSTR, /* Turbo Pascal: inttostr(i) */
+    R_COPY,     /* Turbo Pascal: copy(s, i, n) */
+    R_POS,      /* Turbo Pascal: pos(sub, s) */
+    R_UPCASE,   /* Turbo Pascal: upcase(c) */
+    R_PARAMSTR, /* Turbo Pascal: paramstr(i) */
+    R_PARAMCOUNT,/* Turbo Pascal: paramcount */
 };

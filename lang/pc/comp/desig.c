@@ -581,6 +581,26 @@ void CodeDesig(struct node *nd, struct desig *ds)
 			break;
 
 		case D_VARIABLE:
+			if ((df->df_flags & D_RESULT) && df->var_result
+			    && df->var_result->prc_res && !options['R'])
+			{
+				/* Turbo Pascal's "result": the function result
+				 * flag is set by an assignment to it, as
+				 * CodeFuncDesig does for the function name */
+				if (df->var_result->df_scope->sc_level + 1 < proclevel)
+				{
+					C_loc((arith) 1);
+					C_lxl((arith) (proclevel
+						- df->var_result->df_scope->sc_level - 1));
+					C_adp(df->var_result->prc_bool);
+					C_sti(int_size);
+				}
+				else
+				{
+					C_loc((arith) 1);
+					C_stl(df->var_result->prc_bool);
+				}
+			}
 			CodeVarDesig(df, ds);
 			break;
 

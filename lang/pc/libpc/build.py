@@ -77,6 +77,10 @@ for plat in PLATS:
             "./sig.e",
             "./trap.e",
             "./trp.e",
+            "./pasg.c",
+            "./rnd2.c",
+            "./strfn.c",
+            "./tstr.c",
         ],
         deps=[
             "lang/pc/include",

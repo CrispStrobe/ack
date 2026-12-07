@@ -40,6 +40,280 @@ static void CodeStd(struct node *);
 static void genrck(struct type *);
 static void RegisterMessages(struct def *);
 static void CodeConfDescr(struct type *, struct type *);
+static void truthvalue(int relop);
+
+/* Turbo Pascal strings: save and restore the address of an operand in a
+ * compiler-managed temporary (a local pointer slot).
+ */
+void CodeAddrToTmp(arith tmp)
+{
+	if (pointer_size == word_size)
+		C_stl(tmp);
+	else
+		C_sdl(tmp);
+}
+
+void CodeAddrFromTmp(arith tmp)
+{
+	if (pointer_size == word_size)
+		C_lol(tmp);
+	else
+		C_ldl(tmp);
+}
+
+/* Push the address of a one-byte data block holding the character value of
+ * "nd", so that a single character can take part in a string operation.
+ * A character constant lives in read-only data; any other character is
+ * evaluated and stored in a writable block of its own.
+ */
+static void CodeCharAsString(struct node *nd)
+{
+	label blk = ++data_label;
+
+	C_df_dlb(blk);
+	if (nd->nd_class == Value && nd->nd_symb == STRING)
+	{
+		char buf[2];
+
+		buf[0] = (char) nd->nd_INT;
+		buf[1] = '\0';
+		C_rom_scon(buf, (arith) 2);
+		C_lae_dlb(blk, (arith) 0);
+	}
+	else
+	{
+		C_bss_cst((arith) 2, (arith) 0, 1);
+		C_lae_dlb(blk, (arith) 0);
+		CodePExpr(nd);
+		C_sti((arith) 1);
+	}
+}
+
+/* Evaluate a string operand and remember its address in the temporary
+ * "tmp".  A single character is not an address, so it is left to
+ * PushStringArg().
+ */
+static void SaveStringOperand(struct node *nd, arith tmp)
+{
+	struct type *tp = BaseType(nd->nd_type);
+
+	/* A single character is not an address and a character string lives
+	 * in read-only data at a fixed address, so only a string variable
+	 * needs a temporary. */
+	if (tp->tp_fund == T_CHAR || nd->nd_type->tp_fund == T_STRINGCONST)
+		return;
+	CodePExpr(nd);
+	CodeAddrToTmp(tmp);
+}
+
+/* Push the length and then the address of the string operand "nd", which
+ * SaveStringOperand() has evaluated: a character string has a compile-time
+ * length, a string variable keeps its length in element 0, and a single
+ * character is a string of length one.
+ */
+static void PushStringArg(struct node *nd, arith tmp)
+{
+	struct type *tp = BaseType(nd->nd_type);
+
+	if (tp->tp_fund == T_CHAR)
+	{
+		C_loc((arith) 1);
+		CodeCharAsString(nd);
+		return;
+	}
+	if (nd->nd_type->tp_fund == T_STRINGCONST)
+	{
+		/* the characters of a character string are in read-only data */
+		C_loc(nd->nd_type->tp_psize);
+		C_lae_dlb(nd->nd_SLA, (arith) 0);
+		return;
+	}
+	/* Element 0 holds the length, the characters start after it. */
+	CodeAddrFromTmp(tmp);
+	C_loi((arith) 1);
+	CodeAddrFromTmp(tmp);
+	C_adp((arith) 1);
+}
+
+/* A data block for the result of a builtin that yields a string; the value
+ * of the expression is its address.
+ */
+static arith StrResultBlock(void)
+{
+	arith blk = ++data_label;
+
+	C_df_dlb(blk);
+	C_bss_cst((arith) 256, (arith) 0, 1);
+	return blk;
+}
+
+/* The base address of a string operand (element 0, the length byte), which
+ * is what the builtins that change the string in place expect.
+ */
+#define PushStringBase(nd)	CodePExpr(nd)
+
+/* Turbo Pascal string comparison: _tcmp(a, alen, b, blen) compares two
+ * strings and pushes -1, 0 or 1.  The operands are pushed in reverse order,
+ * as the ACK libraries expect.
+ */
+static void CodeStrCompare(struct node *expr, label true_label)
+{
+	struct node *leftop = expr->nd_left;
+	struct node *rightop = expr->nd_right;
+	arith ltmp = NewPtr(0);
+	arith rtmp = NewPtr(0);
+
+	SaveStringOperand(leftop, ltmp);
+	SaveStringOperand(rightop, rtmp);
+
+	PushStringArg(rightop, rtmp);
+	PushStringArg(leftop, ltmp);
+	C_cal("_tcmp");
+	C_asp(2 * pointer_size + 2 * int_size);
+	C_lfr(word_size);
+
+	FreePtr(rtmp);
+	FreePtr(ltmp);
+
+	truthvalue(expr->nd_symb);
+	if (true_label != NO_LABEL)
+		C_zeq(true_label);
+}
+
+/* Turbo Pascal string concatenation: the result is a string[255] in a
+ * data block of its own, so that nested concatenations do not overwrite
+ * each other's intermediate result.  _tcc(dst, a, alen, b, blen) truncates.
+ */
+static void CodeStrConcat(struct node *expr)
+{
+	struct node *leftop = expr->nd_left;
+	struct node *rightop = expr->nd_right;
+	label result;
+	arith ltmp = NewPtr(0);
+	arith rtmp = NewPtr(0);
+
+	result = ++data_label;
+	C_df_dlb(result);
+	C_bss_cst((arith) 256, (arith) 0, 1);
+
+	SaveStringOperand(leftop, ltmp);
+	SaveStringOperand(rightop, rtmp);
+
+	PushStringArg(rightop, rtmp);
+	PushStringArg(leftop, ltmp);
+	C_lae_dlb(result, (arith) 0);
+	C_cal("_tcc");
+	C_asp(3 * pointer_size + 2 * int_size);
+
+	FreePtr(rtmp);
+	FreePtr(ltmp);
+
+	/* The value of the expression is the address of the result. */
+	C_lae_dlb(result, (arith) 0);
+}
+
+/* A string passed to a string value parameter of capacity cap: the callee
+ * receives a copy of the array, with the length of the actual parameter
+ * truncated at that capacity (which may differ from the actual's), so build
+ * the copy in a data block of the parameter size and push it.
+ */
+static void CodeStrParamValue(struct node *nd, struct type *tp)
+{
+	label blk = ++data_label;
+	arith tmp = NewPtr(0);
+
+	C_df_dlb(blk);
+	C_bss_cst(tp->tp_size > 0 ? tp->tp_size : (arith) 1, (arith) 0, 1);
+
+	SaveStringOperand(nd, tmp);
+	PushStringArg(nd, tmp);			/* srclen, src */
+	C_loc(TurboStringCap(tp));		/* cap */
+	C_lae_dlb(blk, (arith) 0);		/* dst */
+	C_cal("_tasc");
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	C_lae_dlb(blk, (arith) 0);
+	C_loi(tp->tp_size);
+	FreePtr(tmp);
+}
+
+/* Turbo Pascal string assignment: _tasc(dst, cap, src, srclen) copies at most
+ * "cap" characters, sets the length byte of "dst" and leaves the rest of the
+ * destination alone.
+ */
+static void CodeStrCopy(struct node *left, struct node *right, char *name)
+{
+	struct desig dsl, dsr;
+	struct type *rtp = BaseType(right->nd_type);
+	arith cap = TurboStringCap(BaseType(left->nd_type));
+	arith dtmp = NewPtr(0);
+	arith stmp = NewPtr(0);
+
+	if (rtp->tp_fund != T_CHAR && right->nd_type->tp_fund != T_STRINGCONST)
+	{
+		dsr = InitDesig;
+		CodeExpr(right, &dsr, NO_LABEL);
+		if (dsr.dsg_kind != DSG_LOADED)
+			CodeAddress(&dsr);
+		CodeAddrToTmp(stmp);
+	}
+
+	dsl = InitDesig;
+	CodeDesig(left, &dsl);
+	CodeAddress(&dsl);
+	CodeAddrToTmp(dtmp);
+
+	PushStringArg(right, stmp);
+	C_loc(cap);
+	CodeAddrFromTmp(dtmp);
+	C_cal(name);
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	FreePtr(stmp);
+	FreePtr(dtmp);
+}
+
+void CodeStrAppend(struct node *left, struct node *right)
+{
+	CodeStrCopy(left, right, "_tapp");
+}
+
+void CodeStrAssign(struct node *left, struct node *right)
+{
+	CodeStrCopy(left, right, "_tasc");
+}
+
+static void CodeStrAssignOld(struct node *left, struct node *right)
+{
+	struct desig dsl, dsr;
+	struct type *rtp = BaseType(right->nd_type);
+	arith cap = TurboStringCap(BaseType(left->nd_type));
+	arith dtmp = NewPtr(0);
+	arith stmp = NewPtr(0);
+
+	if (rtp->tp_fund != T_CHAR && right->nd_type->tp_fund != T_STRINGCONST)
+	{
+		dsr = InitDesig;
+		CodeExpr(right, &dsr, NO_LABEL);
+		if (dsr.dsg_kind != DSG_LOADED)
+			CodeAddress(&dsr);
+		CodeAddrToTmp(stmp);
+	}
+
+	dsl = InitDesig;
+	CodeDesig(left, &dsl);
+	CodeAddress(&dsl);
+	CodeAddrToTmp(dtmp);
+
+	PushStringArg(right, stmp);
+	C_loc(cap);
+	CodeAddrFromTmp(dtmp);
+	C_cal("_tasc");
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	FreePtr(stmp);
+	FreePtr(dtmp);
+}
 
 extern void call_ini(void);
 
@@ -97,7 +371,8 @@ void RomString(struct node *nd)
 	if (nd->nd_type == string_type)
 		C_rom_scon(nd->nd_STR, nd->nd_SLE + 1); /* with trailing '\0' */
 	else
-		C_rom_scon(nd->nd_STR, nd->nd_SLE); /* no trailing '\0' */
+		/* an empty character string still needs a data block */
+		C_rom_scon(nd->nd_STR, nd->nd_SLE > 0 ? nd->nd_SLE : (arith) 1);
 
 	nd->nd_SLA = data_label;
 }
@@ -109,6 +384,25 @@ void RomReal(struct node *nd)
 		C_df_dlb(++data_label);
 		nd->nd_RLA = data_label;
 		C_rom_fcon(nd->nd_REL, nd->nd_type->tp_size);
+	}
+}
+
+void BssVarUntil(struct def *stop)
+{
+	/*	Emit bss for the global variables declared after "stop"; used
+		for a variable declaration part that follows the procedures
+		(Turbo Pascal allows it), where BssVar() has already run.
+	 */
+	struct def *df = GlobalScope->sc_def;
+
+	while (df && df != stop)
+	{
+		if (df->df_kind == D_VARIABLE && df->var_name)
+		{
+			C_df_dnam(df->var_name);
+			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+		}
+		df = df->df_nextinscope;
 	}
 }
 
@@ -593,6 +887,11 @@ label true_label) /* label to jump to in logical exprs */
 	switch (expr->nd_symb)
 	{
 	case '+':
+		if (IsTurboString(tp))
+		{
+			CodeStrConcat(expr);
+			break;
+		}
 		Operands(leftop, rightop);
 		switch (tp->tp_fund)
 		{
@@ -683,6 +982,12 @@ label true_label) /* label to jump to in logical exprs */
 	case GREATEREQUAL:
 	case '=':
 	case NOTEQUAL:
+		if (IsTurboString(BaseType(leftop->nd_type)) ||
+		    IsTurboString(BaseType(rightop->nd_type)))
+		{
+			CodeStrCompare(expr, true_label);
+			break;
+		}
 		CodePExpr(leftop);
 		CodePExpr(rightop);
 		tp = BaseType(rightop->nd_type);
@@ -841,6 +1146,12 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg)
 	if (IsVarParam(param))
 	{
 		CodeDAddress(left);
+		return tp;
+	}
+	if (IsTurboString(tp))
+	{
+		/* value parameter of a string type: a copy is passed */
+		CodeStrParamValue(left, tp);
 		return tp;
 	}
 	if (left_tp->tp_fund == T_STRINGCONST)
@@ -1134,6 +1445,14 @@ static void CodeStd(struct node *nd)
 		CodePExpr(left);
 		break;
 
+	case R_LENGTH:
+		/* The length of a string is its element 0; CodePExpr pushes the
+		 * address of the array, and loi then loads that byte as an
+		 * integer. */
+		CodePExpr(left);
+		C_loi((arith) 1);
+		break;
+
 	case R_CHR:
 		CodePExpr(left);
 		genrck(char_type);
@@ -1343,6 +1662,203 @@ static void CodeStd(struct node *nd)
 		CodeIncDec(arg, req);
 		break;
 
+	case R_ASSIGN:
+	{
+		/* Turbo Pascal assign(f, name): _pasn(f, name, length) */
+		struct node* snd = arg->nd_right->nd_left;
+		arith tmp = NewPtr(0);
+
+		SaveStringOperand(snd, tmp);
+		PushStringArg(snd, tmp);
+		CodeDAddress(left);
+		C_cal("_pasn");
+		C_asp(2 * pointer_size + int_size);
+		FreePtr(tmp);
+		break;
+	}
+
+	case R_CLOSE:
+		/* Turbo Pascal close(f): flush and close the file */
+		CodeDAddress(left);
+		C_cal("_cls");
+		C_asp(pointer_size);
+		break;
+	case R_RANDOMIZE:
+		CodePExpr(left);	/* the dummy parameter */
+		C_cal("_rndize");
+		C_asp(int_size);
+		break;
+
+	case R_RANDOM:
+		CodePExpr(left);
+		if (nd->nd_type == real_type)
+		{
+			/* random: no argument, only the dummy parameter */
+			C_cal("_rndr");
+			C_asp(int_size);
+			C_lfr(real_size);
+		}
+		else
+		{
+			C_cal("_rndm");
+			C_asp(int_size);
+			C_lfr(int_size);
+		}
+		break;
+
+	case R_PARAMCOUNT:
+		CodePExpr(left);	/* the dummy parameter */
+		C_cal("argc");
+		C_asp(int_size);
+		C_lfr(int_size);
+		C_loc((arith) 1);
+		C_sbi(int_size);
+		break;
+
+	case R_PARAMSTR:
+	{
+		/* paramstr(i): the i-th command line argument as a string */
+		arith blk = StrResultBlock();
+
+		C_lae_dlb(blk, (arith) 0);
+		CodePExpr(left);
+		C_cal("_pstr");
+		C_asp(int_size + pointer_size);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_INTTOSTR:
+	{
+		arith blk = StrResultBlock();
+
+		C_lae_dlb(blk, (arith) 0);
+		CodePExpr(left);
+		C_cal("_its");
+		C_asp(int_size + pointer_size);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_UPCASE:
+		CodePExpr(left);
+		C_cal("_upc");
+		C_asp(word_size);
+		C_lfr(word_size);
+		break;
+
+	case R_COPY:
+	{
+		/* copy(s, i, n) */
+		struct node *snd = arg->nd_left;
+		struct node *ind = arg->nd_right->nd_left;
+		struct node *nnd = arg->nd_right->nd_right->nd_left;
+		arith blk = StrResultBlock();
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		CodePExpr(nnd);
+		CodePExpr(ind);
+		PushStringArg(snd, stmp);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_tcpys");
+		C_asp(3 * int_size + 3 * pointer_size);
+		FreePtr(stmp);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_POS:
+	{
+		/* pos(sub, s) */
+		struct node *sub = arg->nd_left;
+		struct node *str = arg->nd_right->nd_left;
+		arith subtmp = NewPtr(0);
+		arith strtmp = NewPtr(0);
+
+		SaveStringOperand(sub, subtmp);
+		SaveStringOperand(str, strtmp);
+		PushStringArg(str, strtmp);
+		PushStringArg(sub, subtmp);
+		C_cal("_tpos");
+		C_asp(2 * pointer_size + 2 * int_size);
+		C_lfr(int_size);
+		FreePtr(strtmp);
+		FreePtr(subtmp);
+		break;
+	}
+
+	case R_DELETE:
+	{
+		/* delete(s, i, n) */
+		struct node *snd = arg->nd_left;
+		struct node *ind = arg->nd_right->nd_left;
+		struct node *nnd = arg->nd_right->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		CodePExpr(nnd);
+		CodePExpr(ind);
+		PushStringBase(snd);
+		C_cal("_tdels");
+		C_asp(2 * int_size + pointer_size);
+		break;
+	}
+
+	case R_INSERT:
+	{
+		/* insert(sub, s, i) */
+		struct node *sub = arg->nd_left;
+		struct node *snd = arg->nd_right->nd_left;
+		struct node *ind = arg->nd_right->nd_right->nd_left;
+		arith subtmp = NewPtr(0);
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(sub, subtmp);
+		SaveStringOperand(snd, stmp);
+		CodePExpr(ind);
+		CodeAddrFromTmp(stmp);
+		PushStringArg(sub, subtmp);
+		C_cal("_tins");
+		C_asp(2 * pointer_size + 2 * int_size);
+		FreePtr(stmp);
+		FreePtr(subtmp);
+		break;
+	}
+
+	case R_STR:
+	{
+		/* str(v, s) */
+		struct node *vnd = arg->nd_left;
+		struct node *snd = arg->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		PushStringBase(snd);
+		CodePExpr(vnd);
+		C_cal("_its");
+		C_asp(int_size + pointer_size);
+		break;
+	}
+
+	case R_VAL:
+	{
+		/* val(s, v, code) */
+		struct node *snd = arg->nd_left;
+		struct node *vnd = arg->nd_right->nd_left;
+		struct node *cnd = arg->nd_right->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		CodeDAddress(cnd);
+		CodeDAddress(vnd);
+		PushStringArg(snd, stmp);
+		C_cal("_tvali");
+		C_asp(2 * pointer_size + 2 * int_size);
+		FreePtr(stmp);
+		break;
+	}
+
+
 	case R_HALT:
 		if (left)
 			CodePExpr(left);
@@ -1476,7 +1992,13 @@ void CodePExpr(struct node *nd)
 	designator = InitDesig;
 	CodeExpr(nd, &designator, NO_LABEL );
 	if (tp->tp_fund & (T_ARRAY | T_RECORD))
-		CodeAddress(&designator);
+	{
+		/* A composite value is on the stack as its address already
+		 * when the expression produced it (a Turbo Pascal string
+		 * concatenation, for instance). */
+		if (designator.dsg_kind != DSG_LOADED)
+			CodeAddress(&designator);
+	}
 	else
 		CodeValue(&designator, nd->nd_type);
 }

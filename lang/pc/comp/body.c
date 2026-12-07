@@ -4,6 +4,8 @@
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em.h>
+#include	<stdio.h>
+#include	<stdlib.h>
 
 #include	"LLlex.h"
 #include	"chk_expr.h"
@@ -34,6 +36,10 @@ void MarkDef(struct node *nd, unsigned short flags, int on)
 	}
 	if (nd && (nd->nd_class == Def))
 	{
+		/* Turbo Pascal's "result": assigning it assigns the function */
+		if ((flags & D_SET) && on && nd->nd_def == CurrentResultDef
+		    && CurrentFuncDef != 0)
+			CurrentFuncDef->df_flags |= D_SET;
 		if ((flags & D_SET) && on && BlockScope != nd->nd_def->df_scope)
 			nd->nd_def->df_flags |= D_SETINHIGH;
 		if (on)
@@ -74,8 +80,48 @@ void AssertStat(struct node *expp, unsigned short line)
 	}
 }
 
+static struct node *CopyNode(struct node *nd)
+{
+	/*	Copy an unchecked designator, so that "l op= r" can be turned
+		into "l := l op r" without sharing nodes.
+	 */
+	struct node *cp;
+
+	if (nd == NULLNODE)
+		return NULLNODE;
+	cp = MkNode(nd->nd_class, NULLNODE, NULLNODE, &nd->nd_token);
+	*cp = *nd;
+	cp->nd_left = CopyNode(nd->nd_left);
+	cp->nd_right = CopyNode(nd->nd_right);
+	return cp;
+}
+
+void AssignStat(struct node *left, struct node *right);
+
+void CompoundStat(struct node *left, struct node *right, int op)
+{
+	/*	Turbo Pascal compound assignment: l op= r is l := l op r.
+		The designator is copied before it is checked, so both sides
+		are ordinary parses and the assignment does the checking.
+	 */
+	struct node *bin;
+
+	bin = MkNode(Boper, CopyNode(left), right, &dot);
+	bin->nd_symb = op;
+	AssignStat(left, bin);
+}
+
 void AssignStat(struct node *left, struct node *right)
 {
+	if (CompoundOp)
+	{
+		int op = CompoundOp;
+
+		CompoundOp = 0;
+		CompoundStat(left, right, op);
+		return;
+	}
+
 	struct type *ltp, *rtp;
 	int retval = 0;
 	struct desig dsr;
@@ -120,21 +166,29 @@ void AssignStat(struct node *left, struct node *right)
 
 	if (!err_occurred)
 	{
-		dsr = InitDesig;
-		CodeExpr(right, &dsr, NO_LABEL);
-
-		if (rtp->tp_fund & (T_ARRAY | T_RECORD))
-			CodeAddress(&dsr);
+		if (IsTurboString(ltp))
+		{
+			/* Turbo Pascal string assignment: truncating copy */
+			CodeStrAssign(left, right);
+		}
 		else
 		{
-			CodeValue(&dsr, rtp);
+			dsr = InitDesig;
+			CodeExpr(right, &dsr, NO_LABEL);
 
-			if (ltp == real_type && BaseType(rtp) == int_type)
-				Int2Real(rtp->tp_size);
+			if (rtp->tp_fund & (T_ARRAY | T_RECORD))
+				CodeAddress(&dsr);
+			else
+			{
+				CodeValue(&dsr, rtp);
 
-			RangeCheck(ltp, rtp);
+				if (ltp == real_type && BaseType(rtp) == int_type)
+					Int2Real(rtp->tp_size);
+
+				RangeCheck(ltp, rtp);
+			}
+			CodeMove(&dsr, left, rtp);
 		}
-		CodeMove(&dsr, left, rtp);
 	}
 
 	FreeNode(left);

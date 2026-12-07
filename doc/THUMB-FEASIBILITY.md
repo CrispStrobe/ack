@@ -326,15 +326,19 @@ C front end for `int main(void){return 6*7;}` produces:
 
 and that sequence, assembled with `arm-none-eabi-as` and run under
 `qemu-system-arm -M mps2-an385`, exits with status 42 (see NOTES-THUMB.md
-for the transcript). The non-constant path, the local-variable path, calls,
-and the `as` are *not* implemented.
+for the transcript). The non-constant path, the local-variable path and
+calls are *not* implemented by the table yet.
+
+The assembler and the relocations of §5 and §9 *are* implemented now
+(`mach/thumb/as`, `RELOTHUMBBL`): the same program can be built with
+`mcg -> as -> led` and still exits with status 42. NOTES-THUMB.md §10-§16
+record the encodings, the literal pool, the relocations and the tests.
 
 Next concrete steps, in order:
 
-1. `mach/thumb/as` — start with the exact instruction set the skeleton
-   emits (`push`, `pop`, `movs Rd,#imm8`, `add Rd,sp,#imm`, `mov sp,Rm`,
-   `b`, plus `.sect`/`.align` handling) so the skeleton can be assembled by
-   ACK itself instead of by GNU as.
+1. ~~`mach/thumb/as`~~ — done (NOTES-THUMB.md §11): the whole 16-bit
+   ARMv6-M set plus BL/MRS/MSR/barriers, a literal pool and the two
+   relocations, byte-identical to GNU as on a corpus of every form.
 2. `LOCAL.I` and `address` rules, `LOAD`/`STORE` with `[sp,#imm]` and
    `[Rn,Rm]`, then comparisons and `CJUMP*`; that makes `if`/loops work.
 3. `CALL`/`SETRET` with stack arguments, which needs `STACKADJUST` and the

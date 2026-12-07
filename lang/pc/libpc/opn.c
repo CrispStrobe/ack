@@ -65,17 +65,37 @@ static int initfl(int descr, int sz, struct file* f)
 			break;
 	if (i >= _extflc)
 	{ /* local file */
-		f->fname = "LOCAL";
-		if ((descr & WRBIT) == 0 && (f->flags & 0377) == MAGIC)
-		{
-			_xcls(f);
-			if (lseek(f->ufd, (long)0, 0) == -1)
-				_trp(ERESET);
+		char* name = _pasg_name(f);
+
+		if (name == 0)
+		{ /* anonymous file: a temporary one (ISO 7185) */
+			f->fname = "LOCAL";
+			if ((descr & WRBIT) == 0 && (f->flags & 0377) == MAGIC)
+			{
+				_xcls(f);
+				if (lseek(f->ufd, (long)0, 0) == -1)
+					_trp(ERESET);
+			}
+			else
+			{
+				_cls(f);
+				f->ufd = tmpfil();
+			}
 		}
 		else
-		{
+		{ /* assign(f, name): reset and rewrite open that file */
+			f->fname = name;
 			_cls(f);
-			f->ufd = tmpfil();
+			if ((descr & WRBIT) == 0)
+			{
+				if ((f->ufd = open(name, 0)) < 0)
+					_trp(ERESET);
+			}
+			else
+			{
+				if ((f->ufd = creat(name, 0644)) < 0)
+					_trp(EREWR);
+			}
 		}
 	}
 	else
