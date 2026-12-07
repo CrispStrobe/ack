@@ -102,6 +102,9 @@ struct type	{
 #define T_PACKED	0x2	/* set if type is packed */
 #define T_CHECKED	0x4	/* set if array has been checked */
 #define T_SETCONST	0x8	/* set if type comes from a set-constructor (ISO 6.7.1) */
+#define T_TSTR		0x10	/* set if type is a Turbo Pascal string
+				 * (array [0..cap] of char, s[0] is the
+				 * length) */
 #ifdef DBSYMTAB
 	short tp_dbindex;	/* index in debugger symbol table */
 #endif
@@ -179,6 +182,14 @@ extern arith
 #define IsConformantArray(tpx)	((tpx)->tp_fund & T_ARRAY &&\
 							(tpx)->tp_size == 0)
 #define IsPacked(tpx)		((tpx)->tp_flags & T_PACKED)
+/* A Turbo Pascal string: an array [0..cap] of char whose element 0 holds
+ * the current length.  Only created when ISO 7185 is not enforced (-s).
+ */
+#define IsTurboString(tpx)	((tpx)->tp_fund == T_ARRAY &&\
+					((tpx)->tp_flags & T_TSTR))
+/* The declared capacity of a Turbo Pascal string type (the upper bound of
+ * its index range), not the current length. */
+#define TurboStringCap(tpx)	(IndexType(tpx)->sub_ub)
 #define PointedtoType(tpx)	(assert((tpx)->tp_fund == T_POINTER ||\
 					(tpx)->tp_fund == T_FILE), (tpx)->next)
 #define ParamList(tpx)		(assert((tpx)->tp_fund & T_ROUTINE),\
@@ -204,6 +215,16 @@ struct type *func_type(struct paramlist * parameters, arith n_bytes_params, stru
 void chk_type_id(struct type **ptp, register struct node *nd);
 /* Construct a new subrange type from a lower bound "lb" to an upper bound "ub" */
 struct type *subr_type(struct node *lb, register struct node *ub);
+/* Construct a Turbo Pascal string type "string[cap]": a packed array
+ * [0..cap] of char marked T_TSTR.  Only called after C_init().
+ */
+struct type *turbo_string_type(arith cap);
+/* The predefined type "string", i.e. string[255] (Turbo Pascal). */
+extern struct type *turbo_string255_type;
+/* A subrange of the predefined integer type with the given bounds, as used
+ * for the Turbo Pascal types byte, word, shortint and longword.
+ */
+struct type *int_subrange_type(arith lo, arith hi);
 /* Return the bounds of the specified type "tp", assert if this is not a bounded type. */
 void getbounds(struct type *tp, arith *plo, arith *phi);
 /* Construct a new set type. */

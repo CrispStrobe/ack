@@ -44,6 +44,12 @@ jobs:
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+  targets:
+    # Every target's own suite on its own emulator or host: this is the
+    # qualification record that a release attaches, not a per-commit check.
+    needs: source
+    uses: ./.github/workflows/target-matrix.yml
+
   build-linux:
     needs: source
     # Branch pushes get Linux artifacts from C/C++ CI. A release/dispatch
@@ -106,6 +112,34 @@ jobs:
           path: .obj/release/
           if-no-files-found: error
 
+  build-macos:
+    needs: source
+    runs-on: macos-14
+    timeout-minutes: 40
+    env:
+      RELEASE_VERSION: ${{ needs.source.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dependencies
+        run: brew install make bison flex lua libconfig pkg-config
+      - name: Build and test ACK
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make
+          python3 scripts/target-matrix.py --staging .obj/staging --obj .obj             --platform em22 --platform em24 --platform em44 --platform cpm             --receipt .obj/target-matrix/receipt.json
+      - name: Package macOS compiler
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          python3 scripts/package-release.py --staging .obj/staging --host darwin-arm64 --version "$RELEASE_VERSION"
+      - name: Qualify extracted macOS compiler
+        run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-darwin-arm64.manifest.json"
+      - name: Upload macOS compiler
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-release-macos-${{ github.sha }}
+          path: .obj/release/
+          if-no-files-found: error
+
   build-windows:
     needs: source
     runs-on: windows-latest
@@ -158,7 +192,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [source, build-linux, build-windows]
+    needs: [source, targets, build-linux, build-windows, build-macos]
     # A branch push or manual dispatch only builds downloadable artifacts.
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
@@ -174,6 +208,11 @@ jobs:
           pattern: ack-release-*
           path: packages
           merge-multiple: true
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: ack-target-matrix-*
+          path: receipts
+          merge-multiple: true
       - name: Verify package checksums and source revisions
         working-directory: packages
         run: |
@@ -182,7 +221,7 @@ jobs:
           import json, os
           from pathlib import Path
           manifests = [json.loads(p.read_text()) for p in Path('.').glob('*.manifest.json')]
-          assert sorted(m['host'] for m in manifests) == ['linux-x86_64', 'windows-x86_64']
+          assert sorted(m['host'] for m in manifests) == ['darwin-arm64', 'linux-x86_64', 'windows-x86_64']
           assert all(m['revision'] == os.environ['SOURCE_REVISION'] for m in manifests)
           assert all(m['version'] == os.environ['RELEASE_VERSION'] for m in manifests)
           PY
@@ -192,7 +231,9 @@ jobs:
           tag_name: ${{ needs.source.outputs.version }}
           target_commitish: ${{ needs.source.outputs.revision }}
           name: ACK ${{ needs.source.outputs.version }}
-          files: packages/*
+          files: |
+            packages/*
+            receipts/target-matrix.txt
           fail_on_unmatched_files: true
           overwrite_files: false
           generate_release_notes: true

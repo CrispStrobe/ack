@@ -11,12 +11,14 @@
 void th_emit16(int hw);
 void th_emit32(int hw1, int hw2);
 
-/* mach5.c owns this state. comm3.c erases extern when allocating shared storage. */
-#ifndef extern
+/* State shared with the grammar.  comm3.c #defines `extern` to nothing so
+   that the declarations below allocate storage there and only there; mach5.c
+   must not define them as well (gcc 10+ defaults to -fno-common, so two
+   definitions collide).  th_zero needs an initialiser that storage in .bss
+   cannot carry, so it is a compound literal instead of a variable. */
 extern int rl_mask;		/* register list being built */
 extern int rl_bad;		/* register list contains something invalid */
-extern expr_t th_zero;		/* an absolute zero operand */
-#endif
+#define th_zero ((expr_t){ S_ABS, 0 })	/* an absolute zero operand */
 
 /* shift and data processing */
 void th_shift_imm(int op, expr_t imm, int rm, int rd);

@@ -8,6 +8,7 @@
 
 #include    <stdlib.h>
 #include    <stdio.h>
+#include    <string.h>
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em_arith.h>
@@ -420,6 +421,16 @@ static int Boolean(int operator)
 	return operator == OR || operator == AND;
 }
 
+/* Types that can take part in a Turbo Pascal string operation: a string
+ * variable, a character string, or a single character (one-character
+ * string literals have type char).
+ */
+static int StrOperandType(struct type *tp)
+{
+	return IsTurboString(tp) || tp->tp_fund == T_STRINGCONST
+		|| tp->tp_fund == T_CHAR;
+}
+
 static int ChkBinOper(struct node *expp)
 {
 	/*	Check a binary operation.
@@ -446,6 +457,42 @@ static int ChkBinOper(struct node *expp)
 	tpr = BaseType(right->nd_type);
 
 	expp->nd_type = ResultOfOperation(expp->nd_symb, tpl, tpr);
+
+	/* Turbo Pascal strings: comparison and concatenation.  The operands
+	 * may be string variables, character strings, or single characters;
+	 * the result of a comparison is boolean and that of a concatenation
+	 * is a string.
+	 */
+	if (!options['s'] && StrOperandType(tpl) && StrOperandType(tpr) &&
+	    (IsTurboString(tpl) || IsTurboString(tpr) ||
+	     tpl->tp_fund == T_STRINGCONST || tpr->tp_fund == T_STRINGCONST ||
+	     expp->nd_symb == '+'))
+	{
+		if (!retval)
+			return 0;
+		if (StrOperandType(tpl) && StrOperandType(tpr))
+		{
+			switch (expp->nd_symb)
+			{
+			case '=':
+			case NOTEQUAL:
+			case '<':
+			case '>':
+			case LESSEQUAL:
+			case GREATEREQUAL:
+				expp->nd_type = bool_type;
+				return 1;
+			case '+':
+				expp->nd_type = turbo_string255_type;
+				return 1;
+			default:
+				break;
+			}
+		}
+		node_error(expp, "\"%s\": illegal operand type(s)",
+				symbol2str(expp->nd_symb));
+		return 0;
+	}
 
 	/* Check that the application of the operator is allowed on the type
 	 of the operands.
@@ -1039,6 +1086,120 @@ static int ChkNameOrCall(struct node *expp)
 	return ChkExCall(expp);
 }
 
+/* Turbo Pascal high(x) and low(x): the upper and lower bound of the index
+ * type of an array or string, or of a subrange, enumeration, char,
+ * boolean or integer type.  The argument may also be a type identifier.
+ * The bound is a constant, so the call is replaced by its value.
+ */
+static int ChkHighLow(struct node *expp, struct node *arg, struct node *name,
+		int req)
+{
+	struct node *p, *left;
+	struct type *tp;
+	arith lo = 0, hi = 0;
+
+	p = arg->nd_right;
+	if (!p)
+	{
+		Xerror(name, "too few arguments supplied");
+		return 0;
+	}
+	left = p->nd_left;
+	if (p->nd_right)
+	{
+		Xerror(name, "too many arguments supplied");
+		return 0;
+	}
+
+	if ((left->nd_class == Name || left->nd_class == Def)
+		&& ChkLinkOrName(left) && left->nd_class == Def
+		&& (left->nd_def->df_kind & (D_TYPE | D_FTYPE)))
+		tp = left->nd_def->df_type;
+	else if (left->nd_class == Def)
+	{
+		/* an identified variable or field: ChkLinkOrName() has already
+		 * resolved it, so it must not go through ChkExpression() again
+		 */
+		if (!(left->nd_def->df_kind & (D_VARIABLE | D_FIELD
+				| D_FUNCTION | D_VALUE)))
+		{
+			Xerror(left, "\"high\"/\"low\": variable or type expected");
+			return 0;
+		}
+		MarkUsed(left);
+		tp = left->nd_type;
+	}
+	else
+	{
+		if (!ChkExpression(left))
+			return 0;
+		MarkUsed(left);
+		tp = left->nd_type;
+	}
+
+	if (req == R_SIZEOF)
+	{
+		/* sizeof(x): the number of bytes the type occupies, packed or
+		 * not as declared */
+		if (!tp)
+		{
+			Xerror(left, "\"sizeof\": illegal parameter type");
+			return 0;
+		}
+		/* the packed size is the natural size of char, of the
+		 * byte-sized subranges and of a packed array */
+		hi = tp->tp_psize;
+		lo = 0;
+	}
+	else
+	{
+		if (tp && tp->tp_fund == T_ARRAY)
+			tp = IndexType(tp);
+		if (!tp || !bounded(tp))
+		{
+			Xerror(left, "\"high\"/\"low\": illegal parameter type");
+			return 0;
+		}
+		getbounds(tp, &lo, &hi);
+	}
+
+	expp->nd_class = Value;
+	expp->nd_symb = INTEGER;
+	expp->nd_type = int_type;
+	expp->nd_INT = (req == R_HIGH || req == R_SIZEOF) ? hi : lo;
+	FreeNode(expp->nd_left);
+	FreeNode(expp->nd_right);
+	expp->nd_left = expp->nd_right = NULLNODE;
+	return 1;
+}
+
+/* The argument of a builtin that has to be a string: a string variable, a
+ * character string or a single character.  With "varaccess" it must be a
+ * string variable, because the builtin changes it.
+ */
+static struct node *getstrarg(struct node **argp, int varaccess,
+		struct node *name, char *what)
+{
+	struct node *left = getarg(argp, 0, varaccess, name, NULLTYPE);
+
+	if (!left)
+		return 0;
+	if (varaccess)
+	{
+		if (!IsTurboString(BaseType(left->nd_type)))
+		{
+			Xerror(left, what);
+			return 0;
+		}
+	}
+	else if (!StrOperandType(BaseType(left->nd_type)))
+	{
+		Xerror(left, what);
+		return 0;
+	}
+	return left;
+}
+
 static int ChkStandard(struct node *expp, struct node *left)
 {
 	/*	Check a call of a standard procedure or function
@@ -1124,6 +1285,153 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (left->nd_class == Value)
 			cstcall(expp, R_ODD);
 		break;
+
+	case R_LENGTH:
+		/* Turbo Pascal length(s): the current length of a string, kept
+		 * in element 0 of the array, or the length of a character
+		 * string, which is known at compile time.
+		 */
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE )))
+			return 0;
+		expp->nd_type = int_type;
+		if (left->nd_type->tp_fund == T_STRINGCONST)
+			cstcall(expp, R_LENGTH);
+		else if (!IsTurboString(BaseType(left->nd_type)))
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		break;
+
+	case R_HIGH:
+	case R_LOW:
+		if (!ChkHighLow(expp, arg, name, req))
+			return 0;
+		break;
+	case R_SIZEOF:
+		/* Turbo Pascal sizeof(x): the size in bytes */
+		if (!ChkHighLow(expp, arg, name, R_SIZEOF))
+			return 0;
+		break;
+
+	case R_RANDOM:
+	{
+		/* random: a real in [0, 1); random(n): an integer in [0, n) */
+		int noarg = arg->nd_right == NULLNODE;
+
+		if (noarg)	/* insert a dummy parameter */
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		if (!noarg && !(BaseType(left->nd_type)->tp_fund & T_INTEGER))
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		expp->nd_type = noarg ? real_type : int_type;
+		break;
+	}
+
+	case R_PARAMCOUNT:
+		if (!arg->nd_right)	/* insert a dummy parameter */
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_PARAMSTR:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_INTTOSTR:
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_UPCASE:
+		if (!(left = getarg(&arg, T_CHAR, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = char_type;
+		break;
+
+	case R_COPY:
+		if (!getstrarg(&arg, 0, name, "\"copy\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_POS:
+		if (!getstrarg(&arg, 0, name, "\"pos\": string expected"))
+			return 0;
+		if (!getstrarg(&arg, 0, name, "\"pos\": string expected"))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_DELETE:
+		if (!getstrarg(&arg, 1, name, "\"delete\": string variable expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_INSERT:
+		if (!getstrarg(&arg, 0, name, "\"insert\": string expected"))
+			return 0;
+		if (!getstrarg(&arg, 1, name, "\"insert\": string variable expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_STR:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!getstrarg(&arg, 1, name, "\"str\": string variable expected"))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_VAL:
+		if (!getstrarg(&arg, 0, name, "\"val\": string expected"))
+			return 0;
+		{
+			struct node *vnd, *cnd;
+
+			if (!(vnd = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+				return 0;
+			if (!(cnd = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+				return 0;
+			if (BaseType(vnd->nd_type) != int_type
+			    || BaseType(cnd->nd_type) != int_type)
+			{
+				Xerror(name, "\"val\": integer variables expected");
+				return 0;
+			}
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_RANDOMIZE:
+		if (!arg->nd_right)	/* insert a dummy parameter */
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
 
 	case R_EOF:
 	case R_EOLN:
@@ -1313,6 +1621,29 @@ static int ChkStandard(struct node *expp, struct node *left)
 				arg->nd_left->nd_type = int_type;
 			}
 		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_ASSIGN:
+		/* Turbo Pascal assign(f, name) */
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left->nd_type->tp_fund == T_STRINGCONST ||
+		      IsTurboString(BaseType(left->nd_type)) ||
+		      BaseType(left->nd_type)->tp_fund == T_CHAR))
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_CLOSE:
+		/* Turbo Pascal close(f) */
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
 		expp->nd_type = NULLTYPE;
 		break;
 

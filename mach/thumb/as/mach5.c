@@ -84,9 +84,7 @@ int th_is_func(void* ip)
 	return 0;
 }
 
-int rl_mask;
-int rl_bad;
-expr_t th_zero = { S_ABS, 0 };
+/* rl_mask, rl_bad and th_zero live in comm3.c / mach1.c; see there. */
 
 struct th_lit {
 	expr_t	e;
