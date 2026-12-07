@@ -467,7 +467,7 @@ word_t calcshft(valu_t val, short typ, word_t styp)
 /* Rotate the low 32 bits left by two.  valu_t is 64 bits wide, so the shift
    has to be truncated: without that the value grows instead of rotating and
    calcimm never finds an 8-bit form (bit 31 set, e.g. #0xCE000000). */
-void rotateleft2(long *x)
+void rotateleft2(valu_t *x)
 {
 	unsigned long bits;
 
