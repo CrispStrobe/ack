@@ -101,7 +101,7 @@ struct outname {
                                    holds bits 15..8 of the addend (the low
                                    byte must be zero; led checks that the
                                    referenced section is 256-byte aligned) */
-#define RELO8       22          /* 8 bytes, a whole pointer slot in a wide
+#define RELO8       24          /* 8 bytes, a whole pointer slot in a wide
                                    image; addend and result are 64-bit.
                                    20 is the Thumb BL relocation, 21 the ARM
                                    branch relocation. */

@@ -100,7 +100,7 @@ already in the header:
 ```c
 #define O_STAMP_WIDE 1   /* oh_stamp for an image with 8-byte pointer slots */
 #define HF_WIDE      0x0010   /* oh_flags: pointer slots are 8 bytes wide */
-#define RELO8        22   /* 8 bytes, a whole pointer slot */
+#define RELO8        24   /* 8 bytes, a whole pointer slot */
 ```
 
 Rules:
