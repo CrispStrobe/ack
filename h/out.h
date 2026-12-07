@@ -75,14 +75,6 @@ struct outname {
                                    opcode bits 7..5, bits 7..0 in the next
                                    byte; same 2 KB page as the next
                                    instruction (led checks) */
-#define RELO1HI     20          /* high byte of a 16-bit address: the byte
-                                   holds bits 15..8 of the addend (the low
-                                   byte must be zero; led checks that the
-                                   referenced section is 256-byte aligned) */
-#define RELO1HC     21          /* high byte of a 16-bit address with an
-                                   8-bit addend in the byte: led computes
-                                   (symbol + byte) and writes the high byte,
-                                   so the carry is exact for offsets 0..255 */
 #define RELOAVR13   11          /* AVR rjmp/rcall: 12-bit signed word offset
                                    from the end of the instruction */
 #define RELOAVR7    12          /* AVR conditional branch: 7-bit signed word
@@ -98,6 +90,14 @@ struct outname {
 #define RELOTHUMBBL 20          /* Thumb BL: a 24-bit signed offset split
                                    over the two halfwords of the 32-bit
                                    instruction (see mach/thumb/as) */
+#define RELO1HC     21          /* high byte of a 16-bit address with an
+                                   8-bit addend in the byte: led computes
+                                   (symbol + byte) and writes the high byte,
+                                   so the carry is exact for offsets 0..255 */
+#define RELO1HI     22          /* high byte of a 16-bit address: the byte
+                                   holds bits 15..8 of the addend (the low
+                                   byte must be zero; led checks that the
+                                   referenced section is 256-byte aligned) */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */
