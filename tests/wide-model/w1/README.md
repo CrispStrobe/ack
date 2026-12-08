@@ -1,4 +1,4 @@
-# EM44W W1: native pointer, mixed-varargs and printf forwarding slices
+# EM44W W1: native pointer, mixed-varargs and ACK stdio slices
 
 **Partial W1, not qualification.** ACK compiles both `hello.c` and the separately
 archived `message.c` to compact 4/8 EM. `em_decode` supplies the textual input
@@ -199,7 +199,24 @@ controls: a mismatched stack join and a backward branch in mutated
 `.obj/w1-printf-stream-red.log` failed on `pro $_vfprintf_putc,0`;
 `.obj/w1-printf-final.log` is the final offline native suite receipt.
 
-### Real formatter still to lower
+### Real integer-conversion dependency (not the format parser)
+
+An independent ACK C caller links the unmodified ACK `icompute.c` and the
+existing `w1_write` syscall bridge. It feeds decimal `137`, hexadecimal
+`0xf123456789abcdef` (top bit set), and zero with a minimum of three digits
+through `_i_compute`. It chains the returned pointers into a writable
+buffer verified above 4 GiB and checks the final pointer before writing.
+The exact stdout is `137f123456789abcdef000` (no newline), exit 22, empty
+stderr. Changing only the zero-quotient precision comparison from
+`nrdigits > 1` to `nrdigits > 3` loses the padding; the endpoint check
+then gives exit 91 with no output. This runs ACK's recursive digit
+algorithm, not the formatter's format scan or stream path.
+
+Local RED was `icompute.em: pro $_i_compute,4` (`.obj/w1-icompute-red.log`);
+the full native receipt is `.obj/w1-icompute-green.log`, using the macOS
+command above with `--system "$PWD/.obj/w1-va-hvf"` on the VM runner.
+
+### Real format parser still to lower
 
 From the repo root, emit the narrowest observed runtime closure (float
 formatting and buffering disabled; the source files are unmodified):
@@ -226,16 +243,10 @@ All six units emitted `mes 2,4,8`. `printf.em` has the same `lal 0; adp 8`
 lowers its external `lae`, `lpi`, and `sde`, and the six consecutive writable
 `con` records in `stdout.em` (four words plus two 8-byte null pointers).
 The integer-only formatter (`doprnt.em`, 1,389 lines in the local receipt)
-first fails on `inp $gnum`; `icompute.em` (95 lines) first fails on
-`pro $_i_compute,4`. Beyond registering the internal and recursive
-procedures, a real formatter port still needs `ina`/`inp`, additional
-`bss` sizes and string `rom`, indirect `cai`, loop back edges with stack
-validation, and these observed operations outside the stream subset:
-
-| Unit | Other unsupported operations |
-| --- | --- |
-| `doprnt` | `adu`, `cii`, nontrivial `ciu`/`cui`/`cuu`, `cmu`, `dup`, `dvi`, `dvu`, `loe`, `mli`, `ngi 4`, `rmu`, `sbi`, `sbs`, `ste`, `sti 2`, `zge`, `zgt`, `zle` |
-| `icompute` | `cii`, nontrivial `ciu`/`cui`, `cmu`, `dup`, `dvu`, `rmu`, `sbi`, `zgt` |
+first fails on `inp $gnum`. It still needs internal declarations, string
+`rom`, indirect `cai`, validated loop back edges, `adu`, additional
+integer conversions, `dvi`, `loe`, `mli`, `ngi 4`, `sbs`, `ste`, `sti 2`,
+`zge` and `zle`.
 
 **W1 remains open, so W2 is not unblocked.** Fixed-shape mixed varargs and
 relocated pointers survived execution. The real ACK `printf` wrapper

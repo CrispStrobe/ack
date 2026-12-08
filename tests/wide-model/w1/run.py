@@ -150,7 +150,7 @@ def varargs_native(args, work, env):
 
 def printf_frontend(work, staging, env):
     libc = HERE.parents[2] / 'lang/cem/libcc.ansi'
-    sources = [HERE / 'printf-call.c'] + [libc / f'{unit}.c' for unit in (
+    sources = [HERE / 'printf-call.c', HERE / 'icompute-call.c'] + [libc / f'{unit}.c' for unit in (
         'core/printf/printf', 'core/printf/doprnt', 'core/printf/icompute',
         'core/printf/vfputc', 'sys/stdio/flushbuf', 'sys/stdio/stdout')]
     for source in sources:
@@ -174,6 +174,31 @@ def printf_high_symbols(args, work, env, name):
                 '_doprnt_put', '_vfprintf_stream'):
         match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
         require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
+
+
+def icompute_native(args, work, env):
+    cc = shlex.split(args.cc)
+    em = (work / 'icompute.em').read_text()
+    edge = ' lol 20\n loc 1\n cmi 4\n zgt *3\n'  # nrdigits > 1
+    require(em.count(edge) == 1, 'expected unique precision recursion edge')
+    (work / 'icompute-bad-precision.em').write_text(em.replace(edge, edge.replace('loc 1', 'loc 3')))
+    for unit in ('icompute', 'icompute-call', 'icompute-bad-precision'):
+        run([sys.executable, HERE / 'lower.py', f'{unit}.em', f'{unit}.s'], work, env)
+        run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
+    for unit, expected, output in (
+        ('icompute', 22, '137f123456789abcdef000'), ('icompute-bad-precision', 91, ''),
+    ):
+        run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
+             'start.o', 'icompute-call.o', f'{unit}.o', '-o', f'{unit}.elf'], work, env)
+        symbols = run([args.readelf, '-Ws', f'{unit}.elf'], work, env).stdout
+        for sym in ('w1_digits', '_i_compute'):
+            match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
+            require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
+        if not args.link_only:
+            proc = run([*shlex.split(args.qemu), f'./{unit}.elf'], work, env, expected)
+            require(proc.stdout == output and not proc.stderr, 'wrong _i_compute output')
+    if not args.link_only:
+        print('PASS qemu-aarch64: actual ACK _i_compute dependency (not the W1 gate)')
 
 
 def printf_native(args, work, env):
@@ -270,6 +295,7 @@ def main():
         if args.native or args.link_only:
             # Assemble once for the independent probe ELFs.
             run([*shlex.split(args.cc), '-c', HERE / 'start.s', '-o', 'start.o'], work, env)
+            icompute_native(args, work, env)
             printf_native(args, work, env)
             printf_stream_native(args, work, env)
             varargs_native(args, work, env)

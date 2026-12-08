@@ -13,11 +13,16 @@ from pathlib import Path
 CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4),
          'w1_mixed': ((8, 4, 8, 4), 4), 'printf': ((8, 4, 8, 4), 4),
          '_vfprintf': ((8, 8), 4), '_vfprintf_putc': ((4,), 4),
-         '__flushbuf': ((4, 8), 4), 'write': ((4, 8, 4), 4)}
+         '__flushbuf': ((4, 8), 4), 'write': ((4, 8, 4), 4),
+         '_i_compute': ((8, 4, 8, 4), 8)}
 VARIADIC = {'w1_mixed': 8, 'printf': 8}  # named parameter bytes, not total bytes
 NAME = r'[a-zA-Z_][a-zA-Z_0-9]*'
 DATA = rf'(?:{NAME}|\.[0-9]+)'
 CON_NUMBER = re.compile(r'con (-?\d+)(U8)?')
+# Constant-size compiler conversion sequences; smaller values occupy a word.
+CONVERSIONS = {('cii', 1, 4): 'sxtb w9, w9', ('cii', 4, 1): 'sxtb w9, w9',
+               ('cii', 4, 8): 'sxtw x9, w9', ('cui', 8, 4): 'mov w9, w9',
+               ('ciu', 8, 8): None, ('ciu', 4, 4): None, ('cui', 4, 4): None}
 
 
 def check(ok, detail):
@@ -139,8 +144,10 @@ def lower(text, truncate=False):
                     m = CON_NUMBER.fullmatch(lines[0].strip()) if lines else None
                     if m:
                         lines.popleft()
-            elif record == 'bss 8,0,1':
-                section, align, values, kind = '.bss', 8, ['.zero 8'], 'zero8'
+            elif m := re.fullmatch(r'bss (\d+),0,1', record):
+                size = int(m[1])
+                check(0 < size <= 256 and size % 4 == 0, 'unsupported zero storage size')
+                section, align, values, kind = '.bss', 8, [f'.zero {size}'], f'zero{size}'
             else:
                 raise ValueError(f'unsupported data record: {line}: {record}')
             data[line] = kind
@@ -167,12 +174,19 @@ def lower(text, truncate=False):
                 out.append(f'.L{routine}_{line}:')
                 continue
             check(reachable, f'unreachable instruction: {line}')
-            if line == 'loc 4' and len(lines) >= 2 and lines[0].strip() == 'loc 4' \
-                    and lines[1].strip() in ('ciu', 'cui'):
-                # Same-width signed/unsigned conversion preserves word bits.
-                check(stack and stack[-1] == 4, '4-to-4 conversion expects a word')
+            if (m := re.fullmatch(r'loc (1|2|4|8)', line)) and len(lines) >= 2 \
+                    and (n := re.fullmatch(r'loc (1|2|4|8)', lines[0].strip())) \
+                    and (op := lines[1].strip()) in ('cii', 'ciu', 'cui', 'cuu'):
+                old, new = int(m[1]), int(n[1])
+                key = op, old, new
+                check(key in CONVERSIONS, f'unsupported conversion: {op} {old}->{new}')
+                check(stack and stack[-1] == max(old, 4), 'conversion operand width mismatch')
                 lines.popleft()
                 lines.popleft()
+                if (instruction := CONVERSIONS[key]) is not None:
+                    pop(max(old, 4))
+                    emit(instruction)
+                    push(max(new, 4))
             elif m := re.fullmatch(r'loc (-?\d+)', line):
                 check(-65536 <= int(m[1]) <= 65535, 'loc is outside the spike immediate range')
                 emit(f'mov w9, #{int(m[1])}')
@@ -232,28 +246,41 @@ def lower(text, truncate=False):
                 pop(8)
                 emit('neg x9, x9')
                 push(8)
-            elif line in ('ads 8', 'adi 4'):
+            elif line in ('ads 8', 'adi 4', 'sbi 4'):
                 width = int(line[-1])
                 reg = widths[width]
                 pop(width, 10)
                 pop(width)
-                emit(f'add {reg}9, {reg}9, {reg}10')
+                emit(f'{"sub" if line == "sbi 4" else "add"} {reg}9, {reg}9, {reg}10')
                 push(width)
+            elif m := re.fullmatch(r'dup (4|8)', line):
+                width = int(m[1])
+                check(stack and stack[-1] == width, 'dup operand width mismatch')
+                emit(f'ldr {widths[width]}9, [sp]')
+                push(width)
+            elif line in ('dvu 8', 'rmu 8'):
+                pop(8, 10)
+                pop(8)
+                # AArch64 division otherwise silently returns zero for divisor 0.
+                # This prototype has no EM trap handlers: fail instead of continuing.
+                emit('cbnz x10, 0f', 'brk #0', '0:')
+                if line == 'rmu 8':
+                    emit('udiv x11, x9, x10', 'msub x9, x11, x10, x9')
+                else:
+                    emit('udiv x9, x9, x10')
+                push(8)
             elif line in ('and 4', 'ior 4'):
                 pop(4, 10)
                 pop(4)
                 emit(f'{"and" if line == "and 4" else "orr"} w9, w9, w10')
                 push(4)
-            elif line == 'cmi 4':
-                pop(4, 10)
-                pop(4)
-                emit('cmp w9, w10', 'cset w9, gt', 'cset w10, lt', 'sub w9, w9, w10')
-                push(4)
-            elif line == 'cmp':
-                pop(8, 10)
-                pop(8)
-                check(next_line() == 'tne', 'only pointer comparison followed by tne is supported')
-                emit('cmp x9, x10', 'cset w9, ne')
+            elif line in ('cmi 4', 'cmu 8', 'cmp'):
+                width = 4 if line == 'cmi 4' else 8
+                reg = widths[width]
+                gt, lt = ('gt', 'lt') if line == 'cmi 4' else ('hi', 'lo')
+                pop(width, 10)
+                pop(width)
+                emit(f'cmp {reg}9, {reg}10', f'cset w9, {gt}', f'cset w10, {lt}', 'sub w9, w9, w10')
                 push(4)
             elif line == 'tne':
                 pop(4)
@@ -276,7 +303,7 @@ def lower(text, truncate=False):
                 check(int(m[1]) == pending, 'lfr result width mismatch')
                 push(pending, 0)
                 pending = None
-            elif m := re.fullmatch(r'(bra|zeq|zne|zlt) \*(\d+)', line):
+            elif m := re.fullmatch(r'(bra|zeq|zne|zlt|zgt) \*(\d+)', line):
                 op, dest = m.groups()
                 if op == 'bra':
                     emit(f'b {branch_target(dest)}')
