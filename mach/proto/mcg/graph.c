@@ -3,17 +3,18 @@
 struct graph_data cfg;
 struct dominance_data dominance;
 
-static ARRAYOF(struct basicblock) pending;
-
 static bool collect_outputs_cb(struct ir* ir, void* user)
 {
     struct basicblock* caller = user;
 
     if (ir->opcode == IR_BLOCK)
     {
-        array_appendu(&caller->nexts, ir->u.bvalue);
-        array_appendu(&ir->u.bvalue->prevs, caller);
-        pmap_add(&cfg.graph, caller, ir->u.bvalue);
+        if (!array_appendu(&caller->nexts, ir->u.bvalue))
+        {
+            array_appendu(&ir->u.bvalue->prevs, caller);
+            if (cfg_dot_file)
+                pmap_add(&cfg.graph, caller, ir->u.bvalue);
+        }
     }
     return false;
 }
@@ -48,32 +49,37 @@ static void update_block_pointers_from_ir(void)
     }
 }
 
-static void recursively_walk_cfg_graph(struct basicblock* bb)
+static int next_visit_mark(void)
+{
+    static int mark = 0;
+    return ++mark;
+}
+
+static void recursively_walk_cfg_graph(struct basicblock* bb, int mark)
 {
     int i;
 
-    if (array_contains(&cfg.postorder, bb) || array_contains(&pending, bb))
+    if (bb->visit_mark == mark)
         return;
+    bb->visit_mark = mark;
 
-    array_appendu(&cfg.preorder, bb);
-    array_appendu(&pending, bb);
+    array_append(&cfg.preorder, bb);
 
     for (i=0; i<bb->nexts.count; i++)
-        recursively_walk_cfg_graph(bb->nexts.item[i]);
+        recursively_walk_cfg_graph(bb->nexts.item[i], mark);
 
-    array_remove(&pending, bb);
     bb->order = cfg.postorder.count;
-    array_appendu(&cfg.postorder, bb);
+    array_append(&cfg.postorder, bb);
 }
 
 static void walk_cfg_graph(void)
 {
     int i;
+    int mark = next_visit_mark();
 
     cfg.preorder.count = 0;
     cfg.postorder.count = 0;
-    pending.count = 0;
-    recursively_walk_cfg_graph(cfg.entry);
+    recursively_walk_cfg_graph(cfg.entry, mark);
 
     for (i=0; i<cfg.preorder.count; i++)
     {
@@ -87,10 +93,10 @@ static struct basicblock* intersect(struct basicblock* p1, struct basicblock* p2
     while (p1 != p2)
     {
         while (p1->order < p2->order)
-            p1 = pmap_findleft(&dominance.graph, p1);
+            p1 = p1->idom;
 
         while (p2->order < p1->order)
-            p2 = pmap_findleft(&dominance.graph, p2);
+            p2 = p2->idom;
     }
 
     return p1;
@@ -111,10 +117,16 @@ static void calculate_dominance_graph(void)
     bool changed;
 
     dominance.graph.count = 0;
+    for (i=0; i<cfg.postorder.count; i++)
+    {
+        struct basicblock* bb = cfg.postorder.item[i];
+        bb->idom = NULL;
+        bb->dom_children.count = 0;
+    }
 
     /* The entry block dominates itself. */
 
-    pmap_put(&dominance.graph, cfg.entry, cfg.entry);
+    cfg.entry->idom = cfg.entry;
 
     do
     {
@@ -127,25 +139,38 @@ static void calculate_dominance_graph(void)
             for (j=0; j<b->prevs.count; j++)
             {
                 struct basicblock* p = b->prevs.item[j];
-                
+
                 /* Skip unprocessed blocks. */
-                if (!pmap_findleft(&dominance.graph, p))
+                if (!p->idom)
                     continue;
 
                 if (!new_idom)
                     new_idom = p;
-                else if (pmap_findleft(&dominance.graph, p))
+                else
                     new_idom = intersect(p, new_idom);
             }
 
-            if (pmap_findleft(&dominance.graph, b) != new_idom)
+            if (b->idom != new_idom)
             {
-                pmap_put(&dominance.graph, b, new_idom);
+                b->idom = new_idom;
                 changed = true;
             }
         }
     }
     while (changed);
+
+    /* Materialize dom_children (and dominance.graph if -D is active) in O(V). */
+    for (i=0; i<cfg.preorder.count; i++)
+    {
+        struct basicblock* b = cfg.preorder.item[i];
+        if (b->idom)
+        {
+            if (dominance_dot_file)
+                pmap_add(&dominance.graph, b, b->idom);
+            if (b->idom != b)
+                array_append(&b->idom->dom_children, b);
+        }
+    }
 
     for (i=0; i<dominance.graph.count; i++)
     {
@@ -155,32 +180,30 @@ static void calculate_dominance_graph(void)
     }
 }
 
-static void recursively_walk_dominance_graph(struct basicblock* bb)
+static void recursively_walk_dominance_graph(struct basicblock* bb, int mark)
 {
     int i;
 
-    if (array_contains(&dominance.postorder, bb) || array_contains(&pending, bb))
+    if (bb->visit_mark == mark)
         return;
+    bb->visit_mark = mark;
 
-    array_appendu(&dominance.preorder, bb);
-    array_appendu(&pending, bb);
+    array_append(&dominance.preorder, bb);
 
-    for (i=0; i<dominance.graph.count; i++)
-        if (dominance.graph.item[i].right == bb)
-            recursively_walk_dominance_graph(dominance.graph.item[i].left);
+    for (i=0; i<bb->dom_children.count; i++)
+        recursively_walk_dominance_graph(bb->dom_children.item[i], mark);
 
-    array_remove(&pending, bb);
-    array_appendu(&dominance.postorder, bb);
+    array_append(&dominance.postorder, bb);
 }
 
 static void walk_dominance_graph(void)
 {
     int i;
+    int mark = next_visit_mark();
 
     dominance.preorder.count = 0;
     dominance.postorder.count = 0;
-    pending.count = 0;
-    recursively_walk_dominance_graph(cfg.entry);
+    recursively_walk_dominance_graph(cfg.entry, mark);
 
     for (i=0; i<dominance.preorder.count; i++)
     {
@@ -202,8 +225,8 @@ void update_graph_data(void)
     calculate_dominance_graph();
     
     walk_dominance_graph();
-    assert(dominance.postorder.count == dominance.graph.count);
-    assert(dominance.preorder.count == dominance.graph.count);
+    assert(dominance.postorder.count == cfg.preorder.count);
+    assert(dominance.preorder.count == cfg.preorder.count);
 }
 
 /* vim: set sw=4 ts=4 expandtab : */

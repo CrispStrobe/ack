@@ -34,6 +34,9 @@ enum
     R_INSERT,   /* Turbo Pascal: insert(sub, s, i) */
     R_VAL,      /* Turbo Pascal: val(s, v, code) */
     R_STR,      /* Turbo Pascal: str(v, s) */
+    R_SETLENGTH,/* Turbo/FPC: setlength(a, n[, m]) / setlength(s, n) */
+    R_FILLCHAR, /* Turbo/FPC: fillchar(x, count, val) */
+    R_MOVE,     /* Turbo/FPC: move(src, dst, count) */
 
     /* TRANSFER */
     R_PACK,
@@ -74,7 +77,15 @@ enum
     R_INTTOSTR, /* Turbo Pascal: inttostr(i) */
     R_COPY,     /* Turbo Pascal: copy(s, i, n) */
     R_POS,      /* Turbo Pascal: pos(sub, s) */
-    R_UPCASE,   /* Turbo Pascal: upcase(c) */
+    R_UPCASE,   /* Turbo Pascal: upcase(c) / upcase(s) */
+    R_LOWERCASE,/* Turbo/FPC: lowercase(c) / lowercase(s) */
+    R_STRTOINT, /* Turbo/FPC: strtoint(s) */
+    R_CONCAT,   /* Turbo/FPC: concat(s1, s2, ...) */
+    R_FLOOR,    /* Turbo/FPC: floor(x) */
+    R_CEIL,     /* Turbo/FPC: ceil(x) */
+    R_POWER,    /* Turbo/FPC: power(x, y) */
+    R_MIN,      /* Turbo/FPC: min(a, b) */
+    R_MAX,      /* Turbo/FPC: max(a, b) */
     R_PARAMSTR, /* Turbo Pascal: paramstr(i) */
     R_PARAMCOUNT,/* Turbo Pascal: paramcount */
 };

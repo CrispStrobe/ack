@@ -3,10 +3,14 @@
 static bool changed;
 static ARRAYOF(struct ir) irs;
 
+static int ir_visit_mark;
+
 static void addall(struct ir* ir)
 {
-    if (array_appendu(&irs, ir))
+    if (ir->visit_mark == ir_visit_mark)
         return;
+    ir->visit_mark = ir_visit_mark;
+    array_append(&irs, ir);
 
     if (ir->left)
         addall(ir->left);
@@ -17,7 +21,8 @@ static void addall(struct ir* ir)
 static void collect_irs(void)
 {
     int i;
-    
+
+    ir_visit_mark++;
     irs.count = 0;
 	for (i=0; i<cfg.preorder.count; i++)
     {

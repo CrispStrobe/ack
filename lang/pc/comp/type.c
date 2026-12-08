@@ -51,6 +51,7 @@ struct type
 	*real_type,
 	*string_type,
 	*turbo_string255_type,
+	*gen_pointer_type,
 	*std_type,
 	*text_type,
 	*nil_type,
@@ -292,6 +293,25 @@ void chk_type_id(struct type **ptp, struct node *nd)
 							df->df_idf->id_text);
 		}
 	}
+}
+
+struct type *dyn_array_type(struct type *elem)
+{
+	/* Turbo/FPC dynamic array "array of elem": represented as a single
+	 * pointer to a heap block whose 8-byte aligned header holds the
+	 * current element count.  NULL represents an empty array of length 0.
+	 */
+	struct type *tp = construct_type(T_ARRAY, int_type);
+
+	tp->tp_flags |= T_DYNARR | T_CHECKED;
+	tp->tp_size = tp->tp_psize = pointer_size;
+	tp->tp_align = tp->tp_palign = pointer_align;
+	tp->arr_elem = elem;
+	if (elem && elem != error_type && elem->tp_size > 0)
+		tp->arr_elsize = align(elem->tp_size, elem->tp_align);
+	else
+		tp->arr_elsize = 1;
+	return tp;
 }
 
 struct type *turbo_string_type(arith cap)

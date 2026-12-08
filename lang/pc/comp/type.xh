@@ -105,6 +105,9 @@ struct type	{
 #define T_TSTR		0x10	/* set if type is a Turbo Pascal string
 				 * (array [0..cap] of char, s[0] is the
 				 * length) */
+#define T_DYNARR	0x20	/* set if type is a Turbo/FPC dynamic array
+				 * (array of T, pointer to heap block with
+				 * length header) */
 #ifdef DBSYMTAB
 	short tp_dbindex;	/* index in debugger symbol table */
 #endif
@@ -178,7 +181,12 @@ extern arith
 #define BaseType(tpx)		((tpx)->tp_fund & T_SUBRANGE ? (tpx)->next :\
 									(tpx))
 #define IndexType(tpx)		(assert((tpx)->tp_fund == T_ARRAY), (tpx)->next)
-#define	IsConstructed(tpx)	((tpx)->tp_fund & T_CONSTRUCTED)
+/* A Turbo/FPC dynamic array: pointer to heap-allocated element buffer with
+ * length header.  Only created when ISO 7185 is not enforced (-s).
+ */
+#define IsDynArray(tpx)		((tpx)->tp_fund == T_ARRAY &&\
+					((tpx)->tp_flags & T_DYNARR))
+#define	IsConstructed(tpx)	(((tpx)->tp_fund & T_CONSTRUCTED) && !IsDynArray(tpx))
 #define IsConformantArray(tpx)	((tpx)->tp_fund & T_ARRAY &&\
 							(tpx)->tp_size == 0)
 #define IsPacked(tpx)		((tpx)->tp_flags & T_PACKED)
@@ -219,6 +227,10 @@ struct type *subr_type(struct node *lb, register struct node *ub);
  * [0..cap] of char marked T_TSTR.  Only called after C_init().
  */
 struct type *turbo_string_type(arith cap);
+/* Construct a Turbo/FPC dynamic array type "array of elem". */
+struct type *dyn_array_type(struct type *elem);
+/* Predefined untyped pointer type ("pointer" in Turbo Pascal / FPC). */
+extern struct type *gen_pointer_type;
 /* The predefined type "string", i.e. string[255] (Turbo Pascal). */
 extern struct type *turbo_string255_type;
 /* A subrange of the predefined integer type with the given bounds, as used

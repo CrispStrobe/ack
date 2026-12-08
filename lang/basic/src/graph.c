@@ -36,7 +36,9 @@ Linerecord *srchline(int nr)
 {
 	Linerecord *l;
 
-	for(l=firstline;l && l->linenr<=nr;l= l->nextline)
+	if (nr <= 0)
+		return(0);
+	for(l=firstline; l; l= l->nextline)
 		if ( l->linenr== nr) return(l);
 	return(0);
 }
@@ -83,7 +85,7 @@ void newblock(int nr)
 	if ( nr>0 && currline && currline->linenr>= nr)
 	{
 		if ( debug) printf("old line:%d\n",currline->linenr);
-		error("Lines out of sequence");
+		warning("Lines out of sequence");
 	}
 
 	frwrd=srchforward(nr);
@@ -245,7 +247,7 @@ void jumpelm(int nr)
 	List *l;
 
 	l= newlist();
-	l->emlabel= gotolabel(nr);
+	l->emlabel= (nr < 0) ? 0 : gotolabel(nr);
 	l->nextlist=0;
 	if ( jumphead==0) jumphead = jumptail = l;
 	else {
@@ -275,7 +277,7 @@ void ongotostmt(int type)
 	l= jumphead;
 	while (l)
 	{
-		C_rom_ilb((label)l->emlabel);
+		C_rom_ilb((label)(l->emlabel ? l->emlabel : firstlabel));
 		l= l->nextlist;
 	}
 	jumphead= jumptail=0; jumpcnt=0;
@@ -307,7 +309,7 @@ void ongosubstmt(int type)
 
 	while (l)
 	{
-		C_rom_ilb((label)l->emlabel);
+		C_rom_ilb((label)(l->emlabel ? l->emlabel : firstlabel));
 		l= l->nextlist;
 	}
 

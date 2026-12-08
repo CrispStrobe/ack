@@ -630,13 +630,44 @@ void CodeDesig(struct node *nd, struct desig *ds)
 
 		assert(nd->nd_symb == '[');
 
+		tp = nd->nd_left->nd_type;
+		if (IsDynArray(tp))
+		{
+			struct type *idxtp = nd->nd_right->nd_type;
+
+			CodeDesig(nd->nd_left, ds);
+			CodeValue(ds, tp);
+			CodePExpr(nd->nd_right);
+			if (idxtp->tp_size != pointer_size)
+			{
+				C_loc(idxtp->tp_size);
+				C_loc(pointer_size);
+				C_cii();
+			}
+			if (tp->arr_elsize != 1)
+			{
+				C_loc(tp->arr_elsize);
+				if (word_size != pointer_size)
+				{
+					C_loc(word_size);
+					C_loc(pointer_size);
+					C_cii();
+				}
+				C_mli(pointer_size);
+			}
+			C_ads(pointer_size);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_packed = 0;
+			break;
+		}
+
 		CodeDesig(nd->nd_left, ds);
 		CodeAddress(ds);
 		CodePExpr(nd->nd_right);
 
 		/* Now load address of descriptor
 		*/
-		tp = nd->nd_left->nd_type;
 		if( IsConformantArray(tp) )	{
 			if( tp->arr_sclevel < proclevel )	{
 				C_lxa((arith) (proclevel - tp->arr_sclevel));

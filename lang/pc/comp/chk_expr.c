@@ -1124,14 +1124,14 @@ static int ChkNameOrCall(struct node *expp)
  * boolean or integer type.  The argument may also be a type identifier.
  * The bound is a constant, so the call is replaced by its value.
  */
-static int ChkHighLow(struct node *expp, struct node *arg, struct node *name,
+static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 		int req)
 {
 	struct node *p, *left;
 	struct type *tp;
 	arith lo = 0, hi = 0;
 
-	p = arg->nd_right;
+	p = (*argp)->nd_right;
 	if (!p)
 	{
 		Xerror(name, "too few arguments supplied");
@@ -1186,14 +1186,32 @@ static int ChkHighLow(struct node *expp, struct node *arg, struct node *name,
 	}
 	else
 	{
-		if (tp && tp->tp_fund == T_ARRAY)
-			tp = IndexType(tp);
-		if (!tp || !bounded(tp))
+		if (tp && IsDynArray(tp))
 		{
-			Xerror(left, "\"high\"/\"low\": illegal parameter type");
-			return 0;
+			if (req == R_LOW)
+			{
+				lo = 0;
+				hi = 0;
+			}
+			else
+			{
+				/* high(dynarray) is evaluated at runtime as _dalen(a) - 1 */
+				*argp = p;
+				expp->nd_type = int_type;
+				return 1;
+			}
 		}
-		getbounds(tp, &lo, &hi);
+		else
+		{
+			if (tp && tp->tp_fund == T_ARRAY)
+				tp = IndexType(tp);
+			if (!tp || !bounded(tp))
+			{
+				Xerror(left, "\"high\"/\"low\": illegal parameter type");
+				return 0;
+			}
+			getbounds(tp, &lo, &hi);
+		}
 	}
 
 	expp->nd_class = Value;
@@ -1320,16 +1338,34 @@ static int ChkStandard(struct node *expp, struct node *left)
 		break;
 
 	case R_LENGTH:
-		/* Turbo Pascal length(s): the current length of a string, kept
-		 * in element 0 of the array, or the length of a character
-		 * string, which is known at compile time.
+		/* Turbo/FPC length(x): length of a string (element 0 or string
+		 * literal), dynamic array (runtime header), or static/conformant
+		 * array (element count).
 		 */
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = int_type;
 		if (left->nd_type->tp_fund == T_STRINGCONST)
 			cstcall(expp, R_LENGTH);
-		else if (!IsTurboString(BaseType(left->nd_type)))
+		else if (IsTurboString(BaseType(left->nd_type)) ||
+			 IsDynArray(BaseType(left->nd_type)))
+			;
+		else if (BaseType(left->nd_type)->tp_fund == T_ARRAY)
+		{
+			struct type *atp = BaseType(left->nd_type);
+			if (!IsConformantArray(atp))
+			{
+				arith lo, hi;
+				getbounds(IndexType(atp), &lo, &hi);
+				expp->nd_class = Value;
+				expp->nd_symb = INTEGER;
+				expp->nd_INT = hi - lo + 1;
+				FreeNode(expp->nd_left);
+				FreeNode(expp->nd_right);
+				expp->nd_left = expp->nd_right = NULLNODE;
+			}
+		}
+		else
 		{
 			Xerror(name, "unexpected parameter type");
 			return 0;
@@ -1338,12 +1374,12 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_HIGH:
 	case R_LOW:
-		if (!ChkHighLow(expp, arg, name, req))
+		if (!ChkHighLow(expp, &arg, name, req))
 			return 0;
 		break;
 	case R_SIZEOF:
 		/* Turbo Pascal sizeof(x): the size in bytes */
-		if (!ChkHighLow(expp, arg, name, R_SIZEOF))
+		if (!ChkHighLow(expp, &arg, name, R_SIZEOF))
 			return 0;
 		break;
 
@@ -1386,9 +1422,134 @@ static int ChkStandard(struct node *expp, struct node *left)
 		break;
 
 	case R_UPCASE:
-		if (!(left = getarg(&arg, T_CHAR, 0, name, NULLTYPE)))
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
-		expp->nd_type = char_type;
+		if (BaseType(left->nd_type)->tp_fund == T_CHAR)
+			expp->nd_type = char_type;
+		else if (StrOperandType(BaseType(left->nd_type)))
+			expp->nd_type = turbo_string255_type;
+		else
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		break;
+
+	case R_LOWERCASE:
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		if (BaseType(left->nd_type)->tp_fund == T_CHAR)
+			expp->nd_type = char_type;
+		else if (StrOperandType(BaseType(left->nd_type)))
+			expp->nd_type = turbo_string255_type;
+		else
+		{
+			Xerror(name, "unexpected parameter type");
+			return 0;
+		}
+		break;
+
+	case R_STRTOINT:
+		if (!getstrarg(&arg, 0, name, "\"strtoint\": string expected"))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_CONCAT:
+		if (!getstrarg(&arg, 0, name, "\"concat\": string expected"))
+			return 0;
+		while (arg->nd_right)
+		{
+			if (!getstrarg(&arg, 0, name, "\"concat\": string expected"))
+				return 0;
+		}
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_FLOOR:
+	case R_CEIL:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_POWER:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_MIN:
+	case R_MAX:
+	{
+		struct node *a, *b;
+		if (!(a = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(b = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (a->nd_type == real_type || b->nd_type == real_type)
+			expp->nd_type = real_type;
+		else if (BaseType(a->nd_type) == long_type || BaseType(b->nd_type) == long_type)
+			expp->nd_type = long_type;
+		else
+			expp->nd_type = int_type;
+		break;
+	}
+
+	case R_SETLENGTH:
+	{
+		struct node *target;
+		if (!(target = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (IsTurboString(BaseType(target->nd_type)))
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+		}
+		else if (IsDynArray(BaseType(target->nd_type)))
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+			if (arg->nd_right)
+			{
+				if (!IsDynArray(BaseType(target->nd_type)->arr_elem))
+				{
+					Xerror(name, "\"setlength\": too many dimensions");
+					return 0;
+				}
+				if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+					return 0;
+			}
+		}
+		else
+		{
+			Xerror(name, "\"setlength\": dynamic array or string expected");
+			return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+	}
+
+	case R_FILLCHAR:
+		if (!(left = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_MOVE:
+		if (!(left = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
 		break;
 
 	case R_COPY:
