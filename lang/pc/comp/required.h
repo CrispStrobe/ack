@@ -90,4 +90,38 @@ enum
     R_PARAMCOUNT,/* Turbo Pascal: paramcount */
     R_GETTICKCOUNT64, /* FPC/Delphi: gettickcount64 / gettickcount */
     R_STRTOINTDEF,    /* FPC/Delphi: strtointdef(s, def) */
+    R_FORMAT,         /* FPC/Delphi: format(fmt, [args...]) */
+    R_FRAC,           /* Turbo/FPC: frac(x) */
+    R_INT,            /* Turbo/FPC: int(x) */
+    R_ARCTAN2,        /* Math: arctan2(y, x) */
+    R_LOG10,          /* Math: log10(x) */
+    R_LOG2,           /* Math: log2(x) */
+    R_ERASE,          /* Turbo/FPC: erase(f) */
+    R_INTTOHEX,       /* SysUtils: inttohex(v, digits) */
+    R_FLOATTOSTR,     /* SysUtils: floattostr(x) */
+    R_STRTOFLOAT,     /* SysUtils: strtofloat(s) */
+    R_TRIM,           /* SysUtils: trim(s) */
+    R_TRIMLEFT,       /* SysUtils: trimleft(s) */
+    R_TRIMRIGHT,      /* SysUtils: trimright(s) */
+    R_STRINGOFCHAR,   /* System: stringofchar(c, n) */
+    R_DUPESTRING,     /* StrUtils: dupestring(s, n) */
+    R_NUMB2USA,       /* StrUtils: numb2usa(s) */
+    R_NOW,            /* SysUtils: now */
+    R_ENCODEDATE,     /* SysUtils: encodedate(y, m, d) */
+    R_INCLUDE,        /* FPC/Delphi: include(s, e) */
+    R_EXCLUDE,        /* FPC/Delphi: exclude(s, e) */
+    R_ASSIGNED,       /* FPC/Delphi: assigned(p) */
+    R_GETMEM,         /* Turbo/FPC: getmem(p, size) */
+    R_FREEMEM,        /* Turbo/FPC: freemem(p[, size]) */
+    R_TRYSTRTOINT,    /* SysUtils: trystrtoint(s, v) */
+    R_FILEEXISTS,     /* SysUtils: fileexists(name) */
+    R_BSF,            /* System: bsfdword / bsfqword */
+    R_BSR,            /* System: bsrdword / bsrqword */
+    R_SIGN,           /* Math: sign(x) */
+    R_SINCOS,         /* Math: sincos(x, s, c) */
+    R_FILLWORD,       /* System: fillword(x, count, val) */
+    R_APPEND,         /* Turbo/FPC: append(f) */
+    R_CLRSCR,         /* Crt: clrscr */
+    R_GOTOXY,         /* Crt: gotoxy(x, y) */
+    R_POSEX,          /* StrUtils: posex(sub, s[, offset]) */
 };

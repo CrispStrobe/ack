@@ -20,6 +20,7 @@ void RomReal(struct node *nd);
 void BssVar(void);
 void BssVarUntil(struct def *stop);
 void CodeTypedConstData(struct def *df, struct node *init);
+void CodeDynArrLit(struct node *left, struct node *right);
 
 /* Turbo/FPC for..in loop state */
 struct forinstate {

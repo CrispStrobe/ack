@@ -248,7 +248,17 @@ void AddRequired(void)
 		(void) Enter("str", D_PROCEDURE, std_type, R_STR);
 		(void) Enter("setlength", D_PROCEDURE, std_type, R_SETLENGTH);
 		(void) Enter("fillchar", D_PROCEDURE, std_type, R_FILLCHAR);
+		(void) Enter("fillword", D_PROCEDURE, std_type, R_FILLWORD);
 		(void) Enter("move", D_PROCEDURE, std_type, R_MOVE);
+		(void) Enter("erase", D_PROCEDURE, std_type, R_ERASE);
+		(void) Enter("append", D_PROCEDURE, std_type, R_APPEND);
+		(void) Enter("include", D_PROCEDURE, std_type, R_INCLUDE);
+		(void) Enter("exclude", D_PROCEDURE, std_type, R_EXCLUDE);
+		(void) Enter("getmem", D_PROCEDURE, std_type, R_GETMEM);
+		(void) Enter("freemem", D_PROCEDURE, std_type, R_FREEMEM);
+		(void) Enter("sincos", D_PROCEDURE, std_type, R_SINCOS);
+		(void) Enter("clrscr", D_PROCEDURE, std_type, R_CLRSCR);
+		(void) Enter("gotoxy", D_PROCEDURE, std_type, R_GOTOXY);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -320,6 +330,33 @@ void AddRequired(void)
 		(void) Enter("gettickcount64", D_FUNCTION, std_type, R_GETTICKCOUNT64);
 		(void) Enter("gettickcount", D_FUNCTION, std_type, R_GETTICKCOUNT64);
 		(void) Enter("strtointdef", D_FUNCTION, std_type, R_STRTOINTDEF);
+		(void) Enter("format", D_FUNCTION, std_type, R_FORMAT);
+		(void) Enter("frac", D_FUNCTION, std_type, R_FRAC);
+		(void) Enter("int", D_FUNCTION, std_type, R_INT);
+		(void) Enter("arctan2", D_FUNCTION, std_type, R_ARCTAN2);
+		(void) Enter("log10", D_FUNCTION, std_type, R_LOG10);
+		(void) Enter("log2", D_FUNCTION, std_type, R_LOG2);
+		(void) Enter("inttohex", D_FUNCTION, std_type, R_INTTOHEX);
+		(void) Enter("floattostr", D_FUNCTION, std_type, R_FLOATTOSTR);
+		(void) Enter("strtofloat", D_FUNCTION, std_type, R_STRTOFLOAT);
+		(void) Enter("trim", D_FUNCTION, std_type, R_TRIM);
+		(void) Enter("trimleft", D_FUNCTION, std_type, R_TRIMLEFT);
+		(void) Enter("trimright", D_FUNCTION, std_type, R_TRIMRIGHT);
+		(void) Enter("stringofchar", D_FUNCTION, std_type, R_STRINGOFCHAR);
+		(void) Enter("dupestring", D_FUNCTION, std_type, R_DUPESTRING);
+		(void) Enter("numb2usa", D_FUNCTION, std_type, R_NUMB2USA);
+		(void) Enter("now", D_FUNCTION, std_type, R_NOW);
+		(void) Enter("encodedate", D_FUNCTION, std_type, R_ENCODEDATE);
+		(void) Enter("assigned", D_FUNCTION, std_type, R_ASSIGNED);
+		(void) Enter("trystrtoint", D_FUNCTION, std_type, R_TRYSTRTOINT);
+		(void) Enter("fileexists", D_FUNCTION, std_type, R_FILEEXISTS);
+		(void) Enter("bsfdword", D_FUNCTION, std_type, R_BSF);
+		(void) Enter("bsfqword", D_FUNCTION, std_type, R_BSF);
+		(void) Enter("bsrdword", D_FUNCTION, std_type, R_BSR);
+		(void) Enter("bsrqword", D_FUNCTION, std_type, R_BSR);
+		(void) Enter("sign", D_FUNCTION, std_type, R_SIGN);
+		(void) Enter("posex", D_FUNCTION, std_type, R_POSEX);
+		(void) Enter("textfile", D_TYPE, text_type, 0);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
 		{
 			struct type *byte_tp = int_subrange_type(0, 255);
@@ -332,6 +369,7 @@ void AddRequired(void)
 			gen_pointer_type = construct_type(T_POINTER, void_type);
 			(void) Enter("pointer", D_TYPE, gen_pointer_type, 0);
 			(void) Enter("pchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
+			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("pboolean", D_TYPE, construct_type(T_POINTER, bool_type), 0);
 			(void) Enter("pinteger", D_TYPE, construct_type(T_POINTER, int_type), 0);
@@ -375,6 +413,7 @@ void AddRequired(void)
 		(void) Enter("double", D_TYPE, real_type, 0);
 		(void) Enter("extended", D_TYPE, real_type, 0);
 		(void) Enter("currency", D_TYPE, real_type, 0);
+		(void) Enter("tdatetime", D_TYPE, real_type, 0);
 		(void) Enter("ansichar", D_TYPE, char_type, 0);
 		(void) Enter("widechar", D_TYPE, char_type, 0);
 	}

@@ -8,6 +8,7 @@
 #include	<stdlib.h>
 
 #include	"LLlex.h"
+#include	"Lpars.h"
 #include	"chk_expr.h"
 #include	"def.h"
 #include	"desig.h"
@@ -36,10 +37,15 @@ void MarkDef(struct node *nd, unsigned short flags, int on)
 	}
 	if (nd && (nd->nd_class == Def))
 	{
-		/* Turbo Pascal's "result": assigning it assigns the function */
+		/* Turbo Pascal's "result": assigning either "result" or the
+		 * function's own name sets both, avoiding spurious warnings.
+		 */
 		if ((flags & D_SET) && on && nd->nd_def == CurrentResultDef
 		    && CurrentFuncDef != 0)
 			CurrentFuncDef->df_flags |= D_SET;
+		if ((flags & D_SET) && on && nd->nd_def == CurrentFuncDef
+		    && CurrentResultDef != 0)
+			CurrentResultDef->df_flags |= D_SET;
 		if ((flags & D_SET) && on && BlockScope != nd->nd_def->df_scope)
 			nd->nd_def->df_flags |= D_SETINHIGH;
 		if (on)
@@ -126,9 +132,90 @@ void AssignStat(struct node *left, struct node *right)
 	int retval = 0;
 	struct desig dsr;
 
-	retval = ChkExpression(right);
-	MarkUsed(right);
-	retval &= ChkLhs(left);
+	if (!options['s'] && (right->nd_class == NameOrCall || right->nd_class == Xset))
+	{
+		retval = ChkLhs(left);
+		ltp = left->nd_type;
+		if (retval && (ltp->tp_fund & T_ROUTINE) && right->nd_class == NameOrCall)
+		{
+			if (ChkLinkOrName(right->nd_left))
+			{
+				right->nd_type = right->nd_left->nd_type;
+				MarkUsed(right->nd_left);
+			}
+			else
+				retval = 0;
+		}
+		else if (retval && IsDynArray(ltp) && right->nd_class == Xset)
+		{
+			/* FPC/Delphi dynamic array literal assignment: a := [e1, e2, ...] */
+			struct node *p;
+			struct type *etp = ltp->arr_elem;
+
+			for (p = right->nd_right; p; p = p->nd_right)
+			{
+				struct node *el = p->nd_left;
+				if (el->nd_class == Link && el->nd_symb == UPTO)
+				{
+					node_error(el, "range not allowed in dynamic array literal");
+					retval = 0;
+					break;
+				}
+				if (!ChkExpression(el))
+				{
+					retval = 0;
+					continue;
+				}
+				MarkUsed(el);
+				if (etp == int_type && el->nd_type == long_type)
+				{
+					p->nd_left = MkNode(IntReduc, NULLNODE, el, &dot);
+					p->nd_left->nd_type = int_type;
+					el = p->nd_left;
+				}
+				else if (etp == long_type && el->nd_type == int_type)
+				{
+					p->nd_left = MkNode(IntCoerc, NULLNODE, el, &dot);
+					p->nd_left->nd_type = long_type;
+					el = p->nd_left;
+				}
+				if (!TstAssCompat(etp, el->nd_type))
+				{
+					node_error(el, "type incompatibility in dynamic array literal");
+					retval = 0;
+				}
+			}
+			MarkDef(left, (unsigned short) D_SET, 1);
+			if (!retval)
+				return;
+			if (left->nd_class == Def && (left->nd_def->df_flags & D_INLOOP))
+			{
+				node_error(left, "assignment to a control variable");
+				return;
+			}
+			if (left->nd_class == Def && (left->nd_def->df_flags & D_CONSTPAR))
+			{
+				node_error(left, "assignment to a const parameter");
+				return;
+			}
+			if (!err_occurred)
+				CodeDynArrLit(left, right);
+			FreeNode(left);
+			FreeNode(right);
+			return;
+		}
+		else
+		{
+			retval &= ChkExpression(right);
+			MarkUsed(right);
+		}
+	}
+	else
+	{
+		retval = ChkExpression(right);
+		MarkUsed(right);
+		retval &= ChkLhs(left);
+	}
 
 	ltp = left->nd_type;
 	rtp = right->nd_type;
@@ -176,6 +263,12 @@ void AssignStat(struct node *left, struct node *right)
 		{
 			/* Turbo Pascal string assignment: truncating copy */
 			CodeStrAssign(left, right);
+		}
+		else if ((ltp->tp_fund & T_ROUTINE) && rtp == nil_type)
+		{
+			/* Procedural variable assigned nil: push two zero pointers */
+			C_zer(2 * pointer_size);
+			CodeDStore(left);
 		}
 		else
 		{

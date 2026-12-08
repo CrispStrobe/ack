@@ -186,8 +186,8 @@ struct type *construct_type(int fund, struct type *tp)
 	switch( dtp->tp_fund = fund )	{
 		case T_PROCEDURE:
 		case T_FUNCTION:
-			dtp->tp_align = pointer_align;
-			dtp->tp_size = 2 * pointer_size;
+			dtp->tp_align = dtp->tp_palign = pointer_align;
+			dtp->tp_size = dtp->tp_psize = 2 * pointer_size;
 			break;
 
 		case T_POINTER:
