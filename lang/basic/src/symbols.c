@@ -126,6 +126,34 @@ void dclarray(Symbol *s)
 
 
 
+void dcldynarray(Symbol *s)
+{
+	if ( s->symtype==DEFAULTTYPE)
+		s->symtype= deftype[((unsigned char)(*s->symname)) & 0x7f];
+	if (s->symalias == 0)
+	{
+		s->symalias = genlabel();
+		s->dimalias[0] = genlabel();
+		s->isdynamic = 1;
+		C_df_dlb((label)s->symalias);
+		C_bss_cst((arith)BEMPTRSIZE, (arith)0, 1);
+		C_df_dlb((label)s->dimalias[0]);
+		C_bss_cst((arith)(3 * s->dimensions * BEMINTSIZE), (arith)0, 1);
+	}
+	if (s->isdynamic)
+	{
+		C_loc((arith)indexbase);
+		C_loc((arith)typesize(s->symtype));
+		C_loc((arith)s->dimensions);
+		C_lae_dlb((label)s->dimalias[0], (arith)0);
+		C_lae_dlb((label)s->symalias, (arith)0);
+		C_cal("_dimarr");
+		C_asp((arith)(2 * BEMPTRSIZE + 3 * BEMINTSIZE));
+	}
+}
+
+
+
 static void get_space(int type,int size)
 {
 

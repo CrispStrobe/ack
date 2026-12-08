@@ -132,16 +132,56 @@ LabelDeclarationPart
 Module(struct def* df; arith* i;)
     {
         label save_label;
+        int decl_stage = 0;
     }
-    : ConstantDefinitionPart
-        { in_type_defs = 1; }
-    TypeDefinitionPart
-        {
-            in_type_defs = 0;
-            /* resolve forward references */
-            chk_forw_types();
-        }
-    VariableDeclarationPart
+    :
+    /* ISO 7185 requires const, type, var in order and at most once each;
+     * Turbo Pascal / FreePascal / Extended Pascal allows repeated or
+     * reordered declaration parts.
+     */
+    [
+        CONST
+            {
+                if (options['s'] && decl_stage >= 1)
+                    error("out-of-order or repeated const part is not standard Pascal");
+                if (decl_stage < 1)
+                    decl_stage = 1;
+            }
+        [
+            %persistent
+            ConstantDefinition ';'
+        ]+
+    |
+        TYPE
+            {
+                if (options['s'] && decl_stage >= 2)
+                    error("out-of-order or repeated type part is not standard Pascal");
+                if (decl_stage < 2)
+                    decl_stage = 2;
+                in_type_defs = 1;
+            }
+        [
+            %persistent
+            TypeDefinition ';'
+        ]+
+            {
+                in_type_defs = 0;
+                /* resolve forward references */
+                chk_forw_types();
+            }
+    |
+        VAR
+            {
+                if (options['s'] && decl_stage >= 3)
+                    error("out-of-order or repeated var part is not standard Pascal");
+                if (decl_stage < 3)
+                    decl_stage = 3;
+            }
+        [
+            %persistent
+            VariableDeclaration ';'
+        ]+
+    ]*
         {
             /* Turbo Pascal (FPC, Delphi): "result" names the result of the
              * function whose body this is; it is an ordinary variable at the
@@ -187,36 +227,6 @@ Module(struct def* df; arith* i;)
             if (!err_occurred)
                 *i = CodeBeginBlock(df);
         }
-    ;
-
-ConstantDefinitionPart
-    : [
-        CONST
-        [
-            %persistent
-            ConstantDefinition ';'
-        ]+
-    ]?
-    ;
-
-TypeDefinitionPart
-    : [
-        TYPE
-        [
-            %persistent
-            TypeDefinition ';'
-        ]+
-    ]?
-    ;
-
-VariableDeclarationPart
-    : [
-        VAR
-        [
-            %persistent
-            VariableDeclaration ';'
-        ]+
-    ]?
     ;
 
 ProcedureAndFunctionDeclarationPart

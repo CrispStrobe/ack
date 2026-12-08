@@ -5,6 +5,7 @@ asrt.c
 atn.c
 chr.c
 conversion.c
+dimarr.c
 hlt.c
 mki.c
 oct.c

@@ -23,6 +23,7 @@
     #include "scope.h"
     #include "enter.h"
     #include "error.h"
+    #include "code.h"
     #include "progs.h"
     #include <string.h>
     #ifdef DBSYMTAB
@@ -72,8 +73,37 @@ Program
             open_scope();
             GlobalScope = CurrentScope;
             df->prc_vis = CurrVis;
+            if (!options['s'])
+            {
+                EnterImplicitStdFiles();
+                make_extfl();
+            }
         }
+    UsesClause?
+    LabelDeclarationPart
     Module(df, &dummy)
+    [
+        /* Turbo Pascal / FreePascal extension: program heading may be omitted. */
+            {
+                if (options['s'])
+                    error("program heading missing");
+                else
+                {
+                    program = df;
+                    df->df_kind = D_PROGRAM;
+                    if (!err_occurred)
+                        dummy = CodeBeginBlock(df);
+                }
+            }
+        CompoundStatement
+        '.'
+            {
+                if (!err_occurred)
+                    CodeEndBlock(df, dummy);
+                EndBlock(df);
+                FreeNode(BlockScope->sc_lablist);
+            }
+    ]?
     ;
 
 ProgramHeading(struct def** df;)

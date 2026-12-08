@@ -41,83 +41,336 @@ static int	eofseen;
 
 int tokenseen = 0;	/* Some comment-options must precede any program text */
 
+static void CommentOptionOne(int ci, int next_ch)
+{
+	int ch = next_ch;
+	int on_on_minus = 0;
+
+	switch ( ci ) {
+	case 'c':		/* for strings */
+	case 'd':		/* for longs */
+	case 's':		/* check for standard */
+	case 'u':		/* for underscores */
+	case 'C':		/* for different cases */
+	case 'U':		/* for underscores */
+		if( tokenseen ) {
+			lexwarning("the '%c' option must precede any program text", ci);
+			PushBack();
+			break;
+		}
+
+		if( ci == 's' && options[ci] && ch == '-' )
+			lexwarning("option '%c-' overrides previous one", ci);
+		if( ch == '-' ) options[ci] = 0;
+		else if( ch == '+' ) options[ci] = 1;
+		else PushBack();
+		break;
+
+	case 'l':	ci = 'L' ;	/* for indexing */
+		/* fall through */
+	case 'L':			/* FIL & LIN instructions */
+	case 'R':			/* range checks */
+	case 'a':			/* assertions */
+		on_on_minus = 1;
+		/* fall through */
+	case 't':			/* tracing */
+	case 'A':			/* extra array range-checks */
+		if( ch == '-' ) options[ci] = on_on_minus;
+		else if( ch == '+' ) options[ci] = !on_on_minus;
+		else PushBack();
+		break;
+
+	case 'i':
+	{
+		int i = 0;
+
+		while( ch >= '0' && ch <= '9' ) {
+			i = 10 * i + (ch - '0');
+			LoadChar(ch);
+		}
+		PushBack();
+		if( tokenseen ) {
+			lexwarning("the '%c' option must precede any program text", ci);
+			break;
+		}
+		if( i <= 0 ) {
+			lexwarning("bad '%c' option", ci);
+			break;
+		}
+		max_intset = i;
+		break;
+	}
+
+	default:
+		PushBack();
+		break;
+	}
+}
+
 /* Warning: The options specified inside comments take precedence over
  * the ones on the command line.
  */
 void CommentOptions(void)
 {
-	int ch, ci;
-	int	on_on_minus = 0;
+	int ch, ci, next_ch;
 	/* Parse options inside comments */
 
 	do {
 		LoadChar(ch);
 		ci = ch;
-		switch ( ci ) {
-		case 'c':		/* for strings */
-		case 'd':		/* for longs */
-		case 's':		/* check for standard */
-		case 'u':		/* for underscores */
-		case 'C':		/* for different cases */
-		case 'U':		/* for underscores */
-			if( tokenseen ) {
-				lexwarning("the '%c' option must precede any program text", ci);
-				break;
-			}
-
-			LoadChar(ch);
-			if( ci == 's' && options[ci] && ch == '-')
-				lexwarning("option '%c-' overrides previous one", ci);
-			if( ch == '-' ) options[ci] = 0;
-			else if( ch == '+' ) options[ci] = 1;
-			else PushBack();
-			break;
-
-		case 'l':	ci = 'L' ;	/* for indexing */
-			/* fall through */
-		case 'L':			/* FIL & LIN instructions */
-		case 'R':			/* range checks */
-		case 'a':			/* assertions */
-			on_on_minus = 1;
-			/* fall through */
-		case 't':			/* tracing */
-		case 'A':			/* extra array range-checks */
-			LoadChar(ch);
-			if( ch == '-' ) options[ci] = on_on_minus;
-			else if( ch == '+' ) options[ci] = !on_on_minus;
-			else PushBack();
-			on_on_minus = 0;
-			break;
-
-		case 'i':
-		{
-			int i=0;
-
-			LoadChar(ch);
-			while( ch >= '0' && ch <= '9' ) {
-				i = 10 * i + (ch - '0');
-				LoadChar(ch);
-			}
-			PushBack();
-			if( tokenseen ) {
-				lexwarning("the '%c' option must precede any program text", ci);
-				break;
-			}
-			if( i <= 0 ) {
-				lexwarning("bad '%c' option", ci);
-				break;
-			}
-			max_intset = i;
-			break;
-		}
-
-		default:
-			break;
-		}
+		LoadChar(next_ch);
+		CommentOptionOne(ci, next_ch);
 		LoadChar(ch);
 	} while (ch == ',' );
 
 	PushBack();
+}
+
+#define MAX_COND_DEFS 32
+static char cond_defs[MAX_COND_DEFS][32];
+static int n_cond_defs = 0;
+static int cond_depth = 0;
+
+static int is_cond_defined(const char *name)
+{
+	int i;
+
+	if (strcmp(name, "ack") == 0)
+		return 1;
+	for (i = 0; i < n_cond_defs; i++)
+		if (strcmp(cond_defs[i], name) == 0)
+			return 1;
+	return 0;
+}
+
+static void add_cond_def(const char *name)
+{
+	if (!name[0] || is_cond_defined(name) || n_cond_defs >= MAX_COND_DEFS)
+		return;
+	strncpy(cond_defs[n_cond_defs], name, 31);
+	cond_defs[n_cond_defs][31] = '\0';
+	n_cond_defs++;
+}
+
+static void del_cond_def(const char *name)
+{
+	int i;
+
+	for (i = 0; i < n_cond_defs; i++)
+		if (strcmp(cond_defs[i], name) == 0) {
+			cond_defs[i][0] = '\0';
+			return;
+		}
+}
+
+static int is_ascii_alpha(int ch)
+{
+	return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+}
+
+static int is_ascii_ident(int ch)
+{
+	return is_ascii_alpha(ch) || (ch >= '0' && ch <= '9') || ch == '_';
+}
+
+/* Finish skipping the remainder of an already-opened comment. */
+static void FinishComment(int ch)
+{
+	for (;;) {
+		if (class(ch) == STNL) {
+			LineNumber++;
+#ifdef DEBUG
+			cntlines++;
+#endif
+		}
+		else if (ch == '*') {
+			LoadChar(ch);
+			if (ch == ')') return;
+			else continue;
+		}
+		else if (ch == '}') return;
+		else if (ch == EOI) {
+			lexerror("unterminated comment");
+			return;
+		}
+		LoadChar(ch);
+	}
+}
+
+/* Skip tokens in a false {$IFDEF}/{$IFNDEF}/{$ELSE} branch until matching
+ * {$ELSE} or {$ENDIF}, keeping LineNumber accurate.
+ */
+static void SkipFalseCond(void)
+{
+	int ch;
+	int nest = 0;
+
+	for (;;) {
+		LoadChar(ch);
+		if (ch == EOI) {
+			PushBack();
+			return;
+		}
+		if (class(ch) == STNL) {
+			LineNumber++;
+#ifdef DEBUG
+			cntlines++;
+#endif
+			continue;
+		}
+		if (ch == '\'') {
+			for (;;) {
+				LoadChar(ch);
+				if (ch == '\'' || class(ch) == STNL || ch == EOI) {
+					if (class(ch) == STNL) LineNumber++;
+					else if (ch == EOI) PushBack();
+					break;
+				}
+			}
+			continue;
+		}
+		if (ch == '/') {
+			LoadChar(ch);
+			if (ch == '/') {
+				for (;;) {
+					LoadChar(ch);
+					if (class(ch) == STNL) {
+						LineNumber++;
+						break;
+					}
+					if (ch == EOI) {
+						PushBack();
+						return;
+					}
+				}
+			}
+			else PushBack();
+			continue;
+		}
+		if (ch == '{' || ch == '(') {
+			int is_comment = (ch == '{');
+			if (ch == '(') {
+				LoadChar(ch);
+				if (ch == '*')
+					is_comment = 1;
+				else
+					PushBack();
+			}
+			if (!is_comment)
+				continue;
+			LoadChar(ch);
+			if (ch == '$') {
+				char dir[32];
+				int i = 0;
+				LoadChar(ch);
+				while (is_ascii_ident(ch) && i < 31) {
+					dir[i++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+					LoadChar(ch);
+				}
+				dir[i] = '\0';
+				FinishComment(ch);
+				if (strcmp(dir, "ifdef") == 0 || strcmp(dir, "ifndef") == 0
+				    || strcmp(dir, "if") == 0 || strcmp(dir, "ifopt") == 0) {
+					nest++;
+				}
+				else if (strcmp(dir, "endif") == 0 || strcmp(dir, "ifend") == 0) {
+					if (nest == 0) {
+						if (cond_depth > 0) cond_depth--;
+						return;
+					}
+					nest--;
+				}
+				else if (strcmp(dir, "else") == 0) {
+					if (nest == 0)
+						return;
+				}
+			}
+			else {
+				FinishComment(ch);
+			}
+		}
+	}
+}
+
+/* Handle Turbo Pascal / FPC compiler directives when not in strict -s mode.
+ * Returns 1 if the comment has already been closed, 0 if SkipComment should
+ * continue reading to the closing delimiter.
+ */
+static int HandleDirective(void)
+{
+	int c1, c2;
+
+	LoadChar(c1);
+	if (!is_ascii_alpha(c1)) {
+		PushBack();
+		return 0;
+	}
+	LoadChar(c2);
+	if (!is_ascii_alpha(c2)) {
+		/* Single-letter ACK/Turbo option such as {$R-}, {$C+}, {$i100} */
+		int ch;
+		CommentOptionOne(c1, c2);
+		LoadChar(ch);
+		while (ch == ',') {
+			int ci, next_ch;
+			LoadChar(ci);
+			LoadChar(next_ch);
+			CommentOptionOne(ci, next_ch);
+			LoadChar(ch);
+		}
+		PushBack();
+		return 0;
+	}
+
+	/* Multi-letter directive (e.g. {$IFDEF ...}, {$MODE ...}, {$CODEALIGN ...}) */
+	{
+		char dir[32];
+		char arg[32];
+		int i = 0, j = 0, ch;
+
+		dir[i++] = (c1 >= 'A' && c1 <= 'Z') ? c1 + 32 : c1;
+		dir[i++] = (c2 >= 'A' && c2 <= 'Z') ? c2 + 32 : c2;
+		LoadChar(ch);
+		while (is_ascii_ident(ch) && i < 31) {
+			dir[i++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+			LoadChar(ch);
+		}
+		dir[i] = '\0';
+		while (ch == ' ' || ch == '\t')
+			LoadChar(ch);
+		while (is_ascii_ident(ch) && j < 31) {
+			arg[j++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+			LoadChar(ch);
+		}
+		arg[j] = '\0';
+		FinishComment(ch);
+
+		if (strcmp(dir, "define") == 0) {
+			add_cond_def(arg);
+		}
+		else if (strcmp(dir, "undef") == 0) {
+			del_cond_def(arg);
+		}
+		else if (strcmp(dir, "ifdef") == 0) {
+			cond_depth++;
+			if (!is_cond_defined(arg))
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "ifndef") == 0) {
+			cond_depth++;
+			if (is_cond_defined(arg))
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "else") == 0) {
+			if (cond_depth > 0)
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "endif") == 0 || strcmp(dir, "ifend") == 0) {
+			if (cond_depth > 0)
+				cond_depth--;
+		}
+		return 1;
+	}
 }
 
 
@@ -131,26 +384,13 @@ static void SkipComment(void)
 	int ch;
 
 	LoadChar(ch);
-	if (ch == '$') CommentOptions();
-	for (;;)	{
-		if( class(ch) == STNL )	{
-			LineNumber++;
-#ifdef DEBUG
-			cntlines++;
-#endif
-		}
-		else if( ch == '*' )	{
-			LoadChar(ch);
-			if( ch == ')' ) return;		/* *) */
-			else continue;
-		}
-		else if( ch == '}' ) return;
-		else if( ch == EOI )	{
-			lexerror("unterminated comment");
-			break;
-		}
-		LoadChar(ch);
+	if (ch == '$') {
+		if (options['s'])
+			CommentOptions();
+		else if (HandleDirective())
+			return;
 	}
+	FinishComment(ch);
 }
 
 static void SkipLineComment(void)

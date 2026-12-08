@@ -288,6 +288,8 @@ void AddRequired(void)
 		(void) Enter("string", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("shortstring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("ansistring", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("widestring", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("unicodestring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
 	if( !options['s'] ) {
@@ -327,6 +329,9 @@ void AddRequired(void)
 		(void) Enter("single", D_TYPE, real_type, 0);
 		(void) Enter("double", D_TYPE, real_type, 0);
 		(void) Enter("extended", D_TYPE, real_type, 0);
+		(void) Enter("currency", D_TYPE, real_type, 0);
+		(void) Enter("ansichar", D_TYPE, char_type, 0);
+		(void) Enter("widechar", D_TYPE, char_type, 0);
 	}
 
 	/* TYPES */
@@ -342,9 +347,15 @@ void AddRequired(void)
 	/* Turbo Pascal longint: the widest integer type at hand, which is
 	 * integer itself on targets with 32-bit integers.
 	 */
-	if( !options['s'] )
-		(void) Enter("longint", D_TYPE,
-			(int_size < 4 && options['d']) ? long_type : int_type, 0);
+	if( !options['s'] ) {
+		struct type *wide_int = (int_size < 4 && options['d']) ? long_type : int_type;
+		(void) Enter("longint", D_TYPE, wide_int, 0);
+		(void) Enter("int64", D_TYPE, wide_int, 0);
+		(void) Enter("uint64", D_TYPE, wide_int, 0);
+		(void) Enter("qword", D_TYPE, wide_int, 0);
+		(void) Enter("ptrint", D_TYPE, wide_int, 0);
+		(void) Enter("ptruint", D_TYPE, wide_int, 0);
+	}
 	if( options['c'] )
 		(void) Enter("string", D_TYPE, string_type, 0);
 
@@ -368,6 +379,10 @@ void AddRequired(void)
 		static struct real pireal_neg = { "-3.14159265358979323846", 0, 0 };
 		static struct real pireal = { "3.14159265358979323846", 0, 0 };
 		static struct node pinode = { 0, 0, Value, 0, { REAL, 0 } };
+		df = define(str2idf("maxlongint", 0), CurrentScope, D_CONST);
+		df->df_type = int_type;
+		df->con_const = &maxintnode;
+		df->df_flags |= D_SET;
 
 		pireal.r_inverse = &pireal_neg;
 		pireal_neg.r_inverse = &pireal;

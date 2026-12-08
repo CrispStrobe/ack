@@ -91,6 +91,7 @@
 %token NESYM;
 %token UNARYMINUS;
 %token NLSEP;
+%token DYNARRAYID;
 
 {
     #define YYDEBUG
@@ -362,14 +363,68 @@ dimstmt
         Symbol* symp;
     }
     : DIMSYM
-    arraydcl(&symp)
-    ')'
-        { dclarray(symp); }
+    dimitem(&symp)
     [
         ','
-        arraydcl(&symp)
-        ')'
-            { dclarray(symp); }
+        dimitem(&symp)
+    ]*
+    ;
+
+dimitem(Symbol** sympp;)
+    : arraydcl(sympp)
+    ')'
+        { dclarray(*sympp); }
+    | dynarraydcl(sympp)
+    ')'
+        { dcldynarray(*sympp); }
+    ;
+
+dynarraydcl(Symbol** sympp;)
+    {
+        int exp;
+    }
+    : DYNARRAYID
+        {
+            *sympp = s = yylval.Sptr;
+            s->dimensions = 0;
+        }
+    '(' expression(&exp)
+        { conversion(exp, INTTYPE); }
+    [
+        TOSYM
+            { C_asp((arith)BEMINTSIZE); }
+        expression(&exp)
+            { conversion(exp, INTTYPE); }
+    ]?
+        {
+            C_loc((arith)s->dimensions);
+            C_cal("_dimset");
+            C_asp((arith)(2 * BEMINTSIZE));
+            s->dimensions++;
+        }
+    [
+        ',' expression(&exp)
+            { conversion(exp, INTTYPE); }
+        [
+            TOSYM
+                { C_asp((arith)BEMINTSIZE); }
+            expression(&exp)
+                { conversion(exp, INTTYPE); }
+        ]?
+            {
+                if (s->dimensions < MAXDIMENSIONS)
+                {
+                    C_loc((arith)s->dimensions);
+                    C_cal("_dimset");
+                    C_asp((arith)(2 * BEMINTSIZE));
+                    s->dimensions++;
+                }
+                else
+                {
+                    C_asp((arith)BEMINTSIZE);
+                    error("too many dimensions");
+                }
+            }
     ]*
     ;
 
@@ -650,10 +705,18 @@ lineinputstmt
             ','
             variable(&var)
                 { linestmt(var); }
+            [
+                ',' variable(&var)
+                    { linestmt(var); }
+            ]*
             | semiprompt
                 { setchannel(-1); }
             variable(&var)
                 { linestmt(var); }
+            [
+                ',' variable(&var)
+                    { linestmt(var); }
+            ]*
         ]
         | '#'
         intvalue(&intv)
@@ -840,14 +903,26 @@ openstmt
                     C_cal("_opnchn2");
                     C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
                 }
-            | ASSYM IDENTIFIER cross
+            | ASSYM cross
             expression(&ch)
                 {
                     conversion(ch, INTTYPE);
                     C_cal("_setchan");
                     C_asp((arith)BEMINTSIZE);
                     C_loc((arith)'I');
-                    C_loc((arith)0);
+                }
+            [
+                /* empty */
+                    { C_loc((arith)0); }
+                | FUNCTION
+                    {
+                        if (yylval.integer != LENSYM)
+                            error("LEN expected");
+                    }
+                '=' expression(&reclen)
+                    { conversion(reclen, INTTYPE); }
+            ]
+                {
                     C_cal("_opnchn2");
                     C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
                 }

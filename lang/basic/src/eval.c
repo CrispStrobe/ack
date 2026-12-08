@@ -495,6 +495,8 @@ void newarrayload(Symbol *s)
 	dimstk[dimtop]= 0;
 	arraystk[dimtop]= s;
 	C_lae_dlb((label)s->symalias,(arith)0);
+	if (s->isdynamic)
+		C_loi((arith)BEMPTRSIZE);
 }
 
 
@@ -523,7 +525,10 @@ void loadarray(int type)
 		return;
 	}
 	conversion(type,INTTYPE);
-	C_lae_dlb((label)s->dimalias[dim],(arith)0);
+	if (s->isdynamic)
+		C_lae_dlb((label)s->dimalias[0],(arith)(dim * 3 * BEMINTSIZE));
+	else
+		C_lae_dlb((label)s->dimalias[dim],(arith)0);
 	C_aar((arith)BEMINTSIZE);
 	dimstk[dimtop]++;
 }

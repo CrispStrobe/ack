@@ -92,12 +92,14 @@ typedef struct SYMBOL{
 	int	isfunction;
 	int	parmsize;
 	int	isparam;
+	int	isdynamic;
 } Symbol;
 
 void initdeftype(void);
 Symbol *srchsymbol(char* str);
 void dcltype(Symbol *s);
 void dclarray(Symbol *s);
+void dcldynarray(Symbol *s);
 void defarray(Symbol *s);
 int dclspace(int type);
 void optionbase(int ival);

@@ -15,6 +15,7 @@ for plat in PLATS:
             "./bc_io.h",
             "./chr.c",
             "./conversion.c",
+            "./dimarr.c",
             "./error.c",
             "./exp.c",
             "./fef.e",
