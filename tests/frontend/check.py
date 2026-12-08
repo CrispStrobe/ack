@@ -108,6 +108,34 @@ def main():
                              ROOT / "lang/pc/test/t5.p"], env=env, cwd=tmp))
         count += 1
 
+        # Embedded/ARM backend regression checks: Thumb mcg 8-byte .L pairs
+        # (callc.p procedural params), 6502 cg cms > 4 (t1.p sets), and ARM ncg
+        # large non-immediate loi plus static-link conformant array lar/sar.
+        descr_dir = ack.parent.parent / "share/ack/descr"
+        if (descr_dir / "rp2040").exists():
+            require_success(run([ack, "-mrp2040", "-c", "-o", tmp / "callc-rp2040.o",
+                                 ROOT / "lang/pc/test/callc.p"], env=env, cwd=tmp))
+            count += 1
+        if (descr_dir / "eater65c02").exists():
+            require_success(run([ack, "-meater65c02", "-c", "-o", tmp / "t1-6502.o",
+                                 ROOT / "lang/pc/test/t1.p"], env=env, cwd=tmp))
+            count += 1
+        if (descr_dir / "linuxarm").exists():
+            arm_arr = tmp / "arm-arr.p"
+            arm_arr.write_text(
+                "program p(output);\n"
+                "type big = array[1..300] of integer;\n"
+                "var b: big; s: array[1..4] of char;\n"
+                "procedure takebig(x: big); begin writeln(x[1]) end;\n"
+                "procedure outer(var a: array[l..u: integer] of char);\n"
+                "  procedure inner; begin a[l] := a[u] end;\n"
+                "begin inner end;\n"
+                "begin b[1] := 42; takebig(b); s[1] := 'a'; s[4] := 'z'; outer(s) end.\n"
+            )
+            require_success(run([ack, "-mlinuxarm", "-c", "-o", tmp / "arm-arr.o", arm_arr],
+                                env=env, cwd=tmp))
+            count += 1
+
         # Special values are now legal floating static initializers, covered
         # by runtime.c above. They have no valid integral conversion; reject
         # those casts instead of folding an error return to an apparent zero.

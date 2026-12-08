@@ -950,7 +950,7 @@ gen LDMIA %1, {reglist2, %a, %b}		yields %b %a
    passed by value read from a clobbered base).  .los in libem pops the
    size and then the address, so pushing the size on top of the address is
    all this has to do. */
-pat loi defined($1) && legal($1)
+pat loi defined($1)
 with STACK
 kills ALL
 gen move {const4, $1}, R0
@@ -1908,6 +1908,27 @@ pat lae loc lar !defined($3) && $2==4 && defined(rom($1,3))
 pat lal sar $2==4 leaving lal $1 aar 4 lal $1 adp 8 loi 4 sts
 
 pat lal lar $2==4 leaving lal $1 aar 4 lal $1 adp 8 loi 4 los
+
+/* General dynamic/conformant array element load and store (e.g. Pascal
+   ISO 7185 Level 1 conformant arrays accessed via a static link). */
+pat lar $1==4
+with GENREG GENREG GENREG
+uses VREG
+gen move {regind, %1}, %a
+    SUB %2, %2, %a
+    move {regrel, %1, 8}, %a			yields %a %3 %2 %a
+						leaving mli 4 adi 4 exg 4 los
+
+pat sar $1==4
+with GENREG GENREG GENREG
+uses VREG
+gen move {regind, %1}, %a
+    SUB %2, %2, %a
+    move {regrel, %1, 8}, %a			yields %a %3 %2 %a
+						leaving mli 4 adi 4 exg 4 sts
+
+pat loc lar !defined($2)			leaving lar $1
+pat loc sar !defined($2)			leaving sar $1
 
 /************************************************************************
  *									*

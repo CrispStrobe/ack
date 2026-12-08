@@ -229,6 +229,8 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
     if (!src->is_stacked && !dest->is_stacked)
     {
         hop_add_insel(hop, "movs %H, %H", dest, src);
+        if (words == 2)
+            hop_add_insel(hop, "movs %1H, %1H", dest, src);
     }
     else if (!src->is_stacked && dest->is_stacked)
     {
@@ -301,6 +303,13 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
     hop_add_insel(hop, "push {%H}", dest);
     hop_add_insel(hop, "pop {%H}", src);
     hop_add_insel(hop, "pop {%H}", dest);
+    if (src->attrs & (burm_long_ATTR | burm_double_ATTR))
+    {
+        hop_add_insel(hop, "push {%1H}", src);
+        hop_add_insel(hop, "push {%1H}", dest);
+        hop_add_insel(hop, "pop {%1H}", src);
+        hop_add_insel(hop, "pop {%1H}", dest);
+    }
 
     return hop;
 }
