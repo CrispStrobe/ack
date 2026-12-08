@@ -7,7 +7,10 @@ from pathlib import Path
 
 # Prototype boundary, not a general EM ABI: integer and pointer scalar calls
 # only, with EM arguments in reverse order and native results in x0/w0.
-CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4)}
+# The probe's known GP-register shape is not a general variadic ABI.
+CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4),
+         'w1_mixed': ((8, 4, 8, 4), 4)}
+VARIADIC = {'w1_mixed': 8}  # named parameter bytes (mes 9), not total bytes
 NAME = r'[a-zA-Z_][a-zA-Z_0-9]*'
 DATA = rf'(?:{NAME}|\.[0-9]+)'
 
@@ -22,8 +25,12 @@ def symbol(name):
 
 
 def lower(text, truncate=False):
-    lines = iter(line.strip() for line in text.splitlines() if line.strip())
-    check(next(lines, None) == 'mes 2,4,8', 'expected mes 2,4,8')
+    lines = iter(line for line in text.splitlines() if line.strip())
+
+    def next_line():
+        return next(lines, '').strip()
+
+    check(next_line() == 'mes 2,4,8', 'expected mes 2,4,8')
     out = ['.text']
     data = {}
     stack = []
@@ -46,23 +53,50 @@ def lower(text, truncate=False):
     def address(name):
         emit(f'adrp x9, {name}', f'add x9, x9, :lo12:{name}')
 
-    for line in lines:
+    def frame_offset(offset, width):
+        check(offset % 4 == 0, 'misaligned EM frame offset')
+        if offset < 0:
+            check(-local_bytes <= offset <= -width, 'access outside EM locals')
+            return offset
+        check(offset + width <= VARIADIC.get(routine, 0),
+              'direct access outside named EM arguments')
+        return arg_base + offset
+
+    for raw in lines:
+        line = raw.strip()
         if m := re.fullmatch(rf'exp \$({NAME})|exa ({NAME})', line):
             check(routine is None, line)
             emit('.globl ' + (m[1] or m[2]))
         elif re.fullmatch(r"mes 4,\d+,'[^']*'", line):
             check(routine is None, line)  # source filename, no code generation
-        elif m := re.fullmatch(rf'pro \$({NAME}),0', line):
-            name = m[1]
-            check(routine is None and name in CALLS and not CALLS[name][0], line)
-            check(next(lines, None) == 'mes 9,0', 'expected a zero-argument procedure')
+        elif m := re.fullmatch(rf'pro \$({NAME}),(\d+)', line):
+            name, local_bytes = m[1], int(m[2])
+            check(routine is None and (name in VARIADIC or name in ('main', 'w1_message')), line)
+            check(local_bytes % 4 == 0 and local_bytes <= 256, 'unsupported locals frame')
+            check(next_line() == f'mes 9,{VARIADIC.get(name, 0)}',
+                  'unexpected named argument size')
             routine = name
             out.extend([f'.type {name}, %function', f'{name}:'])
             emit('stp x29, x30, [sp, #-16]!', 'mov x29, sp')
-        elif re.fullmatch(DATA, line):
+            args = CALLS[name][0]
+            frame_bytes = ((local_bytes + 15) & ~15) + ((sum(args) + 15) & ~15)
+            arg_base = -frame_bytes
+            if frame_bytes:
+                emit(f'sub sp, sp, #{frame_bytes}')
+            if args:
+                check(arg_base >= -256, 'argument shadow outside unscaled store range')
+                # AAPCS64 register i carries arg i, but ACK va_list walks
+                # contiguous word-rounded bytes. Pad the frame end, not slots.
+                offset = arg_base
+                for i, width in enumerate(args):
+                    emit(f'stur {widths[width]}{i}, [x29, #{offset}]')
+                    offset += width
+        elif re.fullmatch(r'mes 3,-\d+,(4|8),\d+,\d+', line):
+            check(routine is not None, 'register hint outside procedure')
+        elif raw == line and re.fullmatch(DATA, line):
             # ACK can interleave constant pools and text in a procedure.
             check(line not in data, f'duplicate data label {line}')
-            record = next(lines, '')
+            record = next_line()
             if m := re.fullmatch(r"con '((?:[ -&(-\[\]-~]|\\[0-3][0-7]{2})+)'", record):
                 values = [int(item[1:], 8) if item.startswith('\\') else ord(item)
                           for item in re.findall(r'\\[0-7]{3}|.', m[1])]
@@ -96,15 +130,48 @@ def lower(text, truncate=False):
                 check(m[1] in data, 'lae requires a known data label')
                 address(symbol(m[1]))
                 push(8)
-            elif line == 'loi 8':
+            elif m := re.fullmatch(r'(lal|lol|ldl|stl|sdl) (-?\d+)', line):
+                op = m[1]
+                width = 4 if op in ('lol', 'stl') else 8
+                offset = frame_offset(int(m[2]), width)
+                if op == 'lal':
+                    emit(f'sub x9, x29, #{-offset}')
+                    push(8)
+                elif op in ('lol', 'ldl'):
+                    emit(f'ldur {widths[width]}9, [x29, #{offset}]')
+                    push(width)
+                else:
+                    pop(width)
+                    emit(f'stur {widths[width]}9, [x29, #{offset}]')
+            elif m := re.fullmatch(r'loi (4|8)', line):
+                width = int(m[1])
                 pop(8)
-                emit('ldr x9, [x9]')
-                push(8)
-            elif line == 'ads 8':
-                pop(8, 10)  # offset above base address
+                emit(f'ldr {widths[width]}9, [x9]')
+                push(width)
+            elif m := re.fullmatch(r'adp (\d+)', line):
+                check(int(m[1]) <= 4095, 'adp is outside the spike immediate range')
                 pop(8)
-                emit('add x9, x9, x10')
+                emit(f'add x9, x9, #{m[1]}')
                 push(8)
+            elif line == 'ngi 8':
+                pop(8)
+                emit('neg x9, x9')
+                push(8)
+            elif line in ('ads 8', 'adi 4'):
+                width = int(line[-1])
+                reg = widths[width]
+                pop(width, 10)
+                pop(width)
+                emit(f'add {reg}9, {reg}9, {reg}10')
+                push(width)
+            elif line in ('cmi 4', 'cmp'):
+                check(next_line() == 'tne', 'only comparison followed by tne is supported')
+                width = 4 if line == 'cmi 4' else 8
+                reg = widths[width]
+                pop(width, 10)
+                pop(width)
+                emit(f'cmp {reg}9, {reg}10', 'cset w9, ne')
+                push(4)
             elif m := re.fullmatch(rf'cal \$({NAME})', line):
                 check(pending is None and m[1] in CALLS, 'unsupported call')
                 args, pending = CALLS[m[1]]
@@ -126,13 +193,15 @@ def lower(text, truncate=False):
                 # cemcom's canonical epilogue: skip the unreachable fallback
                 # stack adjustment, then return. No other control flow accepted.
                 width = CALLS[routine][1]
-                fallback = next(lines, '')
+                fallback = next_line()
                 check(re.fullmatch(r'\d+', fallback) and fallback != m[1]
-                      and [next(lines, None) for _ in range(4)] ==
-                      [f'asp -{width}', m[1], f'ret {width}', 'end 0'],
+                      and [next_line() for _ in range(4)] ==
+                      [f'asp -{width}', m[1], f'ret {width}', f'end {local_bytes}'],
                       'expected canonical cemcom return tail')
                 pop(width, 0)
                 check(not stack and pending is None, 'unbalanced EM stack at return')
+                if frame_bytes:
+                    emit(f'add sp, sp, #{frame_bytes}')
                 emit('ldp x29, x30, [sp], #16', 'ret', f'.size {routine}, .-{routine}')
                 routine = None
             else:

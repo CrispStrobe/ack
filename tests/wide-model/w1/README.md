@@ -1,11 +1,13 @@
-# EM44W W1: first native slice
+# EM44W W1: native pointer and mixed-varargs slices
 
 **Partial W1, not qualification.** ACK compiles both `hello.c` and the separately
 archived `message.c` to compact 4/8 EM. `em_decode` supplies the textual input
 to a disposable AArch64 lowerer. Clang's assembler and LLD consume the generated
 assembly, not the C sources. Only `_start` and the Linux `write`/`exit` syscall
 bridge are handwritten. The archive contains one ACK-origin 4/8 EM module,
-not a wide build of ACK libc. There is no `printf` in this slice.
+not a wide build of ACK libc. The separate `varargs.c` probe is also built
+from ACK EM; it uses ACK's `<stdarg.h>` and returns a result via `_start`.
+It does not link `printf` or have a handwritten variadic callee.
 
 ## Reproduce
 
@@ -29,7 +31,8 @@ Use a **new** `--work` directory each time. The frontend check expects the defau
 `-mem44 -c.k` to emit `mes 2,4,4` and `-Vl8.8p8.8` to emit `mes 2,4,8`.
 It also checks the widths of the pointer return, `ads`, and call cleanup. The
 wrong C width fails the pointer-size assertion; existing `em_ass` on the 4/8
-`.k` exits 1 with `Illegal pointer size`.
+`.k` exits 1 with `Illegal pointer size`. The frontend also checks the 4/8
+mixed-varargs callee and call cleanup and prepares a wrong-stride EM control.
 
 On Linux with Clang/LLD, `llvm-ar`, `llvm-readelf`, and `qemu-aarch64` on PATH:
 
@@ -48,6 +51,14 @@ it to `write`. The control changes only the slot load from `ldr x9` to
 unmapped. Expect the good case to write `hello EM44W\n` and return the byte count
 (exit 12); expect the truncated case to write nothing and exit 242 (low byte
 of the Linux `-EFAULT` result).
+
+The same native run checks the mixed-varargs probe and two controls, each
+with `w1_vararg_bytes` linked above 4 GiB. All three must have empty stdout
+and stderr. Correct code exits 0. Changing both `va_arg(char *)` stride
+constants from 8 to 4 keeps the pointer load at its original address but
+makes the next `int` read the high word of that pointer (exit 1). Narrowing
+only the caller's varied-pointer load (`x2` to `w2`) leaves the named pointer
+and both integers intact but loses the varied pointer's high word (exit 1).
 
 ### macOS: run Linux user QEMU in an offline AArch64 guest
 
@@ -87,24 +98,108 @@ load, and 242 with empty stdout/stderr for the single-instruction truncation.
 `tests/wide-model/spec-check.py` (including `RELO8=24`) and the existing EM44
 `tests/wide-model/run.py` also passed on the same staging build.
 
+For the mixed-varargs slice, the old lowerer failed on the actual `pro
+$w1_mixed,24` before any guest run. After lowering, Linux user QEMU reported
+the three statuses above with `w1_vararg_bytes` at `0x100000120`. On the
+loaded macOS host some TCG boots timed out; the successful receipt used
+the runner's `--system` option with a local wrapper that invoked
+`qemu-system-aarch64 -accel hvf` and replaced `-cpu cortex-a57` with
+`-cpu host`. Only the outer guest used HVF; execution inside it was still
+through Linux `qemu-aarch64`.
+
+## What the C emission says about the ABI
+
+`stdarg.h` defines `va_list` as `char *` and `__vasz` rounds the size of
+each argument up to `sizeof(int)`, not the C alignment of its type.
+This is ordinary C macro expansion, not a compiler builtin. The probe
+emits `mes 9,8` for the named pointer only; the call pushes arguments in
+reverse order and emits `asp 24` for the *entire* argument area. `lal 0;
+adp 8` starts the list just after the named pointer. Each `va_arg` emits
+cursor update and subtraction (`ads 8`, with `ngi 8` for the subtraction)
+and then `loi 4` or `loi 8` according to the requested type.
+
+| Argument | EM offset | Bytes | Linux AAPCS64 call register |
+| --- | ---: | ---: | --- |
+| named pointer | 0 | 8 | `x0` |
+| varied `int` | 8 | 4 | `w1` |
+| varied pointer | 12 | 8 | `x2` |
+| varied `int` | 20 | 4 | `w3` |
+
+There is **no hole at EM offset 12**: the second pointer is not
+8-byte-aligned. The lowerer keeps existing 16-byte-aligned native eval
+slots, marshals the known call shape to GP registers, and spills the
+four registers into a separate, densely packed callee frame area for
+ACK `va_list`; frame padding sits outside the logical argument bytes.
+The generated pointer load/store can be unaligned on normal Linux AArch64
+memory. As an independent check, Clang `-target aarch64-linux-gnu
+-ffreestanding -O0 -S varargs.c` used the same argument registers but its
+native variadic callee saved GP arguments at **8-byte spacing**, with its
+own GP/vector save areas and stack overflow cursor. That `va_list` is not
+interchangeable with ACK's. `mes 9` does not encode the varied suffix;
+arbitrary tail types, stack-passed arguments and FP/vector arguments are
+not supported. An ACK-internal general convention can pack at the caller
+(where the full widths are known); an arbitrary AAPCS64 register dump
+does not supply that information.
+
 ## Boundary and verdict
 
 The lowerer accepts only decoded `mes 2,4,8`, the string/64-bit constant/pointer
-records used here, zero-local procedures with known scalar signatures,
-`loc/lde/lae/loi 8/ads 8/cal/asp/lfr`, and cemcom's unconditional return tail.
-No general branch graph, locals, argument loads, structs, varargs, or general
-ABI. The EM stack tracks 4/8-byte values; each occupies a 16-byte native slot
-so AAPCS64 SP alignment is preserved, argument registers are loaded by EM
-stack order, and integer vs pointer results use `w0` vs `x0`. This path emits
+records used here, named procedures with known scalar signatures, and
+cemcom's unconditional return tail. The varargs probe adds bounded frame
+accesses (`lal`, `ldl/sdl`, `lol/stl`), `adp`, `loi 4`, `ngi 8`, `adi 4`,
+and `cmi 4` or `cmp` followed by `tne`. No general branch graph, arbitrary
+argument shapes, or aggregates. This path emits
 ELF relocations through an external assembler; it does not implement ACK
 `RELO8`, change existing width guards, or qualify ACK object/loadfile support.
 
-**Go for the next W1 experiment, not for W2 yet.** The split word/address
-model raised no blocker for scalar calls and relocated global pointers, and
-the high-pointer trace survives a real Linux syscall. The next obstacle is
-lowering representative ACK `printf`/`va_list` and its runtime dependencies:
-local/argument accesses, real control flow, and mixed-width varargs layout.
-Time-box that experiment to a few engineer-days and measure it separately;
-this slice does not exercise enough shared tools or runtime code to justify
-revising the existing 8–12 engineer-week model estimate. No non-AArch64 ABI
-or production stage is qualified.
+### Actual ACK `printf` probe and next cut
+
+From the repo root, emit the narrowest observed runtime closure (float
+formatting and buffering disabled; the source files are unmodified):
+
+```sh
+(
+  set -e
+  root=$PWD
+  mkdir .obj/w1-printf-em
+  cd .obj/w1-printf-em
+  export ACKDIR="$root/.obj/full/staging" TMPDIR="$PWD"
+  for unit in core/printf/{printf,doprnt,icompute,vfputc} sys/stdio/{flushbuf,stdout}; do
+    name=${unit##*/}
+    "$ACKDIR/bin/ack" -mem44 -c.k -Vl8.8p8.8 \
+      -DACKCONF_WANT_STDIO_FLOAT=0 -DACKCONF_WANT_STDIO_BUFFERING=0 \
+      "$root/lang/cem/libcc.ansi/$unit.c" -o "$name.k"
+    "$ACKDIR/lib/ack/em_decode" "$name.k" > "$name.em"
+  done
+)
+```
+
+All six units emitted `mes 2,4,8`. `printf.em` has the same `lal 0; adp 8`
+`va_start`, then passes two 8-byte parameters to `_vfprintf`. The current
+lowerer refuses `pro $printf,12` (no signature/bridge registered); even
+after that, it needs `lae` for external objects, `lpi` and `sde` for the
+output hook and stream globals. `stdout.em` needs multi-record writable
+initializers (four words plus two 8-byte null pointers); the formatter needs
+`bss`, internal data/procedures (`ina`/`inp`), ROM records beyond the
+spike subset, indirect `cai`, multi-label branches and stack-state joins.
+Additional emitted mnemonics outside this subset are:
+
+| Unit | Other unsupported operations |
+| --- | --- |
+| `doprnt` | `adu and cii ciu cmu cui cuu dup dvi dvu ior loe mli rmu sbi sbs ste sti zeq zge zgt zle zlt zne` |
+| `icompute` | `cii ciu cmu cui dup dvu rmu sbi sti zgt zne` |
+| `vfputc` | `and` |
+| `flushbuf` | `and ciu cui ior sti zeq zlt zne` |
+
+The next viable cut is a bounded `%d %s %d` call into real ACK `printf`,
+first exercising its globals, emitted function reference, and fixed
+`_vfprintf(format, ap)` call; then lower the integer/string formatter and
+unbuffered ACK stream path. In this build `__flushbuf` calls only `write`,
+which can use a Linux syscall bridge; do not put a formatting implementation
+in that bridge. Probe evidence is emission only for these six units, not
+execution or proof that the closure is qualified.
+
+**W1 remains open, so W2 is not unblocked.** Fixed-shape mixed varargs and
+relocated pointers survived execution; actual wide ACK `printf` and runtime
+did not run. No basis yet to revise the 8–12 engineer-week estimate or qualify
+any production stage or other ABI.

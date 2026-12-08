@@ -53,6 +53,19 @@ def frontend(work, staging, env):
     require('Illegal pointer size' in refusal.stderr, 'unexpected em_ass failure')
     print('PASS C→compact EM 4/4 and 4/8; legacy em_ass refused 4/8')
 
+    ack('-Vl8.8p8.8', HERE / 'varargs.c', '-o', 'varargs.8.k')
+    em = run([staging / 'lib/ack/em_decode', 'varargs.8.k'], work, env).stdout
+    (work / 'varargs.8.em').write_text(em)
+    require(em.splitlines()[0].strip() == 'mes 2,4,8' and
+            re.search(r'pro \$w1_mixed,\d+\s+mes 9,8\b', em) and
+            re.search(r'cal \$w1_mixed\s+asp 24\b', em),
+            'expected 8 formal bytes and 24 bytes at the mixed call site')
+    # This fixture emits exactly two 8I8 constants, both for va_arg(char *):
+    # advance the cursor by 8 and subtract 8 to load from its old address.
+    wrong, count = re.subn(r'(?m)^([ \t]*rom )8I8$', r'\g<1>4I8', em)
+    require(count == 2, 'expected two pointer-stride constants')
+    (work / 'varargs-wrong-stride.em').write_text(wrong)
+
 
 def native(args, work, env):
     def lower(unit, output, *flags, expected=0):
@@ -75,7 +88,7 @@ def native(args, work, env):
             'lowerer must reject instructions outside the subset')
     cc = shlex.split(args.cc)
     for name, source in [('hello', 'hello.s'), ('message', 'message.s'),
-                         ('truncated', 'truncated.s'), ('start', HERE / 'start.s')]:
+                         ('truncated', 'truncated.s')]:
         run([*cc, '-c', source, '-o', f'{name}.o'], work, env)
     for name in ('message', 'truncated'):
         reloc = run([args.readelf, '-Wr', f'{name}.o'], work, env).stdout
@@ -110,6 +123,31 @@ def native(args, work, env):
     print('PASS qemu-aarch64: high pointer used; low-32-bit-only load rejected')
 
 
+def varargs_native(args, work, env):
+    cc = shlex.split(args.cc)
+    for unit in ('varargs.8', 'varargs-wrong-stride'):
+        run([sys.executable, HERE / 'lower.py', f'{unit}.em', f'{unit}.s'], work, env)
+    asm = (work / 'varargs.8.s').read_text()
+    load = 'ldr x2, [sp, #32]'  # varied pointer is third AAPCS64 GP argument
+    require(asm.count(load) == 1, 'missing unique varied-pointer register load')
+    (work / 'varargs-truncated.s').write_text(asm.replace(load, 'ldr w2, [sp, #32]'))
+
+    cases = [('varargs.8', 0), ('varargs-wrong-stride', 1), ('varargs-truncated', 1)]
+    for unit, expected in cases:
+        run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
+        run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
+             'start.o', f'{unit}.o', '-o', f'{unit}.elf'], work, env)
+        symbols = run([args.readelf, '-Ws', f'{unit}.elf'], work, env).stdout
+        match = re.search(r'^\s*\d+:\s+([0-9a-f]+)\s+.*\sw1_vararg_bytes$', symbols, re.M)
+        require(match is not None and int(match[1], 16) >= 1 << 32,
+                'varargs pointer target not above 4 GiB')
+        if not args.link_only:
+            proc = run([*shlex.split(args.qemu), f'./{unit}.elf'], work, env, expected)
+            require(not proc.stdout and not proc.stderr, 'unexpected varargs output')
+    if not args.link_only:
+        print('PASS qemu-aarch64: mixed varargs; wrong cursor stride and truncation detected')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -129,6 +167,9 @@ def main():
         env = dict(os.environ, ACKDIR=str(staging), TMPDIR=str(work), LC_ALL='C')
         frontend(work, staging, env)
         if args.native or args.link_only:
+            # Assemble once for the independent hello and varargs programs.
+            run([*shlex.split(args.cc), '-c', HERE / 'start.s', '-o', 'start.o'], work, env)
+            varargs_native(args, work, env)
             native(args, work, env)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f'FAIL: {exc}', file=sys.stderr)
