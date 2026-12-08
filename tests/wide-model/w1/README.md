@@ -1,6 +1,6 @@
 # EM44W W1: native pointer, mixed-varargs and ACK stdio slices
 
-**Partial W1, not qualification.** ACK compiles both `hello.c` and the separately
+**W1 execution gate, not toolchain qualification.** ACK compiles both `hello.c` and the separately
 archived `message.c` to compact 4/8 EM. `em_decode` supplies the textual input
 to a disposable AArch64 lowerer. Clang's assembler and LLD consume the generated
 assembly, not the C sources. Only `_start` and the Linux `write`/`exit` syscall
@@ -144,9 +144,12 @@ does not supply that information.
 ## Boundary and verdict
 
 The lowerer accepts only decoded `mes 2,4,8`, the data records used here,
-named procedures with known scalar signatures, and forward-only branches
-with matching stack widths at joins. No loops, arbitrary argument shapes,
-or aggregates. This path emits
+and named procedures with known scalar signatures. Joins must have the same
+stack widths on every edge; back edges are allowed only in the formatter
+procedures and must match the already validated loop header. The only
+indirect call shape supported is the formatter's `int (*put)(int)` hook.
+No arbitrary argument shapes, aggregates, recoverable EM traps, or floating
+point. This path emits
 ELF relocations through an external assembler; it does not implement ACK
 `RELO8`, change existing width guards, or qualify ACK object/loadfile support.
 
@@ -216,7 +219,41 @@ Local RED was `icompute.em: pro $_i_compute,4` (`.obj/w1-icompute-red.log`);
 the full native receipt is `.obj/w1-icompute-green.log`, using the macOS
 command above with `--system "$PWD/.obj/w1-va-hvf"` on the VM runner.
 
-### Real format parser still to lower
+### Real integer-only formatter (W1 execution gate)
+
+The production C sources are unmodified. The native runner builds
+`libw1stdio.a` from separately lowered ACK 4/8 EM modules (`printf`,
+`doprnt`, `vfputc`, `flushbuf`, `stdout`). The emitted `doprnt.em` uses the
+lean formatter's own digit loop; `_i_compute` is tested independently and
+is **not** linked into these images. The formatter's `cai` invokes the
+actual ACK output hook above 4 GiB, which drives unbuffered `putc`; only
+startup and the syscall bridges are handwritten. No host libc or diagnostic
+sink is linked. The format, `%s` data, formatter, stream and hook are all
+checked above 4 GiB. The combined hello/printf test also extracts the
+relocated pointer from `libmessage.a` in the same ELF.
+
+| ELF | Exit | Exact stdout (stderr empty) |
+| --- | ---: | --- |
+| `printf-real.elf` | 12 | `137 wide 42\n` |
+| `printf-real-fields.elf` | 12 | `hello EM44W\n-0137 wi -1\n` (width, string precision, signed short) |
+| `printf-real-bad-fd.elf` | 255 | empty (ACK returns `-1` on write error) |
+
+The malformed-loop control adds one EM word just before a real `put_n`
+back edge and must be rejected with `branch stack mismatch`; the original
+`flushbuf` controls still run. The RED receipt `.obj/w1-doprnt-red.log`
+failed on `inp $gnum`. The final native receipt is
+`.obj/w1-doprnt-final.log`, using the macOS runner above with
+`--system "$PWD/.obj/w1-va-hvf"` and `--work .obj/w1-doprnt-final`.
+
+**Verdict: go on W1 execution feasibility.** Exact formatted output and
+high-address relocation now run together using an archive of ACK-origin
+4/8 EM lowered to ELF. Keep 8–12 engineer-weeks as an unvalidated planning
+range: this shows the packed ABI and lean formatter do not require a C
+runtime rewrite, but does not measure ACK's wide object/linker, optimizer,
+or backend work. W2 authorization and the formal roadmap/estimate decision
+remain separate. No production wide runtime or general printf ABI is qualified.
+
+#### Inspect the original emitted EM
 
 From the repo root, emit the narrowest observed runtime closure (float
 formatting and buffering disabled; the source files are unmodified):
@@ -238,20 +275,8 @@ formatting and buffering disabled; the source files are unmodified):
 )
 ```
 
-All six units emitted `mes 2,4,8`. `printf.em` has the same `lal 0; adp 8`
-`va_start`, then passes two 8-byte parameters to `_vfprintf`. This slice
-lowers its external `lae`, `lpi`, and `sde`, and the six consecutive writable
-`con` records in `stdout.em` (four words plus two 8-byte null pointers).
-The integer-only formatter (`doprnt.em`, 1,389 lines in the local receipt)
-first fails on `inp $gnum`. It still needs internal declarations, string
-`rom`, indirect `cai`, validated loop back edges, `adu`, additional
-integer conversions, `dvi`, `loe`, `mli`, `ngi 4`, `sbs`, `ste`, `sti 2`,
-`zge` and `zle`.
-
-**W1 remains open, so W2 is not unblocked.** Fixed-shape mixed varargs and
-relocated pointers survived execution. The real ACK `printf` wrapper
-forwarded its arguments to a non-formatting diagnostic, which drove ACK's
-actual unbuffered stream path. ACK's real formatter did not run; there is
-no exact `137 wide 42\n` end-to-end receipt and no wide ACK runtime
-qualification. No basis yet to revise the 8–12 engineer-week estimate or
-qualify any production stage or other ABI.
+All six units emit `mes 2,4,8`. `printf.em` has `lal 0; adp 8` for
+`va_start`, then passes two 8-byte parameters to `_vfprintf`. `stdout.em`
+contains consecutive writable `con` records (four words plus two 8-byte
+null pointers). `doprnt.em` has no call to `_i_compute`: signed and unsigned
+integer conversions, width/precision scans, and loops live in this EM unit.

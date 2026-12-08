@@ -150,7 +150,8 @@ def varargs_native(args, work, env):
 
 def printf_frontend(work, staging, env):
     libc = HERE.parents[2] / 'lang/cem/libcc.ansi'
-    sources = [HERE / 'printf-call.c', HERE / 'icompute-call.c'] + [libc / f'{unit}.c' for unit in (
+    sources = [HERE / f'{unit}.c' for unit in ('printf-call', 'printf-fields', 'icompute-call')]
+    sources += [libc / f'{unit}.c' for unit in (
         'core/printf/printf', 'core/printf/doprnt', 'core/printf/icompute',
         'core/printf/vfputc', 'sys/stdio/flushbuf', 'sys/stdio/stdout')]
     for source in sources:
@@ -168,10 +169,10 @@ def printf_frontend(work, staging, env):
             'expected the ACK wrapper to forward two pointers and return an int')
 
 
-def printf_high_symbols(args, work, env, name):
+def printf_high_symbols(args, work, env, name, *extra):
     symbols = run([args.readelf, '-Ws', f'{name}.elf'], work, env).stdout
     for sym in ('w1_printf_format', 'w1_printf_bytes', '__stdout', '_vfprintf_putc',
-                '_doprnt_put', '_vfprintf_stream'):
+                '_doprnt_put', '_vfprintf_stream', *extra):
         match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
         require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
 
@@ -273,6 +274,43 @@ def printf_stream_native(args, work, env):
         print('PASS qemu-aarch64: actual ACK unbuffered output via DIAGNOSTIC (not the W1 gate)')
 
 
+def printf_formatter_native(args, work, env):
+    cc = shlex.split(args.cc)
+    for unit in ('doprnt', 'printf-fields'):
+        run([sys.executable, HERE / 'lower.py', f'{unit}.em', f'{unit}.s'], work, env)
+        run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
+
+    em = (work / 'doprnt.em').read_text()
+    edge = '7\n bra *4\n3\n'  # put_n/put_s loop back-edge
+    require(edge in em, 'missing output loop back-edge')
+    (work / 'doprnt-bad-loop.em').write_text(em.replace(edge, '7\n loc 0\n bra *4\n3\n', 1))
+    rejected = run([sys.executable, HERE / 'lower.py', 'doprnt-bad-loop.em',
+                    'doprnt-bad-loop.s'], work, env, expected=1)
+    require('branch stack mismatch' in rejected.stderr, 'invalid formatter loop was not diagnosed')
+
+    # Archive only the separately lowered ACK runtime modules; write.o is
+    # the handwritten Linux syscall bridge, not part of this runtime slice.
+    for library, stdout in (('libw1stdio.a', 'stdout'), ('libw1stdio-bad-fd.a', 'stdout-bad-fd')):
+        run([args.ar, 'rcs', library, 'printf.o', 'doprnt.o', f'{stdout}.o',
+             'vfputc.o', 'flushbuf.o'], work, env)
+    for name, caller, library, extra, expected, output in (
+        ('printf-real', 'printf-call', 'libw1stdio.a', [], 12, '137 wide 42\n'),
+        ('printf-real-fields', 'printf-fields', 'libw1stdio.a', ['libmessage.a'],
+         12, 'hello EM44W\n-0137 wi -1\n'),
+        ('printf-real-bad-fd', 'printf-call', 'libw1stdio-bad-fd.a', [], 255, ''),
+    ):
+        # No diagnostic sink or host libc in this closure.
+        run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
+             'start.o', f'{caller}.o', library, *extra, 'write.o', '-o', f'{name}.elf'], work, env)
+        hello_symbols = ('w1_bytes', 'w1_slot') if extra else ()
+        printf_high_symbols(args, work, env, name, '_vfprintf', *hello_symbols)
+        if not args.link_only:
+            proc = run([*shlex.split(args.qemu), f'./{name}.elf'], work, env, expected)
+            require(proc.stdout == output and not proc.stderr, 'wrong real ACK printf output')
+    if not args.link_only:
+        print('PASS qemu-aarch64: real ACK printf with exact formatted output (W1 printf gate)')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -300,6 +338,7 @@ def main():
             printf_stream_native(args, work, env)
             varargs_native(args, work, env)
             native(args, work, env)
+            printf_formatter_native(args, work, env)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f'FAIL: {exc}', file=sys.stderr)
         return 1

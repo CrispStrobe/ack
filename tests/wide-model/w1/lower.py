@@ -14,15 +14,20 @@ CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4),
          'w1_mixed': ((8, 4, 8, 4), 4), 'printf': ((8, 4, 8, 4), 4),
          '_vfprintf': ((8, 8), 4), '_vfprintf_putc': ((4,), 4),
          '__flushbuf': ((4, 8), 4), 'write': ((4, 8, 4), 4),
-         '_i_compute': ((8, 4, 8, 4), 8)}
+         '_i_compute': ((8, 4, 8, 4), 8), 'gnum': ((8,), 8),
+         'put_n': ((4, 4), 4), 'put_s': ((8, 4), 4)}
 VARIADIC = {'w1_mixed': 8, 'printf': 8}  # named parameter bytes, not total bytes
+FORMATTER = {'_vfprintf', 'gnum', 'put_n', 'put_s'}
 NAME = r'[a-zA-Z_][a-zA-Z_0-9]*'
 DATA = rf'(?:{NAME}|\.[0-9]+)'
 CON_NUMBER = re.compile(r'con (-?\d+)(U8)?')
 # Constant-size compiler conversion sequences; smaller values occupy a word.
 CONVERSIONS = {('cii', 1, 4): 'sxtb w9, w9', ('cii', 4, 1): 'sxtb w9, w9',
+               ('cii', 2, 4): 'sxth w9, w9', ('cii', 8, 4): 'mov w9, w9',
                ('cii', 4, 8): 'sxtw x9, w9', ('cui', 8, 4): 'mov w9, w9',
-               ('ciu', 8, 8): None, ('ciu', 4, 4): None, ('cui', 4, 4): None}
+               ('cuu', 8, 4): 'mov w9, w9', ('cuu', 4, 8): 'uxtw x9, w9',
+               ('ciu', 8, 8): None, ('ciu', 4, 4): None,
+               ('cui', 4, 4): None, ('cui', 8, 8): None}
 
 
 def check(ok, detail):
@@ -45,6 +50,10 @@ def lower(text, truncate=False):
     data = {}
     external_data = set()
     external_procedures = set()
+    internal_data = set()
+    internal_procedures = set()
+    defined_procedures = set()
+    word_slots = set()
     stack = []
     routine = None
     pending = None
@@ -75,10 +84,18 @@ def lower(text, truncate=False):
         return arg_base + offset
 
     def branch_target(label):
-        check(label not in labels, 'backward branch not supported')
         state = tuple(stack)
-        check(targets.setdefault(label, state) == state, 'branch stack mismatch')
+        if label in labels:
+            check(routine in FORMATTER, 'backward branch not supported')
+            check(labels[label] == state, 'branch stack mismatch')
+        else:
+            check(targets.setdefault(label, state) == state, 'branch stack mismatch')
         return f'.L{routine}_{label}'
+
+    def marshal(args):
+        for i, width in enumerate(args):
+            check(i < len(stack) and stack[-1-i] == width, 'call argument width mismatch')
+            emit(f'ldr {widths[width]}{i}, [sp, #{16*i}]')
 
     while lines:
         raw = lines.popleft()
@@ -87,17 +104,28 @@ def lower(text, truncate=False):
             check(routine is None, line)
             (external_procedures if m[1] else external_data).add(m[1] or m[2])
             emit('.globl ' + (m[1] or m[2]))
+        elif m := re.fullmatch(rf'inp \$({NAME})|ina ({DATA})', line):
+            if m[1]:
+                check(routine is None and m[1] in FORMATTER, 'unsupported internal procedure')
+                internal_procedures.add(m[1])
+                emit('.local ' + m[1])
+            else:
+                internal_data.add(m[2])
+                if not m[2].startswith('.'):
+                    emit('.local ' + m[2])
         elif re.fullmatch(r"mes 4,\d+,'[^']*'", line):
             check(routine is None, line)  # source filename, no code generation
         elif m := re.fullmatch(rf'pro \$({NAME}),(\d+)', line):
             name, local_bytes = m[1], int(m[2])
             check(routine is None and name in CALLS, line)
+            check(name not in defined_procedures, 'duplicate procedure')
+            defined_procedures.add(name)
             check(local_bytes % 4 == 0 and local_bytes <= 256, 'unsupported locals frame')
             args = CALLS[name][0]
             named_bytes = VARIADIC.get(name, sum(args))
             check(next_line() == f'mes 9,{named_bytes}', 'unexpected named argument size')
             routine = name
-            labels, targets = set(), {}
+            labels, targets = {}, {}
             reachable = True
             out.extend([f'.type {name}, %function', f'{name}:'])
             emit('stp x29, x30, [sp, #-16]!', 'mov x29, sp')
@@ -119,7 +147,7 @@ def lower(text, truncate=False):
             # ACK can interleave constant pools and text in a procedure.
             check(line not in data, f'duplicate data label {line}')
             record = next_line()
-            if m := re.fullmatch(r"con '((?:[ -&(-\[\]-~]|\\[0-3][0-7]{2})+)'", record):
+            if m := re.fullmatch(r"(?:con|rom) '((?:[ -&(-\[\]-~]|\\[0-3][0-7]{2})+)'", record):
                 values = [int(item[1:], 8) if item.startswith('\\') else ord(item)
                           for item in re.findall(r'\\[0-7]{3}|.', m[1])]
                 section, align, values, kind = '.rodata', 1, ['.byte ' + ','.join(map(str, values))], 'bytes'
@@ -163,7 +191,6 @@ def lower(text, truncate=False):
                 pending = None
             if re.fullmatch(r'\d+', line):
                 check(line not in labels, 'duplicate instruction label')
-                labels.add(line)
                 incoming = targets.pop(line, None)
                 check(reachable or incoming is not None, 'unreachable instruction label')
                 if reachable and incoming is not None:
@@ -171,7 +198,12 @@ def lower(text, truncate=False):
                 if not reachable:
                     stack[:] = incoming
                 reachable = True
+                labels[line] = tuple(stack)
                 out.append(f'.L{routine}_{line}:')
+                continue
+            if not reachable and routine in FORMATTER and re.fullmatch(r'bra \*\d+', line):
+                # cemcom can emit an unlabeled jump over an else arm even
+                # after a continue. With no label it has no predecessors.
                 continue
             check(reachable, f'unreachable instruction: {line}')
             if (m := re.fullmatch(r'loc (1|2|4|8)', line)) and len(lines) >= 2 \
@@ -188,8 +220,12 @@ def lower(text, truncate=False):
                     emit(instruction)
                     push(max(new, 4))
             elif m := re.fullmatch(r'loc (-?\d+)', line):
-                check(-65536 <= int(m[1]) <= 65535, 'loc is outside the spike immediate range')
-                emit(f'mov w9, #{int(m[1])}')
+                value = int(m[1])
+                check(-(1 << 31) <= value < 1 << 31, 'loc outside int32')
+                if -65536 <= value <= 65535:
+                    emit(f'mov w9, #{value}')
+                else:
+                    emit(f'movz w9, #{value & 65535}', f'movk w9, #{(value >> 16) & 65535}, lsl #16')
                 push(4)
             elif m := re.fullmatch(rf'lde ({DATA})', line):
                 check(data.get(m[1]) in ('pointer', 'zero8') or m[1] in external_data,
@@ -199,10 +235,21 @@ def lower(text, truncate=False):
                 # retain the exact same 8-byte initializer and relocation.
                 emit(f'ldr {"w" if truncate and data.get(m[1]) == "pointer" else "x"}9, [x9]')
                 push(8)
-            elif m := re.fullmatch(rf'lae ({DATA})', line):
-                check(m[1] in data or m[1] in external_data, 'lae requires a known data label')
-                address(symbol(m[1]))
+            elif m := re.fullmatch(rf'lae ({DATA})([+-]\d+)?', line):
+                check(m[1] in data or m[1] in external_data or m[1] in internal_data,
+                      'lae requires a known data label')
+                address(symbol(m[1]) + (m[2] or ''))
                 push(8)
+            elif m := re.fullmatch(rf'(loe|ste) ({DATA})', line):
+                check(m[2] in internal_data, 'word load/store requires declared internal data')
+                word_slots.add(m[2])
+                address(symbol(m[2]))
+                if m[1] == 'loe':
+                    emit('ldr w9, [x9]')
+                    push(4)
+                else:
+                    pop(4, 10)
+                    emit('str w10, [x9]')
             elif m := re.fullmatch(rf'lpi \$({NAME})', line):
                 check(m[1] in external_procedures, 'lpi requires a declared procedure')
                 address(m[1])
@@ -233,32 +280,37 @@ def lower(text, truncate=False):
                 else:
                     emit(f'ldr {widths[width]}9, [x9]')
                 push(max(width, 4))
-            elif m := re.fullmatch(r'sti (1|4)', line):
+            elif m := re.fullmatch(r'sti (1|2|4)', line):
                 pop(8, 10)
                 pop(4)
-                emit(f'{"strb" if m[1] == "1" else "str"} w9, [x10]')
+                insn = {'1': 'strb', '2': 'strh', '4': 'str'}[m[1]]
+                emit(f'{insn} w9, [x10]')
             elif m := re.fullmatch(r'adp (\d+)', line):
                 check(int(m[1]) <= 4095, 'adp is outside the spike immediate range')
                 pop(8)
                 emit(f'add x9, x9, #{m[1]}')
                 push(8)
-            elif line == 'ngi 8':
-                pop(8)
-                emit('neg x9, x9')
-                push(8)
-            elif line in ('ads 8', 'adi 4', 'sbi 4'):
-                width = int(line[-1])
+            elif m := re.fullmatch(r'ngi (4|8)', line):
+                width = int(m[1])
+                reg = widths[width]
+                pop(width)
+                emit(f'neg {reg}9, {reg}9')
+                push(width)
+            elif m := re.fullmatch(r'(ads 8|adu 8|adi 4|sbi 4|sbs 8|mli [48])', line):
+                op, size = m[1].split()
+                width = int(size)
                 reg = widths[width]
                 pop(width, 10)
                 pop(width)
-                emit(f'{"sub" if line == "sbi 4" else "add"} {reg}9, {reg}9, {reg}10')
+                insn = {'sbs': 'sub', 'sbi': 'sub', 'mli': 'mul'}.get(op, 'add')
+                emit(f'{insn} {reg}9, {reg}9, {reg}10')
                 push(width)
             elif m := re.fullmatch(r'dup (4|8)', line):
                 width = int(m[1])
                 check(stack and stack[-1] == width, 'dup operand width mismatch')
                 emit(f'ldr {widths[width]}9, [sp]')
                 push(width)
-            elif line in ('dvu 8', 'rmu 8'):
+            elif line in ('dvu 8', 'rmu 8', 'dvi 8'):
                 pop(8, 10)
                 pop(8)
                 # AArch64 division otherwise silently returns zero for divisor 0.
@@ -267,17 +319,17 @@ def lower(text, truncate=False):
                 if line == 'rmu 8':
                     emit('udiv x11, x9, x10', 'msub x9, x11, x10, x9')
                 else:
-                    emit('udiv x9, x9, x10')
+                    emit(f'{"sdiv" if line == "dvi 8" else "udiv"} x9, x9, x10')
                 push(8)
             elif line in ('and 4', 'ior 4'):
                 pop(4, 10)
                 pop(4)
                 emit(f'{"and" if line == "and 4" else "orr"} w9, w9, w10')
                 push(4)
-            elif line in ('cmi 4', 'cmu 8', 'cmp'):
+            elif line in ('cmi 4', 'cmi 8', 'cmu 8', 'cmp'):
                 width = 4 if line == 'cmi 4' else 8
                 reg = widths[width]
-                gt, lt = ('gt', 'lt') if line == 'cmi 4' else ('hi', 'lo')
+                gt, lt = ('gt', 'lt') if line.startswith('cmi ') else ('hi', 'lo')
                 pop(width, 10)
                 pop(width)
                 emit(f'cmp {reg}9, {reg}10', f'cset w9, {gt}', f'cset w10, {lt}', 'sub w9, w9, w10')
@@ -288,11 +340,17 @@ def lower(text, truncate=False):
                 push(4)
             elif m := re.fullmatch(rf'cal \$({NAME})', line):
                 check(m[1] in CALLS, 'unsupported call')
+                check(m[1] in external_procedures or m[1] in internal_procedures, 'undeclared callee')
                 args, pending = CALLS[m[1]]
-                for i, width in enumerate(args):
-                    check(i < len(stack) and stack[-1-i] == width, 'call argument width mismatch')
-                    emit(f'ldr {widths[width]}{i}, [sp, #{16*i}]')
+                marshal(args)
                 emit(f'bl {m[1]}')
+            elif line == 'cai':
+                check(routine in FORMATTER, 'unsupported indirect call')
+                # The only indirect CALLS shape in doprnt is int (*put)(int).
+                pop(8, 16)
+                args, pending = CALLS['_vfprintf_putc']
+                marshal(args)
+                emit('blr x16')
             elif m := re.fullmatch(r'asp (\d+)', line):
                 size = int(m[1])
                 while size > 0 and stack:
@@ -303,7 +361,7 @@ def lower(text, truncate=False):
                 check(int(m[1]) == pending, 'lfr result width mismatch')
                 push(pending, 0)
                 pending = None
-            elif m := re.fullmatch(r'(bra|zeq|zne|zlt|zgt) \*(\d+)', line):
+            elif m := re.fullmatch(r'(bra|zeq|zne|zlt|zgt|zge|zle) \*(\d+)', line):
                 op, dest = m.groups()
                 if op == 'bra':
                     emit(f'b {branch_target(dest)}')
@@ -315,7 +373,7 @@ def lower(text, truncate=False):
                     if (len(tail) == 5 and re.fullmatch(r'\d+', tail[0])
                             and tail[0] not in labels and tail[0] not in targets
                             and tail[1:] == [f'asp -{width}', dest, f'ret {width}', f'end {local_bytes}']):
-                        labels.add(tail[0])
+                        labels[tail[0]] = None  # no branch may target the skipped block
                         lines.popleft()
                         lines.popleft()
                 else:
@@ -335,6 +393,9 @@ def lower(text, truncate=False):
             else:
                 raise ValueError(f'unsupported instruction: {line}')
     check(routine is None, 'unterminated procedure')
+    check(internal_data <= data.keys(), 'undefined internal data')
+    check(internal_procedures <= defined_procedures, 'undefined internal procedure')
+    check(all(data[key] == 'zero4' for key in word_slots), 'word load/store requires a zero4 slot')
     emit('.section .note.GNU-stack,"",%progbits')
     return '\n'.join(out) + '\n'
 
