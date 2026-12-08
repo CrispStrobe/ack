@@ -1,6 +1,21 @@
 // Delphi/FPC line comment before program heading
 program turboext2(output);
-uses System.SysUtils, math;
+uses
+    System.SysUtils,
+    math
+{$IFDEF WINDOWS}, Windows{$ENDIF}
+    ;
+{$IFDEF FPC}
+    {$MODE DELPHI}{$CODEALIGN proc=16}
+{$IFEND}
+{$DEFINE MYFLAG}
+{$IFDEF MYFLAG}
+const
+    cond_ok = 1;
+{$ELSE}
+const
+    cond_ok = 0;
+{$ENDIF}
 
 const
     shift_val = 1 shl 4;        // 16
@@ -35,6 +50,12 @@ var
     s12: str12;
     g_init_i: integer = 123;
     g_init_s: string = 'init';
+    u64: uint64;
+    i64: int64;
+    qw: qword;
+
+const
+    late_const_before_proc = 99;
 
 procedure noop();
 var
@@ -105,5 +126,10 @@ begin
         writeln('FAIL wave3a');
     if (g_init_i <> 123) or (g_init_s <> 'init') then
         writeln('FAIL wave4a');
+    u64 := 1000;
+    i64 := -500;
+    qw := 2000;
+    if (cond_ok <> 1) or (late_const_before_proc <> 99) or (u64 <> 1000) or (i64 <> -500) or (qw <> 2000) or (maxlongint <> maxint) then
+        writeln('FAIL wave5a');
     writeln('ACK Turbo ext2 ok')
 end. // trailing comment at EOF without newline needed

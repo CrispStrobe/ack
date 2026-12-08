@@ -108,18 +108,20 @@ int callfcn(int fcnnr,int cnt,int *typetable)
 				break;
 		case INPSYM:
 		case LPOSSYM:
-		case FRESYM:	pop=0;
-				warning("function not supported");
+		case FRESYM:	warning("function not supported");
 				parm(1);
-				break;
+				C_asp((arith)typestring(type));
+				C_loc((arith)0);
+				return(INTTYPE);
 		case HEXSYM:	cv(INTTYPE);
 				C_cal("_hex"); res=STRINGTYPE;
 				parm(1);
 				break;
-		case OUTSYM:	pop=0;
-				warning("function not supported");
+		case OUTSYM:	warning("function not supported");
 				parm(1);
-				break;
+				C_asp((arith)typestring(type));
+				C_loc((arith)0);
+				return(INTTYPE);
 		case INSTRSYM:
 				if (cnt == 2)
 				{

@@ -72,6 +72,8 @@ extern void _delstr(String *src);
 extern void _fltswap(double *i1, double *i2);
 extern void _gosub(int x);
 extern void _goto_err(void);
+extern void _dimset(int idx, int upper);
+extern void _dimarr(void **basep, int *descs, int ndims, int elemsz, int base);
 extern void _hlt(int nr);
 extern void _in(char *buf);
 extern void _incstr(String *src);

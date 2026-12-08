@@ -246,9 +246,13 @@ static int expect_lineno = 1;
 static int at_stmt_start = 0;
 static int in_if_cond = 0;
 static int in_print = 0;
+static int in_using = 0;
+static int in_dim = 0;
 static int paren_depth = 0;
 static int prev_tok = 0;
+static int pending_tok = 0;
 int pending_array_dims = 1;
+static int yylex_raw(void);
 static char data_line_buf[MAXLINELENGTH * 2];
 
 int getinputline(void)
@@ -286,8 +290,11 @@ int getinputline(void)
 	at_stmt_start = 0;
 	in_if_cond = 0;
 	in_print = 0;
+	in_using = 0;
+	in_dim = 0;
 	paren_depth = 0;
 	prev_tok = 0;
+	pending_tok = 0;
 	return(true);
 }
 
@@ -478,15 +485,20 @@ static int is_ident_tail(unsigned char ch)
 static int starts_stmt_keyword(const char *p)
 {
 	static const char *const stmts[] = {
-		"beep", "call", "circle", "clear", "close", "cls", "color",
-		"data", "defdbl", "defint", "defsng", "defstr", "def", "dim",
-		"draw", "else", "end", "error", "field", "for", "get", "gosub",
-		"goto", "if", "input", "key", "let", "line", "locate", "lset",
-		"mid", "next", "on", "open", "option", "paint", "palette",
-		"play", "poke", "preset", "print", "pset", "put", "randomize",
+		"audio", "beep", "bload", "bsave", "call", "circle", "clear",
+		"close", "cls", "color", "common", "data", "defdbl", "defint",
+		"defsng", "defstr", "def", "dim", "draw", "else", "end",
+		"error", "exec", "fast", "field", "for", "get", "gosub",
+		"goto", "go", "graphic", "graphics", "hbuff", "hcircle", "hcls",
+		"hcolor", "hget", "hline", "hpaint", "hprint", "hput", "hreset",
+		"hscreen", "hset", "hstat", "if", "input", "key", "let",
+		"line", "linput", "locate", "lset",
+		"mid", "motor", "next", "noextend", "on", "open", "option",
+		"paint", "palette", "pclear", "pcls", "play", "plot", "pmode",
+		"poke", "preset", "print", "pri", "pset", "put", "randomize",
 		"random", "read", "rem", "restore", "return", "screen", "sound",
-		"stop", "swap", "troff", "tron", "view", "wend", "while",
-		"width", "window", "write", 0
+		"stop", "swap", "system", "troff", "tron", "view", "wend",
+		"while", "width", "window", "write", 0
 	};
 	int k;
 
@@ -555,18 +567,61 @@ static int starts_stmt_keyword(const char *p)
 static int match_gwbasic_stmt(void)
 {
 	static const char *const gw[] = {
-		"beep", "circle", "cls", "color", "draw", "files", "key",
-		"locate", "out", "paint", "palette", "pcopy", "play", "preset",
-		"pset", "reset", "screen", "set", "sleep", "sound", "view",
-		"window", 0
+		"audio", "beep", "bload", "bsave", "circle", "cls", "color",
+		"common", "draw", "exec", "fast", "files", "graphic",
+		"graphics", "hbuff", "hcircle", "hcls", "hcolor", "hget",
+		"hline", "hpaint", "hprint", "hput", "hreset", "hscreen",
+		"hset", "hstat", "key", "locate", "motor", "noextend", "out",
+		"paint", "palette", "pclear", "pcls", "pcopy", "play", "plot",
+		"pmode", "preset", "pset", "reset", "screen", "set", "sleep",
+		"sound", "view", "window", 0
 	};
 	static const char *const ti_calls[] = {
-		"char", "clear", "coinc", "color", "delsprite", "err",
-		"gchar", "hchar", "key", "locate", "magnify", "motion",
-		"pattern", "position", "say", "screen", "sound", "spget",
-		"sprite", "vchar", 0
+		"accept", "char", "clear", "coinc", "color", "delsprite",
+		"display", "distance", "err", "files", "gchar", "hchar",
+		"honor", "init", "joyst", "key", "link", "load", "locate",
+		"magnify", "motion", "pattern", "position", "say", "screen",
+		"sound", "spget", "sprite", "vchar", "version", 0
 	};
 	int k;
+
+	/* CoCo / TRS-80 spaceless CLS0..CLS8, CLS(expr), CLEAR550 */
+	if (strncmp(cptr, "cls", 3) == 0 &&
+	    (isdigit((unsigned char)cptr[3]) || cptr[3] == '('))
+	{
+		cptr += 3;
+		skip_to_stmt_end();
+		return ILLEGAL;
+	}
+	if (strncmp(cptr, "clear", 5) == 0 && isdigit((unsigned char)cptr[5]))
+	{
+		cptr += 5;
+		skip_to_stmt_end();
+		return ILLEGAL;
+	}
+	/* GW-BASIC SYSTEM exits the program */
+	if (strncmp(cptr, "system", 6) == 0 && !is_ident_tail((unsigned char)cptr[6]))
+	{
+		char *p = cptr + 6;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 6;
+			return STOPSYM;
+		}
+	}
+	/* DEC / TI-99 LINPUT alias for LINE INPUT */
+	if (strncmp(cptr, "linput", 6) == 0)
+	{
+		char *p = cptr + 6;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 6;
+			pending_tok = INPUTSYM;
+			return LINESYM;
+		}
+	}
 
 	/* TI-99/4A hardware CALL CLEAR / HCHAR / VCHAR / SOUND / COLOR / ... */
 	if (strncmp(cptr, "call", 4) == 0 && (cptr[4] == ' ' || cptr[4] == '\t'))
@@ -703,6 +758,13 @@ int lookup(void)
 		int gw_tok = match_gwbasic_stmt();
 		if (gw_tok)
 			return gw_tok;
+	}
+	/* DEC BASIC-PLUS OPEN fname$ AS FILE [#]ch: skip optional FILE keyword */
+	if (prev_tok == ASSYM && strncmp(cptr, "file", 4) == 0 &&
+	    !is_ident_tail((unsigned char)cptr[4]))
+	{
+		cptr += 4;
+		return yylex_raw();
 	}
 	if (*cptr >= 'a' && *cptr <= 'z')
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
@@ -865,6 +927,36 @@ int lookup(void)
 			return(GOSUBSYM);
 		}
 	}
+	/* GW-BASIC / DEC / ANSI allows whitespace between FN and the function name:
+	 * e.g. DEF FN R(Q) = ... or X = FN R(Q).
+	 */
+	if (cptr[0] == 'f' && cptr[1] == 'n' && (cptr[2] == ' ' || cptr[2] == '\t'))
+	{
+		char *p = cptr + 2;
+		while (*p == ' ' || *p == '\t') p++;
+		if (isalpha((unsigned char)*p))
+		{
+			name[0] = 'f';
+			name[1] = 'n';
+			i = 2;
+			while ((isalnum((unsigned char)*p) || *p == '.' || *p == '_') && i < SIGNIFICANT)
+				name[i++] = tolower((unsigned char)*p++);
+			while (isalnum((unsigned char)*p) || *p == '.' || *p == '_') p++;
+			name[i] = 0;
+			cptr = p;
+			typech = typechar();
+			if (typech == STRINGTYPE && i < SIGNIFICANT + 1)
+			{
+				name[i++] = '$';
+				name[i] = 0;
+			}
+			Sym = srchsymbol(name);
+			yylval.Sptr = Sym;
+			if (typech)
+				Sym->symtype = typech;
+			return(FUNCTID);
+		}
+	}
 	/* Is it  a function  name ? */
 	c=cptr;
 	/* Identifier found, update the symbol table */
@@ -873,6 +965,29 @@ int lookup(void)
 		name[i++]= *c++;
 	while (isalnum(*c) || *c == '.' || *c == '_') c++; /* skip rest */
 	name[i]=0;
+	/* Spaceless classic BASIC IF conditions like IF R=ITHEN 1400 or IFM=HTHENGOSUB100 */
+	if (in_if_cond && i >= 5 && i <= 6 && strcmp(name + i - 4, "then") == 0 &&
+	    *c != '$' && *c != '%' && *c != '!' && *c != '#' && *c != '(' && *c != '=')
+	{
+		c -= 4;
+		i -= 4;
+		name[i] = 0;
+	}
+	else if (in_if_cond && i >= 6)
+	{
+		/* Handle e.g. HTHENGOSUB100 / HTHENGOTO100 / HTHENPRINT */
+		char *tp = strstr(name + 1, "then");
+		if (tp && (tp - name) <= 2 &&
+		    (strncmp(tp + 4, "goto", 4) == 0 || strncmp(tp + 4, "gosub", 5) == 0 ||
+		     strncmp(tp + 4, "print", 5) == 0 || strncmp(tp + 4, "let", 3) == 0 ||
+		     strncmp(tp + 4, "if", 2) == 0 || isdigit((unsigned char)tp[4])))
+		{
+			int prefix_len = (int)(tp - name);
+			c = cptr + prefix_len;
+			i = prefix_len;
+			name[i] = 0;
+		}
+	}
 	cptr=c;
 	typech= typechar();
 	/* Keep string ($) and explicit integer (%) variables distinct from
@@ -892,47 +1007,63 @@ int lookup(void)
 	/* Standard BASIC keeps array variables A(...) in a separate namespace
 	 * from scalar variables A of the same name (e.g. DIM T(20) + FOR T=1 TO 10).
 	 */
-	if (!in_data && prev_tok != CALLSYM &&
-	    !((name[0] == 'f' || name[0] == 'F') && (name[1] == 'n' || name[1] == 'N')))
 	{
-		char *p = cptr;
-		while (*p == ' ' || *p == '\t')
-			p++;
-		if (*p == '(' && i < SIGNIFICANT + 2)
+		int is_dyn_dim = 0;
+		if (!in_data && prev_tok != CALLSYM &&
+		    !((name[0] == 'f' || name[0] == 'F') && (name[1] == 'n' || name[1] == 'N')))
 		{
-			/* Count top-level commas to determine implicit array arity */
-			const char *q = p + 1;
-			int d = 1, commas = 0, in_str = 0;
-			while (*q && *q != '\n' && d > 0)
+			char *p = cptr;
+			while (*p == ' ' || *p == '\t')
+				p++;
+			if (*p == '(' && i < SIGNIFICANT + 2)
 			{
-				if (*q == '"') in_str = !in_str;
-				else if (!in_str)
+				/* Count top-level commas and check if DIM bounds are dynamic */
+				const char *q = p + 1;
+				int d = 1, commas = 0, in_str = 0;
+				while (*q && *q != '\n' && d > 0)
 				{
-					if (*q == '(') d++;
-					else if (*q == ')') d--;
-					else if (*q == ',' && d == 1) commas++;
+					if (*q == '"') in_str = !in_str;
+					else if (!in_str)
+					{
+						if (*q == '(') { d++; is_dyn_dim = 1; }
+						else if (*q == ')') d--;
+						else if (*q == ',' && d == 1) commas++;
+						else if (in_dim && paren_depth == 0 && d == 1 && !is_dyn_dim)
+						{
+							if (isdigit((unsigned char)*q) || *q == ' ' || *q == '\t')
+								;
+							else if (tolower((unsigned char)q[0]) == 't' &&
+							         tolower((unsigned char)q[1]) == 'o' &&
+							         !isalnum((unsigned char)q[2]))
+								q++;
+							else
+								is_dyn_dim = 1;
+						}
+					}
+					q++;
 				}
-				q++;
+				pending_array_dims = commas + 1;
+				name[i++] = '[';
+				name[i] = 0;
 			}
-			pending_array_dims = commas + 1;
-			name[i++] = '[';
-			name[i] = 0;
 		}
+		Sym= srchsymbol(name);
+		yylval.Sptr = Sym;
+		if (Sym->symtype!=DEFAULTTYPE)
+		{
+			if (typech && typech!=Sym->symtype && wflag)
+				warning("type re-declared,ignored");
+		}
+		if ( typech)
+			Sym->symtype=typech;
+		if (debug) printf("lookup:%p Identifier\n",(void*)Sym);
+		if ( (name[0]=='f' || name[0]=='F') &&
+		     (name[1]=='n' || name[1]=='N') )
+			return(FUNCTID);
+		if (in_dim && paren_depth == 0 && is_dyn_dim)
+			return(DYNARRAYID);
+		return(IDENTIFIER);
 	}
-	Sym= srchsymbol(name);
-	yylval.Sptr = Sym;
-	if (Sym->symtype!=DEFAULTTYPE) 
-	{
-		if (typech && typech!=Sym->symtype && wflag)
-			warning("type re-declared,ignored");
-	}
-	if ( typech)
-		Sym->symtype=typech;
-	if (debug) printf("lookup:%p Identifier\n",(void*)Sym);
-	if ( (name[0]=='f' || name[0]=='F') &&
-	     (name[1]=='n' || name[1]=='N') )
-		return(FUNCTID);
-	return(IDENTIFIER);
 }
 
 
@@ -1080,9 +1211,24 @@ int scanstring(void)
 	if (! in_data) yylval.integer= genemlabel();
 	if ( *cptr== '"') cptr++;
 	sval= cptr;
-	while ( *cptr !='"')
+	while ( *cptr )
 	{
-		if (*cptr == 0 || *cptr == '\n' || *cptr == '\r' || *cptr == 0x1a)
+		if (*cptr == '"') {
+			/* TI-99 / BASIC doubled-quote escape inside string literals */
+			if (*(cptr + 1) == '"') {
+				*bufp++ = '"';
+				if ( bufp >= buffer + CHUNKSIZE - 4 ) {
+					if (! in_data)
+						C_con_scon(buffer,(arith)(bufp-buffer));
+					bufp = buffer;
+				}
+				cptr += 2;
+				length++;
+				continue;
+			}
+			break;
+		}
+		if (*cptr == '\n' || *cptr == '\r' || *cptr == 0x1a)
 			break;
 		*bufp++ = *cptr;
 		if ( bufp >= buffer + CHUNKSIZE - 4 ) {
@@ -1161,15 +1307,25 @@ static int yylex_raw(void)
 			cptr++;
 			return(yylex_raw());
 		case '&':
-			if (at_stmt_start && *(c+1) != 'H' && *(c+1) != 'h' &&
-			    *(c+1) != 'O' && *(c+1) != 'o')
+			if (((*(c+1) == 'H' || *(c+1) == 'h') && isxdigit((unsigned char)*(c+2))) ||
+			    ((*(c+1) == 'O' || *(c+1) == 'o') && *(c+2) >= '0' && *(c+2) <= '7'))
+				return(readconstant());
+			if (at_stmt_start)
 			{
 				cptr++;
 				return(PRINTSYM);
 			}
-			return(readconstant());
+			/* TI-99/4A BASIC string concatenation operator '&' */
+			cptr++;
+			return('+');
 		case ':':
 			cptr++;
+			if (in_using && paren_depth == 0)
+			{
+				/* TI-99 / DEC PRINT USING fmt: exprs separator */
+				in_using = 0;
+				return(';');
+			}
 			if (in_print)
 			{
 				/* TI-99/4A BASIC uses ':' inside PRINT as a newline
@@ -1242,7 +1398,15 @@ static int yylex_raw(void)
 
 int yylex(void)
 {
-	int tok = yylex_raw();
+	int tok;
+
+	if (pending_tok)
+	{
+		tok = pending_tok;
+		pending_tok = 0;
+	}
+	else
+		tok = yylex_raw();
 
 	if (tok == EOLN)
 	{
@@ -1250,6 +1414,8 @@ int yylex(void)
 		at_stmt_start = 0;
 		in_if_cond = 0;
 		in_print = 0;
+		in_using = 0;
+		in_dim = 0;
 		paren_depth = 0;
 	}
 	else if (expect_lineno && tok == INTVALUE)
@@ -1263,6 +1429,8 @@ int yylex(void)
 		at_stmt_start = 1;
 		in_if_cond = 0;
 		in_print = 0;
+		in_using = 0;
+		in_dim = 0;
 	}
 	else
 	{
@@ -1270,12 +1438,18 @@ int yylex(void)
 			in_if_cond = 1;
 		else if (tok == PRINTSYM)
 			in_print = 1;
+		else if (tok == USINGSYM)
+			in_using = 1;
+		else if (tok == DIMSYM)
+			in_dim = 1;
 		else if (tok == GOTOSYM)
 			in_if_cond = 0;
 		else if (tok == '(')
 			paren_depth++;
 		else if (tok == ')' && paren_depth > 0)
 			paren_depth--;
+		else if (in_using && paren_depth == 0 && (tok == ';' || tok == ','))
+			in_using = 0;
 		expect_lineno = 0;
 		at_stmt_start = 0;
 	}
