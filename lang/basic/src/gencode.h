@@ -53,6 +53,22 @@ void pokestmt(int type1,int type2);
 void whilestart(void);
 void whiletst(int exprtype);
 void wend(void);
+/* DO..LOOP, EXIT, block IF..ELSEIF..ELSE..END IF, and DEC CHANGE */
+extern int block_if_depth;
+void dostart(void);
+void dowhile(int exprtype);
+void dountil(int exprtype);
+void exitdo(void);
+void exitfor(void);
+void loopend(void);
+void loopwhile(int exprtype);
+void loopuntil(int exprtype);
+void blockifstart(int exprtype);
+void blockelseif_pre(void);
+void blockelseif_post(int exprtype);
+void blockelse(void);
+void blockendif(void);
+void changestmt(Symbol *s1, Symbol *s2);
 /* generate code for the final version */
 void prologcode(void);
 void prolog2(void);

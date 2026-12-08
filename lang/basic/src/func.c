@@ -332,6 +332,8 @@ int callfcn(int fcnnr,int cnt,int *typetable)
 				res=STRINGTYPE;
 				parm(1);
 				break;
+		case MODFCNSYM:	parm(2);
+				return(muldiv(typetable[0], typetable[1], MODSYM));
 		default:	error("unknown function");
 	}
 

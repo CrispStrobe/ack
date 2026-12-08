@@ -284,6 +284,8 @@ void emit1(int arg)
 			wr_putc(arg);
 			break;
 	}
+	if (DOTVAL == (ADDR_T)~0)
+		fatal("section too large");
 	DOTVAL++;
 }
 

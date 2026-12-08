@@ -13,6 +13,7 @@ for plat in PLATS:
             "./asrt.c",
             "./atn.c",
             "./bc_io.h",
+            "./change.c",
             "./chr.c",
             "./conversion.c",
             "./dimarr.c",

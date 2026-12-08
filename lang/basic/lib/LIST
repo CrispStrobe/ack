@@ -3,6 +3,7 @@ abs.c
 asc.c
 asrt.c
 atn.c
+change.c
 chr.c
 conversion.c
 dimarr.c

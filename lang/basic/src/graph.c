@@ -69,6 +69,7 @@ void linewarnings(void)
 		}
 		l=l->nextlist;
 	}
+	check_undefined_fcns();
 }
 
 
