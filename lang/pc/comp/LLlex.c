@@ -153,6 +153,28 @@ static void SkipComment(void)
 	}
 }
 
+static void SkipLineComment(void)
+{
+	/*	Skip Delphi / Free Pascal // line comment up to end of line.
+	*/
+	int ch;
+
+	for (;;)	{
+		LoadChar(ch);
+		if( class(ch) == STNL )	{
+			LineNumber++;
+#ifdef DEBUG
+			cntlines++;
+#endif
+			return;
+		}
+		if( ch == EOI )	{
+			eofseen = 1;
+			return;
+		}
+	}
+}
+
 static void AddChar(struct string *str, char **pp, int *plen, int ch)
 {
 	**pp = ch;
@@ -352,6 +374,7 @@ int LLlex(void)
 		The putting aside of tokens is taken into account.
 	*/
 	struct token *tk = &dot;
+	int prev = tk->tk_symb;
 	int ch, nch;
 
 	toktype = error_type;
@@ -462,6 +485,16 @@ again:
 			tk->tk_lineno = LineNumber;
 			goto again1;
 		}
+		else if( ch == '/' && !options['s'] )	{
+			LoadChar(nch);
+			if( nch == '/' )	{		/* // line comment */
+				SkipLineComment();
+				tk->tk_lineno = LineNumber;
+				goto again1;
+			}
+			if( nch == EOI ) eofseen = 1;
+			else PushBack();
+		}
 		else if( ch == '@' ) ch = '^';		/* @ is ^ */
 		else if( ch == '+' || ch == '-' || ch == '*' )	{
 			/* Turbo Pascal compound assignment: += -= *= are an
@@ -544,7 +577,24 @@ again:
 #endif
 
 		tk->TOK_IDF = id = str2idf(buf, 1);
-		return tk->tk_symb = id->id_reserved ? id->id_reserved : IDENT;
+		if( id->id_reserved )
+			return tk->tk_symb = id->id_reserved;
+		/* Turbo Pascal xor/shl/shr: recognize as binary operators only
+		 * immediately after a factor-ending token so ISO 7185 programs
+		 * (e.g. BSI PVS CONF005) may still use them as identifiers.
+		 */
+		if( !options['s'] &&
+		    (prev == IDENT || prev == INTEGER || prev == REAL ||
+		     prev == STRING || prev == NIL ||
+		     prev == ')' || prev == ']' || prev == '^') )	{
+			if( !strcmp(id->id_text, "xor") )
+				return tk->tk_symb = XOR;
+			if( !strcmp(id->id_text, "shl") )
+				return tk->tk_symb = SHL;
+			if( !strcmp(id->id_text, "shr") )
+				return tk->tk_symb = SHR;
+		}
+		return tk->tk_symb = IDENT;
 	}
 
 	case STSTR:

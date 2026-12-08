@@ -30,6 +30,9 @@ struct tokenname tkcomp[] =	{	/* names of the composite tokens */
 	{NOTEQUAL, "<>"},
 	{UPTO, ".."},
 	{BECOMES, ":="},
+	{SHL, "shl"},
+	{SHR, "shr"},
+	{XOR, "xor"},
 	{0, ""}
 };
 #endif /* ____ */

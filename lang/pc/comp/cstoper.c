@@ -51,7 +51,10 @@ void cstunary(struct node *expp)
 			break;
 
 		case NOT:
-			o1 = !o1;
+			if( expp->nd_type == bool_type )
+				o1 = !o1;
+			else
+				o1 = ~o1;
 			break;
 
 		default:
@@ -152,11 +155,34 @@ void cstbin(struct node *expp)
 			break;
 
 		case OR:
-			o1 = (o1 || o2);
+			if( expp->nd_type == bool_type )
+				o1 = (o1 || o2);
+			else
+				o1 = (o1 | o2);
 			break;
 
 		case AND:
-			o1 = (o1 && o2);
+			if( expp->nd_type == bool_type )
+				o1 = (o1 && o2);
+			else
+				o1 = (o1 & o2);
+			break;
+
+		case XOR:
+			if( expp->nd_type == bool_type )
+				o1 = ((o1 != 0) ^ (o2 != 0));
+			else
+				o1 = (o1 ^ o2);
+			break;
+
+		case SHL:
+			o1 = (arith) ((unsigned long) o1 << (unsigned) o2);
+			break;
+
+		case SHR:
+			o1 = (arith) (((unsigned long) o1
+				& (unsigned long) full_mask[(int) expp->nd_type->tp_size])
+				>> (unsigned) o2);
 			break;
 
 		case '=':

@@ -635,17 +635,41 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 				C_cal("_nfa");
 				C_asp(word_size);
 			}
-			if (tp->tp_size == word_size)
-				C_lol(-tp->tp_size);
-			else if (tp->tp_size == 2 * word_size)
-				C_ldl(-tp->tp_size);
+			if (IsTurboString(tp))
+			{
+				/* Copy the local result string into a static return
+				 * block and return its address (EM ret cannot return
+				 * a 256-byte aggregate directly).
+				 */
+				label blk = ++data_label;
+
+				C_df_dlb(blk);
+				C_bss_cst(tp->tp_size, (arith) 0, 1);
+				C_lal(-tp->tp_size);
+				C_loi((arith) 1);		/* srclen */
+				C_lal(-tp->tp_size);
+				C_adp((arith) 1);		/* src */
+				C_loc(TurboStringCap(tp));	/* cap */
+				C_lae_dlb(blk, (arith) 0);	/* dst */
+				C_cal("_tasc");
+				C_asp(2 * pointer_size + 2 * int_size);
+				C_lae_dlb(blk, (arith) 0);
+				C_ret(pointer_size);
+			}
 			else
 			{
-				C_lal(-tp->tp_size);
-				C_loi(tp->tp_size);
-			}
+				if (tp->tp_size == word_size)
+					C_lol(-tp->tp_size);
+				else if (tp->tp_size == 2 * word_size)
+					C_ldl(-tp->tp_size);
+				else
+				{
+					C_lal(-tp->tp_size);
+					C_loi(tp->tp_size);
+				}
 
-			C_ret(tp->tp_size);
+				C_ret(tp->tp_size);
+			}
 		}
 		else
 			C_ret((arith) 0);
@@ -829,7 +853,10 @@ static void CodeUoper(struct node *nd)
 		break;
 
 	case NOT:
-		C_teq();
+		if (tp == bool_type)
+			C_teq();
+		else
+			C_com(tp->tp_size);
 		break;
 
 	case '(':
@@ -1069,13 +1096,25 @@ label true_label) /* label to jump to in logical exprs */
 
 	case AND:
 	case OR:
+	case XOR:
 		Operands(leftop, rightop);
 		if (expr->nd_symb == AND)
 			C_and(tp->tp_size);
-		else
+		else if (expr->nd_symb == OR)
 			C_ior(tp->tp_size);
+		else
+			C_xor(tp->tp_size);
 		if (true_label != NO_LABEL )
 			C_zeq(true_label);
+		break;
+
+	case SHL:
+	case SHR:
+		Operands(leftop, rightop);
+		if (expr->nd_symb == SHL)
+			C_slu(tp->tp_size);
+		else
+			C_sru(tp->tp_size);
 		break;
 	default:
 		crash("(CodeBoper Bad operator %s\n)", symbol2str(expr->nd_symb));
@@ -1277,7 +1316,34 @@ void CodeCall(struct node *nd)
 	}
 
 	if ( (result_tp = ResultType(left->nd_type)) )
-		C_lfr(result_tp->tp_size);
+	{
+		if (IsTurboString(result_tp))
+		{
+			/* Copy the returned string into a call-site block so
+			 * multiple calls in one expression (e.g. f(1) + f(2))
+			 * do not overwrite each other.
+			 */
+			label blk = ++data_label;
+			arith tmp = NewPtr(0);
+
+			C_lfr(pointer_size);
+			CodeAddrToTmp(tmp);
+			C_df_dlb(blk);
+			C_bss_cst(result_tp->tp_size, (arith) 0, 1);
+			CodeAddrFromTmp(tmp);
+			C_loi((arith) 1);			/* srclen */
+			CodeAddrFromTmp(tmp);
+			C_adp((arith) 1);			/* src */
+			C_loc(TurboStringCap(result_tp));	/* cap */
+			C_lae_dlb(blk, (arith) 0);		/* dst */
+			C_cal("_tasc");
+			C_asp(2 * pointer_size + 2 * int_size);
+			FreePtr(tmp);
+			C_lae_dlb(blk, (arith) 0);
+		}
+		else
+			C_lfr(result_tp->tp_size);
+	}
 }
 
 static void CodeIncDec(struct node *arg, int req)

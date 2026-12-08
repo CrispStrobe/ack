@@ -328,7 +328,29 @@ ConstantDefinition
     : IDENT
         { id = dot.TOK_IDF; }
     '='
-    Constant(&nd)
+    [
+        %if (!options['s'])
+        Expression(&nd)
+            {
+                if (options['s'])
+                {
+                    node_error(nd, "constant expression is not standard Pascal");
+                    FreeNode(nd);
+                    nd = MkLeaf(Value, &dot);
+                    nd->nd_type = error_type;
+                }
+                else if (!ChkExpression(nd) || nd->nd_class != Value)
+                {
+                    if (nd->nd_class != Value)
+                        node_error(nd, "constant expected");
+                    FreeNode(nd);
+                    nd = MkLeaf(Value, &dot);
+                    nd->nd_type = error_type;
+                }
+            }
+        |
+        Constant(&nd)
+    ]
         {
             if ((df = define(id, CurrentScope, D_CONST)))
             {
@@ -405,7 +427,7 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
                     if (ChkLinkOrName(nd1) && nd1->nd_class == Def
                         && nd1->nd_def->df_type == turbo_string255_type)
                     {
-                        if (!ChkConstant(nd2) || nd2->nd_class != Value
+                        if (!ChkExpression(nd2) || nd2->nd_class != Value
                             || BaseType(nd2->nd_type) != int_type)
                             node_error(nd2, "string length must be an integer constant");
                         else
@@ -679,7 +701,7 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
         ':'
         HeadingTypeIdentifier(&tp)
             {
-                if (IsConstructed(tp))
+                if (IsConstructed(tp) && (options['s'] || !IsTurboString(tp)))
                 {
                     node_error(*pnd, "function has an illegal result type");
                     tp = error_type;
@@ -1196,6 +1218,14 @@ FormalParameterSection(struct node* nd;)
             /* VariableParameterSpecification */
             VAR
                 { nd->nd_INT = (D_VARPAR | D_USED); }
+            |
+            /* Turbo Pascal / Delphi read-only const parameter */
+            CONST
+                {
+                    if (options['s'])
+                        error("const parameter is not standard Pascal");
+                    nd->nd_INT = (D_VALPAR | D_SET | D_CONSTPAR);
+                }
         ]
         IdentifierList(&(nd->nd_left))
         ':'

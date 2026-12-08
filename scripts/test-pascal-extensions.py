@@ -42,6 +42,7 @@ REJECTS = {
     'neg_string_type': ([], ['"foo": not a string type',
                              'string length must be an integer constant',
                              '"integer": not a string type']),
+    'neg_const_par': ([], ['assignment to a const parameter']),
     # -s: standard ISO 7185 Pascal turns all extensions off again
     'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
                             'case label range is not standard Pascal',
@@ -58,6 +59,9 @@ REJECTS = {
                                          'identifier "upcase" not declared',
                                          'identifier "paramcount" not declared',
                                          'identifier "byte" not declared']),
+    'neg_strict_ext2': (['-Rpc-s'], ['identifier "double" not declared',
+                                     'const parameter is not standard Pascal',
+                                     '"and": illegal operand type(s)']),
 }
 
 

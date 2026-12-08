@@ -46,6 +46,7 @@ def main():
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
             (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
             (ROOT / "tests/pascal-extensions/turbo_string_char.p", [], "ACK Turbo string char ok"),
+            (ROOT / "tests/pascal-extensions/turbo_ext2.p", [], "ACK Turbo ext2 ok"),
         ]
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
@@ -213,6 +214,9 @@ def main():
             ("bad-string-cap",
              "program p(output); var s: string[foo]; begin end.\n",
              "string length must be an integer constant"),
+            ("bad-const-expr",
+             "program p(output); const c: integer = 1; begin writeln(c) end.\n",
+             "constant expected"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")

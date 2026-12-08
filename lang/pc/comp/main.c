@@ -284,6 +284,8 @@ void AddRequired(void)
 	if( !options['s'] && !options['c'] ) {
 		turbo_string255_type = turbo_string_type(255);
 		(void) Enter("string", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("shortstring", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("ansistring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
 	if( !options['s'] ) {
@@ -300,11 +302,21 @@ void AddRequired(void)
 		(void) Enter("upcase", D_FUNCTION, std_type, R_UPCASE);
 		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
 		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
-		/* Turbo Pascal's subranges of integer */
+		/* Turbo Pascal's subranges of integer and scalar aliases */
 		(void) Enter("byte", D_TYPE, int_subrange_type(0, 255), 0);
 		(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
+		(void) Enter("smallint", D_TYPE,
+			int_subrange_type(-max_int > -32768 ? -max_int : -32768,
+					  max_int < 32767 ? max_int : 32767), 0);
 		(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
 		(void) Enter("longword", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("cardinal", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("dword", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("nativeuint", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("nativeint", D_TYPE, int_type, 0);
+		(void) Enter("single", D_TYPE, real_type, 0);
+		(void) Enter("double", D_TYPE, real_type, 0);
+		(void) Enter("extended", D_TYPE, real_type, 0);
 	}
 
 	/* TYPES */
