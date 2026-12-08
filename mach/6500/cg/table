@@ -1882,6 +1882,11 @@ cms $1==4	| |
 		"ldy #4"
 		"jsr Cms"
 					| %[a] | |
+cms $1>4 && $1<256	| |
+		allocate(R16)
+		"ldy #$1"
+		"jsr Cms"
+					| %[a] | |
 cms ND	| R16 |
 		"jsr TestFFh"
 		"iny"

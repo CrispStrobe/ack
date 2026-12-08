@@ -23,6 +23,9 @@ REGISTERS
     r3 int volatile;
     r4 int;
     r5 int;
+    r0r1_l named("r0", "r1") aliases(r0, r1) long volatile lret;
+    r2r3_l named("r2", "r3") aliases(r2, r3) long volatile;
+    r4r5_l named("r4", "r5") aliases(r4, r5) long;
     r2r3 named("r2", "r3") aliases(r2, r3) double volatile;
     r4r5 named("r4", "r5") aliases(r4, r5) double;
 
@@ -829,72 +832,91 @@ PATTERNS
     DIVCALL(MODU.I, ".rmu4")
 
 
-/* Long (4-byte) values: on EM44 wordsize == longsize, so a `.L` value is a
- * word and uses the int registers.  These rules mirror the .I ones; only the
- * nodes the front end really emits for `long` are given. */
+/* Long (8-byte = 2*EM_wordsize) values: in mcg on EM44, .L is always an
+ * 8-byte integer/pair value (e.g. ldl/stl, 8-byte structs, Pascal procedural
+ * parameters, long long) held in a 2-register (long)reg pair. */
 
-    out:(int)reg = LOAD.L(addr:address)
-        emit "ldr %out, [%addr]"
-        cost 4;
+    out:(long)reg = LOAD.L(addr:address)
+        emit "movs r6, %addr"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 8;
 
-    out:(int)reg = LOAD.L(in:LOCAL.I)
+    out:(long)reg = LOAD.L(in:LOCAL.I)
         emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
         emit "adds r6, r6, r7"
-        emit "ldr %out, [r6]"
-        cost 10;
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 14;
 
-    out:(int)reg = LOAD.L(in:ADD.I(addr:(int)reg, off:CONST.I))
+    out:(long)reg = LOAD.L(in:ADD.I(addr:(int)reg, off:CONST.I))
         when constant_within_inclusive_range(%off, 0, 255)
         emit "movs r6, #$off"
         emit "adds r6, %addr, r6"
-        emit "ldr %out, [r6]"
-        cost 8;
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 12;
 
-    out:(int)reg = LOAD.L(label:LABEL.I)
+    out:(long)reg = LOAD.L(label:LABEL.I)
         emit "ldr r6, =$label"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "ldr %out, [r6]"
+        emit "ldr %out.0, [r6]"
+        emit "ldr %out.1, [r6, #4]"
+        cost 12;
+
+    STORE.L(addr:address, value:(long)reg)
+        emit "movs r6, %addr"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
         cost 8;
 
-    STORE.L(addr:address, value:(int)reg)
-        emit "str %value, [%addr]"
-        cost 4;
-
-    STORE.L(in:LOCAL.I, value:(int)reg)
+    STORE.L(in:LOCAL.I, value:(long)reg)
         emit "ldr r6, =$in"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
         emit "adds r6, r6, r7"
-        emit "str %value, [r6]"
-        cost 10;
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 14;
 
-    STORE.L(label:LABEL.I, value:(int)reg)
+    STORE.L(in:ADD.I(addr:(int)reg, off:CONST.I), value:(long)reg)
+        when constant_within_inclusive_range(%off, 0, 255)
+        emit "movs r6, #$off"
+        emit "adds r6, %addr, r6"
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 12;
+
+    STORE.L(label:LABEL.I, value:(long)reg)
         emit "ldr r6, =$label"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        emit "str %value, [r6]"
-        cost 8;
+        emit "str %value.0, [r6]"
+        emit "str %value.1, [r6, #4]"
+        cost 12;
 
-    out:(int)reg = value:CONST.L
+    out:(long)reg = value:CONST.L
         when constant_within_inclusive_range(%value, 0, 255)
-        emit "movs %out, #$value"
-        cost 2;
+        emit "movs %out.0, #$value"
+        emit "movs %out.1, #0"
+        cost 4;
 
-    out:(int)reg = value:CONST.L
-        emit "ldr %out, =$value"
+    out:(long)reg = value:CONST.L
+        emit "ldr %out.0, =$value"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
-        cost 4;
+        emit "asrs %out.1, %out.0, #31"
+        cost 6;
 
-    out:(int)reg = ANY.L
+    out:(long)reg = ANY.L
         emit "! copy"
         cost 1;
 
@@ -945,31 +967,27 @@ PATTERNS
         emit "str %value, [r6]"
         cost 8;
 
-    out:(int)reg = ADD.L(left:(int)reg, right:(int)reg)
-        emit "adds %out, %left, %right"
-        cost 4;
+    out:(long)reg = ADD.L(left:(long)reg, right:(long)reg)
+        emit "adds r6, %left.0, %right.0"
+        emit "mov %out.0, r6"
+        emit "mov r6, %left.1"
+        emit "adcs r6, %right.1"
+        emit "mov %out.1, r6"
+        cost 10;
 
-    out:(int)reg = SUB.L(left:(int)reg, right:(int)reg)
-        emit "subs %out, %left, %right"
-        cost 4;
+    out:(long)reg = SUB.L(left:(long)reg, right:(long)reg)
+        emit "subs r6, %left.0, %right.0"
+        emit "mov %out.0, r6"
+        emit "mov r6, %left.1"
+        emit "sbcs r6, %right.1"
+        emit "mov %out.1, r6"
+        cost 10;
 
-    out:(int)reg = COMPARESL.I(left:(int)reg, right:(int)reg)
-        emit "cmp %left, %right"
+    out:(int)reg = COMPARESL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left.1, %right.1"
         emit "blt 1f"
         emit "bgt 2f"
-        emit "movs %out, #0"
-        emit "b 3f"
-        emit "1:"
-        emit "movs %out, #1"
-        emit "rsbs %out, %out, #0"
-        emit "b 3f"
-        emit "2:"
-        emit "movs %out, #1"
-        emit "3:"
-        cost 20;
-
-    out:(int)reg = COMPAREUL.I(left:(int)reg, right:(int)reg)
-        emit "cmp %left, %right"
+        emit "cmp %left.0, %right.0"
         emit "blo 1f"
         emit "bhi 2f"
         emit "movs %out, #0"
@@ -981,48 +999,76 @@ PATTERNS
         emit "2:"
         emit "movs %out, #1"
         emit "3:"
-        cost 20;
+        cost 26;
 
-    SETRET.L(in:(iret)reg)
-        emit "! setret.l: value already in r0"
+    out:(int)reg = COMPAREUL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left.1, %right.1"
+        emit "blo 1f"
+        emit "bhi 2f"
+        emit "cmp %left.0, %right.0"
+        emit "blo 1f"
+        emit "bhi 2f"
+        emit "movs %out, #0"
+        emit "b 3f"
+        emit "1:"
+        emit "movs %out, #1"
+        emit "rsbs %out, %out, #0"
+        emit "b 3f"
+        emit "2:"
+        emit "movs %out, #1"
+        emit "3:"
+        cost 26;
+
+    SETRET.L(in:(lret)reg)
+        emit "! setret.l: value already in r0, r1"
         cost 1;
 
-    PUSH.L(in:(int)reg)
-        emit "push {%in}"
-        cost 4;
+    PUSH.L(in:(long)reg)
+        emit "push {%in.0, %in.1}"
+        cost 8;
 
-    out:(int)reg = POP.L
-        emit "pop {%out}"
-        cost 4;
+    out:(long)reg = POP.L
+        emit "pop {%out.0, %out.1}"
+        cost 8;
 
     SETRET.L(value:CONST.L)
         when constant_within_inclusive_range(%value, 0, 255)
         emit "movs r0, #$value"
-        cost 2;
+        emit "movs r1, #0"
+        cost 4;
 
     SETRET.L(value:CONST.L)
         emit "ldr r0, =$value"
         emit "b 1f"
         emit ".ltorg"
         emit "1:"
+        emit "asrs r1, r0, #31"
+        cost 6;
+
+    out:(int)reg = FROMSL.I(in:(long)reg)
+        emit "mov %out, %in.0"
         cost 4;
 
-    out:(int)reg = FROMSL.I(in:(int)reg)
-        with %out == %in
-        emit "! copy: same register"
-        cost 1;
+    out:(int)reg = FROMUL.I(in:(long)reg)
+        emit "mov %out, %in.0"
+        cost 4;
 
-    out:(int)reg = FROMUL.I(in:(int)reg)
-        with %out == %in
-        emit "! copy: same register"
-        cost 1;
+    out:(long)reg = FROMSI.L(in:(int)reg)
+        emit "mov %out.0, %in"
+        emit "asrs %out.1, %out.0, #31"
+        cost 6;
+
+    out:(long)reg = FROMUI.L(in:(int)reg)
+        emit "mov %out.0, %in"
+        emit "movs %out.1, #0"
+        cost 6;
 
     CALL.L(dest:LABEL.I)
         with corrupted(volatile)
         emit "bl $dest"
         cost 4;
 
-    out:(iret)reg = CALL.L(dest:LABEL.I)
+    out:(lret)reg = CALL.L(dest:LABEL.I)
         with corrupted(volatile)
         emit "bl $dest"
         cost 2;
@@ -1032,15 +1078,30 @@ PATTERNS
         emit "blx %dest"
         cost 4;
 
-    out:(iret)reg = CALL.L(dest:(int)reg)
+    out:(lret)reg = CALL.L(dest:(int)reg)
         with corrupted(volatile)
         emit "blx %dest"
         cost 2;
 
-    DIVCALL(DIV.L, ".dvi4")
-    DIVCALL(DIVU.L, ".dvu4")
-    DIVCALL(MOD.L, ".rmi4")
-    DIVCALL(MODU.L, ".rmu4")
+    out:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(long)reg = DIVU.L(left:(long)reg, right:(long)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(long)reg = MOD.L(left:(long)reg, right:(long)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
+
+    out:(long)reg = MODU.L(left:(long)reg, right:(long)reg)
+        with corrupted(volatile)
+        emit "bl .notimp"
+        cost 30;
 
 
 /* 8-byte values (doubles, and `long long` if it ever appears) live in the
@@ -1139,20 +1200,36 @@ PATTERNS
         emit "! copy"
         cost 1;
 
-    out:(double)reg = COPYL.D(in:(int)reg)
-        emit "movs %out.0, %in"
-        emit "movs %out.1, %out.0"
-        emit "asrs %out.1, %out.0, #31"
+    out:(double)reg = COPYL.D(in:(long)reg)
+        emit "mov %out.0, %in.0"
+        emit "mov %out.1, %in.1"
         cost 8;
 
-    out:(int)reg = COPYD.L(in:(double)reg)
-        emit "movs %out, %in.0"
-        cost 4;
+    out:(long)reg = COPYD.L(in:(double)reg)
+        emit "mov %out.0, %in.0"
+        emit "mov %out.1, %in.1"
+        cost 8;
 
     out:(double)reg = COPYD.D(in:(double)reg)
         with %out == %in
         emit "! copy: double"
         cost 1;
+
+    /* Split/assemble 8-byte stack items (e.g. doubles or 2-word Pascal
+     * procedural parameters) to/from 4-byte words. */
+
+    out:(long)reg = FROMIPAIR.L(in1:(int)reg, in2:(int)reg)
+        emit "mov %out.0, %in1"
+        emit "mov %out.1, %in2"
+        cost 8;
+
+    out:(int)reg = FROML0.I(in:(long)reg)
+        emit "mov %out, %in.0"
+        cost 4;
+
+    out:(int)reg = FROML1.I(in:(long)reg)
+        emit "mov %out, %in.1"
+        cost 4;
 
     out:(double)reg = FROMSI.D(in:(int)reg)
         with corrupted(volatile)
@@ -1236,7 +1313,7 @@ PATTERNS
         emit "! nop"
         cost 1;
 
-    out:(int)reg = NOP.L(in:(int)reg)
+    out:(long)reg = NOP.L(in:(long)reg)
         with %out == %in
         emit "! nop"
         cost 1;
