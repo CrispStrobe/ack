@@ -116,12 +116,44 @@ int callfcn(int fcnnr,int cnt,int *typetable)
 				C_cal("_hex"); res=STRINGTYPE;
 				parm(1);
 				break;
-		case OUTSYM:
-		case INSTRSYM:	cv(DOUBLETYPE);
-				C_cal("_instr"); 
-				res=STRINGTYPE;
+		case OUTSYM:	pop=0;
+				warning("function not supported");
 				parm(1);
 				break;
+		case INSTRSYM:
+				if (cnt == 2)
+				{
+					if (typetable[0] != STRINGTYPE || typetable[1] != STRINGTYPE)
+						error("type conflict, string expected");
+					C_cal("_instr2");
+					C_asp((arith)(2 * BEMPTRSIZE));
+					C_lfr((arith)BEMINTSIZE);
+					return(INTTYPE);
+				}
+				else if (cnt == 3)
+				{
+					if (typetable[1] != STRINGTYPE || typetable[2] != STRINGTYPE)
+						error("type conflict, string expected");
+					if (typetable[0] == INTTYPE)
+					{
+						C_cal("_instr");
+						C_asp((arith)(2 * BEMPTRSIZE + BEMINTSIZE));
+					}
+					else if (typetable[0] == FLOATTYPE || typetable[0] == DOUBLETYPE)
+					{
+						C_cal("_instr3d");
+						C_asp((arith)(2 * BEMPTRSIZE + BEMFLTSIZE));
+					}
+					else
+						error("conversion error");
+					C_lfr((arith)BEMINTSIZE);
+					return(INTTYPE);
+				}
+				else
+				{
+					parm(2);
+					return(INTTYPE);
+				}
 		case INTSYM:	cv(DOUBLETYPE);
 				C_cal("_fcint");
 				parm(1);

@@ -76,6 +76,36 @@ int _strcomp(String* s1, String* s2)
 	return (strcmp(s2->strval, s1->strval));
 }
 
+int _instr(String* needle, String* haystack, int start)
+{
+	int i, hlen, nlen;
+
+	if (!haystack || !needle)
+		return 0;
+	hlen = haystack->strlength;
+	nlen = needle->strlength;
+	if (start < 1)
+		start = 1;
+	if (nlen == 0)
+		return start <= hlen + 1 ? start : 0;
+	for (i = start - 1; i + nlen <= hlen; i++)
+	{
+		if (strncmp(haystack->strval + i, needle->strval, nlen) == 0)
+			return i + 1;
+	}
+	return 0;
+}
+
+int _instr2(String* needle, String* haystack)
+{
+	return _instr(needle, haystack, 1);
+}
+
+int _instr3d(String* needle, String* haystack, double start)
+{
+	return _instr(needle, haystack, (int)start);
+}
+
 String* _left(int size, String* s)
 {
 	String* ns;

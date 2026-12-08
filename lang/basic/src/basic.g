@@ -1177,6 +1177,8 @@ factor(int* ip;)
     : '-'
     factor(ip)
         { *ip = negate(*ip); }
+    | '+'
+    factor(ip)
     | factor1(ip)
     ;
 
@@ -1235,7 +1237,7 @@ factor2(int* ip;)
     [
         %avoid
         /* empty */
-            { *ip = callfcn(yylval.integer, 0, typetable); }
+            { *ip = callfcn(func, 0, typetable); }
         | '(' cross
         exprlist(&expl, typetable)
         ')'

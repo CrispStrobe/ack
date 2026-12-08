@@ -43,6 +43,7 @@ def main():
             (ROOT / "lang/basic/test/test39.bas", [], "ACK BASIC bss/defint/inkey ok"),
             (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
             (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
+            (ROOT / "lang/basic/test/test42.bas", [], "ACK BASIC gwbasic compat ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
             (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
             (ROOT / "tests/pascal-extensions/turbo_string_char.p", [], "ACK Turbo string char ok"),
