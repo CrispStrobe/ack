@@ -1,0 +1,26 @@
+[   ]
+
+arr:Hello     
+cmp: true  true
+tc:AF second
+scidx:AF
+pow:         81        1024           8          42
+base:         42          10
+vowels:aeiou
+cset:          4
+bset: true  true false
+dync:          3:         10,         30
+dynv:          3:          3,          4
+dacp:          2,         20           5,         20,          4
+tarr:         21
+acc:abc cnt:          5 eres:         13
+seq:          1,          3,          5
+shadow:         99
+valinit:         77 hi hi
+slice:Hello-World
+divmod:          4,          3
+val2:        123 3.5
+rep:baz bar baz lr:baz/baz
+pchar:baz bar baz
+ptrcast:        555
+widevar:      30000,        888

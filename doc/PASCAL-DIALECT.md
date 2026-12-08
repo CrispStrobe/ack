@@ -50,34 +50,53 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 
 - Underscores in identifiers (`my_var`), `//` line comments, `{ ... }` and
   `(* ... *)` comments.
-- Hexadecimal integer literals (`$1F`, `$FF`), empty string literals (`''`),
-  double-quoted string literals (`"hello"`), and Turbo/FPC character code
-  literals (`#10`, `#13#10`, `'line'#10`).
+- Hexadecimal integer literals (`$1F`, `$FF`), ISO 10206 based integer literals
+  (`16#2A`, `11#a`, `2#1010`), empty string literals (`''`, including in
+  `Write`/`WriteLn` with field widths), double-quoted string literals
+  (`"hello"`), and Turbo/FPC character code literals (`#10`, `#13#10`,
+  `'line'#10`).
 - Conditional compilation and compiler directives (`{$IFDEF}`, `{$IFNDEF}`,
   `{$ELSE}`, `{$ENDIF}`, `{$MODE ...}`, `{$R+}`, `{$INLINE ON}`, etc.;
   `FPC`/`WINDOWS`/`DELPHI` are undefined by default).
-- Headerless programs (optional `program Name;` and implicit `input`/`output`).
+- Headerless programs (optional `program Name;`), dotted program names
+  (`program foo.pas;`), automatic provisioning of omitted `input`/`output`, and
+  user shadowing of `input`/`output` in global scope without colliding with
+  standard I/O.
 
 ### Declarations & Type System
 
 - Repeated, reordered, and post-routine (`late`) `label`, `const`, `type`, and
   `var` sections; identifier labels (`label done; ... goto done; done: ...`).
 - Constant expressions in `const` and subrange bounds, including constant string
-  `+` concatenation (`const s = 'a' + 'b';`), compile-time real arithmetic
-  (`+`, `-`, `*`, `/`, comparisons), and compile-time folding of standard math
-  and ordinal builtins (`abs`, `sqr`, `sin`, `cos`, `tan`, `arcsin`, `arccos`,
+  `+` concatenation (`const s = 'a' + 'b';`), constant set literals
+  (`const Vowels = ['a', 'e', 'i', 'o', 'u'];`), indexing string constants
+  (`HexDigits[i]`), compile-time real and power (`**`) arithmetic (`+`, `-`,
+  `*`, `/`, `**`, comparisons), and compile-time folding of standard math and
+  ordinal builtins (`abs`, `sqr`, `sin`, `cos`, `tan`, `arcsin`, `arccos`,
   `exp`, `ln`, `sqrt`, `arctan`, `log10`, `log2`, `frac`, `int`, `trunc`,
   `round`, `floor`, `ceil`, `power`, `intpower`, `arctan2`, `degtorad`,
   `radtodeg`, `min`, `max`, `sign`, `upcase`, `lowercase`, and 1/2-arg
   `succ`/`pred`).
 - **Typed constants:** scalar, string, structured 1D/multi-dimensional fixed
-  arrays, and structured records (including nested arrays of records and records
-  of arrays, emitted as static initialized data):
+  arrays (including 1D/2D `array of char` initialized from string literals),
+  dynamic arrays (`const a: array of integer = (10, 20, 30);`), and structured
+  records (including nested arrays of records and records of arrays, emitted as
+  static initialized data):
   `const Origin: TPoint = (x: 10; y: 20; tag: 'P');`
-- **Initialized variables:** global and local scalar, string, fixed-array, and
-  record initializers (`var a: array[1..3] of integer = (1, 2, 3);`,
-  `var p: TPoint = (x: 1; y: 2);`, including `nil` for pointers and procedural
-  variables).
+- **Initialized variables:** global and local scalar, string, set, fixed-array,
+  dynamic-array, and record initializers (`var a: array[1..3] of integer = (1, 2, 3);`,
+  `var p: TPoint = (x: 1; y: 2);`, `var s: TColorSet = [Red, Blue];`,
+  including `nil` for pointers and procedural variables) and ISO 10206 `value`
+  initializers (`var x: integer value 77;`, `var s: string(20) value 'hi';`).
+- **Unpacked and packed `array[lo..hi] of char` parity:** assignment from string
+  literals/chars/ShortStrings (with space padding), passing string literals to
+  `array of char` value parameters, lexicographical comparisons, and `Read`/
+  `ReadLn`/`Write`/`WriteLn`/`WriteStr` on both packed and unpacked char
+  arrays.
+- **Wide variant records & 0..255 sets:** sparse variant tag tables allow full
+  `integer`-typed record variant selectors (`case k: integer of ...`) without
+  table-size blowup (strict ISO `-Rpc-s` still enforces ISO 6.4.3.3), and
+  default `set of integer` supports `0..255` (`set of Byte`).
 - **Procedural and functional types:** `type TBinOp = function(a, b: integer): integer;`
   and `TAction = procedure(x: integer);`, routine assignments (`op := Add` and
   ObjFPC `op := @Mul`), `nil` assignment and `=`/`<>` comparisons, `Assigned(op)`,
@@ -88,7 +107,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `WideString`, `UnicodeString` (mapped to 255-byte short strings), `+`
   concatenation, lexicographical comparisons of differing lengths, `s[0]` length
   byte, `s[i]` indexing, truncating assignment, and `readln(f, s)` / `write(s)`.
-- **Dynamic and open arrays:** `array of T` (1D and 2D), `SetLength(a, n[, m])`,
+- **Dynamic and open arrays:** `array of T` (1D and 2D) and Delphi `TArray<T>`,
+  `SetLength(a, n[, m])`, `Copy(a, start, count)`, `Concat(a, b, ...)`, typed
+  constant and initialized variable dynamic arrays (`array of T = (...)`),
   dynamic array literal assignment (`a := [10, 20, 30]`, `a := []`),
   open-array literal arguments (`foo([10, 20, 30])`), passing static arrays
   (`array[lo..hi] of T`) to both `const`/value **and** `var` `array of T`
@@ -98,29 +119,37 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - **Structured function return types:** functions may return `string`, `record`,
   static `array`, `set`, and dynamic `array of T`.
 - **Function result alias:** implicit `Result` local variable inside functions
-  (unless shadowed by an explicit local named `result`), and Turbo/FPC reading of
-  a parameterized function's own name as its result variable (`f := f + 1`).
-- **Parameter modifiers and directives:** `const` read-only parameters, `out`
-  parameters, default parameter values (`x: integer = 10`, `s: string = 'a'`),
-  empty parameter lists `p()`, `inline;` procedure/function directive (parsed
-  and accepted).
-- **Predeclared scalar & pointer aliases:** `Byte`, `ShortInt`, `SmallInt`,
-  `Word`, `LongWord`, `Cardinal`, `DWord`, `LongInt`, `Int8`/`UInt8`,
-  `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`/`QWord` (mapped to target
-  wide integer), `NativeInt`/`NativeUInt`, `SizeInt`/`SizeUInt`,
-  `PtrInt`/`PtrUInt`, `Single`/`Double`/`Extended`/`Currency`/`Comp`,
-  `TDateTime`, `AnsiChar`/`WideChar`, `UTF8String`/`RawByteString`, `TextFile`,
-  `TBytes`, `TIntegerArray`, `TRealArray`/`TDoubleArray`, `TStringArray`,
-  `Pointer` (untyped generic pointer), `PChar`/`PAnsiChar` (supported in
-  `Write`/`WriteLn`),
+  (unless shadowed by an explicit local named `result`), ISO 10206 explicit
+  result variable names (`function f(x: integer) = res: integer;`), and
+  Turbo/FPC use of a function's own name as its result variable (`f := f + 1`,
+  `f += c`, `Inc(f)`, `SetLength(f, n)`, `f[i] := ...`).
+- **Parameter modifiers, forward re-specification, and directives:** `const`
+  read-only parameters, `out` parameters, default parameter values
+  (`x: integer = 10`, `s: string = 'a'`), repeating full parameter lists and
+  return types on definitions of `forward` routines, empty parameter lists
+  `p()`, `inline;` procedure/function directive (parsed and accepted).
+- **Predeclared scalar, array & pointer aliases:** `Byte`, `ShortInt`,
+  `SmallInt`, `Word`, `LongWord`, `Cardinal`, `DWord`, `LongInt`,
+  `Int8`/`UInt8`, `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`/`QWord`
+  (mapped to target wide integer), `NativeInt`/`NativeUInt`,
+  `SizeInt`/`SizeUInt`, `PtrInt`/`PtrUInt`,
+  `Single`/`Double`/`Extended`/`Currency`/`Comp`, `TDateTime`,
+  `AnsiChar`/`WideChar`, `UTF8String`/`RawByteString`, `TextFile`, `TBytes`,
+  `TIntegerArray`, `TRealArray`/`TDoubleArray`, `TStringArray`, `Types` dynamic
+  array aliases (`TIntegerDynArray`, `TStringDynArray`, `TByteDynArray`,
+  `TWordDynArray`, `TDWordDynArray`, `TCardinalDynArray`, `TDoubleDynArray`,
+  `TSingleDynArray`, `TRealDynArray`, `TBooleanDynArray`, `TCharDynArray`,
+  `TLongIntDynArray`, `TInt64DynArray`), `TReplaceFlags` (`rfReplaceAll`,
+  `rfIgnoreCase`), `Pointer` (untyped generic pointer), `PChar`/`PAnsiChar`
+  (supported in `Write`/`WriteLn` and `PChar(ShortString)` casts),
   `PByte`, `PBoolean`, `PShortInt`/`PInt8`, `PSmallInt`/`PInt16`,
   `PWord`/`PUInt16`, `PInteger`, `PLongInt`, `PUInt32`/`PLongWord`/`PCardinal`/
   `PDWord`, `PNativeInt`/`PNativeUInt`, `PInt64`/`PUInt64`/`PQWord`,
   `PSingle`/`PDouble`/`PExtended`, `PString`.
 - **Built-in unit shims (`uses`):** `System`, `SysUtils`, `Math`, `StrUtils`,
   `DateUtils`, `Crt`, `Dos`, `Types` (including Delphi dotted names like
-  `System.SysUtils`) and unit-qualified lookups (`SysUtils.Format`,
-  `Math.Power`, `DateUtils.EncodeDate`, etc.).
+  `System.SysUtils`) and unit-qualified lookups for routines and types
+  (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
 
 ### Statements, Expressions & Operators
 
@@ -129,17 +158,20 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - `case` label ranges (`'a'..'z'`, `1..10`) and `else` / `otherwise` default
   clauses.
 - `for v in container do stmt` over Turbo strings, string literals, static
-  arrays, and dynamic arrays.
+  arrays, dynamic arrays, and sets.
 - `for` loop control variable may be a local value parameter (disallowed under
   `-Rpc-s`).
 - Compound assignments `+=`, `-=`, `*=`.
+- Exponentiation operator `**` (integer and real), chained unary signs (`--x`,
+  `+-x`), and ISO 10206 string slices (`s[lo..hi]`).
 - Calling functions as statements (discarding return value).
 - Bitwise operators on integers: `and`, `or`, `xor`, `not`, `shl`, `shr`.
 - Address-of operator `@variable` (returns `Pointer`), C-style pointer indexing
   `p[i]`, Delphi implicit pointer dereference `p.field` and `p[i]` on pointers
-  to records/arrays, and pointer arithmetic via `Inc(p[, n])` / `Dec(p[, n])`.
+  to records/arrays, pointer-typecast dereference on LHS (`PInteger(@x)^ := v`),
+  and pointer arithmetic via `Inc(p[, n])` / `Dec(p[, n])`.
 - Scalar, ordinal, real, and pointer typecasts: `TypeId(expr)` (e.g.
-  `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`).
+  `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`, `pchar(s)`).
 
 ### Built-in Procedures, Functions, Constants & Files
 
@@ -147,27 +179,32 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `%x`/`%X`, `%p`, `%f`, `%e`/`%E`, `%g`/`%G`, `%n`, `%s`, `%c`, `%%`, widths,
   precision, `-` left-align, `0` zero-pad, `*`, `%N:` indexing, and nesting),
   ISO 10206 / FPC `WriteStr(s, ...)` and `ReadStr(s, ...)`, formatted
-  `Str(val[:w[:d]], s)`, `Length`, `Copy`, `Pos`, `PosEx`, `Delete`, `Insert`,
-  `Concat`, `UpCase` (char and string), `LowerCase` (char and string), `Trim`,
-  `TrimLeft`, `TrimRight`, `StringOfChar`, `DupeString`, `Numb2USA`, `IntToStr`,
-  `IntToHex`, `FloatToStr`, `StrToInt`, `StrToIntDef`, `TryStrToInt`,
-  `StrToFloat`, `Val`, `SetLength(s, n)`.
+  `Str(val[:w[:d]], s)`, `Length`, `Copy` (2/3-arg strings and dynamic arrays),
+  `Pos`, `PosEx`, `Delete`, `Insert`, `Concat` (strings and dynamic arrays),
+  `StringReplace`, `LeftStr`, `RightStr`, `UpCase` (char and string),
+  `LowerCase` (char and string), `Trim`, `TrimLeft`, `TrimRight`,
+  `StringOfChar`, `DupeString`, `Numb2USA`, `IntToStr`, `IntToHex`,
+  `FloatToStr`, `StrToInt`, `StrToIntDef`, `TryStrToInt`, `StrToFloat`,
+  `Val` (2- or 3-arg, integer and real targets), `SetLength(s, n)`.
 - **Arrays, sets & memory:** `SetLength(a, n[, m])`, `Length` (strings, static,
   conformant, and dynamic arrays), `High`, `Low`, `SizeOf`, `FillChar`,
   `FillWord`, `FillDWord`, `Move`, `GetMem`, `FreeMem`, `Assigned`, `Include`,
   `Exclude`.
 - **Math, bits & ordinals:** `Inc`/`Dec` (1- or 2-arg, ordinals and pointers),
-  `Pred`/`Succ` (1- or 2-arg), `Floor`, `Ceil`, `Frac`, `Int`, `Power`,
-  `IntPower`, `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`, `RadToDeg`,
-  `Log10`, `Log2`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`, `BsfDWord`/
-  `BsfQWord`, `BsrDWord`/`BsrQWord`, `Random` / `Random(n)`, `Randomize`, `Pi`.
+  `Pred`/`Succ` (1- or 2-arg), `DivMod`, `Floor`, `Ceil`, `Frac`, `Int`,
+  `Power`, `IntPower`, `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`,
+  `RadToDeg`, `Log10`, `Log2`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`,
+  `BsfDWord`/`BsfQWord`, `BsrDWord`/`BsrQWord`, `Random` / `Random(n)`,
+  `Randomize`, `Pi`, `MaxDouble`, `MinDouble`, `MaxExtended`.
 - **Files, dates, terminal & environment:** `Assign`/`AssignFile`,
-  `Close`/`CloseFile`, `Append`, `Erase`, `Rename`, `FileExists`, `IOResult`,
+  `Close`/`CloseFile`, 2-arg `Reset(f, name)` / `Rewrite(f, name)`,
+  `SetTextBuf`, `Append`, `Erase`, `Rename`, `FileExists`, `IOResult`,
   `ParamCount`, `ParamStr`, `GetTickCount64`/`GetTickCount`, `Now`, `Date`,
   `Time`, `EncodeDate`, `EncodeTime`, `DecodeDate`, `DecodeTime`, `DayOfWeek`,
-  `FormatDateTime`, `ClrScr`, `GotoXY`, `KeyPressed`, `Delay`, `LineEnding`,
-  `MaxLongInt`, and predeclared `stderr` text file bound to file descriptor 2
-  (linked on demand from `libpascal.a` with zero overhead when unused).
+  `FormatDateTime`, `ClrScr`, `GotoXY`, `KeyPressed`, `ReadKey`, `Delay`,
+  `LineEnding`, `MaxLongInt`, and predeclared `stderr` text file bound to file
+  descriptor 2 (linked on demand from `libpascal.a` with zero overhead when
+  unused).
 
 ---
 
@@ -184,8 +221,8 @@ Platform coverage is compared separately below.
 | **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
-| **Dynamic & open arrays** | 1D/2D `SetLength`, `[e1, e2]` literals, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
-| **Typed constants** | Scalar, string, N-D fixed arrays, records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
+| **Dynamic & open arrays** | 1D/2D `SetLength`, `TArray<T>`, `[e1, e2]` literals, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
+| **Typed constants** | Scalar, string, N-D fixed & dynamic arrays, records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
 | **True 64-bit `Int64`/`UInt64`** | **Gap** (mapped to 32-bit on 32-bit targets) | N/A | Full 64-bit | Full 64-bit |
 | **OOP (`object`, `class`, `interface`)** | **Gap** | `object` | Full (`class`, properties, RTTI) | `object` |
 | **Exceptions (`try..except..finally`)** | **Gap** | N/A | Full | N/A |
@@ -194,7 +231,8 @@ Platform coverage is compared separately below.
 | **Varargs `Format(fmt, [...])` / open array constructors** | Supported (`Format(fmt, [...])`, dynamic array literals `a := [...]`, open-array args `foo([...])`, static-to-open array params) | N/A | Full | N/A |
 | **Pointer arithmetic (`p + n`, `p - q`)** | Partial (`@x`, `p[i]`, `Inc`/`Dec`) | Partial | Full (`{$POINTERMATH ON}`) | Full |
 | **Standard library breadth** | Core `libpc` + common `SysUtils`/`Math` | DOS/CRT/Graph/Overlay | Full RTL/FCL (`Classes`, `TStringList`, `StrUtils`, `RegExpr`, `GMP`, ...) | POSIX/GPC RTL |
-| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
+| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`, `value` initializers, `**`, `base#digits`, `s[lo..hi]`, `function f = r: T`, `WriteStr`/`ReadStr`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
+
 ### Target coverage and retargetability
 
 A CPU backend, a platform (CPU + ABI + OS/board/runtime), a compiler host,
@@ -323,7 +361,7 @@ runtime parity with other compilers.
 
 ## Regression Suites
 
-- Extension compile-and-run suite (36 tests under `em_int`):
+- Extension compile-and-run suite (37 tests under `em_int`):
   `python3 scripts/test-pascal-extensions.py --staging .obj/staging`
 - Cross-frontend suite (`linux68k` under `emu`):
   `python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner .obj/plat/linux68k/emu/+emu/emu`

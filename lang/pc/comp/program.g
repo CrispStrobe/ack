@@ -121,6 +121,14 @@ ProgramHeading(struct def** df;)
     #endif /* DBSYMTAB */
         }
     [
+        /* FPC/Turbo tolerance: dotted program name such as "program foo.pas;" */
+        '.' IDENT
+            {
+                if (options['s'])
+                    error("dotted program name is not standard Pascal");
+            }
+    ]?
+    [
         '(' ProgramParameters ')'
             { make_extfl(); }
         |

@@ -205,13 +205,29 @@ struct def *DeclProc(struct node *nd, struct type *tp,
 		{
 			df->df_kind = D_PROCEDURE; /* identification */
 
-			/* Simulate a call to open_scope(), which has already
-			 * been performed in the forward declaration.
-			 */
-			CurrVis = df->prc_vis;
-
 			if (tp->prc_params)
-				node_error(nd, "\"%s\" already declared", nd->nd_IDF->id_text);
+			{
+				if (options['s'])
+				{
+					CurrVis = df->prc_vis;
+					node_error(nd, "\"%s\" already declared", nd->nd_IDF->id_text);
+				}
+				else
+				{
+					/* Turbo/FPC/p2c: allow repeating parameter list after forward.
+					 * Adopt the defining heading's scope/param names if compatible.
+					 */
+					df->df_type = tp;
+					CurrVis = df->prc_vis = scl;
+				}
+			}
+			else
+			{
+				/* Simulate a call to open_scope(), which has already
+				 * been performed in the forward declaration.
+				 */
+				CurrVis = df->prc_vis;
+			}
 		}
 		else
 		{ /* normal declaration */
@@ -257,11 +273,23 @@ DeclFunc(struct node *nd, struct type *tp,
 			assert(df->df_kind == D_FWFUNCTION);
 
 			df->df_kind = D_FUNCTION;
-			CurrVis = df->prc_vis;
 
 			if (tp)
-				node_error(nd, "\"%s\" already declared", nd->nd_IDF->id_text);
-
+			{
+				if (options['s'])
+				{
+					CurrVis = df->prc_vis;
+					node_error(nd, "\"%s\" already declared", nd->nd_IDF->id_text);
+				}
+				else
+				{
+					/* Turbo/FPC/p2c: allow repeating parameter list & result type after forward. */
+					df->df_type = tp;
+					CurrVis = df->prc_vis = scl;
+				}
+			}
+			else
+				CurrVis = df->prc_vis;
 		}
 		routine_label(df);
 	}

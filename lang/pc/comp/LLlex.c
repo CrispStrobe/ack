@@ -749,7 +749,10 @@ again:
 				CompoundOp = ch;
 				return tk->tk_symb = BECOMES;
 			}
-			PushBack();
+			if( ch == '*' && nch == '*' && !options['s'] )
+				return tk->tk_symb = POWOP;
+			if( nch == EOI ) eofseen = 1;
+			else PushBack();
 		}
 
 		return tk->tk_symb = ch;
@@ -889,6 +892,42 @@ again:
 				*np++ = ch;
 			LoadChar(ch);
 		} while( is_dig(ch) );
+
+		/* ISO 10206 Extended Pascal base#digits integer literal (base 2..36) */
+		if( ch == '#' && !options['s'] )	{
+			long base;
+			arith val = 0;
+			int digits = 0, ovfl = 0;
+			*np = '\0';
+			base = strtol(&buf[1], NULL, 10);
+			if( base < 2 || base > 36 )	{
+				lexerror("invalid base %ld in based integer literal", base);
+				base = 10;
+			}
+			for( ;; )	{
+				int d;
+				LoadChar(ch);
+				if( ch >= '0' && ch <= '9' ) d = ch - '0';
+				else if( ch >= 'a' && ch <= 'z' ) d = ch - 'a' + 10;
+				else if( ch >= 'A' && ch <= 'Z' ) d = ch - 'A' + 10;
+				else break;
+				if( d >= base ) break;
+				if( val > (max_int - d) / (arith) base ) ovfl = 1;
+				else val = val * (arith) base + d;
+				digits++;
+			}
+			if( ch == EOI ) eofseen = 1;
+			else PushBack();
+			if( !digits )
+				lexerror("digit expected after # in based integer literal");
+			if( ovfl )	{
+				lexwarning("overflow in constant");
+				val = max_int;
+			}
+			tk->TOK_INT = val;
+			toktype = int_type;
+			return tk->tk_symb = INTEGER;
+		}
 
 		if( ch == '.' )	{
 			LoadChar(ch);

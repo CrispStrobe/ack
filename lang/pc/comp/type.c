@@ -691,6 +691,25 @@ void TstCaseConstants(struct node *nd, struct selector *sel,
 			else
 				sel->sel_ptrs[i] = sel1;
 		}
+		else if( !options['s'] && sel->sel_type != error_type )	{
+			/* Sparse variant tag list for wide integer tag types */
+			struct sel_entry *e;
+			for( e = sel->sel_list; e; e = e->se_next )	{
+				if( e->se_val == nd->nd_INT )	{
+					node_error(nd,
+					  "record variant: multiple defined caselabel");
+					break;
+				}
+			}
+			if( !e )	{
+				e = (struct sel_entry *) malloc(sizeof(struct sel_entry));
+				if( !e ) fatal("out of memory");
+				e->se_val = nd->nd_INT;
+				e->se_sub = sel1;
+				e->se_next = sel->sel_list;
+				sel->sel_list = e;
+			}
+		}
 		nd = nd->nd_next;
 	}
 }

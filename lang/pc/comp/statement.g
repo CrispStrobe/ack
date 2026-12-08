@@ -262,25 +262,60 @@ SimpleStatement
                     }
                 |
                     { pnd = MkNode(Call, pnd, NULLNODE, &dot); }
-                ActualParameterList(&(pnd->nd_right))?
-                    {
-                        ProcStat(pnd);
-
-                        if (!err_occurred)
-                        {
-                            CodeCall(pnd);
-                            if (pnd->nd_type)
+                [
+                    ActualParameterList(&(pnd->nd_right))
+                    [
+                        /* Turbo/FPC pointer-typecast dereference or cast on LHS:
+                         * e.g. pLongInt(@s[i-3])^ := ..., pByte($0)^ := 0
+                         */
+                        VariableAccessTail(&pnd)
+                        BECOMES
+                        Expression(&expp)
                             {
-                                arith rsz = IsConstructed(pnd->nd_type)
-                                    ? pointer_size
-                                    : (pnd->nd_type->tp_size < word_size
-                                       ? word_size : pnd->nd_type->tp_size);
-                                C_asp(rsz);
+                                if (options['s'])
+                                    error("assignment to call/cast expression is not standard Pascal");
+                                AssignStat(pnd, expp);
                             }
-                        }
+                        |
+                            {
+                                ProcStat(pnd);
 
-                        FreeNode(pnd);
-                    }
+                                if (!err_occurred)
+                                {
+                                    CodeCall(pnd);
+                                    if (pnd->nd_type)
+                                    {
+                                        arith rsz = IsConstructed(pnd->nd_type)
+                                            ? pointer_size
+                                            : (pnd->nd_type->tp_size < word_size
+                                               ? word_size : pnd->nd_type->tp_size);
+                                        C_asp(rsz);
+                                    }
+                                }
+
+                                FreeNode(pnd);
+                            }
+                    ]
+                    |
+                        {
+                            ProcStat(pnd);
+
+                            if (!err_occurred)
+                            {
+                                CodeCall(pnd);
+                                if (pnd->nd_type)
+                                {
+                                    arith rsz = IsConstructed(pnd->nd_type)
+                                        ? pointer_size
+                                        : (pnd->nd_type->tp_size < word_size
+                                           ? word_size : pnd->nd_type->tp_size);
+                                    C_asp(rsz);
+                                }
+                            }
+
+                            FreeNode(pnd);
+                        }
+                ]
             ]
     ]
     /* end of changed part

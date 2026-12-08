@@ -74,11 +74,13 @@ struct dfproc	{			/* used for procedures and functions */
 	label pc_label;			/* label of name (for tracing) */
 	arith pc_res;			/* offset of function result */
 	arith pc_bool;			/* offset of run-time boolean */
+	struct idf *pc_resname;		/* ISO 10206 explicit result variable name */
 #define prc_vis		df_value.df_proc.pc_vis
 #define prc_name	df_value.df_proc.pc_name
 #define prc_label	df_value.df_proc.pc_label
 #define prc_res		df_value.df_proc.pc_res
 #define prc_bool	df_value.df_proc.pc_bool
+#define prc_resname	df_value.df_proc.pc_resname
 };
 
 struct def	{		/* list of definitions for a name */

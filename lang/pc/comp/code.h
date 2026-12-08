@@ -29,8 +29,12 @@ struct forinstate {
 	arith fi_idx;
 	arith fi_hi;
 	arith fi_ptr;
+	arith fi_settmp;
+	arith fi_setsz;
 	label fi_top;
+	label fi_next;
 	label fi_exit;
+	int fi_isset;
 	int fi_ok;
 };
 int ChkForInStat(struct node *var, struct node *cont);
@@ -65,6 +69,7 @@ void CodeDStore(struct node *nd);
  */
 void CodeStrAssign(struct node *left, struct node *right);
 void CodeStrAppend(struct node *left, struct node *right);
+void CodeCharArrAssign(struct node *left, struct node *right);
 
 /*	Save the address on top of the stack in the compiler temporary "tmp",
 	and push it again.  Used where an address is needed twice.

@@ -312,6 +312,14 @@ resolved_def:
 			assert(df->df_kind == D_CONST);
 			*expp = *(df->con_const);
 			expp->nd_lineno = ln;
+			if (expp->nd_class == Set && expp->nd_set)
+			{
+				size_t sz = (size_t) expp->nd_type->tp_size * (sizeof(arith) / (size_t) word_size);
+				arith *cp = (arith *) malloc(sz);
+				if (!cp) fatal("out of memory");
+				memcpy(cp, expp->nd_set, sz);
+				expp->nd_set = cp;
+			}
 		}
 	}
 	return df->df_kind != D_ERROR;
@@ -323,6 +331,15 @@ static int ChkExLinkOrName(struct node *expp)
 		return 0;
 	if (expp->nd_class != Def)
 		return 1;
+
+	if (!options['s'] && expp->nd_def->df_kind == D_FUNCTION
+	    && expp->nd_def == CurrentFuncDef && expp->nd_def->prc_res
+	    && CurrentResultDef)
+	{
+		expp->nd_def = CurrentResultDef;
+		expp->nd_type = CurrentResultDef->df_type;
+		return 1;
+	}
 
 	if (!options['s'] && expp->nd_def->df_type == std_type
 	    && expp->nd_def->df_kind == D_FUNCTION)
@@ -475,6 +492,7 @@ ResultOfOperation(int operator, struct type *tpl, struct type *tpr)
 	case '+':
 	case '-':
 	case '*':
+	case POWOP:
 		if (tpl == real_type || tpr == real_type)
 			return real_type;
 		if (tpl == long_type || tpr == long_type)
@@ -504,6 +522,7 @@ static int AllowedTypes(int operator)
 	case '*':
 		return T_NUMERIC | T_SET;
 	case '/':
+	case POWOP:
 		return T_NUMERIC;
 	case DIV:
 	case MOD:
@@ -544,7 +563,7 @@ static int Boolean(int operator)
 static int StrOperandType(struct type *tp)
 {
 	return IsTurboString(tp) || tp->tp_fund == T_STRINGCONST
-		|| tp->tp_fund == T_CHAR;
+		|| tp->tp_fund == T_CHAR || IsCharArray(tp);
 }
 
 static int ChkBinOper(struct node *expp)
@@ -614,6 +633,7 @@ static int ChkBinOper(struct node *expp)
 	 */
 	if (!options['s'] && StrOperandType(tpl) && StrOperandType(tpr) &&
 	    (IsTurboString(tpl) || IsTurboString(tpr) ||
+	     IsCharArray(tpl) || IsCharArray(tpr) ||
 	     tpl->tp_fund == T_STRINGCONST || tpr->tp_fund == T_STRINGCONST ||
 	     expp->nd_symb == '+'))
 	{
@@ -1419,6 +1439,21 @@ int ChkCall(struct node *expp)
 				expp->nd_type = dst;
 				return 1;
 			}
+			/* Turbo/FPC PChar(s) / PAnsiChar(s) / Pointer(s) on ShortString or string literal */
+			if (bdst->tp_fund == T_POINTER
+			    && (PointedtoType(bdst) == char_type || bdst == gen_pointer_type)
+			    && (IsTurboString(bsrc) || bsrc->tp_fund == T_STRINGCONST))
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				expp->nd_class = Cast;
+				expp->nd_symb = '(';
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
 			node_error(left, "illegal typecast");
 			return 0;
 		}
@@ -1932,8 +1967,41 @@ static int ChkStandard(struct node *expp, struct node *left)
 		break;
 
 	case R_CONCAT:
-		if (!getstrarg(&arg, 0, name, "\"concat\": string expected"))
+	{
+		struct node *first;
+		struct type *ftp;
+
+		if (!arg->nd_right)
+		{
+			Xerror(name, "too few arguments supplied");
 			return 0;
+		}
+		first = arg->nd_right->nd_left;
+		if (!ChkExpression(first))
+			return 0;
+		MarkUsed(first);
+		ftp = BaseType(first->nd_type);
+		arg = arg->nd_right;
+		if (!options['s'] && IsDynArray(ftp))
+		{
+			while (arg->nd_right)
+			{
+				struct node *nx = getarg(&arg, T_ARRAY, 0, name, NULLTYPE);
+				if (!nx || !TstTypeEquiv(ftp, BaseType(nx->nd_type)))
+				{
+					Xerror(name, "\"concat\": matching dynamic arrays expected");
+					return 0;
+				}
+			}
+			expp->nd_type = ftp;
+			break;
+		}
+		if (!(IsTurboString(ftp) || first->nd_type->tp_fund == T_STRINGCONST
+		      || ftp->tp_fund == T_CHAR || IsCharArray(ftp)))
+		{
+			Xerror(name, "\"concat\": string expected");
+			return 0;
+		}
 		while (arg->nd_right)
 		{
 			if (!getstrarg(&arg, 0, name, "\"concat\": string expected"))
@@ -1941,6 +2009,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 		}
 		expp->nd_type = turbo_string255_type;
 		break;
+	}
 
 	case R_FLOOR:
 	case R_CEIL:
@@ -2481,14 +2550,67 @@ static int ChkStandard(struct node *expp, struct node *left)
 		break;
 
 	case R_COPY:
-		if (!getstrarg(&arg, 0, name, "\"copy\": string expected"))
+	{
+		struct node *first;
+		struct type *ftp;
+
+		if (!arg->nd_right)
+		{
+			Xerror(name, "too few arguments supplied");
 			return 0;
+		}
+		first = arg->nd_right->nd_left;
+		if (!ChkExpression(first))
+			return 0;
+		MarkUsed(first);
+		ftp = BaseType(first->nd_type);
+		arg = arg->nd_right;
+		if (!options['s'] && IsDynArray(ftp))
+		{
+			if (arg->nd_right)
+			{
+				if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+					return 0;
+			}
+			if (arg->nd_right)
+			{
+				if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+					return 0;
+			}
+			expp->nd_type = ftp;
+			break;
+		}
+		if (!(IsTurboString(ftp) || first->nd_type->tp_fund == T_STRINGCONST
+		      || ftp->tp_fund == T_CHAR || IsCharArray(ftp)))
+		{
+			Xerror(name, "\"copy\": string expected");
+			return 0;
+		}
 		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
 			return 0;
-		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+		if (arg->nd_right)
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+		}
+		else if (!options['s'])
+		{
+			struct node *defc = MkLeaf(Value, &dot);
+			defc->nd_symb = INTEGER;
+			defc->nd_type = int_type;
+			defc->nd_INT = 255;
+			arg->nd_right = MkNode(Link, defc, NULLNODE, &dot);
+			arg->nd_right->nd_symb = ',';
+			arg = arg->nd_right;
+		}
+		else
+		{
+			Xerror(name, "too few arguments supplied");
 			return 0;
+		}
 		expp->nd_type = turbo_string255_type;
 		break;
+	}
 
 	case R_POS:
 		if (!getstrarg(&arg, 0, name, "\"pos\": string expected"))
@@ -2532,15 +2654,23 @@ static int ChkStandard(struct node *expp, struct node *left)
 		{
 			struct node *vnd, *cnd;
 
-			if (!(vnd = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
-				return 0;
-			if (!(cnd = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			if (!(vnd = getarg(&arg, T_INTEGER | T_REAL, 1, name, NULLTYPE)))
 				return 0;
 			if (BaseType(vnd->nd_type) != int_type
-			    || BaseType(cnd->nd_type) != int_type)
+			    && BaseType(vnd->nd_type) != real_type)
 			{
-				Xerror(name, "\"val\": integer variables expected");
+				Xerror(name, "\"val\": numeric variable expected");
 				return 0;
+			}
+			if (arg->nd_right)
+			{
+				if (!(cnd = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+					return 0;
+				if (BaseType(cnd->nd_type) != int_type)
+				{
+					Xerror(name, "\"val\": integer error code variable expected");
+					return 0;
+				}
 			}
 		}
 		expp->nd_type = NULLTYPE;
@@ -2606,7 +2736,80 @@ static int ChkStandard(struct node *expp, struct node *left)
 	case R_RESET:
 		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE )))
 			return 0;
+		if (!options['s'] && req != R_PUT && arg->nd_right)
+		{
+			/* Turbo/p2c 2-arg reset(f, filename) / rewrite(f, filename)
+			 * or reset(f, recsize) */
+			if (!ChkExpression(arg->nd_right->nd_left))
+				return 0;
+			MarkUsed(arg->nd_right->nd_left);
+			{
+				struct type *t2 = BaseType(arg->nd_right->nd_left->nd_type);
+				if (!(IsTurboString(t2) || t2->tp_fund == T_STRINGCONST
+				      || t2->tp_fund == T_CHAR || IsCharArray(t2)
+				      || (t2->tp_fund & (T_INTEGER | T_LONG))))
+				{
+					Xerror(name, "filename string or record size expected");
+					return 0;
+				}
+			}
+			arg = arg->nd_right;
+		}
 		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_DIVMOD:
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 1, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_READKEY:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = char_type;
+		break;
+
+	case R_SETTEXTBUF:
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, 0, 1, name, NULLTYPE)))
+			return 0;
+		if (arg->nd_right)
+		{
+			if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+				return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_STRINGREPLACE:
+		if (!getstrarg(&arg, 0, name, "\"stringreplace\": string expected"))
+			return 0;
+		if (!getstrarg(&arg, 0, name, "\"stringreplace\": string expected"))
+			return 0;
+		if (!getstrarg(&arg, 0, name, "\"stringreplace\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_SET | T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_LEFTSTR:
+	case R_RIGHTSTR:
+		if (!getstrarg(&arg, 0, name, "string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
 		break;
 
 	case R_READ:
@@ -2687,7 +2890,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 			sel = PointedtoType(left->nd_type) ->rec_sel;
 			do
 			{
-				if (!sel || !sel->sel_ptrs)
+				if (!sel || (!sel->sel_ptrs && !sel->sel_list))
 					break;
 
 				arg = arg->nd_right;
@@ -2703,14 +2906,25 @@ static int ChkStandard(struct node *expp, struct node *left)
 					return 0;
 				}
 
-				i = left->nd_INT - sel->sel_lb;
-				if (i < 0 || i >= sel->sel_ncst)
+				if (sel->sel_ptrs)
 				{
-					node_error(left, "case constant: out of bounds");
-					return 0;
-				}
+					i = left->nd_INT - sel->sel_lb;
+					if (i < 0 || i >= sel->sel_ncst)
+					{
+						node_error(left, "case constant: out of bounds");
+						return 0;
+					}
 
-				sel = sel->sel_ptrs[i];
+					sel = sel->sel_ptrs[i];
+				}
+				else
+				{
+					struct sel_entry *e;
+					for (e = sel->sel_list; e; e = e->se_next)
+						if (e->se_val == left->nd_INT)
+							break;
+					sel = e ? e->se_sub : 0;
+				}
 			} while (arg->nd_right);
 
 			FreeNode(expp->nd_right->nd_right);
@@ -2857,7 +3071,12 @@ static int ChkArrow(struct node *expp)
 
 	expp->nd_type = error_type;
 
-	if (!ChkVariable(expp->nd_right))
+	if (!options['s'] && expp->nd_right->nd_class == Call)
+	{
+		if (!ChkExCall(expp->nd_right))
+			return 0;
+	}
+	else if (!ChkVariable(expp->nd_right))
 		return 0;
 
 	MarkUsed(expp->nd_right);
@@ -2890,12 +3109,78 @@ static int ChkArr(struct node *expp)
 
 	expp->nd_type = error_type;
 
+	/* ISO 10206 string slice: s[lo..hi] */
+	if (!options['s'] && expp->nd_right->nd_class == Link
+	    && expp->nd_right->nd_symb == UPTO)
+	{
+		struct node *lo = expp->nd_right->nd_left;
+		struct node *hi = expp->nd_right->nd_right;
+		retval = ChkExpression(lo);
+		MarkUsed(lo);
+		retval &= ChkExpression(hi);
+		MarkUsed(hi);
+		retval &= ChkExpression(expp->nd_left);
+		MarkUsed(expp->nd_left);
+		if (!retval)
+			return 0;
+		tpl = BaseType(expp->nd_left->nd_type);
+		if (!(IsTurboString(tpl) || tpl->tp_fund == T_STRINGCONST || IsCharArray(tpl)))
+		{
+			node_error(expp, "string expected for slice");
+			return 0;
+		}
+		if (!(BaseType(lo->nd_type)->tp_fund & (T_INTEGER | T_LONG))
+		    || !(BaseType(hi->nd_type)->tp_fund & (T_INTEGER | T_LONG)))
+		{
+			node_error(expp, "integer bounds expected for slice");
+			return 0;
+		}
+		expp->nd_symb = UPTO;
+		expp->nd_type = turbo_string255_type;
+		return 1;
+	}
+
 	/* Check the index first, so a[a[j]] is checked in order of
 	 * evaluation. This to make sure that warnings are generated
 	 * in the right order.
 	 */
 	retval = ChkExpression(expp->nd_right);
 	MarkUsed(expp->nd_right);
+	if (!options['s'] && (expp->nd_left->nd_class == Name || expp->nd_left->nd_class == Value))
+	{
+		if (expp->nd_left->nd_class == Name)
+		{
+			struct def *ldf = lookfor(expp->nd_left, CurrVis, 1);
+			if (ldf && ldf->df_kind == D_CONST && ldf->con_const
+			    && ldf->con_const->nd_type->tp_fund == T_STRINGCONST)
+			{
+				retval &= ChkExpression(expp->nd_left);
+				if (retval && expp->nd_right->nd_type != error_type)
+				{
+					tpr = BaseType(expp->nd_right->nd_type);
+					if (!(tpr->tp_fund & (T_INTEGER | T_LONG)))
+					{
+						node_error(expp, "incompatible index type");
+						return 0;
+					}
+					expp->nd_type = char_type;
+					return 1;
+				}
+				return 0;
+			}
+		}
+		else if (expp->nd_left->nd_type->tp_fund == T_STRINGCONST)
+		{
+			tpr = BaseType(expp->nd_right->nd_type);
+			if (!(tpr->tp_fund & (T_INTEGER | T_LONG)))
+			{
+				node_error(expp, "incompatible index type");
+				return 0;
+			}
+			expp->nd_type = char_type;
+			return retval;
+		}
+	}
 	retval &= ChkVariable(expp->nd_left);
 
 	tpl = expp->nd_left->nd_type;
@@ -2968,6 +3253,26 @@ static int no_var_access(struct node *expp)
 	return 0;
 }
 
+static int ChkVarNameOrCall(struct node *expp)
+{
+	if (!options['s'] && expp->nd_class == NameOrCall && expp->nd_left
+	    && CurrentFuncDef && CurrentFuncDef->prc_res && CurrentResultDef)
+	{
+		if (ChkLinkOrName(expp->nd_left) && expp->nd_left->nd_class == Def
+		    && expp->nd_left->nd_def == CurrentFuncDef)
+		{
+			FreeNode(expp->nd_left);
+			expp->nd_left = NULLNODE;
+			expp->nd_right = NULLNODE;
+			expp->nd_class = Def;
+			expp->nd_def = CurrentResultDef;
+			expp->nd_type = CurrentResultDef->df_type;
+			return 1;
+		}
+	}
+	return no_var_access(expp);
+}
+
 int (*ExprChkTable[])(struct node*) =
 {
 #ifdef DEBUG
@@ -3001,7 +3306,7 @@ int (*ExprChkTable[])(struct node*) =
 		no_var_access,
 		NodeCrash,
 		no_var_access,
-		no_var_access,
+		ChkVarNameOrCall,
 		ChkArrow,
 		ChkArr,
 		done_before,

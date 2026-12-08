@@ -40,9 +40,14 @@ void MarkDef(struct node *nd, unsigned short flags, int on)
 		/* Turbo Pascal's "result": assigning either "result" or the
 		 * function's own name sets both, avoiding spurious warnings.
 		 */
-		if ((flags & D_SET) && on && nd->nd_def == CurrentResultDef
+		if ((flags & D_SET) && on
+		    && (nd->nd_def == CurrentResultDef || (nd->nd_def->df_flags & D_RESULT))
 		    && CurrentFuncDef != 0)
+		{
 			CurrentFuncDef->df_flags |= D_SET;
+			if (CurrentResultDef != 0)
+				CurrentResultDef->df_flags |= D_SET;
+		}
 		if ((flags & D_SET) && on && nd->nd_def == CurrentFuncDef
 		    && CurrentResultDef != 0)
 			CurrentResultDef->df_flags |= D_SET;
@@ -263,6 +268,15 @@ void AssignStat(struct node *left, struct node *right)
 		{
 			/* Turbo Pascal string assignment: truncating copy */
 			CodeStrAssign(left, right);
+		}
+		else if (!options['s'] && IsCharArray(ltp)
+		         && (rtp->tp_fund == T_STRINGCONST || rtp->tp_fund == T_CHAR
+		             || IsTurboString(rtp)
+		             || (IsCharArray(rtp) && (IsCharArray(ltp) != IsCharArray(rtp)
+		                 || IsPacked(ltp) != IsPacked(rtp)))))
+		{
+			/* Assign string literal / char / ShortString / char array to array[lo..hi] of char */
+			CodeCharArrAssign(left, right);
 		}
 		else if ((ltp->tp_fund & T_ROUTINE) && rtp == nil_type)
 		{
