@@ -326,7 +326,7 @@ static int ChkUnOper(struct node *expp)
 		break;
 
 	case NOT:
-		if (tpr == bool_type)
+		if (tpr == bool_type || (!options['s'] && (tpr->tp_fund & (T_INTEGER | T_LONG))))
 		{
 			if (right->nd_class == Value)
 				cstunary(expp);
@@ -374,6 +374,9 @@ ResultOfOperation(int operator, struct type *tpl, struct type *tpr)
 		return tpl;
 	case '/':
 		return real_type;
+	case SHL:
+	case SHR:
+		return tpl;
 	}
 	if (tpr == long_type && tpl == int_type)
 		return tpr;
@@ -396,10 +399,14 @@ static int AllowedTypes(int operator)
 		return T_NUMERIC;
 	case DIV:
 	case MOD:
+	case SHL:
+	case SHR:
 		return T_INTEGER | T_LONG;
 	case OR:
 	case AND:
-		return T_ENUMERATION;
+	case XOR:
+		return options['s'] ? T_ENUMERATION
+				    : (T_ENUMERATION | T_INTEGER | T_LONG);
 	case '=':
 	case NOTEQUAL:
 		return T_ENUMERATION | T_CHAR | T_NUMERIC | T_SET | T_POINTER
@@ -418,7 +425,7 @@ static int AllowedTypes(int operator)
 
 static int Boolean(int operator)
 {
-	return operator == OR || operator == AND;
+	return operator == OR || operator == AND || operator == XOR;
 }
 
 /* Types that can take part in a Turbo Pascal string operation: a string
@@ -552,11 +559,32 @@ static int ChkBinOper(struct node *expp)
 		return 0;
 	}
 
-	if (Boolean(expp->nd_symb) && tpl != bool_type)
+	if (Boolean(expp->nd_symb))
 	{
-		node_error(expp, "\"%s\": illegal operand type(s)",
-				symbol2str(expp->nd_symb));
-		return 0;
+		if (tpl == bool_type && tpr == bool_type)
+			;
+		else if (!options['s'] && (tpl->tp_fund & (T_INTEGER | T_LONG))
+				&& (tpr->tp_fund & (T_INTEGER | T_LONG)))
+			;
+		else
+		{
+			node_error(expp, "\"%s\": illegal operand type(s)",
+					symbol2str(expp->nd_symb));
+			return 0;
+		}
+	}
+
+	if (expp->nd_symb == SHL || expp->nd_symb == SHR)
+	{
+		/* EM slu/sru take a word-sized shift count on top of stack */
+		if (tpr == long_type)
+		{
+			expp->nd_right = MkNode(IntReduc, NULLNODE, expp->nd_right, &dot);
+			expp->nd_right->nd_type = tpr = int_type;
+		}
+		if (left->nd_class == Value && right->nd_class == Value)
+			cstbin(expp);
+		return 1;
 	}
 
 	if (allowed & T_NUMERIC)
@@ -788,6 +816,11 @@ char *ChkAllowedVar(struct node *nd, int reading)
 		if (nd->nd_def->df_flags & D_INLOOP)
 		{
 			message = "control variable";
+			break;
+		}
+		if (nd->nd_def->df_flags & D_CONSTPAR)
+		{
+			message = "const parameter";
 			break;
 		}
 		if (nd->nd_def->df_kind != D_FIELD)
@@ -1607,6 +1640,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (left->nd_class == Def && (left->nd_def->df_flags & D_INLOOP))
 		{
 			node_error(left, "assignment to a control variable");
+			return 0;
+		}
+		if (left->nd_class == Def && (left->nd_def->df_flags & D_CONSTPAR))
+		{
+			node_error(left, "assignment to a const parameter");
 			return 0;
 		}
 		if (arg->nd_right)

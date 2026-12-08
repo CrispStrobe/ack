@@ -109,6 +109,7 @@ SimpleExpression(struct node** pnd;)
             '+'
             | '-'
             | OR
+            | XOR
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
         Term(&((*pnd)->nd_right))
@@ -125,6 +126,8 @@ Term(struct node** pnd;)
             | DIV
             | MOD
             | AND
+            | SHL
+            | SHR
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
         Factor(&((*pnd)->nd_right))

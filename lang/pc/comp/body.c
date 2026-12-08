@@ -161,6 +161,12 @@ void AssignStat(struct node *left, struct node *right)
 		return;
 	}
 
+	if (left->nd_class == Def && (left->nd_def->df_flags & D_CONSTPAR))
+	{
+		node_error(left, "assignment to a const parameter");
+		return;
+	}
+
 	if (rtp == emptyset_type)
 		right->nd_type = ltp;
 
@@ -271,6 +277,9 @@ void ChkForStat(struct node *nd)
 
 	if (df->df_flags & D_INLOOP)
 		node_error(nd, "for loop: control variable already used");
+
+	if (df->df_flags & D_CONSTPAR)
+		node_error(nd, "for loop: control variable is a const parameter");
 
 	if (df->df_flags & D_SETINHIGH)
 		node_error(nd, "for loop: control variable already set in block");
