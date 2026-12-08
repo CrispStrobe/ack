@@ -92,6 +92,21 @@
 %token UNARYMINUS;
 %token NLSEP;
 %token DYNARRAYID;
+%token CHANGESYM;
+%token DOSYM;
+%token LOOPSYM;
+%token UNTILSYM;
+%token EXITSYM;
+%token BLOCKTHEN;
+%token ELSEIFSYM;
+%token BLOCKELSE;
+%token ENDIFSYM;
+%token DECLARESYM;
+%token FUNCDEFSYM;
+%token SUBDEFSYM;
+%token ENDFUNCSYM;
+%token ENDSUBSYM;
+%token SUBID;
 
 {
     #define YYDEBUG
@@ -161,17 +176,31 @@ singlestmt
         int d2;
     }
     : callstmt
+    | changestmt
     | clearstmt
     | CLOSESYM closestmt
     | datastmt
+    | DECLARESYM
     | defstmt
     | defvarstmt
     | dimstmt
+    | dostmt
+    | blockelseifstmt
+    | BLOCKELSE
+        { blockelse(); }
+    | ENDIFSYM
+        { blockendif(); }
+    | ENDFUNCSYM
+        { endfunc(); }
+    | ENDSUBSYM
+        { endsub(); }
     | ERRORSYM
     expression(&d2)
         { errorstmt(d2); }
+    | exitstmt
     | fieldstmt
     | forstmt
+    | funcdefstmt
     | getstmt
     | gosubstmt
     | onstmt
@@ -180,6 +209,7 @@ singlestmt
     | inputstmt
     | letstmt
     | lineinputstmt
+    | loopstmt
     | lsetstmt
     | midstmt
     | NEXTSYM nextstmt
@@ -194,6 +224,8 @@ singlestmt
     | REMSYM
     | restorestmt
     | returnstmt
+    | subdefstmt
+    | subcallstmt
     | ENDSYM
         {
             C_loc((arith)0);
@@ -222,18 +254,143 @@ callstmt
         Symbol* id;
         int i;
     }
-    : CALLSYM IDENTIFIER
-        { id = yylval.Sptr; }
+    : CALLSYM
     [
-        parmlist(&i)
-            {
-                C_cal(id->symname);
-                C_asp((arith)(i * BEMPTRSIZE));
-            }
-        |
-        /* empty */
-            { C_cal(id->symname); }
+        %default IDENTIFIER
+            { id = yylval.Sptr; }
+        [
+            parmlist(&i)
+                {
+                    C_cal(id->symname);
+                    C_asp((arith)(i * BEMPTRSIZE));
+                }
+            |
+            /* empty */
+                { C_cal(id->symname); }
+        ]
+        | SUBID
+            { subcall(yylval.Sptr); }
+        [
+            funccall(&i) ')'
+                { subend(i); }
+            | /* empty */
+                { subend(0); }
+        ]
     ]
+    ;
+
+subcallstmt
+    {
+        int i;
+    }
+    : SUBID
+        { subcall(yylval.Sptr); }
+    [
+        funccall(&i) ')'
+            { subend(i); }
+        | /* empty */
+            { subend(0); }
+    ]
+    ;
+
+changestmt
+    {
+        Symbol* s1;
+        Symbol* s2;
+    }
+    : CHANGESYM IDENTIFIER
+        { s1 = yylval.Sptr; }
+    TOSYM IDENTIFIER
+        {
+            s2 = yylval.Sptr;
+            changestmt(s1, s2);
+        }
+    ;
+
+dostmt
+    {
+        int exp;
+    }
+    : DOSYM
+        { dostart(); }
+    [
+        WHILESYM expression(&exp)
+            { dowhile(exp); }
+        | UNTILSYM expression(&exp)
+            { dountil(exp); }
+        | /* empty */
+    ]
+    ;
+
+loopstmt
+    {
+        int exp;
+    }
+    : LOOPSYM
+    [
+        WHILESYM expression(&exp)
+            { loopwhile(exp); }
+        | UNTILSYM expression(&exp)
+            { loopuntil(exp); }
+        | /* empty */
+            { loopend(); }
+    ]
+    ;
+
+exitstmt
+    : EXITSYM
+    [
+        DOSYM
+            { exitdo(); }
+        | FORSYM
+            { exitfor(); }
+        | FUNCDEFSYM
+            { exitfunc(); }
+        | SUBDEFSYM
+            { exitsub(); }
+    ]
+    ;
+
+blockelseifstmt
+    {
+        int exp;
+    }
+    : ELSEIFSYM
+        { blockelseif_pre(); }
+    expression(&exp)
+    [
+        BLOCKTHEN
+        | THENSYM
+    ]
+        { blockelseif_post(exp); }
+    ;
+
+funcdefstmt
+    : FUNCDEFSYM IDENTIFIER
+        { startfunc(yylval.Sptr); }
+    [
+        '('
+        [
+            idlist
+            | /* empty */
+        ]
+        ')'
+    ]?
+        { heading(); }
+    ;
+
+subdefstmt
+    : SUBDEFSYM IDENTIFIER
+        { startsub(yylval.Sptr); }
+    [
+        '('
+        [
+            idlist
+            | /* empty */
+        ]
+        ')'
+    ]?
+        { heading(); }
     ;
 
 parmlist(int* ip;)
@@ -591,11 +748,16 @@ ifstmt
     }
     : IFSYM
     expression(&exp)
-        { d1 = ifstmt(exp); }
-    thenpart
-        { d1 = thenpart(d1); }
-    elsepart
-        { elsepart(d1); }
+    [
+        BLOCKTHEN
+            { blockifstart(exp); }
+        |
+            { d1 = ifstmt(exp); }
+        thenpart
+            { d1 = thenpart(d1); }
+        elsepart
+            { elsepart(d1); }
+    ]
     ;
 
 thenpart

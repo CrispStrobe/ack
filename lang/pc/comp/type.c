@@ -547,7 +547,7 @@ void ArraySizes(struct type *tp)
 		error("too many elements in array");
 	}
 
-	if( (unsigned long)full_mask[(int) pointer_size]/(diff + 1) <
+	if( ((unsigned long)full_mask[(int) pointer_size] >> 1)/(diff + 1) <
 	    tp->arr_elsize ) {
 		error("array too large");
 	}

@@ -248,6 +248,8 @@ static int in_if_cond = 0;
 static int in_print = 0;
 static int in_using = 0;
 static int in_dim = 0;
+static int in_for = 0;
+static int in_change = 0;
 static int paren_depth = 0;
 static int prev_tok = 0;
 static int pending_tok = 0;
@@ -292,6 +294,8 @@ int getinputline(void)
 	in_print = 0;
 	in_using = 0;
 	in_dim = 0;
+	in_for = 0;
+	in_change = 0;
 	paren_depth = 0;
 	prev_tok = 0;
 	pending_tok = 0;
@@ -622,6 +626,243 @@ static int match_gwbasic_stmt(void)
 			return LINESYM;
 		}
 	}
+	/* DEC BASIC-PLUS CHANGE A$ TO A1 / CHANGE A1 TO A$ */
+	if (strncmp(cptr, "change", 6) == 0 && !is_ident_tail((unsigned char)cptr[6]))
+	{
+		char *p = cptr + 6;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 6;
+			return CHANGESYM;
+		}
+	}
+	/* ANSI Full BASIC / QBasic DO, LOOP, EXIT, ELSEIF, block ELSE, END IF/FUNCTION/SUB */
+	if (strncmp(cptr, "do", 2) == 0 && !is_ident_tail((unsigned char)cptr[2]))
+	{
+		char *p = cptr + 2;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 2;
+			return DOSYM;
+		}
+	}
+	if (strncmp(cptr, "loop", 4) == 0 && !is_ident_tail((unsigned char)cptr[4]))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 4;
+			return LOOPSYM;
+		}
+	}
+	if (strncmp(cptr, "exit", 4) == 0 && !is_ident_tail((unsigned char)cptr[4]))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 4;
+			return EXITSYM;
+		}
+	}
+	if (strncmp(cptr, "elseif", 6) == 0 && !is_ident_tail((unsigned char)cptr[6]))
+	{
+		cptr += 6;
+		return ELSEIFSYM;
+	}
+	if (block_if_depth > 0 && strncmp(cptr, "else", 4) == 0 && !is_ident_tail((unsigned char)cptr[4]))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 'i' &&
+		    tolower((unsigned char)p[1]) == 'f' &&
+		    !is_ident_tail((unsigned char)p[2]))
+		{
+			cptr = p + 2;
+			return ELSEIFSYM;
+		}
+		if (*p == '\n' || *p == '\r' || *p == '\0' || *p == '\'' || *p == ':' ||
+		    (tolower((unsigned char)p[0]) == 'r' && tolower((unsigned char)p[1]) == 'e' &&
+		     tolower((unsigned char)p[2]) == 'm' && !is_ident_tail((unsigned char)p[3])))
+		{
+			cptr += 4;
+			return BLOCKELSE;
+		}
+	}
+	if (strncmp(cptr, "endif", 5) == 0 && !is_ident_tail((unsigned char)cptr[5]))
+	{
+		cptr += 5;
+		return ENDIFSYM;
+	}
+	if (strncmp(cptr, "end", 3) == 0 && (cptr[3] == ' ' || cptr[3] == '\t'))
+	{
+		char *p = cptr + 3;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 'i' &&
+		    tolower((unsigned char)p[1]) == 'f' &&
+		    !is_ident_tail((unsigned char)p[2]))
+		{
+			cptr = p + 2;
+			return ENDIFSYM;
+		}
+		if (tolower((unsigned char)p[0]) == 'f' &&
+		    tolower((unsigned char)p[1]) == 'u' &&
+		    tolower((unsigned char)p[2]) == 'n' &&
+		    tolower((unsigned char)p[3]) == 'c' &&
+		    tolower((unsigned char)p[4]) == 't' &&
+		    tolower((unsigned char)p[5]) == 'i' &&
+		    tolower((unsigned char)p[6]) == 'o' &&
+		    tolower((unsigned char)p[7]) == 'n' &&
+		    !is_ident_tail((unsigned char)p[8]))
+		{
+			cptr = p + 8;
+			return ENDFUNCSYM;
+		}
+		if (tolower((unsigned char)p[0]) == 's' &&
+		    tolower((unsigned char)p[1]) == 'u' &&
+		    tolower((unsigned char)p[2]) == 'b' &&
+		    !is_ident_tail((unsigned char)p[3]))
+		{
+			cptr = p + 3;
+			return ENDSUBSYM;
+		}
+	}
+	/* ANSI Full BASIC / QBasic DECLARE [EXTERNAL] FUNCTION|SUB name[, ...] */
+	if (strncmp(cptr, "declare", 7) == 0 && !is_ident_tail((unsigned char)cptr[7]))
+	{
+		char *p = cptr + 7;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			int is_sub = -1;
+			if (tolower((unsigned char)p[0]) == 'e' &&
+			    tolower((unsigned char)p[1]) == 'x' &&
+			    tolower((unsigned char)p[2]) == 't' &&
+			    tolower((unsigned char)p[3]) == 'e' &&
+			    tolower((unsigned char)p[4]) == 'r' &&
+			    tolower((unsigned char)p[5]) == 'n' &&
+			    tolower((unsigned char)p[6]) == 'a' &&
+			    tolower((unsigned char)p[7]) == 'l' &&
+			    !is_ident_tail((unsigned char)p[8]))
+			{
+				p += 8;
+				while (*p == ' ' || *p == '\t') p++;
+			}
+			if (tolower((unsigned char)p[0]) == 'f' &&
+			    tolower((unsigned char)p[1]) == 'u' &&
+			    tolower((unsigned char)p[2]) == 'n' &&
+			    tolower((unsigned char)p[3]) == 'c' &&
+			    tolower((unsigned char)p[4]) == 't' &&
+			    tolower((unsigned char)p[5]) == 'i' &&
+			    tolower((unsigned char)p[6]) == 'o' &&
+			    tolower((unsigned char)p[7]) == 'n' &&
+			    !is_ident_tail((unsigned char)p[8]))
+			{
+				is_sub = 0;
+				p += 8;
+			}
+			else if (tolower((unsigned char)p[0]) == 's' &&
+			         tolower((unsigned char)p[1]) == 'u' &&
+			         tolower((unsigned char)p[2]) == 'b' &&
+			         !is_ident_tail((unsigned char)p[3]))
+			{
+				is_sub = 1;
+				p += 3;
+			}
+			if (is_sub >= 0)
+			{
+				for (;;)
+				{
+					char fname[SIGNIFICANT + 4];
+					int fi = 0, ft = 0;
+					while (*p == ' ' || *p == '\t') p++;
+					if (!isalpha((unsigned char)*p))
+						break;
+					while ((isalnum((unsigned char)*p) || *p == '_' || *p == '.') && fi < SIGNIFICANT)
+						fname[fi++] = tolower((unsigned char)*p++);
+					while (isalnum((unsigned char)*p) || *p == '_' || *p == '.') p++;
+					if (*p == '$') { ft = STRINGTYPE; fname[fi++] = '$'; p++; }
+					else if (*p == '%') { ft = INTTYPE; p++; }
+					else if (*p == '!' || *p == '#') { ft = DOUBLETYPE; p++; }
+					fname[fi] = 0;
+					{
+						Symbol *fs = srchsymbol(fname);
+						if (ft) fs->symtype = ft;
+						dclforwardfunc(fs, is_sub);
+					}
+					while (*p == ' ' || *p == '\t') p++;
+					if (*p == '(')
+					{
+						int d = 1;
+						p++;
+						while (*p && *p != '\n' && d > 0)
+						{
+							if (*p == '(') d++;
+							else if (*p == ')') d--;
+							p++;
+						}
+						while (*p == ' ' || *p == '\t') p++;
+					}
+					if (*p != ',')
+						break;
+					p++;
+				}
+			}
+			cptr = p;
+			skip_to_stmt_end();
+			return DECLARESYM;
+		}
+	}
+	/* [EXTERNAL] FUNCTION / [EXTERNAL] SUB definitions */
+	if (strncmp(cptr, "external", 8) == 0 && (cptr[8] == ' ' || cptr[8] == '\t'))
+	{
+		char *p = cptr + 8;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 'f' &&
+		    tolower((unsigned char)p[1]) == 'u' &&
+		    tolower((unsigned char)p[2]) == 'n' &&
+		    tolower((unsigned char)p[3]) == 'c' &&
+		    tolower((unsigned char)p[4]) == 't' &&
+		    tolower((unsigned char)p[5]) == 'i' &&
+		    tolower((unsigned char)p[6]) == 'o' &&
+		    tolower((unsigned char)p[7]) == 'n' &&
+		    !is_ident_tail((unsigned char)p[8]))
+		{
+			cptr = p + 8;
+			return FUNCDEFSYM;
+		}
+		if (tolower((unsigned char)p[0]) == 's' &&
+		    tolower((unsigned char)p[1]) == 'u' &&
+		    tolower((unsigned char)p[2]) == 'b' &&
+		    !is_ident_tail((unsigned char)p[3]))
+		{
+			cptr = p + 3;
+			return SUBDEFSYM;
+		}
+	}
+	if (strncmp(cptr, "function", 8) == 0 && !is_ident_tail((unsigned char)cptr[8]))
+	{
+		char *p = cptr + 8;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 8;
+			return FUNCDEFSYM;
+		}
+	}
+	if (strncmp(cptr, "sub", 3) == 0 && !is_ident_tail((unsigned char)cptr[3]))
+	{
+		char *p = cptr + 3;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 3;
+			return SUBDEFSYM;
+		}
+	}
 
 	/* TI-99/4A hardware CALL CLEAR / HCHAR / VCHAR / SOUND / COLOR / ... */
 	if (strncmp(cptr, "call", 4) == 0 && (cptr[4] == ' ' || cptr[4] == '\t'))
@@ -766,6 +1007,36 @@ int lookup(void)
 		cptr += 4;
 		return yylex_raw();
 	}
+	/* Context-sensitive keywords after DO/LOOP/EXIT */
+	if ((prev_tok == DOSYM || prev_tok == LOOPSYM) &&
+	    strncmp(cptr, "until", 5) == 0 && !is_ident_tail((unsigned char)cptr[5]))
+	{
+		cptr += 5;
+		return UNTILSYM;
+	}
+	if (prev_tok == EXITSYM)
+	{
+		if (strncmp(cptr, "do", 2) == 0 && !is_ident_tail((unsigned char)cptr[2]))
+		{
+			cptr += 2;
+			return DOSYM;
+		}
+		if (strncmp(cptr, "for", 3) == 0 && !is_ident_tail((unsigned char)cptr[3]))
+		{
+			cptr += 3;
+			return FORSYM;
+		}
+		if (strncmp(cptr, "function", 8) == 0 && !is_ident_tail((unsigned char)cptr[8]))
+		{
+			cptr += 8;
+			return FUNCDEFSYM;
+		}
+		if (strncmp(cptr, "sub", 3) == 0 && !is_ident_tail((unsigned char)cptr[3]))
+		{
+			cptr += 3;
+			return SUBDEFSYM;
+		}
+	}
 	if (*cptr >= 'a' && *cptr <= 'z')
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
 		if ( strncmp(cptr,k->name,k->length)==0)
@@ -799,6 +1070,17 @@ int lookup(void)
 					prev_tok == INPUTSYM || prev_tok == TOSYM || prev_tok == STEPSYM ||
 					prev_tok == SWAPSYM || prev_tok == WHILESYM || prev_tok == ONSYM ||
 					prev_tok == OPENSYM;
+				if (k->token == MODSYM && value_pos && !at_stmt_start)
+				{
+					char *p = cptr + k->length;
+					while (*p == ' ' || *p == '\t') p++;
+					if (*p == '(')
+					{
+						cptr += k->length;
+						yylval.integer = MODFCNSYM;
+						return FUNCTION;
+					}
+				}
 				if (at_stmt_start ||
 				    (value_pos && (isalpha(after) || after == '_' || after == '.' ||
 				                   after == '$' || after == '%' || after == '!' || after == '#')))
@@ -899,9 +1181,25 @@ int lookup(void)
 				/* REM runs to end of line; ILLEGAL skips to ':' or '\n';
 				 * DATA scans its raw comma-separated items into data_line_buf.
 				 */
-				if ( k->token == REMSYM )
+				if ( k->token == REMSYM ) {
 					while ( *cptr && *cptr!='\n')
 						cptr++;
+					if (!at_stmt_start && !expect_lineno) {
+						if (*cptr == '\n') cptr++;
+						return EOLN;
+					}
+				}
+				else if ( k->token == THENSYM ) {
+					/* Block IF ... THEN followed only by whitespace/comment/EOLN */
+					char *p = cptr;
+					while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+					if (*p == '\n' || *p == '\0' || *p == '\'' || *p == 0x1a ||
+					    (tolower((unsigned char)p[0]) == 'r' &&
+					     tolower((unsigned char)p[1]) == 'e' &&
+					     tolower((unsigned char)p[2]) == 'm' &&
+					     !is_ident_tail((unsigned char)p[3])))
+						return BLOCKTHEN;
+				}
 				else if ( k->token==ILLEGAL)
 					skip_to_stmt_end();
 				else if ( k->token == DATASYM )
@@ -988,6 +1286,19 @@ int lookup(void)
 			name[i] = 0;
 		}
 	}
+	else if (in_for && i >= 3)
+	{
+		/* Spaceless classic BASIC FORP=PTO1STEP-1 -> split P + TO */
+		char *tp = strstr(name + 1, "to");
+		if (tp && (tp - name) <= 2 &&
+		    (tp[2] == '\0' || isdigit((unsigned char)tp[2])))
+		{
+			int prefix_len = (int)(tp - name);
+			c = cptr + prefix_len;
+			i = prefix_len;
+			name[i] = 0;
+		}
+	}
 	cptr=c;
 	typech= typechar();
 	/* Keep string ($) and explicit integer (%) variables distinct from
@@ -1003,6 +1314,48 @@ int lookup(void)
 	{
 		name[i++] = '%';
 		name[i] = 0;
+	}
+	/* Declared user FUNCTION / SUB names take precedence over array '[' namespace */
+	if (prev_tok == FUNCDEFSYM || prev_tok == SUBDEFSYM)
+	{
+		Sym = srchsymbol(name);
+		yylval.Sptr = Sym;
+		if (typech)
+			Sym->symtype = typech;
+		return(IDENTIFIER);
+	}
+	{
+		Symbol *gf = findglobal(name);
+		if (gf && (gf->isfunction == 3 || gf->isfunction == 4))
+		{
+			if (prev_tok == CALLSYM || at_stmt_start)
+			{
+				yylval.Sptr = gf;
+				return(SUBID);
+			}
+		}
+		if (gf && (gf->isfunction == 1 || gf->isfunction == 2))
+		{
+			char *p = cptr;
+			while (*p == ' ' || *p == '\t') p++;
+			if (*p == '(')
+			{
+				yylval.Sptr = gf;
+				return(FUNCTID);
+			}
+		}
+	}
+	/* DEC CHANGE A$ TO A1: non-string operand is an array name without '(' */
+	if ((prev_tok == CHANGESYM || (in_change && prev_tok == TOSYM)) &&
+	    typech != STRINGTYPE && i < SIGNIFICANT + 2)
+	{
+		name[i++] = '[';
+		name[i] = 0;
+		Sym = srchsymbol(name);
+		yylval.Sptr = Sym;
+		if (typech)
+			Sym->symtype = typech;
+		return(IDENTIFIER);
 	}
 	/* Standard BASIC keeps array variables A(...) in a separate namespace
 	 * from scalar variables A of the same name (e.g. DIM T(20) + FOR T=1 TO 10).
@@ -1144,22 +1497,26 @@ int number(void)
 	}
 	if (d == numbuf) *d++ = '0';
 	cptr=c;
-	if ( *c != '.'  && *c != 'e' && *c != 'E'
-			&& *c != 'd' && *c != 'D' ){
-		int suf = 0;
-		if (*c == '%' || *c == '!' || *c == '#') {
-			suf = *c;
-			cptr = ++c;
-		}
-		if ( suf == '!' || suf == '#' || i1> MAXINT || i1<MININT || overflow) {
-			*d = 0;
-			return(FLTVALUE);
-		}
-		/*NOSTRICT*/ ival= i1;
+	{
+		int has_exp = ((*c == 'e' || *c == 'E' || *c == 'd' || *c == 'D') &&
+			(isdigit((unsigned char)c[1]) ||
+			 ((c[1] == '+' || c[1] == '-') && isdigit((unsigned char)c[2]))));
+		if ( *c != '.' && !has_exp ) {
+			int suf = 0;
+			if (*c == '%' || *c == '!' || *c == '#') {
+				suf = *c;
+				cptr = ++c;
+			}
+			if ( suf == '!' || suf == '#' || i1> MAXINT || i1<MININT || overflow) {
+				*d = 0;
+				return(FLTVALUE);
+			}
+			/*NOSTRICT*/ ival= i1;
 #ifdef YYDEBUG
-		if (yydebug) printf("number:INTVALUE %ld",(long)i1);
+			if (yydebug) printf("number:INTVALUE %ld",(long)i1);
 #endif
-		return(INTVALUE);
+			return(INTVALUE);
+		}
 	}
 	/* handle floats */
 	if (*c == '.') {
@@ -1171,7 +1528,9 @@ int number(void)
 		}
 	}
 	/* handle exponential part */
-	if ( *c == 'e' || *c == 'E' || *c == 'd' || *c == 'D' ){
+	if ( (*c == 'e' || *c == 'E' || *c == 'd' || *c == 'D') &&
+	     (isdigit((unsigned char)c[1]) ||
+	      ((c[1] == '+' || c[1] == '-') && isdigit((unsigned char)c[2]))) ){
 		if (d < &numbuf[254]) *d++ = 'e';
 		c++;
 		if ( *c=='-' || *c=='+') {
@@ -1416,6 +1775,8 @@ int yylex(void)
 		in_print = 0;
 		in_using = 0;
 		in_dim = 0;
+		in_for = 0;
+		in_change = 0;
 		paren_depth = 0;
 	}
 	else if (expect_lineno && tok == INTVALUE)
@@ -1423,7 +1784,8 @@ int yylex(void)
 		expect_lineno = 0;
 		at_stmt_start = 1;
 	}
-	else if (tok == ':' || tok == THENSYM || tok == ELSESYM)
+	else if (tok == ':' || tok == THENSYM || tok == ELSESYM ||
+	         tok == BLOCKTHEN || tok == BLOCKELSE)
 	{
 		expect_lineno = 0;
 		at_stmt_start = 1;
@@ -1431,10 +1793,12 @@ int yylex(void)
 		in_print = 0;
 		in_using = 0;
 		in_dim = 0;
+		in_for = 0;
+		in_change = 0;
 	}
 	else
 	{
-		if (tok == IFSYM)
+		if (tok == IFSYM || tok == ELSEIFSYM)
 			in_if_cond = 1;
 		else if (tok == PRINTSYM)
 			in_print = 1;
@@ -1442,6 +1806,12 @@ int yylex(void)
 			in_using = 1;
 		else if (tok == DIMSYM)
 			in_dim = 1;
+		else if (tok == FORSYM)
+			in_for = 1;
+		else if (tok == TOSYM)
+			in_for = 0;
+		else if (tok == CHANGESYM)
+			in_change = 1;
 		else if (tok == GOTOSYM)
 			in_if_cond = 0;
 		else if (tok == '(')

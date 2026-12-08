@@ -21,6 +21,7 @@ int	deftype[128];		/* default type declarer */
 
 /* Local declarations */
 static void get_space(int type,int size);
+static int fcnsize(Symbol *f);
 
 
 void initdeftype(void)
@@ -35,6 +36,20 @@ int indexbase=0;		/* start of array subscripting */
 
 Symbol	*firstsym = NIL;
 Symbol *alternate = NIL;
+Symbol *fcn;
+static Symbol *fcnretvar = NIL;
+
+
+
+Symbol *findglobal(char* str)
+{
+	Symbol *s;
+
+	for (s = alternate ? alternate : firstsym; s; s = s->nextsym)
+		if (strcmp(s->symname, str) == 0)
+			return(s);
+	return(NIL);
+}
 
 
 
@@ -64,10 +79,20 @@ Symbol *srchsymbol(char* str)
 	/* not found, create an empty slot */
 	s = (Symbol *) salloc(sizeof(Symbol));
 	s->symtype= DEFAULTTYPE;
-	s->nextsym= firstsym;
 	s->symname= (char *) salloc((unsigned) strlen(str)+1);
 	strcpy(s->symname,str);
-	firstsym= s;
+	/* Keep forward-referenced FN* names in global scope when inside a function */
+	if (fcn && alternate &&
+	    (str[0] == 'f' || str[0] == 'F') && (str[1] == 'n' || str[1] == 'N'))
+	{
+		s->nextsym = alternate;
+		alternate = s;
+	}
+	else
+	{
+		s->nextsym = firstsym;
+		firstsym = s;
+	}
 	if (debug) printf("%s allocated\n",str);
 	return(s);
 }
@@ -261,10 +286,6 @@ void setdefaulttype(int type)
 }
 
 
-Symbol *fcn;
-
-
-
 void newscope(Symbol *s)
 {
 	if (!s) {
@@ -275,11 +296,129 @@ void newscope(Symbol *s)
 	alternate= firstsym;
 	firstsym = NIL;
 	fcn=s;
-	s->isfunction=1;
-	if ( fcn->dimensions)
+	if (s->isfunction == 2 || s->isfunction == 4)
+		s->dimensions = 0;
+	else if ( fcn->dimensions)
 		error("Array redeclared");
+	s->isfunction=1;
 	if ( fcn->symtype== DEFAULTTYPE)
 		fcn->symtype=DOUBLETYPE;
+}
+
+
+
+void dclforwardfunc(Symbol *s, int is_sub)
+{
+	if (!s)
+		return;
+	if (!s->isfunction)
+	{
+		s->isfunction = is_sub ? 4 : 2;
+		s->dimensions = 0;
+		if (s->symtype == DEFAULTTYPE)
+			s->symtype = DOUBLETYPE;
+	}
+}
+
+
+
+void startfunc(Symbol *s)
+{
+	Symbol *rv;
+
+	if (!s)
+		return;
+	newscope(s);
+	/* Local return variable with same name as the function (ANSI/True BASIC) */
+	rv = (Symbol *)salloc(sizeof(Symbol));
+	rv->symname = (char *)salloc((unsigned)strlen(s->symname) + 1);
+	strcpy(rv->symname, s->symname);
+	rv->symtype = s->symtype;
+	rv->nextsym = firstsym;
+	firstsym = rv;
+	dcltype(rv);
+	fcnretvar = rv;
+}
+
+
+
+void exitfunc(void)
+{
+	if (!fcn || !fcnretvar)
+		return;
+	C_lae_dlb((label)fcnretvar->symalias, (arith)0);
+	C_loi((arith)typestring(fcnretvar->symtype));
+	conversion(fcnretvar->symtype, fcn->symtype);
+	C_ret((arith)typestring(fcn->symtype));
+}
+
+
+
+void endfunc(void)
+{
+	if (!fcn)
+	{
+		error("END FUNCTION without FUNCTION");
+		return;
+	}
+	if (fcnretvar)
+	{
+		C_lae_dlb((label)fcnretvar->symalias, (arith)0);
+		C_loi((arith)typestring(fcnretvar->symtype));
+		endscope(fcnretvar->symtype);
+		fcnretvar = NIL;
+	}
+	else
+	{
+		C_loc((arith)0);
+		endscope(INTTYPE);
+	}
+}
+
+
+
+void startsub(Symbol *s)
+{
+	if (!s)
+		return;
+	newscope(s);
+	s->isfunction = 3;
+	fcnretvar = NIL;
+}
+
+
+
+void exitsub(void)
+{
+	if (!fcn)
+		return;
+	C_ret((arith)0);
+}
+
+
+
+void endsub(void)
+{
+	Symbol *s;
+
+	if (!fcn)
+	{
+		error("END SUB without SUB");
+		return;
+	}
+	C_ret((arith)0);
+	C_end((arith)fcnsize(fcn));
+	s = firstsym;
+	while (s)
+	{
+		firstsym = s->nextsym;
+		(void)free((char *)s);
+		s = firstsym;
+	}
+	firstsym = alternate;
+	alternate = NIL;
+	fcn = NIL;
+	fcnretvar = NIL;
 }
 
 
@@ -374,13 +513,20 @@ int	fcnindex= -1;
 
 int fcncall(Symbol *s)
 {
-	if ( !s || !s->isfunction) {
+	if (!s) {
 		error("Function not declared");
 		if (fcnindex < MAXNESTING - 1) {
 			fcnindex++;
 			fcntable[fcnindex] = 0;
 		}
-		return s ? s->symtype : DOUBLETYPE;
+		return DOUBLETYPE;
+	}
+	if (!s->isfunction) {
+		/* Allow forward / mutually-recursive DEF FN calls; validated at EOF */
+		s->isfunction = 2;
+		s->dimensions = 0;
+		if (s->symtype == DEFAULTTYPE)
+			s->symtype = DOUBLETYPE;
 	}
 	if (fcnindex >= MAXNESTING - 1) {
 		error("too many nested function calls");
@@ -389,6 +535,60 @@ int fcncall(Symbol *s)
 	fcnindex++;
 	fcntable[fcnindex] = s;
 	return(s->symtype);
+}
+
+
+
+int subcall(Symbol *s)
+{
+	if (!s)
+		return 0;
+	if (!s->isfunction)
+		dclforwardfunc(s, 1);
+	if (fcnindex >= MAXNESTING - 1) {
+		error("too many nested function calls");
+		return 0;
+	}
+	fcnindex++;
+	fcntable[fcnindex] = s;
+	return 0;
+}
+
+
+
+void subend(int parmcount)
+{
+	Symbol *cf;
+	static char concatbuf[50];
+
+	if (fcnindex < 0)
+		return;
+	cf = fcntable[fcnindex];
+	if (!cf) {
+		fcnindex--;
+		return;
+	}
+	if (cf->isfunction == 3) {
+		if (parmcount < cf->dimensions)
+			error("not enough parameters");
+		if (parmcount > cf->dimensions)
+			error("too many parameters");
+	}
+	(void) snprintf(concatbuf, sizeof(concatbuf), "_%s", cf->symname);
+	C_cal(concatbuf);
+	C_asp((arith)fcnsize(cf));
+	fcnindex--;
+}
+
+
+
+void check_undefined_fcns(void)
+{
+	Symbol *s;
+
+	for (s = firstsym; s; s = s->nextsym)
+		if (s->isfunction == 2)
+			error("Function not declared");
 }
 
 
@@ -406,11 +606,13 @@ int fcnend(int parmcount)
 		fcnindex--;
 		return DOUBLETYPE;
 	}
-	/* check number of arguments */
-	if ( parmcount <cf->dimensions)
-		error("not enough parameters");
-	if ( parmcount >cf->dimensions)
-		error("too many parameters");
+	/* check number of arguments (only once definition has been seen) */
+	if (cf->isfunction == 1) {
+		if ( parmcount <cf->dimensions)
+			error("not enough parameters");
+		if ( parmcount >cf->dimensions)
+			error("too many parameters");
+	}
 	(void) snprintf(concatbuf, sizeof(concatbuf), "_%s", cf->symname);
 	C_cal(concatbuf);
 	C_asp((arith)fcnsize(cf));
@@ -433,6 +635,18 @@ void callparm(int ind,int type)
 	cf = fcntable[fcnindex];
 	if (!cf)
 		return;
+	if (cf->isfunction == 2 || cf->isfunction == 4) {
+		if (ind >= MAXDIMENSIONS) {
+			error("too many parameters");
+			return;
+		}
+		if (ind >= cf->dimensions) {
+			cf->dimlimit[ind] = (type == STRINGTYPE) ? STRINGTYPE : DOUBLETYPE;
+			cf->dimensions = ind + 1;
+		}
+		conversion(type, cf->dimlimit[ind]);
+		return;
+	}
 	if ( ind >= cf->dimensions)
 		error("too many parameters");
 	else 

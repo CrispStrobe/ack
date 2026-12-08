@@ -675,6 +675,197 @@ void wend(void)
 
 
 
+/* generate code for DO [WHILE|UNTIL] ... LOOP [WHILE|UNTIL] and EXIT */
+static int docnt, dolabels[MAXDEPTH][2]; /* 0=head, 1=out */
+
+void dostart(void)
+{
+	docnt++;
+	if (docnt >= MAXDEPTH)
+		fatal("too many nested DO loops");
+	newblock(-1);
+	dolabels[docnt][0] = currline->emlabel;
+	dolabels[docnt][1] = genlabel();
+	C_df_ilb((label)dolabels[docnt][0]);
+}
+
+void dowhile(int exprtype)
+{
+	conversion(exprtype, INTTYPE);
+	C_zeq((label)dolabels[docnt][1]);
+}
+
+void dountil(int exprtype)
+{
+	conversion(exprtype, INTTYPE);
+	C_zne((label)dolabels[docnt][1]);
+}
+
+void exitdo(void)
+{
+	if (docnt < 1)
+		error("EXIT DO outside DO loop");
+	else
+		C_bra((label)dolabels[docnt][1]);
+}
+
+void exitfor(void)
+{
+	if (forcnt < 0)
+		error("EXIT FOR outside FOR loop");
+	else if (forcnt < MAXFORDEPTH)
+		C_bra((label)fortable[forcnt].forout);
+}
+
+void loopend(void)
+{
+	if (docnt < 1)
+		error("LOOP without DO");
+	else {
+		C_bra((label)dolabels[docnt][0]);
+		C_df_ilb((label)dolabels[docnt][1]);
+		docnt--;
+	}
+}
+
+void loopwhile(int exprtype)
+{
+	if (docnt < 1)
+		error("LOOP without DO");
+	else {
+		conversion(exprtype, INTTYPE);
+		C_zne((label)dolabels[docnt][0]);
+		C_df_ilb((label)dolabels[docnt][1]);
+		docnt--;
+	}
+}
+
+void loopuntil(int exprtype)
+{
+	if (docnt < 1)
+		error("LOOP without DO");
+	else {
+		conversion(exprtype, INTTYPE);
+		C_zeq((label)dolabels[docnt][0]);
+		C_df_ilb((label)dolabels[docnt][1]);
+		docnt--;
+	}
+}
+
+
+
+/* generate code for block IF ... ELSEIF ... ELSE ... END IF */
+#define MAXIFDEPTH 32
+int block_if_depth = 0;
+static struct {
+	int nextlab;
+	int endlab;
+	int has_else;
+} ifstack[MAXIFDEPTH];
+
+void blockifstart(int exprtype)
+{
+	int nextlab = ifstmt(exprtype);
+	if (block_if_depth >= MAXIFDEPTH)
+		fatal("too many nested block IF statements");
+	ifstack[block_if_depth].nextlab = nextlab;
+	ifstack[block_if_depth].endlab = genlabel();
+	ifstack[block_if_depth].has_else = 0;
+	block_if_depth++;
+}
+
+void blockelseif_pre(void)
+{
+	if (block_if_depth < 1) {
+		error("ELSEIF without IF");
+		return;
+	}
+	C_bra((label)ifstack[block_if_depth - 1].endlab);
+	C_df_ilb((label)ifstack[block_if_depth - 1].nextlab);
+}
+
+void blockelseif_post(int exprtype)
+{
+	if (block_if_depth < 1)
+		return;
+	ifstack[block_if_depth - 1].nextlab = ifstmt(exprtype);
+}
+
+void blockelse(void)
+{
+	if (block_if_depth < 1) {
+		error("ELSE without IF");
+		return;
+	}
+	C_bra((label)ifstack[block_if_depth - 1].endlab);
+	C_df_ilb((label)ifstack[block_if_depth - 1].nextlab);
+	ifstack[block_if_depth - 1].has_else = 1;
+}
+
+void blockendif(void)
+{
+	if (block_if_depth < 1) {
+		error("END IF without IF");
+		return;
+	}
+	block_if_depth--;
+	if (!ifstack[block_if_depth].has_else)
+		C_df_ilb((label)ifstack[block_if_depth].nextlab);
+	C_df_ilb((label)ifstack[block_if_depth].endlab);
+}
+
+
+
+/* DEC BASIC-PLUS CHANGE A$ TO A1 / CHANGE A1 TO A$ */
+static void loadarrbase(Symbol *s)
+{
+	if (s->dimensions == 0)
+	{
+		s->dimensions = 1;
+		defarray(s);
+	}
+	C_lae_dlb((label)s->symalias, (arith)0);
+	if (s->isdynamic)
+		C_loi((arith)BEMPTRSIZE);
+}
+
+void changestmt(Symbol *s1, Symbol *s2)
+{
+	if (!s1 || !s2)
+		return;
+	if (s1->symtype == STRINGTYPE)
+	{
+		int isint;
+		dcltype(s1);
+		if (s2->dimensions == 0) { s2->dimensions = 1; defarray(s2); }
+		isint = (s2->symtype == INTTYPE);
+		/* _chg_s2a(String *s, void *arr, int isint) pushed right-to-left */
+		C_loc((arith)isint);
+		loadarrbase(s2);
+		C_lae_dlb((label)s1->symalias, (arith)0);
+		C_loi((arith)BEMPTRSIZE);
+		C_cal("_chg_s2a");
+		C_asp((arith)(2 * BEMPTRSIZE + BEMINTSIZE));
+	}
+	else if (s2->symtype == STRINGTYPE)
+	{
+		int isint;
+		dcltype(s2);
+		if (s1->dimensions == 0) { s1->dimensions = 1; defarray(s1); }
+		isint = (s1->symtype == INTTYPE);
+		/* _chg_a2s(void *arr, int isint, String **sp) pushed right-to-left */
+		C_lae_dlb((label)s2->symalias, (arith)0);
+		C_loc((arith)isint);
+		loadarrbase(s1);
+		C_cal("_chg_a2s");
+		C_asp((arith)(2 * BEMPTRSIZE + BEMINTSIZE));
+	}
+	else
+		error("CHANGE requires one string and one numeric array");
+}
+
+
+
 /* generate code for the final version */
 void prologcode(void)
 {
@@ -750,6 +941,16 @@ void epilogcode(void)
 		if (whilecnt < MAXDEPTH)
 			C_df_ilb((label)whilelabels[whilecnt][1]);
 		whilecnt--;
+	}
+	while (docnt >= 1) {
+		error("DO without LOOP");
+		if (docnt < MAXDEPTH)
+			C_df_ilb((label)dolabels[docnt][1]);
+		docnt--;
+	}
+	while (block_if_depth >= 1) {
+		warning("IF without END IF");
+		blockendif();
 	}
 	nr= genlabel();
 	C_bra((label)nr);

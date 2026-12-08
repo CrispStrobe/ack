@@ -1188,7 +1188,12 @@ static void pseudo(struct e_instr* p)
 	{
 		case ps_exp:
 		case ps_exa:
-			emitf(".define _%s\n", p->em_argtype == pro_ptyp ? p->em_pnam : p->em_dnam);
+			if (p->em_argtype == pro_ptyp)
+				emitf(".define _%s\n", p->em_pnam);
+			else if (p->em_argtype == nof_ptyp)
+				emitf(".define .D%ld\n", (long)p->em_dlb);
+			else
+				emitf(".define _%s\n", p->em_dnam);
 			break;
 		case ps_inp:
 		case ps_ina:

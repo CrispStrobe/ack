@@ -72,6 +72,8 @@ extern void _delstr(String *src);
 extern void _fltswap(double *i1, double *i2);
 extern void _gosub(int x);
 extern void _goto_err(void);
+extern void _chg_s2a(String *s, void *arr, int isint);
+extern void _chg_a2s(void *arr, int isint, String **sp);
 extern void _dimset(int idx, int upper);
 extern void _dimarr(void **basep, int *descs, int ndims, int elemsz, int base);
 extern void _hlt(int nr);

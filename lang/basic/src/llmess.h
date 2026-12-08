@@ -68,6 +68,8 @@ void LLmessage(int insertedtok )
 	LLsymb = insertedtok;
 	switch (insertedtok) {
 	    case IDENTIFIER:
+	    case SUBID:
+	    case DYNARRAYID:
 		yylval.Sptr = srchsymbol("_err_id");
 		break;
 	    case FUNCTID:
