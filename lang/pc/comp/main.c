@@ -246,6 +246,9 @@ void AddRequired(void)
 		(void) Enter("insert", D_PROCEDURE, std_type, R_INSERT);
 		(void) Enter("val", D_PROCEDURE, std_type, R_VAL);
 		(void) Enter("str", D_PROCEDURE, std_type, R_STR);
+		(void) Enter("setlength", D_PROCEDURE, std_type, R_SETLENGTH);
+		(void) Enter("fillchar", D_PROCEDURE, std_type, R_FILLCHAR);
+		(void) Enter("move", D_PROCEDURE, std_type, R_MOVE);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -304,25 +307,45 @@ void AddRequired(void)
 		(void) Enter("copy", D_FUNCTION, std_type, R_COPY);
 		(void) Enter("pos", D_FUNCTION, std_type, R_POS);
 		(void) Enter("upcase", D_FUNCTION, std_type, R_UPCASE);
+		(void) Enter("lowercase", D_FUNCTION, std_type, R_LOWERCASE);
+		(void) Enter("strtoint", D_FUNCTION, std_type, R_STRTOINT);
+		(void) Enter("concat", D_FUNCTION, std_type, R_CONCAT);
+		(void) Enter("floor", D_FUNCTION, std_type, R_FLOOR);
+		(void) Enter("ceil", D_FUNCTION, std_type, R_CEIL);
+		(void) Enter("power", D_FUNCTION, std_type, R_POWER);
+		(void) Enter("min", D_FUNCTION, std_type, R_MIN);
+		(void) Enter("max", D_FUNCTION, std_type, R_MAX);
 		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
 		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
-		(void) Enter("byte", D_TYPE, int_subrange_type(0, 255), 0);
-		(void) Enter("uint8", D_TYPE, int_subrange_type(0, 255), 0);
-		(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
-		(void) Enter("int8", D_TYPE, int_subrange_type(-128, 127), 0);
-		(void) Enter("smallint", D_TYPE,
-			int_subrange_type(-max_int > -32768 ? -max_int : -32768,
-					  max_int < 32767 ? max_int : 32767), 0);
-		(void) Enter("int16", D_TYPE,
-			int_subrange_type(-max_int > -32768 ? -max_int : -32768,
-					  max_int < 32767 ? max_int : 32767), 0);
-		(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
-		(void) Enter("uint16", D_TYPE, int_subrange_type(0, 65535), 0);
-		(void) Enter("longword", D_TYPE, int_subrange_type(0, max_int), 0);
-		(void) Enter("cardinal", D_TYPE, int_subrange_type(0, max_int), 0);
-		(void) Enter("dword", D_TYPE, int_subrange_type(0, max_int), 0);
-		(void) Enter("uint32", D_TYPE, int_subrange_type(0, max_int), 0);
+		{
+			struct type *byte_tp = int_subrange_type(0, 255);
+			struct type *uint32_tp = int_subrange_type(0, max_int);
+			gen_pointer_type = construct_type(T_POINTER, void_type);
+			(void) Enter("pointer", D_TYPE, gen_pointer_type, 0);
+			(void) Enter("pchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
+			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
+			(void) Enter("pboolean", D_TYPE, construct_type(T_POINTER, bool_type), 0);
+			(void) Enter("pinteger", D_TYPE, construct_type(T_POINTER, int_type), 0);
+			(void) Enter("puint32", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("pdouble", D_TYPE, construct_type(T_POINTER, real_type), 0);
+			(void) Enter("byte", D_TYPE, byte_tp, 0);
+			(void) Enter("uint8", D_TYPE, byte_tp, 0);
+			(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
+			(void) Enter("int8", D_TYPE, int_subrange_type(-128, 127), 0);
+			(void) Enter("smallint", D_TYPE,
+				int_subrange_type(-max_int > -32768 ? -max_int : -32768,
+						  max_int < 32767 ? max_int : 32767), 0);
+			(void) Enter("int16", D_TYPE,
+				int_subrange_type(-max_int > -32768 ? -max_int : -32768,
+						  max_int < 32767 ? max_int : 32767), 0);
+			(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
+			(void) Enter("uint16", D_TYPE, int_subrange_type(0, 65535), 0);
+			(void) Enter("longword", D_TYPE, uint32_tp, 0);
+			(void) Enter("cardinal", D_TYPE, uint32_tp, 0);
+			(void) Enter("dword", D_TYPE, uint32_tp, 0);
+			(void) Enter("uint32", D_TYPE, uint32_tp, 0);
+		}
 		(void) Enter("int32", D_TYPE, int_type, 0);
 		(void) Enter("nativeuint", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("nativeint", D_TYPE, int_type, 0);
@@ -350,6 +373,7 @@ void AddRequired(void)
 	if( !options['s'] ) {
 		struct type *wide_int = (int_size < 4 && options['d']) ? long_type : int_type;
 		(void) Enter("longint", D_TYPE, wide_int, 0);
+		(void) Enter("plongint", D_TYPE, construct_type(T_POINTER, wide_int), 0);
 		(void) Enter("int64", D_TYPE, wide_int, 0);
 		(void) Enter("uint64", D_TYPE, wide_int, 0);
 		(void) Enter("qword", D_TYPE, wide_int, 0);

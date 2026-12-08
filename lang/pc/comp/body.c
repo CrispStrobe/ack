@@ -206,7 +206,7 @@ void ProcStat(struct node *nd)
 	if (!ChkCall(nd))
 		return;
 
-	if (nd->nd_type)
+	if (nd->nd_type && options['s'])
 	{
 		node_error(nd, "procedure call expected");
 		return;

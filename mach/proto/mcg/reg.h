@@ -20,6 +20,10 @@ struct hreg
 	bool is_stacked;
 	int offset;
     ARRAYOF(struct hreg) aliases;
+    struct vreg* ra_in_vreg;
+    struct vreg* ra_out_vreg;
+    int ra_in_epoch;
+    int ra_out_epoch;
 };
 
 struct vreg
@@ -30,6 +34,8 @@ struct vreg
     struct hop* defined;
     ARRAYOF(struct hop) used;
     struct hreg* evicted; /* stack slot to evict to */
+    struct hreg* ra_old_hreg;
+    int ra_old_epoch;
 };
 
 typedef PMAPOF(struct hreg, struct vreg) register_assignment_t;

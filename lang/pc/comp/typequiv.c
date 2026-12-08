@@ -22,7 +22,11 @@ int TstTypeEquiv(struct type *tp1, struct type *tp2)
 {
 	/*	test if two types are equivalent.
 	*/
-	return tp1 == tp2 || tp1 == error_type || tp2 == error_type;
+	if (tp1 == tp2 || tp1 == error_type || tp2 == error_type)
+		return 1;
+	if (IsDynArray(tp1) && IsDynArray(tp2))
+		return TstTypeEquiv(tp1->arr_elem, tp2->arr_elem);
+	return 0;
 }
 
 arith IsString(struct type *tp)
@@ -74,9 +78,17 @@ int TstCompat(struct type *tp1, struct type *tp2)
 	/* clause d */
 	if( TstStrCompat(tp1, tp2) ) return 1;
 
-	/* type of NIL is compatible with every pointertype */
+	/* type of NIL is compatible with every pointertype, and Turbo/FPC
+	 * untyped "pointer" is compatible with every pointer type.
+	 */
 	if( tp1->tp_fund & T_POINTER && tp2->tp_fund & T_POINTER )
-		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type;
+		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type ||
+			(gen_pointer_type && (tp1 == gen_pointer_type || tp2 == gen_pointer_type));
+
+	/* Turbo/FPC dynamic arrays are compatible with NIL and untyped pointer. */
+	if( (IsDynArray(tp1) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
+	    (IsDynArray(tp2) && (tp1 == nil_type || (gen_pointer_type && tp1 == gen_pointer_type))) )
+		return 1;
 
 	/* clause c */
 	/* if both types are sets then both must be packed or not,

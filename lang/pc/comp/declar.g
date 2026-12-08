@@ -749,7 +749,7 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
         ':'
         HeadingTypeIdentifier(&tp)
             {
-                if (IsConstructed(tp) && (options['s'] || !IsTurboString(tp)))
+                if (IsConstructed(tp) && (options['s'] || tp->tp_fund == T_FILE || (tp->tp_flags & T_HASFILE)))
                 {
                     node_error(*pnd, "function has an illegal result type");
                     tp = error_type;
@@ -842,30 +842,49 @@ ArrayType(struct type** ptp; unsigned short packed;)
         struct type* tp;
         register struct type* tp2;
     }
-    : ARRAY '['
-    Indextype(&tp)
-        {
-            *ptp = tp2 = construct_type(T_ARRAY, tp);
-            tp2->tp_flags |= packed;
-        }
+    : ARRAY
     [
-        %persistent
-        ','
+        '['
         Indextype(&tp)
             {
-                tp2->arr_elem = construct_type(T_ARRAY, tp);
-                tp2 = tp2->arr_elem;
+                *ptp = tp2 = construct_type(T_ARRAY, tp);
                 tp2->tp_flags |= packed;
             }
-    ]*
-    ']' OF
-    ComponentType(&tp)
-        {
-            tp2->arr_elem = tp;
-            ArraySizes(*ptp);
-            if (tp->tp_flags & T_HASFILE)
-                (*ptp)->tp_flags |= T_HASFILE;
-        }
+        [
+            %persistent
+            ','
+            Indextype(&tp)
+                {
+                    tp2->arr_elem = construct_type(T_ARRAY, tp);
+                    tp2 = tp2->arr_elem;
+                    tp2->tp_flags |= packed;
+                }
+        ]*
+        ']' OF
+        ComponentType(&tp)
+            {
+                tp2->arr_elem = tp;
+                ArraySizes(*ptp);
+                if (tp->tp_flags & T_HASFILE)
+                    (*ptp)->tp_flags |= T_HASFILE;
+            }
+        |
+        OF
+        ComponentType(&tp)
+            {
+                if (options['s'])
+                {
+                    error("dynamic arrays are not standard Pascal");
+                    *ptp = error_type;
+                }
+                else
+                {
+                    *ptp = dyn_array_type(tp);
+                    if (tp->tp_flags & T_HASFILE)
+                        (*ptp)->tp_flags |= T_HASFILE;
+                }
+            }
+    ]
     ;
 
 Indextype(struct type** ptp;)
@@ -1360,29 +1379,50 @@ UnpackedConformantArraySchema(struct type** ptp;)
         struct type *tp, *tp2;
     }
     : ARRAY
-        { *ptp = tp = construct_type(T_ARRAY, NULLTYPE); }
-    '['
-    Index_TypeSpecification(&tp2, tp)
-        { tp->next = tp2; }
     [
-            {
-                tp->arr_elem = construct_type(T_ARRAY, NULLTYPE);
-                tp = tp->arr_elem;
-            }
-        ';'
+        '['
+            { *ptp = tp = construct_type(T_ARRAY, NULLTYPE); }
         Index_TypeSpecification(&tp2, tp)
             { tp->next = tp2; }
-    ]*
-    ']' OF
-    [
-        TypeIdentifier(&tp2)
-        | ConformantArraySchema(&tp2)
+        [
+                {
+                    tp->arr_elem = construct_type(T_ARRAY, NULLTYPE);
+                    tp = tp->arr_elem;
+                }
+            ';'
+            Index_TypeSpecification(&tp2, tp)
+                { tp->next = tp2; }
+        ]*
+        ']' OF
+        [
+            TypeIdentifier(&tp2)
+            | ConformantArraySchema(&tp2)
+        ]
+            {
+                if (tp2->tp_flags & T_HASFILE)
+                    (*ptp)->tp_flags |= T_HASFILE;
+                tp->arr_elem = tp2;
+            }
+        |
+        OF
+        [
+            TypeIdentifier(&tp2)
+            | ConformantArraySchema(&tp2)
+        ]
+            {
+                if (options['s'])
+                {
+                    error("open array parameters are not standard Pascal");
+                    *ptp = error_type;
+                }
+                else
+                {
+                    *ptp = dyn_array_type(tp2);
+                    if (tp2->tp_flags & T_HASFILE)
+                        (*ptp)->tp_flags |= T_HASFILE;
+                }
+            }
     ]
-        {
-            if (tp2->tp_flags & T_HASFILE)
-                (*ptp)->tp_flags |= T_HASFILE;
-            tp->arr_elem = tp2;
-        }
     ;
 
 Index_TypeSpecification(struct type** ptp; register struct type* tp;)

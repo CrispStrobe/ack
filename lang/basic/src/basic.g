@@ -769,6 +769,8 @@ thenpart
     ]
     | GOTOSYM INTVALUE
         { gotostmt(ival); }
+    | GOSUBSYM INTVALUE
+        { gosubstmt(ival); }
     ;
 
 elsepart
@@ -818,6 +820,12 @@ semiprompt
             {
                 loadstr(str);
                 prompt(0);
+            }
+        |
+        /* empty: e.g. INPUT "ENTER N" N */
+            {
+                loadstr(str);
+                prompt(1);
             }
     ]
     |
@@ -988,11 +996,22 @@ ongotostmt
     ;
 
 constantlist
-    : INTVALUE
-        { jumpelm(ival); }
-    [
-        ',' INTVALUE
+    : [
+        INTVALUE
             { jumpelm(ival); }
+        |
+        /* empty slot: fall through */
+            { jumpelm(-1); }
+    ]
+    [
+        ','
+        [
+            INTVALUE
+                { jumpelm(ival); }
+            |
+            /* empty slot: fall through */
+                { jumpelm(-1); }
+        ]
     ]*
     ;
 

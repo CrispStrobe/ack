@@ -7,11 +7,134 @@ struct assignment
 };
 
 static ARRAYOF(struct hreg) hregs;
+static int num_hw_hregs;
 
 static PMAPOF(struct vreg, struct hreg) evicted;
 static struct hop* current_hop;
 static register_assignment_t* current_ins;
 static register_assignment_t* current_outs;
+static int ra_old_epoch;
+static int ra_hop_epoch;
+
+static void ra_stamp_old(register_assignment_t* regs)
+{
+    int i;
+    ra_old_epoch++;
+    for (i = 0; i < regs->count; i++)
+    {
+        regs->item[i].right->ra_old_hreg = regs->item[i].left;
+        regs->item[i].right->ra_old_epoch = ra_old_epoch;
+    }
+}
+
+static inline struct hreg* ra_lookup_old(struct vreg* vreg)
+{
+    return (vreg->ra_old_epoch == ra_old_epoch) ? vreg->ra_old_hreg : NULL;
+}
+
+static inline struct vreg* ra_find_in(struct hreg* hreg)
+{
+    return (hreg->ra_in_epoch == ra_hop_epoch) ? hreg->ra_in_vreg : NULL;
+}
+
+static inline struct vreg* ra_find_out(struct hreg* hreg)
+{
+    return (hreg->ra_out_epoch == ra_hop_epoch) ? hreg->ra_out_vreg : NULL;
+}
+
+static inline bool ra_used_in(struct hreg* hreg)
+{
+    int i;
+    for (i = 0; i < hreg->aliases.count; i++)
+        if (ra_find_in(hreg->aliases.item[i]))
+            return true;
+    return false;
+}
+
+static inline bool ra_used_out(struct hreg* hreg)
+{
+    int i;
+    for (i = 0; i < hreg->aliases.count; i++)
+        if (ra_find_out(hreg->aliases.item[i]))
+            return true;
+    return false;
+}
+
+static void ra_append_pair(register_assignment_t* map, struct hreg* hreg, struct vreg* vreg)
+{
+    int n = map->count;
+    if (n == map->max)
+    {
+        int nmax = (n == 0) ? 16 : (n * 2);
+        map->item = realloc(map->item, (size_t)nmax * sizeof(*map->item));
+        map->max = nmax;
+    }
+    map->item[n].left = hreg;
+    map->item[n].right = vreg;
+    map->count = n + 1;
+}
+
+static void ra_put_in(struct hreg* hreg, struct vreg* vreg)
+{
+    if (hreg->ra_in_epoch != ra_hop_epoch)
+        ra_append_pair(current_ins, hreg, vreg);
+    else
+        pmap_put(current_ins, hreg, vreg);
+    hreg->ra_in_vreg = vreg;
+    hreg->ra_in_epoch = ra_hop_epoch;
+}
+
+static void ra_put_out(struct hreg* hreg, struct vreg* vreg)
+{
+    if (hreg->ra_out_epoch != ra_hop_epoch)
+        ra_append_pair(current_outs, hreg, vreg);
+    else
+        pmap_put(current_outs, hreg, vreg);
+    hreg->ra_out_vreg = vreg;
+    hreg->ra_out_epoch = ra_hop_epoch;
+}
+
+static void ra_add_in(struct hreg* hreg, struct vreg* vreg)
+{
+    if (hreg->ra_in_epoch != ra_hop_epoch)
+    {
+        ra_append_pair(current_ins, hreg, vreg);
+        hreg->ra_in_vreg = vreg;
+        hreg->ra_in_epoch = ra_hop_epoch;
+    }
+    else if (hreg->ra_in_vreg != vreg)
+    {
+        pmap_add(current_ins, hreg, vreg);
+    }
+}
+
+static void ra_add_out(struct hreg* hreg, struct vreg* vreg)
+{
+    if (hreg->ra_out_epoch != ra_hop_epoch)
+    {
+        ra_append_pair(current_outs, hreg, vreg);
+        hreg->ra_out_vreg = vreg;
+        hreg->ra_out_epoch = ra_hop_epoch;
+    }
+    else if (hreg->ra_out_vreg != vreg)
+    {
+        pmap_add(current_outs, hreg, vreg);
+    }
+}
+
+static void ra_remove_in(struct hreg* hreg, struct vreg* vreg)
+{
+    pmap_remove(current_ins, hreg, vreg);
+    hreg->ra_in_vreg = pmap_findleft(current_ins, hreg);
+    hreg->ra_in_epoch = hreg->ra_in_vreg ? ra_hop_epoch : 0;
+}
+
+static void ra_remove_out(struct hreg* hreg, struct vreg* vreg)
+{
+    pmap_remove(current_outs, hreg, vreg);
+    hreg->ra_out_vreg = pmap_findleft(current_outs, hreg);
+    hreg->ra_out_epoch = hreg->ra_out_vreg ? ra_hop_epoch : 0;
+}
 
 static int insert_moves(struct basicblock* bb, int index,
     register_assignment_t* srcregs, register_assignment_t* destregs);
@@ -46,6 +169,7 @@ static void populate_hregs(void)
             alias++;
         }
     }
+    num_hw_hregs = hregs.count;
 }
 
 static void wire_up_blocks_ins_outs(void)
@@ -108,7 +232,7 @@ static struct hreg* allocate_phi_hreg(register_assignment_t* regs,
     /* We need a new register at the beginning of the block to put a phi value
      * into.  Stacked hregs are other values' spill slots, not registers. */
 
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         hreg = hregs.item[i];
         if (!hreg->is_stacked && !register_used(regs, hreg) &&
@@ -151,7 +275,7 @@ static struct hreg* evict(struct vreg* vreg)
      * evict, but for now we're picking the first one. FIXME. */
 
 	tracef('R', "R: considering evicting a register to rehome %%%d\n", vreg->id);
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         struct hreg* hreg = hregs.item[i];
         if (!hreg->is_stacked && (hreg->attrs & vreg->type) &&
@@ -164,8 +288,8 @@ static struct hreg* evict(struct vreg* vreg)
 			for (j=0; j<hreg->aliases.count; j++)
 			{
 				struct hreg* alias = hreg->aliases.item[j];
-				struct vreg* candidatein = pmap_findleft(current_ins, alias);
-				struct vreg* candidateout = pmap_findleft(current_outs, alias);
+				struct vreg* candidatein = ra_find_in(alias);
+				struct vreg* candidateout = ra_find_out(alias);
 				/* Check this is a through. */
 				if (candidatein != candidateout)
 					goto next_hreg;
@@ -182,15 +306,15 @@ static struct hreg* evict(struct vreg* vreg)
 			for (j=0; j<hreg->aliases.count; j++)
 			{
 				struct hreg* alias = hreg->aliases.item[j];
-				struct vreg* candidatein = pmap_findleft(current_ins, alias);
-				struct vreg* candidateout = pmap_findleft(current_outs, alias);
+				struct vreg* candidatein = ra_find_in(alias);
+				struct vreg* candidateout = ra_find_out(alias);
 				/* Check this is a through. */
 				if (candidatein && (candidatein == candidateout))
 				{
 					tracef('R', "R: evicting %%%d from %s so we can use %s\n", candidatein->id, alias->id, hreg->id);
 					pmap_put(&evicted, candidatein, alias);
-					pmap_remove(current_ins, alias, candidatein);
-					pmap_remove(current_outs, alias, candidatein);
+					ra_remove_in(alias, candidatein);
+					ra_remove_out(alias, candidatein);
 				}
 			}
 
@@ -214,13 +338,13 @@ static bool constraints_match(struct hreg* hreg, struct vreg* vreg)
 
 static bool allocatable_stackable_input(struct hreg* hreg, struct vreg* vreg)
 {
-    return !register_used(current_ins, hreg) &&
+    return !ra_used_in(hreg) &&
         (hreg->attrs & vreg->type);
 }
 
 static bool allocatable_stackable_output(struct hreg* hreg, struct vreg* vreg)
 {
-    return !register_used(current_outs, hreg) &&
+    return !ra_used_out(hreg) &&
         (hreg->attrs & vreg->type);
 }
 
@@ -250,7 +374,7 @@ static struct hreg* find_input_reg(struct vreg* vreg)
     int i;
     struct hreg* hreg = NULL;
 
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         hreg = hregs.item[i];
         if (allocatable_input(hreg, vreg))
@@ -267,7 +391,7 @@ static struct hreg* find_output_reg(struct vreg* vreg)
     int i;
     struct hreg* hreg = NULL;
 
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         hreg = hregs.item[i];
         if (allocatable_output(hreg, vreg))
@@ -282,7 +406,7 @@ static struct hreg* find_through_reg(struct vreg* vreg)
     int i;
     struct hreg* hreg = NULL;
 
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         hreg = hregs.item[i];
         /* A stacked hreg is some other value's spill slot, never a register
@@ -300,7 +424,7 @@ static struct hreg* find_unstacked_through_reg(struct vreg* vreg)
 {
     int i;
 
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         struct hreg* hreg = hregs.item[i];
         if (!hreg->is_stacked && constraints_match(hreg, vreg) &&
@@ -343,26 +467,26 @@ static void add_input_register(struct vreg* vreg, struct hreg* hreg)
                 hreg = find_unstacked_through_reg(vreg);
                 if (hreg)
                 {
-                    pmap_remove(current_ins, src, vreg);
-                    pmap_remove(current_outs, src, vreg);
-                    pmap_add(current_ins, hreg, vreg);
-                    pmap_add(current_outs, hreg, vreg);
+                    ra_remove_in(src, vreg);
+                    ra_remove_out(src, vreg);
+                    ra_add_in(hreg, vreg);
+                    ra_add_out(hreg, vreg);
                     return;
                 }
                 /* No uncorrupted hardware through register is free; keep vreg
                  * in its stack slot in current_outs and load it into a normal
                  * input register for this instruction. */
-                pmap_remove(current_ins, src, vreg);
+                ra_remove_in(src, vreg);
                 hreg = NULL;
             }
             else
             {
                 /* Not a through. */
-                pmap_remove(current_ins, hreg, vreg);
+                ra_remove_in(hreg, vreg);
                 hreg = NULL;
             }
         }
-        else if (pmap_findleft(current_ins, hreg) == vreg)
+        else if (ra_find_in(hreg) == vreg)
         {
             /* Yup, already there. */
         }
@@ -386,7 +510,7 @@ static void add_input_register(struct vreg* vreg, struct hreg* hreg)
             hreg = evict(vreg);
     }
 
-    pmap_add(current_ins, hreg, vreg);
+    ra_add_in(hreg, vreg);
 }
 
 static void add_output_register(struct vreg* vreg)
@@ -413,7 +537,7 @@ static void add_output_register(struct vreg* vreg)
 
         if (allocatable_output(hreg, c->equals_to))
         {
-            pmap_add(current_outs, hreg, vreg);
+            ra_add_out(hreg, vreg);
             return;
         }
 
@@ -427,10 +551,10 @@ static void add_output_register(struct vreg* vreg)
         if (!hreg)
             hreg = evict(vreg);
 
-        pmap_add(current_outs, hreg, vreg);
+        ra_add_out(hreg, vreg);
         tracef('R', "R: output equality constraint requires extra move of %%%d => %s\n",
             c->equals_to->id, hreg->id);
-        pmap_add(current_ins, hreg, c->equals_to);
+        ra_add_in(hreg, c->equals_to);
     }
     else
     {
@@ -440,7 +564,7 @@ static void add_output_register(struct vreg* vreg)
         if (!hreg)
             hreg = evict(vreg);
 
-        pmap_add(current_outs, hreg, vreg);
+        ra_add_out(hreg, vreg);
     }
 }
 
@@ -451,8 +575,8 @@ static void add_through_register(struct vreg* vreg, struct hreg* hreg)
     if (hreg)
     {
         bool unused = allocatable_through(hreg, vreg);
-        struct vreg* inuse = pmap_findleft(current_ins, hreg);
-        struct vreg* outuse = pmap_findleft(current_outs, hreg);
+        struct vreg* inuse = ra_find_in(hreg);
+        struct vreg* outuse = ra_find_out(hreg);
 
         if (unused || ((inuse == vreg) && (outuse == vreg)))
         {
@@ -466,15 +590,15 @@ static void add_through_register(struct vreg* vreg, struct hreg* hreg)
 
             tracef('R', "R: cannot place %%%d in %s, evicting\n", vreg->id, hreg->id);
             pmap_put(&evicted, vreg, hreg);
-            pmap_remove(current_ins, hreg, vreg);
-            pmap_remove(current_outs, hreg, vreg);
+            ra_remove_in(hreg, vreg);
+            ra_remove_out(hreg, vreg);
             return;
         }
     }
-    
+
     assert(hreg);
-    pmap_put(current_ins, hreg, vreg);
-    pmap_put(current_outs, hreg, vreg);
+    ra_put_in(hreg, vreg);
+    ra_put_out(hreg, vreg);
 }
 
 static void find_new_home_for_evicted_register(struct vreg* vreg, struct hreg* src)
@@ -487,7 +611,7 @@ static void find_new_home_for_evicted_register(struct vreg* vreg, struct hreg* s
      * being used as an input register. */
 
     hreg = NULL;
-    for (i=0; i<hregs.count; i++)
+    for (i=0; i<num_hw_hregs; i++)
     {
         hreg = hregs.item[i];
         if (!hreg->is_stacked && (hreg->attrs & srctype) &&
@@ -501,12 +625,12 @@ static void find_new_home_for_evicted_register(struct vreg* vreg, struct hreg* s
      * slot for this vreg throughout the function. */
 
 	hreg = stack_slot_for(vreg, srctype);
-    array_append(&hregs, hreg);
+    array_appendu(&hregs, hreg);
 
 found:
     tracef('R', "R: evicted %%%d moving to %s\n", vreg->id, hreg->id);
-    pmap_add(current_ins, hreg, vreg);
-    pmap_add(current_outs, hreg, vreg);
+    ra_add_in(hreg, vreg);
+    ra_add_out(hreg, vreg);
 }
 
 static void select_registers(struct hop* hop,
@@ -518,6 +642,8 @@ static void select_registers(struct hop* hop,
     current_ins = in;
     current_outs = out;
     evicted.count = 0;
+    ra_hop_epoch++;
+    ra_stamp_old(old);
 
     /* First, any vregs passing through the instruction stay in the same
      * registers they are currently in. */
@@ -525,7 +651,7 @@ static void select_registers(struct hop* hop,
     for (i=0; i<hop->throughs.count; i++)
     {
         struct vreg* vreg = hop->throughs.item[i];
-        struct hreg* hreg = pmap_findright(old, vreg);
+        struct hreg* hreg = ra_lookup_old(vreg);
         add_through_register(vreg, hreg);
     }
 
@@ -535,7 +661,7 @@ static void select_registers(struct hop* hop,
     for (i=0; i<hop->ins.count; i++)
     {
         struct vreg* vreg = hop->ins.item[i];
-        struct hreg* hreg = pmap_findright(old, vreg);
+        struct hreg* hreg = ra_lookup_old(vreg);
         add_input_register(vreg, hreg);
     }
 
@@ -688,13 +814,16 @@ static int insert_moves(struct basicblock* bb, int index,
     static PMAPOF(struct hreg, struct hreg) copies;
 
     copies.count = 0;
+    ra_stamp_old(srcregs);
     for (i=0; i<destregs->count; i++)
     {
         struct hreg* dest = destregs->item[i].left;
         struct vreg* vreg = destregs->item[i].right;
-        struct hreg* src = pmap_findright(srcregs, vreg);
+        struct hreg* src = ra_lookup_old(vreg);
         assert(src != NULL);
 
+        if (src == dest)
+            continue;
         pmap_add(&copies, src, dest);
     }
 

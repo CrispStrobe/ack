@@ -2,6 +2,8 @@
 
 static ARRAYOF(struct basicblock) used;
 
+static int dead_visit_mark;
+
 static void walk_blocks(struct basicblock* bb);
 
 static bool walk_blocks_cb(struct ir* ir, void* user)
@@ -15,8 +17,9 @@ static void walk_blocks(struct basicblock* bb)
 {
     int i;
 
-    if (!array_contains(&used, bb))
+    if (bb->visit_mark != dead_visit_mark)
     {
+        bb->visit_mark = dead_visit_mark;
         array_append(&used, bb);
 
         for (i=0; i<bb->irs.count; i++)
@@ -26,8 +29,10 @@ static void walk_blocks(struct basicblock* bb)
 
 void pass_remove_dead_blocks(void)
 {
-    int i, j;
-    
+    int i;
+    static int epoch = 0;
+
+    dead_visit_mark = --epoch; /* negative marks avoid colliding with graph.c */
     used.count = 0;
     walk_blocks(current_proc->blocks.item[0]);
 

@@ -1,7 +1,5 @@
 #include "mcg.h"
 
-static PMAPOF(struct basicblock, struct basicblock) dominancefrontiers;
-
 static struct local* current_local;
 static ARRAYOF(struct basicblock) defining;
 static ARRAYOF(struct basicblock) needsphis;
@@ -90,23 +88,24 @@ static void calculate_dominance_frontier_graph(void)
 
     int i, j;
 
-    dominancefrontiers.count = 0;
+    for (i=0; i<cfg.postorder.count; i++)
+        cfg.postorder.item[i]->dom_frontier.count = 0;
 
     for (i=0; i<cfg.postorder.count; i++)
     {
         struct basicblock* b = cfg.postorder.item[i];
-        struct basicblock* dominator = pmap_findleft(&dominance.graph, b);
+        struct basicblock* dominator = b->idom;
         if (b->prevs.count >= 2)
         {
             for (j=0; j<b->prevs.count; j++)
             {
                 struct basicblock* runner = b->prevs.item[j];
-                while (runner != dominator)
+                while (runner && runner != dominator)
                 {
                     tracef('S', "S: %s is in %s's dominance frontier\n",
                         b->name, runner->name);
-                    pmap_add(&dominancefrontiers, runner, b);
-                    runner = pmap_findleft(&dominance.graph, runner);
+                    array_appendu(&runner->dom_frontier, b);
+                    runner = runner->idom;
                 }
             }
         }
@@ -255,15 +254,12 @@ static void ssa_convert(void)
     {
         struct basicblock* bb = defining.item[i];
         tracef('S', "S: local %d in defined in block %s\n", current_local->offset, bb->name);
-        for (j=0; j<dominancefrontiers.count; j++)
+        for (j=0; j<bb->dom_frontier.count; j++)
         {
-            if (dominancefrontiers.item[j].left == bb)
-            {
-                struct basicblock* dominates = dominancefrontiers.item[j].right;
-                array_appendu(&needsphis, dominates);
-                array_appendu(&defining, dominates);
-                tracef('S', "S: local %d needs phi in block %s\n", current_local->offset, dominates->name);
-            }
+            struct basicblock* dominates = bb->dom_frontier.item[j];
+            array_appendu(&needsphis, dominates);
+            array_appendu(&defining, dominates);
+            tracef('S', "S: local %d needs phi in block %s\n", current_local->offset, dominates->name);
         }
     }
 
@@ -287,14 +283,20 @@ static void ssa_convert(void)
 void pass_convert_locals_to_ssa(void)
 {
     int i;
-
-    calculate_dominance_frontier_graph();
+    bool computed_frontiers = false;
 
     for (i=0; i<current_proc->locals.count; i++)
     {
         current_local = current_proc->locals.item[i].right;
         if (current_local->is_register && can_promote_local())
+        {
+            if (!computed_frontiers)
+            {
+                calculate_dominance_frontier_graph();
+                computed_frontiers = true;
+            }
             ssa_convert();
+        }
     }
 }
 

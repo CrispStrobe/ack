@@ -217,7 +217,17 @@ SimpleStatement
                         ProcStat(pnd);
 
                         if (!err_occurred)
+                        {
                             CodeCall(pnd);
+                            if (pnd->nd_type)
+                            {
+                                arith rsz = IsConstructed(pnd->nd_type)
+                                    ? pointer_size
+                                    : (pnd->nd_type->tp_size < word_size
+                                       ? word_size : pnd->nd_type->tp_size);
+                                C_asp(rsz);
+                            }
+                        }
 
                         FreeNode(pnd);
                     }

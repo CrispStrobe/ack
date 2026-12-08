@@ -29,6 +29,11 @@ struct basicblock
     ARRAYOF(struct basicblock) prevs;
     ARRAYOF(struct basicblock) nexts;
     int order; /* used by dominance graph code */
+    struct basicblock* idom;
+    ARRAYOF(struct basicblock) dom_children;
+    ARRAYOF(struct basicblock) dom_frontier;
+    int visit_mark;
+    int live_idx;
 
     PMAPOF(struct vreg, struct phi) phis;
 

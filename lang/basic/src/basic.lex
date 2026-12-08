@@ -250,6 +250,8 @@ static int in_using = 0;
 static int in_dim = 0;
 static int in_for = 0;
 static int in_change = 0;
+static int in_on = 0;
+static int in_ongoto = 0;
 static int paren_depth = 0;
 static int prev_tok = 0;
 static int pending_tok = 0;
@@ -684,7 +686,7 @@ static int match_gwbasic_stmt(void)
 			cptr = p + 2;
 			return ELSEIFSYM;
 		}
-		if (*p == '\n' || *p == '\r' || *p == '\0' || *p == '\'' || *p == ':' ||
+		if (*p == '\n' || *p == '\r' || *p == '\0' || *p == '\'' || *p == '!' || *p == ':' ||
 		    (tolower((unsigned char)p[0]) == 'r' && tolower((unsigned char)p[1]) == 'e' &&
 		     tolower((unsigned char)p[2]) == 'm' && !is_ident_tail((unsigned char)p[3])))
 		{
@@ -1044,8 +1046,13 @@ int lookup(void)
 			unsigned char after = (unsigned char)*(cptr + k->length);
 			/* if ( isalnum( *(cptr+k->length) )) *//* EHB */
 			if ( isalnum( after ) &&	/* EHB */
-				k->token == FUNCTION)		/* EHB */
+				k->token == FUNCTION &&	/* EHB */
+				!(in_if_cond && k->classvalue == RNDSYM &&
+				  strncmp(cptr + k->length, "then", 4) == 0))
 				continue; 
+			/* OPEN ... AS keyword must be a standalone word (do not hijack ASMSUB/ASK) */
+			if (k->token == ASSYM && is_ident_tail(after))
+				continue;
 			/* Non-statement / binary-clause keywords cannot start a statement or
 			 * appear where a value/variable is expected (e.g. TOTAL=0, X=TOTAL+1,
 			 * TODAY$=DATE$, ORDER=1, MODE=2), while preserving spaceless classic
@@ -1063,6 +1070,8 @@ int lookup(void)
 					prev_tok == '*' || prev_tok == '/' || prev_tok == '^' ||
 					prev_tok == '(' || prev_tok == ',' || prev_tok == ';' ||
 					prev_tok == RELOP || prev_tok == PRINTSYM || prev_tok == IFSYM ||
+					prev_tok == ELSEIFSYM || prev_tok == DOSYM || prev_tok == UNTILSYM ||
+					prev_tok == CALLSYM ||
 					prev_tok == ANDSYM || prev_tok == ORSYM || prev_tok == XORSYM ||
 					prev_tok == NOTSYM || prev_tok == MODSYM || prev_tok == EQVSYM ||
 					prev_tok == IMPSYM || prev_tok == LETSYM || prev_tok == FORSYM ||
@@ -1193,7 +1202,7 @@ int lookup(void)
 					/* Block IF ... THEN followed only by whitespace/comment/EOLN */
 					char *p = cptr;
 					while (*p == ' ' || *p == '\t' || *p == '\r') p++;
-					if (*p == '\n' || *p == '\0' || *p == '\'' || *p == 0x1a ||
+					if (*p == '\n' || *p == '\0' || *p == '\'' || *p == '!' || *p == 0x1a ||
 					    (tolower((unsigned char)p[0]) == 'r' &&
 					     tolower((unsigned char)p[1]) == 'e' &&
 					     tolower((unsigned char)p[2]) == 'm' &&
@@ -1508,6 +1517,14 @@ int number(void)
 				cptr = ++c;
 			}
 			if ( suf == '!' || suf == '#' || i1> MAXINT || i1<MININT || overflow) {
+				int lineno_pos = expect_lineno ||
+					prev_tok == GOTOSYM || prev_tok == GOSUBSYM ||
+					prev_tok == THENSYM || prev_tok == ELSESYM ||
+					prev_tok == RESTORESYM || (in_ongoto && prev_tok == ',');
+				if (lineno_pos && suf == 0 && !overflow && i1 >= 0 && i1 <= 999999L) {
+					ival = (int)i1;
+					return(INTVALUE);
+				}
 				*d = 0;
 				return(FLTVALUE);
 			}
@@ -1645,7 +1662,8 @@ static int yylex_raw(void)
 			return(number());
 
 		case '\'':
-			/* comment at end of line */
+		case '!':
+			/* comment at end of line (GW-BASIC ' and ANSI Full BASIC / DEC !) */
 			while ( *cptr != '\n' && *cptr) cptr++;
 		case '\n':
 			if (*cptr) cptr++;
@@ -1704,6 +1722,13 @@ static int yylex_raw(void)
 					return(NLSEP);
 			}
 			return(':');
+		case '[':
+			/* GW-BASIC / MBASIC allows [expr] as synonym for (expr) on arrays */
+			cptr++;
+			return('(');
+		case ']':
+			cptr++;
+			return(')');
 		case '?':
 			cptr++;
 			return(PRINTSYM);
@@ -1777,6 +1802,8 @@ int yylex(void)
 		in_dim = 0;
 		in_for = 0;
 		in_change = 0;
+		in_on = 0;
+		in_ongoto = 0;
 		paren_depth = 0;
 	}
 	else if (expect_lineno && tok == INTVALUE)
@@ -1795,6 +1822,8 @@ int yylex(void)
 		in_dim = 0;
 		in_for = 0;
 		in_change = 0;
+		in_on = 0;
+		in_ongoto = 0;
 	}
 	else
 	{
@@ -1812,8 +1841,14 @@ int yylex(void)
 			in_for = 0;
 		else if (tok == CHANGESYM)
 			in_change = 1;
-		else if (tok == GOTOSYM)
+		else if (tok == ONSYM)
+			in_on = 1;
+		else if (tok == GOTOSYM || tok == GOSUBSYM)
+		{
 			in_if_cond = 0;
+			if (in_on)
+				in_ongoto = 1;
+		}
 		else if (tok == '(')
 			paren_depth++;
 		else if (tok == ')' && paren_depth > 0)
