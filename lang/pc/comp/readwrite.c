@@ -563,3 +563,284 @@ static void CodeWriteln(struct node *file)
 	C_cal("_wln");
 	C_asp(pointer_size);
 }
+
+static void CodeWriteStrItem(struct node *item)
+{
+	struct node *expp = item->nd_left;
+	struct node *wnode = item->nd_right;
+	struct node *pnode = wnode ? wnode->nd_right : NULLNODE;
+	struct type *tp = BaseType(expp->nd_type);
+
+	if (err_occurred)
+		return;
+
+	if (tp == real_type)
+	{
+		if (pnode)
+			CodePExpr(pnode->nd_left);
+		else
+			C_loc((arith) -1);
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		CodePExpr(expp);
+		C_cal("_pws_real");
+		C_asp(real_size + 2 * int_size);
+	}
+	else if (tp == bool_type)
+	{
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		CodePExpr(expp);
+		C_cal("_pws_bool");
+		C_asp(2 * int_size);
+	}
+	else if (tp->tp_fund == T_CHAR)
+	{
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		CodePExpr(expp);
+		C_cal("_pws_char");
+		C_asp(2 * int_size);
+	}
+	else if (tp->tp_fund & (T_INTEGER | T_LONG | T_ENUMERATION))
+	{
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		CodePExpr(expp);
+		if (tp->tp_fund == T_LONG)
+			Long2Int();
+		C_cal("_pws_int");
+		C_asp(2 * int_size);
+	}
+	else if (IsTurboString(tp))
+	{
+		arith stmp = NewPtr(0);
+		CodePExpr(expp);
+		CodeAddrToTmp(stmp);
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		CodeAddrFromTmp(stmp);
+		C_loi((arith) 1);
+		CodeAddrFromTmp(stmp);
+		C_adp((arith) 1);
+		C_cal("_pws_str");
+		C_asp(pointer_size + 2 * int_size);
+		FreePtr(stmp);
+	}
+	else if (tp->tp_fund == T_STRINGCONST || IsString(tp))
+	{
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		C_loc(IsString(tp));
+		CodePExpr(expp);
+		C_cal("_pws_str");
+		C_asp(pointer_size + 2 * int_size);
+	}
+}
+
+void ChkWriteStr(struct node *arg)
+{
+	struct node *dst, *cur;
+	char *name = "writestr";
+
+	if (!arg || !arg->nd_right)
+	{
+		error("\"%s\": string variable and expression expected", name);
+		return;
+	}
+	if (arg->nd_left->nd_right)
+	{
+		node_error(arg->nd_left->nd_left, "\"%s\": target string can't have a width", name);
+		return;
+	}
+	dst = arg->nd_left->nd_left;
+	if (!IsTurboString(BaseType(dst->nd_type)))
+	{
+		node_error(dst, "\"%s\": string variable expected", name);
+		return;
+	}
+	if (dst->nd_class != Def && dst->nd_class != LinkDef
+	    && dst->nd_class != Arrsel && dst->nd_class != Arrow)
+	{
+		node_error(dst, "\"%s\": string variable expected", name);
+		return;
+	}
+	if (ChkAllowedVar(dst, 0))
+	{
+		node_error(dst, "\"%s\": illegal string target", name);
+		return;
+	}
+	for (cur = arg->nd_right; cur; cur = cur->nd_right)
+	{
+		if (!ChkWriteParameter(text_type, cur->nd_left, name))
+			return;
+	}
+	if (err_occurred)
+		return;
+	C_loc(TurboStringCap(BaseType(dst->nd_type)));
+	CodeDAddress(dst);
+	C_cal("_pws_begin");
+	C_asp(pointer_size + int_size);
+	for (cur = arg->nd_right; cur; cur = cur->nd_right)
+		CodeWriteStrItem(cur->nd_left);
+	C_cal("_pws_end");
+}
+
+void ChkStrProc(struct node *arg)
+{
+	struct node *valitem, *dst;
+	struct type *vtp;
+	char *name = "str";
+
+	if (!arg || !arg->nd_right || arg->nd_right->nd_right)
+	{
+		error("\"%s\": value and string variable expected", name);
+		return;
+	}
+	valitem = arg->nd_left;
+	if (arg->nd_right->nd_left->nd_right)
+	{
+		node_error(arg->nd_right->nd_left->nd_left, "\"%s\": target string can't have a width", name);
+		return;
+	}
+	dst = arg->nd_right->nd_left->nd_left;
+	vtp = BaseType(valitem->nd_left->nd_type);
+	if (!(vtp->tp_fund & T_NUMERIC))
+	{
+		node_error(valitem->nd_left, "\"%s\": numeric value expected", name);
+		return;
+	}
+	if (!ChkWriteParameter(text_type, valitem, name))
+		return;
+	if (!IsTurboString(BaseType(dst->nd_type)))
+	{
+		node_error(dst, "\"%s\": string variable expected", name);
+		return;
+	}
+	if (dst->nd_class != Def && dst->nd_class != LinkDef
+	    && dst->nd_class != Arrsel && dst->nd_class != Arrow)
+	{
+		node_error(dst, "\"%s\": string variable expected", name);
+		return;
+	}
+	if (ChkAllowedVar(dst, 0))
+	{
+		node_error(dst, "\"%s\": illegal string target", name);
+		return;
+	}
+	if (err_occurred)
+		return;
+	C_loc(TurboStringCap(BaseType(dst->nd_type)));
+	CodeDAddress(dst);
+	C_cal("_pws_begin");
+	C_asp(pointer_size + int_size);
+	CodeWriteStrItem(valitem);
+	C_cal("_pws_end");
+}
+
+void ChkReadStr(struct node *arg)
+{
+	struct node *src, *cur;
+	struct type *stp;
+	char *name = "readstr";
+
+	if (!arg || !arg->nd_right)
+	{
+		error("\"%s\": source string and variable expected", name);
+		return;
+	}
+	src = arg->nd_left;
+	if (!ChkExpression(src))
+		return;
+	MarkUsed(src);
+	stp = BaseType(src->nd_type);
+	if (!IsTurboString(stp) && stp->tp_fund != T_STRINGCONST && !IsString(stp))
+	{
+		node_error(src, "\"%s\": string expression expected", name);
+		return;
+	}
+	for (cur = arg->nd_right; cur; cur = cur->nd_right)
+	{
+		struct node *v = cur->nd_left;
+		struct type *vtp;
+		if (!ChkVariable(v))
+			return;
+		if (ChkAllowedVar(v, 1))
+		{
+			node_error(v, "\"%s\": illegal variable parameter", name);
+			return;
+		}
+		vtp = BaseType(v->nd_type);
+		if (!(vtp->tp_fund & (T_CHAR | T_NUMERIC)) && !IsTurboString(vtp))
+		{
+			node_error(v, "\"%s\": illegal parameter type", name);
+			return;
+		}
+	}
+	if (err_occurred)
+		return;
+	if (IsTurboString(stp))
+	{
+		arith stmp = NewPtr(0);
+		CodePExpr(src);
+		CodeAddrToTmp(stmp);
+		CodeAddrFromTmp(stmp);
+		C_loi((arith) 1);
+		CodeAddrFromTmp(stmp);
+		C_adp((arith) 1);
+		C_cal("_prs_begin");
+		C_asp(pointer_size + int_size);
+		FreePtr(stmp);
+	}
+	else
+	{
+		C_loc(IsString(stp));
+		CodePExpr(src);
+		C_cal("_prs_begin");
+		C_asp(pointer_size + int_size);
+	}
+	for (cur = arg->nd_right; cur; cur = cur->nd_right)
+	{
+		struct node *v = cur->nd_left;
+		struct type *vtp = BaseType(v->nd_type);
+		if (IsTurboString(vtp))
+		{
+			C_loc(TurboStringCap(vtp));
+			CodeDAddress(v);
+			C_cal("_prs_str");
+			C_asp(pointer_size + int_size);
+		}
+		else if (vtp->tp_fund == T_CHAR)
+		{
+			C_cal("_prs_char");
+			C_lfr(word_size);
+			CodeDStore(v);
+		}
+		else if (vtp->tp_fund == T_REAL)
+		{
+			C_cal("_prs_real");
+			C_lfr(real_size);
+			CodeDStore(v);
+		}
+		else
+		{
+			C_cal("_prs_int");
+			C_lfr(int_size);
+			if (vtp->tp_fund == T_LONG)
+				Int2Long();
+			CodeDStore(v);
+		}
+	}
+}

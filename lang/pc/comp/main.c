@@ -249,8 +249,10 @@ void AddRequired(void)
 		(void) Enter("setlength", D_PROCEDURE, std_type, R_SETLENGTH);
 		(void) Enter("fillchar", D_PROCEDURE, std_type, R_FILLCHAR);
 		(void) Enter("fillword", D_PROCEDURE, std_type, R_FILLWORD);
+		(void) Enter("filldword", D_PROCEDURE, std_type, R_FILLDWORD);
 		(void) Enter("move", D_PROCEDURE, std_type, R_MOVE);
 		(void) Enter("erase", D_PROCEDURE, std_type, R_ERASE);
+		(void) Enter("rename", D_PROCEDURE, std_type, R_RENAME);
 		(void) Enter("append", D_PROCEDURE, std_type, R_APPEND);
 		(void) Enter("include", D_PROCEDURE, std_type, R_INCLUDE);
 		(void) Enter("exclude", D_PROCEDURE, std_type, R_EXCLUDE);
@@ -259,6 +261,11 @@ void AddRequired(void)
 		(void) Enter("sincos", D_PROCEDURE, std_type, R_SINCOS);
 		(void) Enter("clrscr", D_PROCEDURE, std_type, R_CLRSCR);
 		(void) Enter("gotoxy", D_PROCEDURE, std_type, R_GOTOXY);
+		(void) Enter("delay", D_PROCEDURE, std_type, R_DELAY);
+		(void) Enter("writestr", D_PROCEDURE, std_type, R_WRITESTR);
+		(void) Enter("readstr", D_PROCEDURE, std_type, R_READSTR);
+		(void) Enter("decodedate", D_PROCEDURE, std_type, R_DECODEDATE);
+		(void) Enter("decodetime", D_PROCEDURE, std_type, R_DECODETIME);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -303,6 +310,9 @@ void AddRequired(void)
 		(void) Enter("ansistring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("widestring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("unicodestring", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("utf8string", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("rawbytestring", D_TYPE, turbo_string255_type, 0);
+		(void) Enter("tstringarray", D_TYPE, dyn_array_type(turbo_string255_type), 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
 	if( !options['s'] ) {
@@ -346,7 +356,21 @@ void AddRequired(void)
 		(void) Enter("dupestring", D_FUNCTION, std_type, R_DUPESTRING);
 		(void) Enter("numb2usa", D_FUNCTION, std_type, R_NUMB2USA);
 		(void) Enter("now", D_FUNCTION, std_type, R_NOW);
+		(void) Enter("date", D_FUNCTION, std_type, R_DATE);
+		(void) Enter("time", D_FUNCTION, std_type, R_TIME);
 		(void) Enter("encodedate", D_FUNCTION, std_type, R_ENCODEDATE);
+		(void) Enter("encodetime", D_FUNCTION, std_type, R_ENCODETIME);
+		(void) Enter("dayofweek", D_FUNCTION, std_type, R_DAYOFWEEK);
+		(void) Enter("formatdatetime", D_FUNCTION, std_type, R_FORMATDATETIME);
+		(void) Enter("degtorad", D_FUNCTION, std_type, R_DEGTORAD);
+		(void) Enter("radtodeg", D_FUNCTION, std_type, R_RADTODEG);
+		(void) Enter("arcsin", D_FUNCTION, std_type, R_ARCSIN);
+		(void) Enter("arccos", D_FUNCTION, std_type, R_ARCCOS);
+		(void) Enter("tan", D_FUNCTION, std_type, R_TAN);
+		(void) Enter("intpower", D_FUNCTION, std_type, R_INTPOWER);
+		(void) Enter("sum", D_FUNCTION, std_type, R_SUM);
+		(void) Enter("ioresult", D_FUNCTION, std_type, R_IORESULT);
+		(void) Enter("keypressed", D_FUNCTION, std_type, R_KEYPRESSED);
 		(void) Enter("assigned", D_FUNCTION, std_type, R_ASSIGNED);
 		(void) Enter("trystrtoint", D_FUNCTION, std_type, R_TRYSTRTOINT);
 		(void) Enter("fileexists", D_FUNCTION, std_type, R_FILEEXISTS);
@@ -357,6 +381,10 @@ void AddRequired(void)
 		(void) Enter("sign", D_FUNCTION, std_type, R_SIGN);
 		(void) Enter("posex", D_FUNCTION, std_type, R_POSEX);
 		(void) Enter("textfile", D_TYPE, text_type, 0);
+		(void) Enter("comp", D_TYPE, real_type, 0);
+		(void) Enter("tintegerarray", D_TYPE, dyn_array_type(int_type), 0);
+		(void) Enter("trealarray", D_TYPE, dyn_array_type(real_type), 0);
+		(void) Enter("tdoublearray", D_TYPE, dyn_array_type(real_type), 0);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
 		{
 			struct type *byte_tp = int_subrange_type(0, 255);

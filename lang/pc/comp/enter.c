@@ -267,6 +267,11 @@ arith EnterParamList(struct node *fpl, struct paramlist **parlist)
 				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
+				if (id->nd_right)
+				{
+					df->var_init = id->nd_right;
+					id->nd_right = NULLNODE;
+				}
 			}
 
 		while (IsConformantArray(tp))
@@ -305,6 +310,11 @@ arith EnterParTypes(struct node *fpl, struct paramlist **parlist)
 				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
+				if (id->nd_right)
+				{
+					df->var_init = id->nd_right;
+					id->nd_right = NULLNODE;
+				}
 			}
 		while (IsConformantArray(tp))
 		{

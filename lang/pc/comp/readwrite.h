@@ -14,5 +14,8 @@ void ChkRead(struct node *arg);
 void ChkReadln(struct node *arg);
 void ChkWrite(struct node *arg);
 void ChkWriteln(struct node *arg);
+void ChkWriteStr(struct node *arg);
+void ChkReadStr(struct node *arg);
+void ChkStrProc(struct node *arg);
 
 #endif /* READWRITE_H_ */

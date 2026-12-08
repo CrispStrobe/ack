@@ -62,7 +62,8 @@
         if (df && df->df_kind == D_PROCEDURE && df->df_type == std_type)
         {
             int req = df->df_value.df_reqname;
-            if (req == R_READ || req == R_READLN || req == R_WRITE || req == R_WRITELN)
+            if (req == R_READ || req == R_READLN || req == R_WRITE || req == R_WRITELN
+                || (!options['s'] && (req == R_WRITESTR || req == R_READSTR || req == R_STR)))
                 return req;
         }
         return 0;
@@ -224,6 +225,39 @@ SimpleStatement
                 WriteParameterList(&pnd)?
                     {
                         ChkWriteln(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_WRITESTR)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)
+                    {
+                        ChkWriteStr(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_READSTR)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                ActualParameterList(&pnd)
+                    {
+                        ChkReadStr(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_STR)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)
+                    {
+                        ChkStrProc(pnd);
                         FreeNode(pnd);
                     }
                 |

@@ -682,21 +682,16 @@ void CodeTypedConstData(struct def *df, struct node *init)
 	emit_tc_elem(df->df_type, init, df->df_type->tp_size);
 }
 
-void CodeDynArrLit(struct node *left, struct node *right)
+static void CodeDynArrLitToTmp(arith ltmp, struct type *ltp, struct node *right)
 {
-	struct type *ltp = left->nd_type;
 	struct type *etp = ltp->arr_elem;
 	arith elsz = ltp->arr_elsize;
 	arith n = 0, i = 0;
 	struct node *p;
-	arith ltmp = NewPtr(0);
 	arith dtmp = NewPtr(0);
 
 	for (p = right->nd_right; p; p = p->nd_right)
 		n++;
-
-	CodeDAddress(left);
-	CodeAddrToTmp(ltmp);
 
 	C_loc(elsz);
 	C_loc(n);
@@ -776,6 +771,15 @@ void CodeDynArrLit(struct node *left, struct node *right)
 	}
 
 	FreePtr(dtmp);
+}
+
+void CodeDynArrLit(struct node *left, struct node *right)
+{
+	arith ltmp = NewPtr(0);
+
+	CodeDAddress(left);
+	CodeAddrToTmp(ltmp);
+	CodeDynArrLitToTmp(ltmp, left->nd_type, right);
 	FreePtr(ltmp);
 }
 
@@ -834,7 +838,7 @@ static void CodeInitVars(struct scope *sc)
 			C_sti(pointer_size);
 			continue;
 		}
-		if (!d->var_init)
+		if (!d->var_init || (d->df_flags & (D_VALPAR | D_VARPAR)))
 			continue;
 		init = d->var_init;
 		if (init->nd_type == error_type)
@@ -1697,7 +1701,18 @@ static void CodeEl(struct node *nd, struct type *tp)
 	}
 }
 
-static struct type * CodeParameters(struct paramlist *param, struct node *arg)
+struct oarr_cleanup {
+	arith tmp;
+	int is_freeable;
+	struct node *orig;
+	arith len;
+	arith elsz;
+};
+
+#define MAX_OARR_CLEANUPS 16
+
+static struct type * CodeParameters(struct paramlist *param, struct node *arg,
+		struct oarr_cleanup *cleanups, int *nclean)
 {
 	struct type *tp, *left_tp, *last_tp = (struct type *) 0;
 	struct node *left;
@@ -1706,7 +1721,7 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg)
 	assert(param && arg);
 
 	if (param->next)
-		last_tp = CodeParameters(param->next, arg->nd_right);
+		last_tp = CodeParameters(param->next, arg->nd_right, cleanups, nclean);
 
 	tp = TypeOfParam(param);
 	left = arg->nd_left;
@@ -1725,6 +1740,72 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg)
 		else
 			CodeDAddress(left);
 		return tp;
+	}
+	if (!options['s'] && IsDynArray(tp))
+	{
+		if (!IsVarParam(param) && left->nd_class == Xset)
+		{
+			/* Open-array literal [e1, e2, ...] passed to value/const array of T.
+			 * Use TmpSpace (not NewPtr) because C_lal(ptmp) takes its address.
+			 */
+			arith ptmp = TmpSpace(pointer_size, pointer_align);
+			arith atmp = NewPtr(0);
+
+			C_zer(pointer_size);
+			CodeAddrToTmp(ptmp);
+			C_lal(ptmp);
+			CodeAddrToTmp(atmp);
+			CodeDynArrLitToTmp(atmp, tp, left);
+			FreePtr(atmp);
+			if (*nclean < MAX_OARR_CLEANUPS)
+			{
+				cleanups[*nclean].tmp = ptmp;
+				cleanups[*nclean].is_freeable = 0;
+				cleanups[*nclean].orig = NULLNODE;
+				cleanups[*nclean].len = 0;
+				cleanups[*nclean].elsz = 0;
+				(*nclean)++;
+			}
+			CodeAddrFromTmp(ptmp);
+			return tp;
+		}
+		if (left_tp->tp_fund == T_ARRAY && !IsDynArray(left_tp)
+		    && !IsConformantArray(left_tp))
+		{
+			/* Static array passed to open-array parameter (value/const or var).
+			 * Use TmpSpace when IsVarParam because C_lal(ptmp) takes its address.
+			 */
+			arith lo, hi, len;
+			int isvar = IsVarParam(param) != 0;
+			arith ptmp = isvar ? TmpSpace(pointer_size, pointer_align) : NewPtr(0);
+
+			getbounds(IndexType(left_tp), &lo, &hi);
+			len = hi - lo + 1;
+			C_loc(left_tp->arr_elsize);
+			C_loc(len);
+			if (isvar)
+				CodeDAddress(left);
+			else
+				CodePExpr(left);
+			C_cal("_dawrap");
+			C_asp(pointer_size + 2 * int_size);
+			C_lfr(pointer_size);
+			CodeAddrToTmp(ptmp);
+			if (*nclean < MAX_OARR_CLEANUPS)
+			{
+				cleanups[*nclean].tmp = ptmp;
+				cleanups[*nclean].is_freeable = !isvar;
+				cleanups[*nclean].orig = isvar ? left : NULLNODE;
+				cleanups[*nclean].len = len;
+				cleanups[*nclean].elsz = left_tp->arr_elsize;
+				(*nclean)++;
+			}
+			if (isvar)
+				C_lal(ptmp);
+			else
+				CodeAddrFromTmp(ptmp);
+			return tp;
+		}
 	}
 	if (IsVarParam(param))
 	{
@@ -1809,6 +1890,8 @@ void CodeCall(struct node *nd)
 	struct node *right = nd->nd_right;
 	struct def *df = (left->nd_class == Def) ? left->nd_def : (struct def *) 0;
 	struct type *result_tp;
+	struct oarr_cleanup cleanups[MAX_OARR_CLEANUPS];
+	int nclean = 0, ci;
 
 	assert(IsProcCall(left));
 
@@ -1819,7 +1902,7 @@ void CodeCall(struct node *nd)
 	}
 
 	if (right)
-		(void) CodeParameters(ParamList(left->nd_type), right);
+		(void) CodeParameters(ParamList(left->nd_type), right, cleanups, &nclean);
 
 	if (df && (df->df_kind & D_ROUTINE))
 	{
@@ -1914,6 +1997,27 @@ void CodeCall(struct node *nd)
 		}
 		else
 			C_lfr(result_tp->tp_size);
+	}
+
+	for (ci = 0; ci < nclean; ci++)
+	{
+		if (cleanups[ci].orig)
+		{
+			C_loc(cleanups[ci].elsz);
+			C_loc(cleanups[ci].len);
+			CodeDAddress(cleanups[ci].orig);
+			CodeAddrFromTmp(cleanups[ci].tmp);
+			C_cal("_daunwrap");
+			C_asp(2 * pointer_size + 2 * int_size);
+		}
+		else
+		{
+			CodeAddrFromTmp(cleanups[ci].tmp);
+			C_cal("_dafree");
+			C_asp(pointer_size);
+		}
+		if (cleanups[ci].is_freeable)
+			FreePtr(cleanups[ci].tmp);
 	}
 }
 
@@ -2115,6 +2219,9 @@ static void CodeStd(struct node *nd)
 	case R_LOG2:
 	case R_FRAC:
 	case R_INT:
+	case R_ARCSIN:
+	case R_ARCCOS:
+	case R_TAN:
 		assert(tp == real_type);
 		fp_used = 1;
 		CodePExpr(left);
@@ -2150,6 +2257,15 @@ static void CodeStd(struct node *nd)
 		case R_INT:
 			C_cal("_pint");
 			break;
+		case R_ARCSIN:
+			C_cal("_pasin");
+			break;
+		case R_ARCCOS:
+			C_cal("_pacos");
+			break;
+		case R_TAN:
+			C_cal("_ptan");
+			break;
 		default:
 			crash("(CodeStd)");
 			UNREACHABLE_CODE;
@@ -2157,6 +2273,20 @@ static void CodeStd(struct node *nd)
 		C_asp(real_size);
 		C_lfr(real_size);
 		break;
+
+	case R_DEGTORAD:
+	case R_RADTODEG:
+	{
+		label flab = ++data_label;
+		fp_used = 1;
+		C_df_dlb(flab);
+		C_rom_fcon(req == R_DEGTORAD ? "0.01745329251994329577" : "57.295779513082320877", real_size);
+		CodePExpr(left);
+		C_lae_dlb(flab, (arith) 0);
+		C_loi(real_size);
+		C_mlf(real_size);
+		break;
+	}
 
 	case R_TRUNC:
 		assert(tp == real_type);
@@ -3114,6 +3244,203 @@ static void CodeStd(struct node *nd)
 		C_lfr(int_size);
 		FreePtr(strtmp);
 		FreePtr(subtmp);
+		break;
+	}
+
+	case R_DATE:
+		fp_used = 1;
+		C_cal("_pdate");
+		C_lfr(real_size);
+		break;
+
+	case R_TIME:
+		fp_used = 1;
+		C_cal("_ptime");
+		C_lfr(real_size);
+		break;
+
+	case R_DAYOFWEEK:
+		fp_used = 1;
+		CodePExpr(left);
+		if (tp != real_type)
+			Int2Real(left->nd_type->tp_size);
+		C_cal("_pdow");
+		C_asp(real_size);
+		C_lfr(int_size);
+		break;
+
+	case R_DECODEDATE:
+	{
+		struct node *dtnd = arg->nd_left;
+		struct node *ynd = arg->nd_right->nd_left;
+		struct node *mnd = arg->nd_right->nd_right->nd_left;
+		struct node *dnd = arg->nd_right->nd_right->nd_right->nd_left;
+
+		fp_used = 1;
+		CodeDAddress(dnd);
+		CodeDAddress(mnd);
+		CodeDAddress(ynd);
+		CodePExpr(dtnd);
+		if (BaseType(dtnd->nd_type) != real_type)
+			Int2Real(dtnd->nd_type->tp_size);
+		C_cal("_pdecdate");
+		C_asp(real_size + 3 * pointer_size);
+		break;
+	}
+
+	case R_DECODETIME:
+	{
+		struct node *dtnd = arg->nd_left;
+		struct node *hnd = arg->nd_right->nd_left;
+		struct node *mnd = arg->nd_right->nd_right->nd_left;
+		struct node *snd = arg->nd_right->nd_right->nd_right->nd_left;
+		struct node *msnd = arg->nd_right->nd_right->nd_right->nd_right->nd_left;
+
+		fp_used = 1;
+		CodeDAddress(msnd);
+		CodeDAddress(snd);
+		CodeDAddress(mnd);
+		CodeDAddress(hnd);
+		CodePExpr(dtnd);
+		if (BaseType(dtnd->nd_type) != real_type)
+			Int2Real(dtnd->nd_type->tp_size);
+		C_cal("_pdectime");
+		C_asp(real_size + 4 * pointer_size);
+		break;
+	}
+
+	case R_ENCODETIME:
+	{
+		struct node *hnd = arg->nd_left;
+		struct node *mnd = arg->nd_right->nd_left;
+		struct node *snd = arg->nd_right->nd_right->nd_left;
+		struct node *msnd = arg->nd_right->nd_right->nd_right->nd_left;
+
+		fp_used = 1;
+		CodePExpr(msnd);
+		CodePExpr(snd);
+		CodePExpr(mnd);
+		CodePExpr(hnd);
+		C_cal("_penctime");
+		C_asp(4 * int_size);
+		C_lfr(real_size);
+		break;
+	}
+
+	case R_FORMATDATETIME:
+	{
+		struct node *fmtnd = arg->nd_left;
+		struct node *dtnd = arg->nd_right->nd_left;
+		arith blk = StrResultBlock();
+		arith ftmp = NewPtr(0);
+
+		fp_used = 1;
+		SaveStringOperand(fmtnd, ftmp);
+		CodePExpr(dtnd);
+		if (BaseType(dtnd->nd_type) != real_type)
+			Int2Real(dtnd->nd_type->tp_size);
+		PushStringArg(fmtnd, ftmp);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_pfmtdt");
+		C_asp(2 * pointer_size + 2 * int_size + real_size);
+		FreePtr(ftmp);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_INTPOWER:
+	{
+		struct node *a = arg->nd_left;
+		struct node *b = arg->nd_right->nd_left;
+
+		fp_used = 1;
+		CodePExpr(b);
+		CodePExpr(a);
+		if (BaseType(a->nd_type) != real_type)
+			Int2Real(a->nd_type->tp_size);
+		C_cal("_pintpow");
+		C_asp(real_size + int_size);
+		C_lfr(real_size);
+		break;
+	}
+
+	case R_SUM:
+	{
+		struct type *atp = BaseType(left->nd_type);
+		int is_real = (nd->nd_type == real_type);
+		if (is_real)
+			fp_used = 1;
+		if (IsDynArray(atp))
+		{
+			arith atmp = NewPtr(0);
+			CodePExpr(left);
+			CodeAddrToTmp(atmp);
+			CodeAddrFromTmp(atmp);
+			C_cal("_dalen");
+			C_asp(pointer_size);
+			C_lfr(int_size);
+			CodeAddrFromTmp(atmp);
+			C_cal(is_real ? "_psum_r" : "_psum_i");
+			C_asp(pointer_size + int_size);
+			C_lfr(is_real ? real_size : int_size);
+			FreePtr(atmp);
+		}
+		else
+		{
+			arith lo, hi;
+			getbounds(IndexType(atp), &lo, &hi);
+			C_loc(hi - lo + 1);
+			CodePExpr(left);
+			C_cal(is_real ? "_psum_r" : "_psum_i");
+			C_asp(pointer_size + int_size);
+			C_lfr(is_real ? real_size : int_size);
+		}
+		break;
+	}
+
+	case R_IORESULT:
+		C_loc((arith) 0);
+		break;
+
+	case R_KEYPRESSED:
+		C_cal("_pkeypressed");
+		C_lfr(word_size);
+		break;
+
+	case R_DELAY:
+		CodePExpr(left);
+		C_cal("_pdelay");
+		C_asp(int_size);
+		break;
+
+	case R_FILLDWORD:
+	{
+		struct node *xnd = arg->nd_left;
+		struct node *cnt = arg->nd_right->nd_left;
+		struct node *val = arg->nd_right->nd_right->nd_left;
+
+		CodePExpr(val);
+		if (BaseType(val->nd_type) == long_type)
+			Long2Int();
+		CodePExpr(cnt);
+		CodeDAddress(xnd);
+		C_cal("_pfilldword");
+		C_asp(pointer_size + 2 * int_size);
+		break;
+	}
+
+	case R_RENAME:
+	{
+		struct node *snd = arg->nd_right->nd_left;
+		arith stmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		PushStringArg(snd, stmp);
+		CodeDAddress(left);
+		C_cal("_prename");
+		C_asp(2 * pointer_size + int_size);
+		FreePtr(stmp);
 		break;
 	}
 
