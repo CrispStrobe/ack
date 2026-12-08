@@ -39,8 +39,10 @@ int statistics;
 int DEB = 0;
 #endif
 int Verbose = 0;
+bool wide_objects;
 
 static void initializations(int, char*[]);
+static void object_mode(char**);
 static void first_pass(char**);
 static uint32_t number(const char*);
 static void setlign(int, uint32_t);
@@ -67,14 +69,19 @@ void addbase(struct outname*);
 int main(int argc, char** argv)
 {
 	initializations(argc, argv);
-	ovl_begin(argv);
+	object_mode(argv);
+	if (!wide_objects)
+		ovl_begin(argv);
 	first_pass(argv);
-	ovl_end();
+	if (!wide_objects)
+		ovl_end();
 #ifndef NOSTATISTICS
 	if (statistics)
 		do_statistics();
 #endif
 	freeze_core();
+	if (wide_objects && !incore)
+		fatal("--wide requires an in-memory link");
 	evaluate();
 	beginoutput();
 	second_pass(argv);
@@ -125,6 +132,46 @@ int flagword = 0; /* To store command-line options. */
 char* outputname = "a.out"; /* Name of the resulting object file. */
 int exitstatus = 0;
 
+/* --wide is a link-wide mode, independent of argument order. */
+static void object_mode(char** argv)
+{
+	const char* unsupported = NULL;
+	for (char** a = argv + 1; *a; a++)
+	{
+		if (!strcmp(*a, "--wide"))
+			wide_objects = true;
+		else if ((*a)[0] == '-')
+		{
+			if ((*a)[1] && strchr("rcnOu", (*a)[1]))
+				unsupported = *a;
+			if (((*a)[1] == 'o' || (*a)[1] == 'u') && a[1])
+				a++;
+		}
+	}
+	if (wide_objects)
+	{
+		if (unsupported)
+		{
+			/* First pass has not parsed -o or created an output yet. */
+			fprintf(stderr, "%s: --wide does not support %s\n", progname, unsupported);
+			exit(EXIT_FAILURE);
+		}
+		outhead.oh_stamp = O_STAMP_WIDE;
+		outhead.oh_flags = HF_WIDE;
+	}
+}
+
+static int section_number(const char* s)
+{
+	if (!wide_objects)
+		return atoi(s);
+	char* end;
+	long n = strtol(s, &end, 10);
+	if (end == s || *end != ':' || n < 0 || n >= MAXSECT)
+		fatal("invalid wide section number");
+	return (int)n;
+}
+
 /*
  * Scan the arguments.
  * If the argument starts with a '-', it's a flag, else it is either
@@ -139,6 +186,8 @@ static void first_pass(char** argv)
 	while (*++argv)
 	{
 		argp = *argv;
+		if (!strcmp(argp, "--wide"))
+			continue;
 		if (*argp != '-')
 		{
 			pass1(argp);
@@ -155,7 +204,7 @@ static void first_pass(char** argv)
 				 * <alignment> will be the alignment in the machine of
 				 * section <section number>.
 				 */
-				sectno = atoi(++argp);
+				sectno = section_number(++argp);
 				if ((argp = strchr(argp, ':')) == (char*)0)
 					fatal("usage: -a<section number>:<alignment>");
 				setlign(sectno, number(++argp));
@@ -168,7 +217,7 @@ static void first_pass(char** argv)
 				 * the base address in the machine of section
 				 * <section number>.
 				 */
-				sectno = atoi(++argp);
+				sectno = section_number(++argp);
 				if ((argp = strchr(argp, ':')) == (char*)0)
 					fatal("usage: -b<section number>:<base>");
 				setbase(sectno, number(++argp));
@@ -297,6 +346,8 @@ static uint32_t number(const char* s)
 			fatal("wrong digit %c", digit);
 		if (digit >= radix)
 			fatal("digit %c exceeds radix %d", digit, radix);
+		if (wide_objects && value > (UINT32_MAX - (unsigned)digit) / (unsigned)radix)
+			fatal("wide base or alignment exceeds 32 bits");
 		value = radix * value + digit;
 	}
 	return value;
@@ -381,6 +432,8 @@ static void pass1(char* file)
 	{
 		/* It must be an archive. */
 		debug("%s: archive\n", file, 0, 0, 0);
+		if (wide_objects)
+			fatal("--wide does not support archives");
 		arch();
 	}
 	closefile(file);
@@ -447,7 +500,11 @@ static void norm_commons(void)
 		name++;
 	}
 	if (flagword & RFLAG)
+	{
+		if (wide_objects)
+			fatal("wide link has undefined symbols");
 		return;
+	}
 
 	/*
 	 * RFLAG is off, so we need not produce relocatable output.
@@ -534,10 +591,23 @@ static void complete_sections(void)
 		}
 		else if (sc->os_lign)
 		{
-			base += sc->os_lign - 1;
-			base -= base % sc->os_lign;
+			if (wide_objects)
+			{
+				uint64_t aligned = ((uint64_t)base + sc->os_lign - 1)
+				    / sc->os_lign * sc->os_lign;
+				if (aligned > UINT32_MAX)
+					fatal("wide image exceeds 32-bit address range");
+				base = (uint32_t)aligned;
+			}
+			else
+			{
+				base += sc->os_lign - 1;
+				base -= base % sc->os_lign;
+			}
 		}
 		sc->os_base = base;
+		if (wide_objects && sc->os_size > UINT32_MAX - base)
+			fatal("wide image exceeds 32-bit address range");
 		base += sc->os_size;
 	}
 }

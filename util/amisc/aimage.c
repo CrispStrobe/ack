@@ -12,12 +12,7 @@
 #include <string.h>
 
 #include "aimage.h"
-
-#define SZ_HEAD 20
-#define SZ_SECT 20
-#define SZ_NAME 12
-#define MAXSECT 64
-#define O_MAGIC 0x0202
+#include "out.h"
 
 static unsigned long rd16(const unsigned char* p)
 {
@@ -145,6 +140,10 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 		return aimage_fail(err, errlen, "%s: not an ack.out file",
 				   outfile);
 	}
+	if (rd16(file + 2) == O_STAMP_WIDE || (rd16(file + 4) & HF_WIDE)) {
+		free(file);
+		return aimage_fail(err, errlen, "%s: wide object not supported", outfile);
+	}
 	nsect = rd16(file + 6);
 	nrelo = rd16(file + 8);
 	nname = rd16(file + 10);
@@ -155,7 +154,7 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 		return aimage_fail(err, errlen, "%s: too many sections",
 				   outfile);
 	}
-	nameoff = sectoff + nsect * SZ_SECT + nemit + nrelo * 10;
+	nameoff = sectoff + nsect * SZ_SECT + nemit + nrelo * SZ_RELO;
 	charoff = nameoff + nname * SZ_NAME;
 	if (charoff + nchar > flen) {
 		free(file);

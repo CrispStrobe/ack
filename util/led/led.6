@@ -52,6 +52,12 @@ and
 .B \-u
 should appear before the file names.
 .TP
+.B \-\-wide
+Link wide ACK objects. Every input must have the wide stamp and flag;
+without this option, wide inputs are refused. Currently this mode supports
+in-memory final links of plain objects, not archives or relocatable output.
+See doc/WIDE-EM-SPEC.md for the supported relocation and symbol types.
+.TP
 .BI \-a dd:nnnn
 The alignment of section
 .IR dd ,

@@ -63,6 +63,8 @@ static void readhead(FILE *f)
 		fatal("cannot read the header (this isn't an ack.out file)");
 	if (BADMAGIC(outhead))
 		fatal("this isn't an ack.out file");
+	if (HAS_WIDE_MARKER(outhead))
+		fatal("wide object not supported\n");
 	if (outhead.oh_nsect > MAXSECT)
 		fatal("too many sections");
 	if (outhead.oh_nsect &&

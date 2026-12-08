@@ -1,6 +1,6 @@
 # Wide-model slice and specification gate (PLAN P2-3, M3)
 
-Two things live here:
+Three checks live here:
 
 * `slice.c` — a C program that keeps exact 64-bit values and does pointer
   arithmetic, built for the **existing** EM44 path (`mes 2,4,4`: 4-byte
@@ -10,8 +10,13 @@ Two things live here:
   (`doc/WIDE-EM-SPEC.md`): `RELO8`/`HF_WIDE` numbering, the pointer-sized
   mnemonic list against `h/em_table`, and `stdint.h`'s 2/4/8-byte pointer
   types.
+* `object-link.py` — independent ACK object fixtures and a Python oracle for
+  a two-module `RELO8` link. It checks all byte/word orders, a carry out of
+  bit 31, PC-relative and modular addends, 32-bit container bounds and symbol
+  values, malformed records, mixed-mode refusal and narrow reader refusal.
 
-Nothing here emits an 8-byte address. There is no such backend yet.
+Only the generated object fixtures and the `led --wide` output use 8-byte
+address slots. No ACK assembler or interpreter is enabled for EM44W here.
 
 ## Running
 
@@ -22,6 +27,13 @@ python3 tests/wide-model/run.py --output .obj/wide-model/report.json
 
 # the specification gate: no build needed, host cc for the header probes
 python3 tests/wide-model/spec-check.py
+
+# W2 object gate: native ACK tools (GNU make, libconf available to Python)
+gmake OBJ=.obj/w2 PREFIX="$PWD/.obj/w2/staging" NINJA='ninja -j4' \
+  util/led/+led util/amisc/+ashow util/amisc/+aout2bin
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
+  --ashow .obj/w2/util/amisc/+ashow/ashow \
+  --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can

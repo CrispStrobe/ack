@@ -371,6 +371,8 @@ int main(int argc, char* argv[])
 		fatal("failed to read file header.");
 	if (BADMAGIC(outhead))
 		fatal("this isn't an ack object file.");
+	if (HAS_WIDE_MARKER(outhead))
+		fatal("wide object not supported\n");
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.");
 	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))

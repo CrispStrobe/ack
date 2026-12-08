@@ -6,9 +6,13 @@
  */
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdbool.h>
+#include <limits.h>
 #include "out.h"
 #include "object.h"
 #include "obj.h"
+
+extern void rd_fatal(void);
 
 /*
  * Parts of the output file.
@@ -100,8 +104,8 @@ FILE* rd_fd(void)
 	return outfile;
 }
 
-void
-rd_ohead(struct outhead* head)
+static void
+read_head(struct outhead* head, bool allow_wide)
 {
 	long off;
 
@@ -118,6 +122,22 @@ rd_ohead(struct outhead* head)
 		c -= 2; head->oh_stamp = uget2(c);
 		c -= 2; head->oh_magic = uget2(c);
 	}
+	if (!BADMAGIC(*head) && HAS_WIDE_MARKER(*head)) {
+		if (!allow_wide) {
+			fputs("wide object not supported by this reader\n", stderr);
+			head->oh_magic = 0; /* Some rd_fatal callbacks return. */
+			rd_fatal();
+			return;
+		}
+		uint64_t end = (uint64_t)OFF_EMIT(*head) + head->oh_nemit
+			+ (uint64_t)head->oh_nrelo * SZ_RELO
+			+ (uint64_t)head->oh_nname * SZ_NAME + head->oh_nchar;
+		if (end > (uint64_t)(LONG_MAX - rd_base) || end > UINT32_MAX) {
+			fputs("wide object exceeds 32-bit or host file offsets\n", stderr);
+			rd_fatal();
+			return;
+		}
+	}
 	off = OFF_RELO(*head) + rd_base;
 	BEGINSEEK(PARTRELO, off);
 	off += (long) head->oh_nrelo * SZ_RELO;
@@ -128,6 +148,18 @@ rd_ohead(struct outhead* head)
 	off += head->oh_nchar;
 	BEGINSEEK(PARTDBUG, off);
 #endif
+}
+
+void
+rd_ohead(struct outhead* head)
+{
+	read_head(head, false);
+}
+
+void
+rd_ohead_wide(struct outhead* head)
+{
+	read_head(head, true);
 }
 
 void

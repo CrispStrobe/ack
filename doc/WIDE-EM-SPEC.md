@@ -1,11 +1,11 @@
 # Wide EM44 ("EM44W"): mnemonic, image and record specification
 
-Status: **definition plus two inert header changes.** Nothing in this tree
-emits, links or executes a wide image. `h/out.h` gains `HF_WIDE`,
-`O_STAMP_WIDE` and `RELO8`; `lang/cem/libcc.ansi/headers/stdint.h` gains an
-`_EM_PSIZE == 8` branch. Both compile and change no existing behaviour
-(`tests/wide-model/spec-check.py` checks exactly that). Everything else in
-this document describes work that is not done.
+Status: **W2 object/linker increment.** `led --wide` can link independently
+generated wide ACK objects. There is no ACK assembler producer or EM44W
+loadfile execution in this increment. `tests/wide-model/spec-check.py` checks
+the allocation in `h/out.h`, the mnemonic list and the `_EM_PSIZE == 8`
+header branch; `tests/wide-model/object-link.py` exercises the linker and
+explicit narrow reader refusals.
 
 The name `EM64` is already taken in this repository for exact 64-bit
 *values* (W64-1, `doc/EM64-*.md`). This document therefore calls the wide
@@ -90,7 +90,7 @@ formats apart are code, not layout:
 An image whose `w/p` pair is not in {2/2, 2/4, 4/4, 4/8} must stay refused by
 both.
 
-## 4. Object (`.k`/`a.out`) record and relocation kinds
+## 4. ACK object (`.o`/`a.out`) record and relocation kinds
 
 `h/out.h` records keep their layout: `oh_nemit`, `oh_nchar`, `os_*`,
 `or_addr` and `on_valu` stay `uint32_t`, so an EM44W image is capped at 4 GB
@@ -108,16 +108,29 @@ Rules:
 1. A writer emitting an 8-byte pointer slot sets `HF_WIDE` in `oh_flags` and
    `O_STAMP_WIDE` in `oh_stamp`. A reader that does not know `HF_WIDE` must
    refuse the file, not guess.
-2. A pointer slot is patched with a `RELO8` relocation: 8 bytes wide, byte
-   order per the existing `RELBR`/`RELWR` bits, addend and result 64-bit.
+2. A pointer slot is patched with a `RELO8` relocation: 8 bytes wide, in four
+   16-bit words. As with `RELO4`, `RELBR` means high byte first within each
+   word and `RELWR` means high word first. The addend and result are modulo
+   2^64. As with `RELO4`, `RELPC` subtracts the referring module's section
+   origin (including the output section base); the producer's addend already
+   accounts for the relocation's offset inside its module section.
 3. `RELO4` in a wide image remains legal for genuinely 4-byte fields (a
    32-bit index, a length), and its existing 32-bit overflow behaviour is
    unchanged.
 4. `or_addr` is an offset inside `or_sect` and stays 32-bit; section sizes
    stay 32-bit; therefore a >4 GB image is refused with a diagnostic rather
    than silently truncated. Widening the *record* is out of scope here.
-5. `modules/src/object` needs no new accessor: relocation addends live in
-   the section bytes, and every record field stays 32-bit.
+5. No new record or addend accessor is needed: addends live in section bytes.
+   The shared `rd_ohead` rejects wide markers; a wide-capable consumer uses
+   `rd_ohead_wide` and validates its supported mode and records.
+
+The first `led --wide` path performs final in-memory links of plain wide
+objects only (`RELO1`, `RELO2`, `RELO4` and `RELO8`); both wide markers are
+required. It preserves both markers on output and refuses mixed links,
+machine-specific relocations, archives, common/cross-reference symbols,
+and `-r`, `-c`, `-n`, `-O` and `-u`. It checks the 32-bit container bounds
+separately from slot arithmetic; host file and allocation limits may be
+lower. Its output is an ACK object, not an ELF or an EM loadfile.
 
 No existing assembler has to change: `RELO8` is emitted by the new
 backend's `as` only. All 22 `mach/*/as` keep emitting `RELO4` for 32-bit
@@ -143,7 +156,7 @@ descriptor can express `int 4, long 4, ptr 8`.
 | EM44W `em_ass` | EM44W `em_int` | load and run; `ptr`-sized fields 8 bytes |
 | EM44 image | EM44W `em_int` | load and run unchanged (`p=4` in the header) |
 | EM44 `em_ass` | EM44W image | refuse "Illegal pointer size" until the gate accepts 8 |
-| any reader | object with `HF_WIDE` | refuse if it cannot patch `RELO8` |
+| ACK object producer | narrow object reader | refuse if either wide marker is present |
 
 ## 7. What this specification does not cover
 
@@ -159,7 +172,7 @@ estimates in `doc/WIDE-MODEL-PROPOSAL.md`; the decision is recorded in
 python3 tests/wide-model/spec-check.py
 ```
 
-checks that (a) `RELO8` is 11 and does not collide with any other `RELO*`,
+checks that (a) `RELO8` is 24 and does not collide with any other `RELO*`,
 (b) `HF_WIDE` does not collide with `HF_LINK`/`HF_8086`, (c) the
 pointer-sized mnemonic list above still equals the one derived from
 `h/em_table`, (d) `stdint.h` yields 8-byte `size_t`/`intptr_t` for

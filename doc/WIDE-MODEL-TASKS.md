@@ -21,6 +21,22 @@ is written.
 | W8 | macOS arm64 and x86-64 | Mach-O 64 writer with an ad-hoc code signature, `plat/osxarm64` | W5 (AArch64 code selection) | The macOS job builds a console program, `codesign -v` accepts it, and it runs on the runner |
 | W9 | Qualification | target-matrix entries and runners for every new platform, receipts attached to the release | each of W5–W8 | `scripts/target-matrix.py` reports PASS (not SKIP) for each, and the release carries the receipt |
 
+## W2: object/linker increment and remaining gates
+
+- Local object gate: `tests/wide-model/object-link.py` synthesizes two plain
+  ACK objects, compares the linked bytes with a Python oracle, and checks
+  refusal by default `led` and narrow object readers. W1 linked through
+  external ELF tools and did not exercise this path.
+- Remaining `em_ass` gate: audit the 4/8 compact-EM size handling, pointer-sized
+  values and loadfile metadata, then emit a loadfile from a hand-written
+  `mes 2,4,8` fixture and check its exact layout independently. Keep 2/2,
+  2/4 and 4/4 accepted and invalid pairs refused.
+- Remaining `em_int` gate: audit loadfile, address and pointer-operation
+  arithmetic, then execute an assembled 4/8 fixture exercising 8-byte pointer
+  slots and detecting truncation. Check that a narrow interpreter refuses the
+  4/8 loadfile and the updated interpreter still runs narrow fixtures. Neither
+  size gate changes in the object/linker increment.
+
 ## What is deliberately not here
 
 * **`w=8` (ILP64).** Rejected in the decision record: no target in scope uses

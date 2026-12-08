@@ -7,12 +7,14 @@ static char rcsid[] = "$Id$";
 #endif
 
 #include <stdio.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "out.h"
 #include "object.h"
 #include "const.h"
+#include "defs.h"
 #include "output.h"
 #include "memory.h"
 #include "error.h"
@@ -36,10 +38,6 @@ void beginoutput(void)
 	extern long NLChars, NGChars;
 	extern char* outputname;
 
-	if (!wr_open(outputname))
-	{
-		fatal("can't create %s", outputname);
-	}
 	if (incore)
 		generate_section_names();
 
@@ -55,6 +53,15 @@ void beginoutput(void)
 		outhead.oh_nname = NLocals + NGlobals + outhead.oh_nsect;
 		outhead.oh_nchar = NLChars + NGChars;
 	}
+	if (wide_objects)
+	{
+		uint64_t chars = (flagword & SFLAG) ? 0 : (uint64_t)NLChars + NGChars;
+		uint64_t end = (uint64_t)OFF_CHAR(outhead) + chars;
+		if (end > UINT32_MAX || end > LONG_MAX)
+			fatal("wide object exceeds 32-bit or host file offsets");
+	}
+	if (!wr_open(outputname))
+		fatal("can't create %s", outputname);
 	if (!incore)
 		begin_write();
 }
