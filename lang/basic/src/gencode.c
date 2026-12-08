@@ -147,6 +147,14 @@ void exceptstmt(int lab)
 	extern int gosubcnt;
 	List	*l;
 
+	if (lab == 0)
+	{
+		/* ON ERROR GOTO 0 disables the active error handler */
+		C_loc((arith)0);
+		C_cal("_trpset");
+		C_asp((arith)BEMINTSIZE);
+		return;
+	}
 	C_loc((arith)gosubcnt);
 	l= (List *) gosublabel();
 	l->emlabel= gotolabel(lab);

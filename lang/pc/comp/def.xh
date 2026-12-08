@@ -13,9 +13,11 @@ struct variable	{
 	char *va_name;		/* name of variable if given */
 	struct def *va_result;	/* Turbo Pascal: the function whose result
 				   this variable is, or 0 */
+	struct node *va_init;	/* Turbo Pascal / FPC: optional initializer */
 #define var_off		df_value.df_variable.va_off
 #define var_name	df_value.df_variable.va_name
 #define var_result	df_value.df_variable.va_result
+#define var_init	df_value.df_variable.va_init
 };
 
 struct bound	{

@@ -1,6 +1,7 @@
 #include "bc_io.h"
 #include <ctype.h>
 #include <stdlib.h>
+#include <string.h>
 #include "lib.h"
 
 /*
@@ -272,6 +273,8 @@ void _restore(int line)
 void _rdline(String** s)
 {
 	char buffer[1024];
+	int len;
+
 	if (fgets(buffer, 1024, _chanrd) == 0)
 	{
 		/* At the end of the terminal input, or with stdin closed, asking
@@ -281,6 +284,43 @@ void _rdline(String** s)
 			error(ferror(_chanrd) ? 29 : 2);
 		error(40);
 	}
+	len = strlen(buffer);
+	while (len > 0 && (buffer[len - 1] == '\n' || buffer[len - 1] == '\r'))
+		buffer[--len] = 0;
 	_decstr(*s);
 	*s = (String*)_newstr(buffer);
+}
+
+String* _inpfcn(int ch, int n)
+{
+	String* s;
+	FILE* f;
+	int i, c;
+
+	if (n < 0)
+		n = 0;
+	if (n > MAXSTRING)
+		n = MAXSTRING;
+	if (ch == -1)
+		f = stdin;
+	else if (ch >= 1 && ch <= 15 && _fdtable[ch].fd)
+		f = _fdtable[ch].fd;
+	else
+	{
+		error(39);
+		f = stdin;
+	}
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(n + 1);
+	s->strcount = 1;
+	for (i = 0; i < n; i++)
+	{
+		c = fgetc(f);
+		if (c == EOF)
+			break;
+		s->strval[i] = (char)c;
+	}
+	s->strval[i] = 0;
+	s->strlength = i;
+	return s;
 }

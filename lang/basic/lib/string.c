@@ -210,3 +210,78 @@ String* _right(int length, String* str)
 	s = _newstr(str->strval + i);
 	return (s);
 }
+
+String* _ucase(String* str)
+{
+	String* s;
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	for (i = 0; i < len; i++)
+	{
+		char c = str->strval[i];
+		if (c >= 'a' && c <= 'z')
+			c = (char)(c - 'a' + 'A');
+		s->strval[i] = c;
+	}
+	s->strval[len] = 0;
+	return s;
+}
+
+String* _lcase(String* str)
+{
+	String* s;
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	for (i = 0; i < len; i++)
+	{
+		char c = str->strval[i];
+		if (c >= 'A' && c <= 'Z')
+			c = (char)(c - 'A' + 'a');
+		s->strval[i] = c;
+	}
+	s->strval[len] = 0;
+	return s;
+}
+
+String* _ltrim(String* str)
+{
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	i = 0;
+	while (i < len && str->strval[i] == ' ')
+		i++;
+	return _newstr(str->strval + i);
+}
+
+String* _rtrim(String* str)
+{
+	String* s;
+	int len;
+
+	okr(str);
+	len = str->strlength;
+	while (len > 0 && str->strval[len - 1] == ' ')
+		len--;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	if (len > 0)
+		strncpy(s->strval, str->strval, len);
+	s->strval[len] = 0;
+	return s;
+}

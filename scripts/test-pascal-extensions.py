@@ -59,8 +59,12 @@ REJECTS = {
                                          'identifier "upcase" not declared',
                                          'identifier "paramcount" not declared',
                                          'identifier "byte" not declared']),
-    'neg_strict_ext2': (['-Rpc-s'], ['identifier "double" not declared',
+    'neg_strict_ext2': (['-Rpc-s'], ['uses clause is not standard Pascal',
+                                     'typed constant is not standard Pascal',
+                                     'identifier "double" not declared',
+                                     'initialized variable is not standard Pascal',
                                      'const parameter is not standard Pascal',
+                                     'empty parameter list is not standard Pascal',
                                      '"and": illegal operand type(s)']),
 }
 

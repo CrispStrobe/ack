@@ -29,6 +29,7 @@
     #include "node.h"
     #include "scope.h"
     #include "type.h"
+    #include "typequiv.h"
     #include "code.h"
     #include "error.h"
     #include "label.h"
@@ -324,45 +325,53 @@ ConstantDefinition
         register struct idf* id;
         register struct def* df;
         struct node* nd;
+        struct type* tp = NULLTYPE;
     }
     : IDENT
         { id = dot.TOK_IDF; }
-    '='
     [
-        %if (!options['s'])
-        Expression(&nd)
+        '='
+        ConstExpr(&nd)
             {
-                if (options['s'])
+                if ((df = define(id, CurrentScope, D_CONST)))
                 {
-                    node_error(nd, "constant expression is not standard Pascal");
-                    FreeNode(nd);
-                    nd = MkLeaf(Value, &dot);
-                    nd->nd_type = error_type;
-                }
-                else if (!ChkExpression(nd) || nd->nd_class != Value)
-                {
-                    if (nd->nd_class != Value)
-                        node_error(nd, "constant expected");
-                    FreeNode(nd);
-                    nd = MkLeaf(Value, &dot);
-                    nd->nd_type = error_type;
+                    df->con_const = nd;
+                    df->df_type = nd->nd_type;
+                    df->df_flags |= D_SET;
+    #ifdef DBSYMTAB
+                    if (options['g'])
+                        stb_string(df, D_CONST);
+    #endif /* DBSYMTAB */
                 }
             }
         |
-        Constant(&nd)
-    ]
-        {
-            if ((df = define(id, CurrentScope, D_CONST)))
+        /* Turbo Pascal typed constant (scalar/string value) */
+        ':'
+        TypeDenoter(&tp)
+        '='
+        ConstExpr(&nd)
             {
-                df->con_const = nd;
-                df->df_type = nd->nd_type;
-                df->df_flags |= D_SET;
+                if (options['s'])
+                    error("typed constant is not standard Pascal");
+                if (tp != error_type && nd->nd_type != error_type
+                    && !TstAssCompat(tp, nd->nd_type))
+                    node_error(nd, "type incompatibility in typed constant");
+                if ((df = define(id, CurrentScope, D_CONST)))
+                {
+                    df->con_const = nd;
+                    df->df_type = (tp != error_type && nd->nd_type != error_type
+                                   && (tp->tp_fund & T_ORDINAL)
+                                   && TstAssCompat(tp, nd->nd_type))
+                                  ? tp
+                                  : nd->nd_type;
+                    df->df_flags |= D_SET;
     #ifdef DBSYMTAB
-                if (options['g'])
-                    stb_string(df, D_CONST);
+                    if (options['g'])
+                        stb_string(df, D_CONST);
     #endif /* DBSYMTAB */
+                }
             }
-        }
+    ]
     ;
 
 /* ISO section 6.4.1, p. 96 */
@@ -413,13 +422,14 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
         IDENT
             { nd1 = MkLeaf(Name, &dot); }
         [
-            /* Turbo Pascal string[cap]: the identifier must be the
-             * predefined "string" type, and the capacity is a constant
-             * expression.
+            /* Turbo Pascal string[cap] and ISO 10206 string(cap): the
+             * identifier must be the predefined "string" type, and the
+             * capacity is a constant integer expression.
              */
-            '['
-            Expression(&nd2)
-            ']'
+            [
+                '[' Expression(&nd2) ']'
+                | '(' Expression(&nd2) ')'
+            ]
                 {
                     struct idf* id = nd1->nd_IDF;
 
@@ -450,7 +460,7 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
             /* at this point IDENT must be a Constant !! */
                 { (void)ChkConstant(nd1); }
             UPTO
-            Constant(&nd2)
+            ConstSimpleExpr(&nd2)
                 {
                     *ptp = subr_type(nd1, nd2);
                     FreeNode(nd1);
@@ -459,7 +469,7 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
         ]
         | Constant(&nd1)
         UPTO
-        Constant(&nd2)
+        ConstSimpleExpr(&nd2)
             {
                 *ptp = subr_type(nd1, nd2);
                 FreeNode(nd1);
@@ -500,12 +510,40 @@ VariableDeclaration
     {
         struct node* VarList;
         struct type* tp;
+        struct node* init = NULLNODE;
+        struct def* mark;
     }
     : IdentifierList(&VarList)
     ':'
     TypeDenoter(&tp)
-        { EnterVarList(VarList, tp, proclevel > 1
-				|| (proclevel == 1 && !LateDecls)); }
+    [
+        '='
+        ConstExpr(&init)
+            {
+                if (options['s'])
+                    error("initialized variable is not standard Pascal");
+                if (tp != error_type && init->nd_type != error_type
+                    && !TstAssCompat(tp, init->nd_type))
+                    node_error(init, "type incompatibility in variable initializer");
+            }
+    ]?
+        {
+            mark = CurrentScope->sc_def;
+            EnterVarList(VarList, tp, proclevel > 1
+				|| (proclevel == 1 && !LateDecls));
+            if (init)
+            {
+                struct def* d;
+                for (d = CurrentScope->sc_def; d && d != mark; d = d->df_nextinscope)
+                {
+                    if (d->df_kind == D_VARIABLE)
+                    {
+                        d->var_init = init;
+                        d->df_flags |= D_SET;
+                    }
+                }
+            }
+        }
     ;
 
 /* ISO section 6.6.1, p. 108 */
@@ -1189,17 +1227,26 @@ FormalParameterList(struct node** pnd;)
         struct node* nd;
     }
     : '('
-        { *pnd = nd = MkLeaf(Link, &dot); }
-    FormalParameterSection(nd)
     [
-        %persistent
-            {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
-            }
-        ';'
+        /* Turbo Pascal / FPC empty parameter list: procedure p(); */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        |
+            { *pnd = nd = MkLeaf(Link, &dot); }
         FormalParameterSection(nd)
-    ]*
+        [
+            %persistent
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            ';'
+            FormalParameterSection(nd)
+        ]*
+    ]
     ')'
     ;
 

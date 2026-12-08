@@ -45,7 +45,10 @@ void ChkRead(struct node *arg)
 	char *message, buff[80];
 
 
-	assert(arg);
+	if( !arg )	{
+		error("\"%s\": variable-access expected", name);
+		return;
+	}
 	assert(arg->nd_symb == ',');
 
 	if( arg->nd_left->nd_type->tp_fund == T_FILE )	{
@@ -165,7 +168,10 @@ void ChkWrite(struct node *arg)
 	struct node *left, *expp, *file;
 	char *name = "write";
 
-	assert(arg);
+	if( !arg )	{
+		error("\"%s\": variable-access expected", name);
+		return;
+	}
 	assert(arg->nd_symb == ',');
 	assert(arg->nd_left->nd_symb == ':');
 

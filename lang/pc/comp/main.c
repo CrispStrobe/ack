@@ -238,7 +238,9 @@ void AddRequired(void)
 		(void) Enter("break", D_PROCEDURE, std_type, R_BREAK);
 		(void) Enter("continue", D_PROCEDURE, std_type, R_CONTINUE);
 		(void) Enter("assign", D_PROCEDURE, std_type, R_ASSIGN);
+		(void) Enter("assignfile", D_PROCEDURE, std_type, R_ASSIGN);
 		(void) Enter("close", D_PROCEDURE, std_type, R_CLOSE);
+		(void) Enter("closefile", D_PROCEDURE, std_type, R_CLOSE);
 		(void) Enter("randomize", D_PROCEDURE, std_type, R_RANDOMIZE);
 		(void) Enter("delete", D_PROCEDURE, std_type, R_DELETE);
 		(void) Enter("insert", D_PROCEDURE, std_type, R_INSERT);
@@ -304,14 +306,22 @@ void AddRequired(void)
 		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
 		(void) Enter("byte", D_TYPE, int_subrange_type(0, 255), 0);
+		(void) Enter("uint8", D_TYPE, int_subrange_type(0, 255), 0);
 		(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
+		(void) Enter("int8", D_TYPE, int_subrange_type(-128, 127), 0);
 		(void) Enter("smallint", D_TYPE,
 			int_subrange_type(-max_int > -32768 ? -max_int : -32768,
 					  max_int < 32767 ? max_int : 32767), 0);
+		(void) Enter("int16", D_TYPE,
+			int_subrange_type(-max_int > -32768 ? -max_int : -32768,
+					  max_int < 32767 ? max_int : 32767), 0);
 		(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
+		(void) Enter("uint16", D_TYPE, int_subrange_type(0, 65535), 0);
 		(void) Enter("longword", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("cardinal", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("dword", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("uint32", D_TYPE, int_subrange_type(0, max_int), 0);
+		(void) Enter("int32", D_TYPE, int_type, 0);
 		(void) Enter("nativeuint", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("nativeint", D_TYPE, int_type, 0);
 		(void) Enter("single", D_TYPE, real_type, 0);
@@ -354,6 +364,23 @@ void AddRequired(void)
 #ifdef DBSYMTAB
 	if (options['g']) stb_string(df, D_CONST);
 #endif /* DBSYMTAB */
+	if( !options['s'] ) {
+		static struct real pireal_neg = { "-3.14159265358979323846", 0, 0 };
+		static struct real pireal = { "3.14159265358979323846", 0, 0 };
+		static struct node pinode = { 0, 0, Value, 0, { REAL, 0 } };
+
+		pireal.r_inverse = &pireal_neg;
+		pireal_neg.r_inverse = &pireal;
+		pinode.nd_type = real_type;
+		pinode.nd_token.tk_data.tk_real = &pireal;
+		df = define(str2idf("pi", 0), CurrentScope, D_CONST);
+		df->df_type = real_type;
+		df->con_const = &pinode;
+		df->df_flags |= D_SET;
+#ifdef DBSYMTAB
+		if (options['g']) stb_string(df, D_CONST);
+#endif /* DBSYMTAB */
+	}
 }
 
 #ifdef DEBUG

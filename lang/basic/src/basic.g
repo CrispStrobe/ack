@@ -90,6 +90,7 @@
 %token GESYM;
 %token NESYM;
 %token UNARYMINUS;
+%token NLSEP;
 
 {
     #define YYDEBUG
@@ -301,40 +302,8 @@ datastmt
     : DATASYM
         {
             datastmt();
-            in_data = 1;
+            datprintf("%s\n", data_line_buf);
         }
-    datalist
-        {
-            datprintf("\n");
-            in_data = 0;
-        }
-    ;
-
-dataelm
-    : INTVALUE
-        { datprintf("%d", ival); }
-    | '-'
-    [
-        INTVALUE
-            { datprintf("%d", -ival); }
-        | FLTVALUE
-            { datprintf("-%s", dval); }
-    ]
-    | FLTVALUE
-        { datprintf("%s", dval); }
-    | STRVALUE
-        { datprintf("\"%s\"", sval); }
-    | IDENTIFIER
-        { datprintf("\"%s\"", sval); }
-    ;
-
-datalist
-    : dataelm
-    [
-        ','
-            { datprintf(","); }
-        dataelm
-    ]*
     ;
 
 defstmt
@@ -410,18 +379,30 @@ arraydcl(Symbol** sympp;)
     '(' INTVALUE
         {
             s->dimlimit[s->dimensions] = ival;
-            s->dimensions++;
         }
+    [
+        TOSYM INTVALUE
+            { s->dimlimit[s->dimensions] = ival; }
+    ]?
+        { s->dimensions++; }
     [
         ',' INTVALUE
             {
                 if (s->dimensions < MAXDIMENSIONS)
-                {
                     s->dimlimit[s->dimensions] = ival;
-                    s->dimensions++;
-                }
                 else
                     error("too many dimensions");
+            }
+        [
+            TOSYM INTVALUE
+                {
+                    if (s->dimensions < MAXDIMENSIONS)
+                        s->dimlimit[s->dimensions] = ival;
+                }
+        ]?
+            {
+                if (s->dimensions < MAXDIMENSIONS)
+                    s->dimensions++;
             }
     ]*
     ;
@@ -616,6 +597,11 @@ semiprompt
                 loadstr(str);
                 prompt(0);
             }
+        | ':'
+            {
+                loadstr(str);
+                prompt(0);
+            }
     ]
     |
     /*EMPTY*/
@@ -656,10 +642,19 @@ lineinputstmt
     }
     : LINESYM
     [
-        INPUTSYM semiprompt
-            { setchannel(-1); }
-        variable(&var)
-            { linestmt(var); }
+        INPUTSYM
+        [
+            '#'
+            intvalue(&intv)
+                { setchannel(ival); }
+            ','
+            variable(&var)
+                { linestmt(var); }
+            | semiprompt
+                { setchannel(-1); }
+            variable(&var)
+                { linestmt(var); }
+        ]
         | '#'
         intvalue(&intv)
             { setchannel(ival); }
@@ -779,32 +774,97 @@ constantlist
 openstmt
     {
         int exp;
+        int ch;
+        int modech;
+        int reclen;
     }
-    : OPENSYM mode openchannel
-    expression(&exp)
-        { conversion(exp, STRINGTYPE); }
+    : OPENSYM
     [
-        /* empty */
-            { openstmt(0); }
-        | INTVALUE
-            { openstmt(ival); }
+        ','
+            { C_lae_dnam("_iomode", (arith)0); }
+        openchannel
+        expression(&exp)
+            { conversion(exp, STRINGTYPE); }
+        [
+            /* empty */
+                { openstmt(0); }
+            | INTVALUE
+                { openstmt(ival); }
+        ]
+        | expression(&exp)
+            { conversion(exp, STRINGTYPE); }
+        [
+            ','
+            openchannel
+            expression(&exp)
+                { conversion(exp, STRINGTYPE); }
+            [
+                /* empty */
+                    { openstmt(0); }
+                | ',' INTVALUE
+                    { openstmt(ival); }
+                | INTVALUE
+                    { openstmt(ival); }
+            ]
+            | FORSYM
+            [
+                INPUTSYM
+                    { modech = 'I'; }
+                | IDENTIFIER
+                    {
+                        modech = (yylval.Sptr && yylval.Sptr->symname)
+                            ? yylval.Sptr->symname[0]
+                            : 'I';
+                    }
+            ]
+            ASSYM cross
+            expression(&ch)
+                {
+                    conversion(ch, INTTYPE);
+                    C_cal("_setchan");
+                    C_asp((arith)BEMINTSIZE);
+                    C_loc((arith)modech);
+                }
+            [
+                /* empty */
+                    { C_loc((arith)0); }
+                | FUNCTION
+                    {
+                        if (yylval.integer != LENSYM)
+                            error("LEN expected");
+                    }
+                '=' expression(&reclen)
+                    { conversion(reclen, INTTYPE); }
+            ]
+                {
+                    C_cal("_opnchn2");
+                    C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
+                }
+            | ASSYM IDENTIFIER cross
+            expression(&ch)
+                {
+                    conversion(ch, INTTYPE);
+                    C_cal("_setchan");
+                    C_asp((arith)BEMINTSIZE);
+                    C_loc((arith)'I');
+                    C_loc((arith)0);
+                    C_cal("_opnchn2");
+                    C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
+                }
+        ]
     ]
     ;
 
 openchannel
-    : cross INTVALUE ','
-        { setchannel(ival); }
-    ;
-
-mode
     {
-        int exp;
+        int ch;
     }
-    : expression(&exp)
-    ','
-        { conversion(exp, STRINGTYPE); }
-    | ','
-        { C_lae_dnam("_iomode", (arith)0); }
+    : cross expression(&ch) ','
+        {
+            conversion(ch, INTTYPE);
+            C_cal("_setchan");
+            C_asp((arith)BEMINTSIZE);
+        }
     ;
 
 optionstmt
@@ -821,26 +881,37 @@ printstmt
         int plist;
     }
     : PRINTSYM
+    file format
     [
-        /* empty */
-            {
-                setchannel(-1);
-                C_cal("_nl");
-            }
-        | file format
         printlist(&plist)
             { if (plist) C_cal("_nl"); }
+        | /* empty (e.g. PRINT or PRINT #1,) */
+            { C_cal("_nl"); }
     ]
     ;
 
 file
     {
-        int intv;
+        int exp;
     }
     : '#'
-    intvalue(&intv)
+    expression(&exp)
     ','
-        { setchannel(ival); }
+        {
+            conversion(exp, INTTYPE);
+            C_cal("_setchan");
+            C_asp((arith)BEMINTSIZE);
+        }
+    | '@'
+    expression(&exp)
+    [
+        ','
+        | ';'
+    ]
+        {
+            C_asp((arith)typesize(exp));
+            setchannel(-1);
+        }
     |
     /* empty */
         { setchannel(-1); }
@@ -851,13 +922,15 @@ format
         int var;
     }
     : USINGSYM
+    expression(&var)
+        {
+            if (var != STRINGTYPE)
+                error("string expression expected");
+            C_asp((arith)BEMPTRSIZE);
+        }
     [
-        STRVALUE
-            { loadstr(yylval.integer); }
         ';'
-        | variable(&var)
-        ';'
-            { if (var != STRINGTYPE) error("string variable expected"); }
+        | ','
     ]
     |
     /* empty */
@@ -882,6 +955,11 @@ printlist(int* ip;)
         | ';'
             {
                 zone(0);
+                *ip = 0;
+            }
+        | NLSEP
+            {
+                C_cal("_nl");
                 *ip = 0;
             }
     ]+
@@ -1261,11 +1339,12 @@ factor2(int* ip;)
         }
     | INPUTSYM '$' '('
     expression(&exp)
+        { conversion(exp, INTTYPE); }
     inputtail(&inpt)
         {
-            /*waar worden inpt en  exp gebruikt?*/
             C_cal("_inpfcn");
-            C_asp((arith)(2 * BEMINTSIZE + BEMPTRSIZE));
+            C_asp((arith)(2 * BEMINTSIZE));
+            C_lfr((arith)BEMPTRSIZE);
             *ip = STRINGTYPE;
         }
     ;

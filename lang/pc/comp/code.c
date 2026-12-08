@@ -456,6 +456,84 @@ static arith CodeGtoDescr(struct scope *sc)
 		return (arith) 0;
 }
 
+static void CodeInitVars(struct scope *sc)
+{
+	struct def *d;
+
+	for (d = sc->sc_def; d; d = d->df_nextinscope)
+	{
+		struct node *init;
+		struct type *tp;
+
+		if (d->df_kind != D_VARIABLE || !d->var_init)
+			continue;
+		init = d->var_init;
+		tp = d->df_type;
+		if (tp == error_type || init->nd_type == error_type)
+			continue;
+		if (tp->tp_fund & T_ORDINAL)
+		{
+			C_loc(init->nd_INT);
+			if (BaseType(tp) == long_type)
+				Int2Long();
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_sti(tp->tp_size);
+		}
+		else if (tp == real_type)
+		{
+			fp_used = 1;
+			if (BaseType(init->nd_type) == int_type)
+			{
+				C_loc(init->nd_INT);
+				Int2Real(int_size);
+			}
+			else
+			{
+				RomReal(init);
+				C_lae_dlb(init->nd_RLA, (arith) 0);
+				C_loi(real_size);
+			}
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_sti(real_size);
+		}
+		else if (tp->tp_fund == T_POINTER)
+		{
+			C_zer(pointer_size);
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_sti(pointer_size);
+		}
+		else if (IsTurboString(tp))
+		{
+			if (init->nd_type == char_type)
+			{
+				C_loc((arith) 1);
+				CodeCharAsString(init);
+			}
+			else
+			{
+				C_loc(init->nd_SLE);
+				C_lae_dlb(init->nd_SLA, (arith) 0);
+			}
+			C_loc(TurboStringCap(tp));
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_cal("_tasc");
+			C_asp(2 * pointer_size + 2 * int_size);
+		}
+	}
+}
+
 arith CodeBeginBlock(struct def *df)
 {
 	/*	Generate code at the beginning of the main program,
@@ -590,6 +668,8 @@ arith CodeBeginBlock(struct def *df)
 		else
 			C_sdl(offset);
 	}
+	if (df->df_kind != D_MODULE)
+		CodeInitVars(df->prc_vis->sc_scope);
 	return StackAdjustment;
 }
 

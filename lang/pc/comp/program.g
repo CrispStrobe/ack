@@ -22,10 +22,23 @@
     #include "node.h"
     #include "scope.h"
     #include "enter.h"
+    #include "error.h"
     #include "progs.h"
+    #include <string.h>
     #ifdef DBSYMTAB
         #include "stab.h"
     #endif
+
+    static int is_builtin_unit(const char* name)
+    {
+        return strcmp(name, "system") == 0
+            || strcmp(name, "sysutils") == 0
+            || strcmp(name, "math") == 0
+            || strcmp(name, "strutils") == 0
+            || strcmp(name, "crt") == 0
+            || strcmp(name, "dos") == 0
+            || strcmp(name, "types") == 0;
+    }
 }
 
 %lexical LLlex;
@@ -39,6 +52,7 @@ Program
     }
     : ProgramHeading(&df)
     ';'
+    UsesClause?
     Block(df)
     '.'
         {
@@ -99,4 +113,44 @@ ProgramParameters
     }
     : IdentifierList(&Proglist)
         { EnterProgList(Proglist); }
+    ;
+
+/* Turbo Pascal / FreePascal uses clause for built-in standard units.
+ * Accepts dotted Delphi-style unit names such as System.SysUtils.
+ */
+UsesClause
+    {
+        struct idf* last_id;
+    }
+    : IDENT
+        {
+            if (options['s'])
+                error("uses clause is not standard Pascal");
+            else if (strcmp(dot.TOK_IDF->id_text, "uses") != 0)
+                error("\"%s\": unexpected identifier before block", dot.TOK_IDF->id_text);
+        }
+    IDENT
+        { last_id = dot.TOK_IDF; }
+    [
+        '.' IDENT
+            { last_id = dot.TOK_IDF; }
+    ]*
+        {
+            if (!options['s'] && last_id && !is_builtin_unit(last_id->id_text))
+                error("unit \"%s\" not found", last_id->id_text);
+        }
+    [
+        ','
+        IDENT
+            { last_id = dot.TOK_IDF; }
+        [
+            '.' IDENT
+                { last_id = dot.TOK_IDF; }
+        ]*
+            {
+                if (!options['s'] && last_id && !is_builtin_unit(last_id->id_text))
+                    error("unit \"%s\" not found", last_id->id_text);
+            }
+    ]*
+    ';'
     ;

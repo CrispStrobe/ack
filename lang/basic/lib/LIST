@@ -26,6 +26,7 @@ stop.c
 string.c
 salloc.c
 swap.c
+time.c
 trace.c
 write.c
 file.c

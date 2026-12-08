@@ -1,5 +1,6 @@
 // Delphi/FPC line comment before program heading
 program turboext2(output);
+uses System.SysUtils, math;
 
 const
     shift_val = 1 shl 4;        // 16
@@ -7,9 +8,16 @@ const
     bit_or    = (1 shl 2) or 1; // 5
     bit_and   = $3f and $15;    // 21
     cap8      = 4 + 4;          // 8
+    typed_i: integer = 40 + 2;
+    typed_r: double = 1.25;
+    typed_s: string = 'hi';
+    typed_b: byte = 7;
 
 type
     str8 = string[cap8];
+    str12 = string(12);
+    idx_range = 0..cap8 - 1;
+    buf_arr = array[0..cap8 - 1] of integer;
 
 var
     d: double;
@@ -20,6 +28,26 @@ var
     ss: shortstring;
     an: ansistring;
     a, b: integer;
+    buf: buf_arr;
+    idx: idx_range;
+    u32: uint32;
+    i16: int16;
+    s12: str12;
+    g_init_i: integer = 123;
+    g_init_s: string = 'init';
+
+procedure noop();
+var
+    l_init: integer = 77;
+begin
+    if l_init <> 77 then
+        writeln('FAIL local init')
+end;
+
+function fortytwo(): integer;
+begin
+    fortytwo := typed_i
+end;
 
 function tag(const prefix: string; const n: integer): string;
 begin
@@ -65,5 +93,17 @@ begin
         writeln('FAIL str8 func');
     if (ex < 3.9) or (ex > 4.1) or (c <> 100) or (sm <> -42) or (ss + an <> 'shortansi') then
         writeln('FAIL aliases');
+    noop();
+    idx := cap8 - 1;
+    buf[idx] := fortytwo();
+    if (buf[7] <> 42) or (typed_b <> 7) or (typed_r < 1.2) or (typed_r > 1.3) or (typed_s <> 'hi') then
+        writeln('FAIL wave2a');
+    u32 := 1234;
+    i16 := -321;
+    s12 := 'hello';
+    if (u32 <> 1234) or (i16 <> -321) or (s12 <> 'hello') or (pi < 3.14) or (pi > 3.15) then
+        writeln('FAIL wave3a');
+    if (g_init_i <> 123) or (g_init_s <> 'init') then
+        writeln('FAIL wave4a');
     writeln('ACK Turbo ext2 ok')
 end. // trailing comment at EOF without newline needed
