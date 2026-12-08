@@ -1,4 +1,4 @@
-# EM44W W1: native pointer and mixed-varargs slices
+# EM44W W1: native pointer, mixed-varargs and printf forwarding slices
 
 **Partial W1, not qualification.** ACK compiles both `hello.c` and the separately
 archived `message.c` to compact 4/8 EM. `em_decode` supplies the textual input
@@ -152,7 +152,34 @@ argument shapes, or aggregates. This path emits
 ELF relocations through an external assembler; it does not implement ACK
 `RELO8`, change existing width guards, or qualify ACK object/loadfile support.
 
-### Actual ACK `printf` probe and next cut
+### ACK `printf` forwarding (diagnostic only)
+
+`run.py` compiles an ACK C caller (`printf-call.c`) and six unmodified ACK
+stdio units, with floats and buffering disabled. The native probe lowers actual
+ACK `printf.c` and `stdout.c`. It does **not** link host libc. Its handwritten
+`printf-diagnostic.s` is a temporary `_vfprintf` replacement, not a formatter:
+it checks the format and `%s` addresses, reads a byte from the high `%s`
+pointer, checks the preceding and following ints in the packed `va_list`, and
+checks that the stream and function-pointer globals contain the full addresses
+of `__stdout` and the diagnostic `_vfprintf_putc` placeholder. The diagnostic
+returns 37 to verify return-value forwarding; it writes nothing.
+
+The native driver verifies the format, `%s` data, stream and hook symbols are
+above 4 GiB in every ELF. Under the offline guest runner it requires these
+statuses, all with empty stdout and stderr:
+
+| ELF | Exit | Purpose |
+| --- | ---: | --- |
+| `printf-forward.elf` | 37 | Real wrapper sets globals and forwards `format, ap` |
+| `printf-wrong-start.elf` | 72 | Changing only `va_start` adjustment from 8 to 12 breaks the first int |
+| `printf-truncated.elf` | 73 | Narrowing only the caller's varied-pointer register load loses the high word |
+
+Local receipts: `.obj/w1-printf-forward-red.log` failed before lowering the
+wrapper (`pro $printf,12`); `.obj/w1-printf-forward-native.log` passed all
+three cases and the unchanged pointer and varargs regressions. For that run,
+add `--system "$PWD/.obj/w1-va-hvf"` to the `qemu-vm.py` invocation above.
+
+### Formatter and runtime still to lower
 
 From the repo root, emit the narrowest observed runtime closure (float
 formatting and buffering disabled; the source files are unmodified):
@@ -175,11 +202,10 @@ formatting and buffering disabled; the source files are unmodified):
 ```
 
 All six units emitted `mes 2,4,8`. `printf.em` has the same `lal 0; adp 8`
-`va_start`, then passes two 8-byte parameters to `_vfprintf`. The current
-lowerer refuses `pro $printf,12` (no signature/bridge registered); even
-after that, it needs `lae` for external objects, `lpi` and `sde` for the
-output hook and stream globals. `stdout.em` needs multi-record writable
-initializers (four words plus two 8-byte null pointers); the formatter needs
+`va_start`, then passes two 8-byte parameters to `_vfprintf`. This slice
+lowers its external `lae`, `lpi`, and `sde`, and the six consecutive writable
+`con` records in `stdout.em` (four words plus two 8-byte null pointers).
+The formatter still needs
 `bss`, internal data/procedures (`ina`/`inp`), ROM records beyond the
 spike subset, indirect `cai`, multi-label branches and stack-state joins.
 Additional emitted mnemonics outside this subset are:
@@ -191,15 +217,14 @@ Additional emitted mnemonics outside this subset are:
 | `vfputc` | `and` |
 | `flushbuf` | `and ciu cui ior sti zeq zlt zne` |
 
-The next viable cut is a bounded `%d %s %d` call into real ACK `printf`,
-first exercising its globals, emitted function reference, and fixed
-`_vfprintf(format, ap)` call; then lower the integer/string formatter and
-unbuffered ACK stream path. In this build `__flushbuf` calls only `write`,
+The unbuffered ACK stream path can be tested separately from the formatter.
+In this build `__flushbuf` calls only `write`,
 which can use a Linux syscall bridge; do not put a formatting implementation
-in that bridge. Probe evidence is emission only for these six units, not
-execution or proof that the closure is qualified.
+in that bridge. The formatter and the unbuffered output hook are still
+emission only, not execution or proof that the closure is qualified.
 
 **W1 remains open, so W2 is not unblocked.** Fixed-shape mixed varargs and
-relocated pointers survived execution; actual wide ACK `printf` and runtime
-did not run. No basis yet to revise the 8–12 engineer-week estimate or qualify
-any production stage or other ABI.
+relocated pointers survived execution, and the real ACK `printf` wrapper
+forwarded its arguments to a non-formatting diagnostic. ACK's real formatter
+and stream path did not run. No basis yet to revise the 8–12 engineer-week
+estimate or qualify any production stage or other ABI.

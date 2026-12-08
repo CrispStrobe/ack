@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Disposable W1 subset lowerer: decoded ACK 4/8 EM -> AArch64 ELF assembly."""
 import argparse
+from collections import deque
 import re
 import sys
 from pathlib import Path
@@ -9,10 +10,12 @@ from pathlib import Path
 # only, with EM arguments in reverse order and native results in x0/w0.
 # The probe's known GP-register shape is not a general variadic ABI.
 CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4),
-         'w1_mixed': ((8, 4, 8, 4), 4)}
-VARIADIC = {'w1_mixed': 8}  # named parameter bytes (mes 9), not total bytes
+         'w1_mixed': ((8, 4, 8, 4), 4), 'printf': ((8, 4, 8, 4), 4),
+         '_vfprintf': ((8, 8), 4)}
+VARIADIC = {'w1_mixed': 8, 'printf': 8}  # named parameter bytes, not total bytes
 NAME = r'[a-zA-Z_][a-zA-Z_0-9]*'
 DATA = rf'(?:{NAME}|\.[0-9]+)'
+CON_NUMBER = re.compile(r'con (-?\d+)(U8)?')
 
 
 def check(ok, detail):
@@ -25,14 +28,16 @@ def symbol(name):
 
 
 def lower(text, truncate=False):
-    lines = iter(line for line in text.splitlines() if line.strip())
+    lines = deque(line for line in text.splitlines() if line.strip())
 
     def next_line():
-        return next(lines, '').strip()
+        return lines.popleft().strip() if lines else ''
 
     check(next_line() == 'mes 2,4,8', 'expected mes 2,4,8')
     out = ['.text']
     data = {}
+    external_data = set()
+    external_procedures = set()
     stack = []
     routine = None
     pending = None
@@ -58,27 +63,29 @@ def lower(text, truncate=False):
         if offset < 0:
             check(-local_bytes <= offset <= -width, 'access outside EM locals')
             return offset
-        check(offset + width <= VARIADIC.get(routine, 0),
+        check(offset + width <= named_bytes,
               'direct access outside named EM arguments')
         return arg_base + offset
 
-    for raw in lines:
+    while lines:
+        raw = lines.popleft()
         line = raw.strip()
         if m := re.fullmatch(rf'exp \$({NAME})|exa ({NAME})', line):
             check(routine is None, line)
+            (external_procedures if m[1] else external_data).add(m[1] or m[2])
             emit('.globl ' + (m[1] or m[2]))
         elif re.fullmatch(r"mes 4,\d+,'[^']*'", line):
             check(routine is None, line)  # source filename, no code generation
         elif m := re.fullmatch(rf'pro \$({NAME}),(\d+)', line):
             name, local_bytes = m[1], int(m[2])
-            check(routine is None and (name in VARIADIC or name in ('main', 'w1_message')), line)
+            check(routine is None and name in CALLS, line)
             check(local_bytes % 4 == 0 and local_bytes <= 256, 'unsupported locals frame')
-            check(next_line() == f'mes 9,{VARIADIC.get(name, 0)}',
-                  'unexpected named argument size')
+            args = CALLS[name][0]
+            named_bytes = VARIADIC.get(name, sum(args))
+            check(next_line() == f'mes 9,{named_bytes}', 'unexpected named argument size')
             routine = name
             out.extend([f'.type {name}, %function', f'{name}:'])
             emit('stp x29, x30, [sp, #-16]!', 'mov x29, sp')
-            args = CALLS[name][0]
             frame_bytes = ((local_bytes + 15) & ~15) + ((sum(args) + 15) & ~15)
             arg_base = -frame_bytes
             if frame_bytes:
@@ -100,18 +107,34 @@ def lower(text, truncate=False):
             if m := re.fullmatch(r"con '((?:[ -&(-\[\]-~]|\\[0-3][0-7]{2})+)'", record):
                 values = [int(item[1:], 8) if item.startswith('\\') else ord(item)
                           for item in re.findall(r'\\[0-7]{3}|.', m[1])]
-                section, align, value, kind = '.rodata', 1, '.byte ' + ','.join(map(str, values)), 'bytes'
+                section, align, values, kind = '.rodata', 1, ['.byte ' + ','.join(map(str, values))], 'bytes'
             elif m := re.fullmatch(rf'con ({NAME})([+-]\d+)?', record):
-                section, align, value, kind = '.data', 8, '.quad ' + m[1] + (m[2] or ''), 'pointer'
+                section, align, values, kind = '.data', 8, ['.quad ' + m[1] + (m[2] or '')], 'pointer'
             elif m := re.fullmatch(r'rom (-?\d+)I8', record):
                 check(-(1 << 63) <= int(m[1]) < (1 << 63), 'rom outside int64')
-                section, align, value, kind = '.rodata', 8, '.quad ' + m[1], 'int64'
+                section, align, values, kind = '.rodata', 8, ['.quad ' + m[1]], 'int64'
+            elif m := CON_NUMBER.fullmatch(record):
+                # Consecutive records initialize one writable object. Do not
+                # pad between EM records (the FILE fields are already laid out).
+                section, align, values, kind = '.data', 4, [], 'numbers'
+                while m:
+                    value = int(m[1])
+                    if m[2]:
+                        check(0 <= value < 1 << 64, 'con outside uint64')
+                        align = 8
+                        values.append(f'.quad {value}')
+                    else:
+                        check(-(1 << 31) <= value < 1 << 31, 'con outside int32')
+                        values.append(f'.long {value}')
+                    m = CON_NUMBER.fullmatch(lines[0].strip()) if lines else None
+                    if m:
+                        lines.popleft()
             else:
                 raise ValueError(f'unsupported data record: {line}: {record}')
             data[line] = kind
             emit(f'.pushsection {section}', f'.balign {align}')
             out.append(symbol(line) + ':')
-            emit(value, '.popsection')
+            emit(*values, '.popsection')
         else:
             if routine is None:
                 raise ValueError(f'unsupported top-level record: {line}')
@@ -127,9 +150,18 @@ def lower(text, truncate=False):
                 emit(f'ldr {"w" if truncate else "x"}9, [x9]')
                 push(8)
             elif m := re.fullmatch(rf'lae ({DATA})', line):
-                check(m[1] in data, 'lae requires a known data label')
+                check(m[1] in data or m[1] in external_data, 'lae requires a known data label')
                 address(symbol(m[1]))
                 push(8)
+            elif m := re.fullmatch(rf'lpi \$({NAME})', line):
+                check(m[1] in external_procedures, 'lpi requires a declared procedure')
+                address(m[1])
+                push(8)
+            elif m := re.fullmatch(rf'sde ({NAME})', line):
+                check(m[1] in external_data, 'sde requires a declared global')
+                pop(8, 10)
+                address(m[1])
+                emit('str x10, [x9]')
             elif m := re.fullmatch(r'(lal|lol|ldl|stl|sdl) (-?\d+)', line):
                 op = m[1]
                 width = 4 if op in ('lol', 'stl') else 8

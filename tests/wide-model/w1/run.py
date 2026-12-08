@@ -148,6 +148,64 @@ def varargs_native(args, work, env):
         print('PASS qemu-aarch64: mixed varargs; wrong cursor stride and truncation detected')
 
 
+def printf_frontend(work, staging, env):
+    libc = HERE.parents[2] / 'lang/cem/libcc.ansi'
+    sources = [HERE / 'printf-call.c'] + [libc / f'{unit}.c' for unit in (
+        'core/printf/printf', 'core/printf/doprnt', 'core/printf/icompute',
+        'core/printf/vfputc', 'sys/stdio/flushbuf', 'sys/stdio/stdout')]
+    for source in sources:
+        stem = source.stem
+        run([staging / 'bin/ack', '-mem44', '-c.k', '-Vl8.8p8.8',
+             '-DACKCONF_WANT_STDIO_FLOAT=0', '-DACKCONF_WANT_STDIO_BUFFERING=0',
+             source, '-o', f'{stem}.k'], work, env)
+        em = run([staging / 'lib/ack/em_decode', f'{stem}.k'], work, env).stdout
+        require(em.splitlines()[0].strip() == 'mes 2,4,8', f'{stem} is not wide EM')
+        (work / f'{stem}.em').write_text(em)
+    require(re.search(r'cal \$printf\s+asp 24\b', (work / 'printf-call.em').read_text()),
+            'expected 24 bytes at the printf call site')
+    require(re.search(r'cal \$_vfprintf\s+asp 16\s+lfr 4\b',
+                      (work / 'printf.em').read_text()),
+            'expected the ACK wrapper to forward two pointers and return an int')
+
+
+def printf_native(args, work, env):
+    cc = shlex.split(args.cc)
+
+    def lower(unit):
+        run([sys.executable, HERE / 'lower.py', f'{unit}.em', f'{unit}.s'], work, env)
+
+    for unit in ('printf', 'printf-call', 'stdout'):
+        lower(unit)
+    wrapper = (work / 'printf.em').read_text()
+    require(wrapper.count('adp 8\n') == 1, 'missing unique va_start adjustment')
+    (work / 'printf-bad-start.em').write_text(wrapper.replace('adp 8\n', 'adp 12\n'))
+    lower('printf-bad-start')
+    caller = (work / 'printf-call.s').read_text()
+    load = 'ldr x2, [sp, #32]'
+    require(caller.count(load) == 1, 'missing unique printf varied-pointer load')
+    (work / 'printf-bad-pointer.s').write_text(caller.replace(load, 'ldr w2, [sp, #32]'))
+    for unit in ('printf', 'printf-bad-start', 'printf-call', 'printf-bad-pointer', 'stdout'):
+        run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
+    run([*cc, '-c', HERE / 'printf-diagnostic.s', '-o', 'printf-diagnostic.o'], work, env)
+
+    cases = [('printf-forward', 'printf-call', 'printf', 37),
+             ('printf-wrong-start', 'printf-call', 'printf-bad-start', 72),
+             ('printf-truncated', 'printf-bad-pointer', 'printf', 73)]
+    for name, caller, wrapper, expected in cases:
+        run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
+             'start.o', f'{caller}.o', f'{wrapper}.o', 'stdout.o',
+             'printf-diagnostic.o', '-o', f'{name}.elf'], work, env)
+        symbols = run([args.readelf, '-Ws', f'{name}.elf'], work, env).stdout
+        for sym in ('w1_printf_format', 'w1_printf_bytes', '__stdout', '_vfprintf_putc'):
+            match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
+            require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
+        if not args.link_only:
+            proc = run([*shlex.split(args.qemu), f'./{name}.elf'], work, env, expected)
+            require(not proc.stdout and not proc.stderr, 'forwarding diagnostic must not print')
+    if not args.link_only:
+        print('PASS qemu-aarch64: ACK printf forwarding DIAGNOSTIC ONLY (not the W1 gate)')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -166,9 +224,11 @@ def main():
         work.mkdir(parents=True)
         env = dict(os.environ, ACKDIR=str(staging), TMPDIR=str(work), LC_ALL='C')
         frontend(work, staging, env)
+        printf_frontend(work, staging, env)
         if args.native or args.link_only:
-            # Assemble once for the independent hello and varargs programs.
+            # Assemble once for the independent probe ELFs.
             run([*shlex.split(args.cc), '-c', HERE / 'start.s', '-o', 'start.o'], work, env)
+            printf_native(args, work, env)
             varargs_native(args, work, env)
             native(args, work, env)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
