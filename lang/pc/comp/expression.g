@@ -209,6 +209,7 @@ Factor(struct node** pnd;)
         /* ISO section 6.7.3, p. 126
          * IDENT is a FunctionIdentifier
          */
+        %prefer
             { *pnd = MkNode(Call, *pnd, NULLNODE, &dot); }
         ActualParameterList(&((*pnd)->nd_right))
         |
@@ -221,23 +222,34 @@ Factor(struct node** pnd;)
             {
                 int class;
 
-                df = lookfor(*pnd, CurrVis, 1);
-                /* df->df_flags |= D_USED; */
-                if (df->df_type->tp_fund & T_ROUTINE)
+                if (options['s'] || LLsymb != '.')
                 {
-                    /* This part is context-sensitive:
-                       is the occurence of the proc/func name
-                       a call or not ?
-                    */
-                    if (df->df_type == std_type)
-                        class = Call;
-                    else
-                        class = NameOrCall;
-                    *pnd = MkNode(class, *pnd, NULLNODE, &dot);
-                    (*pnd)->nd_symb = '(';
+                    df = lookfor(*pnd, CurrVis, 1);
+                    /* df->df_flags |= D_USED; */
+                    if (df->df_type->tp_fund & T_ROUTINE)
+                    {
+                        /* This part is context-sensitive:
+                           is the occurence of the proc/func name
+                           a call or not ?
+                        */
+                        if (df->df_type == std_type)
+                            class = Call;
+                        else
+                            class = NameOrCall;
+                        *pnd = MkNode(class, *pnd, NULLNODE, &dot);
+                        (*pnd)->nd_symb = '(';
+                    }
                 }
             }
         VariableAccessTail(pnd)
+        [
+            {
+                if (options['s'])
+                    error("call after field/element selection is not standard Pascal");
+                *pnd = MkNode(Call, *pnd, NULLNODE, &dot);
+            }
+            ActualParameterList(&((*pnd)->nd_right))
+        ]?
     ]
     | UnsignedConstant(pnd)
     | SetConstructor(pnd)
@@ -248,6 +260,15 @@ Factor(struct node** pnd;)
     | NOT
         { *pnd = MkLeaf(Uoper, &dot); }
     Factor(&((*pnd)->nd_right))
+    | '^'
+        {
+            if (options['s'])
+                error("address-of operator is not standard Pascal");
+            *pnd = MkLeaf(Uoper, &dot);
+        }
+    IDENT
+        { (*pnd)->nd_right = MkLeaf(Name, &dot); }
+    VariableAccessTail(&((*pnd)->nd_right))
     ;
 
 UnsignedConstant(struct node** pnd;)

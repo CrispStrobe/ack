@@ -1,0 +1,15 @@
+banner=hello-wave8
+nums=10 40 signs=-+
+mat=6 words=alpha,beta
+dynarr=4 sum=50
+ptr=20 idx=40
+ptr0=10
+autoderef=7,9
+autoarr=30
+cast=15 65 B
+exit=15 hi ack
+forin_str=ABC
+forin_arr=alpha;beta;
+predsucc=7 d
+stidef=42 -9
+tick=ok

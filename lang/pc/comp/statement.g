@@ -531,53 +531,79 @@ WhileStatement
 ForStatement
     {
         register struct node* nd;
+        struct node* cont = NULLNODE;
         int stepsize;
         label l1 = ++text_label;
         label l2 = ++text_label;
         arith tmp2 = (arith)0;
         struct loopstate save;
+        struct forinstate fist;
     }
     : FOR
     /* ControlVariable must be an EntireVariable */
     IDENT
         { nd = MkLeaf(Name, &dot); }
-    BECOMES
-    Expression(&(nd->nd_left))
     [
-        TO
-            { stepsize = 1; }
-        | DOWNTO
-            { stepsize = -1; }
-    ]
-    Expression(&(nd->nd_right))
-        {
-            ChkForStat(nd);
-            if (!err_occurred)
+        BECOMES
+        Expression(&(nd->nd_left))
+        [
+            TO
+                { stepsize = 1; }
+            | DOWNTO
+                { stepsize = -1; }
+        ]
+        Expression(&(nd->nd_right))
             {
-                CodePExpr(nd->nd_left);
-                C_dup(int_size);
-                tmp2 = CodeInitFor(nd->nd_right, 2);
-                CodeFor(nd, stepsize, l1, l2);
+                ChkForStat(nd);
+                if (!err_occurred)
+                {
+                    CodePExpr(nd->nd_left);
+                    C_dup(int_size);
+                    tmp2 = CodeInitFor(nd->nd_right, 2);
+                    CodeFor(nd, stepsize, l1, l2);
+                }
+                EnterLoop(&save, NO_LABEL);
             }
-            EnterLoop(&save, NO_LABEL);
-        }
-    DO Statement
-        {
-            /* continue goes to the next iteration test; break
-             * leaves after the exit code, which pops the copy of
-             * the control variable left on the stack at l2
-             */
-            if (ContinueLabel)
-                C_df_ilb(ContinueLabel);
-            if (!err_occurred)
-                CodeEndFor(nd, stepsize, l1, l2, tmp2);
-            LeaveLoop(&save);
-            EndForStat(nd);
-            chk_labels(slevel + 1);
-            FreeNode(nd);
-            if (tmp2)
-                FreeInt(tmp2);
-        }
+        DO Statement
+            {
+                /* continue goes to the next iteration test; break
+                 * leaves after the exit code, which pops the copy of
+                 * the control variable left on the stack at l2
+                 */
+                if (ContinueLabel)
+                    C_df_ilb(ContinueLabel);
+                if (!err_occurred)
+                    CodeEndFor(nd, stepsize, l1, l2, tmp2);
+                LeaveLoop(&save);
+                EndForStat(nd);
+                chk_labels(slevel + 1);
+                FreeNode(nd);
+                if (tmp2)
+                    FreeInt(tmp2);
+            }
+        | IN
+        Expression(&cont)
+            {
+                if (options['s'])
+                    error("for..in loop is not standard Pascal");
+                fist.fi_ok = 0;
+                if (ChkForInStat(nd, cont) && !err_occurred)
+                    CodeBeginForIn(&fist, nd, cont);
+                EnterLoop(&save, NO_LABEL);
+            }
+        DO Statement
+            {
+                if (ContinueLabel)
+                    C_df_ilb(ContinueLabel);
+                if (!err_occurred && fist.fi_ok)
+                    CodeEndForIn(&fist);
+                LeaveLoop(&save);
+                EndForInStat(nd);
+                chk_labels(slevel + 1);
+                FreeNode(nd);
+                FreeNode(cont);
+            }
+    ]
     ;
 
 /* SPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIAL */

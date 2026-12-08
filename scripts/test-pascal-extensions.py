@@ -66,6 +66,11 @@ REJECTS = {
                                      'const parameter is not standard Pascal',
                                      'empty parameter list is not standard Pascal',
                                      '"and": illegal operand type(s)']),
+    'neg_strict_iso_deviance': (['-Rpc-s'], ['separator required between number and identifier',
+                                             'already used in this record scope',
+                                             '"IN": left operand must be an ordinal',
+                                             'type incompatibility in parameter 1',
+                                             'declared but never defined']),
 }
 
 

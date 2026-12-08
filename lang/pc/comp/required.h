@@ -88,4 +88,6 @@ enum
     R_MAX,      /* Turbo/FPC: max(a, b) */
     R_PARAMSTR, /* Turbo Pascal: paramstr(i) */
     R_PARAMCOUNT,/* Turbo Pascal: paramcount */
+    R_GETTICKCOUNT64, /* FPC/Delphi: gettickcount64 / gettickcount */
+    R_STRTOINTDEF,    /* FPC/Delphi: strtointdef(s, def) */
 };

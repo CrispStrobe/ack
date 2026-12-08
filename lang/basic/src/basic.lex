@@ -243,6 +243,7 @@ char *our_fgets(char* buffer, int n_char, FILE*  stream)
 }
 
 static int expect_lineno = 1;
+static int seen_numbered_line = 0;
 static int at_stmt_start = 0;
 static int in_if_cond = 0;
 static int in_print = 0;
@@ -250,6 +251,7 @@ static int in_using = 0;
 static int in_dim = 0;
 static int in_for = 0;
 static int in_change = 0;
+static int in_case = 0;
 static int in_on = 0;
 static int in_ongoto = 0;
 static int paren_depth = 0;
@@ -298,6 +300,7 @@ int getinputline(void)
 	in_dim = 0;
 	in_for = 0;
 	in_change = 0;
+	in_case = 0;
 	paren_depth = 0;
 	prev_tok = 0;
 	pending_tok = 0;
@@ -574,13 +577,14 @@ static int match_gwbasic_stmt(void)
 {
 	static const char *const gw[] = {
 		"audio", "beep", "bload", "bsave", "circle", "cls", "color",
-		"common", "draw", "exec", "fast", "files", "graphic",
+		"common", "draw", "exec", "fast", "files", "flash", "graphic",
 		"graphics", "hbuff", "hcircle", "hcls", "hcolor", "hget",
-		"hline", "hpaint", "hprint", "hput", "hreset", "hscreen",
-		"hset", "hstat", "key", "locate", "motor", "noextend", "out",
-		"paint", "palette", "pclear", "pcls", "pcopy", "play", "plot",
-		"pmode", "preset", "pset", "reset", "screen", "set", "sleep",
-		"sound", "view", "window", 0
+		"hline", "home", "hpaint", "hprint", "hput", "hreset", "hscreen",
+		"hset", "hstat", "htab", "inverse", "key", "locate", "motor",
+		"noextend", "normal", "out", "paint", "palette", "pclear",
+		"pcls", "pcopy", "play", "plot", "pmode", "preset", "pset",
+		"reset", "screen", "scroll", "set", "sleep", "sound", "view",
+		"vtab", "window", 0
 	};
 	static const char *const ti_calls[] = {
 		"accept", "char", "clear", "coinc", "color", "delsprite",
@@ -730,6 +734,71 @@ static int match_gwbasic_stmt(void)
 		{
 			cptr = p + 3;
 			return ENDSUBSYM;
+		}
+		if (tolower((unsigned char)p[0]) == 's' &&
+		    tolower((unsigned char)p[1]) == 'e' &&
+		    tolower((unsigned char)p[2]) == 'l' &&
+		    tolower((unsigned char)p[3]) == 'e' &&
+		    tolower((unsigned char)p[4]) == 'c' &&
+		    tolower((unsigned char)p[5]) == 't' &&
+		    !is_ident_tail((unsigned char)p[6]))
+		{
+			cptr = p + 6;
+			return ENDSELECTSYM;
+		}
+		if (tolower((unsigned char)p[0]) == 'd' &&
+		    tolower((unsigned char)p[1]) == 'e' &&
+		    tolower((unsigned char)p[2]) == 'f' &&
+		    !is_ident_tail((unsigned char)p[3]))
+		{
+			cptr = p + 3;
+			return ENDFUNCSYM;
+		}
+	}
+	/* ANSI Full BASIC PROGRAM "name" / PROGRAM Ident header (no-op) */
+	if (strncmp(cptr, "program", 7) == 0 && !is_ident_tail((unsigned char)cptr[7]))
+	{
+		char *p = cptr + 7;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 7;
+			skip_to_stmt_end();
+			return REMSYM;
+		}
+	}
+	/* ANSI Full BASIC / QBasic SELECT CASE, CASE ELSE, CASE */
+	if (strncmp(cptr, "select", 6) == 0 && (cptr[6] == ' ' || cptr[6] == '\t'))
+	{
+		char *p = cptr + 6;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 'c' &&
+		    tolower((unsigned char)p[1]) == 'a' &&
+		    tolower((unsigned char)p[2]) == 's' &&
+		    tolower((unsigned char)p[3]) == 'e' &&
+		    !is_ident_tail((unsigned char)p[4]))
+		{
+			cptr = p + 4;
+			return SELECTSYM;
+		}
+	}
+	if (strncmp(cptr, "case", 4) == 0 && !is_ident_tail((unsigned char)cptr[4]))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 'e' &&
+		    tolower((unsigned char)p[1]) == 'l' &&
+		    tolower((unsigned char)p[2]) == 's' &&
+		    tolower((unsigned char)p[3]) == 'e' &&
+		    !is_ident_tail((unsigned char)p[4]))
+		{
+			cptr = p + 4;
+			return CASEELSESYM;
+		}
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 4;
+			return CASESYM;
 		}
 	}
 	/* ANSI Full BASIC / QBasic DECLARE [EXTERNAL] FUNCTION|SUB name[, ...] */
@@ -898,7 +967,7 @@ static int match_gwbasic_stmt(void)
 		}
 	}
 
-	/* DEF SEG [= expr] */
+	/* DEF SEG [= expr] and ANSI Full BASIC multiline DEF Name(params) ... END DEF */
 	if (strncmp(cptr, "def", 3) == 0 && (cptr[3] == ' ' || cptr[3] == '\t'))
 	{
 		char *p = cptr + 3;
@@ -911,6 +980,31 @@ static int match_gwbasic_stmt(void)
 			cptr = p + 3;
 			skip_to_stmt_end();
 			return ILLEGAL;
+		}
+		if (isalpha((unsigned char)*p) &&
+		    !(tolower((unsigned char)p[0]) == 'u' &&
+		      tolower((unsigned char)p[1]) == 's' &&
+		      tolower((unsigned char)p[2]) == 'r' &&
+		      !is_ident_tail((unsigned char)p[3])))
+		{
+			/* Check whether '=' appears on this line (single-line DEF FN = expr) */
+			char *q = p;
+			int has_eq = 0, in_str = 0;
+			while (*q && *q != '\n' && *q != '\r' && *q != ':')
+			{
+				if (*q == '"') in_str = !in_str;
+				else if (!in_str)
+				{
+					if (*q == '\'' || *q == '!') break;
+					if (*q == '=') { has_eq = 1; break; }
+				}
+				q++;
+			}
+			if (!has_eq)
+			{
+				cptr += 3;
+				return FUNCDEFSYM;
+			}
 		}
 	}
 	/* GW-BASIC graphics LINE (x1,y1)-(x2,y2), c (not LINE INPUT or LINE #n) */
@@ -1039,11 +1133,46 @@ int lookup(void)
 			return SUBDEFSYM;
 		}
 	}
+	/* ANSI Full BASIC INPUT PROMPT "str": varlist */
+	if (prev_tok == INPUTSYM && strncmp(cptr, "prompt", 6) == 0 &&
+	    !is_ident_tail((unsigned char)cptr[6]))
+	{
+		cptr += 6;
+		return yylex_raw();
+	}
+	/* SELECT CASE: CASE IS <op> expr */
+	if (in_case && (prev_tok == CASESYM || prev_tok == ',') &&
+	    strncmp(cptr, "is", 2) == 0 && !is_ident_tail((unsigned char)cptr[2]))
+	{
+		char *p = cptr + 2;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p == '<' || *p == '>' || *p == '=')
+		{
+			cptr += 2;
+			return ISSYM;
+		}
+	}
+	/* After SUB / FUNCTION / CALL, the next word is always a user identifier */
+	if (prev_tok == FUNCDEFSYM || prev_tok == SUBDEFSYM || prev_tok == CALLSYM)
+		goto scan_ident;
 	if (*cptr >= 'a' && *cptr <= 'z')
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
 		if ( strncmp(cptr,k->name,k->length)==0)
 		{
 			unsigned char after = (unsigned char)*(cptr + k->length);
+			/* Statement-only keywords must not hijack identifiers like GetDiff/PrintRow */
+			if (!at_stmt_start && isalpha(after) &&
+			    (k->token == GETSYM || k->token == PUTSYM || k->token == PRINTSYM ||
+			     k->token == OPENSYM || k->token == CLOSESYM || k->token == READSYM ||
+			     k->token == WRITESYM || k->token == LETSYM || k->token == DIMSYM ||
+			     k->token == CALLSYM || k->token == FORSYM || k->token == NEXTSYM ||
+			     k->token == STOPSYM || k->token == ENDSYM || k->token == RETURNSYM ||
+			     k->token == SWAPSYM || k->token == POKESYM || k->token == RESTORESYM ||
+			     k->token == WHILESYM || k->token == WENDSYM || k->token == CLEARSYM ||
+			     k->token == FIELDSYM || k->token == LSETSYM ||
+			     k->token == DEFSYM || k->token == ERRORSYM || k->token == RANDOMIZESYM ||
+			     k->token == OPTIONSYM || k->token == CHANGESYM || k->token == ONSYM))
+				continue;
 			/* if ( isalnum( *(cptr+k->length) )) *//* EHB */
 			if ( isalnum( after ) &&	/* EHB */
 				k->token == FUNCTION &&	/* EHB */
@@ -1078,7 +1207,8 @@ int lookup(void)
 					prev_tok == NEXTSYM || prev_tok == DIMSYM || prev_tok == READSYM ||
 					prev_tok == INPUTSYM || prev_tok == TOSYM || prev_tok == STEPSYM ||
 					prev_tok == SWAPSYM || prev_tok == WHILESYM || prev_tok == ONSYM ||
-					prev_tok == OPENSYM;
+					prev_tok == OPENSYM || prev_tok == SELECTSYM ||
+					prev_tok == CASESYM || prev_tok == ISSYM;
 				if (k->token == MODSYM && value_pos && !at_stmt_start)
 				{
 					char *p = cptr + k->length;
@@ -1264,6 +1394,7 @@ int lookup(void)
 			return(FUNCTID);
 		}
 	}
+scan_ident:
 	/* Is it  a function  name ? */
 	c=cptr;
 	/* Identifier found, update the symbol table */
@@ -1642,6 +1773,19 @@ static int yylex_raw(void)
 
 	/* Here is the big switch */
 	c= cptr;
+	/* Tolerate unnumbered REM comment lines after at least one numbered line */
+	if (expect_lineno && seen_numbered_line &&
+	    (c[0] == 'r' || c[0] == 'R') &&
+	    (c[1] == 'e' || c[1] == 'E') &&
+	    (c[2] == 'm' || c[2] == 'M') &&
+	    !is_ident_tail((unsigned char)c[3]))
+	{
+		while (*cptr && *cptr != '\n')
+			cptr++;
+		if (*cptr == '\n')
+			cptr++;
+		return(EOLN);
+	}
 	switch(*c){
 		case 'a': case 'b': case 'c': case 'd': case 'e':
 		case 'f': case 'g': case 'h': case 'i': case 'j':
@@ -1802,6 +1946,7 @@ int yylex(void)
 		in_dim = 0;
 		in_for = 0;
 		in_change = 0;
+		in_case = 0;
 		in_on = 0;
 		in_ongoto = 0;
 		paren_depth = 0;
@@ -1809,6 +1954,7 @@ int yylex(void)
 	else if (expect_lineno && tok == INTVALUE)
 	{
 		expect_lineno = 0;
+		seen_numbered_line = 1;
 		at_stmt_start = 1;
 	}
 	else if (tok == ':' || tok == THENSYM || tok == ELSESYM ||
@@ -1822,6 +1968,7 @@ int yylex(void)
 		in_dim = 0;
 		in_for = 0;
 		in_change = 0;
+		in_case = 0;
 		in_on = 0;
 		in_ongoto = 0;
 	}
@@ -1831,6 +1978,8 @@ int yylex(void)
 			in_if_cond = 1;
 		else if (tok == PRINTSYM)
 			in_print = 1;
+		else if (tok == CASESYM)
+			in_case = 1;
 		else if (tok == USINGSYM)
 			in_using = 1;
 		else if (tok == DIMSYM)

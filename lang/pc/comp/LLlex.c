@@ -931,12 +931,18 @@ again:
 				if( np - tp == 2 )	/* sign */
 					PushBack();
 				np = tp;		/* restore position */
+				if( options['s'] )
+					lexerror("separator required between number and identifier");
 				goto end;
 			}
 		}
 		/* syntax of number is correct */
 		if( ch == EOI ) eofseen = 1;
-		else PushBack();
+		else {
+			if( options['s'] && ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) )
+				lexerror("separator required between number and identifier");
+			PushBack();
+		}
 	end:
 		*np++ = '\0';
 

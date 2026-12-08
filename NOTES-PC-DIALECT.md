@@ -1,5 +1,11 @@
 # em_pc dialect gaps: Turbo strings, high/low, text-file procedures
 
+> **Note:** This is the historical M1–M5 / Round-2 engineering log for early
+> `em_pc` Turbo Pascal extensions. For the current supported Pascal dialect,
+> strict ISO 7185 (`-Rpc-s`) conformance, and compatibility gaps vs. other
+> compilers, see [doc/PASCAL-DIALECT.md](doc/PASCAL-DIALECT.md) (and
+> [doc/BASIC-DIALECT.md](doc/BASIC-DIALECT.md) for ACK BASIC).
+
 Branch: `feat/em_pc-turbo-strings` (worktree `/Users/christianstrobele/code/local/ack-pc-dialect`).
 Everything below was run in this worktree; nothing was pushed.
 

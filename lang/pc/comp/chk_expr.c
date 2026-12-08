@@ -36,6 +36,7 @@
 
 static int ChkValue(struct node *);
 static int ChkUnOper(struct node *);
+static int ChkExCall(struct node *);
 static int ChkStandard(struct node *, struct node *);
 
 
@@ -190,6 +191,17 @@ static int ChkValue(struct node *expp)
 }
 #endif
 
+static int is_builtin_unit_id(const char *name)
+{
+	return strcmp(name, "system") == 0
+		|| strcmp(name, "sysutils") == 0
+		|| strcmp(name, "math") == 0
+		|| strcmp(name, "strutils") == 0
+		|| strcmp(name, "crt") == 0
+		|| strcmp(name, "dos") == 0
+		|| strcmp(name, "types") == 0;
+}
+
 int ChkLinkOrName(struct node *expp)
 {
 	struct def *df;
@@ -204,13 +216,51 @@ int ChkLinkOrName(struct node *expp)
 	}
 	else if (expp->nd_class == Link)
 	{
-		/* a selection from a record */
+		/* a selection from a record (or built-in unit qualification) */
 		struct node *left = expp->nd_left;
 
 		assert(expp->nd_symb == '.');
 
+		if (!options['s'] && left->nd_class == Name
+		    && is_builtin_unit_id(left->nd_IDF->id_text))
+		{
+			/* Resolve System.X / SysUtils.X / Math.X unless shadowed
+			 * by an in-scope variable or record.
+			 */
+			struct scopelist *scl = CurrVis;
+			struct def *udf = 0;
+			while (scl)
+			{
+				if ((udf = lookup(left->nd_IDF, scl->sc_scope, D_INUSE)))
+					break;
+				scl = nextvisible(scl);
+			}
+			if (!udf)
+			{
+				struct idf *rhs = expp->nd_IDF;
+				FreeNode(left);
+				expp->nd_left = NULLNODE;
+				expp->nd_class = Name;
+				expp->nd_IDF = rhs;
+				expp->nd_def = lookfor(expp, CurrVis, 1);
+				expp->nd_class = Def;
+				expp->nd_type = expp->nd_def->df_type;
+				goto resolved_def;
+			}
+		}
+
 		if (!ChkVariable(left))
 			return 0;
+
+		if (!options['s'] && left->nd_type->tp_fund == T_POINTER
+		    && PointedtoType(left->nd_type)->tp_fund == T_RECORD)
+		{
+			/* Delphi/FPC implicit pointer dereference: p.field -> p^.field */
+			struct node *ar = MkNode(Arrow, NULLNODE, left, &expp->nd_token);
+			ar->nd_symb = '^';
+			ar->nd_type = PointedtoType(left->nd_type);
+			expp->nd_left = left = ar;
+		}
 
 		if (left->nd_type->tp_fund != T_RECORD)
 		{
@@ -231,6 +281,7 @@ int ChkLinkOrName(struct node *expp)
 		}
 		return 1;
 	}
+resolved_def:
 	assert(expp->nd_class == Def);
 
 	df = expp->nd_def;
@@ -265,6 +316,19 @@ static int ChkExLinkOrName(struct node *expp)
 	if (expp->nd_class != Def)
 		return 1;
 
+	if (!options['s'] && expp->nd_def->df_type == std_type
+	    && expp->nd_def->df_kind == D_FUNCTION)
+	{
+		struct def *df = expp->nd_def;
+		struct node *fn = MkLeaf(Name, &expp->nd_token);
+		fn->nd_IDF = df->df_idf;
+		expp->nd_class = Call;
+		expp->nd_symb = '(';
+		expp->nd_left = fn;
+		expp->nd_right = NULLNODE;
+		return ChkExCall(expp);
+	}
+
 	if (!(expp->nd_def->df_kind & D_VALUE))
 	{
 		Xerror(expp, "value expected");
@@ -279,6 +343,19 @@ static int ChkUnOper(struct node *expp)
 	 */
 	struct node *right = expp->nd_right;
 	struct type *tpr;
+
+	if (expp->nd_symb == '^')
+	{
+		/* Turbo/FPC @variable address-of operator (lexed as '^'). */
+		if (!ChkVariable(right))
+		{
+			expp->nd_type = error_type;
+			return 0;
+		}
+		MarkUsed(right);
+		expp->nd_type = gen_pointer_type ? gen_pointer_type : nil_type;
+		return 1;
+	}
 
 	if (!ChkExpression(right))
 	{
@@ -490,6 +567,48 @@ static int ChkBinOper(struct node *expp)
 				expp->nd_type = bool_type;
 				return 1;
 			case '+':
+				if (left->nd_class == Value && right->nd_class == Value
+				    && (tpl->tp_fund == T_STRINGCONST || tpl->tp_fund == T_CHAR)
+				    && (tpr->tp_fund == T_STRINGCONST || tpr->tp_fund == T_CHAR))
+				{
+					/* Fold constant string/char concatenation so it is valid
+					 * in Turbo/FPC const expressions as well as runtime code.
+					 */
+					arith l1 = (tpl->tp_fund == T_CHAR) ? 1 : left->nd_SLE;
+					arith l2 = (tpr->tp_fund == T_CHAR) ? 1 : right->nd_SLE;
+					arith nlen = l1 + l2;
+					char c1 = (tpl->tp_fund == T_CHAR) ? (char) left->nd_INT : 0;
+					char c2 = (tpr->tp_fund == T_CHAR) ? (char) right->nd_INT : 0;
+					char *buf = malloc((size_t)(nlen + 1));
+
+					if (l1 > 0)
+						memcpy(buf, tpl->tp_fund == T_CHAR ? &c1 : left->nd_STR, (size_t) l1);
+					if (l2 > 0)
+						memcpy(buf + l1, tpr->tp_fund == T_CHAR ? &c2 : right->nd_STR, (size_t) l2);
+					buf[nlen] = '\0';
+
+					FreeNode(left);
+					FreeNode(right);
+					expp->nd_left = expp->nd_right = NULLNODE;
+					expp->nd_class = Value;
+					expp->nd_symb = STRING;
+					if (nlen == 1)
+					{
+						expp->nd_INT = (unsigned char) buf[0];
+						expp->nd_type = char_type;
+						free(buf);
+					}
+					else
+					{
+						struct string *s = malloc(sizeof(struct string));
+						s->s_str = buf;
+						s->s_length = nlen;
+						expp->nd_token.tk_data.tk_str = s;
+						expp->nd_type = standard_type(T_STRINGCONST, 1, nlen);
+						RomString(expp);
+					}
+					return 1;
+				}
 				expp->nd_type = turbo_string255_type;
 				return 1;
 			default:
@@ -519,6 +638,11 @@ static int ChkBinOper(struct node *expp)
 		if (tpr->tp_fund != T_SET)
 		{
 			node_error(expp, "\"IN\": right operand must be a set");
+			return 0;
+		}
+		if (!(tpl->tp_fund & T_ORDINAL))
+		{
+			node_error(expp, "\"IN\": left operand must be an ordinal");
 			return 0;
 		}
 		if (!TstAssCompat(tpl, ElementType(tpr) ))
@@ -1081,6 +1205,94 @@ int ChkCall(struct node *expp)
 			/* Here, we have found a real procedure call. 
 			 */
 		}
+		else if (!options['s'] && left->nd_class == Def
+		         && (left->nd_def->df_kind & (D_TYPE | D_FTYPE))
+		         && expp->nd_right && !expp->nd_right->nd_right)
+		{
+			/* Turbo/FPC typecast: TypeId(expr) */
+			struct type *dst = left->nd_def->df_type;
+			struct type *bdst = BaseType(dst);
+			struct node *link = expp->nd_right;
+			struct node *argnd = link->nd_left;
+			struct type *src, *bsrc;
+
+			if (!ChkExpression(argnd))
+				return 0;
+			MarkUsed(argnd);
+			src = argnd->nd_type;
+			bsrc = BaseType(src);
+
+			if (bdst == real_type && (bsrc->tp_fund & (T_INTEGER | T_LONG)))
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				expp->nd_class = Cast;
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
+			if (bdst == real_type && bsrc == real_type)
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				*expp = *argnd;
+				expp->nd_type = dst;
+				free_node(argnd);
+				return 1;
+			}
+			if ((bdst->tp_fund & T_ORDINAL) && (bsrc->tp_fund & T_ORDINAL))
+			{
+				if (argnd->nd_class == Value)
+				{
+					arith v = argnd->nd_INT;
+					FreeNode(left);
+					FreeNode(link);
+					expp->nd_class = Value;
+					expp->nd_symb = (bdst == char_type) ? STRING : INTEGER;
+					expp->nd_INT = v;
+					expp->nd_left = expp->nd_right = NULLNODE;
+					expp->nd_type = dst;
+					return 1;
+				}
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				if (bdst == long_type && bsrc != long_type)
+					expp->nd_class = IntCoerc;
+				else if (bdst != long_type && bsrc == long_type)
+					expp->nd_class = IntReduc;
+				else
+				{
+					expp->nd_class = Uoper;
+					expp->nd_symb = '(';
+				}
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
+			if (((bdst->tp_fund == T_POINTER || IsDynArray(bdst))
+			     && (bsrc->tp_fund == T_POINTER || IsDynArray(bsrc)
+			         || (bsrc->tp_fund & (T_INTEGER | T_LONG))))
+			    || ((bdst->tp_fund & (T_INTEGER | T_LONG))
+			        && (bsrc->tp_fund == T_POINTER || IsDynArray(bsrc))))
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				expp->nd_class = Uoper;
+				expp->nd_symb = '(';
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
+			node_error(left, "illegal typecast");
+			return 0;
+		}
 		else
 		{
 			node_error(left, "procedure or function expected");
@@ -1325,7 +1537,19 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = left->nd_type;
-		if (left->nd_class == Value && options['R'])
+		if (!options['s'] && arg->nd_right)
+		{
+			struct node *step;
+			if (!(step = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+				return 0;
+			if (BaseType(left->nd_type) != long_type &&
+			    BaseType(step->nd_type) == long_type)
+			{
+				arg->nd_left = MkNode(IntReduc, NULLNODE, arg->nd_left, &dot);
+				arg->nd_left->nd_type = int_type;
+			}
+		}
+		else if (left->nd_class == Value && options['R'])
 			cstcall(expp, req);
 		break;
 
@@ -1451,6 +1675,22 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_STRTOINT:
 		if (!getstrarg(&arg, 0, name, "\"strtoint\": string expected"))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_STRTOINTDEF:
+		if (!getstrarg(&arg, 0, name, "\"strtointdef\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_GETTICKCOUNT64:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
 		expp->nd_type = int_type;
 		break;
@@ -1793,10 +2033,10 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_INC:
 	case R_DEC:
-		/* inc(v) / inc(v, n): v := succ(v, n) for an ordinal variable
-		 * v, with the usual range check against v's type.
+		/* inc(v) / inc(v, n): v := succ(v, n) for an ordinal or pointer
+		 * variable v, with the usual range check against v's type.
 		 */
-		if (!(left = getarg(&arg, T_ORDINAL, 2, name, NULLTYPE )))
+		if (!(left = getarg(&arg, T_ORDINAL | T_POINTER, 2, name, NULLTYPE )))
 			return 0;
 		if (left->nd_class == Def && (left->nd_def->df_flags & D_INLOOP))
 		{
@@ -1847,6 +2087,40 @@ static int ChkStandard(struct node *expp, struct node *left)
 		break;
 
 	case R_EXIT:
+		if (!options['s'] && arg->nd_right)
+		{
+			struct type *rtp;
+			if (!CurrentFuncDef || !CurrentFuncDef->prc_res)
+			{
+				Xerror(name, "exit with value outside function");
+				return 0;
+			}
+			if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+				return 0;
+			rtp = ResultType(CurrentFuncDef->df_type);
+			if (rtp == int_type && left->nd_type == long_type)
+			{
+				arg->nd_left = MkNode(IntReduc, NULLNODE, left, &dot);
+				arg->nd_left->nd_type = int_type;
+				left = arg->nd_left;
+			}
+			else if (rtp == long_type && left->nd_type == int_type)
+			{
+				arg->nd_left = MkNode(IntCoerc, NULLNODE, left, &dot);
+				arg->nd_left->nd_type = long_type;
+				left = arg->nd_left;
+			}
+			if (!TstAssCompat(rtp, left->nd_type))
+			{
+				Xerror(name, "type incompatibility in exit value");
+				return 0;
+			}
+			if (left->nd_type == emptyset_type)
+				left->nd_type = rtp;
+			CurrentFuncDef->df_flags |= D_SET;
+			if (CurrentResultDef)
+				CurrentResultDef->df_flags |= D_SET;
+		}
 		expp->nd_type = NULLTYPE;
 		break;
 
@@ -1940,6 +2214,35 @@ static int ChkArr(struct node *expp)
 	tpr = expp->nd_right->nd_type;
 	if (tpl == error_type || tpr == error_type)
 		return 0;
+
+	if (!options['s'] && tpl->tp_fund == T_POINTER)
+	{
+		struct type *ptp = PointedtoType(tpl);
+		if (ptp->tp_fund == T_ARRAY && !IsDynArray(ptp))
+		{
+			/* Delphi/FPC implicit pointer dereference: p[i] -> p^[i] */
+			struct node *ar = MkNode(Arrow, NULLNODE, expp->nd_left, &expp->nd_token);
+			ar->nd_symb = '^';
+			ar->nd_type = ptp;
+			expp->nd_left = ar;
+			tpl = ptp;
+		}
+		else if (ptp != error_type)
+		{
+			if (!(BaseType(tpr)->tp_fund & (T_INTEGER | T_LONG)))
+			{
+				node_error(expp, "incompatible index type");
+				return 0;
+			}
+			if (tpr == long_type)
+			{
+				expp->nd_right = MkNode(IntReduc, NULLNODE, expp->nd_right, &dot);
+				expp->nd_right->nd_type = int_type;
+			}
+			expp->nd_type = ptp;
+			return retval;
+		}
+	}
 
 	if (tpl->tp_fund != T_ARRAY)
 	{

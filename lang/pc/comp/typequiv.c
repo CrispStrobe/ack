@@ -13,6 +13,7 @@
 
 #include	"LLlex.h"
 #include	"def.h"
+#include	"main.h"
 #include	"node.h"
 #include	"type.h"
 #include	"error.h"
@@ -197,6 +198,7 @@ int TstProcEquiv(struct type *tp1, struct type *tp2)
 	*/
 	while( p1 && p2 )	{
 		if( IsVarParam(p1) != IsVarParam(p2) ||
+		    (options['s'] && p1->par_sec_start != p2->par_sec_start) ||
 		    !TstParEquiv(TypeOfParam(p1), TypeOfParam(p2)) ) return 0;
 		p1 = p1->next;
 		p2 = p2->next;

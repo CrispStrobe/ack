@@ -182,7 +182,7 @@ void AssignStat(struct node *left, struct node *right)
 			dsr = InitDesig;
 			CodeExpr(right, &dsr, NO_LABEL);
 
-			if (rtp->tp_fund & (T_ARRAY | T_RECORD))
+			if ((rtp->tp_fund & (T_ARRAY | T_RECORD)) && !IsDynArray(rtp))
 				CodeAddress(&dsr);
 			else
 			{
@@ -205,6 +205,12 @@ void ProcStat(struct node *nd)
 {
 	if (!ChkCall(nd))
 		return;
+
+	if (nd->nd_class != Call)
+	{
+		node_error(nd, "procedure call expected");
+		return;
+	}
 
 	if (nd->nd_type && options['s'])
 	{
@@ -250,7 +256,8 @@ void ChkForStat(struct node *nd)
 
 	assert(df->df_kind == D_VARIABLE);
 
-	if (df->df_scope != GlobalScope && df->var_off >= 0)
+	if (df->df_scope != GlobalScope && df->var_off >= 0
+			&& (options['s'] || (df->df_flags & (D_VARPAR | D_CONSTPAR))))
 	{
 		node_error(nd, "for loop: control variable can't be a parameter");
 		MarkDef(nd, (unsigned short) (D_LOOPVAR | D_SET | D_USED), 1);
@@ -297,7 +304,8 @@ void EndForStat(struct node *nd)
 		return;
 
 	if ((df->df_scope != BlockScope)
-			|| (df->df_scope != GlobalScope && df->var_off >= 0)
+			|| (df->df_scope != GlobalScope && df->var_off >= 0
+				&& (options['s'] || (df->df_flags & (D_VARPAR | D_CONSTPAR))))
 			|| !(df->df_type->tp_fund & T_ORDINAL))
 		return;
 

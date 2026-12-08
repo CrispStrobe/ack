@@ -68,6 +68,15 @@ void blockelseif_pre(void);
 void blockelseif_post(int exprtype);
 void blockelse(void);
 void blockendif(void);
+void selectstart(int exprtype);
+void selectcase_pre(void);
+void select_load(void);
+void select_match_op(int exprtype, int op);
+int select_range_lo(int exprtype);
+void select_range_hi(int exprtype, int skip_hi);
+void selectcase_post(void);
+void selectelse(void);
+void selectend(void);
 void changestmt(Symbol *s1, Symbol *s2);
 /* generate code for the final version */
 void prologcode(void);

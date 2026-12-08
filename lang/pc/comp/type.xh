@@ -7,6 +7,7 @@
 struct paramlist {		/* structure for parameterlist of a PROCEDURE */
 	struct paramlist *next;
 	struct def *par_def;	/* "df" of parameter */
+	unsigned char par_sec_start;	/* 1 if first param in formal-parameter-section */
 #define	IsVarParam(xpar)	((xpar)->par_def->df_flags & D_VARPAR)
 #define TypeOfParam(xpar)	((xpar)->par_def->df_type)
 };

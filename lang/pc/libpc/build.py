@@ -82,6 +82,7 @@ for plat in PLATS:
             "./strfn.c",
             "./tstr.c",
             "./dynarr.c",
+            "./pstderr.c",
         ],
         deps=[
             "lang/pc/include",
