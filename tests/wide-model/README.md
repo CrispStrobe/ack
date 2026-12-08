@@ -11,7 +11,9 @@ Two things live here:
   mnemonic list against `h/em_table`, and `stdint.h`'s 2/4/8-byte pointer
   types.
 
-Nothing here emits an 8-byte address. There is no such backend yet.
+The two gates above do not emit an 8-byte address. The isolated [W1 native
+spike](w1/README.md) lowers a small ACK-generated 4/8 EM subset separately;
+it is not an integrated backend or a wide libc build.
 
 ## Running
 
