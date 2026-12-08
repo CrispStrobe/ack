@@ -510,12 +510,40 @@ VariableDeclaration
     {
         struct node* VarList;
         struct type* tp;
+        struct node* init = NULLNODE;
+        struct def* mark;
     }
     : IdentifierList(&VarList)
     ':'
     TypeDenoter(&tp)
-        { EnterVarList(VarList, tp, proclevel > 1
-				|| (proclevel == 1 && !LateDecls)); }
+    [
+        '='
+        ConstExpr(&init)
+            {
+                if (options['s'])
+                    error("initialized variable is not standard Pascal");
+                if (tp != error_type && init->nd_type != error_type
+                    && !TstAssCompat(tp, init->nd_type))
+                    node_error(init, "type incompatibility in variable initializer");
+            }
+    ]?
+        {
+            mark = CurrentScope->sc_def;
+            EnterVarList(VarList, tp, proclevel > 1
+				|| (proclevel == 1 && !LateDecls));
+            if (init)
+            {
+                struct def* d;
+                for (d = CurrentScope->sc_def; d && d != mark; d = d->df_nextinscope)
+                {
+                    if (d->df_kind == D_VARIABLE)
+                    {
+                        d->var_init = init;
+                        d->df_flags |= D_SET;
+                    }
+                }
+            }
+        }
     ;
 
 /* ISO section 6.6.1, p. 108 */

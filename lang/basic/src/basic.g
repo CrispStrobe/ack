@@ -90,6 +90,7 @@
 %token GESYM;
 %token NESYM;
 %token UNARYMINUS;
+%token NLSEP;
 
 {
     #define YYDEBUG
@@ -378,18 +379,30 @@ arraydcl(Symbol** sympp;)
     '(' INTVALUE
         {
             s->dimlimit[s->dimensions] = ival;
-            s->dimensions++;
         }
+    [
+        TOSYM INTVALUE
+            { s->dimlimit[s->dimensions] = ival; }
+    ]?
+        { s->dimensions++; }
     [
         ',' INTVALUE
             {
                 if (s->dimensions < MAXDIMENSIONS)
-                {
                     s->dimlimit[s->dimensions] = ival;
-                    s->dimensions++;
-                }
                 else
                     error("too many dimensions");
+            }
+        [
+            TOSYM INTVALUE
+                {
+                    if (s->dimensions < MAXDIMENSIONS)
+                        s->dimlimit[s->dimensions] = ival;
+                }
+        ]?
+            {
+                if (s->dimensions < MAXDIMENSIONS)
+                    s->dimensions++;
             }
     ]*
     ;
@@ -580,6 +593,11 @@ semiprompt
                 prompt(1);
             }
         | ','
+            {
+                loadstr(str);
+                prompt(0);
+            }
+        | ':'
             {
                 loadstr(str);
                 prompt(0);
@@ -822,6 +840,17 @@ openstmt
                     C_cal("_opnchn2");
                     C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
                 }
+            | ASSYM IDENTIFIER cross
+            expression(&ch)
+                {
+                    conversion(ch, INTTYPE);
+                    C_cal("_setchan");
+                    C_asp((arith)BEMINTSIZE);
+                    C_loc((arith)'I');
+                    C_loc((arith)0);
+                    C_cal("_opnchn2");
+                    C_asp((arith)(BEMPTRSIZE + 2 * BEMINTSIZE));
+                }
         ]
     ]
     ;
@@ -852,15 +881,12 @@ printstmt
         int plist;
     }
     : PRINTSYM
+    file format
     [
-        /* empty */
-            {
-                setchannel(-1);
-                C_cal("_nl");
-            }
-        | file format
         printlist(&plist)
             { if (plist) C_cal("_nl"); }
+        | /* empty (e.g. PRINT or PRINT #1,) */
+            { C_cal("_nl"); }
     ]
     ;
 
@@ -929,6 +955,11 @@ printlist(int* ip;)
         | ';'
             {
                 zone(0);
+                *ip = 0;
+            }
+        | NLSEP
+            {
+                C_cal("_nl");
                 *ip = 0;
             }
     ]+

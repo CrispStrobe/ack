@@ -4,7 +4,7 @@ const
     tc: integer = 1;
 var
     d: double;
-    a: integer;
+    a: integer = 0;
 
 procedure p(const x: integer);
 begin

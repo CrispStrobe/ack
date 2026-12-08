@@ -115,11 +115,12 @@ ProgramParameters
         { EnterProgList(Proglist); }
     ;
 
-/* Turbo Pascal / FreePascal uses clause for built-in standard units. */
+/* Turbo Pascal / FreePascal uses clause for built-in standard units.
+ * Accepts dotted Delphi-style unit names such as System.SysUtils.
+ */
 UsesClause
     {
-        struct node* ulist;
-        struct node* p;
+        struct idf* last_id;
     }
     : IDENT
         {
@@ -128,14 +129,28 @@ UsesClause
             else if (strcmp(dot.TOK_IDF->id_text, "uses") != 0)
                 error("\"%s\": unexpected identifier before block", dot.TOK_IDF->id_text);
         }
-    IdentifierList(&ulist)
-    ';'
+    IDENT
+        { last_id = dot.TOK_IDF; }
+    [
+        '.' IDENT
+            { last_id = dot.TOK_IDF; }
+    ]*
         {
-            for (p = ulist; p; p = p->nd_next)
-            {
-                if (!options['s'] && p->nd_IDF && !is_builtin_unit(p->nd_IDF->id_text))
-                    node_error(p, "unit \"%s\" not found", p->nd_IDF->id_text);
-            }
-            FreeNode(ulist);
+            if (!options['s'] && last_id && !is_builtin_unit(last_id->id_text))
+                error("unit \"%s\" not found", last_id->id_text);
         }
+    [
+        ','
+        IDENT
+            { last_id = dot.TOK_IDF; }
+        [
+            '.' IDENT
+                { last_id = dot.TOK_IDF; }
+        ]*
+            {
+                if (!options['s'] && last_id && !is_builtin_unit(last_id->id_text))
+                    error("unit \"%s\" not found", last_id->id_text);
+            }
+    ]*
+    ';'
     ;
