@@ -19,6 +19,23 @@ void RomString(struct node *nd);
 void RomReal(struct node *nd);
 void BssVar(void);
 void BssVarUntil(struct def *stop);
+void CodeTypedConstData(struct def *df, struct node *init);
+
+/* Turbo/FPC for..in loop state */
+struct forinstate {
+	struct node *fi_var;
+	struct node *fi_cont;
+	arith fi_idx;
+	arith fi_hi;
+	arith fi_ptr;
+	label fi_top;
+	label fi_exit;
+	int fi_ok;
+};
+int ChkForInStat(struct node *var, struct node *cont);
+void CodeBeginForIn(struct forinstate *st, struct node *var, struct node *cont);
+void CodeEndForIn(struct forinstate *st);
+void EndForInStat(struct node *var);
 arith CodeBeginBlock(struct def *df);
 void CodeEndBlock(struct def *df, arith StackAdjustment);
 void CodeExpr(struct node *nd, struct desig *ds,

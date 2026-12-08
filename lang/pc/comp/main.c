@@ -317,9 +317,17 @@ void AddRequired(void)
 		(void) Enter("max", D_FUNCTION, std_type, R_MAX);
 		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
 		(void) Enter("paramcount", D_FUNCTION, std_type, R_PARAMCOUNT);
+		(void) Enter("gettickcount64", D_FUNCTION, std_type, R_GETTICKCOUNT64);
+		(void) Enter("gettickcount", D_FUNCTION, std_type, R_GETTICKCOUNT64);
+		(void) Enter("strtointdef", D_FUNCTION, std_type, R_STRTOINTDEF);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
 		{
 			struct type *byte_tp = int_subrange_type(0, 255);
+			struct type *shortint_tp = int_subrange_type(-128, 127);
+			struct type *smallint_tp = int_subrange_type(
+				-max_int > -32768 ? -max_int : -32768,
+				max_int < 32767 ? max_int : 32767);
+			struct type *word_tp = int_subrange_type(0, 65535);
 			struct type *uint32_tp = int_subrange_type(0, max_int);
 			gen_pointer_type = construct_type(T_POINTER, void_type);
 			(void) Enter("pointer", D_TYPE, gen_pointer_type, 0);
@@ -327,20 +335,32 @@ void AddRequired(void)
 			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("pboolean", D_TYPE, construct_type(T_POINTER, bool_type), 0);
 			(void) Enter("pinteger", D_TYPE, construct_type(T_POINTER, int_type), 0);
+			(void) Enter("pshortint", D_TYPE, construct_type(T_POINTER, shortint_tp), 0);
+			(void) Enter("pint8", D_TYPE, construct_type(T_POINTER, shortint_tp), 0);
+			(void) Enter("psmallint", D_TYPE, construct_type(T_POINTER, smallint_tp), 0);
+			(void) Enter("pint16", D_TYPE, construct_type(T_POINTER, smallint_tp), 0);
+			(void) Enter("pword", D_TYPE, construct_type(T_POINTER, word_tp), 0);
+			(void) Enter("puint16", D_TYPE, construct_type(T_POINTER, word_tp), 0);
 			(void) Enter("puint32", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("plongword", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("pcardinal", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("pdword", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("pnativeint", D_TYPE, construct_type(T_POINTER, int_type), 0);
+			(void) Enter("pnativeuint", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
+			(void) Enter("psingle", D_TYPE, construct_type(T_POINTER, real_type), 0);
 			(void) Enter("pdouble", D_TYPE, construct_type(T_POINTER, real_type), 0);
+			(void) Enter("pextended", D_TYPE, construct_type(T_POINTER, real_type), 0);
+			if (turbo_string255_type)
+				(void) Enter("pstring", D_TYPE, construct_type(T_POINTER, turbo_string255_type), 0);
+			(void) Enter("tbytes", D_TYPE, dyn_array_type(byte_tp), 0);
 			(void) Enter("byte", D_TYPE, byte_tp, 0);
 			(void) Enter("uint8", D_TYPE, byte_tp, 0);
-			(void) Enter("shortint", D_TYPE, int_subrange_type(-128, 127), 0);
-			(void) Enter("int8", D_TYPE, int_subrange_type(-128, 127), 0);
-			(void) Enter("smallint", D_TYPE,
-				int_subrange_type(-max_int > -32768 ? -max_int : -32768,
-						  max_int < 32767 ? max_int : 32767), 0);
-			(void) Enter("int16", D_TYPE,
-				int_subrange_type(-max_int > -32768 ? -max_int : -32768,
-						  max_int < 32767 ? max_int : 32767), 0);
-			(void) Enter("word", D_TYPE, int_subrange_type(0, 65535), 0);
-			(void) Enter("uint16", D_TYPE, int_subrange_type(0, 65535), 0);
+			(void) Enter("shortint", D_TYPE, shortint_tp, 0);
+			(void) Enter("int8", D_TYPE, shortint_tp, 0);
+			(void) Enter("smallint", D_TYPE, smallint_tp, 0);
+			(void) Enter("int16", D_TYPE, smallint_tp, 0);
+			(void) Enter("word", D_TYPE, word_tp, 0);
+			(void) Enter("uint16", D_TYPE, word_tp, 0);
 			(void) Enter("longword", D_TYPE, uint32_tp, 0);
 			(void) Enter("cardinal", D_TYPE, uint32_tp, 0);
 			(void) Enter("dword", D_TYPE, uint32_tp, 0);
@@ -349,6 +369,8 @@ void AddRequired(void)
 		(void) Enter("int32", D_TYPE, int_type, 0);
 		(void) Enter("nativeuint", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("nativeint", D_TYPE, int_type, 0);
+		(void) Enter("sizeint", D_TYPE, int_type, 0);
+		(void) Enter("sizeuint", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("single", D_TYPE, real_type, 0);
 		(void) Enter("double", D_TYPE, real_type, 0);
 		(void) Enter("extended", D_TYPE, real_type, 0);
@@ -372,13 +394,22 @@ void AddRequired(void)
 	 */
 	if( !options['s'] ) {
 		struct type *wide_int = (int_size < 4 && options['d']) ? long_type : int_type;
+		struct type *pwide_int = construct_type(T_POINTER, wide_int);
 		(void) Enter("longint", D_TYPE, wide_int, 0);
-		(void) Enter("plongint", D_TYPE, construct_type(T_POINTER, wide_int), 0);
+		(void) Enter("plongint", D_TYPE, pwide_int, 0);
 		(void) Enter("int64", D_TYPE, wide_int, 0);
+		(void) Enter("pint64", D_TYPE, pwide_int, 0);
 		(void) Enter("uint64", D_TYPE, wide_int, 0);
+		(void) Enter("puint64", D_TYPE, pwide_int, 0);
 		(void) Enter("qword", D_TYPE, wide_int, 0);
+		(void) Enter("pqword", D_TYPE, pwide_int, 0);
 		(void) Enter("ptrint", D_TYPE, wide_int, 0);
 		(void) Enter("ptruint", D_TYPE, wide_int, 0);
+		/* Predeclared stderr text file bound to fd 2 in libpc */
+		df = define(str2idf("stderr", 0), CurrentScope, D_VARIABLE);
+		df->df_type = text_type;
+		df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+		df->var_name = "_pstderr";
 	}
 	if( options['c'] )
 		(void) Enter("string", D_TYPE, string_type, 0);
@@ -416,6 +447,15 @@ void AddRequired(void)
 		df->df_type = real_type;
 		df->con_const = &pinode;
 		df->df_flags |= D_SET;
+		{
+			static struct node lfnode = { 0, 0, Value, 0, { STRING, 0 } };
+			lfnode.nd_type = char_type;
+			lfnode.nd_INT = '\n';
+			df = define(str2idf("lineending", 0), CurrentScope, D_CONST);
+			df->df_type = char_type;
+			df->con_const = &lfnode;
+			df->df_flags |= D_SET;
+		}
 #ifdef DBSYMTAB
 		if (options['g']) stb_string(df, D_CONST);
 #endif /* DBSYMTAB */

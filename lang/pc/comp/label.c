@@ -49,6 +49,10 @@ void chk_labels(int Slevel)
 				/* jump to undefined label */
 					error("jump to undefined label %s",
 							df->df_idf->id_text);
+				else if( options['s'] )
+					error(
+					  "label %s declared but never defined",
+							df->df_idf->id_text);
 				else
 					warning(
 					  "label %s declared but never defined",

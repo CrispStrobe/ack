@@ -83,6 +83,19 @@ void EnterProgList(struct node *Idlist)
 #endif /*  DBSYMTAB */
 			}
 		}
+		else if (!options['s'] && !strcmp("stderr", idlist->nd_IDF->id_text))
+		{
+			if ( (df = define(idlist->nd_IDF, CurrentScope, D_VARIABLE)) )
+			{
+				df->df_type = text_type;
+				df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pstderr";
+#ifdef DBSYMTAB
+				if (options['g'])
+					stb_string(df, D_VARIABLE);
+#endif /*  DBSYMTAB */
+			}
+		}
 		else
 		{
 			if ( (df = define(idlist->nd_IDF, CurrentScope,
@@ -215,7 +228,7 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 }
 
 
-static void LinkParam(struct paramlist **parlist, struct def *df)
+static void LinkParam(struct paramlist **parlist, struct def *df, int sec_start)
 {
 	static struct paramlist *pr;
 
@@ -227,6 +240,7 @@ static void LinkParam(struct paramlist **parlist, struct def *df)
 		pr = pr->next;
 	}
 	pr->par_def = df;
+	pr->par_sec_start = (unsigned char)sec_start;
 }
 
 
@@ -250,7 +264,7 @@ arith EnterParamList(struct node *fpl, struct paramlist **parlist)
 					nb_pars += pointer_size;
 				else
 					nb_pars += tp->tp_size;
-				LinkParam(parlist, df);
+				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
 			}
@@ -288,7 +302,7 @@ arith EnterParTypes(struct node *fpl, struct paramlist **parlist)
 					nb_pars += pointer_size;
 				else
 					nb_pars += tp->tp_size;
-				LinkParam(parlist, df);
+				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
 			}

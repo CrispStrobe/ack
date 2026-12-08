@@ -13,6 +13,7 @@
 
     #include <stdlib.h>
     #include <stdio.h>
+    #include <string.h>
     #include <stddef.h>
     #include <alloc.h>
     #include <assert.h>
@@ -45,6 +46,31 @@
     int expect_label = 0; /* so the parser knows that we expect a label */
     static int in_type_defs; /* in type definition part or not */
     static int LateDecls; /* in a declaration part after a routine */
+
+    /* ISO 6.2.2-12 (DEV043): record applied type/pointer identifiers inside a
+     * record's field list so a field of the same name in that record scope is
+     * diagnosed under strict ISO mode (-s).
+     */
+    struct rec_ref {
+        struct idf* id;
+        struct rec_ref* next;
+    };
+    struct rec_ctx {
+        struct rec_ref* refs;
+        struct rec_ctx* prev;
+    };
+    static struct rec_ctx* cur_rec_ctx;
+
+    static void rec_note_ref(struct idf* id)
+    {
+        if (options['s'] && cur_rec_ctx && id)
+        {
+            struct rec_ref* r = (struct rec_ref*)malloc(sizeof(*r));
+            r->id = id;
+            r->next = cur_rec_ctx->refs;
+            cur_rec_ctx->refs = r;
+        }
+    }
 
     /* ISO 6.2.2 / 6.6.3.1: type identifiers used in a formal parameter list
      * prevent parameter-name clashes in the same heading (DEV044), but do not
@@ -329,6 +355,37 @@ Label(struct node** pnd;)
     ;
 
 
+/* Turbo/FPC typed constant initializer: recursive parenthesized list for
+ * fixed arrays, or a scalar/string constant expression.
+ */
+TypedConstInit(struct type* tp; struct node** pnd;)
+    {
+        struct node *head = NULLNODE, *tail = NULLNODE, *el;
+    }
+    :
+    %if (!options['s'] && tp && tp->tp_fund == T_ARRAY
+         && !IsTurboString(tp) && !IsDynArray(tp))
+    '('
+    TypedConstInit(tp->arr_elem, &el)
+        {
+            head = tail = MkNode(Link, el, NULLNODE, &dot);
+            head->nd_symb = ',';
+        }
+    [
+        ','
+        TypedConstInit(tp->arr_elem, &el)
+            {
+                tail->nd_right = MkNode(Link, el, NULLNODE, &dot);
+                tail = tail->nd_right;
+                tail->nd_symb = ',';
+            }
+    ]*
+    ')'
+        { *pnd = head; }
+    |
+    ConstExpr(pnd)
+    ;
+
 /* ISO section 6.3, p. 95 */
 ConstantDefinition
     {
@@ -355,30 +412,49 @@ ConstantDefinition
                 }
             }
         |
-        /* Turbo Pascal typed constant (scalar/string value) */
+        /* Turbo Pascal typed constant (scalar, string, or structured array) */
         ':'
         TypeDenoter(&tp)
         '='
-        ConstExpr(&nd)
+        TypedConstInit(tp, &nd)
             {
                 if (options['s'])
                     error("typed constant is not standard Pascal");
-                if (tp != error_type && nd->nd_type != error_type
-                    && !TstAssCompat(tp, nd->nd_type))
-                    node_error(nd, "type incompatibility in typed constant");
-                if ((df = define(id, CurrentScope, D_CONST)))
+                if (tp != error_type && tp->tp_fund == T_ARRAY
+                    && !IsTurboString(tp) && !IsDynArray(tp)
+                    && nd->nd_class == Link)
                 {
-                    df->con_const = nd;
-                    df->df_type = (tp != error_type && nd->nd_type != error_type
-                                   && (tp->tp_fund & T_ORDINAL)
-                                   && TstAssCompat(tp, nd->nd_type))
-                                  ? tp
-                                  : nd->nd_type;
-                    df->df_flags |= D_SET;
+                    if ((df = define(id, CurrentScope, D_VARIABLE)))
+                    {
+                        static int tc_seq = 0;
+                        char nbuf[32];
+                        sprintf(nbuf, "_tc%d", ++tc_seq);
+                        df->df_type = tp;
+                        df->var_name = strdup(nbuf);
+                        df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+                        CodeTypedConstData(df, nd);
+                    }
+                    FreeNode(nd);
+                }
+                else
+                {
+                    if (tp != error_type && nd->nd_type != error_type
+                        && !TstAssCompat(tp, nd->nd_type))
+                        node_error(nd, "type incompatibility in typed constant");
+                    if ((df = define(id, CurrentScope, D_CONST)))
+                    {
+                        df->con_const = nd;
+                        df->df_type = (tp != error_type && nd->nd_type != error_type
+                                       && (tp->tp_fund & T_ORDINAL)
+                                       && TstAssCompat(tp, nd->nd_type))
+                                      ? tp
+                                      : nd->nd_type;
+                        df->df_flags |= D_SET;
     #ifdef DBSYMTAB
-                    if (options['g'])
-                        stb_string(df, D_CONST);
+                        if (options['g'])
+                            stb_string(df, D_CONST);
     #endif /* DBSYMTAB */
+                    }
                 }
             }
     ]
@@ -463,6 +539,7 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
             /* empty */
             /* at this point IDENT must be a TypeIdentifier !! */
                 {
+                    rec_note_ref(nd1->nd_IDF);
                     chk_type_id(ptp, nd1);
                     FreeNode(nd1);
                 }
@@ -580,6 +657,11 @@ ProcedureDeclaration
             close_scope(0);
         }
     [
+        %if (!options['s'] && !strcmp(dot.TOK_IDF->id_text, "inline"))
+        IDENT ';'
+        | /* empty */
+    ]
+    [
         Directive
             { DoDirective(dot.TOK_IDF, nd, tp, scl, 0); }
         |
@@ -662,6 +744,11 @@ FunctionDeclaration
             scl = CurrVis;
             close_scope(0);
         }
+    [
+        %if (!options['s'] && !strcmp(dot.TOK_IDF->id_text, "inline"))
+        IDENT ';'
+        | /* empty */
+    ]
     [
         Directive
             {
@@ -903,15 +990,39 @@ RecordType(struct type** ptp; unsigned short packed;)
         struct selector* sel = 0;
         arith size = 0;
         int xalign = struct_align;
+        struct rec_ctx rctx;
     }
     : RECORD
         {
             open_scope(); /* scope for fields of record */
             scope = CurrentScope;
             close_scope(0);
+            rctx.refs = 0;
+            rctx.prev = cur_rec_ctx;
+            cur_rec_ctx = &rctx;
         }
     FieldList(scope, &size, &xalign, packed, &sel)
         {
+            cur_rec_ctx = rctx.prev;
+            if (options['s'])
+            {
+                struct rec_ref* rr = rctx.refs;
+                while (rr)
+                {
+                    struct rec_ref* nxt = rr->next;
+                    for (df = scope->sc_def; df; df = df->df_nextinscope)
+                    {
+                        if (df->df_idf == rr->id)
+                        {
+                            error("identifier \"%s\" already used in this record scope",
+                                  rr->id->id_text);
+                            break;
+                        }
+                    }
+                    free(rr);
+                    rr = nxt;
+                }
+            }
             if (size == 0)
             {
                 warning("empty record declaration");
@@ -1233,6 +1344,7 @@ PointerType(struct type** ptp;)
     IDENT
         {
             nd = MkLeaf(Name, &dot);
+            rec_note_ref(nd->nd_IDF);
             df = lookup(nd->nd_IDF, CurrentScope, D_INUSE);
             /* if( !df && CurrentScope == GlobalScope)
                 df = lookup(nd->nd_IDF, PervasiveScope, D_INUSE);

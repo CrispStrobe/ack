@@ -814,6 +814,133 @@ void blockendif(void)
 	C_df_ilb((label)ifstack[block_if_depth].endlab);
 }
 
+/* generate code for SELECT CASE ... CASE ... CASE ELSE ... END SELECT */
+#define MAXSELDEPTH 32
+static int sel_depth = 0;
+static int sel_seq = 0;
+static struct {
+	Symbol *sym;
+	int type;
+	int nextlab;
+	int bodylab;
+	int endlab;
+	int has_case;
+	int has_else;
+} selstack[MAXSELDEPTH];
+
+void selectstart(int exprtype)
+{
+	char nbuf[32];
+	Symbol *s;
+
+	if (sel_depth >= MAXSELDEPTH)
+		fatal("too many nested SELECT CASE statements");
+	if (exprtype == STRINGTYPE)
+		sprintf(nbuf, "_sel%d$", ++sel_seq);
+	else
+		sprintf(nbuf, "_sel%d", ++sel_seq);
+	s = srchsymbol(nbuf);
+	s->symtype = exprtype;
+	dcltype(s);
+	storevar(s->symalias, exprtype);
+	selstack[sel_depth].sym = s;
+	selstack[sel_depth].type = exprtype;
+	selstack[sel_depth].nextlab = 0;
+	selstack[sel_depth].bodylab = 0;
+	selstack[sel_depth].endlab = genlabel();
+	selstack[sel_depth].has_case = 0;
+	selstack[sel_depth].has_else = 0;
+	sel_depth++;
+}
+
+void selectcase_pre(void)
+{
+	if (sel_depth < 1) {
+		error("CASE without SELECT CASE");
+		return;
+	}
+	if (selstack[sel_depth - 1].has_case) {
+		C_bra((label)selstack[sel_depth - 1].endlab);
+		C_df_ilb((label)selstack[sel_depth - 1].nextlab);
+	}
+	selstack[sel_depth - 1].has_case = 1;
+	selstack[sel_depth - 1].bodylab = genlabel();
+	selstack[sel_depth - 1].nextlab = genlabel();
+}
+
+void select_load(void)
+{
+	Symbol *s;
+	int t;
+	if (sel_depth < 1)
+		return;
+	s = selstack[sel_depth - 1].sym;
+	t = selstack[sel_depth - 1].type;
+	C_lae_dlb((label)s->symalias, (arith)0);
+	C_loi((arith)typestring(t));
+}
+
+void select_match_op(int exprtype, int op)
+{
+	if (sel_depth < 1)
+		return;
+	relop(selstack[sel_depth - 1].type, exprtype, op);
+	C_zne((label)selstack[sel_depth - 1].bodylab);
+}
+
+int select_range_lo(int exprtype)
+{
+	int skip_hi = genlabel();
+	if (sel_depth < 1)
+		return skip_hi;
+	relop(selstack[sel_depth - 1].type, exprtype, GESYM);
+	C_zeq((label)skip_hi);
+	return skip_hi;
+}
+
+void select_range_hi(int exprtype, int skip_hi)
+{
+	if (sel_depth < 1)
+		return;
+	relop(selstack[sel_depth - 1].type, exprtype, LESYM);
+	C_zne((label)selstack[sel_depth - 1].bodylab);
+	C_df_ilb((label)skip_hi);
+}
+
+void selectcase_post(void)
+{
+	if (sel_depth < 1)
+		return;
+	C_bra((label)selstack[sel_depth - 1].nextlab);
+	C_df_ilb((label)selstack[sel_depth - 1].bodylab);
+}
+
+void selectelse(void)
+{
+	if (sel_depth < 1) {
+		error("CASE ELSE without SELECT CASE");
+		return;
+	}
+	if (selstack[sel_depth - 1].has_case) {
+		C_bra((label)selstack[sel_depth - 1].endlab);
+		C_df_ilb((label)selstack[sel_depth - 1].nextlab);
+	}
+	selstack[sel_depth - 1].has_case = 1;
+	selstack[sel_depth - 1].has_else = 1;
+}
+
+void selectend(void)
+{
+	if (sel_depth < 1) {
+		error("END SELECT without SELECT CASE");
+		return;
+	}
+	sel_depth--;
+	if (selstack[sel_depth].has_case && !selstack[sel_depth].has_else)
+		C_df_ilb((label)selstack[sel_depth].nextlab);
+	C_df_ilb((label)selstack[sel_depth].endlab);
+}
+
 
 
 /* DEC BASIC-PLUS CHANGE A$ TO A1 / CHANGE A1 TO A$ */

@@ -4,6 +4,7 @@
  */
 
 #include <stdlib.h>
+#include <time.h>
 #include "pc.h"
 
 extern double _exp(double x);
@@ -203,4 +204,34 @@ double _ppow(double base, double ex)
 		}
 	}
 	return 0.0;
+}
+
+int _gettick(void)
+{
+	return (int)((unsigned long)time((time_t *)0) * 1000UL);
+}
+
+int _stidef(char *s, int len, int defval)
+{
+	int i = 0, neg = 0, val = 0, digits = 0;
+
+	while (i < len && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (i < len && (s[i] == '+' || s[i] == '-'))
+	{
+		if (s[i] == '-')
+			neg = 1;
+		i++;
+	}
+	while (i < len && s[i] >= '0' && s[i] <= '9')
+	{
+		val = val * 10 + (s[i] - '0');
+		digits++;
+		i++;
+	}
+	while (i < len && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (!digits || i < len)
+		return defval;
+	return neg ? -val : val;
 }

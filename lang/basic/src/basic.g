@@ -107,6 +107,11 @@
 %token ENDFUNCSYM;
 %token ENDSUBSYM;
 %token SUBID;
+%token SELECTSYM;
+%token CASESYM;
+%token CASEELSESYM;
+%token ENDSELECTSYM;
+%token ISSYM;
 
 {
     #define YYDEBUG
@@ -190,6 +195,12 @@ singlestmt
         { blockelse(); }
     | ENDIFSYM
         { blockendif(); }
+    | selectstmt
+    | casestmt
+    | CASEELSESYM
+        { selectelse(); }
+    | ENDSELECTSYM
+        { selectend(); }
     | ENDFUNCSYM
         { endfunc(); }
     | ENDSUBSYM
@@ -363,6 +374,58 @@ blockelseifstmt
         | THENSYM
     ]
         { blockelseif_post(exp); }
+    ;
+
+selectstmt
+    {
+        int exp;
+    }
+    : SELECTSYM
+    expression(&exp)
+        { selectstart(exp); }
+    ;
+
+casestmt
+    : CASESYM
+        { selectcase_pre(); }
+    caseitem
+    [
+        ',' caseitem
+    ]*
+        { selectcase_post(); }
+    ;
+
+caseitem
+    {
+        int exp;
+        int exp2;
+        int op;
+        int sk;
+    }
+    : ISSYM
+    [
+        RELOP
+            { op = yylval.integer; }
+        | '='
+            { op = '='; }
+    ]
+        { select_load(); }
+    expression(&exp)
+        { select_match_op(exp, op); }
+    |
+        { select_load(); }
+    expression(&exp)
+    [
+        TOSYM
+            {
+                sk = select_range_lo(exp);
+                select_load();
+            }
+        expression(&exp2)
+            { select_range_hi(exp2, sk); }
+        | /* empty */
+            { select_match_op(exp, '='); }
+    ]
     ;
 
 funcdefstmt
@@ -771,6 +834,17 @@ thenpart
         { gotostmt(ival); }
     | GOSUBSYM INTVALUE
         { gosubstmt(ival); }
+    | printstmt
+    | letstmt
+    | returnstmt
+    | STOPSYM
+        { C_cal("_stop"); }
+    | ENDSYM
+        {
+            C_loc((arith)0);
+            C_cal("_hlt");
+            C_asp((arith)BEMINTSIZE);
+        }
     ;
 
 elsepart
@@ -853,6 +927,14 @@ letstmt
     '='
     expression(&exp)
         { assign(var, exp); }
+    [
+        ','
+        variable(&var)
+            { save_address(); }
+        '='
+        expression(&exp)
+            { assign(var, exp); }
+    ]*
     | variable(&var)
         { save_address(); }
     '='
