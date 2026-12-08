@@ -1,4 +1,5 @@
 program negstrictext2(output);
+uses sysutils;
 const
     tc: integer = 1;
 var

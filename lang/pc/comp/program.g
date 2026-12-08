@@ -22,10 +22,23 @@
     #include "node.h"
     #include "scope.h"
     #include "enter.h"
+    #include "error.h"
     #include "progs.h"
+    #include <string.h>
     #ifdef DBSYMTAB
         #include "stab.h"
     #endif
+
+    static int is_builtin_unit(const char* name)
+    {
+        return strcmp(name, "system") == 0
+            || strcmp(name, "sysutils") == 0
+            || strcmp(name, "math") == 0
+            || strcmp(name, "strutils") == 0
+            || strcmp(name, "crt") == 0
+            || strcmp(name, "dos") == 0
+            || strcmp(name, "types") == 0;
+    }
 }
 
 %lexical LLlex;
@@ -39,6 +52,7 @@ Program
     }
     : ProgramHeading(&df)
     ';'
+    UsesClause?
     Block(df)
     '.'
         {
@@ -99,4 +113,29 @@ ProgramParameters
     }
     : IdentifierList(&Proglist)
         { EnterProgList(Proglist); }
+    ;
+
+/* Turbo Pascal / FreePascal uses clause for built-in standard units. */
+UsesClause
+    {
+        struct node* ulist;
+        struct node* p;
+    }
+    : IDENT
+        {
+            if (options['s'])
+                error("uses clause is not standard Pascal");
+            else if (strcmp(dot.TOK_IDF->id_text, "uses") != 0)
+                error("\"%s\": unexpected identifier before block", dot.TOK_IDF->id_text);
+        }
+    IdentifierList(&ulist)
+    ';'
+        {
+            for (p = ulist; p; p = p->nd_next)
+            {
+                if (!options['s'] && p->nd_IDF && !is_builtin_unit(p->nd_IDF->id_text))
+                    node_error(p, "unit \"%s\" not found", p->nd_IDF->id_text);
+            }
+            FreeNode(ulist);
+        }
     ;

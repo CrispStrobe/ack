@@ -422,13 +422,14 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
         IDENT
             { nd1 = MkLeaf(Name, &dot); }
         [
-            /* Turbo Pascal string[cap]: the identifier must be the
-             * predefined "string" type, and the capacity is a constant
-             * expression.
+            /* Turbo Pascal string[cap] and ISO 10206 string(cap): the
+             * identifier must be the predefined "string" type, and the
+             * capacity is a constant integer expression.
              */
-            '['
-            Expression(&nd2)
-            ']'
+            [
+                '[' Expression(&nd2) ']'
+                | '(' Expression(&nd2) ')'
+            ]
                 {
                     struct idf* id = nd1->nd_IDF;
 

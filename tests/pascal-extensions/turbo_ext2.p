@@ -1,5 +1,6 @@
 // Delphi/FPC line comment before program heading
 program turboext2(output);
+uses sysutils, math;
 
 const
     shift_val = 1 shl 4;        // 16
@@ -14,6 +15,7 @@ const
 
 type
     str8 = string[cap8];
+    str12 = string(12);
     idx_range = 0..cap8 - 1;
     buf_arr = array[0..cap8 - 1] of integer;
 
@@ -28,6 +30,9 @@ var
     a, b: integer;
     buf: buf_arr;
     idx: idx_range;
+    u32: uint32;
+    i16: int16;
+    s12: str12;
 
 procedure noop();
 begin
@@ -87,5 +92,10 @@ begin
     buf[idx] := fortytwo();
     if (buf[7] <> 42) or (typed_b <> 7) or (typed_r < 1.2) or (typed_r > 1.3) or (typed_s <> 'hi') then
         writeln('FAIL wave2a');
+    u32 := 1234;
+    i16 := -321;
+    s12 := 'hello';
+    if (u32 <> 1234) or (i16 <> -321) or (s12 <> 'hello') or (pi < 3.14) or (pi > 3.15) then
+        writeln('FAIL wave3a');
     writeln('ACK Turbo ext2 ok')
 end. // trailing comment at EOF without newline needed

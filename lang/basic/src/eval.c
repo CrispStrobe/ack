@@ -484,10 +484,12 @@ Symbol  *arraystk[MAXDIMENSIONS];
 
 void newarrayload(Symbol *s)
 {
+	extern int pending_array_dims;
 	if ( dimtop<MAXDIMENSIONS) dimtop++;
 	if ( s->dimensions==0)
 	{
-		s->dimensions=1;
+		s->dimensions = (pending_array_dims >= 1 && pending_array_dims <= MAXDIMENSIONS)
+			? pending_array_dims : 1;
 		defarray(s);
 	}
 	dimstk[dimtop]= 0;

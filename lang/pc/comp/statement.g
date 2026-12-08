@@ -581,21 +581,29 @@ ReadParameterList(struct node** pnd;)
      * reference is not LL(1), and this gives conflicts.
      */
     '('
-    VariableAccess(pnd)
-    /* possibly a FileVariable */
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty readln() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        | VariableAccess(pnd)
+        /* possibly a FileVariable */
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        VariableAccess(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            VariableAccess(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 
@@ -608,22 +616,31 @@ WriteParameterList(struct node** pnd;)
      * reference is not LL(1), and this gives conflicts.
      */
     '('
-    /* Only the first WriteParameter can be a FileVariable !!
-     */
-    WriteParameter(pnd)
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty writeln() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        |
+        /* Only the first WriteParameter can be a FileVariable !!
+         */
+        WriteParameter(pnd)
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        WriteParameter(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            WriteParameter(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 

@@ -59,6 +59,7 @@ extern String *_ucase(String *s);
 extern String *_lcase(String *s);
 extern String *_ltrim(String *s);
 extern String *_rtrim(String *s);
+extern String *_inpfcn(int ch, int n);
 extern void _opnchn2(int reclen, int modech, String *fname);
 extern int peek(int addr);
 extern long _abl(long i);

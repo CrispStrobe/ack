@@ -123,6 +123,7 @@ Key keywords [] ={
 {"rtrim",	FUNCTION,	RTRIMSYM,	0},
 {"run",		ILLEGAL,	0,		0},
 {"save",		ILLEGAL,	0,		0},
+{"seg",		MIDSYM,		0,		0},
 {"step",		STEPSYM,	0,		0},
 {"sgn",		FUNCTION,	SGNSYM,		0},
 {"sin",		FUNCTION,	SINSYM,		0},
@@ -246,6 +247,8 @@ static int at_stmt_start = 0;
 static int in_if_cond = 0;
 static int paren_depth = 0;
 static int prev_tok = 0;
+int pending_array_dims = 1;
+static char data_line_buf[MAXLINELENGTH * 2];
 
 int getinputline(void)
 {
@@ -256,6 +259,16 @@ int getinputline(void)
 		return(false);
 	yylineno ++;
 	inputline[MAXLINELENGTH-1]=0;
+	{
+		/* DOS/CP/M Ctrl-Z (0x1A) marks end of text file */
+		char *cz = strchr(inputline, 0x1a);
+		if (cz)
+		{
+			*cz = '\0';
+			if (cz == inputline)
+				return(false);
+		}
+	}
 	len = strlen(inputline);
 	if ( strchr(inputline,'\n') == 0) {
 		if (len >= MAXLINELENGTH - 1)
@@ -318,6 +331,138 @@ static void skip_to_stmt_end(void)
 			break;
 		cptr++;
 	}
+}
+
+/* Scan a DATA statement's raw comma-separated items into data_line_buf,
+ * normalizing unquoted multi-word strings and empty items so _datint/_datflt/_datstr
+ * can parse them without yylex() mis-tokenizing embedded keywords or spaces.
+ */
+static int is_data_number(const char *s, size_t len)
+{
+	size_t i = 0;
+	int digits = 0;
+
+	if (len == 0)
+		return 0;
+	if (s[i] == '+' || s[i] == '-')
+		i++;
+	while (i < len && isdigit((unsigned char)s[i]))
+	{
+		digits++;
+		i++;
+	}
+	if (i < len && s[i] == '.')
+	{
+		i++;
+		while (i < len && isdigit((unsigned char)s[i]))
+		{
+			digits++;
+			i++;
+		}
+	}
+	if (!digits)
+		return 0;
+	if (i < len && (s[i] == 'e' || s[i] == 'E' || s[i] == 'd' || s[i] == 'D'))
+	{
+		size_t edig = 0;
+		i++;
+		if (i < len && (s[i] == '+' || s[i] == '-'))
+			i++;
+		while (i < len && isdigit((unsigned char)s[i]))
+		{
+			edig++;
+			i++;
+		}
+		if (!edig)
+			return 0;
+	}
+	if (i < len && (s[i] == '%' || s[i] == '!' || s[i] == '#'))
+		i++;
+	return i == len;
+}
+
+static void scan_data_stmt(void)
+{
+	char *out = data_line_buf;
+	char *end = data_line_buf + sizeof(data_line_buf) - 8;
+	int first_item = 1;
+
+	while (*cptr && *cptr != '\n' && *cptr != '\r' && *cptr != 0x1a && *cptr != ':')
+	{
+		char *start, *stop;
+		size_t len;
+
+		while (*cptr == ' ' || *cptr == '\t')
+			cptr++;
+		if (!first_item && out < end)
+			*out++ = ',';
+		first_item = 0;
+
+		if (*cptr == '"')
+		{
+			cptr++;
+			if (out < end) *out++ = '"';
+			while (*cptr && *cptr != '"' && *cptr != '\n' && *cptr != '\r' && *cptr != 0x1a)
+			{
+				if (out < end) *out++ = *cptr;
+				cptr++;
+			}
+			if (*cptr == '"')
+				cptr++;
+			if (out < end) *out++ = '"';
+			while (*cptr == ' ' || *cptr == '\t')
+				cptr++;
+			if (*cptr == ',')
+				cptr++;
+			continue;
+		}
+
+		start = cptr;
+		while (*cptr && *cptr != ',' && *cptr != ':' && *cptr != '\n' && *cptr != '\r' && *cptr != 0x1a)
+			cptr++;
+		stop = cptr;
+		while (stop > start && (stop[-1] == ' ' || stop[-1] == '\t'))
+			stop--;
+		len = (size_t)(stop - start);
+
+		if (len == 0)
+		{
+			if (out + 2 < end) { *out++ = '"'; *out++ = '"'; }
+		}
+		else if (is_data_number(start, len))
+		{
+			size_t j;
+			for (j = 0; j < len && out < end; j++)
+			{
+				char ch = start[j];
+				if (ch == '%' || ch == '!' || ch == '#')
+					continue;
+				if (ch == 'd' || ch == 'D')
+					ch = 'e';
+				*out++ = ch;
+			}
+		}
+		else
+		{
+			size_t j;
+			if (out < end) *out++ = '"';
+			for (j = 0; j < len && out < end; j++)
+				*out++ = (start[j] == '"') ? '\'' : start[j];
+			if (out < end) *out++ = '"';
+		}
+
+		if (*cptr == ',')
+		{
+			cptr++;
+			/* Handle trailing empty item after final comma */
+			if (*cptr == '\n' || *cptr == '\r' || *cptr == 0 || *cptr == ':' || *cptr == 0x1a)
+			{
+				if (out + 3 < end) { *out++ = ','; *out++ = '"'; *out++ = '"'; }
+				break;
+			}
+		}
+	}
+	*out = 0;
 }
 
 static int is_ident_tail(unsigned char ch)
@@ -408,11 +553,50 @@ static int starts_stmt_keyword(const char *p)
 static int match_gwbasic_stmt(void)
 {
 	static const char *const gw[] = {
-		"beep", "circle", "cls", "color", "draw", "key", "locate",
-		"paint", "palette", "play", "preset", "pset", "screen",
-		"sound", "view", "window", 0
+		"beep", "circle", "cls", "color", "draw", "files", "key",
+		"locate", "paint", "palette", "pcopy", "play", "preset",
+		"pset", "reset", "screen", "set", "sleep", "sound", "view",
+		"window", 0
+	};
+	static const char *const ti_calls[] = {
+		"char", "clear", "coinc", "color", "delsprite", "err",
+		"gchar", "hchar", "key", "locate", "magnify", "motion",
+		"pattern", "position", "say", "screen", "sound", "spget",
+		"sprite", "vchar", 0
 	};
 	int k;
+
+	/* TI-99/4A hardware CALL CLEAR / HCHAR / VCHAR / SOUND / COLOR / ... */
+	if (strncmp(cptr, "call", 4) == 0 && (cptr[4] == ' ' || cptr[4] == '\t'))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		for (k = 0; ti_calls[k]; k++)
+		{
+			const char *s = ti_calls[k];
+			size_t n = strlen(s), j;
+			for (j = 0; j < n; j++)
+				if (tolower((unsigned char)p[j]) != (unsigned char)s[j])
+					break;
+			if (j == n && !is_ident_tail((unsigned char)p[n]))
+			{
+				cptr = p + n;
+				skip_to_stmt_end();
+				return ILLEGAL;
+			}
+		}
+	}
+	/* DEC BASIC-PLUS PRI abbreviation for PRINT */
+	if (strncmp(cptr, "pri", 3) == 0 && !is_ident_tail((unsigned char)cptr[3]))
+	{
+		char *p = cptr + 3;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=' && *p != '(')
+		{
+			cptr += 3;
+			return PRINTSYM;
+		}
+	}
 
 	/* DEF SEG [= expr] */
 	if (strncmp(cptr, "def", 3) == 0 && (cptr[3] == ' ' || cptr[3] == '\t'))
@@ -509,17 +693,73 @@ int lookup(void)
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
 		if ( strncmp(cptr,k->name,k->length)==0)
 		{
+			unsigned char after = (unsigned char)*(cptr + k->length);
 			/* if ( isalnum( *(cptr+k->length) )) *//* EHB */
-			if ( isalnum( *(cptr+k->length) ) &&	/* EHB */
+			if ( isalnum( after ) &&	/* EHB */
 				k->token == FUNCTION)		/* EHB */
 				continue; 
+			/* Non-statement / binary-clause keywords cannot start a statement or
+			 * appear where a value/variable is expected (e.g. TOTAL=0, X=TOTAL+1,
+			 * TODAY$=DATE$, ORDER=1, MODE=2), while preserving spaceless classic
+			 * BASIC like fori=1tolen(pn$) and ifa$>"z"ora$<"A" where prev_tok is a
+			 * value/literal/identifier.
+			 */
+			if (k->token == TOSYM || k->token == ASSYM || k->token == ANDSYM ||
+			    k->token == ORSYM || k->token == XORSYM || k->token == MODSYM ||
+			    k->token == EQVSYM || k->token == IMPSYM || k->token == STEPSYM ||
+			    k->token == THENSYM || k->token == USINGSYM ||
+			    k->token == BASESYM || k->token == ERRORSYM)
+			{
+				int value_pos = at_stmt_start ||
+					prev_tok == '=' || prev_tok == '+' || prev_tok == '-' ||
+					prev_tok == '*' || prev_tok == '/' || prev_tok == '^' ||
+					prev_tok == '(' || prev_tok == ',' || prev_tok == ';' ||
+					prev_tok == RELOP || prev_tok == PRINTSYM || prev_tok == IFSYM ||
+					prev_tok == ANDSYM || prev_tok == ORSYM || prev_tok == XORSYM ||
+					prev_tok == NOTSYM || prev_tok == MODSYM || prev_tok == EQVSYM ||
+					prev_tok == IMPSYM || prev_tok == LETSYM || prev_tok == FORSYM ||
+					prev_tok == NEXTSYM || prev_tok == DIMSYM || prev_tok == READSYM ||
+					prev_tok == INPUTSYM || prev_tok == TOSYM || prev_tok == STEPSYM ||
+					prev_tok == SWAPSYM || prev_tok == WHILESYM || prev_tok == ONSYM ||
+					prev_tok == OPENSYM;
+				if (at_stmt_start ||
+				    (value_pos && (isalpha(after) || after == '_' || after == '.' ||
+				                   after == '$' || after == '%' || after == '!' || after == '#')))
+					continue;
+			}
+			/* TI-99 SEG$ alias for MID$ requires trailing '$' */
+			if (k->token == MIDSYM && strcmp(k->name, "seg") == 0 && after != '$')
+				continue;
+			/* Variable names starting with NOT/ERR/ERL/LINE/OPEN/... when
+			 * followed by '$', '%', '!', '_', '.' (preserving MID$, INKEY$,
+			 * INPUT$, REM., DATA.05, ILLEGAL, and I/O PRINT#1/INPUT#1/...).
+			 */
+			if (k->token != FUNCTION && k->token != ILLEGAL &&
+			    ((after == '$' && k->token != MIDSYM && k->token != INKEYSYM &&
+			      k->token != INPUTSYM) ||
+			     after == '%' || after == '!' || after == '_' ||
+			     (after == '.' && k->token != REMSYM && k->token != DATASYM) ||
+			     (after == '#' && k->token != PRINTSYM && k->token != INPUTSYM &&
+			      k->token != WRITESYM && k->token != CLOSESYM &&
+			      k->token != GETSYM && k->token != PUTSYM && k->token != FIELDSYM)))
+				continue;
+			/* Avoid hijacking REMAINDER = ... or REM$ = ... as a REM comment */
+			if (k->token == REMSYM && (isalpha(after) || after == '$' || after == '%' || after == '(' || after == '='))
+			{
+				char *p = cptr + k->length;
+				while (isalnum((unsigned char)*p) || *p == '_' || *p == '.') p++;
+				if (*p == '$' || *p == '%' || *p == '!' || *p == '#') p++;
+				while (*p == ' ' || *p == '\t') p++;
+				if (*p == '=' || *p == '(' || after == '$' || after == '%')
+					continue;
+			}
 			/* New $-suffixed functions only match with trailing '$' */
 			if (k->token == FUNCTION &&
 			    (k->classvalue == TIMESYM || k->classvalue == DATESYM ||
 			     k->classvalue == UCASESYM || k->classvalue == LCASESYM ||
 			     k->classvalue == LTRIMSYM || k->classvalue == RTRIMSYM))
 			{
-				if (*(cptr + k->length) != '$')
+				if (after != '$')
 					continue;
 			}
 			/* 0-arg GW-BASIC builtins must not hijack variables/arrays */
@@ -547,12 +787,16 @@ int lookup(void)
 				/* stripp type character */
 				typech=typechar();
 			}
-				/* REM runs to end of line; ILLEGAL skips to ':' or '\n' */
+				/* REM runs to end of line; ILLEGAL skips to ':' or '\n';
+				 * DATA scans its raw comma-separated items into data_line_buf.
+				 */
 				if ( k->token == REMSYM )
 					while ( *cptr && *cptr!='\n')
 						cptr++;
 				else if ( k->token==ILLEGAL)
 					skip_to_stmt_end();
+				else if ( k->token == DATASYM )
+					scan_data_stmt();
 				return( k->token);
 		}
 	/* ANSI Minimal BASIC / Microsoft BASIC-80 two-word GO TO and GO SUB */
@@ -609,6 +853,21 @@ int lookup(void)
 			p++;
 		if (*p == '(' && i < SIGNIFICANT + 2)
 		{
+			/* Count top-level commas to determine implicit array arity */
+			const char *q = p + 1;
+			int d = 1, commas = 0, in_str = 0;
+			while (*q && *q != '\n' && d > 0)
+			{
+				if (*q == '"') in_str = !in_str;
+				else if (!in_str)
+				{
+					if (*q == '(') d++;
+					else if (*q == ')') d--;
+					else if (*q == ',' && d == 1) commas++;
+				}
+				q++;
+			}
+			pending_array_dims = commas + 1;
 			name[i++] = '[';
 			name[i] = 0;
 		}
@@ -776,42 +1035,22 @@ int scanstring(void)
 	sval= cptr;
 	while ( *cptr !='"')
 	{
-		switch(*cptr)
-		{
-		case 0:
-		case '\n': 
-#ifdef YYDEBUG
-			if (yydebug) printf("STRVALUE\n");
-#endif
-			if ( firstchar == '"')
-				error("non-terminated string");
-			return(STRVALUE);
-		/*
-		case '\'':
-		case '\\':
-			*bufp++ = '\\';
-			*bufp++ = *cptr;
-			if ( bufp >= buffer + CHUNKSIZE - 4 ) {
-				if (! in_data) 
-					C_con_scon(buffer,(arith)(bufp-buffer));
-				bufp = buffer;
-			}
+		if (*cptr == 0 || *cptr == '\n' || *cptr == '\r' || *cptr == 0x1a)
 			break;
-		*/
-		default:
-			*bufp++ = *cptr;
-			if ( bufp >= buffer + CHUNKSIZE - 4 ) {
-				if (! in_data) 
-					C_con_scon(buffer,(arith)(bufp-buffer));
-				bufp = buffer;
-			}
+		*bufp++ = *cptr;
+		if ( bufp >= buffer + CHUNKSIZE - 4 ) {
+			if (! in_data)
+				C_con_scon(buffer,(arith)(bufp-buffer));
+			bufp = buffer;
 		}
 		cptr++;
 		length++;
 	}
-	*cptr = 0;
 	*bufp++ = 0;
-	cptr++;
+	if (*cptr == '"') {
+		*cptr = 0;
+		cptr++;
+	}
 	if (! in_data) {
 		C_con_scon(buffer,(arith)(bufp-buffer));
 		i=yylval.integer;
@@ -860,9 +1099,11 @@ static int yylex_raw(void)
 			if (*cptr) cptr++;
 			return(EOLN);
 		case 0:
+		case 0x1a:
 #ifdef YYDEBUG
 			if ( yydebug) printf("end of buffer");
 #endif
+			*cptr = 0;
 			return(0);
 		case '"':
 			return(scanstring());
@@ -882,6 +1123,19 @@ static int yylex_raw(void)
 			if (starts_stmt_keyword(cptr))
 				return(':');
 			return('\\');
+		case '=':
+			if ( *(c+1)=='>'){
+				cptr = c + 2;
+				yylval.integer = GESYM;
+				return(RELOP);
+			}
+			if ( *(c+1)=='<'){
+				cptr = c + 2;
+				yylval.integer = LESYM;
+				return(RELOP);
+			}
+			cptr++;
+			return('=');
 		case '>':
 			if ( *(c+1)=='='){
 				c++; c++;

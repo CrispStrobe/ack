@@ -290,3 +290,37 @@ void _rdline(String** s)
 	_decstr(*s);
 	*s = (String*)_newstr(buffer);
 }
+
+String* _inpfcn(int ch, int n)
+{
+	String* s;
+	FILE* f;
+	int i, c;
+
+	if (n < 0)
+		n = 0;
+	if (n > MAXSTRING)
+		n = MAXSTRING;
+	if (ch == -1)
+		f = stdin;
+	else if (ch >= 1 && ch <= 15 && _fdtable[ch].fd)
+		f = _fdtable[ch].fd;
+	else
+	{
+		error(39);
+		f = stdin;
+	}
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(n + 1);
+	s->strcount = 1;
+	for (i = 0; i < n; i++)
+	{
+		c = fgetc(f);
+		if (c == EOF)
+			break;
+		s->strval[i] = (char)c;
+	}
+	s->strval[i] = 0;
+	s->strlength = i;
+	return s;
+}

@@ -301,40 +301,8 @@ datastmt
     : DATASYM
         {
             datastmt();
-            in_data = 1;
+            datprintf("%s\n", data_line_buf);
         }
-    datalist
-        {
-            datprintf("\n");
-            in_data = 0;
-        }
-    ;
-
-dataelm
-    : INTVALUE
-        { datprintf("%d", ival); }
-    | '-'
-    [
-        INTVALUE
-            { datprintf("%d", -ival); }
-        | FLTVALUE
-            { datprintf("-%s", dval); }
-    ]
-    | FLTVALUE
-        { datprintf("%s", dval); }
-    | STRVALUE
-        { datprintf("\"%s\"", sval); }
-    | IDENTIFIER
-        { datprintf("\"%s\"", sval); }
-    ;
-
-datalist
-    : dataelm
-    [
-        ','
-            { datprintf(","); }
-        dataelm
-    ]*
     ;
 
 defstmt
@@ -898,12 +866,26 @@ printstmt
 
 file
     {
-        int intv;
+        int exp;
     }
     : '#'
-    intvalue(&intv)
+    expression(&exp)
     ','
-        { setchannel(ival); }
+        {
+            conversion(exp, INTTYPE);
+            C_cal("_setchan");
+            C_asp((arith)BEMINTSIZE);
+        }
+    | '@'
+    expression(&exp)
+    [
+        ','
+        | ';'
+    ]
+        {
+            C_asp((arith)typesize(exp));
+            setchannel(-1);
+        }
     |
     /* empty */
         { setchannel(-1); }
@@ -1326,11 +1308,12 @@ factor2(int* ip;)
         }
     | INPUTSYM '$' '('
     expression(&exp)
+        { conversion(exp, INTTYPE); }
     inputtail(&inpt)
         {
-            /*waar worden inpt en  exp gebruikt?*/
             C_cal("_inpfcn");
-            C_asp((arith)(2 * BEMINTSIZE + BEMPTRSIZE));
+            C_asp((arith)(2 * BEMINTSIZE));
+            C_lfr((arith)BEMPTRSIZE);
             *ip = STRINGTYPE;
         }
     ;
