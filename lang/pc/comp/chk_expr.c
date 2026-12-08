@@ -129,6 +129,13 @@ int ChkVariable(struct node *expp)
 
 	if (expp->nd_class == Def && expp->nd_def->df_kind == D_FUNCTION)
 	{
+		if (!options['s'] && expp->nd_def == CurrentFuncDef
+		    && expp->nd_def->prc_res && CurrentResultDef)
+		{
+			expp->nd_def = CurrentResultDef;
+			expp->nd_type = CurrentResultDef->df_type;
+			return 1;
+		}
 		Xerror(expp, "illegal use of function name");
 		return 0;
 	}
@@ -197,6 +204,7 @@ static int is_builtin_unit_id(const char *name)
 		|| strcmp(name, "sysutils") == 0
 		|| strcmp(name, "math") == 0
 		|| strcmp(name, "strutils") == 0
+		|| strcmp(name, "dateutils") == 0
 		|| strcmp(name, "crt") == 0
 		|| strcmp(name, "dos") == 0
 		|| strcmp(name, "types") == 0;
@@ -346,7 +354,30 @@ static int ChkUnOper(struct node *expp)
 
 	if (expp->nd_symb == '^')
 	{
-		/* Turbo/FPC @variable address-of operator (lexed as '^'). */
+		/* Turbo/FPC @variable or @routine address-of operator (lexed as '^'). */
+		if (!options['s'] && right->nd_class == Name)
+		{
+			struct scopelist *scl = CurrVis;
+			struct def *rdf = 0;
+			while (scl)
+			{
+				if ((rdf = lookup(right->nd_IDF, scl->sc_scope, D_INUSE)))
+					break;
+				scl = nextvisible(scl);
+			}
+			if (rdf && (rdf->df_kind & D_ROUTINE))
+			{
+				right->nd_def = rdf;
+				right->nd_class = Def;
+				right->nd_type = rdf->df_type;
+				expp->nd_class = NameOrCall;
+				expp->nd_left = right;
+				expp->nd_right = NULLNODE;
+				expp->nd_type = rdf->df_type;
+				MarkUsed(right);
+				return 1;
+			}
+		}
 		if (!ChkVariable(right))
 		{
 			expp->nd_type = error_type;
@@ -487,7 +518,8 @@ static int AllowedTypes(int operator)
 	case '=':
 	case NOTEQUAL:
 		return T_ENUMERATION | T_CHAR | T_NUMERIC | T_SET | T_POINTER
-				| T_STRINGCONST | T_STRING;
+				| T_STRINGCONST | T_STRING
+				| (options['s'] ? 0 : T_ROUTINE);
 	case LESSEQUAL:
 	case GREATEREQUAL:
 		return T_ENUMERATION | T_CHAR | T_NUMERIC | T_SET | T_STRINGCONST;
@@ -526,8 +558,41 @@ static int ChkBinOper(struct node *expp)
 	left = expp->nd_left;
 	right = expp->nd_right;
 
-	retval = ChkExpression(left);
-	retval &= ChkExpression(right);
+	if (!options['s'] && (expp->nd_symb == '=' || expp->nd_symb == NOTEQUAL)
+	    && ((left->nd_class == NameOrCall && (right->nd_symb == NIL || right->nd_class == NameOrCall))
+	        || (right->nd_class == NameOrCall && (left->nd_symb == NIL || left->nd_class == NameOrCall))))
+	{
+		retval = 1;
+		if (left->nd_class == NameOrCall)
+		{
+			if (ChkLinkOrName(left->nd_left))
+			{
+				left->nd_type = left->nd_left->nd_type;
+				MarkUsed(left->nd_left);
+			}
+			else
+				retval = 0;
+		}
+		else
+			retval &= ChkExpression(left);
+		if (right->nd_class == NameOrCall)
+		{
+			if (ChkLinkOrName(right->nd_left))
+			{
+				right->nd_type = right->nd_left->nd_type;
+				MarkUsed(right->nd_left);
+			}
+			else
+				retval = 0;
+		}
+		else
+			retval &= ChkExpression(right);
+	}
+	else
+	{
+		retval = ChkExpression(left);
+		retval &= ChkExpression(right);
+	}
 
 	MarkUsed(left);
 	MarkUsed(right);
@@ -763,6 +828,8 @@ static int ChkBinOper(struct node *expp)
 	else if (tpl->tp_fund != T_REAL && left->nd_class == Value
 			&& right->nd_class == Value)
 		cstbin(expp);
+	else if (!options['s'] && tpl->tp_fund == T_REAL)
+		cstrealbin(expp);
 
 	return 1;
 }
@@ -1032,18 +1099,29 @@ getarg(struct node **argp, int bases, int varaccess, struct node *name,
 		/* From the context it appears that the occurrence of the
 		 procedure/function-identifier is not a call.
 		 */
-		if (left->nd_class != NameOrCall)
+		if (left->nd_class == NameOrCall)
+		{
+			if (ChkLinkOrName(left->nd_left))
+			{
+				left->nd_type = left->nd_left->nd_type;
+				MarkUsed(left->nd_left);
+			}
+			else
+				return 0;
+		}
+		else if (!options['s'] && ChkExpression(left))
+		{
+			if (!(left->nd_type->tp_fund & T_ROUTINE) && left->nd_type != nil_type)
+			{
+				Xerror(name, "illegal proc/func parameter");
+				return 0;
+			}
+		}
+		else
 		{
 			Xerror(name, "illegal proc/func parameter");
 			return 0;
 		}
-		else if (ChkLinkOrName(left->nd_left))
-		{
-			left->nd_type = left->nd_left->nd_type;
-			MarkUsed(left->nd_left);
-		}
-		else
-			return 0;
 	}
 	else if (varaccess == 2)
 	{
@@ -1187,7 +1265,9 @@ int ChkCall(struct node *expp)
 
 	expp->nd_type = error_type;
 
-	if (ChkLinkOrName(left))
+	if ((left->nd_class == Arrsel || left->nd_class == Arrow)
+	    ? ChkVariable(left)
+	    : ChkLinkOrName(left))
 	{
 
 		MarkUsed(left);
@@ -1326,6 +1406,38 @@ static int ChkNameOrCall(struct node *expp)
 	 identifier is a call to that function
 	 */
 	assert(expp->nd_class == NameOrCall);
+	if (!options['s'] && expp->nd_left && expp->nd_left->nd_class == Name)
+	{
+		struct scopelist *scl = CurrVis;
+		struct def *df = 0;
+		while (scl)
+		{
+			if ((df = lookup(expp->nd_left->nd_IDF, scl->sc_scope, D_INUSE)))
+				break;
+			scl = nextvisible(scl);
+		}
+		if (df && df == CurrentFuncDef && df->prc_res
+		    && ParamList(df->df_type) != 0)
+		{
+			/* Turbo/FPC: referencing a parameterized function's own name
+			 * without an argument list reads its result variable.
+			 */
+			FreeNode(expp->nd_left);
+			expp->nd_left = expp->nd_right = NULLNODE;
+			expp->nd_class = Def;
+			if (CurrentResultDef)
+			{
+				expp->nd_def = CurrentResultDef;
+				expp->nd_type = CurrentResultDef->df_type;
+			}
+			else
+			{
+				expp->nd_def = df;
+				expp->nd_type = ResultType(df->df_type);
+			}
+			return 1;
+		}
+	}
 	expp->nd_class = Call;
 
 	return ChkExCall(expp);
@@ -1463,6 +1575,40 @@ static struct node *getstrarg(struct node **argp, int varaccess,
 	return left;
 }
 
+static int is_const_num(struct node *nd)
+{
+	if (!nd)
+		return 0;
+	if (nd->nd_class == Cast && nd->nd_right)
+		nd = nd->nd_right;
+	return nd->nd_class == Value && (nd->nd_symb == INTEGER || nd->nd_symb == REAL);
+}
+
+static double const_num_val(struct node *nd)
+{
+	if (nd->nd_class == Cast && nd->nd_right)
+		nd = nd->nd_right;
+	if (nd->nd_symb == REAL)
+		return strtod(nd->nd_REL, (char **) 0);
+	return (double) nd->nd_INT;
+}
+
+static int can_fold_real1(struct node *nd, int req)
+{
+	double v;
+	if (!is_const_num(nd))
+		return 0;
+	v = const_num_val(nd);
+	if ((req == R_LN || req == R_LOG10 || req == R_LOG2) && v <= 0.0)
+		return 0;
+	if (req == R_SQRT && v < 0.0)
+		return 0;
+	if ((req == R_TRUNC || req == R_ROUND || req == R_FLOOR || req == R_CEIL)
+	    && (v < -(double) max_int || v > (double) max_int))
+		return 0;
+	return 1;
+}
+
 static int ChkStandard(struct node *expp, struct node *left)
 {
 	/*	Check a call of a standard procedure or function
@@ -1483,7 +1629,8 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = left->nd_type;
-		if (left->nd_class == Value && expp->nd_type->tp_fund != T_REAL)
+		if ((left->nd_class == Value && expp->nd_type->tp_fund != T_REAL)
+		    || (!options['s'] && is_const_num(left)))
 			cstcall(expp, req);
 		break;
 
@@ -1493,6 +1640,10 @@ static int ChkStandard(struct node *expp, struct node *left)
 	case R_LN:
 	case R_SQRT:
 	case R_ARCTAN:
+	case R_LOG10:
+	case R_LOG2:
+	case R_FRAC:
+	case R_INT:
 		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = real_type;
@@ -1502,6 +1653,8 @@ static int ChkStandard(struct node *expp, struct node *left)
 			arg->nd_left = MkNode(Cast, NULLNODE, arg->nd_left, &dot);
 			arg->nd_left->nd_type = real_type;
 		}
+		if (!options['s'] && can_fold_real1(arg->nd_left, req))
+			cstcall(expp, req);
 		break;
 
 	case R_TRUNC:
@@ -1509,6 +1662,8 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, T_REAL, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = int_type;
+		if (!options['s'] && can_fold_real1(left, req))
+			cstcall(expp, req);
 		break;
 
 	case R_ORD:
@@ -1534,12 +1689,13 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_SUCC:
 	case R_PRED:
+	{
+		struct node *step = NULLNODE;
 		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = left->nd_type;
 		if (!options['s'] && arg->nd_right)
 		{
-			struct node *step;
 			if (!(step = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
 				return 0;
 			if (BaseType(left->nd_type) != long_type &&
@@ -1547,11 +1703,29 @@ static int ChkStandard(struct node *expp, struct node *left)
 			{
 				arg->nd_left = MkNode(IntReduc, NULLNODE, arg->nd_left, &dot);
 				arg->nd_left->nd_type = int_type;
+				step = arg->nd_left;
 			}
 		}
-		else if (left->nd_class == Value && options['R'])
-			cstcall(expp, req);
+		if (left->nd_class == Value && (!step || step->nd_class == Value))
+		{
+			if (options['R'])
+				cstcall(expp, req);
+			else if (!options['s'])
+			{
+				arith lo, hi, d = step ? step->nd_INT : (arith) 1;
+				arith r = (req == R_SUCC) ? (left->nd_INT + d) : (left->nd_INT - d);
+				if (!bounded(left->nd_type))
+					cstcall(expp, req);
+				else
+				{
+					getbounds(left->nd_type, &lo, &hi);
+					if (r >= lo && r <= hi)
+						cstcall(expp, req);
+				}
+			}
+		}
 		break;
+	}
 
 	case R_ODD:
 		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE )))
@@ -1649,7 +1823,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
 		if (BaseType(left->nd_type)->tp_fund == T_CHAR)
+		{
 			expp->nd_type = char_type;
+			if (!options['s'] && left->nd_class == Value)
+				cstcall(expp, R_UPCASE);
+		}
 		else if (StrOperandType(BaseType(left->nd_type)))
 			expp->nd_type = turbo_string255_type;
 		else
@@ -1663,7 +1841,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
 		if (BaseType(left->nd_type)->tp_fund == T_CHAR)
+		{
 			expp->nd_type = char_type;
+			if (!options['s'] && left->nd_class == Value)
+				cstcall(expp, R_LOWERCASE);
+		}
 		else if (StrOperandType(BaseType(left->nd_type)))
 			expp->nd_type = turbo_string255_type;
 		else
@@ -1711,15 +1893,39 @@ static int ChkStandard(struct node *expp, struct node *left)
 		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
 			return 0;
 		expp->nd_type = int_type;
+		if (!options['s'] && can_fold_real1(left, req))
+			cstcall(expp, req);
 		break;
 
 	case R_POWER:
-		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+	{
+		struct node *a, *b;
+		if (!(a = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
 			return 0;
-		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+		if (!(b = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
 			return 0;
 		expp->nd_type = real_type;
+		if (!options['s'] && is_const_num(a) && is_const_num(b))
+		{
+			double bv = const_num_val(a), ev = const_num_val(b);
+			if (bv >= 0.0 || (double)(long)ev == ev)
+				cstcall(expp, R_POWER);
+		}
 		break;
+	}
+
+	case R_ARCTAN2:
+	{
+		struct node *a, *b;
+		if (!(a = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(b = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		if (!options['s'] && is_const_num(a) && is_const_num(b))
+			cstcall(expp, R_ARCTAN2);
+		break;
+	}
 
 	case R_MIN:
 	case R_MAX:
@@ -1735,8 +1941,293 @@ static int ChkStandard(struct node *expp, struct node *left)
 			expp->nd_type = long_type;
 		else
 			expp->nd_type = int_type;
+		if (!options['s'] && is_const_num(a) && is_const_num(b))
+			cstcall(expp, req);
 		break;
 	}
+
+	case R_FORMAT:
+	{
+		struct node *p, *alist;
+		if (!getstrarg(&arg, 0, name, "\"format\": format string expected"))
+			return 0;
+		p = arg->nd_right;
+		if (!p)
+		{
+			Xerror(name, "too few arguments supplied");
+			return 0;
+		}
+		arg = p;
+		alist = p->nd_left;
+		if (alist->nd_class == Xset)
+		{
+			struct node *cur;
+			for (cur = alist->nd_right; cur; cur = cur->nd_right)
+			{
+				struct node *el = cur->nd_left;
+				struct type *etp;
+				if (el->nd_class == Link && el->nd_symb == UPTO)
+				{
+					node_error(el, "\"format\": range not allowed in argument list");
+					return 0;
+				}
+				if (!ChkExpression(el))
+					return 0;
+				MarkUsed(el);
+				etp = BaseType(el->nd_type);
+				if (!(etp->tp_fund & (T_ORDINAL | T_REAL | T_POINTER | T_STRINGCONST | T_STRING))
+				    && !IsTurboString(etp) && !IsString(etp))
+				{
+					node_error(el, "\"format\": unsupported argument type");
+					return 0;
+				}
+			}
+			alist->nd_type = emptyset_type;
+		}
+		else
+		{
+			if (!ChkExpression(alist))
+				return 0;
+			MarkUsed(alist);
+		}
+		expp->nd_type = turbo_string255_type;
+		break;
+	}
+
+	case R_ERASE:
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_INTTOHEX:
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+			return 0;
+		if (arg->nd_right)
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+		}
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_FLOATTOSTR:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_STRTOFLOAT:
+		if (!getstrarg(&arg, 0, name, "\"strtofloat\": string expected"))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_TRIM:
+	case R_TRIMLEFT:
+	case R_TRIMRIGHT:
+	case R_NUMB2USA:
+		if (!getstrarg(&arg, 0, name, "string expected"))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_STRINGOFCHAR:
+		if (!(left = getarg(&arg, T_CHAR, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_DUPESTRING:
+		if (!getstrarg(&arg, 0, name, "\"dupestring\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_NOW:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_ENCODEDATE:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_INCLUDE:
+	case R_EXCLUDE:
+	{
+		struct node *snd, *end;
+		if (!(snd = getarg(&arg, T_SET, 2, name, NULLTYPE)))
+			return 0;
+		if (snd->nd_class == Def && (snd->nd_def->df_flags & D_CONSTPAR))
+		{
+			node_error(snd, "assignment to a const parameter");
+			return 0;
+		}
+		if (!(end = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE)))
+			return 0;
+		if (!TstAssCompat(ElementType(snd->nd_type), end->nd_type))
+		{
+			Xerror(name, "incompatible set element type");
+			return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+	}
+
+	case R_ASSIGNED:
+	{
+		struct node *p = arg->nd_right;
+		if (!p)
+		{
+			Xerror(name, "too few arguments supplied");
+			return 0;
+		}
+		arg = p;
+		left = p->nd_left;
+		if (left->nd_class == NameOrCall)
+		{
+			if (!ChkLinkOrName(left->nd_left))
+				return 0;
+			left->nd_type = left->nd_left->nd_type;
+			MarkUsed(left->nd_left);
+		}
+		else
+		{
+			if (!ChkExpression(left))
+				return 0;
+			MarkUsed(left);
+		}
+		if (!(BaseType(left->nd_type)->tp_fund & (T_POINTER | T_ROUTINE))
+		    && !IsDynArray(BaseType(left->nd_type)))
+		{
+			Xerror(name, "pointer or procedural variable expected");
+			return 0;
+		}
+		expp->nd_type = bool_type;
+		break;
+	}
+
+	case R_GETMEM:
+		if (!(left = getarg(&arg, T_POINTER, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_FREEMEM:
+		if (!(left = getarg(&arg, T_POINTER, 2, name, NULLTYPE)))
+			return 0;
+		if (arg->nd_right)
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_TRYSTRTOINT:
+		if (!getstrarg(&arg, 0, name, "\"trystrtoint\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = bool_type;
+		break;
+
+	case R_FILEEXISTS:
+		if (!getstrarg(&arg, 0, name, "\"fileexists\": string expected"))
+			return 0;
+		expp->nd_type = bool_type;
+		break;
+
+	case R_BSF:
+	case R_BSR:
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_SIGN:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		if (!options['s'] && is_const_num(left))
+			cstcall(expp, R_SIGN);
+		break;
+
+	case R_SINCOS:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_REAL, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_REAL, 1, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_FILLWORD:
+		if (!(left = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_APPEND:
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		if (left->nd_type != text_type)
+		{
+			Xerror(name, "textfile expected");
+			return 0;
+		}
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_CLRSCR:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_GOTOXY:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_POSEX:
+		if (!getstrarg(&arg, 0, name, "\"posex\": string expected"))
+			return 0;
+		if (!getstrarg(&arg, 0, name, "\"posex\": string expected"))
+			return 0;
+		if (arg->nd_right)
+		{
+			if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+				return 0;
+		}
+		expp->nd_type = int_type;
+		break;
 
 	case R_SETLENGTH:
 	{

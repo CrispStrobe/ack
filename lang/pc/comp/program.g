@@ -36,6 +36,7 @@
             || strcmp(name, "sysutils") == 0
             || strcmp(name, "math") == 0
             || strcmp(name, "strutils") == 0
+            || strcmp(name, "dateutils") == 0
             || strcmp(name, "crt") == 0
             || strcmp(name, "dos") == 0
             || strcmp(name, "types") == 0;
@@ -80,7 +81,6 @@ Program
             }
         }
     UsesClause?
-    LabelDeclarationPart
     Module(df, &dummy)
     [
         /* Turbo Pascal / FreePascal extension: program heading may be omitted. */

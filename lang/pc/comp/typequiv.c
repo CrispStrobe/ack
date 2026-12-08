@@ -27,6 +27,10 @@ int TstTypeEquiv(struct type *tp1, struct type *tp2)
 		return 1;
 	if (IsDynArray(tp1) && IsDynArray(tp2))
 		return TstTypeEquiv(tp1->arr_elem, tp2->arr_elem);
+	if (!options['s'] &&
+	    ((tp1->tp_fund == T_PROCEDURE && tp2->tp_fund == T_PROCEDURE) ||
+	     (tp1->tp_fund == T_FUNCTION && tp2->tp_fund == T_FUNCTION)))
+		return TstProcEquiv(tp1, tp2);
 	return 0;
 }
 
@@ -86,9 +90,13 @@ int TstCompat(struct type *tp1, struct type *tp2)
 		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type ||
 			(gen_pointer_type && (tp1 == gen_pointer_type || tp2 == gen_pointer_type));
 
-	/* Turbo/FPC dynamic arrays are compatible with NIL and untyped pointer. */
+	/* Turbo/FPC dynamic arrays and procedural types are compatible with NIL and untyped pointer. */
 	if( (IsDynArray(tp1) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
 	    (IsDynArray(tp2) && (tp1 == nil_type || (gen_pointer_type && tp1 == gen_pointer_type))) )
+		return 1;
+	if( !options['s'] &&
+	    (((tp1->tp_fund & T_ROUTINE) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
+	     ((tp2->tp_fund & T_ROUTINE) && (tp1 == nil_type || (gen_pointer_type && tp1 == gen_pointer_type)))) )
 		return 1;
 
 	/* clause c */

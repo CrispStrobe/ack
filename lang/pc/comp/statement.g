@@ -93,7 +93,7 @@ Statement
     :
         { slevel++; }
     [
-        Label(&nd)
+        IntLabel(&nd)
         ':'
             { if (nd) DefLabel(nd, slevel); }
     ]?
@@ -164,6 +164,22 @@ SimpleStatement
         ]
         Expression(&expp)
             { AssignStat(pnd, expp); }
+        |
+        /* Turbo Pascal / FPC identifier label prefix: done: stmt */
+        ':'
+            {
+                if (options['s'])
+                {
+                    error("identifier label is not standard Pascal");
+                    FreeNode(pnd);
+                }
+                else
+                    DefLabel(pnd, slevel);
+            }
+        [
+            SimpleStatement
+            | StructuredStatement
+        ]
         |
             [
                 %if (std_io_kind(pnd) == R_READ)

@@ -664,6 +664,8 @@ again:
 		}
 		if( ch == '#' && !options['s'] )
 			goto string_token;	/* Turbo Pascal #nn */
+		if( ch == '"' && !options['s'] && !options['c'] )
+			goto string_token;	/* Extended/HP Pascal "..." string literal */
 		if( ch == '$' )	{
 			/* Turbo Pascal hexadecimal integer literal: $1F */
 			int digits = 0, ovfl = 0;
@@ -841,7 +843,7 @@ again:
 	string_token:	{
 		struct string *str = GetString(ch);
 
-		if( ch == '#' ) ch = '\'';	/* a character string */
+		if( ch == '#' || (ch == '"' && !options['c']) ) ch = '\'';	/* a character string */
 
 		if( str->s_length == 1 && ch == '\'')	{
 #ifdef DEBUG

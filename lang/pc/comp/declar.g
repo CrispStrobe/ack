@@ -101,7 +101,6 @@ Block(struct def* df;)
     }
     :
         { text_label = (label)0; }
-    LabelDeclarationPart
     Module(df, &i)
     CompoundStatement
         {
@@ -113,11 +112,11 @@ Block(struct def* df;)
         }
     ;
 
-LabelDeclarationPart
+LabelDeclarationSection
     {
         struct node* nd;
     }
-    : [
+    :
         LABEL
         Label(&nd)
             {
@@ -152,7 +151,6 @@ LabelDeclarationPart
                 }
         ]*
         ';'
-    ]?
     ;
 
 Module(struct def* df; arith* i;)
@@ -161,17 +159,17 @@ Module(struct def* df; arith* i;)
         int decl_stage = 0;
     }
     :
-    /* ISO 7185 requires const, type, var in order and at most once each;
+    /* ISO 7185 requires label, const, type, var in order and at most once each;
      * Turbo Pascal / FreePascal / Extended Pascal allows repeated or
      * reordered declaration parts.
      */
     [
         CONST
             {
-                if (options['s'] && decl_stage >= 1)
+                if (options['s'] && decl_stage >= 2)
                     error("out-of-order or repeated const part is not standard Pascal");
-                if (decl_stage < 1)
-                    decl_stage = 1;
+                if (decl_stage < 2)
+                    decl_stage = 2;
             }
         [
             %persistent
@@ -180,10 +178,10 @@ Module(struct def* df; arith* i;)
     |
         TYPE
             {
-                if (options['s'] && decl_stage >= 2)
+                if (options['s'] && decl_stage >= 3)
                     error("out-of-order or repeated type part is not standard Pascal");
-                if (decl_stage < 2)
-                    decl_stage = 2;
+                if (decl_stage < 3)
+                    decl_stage = 3;
                 in_type_defs = 1;
             }
         [
@@ -198,15 +196,23 @@ Module(struct def* df; arith* i;)
     |
         VAR
             {
-                if (options['s'] && decl_stage >= 3)
+                if (options['s'] && decl_stage >= 4)
                     error("out-of-order or repeated var part is not standard Pascal");
-                if (decl_stage < 3)
-                    decl_stage = 3;
+                if (decl_stage < 4)
+                    decl_stage = 4;
             }
         [
             %persistent
             VariableDeclaration ';'
         ]+
+    |
+        {
+            if (options['s'] && decl_stage >= 1)
+                error("out-of-order or repeated label part is not standard Pascal");
+            if (decl_stage < 1)
+                decl_stage = 1;
+        }
+        LabelDeclarationSection
     ]*
         {
             /* Turbo Pascal (FPC, Delphi): "result" names the result of the
@@ -322,6 +328,12 @@ LateDeclarationPart
                 in_type_defs = 0;
                 chk_forw_types();
             }
+    |
+        {
+            if (options['s'])
+                error("declaration part after a routine is not standard Pascal");
+        }
+        LabelDeclarationSection
     ]
         LateDeclarationPart
     |
@@ -329,7 +341,7 @@ LateDeclarationPart
     ;
 
 /* ISO section 6.1.6, p. 92 */
-Label(struct node** pnd;)
+IntLabel(struct node** pnd;)
     {
         char lab[5];
     }
@@ -354,13 +366,34 @@ Label(struct node** pnd;)
         }
     ;
 
+/* Label in LABEL declarations and GOTO statements: ISO 7185 integer label,
+ * or Turbo/FPC identifier label when -s is not set.
+ */
+Label(struct node** pnd;)
+    :
+    IntLabel(pnd)
+    |
+    IDENT
+        {
+            if (options['s'])
+            {
+                error("identifier label is not standard Pascal");
+                *pnd = NULLNODE;
+            }
+            else
+                *pnd = MkLeaf(Name, &dot);
+        }
+    ;
+
 
 /* Turbo/FPC typed constant initializer: recursive parenthesized list for
- * fixed arrays, or a scalar/string constant expression.
+ * fixed arrays and records, or a scalar/string constant expression.
  */
 TypedConstInit(struct type* tp; struct node** pnd;)
     {
         struct node *head = NULLNODE, *tail = NULLNODE, *el;
+        struct idf *fid;
+        struct def *fdf;
     }
     :
     %if (!options['s'] && tp && tp->tp_fund == T_ARRAY
@@ -382,6 +415,62 @@ TypedConstInit(struct type* tp; struct node** pnd;)
     ]*
     ')'
         { *pnd = head; }
+    |
+    %if (!options['s'] && tp && tp->tp_fund == T_RECORD)
+    '('
+    [
+        IDENT
+            {
+                fid = dot.TOK_IDF;
+                fdf = lookup(fid, tp->rec_scope, D_INUSE);
+                if (!fdf || fdf->df_kind != D_FIELD)
+                {
+                    error("\"%s\": unknown record field", fid->id_text);
+                    fdf = 0;
+                }
+            }
+        ':'
+        TypedConstInit(fdf ? fdf->df_type : error_type, &el)
+            {
+                head = tail = MkNode(Link, el, NULLNODE, &dot);
+                head->nd_symb = ':';
+                head->nd_IDF = fid;
+            }
+        [
+            ';'
+            [
+                IDENT
+                    {
+                        fid = dot.TOK_IDF;
+                        fdf = lookup(fid, tp->rec_scope, D_INUSE);
+                        if (!fdf || fdf->df_kind != D_FIELD)
+                        {
+                            error("\"%s\": unknown record field", fid->id_text);
+                            fdf = 0;
+                        }
+                    }
+                ':'
+                TypedConstInit(fdf ? fdf->df_type : error_type, &el)
+                    {
+                        tail->nd_right = MkNode(Link, el, NULLNODE, &dot);
+                        tail = tail->nd_right;
+                        tail->nd_symb = ':';
+                        tail->nd_IDF = fid;
+                    }
+                | /* optional trailing semicolon before ')' */
+            ]
+        ]*
+    ]?
+    ')'
+        {
+            if (!head)
+            {
+                head = MkLeaf(Link, &dot);
+                head->nd_symb = ':';
+                head->nd_IDF = (struct idf *)0;
+            }
+            *pnd = head;
+        }
     |
     ConstExpr(pnd)
     ;
@@ -412,7 +501,7 @@ ConstantDefinition
                 }
             }
         |
-        /* Turbo Pascal typed constant (scalar, string, or structured array) */
+        /* Turbo Pascal typed constant (scalar, string, array, or record) */
         ':'
         TypeDenoter(&tp)
         '='
@@ -420,8 +509,9 @@ ConstantDefinition
             {
                 if (options['s'])
                     error("typed constant is not standard Pascal");
-                if (tp != error_type && tp->tp_fund == T_ARRAY
-                    && !IsTurboString(tp) && !IsDynArray(tp)
+                if (tp != error_type && ((tp->tp_fund == T_ARRAY
+                    && !IsTurboString(tp) && !IsDynArray(tp))
+                    || tp->tp_fund == T_RECORD)
                     && nd->nd_class == Link)
                 {
                     if ((df = define(id, CurrentScope, D_VARIABLE)))
@@ -493,6 +583,73 @@ TypeDenoter(struct type** ptp;)
     | PointerType(ptp)
     | StructuredType(ptp)
     | EnumeratedType(ptp)
+    | ProceduralType(ptp)
+    ;
+
+/* Turbo Pascal / FPC procedural and functional types:
+ *   procedure[(params)]
+ *   function[(params)]: ResultType
+ */
+ProceduralType(struct type** ptp;)
+    {
+        struct node* fpl = NULLNODE;
+        struct type* rtp = NULLTYPE;
+        struct paramlist* pr = 0;
+        arith nb_pars = 0;
+    }
+    :
+    [
+        PROCEDURE
+            {
+                if (options['s'])
+                    error("procedural type is not standard Pascal");
+                open_scope();
+                parlevel++;
+            }
+        [
+            FormalParameterList(&fpl)
+                {
+                    if (fpl)
+                        nb_pars = EnterParTypes(fpl, &pr);
+                }
+        ]?
+            {
+                parlevel--;
+                close_scope(0);
+                *ptp = proc_type(pr, nb_pars);
+                if (fpl)
+                    FreeNode(fpl);
+            }
+    |
+        FUNCTION
+            {
+                if (options['s'])
+                    error("procedural type is not standard Pascal");
+                open_scope();
+                parlevel++;
+            }
+        [
+            FormalParameterList(&fpl)
+                {
+                    if (fpl)
+                        nb_pars = EnterParTypes(fpl, &pr);
+                }
+        ]?
+        ':'
+        HeadingTypeIdentifier(&rtp)
+            {
+                parlevel--;
+                close_scope(0);
+                if (IsConstructed(rtp) && (options['s'] || rtp->tp_fund == T_FILE || (rtp->tp_flags & T_HASFILE)))
+                {
+                    error("function type has an illegal result type");
+                    rtp = error_type;
+                }
+                *ptp = func_type(pr, nb_pars, rtp);
+                if (fpl)
+                    FreeNode(fpl);
+            }
+    ]
     ;
 
 TypeIdentifierOrSubrangeType(struct type** ptp;)
@@ -605,11 +762,11 @@ VariableDeclaration
     TypeDenoter(&tp)
     [
         '='
-        ConstExpr(&init)
+        TypedConstInit(tp, &init)
             {
                 if (options['s'])
                     error("initialized variable is not standard Pascal");
-                if (tp != error_type && init->nd_type != error_type
+                if (init->nd_class != Link && tp != error_type && init->nd_type != error_type
                     && !TstAssCompat(tp, init->nd_type))
                     node_error(init, "type incompatibility in variable initializer");
             }
@@ -625,10 +782,40 @@ VariableDeclaration
                 {
                     if (d->df_kind == D_VARIABLE)
                     {
-                        d->var_init = init;
-                        d->df_flags |= D_SET;
+                        if (init->nd_class == Link && tp != error_type
+                            && ((tp->tp_fund == T_ARRAY && !IsTurboString(tp) && !IsDynArray(tp))
+                                || tp->tp_fund == T_RECORD))
+                        {
+                            if (d->var_name)
+                            {
+                                d->df_flags |= (D_SET | D_NOREG | D_TCINIT);
+                                CodeTypedConstData(d, init);
+                            }
+                            else
+                            {
+                                static int vtc_seq = 0;
+                                char tbuf[32];
+                                struct def tmpd;
+                                sprintf(tbuf, "_vtc%d", ++vtc_seq);
+                                memset(&tmpd, 0, sizeof(tmpd));
+                                tmpd.df_type = tp;
+                                tmpd.var_name = strdup(tbuf);
+                                CodeTypedConstData(&tmpd, init);
+                                d->var_init = MkLeaf(Name, &dot);
+                                d->var_init->nd_IDF = str2idf(tbuf, 1);
+                                d->var_init->nd_type = tp;
+                                d->df_flags |= D_SET;
+                            }
+                        }
+                        else
+                        {
+                            d->var_init = init;
+                            d->df_flags |= D_SET;
+                        }
                     }
                 }
+                if (init->nd_class == Link)
+                    FreeNode(init);
             }
         }
     ;

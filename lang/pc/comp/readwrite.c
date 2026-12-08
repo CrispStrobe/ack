@@ -267,7 +267,9 @@ static int ChkWriteParameter(struct type *filetype, struct node *arg, char *name
 	if( filetype == text_type )	{
 		if( !(tp == bool_type ||
 				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING | T_ENUMERATION) ||
-				IsString(tp) || IsTurboString(tp)) )	{
+				IsString(tp) || IsTurboString(tp) ||
+				(!options['s'] && tp->tp_fund == T_POINTER
+				 && PointedtoType(tp) == char_type)) )	{
 			node_error(arg->nd_left, "\"%s\": %s", name, mess);
 			return 0;
 		}
@@ -502,6 +504,7 @@ static void CodeWrite(struct node *file, struct node *arg)
 				break;
 
 			case T_STRING:
+			case T_POINTER:
 				C_cal(width ? "_wsz" : "_wrz");
 				break;
 
