@@ -36,6 +36,8 @@ struct vreg
     struct hreg* evicted; /* stack slot to evict to */
     struct hreg* ra_old_hreg;
     int ra_old_epoch;
+    int live_def_bb;
+    int live_gid;
 };
 
 typedef PMAPOF(struct hreg, struct vreg) register_assignment_t;
