@@ -45,6 +45,7 @@ def main():
             (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
             (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
+            (ROOT / "tests/pascal-extensions/turbo_string_char.p", [], "ACK Turbo string char ok"),
         ]
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
@@ -206,6 +207,12 @@ def main():
              "procedure r(var a: array[l..u: boolean] of char); begin q(a) end; "
              "begin r(x) end.\n",
              "type incompatibility"),
+            ("non-string-cap",
+             "program p(output); var x: foo[10]; begin end.\n",
+             '"foo": not a string type'),
+            ("bad-string-cap",
+             "program p(output); var s: string[foo]; begin end.\n",
+             "string length must be an integer constant"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")

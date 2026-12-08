@@ -39,6 +39,9 @@ REJECTS = {
     'neg_hex': ([], ['hexadecimal digit expected after $']),
     'neg_inc_const': ([], ['"inc"']),
     'neg_break': ([], ['"break": not inside a loop', '"continue": not inside a loop']),
+    'neg_string_type': ([], ['"foo": not a string type',
+                             'string length must be an integer constant',
+                             '"integer": not a string type']),
     # -s: standard ISO 7185 Pascal turns all extensions off again
     'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
                             'case label range is not standard Pascal',
