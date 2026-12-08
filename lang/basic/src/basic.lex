@@ -76,15 +76,15 @@ Key keywords [] ={
 {"len",		FUNCTION,	LENSYM,		0},
 {"let",		LETSYM,		0,		0},
 {"line",		LINESYM,	0,		0},
-{"list",		LISTSYM,	0,		0},
+{"list",		ILLEGAL,	0,		0},
 {"llist",	ILLEGAL,	0,		0},
-{"load",		LOADSYM,	0,		0},
+{"load",		ILLEGAL,	0,		0},
 {"loc",		FUNCTION,	LOCSYM,		0},
 {"log",		FUNCTION,	LOGSYM,		0},
 {"lpos",		FUNCTION,	LPOSSYM,	0},
 {"lprint",	ILLEGAL,	0,		0},
 {"lset",		LSETSYM,	0,		0},
-{"merge",	MERGESYM,	0,		0},
+{"merge",	ILLEGAL,	0,		0},
 {"mid",		MIDSYM,		0,		0},
 {"mki",		FUNCTION,	MKISYM,		0},
 {"mks",		FUNCTION,	MKSSYM,		0},
@@ -101,7 +101,7 @@ Key keywords [] ={
 {"option",	OPTIONSYM,	0,		0},
 {"or",		ORSYM,		ORSYM,		0},
 {"out",		FUNCTION,	OUTSYM,		0},
-{"peek",		PEEKSYM,	0,		0},
+{"peek",		FUNCTION,	PEEKSYM,	0},
 {"poke",		POKESYM,	0,		0},
 {"print",	PRINTSYM,	0,		0},
 {"pos",		FUNCTION,	POSSYM,		0},
@@ -179,7 +179,7 @@ void fillkex(void)
 /* Get each line separately into the buffer */
 /* Lines too long are terminated and flagged illegal */
 
-#define MAXLINELENGTH	1024
+#define MAXLINELENGTH	8192
 
 char	inputline[MAXLINELENGTH];	/* current source line */
 char	*cptr;				/* next character to decode */
@@ -233,6 +233,11 @@ char *our_fgets(char* buffer, int n_char, FILE*  stream)
     }
 }
 
+static int expect_lineno = 1;
+static int at_stmt_start = 0;
+static int in_if_cond = 0;
+static int paren_depth = 0;
+
 int getinputline(void)
 {
 	/* get next input line */
@@ -254,6 +259,10 @@ int getinputline(void)
 	if ( listing)
 		fprintf(stderr, "%s", inputline);
 	cptr= inputline;
+	expect_lineno = 1;
+	at_stmt_start = 0;
+	in_if_cond = 0;
+	paren_depth = 0;
 	return(true);
 }
 
@@ -280,7 +289,164 @@ int typechar(void)
 
 /* symbols in Microsoft are significant for the first 40 characters */
 #define SIGNIFICANT 40
-char name[SIGNIFICANT+1];
+char name[SIGNIFICANT+2];
+
+extern int deftype[128];
+
+/* Skip the remainder of an ignored/unsupported statement up to ':' or '\n',
+ * respecting double-quoted string literals.
+ */
+static void skip_to_stmt_end(void)
+{
+	int in_str = 0;
+
+	while (*cptr && *cptr != '\n')
+	{
+		if (*cptr == '"')
+			in_str = !in_str;
+		else if (!in_str && *cptr == ':')
+			break;
+		cptr++;
+	}
+}
+
+static int is_ident_tail(unsigned char ch)
+{
+	return isalnum(ch) || ch == '_' || ch == '$' || ch == '%' || ch == '!' || ch == '#';
+}
+
+/* Check if p points to a DEC BASIC-PLUS statement keyword (case-insensitive)
+ * following a backslash separator.
+ */
+static int starts_stmt_keyword(const char *p)
+{
+	static const char *const stmts[] = {
+		"beep", "call", "circle", "clear", "close", "cls", "color",
+		"data", "defdbl", "defint", "defsng", "defstr", "def", "dim",
+		"draw", "else", "end", "error", "field", "for", "get", "gosub",
+		"goto", "if", "input", "key", "let", "line", "locate", "lset",
+		"mid", "next", "on", "open", "option", "paint", "palette",
+		"play", "poke", "preset", "print", "pset", "put", "randomize",
+		"random", "read", "rem", "restore", "return", "screen", "sound",
+		"stop", "swap", "troff", "tron", "view", "wend", "while",
+		"width", "window", "write", 0
+	};
+	int k;
+
+	while (*p == ' ' || *p == '\t')
+		p++;
+	if (*p == '\0' || *p == '\n' || *p == '\r' || *p == '\'' || *p == '\\' || *p == '?')
+		return 1;
+	for (k = 0; stmts[k]; k++)
+	{
+		const char *s = stmts[k];
+		size_t n = strlen(s);
+		size_t j;
+		for (j = 0; j < n; j++)
+		{
+			if (tolower((unsigned char)p[j]) != (unsigned char)s[j])
+				break;
+		}
+		if (j == n)
+		{
+			unsigned char after = (unsigned char)p[n];
+			/* Allow tight classic syntax like \PRINT"HI", \NEXTI, \IFX=1, \GOTO10 */
+			if (!isalpha(after) || strcmp(s, "print") == 0 || strcmp(s, "next") == 0
+			    || strcmp(s, "for") == 0 || strcmp(s, "if") == 0
+			    || strcmp(s, "goto") == 0 || strcmp(s, "gosub") == 0
+			    || strcmp(s, "let") == 0 || strcmp(s, "read") == 0
+			    || strcmp(s, "dim") == 0 || strcmp(s, "input") == 0
+			    || strcmp(s, "return") == 0 || strcmp(s, "end") == 0
+			    || strcmp(s, "stop") == 0 || strcmp(s, "rem") == 0)
+				return 1;
+		}
+	}
+	/* Outside IF conditions and parentheses, \ followed by an assignment
+	 * target (e.g. \ X = 1 or \ A(I) = 2) is also a DEC statement separator.
+	 */
+	if (!in_if_cond && paren_depth == 0 && isalpha((unsigned char)*p))
+	{
+		const char *q = p;
+		while (isalnum((unsigned char)*q) || *q == '_' || *q == '.')
+			q++;
+		if (*q == '$' || *q == '%' || *q == '!' || *q == '#')
+			q++;
+		while (*q == ' ' || *q == '\t')
+			q++;
+		if (*q == '(')
+		{
+			int d = 1;
+			q++;
+			while (*q && *q != '\n' && d > 0)
+			{
+				if (*q == '(') d++;
+				else if (*q == ')') d--;
+				q++;
+			}
+			while (*q == ' ' || *q == '\t')
+				q++;
+		}
+		if (*q == '=')
+			return 1;
+	}
+	return 0;
+}
+
+/* Match GW-BASIC display/hardware statements only at statement start when not
+ * used as variable names (e.g. KEY$ = INKEY$ or COLOR = 3).
+ */
+static int match_gwbasic_stmt(void)
+{
+	static const char *const gw[] = {
+		"beep", "circle", "cls", "color", "draw", "key", "locate",
+		"paint", "palette", "play", "preset", "pset", "screen",
+		"sound", "view", "window", 0
+	};
+	int k;
+
+	/* DEF SEG [= expr] */
+	if (strncmp(cptr, "def", 3) == 0 && (cptr[3] == ' ' || cptr[3] == '\t'))
+	{
+		char *p = cptr + 3;
+		while (*p == ' ' || *p == '\t') p++;
+		if (tolower((unsigned char)p[0]) == 's' &&
+		    tolower((unsigned char)p[1]) == 'e' &&
+		    tolower((unsigned char)p[2]) == 'g' &&
+		    !is_ident_tail((unsigned char)p[3]))
+		{
+			cptr = p + 3;
+			skip_to_stmt_end();
+			return ILLEGAL;
+		}
+	}
+	/* RANDOM as alias for RANDOMIZE (classic DEC/MBASIC) */
+	if (strncmp(cptr, "random", 6) == 0 && !is_ident_tail((unsigned char)cptr[6]))
+	{
+		char *p = cptr + 6;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p != '=')
+		{
+			cptr += 6;
+			return RANDOMIZESYM;
+		}
+	}
+	for (k = 0; gw[k]; k++)
+	{
+		size_t n = strlen(gw[k]);
+		if (strncmp(cptr, gw[k], n) == 0 && !is_ident_tail((unsigned char)cptr[n]))
+		{
+			char *p = cptr + n;
+			while (*p == ' ' || *p == '\t') p++;
+			if (*p != '=')
+			{
+				cptr += n;
+				skip_to_stmt_end();
+				return ILLEGAL;
+			}
+		}
+	}
+	return 0;
+}
 
 
 int lookup(void)
@@ -294,6 +460,12 @@ int lookup(void)
 	for(c=cptr; *c && (isalnum(*c) || *c == '_');c++) 
 	if ( isupper(*c) )
 		*c= tolower(*c);
+	if (at_stmt_start && *cptr >= 'a' && *cptr <= 'z')
+	{
+		int gw_tok = match_gwbasic_stmt();
+		if (gw_tok)
+			return gw_tok;
+	}
 	if (*cptr >= 'a' && *cptr <= 'z')
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
 		if ( strncmp(cptr,k->name,k->length)==0)
@@ -312,11 +484,12 @@ int lookup(void)
 				/* stripp type character */
 				typech=typechar();
 			}
-				/* illegals + rem */
-				if ( k->token == REMSYM || k->token==ILLEGAL)
-					while ( *cptr && *cptr!=':' && 
-                                                *cptr!='\n')
+				/* REM runs to end of line; ILLEGAL skips to ':' or '\n' */
+				if ( k->token == REMSYM )
+					while ( *cptr && *cptr!='\n')
 						cptr++;
+				else if ( k->token==ILLEGAL)
+					skip_to_stmt_end();
 				return( k->token);
 		}
 	/* ANSI Minimal BASIC / Microsoft BASIC-80 two-word GO TO and GO SUB */
@@ -347,9 +520,23 @@ int lookup(void)
 	while (isalnum(*c) || *c == '.' || *c == '_') c++; /* skip rest */
 	name[i]=0;
 	cptr=c;
+	typech= typechar();
+	/* Keep string ($) and explicit integer (%) variables distinct from
+	 * default numeric variables of the same base name (standard BASIC).
+	 */
+	if (typech == STRINGTYPE && i < SIGNIFICANT + 1)
+	{
+		name[i++] = '$';
+		name[i] = 0;
+	}
+	else if (typech == INTTYPE && i < SIGNIFICANT + 1 &&
+		 deftype[((unsigned char)name[0]) & 0x7f] != INTTYPE)
+	{
+		name[i++] = '%';
+		name[i] = 0;
+	}
 	Sym= srchsymbol(name);
 	yylval.Sptr = Sym;
-	typech= typechar();
 	if (Sym->symtype!=DEFAULTTYPE) 
 	{
 		if (typech && typech!=Sym->symtype && wflag)
@@ -444,7 +631,12 @@ int number(void)
 	cptr=c;
 	if ( *c != '.'  && *c != 'e' && *c != 'E'
 			&& *c != 'd' && *c != 'D' ){
-		if ( i1> MAXINT || i1<MININT || overflow) {
+		int suf = 0;
+		if (*c == '%' || *c == '!' || *c == '#') {
+			suf = *c;
+			cptr = ++c;
+		}
+		if ( suf == '!' || suf == '#' || i1> MAXINT || i1<MININT || overflow) {
 			*d = 0;
 			return(FLTVALUE);
 		}
@@ -477,6 +669,8 @@ int number(void)
 		}
 		if (*(d-1) == 'e') *d++ = '0';
 	}
+	if (*c == '!' || *c == '#')
+		c++;
 	*d = 0;
 	cptr=c;
 #ifdef YYDEBUG
@@ -556,7 +750,7 @@ int scanstring(void)
 
 
 
-int yylex(void)
+static int yylex_raw(void)
 {
 	char *c;
 
@@ -585,7 +779,7 @@ int yylex(void)
 			/* comment at end of line */
 			while ( *cptr != '\n' && *cptr) cptr++;
 		case '\n':
-			cptr++;
+			if (*cptr) cptr++;
 			return(EOLN);
 		case 0:
 #ifdef YYDEBUG
@@ -599,12 +793,17 @@ int yylex(void)
 		case '\t':
 		case '\r':
 			cptr++;
-			return(yylex());
+			return(yylex_raw());
 		case '&':
 			return(readconstant());
 		case '?':
 			cptr++;
 			return(PRINTSYM);
+		case '\\':
+			cptr++;
+			if (starts_stmt_keyword(cptr))
+				return(':');
+			return('\\');
 		case '>':
 			if ( *(c+1)=='='){
 				c++; c++;
@@ -632,5 +831,43 @@ int yylex(void)
 			cptr++;
 			return(RELOP);
 	}
-	return(*cptr++);
+	return((unsigned char)(*cptr++));
+}
+
+int yylex(void)
+{
+	int tok = yylex_raw();
+
+	if (tok == EOLN)
+	{
+		expect_lineno = 1;
+		at_stmt_start = 0;
+		in_if_cond = 0;
+		paren_depth = 0;
+	}
+	else if (expect_lineno && tok == INTVALUE)
+	{
+		expect_lineno = 0;
+		at_stmt_start = 1;
+	}
+	else if (tok == ':' || tok == THENSYM || tok == ELSESYM)
+	{
+		expect_lineno = 0;
+		at_stmt_start = 1;
+		in_if_cond = 0;
+	}
+	else
+	{
+		if (tok == IFSYM)
+			in_if_cond = 1;
+		else if (tok == GOTOSYM)
+			in_if_cond = 0;
+		else if (tok == '(')
+			paren_depth++;
+		else if (tok == ')' && paren_depth > 0)
+			paren_depth--;
+		expect_lineno = 0;
+		at_stmt_start = 0;
+	}
+	return tok;
 }

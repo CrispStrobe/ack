@@ -47,13 +47,17 @@ void LLmessage(int insertedtok )
     if ( insertedtok == 0 ) 
 	if ( LLsymb < 256 )
 	    error_char("%c deleted\n", (char)LLsymb);
-	else
+	else if ( LLsymb <= LL_MAXTOKNO )
 	    error_string("%s deleted\n", tokentab[ LLsymb-256 ]);
+	else
+	    error_string("%s deleted\n", "TOKEN");
     else {
 	if ( insertedtok < 256 )
 	    error_char("%c inserted\n", (char)insertedtok);
-	else
+	else if ( insertedtok <= LL_MAXTOKNO )
 	    error_string("%s inserted\n", tokentab[ insertedtok-256 ]);
+	else
+	    error_string("%s inserted\n", "TOKEN");
 	if (LLsymb > 0) {
 	    toknum = LLsymb;
 	    aside_yylval = yylval;
