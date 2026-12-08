@@ -173,9 +173,14 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 
 ## Comparison & Gaps vs. Other Pascal Compilers
 
-| Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) / ISO 10206 |
+The feature comparison is indicative: FPC and Delphi are grouped here only
+for their overlapping language extensions, not as identical implementations.
+ISO 7185 and ISO 10206 are language standards, not compiler implementations.
+Platform coverage is compared separately below.
+
+| Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) |
 | --- | --- | --- | --- | --- |
-| **Strict ISO 7185 Level 0 + 1** | **100% (`-Rpc-s`)** | Partial | Partial (`-Miso`) | Full |
+| **Strict ISO 7185 Level 0 + 1** | **100% of PVS 5.7 compile-time cases (`-Rpc-s`)** | Partial | Partial (FPC: `-Miso`) | ISO 7185 support |
 | **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
@@ -190,7 +195,108 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 | **Pointer arithmetic (`p + n`, `p - q`)** | Partial (`@x`, `p[i]`, `Inc`/`Dec`) | Partial | Full (`{$POINTERMATH ON}`) | Full |
 | **Standard library breadth** | Core `libpc` + common `SysUtils`/`Math` | DOS/CRT/Graph/Overlay | Full RTL/FCL (`Classes`, `TStringList`, `StrUtils`, `RegExpr`, `GMP`, ...) | POSIX/GPC RTL |
 | **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
-| **Multi-architecture retargetability** | **30 platforms** (8/16/32-bit, EM, CP/M, DOS, Linux, MINIX, 8051, 6502, Z80, 68k, PPC, ARM, MIPS) | x86-16 DOS | Modern 32/64-bit CPUs | GCC targets |
+### Target coverage and retargetability
+
+A CPU backend, a platform (CPU + ABI + OS/board/runtime), a compiler host,
+and a verified execution route are different things. Do not compare a count
+of ACK platform configurations with a count of GCC CPU backends or FPC
+operating systems. A complete Pascal target needs code generation,
+assembly/linking, startup and a compatible Pascal runtime; execution and
+language-feature coverage must then be qualified separately.
+
+| Compiler | Platform coverage (not an exhaustive compatibility matrix) |
+| --- | --- |
+| **ACK Pascal** | 28 of 30 configured platform routes have Pascal runtime build support, including small 8/16-bit machines, 32-bit native targets and four EM variants. 26 routes advertise Pascal in the Wasm compiler catalog; see the breakdown below. |
+| Turbo Pascal 7 | 16-bit x86 MS-DOS. |
+| Free Pascal (FPC) | Broad native and cross-compiler coverage: i8086/DOS, i386, x86-64, ARM/AArch64, m68k, PowerPC, MIPS, SPARC, AVR and JVM, among others. Its development series also includes Z80, RISC-V, Xtensa and Wasm targets. Availability and maturity vary by release and platform. |
+| Delphi (RAD Studio) | Selected desktop, server and mobile targets: Windows x86/x64, macOS x64/ARM64, iOS ARM64, Android 32/64-bit and Linux x64 (see the version-specific vendor matrix). |
+| GNU Pascal (GPC) | 25 platform configurations reported working in its 2007 manual; legacy GCC 2.8–3.4 integration, with later patched builds reported through GCC 4.3.5. Other historical GCC backends are potential ports, not established Pascal targets. |
+
+References: [FPC overview](https://www.freepascal.org/),
+[FPC release downloads](https://www.freepascal.org/download.html),
+[FPC development CPU list](https://www.freepascal.org/daily/doc/fcl/fpmkunit/tcpu.html),
+[Delphi/RAD Studio Florence target matrix](https://docwiki.embarcadero.com/RADStudio/Florence/en/Supported_Target_Platforms),
+and [GPC manual, version 20070904, §§3.1.2–3.1.4, pp. 19–21](https://www.gnu-pascal.de/contrib/maurice/gpc-20070904.pdf#page=38).
+
+#### What "GCC targets" means for GNU Pascal
+
+GPC is coupled to specific GCC internals. The 2007 manual documents
+integration with GCC 2.8.1, 2.95.x, 3.2.x, 3.3.x and 3.4.x.
+The [later GPC source tree's README](https://github.com/hebisch/gpc/blob/master/README)
+reports test builds with 3.4.6, 4.1.2, 4.2.4 and 4.3.5 using backend patches.
+It requires disabling multilib and notes additional runtime and build
+limitations. GCC 4.3 is itself [an unsupported release series](https://gcc.gnu.org/gcc-4.3/).
+These sources do not establish compatibility with current GCC or its targets.
+
+The 25 historical configurations listed in the 2007 manual (pp. 20–21)
+can be grouped as follows. They are reports of working GPC environments,
+not a modern cross-compilation or runtime qualification matrix.
+
+| CPU family | Reported environments | Configurations |
+| --- | --- | ---: |
+| 32-bit x86 | GNU/Hurd, Linux (ELF and older formats), FreeBSD, DOS/DJGPP, OS/2/EMX, Windows environments | 10 |
+| x86-64 | AMD64 Linux | 1 |
+| POWER/PowerPC-era systems | AIX and Mac OS X | 3 |
+| MIPS | IRIX | 2 |
+| SPARC | SunOS and Solaris | 6 |
+| Alpha | Linux and DEC OSF/1 | 2 |
+| S/390 | Linux | 1 |
+| **Total** | **Historical configurations, not distinct CPUs** | **25** |
+
+Other processors, such as ARM32, AVR, m68k and PDP-11, had backends in
+the historical GCC series (see [GCC 4.3.6 target options](https://gcc.gnu.org/onlinedocs/gcc-4.3.6/gcc.pdf)).
+That does not establish a working GPC frontend/runtime combination for
+those targets. In particular, modern AArch64 and RISC-V GCC support cannot
+be attributed to GPC on this evidence; nor does a legacy GCC backend
+imply support for a particular microcontroller board. The cited GPC
+documentation does not establish native 8080, Z80, 6502 or 8051 routes.
+These statements concern the documented toolchains, not all possible
+third-party forks or future ports.
+
+#### ACK Pascal platform inventory
+
+The counts below refer to the current source configuration rather than
+a claim that every target passes the full Pascal validation suite.
+The [Wasm target catalog](../wasm/targets.json) lists 26 Pascal-capable
+compiler routes; the other two Pascal routes are native-only compiler
+builds. [Platform build rules](../plat/build.py) include the Pascal runtime
+and startup export from [`lang/pc/libpc`](../lang/pc/libpc/build.py).
+
+| CPU / execution model | Pascal driver targets | Count |
+| --- | --- | ---: |
+| Intel 8080 / CP/M | `cpm` | 1 |
+| Z80 | `z80bench`, `z80native` | 2 |
+| 65C02 | `eater65c02` | 1 |
+| 8051 family | `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89` | 5 |
+| 16-bit x86 | `msdos86`, `pc86` | 2 |
+| 32-bit x86 | `linux386`, `msdos386`, `osx386`, `win32` (native-only) | 4 |
+| Motorola 68k | `linux68000`, `linux68k`, `minix68k` | 3 |
+| ARM32 | `linuxarm` (native-only) | 1 |
+| MIPS | `linuxmips` | 1 |
+| PowerPC | `linuxppc`, `osxppc` | 2 |
+| PDP-11 | `pdpv7` | 1 |
+| VideoCore IV GPU | `rpi` (not Raspberry Pi Pico or ARM Linux) | 1 |
+| EM virtual machine / interpreter | `em22`, `em24`, `em44`, `emvm` | 4 |
+| **Total** | **24 machine/platform routes + 4 EM routes** | **28** |
+
+The remaining two configured platforms, `rp2040` and `mps2an385`, use
+Thumb backends but are C-only: their build rules do not supply a Pascal
+runtime. This inventory does not include native x86-64, AArch64, AVR or
+RISC-V Pascal output. A 64-bit host running ACK is not the same as a
+64-bit native-code target. Likewise the Wasm-hosted compiler emits the
+selected target's artifact; it is not a native Pascal-to-Wasm backend.
+
+For precise target limits, consult the catalog and
+[workflow/runner documentation](WORKFLOWS.md),
+[target data models](TARGET-DATA-MODELS.md) and
+[remaining execution qualification](WASM-REMAINING-EXECUTION-PLAN.md).
+In particular, compile/link coverage is not execution coverage; some
+historical OS targets lack execution gates, and constrained STC devices
+are qualified only for bounded fixtures. File I/O, floating point,
+memory limits and integer widths differ between routes. ACK's distinctive
+scope is its combination of small-machine backends, shared EM models,
+BSD-style licensing and browser-hosted cross-compilation, not blanket
+runtime parity with other compilers.
 
 ### Summary of Main Remaining Gaps
 
@@ -208,10 +314,12 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 5. **Mutable scalar typed constants:** Structured typed constants (arrays and
    records) are emitted as writable static data; scalar typed constants are
    still treated as read-only constants.
-6. **Platform constraints:** `libpascal.a` is built for 28 of ACK's 30 platforms
-   (`rp2040` and `mps2an385` are C-only bare-metal targets). Small 8/16-bit
+6. **Platform constraints:** See the [Pascal platform inventory](#ack-pascal-platform-inventory)
+   for the 28 runtime routes and the two C-only platforms. Small 8/16-bit
    targets (`cpm`, `mcs51`, `eater65c02`, `pdpv7`, `msdos86`) have smaller
-   default address spaces and integer widths (16-bit `integer`).
+   default address spaces and integer widths (16-bit `integer`). Native
+   x86-64, AArch64, AVR and RISC-V Pascal targets are not provided by the
+   configured inventory.
 
 ## Regression Suites
 
