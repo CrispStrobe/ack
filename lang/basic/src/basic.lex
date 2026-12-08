@@ -33,12 +33,14 @@ Key keywords [] ={
 {"common",	ILLEGAL,	0,		0},
 {"cont",		ILLEGAL,	0,		0},
 {"cos",		FUNCTION,	COSSYM,		0},
+{"csrlin",	FUNCTION,	CSRLINSYM,	0},
 {"csng",		FUNCTION,	CSNGSYM,	0},
 {"csave",	ILLEGAL,	0,		0},
 {"cvi",		FUNCTION,	CVISYM,		0},
 {"cvs",		FUNCTION,	CVSSYM,		0},
 {"cvd",		FUNCTION,	CVDSYM,		0},
 {"data",		DATASYM,	0,		0},
+{"date",		FUNCTION,	DATESYM,	0},
 {"defint",	DEFINTSYM,	0,		0},
 {"defsng",	DEFSNGSYM,	0,		0},
 {"defdbl",	DEFDBLSYM,	0,		0},
@@ -72,6 +74,7 @@ Key keywords [] ={
 {"instr",	FUNCTION,	INSTRSYM,	0},
 {"int",		FUNCTION,	INTSYM,		0},
 {"kill",		ILLEGAL,	0,		0},
+{"lcase",	FUNCTION,	LCASESYM,	0},
 {"left",		FUNCTION,	LEFTSYM,	0},
 {"len",		FUNCTION,	LENSYM,		0},
 {"let",		LETSYM,		0,		0},
@@ -84,6 +87,7 @@ Key keywords [] ={
 {"lpos",		FUNCTION,	LPOSSYM,	0},
 {"lprint",	ILLEGAL,	0,		0},
 {"lset",		LSETSYM,	0,		0},
+{"ltrim",	FUNCTION,	LTRIMSYM,	0},
 {"merge",	ILLEGAL,	0,		0},
 {"mid",		MIDSYM,		0,		0},
 {"mki",		FUNCTION,	MKISYM,		0},
@@ -116,6 +120,7 @@ Key keywords [] ={
 {"return",	RETURNSYM,	0,		0},
 {"right",	FUNCTION,	RIGHTSYM,	0},
 {"rnd",		FUNCTION,	RNDSYM,		0},
+{"rtrim",	FUNCTION,	RTRIMSYM,	0},
 {"run",		ILLEGAL,	0,		0},
 {"save",		ILLEGAL,	0,		0},
 {"step",		STEPSYM,	0,		0},
@@ -131,9 +136,12 @@ Key keywords [] ={
 {"tab",		FUNCTION,	TABSYM,		0},
 {"tan",		FUNCTION,	TANSYM,		0},
 {"then",		THENSYM,	0,		0},
+{"timer",	FUNCTION,	TIMERSYM,	0},
+{"time",		FUNCTION,	TIMESYM,	0},
 {"to",		TOSYM,		0,		0},
 {"tron",		TRONOFFSYM,	TRONSYM,	0},
 {"troff",	TRONOFFSYM,	TROFFSYM,	0},
+{"ucase",	FUNCTION,	UCASESYM,	0},
 {"using",	USINGSYM,	0,		0},
 {"usr",		FUNCTION,	USRSYM,		0},
 {"val",		FUNCTION,	VALSYM,		0},
@@ -237,6 +245,7 @@ static int expect_lineno = 1;
 static int at_stmt_start = 0;
 static int in_if_cond = 0;
 static int paren_depth = 0;
+static int prev_tok = 0;
 
 int getinputline(void)
 {
@@ -263,6 +272,7 @@ int getinputline(void)
 	at_stmt_start = 0;
 	in_if_cond = 0;
 	paren_depth = 0;
+	prev_tok = 0;
 	return(true);
 }
 
@@ -289,7 +299,7 @@ int typechar(void)
 
 /* symbols in Microsoft are significant for the first 40 characters */
 #define SIGNIFICANT 40
-char name[SIGNIFICANT+2];
+char name[SIGNIFICANT+3];
 
 extern int deftype[128];
 
@@ -419,6 +429,35 @@ static int match_gwbasic_stmt(void)
 			return ILLEGAL;
 		}
 	}
+	/* GW-BASIC graphics LINE (x1,y1)-(x2,y2), c (not LINE INPUT or LINE #n) */
+	if (strncmp(cptr, "line", 4) == 0 && !is_ident_tail((unsigned char)cptr[4]))
+	{
+		char *p = cptr + 4;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p == '(' || *p == '-' ||
+		    (tolower((unsigned char)p[0]) == 's' &&
+		     tolower((unsigned char)p[1]) == 't' &&
+		     tolower((unsigned char)p[2]) == 'e' &&
+		     tolower((unsigned char)p[3]) == 'p' &&
+		     !is_ident_tail((unsigned char)p[4])))
+		{
+			cptr = p;
+			skip_to_stmt_end();
+			return ILLEGAL;
+		}
+	}
+	/* GW-BASIC TIME$ = expr / DATE$ = expr clock-set statements */
+	if ((strncmp(cptr, "time$", 5) == 0 || strncmp(cptr, "date$", 5) == 0))
+	{
+		char *p = cptr + 5;
+		while (*p == ' ' || *p == '\t') p++;
+		if (*p == '=')
+		{
+			cptr = p;
+			skip_to_stmt_end();
+			return ILLEGAL;
+		}
+	}
 	/* RANDOM as alias for RANDOMIZE (classic DEC/MBASIC) */
 	if (strncmp(cptr, "random", 6) == 0 && !is_ident_tail((unsigned char)cptr[6]))
 	{
@@ -474,6 +513,30 @@ int lookup(void)
 			if ( isalnum( *(cptr+k->length) ) &&	/* EHB */
 				k->token == FUNCTION)		/* EHB */
 				continue; 
+			/* New $-suffixed functions only match with trailing '$' */
+			if (k->token == FUNCTION &&
+			    (k->classvalue == TIMESYM || k->classvalue == DATESYM ||
+			     k->classvalue == UCASESYM || k->classvalue == LCASESYM ||
+			     k->classvalue == LTRIMSYM || k->classvalue == RTRIMSYM))
+			{
+				if (*(cptr + k->length) != '$')
+					continue;
+			}
+			/* 0-arg GW-BASIC builtins must not hijack variables/arrays */
+			if (k->token == FUNCTION &&
+			    (k->classvalue == TIMERSYM || k->classvalue == CSRLINSYM ||
+			     k->classvalue == TIMESYM || k->classvalue == DATESYM))
+			{
+				char *p = cptr + k->length;
+				if (*p == '$' && (k->classvalue == TIMESYM || k->classvalue == DATESYM))
+					p++;
+				else if (*p == '$' || *p == '%' || *p == '!' || *p == '#')
+					continue;
+				while (*p == ' ' || *p == '\t')
+					p++;
+				if (*p == '=' || *p == '(')
+					continue;
+			}
                                 /* keywords door delimiters gescheiden */
 			cptr += k->length;
 			yylval.integer= k->classvalue;
@@ -534,6 +597,21 @@ int lookup(void)
 	{
 		name[i++] = '%';
 		name[i] = 0;
+	}
+	/* Standard BASIC keeps array variables A(...) in a separate namespace
+	 * from scalar variables A of the same name (e.g. DIM T(20) + FOR T=1 TO 10).
+	 */
+	if (!in_data && prev_tok != CALLSYM &&
+	    !((name[0] == 'f' || name[0] == 'F') && (name[1] == 'n' || name[1] == 'N')))
+	{
+		char *p = cptr;
+		while (*p == ' ' || *p == '\t')
+			p++;
+		if (*p == '(' && i < SIGNIFICANT + 2)
+		{
+			name[i++] = '[';
+			name[i] = 0;
+		}
 	}
 	Sym= srchsymbol(name);
 	yylval.Sptr = Sym;
@@ -869,5 +947,6 @@ int yylex(void)
 		expect_lineno = 0;
 		at_stmt_start = 0;
 	}
+	prev_tok = tok;
 	return tok;
 }

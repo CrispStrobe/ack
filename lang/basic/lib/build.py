@@ -40,6 +40,7 @@ for plat in PLATS:
             "./stop.c",
             "./string.c",
             "./swap.c",
+            "./time.c",
             "./trace.c",
             "./trap.c",
             "./write.c",

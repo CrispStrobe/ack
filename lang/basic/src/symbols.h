@@ -70,6 +70,14 @@
 #define TROFFSYM	0     /* NIEUW : was 573, werkte als TRON */
 	/* IMPSYM, EQVSYM en XORSYM zijn tokens geworden */
 #define OUTSYM 577
+#define TIMERSYM	578
+#define TIMESYM		579
+#define DATESYM		580
+#define CSRLINSYM	581
+#define UCASESYM	582
+#define LCASESYM	583
+#define LTRIMSYM	584
+#define RTRIMSYM	585
 
 #define MAXDIMENSIONS	10
 

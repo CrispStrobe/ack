@@ -50,6 +50,64 @@ Constant(struct node** pnd;)
         }
     ;
 
+/* Turbo Pascal constant expression (or strict ISO 7185 Constant under -s).
+ * Always produces a safe Value node (with error_type on error) so callers
+ * storing it in df->con_const or passing it to subr_type() never double-free.
+ */
+ConstExpr(struct node** pnd;)
+    :
+    %if (!options['s'])
+    Expression(pnd)
+        {
+            if (options['s'])
+            {
+                node_error(*pnd, "constant expression is not standard Pascal");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+            else if (!ChkExpression(*pnd) || (*pnd)->nd_class != Value)
+            {
+                if ((*pnd)->nd_class != Value)
+                    node_error(*pnd, "constant expected");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+        }
+    |
+    Constant(pnd)
+    ;
+
+/* Constant simple-expression for subrange upper bounds (no top-level
+ * relational '=' operator, avoiding LL(1) conflict with typed constants
+ * "IDENT ':' TypeDenoter '=' ConstExpr").
+ */
+ConstSimpleExpr(struct node** pnd;)
+    :
+    %if (!options['s'])
+    SimpleExpression(pnd)
+        {
+            if (options['s'])
+            {
+                node_error(*pnd, "constant expression is not standard Pascal");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+            else if (!ChkExpression(*pnd) || (*pnd)->nd_class != Value)
+            {
+                if ((*pnd)->nd_class != Value)
+                    node_error(*pnd, "constant expected");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+        }
+    |
+    Constant(pnd)
+    ;
+
 Sign(struct node** pnd;)
     : [
         '+'
@@ -262,21 +320,30 @@ ActualParameterList(struct node** pnd;)
         register struct node* nd;
     }
     : '('
-    /* ActualParameter substituted inline */
-    Expression(pnd)
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty call parameter list: p() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        |
+        /* ActualParameter substituted inline */
+        Expression(pnd)
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        Expression(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            Expression(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 

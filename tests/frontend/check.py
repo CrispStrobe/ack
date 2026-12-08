@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--runner", required=True, help="e.g. qemu-i386 or qemu-m68k")
     args = parser.parse_args()
     ack = args.ack.resolve()
+    runner_cmd = shlex.split(args.runner)
+    if runner_cmd and Path(runner_cmd[0]).exists():
+        runner_cmd[0] = str(Path(runner_cmd[0]).resolve())
     env = dict(os.environ, ACKDIR=str(ack.parent.parent))
     compiler = [ack, "-m" + args.platform]
     count = 0
@@ -44,6 +47,7 @@ def main():
             (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
             (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
             (ROOT / "lang/basic/test/test42.bas", [], "ACK BASIC gwbasic compat ok"),
+            (ROOT / "lang/basic/test/test43.bas", [], "ACK BASIC wave2b ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
             (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
             (ROOT / "tests/pascal-extensions/turbo_string_char.p", [], "ACK Turbo string char ok"),
@@ -55,7 +59,7 @@ def main():
                 # ACK retains a normal object before linking; keep it with
                 # this test's executable, not in the source checkout.
                 require_success(run(compiler + language + flags + ["-o", binary, source], env=env, cwd=tmp))
-                result = run(shlex.split(args.runner) + [binary], env=env, stdin=subprocess.DEVNULL)
+                result = run(runner_cmd + [binary], env=env, stdin=subprocess.DEVNULL, cwd=tmp)
                 require_success(result)
                 if result.stdout.strip() != expected:
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
@@ -244,7 +248,7 @@ def main():
              "program p(output); var s: string[foo]; begin end.\n",
              "string length must be an integer constant"),
             ("bad-const-expr",
-             "program p(output); const c: integer = 1; begin writeln(c) end.\n",
+             "program p(output); var v: integer; procedure f; const c = v; begin writeln(c) end; begin v := 1; f end.\n",
              "constant expected"),
         ]
         for name, program, diagnostic in bad_pascal:

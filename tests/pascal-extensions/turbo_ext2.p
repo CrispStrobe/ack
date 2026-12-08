@@ -7,9 +7,15 @@ const
     bit_or    = (1 shl 2) or 1; // 5
     bit_and   = $3f and $15;    // 21
     cap8      = 4 + 4;          // 8
+    typed_i: integer = 40 + 2;
+    typed_r: double = 1.25;
+    typed_s: string = 'hi';
+    typed_b: byte = 7;
 
 type
     str8 = string[cap8];
+    idx_range = 0..cap8 - 1;
+    buf_arr = array[0..cap8 - 1] of integer;
 
 var
     d: double;
@@ -20,6 +26,17 @@ var
     ss: shortstring;
     an: ansistring;
     a, b: integer;
+    buf: buf_arr;
+    idx: idx_range;
+
+procedure noop();
+begin
+end;
+
+function fortytwo(): integer;
+begin
+    fortytwo := typed_i
+end;
 
 function tag(const prefix: string; const n: integer): string;
 begin
@@ -65,5 +82,10 @@ begin
         writeln('FAIL str8 func');
     if (ex < 3.9) or (ex > 4.1) or (c <> 100) or (sm <> -42) or (ss + an <> 'shortansi') then
         writeln('FAIL aliases');
+    noop();
+    idx := cap8 - 1;
+    buf[idx] := fortytwo();
+    if (buf[7] <> 42) or (typed_b <> 7) or (typed_r < 1.2) or (typed_r > 1.3) or (typed_s <> 'hi') then
+        writeln('FAIL wave2a');
     writeln('ACK Turbo ext2 ok')
 end. // trailing comment at EOF without newline needed
