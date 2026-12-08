@@ -366,6 +366,11 @@ GPIO or simulation is never reported as native execution.
 
 ### P2-3. Wide models and native64 targets (W64-2/W64-3)
 
+The [W1 prototype](tests/wide-model/w1/README.md) passed local AArch64 Linux
+execution with real ACK `printf` and a relocated pointer above 4 GiB. This
+tests feasibility only; shared wide format/linking and native targets are
+still open. Track the implementation sequence in [W1–W9](doc/WIDE-MODEL-TASKS.md).
+
 - [ ] Specify 64-bit word/pointer/address models, offsets, relocations and
       versioned images/objects while preserving EM22/24/44 layouts and reader
       compatibility. Specify bounded browser memory behavior.
@@ -519,8 +524,9 @@ CP/M and the EM/EMVM interpreters. Dormant backends with low demand
 4. **Wave D:** T-WIN32 (no new backend), then T-X64 and T-A64 with ELF64,
    PE32+ and Mach-O writers. The 64-bit half of this wave is gated on the wide
    address model: see `doc/WIDE-MODEL-DECISION.md` (adopted: EM44W, `w=4`,
-   `p=8`) and the work items W1–W9 in `doc/WIDE-MODEL-TASKS.md`. It starts only
-   after the waves above land, and W1 is a spike that can stop it.
+   `p=8`) and the work items W1–W9 in `doc/WIDE-MODEL-TASKS.md`. The named
+   W1 merge prerequisites have landed and the local execution spike passed;
+   production shared-tool work and target qualification remain separate.
 5. **Wave E:** T-XTENSA once an execution oracle exists.
 
 **Gate per target:** reproducible build from source; the T-S1 kit passes on

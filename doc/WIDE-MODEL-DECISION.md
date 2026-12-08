@@ -147,3 +147,10 @@ Two conditions attached to the adoption:
 
 `doc/WIDE-MODEL-TASKS.md` is the operative list: what each item produces, what
 must be true before it starts, and the check that ends it.
+
+The [W1 execution spike](../tests/wide-model/w1/README.md) now passes locally:
+ACK-origin `printf` formats data through a relocated pointer above 4 GiB
+under Linux `qemu-aarch64`. The prototype's restricted lowering and external
+ELF tools do not measure the cost of the production object format, optimizer,
+or backends. Keep the existing planning ranges unvalidated; review W2
+separately rather than treating this receipt as native64 qualification.

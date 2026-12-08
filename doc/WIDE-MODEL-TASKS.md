@@ -4,6 +4,16 @@ Owner decision, 6 December 2026: **adopt EM44W (`w=4`, `p=8`)** and start it
 after the stack that is in flight lands, gated on the spike in W1. The
 reasoning is in `doc/WIDE-MODEL-DECISION.md`; this file is the work.
 
+**W1 local execution result:** the named prerequisite PRs have merged. The
+prototype compiled and lowered ACK-origin 4/8 EM, including the real
+integer-only ACK formatter, then ran linked ELF64 programs under Linux
+`qemu-aarch64`. The combined program formatted through a relocated pointer
+above 4 GiB; the truncation control failed. See the [reproduction and limits](../tests/wide-model/w1/README.md).
+This is a go on feasibility, not production support. The experiment used
+external ELF tools; it did not exercise ACK `RELO8`, the wide object readers,
+or a general native backend. The estimate remains unvalidated; W2 is the
+next candidate work item, subject to roadmap review.
+
 Nothing here is a delivery date. Each item names what it produces, what must
 be true before it starts, and the check that proves it is done. An item is
 finished when its check runs in CI or in the target matrix, not when the code
