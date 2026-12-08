@@ -54,6 +54,26 @@ arith IsString(struct type *tp)
 	return (arith) 0;
 }
 
+arith IsCharArray(struct type *tp)
+{
+	/* Turbo/FPC/Extended Pascal: fixed array[lo..hi] of char (packed or unpacked,
+	 * excluding Turbo ShortString and conformant/dynamic arrays).
+	 * Returns element count (>= 1) or 0.
+	 */
+	arith lb, ub;
+
+	if( options['s'] ) return 0;
+	if( !tp || tp->tp_fund != T_ARRAY || IsTurboString(tp)
+	    || IsDynArray(tp) || IsConformantArray(tp) )
+		return 0;
+	if( tp->arr_elem != char_type )
+		return 0;
+	if( !bounded(IndexType(tp)) )
+		return 0;
+	getbounds(IndexType(tp), &lb, &ub);
+	return (ub >= lb) ? (ub - lb + 1) : (arith) 0;
+}
+
 int TstStrCompat(struct type *tp1, struct type *tp2)
 {
 	/*	test if two types are compatible string-types.
@@ -154,7 +174,15 @@ int TstAssCompat(struct type *tp1, struct type *tp2)
 	 * whatever their lengths; the value is truncated to the capacity.
 	 */
 	if( IsTurboString(tp1) &&
-	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR) ) return 1;
+	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR
+	     || IsCharArray(tp2)) ) return 1;
+
+	/* Turbo/FPC/Extended Pascal: string literal, char, or ShortString may be
+	 * assigned to a fixed array[lo..hi] of char (packed or unpacked), space-padded.
+	 */
+	if( !options['s'] && IsCharArray(tp1) &&
+	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR
+	     || IsTurboString(tp2) || IsCharArray(tp2)) ) return 1;
 
 	return 0;
 }

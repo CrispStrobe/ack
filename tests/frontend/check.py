@@ -215,10 +215,6 @@ def main():
             ("new-nil",
              "program p(output); begin new(nil) end.\n",
              "variable-access expected"),
-            ("wide-variant-tag",
-             "program p(output); type r = record case i: integer of 1: (a: integer) end; "
-             "var x: ^r; begin new(x, 1) end.\n",
-             "range of variant tag too wide"),
             ("non-ascii-char",
              "\ufeffprogram p(output); begin end.\n",
              "garbage char"),
@@ -261,6 +257,21 @@ def main():
                 raise RuntimeError("unexpected " + name + " result: "
                                    + result.stdout + result.stderr)
             count += 1
+
+        # Wide integer variant tag: rejected cleanly without OOM in strict ISO (-Rpc-s),
+        # accepted via sparse selector table in default Turbo/FPC mode.
+        wvt_src = tmp / "bad-pc-wide-variant-tag.p"
+        wvt_src.write_text(
+            "program p(output); type r = record case i: integer of 1: (a: integer) end; "
+            "var x: ^r; begin new(x, 1) end.\n"
+        )
+        wvt_strict = run(compiler + ["-Rpc-s", "-c", "-o", tmp / "bad-pc-wvt-s.o", wvt_src], env=env, cwd=tmp)
+        if wvt_strict.returncode == 0 or "range of variant tag too wide" not in wvt_strict.stderr:
+            raise RuntimeError("unexpected wide-variant-tag strict result: " + wvt_strict.stderr)
+        wvt_default = run(compiler + ["-c", "-o", tmp / "bad-pc-wvt.o", wvt_src], env=env, cwd=tmp)
+        if wvt_default.returncode != 0:
+            raise RuntimeError("unexpected wide-variant-tag default result: " + wvt_default.stderr)
+        count += 1
 
         # Malformed BASIC constructs that previously crashed em_bem/em_opt or
         # hung in basic.lex during error recovery.

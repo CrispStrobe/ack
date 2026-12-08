@@ -66,9 +66,10 @@ ConstExpr(struct node** pnd;)
                 *pnd = MkLeaf(Value, &dot);
                 (*pnd)->nd_type = error_type;
             }
-            else if (!ChkExpression(*pnd) || (*pnd)->nd_class != Value)
+            else if (!ChkExpression(*pnd)
+                     || ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set))
             {
-                if ((*pnd)->nd_class != Value)
+                if ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set)
                     node_error(*pnd, "constant expected");
                 FreeNode(*pnd);
                 *pnd = MkLeaf(Value, &dot);
@@ -95,9 +96,10 @@ ConstSimpleExpr(struct node** pnd;)
                 *pnd = MkLeaf(Value, &dot);
                 (*pnd)->nd_type = error_type;
             }
-            else if (!ChkExpression(*pnd) || (*pnd)->nd_class != Value)
+            else if (!ChkExpression(*pnd)
+                     || ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set))
             {
-                if ((*pnd)->nd_class != Value)
+                if ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set)
                     node_error(*pnd, "constant expected");
                 FreeNode(*pnd);
                 *pnd = MkLeaf(Value, &dot);
@@ -157,6 +159,7 @@ SimpleExpression(struct node** pnd;)
     and are left-associative.
     */
     [
+        %prefer
         Sign(pnd)
         Term(&((*pnd)->nd_right))
         | Term(pnd)
@@ -175,7 +178,7 @@ SimpleExpression(struct node** pnd;)
     ;
 
 Term(struct node** pnd;)
-    : Factor(pnd)
+    : Power(pnd)
     [
         /* MultiplyingOperator substituted inline */
         [
@@ -188,8 +191,18 @@ Term(struct node** pnd;)
             | SHR
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
-        Factor(&((*pnd)->nd_right))
+        Power(&((*pnd)->nd_right))
     ]*
+    ;
+
+/* ISO 10206 / FPC exponentiation operator (**) — binds tighter than * / div mod. */
+Power(struct node** pnd;)
+    : Factor(pnd)
+    [
+        POWOP
+            { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
+        Power(&((*pnd)->nd_right))
+    ]?
     ;
 
 Factor(struct node** pnd;)
@@ -207,11 +220,16 @@ Factor(struct node** pnd;)
         { *pnd = MkLeaf(Name, &dot); }
     [
         /* ISO section 6.7.3, p. 126
-         * IDENT is a FunctionIdentifier
+         * IDENT is a FunctionIdentifier (or Turbo/FPC typecast)
          */
         %prefer
             { *pnd = MkNode(Call, *pnd, NULLNODE, &dot); }
         ActualParameterList(&((*pnd)->nd_right))
+        [
+            %if (!options['s'] && (LLsymb == '^' || LLsymb == '[' || LLsymb == '.'))
+            VariableAccessTail(pnd)
+            | /* empty */
+        ]
         |
         /* IDENT can be a BoundIdentifier or a ConstantIdentifier or
          * a FunctionIdentifier (no parameterlist), in which case
@@ -259,6 +277,12 @@ Factor(struct node** pnd;)
     ')'
     | NOT
         { *pnd = MkLeaf(Uoper, &dot); }
+    Factor(&((*pnd)->nd_right))
+    | Sign(pnd)
+        {
+            if (options['s'])
+                error("signed factor is not standard Pascal");
+        }
     Factor(&((*pnd)->nd_right))
     | '^'
         {
@@ -411,17 +435,27 @@ VariableAccessTail(struct node** pnd;)
 
     '['
         { *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot); }
-    /* IndexExpression substituted inline */
+    /* IndexExpression substituted inline (or ISO 10206 string slice lo..hi) */
     Expression(&((*pnd)->nd_right))
     [
-        %persistent
-        ','
+        UPTO
             {
-                *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
-                (*pnd)->nd_symb = '[';
+                if (options['s'])
+                    error("string slice is not standard Pascal");
+                (*pnd)->nd_right = MkNode(Link, (*pnd)->nd_right, NULLNODE, &dot);
             }
-        Expression(&((*pnd)->nd_right))
-    ]*
+        Expression(&((*pnd)->nd_right->nd_right))
+        |
+        [
+            %persistent
+            ','
+                {
+                    *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
+                    (*pnd)->nd_symb = '[';
+                }
+            Expression(&((*pnd)->nd_right))
+        ]*
+    ]
     ']'
 
     /* At this point the VariableAccess is an IndexedVariable

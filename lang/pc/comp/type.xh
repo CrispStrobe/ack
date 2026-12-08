@@ -50,12 +50,19 @@ struct array	{
 #define arr_sclevel	tp_value.tp_arr.ar_type.conf_arr.cf_sclevel
 };
 
+struct sel_entry {
+	arith se_val;
+	struct selector *se_sub;
+	struct sel_entry *se_next;
+};
+
 struct selector	{
 	struct type *sel_type;		/* type of the selector of a variant */
 	arith sel_ncst;			/* number of values of selector type */
 	arith sel_lb;			/* lower bound of selector type */
 	struct selector **sel_ptrs;	/* tagvalue table with pointers to
 					   nested variant-selectors */
+	struct sel_entry *sel_list;	/* sparse tag list when range >= 65536 */
 };
 
 struct record	{
