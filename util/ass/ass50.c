@@ -83,7 +83,9 @@ void pass_5(void)
 
 	patchcase();
 	textbytes += prog_size;
-	if (textbytes > maxadr)
+	if (wide_mode)
+		check_wide_image_size();
+	else if (textbytes > maxadr)
 		fatal("Maximum code area size exceeded");
 
 } /* end pass_5 */
@@ -100,6 +102,8 @@ void genop(char* startc, cons_t value, int i_flag)
 	currc = startc;
 	flag = ctrunc(*currc++);
 	opc = *currc++;
+	if (wide_mode && i_flag == PAR_G && (value < 0 || value > INT32_MAX))
+		fatal("EM44W global text operand outside signed 32-bit range");
 	if ((flag & OPTYPE) != OPNO)
 	{
 
@@ -121,6 +125,8 @@ void genop(char* startc, cons_t value, int i_flag)
 				error("negative parameter");
 			value--;
 		}
+		if (wide_mode && (flag & OPTYPE) == OP32 && (value < INT32_MIN || value > INT32_MAX))
+			fatal("EM44W instruction operand outside signed 32-bit range");
 	}
 	if (flag & OPESC)
 		put8(ESC);

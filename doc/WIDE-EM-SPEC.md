@@ -1,11 +1,9 @@
 # Wide EM44 ("EM44W"): mnemonic, image and record specification
 
-Status: **W2 object/linker increment.** `led --wide` can link independently
-generated wide ACK objects. There is no ACK assembler producer or EM44W
-loadfile execution in this increment. `tests/wide-model/spec-check.py` checks
-the allocation in `h/out.h`, the mnemonic list and the `_EM_PSIZE == 8`
-header branch; `tests/wide-model/object-link.py` exercises the linker and
-explicit narrow reader refusals.
+Status: **W2 object/linker and loadfile-emission increments.** `led --wide`
+links independently generated wide ACK objects. `em_ass --wide` emits a
+bounded 4/8 EM loadfile from compact EM; it does not produce ACK objects.
+`em_int` still refuses 4/8 loadfiles. W2 is not complete.
 
 The name `EM64` is already taken in this repository for exact 64-bit
 *values* (W64-1, `doc/EM64-*.md`). This document therefore calls the wide
@@ -61,34 +59,46 @@ their widths explicitly.
 
 ## 3. Loadfile (`.out`) record
 
-The EM loadfile header is written by `util/ass/assrl.c:135-150` and read by
-`util/int/read.c:66-110`. Header words 1-8 are 2-byte fields; the second
-part is `p`-byte fields.
+`util/ass/assrl.c` writes the EM loadfile, and `util/int/read.c` reads the
+narrow forms. All multibyte header fields and data/procedure records below
+are little-endian. Interpreter instruction operands retain their usual
+encoding (`etc/ip_spec.t`); their width is not `p`.
 
 | Field | EM44 | EM44W | Where |
 | --- | --- | --- | --- |
 | magic | `sp_magic | 14<<8` | same | `h/as_spec.h:6` |
-| flags | 0 | 0 | `assrl.c:136` |
-| unresolved | 0 | 0 | `assrl.c:137` |
-| VERSION | 0 | 0 | `util/int/local.h` |
-| word size | 4 | 4 | `assrl.c:139` |
-| pointer size | 4 | **8** | `assrl.c:140` |
-| unused ×2 | 0 | 0 | `assrl.c:141-142` |
-| NTEXT, NDATA, NPROC, ENTRY, NLINES, SZDATA, ×2 | `p` bytes | `p` bytes | `assrl.c:143-150` |
+| flags | 1 by default | 1 by default | interpreter flags |
+| unresolved | 0 in a complete link | 0 required | unresolved references |
+| VERSION | 3 | 3 | `h/build.py` |
+| word size | 4 | 4 | `mes 2` |
+| pointer size | 4 | **8** | `mes 2` |
+| unused ×2 | 0 | 0 | reserved |
+| NTEXT, NDATA, NPROC, ENTRY, NLINES, SZDATA, unused ×2 | `p` bytes each | `p` bytes each | header part 2 |
 
-Because those six fields are already written `p` bytes wide
-(`xputa`, `assrl.c:143`), the record needs **no layout change**: an EM44W
-image is the same format with `ptr` = 8. The two refusals that keep the
-formats apart are code, not layout:
+The first eight fields are two bytes each. The next eight are pointer-sized,
+so 4/8 text starts at byte 80. NTEXT counts text bytes including word padding;
+NDATA counts data descriptors, not bytes. The interpreter's logical data size
+(SZDATA) includes BSS and expansion of repeated descriptors. Each repetition
+count (type 0), data pointer (type 4), instruction pointer (type 5), and both
+fields of each procedure descriptor (local size, text offset) occupy eight
+bytes in a 4/8 file. The absolute data area starts with the four-byte LIN
+followed by the eight-byte FIL, occupying 12 bytes before user data.
 
-* `util/ass/assci.c:472` — `ms_emx` with a pointer size other than 2 or 4 is
-  `fatal("Illegal pointer size")`. EM44W must accept 8 there.
-* `util/int/read.c:81-93` — only 2/2, 2/4, 4/4 are loadable. EM44W must
-  accept 4/8 (and the address arithmetic in `util/int` audited; `global.h:21`
-  already makes `ptr` a host `unsigned long`).
+For 4/8, both padded text plus logical data and the serialized file size
+(including headers and tables) are limited to `UINT32_MAX` bytes. Symbolic
+data and instruction pointers in the loadfile refer to 32-bit image offsets,
+zero-extended into eight-byte slots. No ACK object stamps or `RELO8` records
+occur in this format.
 
-An image whose `w/p` pair is not in {2/2, 2/4, 4/4, 4/8} must stay refused by
-both.
+Use `em_ass --wide -o program.out module.k [module2.k ...]` on a host with
+64-bit `long` and at least 32-bit `int`. Every module must declare 4/8, and the
+link must define `$_m_a_i_n` with no unresolved references. This slice does
+not support archives, `exc`, procedure initializers (`con $proc`), or compact
+8-byte immediate operands (`sp_cst8`). Symbolic global operands embedded in
+text must fit the nonnegative signed 32-bit immediate range, independently
+of the wider records in the data area. Old assembler line-number limits
+still apply. Without `--wide`, `em_ass` accepts only 2/2, 2/4 and 4/4;
+`em_int` accepts only those three pairs regardless of how the file was made.
 
 ## 4. ACK object (`.o`/`a.out`) record and relocation kinds
 
@@ -155,7 +165,7 @@ descriptor can express `int 4, long 4, ptr 8`.
 | EM44W `em_ass` (`p=8`) | old `em_int` | refuse: "Bad pointersize in loadfile" (today's message) |
 | EM44W `em_ass` | EM44W `em_int` | load and run; `ptr`-sized fields 8 bytes |
 | EM44 image | EM44W `em_int` | load and run unchanged (`p=4` in the header) |
-| EM44 `em_ass` | EM44W image | refuse "Illegal pointer size" until the gate accepts 8 |
+| 4/8 compact EM | default `em_ass` | refuse "Illegal pointer size"; use `em_ass --wide` |
 | ACK object producer | narrow object reader | refuse if either wide marker is present |
 
 ## 7. What this specification does not cover

@@ -170,7 +170,7 @@ void determine_props(line_t* lnp, int* min_len, int* max_len)
 				 where intr is a instruction allowing parameters
 				 that are not a word multiple (PAR_G).
 				 */
-				f_off = findfit(insno, maxadr & (~(wordsize - 1)));
+				f_off = findfit(insno, (wide_mode ? INT32_MAX : maxadr) & (~(wordsize - 1)));
 				break;
 			case PAR_B:
 				f_off = findfit(insno, (cons_t)0);

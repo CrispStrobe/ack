@@ -1,6 +1,6 @@
 # Wide-model slice and specification gate (PLAN P2-3, M3)
 
-Three checks live here:
+Four checks live here:
 
 * `slice.c` — a C program that keeps exact 64-bit values and does pointer
   arithmetic, built for the **existing** EM44 path (`mes 2,4,4`: 4-byte
@@ -14,9 +14,11 @@ Three checks live here:
   a two-module `RELO8` link. It checks all byte/word orders, a carry out of
   bit 31, PC-relative and modular addends, 32-bit container bounds and symbol
   values, malformed records, mixed-mode refusal and narrow reader refusal.
-
-Only the generated object fixtures and the `led --wide` output use 8-byte
-address slots. No ACK assembler or interpreter is enabled for EM44W here.
+* `loadfile.py` — hand-encoded compact EM fixtures and an independent
+  loadfile decoder for `em_ass --wide`. Includes cross-module relocation,
+  eight-byte data/instruction pointer records, a high logical data offset
+  in a tiny file, explicit invalid-input refusals and byte-identical narrow
+  controls. The unchanged `em_int` runs the narrow controls and refuses 4/8.
 
 ## Running
 
@@ -34,6 +36,12 @@ gmake OBJ=.obj/w2 PREFIX="$PWD/.obj/w2/staging" NINJA='ninja -j4' \
 python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
   --ashow .obj/w2/util/amisc/+ashow/ashow \
   --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin
+
+# W2 loadfile-emission gate (requires a host with 64-bit long)
+gmake OBJ=.obj/w2 PREFIX="$PWD/.obj/w2/staging" NINJA='ninja -j4' \
+  util/ass/+all +em-interpreter
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can

@@ -10,6 +10,14 @@ em_ass \- EM assembler/loader
 Em_ass assembles and links EM modules.
 Arguments may be flags, EM modules or libraries.
 Flags recognized are:
+.IP --wide
+First argument only. Emit a 4/8 EM44W loadfile from 4/8 compact EM modules
+on hosts with 64-bit long and at least 32-bit int. This mode requires a
+complete link with a defined entry procedure and does not support archives,
+exc, procedure initializers, or eight-byte compact immediate operands.
+Global text operands are limited to nonnegative signed 32-bit immediates;
+the image and file sizes retain 32-bit limits. The current em_int cannot
+execute the resulting loadfile. Without this option 4/8 input is refused.
 .IP "-ss, -sm, -sl, -sx"
 Indicate that the program is small, medium, large, or extra large.
 Large is the default.

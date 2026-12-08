@@ -10,6 +10,7 @@
 
 extern int wordsize;
 extern int ptrsize;
+extern int wide_mode;
 extern cons_t maxadr;
 extern cons_t maxint;
 extern cons_t maxdint;
@@ -136,7 +137,7 @@ extern cons_t xgetarb(int l, FILE* f);
 /* Read the pointer constant a from file "f".
  * NOTE: The bytes were written low to high (little-endian).
  */
-extern cons_t xgeta(FILE* f);
+extern uint64_t xgeta(FILE* f);
 
 /* Output one byte into file "af" and fatal error if it gives an error */
 extern void xputc(int c, FILE* af);
@@ -147,7 +148,7 @@ extern void xputarb(int l, cons_t w, FILE* f);
 /* Assemble the pointer constant a into file "f".
  * NOTE: The bytes are written low to high (little-endian).
  */
-extern void xputa(cons_t a, FILE* f);
+extern void xputa(uint64_t a, FILE* f);
 
 /* Write a byte value into the code temporary file. */
 extern void put8(int n);
@@ -188,7 +189,8 @@ extern void extarb(int size, long value);
 /* Write pointer "a". The bytes are
  * written from low to high to the data file.
  */
-extern void extadr(cons_t a);
+extern void extadr(uint64_t a);
+extern void check_wide_image_size(void);
 
 /* Returns the opcode length in bytes */
 extern int oplength(int);

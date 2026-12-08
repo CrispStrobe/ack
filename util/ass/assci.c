@@ -5,6 +5,7 @@
  */
 
 #include <stdint.h>
+#include <limits.h>
 #include <stdbool.h>
 #include "ass00.h"
 #include "assex.h"
@@ -102,6 +103,10 @@ static int table3(int i)
 			i = sp_cst2;
 			argval = get32();
 			break;
+		case sp_cst8:
+			if (wide_mode)
+				fatal("EM44W does not support compact 8-byte operands");
+			break;
 		case sp_dnam:
 		case sp_pnam:
 			inident();
@@ -118,6 +123,8 @@ static int table3(int i)
 		case sp_fcon:
 			getarg(cst_ptyp);
 			consiz = argval;
+			if (wide_mode && (consiz <= 0 || consiz > 8 || (i == sp_fcon && consiz != 4 && consiz != 8)))
+				fatal("EM44W unsupported typed initializer size");
 			if (consiz < wordsize ? wordsize % consiz != 0 : consiz % wordsize != 0)
 			{
 				fatal("illegal object size");
@@ -404,6 +411,8 @@ static void inpseudo(int instr_no)
 					sizealign(objsize);
 				putval();
 				databytes += objsize;
+				if (wide_mode)
+					check_wide_image_size();
 			}
 			break;
 		case ps_end:
@@ -436,6 +445,8 @@ static void inpseudo(int instr_no)
 				}
 				proctab[prptr->p_num].pr_loc = argval;
 			}
+			if (wide_mode && (proctab[prptr->p_num].pr_loc < 0 || proctab[prptr->p_num].pr_loc % wordsize))
+				fatal("EM44W local area size must be a nonnegative word multiple");
 			setline();
 			do_proc();
 			break;
@@ -467,7 +478,14 @@ static void inpseudo(int instr_no)
 						{
 							fatal("Illegal word size");
 						}
-						if (ptrsize != 2 && ptrsize != 4)
+						if (wide_mode)
+						{
+							if (wordsize != 4 || ptrsize != 8)
+								fatal("--wide requires 4/8 compact EM");
+							if (LONG_MAX < INT64_MAX || INT_MAX < INT32_MAX)
+								fatal("EM44W requires a host with 64-bit long and at least 32-bit int");
+						}
+						else if ((ptrsize != 2 && ptrsize != 4) || ptrsize < wordsize)
 						{
 							fatal("Illegal pointer size");
 						}
@@ -496,6 +514,8 @@ static void inpseudo(int instr_no)
 				;
 			break;
 		case ps_exc:
+			if (wide_mode)
+				fatal("EM44W does not support exc");
 			par1 = getint();
 			par2 = getint();
 			if (par1 == 0 || par2 == 0)
@@ -535,7 +555,9 @@ static void inpseudo(int instr_no)
 	}
 	if (!mod_sizes)
 		fatal("Missing size specification");
-	if (databytes > maxadr)
+	if (wide_mode)
+		check_wide_image_size();
+	else if (databytes > maxadr)
 		error("Maximum data area size exceeded");
 }
 
@@ -665,6 +687,9 @@ void read_compact(void)
 	eof_seen = 0;
 	do
 	{
+		/* Line numbers and relaxation estimates still use legacy short fields. */
+		if (wide_mode && line_num > SHRT_MAX - 2)
+			fatal("EM44W module exceeds assembler line number range");
 		compact_line();
 		line_num++;
 	} while (!eof_seen);
@@ -681,20 +706,14 @@ static cons_t maxval(int bits)
 	 * fitting in a 'cons_t' .
 	 */
 
-	cons_t val;
-	val = 1;
-	while (bits--)
-	{
-		val <<= 1;
-		if (val < 0)
-			return ~val;
-	}
-	return val - 1;
+	if (bits >= sizeof(cons_t) * CHAR_BIT - 1)
+		return LONG_MAX;
+	return ((unsigned long)1 << bits) - 1;
 }
 
 static void setsizes(void)
 {
-	maxadr = maxval(8 * ptrsize);
+	maxadr = wide_mode ? (cons_t)UINT32_MAX : maxval(8 * ptrsize);
 	maxint = maxval(8 * wordsize - 1);
 	maxunsig = maxval(8 * wordsize);
 	maxdint = maxval(2 * 8 * wordsize - 1);
@@ -849,6 +868,7 @@ static void putval(void)
 static void chkstart(void)
 {
 	static int absout = 0;
+	int absolute_size = wide_mode ? 4 + ptrsize : ABSSIZE;
 
 	if (absout)
 		return;
@@ -858,9 +878,9 @@ static void chkstart(void)
 	extconst((cons_t)0);
 	databytes = wordsize;
 	set_mode(DATA_REP);
-	if (wordsize < ABSSIZE)
+	if (wordsize < absolute_size)
 	{
-		int factor = ABSSIZE / wordsize - 1;
+		int factor = absolute_size / wordsize - 1;
 		extadr((cons_t)factor);
 		databytes += factor * wordsize;
 	}
@@ -927,7 +947,11 @@ static void extbss(cons_t n)
 	getarg(sp_cst2);
 	if (argval < 0 || argval > 1)
 		error("illegal last argument");
+	if (wide_mode && argval == 0 && n % wordsize)
+		fatal("EM44W uninitialized BSS/HOL size must be a word multiple");
 	databytes += n;
+	if (wide_mode)
+		check_wide_image_size();
 	if (argval == 1)
 	{
 		tabval = sv_tabval;
@@ -978,6 +1002,8 @@ static void extglob(glob_t* agbp, cons_t off)
 	set_mode(DATA_DPTR);
 	if (gbp->g_status & DEF)
 	{
+		if (wide_mode && (uint64_t)(gbp->g_val.g_addr + off) > UINT32_MAX)
+			fatal("EM44W data initializer address outside 32-bit image offsets");
 		extadr(gbp->g_val.g_addr + off);
 	}
 	else
@@ -992,6 +1018,8 @@ static void extpro(proc_t* aprp)
 	/*
 	 * generate a address that is defined by a procedure descriptor.
 	 */
+	if (wide_mode)
+		fatal("EM44W does not support procedure initializers");
 	consiz = ptrsize;
 	set_mode(DATA_UCON);
 	extarb((int)ptrsize, (long)(aprp->p_num));
@@ -1059,8 +1087,8 @@ static long myatol(char* s)
 }
 
 /*
- * Parse only the new eight-byte integer form here.  The historical narrow
- * initializer path retains its existing conversion rules.  The length is
+ * Parse an exact integer in a 64-bit carrier. The historical narrow
+ * initializer path retains its existing conversion rules. The length is
  * explicit: compact EM strings may contain a zero byte or other trailing data.
  */
 static bool parse_wide_initializer(int header, uint64_t* result)
@@ -1113,21 +1141,30 @@ static void extvcon(int header)
 	 * generate data for a constant initialized by a string.
 	 */
 
-	if (consiz == 8)
+	if (consiz == 8 || wide_mode)
 	{
 		uint64_t value;
 		int i;
 
 		if (!parse_wide_initializer(header, &value))
 			return;
+		if (consiz < 8)
+		{
+			uint64_t limit = UINT64_C(1) << (8 * consiz - (header == DATA_ICON));
+			/* Signed values below zero are represented modulo 2^64. */
+			if (value >= limit && (header == DATA_UCON || value < UINT64_C(0) - limit))
+				fatal("EM44W integer initializer out of range for declared size");
+			set_mode(header);
+		}
 
 		/*
 		 * Existing byte descriptors preserve the image format and work in
 		 * older loaders.  Eight-byte values do not change words or pointers.
 		 */
-		for (i = 0; i < 8; i++)
+		for (i = 0; i < consiz; i++)
 		{
-			set_mode(DATA_BYTES);
+			if (consiz == 8)
+				set_mode(DATA_BYTES);
 			ext8((int)(value & UINT64_C(255)));
 			value >>= 8;
 		}

@@ -13,6 +13,7 @@
 
 int wordsize;
 int ptrsize;
+int wide_mode;
 cons_t maxadr;
 cons_t maxint;
 cons_t maxdint;
