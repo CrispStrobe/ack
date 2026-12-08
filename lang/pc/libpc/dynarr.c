@@ -12,6 +12,9 @@
 extern double _exp(double x);
 extern double _log(double x);
 extern double _atn(double x);
+extern double _sin(double x);
+extern double _cos(double x);
+extern double _sqt(double x);
 static int fmt_uint(char *buf, unsigned long u, int base, int upper);
 
 static void da_zero(char *p, size_t n)
@@ -1066,4 +1069,512 @@ void _pfmt_end(void)
 		}
 	}
 	c->dst[0] = (char)out;
+}
+
+/* Open-array parameter wrapper for passing static arrays to `array of T`. */
+void *_dawrap(void *src, int len, int elemsz)
+{
+	char *raw;
+	size_t nbytes;
+
+	if (len <= 0)
+		return (void *)0;
+	if (elemsz <= 0)
+		elemsz = 1;
+	nbytes = (size_t)len * (size_t)elemsz;
+	raw = (char *)malloc(DYNARR_HDR + nbytes);
+	if (!raw)
+		return (void *)0;
+	*(int *)raw = len;
+	da_copy(raw + DYNARR_HDR, (const char *)src, nbytes);
+	return (void *)(raw + DYNARR_HDR);
+}
+
+void _daunwrap(void *p, void *dst, int len, int elemsz)
+{
+	if (!p)
+		return;
+	if (dst && len > 0 && elemsz > 0)
+	{
+		int plen = *(int *)((char *)p - DYNARR_HDR);
+		int n = (plen < len) ? plen : len;
+		if (n > 0)
+			da_copy((char *)dst, (const char *)p, (size_t)n * (size_t)elemsz);
+	}
+	free((char *)p - DYNARR_HDR);
+}
+
+void _dafree(void *p)
+{
+	if (p)
+		free((char *)p - DYNARR_HDR);
+}
+
+/* ISO 10206 / FPC WriteStr(dst, ...) and formatted Str(x[:w[:d]], dst). */
+#define PWS_MAX_DEPTH 4
+
+struct pws_ctx {
+	char *dst;
+	int cap;
+	int out;
+};
+
+static struct pws_ctx pws_stk[PWS_MAX_DEPTH];
+static int pws_sp = 0;
+
+static void pws_emit_padded(struct pws_ctx *c, const char *s, int len, int width)
+{
+	int pad = (width > len) ? (width - len) : 0;
+	int k;
+	for (k = 0; k < pad && c->out < c->cap; k++)
+		c->dst[1 + c->out++] = ' ';
+	for (k = 0; k < len && c->out < c->cap; k++)
+		c->dst[1 + c->out++] = s[k];
+}
+
+void _pws_begin(char *dst, int cap)
+{
+	struct pws_ctx *c;
+	if (pws_sp >= PWS_MAX_DEPTH)
+		pws_sp = PWS_MAX_DEPTH - 1;
+	c = &pws_stk[pws_sp++];
+	c->dst = dst;
+	c->cap = cap;
+	c->out = 0;
+}
+
+void _pws_int(int v, int width)
+{
+	struct pws_ctx *c;
+	char buf[32];
+	int pos = 0;
+	unsigned long u;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	if (v < 0)
+	{
+		buf[pos++] = '-';
+		u = (unsigned long)(-(long)v);
+	}
+	else
+		u = (unsigned long)(long)v;
+	pos += fmt_uint(buf + pos, u, 10, 0);
+	pws_emit_padded(c, buf, pos, width);
+}
+
+void _pws_real(double v, int width, int prec)
+{
+	struct pws_ctx *c;
+	char buf[64];
+	int pos = 0;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	if (prec >= 0)
+	{
+		pos = fmt_float_fixed(buf, v, prec);
+	}
+	else
+	{
+		int neg = 0, ex = 0;
+		double av = v;
+		if (av < 0.0) { neg = 1; av = -av; }
+		if (av != 0.0)
+		{
+			while (av >= 10.0) { av *= 0.1; ex++; }
+			while (av < 1.0) { av *= 10.0; ex--; }
+		}
+		if (neg) buf[pos++] = '-';
+		else buf[pos++] = ' ';
+		pos += fmt_float_fixed(buf + pos, av, 6);
+		buf[pos++] = 'E';
+		if (ex < 0) { buf[pos++] = '-'; ex = -ex; }
+		else buf[pos++] = '+';
+		if (ex < 10) buf[pos++] = '0';
+		pos += fmt_uint(buf + pos, (unsigned long)ex, 10, 0);
+	}
+	pws_emit_padded(c, buf, pos, width);
+}
+
+void _pws_bool(int b, int width)
+{
+	struct pws_ctx *c;
+	const char *s = b ? "TRUE" : "FALSE";
+	int len = b ? 4 : 5;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	pws_emit_padded(c, s, len, width);
+}
+
+void _pws_char(int ch, int width)
+{
+	struct pws_ctx *c;
+	char b = (char)ch;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	pws_emit_padded(c, &b, 1, width);
+}
+
+void _pws_str(char *s, int len, int width)
+{
+	struct pws_ctx *c;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	pws_emit_padded(c, s, len, width);
+}
+
+void _pws_end(void)
+{
+	struct pws_ctx *c;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[--pws_sp];
+	c->dst[0] = (char)c->out;
+}
+
+/* ISO 10206 / FPC ReadStr(src, v1, v2, ...). */
+struct prs_ctx {
+	char *src;
+	int len;
+	int pos;
+};
+
+static struct prs_ctx prs_cur;
+
+void _prs_begin(char *s, int len)
+{
+	prs_cur.src = s;
+	prs_cur.len = len;
+	prs_cur.pos = 0;
+}
+
+int _prs_int(void)
+{
+	int neg = 0, val = 0;
+	while (prs_cur.pos < prs_cur.len && (unsigned char)prs_cur.src[prs_cur.pos] <= ' ')
+		prs_cur.pos++;
+	if (prs_cur.pos < prs_cur.len && (prs_cur.src[prs_cur.pos] == '+' || prs_cur.src[prs_cur.pos] == '-'))
+	{
+		if (prs_cur.src[prs_cur.pos] == '-') neg = 1;
+		prs_cur.pos++;
+	}
+	while (prs_cur.pos < prs_cur.len && prs_cur.src[prs_cur.pos] >= '0' && prs_cur.src[prs_cur.pos] <= '9')
+	{
+		val = val * 10 + (prs_cur.src[prs_cur.pos] - '0');
+		prs_cur.pos++;
+	}
+	return neg ? -val : val;
+}
+
+double _prs_real(void)
+{
+	int neg = 0, eneg = 0, expv = 0;
+	double val = 0.0, frac = 0.1;
+	while (prs_cur.pos < prs_cur.len && (unsigned char)prs_cur.src[prs_cur.pos] <= ' ')
+		prs_cur.pos++;
+	if (prs_cur.pos < prs_cur.len && (prs_cur.src[prs_cur.pos] == '+' || prs_cur.src[prs_cur.pos] == '-'))
+	{
+		if (prs_cur.src[prs_cur.pos] == '-') neg = 1;
+		prs_cur.pos++;
+	}
+	while (prs_cur.pos < prs_cur.len && prs_cur.src[prs_cur.pos] >= '0' && prs_cur.src[prs_cur.pos] <= '9')
+	{
+		val = val * 10.0 + (double)(prs_cur.src[prs_cur.pos] - '0');
+		prs_cur.pos++;
+	}
+	if (prs_cur.pos < prs_cur.len && prs_cur.src[prs_cur.pos] == '.')
+	{
+		prs_cur.pos++;
+		while (prs_cur.pos < prs_cur.len && prs_cur.src[prs_cur.pos] >= '0' && prs_cur.src[prs_cur.pos] <= '9')
+		{
+			val += (double)(prs_cur.src[prs_cur.pos] - '0') * frac;
+			frac *= 0.1;
+			prs_cur.pos++;
+		}
+	}
+	if (prs_cur.pos < prs_cur.len && (prs_cur.src[prs_cur.pos] == 'e' || prs_cur.src[prs_cur.pos] == 'E'))
+	{
+		prs_cur.pos++;
+		if (prs_cur.pos < prs_cur.len && (prs_cur.src[prs_cur.pos] == '+' || prs_cur.src[prs_cur.pos] == '-'))
+		{
+			if (prs_cur.src[prs_cur.pos] == '-') eneg = 1;
+			prs_cur.pos++;
+		}
+		while (prs_cur.pos < prs_cur.len && prs_cur.src[prs_cur.pos] >= '0' && prs_cur.src[prs_cur.pos] <= '9')
+		{
+			expv = expv * 10 + (prs_cur.src[prs_cur.pos] - '0');
+			prs_cur.pos++;
+		}
+		while (expv-- > 0)
+			val = eneg ? val * 0.1 : val * 10.0;
+	}
+	return neg ? -val : val;
+}
+
+int _prs_char(void)
+{
+	if (prs_cur.pos < prs_cur.len)
+		return (unsigned char)prs_cur.src[prs_cur.pos++];
+	return 0;
+}
+
+void _prs_str(char *dst, int cap)
+{
+	int n = prs_cur.len - prs_cur.pos;
+	if (n < 0) n = 0;
+	if (n > cap) n = cap;
+	if (n > 0)
+		da_copy(dst + 1, prs_cur.src + prs_cur.pos, (size_t)n);
+	prs_cur.pos += n;
+	dst[0] = (char)n;
+}
+
+/* Date/time helpers (SysUtils / DateUtils). */
+double _pdate(void)
+{
+	double n = _pnow();
+	return (double)(long)n;
+}
+
+double _ptime(void)
+{
+	double n = _pnow();
+	return n - (double)(long)n;
+}
+
+int _pdow(double dt)
+{
+	long d = (long)dt;
+	int r = (int)(((d - 1L) % 7L + 7L) % 7L);
+	return r + 1; /* 1=Sunday .. 7=Saturday */
+}
+
+void _pdecdate(double dt, int *y, int *m, int *d)
+{
+	long jdn = (long)dt + 2415019L;
+	long l = jdn + 68569L;
+	long n = (4L * l) / 146097L;
+	long i, j, dd, mm, yy;
+
+	l = l - (146097L * n + 3L) / 4L;
+	i = (4000L * (l + 1L)) / 1461001L;
+	l = l - (1461L * i) / 4L + 31L;
+	j = (80L * l) / 2447L;
+	dd = l - (2447L * j) / 80L;
+	l = j / 11L;
+	mm = j + 2L - 12L * l;
+	yy = 100L * (n - 49L) + i + l;
+	if (y) *y = (int)yy;
+	if (m) *m = (int)mm;
+	if (d) *d = (int)dd;
+}
+
+double _penctime(int h, int m, int s, int ms)
+{
+	return ((double)h * 3600.0 + (double)m * 60.0 + (double)s + (double)ms * 0.001) / 86400.0;
+}
+
+void _pdectime(double dt, int *h, int *m, int *s, int *ms)
+{
+	double f = dt - (double)(long)dt;
+	long tot;
+	if (f < 0.0) f = -f;
+	tot = (long)(f * 86400000.0 + 0.5);
+	if (tot >= 86400000L) tot = 86399999L;
+	if (ms) *ms = (int)(tot % 1000L);
+	tot /= 1000L;
+	if (s) *s = (int)(tot % 60L);
+	tot /= 60L;
+	if (m) *m = (int)(tot % 60L);
+	if (h) *h = (int)(tot / 60L);
+}
+
+static void dt_put_num(char *dst, int cap, int *out, int v, int digits)
+{
+	char tmp[16];
+	int n = fmt_uint(tmp, (unsigned long)(v < 0 ? 0 : v), 10, 0);
+	int k;
+	for (k = n; k < digits && *out < cap; k++)
+		dst[1 + (*out)++] = '0';
+	for (k = 0; k < n && *out < cap; k++)
+		dst[1 + (*out)++] = tmp[k];
+}
+
+static void dt_put_str(char *dst, int cap, int *out, const char *s)
+{
+	while (*s && *out < cap)
+		dst[1 + (*out)++] = *s++;
+}
+
+void _pfmtdt(char *dst, int cap, char *fmt, int fmtlen, double dt)
+{
+	static const char *dow3[] = { "", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+	static const char *dowf[] = { "", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+	static const char *mon3[] = { "", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+	static const char *monf[] = { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+	int y, mo, d, h, mi, s, ms, dow;
+	int i = 0, out = 0;
+
+	_pdecdate(dt, &y, &mo, &d);
+	_pdectime(dt, &h, &mi, &s, &ms);
+	dow = _pdow(dt);
+
+	while (i < fmtlen && out < cap)
+	{
+		char ch = fmt[i];
+		char lo = (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : ch;
+		int run = 0;
+
+		if (ch == '\'' || ch == '"')
+		{
+			char q = ch;
+			i++;
+			while (i < fmtlen && fmt[i] != q && out < cap)
+				dst[1 + out++] = fmt[i++];
+			if (i < fmtlen && fmt[i] == q)
+				i++;
+			continue;
+		}
+		if (lo == 'y' || lo == 'm' || lo == 'd' || lo == 'h' || lo == 'n' || lo == 's' || lo == 'z')
+		{
+			while (i + run < fmtlen)
+			{
+				char c2 = fmt[i + run];
+				char l2 = (c2 >= 'A' && c2 <= 'Z') ? (char)(c2 + 32) : c2;
+				if (l2 != lo) break;
+				run++;
+			}
+			i += run;
+			if (lo == 'y')
+				dt_put_num(dst, cap, &out, run <= 2 ? (y % 100) : y, run <= 2 ? 2 : 4);
+			else if (lo == 'm')
+			{
+				if (run >= 4 && mo >= 1 && mo <= 12) dt_put_str(dst, cap, &out, monf[mo]);
+				else if (run == 3 && mo >= 1 && mo <= 12) dt_put_str(dst, cap, &out, mon3[mo]);
+				else dt_put_num(dst, cap, &out, mo, run >= 2 ? 2 : 1);
+			}
+			else if (lo == 'd')
+			{
+				if (run >= 4 && dow >= 1 && dow <= 7) dt_put_str(dst, cap, &out, dowf[dow]);
+				else if (run == 3 && dow >= 1 && dow <= 7) dt_put_str(dst, cap, &out, dow3[dow]);
+				else dt_put_num(dst, cap, &out, d, run >= 2 ? 2 : 1);
+			}
+			else if (lo == 'h')
+				dt_put_num(dst, cap, &out, h, run >= 2 ? 2 : 1);
+			else if (lo == 'n')
+				dt_put_num(dst, cap, &out, mi, run >= 2 ? 2 : 1);
+			else if (lo == 's')
+				dt_put_num(dst, cap, &out, s, run >= 2 ? 2 : 1);
+			else if (lo == 'z')
+				dt_put_num(dst, cap, &out, ms, run >= 3 ? 3 : 1);
+			continue;
+		}
+		dst[1 + out++] = ch;
+		i++;
+	}
+	dst[0] = (char)out;
+}
+
+/* Additional Math & System helpers. */
+double _pasin(double x)
+{
+	double pi2 = 1.57079632679489661923;
+	if (x >= 1.0) return pi2;
+	if (x <= -1.0) return -pi2;
+	return _atn(x / _sqt(1.0 - x * x));
+}
+
+double _pacos(double x)
+{
+	return 1.57079632679489661923 - _pasin(x);
+}
+
+double _ptan(double x)
+{
+	return _sin(x) / _cos(x);
+}
+
+double _pintpow(double base, int ex)
+{
+	double r = 1.0;
+	int neg = 0;
+	unsigned int e;
+	if (ex < 0)
+	{
+		neg = 1;
+		e = (unsigned int)(-(long)ex);
+	}
+	else
+		e = (unsigned int)ex;
+	while (e > 0)
+	{
+		if (e & 1U)
+			r *= base;
+		base *= base;
+		e >>= 1;
+	}
+	return neg ? (1.0 / r) : r;
+}
+
+double _psum_r(double *a, int n)
+{
+	double s = 0.0;
+	int i;
+	if (!a) return 0.0;
+	for (i = 0; i < n; i++)
+		s += a[i];
+	return s;
+}
+
+int _psum_i(int *a, int n)
+{
+	int s = 0, i;
+	if (!a) return 0;
+	for (i = 0; i < n; i++)
+		s += a[i];
+	return s;
+}
+
+void _pfilldword(void *p, int count, int val)
+{
+	int *ip = (int *)p;
+	while (count-- > 0)
+		*ip++ = val;
+}
+
+void _prename(struct file *f, char *s, int len)
+{
+	char *oldn;
+	char newn[260];
+	char buf[256];
+	int n = len, fd1, fd2, r;
+
+	if (!f) return;
+	oldn = _pasg_name(f);
+	if (!oldn) oldn = f->fname;
+	if (!oldn) return;
+	if ((f->flags & 0377) == MAGIC)
+		_cls(f);
+	if (n < 0) n = 0;
+	if (n > 255) n = 255;
+	da_copy(newn, s, (size_t)n);
+	newn[n] = '\0';
+	fd1 = open(oldn, 0);
+	if (fd1 < 0) return;
+	fd2 = creat(newn, 0644);
+	if (fd2 < 0) { (void)close(fd1); return; }
+	while ((r = read(fd1, buf, sizeof(buf))) > 0)
+		(void)write(fd2, buf, (size_t)r);
+	(void)close(fd1);
+	(void)close(fd2);
+	(void)unlink(oldn);
+	_pasn(f, newn, n);
+}
+
+int _pkeypressed(void)
+{
+	return 0;
+}
+
+void _pdelay(int ms)
+{
+	(void)ms;
 }

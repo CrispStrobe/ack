@@ -1579,6 +1579,11 @@ FormalParameterList(struct node** pnd;)
     ;
 
 FormalParameterSection(struct node* nd;)
+    {
+        struct node *defval = NULLNODE;
+        struct node *tnd;
+        struct idf *first_id = 0;
+    }
     :
     /* This is a changed rule, because the grammar as specified
      * in the reference is not LL(1), and this gives conflicts.
@@ -1586,13 +1591,37 @@ FormalParameterSection(struct node* nd;)
         { /* kind of parameter */ nd->nd_INT = 0; }
     [
         [
-            /* ValueParameterSpecification */
-            /* empty */
+            /* ValueParameterSpecification, or Delphi/FPC "out" parameter */
                 { nd->nd_INT = (D_VALPAR | D_SET); }
+            IDENT
+                {
+                    first_id = dot.TOK_IDF;
+                    nd->nd_left = tnd = MkLeaf(Name, &dot);
+                }
+            [
+                IdentifierList(&(nd->nd_left))
+                    {
+                        FreeNode(tnd);
+                        if (options['s'] || strcmp(first_id->id_text, "out") != 0)
+                            error("':' or ',' expected in parameter list");
+                        else
+                            nd->nd_INT = (D_VARPAR | D_USED);
+                    }
+                |
+                [
+                    %persistent
+                    ',' IDENT
+                        {
+                            tnd->nd_next = MkLeaf(Name, &dot);
+                            tnd = tnd->nd_next;
+                        }
+                ]*
+            ]
             |
             /* VariableParameterSpecification */
             VAR
                 { nd->nd_INT = (D_VARPAR | D_USED); }
+            IdentifierList(&(nd->nd_left))
             |
             /* Turbo Pascal / Delphi read-only const parameter */
             CONST
@@ -1601,8 +1630,8 @@ FormalParameterSection(struct node* nd;)
                         error("const parameter is not standard Pascal");
                     nd->nd_INT = (D_VALPAR | D_SET | D_CONSTPAR);
                 }
+            IdentifierList(&(nd->nd_left))
         ]
-        IdentifierList(&(nd->nd_left))
         ':'
         [
             /* ISO section 6.6.3.7.1, p. 115 */
@@ -1617,6 +1646,33 @@ FormalParameterSection(struct node* nd;)
                     nd->nd_type = error_type;
                 }
             }
+        [
+            /* FPC / Delphi default parameter value */
+            '='
+            ConstExpr(&defval)
+                {
+                    if (options['s'])
+                        error("default parameter value is not standard Pascal");
+                    else if (nd->nd_INT & D_VARPAR)
+                        error("var/out parameter cannot have a default value");
+                    else if (nd->nd_type != error_type && defval->nd_type != error_type
+                             && !TstAssCompat(nd->nd_type, defval->nd_type))
+                        node_error(defval, "type incompatibility in default parameter value");
+                    else if (nd->nd_left)
+                    {
+                        struct node* idp;
+                        for (idp = nd->nd_left; idp; idp = idp->nd_next)
+                        {
+                            struct node* cp = MkLeaf(defval->nd_class, &defval->nd_token);
+                            *cp = *defval;
+                            cp->nd_left = cp->nd_right = NULLNODE;
+                            idp->nd_right = cp;
+                        }
+                    }
+                    FreeNode(defval);
+                    defval = NULLNODE;
+                }
+        ]?
         | ProceduralParameterSpecification(&(nd->nd_left), &(nd->nd_type))
             { nd->nd_INT = (D_VALPAR | D_SET); }
         | FunctionalParameterSpecification(&(nd->nd_left), &(nd->nd_type))

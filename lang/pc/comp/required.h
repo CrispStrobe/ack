@@ -124,4 +124,25 @@ enum
     R_CLRSCR,         /* Crt: clrscr */
     R_GOTOXY,         /* Crt: gotoxy(x, y) */
     R_POSEX,          /* StrUtils: posex(sub, s[, offset]) */
+    R_WRITESTR,       /* ISO 10206 / FPC: writestr(s, ...) */
+    R_READSTR,        /* ISO 10206 / FPC: readstr(s, ...) */
+    R_DATE,           /* SysUtils: date */
+    R_TIME,           /* SysUtils: time */
+    R_DAYOFWEEK,      /* SysUtils: dayofweek(dt) */
+    R_DECODEDATE,     /* SysUtils: decodedate(dt, y, m, d) */
+    R_DECODETIME,     /* SysUtils: decodetime(dt, h, m, s, ms) */
+    R_ENCODETIME,     /* SysUtils: encodetime(h, m, s, ms) */
+    R_FORMATDATETIME, /* SysUtils: formatdatetime(fmt, dt) */
+    R_DEGTORAD,       /* Math: degtorad(x) */
+    R_RADTODEG,       /* Math: radtodeg(x) */
+    R_ARCSIN,         /* Math: arcsin(x) */
+    R_ARCCOS,         /* Math: arccos(x) */
+    R_TAN,            /* Math: tan(x) */
+    R_INTPOWER,       /* Math: intpower(x, n) */
+    R_SUM,            /* Math: sum(arr) */
+    R_IORESULT,       /* Turbo/FPC: ioresult */
+    R_FILLDWORD,      /* System: filldword(x, count, val) */
+    R_RENAME,         /* Turbo/FPC: rename(f, newname) */
+    R_KEYPRESSED,     /* Crt: keypressed */
+    R_DELAY,          /* Crt: delay(ms) */
 };

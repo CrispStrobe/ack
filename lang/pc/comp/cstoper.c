@@ -629,6 +629,33 @@ void cstcall(struct node *expp, int req)
 
 	    case R_SIN: cf_set_real(expp, cf_sin(cf_val(expr))); break;
 	    case R_COS: cf_set_real(expp, cf_cos(cf_val(expr))); break;
+	    case R_TAN: cf_set_real(expp, cf_sin(cf_val(expr)) / cf_cos(cf_val(expr))); break;
+	    case R_ARCSIN:
+	    {
+		double x = cf_val(expr), pi2 = 1.57079632679489661923;
+		double r = (x >= 1.0) ? pi2 : ((x <= -1.0) ? -pi2 : cf_atan(x / cf_sqrt(1.0 - x * x)));
+		cf_set_real(expp, r);
+		break;
+	    }
+	    case R_ARCCOS:
+	    {
+		double x = cf_val(expr), pi2 = 1.57079632679489661923;
+		double as = (x >= 1.0) ? pi2 : ((x <= -1.0) ? -pi2 : cf_atan(x / cf_sqrt(1.0 - x * x)));
+		cf_set_real(expp, pi2 - as);
+		break;
+	    }
+	    case R_DEGTORAD: cf_set_real(expp, cf_val(expr) * 0.01745329251994329577); break;
+	    case R_RADTODEG: cf_set_real(expp, cf_val(expr) * 57.295779513082320877); break;
+	    case R_INTPOWER:
+	    {
+		double b = cf_val(expr), r = 1.0;
+		long e = (long)expr2->nd_INT;
+		int neg = 0;
+		if (e < 0) { neg = 1; e = -e; }
+		while (e > 0) { if (e & 1L) r *= b; b *= b; e >>= 1; }
+		cf_set_real(expp, neg ? (1.0 / r) : r);
+		break;
+	    }
 	    case R_EXP: cf_set_real(expp, cf_exp(cf_val(expr))); break;
 	    case R_LN: cf_set_real(expp, cf_ln(cf_val(expr))); break;
 	    case R_SQRT: cf_set_real(expp, cf_sqrt(cf_val(expr))); break;

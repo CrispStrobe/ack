@@ -1123,6 +1123,45 @@ getarg(struct node **argp, int bases, int varaccess, struct node *name,
 			return 0;
 		}
 	}
+	else if (!options['s'] && paramtp && IsDynArray(paramtp) && !varaccess
+	         && left->nd_class == Xset)
+	{
+		/* FPC/Delphi open-array literal argument: foo([e1, e2, ...]) */
+		struct node *p;
+		struct type *etp = paramtp->arr_elem;
+
+		for (p = left->nd_right; p; p = p->nd_right)
+		{
+			struct node *el = p->nd_left;
+			if (el->nd_class == Link && el->nd_symb == UPTO)
+			{
+				node_error(el, "range not allowed in open array argument");
+				return 0;
+			}
+			if (!ChkExpression(el))
+				return 0;
+			MarkUsed(el);
+			if (etp == int_type && el->nd_type == long_type)
+			{
+				p->nd_left = MkNode(IntReduc, NULLNODE, el, &dot);
+				p->nd_left->nd_type = int_type;
+				el = p->nd_left;
+			}
+			else if (etp == long_type && el->nd_type == int_type)
+			{
+				p->nd_left = MkNode(IntCoerc, NULLNODE, el, &dot);
+				p->nd_left->nd_type = long_type;
+				el = p->nd_left;
+			}
+			if (!TstAssCompat(etp, el->nd_type))
+			{
+				node_error(el, "type incompatibility in open array element");
+				return 0;
+			}
+		}
+		left->nd_type = paramtp;
+		return left;
+	}
 	else if (varaccess == 2)
 	{
 		/* Standard procedures taking a file-variable (ISO 6.6.5.2)
@@ -1200,6 +1239,16 @@ static int ChkProcCall(struct node *expp)
 	 */
 	for (param = ParamList(left->nd_type) ; param; param = param->next)
 	{
+		if (!options['s'] && !expp->nd_right && param->par_def->var_init)
+		{
+			/* FPC/Delphi default parameter value */
+			struct node *dv = param->par_def->var_init;
+			struct node *cp = MkLeaf(dv->nd_class, &dv->nd_token);
+			*cp = *dv;
+			cp->nd_left = cp->nd_right = NULLNODE;
+			expp->nd_right = MkNode(Link, cp, NULLNODE, &dot);
+			expp->nd_right->nd_symb = ',';
+		}
 		if (!(left = getarg(&expp, 0, IsVarParam(param) ? 1 : 0, name,
 				TypeOfParam(param))))
 			return 0;
@@ -1644,6 +1693,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 	case R_LOG2:
 	case R_FRAC:
 	case R_INT:
+	case R_DEGTORAD:
+	case R_RADTODEG:
+	case R_ARCSIN:
+	case R_ARCCOS:
+	case R_TAN:
 		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = real_type;
@@ -2228,6 +2282,149 @@ static int ChkStandard(struct node *expp, struct node *left)
 		}
 		expp->nd_type = int_type;
 		break;
+
+	case R_DATE:
+	case R_TIME:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_DAYOFWEEK:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_DECODEDATE:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_DECODETIME:
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 1, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_ENCODETIME:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		break;
+
+	case R_FORMATDATETIME:
+		if (!getstrarg(&arg, 0, name, "\"formatdatetime\": string expected"))
+			return 0;
+		if (!(left = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = turbo_string255_type;
+		break;
+
+	case R_INTPOWER:
+	{
+		struct node *a, *b;
+		if (!(a = getarg(&arg, T_NUMERIC, 0, name, NULLTYPE)))
+			return 0;
+		if (!(b = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = real_type;
+		if (!options['s'] && is_const_num(a) && b->nd_class == Value)
+			cstcall(expp, R_INTPOWER);
+		break;
+	}
+
+	case R_SUM:
+	{
+		struct type *atp, *etp;
+		if (!(left = getarg(&arg, T_ARRAY, 0, name, NULLTYPE)))
+			return 0;
+		atp = BaseType(left->nd_type);
+		if (IsConformantArray(atp) || IsTurboString(atp))
+		{
+			Xerror(name, "\"sum\": numeric array expected");
+			return 0;
+		}
+		etp = BaseType(atp->arr_elem);
+		if (etp == real_type)
+			expp->nd_type = real_type;
+		else if (etp->tp_fund == T_INTEGER && atp->arr_elsize == int_size)
+			expp->nd_type = int_type;
+		else
+		{
+			Xerror(name, "\"sum\": numeric array expected");
+			return 0;
+		}
+		break;
+	}
+
+	case R_IORESULT:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
+	case R_KEYPRESSED:
+		if (!arg->nd_right)
+			arg->nd_right = ZeroParam();
+		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = bool_type;
+		break;
+
+	case R_DELAY:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_FILLDWORD:
+		if (!(left = getarg(&arg, 0, 2, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_RENAME:
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
+			return 0;
+		if (!getstrarg(&arg, 0, name, "\"rename\": string expected"))
+			return 0;
+		expp->nd_type = NULLTYPE;
+		break;
+
+	case R_WRITESTR:
+	case R_READSTR:
+		expp->nd_type = NULLTYPE;
+		return 1;
 
 	case R_SETLENGTH:
 	{

@@ -835,6 +835,10 @@ again:
 				return tk->tk_symb = SHL;
 			if( !strcmp(id->id_text, "shr") )
 				return tk->tk_symb = SHR;
+			if( !strcmp(id->id_text, "and_then") )
+				return tk->tk_symb = AND;
+			if( !strcmp(id->id_text, "or_else") )
+				return tk->tk_symb = OR;
 		}
 		return tk->tk_symb = IDENT;
 	}

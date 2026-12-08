@@ -27,6 +27,8 @@ int TstTypeEquiv(struct type *tp1, struct type *tp2)
 		return 1;
 	if (IsDynArray(tp1) && IsDynArray(tp2))
 		return TstTypeEquiv(tp1->arr_elem, tp2->arr_elem);
+	if (!options['s'] && IsTurboString(tp1) && IsTurboString(tp2))
+		return TurboStringCap(tp1) == TurboStringCap(tp2);
 	if (!options['s'] &&
 	    ((tp1->tp_fund == T_PROCEDURE && tp2->tp_fund == T_PROCEDURE) ||
 	     (tp1->tp_fund == T_FUNCTION && tp2->tp_fund == T_FUNCTION)))
@@ -247,6 +249,16 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 		(  IsConformantArray(formaltype)
 		&&
 		   TstConform(formaltype, actualtype, new_par_section)
+		)
+	    ||
+		( !options['s']
+		&& IsDynArray(formaltype)
+		&& actualtype->tp_fund == T_ARRAY
+		&& !IsDynArray(actualtype)
+		&& !IsConformantArray(actualtype)
+		&& !IsTurboString(actualtype)
+		&& actualtype->arr_elsize == formaltype->arr_elsize
+		&& TstTypeEquiv(formaltype->arr_elem, actualtype->arr_elem)
 		)
 	) {
 		if( !VARflag && IsConformantArray(actualtype) )	{
