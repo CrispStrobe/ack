@@ -143,12 +143,10 @@ does not supply that information.
 
 ## Boundary and verdict
 
-The lowerer accepts only decoded `mes 2,4,8`, the string/64-bit constant/pointer
-records used here, named procedures with known scalar signatures, and
-cemcom's unconditional return tail. The varargs probe adds bounded frame
-accesses (`lal`, `ldl/sdl`, `lol/stl`), `adp`, `loi 4`, `ngi 8`, `adi 4`,
-and `cmi 4` or `cmp` followed by `tne`. No general branch graph, arbitrary
-argument shapes, or aggregates. This path emits
+The lowerer accepts only decoded `mes 2,4,8`, the data records used here,
+named procedures with known scalar signatures, and forward-only branches
+with matching stack widths at joins. No loops, arbitrary argument shapes,
+or aggregates. This path emits
 ELF relocations through an external assembler; it does not implement ACK
 `RELO8`, change existing width guards, or qualify ACK object/loadfile support.
 
@@ -157,15 +155,15 @@ ELF relocations through an external assembler; it does not implement ACK
 `run.py` compiles an ACK C caller (`printf-call.c`) and six unmodified ACK
 stdio units, with floats and buffering disabled. The native probe lowers actual
 ACK `printf.c` and `stdout.c`. It does **not** link host libc. Its handwritten
-`printf-diagnostic.s` is a temporary `_vfprintf` replacement, not a formatter:
+`printf-sink.S` is a temporary `_vfprintf` replacement, not a formatter:
 it checks the format and `%s` addresses, reads a byte from the high `%s`
 pointer, checks the preceding and following ints in the packed `va_list`, and
 checks that the stream and function-pointer globals contain the full addresses
 of `__stdout` and the diagnostic `_vfprintf_putc` placeholder. The diagnostic
 returns 37 to verify return-value forwarding; it writes nothing.
 
-The native driver verifies the format, `%s` data, stream and hook symbols are
-above 4 GiB in every ELF. Under the offline guest runner it requires these
+The native driver verifies the format, `%s` data, stream, hook and both
+global slots are above 4 GiB in every printf probe ELF. It requires these
 statuses, all with empty stdout and stderr:
 
 | ELF | Exit | Purpose |
@@ -179,7 +177,29 @@ wrapper (`pro $printf,12`); `.obj/w1-printf-forward-native.log` passed all
 three cases and the unchanged pointer and varargs regressions. For that run,
 add `--system "$PWD/.obj/w1-va-hvf"` to the `qemu-vm.py` invocation above.
 
-### Formatter and runtime still to lower
+### Real unbuffered stream path (still diagnostic)
+
+A second build of the same diagnostic calls the installed `_doprnt_put`
+function pointer with the byte it read from the high `%s` pointer. This
+variant links ACK-origin `vfputc.c`, unbuffered `flushbuf.c`, and `stdout.c`.
+The only `write` implementation is the Linux syscall bridge `write.s`; it
+does not format or choose the byte. The stream diagnostic exercises the
+actual ACK `putc` macro, `__flushbuf`, and `ferror`. It does not format the
+integers or scan the format string. `_vfprintf` and `_doprnt_put` storage
+still come from the diagnostic rather than `doprnt.c`.
+
+| ELF | Exit | Exact stdout | Purpose |
+| --- | ---: | --- | --- |
+| `printf-stream.elf` | 37 | `w` (no newline) | Byte travels through the real ACK output hook and stream to Linux `write` |
+| `printf-stream-bad-fd.elf` | 77 | empty | Changing only `__stdout`'s fd to 65535 causes `write` to fail and ACK's `ferror` to report it |
+
+Both cases require empty stderr. There are also two link-only lowerer
+controls: a mismatched stack join and a backward branch in mutated
+`flushbuf.em` must fail explicitly. The stream RED receipt
+`.obj/w1-printf-stream-red.log` failed on `pro $_vfprintf_putc,0`;
+`.obj/w1-printf-final.log` is the final offline native suite receipt.
+
+### Real formatter still to lower
 
 From the repo root, emit the narrowest observed runtime closure (float
 formatting and buffering disabled; the source files are unmodified):
@@ -205,26 +225,22 @@ All six units emitted `mes 2,4,8`. `printf.em` has the same `lal 0; adp 8`
 `va_start`, then passes two 8-byte parameters to `_vfprintf`. This slice
 lowers its external `lae`, `lpi`, and `sde`, and the six consecutive writable
 `con` records in `stdout.em` (four words plus two 8-byte null pointers).
-The formatter still needs
-`bss`, internal data/procedures (`ina`/`inp`), ROM records beyond the
-spike subset, indirect `cai`, multi-label branches and stack-state joins.
-Additional emitted mnemonics outside this subset are:
+The integer-only formatter (`doprnt.em`, 1,389 lines in the local receipt)
+first fails on `inp $gnum`; `icompute.em` (95 lines) first fails on
+`pro $_i_compute,4`. Beyond registering the internal and recursive
+procedures, a real formatter port still needs `ina`/`inp`, additional
+`bss` sizes and string `rom`, indirect `cai`, loop back edges with stack
+validation, and these observed operations outside the stream subset:
 
 | Unit | Other unsupported operations |
 | --- | --- |
-| `doprnt` | `adu and cii ciu cmu cui cuu dup dvi dvu ior loe mli rmu sbi sbs ste sti zeq zge zgt zle zlt zne` |
-| `icompute` | `cii ciu cmu cui dup dvu rmu sbi sti zgt zne` |
-| `vfputc` | `and` |
-| `flushbuf` | `and ciu cui ior sti zeq zlt zne` |
-
-The unbuffered ACK stream path can be tested separately from the formatter.
-In this build `__flushbuf` calls only `write`,
-which can use a Linux syscall bridge; do not put a formatting implementation
-in that bridge. The formatter and the unbuffered output hook are still
-emission only, not execution or proof that the closure is qualified.
+| `doprnt` | `adu`, `cii`, nontrivial `ciu`/`cui`/`cuu`, `cmu`, `dup`, `dvi`, `dvu`, `loe`, `mli`, `ngi 4`, `rmu`, `sbi`, `sbs`, `ste`, `sti 2`, `zge`, `zgt`, `zle` |
+| `icompute` | `cii`, nontrivial `ciu`/`cui`, `cmu`, `dup`, `dvu`, `rmu`, `sbi`, `zgt` |
 
 **W1 remains open, so W2 is not unblocked.** Fixed-shape mixed varargs and
-relocated pointers survived execution, and the real ACK `printf` wrapper
-forwarded its arguments to a non-formatting diagnostic. ACK's real formatter
-and stream path did not run. No basis yet to revise the 8–12 engineer-week
-estimate or qualify any production stage or other ABI.
+relocated pointers survived execution. The real ACK `printf` wrapper
+forwarded its arguments to a non-formatting diagnostic, which drove ACK's
+actual unbuffered stream path. ACK's real formatter did not run; there is
+no exact `137 wide 42\n` end-to-end receipt and no wide ACK runtime
+qualification. No basis yet to revise the 8–12 engineer-week estimate or
+qualify any production stage or other ABI.

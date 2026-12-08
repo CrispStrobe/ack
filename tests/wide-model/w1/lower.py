@@ -2,6 +2,7 @@
 """Disposable W1 subset lowerer: decoded ACK 4/8 EM -> AArch64 ELF assembly."""
 import argparse
 from collections import deque
+from itertools import islice
 import re
 import sys
 from pathlib import Path
@@ -11,7 +12,8 @@ from pathlib import Path
 # The probe's known GP-register shape is not a general variadic ABI.
 CALLS = {'main': ((), 4), 'w1_message': ((), 8), 'w1_write': ((8, 4), 4),
          'w1_mixed': ((8, 4, 8, 4), 4), 'printf': ((8, 4, 8, 4), 4),
-         '_vfprintf': ((8, 8), 4)}
+         '_vfprintf': ((8, 8), 4), '_vfprintf_putc': ((4,), 4),
+         '__flushbuf': ((4, 8), 4), 'write': ((4, 8, 4), 4)}
 VARIADIC = {'w1_mixed': 8, 'printf': 8}  # named parameter bytes, not total bytes
 NAME = r'[a-zA-Z_][a-zA-Z_0-9]*'
 DATA = rf'(?:{NAME}|\.[0-9]+)'
@@ -59,13 +61,19 @@ def lower(text, truncate=False):
         emit(f'adrp x9, {name}', f'add x9, x9, :lo12:{name}')
 
     def frame_offset(offset, width):
-        check(offset % 4 == 0, 'misaligned EM frame offset')
+        check(width == 1 or offset % 4 == 0, 'misaligned EM frame offset')
         if offset < 0:
             check(-local_bytes <= offset <= -width, 'access outside EM locals')
             return offset
         check(offset + width <= named_bytes,
               'direct access outside named EM arguments')
         return arg_base + offset
+
+    def branch_target(label):
+        check(label not in labels, 'backward branch not supported')
+        state = tuple(stack)
+        check(targets.setdefault(label, state) == state, 'branch stack mismatch')
+        return f'.L{routine}_{label}'
 
     while lines:
         raw = lines.popleft()
@@ -84,6 +92,8 @@ def lower(text, truncate=False):
             named_bytes = VARIADIC.get(name, sum(args))
             check(next_line() == f'mes 9,{named_bytes}', 'unexpected named argument size')
             routine = name
+            labels, targets = set(), {}
+            reachable = True
             out.extend([f'.type {name}, %function', f'{name}:'])
             emit('stp x29, x30, [sp, #-16]!', 'mov x29, sp')
             frame_bytes = ((local_bytes + 15) & ~15) + ((sum(args) + 15) & ~15)
@@ -98,7 +108,7 @@ def lower(text, truncate=False):
                 for i, width in enumerate(args):
                     emit(f'stur {widths[width]}{i}, [x29, #{offset}]')
                     offset += width
-        elif re.fullmatch(r'mes 3,-\d+,(4|8),\d+,\d+', line):
+        elif re.fullmatch(r'mes 3,-?\d+,(4|8),\d+,\d+', line):
             check(routine is not None, 'register hint outside procedure')
         elif raw == line and re.fullmatch(DATA, line):
             # ACK can interleave constant pools and text in a procedure.
@@ -129,6 +139,8 @@ def lower(text, truncate=False):
                     m = CON_NUMBER.fullmatch(lines[0].strip()) if lines else None
                     if m:
                         lines.popleft()
+            elif record == 'bss 8,0,1':
+                section, align, values, kind = '.bss', 8, ['.zero 8'], 'zero8'
             else:
                 raise ValueError(f'unsupported data record: {line}: {record}')
             data[line] = kind
@@ -138,16 +150,40 @@ def lower(text, truncate=False):
         else:
             if routine is None:
                 raise ValueError(f'unsupported top-level record: {line}')
-            if m := re.fullmatch(r'loc (\d+)', line):
-                check(int(m[1]) <= 65535, 'loc is outside the spike immediate range')
+            # A result may be ignored (putc's __flushbuf call); only the
+            # immediate lfr, optionally after asp, can read the return register.
+            if not line.startswith(('asp ', 'lfr ')):
+                pending = None
+            if re.fullmatch(r'\d+', line):
+                check(line not in labels, 'duplicate instruction label')
+                labels.add(line)
+                incoming = targets.pop(line, None)
+                check(reachable or incoming is not None, 'unreachable instruction label')
+                if reachable and incoming is not None:
+                    check(tuple(stack) == incoming, 'fallthrough stack mismatch')
+                if not reachable:
+                    stack[:] = incoming
+                reachable = True
+                out.append(f'.L{routine}_{line}:')
+                continue
+            check(reachable, f'unreachable instruction: {line}')
+            if line == 'loc 4' and len(lines) >= 2 and lines[0].strip() == 'loc 4' \
+                    and lines[1].strip() in ('ciu', 'cui'):
+                # Same-width signed/unsigned conversion preserves word bits.
+                check(stack and stack[-1] == 4, '4-to-4 conversion expects a word')
+                lines.popleft()
+                lines.popleft()
+            elif m := re.fullmatch(r'loc (-?\d+)', line):
+                check(-65536 <= int(m[1]) <= 65535, 'loc is outside the spike immediate range')
                 emit(f'mov w9, #{int(m[1])}')
                 push(4)
             elif m := re.fullmatch(rf'lde ({DATA})', line):
-                check(data.get(m[1]) == 'pointer', 'lde requires a known pointer slot')
+                check(data.get(m[1]) in ('pointer', 'zero8') or m[1] in external_data,
+                      'lde requires a known double-word slot')
                 address(symbol(m[1]))
                 # Negative control: only this native load changes. Both objects
                 # retain the exact same 8-byte initializer and relocation.
-                emit(f'ldr {"w" if truncate else "x"}9, [x9]')
+                emit(f'ldr {"w" if truncate and data.get(m[1]) == "pointer" else "x"}9, [x9]')
                 push(8)
             elif m := re.fullmatch(rf'lae ({DATA})', line):
                 check(m[1] in data or m[1] in external_data, 'lae requires a known data label')
@@ -165,7 +201,7 @@ def lower(text, truncate=False):
             elif m := re.fullmatch(r'(lal|lol|ldl|stl|sdl) (-?\d+)', line):
                 op = m[1]
                 width = 4 if op in ('lol', 'stl') else 8
-                offset = frame_offset(int(m[2]), width)
+                offset = frame_offset(int(m[2]), 1 if op == 'lal' else width)
                 if op == 'lal':
                     emit(f'sub x9, x29, #{-offset}')
                     push(8)
@@ -175,11 +211,18 @@ def lower(text, truncate=False):
                 else:
                     pop(width)
                     emit(f'stur {widths[width]}9, [x29, #{offset}]')
-            elif m := re.fullmatch(r'loi (4|8)', line):
+            elif m := re.fullmatch(r'loi (1|4|8)', line):
                 width = int(m[1])
                 pop(8)
-                emit(f'ldr {widths[width]}9, [x9]')
-                push(width)
+                if width == 1:
+                    emit('ldrb w9, [x9]')
+                else:
+                    emit(f'ldr {widths[width]}9, [x9]')
+                push(max(width, 4))
+            elif m := re.fullmatch(r'sti (1|4)', line):
+                pop(8, 10)
+                pop(4)
+                emit(f'{"strb" if m[1] == "1" else "str"} w9, [x10]')
             elif m := re.fullmatch(r'adp (\d+)', line):
                 check(int(m[1]) <= 4095, 'adp is outside the spike immediate range')
                 pop(8)
@@ -196,16 +239,28 @@ def lower(text, truncate=False):
                 pop(width)
                 emit(f'add {reg}9, {reg}9, {reg}10')
                 push(width)
-            elif line in ('cmi 4', 'cmp'):
-                check(next_line() == 'tne', 'only comparison followed by tne is supported')
-                width = 4 if line == 'cmi 4' else 8
-                reg = widths[width]
-                pop(width, 10)
-                pop(width)
-                emit(f'cmp {reg}9, {reg}10', 'cset w9, ne')
+            elif line in ('and 4', 'ior 4'):
+                pop(4, 10)
+                pop(4)
+                emit(f'{"and" if line == "and 4" else "orr"} w9, w9, w10')
+                push(4)
+            elif line == 'cmi 4':
+                pop(4, 10)
+                pop(4)
+                emit('cmp w9, w10', 'cset w9, gt', 'cset w10, lt', 'sub w9, w9, w10')
+                push(4)
+            elif line == 'cmp':
+                pop(8, 10)
+                pop(8)
+                check(next_line() == 'tne', 'only pointer comparison followed by tne is supported')
+                emit('cmp x9, x10', 'cset w9, ne')
+                push(4)
+            elif line == 'tne':
+                pop(4)
+                emit('cmp w9, #0', 'cset w9, ne')
                 push(4)
             elif m := re.fullmatch(rf'cal \$({NAME})', line):
-                check(pending is None and m[1] in CALLS, 'unsupported call')
+                check(m[1] in CALLS, 'unsupported call')
                 args, pending = CALLS[m[1]]
                 for i, width in enumerate(args):
                     check(i < len(stack) and stack[-1-i] == width, 'call argument width mismatch')
@@ -221,17 +276,31 @@ def lower(text, truncate=False):
                 check(int(m[1]) == pending, 'lfr result width mismatch')
                 push(pending, 0)
                 pending = None
-            elif m := re.fullmatch(r'bra \*(\d+)', line):
-                # cemcom's canonical epilogue: skip the unreachable fallback
-                # stack adjustment, then return. No other control flow accepted.
+            elif m := re.fullmatch(r'(bra|zeq|zne|zlt) \*(\d+)', line):
+                op, dest = m.groups()
+                if op == 'bra':
+                    emit(f'b {branch_target(dest)}')
+                    reachable = False
+                    # cemcom inserts an unreachable default-return stack
+                    # adjustment immediately before the real return label.
+                    tail = [line.strip() for line in islice(lines, 5)]
+                    width = CALLS[routine][1]
+                    if (len(tail) == 5 and re.fullmatch(r'\d+', tail[0])
+                            and tail[0] not in labels and tail[0] not in targets
+                            and tail[1:] == [f'asp -{width}', dest, f'ret {width}', f'end {local_bytes}']):
+                        labels.add(tail[0])
+                        lines.popleft()
+                        lines.popleft()
+                else:
+                    pop(4)
+                    emit('cmp w9, #0', f'b.{op[1:]} {branch_target(dest)}')
+            elif m := re.fullmatch(r'ret (4|8)', line):
                 width = CALLS[routine][1]
-                fallback = next_line()
-                check(re.fullmatch(r'\d+', fallback) and fallback != m[1]
-                      and [next_line() for _ in range(4)] ==
-                      [f'asp -{width}', m[1], f'ret {width}', f'end {local_bytes}'],
-                      'expected canonical cemcom return tail')
+                check(int(m[1]) == width and next_line() == f'end {local_bytes}',
+                      'return width mismatch or ret outside end of procedure')
+                check(not targets, 'missing branch target')
                 pop(width, 0)
-                check(not stack and pending is None, 'unbalanced EM stack at return')
+                check(not stack, 'unbalanced EM stack at return')
                 if frame_bytes:
                     emit(f'add sp, sp, #{frame_bytes}')
                 emit('ldp x29, x30, [sp], #16', 'ret', f'.size {routine}, .-{routine}')

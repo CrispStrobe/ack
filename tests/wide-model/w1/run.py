@@ -168,6 +168,14 @@ def printf_frontend(work, staging, env):
             'expected the ACK wrapper to forward two pointers and return an int')
 
 
+def printf_high_symbols(args, work, env, name):
+    symbols = run([args.readelf, '-Ws', f'{name}.elf'], work, env).stdout
+    for sym in ('w1_printf_format', 'w1_printf_bytes', '__stdout', '_vfprintf_putc',
+                '_doprnt_put', '_vfprintf_stream'):
+        match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
+        require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
+
+
 def printf_native(args, work, env):
     cc = shlex.split(args.cc)
 
@@ -186,7 +194,7 @@ def printf_native(args, work, env):
     (work / 'printf-bad-pointer.s').write_text(caller.replace(load, 'ldr w2, [sp, #32]'))
     for unit in ('printf', 'printf-bad-start', 'printf-call', 'printf-bad-pointer', 'stdout'):
         run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
-    run([*cc, '-c', HERE / 'printf-diagnostic.s', '-o', 'printf-diagnostic.o'], work, env)
+    run([*cc, '-c', HERE / 'printf-sink.S', '-o', 'printf-diagnostic.o'], work, env)
 
     cases = [('printf-forward', 'printf-call', 'printf', 37),
              ('printf-wrong-start', 'printf-call', 'printf-bad-start', 72),
@@ -195,15 +203,49 @@ def printf_native(args, work, env):
         run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
              'start.o', f'{caller}.o', f'{wrapper}.o', 'stdout.o',
              'printf-diagnostic.o', '-o', f'{name}.elf'], work, env)
-        symbols = run([args.readelf, '-Ws', f'{name}.elf'], work, env).stdout
-        for sym in ('w1_printf_format', 'w1_printf_bytes', '__stdout', '_vfprintf_putc'):
-            match = re.search(rf'^\s*\d+:\s+([0-9a-f]+)\s+.*\s{sym}$', symbols, re.M)
-            require(match and int(match[1], 16) >= 1 << 32, f'{sym} not above 4 GiB')
+        printf_high_symbols(args, work, env, name)
         if not args.link_only:
             proc = run([*shlex.split(args.qemu), f'./{name}.elf'], work, env, expected)
             require(not proc.stdout and not proc.stderr, 'forwarding diagnostic must not print')
     if not args.link_only:
         print('PASS qemu-aarch64: ACK printf forwarding DIAGNOSTIC ONLY (not the W1 gate)')
+
+
+def printf_stream_native(args, work, env):
+    cc = shlex.split(args.cc)
+    stdout = (work / 'stdout.em').read_text()
+    require(stdout.count('con 1\n') == 1, 'expected a unique stdout fd initializer')
+    (work / 'stdout-bad-fd.em').write_text(stdout.replace('con 1\n', 'con 65535\n'))
+    for unit in ('vfputc', 'flushbuf', 'stdout-bad-fd'):
+        run([sys.executable, HERE / 'lower.py', f'{unit}.em', f'{unit}.s'], work, env)
+        run([*cc, '-c', f'{unit}.s', '-o', f'{unit}.o'], work, env)
+    flush = (work / 'flushbuf.em').read_text()
+    require(flush.count(' bra *6\n') == 1, 'missing unique flushbuf forward edge')
+    for name, replacement, error in (
+        ('bad-join', ' loc 0\n bra *3\n', 'branch stack mismatch'),
+        ('back-edge', ' bra *7\n', 'backward branch not supported'),
+    ):
+        (work / f'{name}.em').write_text(flush.replace(' bra *6\n', replacement))
+        proc = run([sys.executable, HERE / 'lower.py', f'{name}.em', f'{name}.s'],
+                   work, env, expected=1)
+        require(error in proc.stderr, f'{name}: wrong refusal')
+    run([*cc, '-c', HERE / 'write.s', '-o', 'write.o'], work, env)
+    run([*cc, '-DW1_REAL_STREAM', '-c', HERE / 'printf-sink.S',
+         '-o', 'printf-stream-diagnostic.o'], work, env)
+
+    for name, data, expected, output in (
+        ('printf-stream', 'stdout', 37, 'w'),
+        ('printf-stream-bad-fd', 'stdout-bad-fd', 77, ''),
+    ):
+        run([*cc, '-nostdlib', '-static', '-no-pie', '-Wl,--image-base=0x100000000',
+             'start.o', 'printf-call.o', 'printf.o', f'{data}.o', 'vfputc.o',
+             'flushbuf.o', 'write.o', 'printf-stream-diagnostic.o', '-o', f'{name}.elf'], work, env)
+        printf_high_symbols(args, work, env, name)
+        if not args.link_only:
+            proc = run([*shlex.split(args.qemu), f'./{name}.elf'], work, env, expected)
+            require(proc.stdout == output and not proc.stderr, 'wrong stream diagnostic output')
+    if not args.link_only:
+        print('PASS qemu-aarch64: actual ACK unbuffered output via DIAGNOSTIC (not the W1 gate)')
 
 
 def main():
@@ -229,6 +271,7 @@ def main():
             # Assemble once for the independent probe ELFs.
             run([*shlex.split(args.cc), '-c', HERE / 'start.s', '-o', 'start.o'], work, env)
             printf_native(args, work, env)
+            printf_stream_native(args, work, env)
             varargs_native(args, work, env)
             native(args, work, env)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
