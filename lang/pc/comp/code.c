@@ -82,10 +82,11 @@ static void CodeCharAsString(struct node *nd)
 	}
 	else
 	{
-		C_bss_cst((arith) 2, (arith) 0, 1);
-		C_lae_dlb(blk, (arith) 0);
+		C_bss_cst(word_size, (arith) 0, 1);
 		CodePExpr(nd);
+		C_lae_dlb(blk, (arith) 0);
 		C_sti((arith) 1);
+		C_lae_dlb(blk, (arith) 0);
 	}
 }
 
@@ -223,7 +224,7 @@ static void CodeStrParamValue(struct node *nd, struct type *tp)
 	arith tmp = NewPtr(0);
 
 	C_df_dlb(blk);
-	C_bss_cst(tp->tp_size > 0 ? tp->tp_size : (arith) 1, (arith) 0, 1);
+	C_bss_cst(tp->tp_size > 0 ? tp->tp_size : word_size, (arith) 0, 1);
 
 	SaveStringOperand(nd, tmp);
 	PushStringArg(nd, tmp);			/* srclen, src */

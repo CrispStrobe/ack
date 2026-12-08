@@ -399,10 +399,13 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
             Expression(&nd2)
             ']'
                 {
+                    struct idf* id = nd1->nd_IDF;
+
+                    *ptp = error_type;
                     if (ChkLinkOrName(nd1) && nd1->nd_class == Def
                         && nd1->nd_def->df_type == turbo_string255_type)
                     {
-                        if (nd2->nd_class != Value
+                        if (!ChkConstant(nd2) || nd2->nd_class != Value
                             || BaseType(nd2->nd_type) != int_type)
                             node_error(nd2, "string length must be an integer constant");
                         else
@@ -410,7 +413,7 @@ TypeIdentifierOrSubrangeType(struct type** ptp;)
                     }
                     else
                         node_error(nd1, "\"%s\": not a string type",
-                                   nd1->nd_IDF ? nd1->nd_IDF->id_text : "?");
+                                   id ? id->id_text : "?");
                     FreeNode(nd1);
                     FreeNode(nd2);
                 }
