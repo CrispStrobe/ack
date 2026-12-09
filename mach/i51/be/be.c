@@ -705,6 +705,17 @@ static int leaf;     /* the current procedure keeps its locals at LEAF */
 static arith leafn;  /* its locals size */
 static arith leafa;  /* its argument bytes, copied after the locals */
 #define LEAFSP (LEAF + (int)(leafn + leafa)) /* EM SP at entry, 2 bytes */
+static int leafsp;   /* it saves the EM SP at entry for ret: its EM stack
+                      * is not provably back at the entry depth at every
+                      * ret (ovl_balanced); else the SP is as at entry */
+
+/* A leaf's return: the EM SP of the entry back if saved, RET. */
+static void leaf_ret(void)
+{
+	if (leafsp)
+		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n", LEAFSP, LEAFSP + 1);
+	emitf("\tret\n");
+}
 
 static int leaf_local(struct e_instr* p)
 {
@@ -722,7 +733,7 @@ static int leaf_local(struct e_instr* p)
 		else
 			flush_held(); /* ret 0: drop nothing held */
 		held = held2 = 0;
-		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+		leaf_ret();
 		return 1;
 	}
 	if (!leaf || p->em_argtype != cst_ptyp)
@@ -1239,10 +1250,12 @@ static void pseudo(struct e_instr* p)
 			if (leaf)
 			{
 				/* No frame: the arguments (at the EM SP) are copied
-				 * after the locals, and the SP is kept for ret. */
+				 * after the locals, and the SP is kept for ret
+				 * unless the EM stack is balanced (leafsp). */
 				int i;
 				hasnloc = 1;
-				emitf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
+				if (leafsp)
+					emitf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
 				if (leafa >= 3 && !regarg)
 				{
 					/* three bytes or more: the runtime's loop */
@@ -2373,6 +2386,7 @@ static void emit_all(void)
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
 			regarg = procs[k].regarg || procs[k].rkind == RK_NATIVE;
+			leafsp = leaf && !ovl_balanced(&procs[k]);
 			if (ra_ok(k))
 			{
 				ra_emit(k);
