@@ -28,6 +28,25 @@ extern int running;
 /* Set only by the restricted tracer; the narrow VM never sees it. */
 int wide_shared_active;
 
+/* Only the packed parameters supplied by init_wide_startup. Nested
+ * callers don't declare an argument extent, so don't admit their LALs. */
+static size startup_parameter_width(long offset)
+{
+	if (offset == 0)
+		return wsize;
+	if (offset == wsize || offset == wsize + psize)
+		return psize;
+	return 0;
+}
+
+/* The original GDA, after the reserved LIN and FIL slots. The startup
+ * vectors extend HP but must not become eligible for these stores. */
+static int startup_global_span(ptr addr, ptr bytes, ptr gda_end)
+{
+	return addr >= FILN_AD + (ptr)psize && !(addr % wsize)
+	    && addr <= gda_end && bytes <= gda_end - addr;
+}
+
 /* Only explicit, qualified operand forms; inspect_instr has already
  * refused forms that would use a stack value as the instruction operand. */
 static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
@@ -59,6 +78,16 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 			if (n < 0 || n % wsize || (ptr)n > gda_end || (ptr)dwsize > gda_end - (ptr)n)
 				fatal("EM44W shared: invalid external load span");
 			return;
+		case op_lae:
+			if (PI != ENTRY || n < 0 || !startup_global_span((ptr)n, wsize, gda_end))
+				fatal("EM44W shared: invalid startup global address");
+			return;
+		case op_sti:
+			if (n != psize)
+				fatal("EM44W shared: unsupported STI width");
+			if (PI != ENTRY)
+				fatal("EM44W shared: STI requires the startup entry");
+			return;
 		case op_loi:
 			/* C argv loads one pointer, then one character. Keep the
 			 * existing word load, but no other object sizes. */
@@ -77,6 +106,13 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 				fatal("EM44W shared: unsupported arithmetic or result width");
 			return;
 		case op_lal:
+			if (n >= 0)
+			{
+				if (PI != ENTRY || !startup_parameter_width(n))
+					fatal("EM44W shared: invalid startup parameter offset");
+				return;
+			}
+			/* fall through */
 		case op_lol:
 			bytes = wsize;
 			break;
@@ -97,7 +133,7 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 	}
 	/* Only declared locals are writable, independent of shadow logging.
 	 * Parameter reads additionally need runtime backing. */
-	if (n % wsize || (n >= 0 && (store || ins.mnemonic == op_lal))
+	if (n % wsize || (n >= 0 && store)
 	    || (n < 0 && (n < -proctab[PI].pr_nloc || n > -bytes)))
 		fatal("EM44W shared: invalid local or parameter span");
 }
@@ -137,7 +173,7 @@ static unsigned char* admit_text(ptr gda_end)
 }
 
 static void check_operands(struct inspected_instruction ins, unsigned depth,
-    const unsigned char* starts)
+    const unsigned char* starts, ptr gda_end)
 {
 	ptr available = LB - proctab[PI].pr_nloc - SP;
 	ptr need = 0;
@@ -184,6 +220,20 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		case op_sdl:
 			need = dwsize;
 			break;
+		case op_sti:
+			if (depth != 1)
+				fatal("EM44W shared: STI requires the initial startup frame");
+			need = psize + n;
+			break;
+		case op_lal:
+			if (n >= 0)
+			{
+				if (depth != 1)
+					fatal("EM44W shared: parameter LAL requires the initial startup frame");
+				if (!is_in_stack(loc_addr(n), startup_parameter_width(n)))
+					fatal("EM44W shared: unbacked startup parameter address");
+			}
+			break;
 		case op_lol:
 		case op_ldl:
 			if (!is_in_stack(loc_addr(n), ins.mnemonic == op_lol ? wsize : dwsize))
@@ -200,6 +250,8 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		fatal("EM44W shared: unconsumed operand bytes at return");
 	if (ins.mnemonic == op_sim && (st_lduw(SP) & ~(unsigned long)STARTUP_IGNORE_BITS))
 		fatal("EM44W shared: unsupported SIM mask");
+	if (ins.mnemonic == op_sti && !startup_global_span(st_lddp(SP), (ptr)n, gda_end))
+		fatal("EM44W shared: invalid startup global write span");
 	if (ins.mnemonic == op_loi)
 	{
 		ptr addr = st_lddp(SP);
@@ -271,7 +323,7 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 		if (!starts[at])
 			fatal("EM44W shared: PC is not an admitted instruction boundary");
 		struct inspected_instruction ins = inspect_instr();
-		check_operands(ins, depth, starts);
+		check_operands(ins, depth, starts, (ptr)globals_size);
 		newPC(at);
 		do_instr(nextPCbyte());
 		if (ins.mnemonic == op_cal)

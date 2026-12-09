@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run an ACK C main with the bounded EM44W argv shim and test the SIM prologue."""
+"""Run ACK C with the bounded EM44W argv shim and witness its startup prefix."""
 
 import argparse
 from pathlib import Path
@@ -9,8 +9,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def program(body, locals_=0, word=4, pointer=8):
-    return (f" mes 2,{word},{pointer}\n exp $_m_a_i_n\n pro $_m_a_i_n,{locals_}\n"
+def program(body, locals_=0, word=4, pointer=8, globals_=""):
+    return (f" mes 2,{word},{pointer}\n{globals_} exp $_m_a_i_n\n pro $_m_a_i_n,{locals_}\n"
             f"{body} end {locals_}\n")
 
 
@@ -59,9 +59,9 @@ def main():
 
     results = []
 
-    def check(label, args, status, diagnostic=""):
+    def check(label, args, status, diagnostic="", env=None):
         run = subprocess.run(["em_int", *args], executable=runner, cwd=work,
-                             capture_output=True, text=True, timeout=10)
+                             capture_output=True, text=True, timeout=10, env=env)
         ok = (run.returncode == status and not run.stdout
               and (diagnostic in run.stderr if diagnostic else not run.stderr)
               and not (work / "int.core").exists())
@@ -106,8 +106,9 @@ def main():
     # Use the literal prefix of the real ACK startup, without the later
     # environ or exit code. The rest of the entry is still a test-only shim.
     head = (ROOT / "lang/cem/libcc.ansi/head_ac.e").read_text(encoding="ascii")
-    prefix = head.split(" pro $_m_a_i_n,0\n", 1)[1].split(" lal ", 1)[0]
-    prefix = "".join(line.split(";", 1)[0].rstrip() + "\n" for line in prefix.splitlines())
+    entry_body = head.split(" pro $_m_a_i_n,0\n", 1)[1]
+    raw_prefix = entry_body.split(" lal ", 1)[0]
+    prefix = "".join(line.split(";", 1)[0].rstrip() + "\n" for line in raw_prefix.splitlines())
     if prefix != " loc 1336\n sim\n":
         raise ValueError("unexpected ACK startup prologue; inspect head_ac.e")
     encode("prologue-argv", program(prefix + argv_forward))
@@ -135,6 +136,74 @@ def main():
            "unsupported SIM mask")
     single("sim-refuses-high-word-bits", " loc 66872\n sim\n loc 0\n ret 4\n", 1,
            "unsupported SIM mask")
+    # Use the real parameter forwarding order; substitute a balanced RET
+    # only for the runtime exit tail. The C main still observes argc and argv.
+    forwarding = entry_body.split("#endif\n#endif\n", 1)[1].split(" cal $exit", 1)[0]
+    forwarding = forwarding.replace("_EM_WSIZE+_EM_PSIZE+_EM_PSIZE", "20")
+    forwarding = forwarding.replace("_EM_WSIZE+_EM_PSIZE", "12")
+    forwarding = forwarding.replace("_EM_PSIZE", "8").replace("_EM_WSIZE", "4")
+    if forwarding != (" lal 12\n loi 8\n lal 4\n loi 8\n lal 0\n loi 4\n"
+                      " cal $main\n asp 20\n lfr 4\n"):
+        raise ValueError("unexpected ACK startup parameter forwarding; inspect head_ac.e")
+    envp_check = (" lal 12\n loi 8\n ldl 12\n cmp\n loc 0\n bne *1\n"
+                  " lal 12\n loi 8\n loi 8\n loc 0\n loc 0\n cmp\n loc 0\n bne *1\n")
+    for name, probe, expected in (
+        ("lal-startup-parameters", envp_check, 99),
+        ("lal-argv-is-not-envp", envp_check.replace(" lal 12\n", " lal 4\n", 1), 90),
+    ):
+        encode(name, program(prefix + probe + forwarding + " ret 4\n1\n loc 90\n ret 4\n"))
+        linked = assemble(name, f"{name}.k", "argv.m")
+        check(name, (shared, linked, "alpha"), expected)
+        if name == "lal-startup-parameters":
+            check("LAL forwarding with changed argc and argv", (shared, linked, "zebra", "extra"), 125)
+
+    single("lal-refuses-nonparameter-offset", " lal 8\n asp 8\n loc 42\n ret 4\n", 1,
+           "invalid startup parameter offset")
+
+    store = entry_body[len(raw_prefix):].split("#ifdef CATCHHANDLER", 1)[0]
+    if store != " lal _EM_WSIZE+_EM_PSIZE\n loi _EM_PSIZE\n lae environ\n sti _EM_PSIZE\n":
+        raise ValueError("unexpected ACK startup environ store; inspect head_ac.e")
+
+    def environ_probe(word, pointer, case):
+        # Slot at the end of the original GDA, adjacent to an unrelated word.
+        # The 4/8 fixture need only be word-aligned, not pointer-aligned.
+        decl = f"pad\n con 17\ncookie\n con 73\nenviron\n bss {pointer},0,0\n"
+        put = store.replace("_EM_WSIZE+_EM_PSIZE", str(word + pointer))
+        put = put.replace("_EM_PSIZE", str(pointer))
+        expected = f" lal {word + pointer}\n loi {pointer}\n"
+        if case == "argv":
+            put = put.replace(f" lal {word + pointer}\n", f" lal {word}\n")
+        elif case == "high":
+            # Startup vectors live low, so independently transport a genuine
+            # high stack pointer through the very same store and readback.
+            expected = " lal 0\n"
+            put = expected + f" lae environ\n sti {pointer}\n"
+        elif case == "word-store":
+            put = f" loc 73\n lae environ\n sti {word}\n"
+        shift = 8 * (word - 1) if case == "narrow" else 0
+        ok, bad = 42 << shift, 90 << shift
+        body = prefix + put + f" lae environ\n loi {pointer}\n" + expected
+        body += " cmp\n loc 0\n bne *1\n"
+        if case == "high":
+            body += f" lae environ\n loi {pointer}\n loi {word}\n loc 2\n bne *1\n"
+        else:
+            body += (f" lae environ\n loi {pointer}\n loi {pointer}\n"
+                     + " loc 0\n" * (pointer // word) + " cmp\n loc 0\n bne *1\n")
+        body += f" lae cookie\n loi {word}\n loc 73\n bne *1\n loc {ok}\n ret {word}\n1\n loc {bad}\n ret {word}\n"
+        return program(body, word=word, pointer=pointer, globals_=decl)
+
+    for case, status, diagnostic in (("empty", 42, ""), ("argv", 90, ""), ("high", 42, ""),
+                                     ("word-store", 1, "unsupported STI width")):
+        name = f"environ-{case}"
+        encode(name, environ_probe(4, 8, case))
+        # Even with an environment in the host process, the guest vector is empty.
+        check(name, (shared, assemble(name, f"{name}.k"), "alpha"), status, diagnostic,
+              env={"ACK_STARTUP_TEST": "host-only"})
+    for w, p in ((2, 2), (2, 4), (4, 4)):
+        name = f"environ-narrow-{w}{p}"
+        encode(name, environ_probe(w, p, "narrow"))
+        check(name, (assemble(name, f"{name}.k", wide=False), "alpha"), 42, env={})
+
     print(f"{sum(results)}/{len(results)} checks passed")
     return 0 if all(results) else 1
 

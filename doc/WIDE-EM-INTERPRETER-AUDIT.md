@@ -1334,3 +1334,54 @@ completion. The remainder is a shim: parameter-address `LAL`, the
 `LAE`/`STI` store to `environ`, the `_end`/`exit` link dependencies and the
 procedure-order restriction still stand between this fixture and a full
 `head_ac.e` run. No host environment or service is exposed.
+
+## Phase C increment 4: packed parameter addresses and guest `environ`
+
+The shared VM now allows nonnegative `LAL` offsets only in the initial entry
+frame: 0 (four-byte `argc`), 4 (eight-byte `argv`) and 12 (eight-byte
+`envp`). The parameter's full span must be backed on the guest stack before
+`DoLAL` pushes its address. Existing negative `LAL` and caller parameter loads
+are unchanged. The executable witness takes the forwarding sequence from
+`head_ac.e`, calls the ACK-compiled `main`, and substitutes a balanced `RET`
+for the real exit tail. It checks the empty `envp` separately; substituting
+the `argv` slot gives the wrong-value status, not a trap.
+
+A second witness takes `lal 12; loi 8; lae environ; sti 8` from the real
+source. Its declared `environ` slot ends exactly at the original GDA limit.
+The probe compares the stored pointer against the packed `envp` and reads the
+null pointer it points to even with a host-only environment entry set. The
+adjacent guest word is unchanged. Storing `argv` produces the wrong-value
+status. A separate store of the high guest `&argc`, followed by a full-width
+readback and dereference, covers the upper pointer word that is zero in the
+actual startup vector address.
+
+`LAE` is admitted only in the entry procedure and only for aligned addresses
+within the original globals, after the reserved LIN/FIL slots. `STI` is
+restricted to the initial entry frame and exactly one pointer-sized value.
+It requires both full operand slots before reading the destination, then
+checks the whole write against that same original GDA extent, not `HP`.
+Neither startup vectors nor stack are eligible destinations. The loadfile
+does not preserve data symbol extents; the GDA is the runtime write boundary,
+and `environ` is a declared slot in the witness, not a VM-recognized symbol.
+The shared handlers perform the instructions; no generic I/O, host environment,
+production reader changes or frozen-mode changes are involved.
+
+The LAL witness first went from 23/26 to 26/26. The store cases first failed
+on `LAE`; the expanded gate passed 34/34 natively and under ASan/UBSan (44
+objects, leak checks disabled), including the 2/2, 2/4 and 4/4 mirrors.
+The startup-vector gate passed 14/14, the call tracer 35/35 shared and 19/19
+frozen/default, and the line-stop and budget gates 41/41 and 31/31. The
+loadfile byte comparison and frozen interpreter gate also passed.
+
+**Next real blockers.** A local link probe with the real preprocessed
+`head_ac.e`, the ACK-built `environ.c` and `$main` first reported unresolved
+`_end` and `$exit`. Supplying a width-adjusted `em_end.e` object and a
+link-only `$exit` stub produced a sorted loadfile, which the shared VM refused
+at admission: `procedure must end at a return boundary`. Real startup ends
+in a non-returning `cal $exit`, not a `ret`; accepting that tail requires a
+bounded termination contract, not just dropping the return-boundary check.
+The same modules linked with the stub before `$main` produced non-monotonic
+procedure offsets in ID order and were refused even earlier. Qualifying that
+link layout is a separate assembler/reader prerequisite: preserve `CAL` and
+`ENTRY` identities when deriving text extents. The link stub was not run;
+no real runtime `exit` or complete C startup was qualified.
