@@ -13,6 +13,18 @@
 #ifdef __ACK
 #include <ack/plat.h>	/* a platform may set PC_BUFLEN */
 #endif
+/* ACKCONF_PC_EXIT_FLUSH 1: at the end of the program _hlt only completes and
+ * flushes the files that were written to (through a pointer that _outcpt
+ * sets), and closes none: an empty program then links no file closing,
+ * buffer flushing or close(). For targets without a file system (i51).
+ * ACKCONF_PC_SMALL_INI 1: _ini sets up INPUT and OUTPUT through one helper
+ * instead of twice inline (smaller code, same records). */
+#ifndef ACKCONF_PC_EXIT_FLUSH
+#define ACKCONF_PC_EXIT_FLUSH 0
+#endif
+#ifndef ACKCONF_PC_SMALL_INI
+#define ACKCONF_PC_SMALL_INI 0
+#endif
 #ifndef PC_BUFLEN
 #define	PC_BUFLEN	1024	/* a platform may set its own; see -B in the compiler */
 #endif

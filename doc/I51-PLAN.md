@@ -1294,6 +1294,14 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   formats without printf, and the 8 KB parts have no user file channels.
   Modula-2 console: 7,849 B on stc12 (data end 443 B), 7,920 B on stc89;
   BASIC console 7,669 B on stc89. Modula-2 floor on stc12: 1,791 B.
+  Update 2026-12-09 (runtime floors): Pascal's exit flushes the written
+  files without closing them and links no file closing (`ACKCONF_PC_EXIT_FLUSH`),
+  `_ini` is compacted and integer writes no longer link `_wstrin`;
+  BASIC's `io.c`/`file.c` are split so PRINT links no input, CLOSE or
+  stdio buffer code, and stc12/stc15 use the EM trap dispatch. Empty
+  program on stc12: Pascal 3,050 -> 2,095 B, BASIC 3,191 -> 2,290 B;
+  BASIC console on stc89 7,532 -> 3,982 B with 41 B of data headroom
+  (was 1 B). CI guards the floors (`FLOOR_LIMIT`).
   Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
 
 ### M5 — Tooling parity with the SDCC route

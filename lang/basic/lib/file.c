@@ -19,8 +19,10 @@ void _setchan(int index)
 #ifdef DEBUG
 	printf("setchannel %d\n", index);
 #endif
+#if ACKCONF_WANT_STDIO_BUFFERING /* else there is nothing to flush */
 	if (_chanwr && (_chann == -1 || (_chann >= 1 && _chann <= MAXCHAN && _fdtable[_chann].mode != IMODE)))
 		fflush(_chanwr);
+#endif
 	if (index == -1)
 	{
 		_chann = -1;
@@ -57,22 +59,4 @@ void _asschn(void)
 		error(39);
 	if (feof(_fdtable[_chann].fd))
 		error(2);
-}
-
-void _clochn(int nr)
-{
-	if (nr < 1 || nr > MAXCHAN || _fdtable[nr].fd == 0)
-		error(3);
-	fclose(_fdtable[nr].fd);
-	_fdtable[nr].fd = 0;
-	_fdtable[nr].fname = 0;
-}
-
-void _closeall(void)
-{
-	/* close all open files */
-	int i;
-	for (i = 1; i <= MAXCHAN; i++)
-		if (_fdtable[i].fd)
-			_clochn(i);
 }
