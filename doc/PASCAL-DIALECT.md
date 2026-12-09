@@ -165,9 +165,10 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Interface-level `uses` dependencies are imported first. The program calls
   each unit's initialization after opening the standard files, in dependency
   order, and the finalizations in reverse order at its end (not on `Halt`).
-  Units share the program's `input`/`output`. Not yet supported: compiled
-  interface files (the unit source must be present), `uses U in 'file'`
-  paths, and unit-qualified names for user units (`U.Name`).
+  Units share the program's `input`/`output`, and their names qualify
+  identifiers (`U.Name` for types, constants, variables and routines).
+  Not yet supported: compiled interface files (the unit source must be
+  present) and `uses U in 'file'` paths.
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
   `TStringList` (`Create`, `Free`/`Destroy`, `Add`/`Append`, `Clear`, `Sort`,
   `Delete`, `IndexOf`, `Find`, `LoadFromFile`, `SaveToFile`, `Count`,
@@ -268,7 +269,7 @@ Platform coverage is compared separately below.
 | Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) |
 | --- | --- | --- | --- | --- |
 | **Strict ISO 7185 Level 0 + 1** | **100% of PVS 5.7 compile-time cases (`-Rpc-s`)** | Partial | Partial (FPC: `-Miso`) | ISO 7185 support |
-| **Separate user `unit` compilation** | Supported (interface read from source; no `U.Name` qualification) | Full | Full | Full (`unit` / `module`) |
+| **Separate user `unit` compilation** | Supported (interface read from source) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
 | **Dynamic & open arrays** | 1D/2D/3D `SetLength`, `Finalize`, `TArray<T>`, `[e1, e2]` literals, `+`/`+=`, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |

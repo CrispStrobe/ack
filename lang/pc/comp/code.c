@@ -1270,6 +1270,33 @@ int compiling_unit = 0;	/* the source file is a "unit", not a program */
 static char *imported_units[MAX_IMPORTED_UNITS];
 static int n_imported_units = 0;
 
+static char *own_unit_name;
+
+void SetOwnUnitName(const char *name)
+{
+	own_unit_name = strdup(name);
+}
+
+/* Can "name" qualify an identifier as in Name.X?  The built-in unit
+ * shims, user units imported with "uses", and the unit being compiled.
+ */
+int IsUnitQualifier(const char *name)
+{
+	static const char *const builtin[] = {
+		"system", "sysutils", "math", "strutils", "dateutils",
+		"crt", "dos", "types", "classes", 0
+	};
+	int i;
+
+	for (i = 0; builtin[i]; i++)
+		if (strcmp(name, builtin[i]) == 0)
+			return 1;
+	for (i = 0; i < n_imported_units; i++)
+		if (strcmp(name, imported_units[i]) == 0)
+			return 1;
+	return own_unit_name && strcmp(name, own_unit_name) == 0;
+}
+
 void RegisterImportedUnit(const char *name)
 {
 	int i;

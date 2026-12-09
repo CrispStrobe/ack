@@ -51,15 +51,7 @@
 
     static int is_builtin_unit_pfx(const char* name)
     {
-        return strcmp(name, "system") == 0
-            || strcmp(name, "sysutils") == 0
-            || strcmp(name, "math") == 0
-            || strcmp(name, "strutils") == 0
-            || strcmp(name, "dateutils") == 0
-            || strcmp(name, "crt") == 0
-            || strcmp(name, "dos") == 0
-            || strcmp(name, "types") == 0
-            || strcmp(name, "classes") == 0;
+        return IsUnitQualifier(name);
     }
 
     static int is_routine_modifier(const char* name)

@@ -530,6 +530,7 @@ UnitFile
             df->prc_vis = CurrVis;
             EnterImplicitStdFiles();
             compiling_unit = 1;
+            SetOwnUnitName(uid->id_text);
             unit_kw_mode++;
             if (n_seen_units < MAX_UNIT_QUEUE)
                 seen_units[n_seen_units++] = strdup(uid->id_text);

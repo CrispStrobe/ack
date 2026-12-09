@@ -200,15 +200,7 @@ static int ChkValue(struct node *expp)
 
 static int is_builtin_unit_id(const char *name)
 {
-	return strcmp(name, "system") == 0
-		|| strcmp(name, "sysutils") == 0
-		|| strcmp(name, "math") == 0
-		|| strcmp(name, "strutils") == 0
-		|| strcmp(name, "dateutils") == 0
-		|| strcmp(name, "crt") == 0
-		|| strcmp(name, "dos") == 0
-		|| strcmp(name, "types") == 0
-		|| strcmp(name, "classes") == 0;
+	return IsUnitQualifier(name);
 }
 
 static struct def *mk_std_method_def(int req, int is_func)
