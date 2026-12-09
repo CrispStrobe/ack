@@ -50,11 +50,11 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 
 - Underscores in identifiers (`my_var`), `//` line comments, `{ ... }` and
   `(* ... *)` comments.
-- Hexadecimal integer literals (`$1F`, `$FF`), ISO 10206 based integer literals
-  (`16#2A`, `11#a`, `2#1010`), empty string literals (`''`, including in
-  `Write`/`WriteLn` with field widths), double-quoted string literals
-  (`"hello"`), and Turbo/FPC character code literals (`#10`, `#13#10`,
-  `'line'#10`).
+- Hexadecimal (`$1F`, `$FF`), octal (`&017`), binary (`%1010`), and ISO 10206
+  based integer literals (`16#2A`, `11#a`, `2#1010`), empty string literals
+  (`''`, including in `Write`/`WriteLn` with field widths), double-quoted string
+  literals (`"hello"`), and Turbo/FPC character code literals (`#10`, `#$0D`,
+  `#13#10`, `'line'#10`).
 - Conditional compilation and compiler directives (`{$IFDEF}`, `{$IFNDEF}`,
   `{$ELSE}`, `{$ENDIF}`, `{$MODE ...}`, `{$R+}`, `{$INLINE ON}`, etc.;
   `FPC`/`WINDOWS`/`DELPHI` are undefined by default).
@@ -77,11 +77,12 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `round`, `floor`, `ceil`, `power`, `intpower`, `arctan2`, `degtorad`,
   `radtodeg`, `min`, `max`, `sign`, `upcase`, `lowercase`, and 1/2-arg
   `succ`/`pred`).
-- **Typed constants:** scalar, string, structured 1D/multi-dimensional fixed
-  arrays (including 1D/2D `array of char` initialized from string literals),
-  dynamic arrays (`const a: array of integer = (10, 20, 30);`), and structured
-  records (including nested arrays of records and records of arrays, emitted as
-  static initialized data):
+- **Typed constants:** scalar, string, sets, structured 1D/multi-dimensional
+  fixed arrays (including 1D/2D `array of char` initialized from string
+  literals and arrays of sets), dynamic arrays (including 2D dynamic arrays and
+  dynamic arrays of records: `const Cities: array of TCity = ((name: 'Lagos'; pop: 21), ...);`),
+  and structured records (including nested arrays of records and records of
+  arrays, emitted as static initialized data):
   `const Origin: TPoint = (x: 10; y: 20; tag: 'P');`
 - **Initialized variables:** global and local scalar, string, set, fixed-array,
   dynamic-array, and record initializers (`var a: array[1..3] of integer = (1, 2, 3);`,
@@ -107,15 +108,16 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `WideString`, `UnicodeString` (mapped to 255-byte short strings), `+`
   concatenation, lexicographical comparisons of differing lengths, `s[0]` length
   byte, `s[i]` indexing, truncating assignment, and `readln(f, s)` / `write(s)`.
-- **Dynamic and open arrays:** `array of T` (1D and 2D) and Delphi `TArray<T>`,
-  `SetLength(a, n[, m])`, `Copy(a, start, count)`, `Concat(a, b, ...)`, typed
-  constant and initialized variable dynamic arrays (`array of T = (...)`),
-  dynamic array literal assignment (`a := [10, 20, 30]`, `a := []`),
-  open-array literal arguments (`foo([10, 20, 30])`), passing static arrays
-  (`array[lo..hi] of T`) to both `const`/value **and** `var` `array of T`
-  parameters (with automatic copy-in/copy-back for `var`), `Length(a)`,
-  `High(a)`, `Low(a)`, `a[i]` indexing, `nil` compatibility, and local
-  zero-initialization.
+- **Dynamic and open arrays:** `array of T` (1D, 2D, and 3D) and Delphi
+  `TArray<T>`, `SetLength(a, n[, m[, k]])`, `Finalize(a)`,
+  `Copy(a, start, count)`, `Concat(a, b, ...)`, `+` / `+=` array concatenation
+  (`a + b`, `a += [x]`), typed constant and initialized variable dynamic arrays
+  (`array of T = (...)`, including records and 2D arrays), dynamic array
+  literal assignment (`a := [10, 20, 30]`, `a := []`), open-array literal
+  arguments (`foo([10, 20, 30])`), passing static arrays (`array[lo..hi] of T`)
+  to both `const`/value **and** `var` `array of T` parameters (with automatic
+  copy-in/copy-back for `var`), `Length(a)`, `High(a)`, `Low(a)`, `a[i]`
+  indexing, `nil` compatibility, and local zero-initialization.
 - **Structured function return types:** functions may return `string`, `record`,
   static `array`, `set`, and dynamic `array of T`.
 - **Function result alias:** implicit `Result` local variable inside functions
@@ -124,10 +126,11 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Turbo/FPC use of a function's own name as its result variable (`f := f + 1`,
   `f += c`, `Inc(f)`, `SetLength(f, n)`, `f[i] := ...`).
 - **Parameter modifiers, forward re-specification, and directives:** `const`
-  read-only parameters, `out` parameters, default parameter values
-  (`x: integer = 10`, `s: string = 'a'`), repeating full parameter lists and
-  return types on definitions of `forward` routines, empty parameter lists
-  `p()`, `inline;` procedure/function directive (parsed and accepted).
+  and ISO 10206 `protected` read-only parameters, `out` parameters, default
+  parameter values (`x: integer = 10`, `s: string = 'a'`), repeating full
+  parameter lists and return types on definitions of `forward` routines, empty
+  parameter lists `p()`, `inline;` procedure/function directive (parsed and
+  accepted).
 - **Predeclared scalar, array & pointer aliases:** `Byte`, `ShortInt`,
   `SmallInt`, `Word`, `LongWord`, `Cardinal`, `DWord`, `LongInt`,
   `Int8`/`UInt8`, `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`/`QWord`
@@ -147,31 +150,46 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `PDWord`, `PNativeInt`/`PNativeUInt`, `PInt64`/`PUInt64`/`PQWord`,
   `PSingle`/`PDouble`/`PExtended`, `PString`.
 - **Built-in unit shims (`uses`):** `System`, `SysUtils`, `Math`, `StrUtils`,
-  `DateUtils`, `Crt`, `Dos`, `Types` (including Delphi dotted names like
-  `System.SysUtils`) and unit-qualified lookups for routines and types
+  `DateUtils`, `Crt`, `Dos`, `Types`, `Classes` (including Delphi dotted names
+  like `System.SysUtils`) and unit-qualified lookups for routines and types
   (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
+- **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
+  `TStringList` (`Create`, `Free`/`Destroy`, `Add`/`Append`, `Clear`, `Sort`,
+  `Delete`, `IndexOf`, `Find`, `LoadFromFile`, `SaveToFile`, `Count`,
+  `Strings[i]`/`sl[i]`, `Text`, `CommaText`, `DelimitedText`, `Delimiter`,
+  `StrictDelimiter`, `Sorted`, `CaseSensitive`, `Duplicates`, and
+  `for s in sl do`), plus `Exception` (and common `SysUtils` exception aliases)
+  with `Exception.Create(msg)` and `.Message`.
 
 ### Statements, Expressions & Operators
 
 - Control flow: `break`, `continue`, `exit` and `exit(value)` inside functions,
-  `halt` / `halt(code)`.
+  `halt` / `halt(code)`, and native EM `_gto`-backed `try .. except [on e: Exception do ...] .. end`,
+  `try .. finally .. end`, and `raise [expr]` exception handling (contextually
+  recognized when unshadowed so ISO programs using `try`/`raise` identifiers
+  keep compiling unchanged).
 - `case` label ranges (`'a'..'z'`, `1..10`) and `else` / `otherwise` default
   clauses.
 - `for v in container do stmt` over Turbo strings, string literals, static
-  arrays, dynamic arrays, and sets.
+  arrays (including 2D array rows), dynamic arrays, sets, ordinal subrange/enum
+  types (`for d in TDigit do`), and `TStringList`.
 - `for` loop control variable may be a local value parameter (disallowed under
   `-Rpc-s`).
-- Compound assignments `+=`, `-=`, `*=`.
-- Exponentiation operator `**` (integer and real), chained unary signs (`--x`,
-  `+-x`), and ISO 10206 string slices (`s[lo..hi]`).
-- Calling functions as statements (discarding return value).
+- Compound assignments `+=`, `-=`, `*=`, `/=`.
+- Exponentiation operator `**` (integer and real), set symmetric difference
+  `><` (including compile-time folding), chained unary signs (`--x`, `+-x`),
+  ISO 10206 string slices (`s[lo..hi]`) and `s.capacity`.
+- Calling functions and dotted/indexed method calls (`sl.Free`, `sl.Add(s)`,
+  `ops[i](x, y)`) as statements.
 - Bitwise operators on integers: `and`, `or`, `xor`, `not`, `shl`, `shr`.
 - Address-of operator `@variable` (returns `Pointer`), C-style pointer indexing
   `p[i]`, Delphi implicit pointer dereference `p.field` and `p[i]` on pointers
-  to records/arrays, pointer-typecast dereference on LHS (`PInteger(@x)^ := v`),
+  to records/arrays, `New(TPointerType)` expression form, LHS pointer-cast and
+  aggregate variable typecasts (`PInteger(@x)^ := v`, `TWord2(pair)[0] := v`),
   and pointer arithmetic via `Inc(p[, n])` / `Dec(p[, n])`.
-- Scalar, ordinal, real, and pointer typecasts: `TypeId(expr)` (e.g.
-  `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`, `pchar(s)`).
+- Scalar, ordinal, real, aggregate-variable, and pointer typecasts:
+  `TypeId(expr)` (e.g. `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`,
+  `pchar(s)`, `TWord2(pair)`).
 
 ### Built-in Procedures, Functions, Constants & Files
 
@@ -179,32 +197,49 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `%x`/`%X`, `%p`, `%f`, `%e`/`%E`, `%g`/`%G`, `%n`, `%s`, `%c`, `%%`, widths,
   precision, `-` left-align, `0` zero-pad, `*`, `%N:` indexing, and nesting),
   ISO 10206 / FPC `WriteStr(s, ...)` and `ReadStr(s, ...)`, formatted
-  `Str(val[:w[:d]], s)`, `Length`, `Copy` (2/3-arg strings and dynamic arrays),
-  `Pos`, `PosEx`, `Delete`, `Insert`, `Concat` (strings and dynamic arrays),
-  `StringReplace`, `LeftStr`, `RightStr`, `UpCase` (char and string),
-  `LowerCase` (char and string), `Trim`, `TrimLeft`, `TrimRight`,
-  `StringOfChar`, `DupeString`, `Numb2USA`, `IntToStr`, `IntToHex`,
-  `FloatToStr`, `StrToInt`, `StrToIntDef`, `TryStrToInt`, `StrToFloat`,
-  `Val` (2- or 3-arg, integer and real targets), `SetLength(s, n)`.
-- **Arrays, sets & memory:** `SetLength(a, n[, m])`, `Length` (strings, static,
-  conformant, and dynamic arrays), `High`, `Low`, `SizeOf`, `FillChar`,
-  `FillWord`, `FillDWord`, `Move`, `GetMem`, `FreeMem`, `Assigned`, `Include`,
-  `Exclude`.
+  `Str(val[:w[:d]], s)`, `Length` (including `char`), `Copy` (2/3-arg strings
+  and dynamic arrays), `SubStr`, `Index`, `Pos`, `PosEx`, `RPos`, `CountChar`,
+  `Delete`, `Insert`, `Concat` (strings and dynamic arrays), `StringReplace`,
+  `AnsiReplaceStr`, `AnsiReplaceText`, `LeftStr`, `RightStr`, `ReverseString`,
+  `DelChars`, `PadLeft`/`AddChar`, `PadRight`/`AddCharR`, `QuotedStr`,
+  `CompareText`, `SameText`, `CompareStr`, `SameStr`, `UpCase`/`UpperCase`
+  (char and string), `LowerCase` (char and string), `Trim`, `TrimLeft`,
+  `TrimRight`, `StringOfChar`, `DupeString`, `Numb2USA`, `StrLen`, `IntToStr`/
+  `UIntToStr`, `IntToHex`/`HexStr`, `IntToBin`/`BinStr`, `OctStr`, `Dec2Numb`,
+  `Hex2Dec`, `BoolToStr`, `StrToBool`, `FloatToStr`, `FloatToStrF`, `StrToInt`/
+  `StrToInt64`, `StrToIntDef`/`StrToInt64Def`, `TryStrToInt`/`TryStrToInt64`,
+  `StrToFloat`, `StrToFloatDef`, `TryStrToFloat`, `Val` (2- or 3-arg, integer
+  and real targets), `SetLength(s, n)`.
+- **Arrays, sets & memory:** `SetLength(a, n[, m[, k]])`, `Finalize`, `Length`
+  (strings, chars, static, conformant, and dynamic arrays), `High`/`Low`
+  (including string constants, `TRecordType.Field`, and char-indexed arrays),
+  `SizeOf`, `FillChar`, `FillWord`, `FillDWord`, `Move`, `GetMem`, `FreeMem`,
+  `New(TPtrType)`, `Mark`/`Release`, `Assigned`, `Include`, `Exclude`.
 - **Math, bits & ordinals:** `Inc`/`Dec` (1- or 2-arg, ordinals and pointers),
   `Pred`/`Succ` (1- or 2-arg), `DivMod`, `Floor`, `Ceil`, `Frac`, `Int`,
-  `Power`, `IntPower`, `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`,
-  `RadToDeg`, `Log10`, `Log2`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`,
-  `BsfDWord`/`BsfQWord`, `BsrDWord`/`BsrQWord`, `Random` / `Random(n)`,
-  `Randomize`, `Pi`, `MaxDouble`, `MinDouble`, `MaxExtended`.
+  `Power`/`Pow`, `IntPower`/`IPow`, `FMod`, `Hypot`, `Cosh`, `Sinh`, `Tanh`,
+  `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`, `RadToDeg`, `Log10`, `Log2`,
+  `LogN`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`, `IfThen`, `InRange`,
+  `EnsureRange`, `IsNaN`, `IsInfinite`, `PopCnt`, `Hi`, `Lo`, `Swap`,
+  `SwapEndian`, `NtoBE`/`BEtoN`, `NtoLE`/`LEtoN`, `BsfDWord`/`BsfQWord`,
+  `BsrDWord`/`BsrQWord`, `Random`/`Random(n)`, `RandomRange`, `RandG`,
+  `Randomize`, `Pi`, `MaxDouble`, `MinDouble`, `MaxExtended`, `MaxChar`.
 - **Files, dates, terminal & environment:** `Assign`/`AssignFile`,
   `Close`/`CloseFile`, 2-arg `Reset(f, name)` / `Rewrite(f, name)`,
-  `SetTextBuf`, `Append`, `Erase`, `Rename`, `FileExists`, `IOResult`,
-  `ParamCount`, `ParamStr`, `GetTickCount64`/`GetTickCount`, `Now`, `Date`,
-  `Time`, `EncodeDate`, `EncodeTime`, `DecodeDate`, `DecodeTime`, `DayOfWeek`,
-  `FormatDateTime`, `ClrScr`, `GotoXY`, `KeyPressed`, `ReadKey`, `Delay`,
-  `LineEnding`, `MaxLongInt`, and predeclared `stderr` text file bound to file
-  descriptor 2 (linked on demand from `libpascal.a` with zero overhead when
-  unused).
+  `SetTextBuf`, `Append`, `Erase`, `Rename`, `FileExists`, `FileSize`,
+  `FilePos`, `Seek`, `Truncate`, `GetTempFileName`, `ExecuteProcess`,
+  `GetEnvironmentVariable`, `IOResult`, `ParamCount`, `ParamStr`,
+  `GetTickCount64`/`GetTickCount`, `Clock`, `Now`, `Date`, `Time`, `EncodeDate`,
+  `EncodeTime`, `DecodeDate`, `DecodeTime`, `DayOfWeek`, `IsLeapYear`,
+  `DaysBetween`, `WeeksInYear`, `StrToDate`, `ScanDateTime`, `FormatDateTime`,
+  `GetDate`, `GetTime`, ISO 10206 `TimeStamp`/`GetTimeStamp`,
+  `DefaultFormatSettings`/`FormatSettings` (linked on demand from `libpascal.a`),
+  `ClrScr`, `GotoXY`, `KeyPressed`, `ReadKey`, `Delay`/`Sleep`, `TextColor`,
+  `TextBackground`, `TextMode`, `LastMode`, `NormVideo`, `HighVideo`,
+  `LowVideo`, `ClrEol`, `Window`, `WhereX`, `WhereY`, Crt color constants
+  (`Black`..`White`, `Blink`), `LineEnding`, `MaxLongInt`, and predeclared
+  `stderr` text file bound to file descriptor 2 (linked on demand from
+  `libpascal.a` with zero overhead when unused).
 
 ---
 
@@ -221,17 +256,17 @@ Platform coverage is compared separately below.
 | **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
-| **Dynamic & open arrays** | 1D/2D `SetLength`, `TArray<T>`, `[e1, e2]` literals, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
-| **Typed constants** | Scalar, string, N-D fixed & dynamic arrays, records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
+| **Dynamic & open arrays** | 1D/2D/3D `SetLength`, `Finalize`, `TArray<T>`, `[e1, e2]` literals, `+`/`+=`, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
+| **Typed constants** | Scalar, string, sets, N-D fixed & dynamic arrays (incl. records), records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
 | **True 64-bit `Int64`/`UInt64`** | **Gap** (mapped to 32-bit on 32-bit targets) | N/A | Full 64-bit | Full 64-bit |
-| **OOP (`object`, `class`, `interface`)** | **Gap** | `object` | Full (`class`, properties, RTTI) | `object` |
-| **Exceptions (`try..except..finally`)** | **Gap** | N/A | Full | N/A |
+| **OOP (`object`, `class`, `interface`)** | Partial (built-in `TStringList` & `Exception`; user `class`/`object` not yet supported) | `object` | Full (`class`, properties, RTTI) | `object` |
+| **Exceptions (`try..except..finally`)** | Supported (`try..except [on e: Exc do]`, `try..finally`, `raise`, `Exception.Create`) | N/A | Full | N/A |
 | **Generics & operator overloading** | **Gap** | N/A | Full | Operator overloading |
 | **Procedural types / function variables** | Supported (`procedure`/`function` types, `@fn`, `nil`, arrays/records of procs) | Full | Full (+ method pointers, closures) | Full |
 | **Varargs `Format(fmt, [...])` / open array constructors** | Supported (`Format(fmt, [...])`, dynamic array literals `a := [...]`, open-array args `foo([...])`, static-to-open array params) | N/A | Full | N/A |
 | **Pointer arithmetic (`p + n`, `p - q`)** | Partial (`@x`, `p[i]`, `Inc`/`Dec`) | Partial | Full (`{$POINTERMATH ON}`) | Full |
-| **Standard library breadth** | Core `libpc` + common `SysUtils`/`Math` | DOS/CRT/Graph/Overlay | Full RTL/FCL (`Classes`, `TStringList`, `StrUtils`, `RegExpr`, `GMP`, ...) | POSIX/GPC RTL |
-| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`, `value` initializers, `**`, `base#digits`, `s[lo..hi]`, `function f = r: T`, `WriteStr`/`ReadStr`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
+| **Standard library breadth** | Core `libpc` + common `SysUtils`/`StrUtils`/`Math`/`DateUtils`/`Classes` (`TStringList`) | DOS/CRT/Graph/Overlay | Full RTL/FCL (`Classes`, `TStringList`, `StrUtils`, `RegExpr`, `GMP`, ...) | POSIX/GPC RTL |
+| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `protected`, `string(n)`, `s.capacity`, `value` initializers, `**`, `><`, `base#digits`, `s[lo..hi]`, `SubStr`, `Index`, `TimeStamp`/`GetTimeStamp`, `function f = r: T`, `WriteStr`/`ReadStr`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
 
 ### Target coverage and retargetability
 
@@ -339,16 +374,15 @@ runtime parity with other compilers.
 ### Summary of Main Remaining Gaps
 
 1. **User-defined `unit` compilation (`unit U; interface ... implementation ... end.`):**
-   Only the eight built-in shim unit names are recognized in `uses`. Multi-file
-   unit ecosystems (`Classes`, `GMP`, `PrimSieve`, user units) cannot be imported.
+   Only the nine built-in shim unit names are recognized in `uses`. Multi-file
+   unit ecosystems (`GMP`, `PrimSieve`, user units) cannot be imported.
 2. **Heap `AnsiString` (>255 chars):** `string` and `AnsiString` currently map
    to Turbo Pascal's 255-byte short string representation.
 3. **True 64-bit integer arithmetic:** `Int64`, `UInt64`, and `QWord` currently
    alias the target's widest `em_pc` integer (`32-bit` on 32-bit targets,
    `16/32-bit` on 16-bit targets).
-4. **Object-oriented & modern Delphi/FPC features:** `class`, `object`,
-   `interface`, `property`, `try..except..finally`, generics, and operator
-   overloading.
+4. **User-defined OOP & modern Delphi/FPC features:** user-declared `class`,
+   `object`, `interface`, `property`, generics, and operator overloading.
 5. **Mutable scalar typed constants:** Structured typed constants (arrays and
    records) are emitted as writable static data; scalar typed constants are
    still treated as read-only constants.
@@ -361,7 +395,7 @@ runtime parity with other compilers.
 
 ## Regression Suites
 
-- Extension compile-and-run suite (37 tests under `em_int`):
+- Extension compile-and-run suite (38 tests under `em_int`):
   `python3 scripts/test-pascal-extensions.py --staging .obj/staging`
 - Cross-frontend suite (`linux68k` under `emu`):
   `python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner .obj/plat/linux68k/emu/+emu/emu`

@@ -22,4 +22,5 @@ int ChkLhs(struct node *expp);
 int ChkLinkOrName(struct node *expp);
 char *ChkAllowedVar(struct node *nd, int reading);
 int ChkCall(struct node *expp);
+int ChkTslAssign(struct node *left, struct node *right);
 void MarkUsed(struct node *nd);

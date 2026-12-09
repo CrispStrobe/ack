@@ -241,6 +241,11 @@ struct type *dyn_array_type(struct type *elem);
 extern struct type *gen_pointer_type;
 /* The predefined type "string", i.e. string[255] (Turbo Pascal). */
 extern struct type *turbo_string255_type;
+/* Predeclared Wave 12 built-in class/record types (non-strict mode only). */
+extern struct type *exception_type;
+extern struct type *tstringlist_type;
+extern struct type *timestamp_type;
+extern struct type *formatsettings_type;
 /* A subrange of the predefined integer type with the given bounds, as used
  * for the Turbo Pascal types byte, word, shortint and longword.
  */

@@ -1750,10 +1750,12 @@ FormalParameterSection(struct node* nd;)
                 IdentifierList(&(nd->nd_left))
                     {
                         FreeNode(tnd);
-                        if (options['s'] || strcmp(first_id->id_text, "out") != 0)
-                            error("':' or ',' expected in parameter list");
-                        else
+                        if (!options['s'] && strcmp(first_id->id_text, "out") == 0)
                             nd->nd_INT = (D_VARPAR | D_USED);
+                        else if (!options['s'] && strcmp(first_id->id_text, "protected") == 0)
+                            nd->nd_INT = (D_VALPAR | D_SET | D_CONSTPAR);
+                        else
+                            error("':' or ',' expected in parameter list");
                     }
                 |
                 [

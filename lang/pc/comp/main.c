@@ -268,6 +268,23 @@ void AddRequired(void)
 		(void) Enter("decodetime", D_PROCEDURE, std_type, R_DECODETIME);
 		(void) Enter("divmod", D_PROCEDURE, std_type, R_DIVMOD);
 		(void) Enter("settextbuf", D_PROCEDURE, std_type, R_SETTEXTBUF);
+		(void) Enter("finalize", D_PROCEDURE, std_type, R_FINALIZE);
+		(void) Enter("mark", D_PROCEDURE, std_type, R_MARK);
+		(void) Enter("release", D_PROCEDURE, std_type, R_RELEASE);
+		(void) Enter("getdate", D_PROCEDURE, std_type, R_GETDATE);
+		(void) Enter("gettime", D_PROCEDURE, std_type, R_GETTIME);
+		(void) Enter("gettimestamp", D_PROCEDURE, std_type, R_GETTIMESTAMP);
+		(void) Enter("textcolor", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("textbackground", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("textmode", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("normvideo", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("highvideo", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("lowvideo", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("clreol", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("window", D_PROCEDURE, std_type, R_CRTNOOP);
+		(void) Enter("seek", D_PROCEDURE, std_type, R_SEEK);
+		(void) Enter("truncate", D_PROCEDURE, std_type, R_TRUNCATE);
+		(void) Enter("sleep", D_PROCEDURE, std_type, R_DELAY);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -327,15 +344,19 @@ void AddRequired(void)
 		(void) Enter("sizeof", D_FUNCTION, std_type, R_SIZEOF);
 		(void) Enter("random", D_FUNCTION, std_type, R_RANDOM);
 		(void) Enter("inttostr", D_FUNCTION, std_type, R_INTTOSTR);
+		(void) Enter("uinttostr", D_FUNCTION, std_type, R_INTTOSTR);
 		(void) Enter("copy", D_FUNCTION, std_type, R_COPY);
 		(void) Enter("pos", D_FUNCTION, std_type, R_POS);
 		(void) Enter("upcase", D_FUNCTION, std_type, R_UPCASE);
+		(void) Enter("uppercase", D_FUNCTION, std_type, R_UPCASE);
 		(void) Enter("lowercase", D_FUNCTION, std_type, R_LOWERCASE);
 		(void) Enter("strtoint", D_FUNCTION, std_type, R_STRTOINT);
+		(void) Enter("strtoint64", D_FUNCTION, std_type, R_STRTOINT);
 		(void) Enter("concat", D_FUNCTION, std_type, R_CONCAT);
 		(void) Enter("floor", D_FUNCTION, std_type, R_FLOOR);
 		(void) Enter("ceil", D_FUNCTION, std_type, R_CEIL);
 		(void) Enter("power", D_FUNCTION, std_type, R_POWER);
+		(void) Enter("pow", D_FUNCTION, std_type, R_POWER);
 		(void) Enter("min", D_FUNCTION, std_type, R_MIN);
 		(void) Enter("max", D_FUNCTION, std_type, R_MAX);
 		(void) Enter("paramstr", D_FUNCTION, std_type, R_PARAMSTR);
@@ -343,6 +364,7 @@ void AddRequired(void)
 		(void) Enter("gettickcount64", D_FUNCTION, std_type, R_GETTICKCOUNT64);
 		(void) Enter("gettickcount", D_FUNCTION, std_type, R_GETTICKCOUNT64);
 		(void) Enter("strtointdef", D_FUNCTION, std_type, R_STRTOINTDEF);
+		(void) Enter("strtoint64def", D_FUNCTION, std_type, R_STRTOINTDEF);
 		(void) Enter("format", D_FUNCTION, std_type, R_FORMAT);
 		(void) Enter("frac", D_FUNCTION, std_type, R_FRAC);
 		(void) Enter("int", D_FUNCTION, std_type, R_INT);
@@ -350,6 +372,7 @@ void AddRequired(void)
 		(void) Enter("log10", D_FUNCTION, std_type, R_LOG10);
 		(void) Enter("log2", D_FUNCTION, std_type, R_LOG2);
 		(void) Enter("inttohex", D_FUNCTION, std_type, R_INTTOHEX);
+		(void) Enter("hexstr", D_FUNCTION, std_type, R_INTTOHEX);
 		(void) Enter("floattostr", D_FUNCTION, std_type, R_FLOATTOSTR);
 		(void) Enter("strtofloat", D_FUNCTION, std_type, R_STRTOFLOAT);
 		(void) Enter("trim", D_FUNCTION, std_type, R_TRIM);
@@ -371,6 +394,7 @@ void AddRequired(void)
 		(void) Enter("arccos", D_FUNCTION, std_type, R_ARCCOS);
 		(void) Enter("tan", D_FUNCTION, std_type, R_TAN);
 		(void) Enter("intpower", D_FUNCTION, std_type, R_INTPOWER);
+		(void) Enter("ipow", D_FUNCTION, std_type, R_INTPOWER);
 		(void) Enter("sum", D_FUNCTION, std_type, R_SUM);
 		(void) Enter("ioresult", D_FUNCTION, std_type, R_IORESULT);
 		(void) Enter("keypressed", D_FUNCTION, std_type, R_KEYPRESSED);
@@ -380,6 +404,7 @@ void AddRequired(void)
 		(void) Enter("rightstr", D_FUNCTION, std_type, R_RIGHTSTR);
 		(void) Enter("assigned", D_FUNCTION, std_type, R_ASSIGNED);
 		(void) Enter("trystrtoint", D_FUNCTION, std_type, R_TRYSTRTOINT);
+		(void) Enter("trystrtoint64", D_FUNCTION, std_type, R_TRYSTRTOINT);
 		(void) Enter("fileexists", D_FUNCTION, std_type, R_FILEEXISTS);
 		(void) Enter("bsfdword", D_FUNCTION, std_type, R_BSF);
 		(void) Enter("bsfqword", D_FUNCTION, std_type, R_BSF);
@@ -387,6 +412,70 @@ void AddRequired(void)
 		(void) Enter("bsrqword", D_FUNCTION, std_type, R_BSR);
 		(void) Enter("sign", D_FUNCTION, std_type, R_SIGN);
 		(void) Enter("posex", D_FUNCTION, std_type, R_POSEX);
+		/* Wave 12 functions */
+		(void) Enter("inttobin", D_FUNCTION, std_type, R_INTTOBIN);
+		(void) Enter("binstr", D_FUNCTION, std_type, R_INTTOBIN);
+		(void) Enter("dec2numb", D_FUNCTION, std_type, R_DEC2NUMB);
+		(void) Enter("hex2dec", D_FUNCTION, std_type, R_HEX2DEC);
+		(void) Enter("octstr", D_FUNCTION, std_type, R_OCTSTR);
+		(void) Enter("reversestring", D_FUNCTION, std_type, R_REVERSESTRING);
+		(void) Enter("ansireplacestr", D_FUNCTION, std_type, R_ANSIREPLACESTR);
+		(void) Enter("ansireplacetext", D_FUNCTION, std_type, R_ANSIREPLACETEXT);
+		(void) Enter("comparetext", D_FUNCTION, std_type, R_COMPARETEXT);
+		(void) Enter("sametext", D_FUNCTION, std_type, R_SAMETEXT);
+		(void) Enter("comparestr", D_FUNCTION, std_type, R_COMPARESTR);
+		(void) Enter("samestr", D_FUNCTION, std_type, R_SAMESTR);
+		(void) Enter("quotedstr", D_FUNCTION, std_type, R_QUOTEDSTR);
+		(void) Enter("delchars", D_FUNCTION, std_type, R_DELCHARS);
+		(void) Enter("padleft", D_FUNCTION, std_type, R_PADLEFT);
+		(void) Enter("addchar", D_FUNCTION, std_type, R_PADLEFT);
+		(void) Enter("padright", D_FUNCTION, std_type, R_PADRIGHT);
+		(void) Enter("addcharr", D_FUNCTION, std_type, R_PADRIGHT);
+		(void) Enter("rpos", D_FUNCTION, std_type, R_RPOS);
+		(void) Enter("countchar", D_FUNCTION, std_type, R_COUNTCHAR);
+		(void) Enter("strlen", D_FUNCTION, std_type, R_STRLEN);
+		(void) Enter("substr", D_FUNCTION, std_type, R_SUBSTR);
+		(void) Enter("index", D_FUNCTION, std_type, R_INDEX);
+		(void) Enter("booltostr", D_FUNCTION, std_type, R_BOOLTOSTR);
+		(void) Enter("strtobool", D_FUNCTION, std_type, R_STRTOBOOL);
+		(void) Enter("floattostrf", D_FUNCTION, std_type, R_FLOATTOSTRF);
+		(void) Enter("strtofloatdef", D_FUNCTION, std_type, R_STRTOFLOATDEF);
+		(void) Enter("trystrtofloat", D_FUNCTION, std_type, R_TRYSTRTOFLOAT);
+		(void) Enter("randomrange", D_FUNCTION, std_type, R_RANDOMRANGE);
+		(void) Enter("randg", D_FUNCTION, std_type, R_RANDG);
+		(void) Enter("fmod", D_FUNCTION, std_type, R_FMOD);
+		(void) Enter("popcnt", D_FUNCTION, std_type, R_POPCNT);
+		(void) Enter("hi", D_FUNCTION, std_type, R_HI);
+		(void) Enter("lo", D_FUNCTION, std_type, R_LO);
+		(void) Enter("swap", D_FUNCTION, std_type, R_SWAP);
+		(void) Enter("swapendian", D_FUNCTION, std_type, R_SWAPENDIAN);
+		(void) Enter("ntobe", D_FUNCTION, std_type, R_NTOBE);
+		(void) Enter("beton", D_FUNCTION, std_type, R_NTOBE);
+		(void) Enter("ntole", D_FUNCTION, std_type, R_NTOLE);
+		(void) Enter("leton", D_FUNCTION, std_type, R_NTOLE);
+		(void) Enter("ifthen", D_FUNCTION, std_type, R_IFTHEN);
+		(void) Enter("inrange", D_FUNCTION, std_type, R_INRANGE);
+		(void) Enter("ensurerange", D_FUNCTION, std_type, R_ENSURERANGE);
+		(void) Enter("hypot", D_FUNCTION, std_type, R_HYPOT);
+		(void) Enter("cosh", D_FUNCTION, std_type, R_COSH);
+		(void) Enter("sinh", D_FUNCTION, std_type, R_SINH);
+		(void) Enter("tanh", D_FUNCTION, std_type, R_TANH);
+		(void) Enter("logn", D_FUNCTION, std_type, R_LOGN);
+		(void) Enter("isnan", D_FUNCTION, std_type, R_ISNAN);
+		(void) Enter("isinfinite", D_FUNCTION, std_type, R_ISINFINITE);
+		(void) Enter("isleapyear", D_FUNCTION, std_type, R_ISLEAPYEAR);
+		(void) Enter("daysbetween", D_FUNCTION, std_type, R_DAYSBETWEEN);
+		(void) Enter("weeksinyear", D_FUNCTION, std_type, R_WEEKSINYEAR);
+		(void) Enter("strtodate", D_FUNCTION, std_type, R_STRTODATE);
+		(void) Enter("scandatetime", D_FUNCTION, std_type, R_SCANDATETIME);
+		(void) Enter("clock", D_FUNCTION, std_type, R_CLOCK);
+		(void) Enter("wherex", D_FUNCTION, std_type, R_WHEREXY);
+		(void) Enter("wherey", D_FUNCTION, std_type, R_WHEREXY);
+		(void) Enter("filesize", D_FUNCTION, std_type, R_FILESIZE);
+		(void) Enter("filepos", D_FUNCTION, std_type, R_FILEPOS);
+		(void) Enter("gettempfilename", D_FUNCTION, std_type, R_GETTEMPFILENAME);
+		(void) Enter("executeprocess", D_FUNCTION, std_type, R_EXECUTEPROCESS);
+		(void) Enter("getenvironmentvariable", D_FUNCTION, std_type, R_GETENV);
 		(void) Enter("textfile", D_TYPE, text_type, 0);
 		(void) Enter("comp", D_TYPE, real_type, 0);
 		(void) Enter("tintegerarray", D_TYPE, dyn_array_type(int_type), 0);
@@ -414,6 +503,7 @@ void AddRequired(void)
 			(void) Enter("pchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
+			(void) Enter("pbytearray", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("pboolean", D_TYPE, construct_type(T_POINTER, bool_type), 0);
 			(void) Enter("pinteger", D_TYPE, construct_type(T_POINTER, int_type), 0);
 			(void) Enter("pshortint", D_TYPE, construct_type(T_POINTER, shortint_tp), 0);
@@ -583,6 +673,244 @@ void AddRequired(void)
 			rf_enum->enm_ncst = 2;
 			rf_enum->tp_psize = rf_enum->tp_palign = 1;
 			(void) Enter("treplaceflags", D_TYPE, set_type(rf_enum, 0), 0);
+		}
+		{
+			/* Wave 12 constants: MaxChar, LastMode, Crt colors */
+			static struct node maxchnode = { 0, 0, Value, 0, { STRING, 0 } };
+			static const char *crt_names[] = {
+				"black", "blue", "green", "cyan", "red", "magenta", "brown", "lightgray",
+				"darkgray", "lightblue", "lightgreen", "lightcyan", "lightred",
+				"lightmagenta", "yellow", "white"
+			};
+			static struct node crt_nodes[18];
+			int ci;
+
+			maxchnode.nd_type = char_type;
+			maxchnode.nd_INT = 255;
+			df = define(str2idf("maxchar", 0), CurrentScope, D_CONST);
+			df->df_type = char_type;
+			df->con_const = &maxchnode;
+			df->df_flags |= D_SET;
+
+			for (ci = 0; ci < 16; ci++)
+			{
+				crt_nodes[ci].nd_class = Value;
+				crt_nodes[ci].nd_symb = INTEGER;
+				crt_nodes[ci].nd_type = int_type;
+				crt_nodes[ci].nd_INT = ci;
+				df = define(str2idf((char *)crt_names[ci], 0), CurrentScope, D_CONST);
+				df->df_type = int_type;
+				df->con_const = &crt_nodes[ci];
+				df->df_flags |= D_SET;
+			}
+			crt_nodes[16].nd_class = Value;
+			crt_nodes[16].nd_symb = INTEGER;
+			crt_nodes[16].nd_type = int_type;
+			crt_nodes[16].nd_INT = 128;
+			df = define(str2idf("blink", 0), CurrentScope, D_CONST);
+			df->df_type = int_type;
+			df->con_const = &crt_nodes[16];
+			df->df_flags |= D_SET;
+
+			crt_nodes[17].nd_class = Value;
+			crt_nodes[17].nd_symb = INTEGER;
+			crt_nodes[17].nd_type = int_type;
+			crt_nodes[17].nd_INT = 3;
+			df = define(str2idf("lastmode", 0), CurrentScope, D_CONST);
+			df->df_type = int_type;
+			df->con_const = &crt_nodes[17];
+			df->df_flags |= D_SET;
+		}
+		{
+			/* SysUtils TFloatFormat, Classes TAlignment & TDuplicates */
+			struct type *ff_enum = standard_type(T_ENUMERATION, word_align, word_size);
+			struct def *f1 = Enter("ffgeneral", D_ENUM, ff_enum, 0);
+			struct def *f2 = Enter("ffexponent", D_ENUM, ff_enum, 0);
+			struct def *f3 = Enter("fffixed", D_ENUM, ff_enum, 0);
+			struct def *f4 = Enter("ffnumber", D_ENUM, ff_enum, 0);
+			struct def *f5 = Enter("ffcurrency", D_ENUM, ff_enum, 0);
+			struct type *al_enum = standard_type(T_ENUMERATION, 1, 1);
+			struct def *a1 = Enter("taleftjustify", D_ENUM, al_enum, 0);
+			struct def *a2 = Enter("tarightjustify", D_ENUM, al_enum, 0);
+			struct def *a3 = Enter("tacenter", D_ENUM, al_enum, 0);
+			struct type *dup_enum = standard_type(T_ENUMERATION, 1, 1);
+			struct def *u1 = Enter("dupignore", D_ENUM, dup_enum, 0);
+			struct def *u2 = Enter("dupaccept", D_ENUM, dup_enum, 0);
+			struct def *u3 = Enter("duperror", D_ENUM, dup_enum, 0);
+
+			f1->enm_val = 0; f1->df_flags |= D_SET; f1->enm_next = f2;
+			f2->enm_val = 1; f2->df_flags |= D_SET; f2->enm_next = f3;
+			f3->enm_val = 2; f3->df_flags |= D_SET; f3->enm_next = f4;
+			f4->enm_val = 3; f4->df_flags |= D_SET; f4->enm_next = f5;
+			f5->enm_val = 4; f5->df_flags |= D_SET; f5->enm_next = NULL;
+			ff_enum->enm_enums = f1; ff_enum->enm_ncst = 5;
+			ff_enum->tp_psize = ff_enum->tp_palign = 1;
+			(void) Enter("tfloatformat", D_TYPE, ff_enum, 0);
+
+			a1->enm_val = 0; a1->df_flags |= D_SET; a1->enm_next = a2;
+			a2->enm_val = 1; a2->df_flags |= D_SET; a2->enm_next = a3;
+			a3->enm_val = 2; a3->df_flags |= D_SET; a3->enm_next = NULL;
+			al_enum->enm_enums = a1; al_enum->enm_ncst = 3;
+			(void) Enter("talignment", D_TYPE, al_enum, 0);
+
+			u1->enm_val = 0; u1->df_flags |= D_SET; u1->enm_next = u2;
+			u2->enm_val = 1; u2->df_flags |= D_SET; u2->enm_next = u3;
+			u3->enm_val = 2; u3->df_flags |= D_SET; u3->enm_next = NULL;
+			dup_enum->enm_enums = u1; dup_enum->enm_ncst = 3;
+			(void) Enter("tduplicates", D_TYPE, dup_enum, 0);
+
+			if (turbo_string255_type)
+			{
+				/* Predeclared Exception type: pointer to record { Message: string } */
+				struct scope *esc;
+				struct def *fld;
+				struct type *erec;
+				static const char *exc_names[] = {
+					"exception", "econverterror", "edivbyzero", "erangeerror",
+					"einouterror", "ezerodivide", "eoverflow", "ematherror",
+					"eaccessviolation", "einvalidop", "eoutofmemory",
+					"eassertionfailed", "eargumentexception", "einvalidcast",
+					"estringlisterror", "elisterror"
+				};
+				int ei;
+
+				open_scope();
+				esc = CurrentScope;
+				close_scope(0);
+				fld = define(str2idf("message", 0), esc, D_FIELD);
+				fld->df_type = turbo_string255_type;
+				fld->fld_off = 0;
+				erec = standard_type(T_RECORD, 1, turbo_string255_type->tp_size);
+				erec->rec_scope = esc;
+				exception_type = construct_type(T_POINTER, erec);
+				for (ei = 0; ei < (int)(sizeof(exc_names) / sizeof(exc_names[0])); ei++)
+					(void) Enter((char *)exc_names[ei], D_TYPE, exception_type, 0);
+			}
+
+			if (turbo_string255_type)
+			{
+				/* Predeclared TStringList / TStrings type (field layout matches struct p_tsl) */
+				struct scope *tsc;
+				struct def *fld;
+				struct type *trec;
+				arith off = 0;
+
+				open_scope();
+				tsc = CurrentScope;
+				close_scope(0);
+
+				fld = define(str2idf("count", 0), tsc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("_tsl_cap", 0), tsc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("sorted", 0), tsc, D_FIELD);
+				fld->df_type = bool_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("strictdelimiter", 0), tsc, D_FIELD);
+				fld->df_type = bool_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("casesensitive", 0), tsc, D_FIELD);
+				fld->df_type = bool_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("duplicates", 0), tsc, D_FIELD);
+				fld->df_type = dup_enum; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("delimiter", 0), tsc, D_FIELD);
+				fld->df_type = char_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				off = align(off, pointer_align);
+				trec = standard_type(T_RECORD, int_align, off + pointer_size);
+				trec->rec_scope = tsc;
+				tstringlist_type = construct_type(T_POINTER, trec);
+				(void) Enter("tstringlist", D_TYPE, tstringlist_type, 0);
+				(void) Enter("tstrings", D_TYPE, tstringlist_type, 0);
+			}
+
+			{
+				/* ISO 10206 TimeStamp record (matches struct p_timestamp in dynarr.c) */
+				struct scope *tssc;
+				struct def *fld;
+				arith off = 0;
+				static const char *ts_ints[] = { "year", "month", "day", "hour", "minute", "second" };
+				int ti;
+
+				open_scope();
+				tssc = CurrentScope;
+				close_scope(0);
+				for (ti = 0; ti < 6; ti++)
+				{
+					fld = define(str2idf((char *)ts_ints[ti], 0), tssc, D_FIELD);
+					fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				}
+				fld = define(str2idf("datevalid", 0), tssc, D_FIELD);
+				fld->df_type = bool_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("timevalid", 0), tssc, D_FIELD);
+				fld->df_type = bool_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				off = align(off, int_align);
+				timestamp_type = standard_type(T_RECORD, int_align, off);
+				timestamp_type->rec_scope = tssc;
+				(void) Enter("timestamp", D_TYPE, timestamp_type, 0);
+			}
+
+			if (turbo_string255_type)
+			{
+				/* SysUtils TFormatSettings + DefaultFormatSettings / FormatSettings
+				 * (field layout matches struct p_fmtset in libpc/fmtset.c)
+				 */
+				struct scope *fsc;
+				struct def *fld;
+				struct type *s15 = turbo_string_type(15);
+				struct type *s7 = turbo_string_type(7);
+				struct type *s31 = turbo_string_type(31);
+				struct type *ldays = construct_type(T_ARRAY, int_subrange_type(1, 7));
+				struct type *sdays = construct_type(T_ARRAY, int_subrange_type(1, 7));
+				struct type *lmons = construct_type(T_ARRAY, int_subrange_type(1, 12));
+				struct type *smons = construct_type(T_ARRAY, int_subrange_type(1, 12));
+				arith off = 0;
+
+				ldays->arr_elem = s15; ArraySizes(ldays);
+				sdays->arr_elem = s7;  ArraySizes(sdays);
+				lmons->arr_elem = s15; ArraySizes(lmons);
+				smons->arr_elem = s7;  ArraySizes(smons);
+
+				open_scope();
+				fsc = CurrentScope;
+				close_scope(0);
+
+				fld = define(str2idf("longdaynames", 0), fsc, D_FIELD);
+				fld->df_type = ldays; fld->fld_off = off; off += ldays->tp_size;
+				fld = define(str2idf("shortdaynames", 0), fsc, D_FIELD);
+				fld->df_type = sdays; fld->fld_off = off; off += sdays->tp_size;
+				fld = define(str2idf("longmonthnames", 0), fsc, D_FIELD);
+				fld->df_type = lmons; fld->fld_off = off; off += lmons->tp_size;
+				fld = define(str2idf("shortmonthnames", 0), fsc, D_FIELD);
+				fld->df_type = smons; fld->fld_off = off; off += smons->tp_size;
+				fld = define(str2idf("shortdateformat", 0), fsc, D_FIELD);
+				fld->df_type = s15; fld->fld_off = off; off += s15->tp_size;
+				fld = define(str2idf("longdateformat", 0), fsc, D_FIELD);
+				fld->df_type = s31; fld->fld_off = off; off += s31->tp_size;
+				fld = define(str2idf("shorttimeformat", 0), fsc, D_FIELD);
+				fld->df_type = s15; fld->fld_off = off; off += s15->tp_size;
+				fld = define(str2idf("longtimeformat", 0), fsc, D_FIELD);
+				fld->df_type = s15; fld->fld_off = off; off += s15->tp_size;
+				fld = define(str2idf("decimalseparator", 0), fsc, D_FIELD);
+				fld->df_type = char_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("thousandseparator", 0), fsc, D_FIELD);
+				fld->df_type = char_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("dateseparator", 0), fsc, D_FIELD);
+				fld->df_type = char_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+				fld = define(str2idf("timeseparator", 0), fsc, D_FIELD);
+				fld->df_type = char_type; fld->fld_flags |= F_PACKED; fld->fld_off = off; off += 1;
+
+				formatsettings_type = standard_type(T_RECORD, 1, off);
+				formatsettings_type->rec_scope = fsc;
+				(void) Enter("tformatsettings", D_TYPE, formatsettings_type, 0);
+
+				df = define(str2idf("defaultformatsettings", 0), CurrentScope, D_VARIABLE);
+				df->df_type = formatsettings_type;
+				df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pfmtset";
+
+				df = define(str2idf("formatsettings", 0), CurrentScope, D_VARIABLE);
+				df->df_type = formatsettings_type;
+				df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pfmtset";
+			}
 		}
 #ifdef DBSYMTAB
 		if (options['g']) stb_string(df, D_CONST);

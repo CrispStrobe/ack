@@ -309,7 +309,10 @@ void EndFunc(struct def *df)
 	 */
 	if (!(df->df_flags & D_SET))
 	{
-		error("function \"%s\" not assigned", df->df_idf->id_text);
+		if (options['s'])
+			error("function \"%s\" not assigned", df->df_idf->id_text);
+		else
+			warning("function \"%s\" not assigned", df->df_idf->id_text);
 		df->df_flags |= D_SET;
 	}
 }

@@ -87,6 +87,21 @@ extern label BreakLabel, ContinueLabel;	/* 0 until needed */
 void EnterLoop(struct loopstate *save, label cont);
 void LeaveLoop(struct loopstate *save);
 
+/* FPC/Delphi try..except / try..finally state */
+struct trystate {
+	arith ts_spoff;
+	arith ts_rethrow;
+	label ts_handler;
+	label ts_end;
+	label ts_descr;
+	int ts_isfinally;
+};
+void CodeTryBegin(struct trystate *ts);
+void CodeTryExcept(struct trystate *ts);
+void CodeTryFinally(struct trystate *ts);
+void CodeTryEnd(struct trystate *ts);
+void CodeRaise(struct node *expp);
+
 /* Generate code to convert long to int */
 void Long2Int(void);
 /* Generate code to convert int to long */
