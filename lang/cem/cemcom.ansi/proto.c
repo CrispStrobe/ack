@@ -420,6 +420,25 @@ void remove_proto_idfs(struct proto* pl)
 	}
 }
 
+/* -F: a floating value, and a pointer to one, passed to a variadic
+ * function (the integer printf and scanf of a platform link their float
+ * conversions only then; lang/cem/libcc.ansi/core/printf/fltfmt.c). */
+int vararg_float, vararg_floatp;
+
+static int is_float(struct type* tp)
+{
+	return tp->tp_fund == FLOAT || tp->tp_fund == DOUBLE
+	    || tp->tp_fund == LNGDBL;
+}
+
+static void note_vararg(struct type* tp)
+{
+	if (is_float(tp))
+		vararg_float = 1;
+	else if (tp->tp_fund == POINTER && is_float(tp->tp_up))
+		vararg_floatp = 1;
+}
+
 void call_proto(struct expr** expp)
 {
 	/*	If the function specified by (*expp)->OP_LEFT has a prototype,
@@ -510,7 +529,11 @@ void call_proto(struct expr** expp)
 				pcnt--;
 			}
 			else
+			{
 				any2parameter(estack[ecnt]);
+				if (pstack[pcnt] != &ellipsis)
+					note_vararg((*estack[ecnt])->ex_type);
+			}
 		}
 		if (pcnt > 0 || (pcnt == 0 && !(pstack[0]->pl_flag & PL_ELLIPSIS)))
 			expr_error(*expp, "fewer parameters than specified in prototype");
