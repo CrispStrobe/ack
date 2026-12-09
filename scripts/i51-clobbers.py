@@ -91,6 +91,20 @@ def classify(op, equ):
     return None
 
 
+def classify_bit(op, equ):
+    """The state a bit operand (SETB, CLR, CPL, MOV bit,C, JBC) lies in:
+    bit n below 0x80 is in byte 0x20 + n / 8 (.t0...tf), above it in
+    the SFR at n & 0xf8."""
+    v = resolve(op.strip().lower(), equ)
+    try:
+        n = int(v, 0)
+    except ValueError:
+        return classify(op, equ)
+    if n < 0x80:
+        return ".t%x" % (n >> 3)
+    return classify(str(n & 0xF8), equ)
+
+
 def parse(paths):
     equ = {}
     lines = []  # (file, label-or-None, mnemonic, operands)
@@ -158,7 +172,9 @@ def clobbers(lines, start, equ, memo, stack):
                 i += 1
                 continue
             if mn in WRITE1 and ops:
-                c = classify(ops[0], equ)
+                bit = ((mn in ("setb", "clr", "cpl") and ops[0].lower() not in ("a", "c"))
+                       or (mn == "mov" and len(ops) == 2 and ops[1].lower() == "c"))
+                c = (classify_bit if bit else classify)(ops[0], equ)
                 if c:
                     out.add(c)
             if mn == "xch" and len(ops) == 2:
@@ -173,7 +189,7 @@ def clobbers(lines, start, equ, memo, stack):
             if mn in ("push", "pop", "lcall", "acall", "ret", "reti"):
                 out.add("SP")
             if mn in ("jbc",) and ops:
-                c = classify(ops[0], equ)
+                c = classify_bit(ops[0], equ)
                 if c:
                     out.add(c)
             if mn in CALLS:
