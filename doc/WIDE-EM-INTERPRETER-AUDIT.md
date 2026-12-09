@@ -1471,7 +1471,51 @@ The saved baseline passed 24/36 and refused the real run at `CMS`; the
 candidate passed 36/36, also 36/36 with 44 interpreter objects rebuilt
 with ASan/UBSan. Startup C argv 34/34, startup vectors 14/14, procedure
 order 16/16, shared/frozen call tracers 35/35 and 19/19, native budget
-31/31 and line stops 41/41 also passed. This is not production Phase C:
-nonempty env, real callback registration/dispatch and stdio cleanup,
-indirect/lexical control, trap/return and nonlocal unwind, monitor I/O,
-and real C startup with observable stdout still need independent gates.
+31/31 and line stops 41/41 also passed. This was a status-only increment,
+not production Phase C.
+
+## Phase C: bounded stdout through ACK EM `write`
+
+`startup-stdout.py` compiles a C caller with ACK's `unistd.h` and an actual
+4/8 header model (the test asserts 8-byte `size_t` and `ssize_t`). The EM44
+driver's C layout override does not change its CPP width macros; the gate
+invokes ACK CPP and `em_cemcom.ansi` with matching widths. The image links
+unmodified `head_ac.e`, `environ.c`, `exit.c`, EM `_exit.e`, `write.e` and
+`errno.e`; only the unused `_end` marker is a fixture. With null exit callbacks
+and an empty guest environment, two writes read the passed guest argv bytes
+and produce exactly `b'ACK 4/8\n'` or `b'out!\r\n!?'`, then exit 19.
+
+Admission recognizes one zero-local procedure matching the decoded 4/8
+`write.e`, including both branch targets and the final `RET 8`. The caller
+must supply the full 20-byte `(fd, buffer, count)` packet at offsets 0, 4 and
+12 and leave room for the RSB and write temporaries. The shared handlers
+execute the real `LAL`, `LOI` (including its 12-byte packed fd/pointer
+load), branches and return. The restricted runner intercepts selector 4
+instead of calling `DoMON`; it checks fd 1, the full-width count against a
+cumulative 256-byte budget, and the complete source span in initialized guest
+data (image or startup data, excluding LIN/FIL, not stack or unused heap).
+Only then does it copy and emit bytes to host stdout. Success supplies the
+eight-byte count and zero error word; the write procedure's `CUI 8 -> 8`
+keeps that bounded count. No other conversion or monitor service is enabled.
+A host output failure aborts the run rather than retrying or entering guest
+`errno` handling; earlier successful writes are not rolled back.
+
+Local receipts (macOS arm64, `.obj/phase-c-stdout/`): saved `fbc029799`
+runner 4/15 (`red.log`, refuses selector 4 before any output); staged runner
+15/15 (`green.log`); ASan/UBSan runner 15/15 (`san-stdout.log`, 44 instrumented
+interpreter objects, leak detection off). The primary red and green loadfiles
+were byte-identical. The independent EM controls verify a binary payload
+including NUL and `0xff`, the full eight-byte result (also for count zero),
+an exact 256-byte cumulative boundary, and refusal before output from the
+over-budget or out-of-span write. Startup-exit passed 36/36 native and
+sanitized; shared/frozen call-tracer 35/35 and 19/19, startup C argv 34/34,
+startup vectors 14/14, procedure order 16/16, narrow budget 31/31 and line
+stops 41/41, loadfile and frozen interpreter gates also passed. Default and
+frozen 4/8 refusals remain unchanged.
+
+Not qualified: guest stdio (`FILE` setup, buffering, formatting and flush),
+callback registration/dispatch (including stdio cleanup via `__exit_stdio`),
+POSIX short writes and `errno`, stack-sourced buffers, additional monitor
+services, nonempty env, indirect/lexical control, trap/return and nonlocal
+unwind. This proves the success ABI of the guest `write` glue, not a general
+host I/O interface or production Phase C.

@@ -22,6 +22,8 @@
 #define MAX_FRAMES 16
 #define MAX_STEPS 10000
 #define GUEST_EXIT_SELECTOR 1 /* ACK EM _exit; never invoke the host monitor */
+#define GUEST_WRITE_SELECTOR 4 /* ACK EM write, restricted to stdout below */
+#define MAX_STDOUT_BYTES 256
 /* Only the ignore bits used by the ACK C startup (head_ac.e). */
 #define STARTUP_IGNORE_BITS (BIT(EIOVFL) | BIT(EIUND) | BIT(ECONV) | BIT(EFOVFL) | BIT(EFUNFL))
 
@@ -169,6 +171,53 @@ static int final_padding(const struct proc* pr, ptr at)
 	return at == DB;
 }
 
+/* Admit the decoded 4/8 plat/em/libsys/write.e shape, not a general MON.
+ * The error arm is recognizable but must never be reached. */
+static int is_stdout_write(const struct proc* pr, ptr gda_end)
+{
+	static const struct inspected_instruction shape[] = {
+		{op_lal, 12}, {op_loi, 8}, {op_lal, 0}, {op_loi, 12},
+		{op_loc, GUEST_WRITE_SELECTOR}, {op_mon, 0}, {op_zne, 0},
+		{op_loc, 8}, {op_loc, 8}, {op_cui, 0}, {op_bra, 0},
+		{op_ste, 0}, {op_loc, -1}, {op_loc, 4}, {op_loc, 8}, {op_cii, 0}, {op_ret, 8}
+	};
+	if (PI == ENTRY || pr->pr_nloc != 0)
+		return 0;
+	int64_t error = -1, done = -1;
+	ptr at = pr->pr_ep;
+	for (size_t i = 0; i < sizeof(shape) / sizeof(shape[0]); ++i, at = PC)
+	{
+		if (at >= pr->pr_ff)
+			return 0;
+		newPC(at);
+		struct inspected_instruction ins = inspect_instr();
+		if (ins.mnemonic != shape[i].mnemonic)
+			return 0;
+		switch (ins.mnemonic)
+		{
+			case op_zne:
+				error = (int64_t)PC + ins.operand;
+				break;
+			case op_bra:
+				done = (int64_t)PC + ins.operand;
+				break;
+			case op_ste:
+				if (error != (int64_t)at || ins.operand < 0
+				    || !startup_global_span((ptr)ins.operand, wsize, gda_end))
+					return 0;
+				break;
+			case op_ret:
+				if (done != (int64_t)at)
+					return 0;
+				/* fall through */
+			default:
+				if (ins.operand != shape[i].operand)
+					return 0;
+		}
+	}
+	return at == pr->pr_ff || final_padding(pr, at);
+}
+
 /* PC is the end of the checked instruction. Do not admit branches to
  * operands, padding or another procedure, even on an untaken edge. */
 static void check_branch(long offset, const unsigned char* starts)
@@ -179,11 +228,13 @@ static void check_branch(long offset, const unsigned char* starts)
 }
 
 static void admit_program(const unsigned char* starts, ptr gda_end,
-    struct exit_path path, ptr entry_tail)
+    struct exit_path path, long stdout_proc, ptr entry_tail)
 {
 	unsigned relay_leaf_calls = 0;
 	for (PI = 0; PI < NProc; ++PI)
 	{
+		if (PI == stdout_proc)
+			continue; /* The shape checked all instructions and both edges. */
 		const struct proc* pr = &proctab[PI];
 		for (ptr at = pr->pr_ep; at < pr->pr_ff && starts[at]; at = PC)
 		{
@@ -217,7 +268,7 @@ static void admit_program(const unsigned char* starts, ptr gda_end,
 		fatal("EM44W shared: procedure must end at a return boundary or call guest exit");
 }
 
-static unsigned char* admit_text(ptr gda_end, struct exit_path* path)
+static unsigned char* admit_text(ptr gda_end, struct exit_path* path, long* stdout_proc)
 {
 	unsigned char* starts = calloc((size_t)DB, 1);
 	if (!starts)
@@ -225,6 +276,7 @@ static unsigned char* admit_text(ptr gda_end, struct exit_path* path)
 	ptr entry_tail = DB;
 	long entry_target = -1;
 	*path = (struct exit_path){.leaf = -1, .relay = -1};
+	*stdout_proc = -1;
 
 	/* Find boundaries and terminal roles before checking role-specific
 	 * instructions and edges. The wide reader bounds this scan by NTEXT. */
@@ -232,6 +284,12 @@ static unsigned char* admit_text(ptr gda_end, struct exit_path* path)
 	{
 		const struct proc* pr = &proctab[PI];
 		struct inspected_instruction last = {0, 0};
+		if (is_stdout_write(pr, gda_end))
+		{
+			if (*stdout_proc >= 0)
+				fatal("EM44W shared: more than one stdout write procedure");
+			*stdout_proc = PI;
+		}
 		ptr last_at = pr->pr_ep;
 		unsigned count = 0;
 		int exit_prefix = 1;
@@ -250,7 +308,7 @@ static unsigned char* admit_text(ptr gda_end, struct exit_path* path)
 					fatal("EM44W shared: more than one guest exit procedure");
 				path->leaf = PI;
 			}
-			else if (ins.mnemonic == op_mon)
+			else if (ins.mnemonic == op_mon && PI != *stdout_proc)
 				fatal("EM44W shared: unsupported opcode (EM mnemonic %d)", ins.mnemonic);
 			/* Recognize exactly the status-only ACK EM _exit leaf shape.
 			 * No branch, arbitrary selector, other effect or continuation. */
@@ -277,17 +335,19 @@ static unsigned char* admit_text(ptr gda_end, struct exit_path* path)
 			fatal("EM44W shared: procedure must end at a return boundary or call guest exit");
 		if (entry_target != path->leaf)
 			path->relay = entry_target;
+		if (path->relay >= 0 && path->relay == *stdout_proc)
+			fatal("EM44W shared: stdout write cannot be the guest exit relay");
 	}
 	else if (path->leaf >= 0)
 	{
 		fatal("EM44W shared: guest exit must be called at the end of entry");
 	}
-	admit_program(starts, gda_end, *path, entry_tail);
+	admit_program(starts, gda_end, *path, *stdout_proc, entry_tail);
 	return starts;
 }
 
 static void check_operands(struct inspected_instruction ins, unsigned depth,
-    const unsigned char* starts, ptr gda_end, struct exit_path path)
+    const unsigned char* starts, ptr gda_end, struct exit_path path, long stdout_proc)
 {
 	ptr available = LB - proctab[PI].pr_nloc - SP;
 	ptr need = 0;
@@ -302,6 +362,7 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 			check_branch(n, starts);
 			break;
 		case op_zeq:
+		case op_zne:
 			need = wsize;
 			check_branch(n, starts);
 			break;
@@ -317,6 +378,13 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 			if (n == path.leaf && path.relay >= 0
 			    && (PI != path.relay || depth != 2 || available != (ptr)wsize))
 				fatal("EM44W shared: guest exit requires exactly one status word in the relay frame");
+			if (n == stdout_proc)
+			{
+				need = wsize + 2 * psize;
+				/* RSB and the largest temporary: selector, fd, pointer, count. */
+				if (SP - SL < (ptr)(rsbsize + 2 * wsize + 2 * psize))
+					fatal("EM44W shared: stack budget exhausted by stdout write");
+			}
 			break;
 		case op_ret:
 		case op_asp:
@@ -351,6 +419,8 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		case op_lal:
 			if (n >= 0)
 			{
+				if (PI == stdout_proc)
+					break; /* CAL checked the complete packed argument area. */
 				if (depth != 1)
 					fatal("EM44W shared: parameter LAL requires the initial startup frame");
 				if (!is_in_stack(loc_addr(n), startup_parameter_width(n)))
@@ -383,6 +453,36 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		if (!is_in_mem(addr, (ptr)n))
 			fatal("EM44W shared: unbacked indirect load");
 	}
+}
+
+static void guest_stdout_write(size_t* remaining)
+{
+	/* ACK MON 4 pops selector, int fd, pointer, size_t count. Its success
+	 * result is a pointer-width count followed by a zero word. */
+	ptr bytes = 2 * wsize + 2 * psize;
+	if (LB - SP != bytes || !is_in_stack(SP, bytes) || uwpop() != GUEST_WRITE_SELECTOR)
+		fatal("EM44W shared: invalid stdout write state");
+	if (uwpop() != 1)
+		fatal("EM44W shared: only the stdout descriptor is supported");
+	ptr addr = dppop();
+	uint64_t count = upop64();
+	if (count > *remaining)
+		fatal("EM44W shared: stdout byte budget exhausted");
+	/* Only initialized image/startup data, excluding LIN and FIL.
+	 * is_in_data checks the exclusive end by subtraction, before copying. */
+	if (addr < FILN_AD + (ptr)psize || !is_in_data(addr, count))
+		fatal("EM44W shared: invalid stdout source span");
+	*remaining -= (size_t)count;
+	if (count)
+	{
+		unsigned char buffer[MAX_STDOUT_BYTES];
+		memcpy(buffer, &data_loc(addr), (size_t)count);
+		if (fwrite(buffer, 1, (size_t)count, stdout) != count || fflush(stdout) == EOF)
+			fatal("EM44W shared: host stdout write failed");
+	}
+	spoilFRA();
+	upush64(count);
+	wpush(0);
 }
 
 int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned char* globals,
@@ -434,17 +534,19 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	if ((ptr)(wsize + 2 * psize + rsbsize + proctab[ENTRY].pr_nloc) > SP - SL)
 		fatal("EM44W shared: stack budget exhausted by startup frame");
 	struct exit_path path;
-	unsigned char* starts = admit_text((ptr)globals_size, &path);
+	long stdout_proc;
+	unsigned char* starts = admit_text((ptr)globals_size, &path, &stdout_proc);
 	init_FRA();
 	init_AB_list();
 
-	/* No inherited environment, installed signal handlers, line stops or monitor. */
+	/* No inherited environment, installed signal handlers, line stops or legacy monitor. */
 	PI = -1;
 	PC = 0;
 	init_wide_startup((ptr)globals_size, argc, argv);
 	running = 1;
 	call(ENTRY, RSB_STP);
 	unsigned depth = 1;
+	size_t stdout_remaining = MAX_STDOUT_BYTES;
 	int result = -1;
 	for (unsigned step = 0; running; ++step)
 	{
@@ -459,9 +561,28 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 			fatal("EM44W shared: guest exit callbacks are unsupported");
 		if (PI == path.relay && ins.mnemonic == op_ret)
 			fatal("EM44W shared: return in guest exit relay");
+		if (PI == stdout_proc)
+		{
+			if (ins.mnemonic == op_mon)
+			{
+				guest_stdout_write(&stdout_remaining);
+				continue;
+			}
+			if (ins.mnemonic == op_cui)
+			{
+				/* The bounded nonnegative result fits ssize_t unchanged. */
+				if (LB - SP != (ptr)(2 * wsize + psize)
+				    || uwpop() != (ptr)psize || uwpop() != (ptr)psize)
+					fatal("EM44W shared: invalid stdout success conversion");
+				spoilFRA();
+				continue;
+			}
+			if (ins.mnemonic == op_ste || ins.mnemonic == op_cii)
+				fatal("EM44W shared: guest stdout error continuation is unsupported");
+		}
 		if (ins.mnemonic == op_mon)
 		{
-			/* Handle the only admitted MON without dispatching to DoMON.
+			/* Handle status-only termination without dispatching to DoMON.
 			 * No host call and no resuming the saved caller PC. */
 			if (PI != path.leaf || depth != (path.relay < 0 ? 2 : 3)
 			    || LB - SP != (ptr)(2 * wsize)
@@ -471,7 +592,7 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 			running = 0;
 			break;
 		}
-		check_operands(ins, depth, starts, (ptr)globals_size, path);
+		check_operands(ins, depth, starts, (ptr)globals_size, path, stdout_proc);
 		newPC(at);
 		do_instr(nextPCbyte());
 		if (ins.mnemonic == op_cal)

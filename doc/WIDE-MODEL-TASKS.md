@@ -52,9 +52,13 @@ is written.
 - `tests/wide-model/startup-exit.py` then runs unmodified ACK `head_ac.e`,
   ACK-compiled C `main` and `environ.c`, and actual libc `exit.c` plus EM
   `_exit.e` in the status-only subset. This covers the no-callback path
-  with empty guest `envp`. Nonempty guest environment, callback and stdio
-  cleanup, indirect/lexical control, trap/return and nonlocal unwind, and
-  monitor I/O remain separate production gates.
+  with empty guest `envp`.
+- `tests/wide-model/startup-stdout.py` extends that closure to the actual
+  ACK EM `write.e` success ABI: only fd 1, only initialized guest image or
+  startup data, at most 256 output bytes per run, and no legacy monitor.
+  Nonempty guest environment, stdio and exit callbacks, indirect/lexical
+  control, trap/return and nonlocal unwind, and other monitor I/O remain
+  separate production gates.
 
 ## What is deliberately not here
 

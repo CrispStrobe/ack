@@ -134,10 +134,19 @@ Checks in this directory:
   without dispatching a host monitor call. Reached callback calls and a
   reached return from the exit relay are refused. No callback execution
   or I/O is qualified. Both startup images supply an unused `_end` marker.
+* `startup-stdout.py` — links real ACK startup and the no-callback exit
+  closure with an ACK C caller and unmodified EM `write.e`/`errno.e`.
+  Verifies exact stdout from guest argv, binary bytes and the full
+  8-byte write result, the cumulative 256-byte limit, and refusal of
+  other descriptors, unavailable data, other monitor selectors and a
+  changed write continuation. This is not guest stdio or a general monitor.
 
 ## Running
 
 ```
+# bounded ACK stdout with real startup and exit, native staging
+python3 tests/wide-model/startup-stdout.py --staging .obj/w2/staging
+
 # the slice: builds with the staged ack, runs under em_int, compares stdout
 # with a Python oracle and rejects a deliberately wrong oracle
 python3 tests/wide-model/run.py --output .obj/wide-model/report.json
