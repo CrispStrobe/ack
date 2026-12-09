@@ -1228,6 +1228,48 @@ The main route. Split into small, separately reviewable steps.
   entries a program does not use; without that the sweep grew 1.6%. Not
   done: returning results in R6:R7 across files (.unwind clobbers them,
   and a caller cannot know which kind of entry it reaches).
+- **M3.26 Section gc: led deletes unreferenced procedures**: done
+  (2026-12-09). led linked an object or archive member whole, so a
+  program that called one procedure of a member got all of them (and
+  every helper they named). With -O (the i51 descrs), util/led/ovl.c now
+  also deletes every unit of be's text (a procedure, a case table or a
+  thunk: the .OU<n> cuts M3.13 already makes) that no root reaches
+  through references of any kind: calls, jumps, an address taken in code
+  or data, section-relative addends. Roots: .start and main, the units the
+  interrupt vectors name (.vec_<name>), -u names, every unit not be's
+  (assembly and the runtime, linked whole), anything data or code outside
+  a unit refers to (a function pointer in an initialised table), and
+  every unit of a module with a text reference led cannot follow. Pass 1
+  cuts the dead units like a variant not kept (bytes, relocations, names;
+  the .O?_ markers of a deleted procedure go too), so the archive members
+  only dead code named are no longer linked; a name a module only
+  `.define`s (no relocation) for deleted code is forgotten rather than
+  left undefined. Dead procedures take no static block and do not force
+  the EM frame routines in (choose ignores them). `led -k` keeps every
+  procedure; `led -r` links and other targets are unchanged (no -O).
+  Data stays: be's data sections are not cut into items (EM allows
+  `lae label+k` past a label), so data only dead code named is still
+  linked -- the next step if data matters.
+  Measured locally with the CI artifact of fb42b006a and em_led rebuilt
+  (main's ovl.c without and with this change; libraries before M3.24):
+  stc12 sweep, all 60 passing tests: 107295 -> 105244 bytes (-1.9%);
+  over the 50 both compilers pass 75862 -> 73811 (0.82x -> 0.80x SDCC's
+  92433). Eight tests shrink (-278 for each test that links test.c but
+  never calls fail/writehex: _dummy, negunsigned, foldoverflow, fold,
+  bug-164, bug-310; float-subnormal -253; gc -130), none grows, no cycle
+  count changes. Language matrix (test-i51-languages, 75 passing cells):
+  284058 -> 218696 bytes (-23%): C 0, Pascal -2.2%, Modula-2 -38.6%, BASIC
+  -28.3%, Occam -27.5% (stc12: BASIC console 17929 -> 7959, Modula-2
+  empty 4861 -> 3656, Occam console 7107 -> 5180). One cell's bss end
+  moves by 2 bytes (stc15 Modula-2 console, 1312 -> 1314: the frame choice
+  over the smaller program keeps one more static block). The Occam
+  matrix (194 cells), i51-suite stc12/stc89, debuginfo, interrupt-stack
+  and memory-limit checks give the same results as before.
+  - Tests: mach/i51/tests/gc.c (unused global, static and a chain only
+    they call; a procedure whose address is taken in code, two only in an
+    initialised table; data) and scripts/test-i51-gc.py (a library member
+    of four procedures of which one is called, plus gc.c: anm must show
+    the used ones and not the others, and each image must run), in CI.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

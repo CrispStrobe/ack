@@ -353,7 +353,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   out of range is expanded (an inverted short branch around an LJMP).
   AJMP/ACALL are for hand-written assembly. led -O keeps one variant of
   each procedure be emitted twice and places the static frames (section
-  4; led -v says which frame each procedure got and why). Output: led's
+  4; led -v says which frame each procedure got and why), and deletes
+  every procedure, case table and thunk of be's that nothing reaches from
+  .start, main, the interrupt vectors, -u names, assembly or data (I51-
+  PLAN M3.26: section gc in util/led/ovl.c; an address taken anywhere
+  keeps a procedure; led -v lists what went, led -k keeps everything;
+  data is not removed). Output: led's
   ack.out, then Intel HEX from address 0 (aslod -x, initialised data
   appended after the code); scripts/i51-aout2ihx.py writes HEX for images
   with several .org areas.
