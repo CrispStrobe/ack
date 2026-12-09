@@ -24,6 +24,7 @@
 
 .spl = 0x08		! mach/i51/libem/i51.h; .spl .. .lbh in a row
 .sph = 0x09
+.lbl = 0x0a
 .lbh = 0x0b
 .fra = 0x0e
 POOL = 0x40		! mach/i51/libem/i51.h
@@ -56,19 +57,36 @@ ___setjmp:
 	mov a,r5
 	movx @dptr,a
 	inc dptr
-	mov r0,#.spl		! SP, LB
-1:
-	mov a,@r0
+	mov a,.spl		! SP, LB
 	movx @dptr,a
 	inc dptr
-	inc r0
-	cjne r0,#.lbh+1,1b
+	mov a,.sph
+	movx @dptr,a
+	inc dptr
+	mov a,.lbl
+	movx @dptr,a
+	inc dptr
+	mov a,.lbh
+	movx @dptr,a
+	inc dptr
 	mov a,HSP		! the hardware SP
 	add a,#0xfe
 	movx @dptr,a
 	inc dptr
-	mov r0,#POOL		! the pool
+	mov r0,#POOL		! the pool, four bytes a turn
 3:
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
 	mov a,@r0
 	movx @dptr,a
 	inc dptr
@@ -98,18 +116,35 @@ _longjmp:
 	movx a,@dptr
 	mov r5,a
 	inc dptr
-	mov r0,#.spl		! SP, LB
-2:
+	movx a,@dptr		! SP, LB
+	mov .spl,a
+	inc dptr
+	movx a,@dptr
+	mov .sph,a
+	inc dptr
+	movx a,@dptr
+	mov .lbl,a
+	inc dptr
+	movx a,@dptr
+	mov .lbh,a
+	inc dptr
+	movx a,@dptr		! the hardware SP
+	mov HSP,a
+	inc dptr
+	mov r0,#POOL		! the pool, four bytes a turn
+3:
 	movx a,@dptr
 	mov @r0,a
 	inc dptr
 	inc r0
-	cjne r0,#.lbh+1,2b
-	movx a,@dptr		! the hardware SP
-	mov HSP,a
+	movx a,@dptr
+	mov @r0,a
 	inc dptr
-	mov r0,#POOL		! the pool
-3:
+	inc r0
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
 	movx a,@dptr
 	mov @r0,a
 	inc dptr

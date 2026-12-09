@@ -6,7 +6,8 @@
 .sect .bss
 .sect .text
 ! The EM stack (xdata) and memory access. DPTR is left just past the
-! bytes read or written.
+! bytes read or written, except by the pushes of a word (.push16,
+! .pushd, .push45, .pushab): there it is at the high byte.
 
 .define .pushd, .push16, .pop16, .popdptr, .push32, .pop32, .pop45, .push45
 .define .ld16, .st16, .ld32, .st32, .lbadd, .pushab, .popab, .dptrwin, .dpwin
@@ -33,8 +34,7 @@
 	movx @dptr,a
 	inc dptr
 	mov a,r7
-	movx @dptr,a
-	inc dptr
+	movx @dptr,a		! (DPTR at the high byte, as .push45 leaves it)
 	ret
 9:
 	ret
