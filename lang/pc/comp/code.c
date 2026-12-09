@@ -48,6 +48,22 @@ static void RegisterMessages(struct def *);
 static void CodeConfDescr(struct type *, struct type *);
 static void truthvalue(int relop);
 
+/* Can the element of "i in s" lie outside the bits of the set type? */
+static int InNeedsGuard(struct node *elem, struct type *settp)
+{
+	struct type *tp = elem->nd_type;
+	arith lo, hi, maxbit = settp->tp_size * 8 - 1;
+
+	if (int_size != word_size || BaseType(tp)->tp_size > word_size)
+		return 0;
+	if (elem->nd_class == Value)
+		return elem->nd_INT < 0 || elem->nd_INT > maxbit;
+	if (!bounded(tp))
+		return 1;
+	getbounds(tp, &lo, &hi);
+	return lo < 0 || hi > maxbit;
+}
+
 /* Turbo Pascal strings: save and restore the address of an operand in a
  * compiler-managed temporary (a local pointer slot).
  */
@@ -2146,6 +2162,32 @@ label true_label) /* label to jump to in logical exprs */
 		CodePExpr(leftop);
 		if (rightop->nd_type == emptyset_type)
 			C_and(rightop->nd_type->tp_size);
+		else if (InNeedsGuard(leftop, rightop->nd_type))
+		{
+			/* ISO 7185 6.7.2.5: "i in s" is false when i lies outside
+			 * the set's base type; inn would trap (em) or read
+			 * outside the set (native targets).
+			 */
+			arith sz = rightop->nd_type->tp_size;
+			arith tmp = NewInt(0);
+			label out = ++text_label;
+			label done = ++text_label;
+
+			C_stl(tmp);
+			C_lol(tmp);
+			C_zlt(out);
+			C_lol(tmp);
+			C_loc(sz * 8 - 1);
+			C_bgt(out);
+			C_lol(tmp);
+			C_inn(sz);
+			C_bra(done);
+			C_df_ilb(out);
+			C_asp(sz);
+			C_loc((arith) 0);
+			C_df_ilb(done);
+			FreeInt(tmp);
+		}
 		else
 			C_inn(rightop->nd_type->tp_size);
 
@@ -2898,8 +2940,8 @@ static void CodeStd(struct node *nd)
 		else
 			C_sbi(tp->tp_size);
 
-		if (bounded(left->nd_type))
-			genrck(left->nd_type);
+		if (bounded(BaseType(left->nd_type)))
+			genrck(BaseType(left->nd_type));
 		break;
 
 	case R_ODD:

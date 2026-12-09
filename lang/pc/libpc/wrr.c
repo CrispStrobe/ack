@@ -31,7 +31,11 @@ void _wsr(int w, double r, struct file* f)
 	if (w < 0)
 		_trp(EWIDTH);
 	p = buf;
-	if ((i = w - 6) < 2)
+	/* sign, digit, '.', i-1 digits, 'e', sign, 3 exponent digits:
+	 * i+7 characters (ISO 7185 6.9.3.4.1: exactly w when w is wide
+	 * enough).
+	 */
+	if ((i = w - 7) < 2)
 		i = 2;
 	b = _ecvt(r, i, &d, &s);
 	*p++ = s ? '-' : ' ';
@@ -68,5 +72,5 @@ void _wsr(int w, double r, struct file* f)
 
 void _wrr(double r, struct file* f)
 {
-	_wsr(13, r, f);
+	_wsr(14, r, f); /* historical default layout, unchanged */
 }

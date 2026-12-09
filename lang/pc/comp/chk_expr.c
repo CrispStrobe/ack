@@ -2366,7 +2366,8 @@ static int ChkStandard(struct node *expp, struct node *left)
 		struct node *step = NULLNODE;
 		if (!(left = getarg(&arg, T_ORDINAL, 0, name, NULLTYPE )))
 			return 0;
-		expp->nd_type = left->nd_type;
+		/* ISO 7185 6.6.6.4: the result has the host type of a subrange */
+		expp->nd_type = BaseType(left->nd_type);
 		if (!options['s'] && arg->nd_right)
 		{
 			if (!(step = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
@@ -2387,11 +2388,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 			{
 				arith lo, hi, d = step ? step->nd_INT : (arith) 1;
 				arith r = (req == R_SUCC) ? (left->nd_INT + d) : (left->nd_INT - d);
-				if (!bounded(left->nd_type))
+				if (!bounded(BaseType(left->nd_type)))
 					cstcall(expp, req);
 				else
 				{
-					getbounds(left->nd_type, &lo, &hi);
+					getbounds(BaseType(left->nd_type), &lo, &hi);
 					if (r >= lo && r <= hi)
 						cstcall(expp, req);
 				}
