@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile an ACK C main and run it with bounded shared EM44W startup."""
+"""Run an ACK C main with the bounded EM44W argv shim and test the SIM prologue."""
 
 import argparse
 from pathlib import Path
@@ -9,8 +9,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def program(body, locals_=0):
-    return (f" mes 2,4,8\n exp $_m_a_i_n\n pro $_m_a_i_n,{locals_}\n"
+def program(body, locals_=0, word=4, pointer=8):
+    return (f" mes 2,{word},{pointer}\n exp $_m_a_i_n\n pro $_m_a_i_n,{locals_}\n"
             f"{body} end {locals_}\n")
 
 
@@ -38,14 +38,16 @@ def main():
         (work / f"{name}.em").write_text(source, encoding="ascii")
         build(tools / "em_encode", f"{name}.em", f"{name}.k")
 
-    def assemble(name, *modules):
-        build(tools / "em_ass", "--wide", "-o", f"{name}.out", *modules)
+    def assemble(name, *modules, wide=True):
+        flags = ("--wide",) if wide else ()
+        build(tools / "em_ass", *flags, "-o", f"{name}.out", *modules)
         return f"{name}.out"
 
     # The ACK front end emits $main. em_ass wants $_m_a_i_n; this test-only
     # entry forwards argc (4 bytes), argv (8), but not the empty envp (8).
     # Nothing in the compiler-produced module is renamed or rewritten.
-    encode("entry", program(" ldl 4\n lol 0\n cal $main\n asp 12\n lfr 4\n ret 4\n"))
+    argv_forward = " ldl 4\n lol 0\n cal $main\n asp 12\n lfr 4\n ret 4\n"
+    encode("entry", program(argv_forward))
     (work / "argv.c").write_bytes((HERE / "startup-c-argv.c").read_bytes())
     build(ack, "-mem44", "-Vl8.8p8.8", "-O", "-c.m", "argv.c", "-o", "argv.m",
           env={"ACKDIR": str(stage), "PATH": "/usr/bin:/bin"})
@@ -100,6 +102,39 @@ def main():
            " loc 42\n ret 4\n1\n loc 90\n ret 4\n", 42)
     single("adi4-needs-two-words", " loc 0\n adi 4\n ret 4\n", 1, "insufficient operand bytes")
     single("adi8-still-refused", " adi 8\n ret 4\n", 1, "unsupported ADI width")
+
+    # Use the literal prefix of the real ACK startup, without the later
+    # environ or exit code. The rest of the entry is still a test-only shim.
+    head = (ROOT / "lang/cem/libcc.ansi/head_ac.e").read_text(encoding="ascii")
+    prefix = head.split(" pro $_m_a_i_n,0\n", 1)[1].split(" lal ", 1)[0]
+    prefix = "".join(line.split(";", 1)[0].rstrip() + "\n" for line in prefix.splitlines())
+    if prefix != " loc 1336\n sim\n":
+        raise ValueError("unexpected ACK startup prologue; inspect head_ac.e")
+    encode("prologue-argv", program(prefix + argv_forward))
+    check("ACK startup SIM prefix + C argv shim",
+          (shared, assemble("prologue-argv", "prologue-argv.k", "argv.m"), "alpha"), 99)
+
+    # Read back the entire guest word; a no-op SIM cannot pass. Updating
+    # the mask again detects an OR instead of replacement. With a balanced
+    # return, leaving the SIM operand on the stack cannot pass either.
+    def mask_probe(word, success, failure):
+        return (" lim\n loc 0\n bne *1\n" + prefix + " lim\n loc 1336\n bne *1\n"
+                " loc 8\n sim\n lim\n loc 8\n bne *1\n loc 0\n sim\n lim\n loc 0\n bne *1\n"
+                f" loc {success}\n ret {word}\n1\n loc {failure}\n ret {word}\n")
+
+    single("sim-set-replace-clear", mask_probe(4, 42, 90), 42)
+    for w, p in ((2, 2), (2, 4), (4, 4)):
+        name = f"sim-narrow-{w}{p}"
+        # Legacy entry exit convention reads the most significant result byte.
+        encode(name, program(mask_probe(w, 42 << (8 * (w - 1)), 90 << (8 * (w - 1))),
+                             word=w, pointer=p))
+        check(name, (assemble(name, f"{name}.k", wide=False),), 42)
+
+    single("sim-needs-word", " sim\n loc 0\n ret 4\n", 1, "insufficient operand bytes")
+    single("sim-refuses-other-trap-bits", " loc 64\n sim\n loc 0\n ret 4\n", 1,
+           "unsupported SIM mask")
+    single("sim-refuses-high-word-bits", " loc 66872\n sim\n loc 0\n ret 4\n", 1,
+           "unsupported SIM mask")
     print(f"{sum(results)}/{len(results)} checks passed")
     return 0 if all(results) else 1
 

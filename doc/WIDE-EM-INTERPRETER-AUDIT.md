@@ -1299,3 +1299,38 @@ assembling that exact prologue (`loc 1336`, `sim`) and running it reports
 `unsupported opcode (EM mnemonic 105)`. `lae environ` and `sti 8` follow, so
 `environ`, `exit`-based termination, formatted output and nonempty `envp`
 remain unsupported.
+
+## Phase C increment 3: execute the real startup's ignore-mask prefix
+
+Take `SIM` first: it is the first instruction the existing shared allowlist
+refuses in `head_ac.e`, and it can be qualified independently of environment
+stores, runtime `exit`, and loadfile procedure ordering. The assembler assigns
+identities when it first sees procedure names (possibly at a forward
+reference), records offsets at definitions, and writes records by identity.
+That can produce non-monotonic offsets when linking real startup and its
+dependencies. Sorting serialized records alone would change the meaning of
+procedure operands and `ENTRY`; this increment changes neither assembler nor
+loader and keeps the shared reader's ordered-offset restriction.
+
+The shared runner admits `SIM` and the readback instruction `LIM` through
+the existing handlers. `SIM` requires one word of operand bytes in the
+current frame and rejects any bits outside the five named in `head_ac.e`;
+there is no host preset mask on this path. `LIM` reads the guest mask and
+pushes one word using the same capped stack. Default, narrow and frozen
+`--wide` behavior are unchanged.
+
+`startup-c-argv.py` assembles the literal `loc 1336; sim` prefix extracted
+from `head_ac.e` ahead of the existing argv shim. ACK-compiled `main` still
+returns 99 for `alpha`, with empty stdout/stderr. A separate assembled
+witness reads the entire mask back, checks replacement and clearing, and
+ends on a balanced return. It agrees with the 2/2, 2/4 and 4/4 mirrors.
+The control cases refuse a missing operand, another trap bit, and a
+high-bit variant of 1336. The expanded gate went from 18/23 to 23/23 and
+passed 23/23 under ASan/UBSan. The startup-vector and call-tracer gates
+remain green, as do the frozen runner and loadfile byte comparisons.
+
+This executes the real first two instructions, **not** the real startup to
+completion. The remainder is a shim: parameter-address `LAL`, the
+`LAE`/`STI` store to `environ`, the `_end`/`exit` link dependencies and the
+procedure-order restriction still stand between this fixture and a full
+`head_ac.e` run. No host environment or service is exposed.

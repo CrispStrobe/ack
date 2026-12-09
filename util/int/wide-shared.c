@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "em_abs.h"
 #include "em_mnem.h"
 #include "global.h"
 #include "fra.h"
@@ -19,6 +20,8 @@
 
 #define MAX_FRAMES 16
 #define MAX_STEPS 10000
+/* Only the ignore bits used by the ACK C startup (head_ac.e). */
+#define STARTUP_IGNORE_BITS (BIT(EIOVFL) | BIT(EIUND) | BIT(ECONV) | BIT(EFOVFL) | BIT(EFUNFL))
 
 extern int running;
 
@@ -40,6 +43,8 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 		case op_bne:
 		case op_bra:
 		case op_adp:
+		case op_sim:
+		case op_lim:
 			return;
 		case op_cal:
 			if (!pt_valid(n))
@@ -172,6 +177,7 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		case op_loi:
 			need = psize;
 			break;
+		case op_sim:
 		case op_stl:
 			need = wsize;
 			break;
@@ -192,6 +198,8 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		fatal("EM44W shared: insufficient operand bytes in frame");
 	if (ins.mnemonic == op_ret && need != available)
 		fatal("EM44W shared: unconsumed operand bytes at return");
+	if (ins.mnemonic == op_sim && (st_lduw(SP) & ~(unsigned long)STARTUP_IGNORE_BITS))
+		fatal("EM44W shared: unsupported SIM mask");
 	if (ins.mnemonic == op_loi)
 	{
 		ptr addr = st_lddp(SP);
@@ -220,6 +228,7 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	NTEXT = (size)code_size;
 	NPROC = (long)proc_count;
 	ENTRY = (long)entry;
+	PreIgnMask = IgnMask = 0;
 	OnTrap = TR_HALT;
 	ES_def = UNDEFINED;
 
