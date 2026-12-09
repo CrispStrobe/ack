@@ -4,6 +4,7 @@
     FIL, LIN, LB, PC, PI, rsbcode
 */
 
+#include "em_abs.h"
 #include "logging.h"
 #include "global.h"
 #include "mem.h"
@@ -13,6 +14,7 @@
 #include "shadow.h"
 #include "segment.h"
 #include "text.h"
+#include "trap.h"
 #include "warn.h"
 #include "whatever.h"
 
@@ -67,6 +69,15 @@ int poprsb(int rtt) /* set to 1 if working for RTT */
 {
 	/* pops the RSB and returns the rsbcode, for further testing */
 	int rsbcode;
+	long saved_pi;
+
+	/* The whole block has to be backed before any field is read: a frame
+	 * base that only fits its first byte has no saved PI, PC or LB to
+	 * restore.  newSP(LB) below would accept such a base. */
+	if (!is_in_stack(LB, (size)rsbsize))
+	{
+		wtrap(WLBOUT, ESTACK);
+	}
 
 #ifdef LOGGING
 	{
@@ -92,8 +103,15 @@ int poprsb(int rtt) /* set to 1 if working for RTT */
 	{
 		/*	Restore registers PI, PC, LB, LIN and FIL
 		    from Return Status Block
-		*/
-		PI = st_lds(SP + rsb_PI, psize);
+			*/
+		saved_pi = st_lds(SP + rsb_PI, psize);
+		/* The saved PI is guest memory: refuse it before it becomes an
+		 * index into the procedure table. */
+		if (!pt_valid(saved_pi))
+		{
+			wtrap(WARGP, EILLINS);
+		}
+		PI = saved_pi;
 		newPC(st_ldip(SP + rsb_PC));
 		newLB(st_lddp(SP + rsb_LB));
 		putLIN((long)st_ldu(SP + rsb_LIN, LINSIZE));

@@ -79,7 +79,9 @@
 
 #define arg_w(s) ((s <= 0 || s > max_off || (s & wsizem1)) ? (trap(EODDZ), s) : s)
 
-#define arg_p(l) ((l >= NProc) ? (wtrap(WARGP, EILLINS), 0) : l)
+/* A procedure identifier is signed: DoCAI pops a pointer-sized value, so a
+ * negative one must be refused before it indexes the table. */
+#define arg_p(l) (((l) < 0 || (l) >= NProc) ? (wtrap(WARGP, EILLINS), 0) : l)
 
 #define arg_r(n) ((n < 0 || n > 2) ? (wtrap(WARGR, EILLINS), 0) : n)
 

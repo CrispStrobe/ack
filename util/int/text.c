@@ -39,7 +39,15 @@ void init_text(void)
 
 void newPC(ptr p)
 {
-	struct proc* pr = &proctab[PI];
+	struct proc* pr;
+
+	/* The table is indexed only for a procedure that exists.  PI is a signed
+	 * guest value once an RSB has restored it, so the lower bound matters. */
+	if (!pt_valid(PI))
+	{
+		wtrap(WARGP, EILLINS);
+	}
+	pr = &proctab[PI];
 
 	if (p >= DB)
 	{

@@ -186,7 +186,7 @@ static ptr std_rsb(ptr addr)
 	{
 		sprintf(pr_descr, "uninit");
 	}
-	else if (pi < NProc)
+	else if (pi >= 0 && pi < NProc)
 	{
 		sprintf(pr_descr, "(%ld,%ld)", pi, (long)proctab[pi].pr_nloc);
 	}

@@ -63,9 +63,17 @@ void DoRET(size l)
 
 void call(long new_PI, int rsbcode)
 {
-	/* legality of new_PI has already been checked */
-	size nloc = proctab[new_PI].pr_nloc;
-	ptr ep = proctab[new_PI].pr_ep;
+	size nloc;
+	ptr ep;
+
+	/* The index is checked here, before the table is indexed: DoCAI pops a
+	 * signed value and a restored RSB can carry a garbled PI. */
+	if (!pt_valid(new_PI))
+	{
+		wtrap(WARGP, EILLINS);
+	}
+	nloc = proctab[new_PI].pr_nloc;
+	ep = proctab[new_PI].pr_ep;
 
 	push_frame(SP); /* remember AB */
 	pushrsb(rsbcode);

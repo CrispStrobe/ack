@@ -22,6 +22,11 @@ void init_proctab(void)
 	pr_cnt = 0;
 }
 
+int pt_valid(long pi)
+{
+	return pi >= 0 && pi < NProc;
+}
+
 /** Add a procedure to the procedure entry table.
  *  "ep" is the pointer to the entry point of the
  *  procedure to add.
@@ -35,6 +40,12 @@ void add_proc(size nloc, ptr ep)
 	LOG((" r6 add_proc: pr_cnt = %ld, nloc = %lu, ep = %lu", pr_cnt - 1, nloc, ep));
 	if (ep > DB)
 		fatal("procedure entry point outside text segment");
+	/* The local area of a frame is addressed in whole words; a negative or
+	 * unaligned size describes no frame at all. */
+	if (nloc < 0 || nloc % wsize != 0)
+	{
+		fatal("procedure local area size must be a whole number of words");
+	}
 
 	pr->pr_nloc = nloc;
 	pr->pr_ep = ep;
