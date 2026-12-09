@@ -41,4 +41,5 @@ close.c
 opnchn.c
 error.c
 trap.c
+trpset.c
 setline.e

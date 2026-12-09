@@ -27,6 +27,7 @@ for plat in PLATS:
             "./hlt.c",
             "./incpt.c",
             "./ini.c",
+            "./inistd.c",
             "./log.c",
             "./mdi.c",
             "./mdl.c",

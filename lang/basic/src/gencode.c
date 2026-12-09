@@ -21,6 +21,9 @@ static char rcs_id[] = "$Id$" ;
 
 static int	emlabel=1;
 label	err_goto_label;
+/* ON ERROR GOTO <line> occurs: main needs the setjmp for _trap's longjmp */
+static int	trap_used;
+static label	trap_setup_label, body_label;
 
 
 
@@ -155,6 +158,7 @@ void exceptstmt(int lab)
 		C_asp((arith)BEMINTSIZE);
 		return;
 	}
+	trap_used = 1;
 	C_loc((arith)gosubcnt);
 	l= (List *) gosublabel();
 	l->emlabel= gotolabel(lab);
@@ -1022,33 +1026,53 @@ void prologcode(void)
 
 void prolog2(void)
 {
-	int result;
-	label l = genlabel(), l2;
-
 	err_goto_label = genlabel();
 	C_exp("main");
 	C_pro("main",(arith)0);
 	C_ms_par((arith)0);
 	/* Trap handling */
 	C_cal("_ini_trp");
+	/* The setjmp for ON ERROR GOTO is generated at the end (trapsetup),
+	 * when it is known whether the program has one: a program without
+	 * links neither setjmp/longjmp nor the dispatch through "returns". */
+	trap_setup_label = genlabel();
+	body_label = genlabel();
+	C_bra(trap_setup_label);
+	C_df_ilb(body_label);
+}
 
-	l2 = genemlabel();
-	C_rom_ilb(l);
-	C_lae_dlb(l2, (arith) 0);
-	C_loi((arith) BEMPTRSIZE);
-	C_loc((arith)0); /* __setjmp(env, savemask): savemask 0 */
-	C_exa_dnam("trpbuf");
-	C_lae_dnam("trpbuf",(arith)0);
-	C_cal("__setjmp");
-	C_df_ilb(l);
-	C_asp((arith)(BEMPTRSIZE+BEMINTSIZE+BEMPTRSIZE));
-	C_lfr((arith)BEMINTSIZE);
-	C_dup((arith)BEMINTSIZE);
-	C_zeq((label)0);
-	C_lae_dnam("returns",(arith)0);
-	C_csa((arith)BEMINTSIZE);
-	C_df_ilb((label)0);
-	C_asp((arith)BEMINTSIZE);
+
+
+static void trapsetup(void)
+{
+	extern int gosubcnt, return_used;
+	label l = genlabel(), l2, l3;
+
+	C_df_ilb(trap_setup_label);
+	/* Also with a GOSUB but no RETURN: then only this dispatch reaches the
+	 * GOSUB return points, as before the setjmp was made conditional. */
+	if (trap_used || (gosubcnt > 1 && !return_used))
+	{
+		l2 = genemlabel();
+		C_rom_ilb(l);
+		C_lae_dlb(l2, (arith) 0);
+		C_loi((arith) BEMPTRSIZE);
+		C_loc((arith)0); /* __setjmp(env, savemask): savemask 0 */
+		C_exa_dnam("trpbuf");
+		C_lae_dnam("trpbuf",(arith)0);
+		C_cal("__setjmp");
+		C_df_ilb(l);
+		C_asp((arith)(BEMPTRSIZE+BEMINTSIZE+BEMPTRSIZE));
+		C_lfr((arith)BEMINTSIZE);
+		C_dup((arith)BEMINTSIZE);
+		l3 = genlabel();
+		C_zeq(l3);
+		C_lae_dnam("returns",(arith)0);
+		C_csa((arith)BEMINTSIZE);
+		C_df_ilb(l3);
+		C_asp((arith)BEMINTSIZE);
+	}
+	C_bra(body_label);
 }
 
 
@@ -1081,6 +1105,9 @@ void epilogcode(void)
 	}
 	nr= genlabel();
 	C_bra((label)nr);
+	/* not at the very end: the global optimizer expects the last block of
+	 * a procedure to be reached by falling through, not to end in a branch */
+	trapsetup();
 	genreturns();
 	C_df_ilb((label)nr);
 	datatable(); /* NEW */

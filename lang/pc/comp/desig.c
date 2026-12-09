@@ -26,6 +26,7 @@
 #include	"code.h"
 #include	"tmpvar.h"
 #include	"error.h"
+#include	"progs.h"
 
 struct desig	InitDesig = {DSG_INIT, 0, 0, NULL, 0};
 struct withdesig *WithDesigs;
@@ -538,6 +539,7 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 		/* this variable has been given a name, so it is global.
 		   It is directly accessible.
 		*/
+		use_std_file(df);
 		ds->dsg_name = df->var_name;
 		ds->dsg_offset = 0;
 		ds->dsg_kind = DSG_FIXED;
