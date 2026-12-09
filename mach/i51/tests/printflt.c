@@ -1,6 +1,6 @@
 /* printf's %e %f %g on the i51 platforms (I51-PLAN M3.27): linked without
  * -fp, because this file passes floating values to sprintf (the compiler's
- * -F; lang/cem/libcc.ansi/core/printf/fltfmt.c). The expected strings are
+ * -F; lang/cem/libcc.ansi/i51/fltfmt.s). The expected strings are
  * glibc's for the same single-precision values; a failing case
  * reports 0x100 + its index. */
 #include <stdio.h>

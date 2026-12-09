@@ -254,7 +254,7 @@ for plat in PLATS:
                 plat=plat,
                 srcs=[
                     "./core/printf/doprnt.h",
-                    "./core/printf/fltfmt.c",
+                    "./i51/fltfmt.s",
                     "./core/scanf/doscan.c",
                     "./core/scanf/doscan.h",
                 ],
