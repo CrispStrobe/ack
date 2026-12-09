@@ -77,6 +77,16 @@ def main():
     check("default interpreter refuses ACK C wide image", (image,), 1,
           "Bad pointersize in loadfile")
 
+    build(ack, "-mem44", "-Vl8.8p8.8", "-DDYNAMIC_ARGV_INDEX", "-O", "-c.m",
+          "argv.c", "-o", "argv-dynamic.m", env={"ACKDIR": str(stage), "PATH": "/usr/bin:/bin"})
+    build(tools / "em_decode", "argv-dynamic.m", "argv-dynamic.em")
+    dynamic_em = {line.strip() for line in (work / "argv-dynamic.em").read_text(encoding="ascii").splitlines()}
+    if not {"cii", "mli 8", "ads 8"}.issubset(dynamic_em):
+        raise ValueError("expected ACK to widen and scale the dynamic index")
+    dynamic = assemble("argv-dynamic", "entry.k", "argv-dynamic.m")
+    check("ACK C dynamic index selects second argument", (shared, dynamic, "\x02", "zebra"), 125)
+    check("ACK C changed dynamic index selects first argument", (shared, dynamic, "\x01", "zebra"), 4)
+
     # Hand-assembled tests isolate the newly admitted instruction forms
     # from the C emitter, argv vector writer and entry shim.
     def single(name, body, status, diagnostic="", locals_=0):
@@ -102,6 +112,31 @@ def main():
            " loc 42\n ret 4\n1\n loc 90\n ret 4\n", 42)
     single("adi4-needs-two-words", " loc 0\n adi 4\n ret 4\n", 1, "insufficient operand bytes")
     single("adi8-still-refused", " adi 8\n ret 4\n", 1, "unsupported ADI width")
+
+    # A signed C array index is widened before the compiler scales it.
+    # Compare both words rather than relying on a low-byte exit status.
+    for value, high in ((-1, -1), (-2147483648, -1), (2147483647, 0)):
+        single(f"cii4-to8-{value}",
+               f" loc {value}\n loc 4\n loc 8\n cii\n loc {high}\n loc {value}\n cmp\n"
+               " loc 0\n bne *1\n loc 42\n ret 4\n1\n loc 90\n ret 4\n", 42)
+    single("cii-refuses-other-widths", " loc 1\n loc 4\n loc 4\n cii\n ret 4\n", 1,
+           "unsupported CII widths")
+    single("cii-needs-value-and-widths", " loc 4\n loc 8\n cii\n ret 4\n", 1,
+           "insufficient operand bytes")
+
+    for value, scale, expected in ((-7, 8, -56), (536870912, 8, 4294967296), (-2147483648, 8, -17179869184)):
+        low = (expected + 2**31) % 2**32 - 2**31
+        single(f"mli8-index-{value}",
+               f" loc {value}\n loc 4\n loc 8\n cii\n loc 0\n loc {scale}\n mli 8\n"
+               f" loc {expected >> 32}\n loc {low}\n cmp\n loc 0\n bne *1\n"
+               " loc 42\n ret 4\n1\n loc 90\n ret 4\n", 42)
+    single("mli8-signed-overflow", " loc 2147483647\n loc -1\n loc 0\n loc 2\n mli 8\n asp 8\n loc 0\n ret 4\n",
+           1, "Integer overflow")
+    single("mli8-masked-overflow-wraps", " loc 8\n sim\n loc 2147483647\n loc -1\n loc 0\n loc 2\n mli 8\n"
+           " loc -1\n loc -2\n cmp\n loc 0\n bne *1\n loc 42\n ret 4\n1\n loc 90\n ret 4\n", 42)
+    single("mli8-needs-two-double-words", " loc 0\n loc 2\n mli 8\n ret 4\n", 1,
+           "insufficient operand bytes")
+    single("mli4-still-refused", " mli 4\n ret 4\n", 1, "unsupported MLI width")
 
     # Use the literal prefix of the real ACK startup, without the later
     # environ or exit code. The rest of the entry is still a test-only shim.

@@ -74,6 +74,7 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end, lon
 		case op_adp:
 		case op_sim:
 		case op_lim:
+		case op_cii:
 			return;
 		case op_zeq:
 		case op_cms:
@@ -115,6 +116,10 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end, lon
 		case op_adi:
 			if (n != wsize)
 				fatal("EM44W shared: unsupported ADI width");
+			return;
+		case op_mli:
+			if (n != psize)
+				fatal("EM44W shared: unsupported MLI width");
 			return;
 		case op_ret:
 			/* A relay may contain the compiler's void-return continuation,
@@ -397,6 +402,12 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		case op_adi:
 			need = 2 * wsize;
 			break;
+		case op_cii:
+			need = 3 * wsize;
+			break;
+		case op_mli:
+			need = 2 * psize;
+			break;
 		case op_ads:
 			need = psize + n;
 			break;
@@ -439,6 +450,9 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 	}
 	if (need > available)
 		fatal("EM44W shared: insufficient operand bytes in frame");
+	if (ins.mnemonic == op_cii
+	    && (st_lduw(SP) != (ptr)psize || st_lduw(SP + wsize) != (ptr)wsize))
+		fatal("EM44W shared: unsupported CII widths; expected 4 to 8");
 	if (ins.mnemonic == op_ret && need != available)
 		fatal("EM44W shared: unconsumed operand bytes at return");
 	if (ins.mnemonic == op_sim && (st_lduw(SP) & ~(unsigned long)STARTUP_IGNORE_BITS))

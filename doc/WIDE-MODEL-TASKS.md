@@ -55,6 +55,13 @@ the optimizer, or native64 output.
   two-word operand check; all other widths and opcodes keep their refusals.
   The entry is a five-instruction test shim forwarding the packed frame to
   `$main`, so that fixture qualifies the argument path only.
+- Bounded shared execution also handles the signed `CII` 4-to-8 and `MLI 8`
+  sequence emitted for dynamic pointer-array indexing. The C argv witness
+  selects two different pointers at runtime. The width controls compare both
+  words and distinguish signed overflow from the masked, wrapped result.
+  Other `CII` widths, other `MLI` widths in the shared mode, and the default
+  4/8 loadfile refusal are unchanged. This enables testing optimized wide
+  array code; it does not qualify EGO's descriptor selection (W3).
 - `tests/wide-model/startup-exit.py` then runs unmodified ACK `head_ac.e`,
   ACK-compiled C `main` and `environ.c`, and actual libc `exit.c` plus EM
   `_exit.e` in the status-only subset. This covers the no-callback path
