@@ -1385,3 +1385,36 @@ procedure offsets in ID order and were refused even earlier. Qualifying that
 link layout is a separate assembler/reader prerequisite: preserve `CAL` and
 `ENTRY` identities when deriving text extents. The link stub was not run;
 no real runtime `exit` or complete C startup was qualified.
+
+## Phase C increment 5: procedure identities and checked text extents
+
+The v3 reader keeps records in `em_ass` identity order. It sorts a separate,
+bounded view by start offset, requires coverage from offset zero and unique
+starts strictly before `NTEXT`, then sets each exclusive end to the next
+start (or `NTEXT`). The shared VM installs those checked extents without
+changing `CAL` or `ENTRY` indices. Only the fragment ending at `NTEXT` may
+have assembler zero padding after `RET`. The narrow and frozen readers,
+instruction admission rules and return contract are otherwise unchanged.
+
+`procedure-order.py` independently decoded the assembler output as
+`[(0,0),(0,26),(4,5)]` in ID order (`locals,start`), `ENTRY=2`, `NTEXT=32`.
+The first procedure's forward call assigns ID 1 to the last text fragment,
+which has two assembler pad bytes. The middle text fragment (entry) checks
+34 and 23 from separate direct calls and returns 73 with empty output. The
+2/2, 2/4 and 4/4 mirrors also exit 73. Controls cover a duplicate entry or
+non-entry start, no start at zero, a start at `NTEXT`, an out-of-range
+`ENTRY`, and a zero byte after a non-final fragment's last `RET`.
+
+Local receipts: the saved `61d8f97a2` interpreter passed 10/16 (the positive
+4/8 image failed on the unsorted-offset check); the candidate passed 16/16
+natively and with ASan/UBSan (44 instrumented objects, leak checks off).
+C startup witnesses passed 34/34, startup vectors 14/14, shared and frozen
+call tracers 35/35 and 19/19, narrow text extent 57/57 (three differential
+exclusions), line stops 41/41 and instruction budgets 31/31. `loadfile.py`
+and `interpreter.py` also passed.
+
+Replaying the previous non-monotonic `head_ac.e` link probe (`ENTRY=0`,
+offsets `0,28,27`) now reaches `procedure must end at a return boundary`,
+instead of failing on descriptor order. It is still rejected during text
+admission, before the link-only `$exit` stub can run. This removes the
+ordering blocker only; no startup termination or host service is enabled.

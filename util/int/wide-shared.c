@@ -151,8 +151,8 @@ static unsigned char* admit_text(ptr gda_end)
 
 		for (ptr at = pr->pr_ep; at < pr->pr_ff; at = PC)
 		{
-			/* Only the final fragment can have assembler's zero padding. */
-			if (PI == NProc - 1 && last == op_ret && DB - at < (ptr)wsize)
+			/* Only the fragment ending at DB can have assembler padding. */
+			if (pr->pr_ff == DB && last == op_ret && DB - at < (ptr)wsize)
 			{
 				ptr pad = at;
 				while (pad < DB && !text_loc(pad))
@@ -294,13 +294,15 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	putLIN(0);
 	putFIL(0);
 	init_stack();
-	init_proctab();
 	for (size_t i = 0; i < proc_count; ++i)
 	{
 		if ((ptr)procedures[i].pr_nloc > ML + 1 - SL - rsbsize)
 			fatal("EM44W shared: procedure locals exceed stack backing");
-		add_proc(procedures[i].pr_nloc, procedures[i].pr_ep);
 	}
+	/* The wide reader has already checked the records and their extents.
+	 * Install them in identity order without deriving the extents again. */
+	init_proctab();
+	memcpy(proctab, procedures, proc_count * sizeof(*proctab));
 	if ((ptr)(wsize + 2 * psize + rsbsize + proctab[ENTRY].pr_nloc) > SP - SL)
 		fatal("EM44W shared: stack budget exhausted by startup frame");
 	unsigned char* starts = admit_text((ptr)globals_size);

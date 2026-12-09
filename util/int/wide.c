@@ -133,6 +133,34 @@ static void read_data(FILE* fp, const struct image* im, size_t records)
 		fatal("EM44W: data descriptors do not fill segment");
 }
 
+static void set_procedure_extents(struct image* im)
+{
+	struct proc* by_text[MAX_PROCS];
+
+	/* Sort a separate view, not the records indexed by CAL and ENTRY.
+	 * Insertion sort is bounded by the small procedure count cap. */
+	for (size_t i = 0; i < im->proc_count; ++i)
+	{
+		struct proc* pr = &im->procs[i];
+		size_t j = i;
+		while (j > 0 && by_text[j - 1]->pr_ep > pr->pr_ep)
+		{
+			by_text[j] = by_text[j - 1];
+			--j;
+		}
+		by_text[j] = pr;
+	}
+	if (by_text[0]->pr_ep != 0)
+		fatal("EM44W shared: no procedure starts at text offset zero");
+	for (size_t i = 1; i < im->proc_count; ++i)
+	{
+		if (by_text[i - 1]->pr_ep == by_text[i]->pr_ep)
+			fatal("EM44W shared: duplicate procedure text offset");
+		by_text[i - 1]->pr_ff = by_text[i]->pr_ep;
+	}
+	by_text[im->proc_count - 1]->pr_ff = (ptr)im->text_size;
+}
+
 static struct image read_image(FILE* fp, int shared)
 {
 	uint64_t flags, unresolved, version, word, pointer, reserved1, reserved2;
@@ -195,11 +223,13 @@ static struct image read_image(FILE* fp, int shared)
 			fatal("EM44W: unsupported procedure: expected zero locals and text offset");
 		if (locals > MAX_SEGMENT || locals % WORD_BYTES)
 			fatal("EM44W shared: invalid procedure local area");
-		if (start >= nt || (i == 0 ? start != 0 : start <= im.procs[i - 1].pr_ep))
-			fatal("EM44W shared: invalid or unsorted procedure text offset");
+		if (start >= nt)
+			fatal("EM44W shared: invalid procedure text offset");
 		im.procs[i].pr_nloc = (size)locals;
 		im.procs[i].pr_ep = (ptr)start;
 	}
+	if (shared)
+		set_procedure_extents(&im);
 	if (getc(fp) != EOF)
 		fatal("EM44W: trailing bytes in loadfile");
 	if (ferror(fp))

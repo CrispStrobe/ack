@@ -121,6 +121,10 @@ Checks in this directory:
   changed-input statuses plus independent fixtures for `loi 1`, `loi 8` and
   `adi 4`. The hand-written entry is a test shim; ACK C startup, `environ`
   and the `exit` runtime are not covered.
+* `procedure-order.py` — checks a real assembler-emitted procedure table
+  with a forward call, non-monotonic start offsets and a nonzero `ENTRY`.
+  Verifies distinct callee results, final-fragment padding in text order,
+  ambiguous and out-of-range descriptor refusals, and 2/2, 2/4, 4/4 mirrors.
 
 ## Running
 
@@ -172,6 +176,7 @@ python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging --wide-expect 
 # Phase C: bounded shared startup; --em-int can select a baseline or ASan build
 python3 tests/wide-model/startup-argv.py --staging .obj/w2/staging
 python3 tests/wide-model/startup-c-argv.py --staging .obj/w2/staging
+python3 tests/wide-model/procedure-order.py --staging .obj/w2/staging
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2
