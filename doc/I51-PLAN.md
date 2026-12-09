@@ -1316,6 +1316,78 @@ The main route. Split into small, separately reviewable steps.
     the 8 KB parts; on stc12 its data overflows RAM): that is printf's
     float formatting, M3.27.
 
+- **M3.27 Small printf, floats only when used**: done (2026-12-09).
+  Measured (locally, the CI toolchain of fb42b006a with the changed
+  compiler and library members rebuilt; bytes in the HEX file, cycles
+  to the end of the run), before -> after:
+
+  | test | stc12 | stc15 | stc89 | stc15w |
+  |---|---:|---:|---:|---:|
+  | i51/stdio bytes | 4620 -> 4432 | 4647 -> 4459 | 4961 -> 4751 | 4999 -> 4789 |
+  | i51/stdio cycles | 28480 -> 29376 | 28480 -> 29376 | 469568 -> 482432 | 30016 -> 30848 |
+  | i51/printint bytes | 6254 -> 6070 | 6281 -> 6097 | 6611 -> 6405 | 6649 -> 6443 |
+  | i51/printint cycles | 515840 -> 525184 | 515840 -> 525184 | 8132608 -> 8255808 | 539200 -> 547008 |
+  | i51/printflt | wrong -> 8558 | wrong -> 8585 | wrong -> too large | wrong -> too large |
+
+  printf("%d\n", 42) alone: 3883 -> 3695 bytes (stc12). Before, a
+  program printing floats without -fp silently printed nothing for
+  %e %f %g (printflt linked, 5089 bytes, and failed), and with -fp it fit
+  no STC part (stc12: data to 0x8d0; stc89: 24.6 KB of code). Now
+  printf("%f %d\n", x, 42) is 7215 bytes on stc12, 7535 on stc89 and
+  7573 on stc15w, and runs there -- with about 16 bytes of xdata left
+  for the program's own data on those 256-byte parts (more and the EM
+  stack overflows, 0xED); printflt itself (its table, sprintf, the test
+  library) is 9.2 KB, so it is no-mem on the 8 KB parts. Integer-only
+  programs take 10 bytes more xdata than before (the formatter's state
+  is static). The
+  stc12 sweep differs from the one before only in these tests (every
+  other row the same bytes and cycles); mcs51 passes all three
+  (printflt 408M cycles: the float conversions are exact, by byte
+  arithmetic, and quadratic in the digits of 1e38).
+  - lang/cem/libcc.ansi/i51/doprnt.c replaces core/printf/doprnt.c on
+    the i51 platforms: the integer formatter (flags, width, precision,
+    *, h, l, %d %i %u %o %x %X %p %b %c %s %n), with every character put
+    through one counting procedure (_doprnt_out) instead of tested at
+    each call. %e %f %g %E %F %G call _doprnt_flt() with the item in
+    _doprnt_fa (bytes 20..29 of the digit buffer).
+  - core/printf/fltfmt.c (libfp.a): an exact conversion of the IEEE
+    single (m * 2^e as a 20-byte fixed-point number in the formatter's
+    digit buffer; the integer part divided by 10, the fraction
+    multiplied by 10), rounding to nearest with ties to even like
+    glibc, inf/nan, two passes (round, then put) and no digit buffer.
+    No float routine is linked. Its locals are static, its arguments
+    and number share the formatter's digit buffer, and the digits are
+    put in _doprnt_flt itself: with EM frames and separate buffers, the
+    256-byte-xdata parts ran out of EM stack (status 0xED). fltstub.c (libc.a): the
+    same name, printing nothing.
+  - Selection: cemcom.ansi -F (new; the i51 descrs pass it through
+    CEM_PLAT_F in lib/descr/fe) notes a floating argument, and a
+    pointer to one, in the variadic part of a call with a prototype,
+    and ends the file with a rom word naming _doprnt_flt (and _doscan).
+    The descrs link libfp.a (now only fltfmt.o and the float-capable
+    doscan.o) ahead of libc.a always, so the reference takes the real
+    member; a program without one has nothing undefined when libfp.a is
+    searched (archives are searched in order) and gets the stub from
+    libc.a. Cost: 2 bytes of rom in each such file. A program that
+    passes floats to a variadic function but prints none still links
+    fltfmt.o. ack -fp now means -u __doprnt_flt -u __doscan; ack -nofp
+    leaves libfp.a out (no float conversions even when floats are
+    passed). The other targets: -F is not passed, and their EM output
+    is the same byte for byte (checked on pc86, linux386 and cpm).
+  - vsnprintf (all targets): wrote len characters and the '\0' only if
+    there was room; now at most len - 1 and always the '\0' (C99).
+    printint found it.
+  - Tests: mach/i51/tests/printint.c (glibc's strings for flags, width,
+    precision, *, %ld %lu %lx %lo %b %c %s %n, snprintf truncation, a
+    program that fits the 8 KB parts with no float code) and printflt.c
+    (23 cases, generated with glibc for the same single values:
+    rounding ties, 9.9996 to "10", FLT_MAX by %.0f, the smallest
+    subnormal, -0, inf, nan, %g's trimming and '#'; linked without -fp).
+  Tried and dropped: table-driven flag and conversion parsing (+48
+  bytes: the be's compare chains are smaller than table loops), a
+  byte-wise division instead of the 32-bit one (+76 bytes, though 24%
+  fewer cycles). Not done: the formatter in assembly (it is still about
+  1.4 KB of the 4.4 KB stdio test).
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
