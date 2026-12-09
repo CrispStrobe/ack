@@ -12,7 +12,9 @@ state of 4/8 *execution*:
   Every refusal must be a diagnostic, never a status of 255 and never empty
   output.  This is the RED fixture: it stays green while the runner refuses.
 * ``--wide-expect 255`` -- the Phase B GREEN gate.  The same image must then
-  run on the shared path and return 255 with empty stdout/stderr.
+  run on the shared path and return 255 with empty stdout/stderr. Changing
+  either tag or clearing only the upper half of the tested pointer must
+  return 0 with empty stdout/stderr.
 
 The narrow mirrors of the same control shape run today on the shared
 ``CAL``/``RET``/``LFR``/RSB path for 2/2, 2/4 and 4/4: 255 with empty
@@ -254,6 +256,23 @@ def main():
                    wide.returncode == 255 and wide.stdout == "" and wide.stderr == "",
                    "exit %d, stdout %r, stderr %r"
                    % (wide.returncode, wide.stdout[:80], wide.stderr.strip()[:160]))
+            controls = (
+                ("wrong-first-tag", " loc 7\n lde .3", " loc 8\n lde .3"),
+                ("wrong-second-tag", " loc 19\n lal -4", " loc 18\n lal -4"),
+                ("clear-upper-half", "con 8589934576U8", "con 4294967280U8"),
+            )
+            for label, old, new in controls:
+                assert WIDE_WITNESS.count(old) == 1, label
+                control, error = assemble("wide-" + label, WIDE_WITNESS.replace(old, new),
+                                          wide=True)
+                if control is None:
+                    record("wide/" + label, False, error)
+                    continue
+                result = execute(control, "--wide")
+                record("wide/" + label,
+                       result.returncode == 0 and result.stdout == "" and result.stderr == "",
+                       "exit %d (want 0), stdout %r, stderr %r"
+                       % (result.returncode, result.stdout[:80], result.stderr.strip()[:160]))
 
     # --- the narrow mirrors ----------------------------------------------
     for word, pointer in ((2, 2), (2, 4), (4, 4)):

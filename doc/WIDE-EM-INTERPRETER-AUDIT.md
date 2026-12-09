@@ -972,3 +972,29 @@ operand widths are unchanged; `wide.c`'s single-procedure, zero-local
 loadfile restriction is only recorded as the reason it refuses the witness.
 No instruction-boundary scan, no `RTT`/`GTO` PI provenance beyond the
 `poprsb` check, and no change to the protected-RSB warning behaviour.
+
+## Phase B dependency: full-width pointer arithmetic in shared handlers
+
+`DoADP` and `DoADS` share unsigned pointer addition. For 4/8, `ADS 4`
+sign-extends from bit 31 and `ADS 8` consumes all 64 displacement bits;
+addition wraps modulo 2^64 without converting arbitrary pointer bits to
+signed host values. `SBS 4` and `SBS 8` on 4/8 check sign and magnitude
+before consuming the pointer pair and trap on unrepresentable results.
+The narrower models keep their old argument and overflow policy.
+
+`tests/wide-model/pointer-arithmetic.py --obj .obj/w2` links the production
+handlers and uses the existing interpreter stack with guest addresses above
+4 GiB and 1000 host bytes of operand backing. It checks mapped `ADP -4`, raw
+add carry/sign/wrap, signed subtraction limits and overflow, result bytes
+and tags, SP motion, and an adjacent sentinel. The witness went from 5/16
+on the unchanged handlers to 16/16, also with `--sanitize` (ASan/UBSan on
+the handlers and stack code). This exercises the existing LP64 `ptr` API;
+it does not qualify other host pointer representations.
+
+The loadfile reader, opcode admission and bounded runner remain unchanged.
+`call-tracer.py` still passes its 19 refusal/mirror checks; its 4/8 execution
+gate now also requires both wrong-tag controls and the upper-half-cleared
+control to exit 0 silently. All four 4/8 execution checks remain red due
+to the single-procedure restriction. A bounded shared 4/8 admission path,
+production stack cap independent of guest addressing, and restricted
+dispatch still stand between these handlers and the tracer's exit 255.
