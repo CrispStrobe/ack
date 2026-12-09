@@ -9,7 +9,7 @@
 
 #define MAXWIDTH 255
 
-int _width = 75, _pos = 0, _zonewidth = 15;
+int _width = 75, _pos = 0;
 
 void _out(char* str)
 {
@@ -42,69 +42,4 @@ void _outnl(void)
 		_pos = 0;
 	else
 		_fdtable[_chann].pos = 0;
-}
-void _zone(void)
-{
-	/* go to next zone */
-	int pos;
-	if (_chann == -1)
-		pos = _pos;
-	else
-		pos = _fdtable[_chann].pos;
-	do
-	{
-		fputc(' ', _chanwr);
-		pos++;
-		if (pos == _width)
-		{
-			_outnl();
-			pos = 0;
-			break;
-		}
-	} while (pos % _zonewidth != 0);
-	if (_chann == -1)
-		_pos = pos;
-	else
-		_fdtable[_chann].pos = pos;
-}
-void _in(char* buf)
-{
-	int holder;
-	char* c;
-	int pos;
-	if (_chann == -1)
-	{
-		pos = _pos;
-	}
-	else
-		pos = _fdtable[_chann].pos;
-	c = buf;
-	while ((holder = fgetc(_chanrd)) != EOF && holder != '\n')
-	{
-		*c = holder;
-		if (_chann == -1)
-			putchar(holder);
-		c++;
-		pos++;
-	}
-	*c = 0;
-	if (_chann == -1)
-	{
-		_pos = pos;
-	}
-	else
-		_fdtable[_chann].pos = pos;
-}
-void _tab(int x)
-{
-	if (x > _width)
-		error(3);
-	if (x < _pos)
-		_outnl();
-	_spc(x - _pos);
-}
-void _spc(int x)
-{
-	while (x-- > 0)
-		_out(" ");
 }

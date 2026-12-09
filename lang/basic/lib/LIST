@@ -17,6 +17,9 @@ log.c
 print.c
 prfnum.c
 io.c
+in.c
+zone.c
+tab.c
 inkey.c
 random.c
 read.c
@@ -34,6 +37,7 @@ time.c
 trace.c
 write.c
 file.c
+close.c
 opnchn.c
 error.c
 trap.c

@@ -133,6 +133,7 @@ extern void _wss(int w, int len, char* s, struct file* f);
 extern void _wstrin(int width, int len, char* buf, struct file* f);
 extern void _wsz(int w, char* s, struct file* f);
 extern void _xcls(struct file *f);
+extern void (*_pc_exitfl)(void);
 extern void argshift(void);
 extern void buff(struct file *f);
 extern void diag(struct file *f);

@@ -33,6 +33,10 @@
 /* No Unix signals exist on the bare-metal monitor. Keep EM trap handling,
  * without reserving the Unix-signal translation tables in every M2 program. */
 #define ACKCONF_M2_UNIX_SIGNALS 0
+
+/* BASIC owns every monitor signal handler; use its equivalent direct EM
+ * dispatch without the generic C signal table (about 0.6 KB of code). */
+#define ACKCONF_BASIC_EM_TRAPS 1
 /* Modula-2 Streams buffers (three are static: input, output, error). */
 #define ACKCONF_M2_BUFSIZ 16
 /* Modula-2 OpenStream reuses closed stream records only: there is no file
@@ -48,5 +52,11 @@
 /* Pascal: write('string') copies the string itself instead of going
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
 #define ACKCONF_PC_FLATWRITE 1
+
+/* Pascal: at the end of the program flush the files that were written to,
+ * without closing any (lang/pc/include/pc_file.h); an empty program links
+ * no file output. INPUT and OUTPUT are set up by one helper. */
+#define ACKCONF_PC_EXIT_FLUSH 1
+#define ACKCONF_PC_SMALL_INI 1
 
 #endif
