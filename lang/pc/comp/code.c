@@ -2241,11 +2241,10 @@ label true_label) /* label to jump to in logical exprs */
 			label done = ++text_label;
 
 			C_stl(tmp);
-			C_lol(tmp);
-			C_zlt(out);
-			C_lol(tmp);
+			C_lol(tmp);	/* unsigned: a negative i is above too */
 			C_loc(sz * 8 - 1);
-			C_bgt(out);
+			C_cmu(int_size);
+			C_zgt(out);
 			C_lol(tmp);
 			C_inn(sz);
 			C_bra(done);
