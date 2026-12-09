@@ -702,7 +702,7 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	if (!ovl_second) /* (after a static variant: at its .OF_ marker) */
 	{
 		isr_stub(p->em_pnam);
-		emitf("_%s:\n", p->em_pnam);
+		proc_entry(p->em_pnam);
 	}
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
@@ -3390,6 +3390,23 @@ static int ra_mnem(struct e_instr* p)
 				ra_skip_asp = 1;
 				return 1;
 			}
+			/* M3.24: a call that drops 2 or 4 bytes passes them in
+			 * registers to the register entry; everything below the
+			 * arguments goes to the EM stack, as for any call */
+			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
+			    && rcall_ok(p->em_pnam, ra_next->em_cst))
+			{
+				k = (int)(ra_next->em_cst / 2);
+				need(k);
+				flush_below(k);
+				ra_place(nv - 1, P67);
+				if (k == 2)
+					ra_place(nv - 2, P45);
+				pop_n(k);
+				emitf("\tlcall .R_%s\n", p->em_pnam);
+				ra_skip_asp = 2; /* the result stays in .fra */
+				return 1;
+			}
 			/* ASP describes cleanup, not the callee's argument count. Occam
 			 * retains a channel argument between consecutive I/O calls. Every
 			 * live EM stack item must be visible to an ordinary callee; only
@@ -3402,8 +3419,8 @@ static int ra_mnem(struct e_instr* p)
 		case op_asp:
 			if (ra_skip_asp)
 			{
+				ra_result67 = ra_skip_asp == 1;
 				ra_skip_asp = 0;
-				ra_result67 = 1;
 				return 1;
 			}
 			if (p->em_argtype != cst_ptyp || n < 0 || (n & 1))
@@ -3484,7 +3501,7 @@ static int pool_on = 1; /* I51_RA=1: no pool (R2 only); 2 or more: pool */
  */
 #define LIGHTN 4
 
-static int light_ok(struct proc* f, arith* args)
+static int light_ok(struct proc* f, arith* args, int exp)
 {
 	size_t i, j;
 	arith asp = -1;
@@ -3493,8 +3510,17 @@ static int light_ok(struct proc* f, arith* args)
 
 	if (f->leaf || f->nlocals < 0)
 		return 0;
+	if (exp)
+	{
+		/* exported (M3.24): the arguments its body reads, in registers
+		 * at its register entry; any call may use either entry */
+		int lal;
+		asp = arg_bytes(f, &lal);
+		if (lal)
+			return 0;
+	}
 	/* every reference: a call followed by the same asp of 2 or 4 */
-	for (i = 0; i < nbody; i++)
+	for (i = 0; i < nbody && !exp; i++)
 	{
 		struct e_instr* p = &body[i];
 		if (!((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == pro_ptyp
@@ -3522,7 +3548,7 @@ static int light_ok(struct proc* f, arith* args)
 		}
 	}
 	/* exported names: a ps_exp anywhere */
-	for (i = 0; i < nbody; i++)
+	for (i = 0; i < nbody && !exp; i++)
 		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
 		    && body[i].em_argtype == pro_ptyp && !strcmp(body[i].em_pnam, f->name))
 			return 0;
@@ -3627,10 +3653,16 @@ static void ra_analyse(void)
 	for (k = 0; k < nprocs; k++)
 	{
 		arith a;
-		if (light_ok(&procs[k], &a))
+		if (light_ok(&procs[k], &a, 0))
 		{
 			procs[k].light = 1;
 			procs[k].regarg = 1;
+			procs[k].leafa = a;
+		}
+		else if (rargs_on() && procs[k].exp && !rcall_excluded(procs[k].name)
+		    && light_ok(&procs[k], &a, 1))
+		{
+			procs[k].light = 1; /* its register entry is native (rkind_plan) */
 			procs[k].leafa = a;
 		}
 		else
@@ -3645,7 +3677,7 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 	int j;
 	procno++;
 	section(0);
-	emitf("_%s:\n", p->em_pnam);
+	proc_entry(p->em_pnam);
 	hasnloc = 1;
 	/* the slots: every variable the body names */
 	pool_n = 0;
@@ -5511,7 +5543,7 @@ static void ra_emit_body(size_t k)
 					procno++;
 					section(0);
 					isr_stub(p->em_pnam);
-					emitf("_%s:\n", p->em_pnam);
+					proc_entry(p->em_pnam);
 					hasnloc = 1;
 					break;
 				}

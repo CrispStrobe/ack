@@ -514,7 +514,10 @@ static int producer(struct e_instr* p)
 }
 
 static int regarg_call(struct e_instr* p);
+static void proc_entry(const char* name);
+static int has_rentry(const char* name);
 struct proc;
+static arith arg_bytes(struct proc* f, int* lal);
 static struct proc* find_proc(const char* name);
 static arith proc_args(const char* name);
 
@@ -1189,7 +1192,11 @@ static void pseudo(struct e_instr* p)
 		case ps_exp:
 		case ps_exa:
 			if (p->em_argtype == pro_ptyp)
+			{
 				emitf(".define _%s\n", p->em_pnam);
+				if (has_rentry(p->em_pnam))
+					emitf(".define .R_%s\n", p->em_pnam);
+			}
 			else if (p->em_argtype == nof_ptyp)
 				emitf(".define .D%ld\n", (long)p->em_dlb);
 			else
@@ -1226,7 +1233,7 @@ static void pseudo(struct e_instr* p)
 			if (!ovl_second) /* (after a static variant: at its .OF_ marker) */
 			{
 				isr_stub(p->em_pnam);
-				emitf("_%s:\n", p->em_pnam);
+				proc_entry(p->em_pnam);
 			}
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
@@ -1460,7 +1467,16 @@ struct proc {
 	arith leafn, leafa;
 	int light; /* no frame, register arguments (ra.h) */
 	int bare;  /* no frame: no locals and nothing reaches LB (ra.h) */
+	int exp;   /* exported (ps_exp) */
+	int taken; /* its address is taken in this file */
+	int rkind; /* its register entry .R_<name> (M3.24): RK_* */
+	int rn;    /* argument bytes in registers */
 };
+#define RK_NONE 0   /* none: callers push (an excluded name) */
+#define RK_ALIAS 1  /* .R_f is _f: the body reads no argument */
+#define RK_NATIVE 2 /* _f: lcall .sargN, then .R_f: and a body taking R4..R7 */
+#define RK_FRM 3    /* .R_f: lcall .rfrmN, then _f: (the arguments pushed) */
+#define RK_VAR 4    /* static variant native, frame variant through .rfrmN */
 static struct proc* procs;
 static size_t nprocs;
 static int cms4_sites; /* ldc; cms 4; zeq/zne in the file (analyse) */
@@ -1478,6 +1494,90 @@ static struct proc* find_proc(const char* name)
 static arith proc_args(const char* name)
 {
 	return find_proc(name)->leafa;
+}
+
+/*
+ * Register entries (I51-PLAN M3.24). A direct call of a procedure that is
+ * exported or not in this file, followed by an asp of 2 or 4, passes the
+ * argument bytes in R6:R7 (the first word, at the EM SP) and R4:R5 (the
+ * next) and calls .R_<name> instead of _<name>; the asp goes. Every
+ * exported procedure has both entries: _<name> keeps the EM convention
+ * (pointers, assembly, the names below), .R_<name> is one of RK_*. The
+ * result is in .fra either way. I51_RARGS=0 turns the callers' side off.
+ */
+static int rargs_on(void)
+{
+	static int on = -1;
+	if (on < 0)
+	{
+		const char* e = getenv("I51_RARGS");
+		on = e ? atoi(e) : 1;
+	}
+	return on;
+}
+
+/* Names whose callers always push: routines that read the hardware stack
+ * or the caller's frame (setjmp, the coroutine switches), and the
+ * assembly routines of the runtime without a register entry. */
+static int rcall_excluded(const char* name)
+{
+	static const char* const no[] = {
+		"topsave", "topload", "top_save", "top_load", "i51_hwsave", "i51_hwload",
+		"i51_hwsize", "longjmp", "code_read8", "code_read16", "code_memcpy",
+		"exit", "_exit", "main", "_m_a_i_n", NULL
+	};
+	int i;
+	if (strstr(name, "setjmp"))
+		return 1;
+	for (i = 0; no[i]; i++)
+		if (!strcmp(name, no[i]))
+			return 1;
+	return 0;
+}
+
+/* Whether a call of name with asp n may use the register entry. */
+static int rcall_ok(const char* name, arith n)
+{
+	struct proc* f;
+	if (!rargs_on() || (n != 2 && n != 4) || rcall_excluded(name))
+		return 0;
+	f = find_proc(name);
+	return !f || (f->exp && f->rkind != RK_NONE);
+}
+
+static int has_rentry(const char* name)
+{
+	struct proc* f = find_proc(name);
+	return f && f->exp && f->rkind != RK_NONE;
+}
+
+/* The EM entry of a body taking its arguments in registers: R6:R7 and
+ * R4:R5 from the EM stack, which keeps them (the caller drops them).
+ * led drops these lines where nothing calls the EM entry. */
+static void sarg_inline(int n)
+{
+	emitf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n\tmovx a,@dptr\n\tmov r6,a\n"
+	       "\tinc dptr\n\tmovx a,@dptr\n\tmov r7,a\n");
+	if (n == 4)
+		emitf("\tinc dptr\n\tmovx a,@dptr\n\tmov r4,a\n\tinc dptr\n"
+		       "\tmovx a,@dptr\n\tmov r5,a\n");
+}
+
+/* A procedure's entry label, and its register entry where it is here. */
+static void proc_entry(const char* name)
+{
+	struct proc* f = find_proc(name);
+	int k = f && f->exp ? f->rkind : RK_NONE;
+	if (k == RK_FRM)
+		emitf(".R_%s:\n\tlcall .rfrm%d\n", name, f->rn);
+	emitf("_%s:\n", name);
+	if (k == RK_ALIAS)
+		emitf(".R_%s:\n", name);
+	else if (k == RK_NATIVE)
+	{
+		sarg_inline(f->rn);
+		emitf(".R_%s:\n", name);
+	}
 }
 
 static int regarg_call(struct e_instr* p)
@@ -1927,6 +2027,10 @@ static void analyse(void)
 			procs[nprocs].regarg = 0;
 			procs[nprocs].light = 0;
 			procs[nprocs].bare = 0;
+			procs[nprocs].exp = 0;
+			procs[nprocs].taken = 0;
+			procs[nprocs].rkind = RK_NONE;
+			procs[nprocs].rn = 0;
 			nprocs++;
 		}
 		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
@@ -2038,6 +2142,25 @@ static void analyse(void)
 		if (!other && cms4_sites + fsites <= CMS4_INLINE)
 			cms4_sites += fsites;
 	}
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_argtype == pro_ptyp && body[i].em_pnam
+		    && ((body[i].em_type == EM_MNEM && body[i].em_opcode != op_cal)
+		    || (body[i].em_type == EM_PSEU && body[i].em_opcode != ps_exp
+		    && body[i].em_opcode != ps_inp && body[i].em_opcode != ps_pro
+		    && body[i].em_opcode != ps_end)))
+		{
+			struct proc* f = find_proc(body[i].em_pnam);
+			if (f)
+				f->taken = 1; /* (lpi, or data: con, rom) */
+		}
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
+		    && body[i].em_argtype == pro_ptyp)
+		{
+			struct proc* f = find_proc(body[i].em_pnam);
+			if (f)
+				f->exp = 1;
+		}
 	for (i = 0; i < nprocs; i++)
 	{
 		struct proc* f = &procs[i];
@@ -2090,6 +2213,10 @@ static void ovl_end(size_t k)
 	if (!ovls[k].copy)
 		return;
 	section(0);
+	if (procs[k].rkind == RK_VAR)
+		/* the frame variant's register entry (led moves .R_ here) */
+		emitf(".OR_%s:\n\tlcall .rfrm%d\n\tljmp .OF_%s\n", procs[k].name, procs[k].rn,
+		    procs[k].name);
 	emitf(".OE_%s:\n.OX_%s = %ld\n.OI_%s = %ld\n", procs[k].name, procs[k].name,
 	    (long)ovls[k].xsize, procs[k].name, (long)ovls[k].isize);
 	ovl_second = 0;
@@ -2122,6 +2249,87 @@ static void dup_reload(void)
 	}
 }
 
+/* Argument bytes the body of procs[k] reads (its positive local
+ * offsets), and in *lal whether it takes an argument's address. */
+static arith arg_bytes(struct proc* f, int* lal)
+{
+	size_t i;
+	arith n = 0, s;
+	*lal = 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+			case op_lil: case op_sil:
+				s = 2;
+				break;
+			case op_ldl: case op_sdl:
+				s = 4;
+				break;
+			case op_lal:
+				s = 1;
+				if (p->em_cst >= 0)
+					*lal = 1;
+				break;
+			case op_lor: case op_str:
+				if (p->em_cst != 2) /* (2: the heap pointer) */
+					*lal = 1; /* LB or SP in the open: the arguments as pushed */
+				continue;
+			default:
+				continue;
+		}
+		if (p->em_cst >= 0 && p->em_cst + s > n)
+			n = p->em_cst + s;
+	}
+	return n;
+}
+
+/* The register entry of each exported procedure (M3.24), before any is
+ * emitted: callers in the file must know. */
+static void rkind_plan(size_t np)
+{
+	size_t i, k;
+	int nested = 0; /* lxl/lxa/lpb/dch: a frame read from elsewhere */
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_type == EM_MNEM && (body[i].em_opcode == op_lxl
+		    || body[i].em_opcode == op_lxa || body[i].em_opcode == op_lpb
+		    || body[i].em_opcode == op_dch))
+			nested = 1;
+	for (k = 0; k < np; k++)
+	{
+		struct proc* f = &procs[k];
+		int lal;
+		arith n;
+		f->rkind = RK_NONE;
+		if (!f->exp || rcall_excluded(f->name))
+			continue;
+		n = arg_bytes(f, &lal);
+		if (ra_ok(k) && !ovls[k].copy && ((f->leaf && (f->leafa == 2 || f->leafa == 4))
+		    || (f->light && (f->leafa == 2 || f->leafa == 4))))
+		{
+			f->rkind = RK_NATIVE;
+			f->rn = (int)f->leafa;
+		}
+		else if (n == 0 && !lal && !nested)
+			f->rkind = RK_ALIAS;
+		else if (ovls[k].copy && !lal && (n == 2 || n == 4)
+		    && ovls[ovls[k].copy].nargs == n && !ovls[ovls[k].copy].argsp)
+		{
+			f->rkind = RK_VAR;
+			f->rn = (int)n;
+		}
+		else
+		{
+			f->rkind = RK_FRM;
+			f->rn = n <= 2 && !lal ? 2 : 4;
+		}
+	}
+}
+
 static void emit_all(void)
 {
 	size_t i, k = 0, n = nbody, np = nprocs;
@@ -2130,6 +2338,7 @@ static void emit_all(void)
 	case_scan(); /* before ovl_plan appends to body */
 	ra_analyse();
 	ovl_plan(); /* appends the static variants to body and procs */
+	rkind_plan(np);
 	for (i = 0; i < n; i++)
 	{
 		if (k < np && i == procs[k].from)
@@ -2147,7 +2356,7 @@ static void emit_all(void)
 			leaf = procs[k].leaf;
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
-			regarg = procs[k].regarg;
+			regarg = procs[k].regarg || procs[k].rkind == RK_NATIVE;
 			if (ra_ok(k))
 			{
 				ra_emit(k);
@@ -2400,7 +2609,7 @@ static int run_bytes(const char* l)
 	if (k < 1)
 		return 0;
 	if (!strcmp(op, "lcall"))
-		return a[0] == '.' && strcmp(a, ".pro") && strcmp(a, ".prop") && strcmp(a, ".isave")
+		return a[0] == '.' && strncmp(a, ".rfrm", 5) && strcmp(a, ".pro") && strcmp(a, ".prop") && strcmp(a, ".isave")
 		    && strncmp(a, ".T", 2) && strcmp(a, ".cai") && strcmp(a, ".calldptr") ? 3 : 0;
 	if (op[0] == 'j' || strstr(op, "jmp") || !strcmp(op, "cjne") || !strcmp(op, "djnz")
 	    || !strncmp(op, "ret", 3) || !strcmp(op, "push") || !strcmp(op, "pop")
@@ -2474,6 +2683,12 @@ static void outline(struct asmtext* x)
 			long b = 0;
 			next[i] = 0;
 			if (!run_free(by, i, w))
+				continue;
+			/* a register-argument call (M3.24) only last, where the
+			 * thunk jumps to it: no return address under the callee */
+			for (k = 0; k + 1 < w && strncmp(ln[i + k], "\tlcall .R_", 11); k++)
+				;
+			if (k + 1 < w)
 				continue;
 			for (k = 0; k < w; k++)
 				b += by[i + k];

@@ -127,7 +127,9 @@ struct gsym {
 	int m, defined, sect;
 	long valu;
 	long comm; /* a common: its largest size, in section sect */
+	int ref;   /* text that a relocation reaches (an entry in use) */
 };
+static int refs_known; /* pass 0 ran: gsym.ref is complete */
 static struct gsym* gtab;
 static size_t gcap, gcount;
 
@@ -440,6 +442,23 @@ static void build_units(void)
 	units[ind].os = -1;
 }
 
+/* The global names of module m at text offset off are in use (M3.24:
+ * be's entries _<p> and .R_<p>, which pass 1 may drop when unused). */
+static void mark_entry(int m, long off)
+{
+	struct omod* o = &mods[m];
+	int i;
+	for (i = 0; i < (int)o->h.oh_nname; i++)
+	{
+		struct outname* n = &o->n[i];
+		struct gsym* g;
+		if ((n->on_type & S_EXT) && (n->on_type & S_TYP) == S_MIN + TEXT
+		    && !(n->on_type & S_SCT) && n->on_valu == off && n->on_mptr
+		    && (g = glook(n->on_mptr, 0)))
+			g->ref = 1;
+	}
+}
+
 /* Whether unit u is only RET and RETI (libem's default .vec_<name>):
  * it calls nothing, not even through a pointer. */
 static int returns(int u)
@@ -522,6 +541,8 @@ static void build_edges(void)
 			}
 			else
 				continue;
+			if (tsect == TEXT)
+				mark_entry(tm, toff);
 			if (tsect != TEXT || (tu = unit_at(tm, toff)) < 0)
 				continue;
 			su = sect == TEXT ? unit_at(m, addr) : -1;
@@ -1128,6 +1149,7 @@ void ovl_pass0(char** argv)
 	xlimit = xlimit > xbase ? xlimit - xbase : 0;
 	ilimit = ilimit > ovl_ibase + idata ? ilimit - ovl_ibase - idata : 0;
 	analyse();
+	refs_known = 1;
 }
 
 /* ------------------------------------------------------------ pass 1 */
@@ -1195,6 +1217,24 @@ static int inside(struct cut* c, int nc, long v, int name)
 	return 0;
 }
 
+/* The frame variant's register entry .OR_<p> (mach/i51/be, I51-PLAN
+ * M3.24): where .R_<p>, in the static variant, goes when that is deleted.
+ * -1 if there is none. */
+static long reg_entry(struct outname* n, int nn, char* chars, long charoff, long nchar,
+    const char* p)
+{
+	int k;
+	for (k = 0; k < nn; k++)
+	{
+		const char* t = n[k].on_foff >= charoff && n[k].on_foff < charoff + nchar
+		    ? chars + (n[k].on_foff - charoff) : "";
+		if ((n[k].on_type & S_TYP) == S_MIN + TEXT && !(n[k].on_type & S_SCT)
+		    && !strncmp(t, ".OR_", 4) && !strcmp(t + 4, p))
+			return n[k].on_valu;
+	}
+	return -1;
+}
+
 /* The address in the kept variant of c of the instruction label at v in
  * the deleted one: be numbers a procedure's labels .I<variant>_<label>
  * alike in both. -1 if there is none. */
@@ -1207,6 +1247,13 @@ static long counterpart(struct outname* n, int nn, char* chars, long charoff, lo
 		const char* s = n[i].on_foff >= charoff && n[i].on_foff < charoff + nchar
 		    ? chars + (n[i].on_foff - charoff) : "";
 		const char* l;
+		if ((n[i].on_type & S_TYP) == S_MIN + TEXT && !(n[i].on_type & S_SCT)
+		    && n[i].on_valu == v && !strncmp(s, ".R_", 3))
+		{
+			long w = reg_entry(n, nn, chars, charoff, nchar, s + 3);
+			if (w >= c->kfrom && w < c->kto)
+				return w;
+		}
 		if ((n[i].on_type & S_TYP) != S_MIN + TEXT || (n[i].on_type & S_SCT)
 		    || n[i].on_valu != v || strncmp(s, ".I", 2) || !(l = strchr(s, '_')))
 			continue;
@@ -1333,7 +1380,7 @@ void ovl_rewrite(char* file)
 	if (ovl_ibase >= 0)
 		module(file);
 	for (i = 0; i < h->oh_nname; i++)
-		if (!strncmp(NAME(i), ".OS_", 4))
+		if (!strncmp(NAME(i), ".OS_", 4) || (refs_known && !strncmp(NAME(i), ".R_", 3)))
 			break;
 	if (i == h->oh_nname)
 		return;
@@ -1341,7 +1388,7 @@ void ovl_rewrite(char* file)
 		fatal("overlay: %s: the program does not fit in core", file);
 	if (flagword & (RFLAG | CFLAG))
 		ovl_ibase = -1; /* relocatable output: frames */
-	cut = xalloc(2 * (h->oh_nname + 1) * sizeof *cut);
+	cut = xalloc(3 * (h->oh_nname + 1) * sizeof *cut);
 	r = (struct outrelo*)address(ALLORELO, *(ind_t*)modulptr(IND_RELO(*h)));
 	text = (unsigned char*)address(ALLOEMIT + TEXT, *(ind_t*)modulptr(IND_EMIT(*h)));
 
@@ -1381,6 +1428,77 @@ void ovl_rewrite(char* file)
 			cut[ncut].to = of;
 			cut[ncut].kfrom = of;
 			cut[ncut].kto = oe;
+			cut[ncut++].keepstart = 1;
+		}
+	}
+	/* M3.24: an entry nothing reaches goes -- the loads of the arguments
+	 * before a register entry .R_<p> (the EM entry _<p> unused), "lcall .rfrmN"
+	 * before _<p> (.R_<p> unused), and the frame variant's .OR_<p> tail */
+	for (i = 0; refs_known && ovl_ibase >= 0 && i < h->oh_nname; i++)
+	{
+		const char* nmi = NAME(i);
+		long rv = n[i].on_valu, ev = -1, os = -1, orr = -1, oe = -1;
+		struct gsym *ge, *gr;
+		char buf[256];
+		if (strncmp(nmi, ".R_", 3) || (n[i].on_type & S_TYP) != S_MIN + TEXT
+		    || (n[i].on_type & S_SCT) || strlen(nmi) + 2 > sizeof buf)
+			continue;
+		for (j = 0; j < h->oh_nname; j++)
+		{
+			const char* t = NAME(j);
+			if ((n[j].on_type & S_TYP) != S_MIN + TEXT || (n[j].on_type & S_SCT))
+				continue;
+			if (t[0] == '_' && !strcmp(t + 1, nmi + 3))
+				ev = n[j].on_valu;
+			else if (t[0] == '.' && t[1] == 'O' && t[3] == '_' && !strcmp(t + 4, nmi + 3))
+			{
+				if (t[2] == 'S')
+					os = n[j].on_valu;
+				else if (t[2] == 'R')
+					orr = n[j].on_valu;
+				else if (t[2] == 'E')
+					oe = n[j].on_valu;
+			}
+		}
+		snprintf(buf, sizeof buf, "_%s", nmi + 3);
+		ge = glook(buf, 0);
+		gr = glook(nmi, 0);
+		if (ev < 0 || !ge || !gr)
+			continue;
+		if (os >= 0 && ev != rv + 3)
+		{
+			/* two variants: the static one has the lcall .sargN */
+			struct unit* u = decision(file, nmi + 3);
+			if (rv <= ev || os != ev)
+				continue;
+			if (u && u->keep && !ge->ref)
+			{
+				cut[ncut].from = ev;
+				cut[ncut].to = rv;
+				cut[ncut].kfrom = cut[ncut].kto = -1;
+				cut[ncut++].keepstart = 1;
+			}
+			else if (!(u && u->keep) && !gr->ref && orr >= 0 && oe > orr)
+			{
+				cut[ncut].from = orr;
+				cut[ncut].to = oe;
+				cut[ncut].kfrom = cut[ncut].kto = -1;
+				cut[ncut++].keepstart = 0;
+			}
+			continue;
+		}
+		if (rv > ev && !ge->ref)
+		{
+			cut[ncut].from = ev; /* the arguments into registers */
+			cut[ncut].to = rv;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
+			cut[ncut++].keepstart = 1;
+		}
+		else if (ev == rv + 3 && !gr->ref && text[rv] == 0x12)
+		{
+			cut[ncut].from = rv; /* lcall .rfrmN */
+			cut[ncut].to = ev;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
 			cut[ncut++].keepstart = 1;
 		}
 	}
@@ -1508,6 +1626,14 @@ void ovl_rewrite(char* file)
 			goto forget; /* (a relocatable output: the variants are decided) */
 		if (inside(cut, ncut, x->on_valu, 1))
 		{
+			long w = !strncmp(t, ".R_", 3)
+			    ? reg_entry(n, h->oh_nname, chars, charoff, h->oh_nchar, t + 3) : -1;
+			if (w >= 0 && !inside(cut, ncut, w, 1))
+			{
+				/* a register entry: the kept variant's */
+				x->on_valu = moved(cut, ncut, w);
+				continue;
+			}
 			if (x->on_type & S_EXT)
 				fatal("overlay: %s: %s in a deleted variant", file, t);
 			goto forget;
