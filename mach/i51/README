@@ -203,7 +203,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     moves what follows; a case table both variants share points into the
     one kept. Markers: .OS_, .OF_ and .OE_<name> bound the variants;
     .OX_ and .OI_<name> give the blocks' sizes. scripts/i51-debuginfo.py
-    reports where each procedure's locals are: its blocks, or its frame.
+    reports static blocks and EM frames. With -Gline it also identifies
+    light procedures that use their idata register pool as registerPool.
+    Their saved caller slots reside on the hardware stack.
     Assumed: be emits no relative branch from one procedure into
     another, and assembly reaches C procedures by name or through
     pointers only.

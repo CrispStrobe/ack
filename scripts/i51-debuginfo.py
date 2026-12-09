@@ -236,7 +236,14 @@ def main():
         # .Oi_<p>, their sizes .OX_<p> and .OI_<p> -- else in its EM frame.
         named = {n: a for a, s, n in syms if n.startswith((".Ox_", ".Oi_", ".OX_", ".OI_"))}
         local_syms = {}
-        for p in sorted({n[4:] for a, s, n in syms if n.startswith(".OS_")}):
+        # Light procedures keep locals in idata pool slots, saving the
+        # caller's slots on the hardware stack instead of building a frame.
+        for _, _, n in syms:
+            if n.startswith(".OL_"):
+                local_syms["_" + n[4:]] = {"registerPool": True}
+        # .OD_ marks frame-only procedures. .OF_ marks the frame variant
+        # of an overlay candidate whose static variant may have been removed.
+        for p in sorted({n[4:] for a, s, n in syms if n.startswith((".OS_", ".OF_", ".OD_"))}):
             blocks = {sp: {"addr": named[f".O{k}_{p}"], "size": named.get(f".O{k.upper()}_{p}", 0)}
                       for k, sp in (("x", "xram"), ("i", "iram")) if f".O{k}_{p}" in named}
             local_syms["_" + p] = blocks or {"frame": True}

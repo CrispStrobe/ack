@@ -1267,7 +1267,9 @@ static void pseudo(struct e_instr* p)
 					    LEAF + (int)leafn + i, i + 1 < leafa ? "\tinc dptr\n" : "");
 				break;
 			}
-			else if (hasnloc)
+			if (debug_lines && !ovl_second)
+				emitf(".OD_%s:\n", p->em_pnam); /* debug: software frame */
+			if (hasnloc)
 				dptr_cst(p->em_nlocals);
 			else
 				emitf("\tmov dptr,#.N%d\n", procno);

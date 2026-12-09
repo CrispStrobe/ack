@@ -68,7 +68,8 @@ int main(void)
 
 
 # Static frames (mach/i51/README, section 4): sum() keeps an array and
-# its index in static blocks, fact() recurses and keeps its frame.
+# its index in static blocks. The light recursive fact() saves its caller's
+# pool slots on the hardware stack.
 LOCALS = """int sum(int n)
 {
     int v[6], i, s = 0;
@@ -193,8 +194,18 @@ def main():
         if not (s.get("xram", {}).get("size") == 12 and s.get("iram")
                 and 0x50 <= s["iram"]["addr"] < 0x80):
             failures.append(f"_sum: expected static blocks in xram and iram, map says {s}")
-        if loc.get("_fact") != {"frame": True}:
-            failures.append(f"_fact: expected its frame, map says {loc.get('_fact')}")
+        if loc.get("_fact") != {"registerPool": True}:
+            failures.append(f"_fact: expected the idata pool, map says {loc.get('_fact')}")
+
+        # The same recursive source compiled without register allocation uses an EM frame.
+        frame_env = dict(env, I51_RA="0")
+        run([ack, f"-m{args.plat}", "-O", "-Gline", "-NL", "-c.out", "-o", tmp / "frame.out",
+             "loc.c"], cwd=tmp, env=frame_env)
+        run([sys.executable, "-I", root / "scripts/i51-debuginfo.py", "--staging", staging,
+             "--image", tmp / "frame.out", "--source", tmp / "loc.c", "--map", tmp / "frame.json"])
+        frame_loc = json.loads((tmp / "frame.json").read_text())["locals"].get("_fact")
+        if frame_loc != {"frame": True}:
+            failures.append(f"_fact without register allocation: expected an EM frame, map says {frame_loc}")
         run([staging / "bin/aslod", "-r", "-x", tmp / "l.out", tmp / "l.ihx"])
         r = subprocess.run([str(args.emu8051_run), "-p", args.part, str(tmp / "l.ihx")],
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=600)

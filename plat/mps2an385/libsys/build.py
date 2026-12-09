@@ -9,4 +9,5 @@ ackclibrary(
     plat="mps2an385",
     srcs=sorted_glob("plat/mps2an385/libsys/*.c")
     + sorted_glob("plat/mps2an385/libsys/*.s"),
+    deps=["lang/cem/libcc.ansi/headers"],
 )

@@ -703,6 +703,8 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	{
 		isr_stub(p->em_pnam);
 		proc_entry(p->em_pnam);
+		if (debug_lines)
+			emitf(".OD_%s:\n", p->em_pnam); /* debug: software frame */
 	}
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
@@ -3696,6 +3698,8 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 					pool_off[pool_n++] = q->em_cst;
 		}
 	}
+	if (debug_lines && pool_n)
+		emitf(".OL_%s:\n", p->em_pnam); /* debug: light procedure pool */
 	for (j = 0; j < pool_n; j++)
 		emitf("\tpush 0x%02x\n\tpush 0x%02x\n", POOL + 2 * j, POOL + 2 * j + 1);
 	for (j = 0; j < pool_n; j++)
