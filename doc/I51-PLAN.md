@@ -1388,6 +1388,45 @@ The main route. Split into small, separately reviewable steps.
   byte-wise division instead of the 32-bit one (+76 bytes, though 24%
   fewer cycles). Not done: the formatter in assembly (it is still about
   1.4 KB of the 4.4 KB stdio test).
+- **M3.25 Round 7: loop setup and leaf entries**: done (2026-12-09).
+  Measured (stc12 sweep, locally with the CI artifact of 32bf8cac5, the
+  tree of main at #248, and stc12's C libraries rebuilt): over the 44
+  tests both compilers passed before this round, ACK's images go from
+  60599 to 60417 bytes (-0.3%, 0.790x -> 0.787x SDCC's) and its cycles
+  from 901184 to 898816 (0.921x -> 0.919x). With the new test
+  loophoist.c (both compilers pass it), 45 tests: 62820 -> 62614 bytes
+  (0.795x -> 0.793x), 1049664 -> 1043968 cycles (0.982x -> 0.977x). No
+  test grows or slows; peep 23296 -> 21696 cycles (1.29x -> 1.20x
+  SDCC's), cases 7104 -> 6720 (1.23x -> 1.17x), andbool 4032 -> 3904.
+  - mach/i51/be/ra.h, rotate_loop: the signed test's "mov a,X; xrl
+    a,#0x80; mov 0xf0,a" runs once before a rotated loop when the body
+    changes neither X nor B and calls nothing -- M3.17's hoist, which
+    d7f1b1af9 reverted because a jump into the body skipped it. Now it
+    also needs that no line outside the loop names Lh or a label of the
+    body (loopentry.c keeps the full test). A volatile limit stays in
+    xdata and is read each pass (#150's rule).
+  - mach/i51/be/be.c: a leaf whose EM stack is provably back at its
+    entry depth at every ret (ovl_balanced, as for static variants) no
+    longer saves the EM SP at entry and restores it at ret: 12 bytes
+    and 8 cycles per leaf call less. Leaves that cannot be proven
+    balanced keep the save.
+  - Tests: mach/i51/tests/loophoist.c (a hoisted test with branches in
+    the body, a multiply that keeps it in the loop, leaves with a
+    switch, several returns, long and float arithmetic called in a
+    loop). i51-fuzz 38/38; the stc12, stc89 and stc15w suites and the
+    language matrix pass.
+  - Tried and dropped: a counted BSS clear at reset (-70..140 cycles per
+    program, +7 bytes each); a peephole for "mov rX,a ... mov a,rX; mov
+    rY,a" with rX dead (-33 bytes over the sweep, but intshift +18 and
+    setjmp +12 as outlined runs stop matching).
+  - Open: idata (1514 vs 1478) and cases (2396 vs 2360) stay 1.02x
+    SDCC's size; the remaining cycle outliers are runtime-bound (narrow:
+    .shr4/.sl4 bit loops; floatbench: .fdiv; setjmp: the 16-byte pool
+    copy).
+  - BASIC headroom on stc89/stc15w (back end only): unchanged by this
+    round -- the console cell's data ends at 0xaf against 0xb0 (1 B),
+    the EM stack about 33 B; the leaf SP save sat in idata, not in that
+    RAM. Runtime-side savings are I51-LANGUAGES' work.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
