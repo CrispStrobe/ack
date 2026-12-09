@@ -1,0 +1,16 @@
+packed:HelloWorld:42
+cities:3:Cairo:41
+symdiff:134
+lit:15:21:5:15
+dyn:5:15:99
+finlen:0
+misc:118:77:55
+hl:1:6:2:9:A:D:1:15
+exc:1:boom-12
+tsl:3:apple:apricot:2
+tslc:apple,apricot,cherry
+tsld:3:11:t:1
+fmt:Sunday:Dec:.
+str:001010:00FF:255:dcba:abc
+str2:X bar X:t:007:11:5:7:bcd
+math:4:18:52:513:yes:t:10:t:53:10:5:1:255

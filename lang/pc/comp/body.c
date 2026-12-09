@@ -133,6 +133,9 @@ void AssignStat(struct node *left, struct node *right)
 		return;
 	}
 
+	if (!options['s'] && tstringlist_type && ChkTslAssign(left, right))
+		return;
+
 	struct type *ltp, *rtp;
 	int retval = 0;
 	struct desig dsr;
