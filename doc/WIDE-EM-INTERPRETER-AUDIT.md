@@ -803,3 +803,172 @@ reference and all RSB/FRA copies are unchanged. `FRASize` itself is still a
 guest word (a huge value is only refused at the transfer, not normalised), and
 no 32-bit-`long` interpreter build exists on this host — that build and the
 remaining loop checks are what still stand before Phase B.
+
+## Phase B precursor: procedure-index, entry and saved-frame checks
+
+Implemented on `feat/em44w-w2-objects` on top of `e0ae3cd3b` (local commit
+only). The shared `CAL`/`RET`/`RTT` path now refuses a procedure identity and
+a Return Status Block it cannot trust *before* the table or the block is
+indexed. `read.c`, `wide.c`, the 2/2-2/4-4/4 width gate and every frame
+layout are untouched: no 4/8 input reaches legacy dispatch in this increment.
+
+**What changed.** `proctab.h` gains one predicate, `pt_valid(pi)` =
+`0 <= pi < NProc`, and every table reference is preceded by it:
+
+| Site | Was | Now |
+| --- | --- | --- |
+| `text.h` `arg_p` | `l >= NProc` only | negative identities refused too; `CAI`/`CAL`/`SIG`/`LPI` share it |
+| `do_proc.c` `call()` | "legality already checked" | `new_PI` refused before `proctab[new_PI]` is read |
+| `text.c` `newPC()` | indexed `proctab[PI]` directly | refuses `PI` outside the table before the fragment lookup |
+| `rsb.c` `poprsb()` | read the block fields, then `PI = st_lds(...)` | refuses a block not fully backed by the stack (`WLBOUT`/`ESTACK`), and refuses a saved `PI` outside the table (`WARGP`/`EILLINS`) before it becomes an index |
+| `proctab.c` `add_proc()` | accepted any `nloc` | refuses a negative or non-word-multiple local area with a load-time fatal |
+| `dump.c` `std_rsb()` | printed `proctab[pi]` for any `pi < NProc` | a negative saved `PI` prints `>>>> ILLEGAL <<<<` |
+
+The refusal diagnostics are the existing EM classes, so nothing new is
+invented: a non-existent procedure identifier is warning 162 / trap
+`EILLINS` ("Illegal instruction"), an unbacked base is warning 136 / trap
+`ESTACK` ("Stack overflow"), and an entry at or past the text end keeps
+warning 172 / trap `EBADPC`. Legal frames take exactly the old path: the
+selftest below compares every RSB field and every restored register against
+the caller's values for 2/2, 2/4 and 4/4, and the narrow differential and
+`LOG=1` log comparison are byte-identical against the pre-change binary.
+One precedence changes on an already-failing path: an RSB that is not fully
+backed used to trap `EMEMFLT` at the first field read (a program that runs
+`RET` on an empty stack), and now reports `ESTACK` before reading anything.
+Both exit 1 with a trap message; no gate compares the old text, and no legal
+frame reaches either.
+
+The saved-PI check in `poprsb` is deliberately redundant with `newPC`'s for
+the value it restores (both refuse the same word, and `newPC` runs next); it
+is kept because it states the trust boundary where the guest-writable field
+is read, and because `DoRTT` restores through the same routine. Only the
+`call` and `newPC` checks are individually observable: removing either one
+lets the table be indexed out of bounds (see the sanitizer receipts).
+
+**The Phase B fixture, as an executable RED.** `tests/wide-model/call-tracer.py`
+assembles the audit's exact witness with the staged `em_encode` and
+`em_ass --wide`, decodes it without ACK, and asserts the recorded facts
+before recording the execution state:
+
+```
+header (4, 8, 60, 3, 3, 0, 0, 28), procedures [(4, 0), (8, 16), (0, 34)],
+entry 0 -> (4, 0), text 60 bytes
+legacy em_int          exit 1  "Bad pointersize in loadfile"
+em_int --wide          exit 1  "EM44W: requires one entry procedure and no line table"
+```
+
+`--wide-expect refuse` (default) requires exactly that: a diagnostic, empty
+stdout, and never status 255. This is the RED fixture — it passes while the
+runner refuses the image and fails if the image stops decoding, if a
+diagnostic disappears, or if 4/8 suddenly executes without the gate being
+flipped. `--wide-expect 255` is the Phase B GREEN gate: it requires status
+255 with empty stdout and stderr on the shared path, so the transition is one
+flag and both directions are tested.
+
+**Narrow mirrors of the same control shape.** The same script runs the
+witness's structure on the shared engine for 2/2, 2/4 and 4/4:
+
+- two tags (`7`, `19`) and a caller local's address travel through
+  `CAL`/`RET`; the leaf dereferences that local from two frames down and
+  checks its value `5`;
+- the arguments are packed at `(0, P, P+W, 2P+W)` — a pointer immediately
+  after a word, word-aligned but not pointer-aligned — and each call
+  cleans `2*(W+P)` bytes;
+- with `P == W` (2/2, 4/4) the pointer slots use `LOE`/`LOL`/`STL`, with
+  `P == 2W` (2/4) the double-word `LDE`/`LDL`/`SDL`;
+- the pointer result is compared with a second constant that differs by one,
+  so a matching pair returns 255 (through `cmp`'s `-1`) and an equal pair 0.
+
+Base 255 and 0 for *each* of: changed first tag, changed second tag, equal
+constants — 12 runs per the audit's receipt, all with empty stdout and
+stderr. A negative procedure identity (`loc -1` repeated to the pointer
+width, then `cai`) is refused with `trap "Illegal instruction"`. On the
+pre-change binary the same three images instead trap `EBADPC` at a bogus
+entry: `proctab[-1]` was read and used as a procedure. That is the RED→GREEN
+evidence for the `arg_p`/`call` check at image level.
+
+**Local receipts** (macOS arm64, `.obj/w2`, staged tools; no 32-bit-`long`
+build, no CI, no push). Pre-change `em_int` kept as
+`.obj/phase-b/base/em_int` (SHA-256 `e0ae3cd3b37b90d201cddb792cc965c7a8a4dcc6792b03ef82e393bc1d58d5d3`);
+candidate `762cae4bde40670a49c3686c497eb6c3698f13f4eba8bd963446d94f764899e6`.
+
+```sh
+ninja -f .obj/w2/build.ninja -j4 +em-interpreter
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging      # 19/19
+python3 tests/wide-model/call-frame.py --obj .obj/w2 --mutate          # 17/17
+python3 tests/wide-model/call-frame.py --obj .obj/w2 --sanitize \
+  --mutate --workdir .obj/call-frame/san                               # 17/17
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2                 # 5/5
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2                # 9/9
+python3 tests/wide-model/text-fetch.py --obj .obj/w2                   # 10/10
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2                 # 10/10
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2 \
+  --baseline .obj/phase-b/base/em_int                                  # 59/59
+python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline .obj/phase-b/base/em_int                                  # 57/57
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging       # 12/12
+python3 tests/wide-model/spec-check.py                                 # pass
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline-ass .obj/w2/loadfile-base/em_ass                          # 8/8 + 18 refusals
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int                              # 4/4
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
+  --ashow .obj/w2/util/amisc/+ashow/ashow \
+  --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin                     # 15/15
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging        # 31/31
+python3 scripts/test-em-int-lines.py --staging .obj/w2/staging         # 41/41
+```
+
+`call-frame.py` links the real `proctab.c`, `text.c`, `rsb.c`, `do_proc.c`,
+`stack.c` and `fra.c`. Probes: `pi-negative`, `pi-high`, `newpc-pi`,
+`entry-past-text`, `rsb-span`, `rsb-pi`, `rsb-pi-negative`, `rsb-pc`,
+`rsb-lb`, `nloc-unaligned`, `nloc-negative`; each must end in its specific
+trap or fatal with no `REACHED` marker. Four mutations remove one check at a
+time: without the span check the probe reaches the transfer
+(`REACHED poprsb read an unbacked RSB`); without the `nloc` check
+`add_proc` accepts the entry. Under ASan the two index checks are
+individually visible as the out-of-bounds reads they prevent:
+
+```
+ERROR: AddressSanitizer: heap-buffer-overflow  READ of size 8
+  #0 ... in call   do_proc.c:71        (no-call-index, probe pi-negative)
+  #0 ... in newPC  text.c:52           (no-newpc-index, probe newpc-pi)
+```
+
+The sanitized build is ASan-only on purpose: `-fsanitize=undefined` aborts in
+`stack.c`'s pre-existing `st_ldu` signed shift when the deliberately negative
+saved PI is read (the legacy class recorded in the earlier increment, not in
+the new code).
+
+Narrow differential against `e0ae3cd3b` (same images, fixed `argv[0]`):
+nine C/Pascal cases 9/9 identical (hello, recursion, 40 KB locals, heap,
+caught divide trap, deep Pascal, byte-identical `-d` disassembly, `-s64`
+stack-limit trap, `LOG=1` stack dump) and the nested-call shape 6/6. A whole
+interpreter built with ASan/UBSan also passes `interpreter.py` 4/4.
+
+**What still stands before Phase B GREEN, and what blocks what.**
+
+| Item | Blocks the restricted tracer | Blocks general 4/8 runtime |
+| --- | --- | --- |
+| 8-byte operand forms (`ADS 8`, `SBS 8`); `arg_wi`/`ADS`/`SBS` currently reject 8 | yes — the witness's pointer arithmetic and width-limited transfers need them | yes |
+| `read.c` admits only 2/2, 2/4, 4/4 | yes — the tracer needs a mode-restricted admission of 4/8 with the legacy gate kept | yes |
+| A stack backing above `UINT32_MAX` in guest space (capped, no >4 GiB host allocation) | yes — required by the Phase B gate's stack pointer above 4 GiB | yes (different design) |
+| Entry-at-instruction-boundary check (an entry inside an operand is still accepted; only `newPC`'s fragment range is checked) | yes, for the "entry not at a decoded instruction boundary" control | yes |
+| `DoADP`/`DoADS`/`DoSBS` checked arithmetic and `SBS` sign/magnitude (still host-`long` semantics in `do_ptrar.c`) | yes — the witness uses pointer add/subtract | yes |
+| 32-bit-`long` interpreter build; remaining stack/shadow byte loops (`do_logic.c`, `do_comp.c`, `do_sets.c`, `moncalls.c`, data decode) and the legacy signed shifts in `st_ldu`/`memdirect.h` | no — none sits on the direct-call path this fixture exercises | yes |
+| `dump.c`/debug formatting, `LOG=1` parity beyond the six compared cases | no | partly |
+| `CAI`/`LPI`, lexical links, `LPB`, nonlocal `GTO`, indirect and trap returns | not for this witness (`CAL` only) | yes, separate slices |
+
+The procedure table, the frame layout (`w + 4*p + 4`), `pushrsb`/`poprsb`,
+`popFRA`/`pushFRA`, `newLB` and the `RSB_STP`/`RSB_CAL` exits are now the
+same code for the narrow layouts and for the frame the tracer will use — no
+second implementation of argument packing, control records or return
+transfers was added, which is the audit's Phase B stop condition.
+
+**Deliberately not in this increment.** `read.c` and `wide.c` are unchanged;
+no 4/8 image executes; `arg_wi`, `ADP`/`ADS`/`SBS` and the decoder's 1/2/4
+operand widths are unchanged; `wide.c`'s single-procedure, zero-local
+loadfile restriction is only recorded as the reason it refuses the witness.
+No instruction-boundary scan, no `RTT`/`GTO` PI provenance beyond the
+`poprsb` check, and no change to the protected-RSB warning behaviour.

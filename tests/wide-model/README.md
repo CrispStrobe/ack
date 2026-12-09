@@ -87,6 +87,26 @@ Checks in this directory:
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
   refusals, and exact output and exit statuses.
+* `call-frame.c` / `call-frame.py` — the shared call path's procedure-index and
+  saved-frame checks (Phase B precursor). The C witness links the real
+  `proctab.c`, `text.c`, `rsb.c`, `do_proc.c`, `stack.c` and `fra.c`: a real
+  `call()` must lay down an RSB whose saved PI/PC/LB, code word and LIN are the
+  caller's for 2/2, 2/4 and 4/4, `poprsb()` must restore exactly those
+  registers and the argument base, and a garbled code word must stay the
+  legacy return value. Eleven refused accesses — negative or too-large
+  procedure identity, `newPC` before any procedure, an entry at the text end,
+  an unbacked RSB, bad saved PI/PC/LB, and negative or unaligned local-area
+  sizes — must end in the specific trap or load-time fatal. `--mutate` removes
+  one check at a time and must reach the marker (or, for the two index checks,
+  report the out-of-bounds table read under `--sanitize`).
+* `call-tracer.py` — the Phase B direct-call witness as an executable fixture.
+  Assembles the audit's exact 4/8 multi-procedure image, decodes it without
+  ACK (header, procedure table, entry) and requires the *current* RED: both
+  the legacy reader and the bounded wide runner refuse it with a diagnostic,
+  never status 255. `--wide-expect 255` is the GREEN gate for the same image.
+  The narrow mirrors of the same control shape run today for 2/2, 2/4 and 4/4
+  (255, and 0 for a changed tag or equal constants) and a negative procedure
+  identity must be refused instead of indexing the table.
 
 ## Running
 
@@ -127,6 +147,12 @@ python3 tests/wide-model/text-fetch.py --obj .obj/w2
 python3 tests/wide-model/text-fetch.py --obj .obj/w2 --sanitize --workdir .obj/text-fetch/san
 python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
   --baseline .obj/w2/em_int-before-textfetch   # save the pre-change binary first
+
+# Phase B precursor: call/return frame checks and the RED direct-call fixture
+python3 tests/wide-model/call-frame.py --obj .obj/w2 --mutate
+python3 tests/wide-model/call-frame.py --obj .obj/w2 --sanitize --mutate \
+  --workdir .obj/call-frame/san
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2
