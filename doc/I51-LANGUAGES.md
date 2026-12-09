@@ -55,6 +55,41 @@ The full per-cell figures, including stc15 and stc15w, are in the
 `i51-languages/`). The 8 KB limit is 8,192 B on stc89 and 8,185 B on
 stc15w; RAM for data ends at 0xb0 (176) there.
 
+## Occam runtime
+
+The i51 Occam runtime is split so that a program links only the services it
+uses:
+
+- Console channels (`file[]`) are initialised data, and the trap catcher
+  writes its `TRAP` report itself (`lang/occam/lib/adapters/i51init.e`).
+  An empty program has no C runtime frame code.
+- `block_move` (used only by PAR), ANY and the descriptors, and the `open`,
+  `close` and `exit` builtins are members of their own.
+- Interprocess channels are linked only through `c_init`, which every CHAN
+  declaration calls. The scheduler is linked only through `pc_begin`, which
+  every PAR calls. Before, `chan_out` on the console referenced
+  `resumenext`, and that linked the whole scheduler (`par`, `parco`, `co`,
+  the stack copier, `malloc`). Now `channel.c` handles the console and
+  reaches the interprocess code through `ocm_ipc`, which `c_init` sets.
+  Console input waits through `ocm_yield`, which `pc_begin` sets.
+  Both hooks and `deadlock` are in `adapters/i51hook.c`.
+
+Images in bytes, before and after (`scripts/test-i51-languages.py`):
+
+| Part | empty | integer | console (`hello.ocm`) |
+| --- | --- | --- | --- |
+| stc12 | 1,777 → 939 | 2,301 → 1,553 | 7,107 → 2,148 |
+| stc15 | 1,804 → 966 | 2,328 → 1,580 | 7,134 → 2,175 |
+| stc89 | 2,001 → 960 | 2,541 → 1,574 | 7,472 → 2,408 |
+| stc15w | 2,039 → 998 | 2,579 → 1,612 | 7,510 → 2,446 |
+
+Static data on stc12 drops from 95 / 109 / 156 to 65 / 79 / 86 bytes.
+Programs with PAR or declared channels still link the scheduler, as before.
+`scripts/test-i51-languages.py` fails an empty Occam program above
+1,100 B on any target (`FLOOR_LIMIT`). Other platforms build the same
+objects: the i51 paths are under `#ifdef __i51` or in i51-only members.
+
+
 ## Console libraries on i51
 
 Until 2026-12-09 five console cells were no-mem: Modula-2 on stc12 (data

@@ -69,6 +69,7 @@ static int nv;
 static int ralab;        /* local labels .R<n> */
 static int ra_skip_asp;  /* drop the asp after a register-argument call */
 static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
+static arith ra_asp_rest; /* ... except these bytes, left on the EM stack */
 static int ra_dead;      /* after an unconditional transfer */
 static int ra_after_call; /* the asp after a call drops memory only */
 static int light;        /* the procedure being emitted is light (R4) */
@@ -1679,7 +1680,7 @@ static void ra_ret(arith n)
 	if (light)
 		light_epilogue();
 	else if (leaf)
-		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+		leaf_ret();
 	else if (bare || ovl_cur)
 		emitf("\tret\n");
 	else
@@ -2713,7 +2714,7 @@ static int ra_mnem(struct e_instr* p)
 	ra_vl_read(op);
 	ra_cur_op = op;
 	if (op != op_asp && op != op_lfr)
-		ra_skip_asp = ra_result67 = 0;
+		ra_skip_asp = ra_result67 = 0, ra_asp_rest = 0;
 	if (op != op_asp)
 		ra_after_call = 0;
 	if (ra_quad(p))
@@ -3396,12 +3397,15 @@ static int ra_mnem(struct e_instr* p)
 			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
 			    && rcall_ok(p->em_pnam, ra_next->em_cst))
 			{
-				k = (int)(ra_next->em_cst / 2);
+				k = ra_next->em_cst >= 6 ? 3 : (int)(ra_next->em_cst / 2);
+				ra_asp_rest = ra_next->em_cst - 2 * k;
 				need(k);
 				flush_below(k);
 				ra_place(nv - 1, P67);
-				if (k == 2)
+				if (k >= 2)
 					ra_place(nv - 2, P45);
+				if (k == 3)
+					ra_place(nv - 3, P23);
 				pop_n(k);
 				emitf("\tlcall .R%d_%s\n", 2 * k, p->em_pnam);
 				ra_skip_asp = 2; /* the result stays in .fra */
@@ -3421,6 +3425,9 @@ static int ra_mnem(struct e_instr* p)
 			{
 				ra_result67 = ra_skip_asp == 1;
 				ra_skip_asp = 0;
+				if (ra_asp_rest > 0) /* beyond the register words */
+					asp(ra_asp_rest);
+				ra_asp_rest = 0;
 				return 1;
 			}
 			if (p->em_argtype != cst_ptyp || n < 0 || (n & 1))
@@ -3552,7 +3559,7 @@ static int light_ok(struct proc* f, arith* args, int exp)
 		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
 		    && body[i].em_argtype == pro_ptyp && !strcmp(body[i].em_pnam, f->name))
 			return 0;
-	if (asp != 2 && asp != 4)
+	if (asp != 2 && asp != 4 && !(exp && asp == 6 && rargs_on() >= 2))
 		return 0;
 	for (i = f->from; i < f->to; i++)
 	{
@@ -3703,6 +3710,8 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
 		else if (pool_off[j] == 2)
 			emitf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
+		else if (pool_off[j] == 4)
+			emitf("\tmov 0x%02x,r2\n\tmov 0x%02x,r3\n", POOL + 2 * j, POOL + 2 * j + 1);
 }
 
 static void light_epilogue(void)
@@ -5492,12 +5501,88 @@ static char** peep_lab;
  */
 #define ROTBODY 40
 
+/* Is the label name l (length ll) a whole word somewhere in text t? */
+static int names_label(const char* t, const char* l, size_t ll)
+{
+	const char* c;
+	for (c = strstr(t, l); c; c = strstr(c + 1, l))
+	{
+		char a = c == t ? ' ' : c[-1], z = c[ll];
+		if (!(isalnum((unsigned char)a) || a == '_' || a == '.')
+		    && !(isalnum((unsigned char)z) || z == '_' || z == '.'))
+			return 1;
+	}
+	return 0;
+}
+
+/* Lines i+1.. (the test) start with the high byte of a signed compare's
+ * right operand into B, "mov a,X; xrl a,#0x80; mov 0xf0,a": the indices
+ * of those lines in t[], if X (a direct address outside the bit space)
+ * and B stay as they are in lines j+1..e-1 (the body), and the loop can
+ * only be entered from above: nothing outside lines i..e names Lh or a
+ * label of the body (a goto into the body would reach the moved test
+ * with B unset; mach/i51/tests/loopentry.c). Then the three can run
+ * once, before the loop. */
+static int hoist_b(char** ln, size_t i, size_t j, size_t e, size_t n, const char* lh, size_t t[3])
+{
+	char x[64], w[80];
+	size_t k, m = 0, q;
+	for (k = i + 1; k < j && m < 3; k++)
+		if (ln[k][0])
+			t[m++] = k;
+	if (m < 3 || sscanf(ln[t[0]], "\tmov a,%63s", x) != 1 || strcmp(ln[t[1]], "\txrl a,#0x80")
+	    || strcmp(ln[t[2]], "\tmov 0xf0,a")
+	    || !(x[0] == '_' || x[0] == '.' || (x[0] == '0' && x[1] == 'x' && strlen(x) == 4
+	                                         && x[2] != '2')))
+		return 0;
+	for (k = j + 1; k < e; k++)
+	{
+		const char* l = ln[k];
+		const char* a = strchr(l, ' ');
+		if (!l[0])
+			continue;
+		if (strchr(l, '\n'))
+			return 0;
+		if (is_label(l))
+		{
+			/* a label of the body: no jump from outside the loop */
+			size_t ll = strcspn(l, ":");
+			char lb[64];
+			if (ll >= sizeof lb || strchr(l, ' '))
+				return 0;
+			memcpy(lb, l, ll);
+			lb[ll] = 0;
+			for (q = 0; q < n; q++)
+				if ((q <= i || q > e) && ln[q][0] && names_label(ln[q], lb, ll))
+					return 0;
+			continue;
+		}
+		if (l[0] != '\t' || strstr(l, "0xf0") || strstr(l, " ab") || strstr(l, "@r")
+		    || strstr(l, "call") || !strncmp(l, "\tjmp", 4) || !strncmp(l, "\tpop", 4)
+		    || !strncmp(l, "\tret", 4) || strstr(l, "xch"))
+			return 0;
+		snprintf(w, sizeof w, " %s,", x);
+		if (a && !strncmp(a, w, strlen(w)))
+			return 0; /* X the destination */
+		snprintf(w, sizeof w, " %s", x);
+		if (a && !strcmp(a, w))
+			return 0; /* inc X, dec X */
+		if (strstr(l, "djnz") && a && !strncmp(a + 1, x, strlen(x)) && a[1 + strlen(x)] == ',')
+			return 0;
+	}
+	for (q = 0; q < n; q++)
+		if ((q < i || q > e) && ln[q][0] && names_label(ln[q], lh, strlen(lh)))
+			return 0; /* another jump to Lh */
+	return 1;
+}
+
 static int rotate_loop(char** ln, size_t i, size_t n)
 {
 	char lh[64], lx[64], op[8], bit[72], buf[1024];
 	size_t j, k, e, used;
 	const char* inv;
-	int nc = 0, nb = 0;
+	int nc = 0, nb = 0, hb;
+	size_t t[3];
 	if (ln[i][0] != '.' || ln[i][1] != 'I' || sscanf(ln[i], "%63[^:]:", lh) != 1
 	    || strlen(ln[i]) != strlen(lh) + 1)
 		return 0;
@@ -5543,6 +5628,7 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 	if (k >= n || !ln[k][0] || !is_label(ln[k]))
 		return 0;
 	/* the test, moved behind the body */
+	hb = hoist_b(ln, i, j, e, n, lh, t);
 	skiplab++;
 	used = (size_t)snprintf(buf, sizeof buf, "%s:", lh);
 	for (k = i + 1; k <= j; k++)
@@ -5552,7 +5638,7 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 	{
 		if (peep_lab[k])
 			used += (size_t)snprintf(buf + used, sizeof buf - used, "\n%s", peep_lab[k]);
-		if (ln[k][0])
+		if (ln[k][0] && !(hb && (k == t[0] || k == t[1] || k == t[2])))
 		{
 			if (used + strlen(ln[k]) + 2 >= sizeof buf)
 				return 0;
@@ -5565,7 +5651,10 @@ static int rotate_loop(char** ln, size_t i, size_t n)
 		return 0;
 	snprintf(buf + used, sizeof buf - used, "\n\t%s %s.S%d", inv, bit, skiplab);
 	ln[e] = dup_bytes(buf, strlen(buf)); /* (not freed) */
-	ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
+	if (hb)
+		ln[i] = idf_text("%s\n%s\n%s\n\tsjmp %s\n.S%d:", ln[t[0]], ln[t[1]], ln[t[2]], lh, skiplab);
+	else
+		ln[i] = idf_text("\tsjmp %s\n.S%d:", lh, skiplab);
 	for (k = i + 1; k <= j; k++)
 	{
 		ln[k][0] = 0;

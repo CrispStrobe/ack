@@ -159,6 +159,13 @@ void flush_strings(void)
 }
 
 #ifndef LINT
+static void code_ref(char* name)
+{
+	C_exp(name);
+	C_df_dlb(data_label());
+	C_rom_pnam(name);
+}
+
 void end_code(void)
 {
 	/*	end_code() performs the actions to be taken when closing
@@ -168,6 +175,17 @@ void end_code(void)
 	{
 		/* floating point used	*/
 		C_ms_flt();
+	}
+	/* -F: references that link the float conversions of printf and
+	 * scanf (proto.c), from a rom word each. */
+	if (options['F'])
+	{
+		extern int vararg_float, vararg_floatp;
+
+		if (vararg_float)
+			code_ref("_doprnt_flt");
+		if (vararg_floatp)
+			code_ref("_doscan");
 	}
 	/* LineNumber follows preprocessor line markers, so pair it with the
 	 * corresponding logical filename rather than the temporary input path. */

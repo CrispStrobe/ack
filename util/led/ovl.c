@@ -113,7 +113,7 @@ struct unit {
 	/* a procedure with two variants */
 	char* name;
 	long os, of, oe, xs, is;
-	long rs, ror;        /* .R4_<p> in the static variant, .OR_<p> (M3.24) */
+	long rs, ror;        /* .R6_<p> in the static variant, .OR_<p> (M3.24) */
 	int keep;            /* the static variant */
 	int thunk;           /* a thunk of be's: its index + 1 */
 	long xoff, ioff;
@@ -456,7 +456,7 @@ static void build_units(void)
 			for (k = 0; k < o->h.oh_nname; k++)
 			{
 				const char* t = nm(o, k);
-				if (!strncmp(t, ".R4_", 4) && !strcmp(t + 4, s + 4))
+				if (!strncmp(t, ".R6_", 4) && !strcmp(t + 4, s + 4))
 					units[u].rs = o->n[k].on_valu;
 				if (strncmp(t, ".O", 2) || strcmp(t + 4, s + 4) || t[3] != '_')
 					continue;
@@ -482,7 +482,7 @@ static void build_units(void)
 }
 
 /* The global names of module m at text offset off are in use (M3.24:
- * be's entries _<p>, .R2_<p> and .R4_<p>, which pass 1 may drop when unused). */
+ * be's entries _<p>, .R2_<p>, .R4_<p> and .R6_<p>, which pass 1 may drop when unused). */
 static void mark_entry(int m, long off)
 {
 	struct omod* o = &mods[m];
@@ -918,8 +918,8 @@ static void find_rtmods(void)
 }
 
 /* Bytes pass 1 drops from a variant as an entry nothing reaches (M3.24):
- * the static variant's argument loads before .R4_<p> when nothing names
- * _<p>, the frame variant's .OR_<p> tail when nothing names .R2_ or .R4_<p>. */
+ * the static variant's argument loads before .R6_<p> when nothing names
+ * _<p>, the frame variant's .OR_<p> tail when nothing names .R2_, .R4_ or .R6_<p>. */
 static long entry_cut(struct unit* x, int frame)
 {
 	char buf[300];
@@ -940,6 +940,9 @@ static long entry_cut(struct unit* x, int frame)
 	if ((g = glook(buf, 0)) && g->ref)
 		return 0;
 	snprintf(buf, sizeof buf, ".R4_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	snprintf(buf, sizeof buf, ".R6_%s", x->name);
 	if ((g = glook(buf, 0)) && g->ref)
 		return 0;
 	return x->oe - x->ror;
@@ -1369,17 +1372,17 @@ static int inside(struct cut* c, int nc, long v, int name)
 	return 0;
 }
 
-/* <p> if s is a register entry .R2_<p> or .R4_<p> (mach/i51/be, I51-PLAN
- * M3.24), else NULL. */
+/* <p> if s is a register entry .R2_<p>, .R4_<p> or .R6_<p> (mach/i51/be,
+ * I51-PLAN M3.24), else NULL. */
 static const char* rentry(const char* s)
 {
-	if (s[0] == '.' && s[1] == 'R' && (s[2] == '2' || s[2] == '4') && s[3] == '_')
+	if (s[0] == '.' && s[1] == 'R' && (s[2] == '2' || s[2] == '4' || s[2] == '6') && s[3] == '_')
 		return s + 4;
 	return NULL;
 }
 
 /* The frame variant's register entry .OR_<p> (mach/i51/be, I51-PLAN
- * M3.24): where .R2_/.R4_<p>, in the static variant, go when that is deleted.
+ * M3.24): where .R2_/.R4_/.R6_<p>, in the static variant, go when that is deleted.
  * -1 if there is none. */
 static long reg_entry(struct outname* n, int nn, char* chars, long charoff, long nchar,
     const char* p)
@@ -1633,7 +1636,7 @@ void ovl_rewrite(char* file)
 		}
 	}
 	/* M3.24: an entry nothing reaches goes. A procedure's entries _<p>,
-	 * .R2_<p> and .R4_<p> come before its body, which starts at the last
+	 * .R2_<p>, .R4_<p> and .R6_<p> come before its body, which starts at the last
 	 * of them; the code from an entry no relocation reaches up to the next
 	 * entry (argument loads, lcall .rfrmN, the .R2_ adapter) goes, and so
 	 * does the frame variant's .OR_<p> tail if neither register entry is
@@ -1642,8 +1645,8 @@ void ovl_rewrite(char* file)
 	{
 		const char* nmi = NAME(i);
 		const char* p = rentry(nmi);
-		long os = -1, of = -1, orr = -1, oe = -1, pos[3], body = -1;
-		int ref[3], np = 0, keep = 1, refr = 0, a, b;
+		long os = -1, of = -1, orr = -1, oe = -1, pos[4], body = -1;
+		int ref[4], np = 0, keep = 1, refr = 0, a, b;
 		if (!p || nmi[2] != '4' || (n[i].on_type & S_TYP) != S_MIN + TEXT
 		    || (n[i].on_type & S_SCT) || inside(cut, ngc, n[i].on_valu, 0))
 			continue;
@@ -1685,7 +1688,7 @@ void ovl_rewrite(char* file)
 				;
 			if (a == np)
 			{
-				if (np == 3)
+				if (np == 4)
 					break;
 				pos[np] = v;
 				ref[np++] = 0;

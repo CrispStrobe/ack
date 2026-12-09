@@ -1316,6 +1316,172 @@ The main route. Split into small, separately reviewable steps.
     the 8 KB parts; on stc12 its data overflows RAM): that is printf's
     float formatting, M3.27.
 
+- **M3.27 Small printf, floats only when used**: done (2026-12-09).
+  Measured (locally, the CI toolchain of fb42b006a with the changed
+  compiler and library members rebuilt; bytes in the HEX file, cycles
+  to the end of the run), before -> after:
+
+  | test | stc12 | stc15 | stc89 | stc15w |
+  |---|---:|---:|---:|---:|
+  | i51/stdio bytes | 4620 -> 4432 | 4647 -> 4459 | 4961 -> 4751 | 4999 -> 4789 |
+  | i51/stdio cycles | 28480 -> 29376 | 28480 -> 29376 | 469568 -> 482432 | 30016 -> 30848 |
+  | i51/printint bytes | 6254 -> 6070 | 6281 -> 6097 | 6611 -> 6405 | 6649 -> 6443 |
+  | i51/printint cycles | 515840 -> 525184 | 515840 -> 525184 | 8132608 -> 8255808 | 539200 -> 547008 |
+  | i51/printflt | wrong -> 8558 | wrong -> 8585 | wrong -> too large | wrong -> too large |
+
+  printf("%d\n", 42) alone: 3883 -> 3695 bytes (stc12). Before, a
+  program printing floats without -fp silently printed nothing for
+  %e %f %g (printflt linked, 5089 bytes, and failed), and with -fp it fit
+  no STC part (stc12: data to 0x8d0; stc89: 24.6 KB of code). Now
+  printf("%f %d\n", x, 42) is 7215 bytes on stc12, 7535 on stc89 and
+  7573 on stc15w, and runs there -- with about 16 bytes of xdata left
+  for the program's own data on those 256-byte parts (more and the EM
+  stack overflows, 0xED); printflt itself (its table, sprintf, the test
+  library) is 9.2 KB, so it is no-mem on the 8 KB parts. Integer-only
+  programs take 10 bytes more xdata than before (the formatter's state
+  is static). The
+  stc12 sweep differs from the one before only in these tests (every
+  other row the same bytes and cycles); mcs51 passes all three
+  (printflt 408M cycles: the float conversions are exact, by byte
+  arithmetic, and quadratic in the digits of 1e38).
+  - lang/cem/libcc.ansi/i51/doprnt.c replaces core/printf/doprnt.c on
+    the i51 platforms: the integer formatter (flags, width, precision,
+    *, h, l, %d %i %u %o %x %X %p %b %c %s %n), with every character put
+    through one counting procedure (_doprnt_out) instead of tested at
+    each call. %e %f %g %E %F %G call _doprnt_flt() with the item in
+    _doprnt_fa (bytes 20..29 of the digit buffer).
+  - core/printf/fltfmt.c (libfp.a): an exact conversion of the IEEE
+    single (m * 2^e as a 20-byte fixed-point number in the formatter's
+    digit buffer; the integer part divided by 10, the fraction
+    multiplied by 10), rounding to nearest with ties to even like
+    glibc, inf/nan, two passes (round, then put) and no digit buffer.
+    No float routine is linked. Its locals are static, its arguments
+    and number share the formatter's digit buffer, and the digits are
+    put in _doprnt_flt itself: with EM frames and separate buffers, the
+    256-byte-xdata parts ran out of EM stack (status 0xED). fltstub.c (libc.a): the
+    same name, printing nothing.
+  - Selection: cemcom.ansi -F (new; the i51 descrs pass it through
+    CEM_PLAT_F in lib/descr/fe) notes a floating argument, and a
+    pointer to one, in the variadic part of a call with a prototype,
+    and ends the file with a rom word naming _doprnt_flt (and _doscan).
+    The descrs link libfp.a (now only fltfmt.o and the float-capable
+    doscan.o) ahead of libc.a always, so the reference takes the real
+    member; a program without one has nothing undefined when libfp.a is
+    searched (archives are searched in order) and gets the stub from
+    libc.a. Cost: 2 bytes of rom in each such file. A program that
+    passes floats to a variadic function but prints none still links
+    fltfmt.o. ack -fp now means -u __doprnt_flt -u __doscan; ack -nofp
+    leaves libfp.a out (no float conversions even when floats are
+    passed). The other targets: -F is not passed, and their EM output
+    is the same byte for byte (checked on pc86, linux386 and cpm).
+  - vsnprintf (all targets): wrote len characters and the '\0' only if
+    there was room; now at most len - 1 and always the '\0' (C99).
+    printint found it.
+  - Tests: mach/i51/tests/printint.c (glibc's strings for flags, width,
+    precision, *, %ld %lu %lx %lo %b %c %s %n, snprintf truncation, a
+    program that fits the 8 KB parts with no float code) and printflt.c
+    (23 cases, generated with glibc for the same single values:
+    rounding ties, 9.9996 to "10", FLT_MAX by %.0f, the smallest
+    subnormal, -0, inf, nan, %g's trimming and '#'; linked without -fp).
+  Tried and dropped: table-driven flag and conversion parsing (+48
+  bytes: the be's compare chains are smaller than table loops), a
+  byte-wise division instead of the 32-bit one (+76 bytes, though 24%
+  fewer cycles). Not done: the formatter in assembly (it is still about
+  1.4 KB of the 4.4 KB stdio test).
+- **M3.25 Round 7: loop setup and leaf entries**: done (2026-12-09).
+  Measured (stc12 sweep, locally with the CI artifact of 32bf8cac5, the
+  tree of main at #248, and stc12's C libraries rebuilt): over the 44
+  tests both compilers passed before this round, ACK's images go from
+  60599 to 60417 bytes (-0.3%, 0.790x -> 0.787x SDCC's) and its cycles
+  from 901184 to 898816 (0.921x -> 0.919x). With the new test
+  loophoist.c (both compilers pass it), 45 tests: 62820 -> 62614 bytes
+  (0.795x -> 0.793x), 1049664 -> 1043968 cycles (0.982x -> 0.977x). No
+  test grows or slows; peep 23296 -> 21696 cycles (1.29x -> 1.20x
+  SDCC's), cases 7104 -> 6720 (1.23x -> 1.17x), andbool 4032 -> 3904.
+  - mach/i51/be/ra.h, rotate_loop: the signed test's "mov a,X; xrl
+    a,#0x80; mov 0xf0,a" runs once before a rotated loop when the body
+    changes neither X nor B and calls nothing -- M3.17's hoist, which
+    d7f1b1af9 reverted because a jump into the body skipped it. Now it
+    also needs that no line outside the loop names Lh or a label of the
+    body (loopentry.c keeps the full test). A volatile limit stays in
+    xdata and is read each pass (#150's rule).
+  - mach/i51/be/be.c: a leaf whose EM stack is provably back at its
+    entry depth at every ret (ovl_balanced, as for static variants) no
+    longer saves the EM SP at entry and restores it at ret: 12 bytes
+    and 8 cycles per leaf call less. Leaves that cannot be proven
+    balanced keep the save.
+  - Tests: mach/i51/tests/loophoist.c (a hoisted test with branches in
+    the body, a multiply that keeps it in the loop, leaves with a
+    switch, several returns, long and float arithmetic called in a
+    loop). i51-fuzz 38/38; the stc12, stc89 and stc15w suites and the
+    language matrix pass.
+  - Tried and dropped: a counted BSS clear at reset (-70..140 cycles per
+    program, +7 bytes each); a peephole for "mov rX,a ... mov a,rX; mov
+    rY,a" with rX dead (-33 bytes over the sweep, but intshift +18 and
+    setjmp +12 as outlined runs stop matching).
+  - Open: idata (1514 vs 1478) and cases (2396 vs 2360) stay 1.02x
+    SDCC's size; the remaining cycle outliers are runtime-bound (narrow:
+    .shr4/.sl4 bit loops; floatbench: .fdiv; setjmp: the 16-byte pool
+    copy).
+  - BASIC headroom on stc89/stc15w (back end only): unchanged by this
+    round -- the console cell's data ends at 0xaf against 0xb0 (1 B),
+    the EM stack about 33 B; the leaf SP save sat in idata, not in that
+    RAM. Runtime-side savings are I51-LANGUAGES' work.
+- **M3.30 printf's float conversions in assembly**: done (2026-12-09).
+  lang/cem/libcc.ansi/i51/fltfmt.s replaces core/printf/fltfmt.c in
+  libfp.a, with the same output. The method is the same (the exact
+  fixed-point number, digits by dividing or multiplying it by 10, ties
+  to even), with three changes for size: the number is in internal RAM
+  (0x30..0x43, the leaf block and the start of the pool) and each digit
+  is made from a fresh copy of it, so nothing but the pool -- saved on
+  entry on the hardware stack, 16 bytes -- has to live across
+  _doprnt_out(); positions are bytes (200 + the decimal position; every
+  digit below -149 is 0); and division by 10 is two DIV ABs a byte, with
+  no long arithmetic from libem.
+  Measured (stc12, emu8051-stc; toolchain 07aa0be with M3.27's libc
+  members rebuilt): the conversion linked into printflt costs 968 bytes
+  instead of 3551 (the C member and the libem long routines it pulls
+  in): printflt 8408 -> 5825 bytes, 25.0M -> 2.40M cycles;
+  printf("%f %d\n", x, 42) 7739 -> 5295 bytes (stc89 8100 -> 5706,
+  stc15w 8138 -> 5744), 83008 -> 32448 cycles. It uses no xdata (the C
+  version had about 20 bytes of statics).
+  - mach/i51/tests/printfltx.c: 77 cases with glibc's strings, the table
+    in code memory, so it runs on every part (stc89 and stc15w
+    included): precision 0..9 for %f %e %g %#g, ties and carries out,
+    zeroes and -0, FLT_MAX, FLT_MIN, the smallest subnormal, %.30f,
+    %.40e, widths and flags. The stub fails it.
+  - Checked against glibc beyond the tests: 2,040 random cases (formats
+    with every flag, widths to 50, precisions to 200; edge, random and
+    near-1 values), on mcs51. The only differences are glibc's own:
+    %#g of a value that rounds up to the next power of ten (glibc
+    "1.e+06"; this one and the C version both "1.00000e+06").
+- **M3.25 Register arguments of six bytes and more**: done (2026-12-09;
+  M3.24's exclusions). Measured (stc12 sweep, locally with the CI
+  artifact of 07aa0be08 and the libraries rebuilt): over the 44 tests both
+  compilers pass, ACK's images go from 60599 to 58363 bytes (-3.7%) and
+  its cycles from 901184 to 879552 (-2.4%); over all 60 tests ACK
+  passes, 104723 -> 102261 bytes (-2.35%) and 19983872 -> 19958848
+  cycles (-0.13%). The empty test is 609 bytes (667): the test library's
+  write(1, buf, n) now reaches a native .R6_write.
+  - ABI (mach/i51/README section 4): a third entry .R6_<name> takes the
+    third word in R2:R3; a call that drops 6 bytes calls it and drops
+    nothing, one that drops more calls it and drops the rest afterwards.
+    Natives (leaves and light procedures reading 6 bytes) and static
+    variants copying 6 bytes take R2:R3 directly; .R2_/.R4_ of such a
+    body load the missing words and jump to .R6_; .rfrm6 and .xarg6
+    are new in libem/regarg.s. libem/mon.s gives write and read native
+    .R4_/.R6_ entries; strcmp gets .R6_strcmp.
+  - util/led/ovl.c knows .R6_ as a register entry (up to four entry
+    positions per procedure).
+  - Tests: mach/i51/tests/regargs6.c (every kind of entry with 6 and 8
+    bytes, direct and through pointers, a long result, varargs, &arg,
+    recursion, arguments computed from calls, write, memcpy, memset).
+  Per test: every image smaller except structcopy (+83: struct-returning
+  procedures of 6 bytes get adapters the outliner shares), bug-157
+  (+67, varargs through .rfrm6), float (+85, frexp/modf take &arg and
+  go through .rfrm6), bug-62 (+5), regargs (+4). Not done: returning
+  32-bit results in registers across files (as M3.24: .unwind and the
+  callee kind).
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
@@ -1349,6 +1515,14 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   BASIC console on stc89 7,532 -> 3,982 B with 41 B of data headroom
   (was 1 B). CI guards the floors (`FLOOR_LIMIT`).
   Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  are 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam. Table and size breakdown:
+  [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  Occam runtime split (2026-12-09): the console channels no longer link
+  the scheduler, and the startup is EM with initialised data. On stc12 the
+  empty program goes from 1,777 to 939 B, integer from 2,301 to 1,553 B and
+  console from 7,107 to 2,148 B. `test-occam-i51.py` passes all 194 cells.
+  The empty Occam floor is gated at 1,100 B (`FLOOR_LIMIT`).
 
 ### M5 — Tooling parity with the SDCC route
 

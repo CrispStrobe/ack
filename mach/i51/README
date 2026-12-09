@@ -224,50 +224,60 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 
   Register entries (I51-PLAN M3.24). Every exported procedure has the
   entry _<name>, the EM convention above, which calls through pointers,
-  assembly and `led -r` links use, and two register entries: .R2_<name>
-  for a caller that passes 2 argument bytes (in R6:R7) and .R4_<name> for
-  one that passes 4 (the first word, the bytes at the EM SP, in R6:R7,
-  the next in R4:R5). The result stays in .fra either way, and the caller
-  drops nothing. mach/i51/be calls .R<n>_<name> for every direct call,
-  followed by an asp of n = 2 or 4, of a procedure that is exported or
-  not in the file; it calls _<name> for other calls and for setjmp and
-  the names that read the hardware stack or are assembly without
-  register entries (topsave, topload, topsize, top_save, top_load,
-  top_size, i51_hw*, longjmp, code_read*/code_memcpy, exit, _exit, main).
-  The asp counts what the caller drops, not what the callee reads: EM
-  code may leave an argument on the stack for the next call (Occam,
-  tests/i51/retained-arguments.e), so the callee reads any further bytes
-  from the EM stack as before. The entries are one of:
-    alias    both are _<name>: the body reads no argument (no positive
+  assembly and `led -r` links use, and three register entries:
+  .R2_<name> for a caller that passes 2 argument bytes (in R6:R7),
+  .R4_<name> for one that passes 4 (the first word, the bytes at the EM
+  SP, in R6:R7, the next in R4:R5) and .R6_<name> for one that passes 6
+  (the third word in R2:R3). The result stays in .fra either way, and the
+  caller drops nothing. mach/i51/be calls .R<n>_<name> for every direct
+  call, followed by an asp of n = 2, 4 or 6, of a procedure that is
+  exported or not in the file; a call followed by a larger asp calls
+  .R6_<name> and drops the bytes beyond the sixth after it returns (they
+  stay on the EM stack above the register words, where the callee reads
+  them). It calls _<name> for other calls and for setjmp and the names
+  that read the hardware stack or are assembly without register entries
+  (topsave, topload, topsize, top_save, top_load, top_size, i51_hw*,
+  longjmp, code_read*/code_memcpy, exit, _exit, main). I51_RARGS=1 keeps
+  the register entries to asp 2 and 4 (the M3.24 rule), I51_RARGS=0 turns
+  them off. The asp counts what the caller drops, not what the callee
+  reads: EM code may leave an argument on the stack for the next call
+  (Occam, tests/i51/retained-arguments.e), so the callee reads any
+  further bytes from the EM stack as before. The entries are one of:
+    alias    all are _<name>: the body reads no argument (no positive
              local offset, no lor/str 0 or 1, no lxl/lxa in the file);
-    native   a leaf or light procedure reading n = 2 or 4 bytes: _<name>
-             loads R6:R7 (R4:R5) from the EM stack, leaving the
-             arguments there, and falls into .R4_<name> and the body;
-             with n = 2, .R2_<name> is .R4_<name>, with n = 4 it loads
-             R4:R5 from the EM SP and jumps to .R4_<name>;
+    native   a leaf or light procedure reading n = 2, 4 or 6 bytes:
+             _<name> loads R6:R7 (R4:R5, R2:R3) from the EM stack,
+             leaving the arguments there, and falls into .R<n>_<name>
+             and the body; the entries for fewer bytes load the missing
+             words from the EM SP and jump there, the entries for more
+             are .R<n>_<name> (the body ignores the extra registers);
     variant  a procedure with static and frame variants, all of whose n
-             argument bytes the static one copies: as native, but
-             .R4_<name> stores the registers into the block; the frame
-             variant ends with ".OR_<name>: lcall .rfrmN; ljmp
-             .OF_<name>", where led moves the register entries when it
-             deletes the static variant;
-    pushed   anything else (varargs, an argument's address, more than 4
-             bytes): ".R2_<name>: lcall .rfrm2; ljmp _<name>",
-             ".R4_<name>: lcall .rfrm4" just before _<name>. .rfrm4/
-             .rfrm2 (libem/regarg.s) push the registers as the caller
-             would have, call _<name>, and drop them.
+             = 2, 4 or 6 argument bytes the static one copies: as
+             native, but .R<n>_<name> stores the registers into the
+             block; the frame variant ends with ".OR_<name>: lcall
+             .rfrmN; ljmp .OF_<name>", where led moves the register
+             entries when it deletes the static variant;
+    pushed   anything else (varargs, an argument's address, more than 6
+             bytes): ".R6_<name>: lcall .rfrm6; ljmp _<name>",
+             ".R2_<name>: lcall .rfrm2; ljmp _<name>", ".R4_<name>:
+             lcall .rfrm4" just before _<name>. .rfrm6/.rfrm4/.rfrm2
+             (libem/regarg.s) push the registers as the caller would
+             have, call _<name>, and drop them.
   The callee therefore always sees exactly the EM layout it expects, so
   lal/lol of parameters, varargs, setjmp, #150's volatile rule (a
   procedure with a volatile access keeps its arguments in its frame)
   and static frames are unchanged. With -O (the platforms' descrs) led
   drops an entry nothing reaches: the code from an entry no relocation
-  names up to the next entry, and a frame variant's .OR_ tail when
-  neither register entry is named. Separately compiled code: an
-  assembly routine that C calls directly with n = 2 or 4 argument bytes
-  must define .R<n>_<name> (lang/cem/libcc.ansi/i51/strcmp.s defines
-  .R4_strcmp; the simplest form is ".R4_f: lcall .rfrm4" right before
-  "_f:"), and objects compiled before M3.24 must be recompiled. Interrupt
-  handlers take no arguments and are entered through .vec_<name>.
+  names up to the next entry, and a frame variant's .OR_ tail when no
+  register entry is named. Separately compiled code: an assembly routine
+  that C calls directly with n = 2, 4 or 6 argument bytes or more must
+  define .R<n>_<name> (n = 6 for more; lang/cem/libcc.ansi/i51/strcmp.s
+  defines .R4_strcmp and .R6_strcmp, libem/mon.s .R4_ and .R6_ entries of
+  write and read; the simplest form is ".R6_f: lcall .rfrm6; ljmp _f" and
+  ".R4_f: lcall .rfrm4" right before "_f:"), and objects compiled before
+  M3.24 (or, for the calls of 6 bytes or more, before .R6_) must be
+  recompiled. Interrupt handlers take no arguments and are entered
+  through .vec_<name>.
 
   So an EM frame, where a procedure keeps one, is [arguments][saved LB,
   saved SP][locals] in xdata,
@@ -438,9 +448,11 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   every stream unbuffered (ACKCONF_WANT_STDIO_BUFFERING 0 in
   <ack/plat.h>), putc a call of __flushbuf, which write()s the
   character; setvbuf can only select _IONBF; no malloc, nothing to do
-  at exit. printf without floats is the integer-only formatter at the
-  end of core/printf/doprnt.c (one procedure, no switch tables in
-  data, digits without recursion). atexit() keeps the 32
+  at exit. printf's formatter is lang/cem/libcc.ansi/i51/doprnt.c, an
+  integer formatter (one procedure, no switch tables in data, digits
+  without recursion, every character put through one counting
+  procedure); its %e %f %g are a separate member, linked only when
+  used (section 10). atexit() keeps the 32
   functions C requires; its table is linked only when atexit is used.
 
   On the 256-byte-xdata parts, EM data, the heap and both EM stacks
@@ -523,13 +535,27 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   integer-only program links none of them. A program using + - * / and
   conversions carries about 1.1 KB of them.
 
-  printf and scanf in libc.a have no %e %f %g (ACKCONF_WANT_STDIO_FLOAT
-  0: the conversion would be linked into every printf). ack -fp links
-  libfp.a first, the same functions built with float conversions; that
-  costs about 19 KB of code and 0.8 KB of initialised data (the extended
-  precision conversion of ext_comp.c, with its power-of-ten tables
-  shortened for binary32), so it fits the parts with enough xdata
-  (mcs51 with 32 KB) rather than 1 KB ones. strtod/atof are in libc.a.
+  printf's %e %f %g (I51-PLAN M3.27, M3.30) are lang/cem/libcc.ansi/
+  i51/fltfmt.s, in assembly: exact (from the float's bits, with byte
+  arithmetic on a 20-byte fixed-point number in internal RAM; no float
+  routine is linked), rounding to nearest with ties to even, as glibc
+  does; inf and nan.
+  About 970 bytes of code, no xdata and 16 bytes of hardware stack (it
+  saves the pool there), linked only into a program
+  that passes a floating value to a variadic function: the C compiler's
+  -F (the platforms' descrs) makes such a file reference _doprnt_flt,
+  which libfp.a -- linked ahead of libc.a -- defines; any other program
+  gets the stub in libc.a, which prints nothing. A float-printing
+  program fits the 8 KB parts (printf("%f %d\n", x, 42) is about
+  5.7 KB on stc89 and stc15w). Likewise a file that passes a pointer to
+  a floating value to a variadic function references _doscan, and
+  links the float-capable scanf from libfp.a (that one, with strtod's
+  extended-precision conversion, costs about 19 KB of code and 0.8 KB
+  of initialised data: mcs51 only). Explicitly:
+    ack -fp     links both float conversions in any case;
+    ack -nofp   never: %e %f %g print nothing, and scanf does not
+                match them (also when floats are passed).
+  strtod/atof are in libc.a.
 
 11. Checks
 ----------
