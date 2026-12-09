@@ -818,7 +818,7 @@ void CodeDesig(struct node *nd, struct desig *ds)
 				C_lal(tp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(tp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(tp), (arith) 0);
 
 		if( options['A'] ) {
 			C_cal("_rcka");

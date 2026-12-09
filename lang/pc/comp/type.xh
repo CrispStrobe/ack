@@ -256,6 +256,8 @@ void getbounds(struct type *tp, arith *plo, arith *phi);
 struct type *set_type(struct type *tp, unsigned short packed);
 /* Assign sizes to an array type, and check index type and generate array descriptor */
 void ArraySizes(struct type *tp);
+arith ArrDescr(struct type *tp);
+extern int arr_descr_lazy;
 /* Check all forward declaration */
 void chk_forw_types(void);
 /* Insert selector of nested variant (sel1) in tagvalue-table of

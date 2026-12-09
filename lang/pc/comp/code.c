@@ -2297,7 +2297,7 @@ static void CodeConfDescr(struct type *ftp, struct type *atp)
 	{ /* normal array */
 		assert(atp->tp_fund == T_ARRAY);
 		assert(!IsConformantArray(atp));
-		C_lae_dlb(atp->arr_ardescr, (arith) 0);
+		C_lae_dlb(ArrDescr(atp), (arith) 0);
 		C_loi(3 * word_size);
 	}
 }
@@ -2897,7 +2897,7 @@ static void CodeStd(struct node *nd)
 				C_lal(ztp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(ztp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(ztp), (arith) 0);
 		if (IsConformantArray(atp))
 		{
 			if (atp->arr_sclevel < proclevel)
@@ -2909,7 +2909,7 @@ static void CodeStd(struct node *nd)
 				C_lal(atp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(atp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(atp), (arith) 0);
 		C_cal("_pac");
 		C_asp(4 * pointer_size + word_size);
 		break;
@@ -2948,7 +2948,7 @@ static void CodeStd(struct node *nd)
 				C_lal(ztp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(ztp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(ztp), (arith) 0);
 		if (IsConformantArray(atp))
 		{
 			if (atp->arr_sclevel < proclevel)
@@ -2960,7 +2960,7 @@ static void CodeStd(struct node *nd)
 				C_lal(atp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(atp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(atp), (arith) 0);
 		C_cal("_unp");
 		C_asp(4 * pointer_size + 2 * word_size);
 		break;
