@@ -14,10 +14,13 @@ struct node;
 struct paramlist;
 
 
+extern struct def *StdInputDef;
+extern struct def *StdOutputDef;
 struct def *Enter(char *name, long kind, struct type *type, int pnam);
 void EnterProgList(struct node *Idlist);
 /* Turbo Pascal: 'program p;' implicitly declares input and output. */
 void EnterImplicitStdFiles(void);
+void EnsureImplicitStdFiles(void);
 void EnterEnumList(struct node *Idlist, struct type *type);
 void EnterFieldList(struct node *Idlist, struct type *type,
 		struct scope *scope, arith *addr, unsigned short packed);

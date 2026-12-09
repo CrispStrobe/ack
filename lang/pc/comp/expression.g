@@ -50,6 +50,66 @@ Constant(struct node** pnd;)
         }
     ;
 
+/* Turbo Pascal constant expression (or strict ISO 7185 Constant under -s).
+ * Always produces a safe Value node (with error_type on error) so callers
+ * storing it in df->con_const or passing it to subr_type() never double-free.
+ */
+ConstExpr(struct node** pnd;)
+    :
+    %if (!options['s'])
+    Expression(pnd)
+        {
+            if (options['s'])
+            {
+                node_error(*pnd, "constant expression is not standard Pascal");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+            else if (!ChkExpression(*pnd)
+                     || ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set))
+            {
+                if ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set)
+                    node_error(*pnd, "constant expected");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+        }
+    |
+    Constant(pnd)
+    ;
+
+/* Constant simple-expression for subrange upper bounds (no top-level
+ * relational '=' operator, avoiding LL(1) conflict with typed constants
+ * "IDENT ':' TypeDenoter '=' ConstExpr").
+ */
+ConstSimpleExpr(struct node** pnd;)
+    :
+    %if (!options['s'])
+    SimpleExpression(pnd)
+        {
+            if (options['s'])
+            {
+                node_error(*pnd, "constant expression is not standard Pascal");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+            else if (!ChkExpression(*pnd)
+                     || ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set))
+            {
+                if ((*pnd)->nd_class != Value && (*pnd)->nd_class != Set)
+                    node_error(*pnd, "constant expected");
+                FreeNode(*pnd);
+                *pnd = MkLeaf(Value, &dot);
+                (*pnd)->nd_type = error_type;
+            }
+        }
+    |
+    Constant(pnd)
+    ;
+
 Sign(struct node** pnd;)
     : [
         '+'
@@ -99,6 +159,7 @@ SimpleExpression(struct node** pnd;)
     and are left-associative.
     */
     [
+        %prefer
         Sign(pnd)
         Term(&((*pnd)->nd_right))
         | Term(pnd)
@@ -109,6 +170,8 @@ SimpleExpression(struct node** pnd;)
             '+'
             | '-'
             | OR
+            | XOR
+            | SYMDIFF
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
         Term(&((*pnd)->nd_right))
@@ -116,7 +179,7 @@ SimpleExpression(struct node** pnd;)
     ;
 
 Term(struct node** pnd;)
-    : Factor(pnd)
+    : Power(pnd)
     [
         /* MultiplyingOperator substituted inline */
         [
@@ -125,10 +188,22 @@ Term(struct node** pnd;)
             | DIV
             | MOD
             | AND
+            | SHL
+            | SHR
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
-        Factor(&((*pnd)->nd_right))
+        Power(&((*pnd)->nd_right))
     ]*
+    ;
+
+/* ISO 10206 / FPC exponentiation operator (**) — binds tighter than * / div mod. */
+Power(struct node** pnd;)
+    : Factor(pnd)
+    [
+        POWOP
+            { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
+        Power(&((*pnd)->nd_right))
+    ]?
     ;
 
 Factor(struct node** pnd;)
@@ -146,10 +221,16 @@ Factor(struct node** pnd;)
         { *pnd = MkLeaf(Name, &dot); }
     [
         /* ISO section 6.7.3, p. 126
-         * IDENT is a FunctionIdentifier
+         * IDENT is a FunctionIdentifier (or Turbo/FPC typecast)
          */
+        %prefer
             { *pnd = MkNode(Call, *pnd, NULLNODE, &dot); }
         ActualParameterList(&((*pnd)->nd_right))
+        [
+            %if (!options['s'] && (LLsymb == '^' || LLsymb == '[' || LLsymb == '.'))
+            VariableAccessTail(pnd)
+            | /* empty */
+        ]
         |
         /* IDENT can be a BoundIdentifier or a ConstantIdentifier or
          * a FunctionIdentifier (no parameterlist), in which case
@@ -160,23 +241,34 @@ Factor(struct node** pnd;)
             {
                 int class;
 
-                df = lookfor(*pnd, CurrVis, 1);
-                /* df->df_flags |= D_USED; */
-                if (df->df_type->tp_fund & T_ROUTINE)
+                if (options['s'] || LLsymb != '.')
                 {
-                    /* This part is context-sensitive:
-                       is the occurence of the proc/func name
-                       a call or not ?
-                    */
-                    if (df->df_type == std_type)
-                        class = Call;
-                    else
-                        class = NameOrCall;
-                    *pnd = MkNode(class, *pnd, NULLNODE, &dot);
-                    (*pnd)->nd_symb = '(';
+                    df = lookfor(*pnd, CurrVis, 1);
+                    /* df->df_flags |= D_USED; */
+                    if (df->df_type->tp_fund & T_ROUTINE)
+                    {
+                        /* This part is context-sensitive:
+                           is the occurence of the proc/func name
+                           a call or not ?
+                        */
+                        if (df->df_type == std_type)
+                            class = Call;
+                        else
+                            class = NameOrCall;
+                        *pnd = MkNode(class, *pnd, NULLNODE, &dot);
+                        (*pnd)->nd_symb = '(';
+                    }
                 }
             }
         VariableAccessTail(pnd)
+        [
+            {
+                if (options['s'])
+                    error("call after field/element selection is not standard Pascal");
+                *pnd = MkNode(Call, *pnd, NULLNODE, &dot);
+            }
+            ActualParameterList(&((*pnd)->nd_right))
+        ]?
     ]
     | UnsignedConstant(pnd)
     | SetConstructor(pnd)
@@ -187,6 +279,21 @@ Factor(struct node** pnd;)
     | NOT
         { *pnd = MkLeaf(Uoper, &dot); }
     Factor(&((*pnd)->nd_right))
+    | Sign(pnd)
+        {
+            if (options['s'])
+                error("signed factor is not standard Pascal");
+        }
+    Factor(&((*pnd)->nd_right))
+    | '^'
+        {
+            if (options['s'])
+                error("address-of operator is not standard Pascal");
+            *pnd = MkLeaf(Uoper, &dot);
+        }
+    IDENT
+        { (*pnd)->nd_right = MkLeaf(Name, &dot); }
+    VariableAccessTail(&((*pnd)->nd_right))
     ;
 
 UnsignedConstant(struct node** pnd;)
@@ -259,21 +366,30 @@ ActualParameterList(struct node** pnd;)
         register struct node* nd;
     }
     : '('
-    /* ActualParameter substituted inline */
-    Expression(pnd)
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty call parameter list: p() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        |
+        /* ActualParameter substituted inline */
+        Expression(pnd)
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        Expression(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            Expression(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 
@@ -320,17 +436,27 @@ VariableAccessTail(struct node** pnd;)
 
     '['
         { *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot); }
-    /* IndexExpression substituted inline */
+    /* IndexExpression substituted inline (or ISO 10206 string slice lo..hi) */
     Expression(&((*pnd)->nd_right))
     [
-        %persistent
-        ','
+        UPTO
             {
-                *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
-                (*pnd)->nd_symb = '[';
+                if (options['s'])
+                    error("string slice is not standard Pascal");
+                (*pnd)->nd_right = MkNode(Link, (*pnd)->nd_right, NULLNODE, &dot);
             }
-        Expression(&((*pnd)->nd_right))
-    ]*
+        Expression(&((*pnd)->nd_right->nd_right))
+        |
+        [
+            %persistent
+            ','
+                {
+                    *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
+                    (*pnd)->nd_symb = '[';
+                }
+            Expression(&((*pnd)->nd_right))
+        ]*
+    ]
     ']'
 
     /* At this point the VariableAccess is an IndexedVariable

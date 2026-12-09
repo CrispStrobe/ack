@@ -51,6 +51,11 @@ struct type
 	*real_type,
 	*string_type,
 	*turbo_string255_type,
+	*exception_type,
+	*tstringlist_type,
+	*timestamp_type,
+	*formatsettings_type,
+	*gen_pointer_type,
 	*std_type,
 	*text_type,
 	*nil_type,
@@ -185,8 +190,8 @@ struct type *construct_type(int fund, struct type *tp)
 	switch( dtp->tp_fund = fund )	{
 		case T_PROCEDURE:
 		case T_FUNCTION:
-			dtp->tp_align = pointer_align;
-			dtp->tp_size = 2 * pointer_size;
+			dtp->tp_align = dtp->tp_palign = pointer_align;
+			dtp->tp_size = dtp->tp_psize = 2 * pointer_size;
 			break;
 
 		case T_POINTER:
@@ -292,6 +297,25 @@ void chk_type_id(struct type **ptp, struct node *nd)
 							df->df_idf->id_text);
 		}
 	}
+}
+
+struct type *dyn_array_type(struct type *elem)
+{
+	/* Turbo/FPC dynamic array "array of elem": represented as a single
+	 * pointer to a heap block whose 8-byte aligned header holds the
+	 * current element count.  NULL represents an empty array of length 0.
+	 */
+	struct type *tp = construct_type(T_ARRAY, int_type);
+
+	tp->tp_flags |= T_DYNARR | T_CHECKED;
+	tp->tp_size = tp->tp_psize = pointer_size;
+	tp->tp_align = tp->tp_palign = pointer_align;
+	tp->arr_elem = elem;
+	if (elem && elem != error_type && elem->tp_size > 0)
+		tp->arr_elsize = align(elem->tp_size, elem->tp_align);
+	else
+		tp->arr_elsize = 1;
+	return tp;
 }
 
 struct type *turbo_string_type(arith cap)
@@ -547,7 +571,7 @@ void ArraySizes(struct type *tp)
 		error("too many elements in array");
 	}
 
-	if( (unsigned long)full_mask[(int) pointer_size]/(diff + 1) <
+	if( ((unsigned long)full_mask[(int) pointer_size] >> 1)/(diff + 1) <
 	    tp->arr_elsize ) {
 		error("array too large");
 	}
@@ -556,13 +580,38 @@ void ArraySizes(struct type *tp)
 	tp->tp_size = WA(tp->tp_psize);
 	tp->tp_align = word_align;
 
-	/* generate descriptor and remember label.
+	/* generate descriptor and remember label; when arr_descr_lazy is
+	   set (predeclared library types), defer until ArrDescr() needs it.
 	*/
+	if( arr_descr_lazy ) {
+		tp->arr_ardescr = 0;
+		return;
+	}
 	tp->arr_ardescr = ++data_label;
 	C_df_dlb(data_label);
 	C_rom_cst(lo);
 	C_rom_cst(diff);
 	C_rom_cst(tp->arr_elsize);
+}
+
+int arr_descr_lazy;
+
+arith ArrDescr(struct type *tp)
+{
+	/*	Label of tp's array descriptor, emitting it on first use if
+		ArraySizes() deferred it.
+	*/
+	arith lo, hi;
+
+	if( tp->arr_ardescr == 0 ) {
+		getbounds(IndexType(tp), &lo, &hi);
+		tp->arr_ardescr = ++data_label;
+		C_df_dlb(data_label);
+		C_rom_cst(lo);
+		C_rom_cst(hi - lo);
+		C_rom_cst(tp->arr_elsize);
+	}
+	return tp->arr_ardescr;
 }
 
 static void FreeForward(struct forwtype *for_type)
@@ -670,6 +719,25 @@ void TstCaseConstants(struct node *nd, struct selector *sel,
 				  "record variant: multiple defined caselabel");
 			else
 				sel->sel_ptrs[i] = sel1;
+		}
+		else if( !options['s'] && sel->sel_type != error_type )	{
+			/* Sparse variant tag list for wide integer tag types */
+			struct sel_entry *e;
+			for( e = sel->sel_list; e; e = e->se_next )	{
+				if( e->se_val == nd->nd_INT )	{
+					node_error(nd,
+					  "record variant: multiple defined caselabel");
+					break;
+				}
+			}
+			if( !e )	{
+				e = (struct sel_entry *) malloc(sizeof(struct sel_entry));
+				if( !e ) fatal("out of memory");
+				e->se_val = nd->nd_INT;
+				e->se_sub = sel1;
+				e->se_next = sel->sel_list;
+				sel->sel_list = e;
+			}
 		}
 		nd = nd->nd_next;
 	}

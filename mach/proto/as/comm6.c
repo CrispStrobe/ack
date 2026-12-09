@@ -259,6 +259,8 @@ align(valu_t bytes)
 			DOTGAIN += (bytes - 1) - gap;
 #endif
 	}
+	if ((ADDR_T)(DOTVAL + gap) < DOTVAL)
+		fatal("section too large");
 	DOTVAL += gap;
 	sp->s_zero += gap;
 }

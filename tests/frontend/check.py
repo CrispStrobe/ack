@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--runner", required=True, help="e.g. qemu-i386 or qemu-m68k")
     args = parser.parse_args()
     ack = args.ack.resolve()
+    runner_cmd = shlex.split(args.runner)
+    if runner_cmd and Path(runner_cmd[0]).exists():
+        runner_cmd[0] = str(Path(runner_cmd[0]).resolve())
     env = dict(os.environ, ACKDIR=str(ack.parent.parent))
     compiler = [ack, "-m" + args.platform]
     count = 0
@@ -43,8 +46,12 @@ def main():
             (ROOT / "lang/basic/test/test39.bas", [], "ACK BASIC bss/defint/inkey ok"),
             (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
             (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
+            (ROOT / "lang/basic/test/test42.bas", [], "ACK BASIC gwbasic compat ok"),
+            (ROOT / "lang/basic/test/test43.bas", [], "ACK BASIC wave2b ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
             (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
+            (ROOT / "tests/pascal-extensions/turbo_string_char.p", [], "ACK Turbo string char ok"),
+            (ROOT / "tests/pascal-extensions/turbo_ext2.p", [], "ACK Turbo ext2 ok"),
         ]
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
@@ -52,7 +59,7 @@ def main():
                 # ACK retains a normal object before linking; keep it with
                 # this test's executable, not in the source checkout.
                 require_success(run(compiler + language + flags + ["-o", binary, source], env=env, cwd=tmp))
-                result = run(shlex.split(args.runner) + [binary], env=env, stdin=subprocess.DEVNULL)
+                result = run(runner_cmd + [binary], env=env, stdin=subprocess.DEVNULL, cwd=tmp)
                 require_success(result)
                 if result.stdout.strip() != expected:
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
@@ -104,6 +111,34 @@ def main():
         require_success(run([ack, "-mlinuxmips", "-c", "-o", tmp / "t5-mips.o",
                              ROOT / "lang/pc/test/t5.p"], env=env, cwd=tmp))
         count += 1
+
+        # Embedded/ARM backend regression checks: Thumb mcg 8-byte .L pairs
+        # (callc.p procedural params), 6502 cg cms > 4 (t1.p sets), and ARM ncg
+        # large non-immediate loi plus static-link conformant array lar/sar.
+        descr_dir = ack.parent.parent / "share/ack/descr"
+        if (descr_dir / "rp2040").exists():
+            require_success(run([ack, "-mrp2040", "-c", "-o", tmp / "callc-rp2040.o",
+                                 ROOT / "lang/pc/test/callc.p"], env=env, cwd=tmp))
+            count += 1
+        if (descr_dir / "eater65c02").exists():
+            require_success(run([ack, "-meater65c02", "-c", "-o", tmp / "t1-6502.o",
+                                 ROOT / "lang/pc/test/t1.p"], env=env, cwd=tmp))
+            count += 1
+        if (descr_dir / "linuxarm").exists():
+            arm_arr = tmp / "arm-arr.p"
+            arm_arr.write_text(
+                "program p(output);\n"
+                "type big = array[1..300] of integer;\n"
+                "var b: big; s: array[1..4] of char;\n"
+                "procedure takebig(x: big); begin writeln(x[1]) end;\n"
+                "procedure outer(var a: array[l..u: integer] of char);\n"
+                "  procedure inner; begin a[l] := a[u] end;\n"
+                "begin inner end;\n"
+                "begin b[1] := 42; takebig(b); s[1] := 'a'; s[4] := 'z'; outer(s) end.\n"
+            )
+            require_success(run([ack, "-mlinuxarm", "-c", "-o", tmp / "arm-arr.o", arm_arr],
+                                env=env, cwd=tmp))
+            count += 1
 
         # Special values are now legal floating static initializers, covered
         # by runtime.c above. They have no valid integral conversion; reject
@@ -180,10 +215,6 @@ def main():
             ("new-nil",
              "program p(output); begin new(nil) end.\n",
              "variable-access expected"),
-            ("wide-variant-tag",
-             "program p(output); type r = record case i: integer of 1: (a: integer) end; "
-             "var x: ^r; begin new(x, 1) end.\n",
-             "range of variant tag too wide"),
             ("non-ascii-char",
              "\ufeffprogram p(output); begin end.\n",
              "garbage char"),
@@ -206,6 +237,15 @@ def main():
              "procedure r(var a: array[l..u: boolean] of char); begin q(a) end; "
              "begin r(x) end.\n",
              "type incompatibility"),
+            ("non-string-cap",
+             "program p(output); var x: foo[10]; begin end.\n",
+             '"foo": not a string type'),
+            ("bad-string-cap",
+             "program p(output); var s: string[foo]; begin end.\n",
+             "string length must be an integer constant"),
+            ("bad-const-expr",
+             "program p(output); var v: integer; procedure f; const c = v; begin writeln(c) end; begin v := 1; f end.\n",
+             "constant expected"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")
@@ -217,6 +257,21 @@ def main():
                 raise RuntimeError("unexpected " + name + " result: "
                                    + result.stdout + result.stderr)
             count += 1
+
+        # Wide integer variant tag: rejected cleanly without OOM in strict ISO (-Rpc-s),
+        # accepted via sparse selector table in default Turbo/FPC mode.
+        wvt_src = tmp / "bad-pc-wide-variant-tag.p"
+        wvt_src.write_text(
+            "program p(output); type r = record case i: integer of 1: (a: integer) end; "
+            "var x: ^r; begin new(x, 1) end.\n"
+        )
+        wvt_strict = run(compiler + ["-Rpc-s", "-c", "-o", tmp / "bad-pc-wvt-s.o", wvt_src], env=env, cwd=tmp)
+        if wvt_strict.returncode == 0 or "range of variant tag too wide" not in wvt_strict.stderr:
+            raise RuntimeError("unexpected wide-variant-tag strict result: " + wvt_strict.stderr)
+        wvt_default = run(compiler + ["-c", "-o", tmp / "bad-pc-wvt.o", wvt_src], env=env, cwd=tmp)
+        if wvt_default.returncode != 0:
+            raise RuntimeError("unexpected wide-variant-tag default result: " + wvt_default.stderr)
+        count += 1
 
         # Malformed BASIC constructs that previously crashed em_bem/em_opt or
         # hung in basic.lex during error recovery.

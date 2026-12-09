@@ -7,6 +7,7 @@
 struct paramlist {		/* structure for parameterlist of a PROCEDURE */
 	struct paramlist *next;
 	struct def *par_def;	/* "df" of parameter */
+	unsigned char par_sec_start;	/* 1 if first param in formal-parameter-section */
 #define	IsVarParam(xpar)	((xpar)->par_def->df_flags & D_VARPAR)
 #define TypeOfParam(xpar)	((xpar)->par_def->df_type)
 };
@@ -49,12 +50,19 @@ struct array	{
 #define arr_sclevel	tp_value.tp_arr.ar_type.conf_arr.cf_sclevel
 };
 
+struct sel_entry {
+	arith se_val;
+	struct selector *se_sub;
+	struct sel_entry *se_next;
+};
+
 struct selector	{
 	struct type *sel_type;		/* type of the selector of a variant */
 	arith sel_ncst;			/* number of values of selector type */
 	arith sel_lb;			/* lower bound of selector type */
 	struct selector **sel_ptrs;	/* tagvalue table with pointers to
 					   nested variant-selectors */
+	struct sel_entry *sel_list;	/* sparse tag list when range >= 65536 */
 };
 
 struct record	{
@@ -105,6 +113,9 @@ struct type	{
 #define T_TSTR		0x10	/* set if type is a Turbo Pascal string
 				 * (array [0..cap] of char, s[0] is the
 				 * length) */
+#define T_DYNARR	0x20	/* set if type is a Turbo/FPC dynamic array
+				 * (array of T, pointer to heap block with
+				 * length header) */
 #ifdef DBSYMTAB
 	short tp_dbindex;	/* index in debugger symbol table */
 #endif
@@ -178,7 +189,12 @@ extern arith
 #define BaseType(tpx)		((tpx)->tp_fund & T_SUBRANGE ? (tpx)->next :\
 									(tpx))
 #define IndexType(tpx)		(assert((tpx)->tp_fund == T_ARRAY), (tpx)->next)
-#define	IsConstructed(tpx)	((tpx)->tp_fund & T_CONSTRUCTED)
+/* A Turbo/FPC dynamic array: pointer to heap-allocated element buffer with
+ * length header.  Only created when ISO 7185 is not enforced (-s).
+ */
+#define IsDynArray(tpx)		((tpx)->tp_fund == T_ARRAY &&\
+					((tpx)->tp_flags & T_DYNARR))
+#define	IsConstructed(tpx)	(((tpx)->tp_fund & T_CONSTRUCTED) && !IsDynArray(tpx))
 #define IsConformantArray(tpx)	((tpx)->tp_fund & T_ARRAY &&\
 							(tpx)->tp_size == 0)
 #define IsPacked(tpx)		((tpx)->tp_flags & T_PACKED)
@@ -219,8 +235,17 @@ struct type *subr_type(struct node *lb, register struct node *ub);
  * [0..cap] of char marked T_TSTR.  Only called after C_init().
  */
 struct type *turbo_string_type(arith cap);
+/* Construct a Turbo/FPC dynamic array type "array of elem". */
+struct type *dyn_array_type(struct type *elem);
+/* Predefined untyped pointer type ("pointer" in Turbo Pascal / FPC). */
+extern struct type *gen_pointer_type;
 /* The predefined type "string", i.e. string[255] (Turbo Pascal). */
 extern struct type *turbo_string255_type;
+/* Predeclared Wave 12 built-in class/record types (non-strict mode only). */
+extern struct type *exception_type;
+extern struct type *tstringlist_type;
+extern struct type *timestamp_type;
+extern struct type *formatsettings_type;
 /* A subrange of the predefined integer type with the given bounds, as used
  * for the Turbo Pascal types byte, word, shortint and longword.
  */
@@ -231,6 +256,8 @@ void getbounds(struct type *tp, arith *plo, arith *phi);
 struct type *set_type(struct type *tp, unsigned short packed);
 /* Assign sizes to an array type, and check index type and generate array descriptor */
 void ArraySizes(struct type *tp);
+arith ArrDescr(struct type *tp);
+extern int arr_descr_lazy;
 /* Check all forward declaration */
 void chk_forw_types(void);
 /* Insert selector of nested variant (sel1) in tagvalue-table of

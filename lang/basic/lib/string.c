@@ -76,6 +76,36 @@ int _strcomp(String* s1, String* s2)
 	return (strcmp(s2->strval, s1->strval));
 }
 
+int _instr(String* needle, String* haystack, int start)
+{
+	int i, hlen, nlen;
+
+	if (!haystack || !needle)
+		return 0;
+	hlen = haystack->strlength;
+	nlen = needle->strlength;
+	if (start < 1)
+		start = 1;
+	if (nlen == 0)
+		return start <= hlen + 1 ? start : 0;
+	for (i = start - 1; i + nlen <= hlen; i++)
+	{
+		if (strncmp(haystack->strval + i, needle->strval, nlen) == 0)
+			return i + 1;
+	}
+	return 0;
+}
+
+int _instr2(String* needle, String* haystack)
+{
+	return _instr(needle, haystack, 1);
+}
+
+int _instr3d(String* needle, String* haystack, double start)
+{
+	return _instr(needle, haystack, (int)start);
+}
+
 String* _left(int size, String* s)
 {
 	String* ns;
@@ -179,4 +209,79 @@ String* _right(int length, String* str)
 		i = 0;
 	s = _newstr(str->strval + i);
 	return (s);
+}
+
+String* _ucase(String* str)
+{
+	String* s;
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	for (i = 0; i < len; i++)
+	{
+		char c = str->strval[i];
+		if (c >= 'a' && c <= 'z')
+			c = (char)(c - 'a' + 'A');
+		s->strval[i] = c;
+	}
+	s->strval[len] = 0;
+	return s;
+}
+
+String* _lcase(String* str)
+{
+	String* s;
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	for (i = 0; i < len; i++)
+	{
+		char c = str->strval[i];
+		if (c >= 'A' && c <= 'Z')
+			c = (char)(c - 'A' + 'a');
+		s->strval[i] = c;
+	}
+	s->strval[len] = 0;
+	return s;
+}
+
+String* _ltrim(String* str)
+{
+	int i, len;
+
+	okr(str);
+	len = str->strlength;
+	i = 0;
+	while (i < len && str->strval[i] == ' ')
+		i++;
+	return _newstr(str->strval + i);
+}
+
+String* _rtrim(String* str)
+{
+	String* s;
+	int len;
+
+	okr(str);
+	len = str->strlength;
+	while (len > 0 && str->strval[len - 1] == ' ')
+		len--;
+	s = (String*)salloc(sizeof(String));
+	s->strval = salloc(len + 1);
+	s->strcount = 1;
+	s->strlength = len;
+	if (len > 0)
+		strncpy(s->strval, str->strval, len);
+	s->strval[len] = 0;
+	return s;
 }

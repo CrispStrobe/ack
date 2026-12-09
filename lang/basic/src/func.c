@@ -108,20 +108,54 @@ int callfcn(int fcnnr,int cnt,int *typetable)
 				break;
 		case INPSYM:
 		case LPOSSYM:
-		case FRESYM:	pop=0;
-				warning("function not supported");
+		case FRESYM:	warning("function not supported");
 				parm(1);
-				break;
+				C_asp((arith)typestring(type));
+				C_loc((arith)0);
+				return(INTTYPE);
 		case HEXSYM:	cv(INTTYPE);
 				C_cal("_hex"); res=STRINGTYPE;
 				parm(1);
 				break;
-		case OUTSYM:
-		case INSTRSYM:	cv(DOUBLETYPE);
-				C_cal("_instr"); 
-				res=STRINGTYPE;
+		case OUTSYM:	warning("function not supported");
 				parm(1);
-				break;
+				C_asp((arith)typestring(type));
+				C_loc((arith)0);
+				return(INTTYPE);
+		case INSTRSYM:
+				if (cnt == 2)
+				{
+					if (typetable[0] != STRINGTYPE || typetable[1] != STRINGTYPE)
+						error("type conflict, string expected");
+					C_cal("_instr2");
+					C_asp((arith)(2 * BEMPTRSIZE));
+					C_lfr((arith)BEMINTSIZE);
+					return(INTTYPE);
+				}
+				else if (cnt == 3)
+				{
+					if (typetable[1] != STRINGTYPE || typetable[2] != STRINGTYPE)
+						error("type conflict, string expected");
+					if (typetable[0] == INTTYPE)
+					{
+						C_cal("_instr");
+						C_asp((arith)(2 * BEMPTRSIZE + BEMINTSIZE));
+					}
+					else if (typetable[0] == FLOATTYPE || typetable[0] == DOUBLETYPE)
+					{
+						C_cal("_instr3d");
+						C_asp((arith)(2 * BEMPTRSIZE + BEMFLTSIZE));
+					}
+					else
+						error("conversion error");
+					C_lfr((arith)BEMINTSIZE);
+					return(INTTYPE);
+				}
+				else
+				{
+					parm(2);
+					return(INTTYPE);
+				}
 		case INTSYM:	cv(DOUBLETYPE);
 				C_cal("_fcint");
 				parm(1);
@@ -258,6 +292,48 @@ int callfcn(int fcnnr,int cnt,int *typetable)
 				C_cal("_valptr");
 				parm(1);
 				break;
+		case TIMERSYM:	pop=0;
+				C_cal("_timer");
+				res=DOUBLETYPE;
+				parm(0);
+				break;
+		case TIMESYM:	pop=0;
+				C_cal("_times");
+				res=STRINGTYPE;
+				parm(0);
+				break;
+		case DATESYM:	pop=0;
+				C_cal("_dates");
+				res=STRINGTYPE;
+				parm(0);
+				break;
+		case CSRLINSYM:	pop=0;
+				C_cal("_csrlin");
+				res=INTTYPE;
+				parm(0);
+				break;
+		case UCASESYM:	cv(STRINGTYPE);
+				C_cal("_ucase");
+				res=STRINGTYPE;
+				parm(1);
+				break;
+		case LCASESYM:	cv(STRINGTYPE);
+				C_cal("_lcase");
+				res=STRINGTYPE;
+				parm(1);
+				break;
+		case LTRIMSYM:	cv(STRINGTYPE);
+				C_cal("_ltrim");
+				res=STRINGTYPE;
+				parm(1);
+				break;
+		case RTRIMSYM:	cv(STRINGTYPE);
+				C_cal("_rtrim");
+				res=STRINGTYPE;
+				parm(1);
+				break;
+		case MODFCNSYM:	parm(2);
+				return(muldiv(typetable[0], typetable[1], MODSYM));
 		default:	error("unknown function");
 	}
 

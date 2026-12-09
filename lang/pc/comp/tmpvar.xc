@@ -45,6 +45,8 @@ arith TmpSpace(arith sz, int al)
 {
 	register struct scope *sc = ProcScope;
 
+	if( !sc )
+		return (arith) 0;
 	sc->sc_off = - WA(align(sz - sc->sc_off, al));
 	return sc->sc_off;
 }

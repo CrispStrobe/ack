@@ -1,0 +1,29 @@
+const:10,8,3,2,cZa,12,34 0.50 1.4142
+dq:double-quoted
+fmt:0042|hi   |3.14|FF|Q|%
+idx:ok-7 nested:[9]
+plain
+nil: true,false
+add:7 apply:11 ptr:15
+arr:5,6
+act:42
+rec:10,20,P pts:1A,4B
+gvar:100,200,300 42,99,G
+local:7,8,9 5,6,L
+dyn(4): 10 20 30 40
+dyn0:0
+math:3.0,0.75,3,4,785
+str:BEEF|12.5|3.25
+trim:[ab][ab  ][  ab]
+rep:****|ababab|1,234,567
+date:36526
+pchar:Hi!
+set:false, true, true
+asgn: true,false
+mem: true,77
+mem2:false
+try: true,123,false
+bit:3,5,255
+sgn:-1,0,1,5
+sc:0.0,1.0 self:15
+label:1

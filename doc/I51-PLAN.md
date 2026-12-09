@@ -1121,6 +1121,69 @@ The main route. Split into small, separately reviewable steps.
   loops again (5 bytes in every program: writehex's loop), .lbn for
   frame offsets (the routine costs more than the byte a site saves),
   no outlining in loops of any length (300 bytes more).
+- **M3.23 Reset, setjmp locals and longs in idata**: done (2026-12-09;
+  round 6, #156 in #168). Measured (stc12 sweep, CI at 1cec7bc96): over
+  the 41 tests both compilers passed in M3.22, ACK's images go from
+  57774 to 57683 bytes against SDCC's 72762 (0.79x either way) and its
+  cycles from 901312 to 892160 against 966848 (0.93x -> 0.92x); 39 of
+  them are at or below SDCC's size, as before. With the new tests the
+  sweep has ACK passing 58 of 60 and SDCC 44; over the 44 both pass,
+  0.80x the size and 0.92x the cycles. The empty test is 685 bytes and
+  1536 cycles (686, 1728).
+  - libem/start.s: reset no longer clears idata from 0x01 to the
+    hardware stack. It clears 0x16..0x2F (trap handler and mask,
+    scratch, HIN/HOUT/HIN2) in an 8-byte loop and the uninitialised
+    idata variables (.ibss) in the loop that copies the initialised
+    ones; the data copy counts its bytes in R5:R4 with two DJNZ
+    (DATA0 in i51.h: 0x10, or 2 on the STC15W and STC89) and switches
+    AUXR1.DPS with INC/DEC. Moving the trap state to xdata BSS was
+    tried and reverted: its 4 bytes put the stc12 Occam channels test
+    over its stack limit.
+  - mach/i51/be (be.c, ra.h): a procedure that calls setjmp keeps its
+    word locals in the pool, as its word arguments before; a local the
+    front end marks volatile (its nop after the access, noted before
+    folding) stays in the frame, and a nop after no access keeps every
+    argument and local there. A local's address used at once by one
+    load or store covers that many bytes; any other use keeps every
+    word above it in the frame. With #150's rule, a procedure with a
+    volatile access keeps its arguments in the frame; its word locals
+    go by the access each nop follows.
+  - mach/i51/be/ra.h: a long in idata changed by a constant (and, ior,
+    xor, adi, sbi 4, ngi 4) is changed in place with anl/orl/xrl
+    direct,#c or through A byte by byte, not loaded into R4..R7 and
+    stored back; a sum carries into the high bytes with INC up to the
+    first byte that does not wrap. A kept result (dup 4) is read back.
+  - Tried and reverted: loading a signed compare's right high byte into
+    B once before a rotated loop. A jump into the body bypassed it and
+    reached the back-edge test with a stale B; the full test stays at
+    the bottom, and mach/i51/tests/loopentry.c enters such loops both
+    ways across the signed limits.
+  - New tests: reset.c (restart with dirty variables), setjmplocal.c,
+    idata4.c (longs in idata, values from another procedure so neither
+    compiler folds them), loopentry.c; #150's setjmpvolatile.c is in
+    the sweep now too.
+  Per test (bytes, cycles; SDCC in brackets): cases 2486 -> 2449
+  (2360), 8384 -> 7104 (5760); idata 1561 -> 1546 (1478), 8896 -> 8768
+  (13184); hot 4765 -> 4746 (5858), 134080 -> 133568 (208640); frames
+  7616 -> 7296 (8576) cycles; every program 1 byte and 192 to 320
+  cycles less at reset. No test grew. Still above SDCC in size: idata4
+  (1.07x), idata (1.05x), cases (1.04x), reset (1.01x). In cycles:
+  peep (1.29x), cases (1.23x), setjmp (1.13x), narrow (1.13x),
+  setjmpvolatile (1.09x), floatbench (1.08x), doublecmp (1.06x),
+  andbool and intshift (1.02x). Not done: register arguments (a
+  separate lane).
+  Re-baseline on main at 97562156e (448 commits after round 6): no i51
+  source changed; the C/C++ CI's i51 suite fails one test, stc12
+  core/newdispose (": error number 17", EHEAP), from #237 (Pascal Wave
+  12). lang/pc/comp/main.c now builds SysUtils' TFormatSettings in every
+  non-strict program, and its ArraySizes calls emit six array
+  descriptors (42 bytes of data, newdispose's data section 26 -> 68),
+  which leaves NEW no room on the stc12. The fix belongs in the Pascal
+  front end (build the type only for `uses sysutils`, or emit its
+  descriptors on use). The later i51 steps (float, clobbers, fuzz,
+  debug info, assembler checks, parity sweep) were skipped there; the
+  numbers above are from the last green run, which differs from 97562156e
+  only in #237.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

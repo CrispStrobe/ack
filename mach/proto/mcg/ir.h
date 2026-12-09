@@ -24,6 +24,7 @@ struct ir
     ARRAYOF(struct ir) uses; /* all places this IR is used */
 
 	struct vreg* result;     /* vreg containing IR result */
+	int visit_mark;
 };
 
 extern const char* ir_names[];

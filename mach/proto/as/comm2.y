@@ -251,6 +251,8 @@ operation
 	|	SPACE absexp
 			{	if (DOTSCT == NULL)
 					nosect();
+				if ($2 < 0 || (uvalu_t)$2 > (uvalu_t)((ADDR_T)~0) - (uvalu_t)DOTVAL)
+					fatal("section too large");
 				DOTVAL += $2;
 				DOTSCT->s_zero += $2;
 			}

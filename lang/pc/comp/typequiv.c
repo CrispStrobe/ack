@@ -13,6 +13,7 @@
 
 #include	"LLlex.h"
 #include	"def.h"
+#include	"main.h"
 #include	"node.h"
 #include	"type.h"
 #include	"error.h"
@@ -22,7 +23,17 @@ int TstTypeEquiv(struct type *tp1, struct type *tp2)
 {
 	/*	test if two types are equivalent.
 	*/
-	return tp1 == tp2 || tp1 == error_type || tp2 == error_type;
+	if (tp1 == tp2 || tp1 == error_type || tp2 == error_type)
+		return 1;
+	if (IsDynArray(tp1) && IsDynArray(tp2))
+		return TstTypeEquiv(tp1->arr_elem, tp2->arr_elem);
+	if (!options['s'] && IsTurboString(tp1) && IsTurboString(tp2))
+		return TurboStringCap(tp1) == TurboStringCap(tp2);
+	if (!options['s'] &&
+	    ((tp1->tp_fund == T_PROCEDURE && tp2->tp_fund == T_PROCEDURE) ||
+	     (tp1->tp_fund == T_FUNCTION && tp2->tp_fund == T_FUNCTION)))
+		return TstProcEquiv(tp1, tp2);
+	return 0;
 }
 
 arith IsString(struct type *tp)
@@ -41,6 +52,26 @@ arith IsString(struct type *tp)
 		return (lb == 1 && ub > 1) ? ub : (arith) 0;
 	}
 	return (arith) 0;
+}
+
+arith IsCharArray(struct type *tp)
+{
+	/* Turbo/FPC/Extended Pascal: fixed array[lo..hi] of char (packed or unpacked,
+	 * excluding Turbo ShortString and conformant/dynamic arrays).
+	 * Returns element count (>= 1) or 0.
+	 */
+	arith lb, ub;
+
+	if( options['s'] ) return 0;
+	if( !tp || tp->tp_fund != T_ARRAY || IsTurboString(tp)
+	    || IsDynArray(tp) || IsConformantArray(tp) )
+		return 0;
+	if( tp->arr_elem != char_type )
+		return 0;
+	if( !bounded(IndexType(tp)) )
+		return 0;
+	getbounds(IndexType(tp), &lb, &ub);
+	return (ub >= lb) ? (ub - lb + 1) : (arith) 0;
 }
 
 int TstStrCompat(struct type *tp1, struct type *tp2)
@@ -74,9 +105,21 @@ int TstCompat(struct type *tp1, struct type *tp2)
 	/* clause d */
 	if( TstStrCompat(tp1, tp2) ) return 1;
 
-	/* type of NIL is compatible with every pointertype */
+	/* type of NIL is compatible with every pointertype, and Turbo/FPC
+	 * untyped "pointer" is compatible with every pointer type.
+	 */
 	if( tp1->tp_fund & T_POINTER && tp2->tp_fund & T_POINTER )
-		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type;
+		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type ||
+			(gen_pointer_type && (tp1 == gen_pointer_type || tp2 == gen_pointer_type));
+
+	/* Turbo/FPC dynamic arrays and procedural types are compatible with NIL and untyped pointer. */
+	if( (IsDynArray(tp1) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
+	    (IsDynArray(tp2) && (tp1 == nil_type || (gen_pointer_type && tp1 == gen_pointer_type))) )
+		return 1;
+	if( !options['s'] &&
+	    (((tp1->tp_fund & T_ROUTINE) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
+	     ((tp2->tp_fund & T_ROUTINE) && (tp1 == nil_type || (gen_pointer_type && tp1 == gen_pointer_type)))) )
+		return 1;
 
 	/* clause c */
 	/* if both types are sets then both must be packed or not,
@@ -131,7 +174,15 @@ int TstAssCompat(struct type *tp1, struct type *tp2)
 	 * whatever their lengths; the value is truncated to the capacity.
 	 */
 	if( IsTurboString(tp1) &&
-	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR) ) return 1;
+	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR
+	     || IsCharArray(tp2)) ) return 1;
+
+	/* Turbo/FPC/Extended Pascal: string literal, char, or ShortString may be
+	 * assigned to a fixed array[lo..hi] of char (packed or unpacked), space-padded.
+	 */
+	if( !options['s'] && IsCharArray(tp1) &&
+	    (tp2->tp_fund == T_STRINGCONST || tp2->tp_fund == T_CHAR
+	     || IsTurboString(tp2) || IsCharArray(tp2)) ) return 1;
 
 	return 0;
 }
@@ -185,6 +236,7 @@ int TstProcEquiv(struct type *tp1, struct type *tp2)
 	*/
 	while( p1 && p2 )	{
 		if( IsVarParam(p1) != IsVarParam(p2) ||
+		    (options['s'] && p1->par_sec_start != p2->par_sec_start) ||
 		    !TstParEquiv(TypeOfParam(p1), TypeOfParam(p2)) ) return 0;
 		p1 = p1->next;
 		p2 = p2->next;
@@ -225,6 +277,16 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 		(  IsConformantArray(formaltype)
 		&&
 		   TstConform(formaltype, actualtype, new_par_section)
+		)
+	    ||
+		( !options['s']
+		&& IsDynArray(formaltype)
+		&& actualtype->tp_fund == T_ARRAY
+		&& !IsDynArray(actualtype)
+		&& !IsConformantArray(actualtype)
+		&& !IsTurboString(actualtype)
+		&& actualtype->arr_elsize == formaltype->arr_elsize
+		&& TstTypeEquiv(formaltype->arr_elem, actualtype->arr_elem)
 		)
 	) {
 		if( !VARflag && IsConformantArray(actualtype) )	{

@@ -18,6 +18,7 @@ void cstunary(struct node *expp);
 	expressions below it, and the result restored in expp.
 */
 void cstbin(struct node *expp);
+int cstrealbin(struct node *expp);
 void cstset(struct node *expp);
 
 /* Standard system function call that can be evaluated

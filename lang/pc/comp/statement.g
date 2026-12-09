@@ -44,6 +44,38 @@
         return !options['s'] && dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "otherwise");
     }
 
+    static int is_declared_ident(struct idf* id)
+    {
+        struct scopelist* sc = CurrVis;
+        while (sc)
+        {
+            if (lookup(id, sc->sc_scope, D_INUSE))
+                return 1;
+            sc = nextvisible(sc);
+        }
+        return 0;
+    }
+
+    static int is_try_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "try")
+            && !is_declared_ident(dot.TOK_IDF);
+    }
+
+    static int is_raise_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "raise")
+            && !is_declared_ident(dot.TOK_IDF);
+    }
+
+    static int is_on_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "on");
+    }
+
     /* Return R_READ/R_READLN/R_WRITE/R_WRITELN if nd resolves to the
      * predefined standard I/O procedure, or 0 if shadowed or unrelated.
      */
@@ -62,7 +94,8 @@
         if (df && df->df_kind == D_PROCEDURE && df->df_type == std_type)
         {
             int req = df->df_value.df_reqname;
-            if (req == R_READ || req == R_READLN || req == R_WRITE || req == R_WRITELN)
+            if (req == R_READ || req == R_READLN || req == R_WRITE || req == R_WRITELN
+                || (!options['s'] && (req == R_WRITESTR || req == R_READSTR || req == R_STR)))
                 return req;
         }
         return 0;
@@ -93,7 +126,7 @@ Statement
     :
         { slevel++; }
     [
-        Label(&nd)
+        IntLabel(&nd)
         ':'
             { if (nd) DefLabel(nd, slevel); }
     ]?
@@ -147,15 +180,23 @@ SimpleStatement
             AssertStat(expp, line);
             FreeNode(expp);
         }
+    |
+    %if (is_try_start())
+    TryStatement
+    |
+    %if (is_raise_start())
+    IDENT
+        { expp = NULLNODE; }
+    Expression(&expp)?
+        {
+            CodeRaise(expp);
+            if (expp)
+                FreeNode(expp);
+        }
     | IDENT
         { pnd = MkLeaf(Name, &dot); }
     [
         %default
-
-        /* At this point the IDENT can be a FunctionIdentifier in
-         * which case the VariableAccessTail must be empty.
-         */
-        VariableAccessTail(&pnd)
         [
             %default
             BECOMES
@@ -164,6 +205,58 @@ SimpleStatement
         ]
         Expression(&expp)
             { AssignStat(pnd, expp); }
+        |
+        NonEmptyVarTail(&pnd)
+        [
+            %default
+            [
+                %default
+                BECOMES
+                | '='
+                    { error("':=' expected instead of '='"); }
+            ]
+            Expression(&expp)
+                { AssignStat(pnd, expp); }
+            |
+                {
+                    if (options['s'])
+                        error("call after field/element selection is not standard Pascal");
+                    pnd = MkNode(Call, pnd, NULLNODE, &dot);
+                }
+            ActualParameterList(&(pnd->nd_right))?
+                {
+                    ProcStat(pnd);
+                    if (!err_occurred)
+                    {
+                        CodeCall(pnd);
+                        if (pnd->nd_type)
+                        {
+                            arith rsz = IsConstructed(pnd->nd_type)
+                                ? pointer_size
+                                : (pnd->nd_type->tp_size < word_size
+                                   ? word_size : pnd->nd_type->tp_size);
+                            C_asp(rsz);
+                        }
+                    }
+                    FreeNode(pnd);
+                }
+        ]
+        |
+        /* Turbo Pascal / FPC identifier label prefix: done: stmt */
+        ':'
+            {
+                if (options['s'])
+                {
+                    error("identifier label is not standard Pascal");
+                    FreeNode(pnd);
+                }
+                else
+                    DefLabel(pnd, slevel);
+            }
+        [
+            SimpleStatement
+            | StructuredStatement
+        ]
         |
             [
                 %if (std_io_kind(pnd) == R_READ)
@@ -210,17 +303,95 @@ SimpleStatement
                         ChkWriteln(pnd);
                         FreeNode(pnd);
                     }
-                |
-                    { pnd = MkNode(Call, pnd, NULLNODE, &dot); }
-                ActualParameterList(&(pnd->nd_right))?
+                | %if (std_io_kind(pnd) == R_WRITESTR)
                     {
-                        ProcStat(pnd);
-
-                        if (!err_occurred)
-                            CodeCall(pnd);
-
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)
+                    {
+                        ChkWriteStr(pnd);
                         FreeNode(pnd);
                     }
+                | %if (std_io_kind(pnd) == R_READSTR)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                ActualParameterList(&pnd)
+                    {
+                        ChkReadStr(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_STR)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)
+                    {
+                        ChkStrProc(pnd);
+                        FreeNode(pnd);
+                    }
+                |
+                    { pnd = MkNode(Call, pnd, NULLNODE, &dot); }
+                [
+                    ActualParameterList(&(pnd->nd_right))
+                    [
+                        /* Turbo/FPC pointer-typecast dereference or cast on LHS:
+                         * e.g. pLongInt(@s[i-3])^ := ..., pByte($0)^ := 0
+                         */
+                        VariableAccessTail(&pnd)
+                        BECOMES
+                        Expression(&expp)
+                            {
+                                if (options['s'])
+                                    error("assignment to call/cast expression is not standard Pascal");
+                                AssignStat(pnd, expp);
+                            }
+                        |
+                            {
+                                ProcStat(pnd);
+
+                                if (!err_occurred)
+                                {
+                                    CodeCall(pnd);
+                                    if (pnd->nd_type)
+                                    {
+                                        arith rsz = IsConstructed(pnd->nd_type)
+                                            ? pointer_size
+                                            : (pnd->nd_type->tp_size < word_size
+                                               ? word_size : pnd->nd_type->tp_size);
+                                        C_asp(rsz);
+                                    }
+                                }
+
+                                FreeNode(pnd);
+                            }
+                    ]
+                    |
+                        {
+                            ProcStat(pnd);
+
+                            if (!err_occurred)
+                            {
+                                CodeCall(pnd);
+                                if (pnd->nd_type)
+                                {
+                                    arith rsz = IsConstructed(pnd->nd_type)
+                                        ? pointer_size
+                                        : (pnd->nd_type->tp_size < word_size
+                                           ? word_size : pnd->nd_type->tp_size);
+                                    C_asp(rsz);
+                                }
+                            }
+
+                            FreeNode(pnd);
+                        }
+                ]
             ]
     ]
     /* end of changed part
@@ -230,6 +401,136 @@ SimpleStatement
 EmptyStatement
     :
     /* empty */
+    ;
+
+NonEmptyVarTail(struct node** pnd;)
+    :
+    '^'
+        { *pnd = MkNode(Arrow, NULLNODE, *pnd, &dot); }
+    VariableAccessTail(pnd)
+    |
+    '['
+        { *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot); }
+    Expression(&((*pnd)->nd_right))
+    [
+        UPTO
+            {
+                if (options['s'])
+                    error("string slice is not standard Pascal");
+                (*pnd)->nd_right = MkNode(Link, (*pnd)->nd_right, NULLNODE, &dot);
+            }
+        Expression(&((*pnd)->nd_right->nd_right))
+        |
+        [
+            %persistent
+            ','
+                {
+                    *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
+                    (*pnd)->nd_symb = '[';
+                }
+            Expression(&((*pnd)->nd_right))
+        ]*
+    ]
+    ']'
+    VariableAccessTail(pnd)
+    |
+    '.'
+        { *pnd = MkNode(Link, *pnd, NULLNODE, &dot); }
+    IDENT
+        { (*pnd)->nd_IDF = dot.TOK_IDF; }
+    VariableAccessTail(pnd)
+    ;
+
+TryStatement
+    {
+        struct trystate tinfo;
+    }
+    :
+    IDENT /* "try" */
+        {
+            try_depth++;
+            CodeTryBegin(&tinfo);
+        }
+    StatementSequence
+    [
+        EXCEPT
+            {
+                try_depth--;
+                CodeTryExcept(&tinfo);
+            }
+        ExceptPart
+        |
+        FINALLY
+            {
+                try_depth--;
+                CodeTryFinally(&tinfo);
+            }
+        StatementSequence
+    ]
+    END
+        { CodeTryEnd(&tinfo); }
+    ;
+
+ExceptPart
+    :
+    %if (is_on_start())
+    OnClause
+    [
+        ';'
+        OnClause?
+    ]*
+    [
+        ELSE
+        StatementSequence
+    ]?
+    |
+    StatementSequence
+    ;
+
+OnClause
+    {
+        struct idf* eid = 0;
+        struct scopelist* save_vis = CurrVis;
+        int opened = 0;
+        struct def* edf = 0;
+    }
+    :
+    IDENT /* "on" */
+    IDENT
+        { eid = dot.TOK_IDF; }
+    [
+        ':'
+        IDENT
+            {
+                /* Bind exception variable eid: Exception to _pexc_cur() */
+                if (exception_type)
+                {
+                    open_scope();
+                    opened = 1;
+                    edf = define(eid, CurrentScope, D_VARIABLE);
+                    if (edf)
+                    {
+                        edf->df_type = exception_type;
+                        edf->df_flags |= (D_SET | D_USED | D_NOREG);
+                        if (!err_occurred)
+                        {
+                            edf->var_off = TmpSpace(pointer_size, pointer_align);
+                            C_cal("_pexc_cur");
+                            C_lfr(pointer_size);
+                            CodeAddrToTmp(edf->var_off);
+                        }
+                    }
+                }
+            }
+        | /* on ExcType do ... without variable name */
+    ]
+    DO
+    Statement
+        {
+            if (opened)
+                close_scope(0);
+            CurrVis = save_vis;
+        }
     ;
 
 /* ISO section 6.8.3.1, p. 128 */
@@ -521,53 +822,79 @@ WhileStatement
 ForStatement
     {
         register struct node* nd;
+        struct node* cont = NULLNODE;
         int stepsize;
         label l1 = ++text_label;
         label l2 = ++text_label;
         arith tmp2 = (arith)0;
         struct loopstate save;
+        struct forinstate fist;
     }
     : FOR
     /* ControlVariable must be an EntireVariable */
     IDENT
         { nd = MkLeaf(Name, &dot); }
-    BECOMES
-    Expression(&(nd->nd_left))
     [
-        TO
-            { stepsize = 1; }
-        | DOWNTO
-            { stepsize = -1; }
-    ]
-    Expression(&(nd->nd_right))
-        {
-            ChkForStat(nd);
-            if (!err_occurred)
+        BECOMES
+        Expression(&(nd->nd_left))
+        [
+            TO
+                { stepsize = 1; }
+            | DOWNTO
+                { stepsize = -1; }
+        ]
+        Expression(&(nd->nd_right))
             {
-                CodePExpr(nd->nd_left);
-                C_dup(int_size);
-                tmp2 = CodeInitFor(nd->nd_right, 2);
-                CodeFor(nd, stepsize, l1, l2);
+                ChkForStat(nd);
+                if (!err_occurred)
+                {
+                    CodePExpr(nd->nd_left);
+                    C_dup(int_size);
+                    tmp2 = CodeInitFor(nd->nd_right, 2);
+                    CodeFor(nd, stepsize, l1, l2);
+                }
+                EnterLoop(&save, NO_LABEL);
             }
-            EnterLoop(&save, NO_LABEL);
-        }
-    DO Statement
-        {
-            /* continue goes to the next iteration test; break
-             * leaves after the exit code, which pops the copy of
-             * the control variable left on the stack at l2
-             */
-            if (ContinueLabel)
-                C_df_ilb(ContinueLabel);
-            if (!err_occurred)
-                CodeEndFor(nd, stepsize, l1, l2, tmp2);
-            LeaveLoop(&save);
-            EndForStat(nd);
-            chk_labels(slevel + 1);
-            FreeNode(nd);
-            if (tmp2)
-                FreeInt(tmp2);
-        }
+        DO Statement
+            {
+                /* continue goes to the next iteration test; break
+                 * leaves after the exit code, which pops the copy of
+                 * the control variable left on the stack at l2
+                 */
+                if (ContinueLabel)
+                    C_df_ilb(ContinueLabel);
+                if (!err_occurred)
+                    CodeEndFor(nd, stepsize, l1, l2, tmp2);
+                LeaveLoop(&save);
+                EndForStat(nd);
+                chk_labels(slevel + 1);
+                FreeNode(nd);
+                if (tmp2)
+                    FreeInt(tmp2);
+            }
+        | IN
+        Expression(&cont)
+            {
+                if (options['s'])
+                    error("for..in loop is not standard Pascal");
+                fist.fi_ok = 0;
+                if (ChkForInStat(nd, cont) && !err_occurred)
+                    CodeBeginForIn(&fist, nd, cont);
+                EnterLoop(&save, NO_LABEL);
+            }
+        DO Statement
+            {
+                if (ContinueLabel)
+                    C_df_ilb(ContinueLabel);
+                if (!err_occurred && fist.fi_ok)
+                    CodeEndForIn(&fist);
+                LeaveLoop(&save);
+                EndForInStat(nd);
+                chk_labels(slevel + 1);
+                FreeNode(nd);
+                FreeNode(cont);
+            }
+    ]
     ;
 
 /* SPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIALSPECIAL */
@@ -581,21 +908,29 @@ ReadParameterList(struct node** pnd;)
      * reference is not LL(1), and this gives conflicts.
      */
     '('
-    VariableAccess(pnd)
-    /* possibly a FileVariable */
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty readln() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        | VariableAccess(pnd)
+        /* possibly a FileVariable */
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        VariableAccess(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            VariableAccess(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 
@@ -608,22 +943,31 @@ WriteParameterList(struct node** pnd;)
      * reference is not LL(1), and this gives conflicts.
      */
     '('
-    /* Only the first WriteParameter can be a FileVariable !!
-     */
-    WriteParameter(pnd)
-        {
-            *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
-            nd->nd_symb = ',';
-        }
     [
-        %persistent
-        ','
+        /* Turbo Pascal / FPC empty writeln() */
+        {
+            if (options['s'])
+                error("empty parameter list is not standard Pascal");
+            *pnd = NULLNODE;
+        }
+        |
+        /* Only the first WriteParameter can be a FileVariable !!
+         */
+        WriteParameter(pnd)
             {
-                nd->nd_right = MkLeaf(Link, &dot);
-                nd = nd->nd_right;
+                *pnd = nd = MkNode(Link, *pnd, NULLNODE, &dot);
+                nd->nd_symb = ',';
             }
-        WriteParameter(&(nd->nd_left))
-    ]*
+        [
+            %persistent
+            ','
+                {
+                    nd->nd_right = MkLeaf(Link, &dot);
+                    nd = nd->nd_right;
+                }
+            WriteParameter(&(nd->nd_left))
+        ]*
+    ]
     ')'
     ;
 

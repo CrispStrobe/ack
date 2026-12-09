@@ -39,6 +39,10 @@ REJECTS = {
     'neg_hex': ([], ['hexadecimal digit expected after $']),
     'neg_inc_const': ([], ['"inc"']),
     'neg_break': ([], ['"break": not inside a loop', '"continue": not inside a loop']),
+    'neg_string_type': ([], ['"foo": not a string type',
+                             'string length must be an integer constant',
+                             '"integer": not a string type']),
+    'neg_const_par': ([], ['assignment to a const parameter']),
     # -s: standard ISO 7185 Pascal turns all extensions off again
     'neg_strict': (['-Rpc-s'], ['garbage char _', 'hexadecimal constant is not standard Pascal',
                             'case label range is not standard Pascal',
@@ -55,6 +59,18 @@ REJECTS = {
                                          'identifier "upcase" not declared',
                                          'identifier "paramcount" not declared',
                                          'identifier "byte" not declared']),
+    'neg_strict_ext2': (['-Rpc-s'], ['uses clause is not standard Pascal',
+                                     'typed constant is not standard Pascal',
+                                     'identifier "double" not declared',
+                                     'initialized variable is not standard Pascal',
+                                     'const parameter is not standard Pascal',
+                                     'empty parameter list is not standard Pascal',
+                                     '"and": illegal operand type(s)']),
+    'neg_strict_iso_deviance': (['-Rpc-s'], ['separator required between number and identifier',
+                                             'already used in this record scope',
+                                             '"IN": left operand must be an ordinal',
+                                             'type incompatibility in parameter 1',
+                                             'declared but never defined']),
 }
 
 

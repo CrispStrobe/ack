@@ -49,6 +49,9 @@ struct def *Enter(char *name, long kind, struct type *type, int pnam)
 	return df;
 }
 
+struct def *StdInputDef = 0;
+struct def *StdOutputDef = 0;
+
 void EnterProgList(struct node *Idlist)
 {
 	struct node *idlist = Idlist;
@@ -70,13 +73,28 @@ void EnterProgList(struct node *Idlist)
 				if (!strcmp(input, idlist->nd_IDF->id_text))
 				{
 					df->var_name = input;
+					StdInputDef = df;
 					set_inp();
 				}
 				else
 				{
 					df->var_name = output;
+					StdOutputDef = df;
 					set_outp();
 				}
+#ifdef DBSYMTAB
+				if (options['g'])
+					stb_string(df, D_VARIABLE);
+#endif /*  DBSYMTAB */
+			}
+		}
+		else if (!options['s'] && !strcmp("stderr", idlist->nd_IDF->id_text))
+		{
+			if ( (df = define(idlist->nd_IDF, CurrentScope, D_VARIABLE)) )
+			{
+				df->df_type = text_type;
+				df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pstderr";
 #ifdef DBSYMTAB
 				if (options['g'])
 					stb_string(df, D_VARIABLE);
@@ -95,31 +113,49 @@ void EnterProgList(struct node *Idlist)
 		}
 
 	FreeNode(Idlist);
+	if (!options['s'])
+		EnsureImplicitStdFiles();
+}
+
+void EnsureImplicitStdFiles(void)
+{
+	/* Turbo Pascal / FPC: ensure input and output exist in PervasiveScope
+	 * if not explicitly listed in program(...). Placing them in
+	 * PervasiveScope with dedicated internal symbol names lets user code
+	 * shadow "input" or "output" in GlobalScope without colliding, while
+	 * Write/WriteLn/Read/ReadLn still bind to StdInputDef/StdOutputDef.
+	 */
+	struct def *df;
+
+	if (!StdInputDef)
+	{
+		df = define(str2idf(input, 0), PervasiveScope, D_VARIABLE);
+		if (df)
+		{
+			df->df_type = text_type;
+			df->df_flags |= (D_SET | D_USED | D_PROGPAR | D_NOREG);
+			df->var_name = "_pstdin";
+			StdInputDef = df;
+			set_inp();
+		}
+	}
+	if (!StdOutputDef)
+	{
+		df = define(str2idf(output, 0), PervasiveScope, D_VARIABLE);
+		if (df)
+		{
+			df->df_type = text_type;
+			df->df_flags |= (D_SET | D_USED | D_PROGPAR | D_NOREG);
+			df->var_name = "_pstdout";
+			StdOutputDef = df;
+			set_outp();
+		}
+	}
 }
 
 void EnterImplicitStdFiles(void)
 {
-	/*	A program heading without program parameters, as Turbo
-	 * Pascal accepts it, behaves as if "(input, output)" had been
-	 * given: both required textfiles become global variables that
-	 * are bound to standard input and output.
-	 */
-	struct node *nd = MkLeaf(Name, &dot);
-
-	nd->nd_IDF = str2idf(input, 0);
-	nd->nd_next = MkLeaf(Name, &dot);
-	nd->nd_next->nd_IDF = str2idf(output, 0);
-	EnterProgList(nd);
-
-	/* Nobody asked for them: do not warn when they stay unused. */
-	{
-		struct def *df;
-
-		if ((df = lookup(str2idf(input, 0), CurrentScope, D_INUSE)))
-			df->df_flags |= D_USED;
-		if ((df = lookup(str2idf(output, 0), CurrentScope, D_INUSE)))
-			df->df_flags |= D_USED;
-	}
+	EnsureImplicitStdFiles();
 }
 
 void EnterEnumList(struct node *Idlist, struct type *type)
@@ -215,7 +251,7 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 }
 
 
-static void LinkParam(struct paramlist **parlist, struct def *df)
+static void LinkParam(struct paramlist **parlist, struct def *df, int sec_start)
 {
 	static struct paramlist *pr;
 
@@ -227,6 +263,7 @@ static void LinkParam(struct paramlist **parlist, struct def *df)
 		pr = pr->next;
 	}
 	pr->par_def = df;
+	pr->par_sec_start = (unsigned char)sec_start;
 }
 
 
@@ -250,9 +287,14 @@ arith EnterParamList(struct node *fpl, struct paramlist **parlist)
 					nb_pars += pointer_size;
 				else
 					nb_pars += tp->tp_size;
-				LinkParam(parlist, df);
+				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
+				if (id->nd_right)
+				{
+					df->var_init = id->nd_right;
+					id->nd_right = NULLNODE;
+				}
 			}
 
 		while (IsConformantArray(tp))
@@ -288,9 +330,14 @@ arith EnterParTypes(struct node *fpl, struct paramlist **parlist)
 					nb_pars += pointer_size;
 				else
 					nb_pars += tp->tp_size;
-				LinkParam(parlist, df);
+				LinkParam(parlist, df, id == fpl->nd_left);
 				df->df_type = tp;
 				df->df_flags |= fpl->nd_INT;
+				if (id->nd_right)
+				{
+					df->var_init = id->nd_right;
+					id->nd_right = NULLNODE;
+				}
 			}
 		while (IsConformantArray(tp))
 		{

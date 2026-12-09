@@ -114,9 +114,9 @@ headers, libraries, and output-format rules under `plat/`.
 | Language | Reference | Qualification caution |
 | --- | --- | --- |
 | C | [ANSI C](ansi_C.doc), [C reference](crefman.doc) | Selected extensions; no full C99/POSIX claim |
-| Pascal | [Reference](pcref.doc), [detailed manuals](pascal), [deviations](pascal/deviations.doc) | Dialect, runtime, and target integer sizes matter |
+| Pascal | [Dialect & gaps](PASCAL-DIALECT.md), [reference](pcref.doc), [detailed manuals](pascal) | Default mode enables Turbo/FPC extensions; `-Rpc-s` enforces 100% strict ISO 7185 Level 0 + 1 |
 | Modula-2 | [Reference](m2ref.doc) | Module/library availability is part of each target profile |
-| ACK BASIC | [BASIC manual](basic.doc), [regression sources](../lang/basic/test) | Integer loops and floating loops require separate tests |
+| ACK BASIC | [Dialect & gaps](BASIC-DIALECT.md), [BASIC manual](basic.doc), [regression sources](../lang/basic/test) | Line-numbered MS/GW-BASIC + ANSI/DEC/QBasic extensions; compiled natively via EM |
 | Fortran 77 | [Current restoration](WASM-COMPLETION-2026-12-01.md) | f2c route; constrained targets use measured integer profiles |
 | Occam 1 | [Runtime profiles](WASM-COMPLETION-2026-12-01.md) | Platform channels, files and clocks have explicit contracts |
 | Algol 68S | [Historical source notes](../lang/a68s/README), [restored models](WASM-COMPLETION-2026-12-01.md) | 2/4 and 4/4 models; no supplied 2/2 implementation |

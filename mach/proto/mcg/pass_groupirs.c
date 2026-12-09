@@ -1,47 +1,54 @@
 #include "mcg.h"
 
-static ARRAYOF(struct ir) allirs;
 static ARRAYOF(struct ir) rootirs;
 
-static void addall(struct ir* ir)
+/* Sentinel pointer distinct from NULL and any real struct ir* */
+static struct ir clear_sentinel;
+
+static void mark_for_clear(struct ir* ir)
 {
-    if (array_appendu(&allirs, ir))
+    if (ir->root == &clear_sentinel)
         return;
+    ir->root = &clear_sentinel;
 
     if (ir->left)
-        addall(ir->left);
+        mark_for_clear(ir->left);
     if (ir->right)
-        addall(ir->right);
+        mark_for_clear(ir->right);
 }
 
-static void collect_irs(void)
+static void clear_marked(struct ir* ir)
+{
+    if (ir->root != &clear_sentinel)
+        return;
+    ir->root = NULL;
+
+    if (ir->left)
+        clear_marked(ir->left);
+    if (ir->right)
+        clear_marked(ir->right);
+}
+
+static void collect_and_clear_roots(void)
 {
     int i;
-    
-    allirs.count = rootirs.count = 0;
-	for (i=0; i<current_proc->blocks.count; i++)
+
+    rootirs.count = 0;
+    for (i=0; i<current_proc->blocks.count; i++)
     {
         struct basicblock* bb = current_proc->blocks.item[i];
         int j;
 
         for (j=0; j<bb->irs.count; j++)
-		{
-			struct ir* ir = bb->irs.item[j];
-            addall(ir);
-			array_append(&rootirs, ir);
-		}
+        {
+            struct ir* ir = bb->irs.item[j];
+            mark_for_clear(ir);
+            array_append(&rootirs, ir);
+        }
     }
-}
 
-static void clear_roots(void)
-{
-	int i;
-
-	for (i=0; i<allirs.count; i++)
-	{
-		struct ir* ir = allirs.item[i];
-		ir->root = NULL;
-	}
+    for (i=0; i<rootirs.count; i++)
+        clear_marked(rootirs.item[i]);
 }
 
 static void find_roots(void)
@@ -84,8 +91,7 @@ static void find_non_roots(void)
 
 void pass_group_irs(void)
 {
-	collect_irs();
-	clear_roots();
+	collect_and_clear_roots();
 	find_roots();
 	find_non_roots();
 }

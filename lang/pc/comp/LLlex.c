@@ -41,83 +41,336 @@ static int	eofseen;
 
 int tokenseen = 0;	/* Some comment-options must precede any program text */
 
+static void CommentOptionOne(int ci, int next_ch)
+{
+	int ch = next_ch;
+	int on_on_minus = 0;
+
+	switch ( ci ) {
+	case 'c':		/* for strings */
+	case 'd':		/* for longs */
+	case 's':		/* check for standard */
+	case 'u':		/* for underscores */
+	case 'C':		/* for different cases */
+	case 'U':		/* for underscores */
+		if( tokenseen ) {
+			lexwarning("the '%c' option must precede any program text", ci);
+			PushBack();
+			break;
+		}
+
+		if( ci == 's' && options[ci] && ch == '-' )
+			lexwarning("option '%c-' overrides previous one", ci);
+		if( ch == '-' ) options[ci] = 0;
+		else if( ch == '+' ) options[ci] = 1;
+		else PushBack();
+		break;
+
+	case 'l':	ci = 'L' ;	/* for indexing */
+		/* fall through */
+	case 'L':			/* FIL & LIN instructions */
+	case 'R':			/* range checks */
+	case 'a':			/* assertions */
+		on_on_minus = 1;
+		/* fall through */
+	case 't':			/* tracing */
+	case 'A':			/* extra array range-checks */
+		if( ch == '-' ) options[ci] = on_on_minus;
+		else if( ch == '+' ) options[ci] = !on_on_minus;
+		else PushBack();
+		break;
+
+	case 'i':
+	{
+		int i = 0;
+
+		while( ch >= '0' && ch <= '9' ) {
+			i = 10 * i + (ch - '0');
+			LoadChar(ch);
+		}
+		PushBack();
+		if( tokenseen ) {
+			lexwarning("the '%c' option must precede any program text", ci);
+			break;
+		}
+		if( i <= 0 ) {
+			lexwarning("bad '%c' option", ci);
+			break;
+		}
+		max_intset = i;
+		break;
+	}
+
+	default:
+		PushBack();
+		break;
+	}
+}
+
 /* Warning: The options specified inside comments take precedence over
  * the ones on the command line.
  */
 void CommentOptions(void)
 {
-	int ch, ci;
-	int	on_on_minus = 0;
+	int ch, ci, next_ch;
 	/* Parse options inside comments */
 
 	do {
 		LoadChar(ch);
 		ci = ch;
-		switch ( ci ) {
-		case 'c':		/* for strings */
-		case 'd':		/* for longs */
-		case 's':		/* check for standard */
-		case 'u':		/* for underscores */
-		case 'C':		/* for different cases */
-		case 'U':		/* for underscores */
-			if( tokenseen ) {
-				lexwarning("the '%c' option must precede any program text", ci);
-				break;
-			}
-
-			LoadChar(ch);
-			if( ci == 's' && options[ci] && ch == '-')
-				lexwarning("option '%c-' overrides previous one", ci);
-			if( ch == '-' ) options[ci] = 0;
-			else if( ch == '+' ) options[ci] = 1;
-			else PushBack();
-			break;
-
-		case 'l':	ci = 'L' ;	/* for indexing */
-			/* fall through */
-		case 'L':			/* FIL & LIN instructions */
-		case 'R':			/* range checks */
-		case 'a':			/* assertions */
-			on_on_minus = 1;
-			/* fall through */
-		case 't':			/* tracing */
-		case 'A':			/* extra array range-checks */
-			LoadChar(ch);
-			if( ch == '-' ) options[ci] = on_on_minus;
-			else if( ch == '+' ) options[ci] = !on_on_minus;
-			else PushBack();
-			on_on_minus = 0;
-			break;
-
-		case 'i':
-		{
-			int i=0;
-
-			LoadChar(ch);
-			while( ch >= '0' && ch <= '9' ) {
-				i = 10 * i + (ch - '0');
-				LoadChar(ch);
-			}
-			PushBack();
-			if( tokenseen ) {
-				lexwarning("the '%c' option must precede any program text", ci);
-				break;
-			}
-			if( i <= 0 ) {
-				lexwarning("bad '%c' option", ci);
-				break;
-			}
-			max_intset = i;
-			break;
-		}
-
-		default:
-			break;
-		}
+		LoadChar(next_ch);
+		CommentOptionOne(ci, next_ch);
 		LoadChar(ch);
 	} while (ch == ',' );
 
 	PushBack();
+}
+
+#define MAX_COND_DEFS 32
+static char cond_defs[MAX_COND_DEFS][32];
+static int n_cond_defs = 0;
+static int cond_depth = 0;
+
+static int is_cond_defined(const char *name)
+{
+	int i;
+
+	if (strcmp(name, "ack") == 0)
+		return 1;
+	for (i = 0; i < n_cond_defs; i++)
+		if (strcmp(cond_defs[i], name) == 0)
+			return 1;
+	return 0;
+}
+
+static void add_cond_def(const char *name)
+{
+	if (!name[0] || is_cond_defined(name) || n_cond_defs >= MAX_COND_DEFS)
+		return;
+	strncpy(cond_defs[n_cond_defs], name, 31);
+	cond_defs[n_cond_defs][31] = '\0';
+	n_cond_defs++;
+}
+
+static void del_cond_def(const char *name)
+{
+	int i;
+
+	for (i = 0; i < n_cond_defs; i++)
+		if (strcmp(cond_defs[i], name) == 0) {
+			cond_defs[i][0] = '\0';
+			return;
+		}
+}
+
+static int is_ascii_alpha(int ch)
+{
+	return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+}
+
+static int is_ascii_ident(int ch)
+{
+	return is_ascii_alpha(ch) || (ch >= '0' && ch <= '9') || ch == '_';
+}
+
+/* Finish skipping the remainder of an already-opened comment. */
+static void FinishComment(int ch)
+{
+	for (;;) {
+		if (class(ch) == STNL) {
+			LineNumber++;
+#ifdef DEBUG
+			cntlines++;
+#endif
+		}
+		else if (ch == '*') {
+			LoadChar(ch);
+			if (ch == ')') return;
+			else continue;
+		}
+		else if (ch == '}') return;
+		else if (ch == EOI) {
+			lexerror("unterminated comment");
+			return;
+		}
+		LoadChar(ch);
+	}
+}
+
+/* Skip tokens in a false {$IFDEF}/{$IFNDEF}/{$ELSE} branch until matching
+ * {$ELSE} or {$ENDIF}, keeping LineNumber accurate.
+ */
+static void SkipFalseCond(void)
+{
+	int ch;
+	int nest = 0;
+
+	for (;;) {
+		LoadChar(ch);
+		if (ch == EOI) {
+			PushBack();
+			return;
+		}
+		if (class(ch) == STNL) {
+			LineNumber++;
+#ifdef DEBUG
+			cntlines++;
+#endif
+			continue;
+		}
+		if (ch == '\'') {
+			for (;;) {
+				LoadChar(ch);
+				if (ch == '\'' || class(ch) == STNL || ch == EOI) {
+					if (class(ch) == STNL) LineNumber++;
+					else if (ch == EOI) PushBack();
+					break;
+				}
+			}
+			continue;
+		}
+		if (ch == '/') {
+			LoadChar(ch);
+			if (ch == '/') {
+				for (;;) {
+					LoadChar(ch);
+					if (class(ch) == STNL) {
+						LineNumber++;
+						break;
+					}
+					if (ch == EOI) {
+						PushBack();
+						return;
+					}
+				}
+			}
+			else PushBack();
+			continue;
+		}
+		if (ch == '{' || ch == '(') {
+			int is_comment = (ch == '{');
+			if (ch == '(') {
+				LoadChar(ch);
+				if (ch == '*')
+					is_comment = 1;
+				else
+					PushBack();
+			}
+			if (!is_comment)
+				continue;
+			LoadChar(ch);
+			if (ch == '$') {
+				char dir[32];
+				int i = 0;
+				LoadChar(ch);
+				while (is_ascii_ident(ch) && i < 31) {
+					dir[i++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+					LoadChar(ch);
+				}
+				dir[i] = '\0';
+				FinishComment(ch);
+				if (strcmp(dir, "ifdef") == 0 || strcmp(dir, "ifndef") == 0
+				    || strcmp(dir, "if") == 0 || strcmp(dir, "ifopt") == 0) {
+					nest++;
+				}
+				else if (strcmp(dir, "endif") == 0 || strcmp(dir, "ifend") == 0) {
+					if (nest == 0) {
+						if (cond_depth > 0) cond_depth--;
+						return;
+					}
+					nest--;
+				}
+				else if (strcmp(dir, "else") == 0) {
+					if (nest == 0)
+						return;
+				}
+			}
+			else {
+				FinishComment(ch);
+			}
+		}
+	}
+}
+
+/* Handle Turbo Pascal / FPC compiler directives when not in strict -s mode.
+ * Returns 1 if the comment has already been closed, 0 if SkipComment should
+ * continue reading to the closing delimiter.
+ */
+static int HandleDirective(void)
+{
+	int c1, c2;
+
+	LoadChar(c1);
+	if (!is_ascii_alpha(c1)) {
+		PushBack();
+		return 0;
+	}
+	LoadChar(c2);
+	if (!is_ascii_alpha(c2)) {
+		/* Single-letter ACK/Turbo option such as {$R-}, {$C+}, {$i100} */
+		int ch;
+		CommentOptionOne(c1, c2);
+		LoadChar(ch);
+		while (ch == ',') {
+			int ci, next_ch;
+			LoadChar(ci);
+			LoadChar(next_ch);
+			CommentOptionOne(ci, next_ch);
+			LoadChar(ch);
+		}
+		PushBack();
+		return 0;
+	}
+
+	/* Multi-letter directive (e.g. {$IFDEF ...}, {$MODE ...}, {$CODEALIGN ...}) */
+	{
+		char dir[32];
+		char arg[32];
+		int i = 0, j = 0, ch;
+
+		dir[i++] = (c1 >= 'A' && c1 <= 'Z') ? c1 + 32 : c1;
+		dir[i++] = (c2 >= 'A' && c2 <= 'Z') ? c2 + 32 : c2;
+		LoadChar(ch);
+		while (is_ascii_ident(ch) && i < 31) {
+			dir[i++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+			LoadChar(ch);
+		}
+		dir[i] = '\0';
+		while (ch == ' ' || ch == '\t')
+			LoadChar(ch);
+		while (is_ascii_ident(ch) && j < 31) {
+			arg[j++] = (ch >= 'A' && ch <= 'Z') ? ch + 32 : ch;
+			LoadChar(ch);
+		}
+		arg[j] = '\0';
+		FinishComment(ch);
+
+		if (strcmp(dir, "define") == 0) {
+			add_cond_def(arg);
+		}
+		else if (strcmp(dir, "undef") == 0) {
+			del_cond_def(arg);
+		}
+		else if (strcmp(dir, "ifdef") == 0) {
+			cond_depth++;
+			if (!is_cond_defined(arg))
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "ifndef") == 0) {
+			cond_depth++;
+			if (is_cond_defined(arg))
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "else") == 0) {
+			if (cond_depth > 0)
+				SkipFalseCond();
+		}
+		else if (strcmp(dir, "endif") == 0 || strcmp(dir, "ifend") == 0) {
+			if (cond_depth > 0)
+				cond_depth--;
+		}
+		return 1;
+	}
 }
 
 
@@ -131,25 +384,34 @@ static void SkipComment(void)
 	int ch;
 
 	LoadChar(ch);
-	if (ch == '$') CommentOptions();
+	if (ch == '$') {
+		if (options['s'])
+			CommentOptions();
+		else if (HandleDirective())
+			return;
+	}
+	FinishComment(ch);
+}
+
+static void SkipLineComment(void)
+{
+	/*	Skip Delphi / Free Pascal // line comment up to end of line.
+	*/
+	int ch;
+
 	for (;;)	{
+		LoadChar(ch);
 		if( class(ch) == STNL )	{
 			LineNumber++;
 #ifdef DEBUG
 			cntlines++;
 #endif
+			return;
 		}
-		else if( ch == '*' )	{
-			LoadChar(ch);
-			if( ch == ')' ) return;		/* *) */
-			else continue;
+		if( ch == EOI )	{
+			eofseen = 1;
+			return;
 		}
-		else if( ch == '}' ) return;
-		else if( ch == EOI )	{
-			lexerror("unterminated comment");
-			break;
-		}
-		LoadChar(ch);
 	}
 }
 
@@ -268,6 +530,7 @@ static struct string *GetString(int delim)
 
 static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
+int try_depth = 0;	/* active try..except/finally nesting depth */
 
 void CheckForLineDirective(void)
 {
@@ -352,6 +615,7 @@ int LLlex(void)
 		The putting aside of tokens is taken into account.
 	*/
 	struct token *tk = &dot;
+	int prev = tk->tk_symb;
 	int ch, nch;
 
 	toktype = error_type;
@@ -401,8 +665,11 @@ again:
 		}
 		if( ch == '#' && !options['s'] )
 			goto string_token;	/* Turbo Pascal #nn */
-		if( ch == '$' )	{
-			/* Turbo Pascal hexadecimal integer literal: $1F */
+		if( ch == '"' && !options['s'] && !options['c'] )
+			goto string_token;	/* Extended/HP Pascal "..." string literal */
+		if( ch == '$' || (!options['s'] && (ch == '&' || ch == '%')) )	{
+			/* Turbo/FPC radix integer literals: $1F (hex), &017 (octal), %1010 (binary) */
+			int base = (ch == '$') ? 16 : (ch == '&' ? 8 : 2);
 			int digits = 0, ovfl = 0;
 			arith val = 0;
 
@@ -414,18 +681,23 @@ again:
 				int d;
 
 				LoadChar(ch);
-				if( ch >= '0' && ch <= '9' ) d = ch - '0';
-				else if( ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
-				else if( ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
+				if( ch >= '0' && ch <= '9' && (ch - '0') < base ) d = ch - '0';
+				else if( base == 16 && ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
+				else if( base == 16 && ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
 				else break;
-				if( val > (max_int - d) / 16 ) ovfl = 1;
-				else val = val * 16 + d;
+				if( val > (max_int - d) / base ) ovfl = 1;
+				else val = val * base + d;
 				digits++;
 			}
 			if( ch == EOI ) eofseen = 1;
 			else PushBack();
 			if( !digits )	{
-				lexerror("hexadecimal digit expected after $");
+				if( base == 16 )
+					lexerror("hexadecimal digit expected after $");
+				else if( base == 8 )
+					lexerror("octal digit expected after &");
+				else
+					lexerror("binary digit expected after %%");
 				goto again;
 			}
 			if( options['s'] )
@@ -462,6 +734,20 @@ again:
 			tk->tk_lineno = LineNumber;
 			goto again1;
 		}
+		else if( ch == '/' && !options['s'] )	{
+			LoadChar(nch);
+			if( nch == '/' )	{		/* // line comment */
+				SkipLineComment();
+				tk->tk_lineno = LineNumber;
+				goto again1;
+			}
+			if( nch == '=' )	{		/* /= compound assignment */
+				CompoundOp = '/';
+				return tk->tk_symb = BECOMES;
+			}
+			if( nch == EOI ) eofseen = 1;
+			else PushBack();
+		}
 		else if( ch == '@' ) ch = '^';		/* @ is ^ */
 		else if( ch == '+' || ch == '-' || ch == '*' )	{
 			/* Turbo Pascal compound assignment: += -= *= are an
@@ -474,7 +760,10 @@ again:
 				CompoundOp = ch;
 				return tk->tk_symb = BECOMES;
 			}
-			PushBack();
+			if( ch == '*' && nch == '*' && !options['s'] )
+				return tk->tk_symb = POWOP;
+			if( nch == EOI ) eofseen = 1;
+			else PushBack();
 		}
 
 		return tk->tk_symb = ch;
@@ -508,6 +797,8 @@ again:
 		case '>':
 			if( nch == '=' )			/* >= */
 				return tk->tk_symb = GREATEREQUAL;
+			if( nch == '<' && !options['s'] )	/* >< set symmetric diff */
+				return tk->tk_symb = SYMDIFF;
 			break;
 
 		default :
@@ -544,14 +835,41 @@ again:
 #endif
 
 		tk->TOK_IDF = id = str2idf(buf, 1);
-		return tk->tk_symb = id->id_reserved ? id->id_reserved : IDENT;
+		if( id->id_reserved )
+			return tk->tk_symb = id->id_reserved;
+		/* Turbo Pascal xor/shl/shr: recognize as binary operators only
+		 * immediately after a factor-ending token so ISO 7185 programs
+		 * (e.g. BSI PVS CONF005) may still use them as identifiers.
+		 */
+		if( !options['s'] &&
+		    (prev == IDENT || prev == INTEGER || prev == REAL ||
+		     prev == STRING || prev == NIL ||
+		     prev == ')' || prev == ']' || prev == '^') )	{
+			if( !strcmp(id->id_text, "xor") )
+				return tk->tk_symb = XOR;
+			if( !strcmp(id->id_text, "shl") )
+				return tk->tk_symb = SHL;
+			if( !strcmp(id->id_text, "shr") )
+				return tk->tk_symb = SHR;
+			if( !strcmp(id->id_text, "and_then") )
+				return tk->tk_symb = AND;
+			if( !strcmp(id->id_text, "or_else") )
+				return tk->tk_symb = OR;
+		}
+		if( !options['s'] && try_depth > 0 )	{
+			if( !strcmp(id->id_text, "except") )
+				return tk->tk_symb = EXCEPT;
+			if( !strcmp(id->id_text, "finally") )
+				return tk->tk_symb = FINALLY;
+		}
+		return tk->tk_symb = IDENT;
 	}
 
 	case STSTR:
 	string_token:	{
 		struct string *str = GetString(ch);
 
-		if( ch == '#' ) ch = '\'';	/* a character string */
+		if( ch == '#' || (ch == '"' && !options['c']) ) ch = '\'';	/* a character string */
 
 		if( str->s_length == 1 && ch == '\'')	{
 #ifdef DEBUG
@@ -593,6 +911,42 @@ again:
 				*np++ = ch;
 			LoadChar(ch);
 		} while( is_dig(ch) );
+
+		/* ISO 10206 Extended Pascal base#digits integer literal (base 2..36) */
+		if( ch == '#' && !options['s'] )	{
+			long base;
+			arith val = 0;
+			int digits = 0, ovfl = 0;
+			*np = '\0';
+			base = strtol(&buf[1], NULL, 10);
+			if( base < 2 || base > 36 )	{
+				lexerror("invalid base %ld in based integer literal", base);
+				base = 10;
+			}
+			for( ;; )	{
+				int d;
+				LoadChar(ch);
+				if( ch >= '0' && ch <= '9' ) d = ch - '0';
+				else if( ch >= 'a' && ch <= 'z' ) d = ch - 'a' + 10;
+				else if( ch >= 'A' && ch <= 'Z' ) d = ch - 'A' + 10;
+				else break;
+				if( d >= base ) break;
+				if( val > (max_int - d) / (arith) base ) ovfl = 1;
+				else val = val * (arith) base + d;
+				digits++;
+			}
+			if( ch == EOI ) eofseen = 1;
+			else PushBack();
+			if( !digits )
+				lexerror("digit expected after # in based integer literal");
+			if( ovfl )	{
+				lexwarning("overflow in constant");
+				val = max_int;
+			}
+			tk->TOK_INT = val;
+			toktype = int_type;
+			return tk->tk_symb = INTEGER;
+		}
 
 		if( ch == '.' )	{
 			LoadChar(ch);
@@ -641,12 +995,18 @@ again:
 				if( np - tp == 2 )	/* sign */
 					PushBack();
 				np = tp;		/* restore position */
+				if( options['s'] )
+					lexerror("separator required between number and identifier");
 				goto end;
 			}
 		}
 		/* syntax of number is correct */
 		if( ch == EOI ) eofseen = 1;
-		else PushBack();
+		else {
+			if( options['s'] && ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) )
+				lexerror("separator required between number and identifier");
+			PushBack();
+		}
 	end:
 		*np++ = '\0';
 

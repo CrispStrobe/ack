@@ -70,6 +70,15 @@
 #define TROFFSYM	0     /* NIEUW : was 573, werkte als TRON */
 	/* IMPSYM, EQVSYM en XORSYM zijn tokens geworden */
 #define OUTSYM 577
+#define TIMERSYM	578
+#define TIMESYM		579
+#define DATESYM		580
+#define CSRLINSYM	581
+#define UCASESYM	582
+#define LCASESYM	583
+#define LTRIMSYM	584
+#define RTRIMSYM	585
+#define MODFCNSYM	586
 
 #define MAXDIMENSIONS	10
 
@@ -84,12 +93,15 @@ typedef struct SYMBOL{
 	int	isfunction;
 	int	parmsize;
 	int	isparam;
+	int	isdynamic;
 } Symbol;
 
 void initdeftype(void);
 Symbol *srchsymbol(char* str);
+Symbol *findglobal(char* str);
 void dcltype(Symbol *s);
 void dclarray(Symbol *s);
+void dcldynarray(Symbol *s);
 void defarray(Symbol *s);
 int dclspace(int type);
 void optionbase(int ival);
@@ -98,9 +110,19 @@ void newscope(Symbol *s);
 void heading(void);
 void endscope(int type);
 void dclparm(Symbol *s);
+void dclforwardfunc(Symbol *s, int is_sub);
+void startfunc(Symbol *s);
+void endfunc(void);
+void exitfunc(void);
+void startsub(Symbol *s);
+void endsub(void);
+void exitsub(void);
 int fcncall(Symbol *s);
 int fcnend(int parmcount);
+int subcall(Symbol *s);
+void subend(int parmcount);
 void callparm(int ind,int type);
+void check_undefined_fcns(void);
 
 #endif /* __SYMBOLS_H_INCLUDED__ */
 

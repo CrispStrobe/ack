@@ -271,10 +271,13 @@ named in the description.
 | [OCCAM-I51-2026-12-01.md](OCCAM-I51-2026-12-01.md) | Occam on the five maintained 8051 targets. | current |
 | [OCCAM-RETAINED-EVIDENCE-2026-12-02.md](OCCAM-RETAINED-EVIDENCE-2026-12-02.md) | Why the retained-evidence gate was repaired. | partly outdated |
 
-### Fortran, Pascal, MIPS and PowerPC
+### Fortran, Pascal, BASIC, MIPS and PowerPC
 
 | Note | Description | Status |
 | --- | --- | --- |
+| [PASCAL-DIALECT.md](PASCAL-DIALECT.md) | Supported ACK Pascal (`em_pc`/`libpc`) dialect, strict ISO 7185 mode, and gaps vs. FPC/Delphi/TP7/GPC. | current |
+| [BASIC-DIALECT.md](BASIC-DIALECT.md) | Supported ACK BASIC (`em_bem`/`libbasic`) dialect and gaps vs. GW-BASIC/QBasic/FreeBASIC/QB64/ANSI Full BASIC. | current |
+| [../NOTES-PC-DIALECT.md](../NOTES-PC-DIALECT.md) | Early `em_pc` Turbo-string/builtin bring-up log (superseded by `PASCAL-DIALECT.md`). | historical |
 | [FORTRAN-NATIVE-2026-11-30.md](FORTRAN-NATIVE-2026-11-30.md) | Restored Fortran: 42 final artifacts over 21 targets. | partly outdated |
 | [FORTRAN-STORAGE-2026-11-30.md](FORTRAN-STORAGE-2026-11-30.md) | Fortran runtime storage on constrained targets. | partly outdated |
 | [MIPS-FORTRAN-RUNTIME-2026-11-30.md](MIPS-FORTRAN-RUNTIME-2026-11-30.md) | MIPS conversion plus the Fortran runtime suite at `-O0`/`-O1`. | partly outdated |

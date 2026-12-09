@@ -19,7 +19,8 @@ void _setchan(int index)
 #ifdef DEBUG
 	printf("setchannel %d\n", index);
 #endif
-	fflush(_chanwr);
+	if (_chanwr && (_chann == -1 || (_chann >= 1 && _chann <= 15 && _fdtable[_chann].mode != IMODE)))
+		fflush(_chanwr);
 	if (index == -1)
 	{
 		_chann = -1;
@@ -95,6 +96,8 @@ void _opnchn(int reclen, String* fname, String* mode)
 			break;
 		case 'r':
 		case 'R':
+		case 'a':
+		case 'A':
 			if ((f = fopen(fname->strval, "ab")) == NULL)
 				error(28);
 			m = RMODE;
@@ -110,6 +113,19 @@ void _opnchn(int reclen, String* fname, String* mode)
 #ifdef DEBUG
 	printf("file descr %d\n", f);
 #endif
+}
+
+void _opnchn2(int reclen, int modech, String* fname)
+{
+	char mbuf[2];
+	String mstr;
+
+	mbuf[0] = (char)modech;
+	mbuf[1] = 0;
+	mstr.strval = mbuf;
+	mstr.strcount = 9999;
+	mstr.strlength = 1;
+	_opnchn(reclen, fname, &mstr);
 }
 
 int _ioeof(int channel)

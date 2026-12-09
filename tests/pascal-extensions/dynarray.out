@@ -1,0 +1,11 @@
+empty 0 -1 0
+1d 4 3 100
+grow 6 40 0 0
+2d 2 3 36
+static 3
+pair 7 9
+stmt 15
+mem 65 65 0
+str abcd ABCD -42
+slen 2 Ab
+math 3 -4 4 -3 32 3 8

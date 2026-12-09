@@ -19,6 +19,28 @@ void RomString(struct node *nd);
 void RomReal(struct node *nd);
 void BssVar(void);
 void BssVarUntil(struct def *stop);
+void CodeTypedConstData(struct def *df, struct node *init);
+void CodeDynArrLit(struct node *left, struct node *right);
+
+/* Turbo/FPC for..in loop state */
+struct forinstate {
+	struct node *fi_var;
+	struct node *fi_cont;
+	arith fi_idx;
+	arith fi_hi;
+	arith fi_ptr;
+	arith fi_settmp;
+	arith fi_setsz;
+	label fi_top;
+	label fi_next;
+	label fi_exit;
+	int fi_isset;
+	int fi_ok;
+};
+int ChkForInStat(struct node *var, struct node *cont);
+void CodeBeginForIn(struct forinstate *st, struct node *var, struct node *cont);
+void CodeEndForIn(struct forinstate *st);
+void EndForInStat(struct node *var);
 arith CodeBeginBlock(struct def *df);
 void CodeEndBlock(struct def *df, arith StackAdjustment);
 void CodeExpr(struct node *nd, struct desig *ds,
@@ -47,6 +69,7 @@ void CodeDStore(struct node *nd);
  */
 void CodeStrAssign(struct node *left, struct node *right);
 void CodeStrAppend(struct node *left, struct node *right);
+void CodeCharArrAssign(struct node *left, struct node *right);
 
 /*	Save the address on top of the stack in the compiler temporary "tmp",
 	and push it again.  Used where an address is needed twice.
@@ -63,6 +86,21 @@ extern int LoopDepth;			/* nesting depth of loops */
 extern label BreakLabel, ContinueLabel;	/* 0 until needed */
 void EnterLoop(struct loopstate *save, label cont);
 void LeaveLoop(struct loopstate *save);
+
+/* FPC/Delphi try..except / try..finally state */
+struct trystate {
+	arith ts_spoff;
+	arith ts_rethrow;
+	label ts_handler;
+	label ts_end;
+	label ts_descr;
+	int ts_isfinally;
+};
+void CodeTryBegin(struct trystate *ts);
+void CodeTryExcept(struct trystate *ts);
+void CodeTryFinally(struct trystate *ts);
+void CodeTryEnd(struct trystate *ts);
+void CodeRaise(struct node *expp);
 
 /* Generate code to convert long to int */
 void Long2Int(void);

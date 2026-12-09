@@ -49,6 +49,10 @@ void chk_labels(int Slevel)
 				/* jump to undefined label */
 					error("jump to undefined label %s",
 							df->df_idf->id_text);
+				else if( options['s'] )
+					error(
+					  "label %s declared but never defined",
+							df->df_idf->id_text);
 				else
 					warning(
 					  "label %s declared but never defined",
@@ -80,6 +84,11 @@ void TstLabel(struct node *nd, int Slevel)
 		nd->nd_def = df;
 		nd->nd_next = BlockScope->sc_lablist;
 		BlockScope->sc_lablist = nd;
+	}
+	else if( df->df_kind != D_LABEL )	{
+		node_error(nd, "\"%s\" is not a label", df->df_idf->id_text);
+		FreeNode(nd);
+		return;
 	}
 	else
 		FreeNode(nd);
@@ -123,6 +132,11 @@ void DefLabel(struct node *nd, int Slevel)
 		df->lab_no = ++text_label;
 		nd->nd_next = BlockScope->sc_lablist;
 		BlockScope->sc_lablist = nd;
+	}
+	else if( df->df_kind != D_LABEL )	{
+		node_error(nd, "\"%s\" is not a label", nd->nd_IDF->id_text);
+		FreeNode(nd);
+		return;
 	}
 	else FreeNode(nd);
 

@@ -3,8 +3,10 @@ abs.c
 asc.c
 asrt.c
 atn.c
+change.c
 chr.c
 conversion.c
+dimarr.c
 hlt.c
 mki.c
 oct.c
@@ -26,6 +28,7 @@ stop.c
 string.c
 salloc.c
 swap.c
+time.c
 trace.c
 write.c
 file.c

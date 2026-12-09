@@ -3,7 +3,8 @@
 static struct basicblock* current_bb;
 
 static int stackptr;
-static struct ir* stack[512];
+static int stackcap;
+static struct ir** stack;
 
 struct jumptable
 {
@@ -26,8 +27,14 @@ static void reset_stack(void)
 
 static void push(struct ir* ir)
 {
-    if (stackptr == sizeof(stack)/sizeof(*stack))
-        fatal("stack overflow");
+    if (stackptr == stackcap)
+    {
+        int newcap = stackcap ? stackcap * 2 : 512;
+        stack = realloc(stack, (size_t)newcap * sizeof(*stack));
+        if (!stack)
+            fatal("out of memory growing expression stack");
+        stackcap = newcap;
+    }
 
 #if 0
     /* If we try to push something which is too small, convert it to a word

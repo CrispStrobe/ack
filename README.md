@@ -36,6 +36,7 @@ explains how to select a guest machine or produce an EM program.
 | Compile Logo: CrispLogo's `logoc --target c89` emits compact C89 for ACK (EM22/EM44, CP/M, DOS, Linux/i386) | [CrispLogo compact C89](https://github.com/CrispStrobe/CrispLogo/blob/main/docs/COMPACT-C89.md) |
 | Check integer widths, alignments and exact64 operations | [Target data models](doc/TARGET-DATA-MODELS.md) and [full-EM integer qualification](doc/EM64-QUALIFICATION-2026-12-04.md) |
 | Understand EM instructions or interpreter options | [Language references](doc/README.md#language-references) and [interpreter manual](util/int/int.1) |
+| Check supported Pascal and BASIC dialects and compatibility gaps | [Pascal dialect guide](doc/PASCAL-DIALECT.md) and [BASIC dialect guide](doc/BASIC-DIALECT.md) |
 | Install, verify or publish toolchain packages | [Release workflow](doc/RELEASING.md) |
 | Work on a compiler pass, runtime or backend | [Architecture and tools](doc/README.md#architecture-and-tools) |
 
