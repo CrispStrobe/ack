@@ -1194,12 +1194,21 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   Status 2026-12-09 (level 3): `scripts/test-i51-languages.py` (CI) runs
   C, Pascal, Modula-2, BASIC and Occam on stc12, stc15, stc89 and stc15w
   (empty, self-checking integer fixture with a negative control, console
-  `sums`). All 20 integer cells pass. Console fails as no-mem in five
-  retained cells: Modula-2 on stc12 (data ends at 0x4a0 against 0x320),
+  `sums`). All 20 integer cells pass. Console failed as no-mem in five
+  retained cells: Modula-2 on stc12 (data ended at 0x4a0 against 0x320),
   and Modula-2 and BASIC on the 8 KB parts (code). Runtime floors on stc12
-  are 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
-  1,777 B for Occam. Table and size breakdown:
-  [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  were 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam.
+  Update 2026-12-09: all 80 cells pass. Modula-2 on i51 (plat.h) leaves
+  out the Unix signal mapping, InOut writes and reads file descriptors
+  0/1/2 directly instead of through Streams and Traps, and Streams no
+  longer links Storage; FIF and FEF moved from EM.e to their own member (EMfloat.e), so EM's other
+  procedures no longer link the float runtime. BASIC's library is split so
+  that INKEY$, OPEN/EOF and float PRINT are separate members, integer PRINT
+  formats without printf, and the 8 KB parts have no user file channels.
+  Modula-2 console: 7,849 B on stc12 (data end 443 B), 7,920 B on stc89;
+  BASIC console 7,669 B on stc89. Modula-2 floor on stc12: 1,791 B.
+  Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
 
 ### M5 — Tooling parity with the SDCC route
 

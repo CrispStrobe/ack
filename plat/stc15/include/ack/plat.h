@@ -30,9 +30,18 @@
  * message table is about 1 KB. */
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 0
 
+/* No Unix signals exist on the bare-metal monitor. Keep EM trap handling,
+ * without reserving the Unix-signal translation tables in every M2 program. */
+#define ACKCONF_M2_UNIX_SIGNALS 0
 /* Modula-2 Streams buffers (three are static: input, output, error). */
-#define ACKCONF_M2_BUFSIZ 64
+#define ACKCONF_M2_BUFSIZ 16
+/* Modula-2 OpenStream reuses closed stream records only: there is no file
+ * system, and console programs do not link Storage for it. */
+#define ACKCONF_M2_STREAMS_HEAP 0
 
+/* Modula-2 InOut on file descriptors 0, 1 and 2 (a character at a time),
+ * without Streams and Traps; only "-" opens (lang/m2/libm2/InOut.mod). */
+#define ACKCONF_M2_INOUT_DIRECT 1
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
 

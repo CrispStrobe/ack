@@ -73,13 +73,8 @@ CONSOLE = {
 # Measured outcome of every cell: (target, language, fixture) -> result.
 # Not listed means pass.
 EXPECTED = {
-    # InOut/Streams: data and bss end at 0x4a0 against 0x320 below the stack
-    ("stc12", "modula2", "console"): "no-mem",
-    # 8 KB flash: the console libraries alone exceed it
-    ("stc89", "modula2", "console"): "no-mem",
-    ("stc15w", "modula2", "console"): "no-mem",
-    ("stc89", "basic", "console"): "no-mem",
-    ("stc15w", "basic", "console"): "no-mem",
+    # Every cell passes since the i51 library variants (doc/I51-LANGUAGES.md,
+    # "Console libraries on i51"); record a known failure here if one returns.
 }
 
 

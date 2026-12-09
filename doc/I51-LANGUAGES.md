@@ -28,10 +28,10 @@ document are updated.
 
 | Target (flash / RAM below stack) | C | Pascal | Modula-2 | BASIC | Occam |
 | --- | --- | --- | --- | --- | --- |
-| stc12 (60 KB / 800 B xdata) | int, console | int, console | int; console **no-mem** (data ends at 0x4a0) | int, console | int, console |
+| stc12 (60 KB / 800 B xdata) | int, console | int, console | int, console | int, console | int, console |
 | stc15 (60 KB / 1.6 KB xdata) | int, console | int, console | int, console | int, console | int, console |
-| stc89 (8 KB / 256 B) | int, console | int, console | int; console **no-mem** (image 20,855 B) | int; console **no-mem** (image 18,231 B) | int, console |
-| stc15w (8 KB / 256 B) | int, console | int, console | int; console **no-mem** (image 20,893 B) | int; console **no-mem** (image 18,269 B) | int, console |
+| stc89 (8 KB / 256 B) | int, console | int, console | int, console | int, console | int, console |
+| stc15w (8 KB / 256 B) | int, console | int, console | int, console | int, console | int, console |
 
 Every integer cell passes with its negative control. On stc12/stc15, the
 Pascal diagnostic carries the line number (`, 12: error number 68`).
@@ -42,31 +42,70 @@ These are linked images at `-O`. "Floor" is the empty program. "endbss" is
 the end of static data, where `.stacktop` is 928 on stc12, 1,696 on stc15
 and 224 on stc89/stc15w.
 
-| Language | stc12 floor / integer / console (bytes) | stc12 endbss (empty / console) | stc89 floor / integer |
-| --- | --- | --- | --- |
-| C | 306 / 651 / 3,974 | 22 / 94 | 309 / 713 |
-| Pascal | 3,095 / 3,527 / 4,564 | 253 / 271 | 3,103 / 3,521 |
-| Modula-2 | 4,861 / 5,209 / no-mem | 252 / (0x4a0) | 3,069 / 3,396 |
-| BASIC | 3,182 / 3,492 / 17,929 | 188 / 682 | 2,455 / 2,765 |
-| Occam | 1,777 / 2,301 / 7,107 | 95 / 156 | 2,001 / 2,541 |
+| Language | stc12 floor / integer / console (bytes) | stc12 endbss (empty / console) | stc89 floor / integer / console | stc89 endbss (console) |
+| --- | --- | --- | --- | --- |
+| C | 306 / 651 / 3,974 | 22 / 94 | 309 / 713 / 4,313 | 68 |
+| Pascal | 3,095 / 3,527 / 4,564 | 253 / 271 | 3,103 / 3,521 / 4,600 | 66 |
+| Modula-2 | 1,791 / 2,139 / 7,849 | 73 / 443 | 1,755 / 2,082 / 7,920 | 56 |
+| BASIC | 3,182 / 3,492 / 8,019 | 188 / 461 | 2,455 / 2,765 / 7,669 | 175 |
+| Occam | 1,777 / 2,301 / 7,107 | 95 / 156 | 2,001 / 2,541 / 7,472 | 96 |
 
 The full per-cell figures, including stc15 and stc15w, are in the
 `qualification.json` receipt (`ack-restored-runtimes-<sha>` artifact,
-`i51-languages/`).
+`i51-languages/`). The 8 KB limit is 8,192 B on stc89 and 8,185 B on
+stc15w; RAM for data ends at 0xb0 (176) there.
 
-## Retained failures
+## Console libraries on i51
 
-- **Modula-2 console on stc12 (data)**: `InOut` pulls in `Streams`
-  (three 64-byte buffers, 248 B of bss), `Storage` (248 B of data, 52 B of
-  bss), `Traps`, `sigtrp` (a 96-byte signal-to-trap table), `epilogue`
-  (64 B of `CallAtEnd` slots) and `Conversions`. Together they end the data
-  at 0x4a0, against the 0x320 limit. Smaller buffers and fewer `CallAtEnd`
-  slots would save about 190 B, which is not enough on its own. `Storage`
-  and the Unix signal mapping would also have to be cut out for i51. That
-  work is open. The integer profile (no `InOut`) runs.
-- **Modula-2 and BASIC console on the 8 KB parts (code)**: the console
-  libraries alone are larger than flash (about 20 KB and 18 KB). This is not
-  a regression. These parts get the integer profile.
+Until 2026-12-09 five console cells were no-mem: Modula-2 on stc12 (data
+and bss ended at 0x4a0 against 0x320) and Modula-2 (about 20.9 KB) and
+BASIC (about 18.2 KB) on the 8 KB parts. The i51 platforms now select
+smaller library variants in `plat/<part>/include/ack/plat.h`; the defaults,
+and so the CP/M, DOS and Linux libraries, are unchanged.
+
+Modula-2 (all four i51 parts):
+
+- `ACKCONF_M2_UNIX_SIGNALS 0` (already set on stc89/stc15w, now also on
+  stc12/stc15): no `sigtrp` table (96 B), no signal list and no libsys
+  `signal` (60 B of data). EM traps are handled as before.
+- `ACKCONF_M2_INOUT_DIRECT 1`: `InOut` reads file descriptor 0 and
+  writes 1 a character at a time, and reports the `ReadInt`/`ReadCard`
+  number errors on 2 as `: message` (Traps.Message without a file or
+  program name). It links neither `Streams` (about 4.5 KB of code and
+  three buffers) nor `Traps` (whose `Message` uses two 256-byte stack
+  buffers). The Open procedures accept only `-` and otherwise set
+  `Done := FALSE`, as `OpenStream` fails without a file system.
+- `ACKCONF_M2_STREAMS_HEAP 0` and `ACKCONF_M2_BUFSIZ 16`: a program that
+  uses `Streams` itself does not link `Storage` (OpenStream reuses closed
+  stream records only, otherwise `nomemory`), and the three static
+  buffers are 16 B.
+- On every platform, `FIF` and `FEF` moved from `EM.e` to their own member
+  `EMfloat.e`: `TRP`, `SIG`, `LINO` and `FILN` no longer link the float
+  runtime (about 0.8 KB on i51).
+
+The 32 `CallAtEnd` slots (64 B) stay: `scripts/test-exit-callbacks.py`
+checks the capacity on stc12, stc89 and stc15w.
+
+BASIC (library split on every platform, no change in behaviour):
+
+- `INKEY$` (`inkey.c`), `OPEN`/`EOF` (`opnchn.c`) and floating-point
+  `PRINT`/`STR$` (`prfnum.c`) are separate members, so integer and string
+  output no longer link the string runtime and allocator, `fopen`, and
+  printf's float formatting. Integer `PRINT` formats its digits itself
+  (byte-identical to `" %d "`/`"-%d "`, checked against sprintf for every
+  value from -70,000 to 70,000 on the host). Its buffer is now 3 *
+  sizeof(int) + 4 bytes instead of 40, which the 8 KB parts' EM stack
+  needs.
+- `ACKCONF_BASIC_CHANNELS 0` on stc89/stc15w: no user file channels (the
+  table costs 10 B per channel; a channel number above it is error 27).
+  Other platforms keep 15. A program with OPEN links `fopen` and is larger
+  than 8 KB on these parts anyway (12.7 KB for a three-line example).
+
+Margins on the 8 KB parts: Modula-2 console 272 B of flash on stc89 and
+227 B on stc15w; BASIC console 523 B and 478 B of flash, but only 1 B of
+data (ends at 0xaf against 0xb0), and the EM stack between 0xbf and 0xe0
+is about 33 B. A BASIC program with more variables or a deeper call
+chain on these parts runs out of RAM before flash.
 
 ## Interaction with the Pascal front-end waves
 
