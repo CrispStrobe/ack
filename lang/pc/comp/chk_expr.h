@@ -24,3 +24,5 @@ char *ChkAllowedVar(struct node *nd, int reading);
 int ChkCall(struct node *expp);
 int ChkTslAssign(struct node *left, struct node *right);
 void MarkUsed(struct node *nd);
+int IsPcharType(struct type *tp);
+struct node *PcharConvert(struct node *nd, struct type *target);

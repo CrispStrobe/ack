@@ -155,6 +155,21 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
   FPC runtime helpers without effect here (`cthreads`, `cmem`, `heaptrc`,
   `lineinfo`, `objpas`) are accepted and ignored.
+- **Built-in `gmp` unit:** `uses gmp` provides `mpz_t` and the `mpz_*`
+  integer routines of Free Pascal's GMP binding (init/set/get, string
+  conversion in bases 2..36, add/sub/mul, truncating/floor/ceiling division
+  and remainders, `pow_ui`, `powm`, `sqrt`, `gcd`/`lcm`, comparisons,
+  `probab_prime_p`, `nextprime`, 2^n shifts) and `mp_printf` with one
+  argument (`%Zd`, `%Zx`, `%Zo`, `%s`), implemented in libpascal
+  (`gmprt.c`), so no external library is needed. Not provided: `mpq_*`,
+  `mpf_*`, the `MPInteger` / `z_*` API (it needs routine overloading) and
+  bitwise `mpz_and`/`ior`/`xor`. A `gmp.pas` beside the program takes
+  precedence.
+- **Implicit `PChar` conversions:** a string, character string or `Char`
+  assigned or passed (by value) to a `PChar` becomes a NUL-terminated copy
+  on the heap; a `PChar` assigned or passed to a string is copied into it
+  (up to 255 characters). `length(p)` and `write(p)` accept a `PChar`.
+- **Text after the final `end.`** is ignored, as in FPC.
 - **User units (separate compilation):** `unit U; interface ... implementation
   ... end.` compiles with `ack -c` to an object file. Bodies may be
   `initialization ... [finalization ...] end.`, `begin ... end.`, or plain

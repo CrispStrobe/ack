@@ -26,6 +26,7 @@
     #include "code.h"
     #include "progs.h"
     #include "input.h"
+    #include "builtinunit.h"
     #include <stdio.h>
     #include <stdlib.h>
     #include <ctype.h>
@@ -53,6 +54,16 @@
             || strcmp(name, "heaptrc") == 0
             || strcmp(name, "lineinfo") == 0
             || strcmp(name, "objpas") == 0;
+    }
+
+    /* FPC ignores whatever follows the final "end." (Rosetta Code
+     * listings often append the program's output there): the next token
+     * the lexer reads is the end of the file.
+     */
+    static void stop_after_final_dot(void)
+    {
+        if (!options['s'])
+            lex_stop_at_eof = 1;
     }
 
     static int str_ieq(const char* a, const char* b)
@@ -380,6 +391,8 @@
             return;
         text = load_unit_interface_text(name, &slen);
         if (!text)
+            text = BuiltinUnitInterface(name, &slen);
+        if (!text)
         {
             error("unit \"%s\" not found", name);
             return;
@@ -445,6 +458,7 @@ Program
     ';'
     UsesClause?
     Block(df)
+        { stop_after_final_dot(); }
     '.'
         {
     #ifdef DBSYMTAB
@@ -488,6 +502,7 @@ Program
                 }
             }
         CompoundStatement
+            { stop_after_final_dot(); }
         [
             '.'
             | ';'
@@ -595,6 +610,7 @@ UnitFile
             EndBlock(df);
             FreeNode(BlockScope->sc_lablist);
         }
+        { stop_after_final_dot(); }
     '.'
     ;
 

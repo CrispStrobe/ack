@@ -278,6 +278,9 @@ void AssignStat(struct node *left, struct node *right)
 		right->nd_type = long_type;
 	}
 
+	right = PcharConvert(right, ltp);
+	rtp = right->nd_type;
+
 	if (!TstAssCompat(ltp, rtp))
 	{
 		node_error(left, "type incompatibility in assignment");

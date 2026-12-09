@@ -86,6 +86,8 @@ for plat in PLATS:
             "./fmtset.c",
             "./w12rt.c",
             "./w13rt.c",
+            "./pcharrt.c",
+            "./gmprt.c",
             "./w13vars.c",
         ],
         deps=[

@@ -198,6 +198,38 @@ static int ChkValue(struct node *expp)
 }
 #endif
 
+int IsPcharType(struct type *tp)
+{
+	return tp->tp_fund == T_POINTER && PointedtoType(tp) == char_type;
+}
+
+/* FPC: a string, character string or character converts implicitly to
+ * PChar (a NUL-terminated copy on the heap), and a PChar to a string.
+ * Returns "nd" or a Cast node around it.
+ */
+struct node *PcharConvert(struct node *nd, struct type *target)
+{
+	struct type *st, *bt;
+	struct node *cv;
+	int kind = 0;
+
+	if (options['s'] || !nd || !nd->nd_type || !target)
+		return nd;
+	st = BaseType(nd->nd_type);
+	bt = BaseType(target);
+	if (IsPcharType(bt) && (IsTurboString(st) || st->tp_fund == T_STRINGCONST
+	    || st->tp_fund == T_CHAR))
+		kind = 'P';
+	else if (IsTurboString(bt) && IsPcharType(st))
+		kind = 'S';
+	if (!kind)
+		return nd;
+	cv = MkNode(Cast, NULLNODE, nd, &dot);
+	cv->nd_symb = kind;
+	cv->nd_type = kind == 'P' ? target : turbo_string255_type;
+	return cv;
+}
+
 static int is_builtin_unit_id(const char *name)
 {
 	return IsUnitQualifier(name);
@@ -1637,6 +1669,11 @@ static int ChkProcCall(struct node *expp)
 			return 0;
 
 		cnt++;
+		if (!IsVarParam(param))
+		{
+			expp->nd_left = PcharConvert(left, TypeOfParam(param));
+			left = expp->nd_left;
+		}
 		new_par_section = lasttp != TypeOfParam(param);
 		if (!TstParCompat(TypeOfParam(param), left->nd_type,
 				(int) IsVarParam(param), left, new_par_section))
@@ -2422,6 +2459,8 @@ static int ChkStandard(struct node *expp, struct node *left)
 		}
 		else if (IsTurboString(BaseType(left->nd_type)) ||
 			 IsDynArray(BaseType(left->nd_type)))
+			;
+		else if (!options['s'] && IsPcharType(BaseType(left->nd_type)))
 			;
 		else if (BaseType(left->nd_type)->tp_fund == T_ARRAY)
 		{

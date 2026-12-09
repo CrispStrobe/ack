@@ -1764,6 +1764,46 @@ void CodeExpr(struct node *nd, struct desig *ds,
 	{
 		struct node *right = nd->nd_right;
 
+		if (nd->nd_symb == 'P')
+		{
+			/* implicit string -> PChar (PcharConvert) */
+			struct type *st = BaseType(right->nd_type);
+			if (st->tp_fund == T_STRINGCONST)
+			{
+				C_loc(right->nd_SLE);
+				CodePExpr(right);
+				C_cal("_lit2pc");
+				C_asp(pointer_size + int_size);
+			}
+			else if (st->tp_fund == T_CHAR)
+			{
+				CodePExpr(right);
+				C_cal("_ch2pc");
+				C_asp(word_size);
+			}
+			else
+			{
+				CodePExpr(right);
+				C_cal("_ts2pc");
+				C_asp(pointer_size);
+			}
+			C_lfr(pointer_size);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
+		if (nd->nd_symb == 'S')
+		{
+			/* implicit PChar -> string (PcharConvert) */
+			arith blk = StrResultBlock();
+			C_lae_dlb(blk, (arith) 0);
+			CodePExpr(right);
+			C_cal("_pc2ts");
+			C_asp(2 * pointer_size);
+			C_lae_dlb(blk, (arith) 0);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
+
 		if (nd->nd_symb == '(' && (tp->tp_fund & (T_ARRAY | T_RECORD | T_SET)))
 		{
 			CodeDesig(right, ds);
@@ -2902,7 +2942,14 @@ static void CodeStd(struct node *nd)
 		break;
 
 	case R_LENGTH:
-		if (IsDynArray(tp))
+		if (IsPcharType(tp))
+		{
+			CodePExpr(left);
+			C_cal("_pclen");
+			C_asp(pointer_size);
+			C_lfr(int_size);
+		}
+		else if (IsDynArray(tp))
 		{
 			CodePExpr(left);
 			C_cal("_dalen");

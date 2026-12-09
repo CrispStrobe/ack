@@ -532,6 +532,7 @@ static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
 int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
+int lex_stop_at_eof = 0;	/* after the final "end.": only EOF follows */
 
 void CheckForLineDirective(void)
 {
@@ -629,6 +630,10 @@ int LLlex(void)
 	}
 
 	tk->tk_lineno = LineNumber;
+
+	/* the final "." of the program has been returned: stop */
+	if( lex_stop_at_eof && prev == '.' )
+		return tk->tk_symb = -1;
 
 again1:
 	if( eofseen )	{
