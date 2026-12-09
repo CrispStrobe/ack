@@ -580,13 +580,38 @@ void ArraySizes(struct type *tp)
 	tp->tp_size = WA(tp->tp_psize);
 	tp->tp_align = word_align;
 
-	/* generate descriptor and remember label.
+	/* generate descriptor and remember label; when arr_descr_lazy is
+	   set (predeclared library types), defer until ArrDescr() needs it.
 	*/
+	if( arr_descr_lazy ) {
+		tp->arr_ardescr = 0;
+		return;
+	}
 	tp->arr_ardescr = ++data_label;
 	C_df_dlb(data_label);
 	C_rom_cst(lo);
 	C_rom_cst(diff);
 	C_rom_cst(tp->arr_elsize);
+}
+
+int arr_descr_lazy;
+
+arith ArrDescr(struct type *tp)
+{
+	/*	Label of tp's array descriptor, emitting it on first use if
+		ArraySizes() deferred it.
+	*/
+	arith lo, hi;
+
+	if( tp->arr_ardescr == 0 ) {
+		getbounds(IndexType(tp), &lo, &hi);
+		tp->arr_ardescr = ++data_label;
+		C_df_dlb(data_label);
+		C_rom_cst(lo);
+		C_rom_cst(hi - lo);
+		C_rom_cst(tp->arr_elsize);
+	}
+	return tp->arr_ardescr;
 }
 
 static void FreeForward(struct forwtype *for_type)
