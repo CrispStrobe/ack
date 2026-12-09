@@ -4,7 +4,7 @@
  * The integer formatter's floating conversions when no file of the
  * program passed a floating value to a variadic function: nothing is
  * printed (the value is taken from the arguments all the same). The
- * real ones are in fltfmt.c (libfp.a); see there.
+ * real ones are in i51/fltfmt.s (libfp.a); see there.
  */
 
 #include <stdio.h>
