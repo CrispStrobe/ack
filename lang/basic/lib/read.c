@@ -303,7 +303,7 @@ String* _inpfcn(int ch, int n)
 		n = MAXSTRING;
 	if (ch == -1)
 		f = stdin;
-	else if (ch >= 1 && ch <= 15 && _fdtable[ch].fd)
+	else if (ch >= 1 && ch <= MAXCHAN && _fdtable[ch].fd)
 		f = _fdtable[ch].fd;
 	else
 	{

@@ -21,6 +21,18 @@
 #include <unistd.h>
 #include "pc.h"
 
+#if ACKCONF_PC_EXIT_FLUSH
+/* Completes and flushes the files; set by _outcpt, so a program that writes
+ * nothing links no file output. */
+void (*_pc_exitfl)(void);
+
+void _hlt(int ecode)
+{
+	if (_pc_exitfl)
+		(*_pc_exitfl)();
+	_exit(ecode);
+}
+#else
 void _hlt(int ecode)
 {
 	int i;
@@ -30,3 +42,4 @@ void _hlt(int ecode)
 			_cls(_extfl[i]);
 	_exit(ecode);
 }
+#endif

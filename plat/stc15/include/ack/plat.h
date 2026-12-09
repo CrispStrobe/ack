@@ -6,9 +6,12 @@
 #define ACKCONF_WANT_EMULATED_TIME 0
 #define ACKCONF_WANT_STANDARD_SIGNALS 0
 
-/* printf/scanf without %e %f %g: the float conversion costs several KB
- * and every program that uses printf would carry it. Link with -fp for
- * the float-capable versions (libfp.a, built with this set to 1). */
+/* printf/scanf: the integer formatter (lang/cem/libcc.ansi/i51/doprnt.c),
+ * whose %e %f %g are linked only into a program that passes a floating
+ * value to a variadic function (core/printf/fltfmt.c in libfp.a, which
+ * the descr links ahead of libc.a; the compiler's -F references it).
+ * Likewise scanf's %e %f %g, for a floating pointer. ack -fp links both
+ * always, -nofp never (mach/i51/README). */
 #ifndef ACKCONF_WANT_STDIO_FLOAT
 #define ACKCONF_WANT_STDIO_FLOAT 0
 #endif
@@ -30,14 +33,33 @@
  * message table is about 1 KB. */
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 0
 
-/* Modula-2 Streams buffers (three are static: input, output, error). */
-#define ACKCONF_M2_BUFSIZ 64
+/* No Unix signals exist on the bare-metal monitor. Keep EM trap handling,
+ * without reserving the Unix-signal translation tables in every M2 program. */
+#define ACKCONF_M2_UNIX_SIGNALS 0
 
+/* BASIC owns every monitor signal handler; use its equivalent direct EM
+ * dispatch without the generic C signal table (about 0.6 KB of code). */
+#define ACKCONF_BASIC_EM_TRAPS 1
+/* Modula-2 Streams buffers (three are static: input, output, error). */
+#define ACKCONF_M2_BUFSIZ 16
+/* Modula-2 OpenStream reuses closed stream records only: there is no file
+ * system, and console programs do not link Storage for it. */
+#define ACKCONF_M2_STREAMS_HEAP 0
+
+/* Modula-2 InOut on file descriptors 0, 1 and 2 (a character at a time),
+ * without Streams and Traps; only "-" opens (lang/m2/libm2/InOut.mod). */
+#define ACKCONF_M2_INOUT_DIRECT 1
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
 
 /* Pascal: write('string') copies the string itself instead of going
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
 #define ACKCONF_PC_FLATWRITE 1
+
+/* Pascal: at the end of the program flush the files that were written to,
+ * without closing any (lang/pc/include/pc_file.h); an empty program links
+ * no file output. INPUT and OUTPUT are set up by one helper. */
+#define ACKCONF_PC_EXIT_FLUSH 1
+#define ACKCONF_PC_SMALL_INI 1
 
 #endif

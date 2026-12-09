@@ -83,6 +83,7 @@ for plat in PLATS:
             "./Traps.mod",
             "./ucheck.c",
             "./EM.e",
+            "./EMfloat.e",
             "./LtoUset.e",
             "./absf.e",
             "./par_misc.e",

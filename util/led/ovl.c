@@ -80,6 +80,7 @@ long ovl_ibase = -1;
 long ovl_pos = -1; /* archive position of the module pass 1 reads */
 
 static long ilimit, xlimit, xbase;
+static int nogc; /* -k: keep the procedures nothing reaches */
 extern int Verbose; /* -v */
 
 /* ------------------------------------------------------------ pass 0 */
@@ -95,6 +96,9 @@ struct omod {
 	int be;            /* has .OU units */
 	long* us;          /* unit starts (be), sorted */
 	int nu, u0;        /* units, the first's index */
+	int opaque;        /* a reference into its text led cannot follow:
+	                    * every unit stays (gc) */
+	int dead;          /* has units no root reaches (gc) */
 };
 
 struct unit {
@@ -109,12 +113,18 @@ struct unit {
 	/* a procedure with two variants */
 	char* name;
 	long os, of, oe, xs, is;
+	long rs, ror;        /* .R4_<p> in the static variant, .OR_<p> (M3.24) */
 	int keep;            /* the static variant */
 	int thunk;           /* a thunk of be's: its index + 1 */
 	long xoff, ioff;
 	/* graph */
 	int scc, idx, low, onstack, reach; /* reach: 1 program, 2 interrupts */
 	int sw;              /* reaches a coroutine switch */
+	/* gc: every reference, not only calls */
+	int* ref;
+	int nref, cref;
+	int root;            /* referenced from data or from outside a unit */
+	int live;            /* a root reaches it: it stays */
 };
 
 static struct omod* mods;
@@ -127,7 +137,12 @@ struct gsym {
 	int m, defined, sect;
 	long valu;
 	long comm; /* a common: its largest size, in section sect */
+	int ref;   /* text that a relocation reaches (an entry in use) */
+	int uroot; /* named by -u */
+	int gone;  /* gc deletes the code it names */
 };
+static int refs_known; /* pass 0 ran: gsym.ref is complete */
+static int refs_known_early; /* the edges are read: gsym.ref is complete */
 static struct gsym* gtab;
 static size_t gcap, gcount;
 
@@ -338,6 +353,28 @@ static void add_edge(int a, int b)
 	u->out[u->nout++] = b;
 }
 
+/* gc: unit a refers to unit b (a < 0: data, or code outside a unit) */
+static void add_ref(int a, int b)
+{
+	struct unit* u;
+	if (a < 0)
+	{
+		units[b].root = 1;
+		return;
+	}
+	if (a == b)
+		return;
+	u = &units[a];
+	if (u->nref == u->cref)
+	{
+		u->cref = u->cref ? 2 * u->cref : 4;
+		u->ref = realloc(u->ref, u->cref * sizeof *u->ref);
+		if (!u->ref)
+			fatal("overlay: out of memory");
+	}
+	u->ref[u->nref++] = b;
+}
+
 static int cmp_long(const void* a, const void* b)
 {
 	long x = *(const long*)a, y = *(const long*)b;
@@ -415,12 +452,16 @@ static void build_units(void)
 				fatal("overlay: %s: %s outside a unit", o->file, s);
 			units[u].name = strdup(s + 4);
 			units[u].os = o->n[i].on_valu;
-			units[u].of = units[u].oe = -1;
+			units[u].of = units[u].oe = units[u].rs = units[u].ror = -1;
 			for (k = 0; k < o->h.oh_nname; k++)
 			{
 				const char* t = nm(o, k);
+				if (!strncmp(t, ".R4_", 4) && !strcmp(t + 4, s + 4))
+					units[u].rs = o->n[k].on_valu;
 				if (strncmp(t, ".O", 2) || strcmp(t + 4, s + 4) || t[3] != '_')
 					continue;
+				if (t[2] == 'R')
+					units[u].ror = o->n[k].on_valu;
 				switch (t[2])
 				{
 					case 'F': units[u].of = o->n[k].on_valu; break;
@@ -438,6 +479,23 @@ static void build_units(void)
 	memset(&units[ind], 0, sizeof units[ind]);
 	units[ind].m = -1;
 	units[ind].os = -1;
+}
+
+/* The global names of module m at text offset off are in use (M3.24:
+ * be's entries _<p>, .R2_<p> and .R4_<p>, which pass 1 may drop when unused). */
+static void mark_entry(int m, long off)
+{
+	struct omod* o = &mods[m];
+	int i;
+	for (i = 0; i < (int)o->h.oh_nname; i++)
+	{
+		struct outname* n = &o->n[i];
+		struct gsym* g;
+		if ((n->on_type & S_EXT) && (n->on_type & S_TYP) == S_MIN + TEXT
+		    && !(n->on_type & S_SCT) && n->on_valu == off && n->on_mptr
+		    && (g = glook(n->on_mptr, 0)))
+			g->ref = 1;
+	}
 }
 
 /* Whether unit u is only RET and RETI (libem's default .vec_<name>):
@@ -490,7 +548,11 @@ static void build_edges(void)
 				else if ((r->or_type & RELSZ) == RELO8051A)
 					toff = (((at[0] >> 5) & 7) << 8 | at[1]) | ((addr + 2) & ~0x7ffL);
 				else
+				{
+					if (tsect == TEXT)
+						o->opaque = 1; /* (gc: where to, is not known) */
 					continue;
+				}
 			}
 			else if ((n->on_type & S_TYP) == S_UND || (n->on_type & S_EXT))
 			{
@@ -522,9 +584,12 @@ static void build_edges(void)
 			}
 			else
 				continue;
+			if (tsect == TEXT)
+				mark_entry(tm, toff);
 			if (tsect != TEXT || (tu = unit_at(tm, toff)) < 0)
 				continue;
 			su = sect == TEXT ? unit_at(m, addr) : -1;
+			add_ref(su, tu);
 			if (su >= 0 && (r->or_type & RELSZ) == RELO2 && addr >= 1)
 				call = at[-1] == 0x12 ? 2 : at[-1] == 0x02; /* lcall, ljmp */
 			else if (su >= 0 && (r->or_type & RELSZ) == RELO8051A)
@@ -768,7 +833,7 @@ static void find_thunks(void)
 			toff = n->on_type & S_SCT
 			    ? read2((unsigned char*)o->emit[TEXT] + r->or_addr, r->or_type) : (long)n->on_valu;
 			if ((tu = unit_at(m, toff)) < 0 || !units[tu].thunk
-			    || (su = unit_at(m, r->or_addr)) < 0)
+			    || (su = unit_at(m, r->or_addr)) < 0 || !units[su].live)
 				continue;
 			t = &thunks[units[tu].thunk - 1];
 			t->r = realloc(t->r, (t->nr + 1) * sizeof *t->r);
@@ -818,6 +883,8 @@ static void find_rtmods(void)
 			if (mods[md].be || mods[md].h.oh_nsect <= TEXT || frame_routines(md) || any[md])
 				continue;
 			su = o->be && r->or_sect == S_MIN + TEXT ? unit_at(m, r->or_addr) : -1;
+			if (su >= 0 && !units[su].live)
+				continue; /* (gc deletes it) */
 			if (su < 0 || units[su].os < 0 || r->or_addr < units[su].os
 			    || r->or_addr >= units[su].oe)
 			{
@@ -850,6 +917,34 @@ static void find_rtmods(void)
 	free(any);
 }
 
+/* Bytes pass 1 drops from a variant as an entry nothing reaches (M3.24):
+ * the static variant's argument loads before .R4_<p> when nothing names
+ * _<p>, the frame variant's .OR_<p> tail when nothing names .R2_ or .R4_<p>. */
+static long entry_cut(struct unit* x, int frame)
+{
+	char buf[300];
+	struct gsym* g;
+	if (!refs_known_early || !x->name || strlen(x->name) > 250)
+		return 0;
+	if (!frame)
+	{
+		if (x->rs <= x->os || x->rs >= x->of)
+			return 0;
+		snprintf(buf, sizeof buf, "_%s", x->name);
+		g = glook(buf, 0);
+		return g && !g->ref ? x->rs - x->os : 0;
+	}
+	if (x->ror < x->of || x->ror >= x->oe)
+		return 0;
+	snprintf(buf, sizeof buf, ".R2_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	snprintf(buf, sizeof buf, ".R4_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	return x->oe - x->ror;
+}
+
 /* The bytes of the procedures with two variants, the thunks and (rt,
  * if a frame stays) the frame routines, as they would be linked. */
 static long image(int need, long rt)
@@ -859,13 +954,13 @@ static long image(int need, long rt)
 	for (u = 0; u < ind; u++)
 	{
 		struct unit* x = &units[u];
-		if (x->os < 0)
+		if (x->os < 0 || !x->live)
 			continue;
 		if (x->keep)
-			n += x->of - x->os;
+			n += x->of - x->os - entry_cut(x, 0);
 		else
 		{
-			n += x->oe - x->of;
+			n += x->oe - x->of - entry_cut(x, 1);
 			need = 1;
 		}
 	}
@@ -925,7 +1020,7 @@ static void choose(void)
 	for (u = 0; u < ind; u++)
 	{
 		safe[u] = units[u].os >= 0 && units[u].keep;
-		if (units[u].os >= 0 && !units[u].keep)
+		if (units[u].os >= 0 && !units[u].keep && units[u].live)
 			need = 1;
 	}
 	for (m = 0; m < nmods && !need; m++)
@@ -941,6 +1036,8 @@ static void choose(void)
 			if (strcmp(s, ".pro") && strcmp(s, ".prop"))
 				continue;
 			su = r->or_sect == S_MIN + TEXT ? unit_at(m, r->or_addr) : -1;
+			if (su >= 0 && !units[su].live)
+				continue; /* (gc deletes it) */
 			if (su < 0 || units[su].os < 0 || r->or_addr < units[su].of)
 				need = 1;
 		}
@@ -991,6 +1088,73 @@ static void switches(void)
 	}
 }
 
+/*
+ * Section gc (I51-PLAN M3.26): a unit stays if a root reaches it through
+ * references of any kind -- calls, jumps, an address taken in code
+ * (a call through a pointer needs the address first), section-relative
+ * addends (case tables). Roots: .start and main, the interrupt handlers
+ * the vectors name, the names -u gives, every unit not be's (assembly
+ * and the runtime: one unit, linked whole), the units data or code
+ * outside the units refers to (a function pointer in an initialised
+ * table), and every unit of a module whose text has a reference led
+ * cannot follow. Pass 1 deletes the rest of each be module's text like a
+ * variant not kept: the bytes, the relocations there (so the members of
+ * archives that only those named are not linked) and the names there.
+ */
+static void gc(void)
+{
+	int* q = xalloc((nunits + 1) * sizeof *q);
+	int nq = 0, u, i;
+	size_t k;
+
+	for (k = 0; k < gcap; k++)
+		if (gtab[k].name && gtab[k].uroot && gtab[k].defined && gtab[k].sect == TEXT
+		    && (u = unit_at(gtab[k].m, gtab[k].valu)) >= 0)
+			units[u].root = 1;
+	for (u = 0; u < ind; u++)
+		if (nogc || units[u].mainroot || units[u].isrroot || units[u].asm_ || units[u].root
+		    || mods[units[u].m].opaque)
+		{
+			units[u].live = 1;
+			q[nq++] = u;
+		}
+	while (nq)
+	{
+		int x = q[--nq];
+		for (i = 0; i < units[x].nref; i++)
+		{
+			int w = units[x].ref[i];
+			if (!units[w].live)
+			{
+				units[w].live = 1;
+				q[nq++] = w;
+			}
+		}
+	}
+	for (k = 0; k < (size_t)nmods; k++)
+		for (i = 0; i < mods[k].h.oh_nname; i++)
+		{
+			struct outname* n = &mods[k].n[i];
+			struct gsym* g;
+			if ((n->on_type & S_EXT) && (n->on_type & S_TYP) == S_MIN + TEXT
+			    && !(n->on_type & S_SCT) && n->on_mptr
+			    && (u = unit_at(k, n->on_valu)) >= 0 && !units[u].live
+			    && (g = glook(n->on_mptr, 0)) && g->m == (int)k)
+				g->gone = 1;
+		}
+	for (u = 0; u < ind; u++)
+		if (!units[u].live)
+		{
+			mods[units[u].m].dead = 1;
+			if (Verbose)
+				fprintf(stderr, "%s: %s: removed, unreferenced (%ld bytes)\n",
+				    mods[units[u].m].file, units[u].name ? units[u].name : "(unit)",
+				    units[u].end - units[u].start);
+		}
+	units[ind].live = 1;
+	free(q);
+}
+
 static void analyse(void)
 {
 	int u;
@@ -999,6 +1163,8 @@ static void analyse(void)
 
 	build_units();
 	build_edges();
+	refs_known_early = 1;
+	gc();
 	switches();
 	stk = xalloc((nunits + 1) * sizeof *stk);
 	for (u = 0; u < nunits; u++)
@@ -1017,10 +1183,13 @@ static void analyse(void)
 	for (u = 0; u < nunits; u++)
 	{
 		struct unit* x = &units[u];
-		/* (what no root reaches never runs: placed as the program's) */
-		if (!x->reach)
+		/* (what no root reaches never runs: placed as the program's,
+		 * unless gc deletes it) */
+		if (!x->live)
+			x->reach = 0;
+		else if (!x->reach)
 			x->reach = 1;
-		x->keep = x->os >= 0 && size[x->scc] == 1 && !x->self && !x->sw
+		x->keep = x->os >= 0 && x->live && size[x->scc] == 1 && !x->self && !x->sw
 		    && (x->reach == 1 || x->reach == 2);
 	}
 	choose();
@@ -1031,7 +1200,7 @@ static void analyse(void)
 	ovl_isize = iend2;
 	if (Verbose)
 		for (u = 0; u < nunits; u++)
-			if (units[u].os >= 0)
+			if (units[u].os >= 0 && units[u].live)
 				fprintf(stderr, "%s: %s: %s frame (%s%s%s)\n", mods[units[u].m].file,
 				    units[u].name, units[u].keep ? "static" : "EM",
 				    units[u].reach == 3 ? "program and interrupts"
@@ -1086,7 +1255,10 @@ void ovl_pass0(char** argv)
 				break;
 			case 'u':
 				if (a[1])
-					glook(*++a, 1);
+					glook(*++a, 1)->uroot = 1;
+				break;
+			case 'k':
+				nogc = 1;
 				break;
 			case 'b':
 				if (s[2] == '2' && s[3] == ':')
@@ -1128,6 +1300,7 @@ void ovl_pass0(char** argv)
 	xlimit = xlimit > xbase ? xlimit - xbase : 0;
 	ilimit = ilimit > ovl_ibase + idata ? ilimit - ovl_ibase - idata : 0;
 	analyse();
+	refs_known = 1;
 }
 
 /* ------------------------------------------------------------ pass 1 */
@@ -1161,6 +1334,7 @@ static struct unit* decision(const char* file, const char* name)
 struct cut {
 	long from, to;
 	int keepstart; /* names at from stay (the procedure's label) */
+	int gc;        /* a unit nothing reaches: its names go, global or not */
 	long kfrom, kto; /* the variant kept */
 };
 
@@ -1195,6 +1369,33 @@ static int inside(struct cut* c, int nc, long v, int name)
 	return 0;
 }
 
+/* <p> if s is a register entry .R2_<p> or .R4_<p> (mach/i51/be, I51-PLAN
+ * M3.24), else NULL. */
+static const char* rentry(const char* s)
+{
+	if (s[0] == '.' && s[1] == 'R' && (s[2] == '2' || s[2] == '4') && s[3] == '_')
+		return s + 4;
+	return NULL;
+}
+
+/* The frame variant's register entry .OR_<p> (mach/i51/be, I51-PLAN
+ * M3.24): where .R2_/.R4_<p>, in the static variant, go when that is deleted.
+ * -1 if there is none. */
+static long reg_entry(struct outname* n, int nn, char* chars, long charoff, long nchar,
+    const char* p)
+{
+	int k;
+	for (k = 0; k < nn; k++)
+	{
+		const char* t = n[k].on_foff >= charoff && n[k].on_foff < charoff + nchar
+		    ? chars + (n[k].on_foff - charoff) : "";
+		if ((n[k].on_type & S_TYP) == S_MIN + TEXT && !(n[k].on_type & S_SCT)
+		    && !strncmp(t, ".OR_", 4) && !strcmp(t + 4, p))
+			return n[k].on_valu;
+	}
+	return -1;
+}
+
 /* The address in the kept variant of c of the instruction label at v in
  * the deleted one: be numbers a procedure's labels .I<variant>_<label>
  * alike in both. -1 if there is none. */
@@ -1207,6 +1408,13 @@ static long counterpart(struct outname* n, int nn, char* chars, long charoff, lo
 		const char* s = n[i].on_foff >= charoff && n[i].on_foff < charoff + nchar
 		    ? chars + (n[i].on_foff - charoff) : "";
 		const char* l;
+		if ((n[i].on_type & S_TYP) == S_MIN + TEXT && !(n[i].on_type & S_SCT)
+		    && n[i].on_valu == v && rentry(s))
+		{
+			long w = reg_entry(n, nn, chars, charoff, nchar, rentry(s));
+			if (w >= c->kfrom && w < c->kto)
+				return w;
+		}
 		if ((n[i].on_type & S_TYP) != S_MIN + TEXT || (n[i].on_type & S_SCT)
 		    || n[i].on_valu != v || strncmp(s, ".I", 2) || !(l = strchr(s, '_')))
 			continue;
@@ -1273,8 +1481,8 @@ static void dead_thunks(struct outhead* h, struct outname* n, char* chars,
 	}
 	for (k = 0; k < nu; k++)
 	{
-		if (live[k])
-			continue;
+		if (live[k] || inside(cut, nv, us[k], 0))
+			continue; /* (called, or gc deletes it already) */
 		for (i = 0; i < h->oh_nname; i++)
 			if ((n[i].on_type & S_TYP) == S_MIN + TEXT && n[i].on_valu == us[k]
 			    && !strncmp(NM(i), ".T", 2) && NM(i)[2] >= '0' && NM(i)[2] <= '9')
@@ -1319,8 +1527,9 @@ void ovl_rewrite(char* file)
 	long charoff = OFF_CHAR(*h);
 	struct outrelo* r;
 	struct cut* cut;
-	int ncut = 0, i, j;
+	int ncut = 0, i, j, m, ngc;
 	char* used;
+	char* gcname;
 	long d, v;
 	unsigned char* text;
 	extern struct orig relorig[];
@@ -1330,20 +1539,57 @@ void ovl_rewrite(char* file)
 #define NAME(k) (n[k].on_foff >= charoff && n[k].on_foff < charoff + (long)h->oh_nchar \
     ? chars + (n[k].on_foff - charoff) : "")
 
-	if (ovl_ibase >= 0)
-		module(file);
+	m = ovl_ibase >= 0 ? module(file) : -1;
 	for (i = 0; i < h->oh_nname; i++)
-		if (!strncmp(NAME(i), ".OS_", 4))
+		if (!strncmp(NAME(i), ".OS_", 4) || (refs_known && rentry(NAME(i))))
 			break;
-	if (i == h->oh_nname)
+	if (i == h->oh_nname && !(m >= 0 && mods[m].dead))
+	{
+		/* a name of code gc deletes, which this module names without a
+		 * relocation (.define): forgotten, not undefined */
+		for (i = 0; refs_known && i < h->oh_nname; i++)
+		{
+			struct gsym* g;
+			if ((n[i].on_type & S_EXT) && (n[i].on_type & S_TYP) == S_UND
+			    && (g = glook(NAME(i), 0)) && g->gone)
+			{
+				for (j = 0; j < h->oh_nrelo; j++)
+					if (((struct outrelo*)address(ALLORELO,
+					    *(ind_t*)modulptr(IND_RELO(*h))))[j].or_nami == i)
+						fatal("overlay: %s: %s deleted but named", file, NAME(i));
+				n[i].on_foff = 0;
+				n[i].on_type = S_ABS;
+				n[i].on_valu = 0;
+			}
+		}
 		return;
+	}
 	if (!incore)
 		fatal("overlay: %s: the program does not fit in core", file);
 	if (flagword & (RFLAG | CFLAG))
 		ovl_ibase = -1; /* relocatable output: frames */
-	cut = xalloc(2 * (h->oh_nname + 1) * sizeof *cut);
+	cut = xalloc((3 * (h->oh_nname + 1) + (m >= 0 ? mods[m].nu : 0)) * sizeof *cut);
 	r = (struct outrelo*)address(ALLORELO, *(ind_t*)modulptr(IND_RELO(*h)));
 	text = (unsigned char*)address(ALLOEMIT + TEXT, *(ind_t*)modulptr(IND_EMIT(*h)));
+
+	/* gc: the units nothing reaches (pass 0 read the same bytes) */
+	for (j = 0; m >= 0 && j < mods[m].nu; j++)
+	{
+		struct unit* u = &units[mods[m].u0 + j];
+		if (u->live || u->asm_)
+			continue;
+		if (ncut && cut[ncut - 1].to == u->start)
+			cut[ncut - 1].to = u->end; /* (one cut) */
+		else
+		{
+			cut[ncut].from = u->start;
+			cut[ncut].to = u->end;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
+			cut[ncut].keepstart = 0;
+			cut[ncut++].gc = 1;
+		}
+	}
+	ngc = ncut;
 
 	/* the cuts */
 	for (i = 0; i < h->oh_nname; i++)
@@ -1366,6 +1612,8 @@ void ovl_rewrite(char* file)
 		}
 		if (of < os || oe < of)
 			fatal("overlay: %s: bad variants of %s", file, nmi + 4);
+		if (inside(cut, ngc, os, 0))
+			continue; /* gc deletes the procedure */
 		u = decision(file, nmi + 4);
 		if (u && u->keep)
 		{
@@ -1382,6 +1630,89 @@ void ovl_rewrite(char* file)
 			cut[ncut].kfrom = of;
 			cut[ncut].kto = oe;
 			cut[ncut++].keepstart = 1;
+		}
+	}
+	/* M3.24: an entry nothing reaches goes. A procedure's entries _<p>,
+	 * .R2_<p> and .R4_<p> come before its body, which starts at the last
+	 * of them; the code from an entry no relocation reaches up to the next
+	 * entry (argument loads, lcall .rfrmN, the .R2_ adapter) goes, and so
+	 * does the frame variant's .OR_<p> tail if neither register entry is
+	 * reached. Within a static variant only while that is kept. */
+	for (i = 0; refs_known && ovl_ibase >= 0 && i < h->oh_nname; i++)
+	{
+		const char* nmi = NAME(i);
+		const char* p = rentry(nmi);
+		long os = -1, of = -1, orr = -1, oe = -1, pos[3], body = -1;
+		int ref[3], np = 0, keep = 1, refr = 0, a, b;
+		if (!p || nmi[2] != '4' || (n[i].on_type & S_TYP) != S_MIN + TEXT
+		    || (n[i].on_type & S_SCT) || inside(cut, ngc, n[i].on_valu, 0))
+			continue;
+		for (j = 0; j < h->oh_nname; j++)
+		{
+			const char* t = NAME(j);
+			if ((n[j].on_type & S_TYP) == S_MIN + TEXT && !(n[j].on_type & S_SCT)
+			    && t[0] == '.' && t[1] == 'O' && t[3] == '_' && !strcmp(t + 4, p))
+			{
+				if (t[2] == 'S')
+					os = n[j].on_valu;
+				else if (t[2] == 'F')
+					of = n[j].on_valu;
+				else if (t[2] == 'R')
+					orr = n[j].on_valu;
+				else if (t[2] == 'E')
+					oe = n[j].on_valu;
+			}
+		}
+		if (os >= 0)
+		{
+			struct unit* u = decision(file, p);
+			keep = u && u->keep;
+		}
+		for (j = 0; j < h->oh_nname; j++)
+		{
+			const char* t = NAME(j);
+			struct gsym* g;
+			long v = n[j].on_valu;
+			if ((n[j].on_type & S_TYP) != S_MIN + TEXT || (n[j].on_type & S_SCT)
+			    || !((t[0] == '_' && !strcmp(t + 1, p)) || ((a = 0, rentry(t)) && !strcmp(rentry(t), p))))
+				continue;
+			g = glook(t, 0);
+			if (t[0] != '_' && g && g->ref)
+				refr = 1;
+			if (os >= 0 && !keep && v > os && v < of)
+				continue; /* in the static variant, which goes */
+			for (a = 0; a < np && pos[a] != v; a++)
+				;
+			if (a == np)
+			{
+				if (np == 3)
+					break;
+				pos[np] = v;
+				ref[np++] = 0;
+			}
+			ref[a] |= !g || g->ref;
+			if (v > body)
+				body = v;
+		}
+		for (a = 0; a < np; a++)
+		{
+			long next = body;
+			if (pos[a] == body || ref[a])
+				continue;
+			for (b = 0; b < np; b++)
+				if (pos[b] > pos[a] && pos[b] < next)
+					next = pos[b];
+			cut[ncut].from = pos[a];
+			cut[ncut].to = next;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
+			cut[ncut++].keepstart = 1;
+		}
+		if (os >= 0 && !keep && !refr && orr >= 0 && oe > orr)
+		{
+			cut[ncut].from = orr;
+			cut[ncut].to = oe;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
+			cut[ncut++].keepstart = 0;
 		}
 	}
 	dead_thunks(h, n, chars, charoff, r, cut, &ncut);
@@ -1477,6 +1808,17 @@ void ovl_rewrite(char* file)
 	}
 
 	/* the names */
+	gcname = xalloc(h->oh_nname + 1);
+	for (i = 0; ngc && i < h->oh_nname; i++)
+	{
+		const char* t = NAME(i);
+		if (t[0] != '.' || t[1] != 'O' || !t[2] || t[3] != '_')
+			continue;
+		for (j = 0; j < h->oh_nname; j++)
+			if (!strncmp(NAME(j), ".OS_", 4) && !strcmp(NAME(j) + 4, t + 4)
+			    && (n[j].on_type & S_TYP) == S_MIN + TEXT && inside(cut, ngc, n[j].on_valu, 0))
+				gcname[i] = 1;
+	}
 	for (i = 0; i < h->oh_nname; i++)
 	{
 		struct outname* x = &n[i];
@@ -1502,12 +1844,35 @@ void ovl_rewrite(char* file)
 		}
 		if ((x->on_type & S_EXT) && typ == S_UND && !used[i])
 			goto forget; /* only the deleted code wanted it */
+		if (gcname[i])
+			goto forget; /* .OE_, .OX_, .OI_<p> of a procedure gc deletes */
 		if (typ != S_MIN + TEXT || (x->on_type & S_SCT))
 			continue;
 		if ((flagword & RFLAG) && t[0] == '.' && t[1] == 'O' && strchr("SFE", t[2]) && t[3] == '_')
 			goto forget; /* (a relocatable output: the variants are decided) */
 		if (inside(cut, ncut, x->on_valu, 1))
 		{
+			long w;
+			for (j = 0; j < ncut; j++)
+				if (cut[j].gc && x->on_valu >= cut[j].from && x->on_valu < cut[j].to)
+					goto forget; /* (nothing refers to it) */
+			w = rentry(t)
+			    ? reg_entry(n, h->oh_nname, chars, charoff, h->oh_nchar, rentry(t)) : -1;
+			if (w >= 0 && !inside(cut, ncut, w, 1))
+			{
+				/* a register entry: the kept variant's */
+				x->on_valu = moved(cut, ncut, w);
+				continue;
+			}
+			if (rentry(t))
+			{
+				/* a register entry nothing reaches: its tail went too
+				 * (a relocation naming it would have kept that) */
+				struct gsym* g = glook(t, 0);
+				if (g && g->ref)
+					fatal("overlay: %s: %s in a deleted variant", file, t);
+				goto forget;
+			}
 			if (x->on_type & S_EXT)
 				fatal("overlay: %s: %s in a deleted variant", file, t);
 			goto forget;
@@ -1520,6 +1885,7 @@ void ovl_rewrite(char* file)
 		x->on_valu = 0;
 	}
 	free(used);
+	free(gcname);
 	free(cut);
 #undef NAME
 }

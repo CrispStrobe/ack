@@ -47,12 +47,23 @@ Something wrong here !
 void _wsi(int w, int i, struct file* f)
 {
 	char* p;
+#if !ACKCONF_PC_FLATWRITE
 	int j;
+#endif
 	char buf[SZ];
 
 	if (w < 0)
 		_trp(EWIDTH);
 	p = &buf[SZ];
+#if ACKCONF_PC_FLATWRITE
+	/* unsigned digits: MININT needs no _wstrin of its own text */
+	{
+		unsigned u = i < 0 ? 0U - (unsigned)i : (unsigned)i;
+		do
+			*--p = '0' + u % 10;
+		while (u /= 10);
+	}
+#else
 	if ((j = i) < 0)
 	{
 		if (i == MININT)
@@ -65,6 +76,7 @@ void _wsi(int w, int i, struct file* f)
 	do
 		*--p = '0' + j % 10;
 	while (j /= 10);
+#endif
 	if (i < 0)
 		*--p = '-';
 #if ACKCONF_PC_FLATWRITE

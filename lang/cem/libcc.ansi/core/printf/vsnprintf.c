@@ -12,9 +12,10 @@
 static char* output_buffer;
 static size_t output_buffer_len;
 
+/* At most len - 1 characters, then the '\0' (C99 7.19.6.5). */
 static int snprintf_putc(int c)
 {
-	if (output_buffer_len)
+	if (output_buffer_len > 1)
 	{
 		*output_buffer++ = c;
 		output_buffer_len--;
@@ -30,7 +31,8 @@ int vsnprintf(char* s, size_t len, const char* format, va_list ap)
 	output_buffer_len = len;
 	_doprnt_put = snprintf_putc;
 	retval = _vfprintf(format, ap);
-	snprintf_putc('\0');
+	if (len)
+		*output_buffer = '\0';
 
 	return retval;
 }

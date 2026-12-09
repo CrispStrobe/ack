@@ -70,16 +70,17 @@ CONSOLE = {
     "occam": (ROOT / "tests/occam/hello.ocm", b"ACK\r\n\0"),
 }
 
+# Largest accepted image of the empty program (bytes, every target): the
+# Pascal and BASIC runtime floors after the i51 splits (doc/I51-LANGUAGES.md,
+# "Runtime floors"). A change that links file closing, Unix signals or
+# channel I/O back into an empty program fails here.
+FLOOR_LIMIT = {"pascal": 2300, "basic": 2700}
+
 # Measured outcome of every cell: (target, language, fixture) -> result.
 # Not listed means pass.
 EXPECTED = {
-    # InOut/Streams: data and bss end at 0x4a0 against 0x320 below the stack
-    ("stc12", "modula2", "console"): "no-mem",
-    # 8 KB flash: the console libraries alone exceed it
-    ("stc89", "modula2", "console"): "no-mem",
-    ("stc15w", "modula2", "console"): "no-mem",
-    ("stc89", "basic", "console"): "no-mem",
-    ("stc15w", "basic", "console"): "no-mem",
+    # Every cell passes since the i51 library variants (doc/I51-LANGUAGES.md,
+    # "Console libraries on i51"); record a known failure here if one returns.
 }
 
 
@@ -162,7 +163,10 @@ def main():
         if negative:
             # parts with source context name the line: ", 12: error number 68"
             got = re.sub(rb"^, \d+(?=: error number)", b"", got)
-        if run.returncode == 0 and not run.stderr and got == want:
+        limit = FLOOR_LIMIT.get(language) if fixture == "empty" else None
+        if limit and row["imageBytes"] > limit:
+            row["result"] = f"fail: floor {row['imageBytes']} > {limit}"
+        elif run.returncode == 0 and not run.stderr and got == want:
             row["result"] = "pass"
         elif run.stdout.endswith(b"\xed") and not negative:
             row["result"] = "no-mem"
