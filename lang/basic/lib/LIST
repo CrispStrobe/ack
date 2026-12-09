@@ -15,7 +15,9 @@ power.c
 exp.c
 log.c
 print.c
+prfnum.c
 io.c
+inkey.c
 random.c
 read.c
 return.c
@@ -32,6 +34,7 @@ time.c
 trace.c
 write.c
 file.c
+opnchn.c
 error.c
 trap.c
 setline.e
