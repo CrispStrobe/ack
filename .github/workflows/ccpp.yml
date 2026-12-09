@@ -293,14 +293,20 @@ jobs:
         if-no-files-found: warn
     - name: Check MIPS decomposition, masks and instruction encodings
       run: python3 scripts/test-mips-frexp.py --staging .obj/staging --output .obj/mips-frexp
-    - name: Execute restored Fortran and Occam language runtimes
+    - name: Execute restored Fortran language runtimes
       run: |
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --target em22 --target em24 --target em44 --em-int .obj/staging/lib/ack/em_int --output .obj/fortran-em-runtime
         python3 scripts/test-fortran-storage.py --staging .obj/staging --output .obj/fortran-storage
+    - name: Execute restored Occam language runtimes
+      run: |
         for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
-          python3 scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
+          echo "::group::Occam runtime: $target"
+          python3 -u scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
+          echo '::endgroup::'
         done
+    - name: Execute i386 set-membership and frame controls
+      run: |
         python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
         python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
     - name: Reject missing and contradictory retained Occam evidence
