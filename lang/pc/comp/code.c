@@ -1368,9 +1368,9 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 	}
 	if (df->df_kind == D_PROGRAM)
 	{
+		std_files_setup();
 		C_loc((arith) 0);
 		C_cal("_hlt");
-		std_files_setup();
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{

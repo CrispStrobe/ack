@@ -90,7 +90,7 @@ void call_ini(void)
 
 /* The INPUT and OUTPUT records are set up by _inistd (libpc/inistd.c).
  * Whether the program uses them is known only at the end of the main
- * body, so the main program branches from its start to a block after its
+ * body, so the main program branches from its start to a block at its
  * end (std_files_setup) that calls _inistd only when they were used, and
  * back: a program that uses neither links none of the set-up. */
 static int std_files_used;
@@ -112,8 +112,15 @@ void std_files_branch(void)
 
 void std_files_setup(void)
 {
+	/* the end of the main program: branch over the set-up block to the
+	 * final _hlt (the global optimizer expects a procedure to end in a
+	 * block that falls through, not in a branch) */
+	label halt = ++text_label;
+
+	C_bra(halt);
 	C_df_ilb(std_setup_label);
 	if( std_files_used && (inpflag || outpflag) )
 		C_cal("_inistd");
 	C_bra(std_body_label);
+	C_df_ilb(halt);
 }

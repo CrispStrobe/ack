@@ -197,10 +197,18 @@ void gosubstmt(int lab)
 
 
 
+int	return_used;	/* a RETURN dispatches through "returns" */
+
 void genreturns(void)
 {
 	int count;
 	int nr;
+
+	/* No GOSUB, ON ERROR GOTO or RETURN: nothing reaches the table, and
+	 * its default block would be code that the global optimizer cannot
+	 * place (see trapsetup in gencode.c). */
+	if (gosubcnt == 1 && !return_used)
+		return;
 
 	nr= genlabel();
         C_df_dnam("returns");
@@ -229,6 +237,7 @@ void genreturns(void)
 
 void returnstmt(void)
 {
+	return_used = 1;
         C_cal("_retstmt");
         C_lfr((arith) BEMINTSIZE);
         C_lae_dnam("returns",(arith)0);

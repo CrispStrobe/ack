@@ -1045,10 +1045,13 @@ void prolog2(void)
 
 static void trapsetup(void)
 {
+	extern int gosubcnt, return_used;
 	label l = genlabel(), l2, l3;
 
 	C_df_ilb(trap_setup_label);
-	if (trap_used)
+	/* Also with a GOSUB but no RETURN: then only this dispatch reaches the
+	 * GOSUB return points, as before the setjmp was made conditional. */
+	if (trap_used || (gosubcnt > 1 && !return_used))
 	{
 		l2 = genemlabel();
 		C_rom_ilb(l);
@@ -1102,6 +1105,9 @@ void epilogcode(void)
 	}
 	nr= genlabel();
 	C_bra((label)nr);
+	/* not at the very end: the global optimizer expects the last block of
+	 * a procedure to be reached by falling through, not to end in a branch */
+	trapsetup();
 	genreturns();
 	C_df_ilb((label)nr);
 	datatable(); /* NEW */
@@ -1109,6 +1115,5 @@ void epilogcode(void)
 	C_cal("_hlt");
 	C_df_ilb(err_goto_label);
 	C_cal("_goto_err");
-	trapsetup();
 	C_end((arith)0);
 }
