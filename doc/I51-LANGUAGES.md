@@ -45,9 +45,9 @@ and 224 on stc89/stc15w.
 | Language | stc12 floor / integer / console (bytes) | stc12 endbss (empty / console) | stc89 floor / integer / console | stc89 endbss (console) |
 | --- | --- | --- | --- | --- |
 | C | 306 / 651 / 3,979 | 22 / 94 | 309 / 713 / 4,318 | 68 |
-| Pascal | 2,095 / 2,664 / 3,614 | 253 / 266 | 2,058 / 2,537 / 3,618 | 68 |
+| Pascal | 1,835 / 2,329 / 3,607 | 240 / 266 | 1,795 / 2,275 / 3,609 | 68 |
 | Modula-2 | 1,796 / 2,139 / 7,869 | 73 / 443 | 1,739 / 2,061 / 7,929 | 58 |
-| BASIC | 2,290 / 2,595 / 3,847 | 126 / 349 | 2,418 / 2,723 / 3,982 | 135 |
+| BASIC | 1,977 / 2,261 / 3,498 | 128 / 351 | 2,081 / 2,365 / 3,609 | 137 |
 | Occam | 1,808 / 2,342 / 7,049 | 95 / 152 | 2,032 / 2,582 / 7,391 | 92 |
 
 The full per-cell figures, including stc15 and stc15w, are in the
@@ -133,8 +133,13 @@ BASIC (library split on every platform, no change in behaviour):
   needs.
 - `ACKCONF_BASIC_CHANNELS 0` on stc89/stc15w: no user file channels (the
   table costs 10 B per channel; a channel number above it is error 27).
-  Other platforms keep 15. A program with OPEN links `fopen` and is larger
-  than 8 KB on these parts anyway (12.7 KB for a three-line example).
+  Other platforms keep 15. With no channels, `OPEN`, `CLOSE` and `EOF`
+  are their errors (27, 3, 3) and link no `fopen`/`fclose`, and a bad
+  OPEN mode is error 29 without a `printf` of the mode on every platform:
+  a program with OPEN, PRINT # and CLOSE is 3,406 B on stc89 (10,649 B
+  before, over the 8 KB limit) and 6,944 B instead of 10,124 B on stc12.
+  The `open` cell of `scripts/test-i51-languages.py` checks it on stc89
+  and stc15w.
 
 ## Runtime floors: Pascal and BASIC
 
@@ -174,17 +179,42 @@ BASIC:
   table (about 0.6 KB). stc89/stc15w already had it, which is why their
   empty floor does not change.
 
-What remains in an empty Pascal program is the start-up, `_ini`, the
-trap handler and its numeric diagnostic; in BASIC the ON ERROR machinery
-(`setjmp`/`longjmp`, `_trap`, `error`). `FLOOR_LIMIT` in
-`scripts/test-i51-languages.py` fails CI if an empty Pascal program grows
-above 2,300 B or an empty BASIC program above 2,700 B on any part.
+Second round (with the link-time procedure gc of `led -O`, which drops
+unreachable procedures of compiled modules but links assembly modules
+whole). Image bytes, empty / integer / console:
 
-Margins on the 8 KB parts: Modula-2 console 263 B of flash on stc89 and
-218 B on stc15w. BASIC console now ends its data at 0x87 (135) against
-the limit 0xb0, 41 B of data headroom instead of 1 B, and the EM stack
-below `.stacktop` (0xe0) gains the same 40 B. Its flash margin is 4,210 B
-on stc89.
+| Part | Pascal before | Pascal after | BASIC before | BASIC after |
+| --- | --- | --- | --- | --- |
+| stc12 | 2,095 / 2,588 / 3,588 | 1,835 / 2,329 / 3,607 | 2,255 / 2,560 / 3,797 | 1,977 / 2,261 / 3,498 |
+| stc15 | 2,122 / 2,615 / 3,615 | 1,862 / 2,356 / 3,634 | 2,282 / 2,587 / 3,824 | 2,004 / 2,288 / 3,525 |
+| stc89 | 2,058 / 2,537 / 3,590 | 1,795 / 2,275 / 3,609 | 2,383 / 2,688 / 3,932 | 2,081 / 2,365 / 3,609 |
+| stc15w | 2,096 / 2,575 / 3,628 | 1,833 / 2,313 / 3,647 | 2,421 / 2,726 / 3,970 | 2,119 / 2,403 / 3,647 |
+
+- Pascal: `INPUT`/`OUTPUT` set-up moved from `_ini` to a new member
+  `_inistd` (`inistd.c`). In non-strict mode every program has both
+  files implicitly, so the compiler now decides by use: the main program
+  branches from its start to a block after its end that calls `_inistd`
+  only if some statement used `input` or `output`, and back. With
+  `ACKCONF_PC_SMALL_INI 0` (every non-i51 platform) `_ini` still sets
+  them up itself and `_inistd` is empty. Programs that write pay one call
+  and the branch (19 B in the console cell).
+- BASIC: the compiler emits the `setjmp` for ON ERROR (and the dispatch
+  through the GOSUB return table) only when the program has an
+  `ON ERROR GOTO <line>`, through the same branch to a block after the
+  end of `main`; `_trap` reaches `longjmp` through a pointer that
+  `_trpset` sets. Without ON ERROR a program links no `setjmp`,
+  `longjmp` or `.csa`.
+
+What remains in an empty Pascal program is the start-up, `_ini`, the
+trap handler and its numeric diagnostic; in BASIC the trap handlers
+(`_trpfatal`, `_trap`, `error` and the EM trap hook `_setsig`).
+`FLOOR_LIMIT` in `scripts/test-i51-languages.py` fails CI if an empty
+Pascal program grows above 1,950 B or an empty BASIC program above
+2,200 B on any part.
+
+Margins on the 8 KB parts: BASIC console ends its data at 0x89 (137)
+against the limit 0xb0 (39 B of data headroom); its flash margin is
+4,583 B on stc89.
 
 ## Interaction with the Pascal front-end waves
 

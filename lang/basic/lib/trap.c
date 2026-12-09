@@ -21,10 +21,20 @@
 int _trpline; /* BASIC return label */
 jmp_buf trpbuf;
 
+/* Only ON ERROR sets a trap line, so only a program with ON ERROR links
+ * longjmp: _trap reaches it through this pointer, which _trpset and
+ * _settrap set (and which the link-time procedure gc can follow). */
+static void trpjump(int line)
+{
+	longjmp(trpbuf, line);
+}
+static void (*_trpjump)(int);
+
 void _trpset(int nr)
 {
 	/*debug  printf("trap set to %d\n",nr);*/
 	_trpline = nr;
+	_trpjump = trpjump;
 }
 void _trpfatal(int i)
 {
@@ -94,6 +104,7 @@ void _ini_trp(void)
 void _settrap(int nr)
 {
 	_trpline = nr;
+	_trpjump = trpjump;
 }
 void _trap(void)
 {
@@ -104,5 +115,5 @@ void _trap(void)
 	line = _trpline;
 	_trpline = 0; /* should be reset by user */
 	_ini_trp();
-	longjmp(trpbuf, line);
+	(*_trpjump)(line);
 }

@@ -75,7 +75,13 @@ CONSOLE = {
 # (doc/I51-LANGUAGES.md, "Runtime floors" and "Occam runtime"). A change
 # that links file closing, Unix signals, channel I/O, the Occam scheduler or
 # C startup code back into an empty program fails here.
-FLOOR_LIMIT = {"pascal": 2300, "basic": 2700, "occam": 1100}
+FLOOR_LIMIT = {"pascal": 1950, "basic": 2200, "occam": 1100}
+
+# BASIC OPEN on the 8 KB parts, which have no user channels
+# (ACKCONF_BASIC_CHANNELS 0): the program links (no fopen, no printf) and
+# OPEN is error 27.
+OPEN_BAS = '10 OPEN "O", #1, "X"\n20 PRINT #1, 42\n30 CLOSE #1\n40 END\n'
+OPEN_TARGETS = ("stc89", "stc15w")
 
 # Measured outcome of every cell: (target, language, fixture) -> result.
 # Not listed means pass.
@@ -185,6 +191,8 @@ def main():
             jobs.append(("integer", text.replace(good, wrong), diag, True))
             csrc, cwant = CONSOLE[language]
             jobs.append(("console", csrc.read_text() if csrc else SUMS_C, cwant, False))
+            if language == "basic" and target in OPEN_TARGETS:
+                jobs.append(("open", OPEN_BAS, b"LINE 0:ERROR 27\n\xff", False))
             for fixture, text, want, negative in jobs:
                 row = cell(target, language, fixture, text, want, negative)
                 expected = "pass" if negative else EXPECTED.get((target, language, fixture), "pass")
