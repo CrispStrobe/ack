@@ -12,6 +12,7 @@
 #include "global.h"
 #include "log.h"
 #include "memdirect.h"
+#include "diagslot.h"
 #include "mem.h"
 #include "fra.h"
 #include "text.h"
@@ -39,7 +40,7 @@ static int std_bytes(ptr, ptr, int), dtd_bytes(ptr, ptr, int), FRAd_bytes(int, i
 static void std_item(ptr), std_left_undefs(int, ptr);
 static void gdad_item(ptr), gdad_left_undefs(int, ptr);
 static void hpd_item(ptr), hpd_left_undefs(int, ptr);
-static void FRA_dump(void), FRA_item(int);
+static void FRA_dump(void), FRA_item(int, size);
 
 /******** Stack Dump ********/
 
@@ -119,13 +120,15 @@ static ptr std_raw(ptr addr, int rawfl)
 
 static void std_item(ptr addr)
 {
-	if (is_wordaligned(addr) && is_in_stack(addr, psize)
+	ptr value;
+
+	if (is_wordaligned(addr) && diag_stack_pointer(addr, &value)
 	    && std_bytes(addr, addr + psize, SH_DATAP | SH_INSP))
 	{
 		/* print a pointer value */
 		LOG(
-		    (" d2    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(stack_loc(addr)),
-		     p_in_stack(addr), displ_sh(st_sh(addr), stack_loc(addr))));
+		    (" d2    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(stack_loc(addr)), value,
+		     displ_sh(st_sh(addr), stack_loc(addr))));
 	}
 	else if (is_wordaligned(addr) && w_is_in_stack(addr) && std_bytes(addr, addr + wsize, SH_INT))
 	{
@@ -153,24 +156,31 @@ static ptr std_rsb(ptr addr)
 	ptr lb;
 	long lin;
 	ptr fil;
+	ptr saved_pi;
 	char pr_descr[300];
 
 	if (!in_stack(addr))
 		return addr;
 
 	dmp_lb = addr - (rsbsize - 1); /* pseudo local base */
-	if (!in_stack(dmp_lb))
+	if (!st_stack_span(dmp_lb, (ptr)rsbsize))
 	{
 		LOG((" d1 >>RSB: >>>> INCOMPLETE <<<<"));
 		return dmp_lb;
 	}
 
+	/* The whole block is backed, so the fields are read with the same
+	 * width-aware slot reader as every other diagnostic display. */
+	if (!diag_stack_pointer(dmp_lb + rsb_PI, &saved_pi)
+	    || !diag_stack_pointer(dmp_lb + rsb_PC, &pc) || !diag_stack_pointer(dmp_lb + rsb_LB, &lb)
+	    || !diag_stack_pointer(dmp_lb + rsb_FIL, &fil))
+	{
+		LOG((" d1 >>RSB: >>>> INCOMPLETE <<<<"));
+		return dmp_lb;
+	}
 	code = (int)w_in_stack(dmp_lb + rsb_rsbcode);
-	pi = (long)p_in_stack(dmp_lb + rsb_PI);
-	pc = p_in_stack(dmp_lb + rsb_PC);
-	lb = p_in_stack(dmp_lb + rsb_LB);
+	pi = (long)saved_pi;
 	lin = LIN_in_stack(dmp_lb + rsb_LIN);
-	fil = p_in_stack(dmp_lb + rsb_FIL);
 
 	if (pi == -1)
 	{
@@ -230,27 +240,36 @@ static void std_left_undefs(int nundef, ptr addr)
 static void FRA_dump(void)
 {
 	int addr;
+	/* FRASize is a guest word (LFR, or an RTT trap frame), so it is not on
+	 * its own a statement about the area's allocation; rows past the
+	 * allocated area are not shown. */
+	size limit = FRASize < FRALimit ? FRASize : FRALimit;
 
 	LOG((" d2        FRA: size = %d, %s", FRASize, FRA_def ? "defined" : "undefined"));
-
-	for (addr = 0; addr < FRASize; addr++)
+	if (limit < FRASize)
 	{
-		FRA_item(addr);
+		LOG((" d2        FRA: only %ld of %ld bytes are backed", (long)limit, (long)FRASize));
+	}
+
+	for (addr = 0; (size)addr < limit; addr++)
+	{
+		FRA_item(addr, limit);
 	}
 }
 
-static void FRA_item(int addr)
+static void FRA_item(int addr, size limit)
 {
-	if (is_wordaligned(addr) && is_in_FRA(addr, psize)
+	ptr value;
+
+	if (is_wordaligned(addr) && diag_FRA_pointer(addr, limit, &value)
 	    && FRAd_bytes(addr, (int)(addr + psize), SH_DATAP | SH_INSP))
 	{
 		/* print a pointer value */
 		LOG(
-		    (" d2        FRA[%1d]      %3lu    [%10lu]  (%-s)", addr, btol(FRA[addr]),
-		     p_in_FRA(addr), displ_sh(FRA_sh[addr], FRA[addr])));
+		    (" d2        FRA[%1d]      %3lu    [%10lu]  (%-s)", addr, btol(FRA[addr]), value,
+		     displ_sh(FRA_sh[addr], FRA[addr])));
 	}
-	else if (
-	    is_wordaligned(addr) && is_in_FRA(addr, wsize)
+	else if (is_wordaligned(addr) && (size)addr + wsize <= limit
 	    && FRAd_bytes(addr, (int)(addr + wsize), SH_INT))
 	{
 		/* print a word value */
@@ -313,13 +332,15 @@ void gdad_all(ptr low, ptr high)
 
 static void gdad_item(ptr addr)
 {
-	if (is_wordaligned(addr) && is_in_data(addr, psize)
+	ptr value;
+
+	if (is_wordaligned(addr) && diag_data_pointer(addr, &value)
 	    && dtd_bytes(addr, addr + psize, SH_DATAP | SH_INSP))
 	{
 		/* print a pointer value */
 		LOG(
-		    (" +1    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(data_loc(addr)),
-		     p_in_data(addr), displ_sh(dt_sh(addr), data_loc(addr))));
+		    (" +1    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(data_loc(addr)), value,
+		     displ_sh(dt_sh(addr), data_loc(addr))));
 	}
 	else if (
 	    is_wordaligned(addr) && is_in_data(addr, wsize) && dtd_bytes(addr, addr + wsize, SH_INT))
@@ -396,13 +417,15 @@ void hpd_all(void)
 
 static void hpd_item(ptr addr)
 {
-	if (is_wordaligned(addr) && is_in_data(addr, psize)
+	ptr value;
+
+	if (is_wordaligned(addr) && diag_data_pointer(addr, &value)
 	    && dtd_bytes(addr, addr + psize, SH_DATAP | SH_INSP))
 	{
 		/* print a pointer value */
 		LOG(
-		    (" *1    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(data_loc(addr)),
-		     p_in_data(addr), displ_sh(dt_sh(addr), data_loc(addr))));
+		    (" *1    %10lu      %3lu    [%10lu]  (%-s)", addr, btol(data_loc(addr)), value,
+		     displ_sh(dt_sh(addr), data_loc(addr))));
 	}
 	else if (
 	    is_wordaligned(addr) && is_in_data(addr, wsize) && dtd_bytes(addr, addr + wsize, SH_INT))

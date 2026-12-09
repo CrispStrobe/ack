@@ -71,6 +71,18 @@ Checks in this directory:
   instead of copying past the area and the stack. `--baseline` replays the
   images on a pre-change interpreter, and `--interpreter` runs a sanitized
   `em_int` build.
+* `diagnostic-slots.c` / `diagnostic-slots.py` — width-aware diagnostic
+  pointer slots (Phase A increment). The C witness links the real `util/int`
+  library and drives the real stack, GDA, heap and Function Return Area views
+  with exact-size backing, one tagged pointer slot per segment, a cut tag run
+  at the end of the stack and the heap, and a shortened `FRASize`. 2/2, 2/4,
+  4/4 and 4/8 (the last only proves the display has no width assumption) must
+  show the full little-endian slot and nothing else bracketed; partial slots
+  fall back to the byte view; `FRASize` larger than `FRALimit` must not read
+  past the area. `--baseline-source` rebuilds the witness from a pre-change
+  `dump.c`/`memdirect.h` (a RED control that shows the low half of a 4/8 slot
+  and reads past the area), and `--baseline` requires `LOG=1` logs of real
+  nested-call images to be byte-identical to a pre-change `em_int`.
 * `interpreter.py` — executes real assembler output with `em_int --wide`.
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
@@ -120,6 +132,13 @@ python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int 
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2 --sanitize \
   --workdir .obj/fra-transfer/san
+
+# Phase A diagnostic pointer slots (interpreter library built first):
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2 --sanitize \
+  --baseline-source --workdir .obj/diagnostic-slots/san
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2 \
+  --baseline .obj/diagnostic-slots/base/em_int   # save the pre-change binary first
 
 # Phase A real calls, results and handled traps (staged tools built first):
 python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging \

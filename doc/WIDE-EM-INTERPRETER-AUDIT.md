@@ -677,3 +677,129 @@ Trap-frame words remain writable by the handler by design — only the copy is
 bounded. `dump.c`, the data decode and the remaining stack/shadow byte loops
 in the table above are unchanged, and `wide.c`, `read.c` and the 4/8 gate are
 still frozen.
+
+## Phase A, fourth increment: width-aware diagnostic pointer slots
+
+Implemented on `feat/em44w-w2-objects` on top of `6e0190387` (local commit
+only; no 4/8 admission, no reader change, no opcode or operand widening,
+`wide.c` untouched). On every legal 2/2, 2/4 and 4/4 fixture the debug output
+is byte-identical to the previous interpreter, including `LOG=1`, `RAWSTACK`,
+`GDA` and `HEAP`.
+
+**What changed.** The dump routines' pointer displays were the last readers in
+`util/int` that decoded a pointer slot with a two-or-four-byte macro
+(`p_in_stack`, `p_in_data`, `p_in_FRA` in `memdirect.h`) and that trusted an
+extent some *other* part of the dump had derived. They now share one reader:
+
+- `util/int/diagslot.h` `diag_pointer_bits(base, extent, offset, stride, &value)`
+  calls `ptrslot_load()` — the same LE codec the execution path already uses —
+  with the slot width `psize`, so it decodes exactly `psize` bytes (2, 4 or 8),
+  refuses a slot wider than the host's `ptr`, and touches no byte unless the
+  whole slot fits `extent`. `diag_stack_pointer`, `diag_data_pointer` and
+  `diag_FRA_pointer` supply the three backing arrays and their real extents
+  (`ML + 1 - SL`, `HP`, `FRALimit`).
+- `dump.c` `std_item`, `gdad_item`, `hpd_item` and `FRA_item` print the value
+  the reader returns; `memdirect.h` no longer defines any pointer macro.
+- `std_rsb` requires `st_stack_span(dmp_lb, rsbsize)` — the whole Return Status
+  Block inside the operand stack — before reading `PI`, `PC`, `LB` or `FIL`,
+  and reads those four fields through `diag_stack_pointer`. The `RSB` code
+  word and the fixed four-byte `LIN` field keep their macros inside that span.
+- `FRA_dump` iterates `min(FRASize, FRALimit)` rows and says so
+  (`FRA: only N of M bytes are backed`). `FRASize` is assigned from a guest
+  word (`lfr`, `ret`, and an `RTT` trap frame), so it is not by itself a
+  statement about the area's allocation: previously a handler that left
+  `FRASize > FRALimit` made the next dump read past `FRA`/`FRA_sh`. Only the
+  view is bounded; the stored `FRASize` and the transfer refusals are
+  unchanged.
+
+**Contracts for the special dump ranges.** One production reader, one
+decision per row; a refused slot never reads and never prints a pointer:
+
+| Range | Rule |
+| --- | --- |
+| uninitialized tag (`UNDEFINED`) | no value is read at all; the row is the undef line, as before |
+| partial slot (tag run or `FRASize` shorter than `psize`) | the row falls back to the byte view (`(Dp)`), no bracket |
+| raw view (`RAWSTACK`) | only the protection test is skipped; the row's slot decision and the word/tag tests are the same |
+| `RSB` not fully backed | `>>RSB: >>>> INCOMPLETE <<<<`, no field read |
+| `FRASize > FRALimit` | rows stop at `FRALimit`, header still reports the stored `FRASize` |
+
+**Test-first artifacts.** `tests/wide-model/diagnostic-slots.c` links the real
+`util/int` library and drives the real `std_all`/`gdad_all`/`hpd_all` views
+with exact-size `calloc` backing (so ASan sees any overread), a `CAL` Return
+Status Block, one tagged pointer slot per segment holding the literal bytes
+`10 92 54 fe 98 ba dc fe`, a tag run cut short at the end of the stack and the
+heap, and a shortened `FRASize`. `diagnostic-slots.py` builds it and asserts,
+for 2/2, 2/4, **4/4** and **4/8** (the last not admitted by `read.c`; the
+fixture only proves the display has no width assumption):
+
+- every bracketed row in the whole log equals the full little-endian value
+  (`37392`, `4266955280`, `18364758546774790672` = `0xfedcba98fe549210`), and
+  there are exactly the ten expected rows (four stack views, the saved `PC`
+  field in the two raw views, one GDA, one heap, two full FRA views);
+- the cut runs and the shortened `FRASize` stay in the byte view, and the raw
+  and formatted headers are unchanged;
+- `fra-unbacked` reports 16 of 24 bytes backed, prints exactly `FRALimit` rows
+  and exits 0 (no sanitizer report under `--sanitize`).
+
+`--baseline-source` rebuilds the same witness from `6e0190387`'s `dump.c` and
+`memdirect.h` as a RED control: it must show only the low half of the 4/8 slot
+(`4266955280`) and must read past the 16-byte area (24 rows natively, an ASan
+heap-buffer-overflow under `--sanitize`). `--baseline <em_int>` replays real
+nested-call images (2/2, 2/4, 4/4) with `LOG=1`, twice each (default mask, and
+`RAWSTACK=1 GDA=1 HEAP=1 LOGMASK=d2+1*1`): status, stdout, stderr and the
+whole `int.log` must match the pre-change binary byte for byte.
+
+**Local receipts** (macOS arm64, `.obj/w2`, staged tools; no 32-bit-`long`
+build, no CI, no push). Pre-change interpreter kept as
+`.obj/diagnostic-slots/base/em_int`, SHA-256
+`8d8ea1f93701e7ddab240f355c235090795dd1bdcee655c49a2888fc5249d337`; the
+candidate is `e0ae3cd3b37b90d201cddb792cc965c7a8a4dcc6792b03ef82e393bc1d58d5d3`.
+
+```sh
+ninja -f .obj/w2/build.ninja -j4 +em-interpreter          # rebuilds dump.c
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2  # 47 checks
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2 --sanitize \
+  --baseline-source --workdir .obj/diagnostic-slots/san     # 49 checks
+python3 tests/wide-model/diagnostic-slots.py --obj .obj/w2 \
+  --baseline .obj/diagnostic-slots/base/em_int              # 59 checks, incl. 6 log diffs
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2     # 9/9
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2      # 5/5
+python3 tests/wide-model/text-fetch.py --obj .obj/w2        # 10/10
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2      # 10/10
+python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline .obj/diagnostic-slots/base/em_int              # 57/57
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging   # 12/12
+python3 tests/wide-model/spec-check.py                      # pass
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int                   # 8/8 + 18 refusals
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int                   # 4/4
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
+  --ashow .obj/w2/util/amisc/+ashow/ashow \
+  --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin          # OK
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging \
+  --output .obj/diagnostic-slots/budget                     # 31/31
+python3 scripts/test-em-int-lines.py --staging .obj/w2/staging \
+  --output .obj/diagnostic-slots/lines                      # 41/41
+```
+
+A wider `LOG=1` differential (untracked, `.obj/diagnostic-slots/log-diff.py`)
+compiled hello, a recursive function, a caught divide trap and a nested-call
+programme with the staged `ack` and compared both binaries' status, stdout,
+stderr and the whole log under the default mask and under
+`RAWSTACK=1 GDA=1 HEAP=1`: 8/8 identical, 4 MB to 215 MB of log per case
+(about 440 MB compared). No file that formats trap messages or the
+disassembly changed in this increment, and `dump.c`'s only text additions are
+the FRA clamp line above.
+
+**Deliberately not in this increment.** The 4/8 model is still refused by
+`read.c`; no loadfile, opcode, `arg_wi` or `ADP`/`ADS`/`SBS` change. The word
+(`w_in_*`, `wsize`) and fixed-four-byte line-number (`LIN_in_stack`) macros are
+legacy integer widths, not pointer widths, and are untouched. The
+disassembler's own unchecked reader, `mem_ld*`/`push_m`, the remaining
+stack/shadow byte loops in the earlier table (`do_logic.c`, `do_comp.c`,
+`do_sets.c`, `moncalls.c`, the data decode), `poprsb`'s `proctab[PI]`
+reference and all RSB/FRA copies are unchanged. `FRASize` itself is still a
+guest word (a huge value is only refused at the transfer, not normalised), and
+no 32-bit-`long` interpreter build exists on this host — that build and the
+remaining loop checks are what still stand before Phase B.
