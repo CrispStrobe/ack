@@ -19,6 +19,16 @@ Checks in this directory:
   eight-byte data/instruction pointer records, a high logical data offset
   in a tiny file, explicit invalid-input refusals and byte-identical narrow
   controls. Default `em_int` runs the narrow controls and refuses 4/8.
+* `stack-backing.c` / `stack-bounds.py` — the checked narrow stack and
+  shadow backing (Phase A increment). The C witness links the real
+  `util/int` library and compares bytes and shadow bytes with literal oracles
+  at the last backed guest byte, the last full pointer slot, a slot reached
+  after the array grows, and the range predicates at the top, one past it and
+  a wrapping `UINT64_MAX` span; it also checks that a checked access with a
+  wrapping span traps instead of dereferencing. The Python gate builds and
+  runs that witness, then rebuilds `stack.c` with the pre-change
+  `a + n - 1 <= ML` rule as a mutation control that must fail the overflow
+  checks and must dereference out of bounds.
 * `interpreter.py` — executes real assembler output with `em_int --wide`.
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
@@ -48,6 +58,11 @@ python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
   --em-int .obj/w2/staging/lib/ack/em_int
 python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
   --em-int .obj/w2/staging/lib/ack/em_int
+
+# Phase A stack/shadow backing (interpreter library must be built first):
+# builds and runs the witness, then the mutation control; --sanitize adds
+# ASan/UBSan to the witness and the mutated stack.c.
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can

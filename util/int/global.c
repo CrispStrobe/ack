@@ -58,5 +58,4 @@ char* data = NULL;
 ptr HL = 0;
 
 char* stack = NULL;
-char* stackML = NULL;
 ptr SL = 0;

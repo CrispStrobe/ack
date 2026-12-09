@@ -135,7 +135,6 @@ extern char* data; /* global data & heap space */
 extern ptr HL; /* Heap Limit */
 
 extern char* stack; /* stack space and local data */
-extern char* stackML; /* stack + ML, to speed up stack accesses */
 extern ptr SL; /* Stack Limit */
 
 /********* Global inline functions ********/

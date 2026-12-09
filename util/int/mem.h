@@ -4,16 +4,24 @@
 
 /* $Id$ */
 
+#include <limits.h>
+
 #include "data.h"
 #include "stack.h"
+#include "stackmap.h"
+
+#if CHAR_BIT != 8
+#error "the EM interpreter maps guest bytes to 8-bit host bytes"
+#endif
 
 /******** Memory address & location defines ********/
 
 #define data_loc(a) (*(data + (p2i(a))))
-#define stack_loc(a) (*(stackML - (a)))
 #define mem_loc(a) (in_stack(a) ? stack_loc(a) : data_loc(a))
 
 #define loc_addr(o) (((o) < 0) ? (LB + (o)) : (AB + (o)))
+
+#define stack_loc(a) (*st_stack_byte(a))
 
 /******** Checks on adresses and ranges ********/
 
@@ -38,7 +46,7 @@
 #define in_gda(p) ((p) < HB)
 #define in_stack(p) (SP <= (p) && (p) <= ML)
 
-#define is_in_data(a, n) ((a) + (n) <= HP)
+#define is_in_data(a, n) ((a) <= HP && ((n) == 0 || (n) <= HP - (a)))
 #define ch_in_data(a, n)                                                                           \
 	{                                                                                              \
 		if (!is_in_data(a, n))                                                                     \
@@ -47,7 +55,7 @@
 		}                                                                                          \
 	}
 
-#define is_in_stack(a, n) (SP <= (a) && (a) + (n)-1 <= ML)
+#define is_in_stack(a, n) st_stack_span((a), (n))
 #define ch_in_stack(a, n)                                                                          \
 	{                                                                                              \
 		if (!is_in_stack(a, n))                                                                    \
@@ -56,7 +64,7 @@
 		}                                                                                          \
 	}
 
-#define w_is_in_stack(a) (SP <= (a) && (a) + wsizem1 <= ML)
+#define w_is_in_stack(a) st_stack_span((a), wsize)
 #define ch_w_in_stack(a)                                                                           \
 	{                                                                                              \
 		if (!w_is_in_stack(a))                                                                     \
@@ -65,7 +73,8 @@
 		}                                                                                          \
 	}
 
-#define is_in_FRA(a, n) ((a) + (n) <= FRASize)
+#define is_in_FRA(a, n)                                                                            \
+	((a) <= (ptr)(FRASize) && ((n) == 0 || (n) <= (ptr)(FRASize) - (a)))
 
 /******* Address-depending memory defines *******/
 

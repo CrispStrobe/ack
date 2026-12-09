@@ -27,8 +27,7 @@
 extern size maxstack; /* from main.c */
 
 #ifdef LOGGING
-char* stack_sh; /* stadowbytes */
-char* stackML_sh; /* speed up access of stadowbytes */
+char* stack_sh; /* shadowbytes */
 static void st_clear_area(ptr, ptr);
 #endif /* LOGGING */
 
@@ -45,10 +44,8 @@ void init_stack(void)
 
 	SL = ML + 1 - STACKSIZE; /* initialize Stack Limit */
 	stack = Malloc(STACKSIZE, "stack space");
-	stackML = stack + ML;
 #ifdef LOGGING
 	stack_sh = Malloc(STACKSIZE, "shadowspace for stack");
-	stackML_sh = stack_sh + ML;
 	st_clear_area(ML, SL);
 #endif /* LOGGING */
 }
@@ -103,10 +100,8 @@ void newSP(ptr ap)
 			stacksize = allocfrac(stacksize);
 			SL = ML + 1 - stacksize;
 			stack = Realloc(stack, (size)(stacksize), "stack space");
-			stackML = stack + ML;
 #ifdef LOGGING
 			stack_sh = Realloc(stack_sh, (size)(stacksize), "shadowspace for stack");
-			stackML_sh = stack_sh + ML;
 #endif /* LOGGING */
 		}
 
@@ -931,12 +926,18 @@ static void warn_stbits(ptr addr, size n)
 
 static void st_clear_area(ptr from, ptr to)
 {
-	/* includes both *from and *to (since ML+1 is unexpressible) */
-	ptr a;
+	/* includes both *from and *to (since ML+1 is unexpressible).
+	   Guest addresses run downward, host indexes upward, so the area is
+	   cleared without any pointer arithmetic on guest values. */
+	size_t i;
 
-	for (a = from; a >= to; a--)
+	if (from < to || from > ML || to > ML)
 	{
-		st_undef(a);
+		return;
+	}
+	for (i = st_stack_index(from); i <= st_stack_index(to); i++)
+	{
+		stack_sh[i] = UNDEFINED;
 	}
 }
 
