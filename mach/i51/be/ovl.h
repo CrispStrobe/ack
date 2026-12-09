@@ -710,8 +710,30 @@ static void ovl_prologue(struct proc* f, struct e_instr* p)
 	struct ovl* o = &ovls[f - procs];
 	procno++;
 	section(0);
+	struct proc* g = &procs[o->orig];
 	isr_stub(p->em_pnam);
-	emitf("_%s:\n.OS_%s:\n", p->em_pnam, p->em_pnam);
+	if (g->exp && g->rkind == RK_VAR)
+	{
+		/* M3.24: the EM entry loads the arguments, the register entry
+		 * stores them into the block */
+		int i;
+		if (g->rn == 4)
+			r2_adapter(p->em_pnam);
+		emitf("_%s:\n.OS_%s:\n", p->em_pnam, p->em_pnam);
+		sarg_inline(g->rn);
+		if (g->rn == 2)
+			emitf(".R2_%s:\n", p->em_pnam);
+		emitf(".R4_%s:\n", p->em_pnam);
+		hasnloc = 1;
+		if (o->argsi)
+			for (i = 0; i < g->rn; i++)
+				emitf("\tmov 0x%03x,r%d\n", OVL_FAKE + i, i < 2 ? 6 + i : 2 + i);
+		else
+			emitf("\tmov dptr,#.Ox_%s+%d\n\tlcall .xarg%d\n", p->em_pnam, (int)o->argx, g->rn);
+		return;
+	}
+	proc_entry(p->em_pnam);
+	emitf(".OS_%s:\n", p->em_pnam);
 	hasnloc = 1;
 	if (!o->nargs)
 		return;
