@@ -105,6 +105,17 @@ jobs:
       run: |
         python3 tests/wide-model/spec-check.py
         python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
+    - name: Check opt-in EM44W objects, loadfiles and bounded execution
+      run: |
+        stage=.obj/staging
+        python3 tests/wide-model/object-link.py --led "$stage/lib/ack/em_led" \
+          --ashow "$stage/bin/ashow" --aout2bin "$stage/bin/aout2bin"
+        for gate in loadfile interpreter; do
+          python3 "tests/wide-model/$gate.py" --em-ass "$stage/lib/ack/em_ass" \
+            --em-int "$stage/lib/ack/em_int"
+        done
+        python3 tests/wide-model/call-tracer.py --staging "$stage" --wide-expect 255
+        python3 tests/wide-model/startup-stdout.py --staging "$stage"
     - name: Check out the pinned RP2040 simulation adapter
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
