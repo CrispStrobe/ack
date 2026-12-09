@@ -26,6 +26,18 @@ extern int _vfprintf_putc(int c);
 extern char* _ll_compute(unsigned long long val, int base, char* s, int nrdigits);
 #endif
 extern int _vfprintf(const char* fmt, va_list ap);
+/* The i51 formatter (i51/doprnt.c): its %e %f %g (core/printf/fltfmt.c,
+ * or fltstub.c), of the item in _doprnt_fa, which put the item out through _doprnt_out(). */
+struct _doprnt_fa {
+	double v;
+	int width, precision;
+	unsigned char c, flags;
+};
+/* in the digit buffer, after the 20 bytes fltfmt.c uses as its number */
+#define _doprnt_fa (*(struct _doprnt_fa*)(_doprnt_buf + 20))
+extern void _doprnt_flt(void);
+extern void _doprnt_out(int c);
+extern unsigned char _doprnt_buf[32];
 extern char* _f_print(va_list* ap, int flags, char* s, char c, int precision);
 
 #if	ACKCONF_WANT_STDIO_FLOAT
