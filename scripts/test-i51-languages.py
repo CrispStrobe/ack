@@ -71,10 +71,11 @@ CONSOLE = {
 }
 
 # Largest accepted image of the empty program (bytes, every target): the
-# Pascal and BASIC runtime floors after the i51 splits (doc/I51-LANGUAGES.md,
-# "Runtime floors"). A change that links file closing, Unix signals or
-# channel I/O back into an empty program fails here.
-FLOOR_LIMIT = {"pascal": 2300, "basic": 2700}
+# Pascal, BASIC and Occam runtime floors after the i51 splits
+# (doc/I51-LANGUAGES.md, "Runtime floors" and "Occam runtime"). A change
+# that links file closing, Unix signals, channel I/O, the Occam scheduler or
+# C startup code back into an empty program fails here.
+FLOOR_LIMIT = {"pascal": 2300, "basic": 2700, "occam": 1100}
 
 # Measured outcome of every cell: (target, language, fixture) -> result.
 # Not listed means pass.

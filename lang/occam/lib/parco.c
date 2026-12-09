@@ -6,7 +6,11 @@
 
 struct procgroup *group=nil, *highest_group;
 
+#ifdef __i51
+#include "i51hook.h"	/* deadlock is defined in adapters/i51hook.c */
+#else
 int deadlock=0;
+#endif
 
 void pc_begin(void *s_brk, identification id)
 /* Sets up a group of processes and puts the current process in it */
@@ -31,6 +35,9 @@ void pc_begin(void *s_brk, identification id)
 
 	group=pg;
 	init_between(group);
+#ifdef __i51
+	ocm_yield=resumenext;	/* console input now waits for the others */
+#endif
 }
 
 

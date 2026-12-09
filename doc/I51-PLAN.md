@@ -1421,6 +1421,14 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   BASIC console on stc89 7,532 -> 3,982 B with 41 B of data headroom
   (was 1 B). CI guards the floors (`FLOOR_LIMIT`).
   Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  are 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam. Table and size breakdown:
+  [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  Occam runtime split (2026-12-09): the console channels no longer link
+  the scheduler, and the startup is EM with initialised data. On stc12 the
+  empty program goes from 1,777 to 939 B, integer from 2,301 to 1,553 B and
+  console from 7,107 to 2,148 B. `test-occam-i51.py` passes all 194 cells.
+  The empty Occam floor is gated at 1,100 B (`FLOOR_LIMIT`).
 
 ### M5 — Tooling parity with the SDCC route
 
