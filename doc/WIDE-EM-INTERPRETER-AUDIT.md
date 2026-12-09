@@ -1042,7 +1042,7 @@ not 64-bit, because the shared guest address type is still the existing
 unsigned `long`/signed `long` offset pair.
 
 **Capped backing above 4 GiB.** `ML` is `0x10000FFFF` and the host operand
-stack is the existing 4096-byte allocation, so no guest window above 4 GiB
+stack is the existing 1000-byte allocation, so no guest window above 4 GiB
 implies a gigabyte allocation. `newSP` in shared mode never reallocates: it
 zeroes the admitted span (deterministic, no stale globals), refuses growth
 past `SL` with `EM44W shared: stack budget exhausted`, and `incSP` always
@@ -1167,9 +1167,41 @@ Not admitted: `CAI`, `LPI`, lexical links (`LXL`/`LXA`), `LPB`, nonlocal
 `GTO`, indirect and trap returns (`RTT`), `SIG`/`TRP`, monitor and host I/O,
 `LOE`/`LAE`/`STE`, block moves, `sil`/`sde`/`sti`, `ass`, the set/logic and
 arithmetic families, 8-byte word operations, and any line-table or
-`argv`-carrying image. The stack cap is 4 KiB and the guest window is
+`argv`-carrying image. The stack cap is 1000 bytes and the guest window ends at
 `0x10000FFFF`, so this is a fixture and not a memory model; a production
 implementation needs a real policy (and the pointer-width front-end
 emission and target ABI work are separate lanes). The shared guest address
 remains the host `unsigned long`; ILP32/LLP64 hosts are refused, not
 qualified.
+
+## Phase C increment 1: bounded `argc`, `argv` and empty `envp`
+
+`em_int --wide-shared image.out [args...]` now copies the image name and
+supplied arguments into guest memory, not host pointers. It reserves up to
+4096 bytes beyond the original GDA for both null-terminated pointer vectors
+and word-padded strings. It shares the narrow startup's vector writer and
+checked stack pushes. `argc`, `argv` and `envp` are at `AB+0`, `AB+4` and
+`AB+12`; the entry consumes 20 argument bytes in the same 1000-byte backing
+above 4 GiB as Phase B. Entry locals, RSB and arguments must fit before the
+entry starts. Static `LDE` bounds still use the original GDA, and the opcode
+allowlist is unchanged. No host environment is inherited and no guest I/O
+or monitor call is admitted. Default and frozen `--wide` admission did not
+change.
+
+`tests/wide-model/startup-argv.py` uses staged `em_encode` and `em_ass --wide`
+to build a hand-written EM entry that forwards the packed frame to a probe.
+The probe checks both words of each pointer slot, argument bytes and padding,
+both vector terminators and the upper word of a real stack address. It
+returns 42 with no output for the matching `argc=3` and image-only invocations;
+a changed second string returns 90. Bounds and admission controls distinguish
+exact capacity from rejection. The gate went from 4/14 on `3aef64341` to
+14/14 on the candidate, also 14/14 with the interpreter built under
+ASan/UBSan (leak detection off). The Phase B call-tracer passed 35/35 shared
+and 19/19 frozen/default refusal checks. ACK-built narrow `util/int/test/args.c`
+matched the baseline and exact stdout for 2/2, 2/4 and 4/4 with two strings and
+two environment entries.
+
+This qualifies the restricted startup argument path, not ACK's wide C
+startup. `head_ac.e` still needs `sim`, parameter-address `lal`, `loi 8`,
+`lae`, `sti` and the runtime `exit` path, which are not covered by this gate.
+Nonempty guest `envp` and host services remain separate milestones.

@@ -27,7 +27,7 @@ int wide_shared_active;
 
 /* Only explicit, qualified operand forms; inspect_instr has already
  * refused forms that would use a stack value as the instruction operand. */
-static void admit_instruction(struct inspected_instruction ins)
+static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 {
 	long n = ins.operand;
 	size bytes;
@@ -50,7 +50,8 @@ static void admit_instruction(struct inspected_instruction ins)
 				fatal("EM44W shared: ASP requires whole-word caller cleanup");
 			return;
 		case op_lde:
-			if (n < 0 || n % wsize || !is_in_data((ptr)n, dwsize))
+			/* Only indirect loads may follow the passed startup pointers. */
+			if (n < 0 || n % wsize || (ptr)n > gda_end || (ptr)dwsize > gda_end - (ptr)n)
 				fatal("EM44W shared: invalid external load span");
 			return;
 		case op_loi:
@@ -90,7 +91,7 @@ static void admit_instruction(struct inspected_instruction ins)
 		fatal("EM44W shared: invalid local or parameter span");
 }
 
-static unsigned char* admit_text(void)
+static unsigned char* admit_text(ptr gda_end)
 {
 	unsigned char* starts = calloc((size_t)DB, 1);
 	if (!starts)
@@ -114,7 +115,7 @@ static unsigned char* admit_text(void)
 			}
 			newPC(at);
 			struct inspected_instruction ins = inspect_instr();
-			admit_instruction(ins);
+			admit_instruction(ins, gda_end);
 			starts[at] = 1;
 			last = ins.mnemonic;
 		}
@@ -191,7 +192,8 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 }
 
 int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned char* globals,
-    size_t globals_size, const struct proc* procedures, size_t proc_count, size_t entry)
+    size_t globals_size, const struct proc* procedures, size_t proc_count, size_t entry,
+    int argc, char** argv)
 {
 	wide_shared_active = 1;
 	wsize = 4;
@@ -213,7 +215,9 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	init_rsb();
 	init_text();
 	memcpy(text, code, code_size);
-	init_data((ptr)globals_size);
+	/* The reader caps globals_size at 1 MiB. The aligned startup extent
+	 * independently adds at most 4 KiB and is backed before any stores. */
+	init_data((ptr)globals_size + (ptr)wide_startup_size(argc, argv));
 	memcpy(data, globals, globals_size);
 	putLIN(0);
 	putFIL(0);
@@ -225,13 +229,16 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 			fatal("EM44W shared: procedure locals exceed stack backing");
 		add_proc(procedures[i].pr_nloc, procedures[i].pr_ep);
 	}
-	unsigned char* starts = admit_text();
+	if ((ptr)(wsize + 2 * psize + rsbsize + proctab[ENTRY].pr_nloc) > SP - SL)
+		fatal("EM44W shared: stack budget exhausted by startup frame");
+	unsigned char* starts = admit_text((ptr)globals_size);
 	init_FRA();
 	init_AB_list();
 
-	/* No copied argv/envp, installed signal handlers, line stops or monitor. */
+	/* No inherited environment, installed signal handlers, line stops or monitor. */
 	PI = -1;
 	PC = 0;
+	init_wide_startup((ptr)globals_size, argc, argv);
 	running = 1;
 	call(ENTRY, RSB_STP);
 	unsigned depth = 1;

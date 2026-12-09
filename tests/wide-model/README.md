@@ -110,6 +110,10 @@ Checks in this directory:
   The narrow mirrors of the same control shape run today for 2/2, 2/4 and 4/4
   (255, and 0 for a changed tag or equal constants) and a negative procedure
   identity must be refused instead of indexing the table.
+* `startup-argv.py` — Phase C bounded startup witness. Checks packed
+  4/8 `argc`/`argv`/empty `envp` across a direct call, real argument bytes,
+  vector terminators, data and stack capacity, a guest stack address above
+  4 GiB and unchanged mode/monitor refusals. Does not run the wide C runtime.
 
 ## Running
 
@@ -157,6 +161,9 @@ python3 tests/wide-model/call-frame.py --obj .obj/w2 --sanitize --mutate \
   --workdir .obj/call-frame/san
 python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging
 python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging --wide-expect 255
+
+# Phase C: bounded shared startup; --em-int can select a baseline or ASan build
+python3 tests/wide-model/startup-argv.py --staging .obj/w2/staging
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2

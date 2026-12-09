@@ -1,5 +1,5 @@
 /* Bounded v3 reader shared by the frozen --wide fixture runner and the
- * opt-in --wide-shared direct-call tracer. Neither enters legacy startup. */
+ * opt-in --wide-shared interpreter. Neither enters legacy init(). */
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -300,7 +300,7 @@ static int execute(const struct image* im)
 	return 1;
 }
 
-static int run_image(const char* file, int shared)
+static int run_image(const char* file, int shared, int argc, char** argv)
 {
 	FILE* fp = fopen(file, "rb");
 	struct image im;
@@ -310,7 +310,7 @@ static int run_image(const char* file, int shared)
 	im = read_image(fp, shared);
 	fclose(fp);
 	result = shared ? run_wide_shared(im.text, im.text_size, im.data, im.data_size, im.procs,
-	                      im.proc_count, im.entry) : execute(&im);
+	                      im.proc_count, im.entry, argc, argv) : execute(&im);
 	free(im.data);
 	free(im.text);
 	return result;
@@ -318,14 +318,14 @@ static int run_image(const char* file, int shared)
 
 int em_int_wide(const char* file)
 {
-	return run_image(file, 0);
+	return run_image(file, 0, 0, NULL);
 }
 
-int em_int_wide_shared(const char* file)
+int em_int_wide_shared(int argc, char** argv)
 {
 	/* The existing guest address and matching host offset use long. Do not
 	 * narrow the v3 records or the high stack window on a 32-bit-long host. */
 	if (ULONG_MAX != UINT64_MAX)
 		fatal("EM44W shared: requires 64-bit host long");
-	return run_image(file, 1);
+	return run_image(argv[0], 1, argc, argv);
 }

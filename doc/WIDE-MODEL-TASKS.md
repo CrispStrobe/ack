@@ -38,11 +38,12 @@ is written.
   upper bits without dereferencing the synthetic pointer; a separate load
   uses a relocated, in-range pointer. Default `em_int` refuses 4/8 and
   still runs all three narrow layouts in the emission gate.
-- Remaining: qualify the gate outside this local build. The
-  [interpreter architecture audit](WIDE-EM-INTERPRETER-AUDIT.md) specifies
-  the next gate: checked access in the narrow VM first, then a bounded 4/8
-  arithmetic and nested-call fixture through the same dispatch and frame
-  code. Keep the current separate runner frozen; do not grow a second VM.
+- The [interpreter architecture audit](WIDE-EM-INTERPRETER-AUDIT.md) records
+  local shared-engine 4/8 arithmetic and nested calls (Phase B), and the
+  first Phase C gate, `tests/wide-model/startup-argv.py`: packed `argc`/`argv`
+  and an empty `envp` in explicit, bounded `--wide-shared` mode. The frozen
+  runner and default refusals remain unchanged. Wide C startup, nonempty
+  guest environment and host services are not qualified.
 
 ## What is deliberately not here
 

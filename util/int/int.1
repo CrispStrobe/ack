@@ -9,6 +9,8 @@ int \- Interpreter for EM Machine Language
 \fBint\fP [ intargs ] [ emfile [ emargs ] ]
 .br
 \fBem_int --wide\fP emfile
+.br
+\fBem_int --wide-shared\fP emfile [ emargs ]
 .SH DESCRIPTION
 This program interprets the EM machine-language, and replaces
 the pascal written EM interpreter described in [1].
@@ -26,6 +28,13 @@ using \fBlde\fP, \fBcmp\fP, \fBloi 4\fP and \fBret 4\fP only.
 It reads but does not write global data and performs no guest I/O.
 The low byte of the returned word becomes the process exit status.
 See \fIdoc/WIDE-EM-SPEC.md\fP for supported records and limits.
+.LP
+The experimental \fB--wide-shared\fP invocation uses the shared interpreter
+for a restricted subset of version-3 4/8 loadfiles on hosts with 64-bit long.
+The image name and trailing arguments are copied to the guest; the guest
+environment is empty. The startup data and operand stack have fixed bounds.
+No interpreter options, line table, monitor calls or guest I/O are supported
+in this mode. This is not general 4/8 or C runtime support.
 .LP
 \fIEmargs\fP are the arguments for the program being interpreted.
 If any arguments are given, then \fIemfile\fP must be present.

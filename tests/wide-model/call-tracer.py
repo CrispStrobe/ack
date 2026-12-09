@@ -297,7 +297,7 @@ def main():
             single("loop-budget", "1\n bra *1\n ret 4\n", 1, "instruction budget exhausted")
             single("frame-budget", " cal $_m_a_i_n\n ret 4\n", 1, "frame budget exhausted")
             single("bounded-stack", " loc 1\n loc 2\n ret 4\n", 1, "stack budget exhausted",
-                   locals_=956)
+                   locals_=936)  # 20 startup bytes + 40 RSB bytes + 936 locals + 4 first push
             single("missing-result", " ret 4\n", 1, "insufficient operand bytes")
             single("unsupported-form", " nop\n loc 0\n ret 4\n", 1, "unsupported opcode")
             single("unsupported-width", " lal -8\n loi 8\n ret 4\n", 1, "unsupported LOI width",
