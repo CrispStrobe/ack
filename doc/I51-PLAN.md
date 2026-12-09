@@ -1270,6 +1270,52 @@ The main route. Split into small, separately reviewable steps.
     initialised table; data) and scripts/test-i51-gc.py (a library member
     of four procedures of which one is called, plus gc.c: anm must show
     the used ones and not the others, and each image must run), in CI.
+
+- **M3.29 Float runtime size**: done (2026-12-09; mach/i51/libem/float.s).
+  float.s was already one library member per routine (M3.9's split.py,
+  41 members), so a program links only the operations it uses; this
+  shrinks the members themselves. Measured (stc12 sweep, locally with the
+  CI toolchain of fb42b006a and the float members rebuilt): float
+  6875 -> 6744 bytes (-131), floatbench 3835 -> 3713 (-122; 0.99x ->
+  0.96x SDCC's size), float-subnormal -57, constfold -85, the four
+  conversion tests -19 to -25, doublecmp -9; nothing else changes. Over
+  the 59 tests ACK passes, -492 bytes. Cycles: floatbench 502656 ->
+  491968 (-2.1%), float -2.0%, constfold -3.5%, doublecmp -4.0%;
+  from_d_to_si +128 and from_d_to_ui +64 (see below). The float members
+  that floatbench links went from about 1330 to about 1210 bytes.
+  - Shared code: .fzero and .finf set the exponent and fall into the
+    packing tail of .fpk; .fcv4 and .fcfi negate with arith4's .neg4567;
+    .fsign and .fmovb are inlined (one or two users each).
+  - .fadd keeps "the signs differ" in SIGNB from the start (one test
+    instead of three XORs, and the operand swap no longer swaps the
+    signs), ORs the bits shifted out of b into bit 0 of its round byte
+    as it shifts (no separate sticky flag), and drops a's round byte,
+    which is always 0. .fdiv folds a < b into the exponent with the
+    borrow and lets the loop's own doubling produce the first bit.
+    .fcmf compares high bytes first with CJNE. Byte shifts use XCH
+    chains.
+  - .fcfi converts as (M << 8) >> (158 - E): one right shift instead of
+    a left and a right one, 137 -> 104 bytes (with .cfi2r and .cfi4r).
+    It costs one more byte step for small values: from_d_to_si and
+    from_d_to_ui take 64-128 cycles more (4 or 5 conversions); |x| < 1
+    returns 0 at once.
+  - Not taken: .fbinr through .fxch and .fbins (-28 bytes) cost
+    floatbench 6.5% cycles; M3.17's direct unpacking stays.
+  - Results are bit-identical to before, NaN payloads included: the raw
+    output of i51-float-diff (2000 pairs, seed 7, -O and without; 6000
+    pairs, seeds 11 and 12) is byte for byte the same, and so is a
+    hash over 3000 float <-> int/long conversions of exponents around
+    the integer range and 4000 + - * / of operands with close exponents.
+  - scripts/i51-clobbers.py now reads a bit operand (SETB, CLR, CPL,
+    MOV bit,C, JBC) as the byte that holds the bit; setb on bit 0x18
+    (.t3 bit 0) had counted as a write of .trp. CLOBBERS only shrinks:
+    .adf4/.sbf4 no longer write .t0 or PSW, .cmf4 not R0..R2.
+  - stc89 and stc15w: float.c (7076 -> 6945 and 7114 -> 6983 bytes) and
+    floatbench (4168 -> 4046 and 4206 -> 4084) already fit and pass
+    there before this change. floatio fits on no part (about 20 KB on
+    the 8 KB parts; on stc12 its data overflows RAM): that is printf's
+    float formatting, M3.27.
+
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
