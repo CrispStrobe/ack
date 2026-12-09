@@ -29,6 +29,11 @@ Checks in this directory:
   runs that witness, then rebuilds `stack.c` with the pre-change
   `a + n - 1 <= ML` rule as a mutation control that must fail the overflow
   checks and must dereference out of bounds.
+* `pointer-slots.c` / `pointer-slots.py` — independent byte oracles for
+  2/4/8-byte LE slots, both host directions, and the real 2/2, 2/4 and 4/4
+  stack/data pointer loads and stores. Checks top bits, unaligned slots,
+  legacy truncation, protection, shadow tags and short spans. Separate
+  wrong-order and low-half-only mutations must fail the load and store oracles.
 * `interpreter.py` — executes real assembler output with `em_int --wide`.
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
@@ -63,6 +68,10 @@ python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass 
 # builds and runs the witness, then the mutation control; --sanitize adds
 # ASan/UBSan to the witness and the mutated stack.c.
 python3 tests/wide-model/stack-bounds.py --obj .obj/w2
+
+# Phase A pointer slots (same build prerequisites; sanitizes the real callers):
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2 --sanitize --workdir .obj/pointer-slots/sanitized
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can

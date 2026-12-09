@@ -16,6 +16,7 @@
 #include "alloc.h"
 #include "memdirect.h"
 #include "mem.h"
+#include "ptrslot.h"
 #include "shadow.h"
 #include "stack.h"
 #include "data.h"
@@ -185,44 +186,43 @@ void newLB(ptr p)
  *									*
  ************************************************************************/
 
-/** Store data pointer "ap" in stack at address "addr".
- * Full validation is done on "addr" before storing into it.
- */
-void st_stdp(ptr addr, ptr ap)
+static void st_store_pointer(ptr addr, ptr ap, int instruction)
 {
-	int i;
-	long p = (long)ap;
+	unsigned char bytes[8];
 
-	LOG(("@s6 st_stdp(%lu, %lu)", addr, p));
 	ch_in_stack(addr, psize);
 	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
+	/* Narrow stores keep only the low psize bytes. Stage them so each
+	 * protection check still precedes its byte write and tag update. */
+	if (!ptrslot_store(bytes, sizeof bytes, 0, psize, 1, ap))
+		trap(EMEMFLT);
+	for (size i = 0; i < psize; i++, addr++)
 	{
 		ch_st_prot(addr);
-		stack_loc(addr) = (char)(p);
-		st_dp(addr);
-		p = p >> 8;
+		((unsigned char*)stack)[st_stack_index(addr)] = bytes[i];
+		if (instruction)
+		{
+			st_ip(addr);
+		}
+		else
+		{
+			st_dp(addr);
+		}
 	}
 }
 
-/** Store code pointer "ap" in stack address "addr".
- *  Full validation is done on "addr" before storing into it.
- */
+/** Store data pointer "ap" at address "addr". */
+void st_stdp(ptr addr, ptr ap)
+{
+	LOG(("@s6 st_stdp(%lu, %lu)", addr, ap));
+	st_store_pointer(addr, ap, 0);
+}
+
+/** Store code pointer "ap" at address "addr". */
 void st_stip(ptr addr, ptr ap)
 {
-	int i;
-	long p = (long)ap;
-
-	LOG(("@s6 st_stip(%lu, %lu)", addr, p));
-	ch_in_stack(addr, psize);
-	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
-	{
-		ch_st_prot(addr);
-		stack_loc(addr) = (char)(p);
-		st_ip(addr);
-		p = p >> 8;
-	}
+	LOG(("@s6 st_stip(%lu, %lu)", addr, ap));
+	st_store_pointer(addr, ap, 1);
 }
 
 /** Store an integer value "al" of "n" bytes in size in stack at address "addr".
@@ -322,6 +322,16 @@ void st_stf(ptr addr, double f, size n)
  *									*
  ************************************************************************/
 
+/* Call only after the guest span and its shadow have been checked. */
+static ptr st_load_pointer_bits(ptr addr)
+{
+	uint64_t bits = 0;
+	if (!ptrslot_load((const unsigned char*)stack, ML + 1 - SL,
+	                  st_stack_index(addr), psize, -1, &bits))
+		trap(EMEMFLT);
+	return i2p(bits);
+}
+
 /** Loads and returns a data pointer stored on the stack
  * at address "addr".
  */
@@ -341,7 +351,7 @@ ptr st_lddp(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_stack(addr);
+	p = st_load_pointer_bits(addr);
 	LOG(("@s6 st_lddp() returns %lu", p));
 	return (p);
 }
@@ -365,7 +375,7 @@ ptr st_ldip(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_stack(addr);
+	p = st_load_pointer_bits(addr);
 	LOG(("@s6 st_ldip() returns %lu", p));
 	return (p);
 }

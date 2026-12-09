@@ -293,3 +293,94 @@ on one C program; the other stack-heavy byte loops above; Windows. Note also
 that `ab` does not track header dependencies for these objects: after editing
 `util/int/*.h`, `touch util/int/*.h` before rebuilding or some objects keep
 the old mapping.
+
+## Phase A, second increment: bounded pointer slots on stack and data
+
+`util/int/ptrslot.h` encodes and decodes unsigned 2/4/8-byte LE bits. It
+takes an array extent, the low-byte index, and a host stride of +1 or -1;
+it checks the entire span before indexing. The narrow stack and data
+`st_*dp`, `st_*ip`, `dt_*dp`, and `dt_*ip` pointer loads and stores now use
+it. Loads still check the guest range, word alignment and shadow before
+decoding. Stores stage the low `psize` bytes, then check protection, write
+the byte, and update its tag in increasing guest-address order. This
+keeps the legacy truncation, warnings and public `ptr` ABI. Neither the
+loadfile width gate nor `wide.c` changed: 8-byte slots are qualified only
+at the primitive level.
+
+`tests/wide-model/pointer-slots.py` compiles the witness and the actual
+`stack.c`/`data.c` callers. The same gate initially failed to compile on
+`f07bd8e15` because `ptrslot.h` did not exist. Its four runtime mutations
+then proved that wrong byte order and low-half-only results independently
+fail each literal byte oracle. Tests cover the 8-byte slot at offset 4,
+narrow top-bit-set values, both strides, rejected spans and unchanged
+outputs, 2/4 word-aligned but not pointer-aligned slots, all three narrow
+layouts, and interior per-byte protection warnings and tags.
+
+**Local receipts** (macOS arm64, no 32-bit-`long` build):
+
+```sh
+# Save the pre-change interpreter before edits (f07bd8e15):
+mkdir -p .obj/pointer-slots/base
+touch util/int/*.h
+ninja -f .obj/w2/build.ninja -j4 +em-interpreter
+cp .obj/w2/staging/lib/ack/em_int .obj/pointer-slots/base/em_int
+
+# Regenerate the graph for the new globbed header and force a full rebuild:
+touch util/int/build.py util/int/*.h
+TMPDIR="$PWD/.obj/w2/tmp" PYTHONPATH="$PWD/../ack/.obj/python-deps" \
+  gmake OBJ=.obj/w2 PREFIX="$PWD/.obj/w2/staging" LUA=lua \
+  NINJA='ninja -j4' AB_SANDBOX=no +em-interpreter
+# Verify the header alone causes stack.c/data.c to rebuild, then relink/export:
+touch util/int/ptrslot.h
+ninja -f .obj/w2/build.ninja -j4 +em-interpreter
+
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2 --sanitize --workdir .obj/pointer-slots/sanitized
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2 --workdir .obj/pointer-slots/stack-bounds
+python3 tests/wide-model/spec-check.py
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int --baseline-ass .obj/w2/loadfile-base/em_ass
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
+  --ashow .obj/w2/util/amisc/+ashow/ashow --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin
+python3 tests/wide-model/run.py --staging .obj/w2/staging --output .obj/pointer-slots/narrow-c.json
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging --output .obj/pointer-slots/budget
+python3 scripts/test-em-int-lines.py --staging .obj/w2/staging --output .obj/pointer-slots/lines
+python3 .obj/pointer-slots/nested-diff.py
+python3 .obj/pointer-slots/native-diff.py
+
+# Whole-interpreter sanitizer check of the bounded wide gate:
+obj=.obj/w2
+cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all \
+  -DUNREACHABLE_CODE='__builtin_unreachable()' -DNORETURN=_Noreturn \
+  -Iutil/int -I"$obj/h/+h_hdr" -I"$obj/modules/src/em_data/+em_data_hdr" \
+  -I"$obj/modules/src/em_hostio/+em_hostio_hdr" -I"$obj/util/int/+DoCases" \
+  -I"$obj/util/int/+PrCases" -I"$obj/util/int/+warn_h" \
+  -I"$obj/util/int/+warn_msg" -I"$obj/util/int/+trap_msg" \
+  util/int/*.c util/int/host/main.c "$obj/modules/src/em_data/+em_data_lib/em_data.a" \
+  "$obj/modules/src/em_hostio/+em_hostio_lib/em_hostio.a" -lm -o .obj/pointer-slots/em_int-sanitized
+ASAN_OPTIONS=detect_leaks=0 python3 tests/wide-model/interpreter.py \
+  --em-ass .obj/w2/staging/lib/ack/em_ass --em-int .obj/pointer-slots/em_int-sanitized
+```
+
+Pointer-slot gate 9/9 both native and ASan/UBSan (including the callers),
+stack backing 5/5, specification pass, loadfile 8/8, bounded wide 4/4
+(also 4/4 with the whole interpreter built under ASan/UBSan), object
+15/15, narrow C slice pass, budget 31/31, line stops 41/41. The local
+nested-call differential checked 2/2, 2/4 and 4/4 with a word tag followed
+by a pointer to a live caller local, relayed to a leaf; exits 42 or 0
+for the wrong tag, with identical empty stdout/stderr on both builds (6/6).
+The separate EM44 differential matched 9/9, including the trap diagnostic,
+disassembly and `LOG=1` stack dump. Staged `em_int` SHA-256: baseline
+`a6a727811e3787fbdfe60b54e8f71c7ae05896fbcb83f0b0867a1b7c4b1c57af`,
+candidate `e00f367cadf08672d7448d7c03c0134f43835f682a1a063f7db56b1b3a15446a`.
+
+**Still open in Phase A.** `dump.c` still uses direct stack/data/FRA
+pointer macros; `p_in_text` is unused and separate from BE instruction
+operands. Carry full-span checks through RSB/FRA copies and the other
+stack/shadow loops in the table above. Check generated-dispatch BE fetches
+within each procedure and remove their signed shifts. Repeat the narrow
+differential after those changes and build with 32-bit `long` before
+claiming host portability. The focused sanitizer pass does not qualify
+all legacy signed integer decoding or the other unchecked sites.
