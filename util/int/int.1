@@ -7,6 +7,8 @@
 int \- Interpreter for EM Machine Language
 .SH SYNOPSIS
 \fBint\fP [ intargs ] [ emfile [ emargs ] ]
+.br
+\fBem_int --wide\fP emfile
 .SH DESCRIPTION
 This program interprets the EM machine-language, and replaces
 the pascal written EM interpreter described in [1].
@@ -16,6 +18,14 @@ The program interprets load files in \fIe.out\fP format (see [1], sec. 10.3).
 specified, the default name \fIe.out\fP is used.
 The program can handle several word size / pointer size combinations.
 The combinations presently supported are 2/2, 2/4 and 4/4.
+.LP
+The separate experimental \fB--wide\fP invocation accepts a bounded subset
+of version-3 4/8 loadfiles, with no other options or guest arguments.
+It runs a single straight-line entry procedure with no locals or line table,
+using \fBlde\fP, \fBcmp\fP, \fBloi 4\fP and \fBret 4\fP only.
+It reads but does not write global data and performs no guest I/O.
+The low byte of the returned word becomes the process exit status.
+See \fIdoc/WIDE-EM-SPEC.md\fP for supported records and limits.
 .LP
 \fIEmargs\fP are the arguments for the program being interpreted.
 If any arguments are given, then \fIemfile\fP must be present.

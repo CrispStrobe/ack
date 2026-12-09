@@ -1,9 +1,10 @@
 # Wide EM44 ("EM44W"): mnemonic, image and record specification
 
-Status: **W2 object/linker and loadfile-emission increments.** `led --wide`
-links independently generated wide ACK objects. `em_ass --wide` emits a
+Status: **W2 object/linker, loadfile-emission and bounded execution increments.**
+`led --wide` links independently generated wide ACK objects. `em_ass --wide` emits a
 bounded 4/8 EM loadfile from compact EM; it does not produce ACK objects.
-`em_int` still refuses 4/8 loadfiles. W2 is not complete.
+`em_int --wide` executes the subset below; default `em_int` still refuses
+4/8 loadfiles. W2 is not complete.
 
 The name `EM64` is already taken in this repository for exact 64-bit
 *values* (W64-1, `doc/EM64-*.md`). This document therefore calls the wide
@@ -97,8 +98,34 @@ not support archives, `exc`, procedure initializers (`con $proc`), or compact
 8-byte immediate operands (`sp_cst8`). Symbolic global operands embedded in
 text must fit the nonnegative signed 32-bit immediate range, independently
 of the wider records in the data area. Old assembler line-number limits
-still apply. Without `--wide`, `em_ass` accepts only 2/2, 2/4 and 4/4;
-`em_int` accepts only those three pairs regardless of how the file was made.
+still apply. Without `--wide`, both tools accept only 2/2, 2/4 and 4/4.
+
+### Experimental `em_int --wide` execution
+
+Invoke `em_int --wide program.out` with no other options or guest arguments.
+This path accepts flags 1, no unresolved symbols, zero reserved fields, and
+one procedure at text offset zero with zero locals and no line table. Text
+and expanded data are limited to 1 MiB each and the operand stack to 4 KiB;
+these implementation limits are separate from the 32-bit loadfile limit.
+Nonempty data descriptors 1–4, 6 and 7 are supported, with type 0 allowed
+only for nonzero repetitions of a preceding non-repetition descriptor. A
+type 4 relocation must designate a byte inside the actual data segment.
+Instruction-pointer and float descriptors are not supported in this slice.
+
+The read-only, straight-line instruction subset is `lde`, `cmp`, `loi 4`
+and `ret 4` (the latter two in their assembler-emitted mini forms). `lde`
+and `loi 4` check alignment and the full requested extent in global data
+before reading. An eight-byte runtime slot can carry any 64-bit pattern;
+`cmp` compares two such slots as unsigned pointers without dereferencing
+them. `ret 4` requires one result word, returns its low byte as the process
+status and permits only word-alignment zero padding after it. There are no
+guest calls, frame accesses, writes, traps, monitor I/O or debugger options.
+
+The wide reader and executor are separate from the legacy VM. Its
+`memdirect.h` pointer decoders only read two or four bytes; `mem.h` address
+checks add lengths to unchecked pointers, `stack.c` biases a host pointer
+by the guest memory limit and `text.h` operand fetches do not check the
+whole operand before reading. Those paths must not receive a 4/8 image.
 
 ## 4. ACK object (`.o`/`a.out`) record and relocation kinds
 
@@ -162,9 +189,10 @@ descriptor can express `int 4, long 4, ptr 8`.
 | Producer | Consumer | Required behaviour |
 | --- | --- | --- |
 | EM44 `em_ass` | EM44 `em_int` | unchanged, 2/2 2/4 4/4 |
-| EM44W `em_ass` (`p=8`) | old `em_int` | refuse: "Bad pointersize in loadfile" (today's message) |
-| EM44W `em_ass` | EM44W `em_int` | load and run; `ptr`-sized fields 8 bytes |
-| EM44 image | EM44W `em_int` | load and run unchanged (`p=4` in the header) |
+| EM44W `em_ass` (`p=8`) | default `em_int` | refuse: "Bad pointersize in loadfile" |
+| EM44W `em_ass` | `em_int --wide` | load and run the bounded subset above; pointer slots are 8 bytes |
+| Narrow EM image | default `em_int` | load and run unchanged |
+| Narrow EM image | `em_int --wide` | refuse: requires a version-3 4/8 loadfile |
 | 4/8 compact EM | default `em_ass` | refuse "Illegal pointer size"; use `em_ass --wide` |
 | ACK object producer | narrow object reader | refuse if either wide marker is present |
 

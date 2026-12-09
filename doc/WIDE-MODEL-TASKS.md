@@ -21,7 +21,7 @@ is written.
 | W8 | macOS arm64 and x86-64 | Mach-O 64 writer with an ad-hoc code signature, `plat/osxarm64` | W5 (AArch64 code selection) | The macOS job builds a console program, `codesign -v` accepts it, and it runs on the runner |
 | W9 | Qualification | target-matrix entries and runners for every new platform, receipts attached to the release | each of W5–W8 | `scripts/target-matrix.py` reports PASS (not SKIP) for each, and the release carries the receipt |
 
-## W2: object/linker and loadfile-emission increments; remaining gate
+## W2: object/linker, loadfile-emission and bounded execution increments
 
 - Local object gate: `tests/wide-model/object-link.py` synthesizes two plain
   ACK objects, compares the linked bytes with a Python oracle, and checks
@@ -33,11 +33,15 @@ is written.
   image-offset versus slot-width limits, and compares narrow files against
   the pre-change assembler. This is the bounded subset described in
   `WIDE-EM-SPEC.md`, not an ACK object producer or 4/8 runtime.
-- Remaining `em_int` gate: audit loadfile, address and pointer-operation
-  arithmetic, then execute an assembled 4/8 fixture exercising 8-byte pointer
-  slots and detecting truncation. Check that a narrow interpreter refuses the
-  4/8 loadfile and the updated interpreter still runs narrow fixtures. The
-  current `em_int` refusal is verified by the loadfile-emission gate.
+- Local interpreter gate: `tests/wide-model/interpreter.py` runs assembler-
+  emitted 4/8 fixtures with `em_int --wide`. The pointer comparison observes
+  upper bits without dereferencing the synthetic pointer; a separate load
+  uses a relocated, in-range pointer. Default `em_int` refuses 4/8 and
+  still runs all three narrow layouts in the emission gate.
+- Remaining: qualify the gate outside this local build and extend/check
+  pointer arithmetic and frame/procedure handling before claiming broader
+  runtime support. The wide runner deliberately does not use the legacy
+  VM's two-/four-byte pointer decoders or unchecked address arithmetic.
 
 ## What is deliberately not here
 

@@ -1,6 +1,6 @@
 # Wide-model slice and specification gate (PLAN P2-3, M3)
 
-Four checks live here:
+Checks in this directory:
 
 * `slice.c` — a C program that keeps exact 64-bit values and does pointer
   arithmetic, built for the **existing** EM44 path (`mes 2,4,4`: 4-byte
@@ -18,7 +18,11 @@ Four checks live here:
   loadfile decoder for `em_ass --wide`. Includes cross-module relocation,
   eight-byte data/instruction pointer records, a high logical data offset
   in a tiny file, explicit invalid-input refusals and byte-identical narrow
-  controls. The unchanged `em_int` runs the narrow controls and refuses 4/8.
+  controls. Default `em_int` runs the narrow controls and refuses 4/8.
+* `interpreter.py` — executes real assembler output with `em_int --wide`.
+  Checks full-width pointer comparison against a low-half-only control,
+  an independent relocated-pointer load, malformed-input and unsafe-address
+  refusals, and exact output and exit statuses.
 
 ## Running
 
@@ -41,6 +45,8 @@ python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
 gmake OBJ=.obj/w2 PREFIX="$PWD/.obj/w2/staging" NINJA='ninja -j4' \
   util/ass/+all +em-interpreter
 python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
   --em-int .obj/w2/staging/lib/ack/em_int
 ```
 
