@@ -10,6 +10,16 @@ Checks in this directory:
   (`doc/WIDE-EM-SPEC.md`): `RELO8`/`HF_WIDE` numbering, the pointer-sized
   mnemonic list against `h/em_table`, and `stdint.h`'s 2/4/8-byte pointer
   types.
+* [`c-lp64.py`](c-lp64.md) — W4's first LP64 header probe, with host `cc`,
+  the stock EM44 4/4 control, and an explicit compile-only LP64 descriptor
+  plus direct ACK CPP/cemcom. Runs both ACK LP64 outputs in the bounded VM
+  and distinguishes a front-end layout override from CPP model selection.
+* [`c-llp64.py`](c-llp64.md) — ACK LLP64 header and raw EM checks with a
+  Clang Windows cross-target oracle, plus an independent bounded VM witness
+  for signed indexing and pointer return through a high guest stack.
+* [`printf-wide.py`](printf-wide.md) — ACK's real integer formatter for
+  `%zu` and `%p` with high-bit values and adjacent arguments. Uses the W1
+  test lowerer, external ELF tools and AArch64 QEMU, not a Windows runtime.
 * `object-link.py` — independent ACK object fixtures and a Python oracle for
   a two-module `RELO8` link. It checks all byte/word orders, a carry out of
   bit 31, PC-relative and modular addends, 32-bit container bounds and symbol

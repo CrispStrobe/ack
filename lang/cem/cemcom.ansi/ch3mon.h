@@ -10,6 +10,7 @@
 
 struct expr;
 
+int sizeof_fund(void);
 void ch3mon(int oper, struct expr** expp);
 void ch3bin(struct expr** expp, int oper, struct expr* expr);
 void pntminuspnt(struct expr** expp, int oper, struct expr* expr);

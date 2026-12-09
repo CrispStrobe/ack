@@ -12,6 +12,14 @@
 
 #if ACKCONF_WANT_STDIO
 
+#if _EM_PSIZE == 8
+#include <stdint.h>
+/* Start with %zu on wide models; other z conversions are not enabled. */
+#define FL_SIZE 0x4000
+/* size_t and uintptr_t use the same unsigned type in both wide models. */
+#define WIDE_ARG(ap, c) ((c) == 'p' ? (uintptr_t)va_arg(ap, void*) : va_arg(ap, size_t))
+#endif
+
 /*
  * Numbers are rendered in buf: room for %f of the largest long double
  * (its digits, a sign, the point) with MAXPREC digits after the point.
@@ -81,7 +89,7 @@ gnum(const char* f, int* ip, va_list* app)
 	return f;
 }
 
-#if _EM_WSIZE == _EM_PSIZE
+#if _EM_PSIZE == 8 || _EM_WSIZE == _EM_PSIZE
 #define set_pointer(flags) /* nothing */
 #elif _EM_LSIZE == _EM_PSIZE
 #define set_pointer(flags) (flags |= FL_LONG)
@@ -136,11 +144,20 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 	char* start;
 
 #if _EM_LLSIZE == 8
-	if (flags & FL_LONGLONG)
+	if (flags & FL_LONGLONG
+#if _EM_PSIZE == 8 && _EM_LSIZE != 8
+	    || c == 'p' || (flags & FL_SIZE)
+#endif
+	   )
 	{
 		unsigned long long ull;
 
-		ull = va_arg(*ap, unsigned long long);
+#if _EM_PSIZE == 8 && _EM_LSIZE != 8
+		if (c == 'p' || (flags & FL_SIZE))
+			ull = WIDE_ARG(*ap, c);
+		else
+#endif
+			ull = va_arg(*ap, unsigned long long);
 		if (is_signed)
 		{
 			if ((long long)ull < 0)
@@ -177,6 +194,11 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 	/* Fetch any size as an unsigned long; a signed value sign-extended,
 	 * so that it is negative as a long when it was negative. Both h and
 	 * l (%hp, as set_pointer() makes it) mean an int. */
+#if _EM_PSIZE == 8 && _EM_LSIZE == 8
+	if (c == 'p' || (flags & FL_SIZE))
+		val = WIDE_ARG(*ap, c);
+	else
+#endif
 	if ((flags & (FL_SHORT | FL_LONG)) == FL_LONG)
 		val = va_arg(*ap, unsigned long);
 	else
@@ -300,6 +322,15 @@ int _vfprintf(const char* fmt, va_list ap)
 
 		switch (*fmt)
 		{
+#if _EM_PSIZE == 8
+			case 'z':
+				if (fmt[1] == 'u')
+				{
+					flags |= FL_SIZE;
+					fmt++;
+				}
+				break;
+#endif
 			case 'h':
 				flags |= FL_SHORT;
 				fmt++;
@@ -588,6 +619,13 @@ int _vfprintf(const char* fmt, va_list ap)
 			flags |= FL_LONG;
 		if (c == 'h' || c == 'l' || c == 'L')
 			fmt++;
+#if _EM_PSIZE == 8
+		else if (c == 'z' && fmt[1] == 'u')
+		{
+			flags |= FL_SIZE;
+			fmt++;
+		}
+#endif
 
 		prefix = 0;
 		s = buf + BUFSIZE;
@@ -632,7 +670,7 @@ int _vfprintf(const char* fmt, va_list ap)
 				precision = 1;
 			else if (c != 'p')
 				flags &= ~FL_ZEROFILL;
-#if _EM_PSIZE != _EM_WSIZE
+#if _EM_PSIZE != _EM_WSIZE && _EM_PSIZE != 8
 			/* a pointer is a long (set_pointer above); %hp an int */
 			if (c == 'p')
 			{
@@ -643,6 +681,11 @@ int _vfprintf(const char* fmt, va_list ap)
 			}
 #endif
 			/* a signed value is sign-extended: negative as a long */
+#if _EM_PSIZE == 8
+			if (c == 'p' || (flags & FL_SIZE))
+				val = WIDE_ARG(ap, c);
+			else
+#endif
 			if (flags & FL_LONG)
 				val = va_arg(ap, unsigned long);
 			else if (c == 'd')

@@ -25,6 +25,14 @@
 
 extern char options[];
 
+int sizeof_fund(void)
+{
+	/* Keep the historical narrow sizeof type. Wide size_t follows stdint.h. */
+	if (pointer_size != 8)
+		return UNSIGNED;
+	return pa_type == long_type ? ULONG : ULNGLNG;
+}
+
 void ch3mon(int oper, struct expr** expp)
 {
 	/*	The monadic prefix operator oper is applied to *expp.
@@ -160,7 +168,7 @@ void ch3mon(int oper, struct expr** expp)
 			    (*expp)->ex_class == String
 			        ? (arith)((*expp)->SG_LEN)
 			        : size_of_type((*expp)->ex_type, symbol2str((*expp)->ex_type->tp_fund)),
-			    UNSIGNED);
+			    sizeof_fund());
 			expr->ex_flags |= EX_SIZEOF;
 			free_expression(*expp);
 			*expp = expr;

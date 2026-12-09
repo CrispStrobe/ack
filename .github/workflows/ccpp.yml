@@ -116,6 +116,19 @@ jobs:
         done
         python3 tests/wide-model/call-tracer.py --staging "$stage" --wide-expect 255
         python3 tests/wide-model/startup-stdout.py --staging "$stage"
+    - name: Check EM44W EGO model agreement and executed pointer arrays
+      run: |
+        work=$(mktemp -d "$PWD/.obj/ego-wide.XXXXXX")
+        python3 tests/wide-model/ego-model-agreement.py --staging .obj/staging \
+          --workdir "$work/agreement"
+        python3 tests/wide-model/ego-preflight.py --model-agreement --wide-dynamic-exec \
+          --staging .obj/staging --workdir "$work/witnesses"
+    - name: Check EM44W C data models in bounded execution
+      run: |
+        command -v clang  # Require the header-free Windows cross-target oracle.
+        work=$(mktemp -d "$PWD/.obj/c-wide.XXXXXX")
+        python3 tests/wide-model/c-lp64.py --staging .obj/staging --workdir "$work/lp64"
+        python3 tests/wide-model/c-llp64.py --staging .obj/staging --workdir "$work/llp64"
     - name: Check out the pinned RP2040 simulation adapter
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -717,6 +730,21 @@ jobs:
         if-no-files-found: warn
     - name: Check bounded compiler process capture
       run: python3 tests/wide-integers/process-controls.py --output .obj/em-library-reproducibility/wide-constant-processes
+    - name: Run the native MinGW LLP64 reference
+      run: |
+        set -euo pipefail
+        work=.obj/llp64-mingw
+        mkdir -p "$work"
+        sources=tests/wide-model/c-llp64-mingw.c
+        gcc -std=c11 -Wall -Wextra -Werror "$sources" -o "$work/oracle.exe"
+        "$work/oracle.exe" | tr -d '\r' | tee "$work/actual.txt"
+        printf '%s\n' 'int=4 long=4 llong=8 ptr=8 size_t=8 ptrdiff_t=8 intptr_t=8' > "$work/expected.txt"
+        diff -u "$work/expected.txt" "$work/actual.txt"
+        if gcc -std=c11 -DEXPECT_LONG_BYTES=8 -c "$sources" -o "$work/wrong.o" 2> "$work/wrong.log"; then
+          echo 'MinGW accepted the deliberately wrong 8-byte long assertion' >&2
+          exit 1
+        fi
+        grep -F 'LLP64 long width' "$work/wrong.log"
     - name: build
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1

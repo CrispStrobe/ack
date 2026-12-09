@@ -73,6 +73,35 @@ the optimizer, or native64 output.
   control, trap/return and nonlocal unwind, and other monitor I/O remain
   separate production gates.
 
+## W3: bounded optimizer gate
+
+EGO now checks that a module's size declaration agrees with the selected
+descriptor before optimizing. The EM44 driver keeps the 4/4 default;
+select the staged 4/8 descriptor explicitly, as shown in the
+[optimizer reproduction](../tests/wide-model/ego-preflight.md). The full
+Linux job checks model agreement and executes fixed and dynamic pointer-array
+fixtures both before and after EGO, with exact expected exit statuses.
+This is a regression gate for the tested packed-call, pointer arithmetic
+and array cases, not a claim that every EGO pass or target is wide-qualified.
+
+## W4: C model checkpoints
+
+The full Linux job runs the [LP64 header and width witness](../tests/wide-model/c-lp64.md)
+against a host C compiler and the [LLP64 header, compact EM and execution
+witness](../tests/wide-model/c-llp64.md) with a header-free Windows Clang
+cross-target oracle. Stock EM44 still uses 4/4. The LLP64 execution witness
+uses the shared bounded interpreter with a guest stack above 4 GiB; it is
+not a native Windows run.
+The Windows job separately builds and runs `c-llp64-mingw.c` with its UCRT64
+MinGW compiler. It checks exact width output and requires the deliberately
+wrong eight-byte `long` assertion to fail. This is the native reference,
+not ACK-generated Windows code; that remains W7.
+
+The separate [wide formatter reproduction](../tests/wide-model/printf-wide.md)
+checks exact `%zu` and `%p` output plus adjacent arguments in QEMU, using the
+W1 test lowerer and a minimal syscall bridge. It is not part of this Linux
+CI step and does not supply a native platform, Windows ABI or full libc.
+
 ## What is deliberately not here
 
 * **`w=8` (ILP64).** Rejected in the decision record: no target in scope uses

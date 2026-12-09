@@ -14,7 +14,11 @@
 
 #define	NULL 0
 
+#if _EM_PSIZE == 8
+#define	offsetof(type, ident)	((size_t) &((type *)0)->ident)
+#else
 #define	offsetof(type, ident)	((size_t) (unsigned long) &((type *)0)->ident)
+#endif
 
 typedef char wchar_t; /* type of a wide character */
 typedef long off_t; /* type of a position offset */

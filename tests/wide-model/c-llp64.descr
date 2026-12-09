@@ -1,0 +1,21 @@
+# Test-only LLP64 compile descriptor, not a Windows platform.
+# Keep ACK CPP's header macros and cemcom's data model in agreement.
+var w=4
+var wa=4
+var p=8
+var pa=8
+var s=2
+var sa=2
+var l=4
+var la=4
+var f=4
+var fa=4
+var d=8
+var da=4
+var x=8
+var xa=4
+var CC_ALIGN=-Vq8.8
+var CPP_F=-D_EM_LLSIZE=8
+var ARCH=em44
+var PLATFORM=em44
+var C_INCLUDES=-I{EM}/share/ack/em/include -I{EM}/share/ack/include/ansi

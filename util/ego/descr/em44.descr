@@ -1,7 +1,10 @@
 #include "em_mnem.h"
 
 word_size = 4;
-pointer_size = 4;
+#ifndef EM_POINTER_SIZE
+#define EM_POINTER_SIZE 4
+#endif
+pointer_size = EM_POINTER_SIZE;
 
 register_allocation = {
     registers = {
