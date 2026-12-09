@@ -16,13 +16,21 @@ IMPLEMENTATION MODULE Streams;
 
   FROM	SYSTEM IMPORT	BYTE, ADR;
   FROM	Epilogue IMPORT	CallAtEnd;
-  FROM	Storage IMPORT	Allocate, Available;
   IMPORT StripUnix;
 
 #ifdef __ACK
 #include <ack/plat.h>
 #undef BUFSIZ	/* C stdio's; the Modula-2 constant below has this name */
 #endif
+#ifndef ACKCONF_M2_STREAMS_HEAP
+#define ACKCONF_M2_STREAMS_HEAP 1
+#endif
+#if ACKCONF_M2_STREAMS_HEAP
+  FROM	Storage IMPORT	Allocate, Available;
+#endif
+(* ACKCONF_M2_STREAMS_HEAP 0: OpenStream only reuses a closed stream record
+   and otherwise reports nomemory, so a program that never opens a file does
+   not link Storage. For targets without a file system (i51). *)
 #ifndef ACKCONF_M2_BUFSIZ
 #define ACKCONF_M2_BUFSIZ 1024
 #endif
@@ -49,6 +57,7 @@ IMPLEMENTATION MODULE Streams;
         WHILE (stream # NIL) AND (stream^.kind # none) DO
                 stream := stream^.next;
         END;
+#if ACKCONF_M2_STREAMS_HEAP
         IF stream = NIL THEN
 		IF NOT Available(SIZE(IOB)) THEN
 			RETURN;
@@ -57,6 +66,7 @@ IMPLEMENTATION MODULE Streams;
                 stream^.next := head;
                 head := stream;
         END;
+#endif
   END getstruct;
  
   PROCEDURE freestruct(stream: Stream);

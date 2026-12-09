@@ -1121,6 +1121,155 @@ The main route. Split into small, separately reviewable steps.
   loops again (5 bytes in every program: writehex's loop), .lbn for
   frame offsets (the routine costs more than the byte a site saves),
   no outlining in loops of any length (300 bytes more).
+- **M3.23 Reset, setjmp locals and longs in idata**: done (2026-12-09;
+  round 6, #156 in #168). Measured (stc12 sweep, CI at 1cec7bc96): over
+  the 41 tests both compilers passed in M3.22, ACK's images go from
+  57774 to 57683 bytes against SDCC's 72762 (0.79x either way) and its
+  cycles from 901312 to 892160 against 966848 (0.93x -> 0.92x); 39 of
+  them are at or below SDCC's size, as before. With the new tests the
+  sweep has ACK passing 58 of 60 and SDCC 44; over the 44 both pass,
+  0.80x the size and 0.92x the cycles. The empty test is 685 bytes and
+  1536 cycles (686, 1728).
+  - libem/start.s: reset no longer clears idata from 0x01 to the
+    hardware stack. It clears 0x16..0x2F (trap handler and mask,
+    scratch, HIN/HOUT/HIN2) in an 8-byte loop and the uninitialised
+    idata variables (.ibss) in the loop that copies the initialised
+    ones; the data copy counts its bytes in R5:R4 with two DJNZ
+    (DATA0 in i51.h: 0x10, or 2 on the STC15W and STC89) and switches
+    AUXR1.DPS with INC/DEC. Moving the trap state to xdata BSS was
+    tried and reverted: its 4 bytes put the stc12 Occam channels test
+    over its stack limit.
+  - mach/i51/be (be.c, ra.h): a procedure that calls setjmp keeps its
+    word locals in the pool, as its word arguments before; a local the
+    front end marks volatile (its nop after the access, noted before
+    folding) stays in the frame, and a nop after no access keeps every
+    argument and local there. A local's address used at once by one
+    load or store covers that many bytes; any other use keeps every
+    word above it in the frame. With #150's rule, a procedure with a
+    volatile access keeps its arguments in the frame; its word locals
+    go by the access each nop follows.
+  - mach/i51/be/ra.h: a long in idata changed by a constant (and, ior,
+    xor, adi, sbi 4, ngi 4) is changed in place with anl/orl/xrl
+    direct,#c or through A byte by byte, not loaded into R4..R7 and
+    stored back; a sum carries into the high bytes with INC up to the
+    first byte that does not wrap. A kept result (dup 4) is read back.
+  - Tried and reverted: loading a signed compare's right high byte into
+    B once before a rotated loop. A jump into the body bypassed it and
+    reached the back-edge test with a stale B; the full test stays at
+    the bottom, and mach/i51/tests/loopentry.c enters such loops both
+    ways across the signed limits.
+  - New tests: reset.c (restart with dirty variables), setjmplocal.c,
+    idata4.c (longs in idata, values from another procedure so neither
+    compiler folds them), loopentry.c; #150's setjmpvolatile.c is in
+    the sweep now too.
+  Per test (bytes, cycles; SDCC in brackets): cases 2486 -> 2449
+  (2360), 8384 -> 7104 (5760); idata 1561 -> 1546 (1478), 8896 -> 8768
+  (13184); hot 4765 -> 4746 (5858), 134080 -> 133568 (208640); frames
+  7616 -> 7296 (8576) cycles; every program 1 byte and 192 to 320
+  cycles less at reset. No test grew. Still above SDCC in size: idata4
+  (1.07x), idata (1.05x), cases (1.04x), reset (1.01x). In cycles:
+  peep (1.29x), cases (1.23x), setjmp (1.13x), narrow (1.13x),
+  setjmpvolatile (1.09x), floatbench (1.08x), doublecmp (1.06x),
+  andbool and intshift (1.02x). Not done: register arguments (a
+  separate lane).
+  Re-baseline on main at 97562156e (448 commits after round 6): no i51
+  source changed; the C/C++ CI's i51 suite fails one test, stc12
+  core/newdispose (": error number 17", EHEAP), from #237 (Pascal Wave
+  12). lang/pc/comp/main.c now builds SysUtils' TFormatSettings in every
+  non-strict program, and its ArraySizes calls emit six array
+  descriptors (42 bytes of data, newdispose's data section 26 -> 68),
+  which leaves NEW no room on the stc12. The fix belongs in the Pascal
+  front end (build the type only for `uses sysutils`, or emit its
+  descriptors on use). The later i51 steps (float, clobbers, fuzz,
+  debug info, assembler checks, parity sweep) were skipped there; the
+  numbers above are from the last green run, which differs from 97562156e
+  only in #237.
+- **M3.24 Register arguments for exported procedures**: done (2026-12-09;
+  M3.14's deferred ABI change). Measured (stc12 sweep, locally with the
+  CI artifact of 1cec7bc96 and the libraries rebuilt): over the 44 tests
+  both compilers pass, ACK's images go from 61671 to 60599 bytes (-1.7%,
+  0.80x -> 0.79x SDCC's) and its cycles from 903360 to 901184 (-0.24%,
+  0.92x); over all 58 tests ACK passes, 100338 -> 98980 bytes (-1.4%)
+  and 14804032 -> 14799232 cycles. The empty test is 667 bytes (685).
+  - ABI (mach/i51/README section 4): a direct call that drops 2 or 4
+    argument bytes of an exported or external procedure passes them in
+    R6:R7 and R4:R5 to .R2_<name> or .R4_<name> (by the asp: the
+    callee may read more, from the EM stack); _<name> keeps the EM convention for
+    pointers, assembly and everything else. The register entry is an
+    alias, native (leaves and light procedures, which now may be
+    exported), the static variant's own (stores into its block; the frame
+    variant gets a tail that led moves the entry to), or a push of the
+    registers by .rfrm2/.rfrm4 right before _<name> (varargs, an
+    argument's address, LB or SP in the open, more than 4 bytes). The
+    result stays in .fra.
+  - util/led/ovl.c: pass 0 notes which entries a relocation reaches;
+    pass 1 drops the unused one's prefix (argument loads, lcall .rfrmN,
+    the .OR_ tail) and moves the register entries to the kept variant
+    (or forgets them with the tail when nothing reaches them: the first
+    CI run failed there, on the Occam runtime). top_size and topsize
+    keep the EM entry: they measure the hardware stack under them.
+    led's choice between the variants counts a variant's size without
+    the entry code pass 1 then drops (the static variant's argument
+    loads, the frame variant's .OR_ tail).
+  - mach/i51/be: the outliner may end a thunk with a register-entry call
+    (it jumps to it, so the callee runs without a thunk's return
+    address); strcmp has a register entry.
+  - Tests: mach/i51/tests/regargs.c (every kind of entry, direct and
+    through pointers, varargs, &arg, recursion, setjmp, the assembly
+    strcmp), regargirq.c (the same procedures from a Timer 0 handler and
+    the program at once, so they keep their frames). i51-fuzz agrees
+    (38/38).
+  Per test: every image smaller except stdio (+12 bytes, 4620 -> 4632:
+  __flushbuf keeps its frame variant and links .rfrm4; 832 cycles
+  fewer); cycles: brk, sfr and setjmpvolatile +64 (one tick of the
+  count), the most
+  saved setjmp -960, stdio -832, calloc -704, bug-157 -640. The
+  measured gain is about what M3.14 estimated, only with led dropping the
+  entries a program does not use; without that the sweep grew 1.6%. Not
+  done: returning results in R6:R7 across files (.unwind clobbers them,
+  and a caller cannot know which kind of entry it reaches).
+- **M3.26 Section gc: led deletes unreferenced procedures**: done
+  (2026-12-09). led linked an object or archive member whole, so a
+  program that called one procedure of a member got all of them (and
+  every helper they named). With -O (the i51 descrs), util/led/ovl.c now
+  also deletes every unit of be's text (a procedure, a case table or a
+  thunk: the .OU<n> cuts M3.13 already makes) that no root reaches
+  through references of any kind: calls, jumps, an address taken in code
+  or data, section-relative addends. Roots: .start and main, the units the
+  interrupt vectors name (.vec_<name>), -u names, every unit not be's
+  (assembly and the runtime, linked whole), anything data or code outside
+  a unit refers to (a function pointer in an initialised table), and
+  every unit of a module with a text reference led cannot follow. Pass 1
+  cuts the dead units like a variant not kept (bytes, relocations, names;
+  the .O?_ markers of a deleted procedure go too), so the archive members
+  only dead code named are no longer linked; a name a module only
+  `.define`s (no relocation) for deleted code is forgotten rather than
+  left undefined. Dead procedures take no static block and do not force
+  the EM frame routines in (choose ignores them). `led -k` keeps every
+  procedure; `led -r` links and other targets are unchanged (no -O).
+  Data stays: be's data sections are not cut into items (EM allows
+  `lae label+k` past a label), so data only dead code named is still
+  linked -- the next step if data matters.
+  Measured locally with the CI artifact of fb42b006a and em_led rebuilt
+  (main's ovl.c without and with this change; libraries before M3.24):
+  stc12 sweep, all 60 passing tests: 107295 -> 105244 bytes (-1.9%);
+  over the 50 both compilers pass 75862 -> 73811 (0.82x -> 0.80x SDCC's
+  92433). Eight tests shrink (-278 for each test that links test.c but
+  never calls fail/writehex: _dummy, negunsigned, foldoverflow, fold,
+  bug-164, bug-310; float-subnormal -253; gc -130), none grows, no cycle
+  count changes. Language matrix (test-i51-languages, 75 passing cells):
+  284058 -> 218696 bytes (-23%): C 0, Pascal -2.2%, Modula-2 -38.6%, BASIC
+  -28.3%, Occam -27.5% (stc12: BASIC console 17929 -> 7959, Modula-2
+  empty 4861 -> 3656, Occam console 7107 -> 5180). One cell's bss end
+  moves by 2 bytes (stc15 Modula-2 console, 1312 -> 1314: the frame choice
+  over the smaller program keeps one more static block). The Occam
+  matrix (194 cells), i51-suite stc12/stc89, debuginfo, interrupt-stack
+  and memory-limit checks give the same results as before.
+  - Tests: mach/i51/tests/gc.c (unused global, static and a chain only
+    they call; a procedure whose address is taken in code, two only in an
+    initialised table; data) and scripts/test-i51-gc.py (a library member
+    of four procedures of which one is called, plus gc.c: anm must show
+    the used ones and not the others, and each image must run), in CI.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
@@ -1128,6 +1277,32 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
 
 - DoD: per language, one integer fixture at level 3 and one at level 5;
   runtime size per language recorded; failures retained.
+  Status 2026-12-09 (level 3): `scripts/test-i51-languages.py` (CI) runs
+  C, Pascal, Modula-2, BASIC and Occam on stc12, stc15, stc89 and stc15w
+  (empty, self-checking integer fixture with a negative control, console
+  `sums`). All 20 integer cells pass. Console failed as no-mem in five
+  retained cells: Modula-2 on stc12 (data ended at 0x4a0 against 0x320),
+  and Modula-2 and BASIC on the 8 KB parts (code). Runtime floors on stc12
+  were 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam.
+  Update 2026-12-09: all 80 cells pass. Modula-2 on i51 (plat.h) leaves
+  out the Unix signal mapping, InOut writes and reads file descriptors
+  0/1/2 directly instead of through Streams and Traps, and Streams no
+  longer links Storage; FIF and FEF moved from EM.e to their own member (EMfloat.e), so EM's other
+  procedures no longer link the float runtime. BASIC's library is split so
+  that INKEY$, OPEN/EOF and float PRINT are separate members, integer PRINT
+  formats without printf, and the 8 KB parts have no user file channels.
+  Modula-2 console: 7,849 B on stc12 (data end 443 B), 7,920 B on stc89;
+  BASIC console 7,669 B on stc89. Modula-2 floor on stc12: 1,791 B.
+  Update 2026-12-09 (runtime floors): Pascal's exit flushes the written
+  files without closing them and links no file closing (`ACKCONF_PC_EXIT_FLUSH`),
+  `_ini` is compacted and integer writes no longer link `_wstrin`;
+  BASIC's `io.c`/`file.c` are split so PRINT links no input, CLOSE or
+  stdio buffer code, and stc12/stc15 use the EM trap dispatch. Empty
+  program on stc12: Pascal 3,050 -> 2,095 B, BASIC 3,191 -> 2,290 B;
+  BASIC console on stc89 7,532 -> 3,982 B with 41 B of data headroom
+  (was 1 B). CI guards the floors (`FLOOR_LIMIT`).
+  Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
 
 ### M5 — Tooling parity with the SDCC route
 

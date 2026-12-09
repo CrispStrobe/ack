@@ -192,7 +192,8 @@ void CodeMove(struct desig *rhs, struct node *left, struct type *rtp)
 		CodeDesig(left, lhs);
 		tpsize = lhs->dsg_packed ? ltp->tp_psize : ltp->tp_size;
 		if( lhs->dsg_kind == DSG_FIXED &&
-		    lhs->dsg_offset % word_size == rhs->dsg_offset % word_size
+		    lhs->dsg_offset % word_size == rhs->dsg_offset % word_size &&
+		    tpsize % word_size == 0
 		  )	{
 			arith size = tpsize;
 
@@ -220,10 +221,28 @@ void CodeMove(struct desig *rhs, struct node *left, struct type *rtp)
 			}
 			return;
 		}
-		if( lhs->dsg_kind == DSG_PLOADED ||
-		    lhs->dsg_kind == DSG_INDEXED )	{
+		if( tpsize > 0 )	{
+			/* Fallback for unaligned / non-word-multiple memory copy
+			 * (e.g., packed array of 10 chars into a packed record).
+			 */
+			arith dtmp = NewPtr(0);
 			CodeAddress(lhs);
+			if (pointer_size == word_size)
+				C_stl(dtmp);
+			else
+				C_sdl(dtmp);
+			C_loc(tpsize);
+			if (pointer_size == word_size)
+				C_lol(dtmp);
+			else
+				C_ldl(dtmp);
+			CodeAddress(rhs);
+			C_cal("_pmove");
+			C_asp(2 * pointer_size + int_size);
+			FreePtr(dtmp);
+			return;
 		}
+		return;
 	}
 	default:
 		crash("(CodeMove)");
@@ -265,6 +284,41 @@ void CodeValue(struct desig *ds, struct type *tp)
 		if( properly(ds, size, algn) )	{
 			CodeAddress(ds);
 			C_loi(size);
+			break;
+		}
+		if( size > 0 )	{
+			/* Unaligned or non-word-multiple packed field: stage through
+			 * a word-aligned local temporary via _pmove so EM loi is legal
+			 * on strict-alignment and big-endian targets alike.
+			 */
+			arith load_sz = (size < word_size && word_size % size == 0)
+				? size
+				: ((size + word_size - 1) / word_size) * word_size;
+			arith tmp_sz = (load_sz > word_size) ? load_sz : word_size;
+			arith stmp = NewPtr(0);
+			arith vtmp = TmpSpace(tmp_sz, word_align);
+
+			CodeAddress(ds);
+			if (pointer_size == word_size)
+				C_stl(stmp);
+			else
+				C_sdl(stmp);
+			if (load_sz > size) {
+				C_zer(load_sz);
+				C_lal(vtmp);
+				C_sti(load_sz);
+			}
+			C_loc(size);
+			C_lal(vtmp);
+			if (pointer_size == word_size)
+				C_lol(stmp);
+			else
+				C_ldl(stmp);
+			C_cal("_pmove");
+			C_asp(2 * pointer_size + int_size);
+			FreePtr(stmp);
+			C_lal(vtmp);
+			C_loi(load_sz);
 			break;
 		}
 		crash("(CodeValue)");
@@ -322,6 +376,35 @@ void CodeStore(struct desig *ds, struct type *tp)
 		CodeAddress(&save);
 		if( properly(ds, size, algn) )	{
 			C_sti(size);
+			break;
+		}
+		if( size > 0 )	{
+			/* Unaligned or non-word-multiple packed field: pop address,
+			 * spill the word-aligned stack value to a temporary, and copy
+			 * the exact packed byte count via _pmove.
+			 */
+			arith store_sz = (size < word_size && word_size % size == 0)
+				? size
+				: ((size + word_size - 1) / word_size) * word_size;
+			arith tmp_sz = (store_sz > word_size) ? store_sz : word_size;
+			arith dtmp = NewPtr(0);
+			arith vtmp = TmpSpace(tmp_sz, word_align);
+
+			if (pointer_size == word_size)
+				C_stl(dtmp);
+			else
+				C_sdl(dtmp);
+			C_lal(vtmp);
+			C_sti(store_sz);
+			C_loc(size);
+			if (pointer_size == word_size)
+				C_lol(dtmp);
+			else
+				C_ldl(dtmp);
+			C_lal(vtmp);
+			C_cal("_pmove");
+			C_asp(2 * pointer_size + int_size);
+			FreePtr(dtmp);
 			break;
 		}
 		crash("(CodeStore)");
@@ -715,8 +798,13 @@ void CodeDesig(struct node *nd, struct desig *ds)
 			break;
 		}
 
-		CodeDesig(nd->nd_left, ds);
-		CodeAddress(ds);
+		if (nd->nd_left->nd_class == Call)
+			CodePExpr(nd->nd_left);
+		else
+		{
+			CodeDesig(nd->nd_left, ds);
+			CodeAddress(ds);
+		}
 		CodePExpr(nd->nd_right);
 
 		/* Now load address of descriptor
@@ -730,7 +818,7 @@ void CodeDesig(struct node *nd, struct desig *ds)
 				C_lal(tp->arr_cfdescr);
 		}
 		else
-			C_lae_dlb(tp->arr_ardescr, (arith) 0);
+			C_lae_dlb(ArrDescr(tp), (arith) 0);
 
 		if( options['A'] ) {
 			C_cal("_rcka");
@@ -739,6 +827,10 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		ds->dsg_packed = IsPacked(tp);
 		break;
 	}
+
+	case Cast:
+		CodeDesig(nd->nd_right, ds);
+		break;
 
 	case Arrow:
 		assert(nd->nd_symb == '^');

@@ -151,4 +151,91 @@ enum
     R_STRINGREPLACE,  /* SysUtils: stringreplace(s, old, new, flags) */
     R_LEFTSTR,        /* StrUtils: leftstr(s, count) */
     R_RIGHTSTR,       /* StrUtils: rightstr(s, count) */
+    /* Wave 12 builtins */
+    R_FINALIZE,       /* System: finalize(v) */
+    R_MARK,           /* UCSD/Turbo: mark(p) */
+    R_RELEASE,        /* UCSD/Turbo: release(p) */
+    R_INTTOBIN,       /* StrUtils: inttobin(v, digits) / binstr */
+    R_DEC2NUMB,       /* StrUtils: dec2numb(v, len, base) */
+    R_HEX2DEC,        /* StrUtils: hex2dec(s) */
+    R_OCTSTR,         /* System: octstr(v, digits) */
+    R_REVERSESTRING,  /* StrUtils: reversestring(s) */
+    R_ANSIREPLACESTR, /* StrUtils: ansireplacestr(s, old, new) */
+    R_ANSIREPLACETEXT,/* StrUtils: ansireplacetext(s, old, new) */
+    R_COMPARETEXT,    /* SysUtils: comparetext(a, b) */
+    R_SAMETEXT,       /* SysUtils: sametext(a, b) */
+    R_COMPARESTR,     /* SysUtils: comparestr(a, b) */
+    R_SAMESTR,        /* SysUtils: samestr(a, b) */
+    R_QUOTEDSTR,      /* SysUtils: quotedstr(s) */
+    R_DELCHARS,       /* StrUtils: delchars(s, ch) */
+    R_PADLEFT,        /* StrUtils: padleft(s, len[, ch]) / addchar */
+    R_PADRIGHT,       /* StrUtils: padright(s, len[, ch]) / addcharr */
+    R_RPOS,           /* StrUtils: rpos(sub, s) */
+    R_COUNTCHAR,      /* StrUtils: countchar(s, ch) */
+    R_STRLEN,         /* SysUtils/Strings: strlen(p) */
+    R_SUBSTR,         /* ISO 10206: substr(s, i[, n]) */
+    R_INDEX,          /* ISO 10206: index(s, sub) */
+    R_BOOLTOSTR,      /* SysUtils: booltostr(b[, usewords]) */
+    R_STRTOBOOL,      /* SysUtils: strtobool(s) */
+    R_FLOATTOSTRF,    /* SysUtils: floattostrf(v, fmt, prec, digits) */
+    R_STRTOFLOATDEF,  /* SysUtils: strtofloatdef(s, def) */
+    R_TRYSTRTOFLOAT,  /* SysUtils: trystrtofloat(s, v) */
+    R_RANDOMRANGE,    /* Math: randomrange(lo, hi) */
+    R_RANDG,          /* Math: randg(mean, stddev) */
+    R_FMOD,           /* Math: fmod(a, b) */
+    R_POPCNT,         /* System: popcnt(v) */
+    R_HI,             /* System: hi(v) */
+    R_LO,             /* System: lo(v) */
+    R_SWAP,           /* System: swap(v) */
+    R_SWAPENDIAN,     /* System: swapendian(v) */
+    R_NTOBE,          /* System: ntobe / beton */
+    R_NTOLE,          /* System: ntole / leton */
+    R_IFTHEN,         /* Math/StrUtils: ifthen(cond, a, b) */
+    R_INRANGE,        /* Math: inrange(v, lo, hi) */
+    R_ENSURERANGE,    /* Math: ensurerange(v, lo, hi) */
+    R_HYPOT,          /* Math: hypot(x, y) */
+    R_COSH,           /* Math: cosh(x) */
+    R_SINH,           /* Math: sinh(x) */
+    R_TANH,           /* Math: tanh(x) */
+    R_LOGN,           /* Math: logn(base, x) */
+    R_ISNAN,          /* Math: isnan(x) */
+    R_ISINFINITE,     /* Math: isinfinite(x) */
+    R_ISLEAPYEAR,     /* SysUtils: isleapyear(y) */
+    R_GETDATE,        /* Dos: getdate(y, m, d, dow) */
+    R_GETTIME,        /* Dos: gettime(h, m, s, s100) */
+    R_DAYSBETWEEN,    /* DateUtils: daysbetween(a, b) */
+    R_WEEKSINYEAR,    /* DateUtils: weeksinyear(y) */
+    R_STRTODATE,      /* SysUtils: strtodate(s) */
+    R_SCANDATETIME,   /* DateUtils: scandatetime(fmt, s) */
+    R_GETTIMESTAMP,   /* ISO 10206: gettimestamp(ts) */
+    R_CLOCK,          /* GPC/C: clock */
+    R_CRTNOOP,        /* Crt: textcolor/textbackground/textmode/normvideo/clreol/window */
+    R_WHEREXY,        /* Crt: wherex / wherey */
+    R_FILESIZE,       /* System: filesize(f) */
+    R_FILEPOS,        /* System: filepos(f) */
+    R_SEEK,           /* System: seek(f, pos) */
+    R_TRUNCATE,       /* System: truncate(f) */
+    R_GETTEMPFILENAME,/* SysUtils: gettempfilename */
+    R_EXECUTEPROCESS, /* SysUtils: executeprocess(cmd[, args]) */
+    R_GETENV,         /* SysUtils: getenvironmentvariable(name) */
+    /* Internal dispatch IDs for Exception and TStringList methods/properties */
+    R_EXC_CREATE,     /* Exception.Create(msg) */
+    R_TSL_CREATE,     /* TStringList.Create */
+    R_TSL_FREE,       /* sl.Free / sl.Destroy */
+    R_TSL_CLEAR,      /* sl.Clear */
+    R_TSL_SORT,       /* sl.Sort */
+    R_TSL_ADD,        /* sl.Add(s) / sl.Append(s) */
+    R_TSL_DELETE,     /* sl.Delete(i) */
+    R_TSL_INDEXOF,    /* sl.IndexOf(s) */
+    R_TSL_FIND,       /* sl.Find(s, idx) */
+    R_TSL_LOAD,       /* sl.LoadFromFile(fn) */
+    R_TSL_SAVE,       /* sl.SaveToFile(fn) */
+    R_TSL_GET,        /* sl.Strings[i] / sl[i] read */
+    R_TSL_SET,        /* sl.Strings[i] / sl[i] write */
+    R_TSL_GETTEXT,    /* sl.Text read */
+    R_TSL_SETTEXT,    /* sl.Text write */
+    R_TSL_GETCOMMA,   /* sl.CommaText read */
+    R_TSL_SETCOMMA,   /* sl.CommaText write */
+    R_TSL_GETDELIM,   /* sl.DelimitedText read */
+    R_TSL_SETDELIM,   /* sl.DelimitedText write */
 };

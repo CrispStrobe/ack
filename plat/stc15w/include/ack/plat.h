@@ -42,14 +42,29 @@
  * dispatch without an otherwise redundant generic C signal table. */
 #define ACKCONF_BASIC_EM_TRAPS 1
 
+/* BASIC: no user file channels (there is no file system; OPEN is error 27):
+ * the channel table costs 10 bytes of RAM per channel. */
+#define ACKCONF_BASIC_CHANNELS 0
 /* Modula-2 Streams buffers (three are static: input, output, error). */
-#define ACKCONF_M2_BUFSIZ 64
+#define ACKCONF_M2_BUFSIZ 16
+/* Modula-2 OpenStream reuses closed stream records only: there is no file
+ * system, and console programs do not link Storage for it. */
+#define ACKCONF_M2_STREAMS_HEAP 0
 
+/* Modula-2 InOut on file descriptors 0, 1 and 2 (a character at a time),
+ * without Streams and Traps; only "-" opens (lang/m2/libm2/InOut.mod). */
+#define ACKCONF_M2_INOUT_DIRECT 1
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
 
 /* Pascal: write('string') copies the string itself instead of going
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
 #define ACKCONF_PC_FLATWRITE 1
+
+/* Pascal: at the end of the program flush the files that were written to,
+ * without closing any (lang/pc/include/pc_file.h); an empty program links
+ * no file output. INPUT and OUTPUT are set up by one helper. */
+#define ACKCONF_PC_EXIT_FLUSH 1
+#define ACKCONF_PC_SMALL_INI 1
 
 #endif

@@ -83,6 +83,8 @@ for plat in PLATS:
             "./tstr.c",
             "./dynarr.c",
             "./pstderr.c",
+            "./fmtset.c",
+            "./w12rt.c",
         ],
         deps=[
             "lang/pc/include",

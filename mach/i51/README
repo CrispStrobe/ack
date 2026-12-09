@@ -222,6 +222,53 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   procedure with a frame keeps up to 8 register candidates in the pool
   0x40..0x4F and saves the slots it uses in its frame.
 
+  Register entries (I51-PLAN M3.24). Every exported procedure has the
+  entry _<name>, the EM convention above, which calls through pointers,
+  assembly and `led -r` links use, and two register entries: .R2_<name>
+  for a caller that passes 2 argument bytes (in R6:R7) and .R4_<name> for
+  one that passes 4 (the first word, the bytes at the EM SP, in R6:R7,
+  the next in R4:R5). The result stays in .fra either way, and the caller
+  drops nothing. mach/i51/be calls .R<n>_<name> for every direct call,
+  followed by an asp of n = 2 or 4, of a procedure that is exported or
+  not in the file; it calls _<name> for other calls and for setjmp and
+  the names that read the hardware stack or are assembly without
+  register entries (topsave, topload, topsize, top_save, top_load,
+  top_size, i51_hw*, longjmp, code_read*/code_memcpy, exit, _exit, main).
+  The asp counts what the caller drops, not what the callee reads: EM
+  code may leave an argument on the stack for the next call (Occam,
+  tests/i51/retained-arguments.e), so the callee reads any further bytes
+  from the EM stack as before. The entries are one of:
+    alias    both are _<name>: the body reads no argument (no positive
+             local offset, no lor/str 0 or 1, no lxl/lxa in the file);
+    native   a leaf or light procedure reading n = 2 or 4 bytes: _<name>
+             loads R6:R7 (R4:R5) from the EM stack, leaving the
+             arguments there, and falls into .R4_<name> and the body;
+             with n = 2, .R2_<name> is .R4_<name>, with n = 4 it loads
+             R4:R5 from the EM SP and jumps to .R4_<name>;
+    variant  a procedure with static and frame variants, all of whose n
+             argument bytes the static one copies: as native, but
+             .R4_<name> stores the registers into the block; the frame
+             variant ends with ".OR_<name>: lcall .rfrmN; ljmp
+             .OF_<name>", where led moves the register entries when it
+             deletes the static variant;
+    pushed   anything else (varargs, an argument's address, more than 4
+             bytes): ".R2_<name>: lcall .rfrm2; ljmp _<name>",
+             ".R4_<name>: lcall .rfrm4" just before _<name>. .rfrm4/
+             .rfrm2 (libem/regarg.s) push the registers as the caller
+             would have, call _<name>, and drop them.
+  The callee therefore always sees exactly the EM layout it expects, so
+  lal/lol of parameters, varargs, setjmp, #150's volatile rule (a
+  procedure with a volatile access keeps its arguments in its frame)
+  and static frames are unchanged. With -O (the platforms' descrs) led
+  drops an entry nothing reaches: the code from an entry no relocation
+  names up to the next entry, and a frame variant's .OR_ tail when
+  neither register entry is named. Separately compiled code: an
+  assembly routine that C calls directly with n = 2 or 4 argument bytes
+  must define .R<n>_<name> (lang/cem/libcc.ansi/i51/strcmp.s defines
+  .R4_strcmp; the simplest form is ".R4_f: lcall .rfrm4" right before
+  "_f:"), and objects compiled before M3.24 must be recompiled. Interrupt
+  handlers take no arguments and are entered through .vec_<name>.
+
   So an EM frame, where a procedure keeps one, is [arguments][saved LB,
   saved SP][locals] in xdata,
   with LB pointing at the header: locals are at LB-n and argument n at
@@ -306,7 +353,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   out of range is expanded (an inverted short branch around an LJMP).
   AJMP/ACALL are for hand-written assembly. led -O keeps one variant of
   each procedure be emitted twice and places the static frames (section
-  4; led -v says which frame each procedure got and why). Output: led's
+  4; led -v says which frame each procedure got and why), and deletes
+  every procedure, case table and thunk of be's that nothing reaches from
+  .start, main, the interrupt vectors, -u names, assembly or data (I51-
+  PLAN M3.26: section gc in util/led/ovl.c; an address taken anywhere
+  keeps a procedure; led -v lists what went, led -k keeps everything;
+  data is not removed). Output: led's
   ack.out, then Intel HEX from address 0 (aslod -x, initialised data
   appended after the code); scripts/i51-aout2ihx.py writes HEX for images
   with several .org areas.

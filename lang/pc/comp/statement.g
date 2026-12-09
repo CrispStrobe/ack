@@ -44,6 +44,38 @@
         return !options['s'] && dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "otherwise");
     }
 
+    static int is_declared_ident(struct idf* id)
+    {
+        struct scopelist* sc = CurrVis;
+        while (sc)
+        {
+            if (lookup(id, sc->sc_scope, D_INUSE))
+                return 1;
+            sc = nextvisible(sc);
+        }
+        return 0;
+    }
+
+    static int is_try_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "try")
+            && !is_declared_ident(dot.TOK_IDF);
+    }
+
+    static int is_raise_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "raise")
+            && !is_declared_ident(dot.TOK_IDF);
+    }
+
+    static int is_on_start(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && !strcmp(dot.TOK_IDF->id_text, "on");
+    }
+
     /* Return R_READ/R_READLN/R_WRITE/R_WRITELN if nd resolves to the
      * predefined standard I/O procedure, or 0 if shadowed or unrelated.
      */
@@ -148,15 +180,23 @@ SimpleStatement
             AssertStat(expp, line);
             FreeNode(expp);
         }
+    |
+    %if (is_try_start())
+    TryStatement
+    |
+    %if (is_raise_start())
+    IDENT
+        { expp = NULLNODE; }
+    Expression(&expp)?
+        {
+            CodeRaise(expp);
+            if (expp)
+                FreeNode(expp);
+        }
     | IDENT
         { pnd = MkLeaf(Name, &dot); }
     [
         %default
-
-        /* At this point the IDENT can be a FunctionIdentifier in
-         * which case the VariableAccessTail must be empty.
-         */
-        VariableAccessTail(&pnd)
         [
             %default
             BECOMES
@@ -165,6 +205,42 @@ SimpleStatement
         ]
         Expression(&expp)
             { AssignStat(pnd, expp); }
+        |
+        NonEmptyVarTail(&pnd)
+        [
+            %default
+            [
+                %default
+                BECOMES
+                | '='
+                    { error("':=' expected instead of '='"); }
+            ]
+            Expression(&expp)
+                { AssignStat(pnd, expp); }
+            |
+                {
+                    if (options['s'])
+                        error("call after field/element selection is not standard Pascal");
+                    pnd = MkNode(Call, pnd, NULLNODE, &dot);
+                }
+            ActualParameterList(&(pnd->nd_right))?
+                {
+                    ProcStat(pnd);
+                    if (!err_occurred)
+                    {
+                        CodeCall(pnd);
+                        if (pnd->nd_type)
+                        {
+                            arith rsz = IsConstructed(pnd->nd_type)
+                                ? pointer_size
+                                : (pnd->nd_type->tp_size < word_size
+                                   ? word_size : pnd->nd_type->tp_size);
+                            C_asp(rsz);
+                        }
+                    }
+                    FreeNode(pnd);
+                }
+        ]
         |
         /* Turbo Pascal / FPC identifier label prefix: done: stmt */
         ':'
@@ -325,6 +401,136 @@ SimpleStatement
 EmptyStatement
     :
     /* empty */
+    ;
+
+NonEmptyVarTail(struct node** pnd;)
+    :
+    '^'
+        { *pnd = MkNode(Arrow, NULLNODE, *pnd, &dot); }
+    VariableAccessTail(pnd)
+    |
+    '['
+        { *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot); }
+    Expression(&((*pnd)->nd_right))
+    [
+        UPTO
+            {
+                if (options['s'])
+                    error("string slice is not standard Pascal");
+                (*pnd)->nd_right = MkNode(Link, (*pnd)->nd_right, NULLNODE, &dot);
+            }
+        Expression(&((*pnd)->nd_right->nd_right))
+        |
+        [
+            %persistent
+            ','
+                {
+                    *pnd = MkNode(Arrsel, *pnd, NULLNODE, &dot);
+                    (*pnd)->nd_symb = '[';
+                }
+            Expression(&((*pnd)->nd_right))
+        ]*
+    ]
+    ']'
+    VariableAccessTail(pnd)
+    |
+    '.'
+        { *pnd = MkNode(Link, *pnd, NULLNODE, &dot); }
+    IDENT
+        { (*pnd)->nd_IDF = dot.TOK_IDF; }
+    VariableAccessTail(pnd)
+    ;
+
+TryStatement
+    {
+        struct trystate tinfo;
+    }
+    :
+    IDENT /* "try" */
+        {
+            try_depth++;
+            CodeTryBegin(&tinfo);
+        }
+    StatementSequence
+    [
+        EXCEPT
+            {
+                try_depth--;
+                CodeTryExcept(&tinfo);
+            }
+        ExceptPart
+        |
+        FINALLY
+            {
+                try_depth--;
+                CodeTryFinally(&tinfo);
+            }
+        StatementSequence
+    ]
+    END
+        { CodeTryEnd(&tinfo); }
+    ;
+
+ExceptPart
+    :
+    %if (is_on_start())
+    OnClause
+    [
+        ';'
+        OnClause?
+    ]*
+    [
+        ELSE
+        StatementSequence
+    ]?
+    |
+    StatementSequence
+    ;
+
+OnClause
+    {
+        struct idf* eid = 0;
+        struct scopelist* save_vis = CurrVis;
+        int opened = 0;
+        struct def* edf = 0;
+    }
+    :
+    IDENT /* "on" */
+    IDENT
+        { eid = dot.TOK_IDF; }
+    [
+        ':'
+        IDENT
+            {
+                /* Bind exception variable eid: Exception to _pexc_cur() */
+                if (exception_type)
+                {
+                    open_scope();
+                    opened = 1;
+                    edf = define(eid, CurrentScope, D_VARIABLE);
+                    if (edf)
+                    {
+                        edf->df_type = exception_type;
+                        edf->df_flags |= (D_SET | D_USED | D_NOREG);
+                        if (!err_occurred)
+                        {
+                            edf->var_off = TmpSpace(pointer_size, pointer_align);
+                            C_cal("_pexc_cur");
+                            C_lfr(pointer_size);
+                            CodeAddrToTmp(edf->var_off);
+                        }
+                    }
+                }
+            }
+        | /* on ExcType do ... without variable name */
+    ]
+    DO
+    Statement
+        {
+            if (opened)
+                close_scope(0);
+            CurrVis = save_vis;
+        }
     ;
 
 /* ISO section 6.8.3.1, p. 128 */

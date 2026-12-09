@@ -17,67 +17,32 @@ void _nl(void)
 	_asschn();
 	_outnl();
 }
+/* The decimal digits of i, as sprintf's "%d" writes them, ending at end. */
+static char* decimal(char* end, int i)
+{
+	unsigned u = i < 0 ? -(unsigned)i : (unsigned)i;
+
+	do
+		*--end = '0' + u % 10;
+	while ((u /= 10) != 0);
+	if (i < 0)
+		*--end = '-';
+	return end;
+}
+
 void _prinum(int i)
 {
-	char buffer[40];
+	/* " %d " or "-%d " of -i, without printf (and its float formatting):
+	 * at most two signs, the digits, a space and the terminator */
+	char buffer[3 * sizeof(int) + 4];
+	char* p = buffer + sizeof(buffer) - 2;
 
 	_asschn();
-	if (i >= 0)
-		sprintf(buffer, " %d ", i);
-	else
-		sprintf(buffer, "-%d ", -i);
-	_out(buffer);
-}
-void _str(double f, char* buffer)
-{
-	char* c = buffer;
-	int eformat = 0;
-	if (f >= 0)
-	{
-		if (f > 1.0e8)
-		{
-			eformat = 1;
-			sprintf(buffer, " %e", f);
-		}
-		else
-			sprintf(buffer, " %f", f);
-		c++;
-	}
-	else
-	{
-		if (-f > 1.0e8)
-		{
-			eformat = 1;
-			sprintf(buffer, "-%e", -f);
-		}
-		else
-			sprintf(buffer, "-%f", -f);
-	}
-	if (!eformat)
-	{
-		for (; *c && *c != ' '; c++)
-			;
-		c--;
-		while (c > buffer && *c == '0')
-		{
-			*c = 0;
-			c--;
-		}
-		if (*c == '.')
-			*c = 0;
-	}
-}
-void _prfnum(double f)
-{
-	/* BASIC strings trailing zeroes */
-	char buffer[100];
-	char* c;
-
-	_asschn();
-	c = buffer;
-	_str(f, c);
-	strcat(buffer, " ");
-	_out(buffer);
+	buffer[sizeof(buffer) - 2] = ' ';
+	buffer[sizeof(buffer) - 1] = 0;
+	p = decimal(p, i >= 0 ? i : -i);
+	*--p = i >= 0 ? ' ' : '-';
+	_out(p);
 }
 void _prstr(String* str)
 {

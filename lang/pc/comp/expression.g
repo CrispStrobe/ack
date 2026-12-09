@@ -171,6 +171,7 @@ SimpleExpression(struct node** pnd;)
             | '-'
             | OR
             | XOR
+            | SYMDIFF
         ]
             { *pnd = MkNode(Boper, *pnd, NULLNODE, &dot); }
         Term(&((*pnd)->nd_right))

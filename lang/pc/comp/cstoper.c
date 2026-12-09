@@ -327,6 +327,20 @@ void cstset(struct node *expp)
 				if( *set1++ &= *set2++ ) empty_result = 0;
 			break;
 
+		case SYMDIFF:
+			/* Set symmetric difference (A >< B) */
+			if( !set1 )	{
+				resultset = set2;
+				expp->nd_right->nd_set = (arith *) 0;
+				break;
+			}
+			if( !set2 )
+				break;
+			empty_result = 1;
+			for( j = 0; j < setsize; j++ )
+				if( *set1++ ^= *set2++ ) empty_result = 0;
+			break;
+
 		case '=':
 		case NOTEQUAL:
 		case LESSEQUAL:

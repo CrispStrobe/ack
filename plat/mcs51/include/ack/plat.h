@@ -41,4 +41,10 @@
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
 #define ACKCONF_PC_FLATWRITE 1
 
+/* Pascal: at the end of the program flush the files that were written to,
+ * without closing any (lang/pc/include/pc_file.h); an empty program links
+ * no file output. INPUT and OUTPUT are set up by one helper. */
+#define ACKCONF_PC_EXIT_FLUSH 1
+#define ACKCONF_PC_SMALL_INI 1
+
 #endif

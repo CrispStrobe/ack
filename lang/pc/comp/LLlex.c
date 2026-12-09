@@ -530,6 +530,7 @@ static struct string *GetString(int delim)
 
 static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
+int try_depth = 0;	/* active try..except/finally nesting depth */
 
 void CheckForLineDirective(void)
 {
@@ -666,8 +667,9 @@ again:
 			goto string_token;	/* Turbo Pascal #nn */
 		if( ch == '"' && !options['s'] && !options['c'] )
 			goto string_token;	/* Extended/HP Pascal "..." string literal */
-		if( ch == '$' )	{
-			/* Turbo Pascal hexadecimal integer literal: $1F */
+		if( ch == '$' || (!options['s'] && (ch == '&' || ch == '%')) )	{
+			/* Turbo/FPC radix integer literals: $1F (hex), &017 (octal), %1010 (binary) */
+			int base = (ch == '$') ? 16 : (ch == '&' ? 8 : 2);
 			int digits = 0, ovfl = 0;
 			arith val = 0;
 
@@ -679,18 +681,23 @@ again:
 				int d;
 
 				LoadChar(ch);
-				if( ch >= '0' && ch <= '9' ) d = ch - '0';
-				else if( ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
-				else if( ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
+				if( ch >= '0' && ch <= '9' && (ch - '0') < base ) d = ch - '0';
+				else if( base == 16 && ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
+				else if( base == 16 && ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
 				else break;
-				if( val > (max_int - d) / 16 ) ovfl = 1;
-				else val = val * 16 + d;
+				if( val > (max_int - d) / base ) ovfl = 1;
+				else val = val * base + d;
 				digits++;
 			}
 			if( ch == EOI ) eofseen = 1;
 			else PushBack();
 			if( !digits )	{
-				lexerror("hexadecimal digit expected after $");
+				if( base == 16 )
+					lexerror("hexadecimal digit expected after $");
+				else if( base == 8 )
+					lexerror("octal digit expected after &");
+				else
+					lexerror("binary digit expected after %%");
 				goto again;
 			}
 			if( options['s'] )
@@ -733,6 +740,10 @@ again:
 				SkipLineComment();
 				tk->tk_lineno = LineNumber;
 				goto again1;
+			}
+			if( nch == '=' )	{		/* /= compound assignment */
+				CompoundOp = '/';
+				return tk->tk_symb = BECOMES;
 			}
 			if( nch == EOI ) eofseen = 1;
 			else PushBack();
@@ -786,6 +797,8 @@ again:
 		case '>':
 			if( nch == '=' )			/* >= */
 				return tk->tk_symb = GREATEREQUAL;
+			if( nch == '<' && !options['s'] )	/* >< set symmetric diff */
+				return tk->tk_symb = SYMDIFF;
 			break;
 
 		default :
@@ -842,6 +855,12 @@ again:
 				return tk->tk_symb = AND;
 			if( !strcmp(id->id_text, "or_else") )
 				return tk->tk_symb = OR;
+		}
+		if( !options['s'] && try_depth > 0 )	{
+			if( !strcmp(id->id_text, "except") )
+				return tk->tk_symb = EXCEPT;
+			if( !strcmp(id->id_text, "finally") )
+				return tk->tk_symb = FINALLY;
 		}
 		return tk->tk_symb = IDENT;
 	}

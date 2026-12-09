@@ -12,17 +12,31 @@ IMPLEMENTATION MODULE InOut ;
   Version:	$Id$
 *)
 
-  IMPORT	Streams;
-  FROM	Conversions IMPORT
-			ConvertCardinal, ConvertInteger,
-			ConvertOctal, ConvertHex;
-  FROM	Traps IMPORT	Message;
-
-  CONST	TAB = 11C;
-
 #ifdef __ACK
 #include <ack/plat.h>
 #endif
+#ifndef ACKCONF_M2_INOUT_DIRECT
+#define ACKCONF_M2_INOUT_DIRECT 0
+#endif
+(* ACKCONF_M2_INOUT_DIRECT 1 (<ack/plat.h>): standard input and output are
+   file descriptors 0 and 1, read and written a character at a time without
+   Streams, and the number errors of ReadInt and ReadCard go to file
+   descriptor 2 without Traps. For targets without a file system (i51):
+   the Open procedures accept only "-" (the standard stream) and otherwise
+   return Done = FALSE, as OpenStream does there. *)
+#if ACKCONF_M2_INOUT_DIRECT
+  FROM	StripUnix IMPORT	read, write, isatty;
+  FROM	SYSTEM IMPORT	ADR;
+#else
+  IMPORT	Streams;
+  FROM	Traps IMPORT	Message;
+#endif
+  FROM	Conversions IMPORT
+			ConvertCardinal, ConvertInteger,
+			ConvertOctal, ConvertHex;
+
+  CONST	TAB = 11C;
+
 #ifndef ACKCONF_M2_NUMBUF
 #define ACKCONF_M2_NUMBUF 256
 #endif
@@ -33,8 +47,39 @@ IMPLEMENTATION MODULE InOut ;
 
   VAR	unread: BOOLEAN;
 	unreadch: CHAR;
+#if ACKCONF_M2_INOUT_DIRECT
+
+  PROCEDURE ReadIn(VAR c: CHAR): BOOLEAN;
+  BEGIN
+	IF read(0, ADR(c), 1) = 1 THEN
+		RETURN TRUE;
+	END;
+	c := 0C;
+	RETURN FALSE;
+  END ReadIn;
+
+  PROCEDURE WriteTo(fd: INTEGER; c: CHAR);
+  BEGIN
+	IF write(fd, ADR(c), 1) < 0 THEN END;
+  END WriteTo;
+
+  PROCEDURE Message(str: ARRAY OF CHAR);
+  (* Traps.Message without a source file or program name. *)
+  VAR i: CARDINAL;
+  BEGIN
+	WriteTo(2, ':');
+	WriteTo(2, ' ');
+	i := 0;
+	WHILE (i <= HIGH(str)) AND (str[i] # 0C) DO
+		INC(i);
+	END;
+	IF write(2, ADR(str), i) < 0 THEN END;
+	WriteTo(2, 12C);
+  END Message;
+#else
 	CurrIn, CurrOut: Streams.Stream;
 	result: Streams.StreamResult;
+#endif
 
   PROCEDURE Read(VAR c : CHAR);
 
@@ -44,8 +89,12 @@ IMPLEMENTATION MODULE InOut ;
 		c := unreadch;
 		Done := TRUE;
 	ELSE
+#if ACKCONF_M2_INOUT_DIRECT
+		Done := ReadIn(c);
+#else
 		Streams.Read(CurrIn, c, result);
 		Done := result = Streams.succeeded;
+#endif
 	END;
   END Read;
 
@@ -57,15 +106,21 @@ IMPLEMENTATION MODULE InOut ;
 
   PROCEDURE Write(c: CHAR);
   BEGIN
+#if ACKCONF_M2_INOUT_DIRECT
+	WriteTo(1, c);
+#else
 	Streams.Write(CurrOut, c, result);
+#endif
   END Write;
 
   PROCEDURE OpenInput(defext: ARRAY OF CHAR);
   VAR namebuf : ARRAY [1..128] OF CHAR;
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrIn # Streams.InputStream THEN
 		Streams.CloseStream(CurrIn, result);
 	END;
+#endif
 	MakeFileName("Name of input file: ", defext, namebuf);
 	IF NOT Done THEN RETURN; END;
 	openinput(namebuf);
@@ -73,38 +128,50 @@ IMPLEMENTATION MODULE InOut ;
 
   PROCEDURE OpenInputFile(filename: ARRAY OF CHAR);
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrIn # Streams.InputStream THEN
 		Streams.CloseStream(CurrIn, result);
 	END;
+#endif
 	openinput(filename);
   END OpenInputFile;
 
   PROCEDURE openinput(namebuf: ARRAY OF CHAR);
   BEGIN
 	IF (namebuf[0] = '-') AND (namebuf[1] = 0C) THEN
+#if ! ACKCONF_M2_INOUT_DIRECT
 		CurrIn := Streams.InputStream;
+#endif
 		Done := TRUE;
 	ELSE
+#if ACKCONF_M2_INOUT_DIRECT
+		Done := FALSE;
+#else
 		Streams.OpenStream(CurrIn, namebuf, Streams.text,
 				   Streams.reading, result);
 		Done := result = Streams.succeeded;
+#endif
 	END;
   END openinput;
 
   PROCEDURE CloseInput;
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrIn # Streams.InputStream THEN
 		Streams.CloseStream(CurrIn, result);
 	END;
 	CurrIn := Streams.InputStream;
+#endif
   END CloseInput;
 
   PROCEDURE OpenOutput(defext: ARRAY OF CHAR);
   VAR namebuf : ARRAY [1..128] OF CHAR;
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrOut # Streams.OutputStream THEN
 		Streams.CloseStream(CurrOut, result);
 	END;
+#endif
 	MakeFileName("Name of output file: ", defext, namebuf);
 	IF NOT Done THEN RETURN; END;
 	openoutput(namebuf);
@@ -112,30 +179,40 @@ IMPLEMENTATION MODULE InOut ;
 
   PROCEDURE OpenOutputFile(filename: ARRAY OF CHAR);
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrOut # Streams.OutputStream THEN
 		Streams.CloseStream(CurrOut, result);
 	END;
+#endif
 	openoutput(filename);
   END OpenOutputFile;
 
   PROCEDURE openoutput(namebuf: ARRAY OF CHAR);
   BEGIN
 	IF (namebuf[1] = '-') AND (namebuf[2] = 0C) THEN
+#if ! ACKCONF_M2_INOUT_DIRECT
 		CurrOut := Streams.OutputStream;
+#endif
 		Done := TRUE;
 	ELSE
+#if ACKCONF_M2_INOUT_DIRECT
+		Done := FALSE;
+#else
 		Streams.OpenStream(CurrOut, namebuf, Streams.text,
 				   Streams.writing, result);
 		Done := result = Streams.succeeded;
+#endif
 	END;
   END openoutput;
 
   PROCEDURE CloseOutput;
   BEGIN
+#if ! ACKCONF_M2_INOUT_DIRECT
 	IF CurrOut # Streams.OutputStream THEN
 		Streams.CloseStream(CurrOut, result);
 	END;
 	CurrOut := Streams.OutputStream;
+#endif
   END CloseOutput;
 
   PROCEDURE MakeFileName(prompt, defext : ARRAY OF CHAR;
@@ -144,7 +221,11 @@ IMPLEMENTATION MODULE InOut ;
 	j : CARDINAL;
   BEGIN
 	Done := TRUE;
+#if ACKCONF_M2_INOUT_DIRECT
+	IF isatty(0) # 0 THEN
+#else
 	IF Streams.isatty(Streams.InputStream, result) THEN
+#endif
 		XWriteString(prompt);
 	END;
 	XReadString(buf);
@@ -297,10 +378,16 @@ IMPLEMENTATION MODULE InOut ;
   BEGIN
 	j := 0;
 	LOOP
+#if ACKCONF_M2_INOUT_DIRECT
+		IF NOT ReadIn(ch) THEN
+			EXIT;
+		END;
+#else
 		Streams.Read(Streams.InputStream, ch, result);
 		IF result # Streams.succeeded THEN
 			EXIT;
 		END;
+#endif
 		IF ch <= " " THEN
 			s[j] := 0C;
 			EXIT;
@@ -318,7 +405,11 @@ IMPLEMENTATION MODULE InOut ;
 	i := 0;
 	LOOP
 		IF (i <= HIGH(s)) AND (s[i] # 0C) THEN
+#if ACKCONF_M2_INOUT_DIRECT
+			WriteTo(1, s[i]);
+#else
 			Streams.Write(Streams.OutputStream, s[i], result);
+#endif
 			INC(i);
 		ELSE
 			EXIT;
@@ -375,7 +466,9 @@ IMPLEMENTATION MODULE InOut ;
   END WriteString;
 
 BEGIN	(* InOut initialization *)
+#if ! ACKCONF_M2_INOUT_DIRECT
 	CurrIn := Streams.InputStream;
 	CurrOut := Streams.OutputStream;
+#endif
 	unread := FALSE;
 END InOut.

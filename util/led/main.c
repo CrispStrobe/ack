@@ -300,6 +300,8 @@ static void first_pass(char** argv)
 				break;
 			case 'O':
 				break; /* static frames: ovl_pass0 */
+			case 'k':
+				break; /* with -O: keep unreferenced procedures (ovl.c) */
 			default:
 				warning("bad flag letter %c", *argp);
 				break;

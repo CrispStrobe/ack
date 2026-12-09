@@ -39,7 +39,8 @@
             || strcmp(name, "dateutils") == 0
             || strcmp(name, "crt") == 0
             || strcmp(name, "dos") == 0
-            || strcmp(name, "types") == 0;
+            || strcmp(name, "types") == 0
+            || strcmp(name, "classes") == 0;
     }
 }
 
