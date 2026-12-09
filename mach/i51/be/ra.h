@@ -69,6 +69,7 @@ static int nv;
 static int ralab;        /* local labels .R<n> */
 static int ra_skip_asp;  /* drop the asp after a register-argument call */
 static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
+static arith ra_asp_rest; /* ... except these bytes, left on the EM stack */
 static int ra_dead;      /* after an unconditional transfer */
 static int ra_after_call; /* the asp after a call drops memory only */
 static int light;        /* the procedure being emitted is light (R4) */
@@ -2713,7 +2714,7 @@ static int ra_mnem(struct e_instr* p)
 	ra_vl_read(op);
 	ra_cur_op = op;
 	if (op != op_asp && op != op_lfr)
-		ra_skip_asp = ra_result67 = 0;
+		ra_skip_asp = ra_result67 = 0, ra_asp_rest = 0;
 	if (op != op_asp)
 		ra_after_call = 0;
 	if (ra_quad(p))
@@ -3396,12 +3397,15 @@ static int ra_mnem(struct e_instr* p)
 			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
 			    && rcall_ok(p->em_pnam, ra_next->em_cst))
 			{
-				k = (int)(ra_next->em_cst / 2);
+				k = ra_next->em_cst >= 6 ? 3 : (int)(ra_next->em_cst / 2);
+				ra_asp_rest = ra_next->em_cst - 2 * k;
 				need(k);
 				flush_below(k);
 				ra_place(nv - 1, P67);
-				if (k == 2)
+				if (k >= 2)
 					ra_place(nv - 2, P45);
+				if (k == 3)
+					ra_place(nv - 3, P23);
 				pop_n(k);
 				emitf("\tlcall .R%d_%s\n", 2 * k, p->em_pnam);
 				ra_skip_asp = 2; /* the result stays in .fra */
@@ -3421,6 +3425,9 @@ static int ra_mnem(struct e_instr* p)
 			{
 				ra_result67 = ra_skip_asp == 1;
 				ra_skip_asp = 0;
+				if (ra_asp_rest > 0) /* beyond the register words */
+					asp(ra_asp_rest);
+				ra_asp_rest = 0;
 				return 1;
 			}
 			if (p->em_argtype != cst_ptyp || n < 0 || (n & 1))
@@ -3552,7 +3559,7 @@ static int light_ok(struct proc* f, arith* args, int exp)
 		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
 		    && body[i].em_argtype == pro_ptyp && !strcmp(body[i].em_pnam, f->name))
 			return 0;
-	if (asp != 2 && asp != 4)
+	if (asp != 2 && asp != 4 && !(exp && asp == 6 && rargs_on() >= 2))
 		return 0;
 	for (i = f->from; i < f->to; i++)
 	{
@@ -3703,6 +3710,8 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
 		else if (pool_off[j] == 2)
 			emitf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
+		else if (pool_off[j] == 4)
+			emitf("\tmov 0x%02x,r2\n\tmov 0x%02x,r3\n", POOL + 2 * j, POOL + 2 * j + 1);
 }
 
 static void light_epilogue(void)

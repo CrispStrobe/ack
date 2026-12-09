@@ -1455,6 +1455,33 @@ The main route. Split into small, separately reviewable steps.
     near-1 values), on mcs51. The only differences are glibc's own:
     %#g of a value that rounds up to the next power of ten (glibc
     "1.e+06"; this one and the C version both "1.00000e+06").
+- **M3.25 Register arguments of six bytes and more**: done (2026-12-09;
+  M3.24's exclusions). Measured (stc12 sweep, locally with the CI
+  artifact of 07aa0be08 and the libraries rebuilt): over the 44 tests both
+  compilers pass, ACK's images go from 60599 to 58363 bytes (-3.7%) and
+  its cycles from 901184 to 879552 (-2.4%); over all 60 tests ACK
+  passes, 104723 -> 102261 bytes (-2.35%) and 19983872 -> 19958848
+  cycles (-0.13%). The empty test is 609 bytes (667): the test library's
+  write(1, buf, n) now reaches a native .R6_write.
+  - ABI (mach/i51/README section 4): a third entry .R6_<name> takes the
+    third word in R2:R3; a call that drops 6 bytes calls it and drops
+    nothing, one that drops more calls it and drops the rest afterwards.
+    Natives (leaves and light procedures reading 6 bytes) and static
+    variants copying 6 bytes take R2:R3 directly; .R2_/.R4_ of such a
+    body load the missing words and jump to .R6_; .rfrm6 and .xarg6
+    are new in libem/regarg.s. libem/mon.s gives write and read native
+    .R4_/.R6_ entries; strcmp gets .R6_strcmp.
+  - util/led/ovl.c knows .R6_ as a register entry (up to four entry
+    positions per procedure).
+  - Tests: mach/i51/tests/regargs6.c (every kind of entry with 6 and 8
+    bytes, direct and through pointers, a long result, varargs, &arg,
+    recursion, arguments computed from calls, write, memcpy, memset).
+  Per test: every image smaller except structcopy (+83: struct-returning
+  procedures of 6 bytes get adapters the outliner shares), bug-157
+  (+67, varargs through .rfrm6), float (+85, frexp/modf take &arg and
+  go through .rfrm6), bug-62 (+5), regargs (+4). Not done: returning
+  32-bit results in registers across files (as M3.24: .unwind and the
+  callee kind).
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
