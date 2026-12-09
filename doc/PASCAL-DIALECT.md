@@ -191,6 +191,22 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `StrictDelimiter`, `Sorted`, `CaseSensitive`, `Duplicates`, and
   `for s in sl do`), plus `Exception` (and common `SysUtils` exception aliases)
   with `Exception.Create(msg)` and `.Message`.
+- **Turbo Pascal objects:** `object` types with fields, methods (implicit
+  `self`), inheritance, `constructor`/`destructor`, `virtual` methods
+  dispatched through a per-type VMT (also through pointers to a base type),
+  `inherited [Name[(args)]]`, `with` on an object, and the extended
+  `New(p, Init(...))` / `Dispose(p, Done)` forms.
+- **Delphi/FPC classes:** `class` types are references to heap instances
+  with a root class providing `Create`, `Destroy`, `Free` (calls the
+  overridden `Destroy`) and `ClassName`. Supported: `TFoo.Create(...)`,
+  `virtual`/`override`/`abstract`, `property` with field or method
+  `read`/`write` accessors, `class procedure`/`class function`, nested
+  `type`/`const` sections in a class body, forward class declarations,
+  `class of`, visibility sections (parsed, not enforced) and `with` on a class
+  instance. `object`, `class`, `constructor` and `destructor` remain usable as
+  ordinary identifiers in programs that do not declare such types.
+  Not yet supported: interfaces, `is`/`as`, generics, advanced records with
+  methods, method pointers (`procedure of object`) and operator overloading.
 
 ### Statements, Expressions & Operators
 
@@ -213,6 +229,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - Calling functions and dotted/indexed method calls (`sl.Free`, `sl.Add(s)`,
   `ops[i](x, y)`) as statements.
 - Bitwise operators on integers: `and`, `or`, `xor`, `not`, `shl`, `shr`.
+- Boolean `and` / `or` short-circuit as in Turbo Pascal and FPC (`{$B-}`;
+  ISO 7185 permits it), so `(p <> nil) and (p^.k = 0)` is safe. Under
+  `-Rpc-s` both operands are evaluated.
 - Address-of operator `@variable` (returns `Pointer`), C-style pointer indexing
   `p[i]`, Delphi implicit pointer dereference `p.field` and `p[i]` on pointers
   to records/arrays, `New(TPointerType)` expression form, LHS pointer-cast and
@@ -412,8 +431,9 @@ runtime parity with other compilers.
 3. **True 64-bit integer arithmetic:** `Int64`, `UInt64`, and `QWord` currently
    alias the target's widest `em_pc` integer (`32-bit` on 32-bit targets,
    `16/32-bit` on 16-bit targets).
-4. **User-defined OOP & modern Delphi/FPC features:** user-declared `class`,
-   `object`, `interface`, `property`, generics, and operator overloading.
+4. **Modern Delphi/FPC features:** objects and classes are supported (see
+   above); interfaces, `is`/`as`, generics, method pointers, advanced
+   records and operator/routine overloading are not.
 5. **Mutable scalar typed constants:** Structured typed constants (arrays and
    records) are emitted as writable static data; scalar typed constants are
    still treated as read-only constants.
