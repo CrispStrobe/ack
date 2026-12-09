@@ -6,7 +6,7 @@
  * half the code. Flags - + space # 0, a width and precision (also *), h
  * and l, and %d %i %u %o %x %X %p %b %c %s %n; any other character after
  * a % is put out as it is. %e %f %g %E %F %G go to _doprnt_flt(): the
- * conversions of core/printf/fltfmt.c, linked only into a program that
+ * conversions of i51/fltfmt.s, linked only into a program that
  * passes a floating value to a variadic function, else the stub of
  * core/printf/fltstub.c, which prints nothing.
  *
@@ -27,7 +27,7 @@ int (*_doprnt_put)(int c);
 
 static int nr; /* characters put; -1 after an output error */
 
-/* Puts c out and counts it; also for fltfmt.c. */
+/* Puts c out and counts it; also for fltfmt.s. */
 void _doprnt_out(int c)
 {
 	if (nr >= 0)
@@ -171,7 +171,7 @@ int _vfprintf(const char* fmt, va_list ap)
 		else if (c == 'e' || c == 'f' || c == 'g' || c == 'E' || c == 'F'
 		    || c == 'G')
 		{
-			/* fltfmt.c or fltstub.c, which put through out() */
+			/* fltfmt.s or fltstub.c, which put through out() */
 			_doprnt_fa.v = va_arg(ap, double);
 			_doprnt_fa.c = c;
 			_doprnt_fa.flags = flags;

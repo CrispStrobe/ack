@@ -37,7 +37,7 @@ var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr
 
 # -F: printf's and scanf's float conversions are linked into a program
 # only when one of its files passes a floating value (or a pointer to one)
-# to a variadic function (lang/cem/libcc.ansi/core/printf/fltfmt.c).
+# to a variadic function (lang/cem/libcc.ansi/i51/fltfmt.s).
 var CEM_PLAT_F=-F
 # ahead of libc.a; -nofp leaves it out, so libc.a's stubs are linked
 var FPLIB={PLATFORMDIR}/libfp.a

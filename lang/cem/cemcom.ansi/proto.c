@@ -422,7 +422,7 @@ void remove_proto_idfs(struct proto* pl)
 
 /* -F: a floating value, and a pointer to one, passed to a variadic
  * function (the integer printf and scanf of a platform link their float
- * conversions only then; lang/cem/libcc.ansi/core/printf/fltfmt.c). */
+ * conversions only then; lang/cem/libcc.ansi/i51/fltfmt.s). */
 int vararg_float, vararg_floatp;
 
 static int is_float(struct type* tp)

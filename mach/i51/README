@@ -520,18 +520,19 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   integer-only program links none of them. A program using + - * / and
   conversions carries about 1.1 KB of them.
 
-  printf's %e %f %g (I51-PLAN M3.27) are lang/cem/libcc.ansi/core/
-  printf/fltfmt.c: exact (from the float's bits, with byte arithmetic
-  on a 20-byte fixed-point number; no float routine is linked),
-  rounding to nearest with ties to even, as glibc does; inf and nan.
-  About 2.4 KB of code and 40 bytes of data, linked only into a program
+  printf's %e %f %g (I51-PLAN M3.27, M3.30) are lang/cem/libcc.ansi/
+  i51/fltfmt.s, in assembly: exact (from the float's bits, with byte
+  arithmetic on a 20-byte fixed-point number in internal RAM; no float
+  routine is linked), rounding to nearest with ties to even, as glibc
+  does; inf and nan.
+  About 970 bytes of code, no xdata and 16 bytes of hardware stack (it
+  saves the pool there), linked only into a program
   that passes a floating value to a variadic function: the C compiler's
   -F (the platforms' descrs) makes such a file reference _doprnt_flt,
   which libfp.a -- linked ahead of libc.a -- defines; any other program
   gets the stub in libc.a, which prints nothing. A float-printing
   program fits the 8 KB parts (printf("%f %d\n", x, 42) is about
-  7.5 KB on stc89 and stc15w), leaving about 16 bytes of their 256 of
-  xdata for the program's own data. Likewise a file that passes a pointer to
+  5.7 KB on stc89 and stc15w). Likewise a file that passes a pointer to
   a floating value to a variadic function references _doscan, and
   links the float-capable scanf from libfp.a (that one, with strtod's
   extended-precision conversion, costs about 19 KB of code and 0.8 KB

@@ -1297,6 +1297,34 @@ The main route. Split into small, separately reviewable steps.
   byte-wise division instead of the 32-bit one (+76 bytes, though 24%
   fewer cycles). Not done: the formatter in assembly (it is still about
   1.4 KB of the 4.4 KB stdio test).
+- **M3.30 printf's float conversions in assembly**: done (2026-12-09).
+  lang/cem/libcc.ansi/i51/fltfmt.s replaces core/printf/fltfmt.c in
+  libfp.a, with the same output. The method is the same (the exact
+  fixed-point number, digits by dividing or multiplying it by 10, ties
+  to even), with three changes for size: the number is in internal RAM
+  (0x30..0x43, the leaf block and the start of the pool) and each digit
+  is made from a fresh copy of it, so nothing but the pool -- saved on
+  entry on the hardware stack, 16 bytes -- has to live across
+  _doprnt_out(); positions are bytes (200 + the decimal position; every
+  digit below -149 is 0); and division by 10 is two DIV ABs a byte, with
+  no long arithmetic from libem.
+  Measured (stc12, emu8051-stc; toolchain 07aa0be with M3.27's libc
+  members rebuilt): the conversion linked into printflt costs 968 bytes
+  instead of 3551 (the C member and the libem long routines it pulls
+  in): printflt 8408 -> 5825 bytes, 25.0M -> 2.40M cycles;
+  printf("%f %d\n", x, 42) 7739 -> 5295 bytes (stc89 8100 -> 5706,
+  stc15w 8138 -> 5744), 83008 -> 32448 cycles. It uses no xdata (the C
+  version had about 20 bytes of statics).
+  - mach/i51/tests/printfltx.c: 77 cases with glibc's strings, the table
+    in code memory, so it runs on every part (stc89 and stc15w
+    included): precision 0..9 for %f %e %g %#g, ties and carries out,
+    zeroes and -0, FLT_MAX, FLT_MIN, the smallest subnormal, %.30f,
+    %.40e, widths and flags. The stub fails it.
+  - Checked against glibc beyond the tests: 2,040 random cases (formats
+    with every flag, widths to 50, precisions to 200; edge, random and
+    near-1 values), on mcs51. The only differences are glibc's own:
+    %#g of a value that rounds up to the next power of ten (glibc
+    "1.e+06"; this one and the C version both "1.00000e+06").
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
