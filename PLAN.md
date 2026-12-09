@@ -369,6 +369,9 @@ GPIO or simulation is never reported as native execution.
 - [ ] Specify 64-bit word/pointer/address models, offsets, relocations and
       versioned images/objects while preserving EM22/24/44 layouts and reader
       compatibility. Specify bounded browser memory behavior.
+      The [W2 task list](doc/WIDE-MODEL-TASKS.md) and
+      [interpreter audit](doc/WIDE-EM-INTERPRETER-AUDIT.md) distinguish the
+      bounded 4/8 runner from the next shared interpreter gate.
 - [ ] Stage Linux x86_64 and Linux AArch64 backend/platform/ABI work after the
       EM06 pilot and wide-model contract. Then macOS ARM64, separate macOS
       x86_64, Windows x64 and Windows ARM64.

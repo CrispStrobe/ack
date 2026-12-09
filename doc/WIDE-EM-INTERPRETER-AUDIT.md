@@ -1,0 +1,202 @@
+# W2 interpreter architecture audit
+
+Audited `187b57942546d4096e0fa307647ca1ef49129e5c`. This is a W2 design and
+acceptance record, not a claim of production 4/8 execution.
+
+**Decision: converge at checked memory/stack access and the existing opcode and
+call engine.** Keep `wide.c` frozen as a bounded fixture runner until the shared
+vertical slice below passes. Keep loadfile validation separate from execution;
+reuse the bounded reader where useful, not its dispatch loop or operand stack.
+Do not lift the pointer-size gate in `read.c` or funnel 4/8 into today's legacy
+handlers. Sharing the eventual production path is practical in stages: the
+existing frame layout already derives from `wsize`/`psize`, but memory, operand
+fetch and result transfers must be safe *before* that frame machinery sees 4/8.
+
+| Option | Verdict |
+| --- | --- |
+| Extend `wide.c` with its own calls, frames and arithmetic | No. It would duplicate AB/LB, RSB, FRA, trap, startup and decoder semantics. The current upward byte stack has no guest frame addresses or shadow state. |
+| Widen `ptr`/`long` and admit 4/8 in `rd_header` | No. It leaves four two-or-four-byte decoders, signed host-long pointer stores, unbounded access and width-dependent control records. LP64 success alone would not fix it. |
+| Factor a byte codec alone | A valid first patch **with a checked caller on each side**. Raw `uint64_t` codec loops already exist in `wide.c`; merely relocating them would not de-risk calls. Plugging the codec into `memdirect.h` first would preserve unchecked accesses and biased stack pointers; replacing store loops wholesale would change when write-protection and shadow updates happen. No isolated production edit in this audit. |
+| Share checked access, then reuse `DoCases`, `do_ptrar.c`, `call`/`poprsb` and FRA | Recommended. Preserve existing narrow layout and public behaviour. Keep mode policy (loadfile bounds, supported opcode forms/features, separate flags for diagnostics/caps) at the edges, not branches in independent instruction implementations. |
+
+## Width and control-state inventory
+
+Source references below are to `util/int/` unless specified otherwise. Counts
+are for these named sites, not an exhaustive interpreter porting estimate.
+
+| Boundary | Observed at the audited revision | Consequence |
+| --- | --- | --- |
+| On disk vs in memory | `doc/WIDE-EM-SPEC.md` §§3–4: eight-byte LE loadfile records, distinct from ACK objects (`uint32_t` image/section/symbol fields); loadfiles have separate logical and serialized `UINT32_MAX` byte caps, and signed-32 symbolic global immediates. `util/ass/ass00.h` declares `cons_t` as `long`; `assci.c:481–490` gates `--wide` on 64-bit `long` and at least 32-bit `int`. `wide.c:152–186` checks eight-byte header words before converting to `size_t`, caps text/data at 1 MiB each, and accepts one zero-local procedure at offset zero. | Keep container offsets, runtime slot bits, and host allocation lengths distinct. Do not cast a raw slot/header word to `size_t`, `long`, or a host pointer before validation. The interpreter can use `uint64_t` even on LLP64/ILP32; that does not make `em_ass --wide` portable to those hosts. |
+| Host-long and pointer-width branches | `global.h:17–34`: `ptr` = `unsigned long`, `size` = `long`. Three `psize == 2` branches in `init.c:77–79` choose address cap and signed offset bounds; `ML` for existing 2/2, 2/4, 4/4 is respectively `65533`, `2147483645`, `2147483643` per the formula. Four `psize == 2` macros in `memdirect.h:13–31` decode stack, data, text and FRA slots as two bytes or four; the text macro has no current caller. Four pointer stores (`dt_stdp/dt_stip`, `st_stdp/st_stip`) cast the input to signed `long` then shift. `read.c:84–116,317–327` admits 2/2, 2/4, 4/4, reads all eight part-2 fields via a signed-`long` accumulator. | Separate pointer bits (`uint64_t`), signed arithmetic operand (`int64_t` or explicit signed-magnitude from raw bits), validated host indexes (`size_t`), PI indices and signed legacy PI sentinel. Keep narrow caps and signed immediate limits; do not obtain a 64-bit stack by just raising `ML`. Audit `p2i`/`i2p`, logging and `%lu`, and hostio/dump boundaries before changing a typedef. |
+| Global/stack windows | `mem.h:12–16,38–72`: data range uses `a+n<=HP` (exclusive HP); stack uses `SP<=a && a+n-1<=ML` (inclusive ML); both add unchecked values. Four live range predicates there add lengths (`is_in_data`, `is_in_stack`, `w_is_in_stack`, `is_in_FRA`). `stack.c:38–52,98–109` forms `stack + ML` (and shadow equivalent) outside host allocation before subtracting guest addresses. `newHP`/`newSP`/`incSP`/`decSP` manage allocations and space collision; `newHP` only tests the *active* stack range, not all values above the stack. `wide.c:191–205` already uses subtraction-based data extent checks and a separate guarded BE operand reader. | Validate `[addr,addr+n)` using ordered subtraction and actual extent, with an explicit zero-size policy. For stack use a real host offset `ML - addr` after validation; the next guest byte is at host index minus one. Bound allocations and register motion before add/subtract; do not dereference pointer bits just because a slot decoded successfully. Code and data resolution are separate. |
+| Pointer opcodes and text | `do_ptrar.c:36–91`: `ADP` uses signed `arg_f`; `ADS` pops signed 2/4 via `arg_wi` and clips to `arg_f`; `SBS` converts unsigned pointer subtraction to `long`, conditionally checks only the 2-byte overflow case and pushes the requested result width. `do_comp.c:95–105` compares unsigned pointers. `text.h:20–59,65–95` has unchecked 1/2/4-byte fetches, signed shifts, `arg_p` checks only the upper bound, and `arg_wi` rejects 8. `switch.c` uses generated `DoCases` from `etc/ip_spec.t`; `newPC` checks the starting PC, not the entire operand. `LDE`/`LDL` are *double-word copies*, not generally pointer loads (`do_load.c:145–161`). | Decode text with checked BE fetch and explicit sign extension, before side effects; validate procedure targets and operand extent within the active procedure. Allow 8 only at explicit `ADS`/`SBS`/other qualified consumers, not by loosening `arg_wi` globally. ACK's ANSI frontend chooses a pointer-width integer (`lang/cem/cemcom.ansi/main.c:227–240`), so 4/8 needs `ADS 8` and `SBS 8`, not just `ADP` or word adds. |
+| Guest startup | `main.c:209–217,307–338`: wide fast path returns before legacy startup/options; default path passes image name as guest `argv[0]`, then calls `ENTRY` with `RSB_STP`. `init.c:81–149` appends two null-terminated pointer vectors and word-aligned strings to global data, then pushes envp, argv, argc in that order. Entry `AB` offsets are `0,w,w+p`, total `w+2p` bytes: 4/8 is `0,4,12`, total 20. `lang/cem/libcc.ansi/head_ac.e:28–53` consumes those exact offsets, forwards to `main` and calls `exit`. | Do not assume p-aligned pointer args or substitute the host argv pointers. Budget vector lengths, strings, GDA+heap growth and stack before writing. A fixture `_m_a_i_n` returning directly is not C startup or monitor qualification. |
+| Pointer cells and save/restore | `mem.h:16` maps negative offsets to LB, nonnegative to AB; `dppop/dppush` in `stack.c` remove/reserve `psize`, with word (not pointer) alignment. `call` (`do_proc.c:64–78`) saves caller SP as the new AB, pushes the RSB, sets PI and PC, reserves locals and invalidates FRA. `rsb.c:28–62,83–106` lays out `code,PI,PC,LB,LIN,FIL` at ascending addresses and restores caller state; `segment.c` separately tracks AB for fragment checks. `newLB` sets `AB=LB+rsbsize`. `fra.c:23–55` copies guest bytes and shadow in both directions. Legacy `FRALIMIT=8` but `rd_header` requires `2*p` (16 for 4/8); `DoCAI` pops a signed host-long PI, `DoLPI` pushes a PI (not a text address). | Preserve byte packing, local/parameter bases, shadow/protection and operand order. A normal return restores caller state and SP to its argument base, then caller `ASP` removes args; `LFR` consumes the separate result. Validate `RET` result availability before reading. Direct nested calls first; separately gate `CAI`/`LPI`, lexical links (`LXL/LXA`, static link at AB), `LPB`, nonlocal `GTO`, `RTT`, and debugger/budget/host services. Type-5 text relocations are not PI values. |
+
+The RSB offsets and sizes from `init_rsb()` (LIN is fixed at four bytes):
+
+| Model | code | PI | PC | LB | LIN | FIL | bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2/2 | 0 | 2 | 4 | 6 | 8 | 12 | 14 |
+| 2/4 | 0 | 2 | 6 | 10 | 14 | 18 | 22 |
+| 4/4 | 0 | 4 | 8 | 12 | 16 | 20 | 24 |
+| 4/8 | 0 | 4 | 12 | 20 | 28 | 32 | 40 |
+
+`poprsb` treats `RSB_STP` differently from a normal `RSB_CAL`: it does not
+restore the saved entry sentinel PI. Keep the two exits distinct. Existing
+`DoRET` takes `FRA[sz-1]` for the initial word result, while `wide.c` takes
+the low byte; do not silently change narrow (`main.c:438` consumes ES).
+The shared 4/8 entry convention must retain the bounded runner's observed
+low-byte result for its existing fixtures; a C library exit is a separate gate.
+
+## Phased work and stop gates
+
+| Phase | Produces | Starts after | Done when |
+| --- | --- | --- | --- |
+| A: checked access on the narrow engine | Split address-to-host mapping from slot codec and tags. Replace the biased stack and shadow bases; keep real `stack + index` backing for both. Port pointer loads/stores and RSB/FRA copies through checked spans without changing layouts or shadow/protection. Introduce checked BE fetch for generated interpreter dispatch. | This audit | Test-first codec and range controls below, then native 2/2, 2/4, 4/4 nested-call differential plus the existing gates. Do not enable 4/8 here. |
+| B: direct call and arithmetic tracer | Feed validated 4/8 loadfile segments/table to shared dispatch, shared `ADP`/`ADS`/`SBS` and `CAL`/`RET`/`LFR`; retain a bounded per-mode opcode allowlist, segment/stack/dispatch budget and frame depth. Use a capped stack backing located above `UINT32_MAX` in **guest** address space for the gate, without allocating >4 GiB of host memory. | A green | Exact fixture and controls below pass on shared path, with all existing narrow/wide gates green. Keep options/entry features not proved by B explicitly refused. Do not duplicate these operations in `wide.c`. |
+| C: production startup/runtime | Lay out guest argc/argv/envp using the same checked access; qualify the real C startup, then indirect/lexical control and host services in separate slices. | B green | `argc=3` with deliberately different args (includes the image name), an image-only invocation, argv/envp terminators, empty and nonempty env, word-aligned pointer at AB+4, and exact exit/stdout on real startup; then separately prove PI range checks, trap/return, nonlocal frame unwind and monitor I/O. Nothing here changes the object limits or qualifies another target. |
+
+**Phase A, exact primitive contract.** Use byte spans and 2/4/8-byte LE bit
+values with an explicit eight-bit byte requirement (`CHAR_BIT == 8`). No
+typed loads, alignment assumptions, signed shifts or unvalidated
+pointer formation; a span in increasing guest addresses may run backward
+in the host stack. Check the available host bytes first and decide narrowing
+at the caller (serialization rejects out-of-range fields; a width-specific
+arithmetic result uses its specified truncation/overflow rule). Fixtures must
+check each direction against independent literal bytes, with separate read
+and write controls (`0xFEDCBA9876543210`, top-bit-set narrow values, p=8 slot
+at offset 4, surrounding sentinels). Compare positive and negative strides,
+full-width vs low-half load/writes, wrong byte order, width 0/3/9, short span
+and passing the last *full* slot. Mutate range checking to add the length
+first: `UINT64_MAX-3` and width 8 must fail without forming a host pointer,
+not just be rejected by alignment. Exercise stack/shadow checks, not a codec
+round-trip alone. Compare observable narrow exits and diagnostics against the
+unaltered interpreter. ASan on bounded inputs and a 32-bit-`long` interpreter
+build are part of the production portability gate, not verified by LP64.
+
+**Phase B, exact call witness.** Save the current `em_int` as RED. Assemble
+this readable fixture with `em_encode` then `em_ass --wide`; independently
+parse the procedure table and check `(locals, PC)` = `[(4,0),(8,16),(0,34)]`
+and entry index 0 for `_m_a_i_n`. The current bounded runner
+must refuse the multi-procedure image. Shared execution must return **255**
+with empty stdout/stderr. The two raw pointer bit patterns differ only in
+bit 32 and are never dereferenced. The second actual pointer is a real
+caller local, dereferenced from two frames down. Relay saves/reloads all
+8 bytes of the pointer result, and both caller cleanups are 24 bytes. The
+last tag follows a pointer starting at offset 12, not offset 16.
+
+```em
+ mes 2,4,8
+.3
+ con 8589934576U8
+.4
+ con 4294967280U8
+ exp $_m_a_i_n
+ pro $_m_a_i_n,4
+ loc 5
+ stl -4
+ lde .4
+ loc 19
+ lal -4
+ loc 7
+ lde .3
+ cal $relay
+ asp 24
+ lfr 8
+ cmp
+ ret 4
+ end 4
+ pro $relay,8
+ lol 20
+ ldl 12
+ lol 8
+ ldl 0
+ cal $leaf
+ asp 24
+ lfr 8
+ sdl -8
+ ldl -8
+ ret 8
+ end 8
+ pro $leaf,0
+ lol 8
+ loc 7
+ bne *1
+ lol 20
+ loc 19
+ bne *1
+ ldl 12
+ loi 4
+ loc 5
+ bne *1
+ ldl 0
+ ret 8
+1
+ lde .4
+ ret 8
+ end 0
+```
+
+`CAL`/branch operand fetches must stay within the caller procedure. The
+callee must branch to its failure arm if either tag changes (expect status
+0 and no output), and the upper-half-cleared `.3` control must also return
+0. A wrong pointer slot width, return width, caller cleanup, p-aligned
+arguments, changed saved LB/PC, or unchecked write to an RSB must fail the
+layout/result/diagnostic checks. Unit/instruction controls must also:
+
+- For the shared pointer-add kernel, sign-extend the specified operand
+  width, then use unsigned slot-width arithmetic (modulo `2^(8*p)`); keep
+  legacy null/segment diagnostics and do access validation separately.
+  Test `ADP -4`, `ADS 4`, and both signs of `ADS 8`. In a raw bit-value
+  oracle, `0x00000001fffffff0 + 0x0000000100000020 = 0x0000000300000010`;
+  `0x0000000200000004 + (-8) = 0x00000001fffffffc`; `UINT64_MAX + 1`
+  wraps to zero. Use a mapped same-fragment address in the EM integration
+  (including a stack pointer above 4 GiB), not a dereference of the raw
+  bit-pattern test. For `SBS`, compute sign and magnitude from the ordered
+  operands before encoding the signed `s-t` result. Check both +12 and
+  -12 as full 8-byte patterns, stack effect, and the signed result-width
+  limits. Preserve the old narrow `FB_TEST`/ignore behaviour; deterministically
+  reject an unrepresentable result in the checked 4/8 tracer rather than
+  relying on host signed conversions. Use width-truncated, missing sign
+  extension and reversed-subtraction mutations.
+- Refuse an invalid/negative PI, a procedure entry at or beyond NTEXT, an
+  entry not at a decoded instruction boundary, an immediate crossing its
+  procedure end, high-bit record fields resembling valid low values,
+  oversized or non-word-aligned locals, stack or frame-budget exhaustion,
+  `RET` greater than the available result bytes, a store into protected
+  frame metadata, and dereference into the unmapped gap or outside allocation.
+  Assert the specific diagnostic and no host signal/sanitizer failure. A tight
+  loop or recursive variant must hit the configured budget, not hang.
+- Run the same nested control shape for 2/2, 2/4, 4/4 with `P=W` single-word
+  moves or `P=2W` double-word moves, independent narrow constants and ABI
+  offsets `(0,P,P+W,2P+W)`, preserving the current narrow binary/result.
+  Re-run `spec-check.py`, `object-link.py`, `loadfile.py --baseline-ass`,
+  `interpreter.py`, `run.py`, `test-em-int-budget.py` and
+  `test-em-int-lines.py` on the same interpreter build where applicable.
+
+**Stop:** if B requires a second implementation of argument packing,
+return/control records or opcode semantics, stop at A and revisit the checked
+memory/dispatch boundary. No W3 work, general 4/8 opt-in, new wire encodings or
+host/guest ABI qualification is implied by this gate.
+
+## Local baseline receipts (no interpreter or assembler changes)
+
+- The staged `em_encode` → `em_ass --wide` assembled the witness. Independent
+  decode: `(w,p,NTEXT,NDATA,NPROC,ENTRY,NLINE,SZDATA)` =
+  `(4,8,60,3,3,0,0,28)` and procedure table `[(4,0),(8,16),(0,34)]`.
+  Staged `em_int --wide` returned 1, empty stdout, and `EM44W: requires one
+  entry procedure and no line table`. There is no 4/8 GREEN yet.
+- The three narrow adaptations of that witness ran on staged `em_int -n500`:
+  status 255 each; changing either tag or making the two comparison constants
+  equal returned 0 each (12 runs, empty stdout/stderr). The narrow comparison
+  constants were 4096 and 4095 in each target's pointer width. For `P=W`, use
+  `LOE`/`LOL`/`STL` in place of `LDE`/`LDL`/`SDL`; use word size for the
+  entry's local and return, and pointer size for the relay local and the
+  callee results. The argument cleanup is `2*(W+P)`.
+- Native staging at `.obj/w2/staging`: specification check, object-link
+  (15 tests), emission (including pre-change `--baseline-ass` narrow
+  comparison and 18 invalid cases), bounded 4/8 interpreter, narrow C slice
+  (including its wrong oracle), budget (31/31) and line stops (41/41) passed.
+  This reran existing staged tools; no rebuild, CI, host-port or sanitizer
+  qualification was performed for this docs-only change.
