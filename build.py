@@ -80,7 +80,8 @@ export(name="em-interpreter", deps=["util/int+all"])
 # `make plat/rp2040/+all`); naming it here keeps it reachable from a parent
 # build file.  The C library for it is not part of that yet --
 # lang/cem/libcc.ansi does not compile for ARMv6-M (NOTES-RP2040.md).
-export(name="rp2040", deps=["plat/rp2040+all"])
+if "rp2040" in PLATS:
+    export(name="rp2040", deps=["plat/rp2040+all"])
 
 export(
     name="all",

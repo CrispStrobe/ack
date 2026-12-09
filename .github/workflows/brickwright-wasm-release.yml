@@ -16,6 +16,7 @@ on:
       - 'tests/wasm/external-em*.mjs'
       - 'tests/wasm/external-em-package.py'
       - 'tests/wasm/runtime-archive-order.py'
+      - 'build.py'
       - 'build/archive.py'
       - 'plat/*/libsys/build.py'
       - 'mach/*/libem/build.py'

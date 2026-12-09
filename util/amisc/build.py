@@ -26,8 +26,7 @@ simpleprogram("aslod")
 simpleprogram("astrip")
 # The image writers share the a.out section/symbol reader in aimage.c and all
 # three take the same -b/-B/-r options (see aimage.h).
-simpleprogram("aout2bin", srcs=["./aout2bin.c", "./aimage.c"])
-simpleprogram("aout2hex", srcs=["./aout2hex.c", "./aimage.c"])
-simpleprogram("aout2uf2", srcs=["./aout2uf2.c", "./aimage.c"])
+for writer in ("aout2bin", "aout2hex", "aout2uf2"):
+    simpleprogram(writer, srcs=[f"./{writer}.c", "./aimage.c", "./aimage.h"])
 
 export(name="all", items=i)
