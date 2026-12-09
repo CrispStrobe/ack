@@ -20,6 +20,7 @@
 
 #define MAX_FRAMES 16
 #define MAX_STEPS 10000
+#define GUEST_EXIT_SELECTOR 1 /* ACK EM _exit; never invoke the host monitor */
 /* Only the ignore bits used by the ACK C startup (head_ac.e). */
 #define STARTUP_IGNORE_BITS (BIT(EIOVFL) | BIT(EIUND) | BIT(ECONV) | BIT(EFOVFL) | BIT(EFUNFL))
 
@@ -138,42 +139,110 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 		fatal("EM44W shared: invalid local or parameter span");
 }
 
-static unsigned char* admit_text(ptr gda_end)
+static int final_padding(const struct proc* pr, ptr at)
+{
+	if (pr->pr_ff != DB || DB - at >= (ptr)wsize)
+		return 0;
+	while (at < DB && !text_loc(at))
+		++at;
+	return at == DB;
+}
+
+/* PC is the end of the checked instruction. Do not admit branches to
+ * operands, padding or another procedure, even on an untaken edge. */
+static void check_branch(long offset, const unsigned char* starts)
+{
+	int64_t dest = (int64_t)PC + offset;
+	if (dest < (int64_t)tf_ep || dest >= (int64_t)tf_ff || !starts[dest])
+		fatal("EM44W shared: branch target is not an instruction in this procedure");
+}
+
+static void admit_exit_edges(const unsigned char* starts, long exit_proc, ptr entry_tail)
+{
+	/* Text is immutable and these are the only admitted transfers: RET
+	 * from ordinary procedures, in-fragment branches, and direct CAL. */
+	for (PI = 0; PI < NProc; ++PI)
+	{
+		const struct proc* pr = &proctab[PI];
+		for (ptr at = pr->pr_ep; at < pr->pr_ff && starts[at]; at = PC)
+		{
+			newPC(at);
+			struct inspected_instruction ins = inspect_instr();
+			if (ins.mnemonic == op_bra || ins.mnemonic == op_bne)
+				check_branch(ins.operand, starts);
+			if (ins.mnemonic == op_ret && PI == ENTRY)
+				fatal("EM44W shared: return in nonreturning entry");
+			if (ins.mnemonic == op_cal && ins.operand == ENTRY)
+				fatal("EM44W shared: nonreturning entry cannot be called");
+			if (ins.mnemonic == op_cal && ins.operand == exit_proc && at != entry_tail)
+				fatal("EM44W shared: guest exit must be called at the end of entry");
+		}
+	}
+}
+
+static unsigned char* admit_text(ptr gda_end, long* exit_proc)
 {
 	unsigned char* starts = calloc((size_t)DB, 1);
 	if (!starts)
 		fatal("EM44W shared: cannot allocate instruction boundaries");
+	ptr entry_tail = DB;
+	long entry_target = -1;
+	*exit_proc = -1;
 
 	for (PI = 0; PI < NProc; ++PI)
 	{
-		struct proc* pr = &proctab[PI];
-		int last = 0;
+		const struct proc* pr = &proctab[PI];
+		struct inspected_instruction last = {0, 0};
+		ptr last_at = pr->pr_ep;
+		unsigned count = 0;
+		int exit_prefix = 1;
 
 		for (ptr at = pr->pr_ep; at < pr->pr_ff; at = PC)
 		{
-			/* Only the fragment ending at DB can have assembler padding. */
-			if (pr->pr_ff == DB && last == op_ret && DB - at < (ptr)wsize)
-			{
-				ptr pad = at;
-				while (pad < DB && !text_loc(pad))
-					++pad;
-				if (pad == DB)
-					break;
-			}
+			if ((last.mnemonic == op_ret || last.mnemonic == op_mon
+			        || (PI == ENTRY && last.mnemonic == op_cal)) && final_padding(pr, at))
+				break;
 			newPC(at);
 			struct inspected_instruction ins = inspect_instr();
-			admit_instruction(ins, gda_end);
+			if (ins.mnemonic == op_mon && count == 2 && exit_prefix && PI != ENTRY
+			    && pr->pr_nloc == 0 && (PC == pr->pr_ff || final_padding(pr, PC)))
+			{
+				if (*exit_proc >= 0)
+					fatal("EM44W shared: more than one guest exit procedure");
+				*exit_proc = PI;
+			}
+			else
+				admit_instruction(ins, gda_end);
+			/* Recognize exactly the status-only ACK EM _exit leaf shape.
+			 * No branch, arbitrary selector, other effect or continuation. */
+			exit_prefix = exit_prefix && ((count == 0 && ins.mnemonic == op_lol && !ins.operand)
+			    || (count == 1 && ins.mnemonic == op_loc && ins.operand == GUEST_EXIT_SELECTOR));
 			starts[at] = 1;
-			last = ins.mnemonic;
+			last = ins;
+			last_at = at;
+			++count;
 		}
-		if (last != op_ret)
+		if (PI == ENTRY && last.mnemonic == op_cal)
+		{
+			entry_tail = last_at;
+			entry_target = last.operand;
+		}
+		else if (last.mnemonic != op_ret && last.mnemonic != op_mon)
 			fatal("EM44W shared: procedure must end at a return boundary");
+	}
+	if (entry_tail != DB && entry_target != *exit_proc)
+		fatal("EM44W shared: procedure must end at a return boundary or call guest exit");
+	if (*exit_proc >= 0)
+	{
+		if (entry_tail == DB)
+			fatal("EM44W shared: guest exit must be called at the end of entry");
+		admit_exit_edges(starts, *exit_proc, entry_tail);
 	}
 	return starts;
 }
 
 static void check_operands(struct inspected_instruction ins, unsigned depth,
-    const unsigned char* starts, ptr gda_end)
+    const unsigned char* starts, ptr gda_end, long exit_proc)
 {
 	ptr available = LB - proctab[PI].pr_nloc - SP;
 	ptr need = 0;
@@ -185,15 +254,13 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 			need = 2 * wsize;
 			/* fall through */
 		case op_bra:
-		{
-			int64_t dest = (int64_t)PC + n;
-			if (dest < (int64_t)tf_ep || dest >= (int64_t)tf_ff || !starts[dest])
-				fatal("EM44W shared: branch target is not an instruction in this procedure");
+			check_branch(n, starts);
 			break;
-		}
 		case op_cal:
 			if (depth == MAX_FRAMES)
 				fatal("EM44W shared: frame budget exhausted");
+			if (n == exit_proc && (depth != 1 || available != (ptr)wsize))
+				fatal("EM44W shared: guest exit requires exactly one status word in the initial frame");
 			break;
 		case op_ret:
 		case op_asp:
@@ -305,7 +372,8 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	memcpy(proctab, procedures, proc_count * sizeof(*proctab));
 	if ((ptr)(wsize + 2 * psize + rsbsize + proctab[ENTRY].pr_nloc) > SP - SL)
 		fatal("EM44W shared: stack budget exhausted by startup frame");
-	unsigned char* starts = admit_text((ptr)globals_size);
+	long exit_proc;
+	unsigned char* starts = admit_text((ptr)globals_size, &exit_proc);
 	init_FRA();
 	init_AB_list();
 
@@ -316,6 +384,7 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	running = 1;
 	call(ENTRY, RSB_STP);
 	unsigned depth = 1;
+	int result = -1;
 	for (unsigned step = 0; running; ++step)
 	{
 		if (step == MAX_STEPS)
@@ -325,7 +394,18 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 		if (!starts[at])
 			fatal("EM44W shared: PC is not an admitted instruction boundary");
 		struct inspected_instruction ins = inspect_instr();
-		check_operands(ins, depth, starts, (ptr)globals_size);
+		if (ins.mnemonic == op_mon)
+		{
+			/* Handle the only admitted MON without dispatching to DoMON.
+			 * No host call and no resuming the saved caller PC. */
+			if (PI != exit_proc || depth != 2 || LB - SP != (ptr)(2 * wsize)
+			    || st_lduw(SP) != GUEST_EXIT_SELECTOR)
+				fatal("EM44W shared: invalid guest exit state");
+			result = (int)(st_lduw(SP + wsize) & 255);
+			running = 0;
+			break;
+		}
+		check_operands(ins, depth, starts, (ptr)globals_size, exit_proc);
 		newPC(at);
 		do_instr(nextPCbyte());
 		if (ins.mnemonic == op_cal)
@@ -335,7 +415,8 @@ int run_wide_shared(const unsigned char* code, size_t code_size, const unsigned 
 	}
 	/* The original bounded --wide runner returned the low byte. Leave
 	 * the legacy entry convention in DoRET/ES unchanged. */
-	int result = btou(FRA[0]);
+	if (result < 0)
+		result = btou(FRA[0]);
 	free(starts);
 	return result;
 }

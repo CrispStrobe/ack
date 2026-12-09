@@ -125,6 +125,15 @@ Checks in this directory:
   with a forward call, non-monotonic start offsets and a nonzero `ENTRY`.
   Verifies distinct callee results, final-fragment padding in text order,
   ambiguous and out-of-range descriptor refusals, and 2/2, 2/4, 4/4 mirrors.
+* `startup-exit.py` — preprocesses unmodified `head_ac.e` with ACK CPP for
+  4/8 and links it with ACK-compiled `startup-c-argv.c` and `environ.c`.
+  The fixture supplies an unused `_end` marker and a **test-only** `$exit`
+  shim (`lol 0; loc 1; mon`). The shared runner validates the terminal call
+  and the single zero-local exit leaf, then returns the status word's low
+  byte without calling the host monitor. The same gate separately builds
+  and links actual libc `exit.c` and EM `_exit.e` and verifies refusal:
+  `exit.c` emits `cms`, conditional branches and `cai` for atexit/stdio
+  callbacks. This does not qualify libc exit, callback execution or I/O.
 
 ## Running
 
@@ -177,6 +186,7 @@ python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging --wide-expect 
 python3 tests/wide-model/startup-argv.py --staging .obj/w2/staging
 python3 tests/wide-model/startup-c-argv.py --staging .obj/w2/staging
 python3 tests/wide-model/procedure-order.py --staging .obj/w2/staging
+tests/wide-model/startup-exit.py --staging .obj/w2/staging
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2
