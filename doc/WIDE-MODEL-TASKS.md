@@ -42,16 +42,19 @@ is written.
   local shared-engine 4/8 arithmetic and nested calls (Phase B), and the
   first Phase C gate, `tests/wide-model/startup-argv.py`: packed `argc`/`argv`
   and an empty `envp` in explicit, bounded `--wide-shared` mode. The frozen
-  runner and default refusals remain unchanged. Wide C startup, nonempty
-  guest environment and host services are not qualified.
+  runner and default refusals remain unchanged.
 - `tests/wide-model/startup-c-argv.py` runs an **ACK-compiled** C
   `main(int argc, char **argv)` against the same bounded engine. It adds
   `loi 1`/`loi 8` with an `n`-byte source extent check and `adi 4` with a
   two-word operand check; all other widths and opcodes keep their refusals.
   The entry is a five-instruction test shim forwarding the packed frame to
-  `$main`, so this qualifies the argument path, not ACK's `head_ac.e` startup
-  (whose first unsupported opcode is `sim`), `environ`, the `exit` runtime or
-  formatted output.
+  `$main`, so that fixture qualifies the argument path only.
+- `tests/wide-model/startup-exit.py` then runs unmodified ACK `head_ac.e`,
+  ACK-compiled C `main` and `environ.c`, and actual libc `exit.c` plus EM
+  `_exit.e` in the status-only subset. This covers the no-callback path
+  with empty guest `envp`. Nonempty guest environment, callback and stdio
+  cleanup, indirect/lexical control, trap/return and nonlocal unwind, and
+  monitor I/O remain separate production gates.
 
 ## What is deliberately not here
 

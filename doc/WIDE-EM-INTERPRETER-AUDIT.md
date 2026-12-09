@@ -1418,3 +1418,60 @@ offsets `0,28,27`) now reaches `procedure must end at a return boundary`,
 instead of failing on descriptor order. It is still rejected during text
 admission, before the link-only `$exit` stub can run. This removes the
 ordering blocker only; no startup termination or host service is enabled.
+
+## Phase C: status-only termination through ACK libc
+
+The preceding shim milestone ran the real `head_ac.e` through a test
+`$exit` leaf; it could link but not execute `exit.c` and `_exit.e`. The
+ACK-decoded `exit.c` output for 4/8 (`-mem44 -Vl8.8p8.8 -O -c.m`) loads
+each zero-initialized callback slot and an eight-byte zero (`LDE`),
+compares via `CMS 8`, and uses `ZEQ` to skip `CAI` when the slot is null.
+The first slot is for `atexit`, the second for stdio cleanup. The compiled
+tail is `LOL 0; CAL $_exit; ASP 4; RET 0`; the EM `_exit.e` leaf is
+`LOL 0; LOC 1; MON`. Neither the cleanup nor the return after `_exit`
+is reachable during a successful status-only run.
+
+Admission discovers procedure roles from the checked text, not symbol
+names or a byte signature for `exit.c`. Entry's final direct call can
+target the sole existing status-only leaf or one intermediate relay.
+Only the relay may contain `CMS 8`, `ZEQ`, guarded `CAI`, or a void return.
+Branches stay within their procedure; the relay has exactly one direct
+call site to the leaf and no other direct calls. Only entry's final call
+may enter the relay. The VM checks for exactly one word at each terminal
+call, refuses a reached `CAI` or relay `RET` before dispatch, and intercepts
+the leaf's selector 1 without a host monitor call or caller continuation.
+The image reader materializes initialized GDA bytes (including zero fill);
+the shared engine marks them defined in the shadow map so `CMS` observes
+the actual bits. It does not infer pointer or ROM tags. The frame, step,
+segment and startup bounds and the default/frozen refusals are unchanged.
+
+The unmodified startup sources and ACK-compiled argv witness exit
+99, 100, 124 and 2 with empty stdout/stderr. Additional calls through the
+same real libc closure yield 0, 255 and 73 for status words 0, -1 and
+305419849. Independently loading each real callback slot with a non-null
+token (including a high-word-only token) reaches the disabled `CAI` and
+is refused. No routine is registered or run: wide `em_ass` still refuses
+procedure initializers. The suite retains the status shim and default
+and frozen mode controls, and checks relay call isolation, status width
+and refusal of a reached continuation.
+
+Local receipt (macOS arm64; no CI/push): save the 1305c7542 `em_int`
+before rebuilding. Then run:
+
+```sh
+TMPDIR=$PWD/.obj/w2/tmp PYTHONPATH=$PWD/.obj/w2/pylib \
+  gmake -f .obj/w2/Makefile OBJ=.obj/w2 PREFIX=$PWD/.obj/w2/staging +em-interpreter
+python3 tests/wide-model/startup-exit.py --staging .obj/w2/staging \
+  --em-int .obj/phase-c-libc/baseline-em_int --workdir .obj/phase-c-libc/red
+python3 tests/wide-model/startup-exit.py --staging .obj/w2/staging \
+  --workdir .obj/phase-c-libc/green
+```
+
+The saved baseline passed 24/36 and refused the real run at `CMS`; the
+candidate passed 36/36, also 36/36 with 44 interpreter objects rebuilt
+with ASan/UBSan. Startup C argv 34/34, startup vectors 14/14, procedure
+order 16/16, shared/frozen call tracers 35/35 and 19/19, native budget
+31/31 and line stops 41/41 also passed. This is not production Phase C:
+nonempty env, real callback registration/dispatch and stdio cleanup,
+indirect/lexical control, trap/return and nonlocal unwind, monitor I/O,
+and real C startup with observable stdout still need independent gates.

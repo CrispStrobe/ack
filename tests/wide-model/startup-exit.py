@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run unmodified ACK C startup with a bounded status-only $exit shim."""
+"""Run unmodified ACK C startup and libc exit in the status-only subset."""
 
 import argparse
 from pathlib import Path
@@ -124,7 +124,46 @@ def main():
     compile_c("libc-exit", LIBC / "sys/exit/exit.c")
     cpp("libsys-exit", ROOT / "plat/em/libsys/_exit.e", "EM_WSIZE", "EM_PSIZE")
     real = link("startup-libc-exit", *startup, "libc-exit.m", "libsys-exit.k", "end-marker.k")
-    check("actual libc exit remains unsupported", real, 1, "alpha", diagnostic="unsupported opcode")
+    check("actual libc exit", real, 99, "alpha")
+    check("actual libc exit: changed argc", real, 100, "alpha", "extra")
+    check("actual libc exit: changed argv byte", real, 124, "zebra")
+    check("actual libc exit: empty argument", real, 2, "")
+    check("actual libc exit: default mode refuses 4/8", real, 1, "alpha",
+          diagnostic="Bad pointersize in loadfile", mode=())
+    check("actual libc exit: frozen wide mode refuses multiple procedures", real, 1,
+          diagnostic="requires one entry procedure", mode=("--wide",))
+
+    for value, status in ((0, 0), (-1, 255), (305419849, 73)):
+        name = f"libc-status-{status}"
+        encode(name, ENTRY + f" loc {value}\n cal $exit\n end 0\n")
+        check(name, link(name, f"{name}.k", "libc-exit.m", "libsys-exit.k"), status)
+
+    # Use a non-null guest token: wide em_ass does not yet support procedure
+    # initializers. A reached CAI must be refused before interpreting its
+    # operand, not dispatched or silently treated like a null callback.
+    for slot, token in (("__exit_atexit", 1), ("__exit_stdio", 1 << 32)):
+        name = f"non-null-{slot}"
+        encode(name, ENTRY + " lde .1\n lae " + slot
+               + f"\n sti 8\n loc 73\n cal $exit\n end 0\n.1\n rom {token}I8\n")
+        check(name, link(name, f"{name}.k", "libc-exit.m", "libsys-exit.k"), 1,
+              diagnostic="guest exit callbacks are unsupported")
+
+    # Termination can have no normal continuation, including through a
+    # returning path in the intermediate frame.
+    relay = (LEAF.replace("$exit", "$leaf")
+             + " pro $exit,0\n loc 0\n zeq *1\n lol 0\n cal $leaf\n1\n ret 0\n end 0\n")
+    fixture("exit-relay-must-not-return", " loc 73\n cal $exit\n", 1,
+            "return in guest exit relay", relay)
+    fixture("relay-leaf-call-needs-one-status-word", " loc 73\n cal $exit\n", 1,
+            "guest exit requires exactly one status word in the relay frame",
+            relay.replace("loc 0\n zeq *1\n lol 0", "loc 1\n zeq *1"))
+    fixture("ordinary-caller-may-not-enter-relay", " loc 73\n cal $exit\n", 1,
+            "guest exit must be called at the end of entry",
+            relay + " pro $helper,0\n loc 42\n cal $exit\n asp 4\n loc 0\n ret 4\n end 0\n")
+    fixture("indirect-call-outside-exit-is-still-unsupported", " cai\n loc 73\n ret 4\n", 1,
+            "unsupported opcode", "")
+    fixture("void-return-outside-exit-is-still-unsupported", " loc 73\n ret 4\n", 1,
+            "unsupported arithmetic or result width", " pro $helper,0\n ret 0\n end 0\n")
 
     print(f"{sum(results)}/{len(results)} checks passed")
     return 0 if all(results) else 1
