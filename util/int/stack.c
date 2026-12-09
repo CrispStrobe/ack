@@ -482,7 +482,8 @@ long st_lds(ptr addr, size n)
 	l = btos(stack_loc(addr + 1));
 	for (i = n - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(stack_loc(addr));
+		/* Accumulate the sign-extended prefix without shifting a negative long. */
+		l = l * 256 + btou(stack_loc(addr));
 	}
 	LOG(("@s6 st_lds() returns %ld", l));
 	return (l);

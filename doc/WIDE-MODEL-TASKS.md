@@ -44,6 +44,14 @@ is written.
   and an empty `envp` in explicit, bounded `--wide-shared` mode. The frozen
   runner and default refusals remain unchanged. Wide C startup, nonempty
   guest environment and host services are not qualified.
+- `tests/wide-model/startup-c-argv.py` runs an **ACK-compiled** C
+  `main(int argc, char **argv)` against the same bounded engine. It adds
+  `loi 1`/`loi 8` with an `n`-byte source extent check and `adi 4` with a
+  two-word operand check; all other widths and opcodes keep their refusals.
+  The entry is a five-instruction test shim forwarding the packed frame to
+  `$main`, so this qualifies the argument path, not ACK's `head_ac.e` startup
+  (whose first unsupported opcode is `sim`), `environ`, the `exit` runtime or
+  formatted output.
 
 ## What is deliberately not here
 

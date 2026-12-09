@@ -114,6 +114,13 @@ Checks in this directory:
   4/8 `argc`/`argv`/empty `envp` across a direct call, real argument bytes,
   vector terminators, data and stack capacity, a guest stack address above
   4 GiB and unchanged mode/monitor refusals. Does not run the wide C runtime.
+* `startup-c-argv.py` — the C-compiled Phase C witness. Builds
+  `startup-c-argv.c` (`int main(int argc, char **argv)`, `-mem44
+  -Vl8.8p8.8 -O`), decodes the compact EM it emits, prepends a five-
+  instruction entry that forwards `argc`/`argv` to `$main`, and checks
+  changed-input statuses plus independent fixtures for `loi 1`, `loi 8` and
+  `adi 4`. The hand-written entry is a test shim; ACK C startup, `environ`
+  and the `exit` runtime are not covered.
 
 ## Running
 
@@ -164,6 +171,7 @@ python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging --wide-expect 
 
 # Phase C: bounded shared startup; --em-int can select a baseline or ASan build
 python3 tests/wide-model/startup-argv.py --staging .obj/w2/staging
+python3 tests/wide-model/startup-c-argv.py --staging .obj/w2/staging
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2

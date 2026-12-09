@@ -300,7 +300,7 @@ def main():
                    locals_=936)  # 20 startup bytes + 40 RSB bytes + 936 locals + 4 first push
             single("missing-result", " ret 4\n", 1, "insufficient operand bytes")
             single("unsupported-form", " nop\n loc 0\n ret 4\n", 1, "unsupported opcode")
-            single("unsupported-width", " lal -8\n loi 8\n ret 4\n", 1, "unsupported LOI width",
+            single("unsupported-width", " lal -8\n loi 2\n ret 4\n", 1, "unsupported LOI width",
                    locals_=8)
             single("store-outside-locals", " loc 1\n stl -12\n ret 4\n", 1,
                    "invalid local or parameter span", locals_=4)

@@ -55,8 +55,14 @@ static void admit_instruction(struct inspected_instruction ins, ptr gda_end)
 				fatal("EM44W shared: invalid external load span");
 			return;
 		case op_loi:
-			if (n != wsize)
+			/* C argv loads one pointer, then one character. Keep the
+			 * existing word load, but no other object sizes. */
+			if (n != 1 && n != wsize && n != psize)
 				fatal("EM44W shared: unsupported LOI width");
+			return;
+		case op_adi:
+			if (n != wsize)
+				fatal("EM44W shared: unsupported ADI width");
 			return;
 		case op_ads:
 		case op_sbs:
@@ -156,6 +162,9 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 		case op_sbs:
 			need = 2 * psize;
 			break;
+		case op_adi:
+			need = 2 * wsize;
+			break;
 		case op_ads:
 			need = psize + n;
 			break;
@@ -186,7 +195,9 @@ static void check_operands(struct inspected_instruction ins, unsigned depth,
 	if (ins.mnemonic == op_loi)
 	{
 		ptr addr = st_lddp(SP);
-		if (!is_in_data(addr, wsize) && !is_in_stack(addr, wsize))
+		/* Check the source size, not the word-rounded result size.
+		 * All admitted results fit in the pointer slot just consumed. */
+		if (!is_in_mem(addr, (ptr)n))
 			fatal("EM44W shared: unbacked indirect load");
 	}
 }

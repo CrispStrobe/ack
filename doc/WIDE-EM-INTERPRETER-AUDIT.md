@@ -1205,3 +1205,97 @@ This qualifies the restricted startup argument path, not ACK's wide C
 startup. `head_ac.e` still needs `sim`, parameter-address `lal`, `loi 8`,
 `lae`, `sti` and the runtime `exit` path, which are not covered by this gate.
 Nonempty guest `envp` and host services remain separate milestones.
+
+## Phase C increment 2: an ACK C-compiled `argv` startup witness
+
+`tests/wide-model/startup-c-argv.py` compiles `tests/wide-model/startup-c-argv.c`
+with the staged ACK driver (`ack -mem44 -Vl8.8p8.8 -O -c.m`) and runs the
+linked image under `em_int --wide-shared`. The fixture is header-free and is
+itself a model check: `int main(int argc, char **argv)` with a typedef
+assertion on `sizeof(int) == 4 && sizeof(char *) == 8`. Its body is
+`return argc + (unsigned char)*argv[1];`, so a wrong argument count and a wrong
+argument byte give different statuses. The compiled compact EM was decoded and
+inspected before any admission change:
+
+```text
+ mes 2,4,8
+ exp $main
+ pro $main,0
+ mes 9,12
+ ldl 4          ; argv
+ lde .1         ; pointer string in the original GDA
+ ads 8          ; argv[1]
+ loi 8          ; full-width pointer load
+ loi 1          ; argv[1][0]
+ lol 0          ; argc
+ adi 4          ; word addition
+ ret 4
+```
+
+The C emitter names the entry `$main`; `em_ass` still wants `$_m_a_i_n`, and
+the wide path has no runtime to call `exit` or to build `environ`. The test
+therefore prepends a five-instruction module of its own (`ldl 4`, `lol 0`,
+`cal $main`, `asp 12`, `lfr 4`, `ret 4`) that forwards `argc` and `argv` but
+not the empty `envp`. This is a test-only entry shim: no compiler-produced
+byte is renamed, rewritten or post-processed, and it is not ACK's startup.
+`head_ac.e` with `sim`, `lae environ`, `sti 8` and `cal $exit` stays outside
+the witness.
+
+Admission changed in `util/int/wide-shared.c` exactly where the emitted code
+required it:
+
+* `loi 1` and `loi 8` are admitted beside `loi 4`. The source extent is
+  checked as `is_in_mem(addr, n)` — the data segment before `HP` or the
+  checked stack span — instead of a fixed word, and only the declared widths
+  1, 4 and 8 are admitted. Because every admitted width is `<= psize`, the
+  result still occupies the single pointer slot the instruction consumed, so
+  the existing `need = psize` operand accounting and `ret` balance are
+  unchanged. `loi 2` and other widths keep the old refusal.
+* `adi 4` (word addition) is admitted with `need = 2 * wsize`, so an operand
+  underflow traps in the same pre-dispatch check as `ads`/`sbs`. `adi 8` and
+  every other width keep the "unsupported ADI width" refusal.
+* Everything else is unchanged: the opcode allowlist, `cal`/`lde`/local
+  checks, the 4096-byte startup data budget, the `SL` stack backing, the
+  10000-step and 16-frame budgets, and the default and frozen refusal of 4/8.
+  `ads 8` remains the pointer-arithmetic form; `adi` is only the 4-byte
+  integer add the front end emits for `argc`.
+
+Independent checks (`tests/wide-model/startup-c-argv.py`, 15 checks): the
+compiled image exits 99 for `alpha` (`argc=2`, `'a'`=97), 100 when only an
+argument is added, 124 when only `argv[1][0]` changes to `'z'`, and 2 for a
+supplied empty string; the default interpreter still refuses the 4/8 image
+with `Bad pointersize in loadfile`. Hand-assembled fixtures isolate the new
+forms from the C emitter and the entry shim: `loi 8` of a stack slot holding
+47, `loi 8` ending exactly at the stack top, the same load one word past it
+(refused "unbacked indirect load"), `loi 1` at the last stack byte and one
+past it, `loi 1` of an unaligned `0x00a6` byte returning 166 (zero extension,
+not sign extension), `loi 8` with no pointer operand ("insufficient operand
+bytes in frame"), `adi 4` of `-1 + 299`, `adi 4` with one operand, and `adi 8`
+still refused.
+
+Receipts on this host: the pre-change `em_int` at `e25570095` scores 1/15
+(only the default refusal passes; the rest report "unsupported LOI width" or
+"unsupported opcode (EM mnemonic 3)"); the candidate scores 15/15, and 15/15
+again under a locally built ASan+UBSan interpreter (44 instrumented objects,
+leak detection off). The earlier Phase C gate stays 14/14, the pre-change
+Phase B tracer 35/35 (`--wide-expect 255`, also with the sanitized build) and
+19/19 frozen refusal, `loadfile.py`, `interpreter.py` and the `run.py` slice
+exit 0, `rtt-result.py` 12/12, `test-em-int-budget.py` 31/31 and
+`test-em-int-lines.py` 41/41.
+
+The sanitized run found one pre-existing undefined behaviour on the new path:
+`st_lds` in `util/int/stack.c` shifted a negative sign-extended prefix
+(`l << 8`), which UBSan aborts on as soon as `spop(4)` sees a negative word.
+It is now `l * 256 + btou(...)`, the same value in every model; the narrow
+ACK-built `util/int/test/args.c` at 4/4 produces byte-identical stdout on the
+pre-change interpreter. This is not a wide-model requirement and does not
+change any admitted form.
+
+What this does and does not say: an ACK-compiled C `main(int, char **)` reads
+`argc` and `argv[1][0]` through the bounded shared engine. It does not
+qualify ACK C startup or the C runtime. The first remaining unsupported
+opcode on that path is `sim` (`op 105`) at the head of `head_ac.e`;
+assembling that exact prologue (`loc 1336`, `sim`) and running it reports
+`unsupported opcode (EM mnemonic 105)`. `lae environ` and `sti 8` follow, so
+`environ`, `exit`-based termination, formatted output and nonempty `envp`
+remain unsupported.
