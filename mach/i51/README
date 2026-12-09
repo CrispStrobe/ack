@@ -367,8 +367,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   every procedure, case table and thunk of be's that nothing reaches from
   .start, main, the interrupt vectors, -u names, assembly or data (I51-
   PLAN M3.26: section gc in util/led/ovl.c; an address taken anywhere
-  keeps a procedure; led -v lists what went, led -k keeps everything;
-  data is not removed). Output: led's
+  keeps a procedure; led -v lists what went, led -k keeps everything),
+  and the data items (a label's .rom, .data, .bss, .idata or .ibss bytes
+  up to the next label) that nothing kept refers to (M3.28; be emits
+  .OGa<i>/.OGb<i> for a label its code addresses outside the label's
+  item, and led keeps the items such a range touches together, see
+  be/dgc.h; only for objects of a be that emits .OGX). Output: led's
   ack.out, then Intel HEX from address 0 (aslod -x, initialised data
   appended after the code); scripts/i51-aout2ihx.py writes HEX for images
   with several .org areas.

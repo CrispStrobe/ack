@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Section gc of em_led -O for mach/i51 (I51-PLAN M3.26).
+"""Section gc of em_led -O for mach/i51 (I51-PLAN M3.26, data: M3.28).
 
 Links small programs and checks with anm which procedures the image keeps:
 
@@ -8,6 +8,10 @@ Links small programs and checks with anm which procedures the image keeps:
   - mach/i51/tests/gc.c: unused globals and statics are gone; a procedure
     whose address is taken in code or in initialised data stays, as do
     data and the interrupt handler a vector names;
+  - mach/i51/tests/gcdata.c: an unused global, bss array and static, data
+    and a string literal only an unused procedure names are gone (the
+    literal is looked for in the HEX bytes); used data, and arrays that
+    code addresses only one past their end or below their start, stay;
 
 and runs each image on emu8051-stc (it must print @@FINISHED).
 
@@ -42,6 +46,20 @@ int main(void)
 """
 
 
+def hex_image(path):
+    """The bytes of an Intel HEX file, in address order."""
+    mem = {}
+    for line in Path(path).read_text().splitlines():
+        if not line.startswith(":"):
+            continue
+        b = bytes.fromhex(line[1:])
+        if b[3] == 0:
+            a = b[1] << 8 | b[2]
+            for i, v in enumerate(b[4:4 + b[0]]):
+                mem[a + i] = v
+    return bytes(mem[a] for a in sorted(mem))
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__,
@@ -67,8 +85,15 @@ def main():
     def names(out, cwd):
         return {l.split()[-1] for l in run([anm, out], cwd).splitlines() if l.split()}
 
-    def check(label, out, ihx, cwd, present, absent):
+    def check(label, out, ihx, cwd, present, absent, strings=(), nostrings=()):
         syms = names(out, cwd)
+        image = hex_image(ihx)
+        for s in strings:
+            if s.encode() not in image:
+                bad.append(f"{label}: literal {s} missing")
+        for s in nostrings:
+            if s.encode() in image:
+                bad.append(f"{label}: literal {s} not removed")
         for s in present:
             if s not in syms:
                 bad.append(f"{label}: {s} missing")
@@ -104,6 +129,15 @@ def main():
               ["_gc_direct", "_gc_taken", "_gc_tab0", "_gc_tab1", "_gc_table", "_gc_data",
                "_gc_fp"],
               ["_gc_unused_global", "_gc_unused_leaf", "_gc_unused_caller"])
+
+        src = root / "mach/i51/tests/gcdata.c"
+        run([ack, m, "-O", "-.c", f"-I{lib}", "-c.out", "-o", "gcdata.out", str(src), "test.o"], t)
+        run([ack, m, "-O", "-.c", f"-I{lib}", "-o", "gcdata.ihx", str(src), "test.o"], t)
+        check("mach/i51/tests/gcdata.c", "gcdata.out", t / "gcdata.ihx", t,
+              ["_gcd_used", "_gcd_buf", "_gcd_arr", "_gcd_base"],
+              ["_gcd_unused_global", "_gcd_unused_bss", "_gcd_unused_static", "_gcd_dead_only",
+               "_gcd_dead_proc"],
+              ["GCD-USED-LITERAL"], ["GCD-DEAD-LITERAL"])
 
     if bad:
         print("\n".join(bad))

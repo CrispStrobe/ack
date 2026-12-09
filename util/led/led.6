@@ -98,12 +98,13 @@ With this flag
 .I led
 also deletes the procedures, case tables and thunks of the i51 back end
 that nothing reaches from the entry, main, the interrupt vectors,
-\fB\-u\fP names, assembly code or data (section gc);
+\fB\-u\fP names, assembly code or data, and the data items (the bytes
+from one data label to the next) that nothing kept refers to (section gc);
 .B \-v
 lists them.
 .TP
 .B \-k
-With \fB\-O\fP: keep every procedure (no section gc).
+With \fB\-O\fP: keep every procedure and data item (no section gc).
 .TP
 .B \-o
 The

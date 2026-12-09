@@ -2239,6 +2239,7 @@ static void analyse(void)
 #include "ovl.h"  /* static frames */
 #include "case.h" /* case jumps inline */
 #include "ra.h"  /* the second code path */
+#include "dgc.h" /* data items for led's gc */
 
 /* Whether the blm at p copies from a data label (lae) to a local (lal)
  * or to another label: areas that cannot overlap, which .blmf copies
@@ -3030,6 +3031,7 @@ int main(int argc, char** argv)
 			fatal("", EM_error);
 		keep(p);
 	}
+	data_extents(); /* (dgc.h) */
 	note_volatile();
 	fold_all();
 	if (codewin)
@@ -3041,7 +3043,19 @@ int main(int argc, char** argv)
 	EM_close();
 	capture_output = NULL;
 	if (file.data)
+	{
+		/* (kept to tell led about the data the text addresses: dgc.h) */
+		struct output_buffer out = { NULL, 0, 0 };
+		capture_output = &out;
 		emit_thunked(file.data);
+		capture_output = NULL;
+		if (out.data)
+		{
+			fputs(out.data, stdout);
+			data_groups(out.data);
+		}
+		free(out.data);
+	}
 	free(file.data);
 	return 0;
 }

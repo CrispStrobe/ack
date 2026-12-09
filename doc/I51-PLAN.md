@@ -1249,7 +1249,7 @@ The main route. Split into small, separately reviewable steps.
   procedure; `led -r` links and other targets are unchanged (no -O).
   Data stays: be's data sections are not cut into items (EM allows
   `lae label+k` past a label), so data only dead code named is still
-  linked -- the next step if data matters.
+  linked -- M3.28 does that.
   Measured locally with the CI artifact of fb42b006a and em_led rebuilt
   (main's ovl.c without and with this change; libraries before M3.24):
   stc12 sweep, all 60 passing tests: 107295 -> 105244 bytes (-1.9%);
@@ -1482,6 +1482,55 @@ The main route. Split into small, separately reviewable steps.
   go through .rfrm6), bug-62 (+5), regargs (+4). Not done: returning
   32-bit results in registers across files (as M3.24: .unwind and the
   callee kind).
+- **M3.28 Data gc: led deletes unreferenced data**: done (2026-12-09).
+  M3.26 left data whole, because led cannot tell the label a reference
+  inside a module was written against: the assembler makes it relative to
+  the section, and EM addresses past a label (a one-past-the-end pointer,
+  `lae a-4` for an array whose first index is not 0, and em_opt merging
+  the loads of adjacent constants into `lae .5; blm 16` across four
+  labels). Now be says it (mach/i51/be/dgc.h): it records the bytes each
+  EM access of a data label reaches (loe/ste 2, lde/sde 4, lae followed by
+  adp, loi/sti/blm n, lof/ldf, loc n; bls), before it folds anything, and
+  the offsets the final assembly writes after each label (after the
+  peephole pass), and for every label of its own data addressed outside
+  [L, L + its item's size) emits `.OGa<i> = L+lo` and `.OGb<i> = L+hi`;
+  `.OGX = 1` says a module has this. With -O, led cuts the .rom, .data,
+  .bss, .idata and .ibss of such a module into items at its labels (data
+  before the first label is not an item and stays), joins the items each
+  .OGa/.OGb range touches into a group (one stays, all stay), and treats
+  every item as a node of M3.26's graph: a reference from a kept unit or
+  item keeps it; a reference from data or assembly that is not be's, or
+  from text outside the units, a -u name, and a reference led cannot read
+  (not a 2-byte one into xdata, or past the section) keep it (the last
+  for all of the module's data). A reference by name from another module
+  keeps every item from the name to where its addend lands. Pass 1 cuts
+  the dead items like dead units (bytes, sizes, relocations there, names
+  there; section-relative addends, including the code window's +0x8000
+  ones and the 1-byte idata ones, move down), so a procedure or archive
+  member only dead data named goes too. Modules without .OGX (assembly,
+  objects of an older be) keep their data whole; led -k keeps everything.
+  Measured locally with the CI artifact of fb42b006a, every i51 platform's
+  libraries rebuilt with this be, base em_led = M3.26's: stc12 sweep, the
+  60 tests both pass: 98748 -> 98483 bytes (-0.3%; the initialised data is
+  in the HEX), xdata used (endbss) over all 64: 25459 -> 25109 (-1.4%);
+  no test larger, none slower (14 faster: less to copy at reset).
+  Language matrix (75 cells): 218696 -> 216553 bytes (-1.0%), xdata used
+  22888 -> 17241 (-24.7%): C 0, Pascal -6.1%, Modula-2 -34.6%, BASIC -16.0%,
+  Occam -53.2% (stc12 consoles: Pascal 0x271 -> 0x253, BASIC 0x564 ->
+  0x483, Occam 0x152 -> 0x105); stc12 Modula-2 console now fits (was
+  no-mem), as does m2/StringTest of i51-suite stc12. Occam matrix (194
+  cells), i51-suite stc12/stc89/stc15w, i51 examples on the five
+  platforms, debuginfo (-Gline map), interrupt-stack and memory-limit
+  checks: the same results or better.
+  - Tests: mach/i51/tests/gcdata.c (an unused global, bss array and
+    static; data and a string literal only an unused procedure names; an
+    array addressed only one past its end, one only below its start: both
+    kept and read back) in the sweep and i51-suite, and its anm/HEX checks
+    in scripts/test-i51-gc.py (which fails against M3.26's led).
+  - Limit: an access whose reach be cannot see in the EM or the
+    assembly (a pointer walked at run time from one label into the next,
+    which C does not allow and the front ends do not emit) is not
+    detected; peep.c's merged float constants were the one case met.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

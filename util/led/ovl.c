@@ -70,7 +70,9 @@
 
 
 #define TEXT 0 /* sections (mach/i51/be) */
+#define ROM 1
 #define BSS 3
+#define DSECT(s) (((s) >= ROM && (s) <= BSS) || (s) == IDATA || (s) == IBSS) /* data gc */
 #define IDATA 5
 #define IBSS 6
 
@@ -98,7 +100,12 @@ struct omod {
 	int nu, u0;        /* units, the first's index */
 	int opaque;        /* a reference into its text led cannot follow:
 	                    * every unit stays (gc) */
-	int dead;          /* has units no root reaches (gc) */
+	int dead;          /* has units or data items no root reaches (gc) */
+	/* data gc (M3.28): be's .OGX says the module has its groups */
+	int dgc;
+	int dopaque;       /* a reference into its data led cannot follow */
+	long* ds[IBSS + 1]; /* item starts per data section, sorted */
+	int dn[IBSS + 1], d0[IBSS + 1]; /* items, the first's index in units */
 };
 
 struct unit {
@@ -125,12 +132,16 @@ struct unit {
 	int nref, cref;
 	int root;            /* referenced from data or from outside a unit */
 	int live;            /* a root reaches it: it stays */
+	/* a data item (units[nunits...]): its section, its group (one
+	 * stays, all stay) as a ring */
+	int dsect, gpar, gnext;
 };
 
 static struct omod* mods;
 static int nmods;
 static struct unit* units;
 static int nunits, ind = -1; /* IND: calls through pointers */
+static int nitems;           /* data items: units[nunits + i] */
 
 struct gsym {
 	char* name;
@@ -314,6 +325,12 @@ static const char* nm(struct omod* o, int i)
 	return i < o->h.oh_nname && o->n[i].on_mptr ? o->n[i].on_mptr : "";
 }
 
+static int cmp_long(const void* a, const void* b)
+{
+	long x = *(const long*)a, y = *(const long*)b;
+	return x < y ? -1 : x > y;
+}
+
 /* The unit holding text offset off of module m, or -1. */
 static int unit_at(int m, long off)
 {
@@ -334,6 +351,142 @@ static int unit_at(int m, long off)
 			hi = mid - 1;
 	}
 	return o->u0 + lo;
+}
+
+/* The data item holding offset off of section sect (ROM..BSS) of module
+ * m (an index into units), -1 if none (data before the first label, or a
+ * module whose data is not cut), -2 if off is outside the section. The
+ * end of the section counts as its last item's. */
+static int item_at(int m, int sect, long off)
+{
+	struct omod* o = &mods[m];
+	int lo = 0, hi = o->dn[sect] - 1;
+	if (!o->dgc || !o->dn[sect] || off < o->ds[sect][0])
+		return off < 0 ? -2 : -1;
+	if (off > (long)o->s[sect].os_size)
+		return -2;
+	while (lo < hi)
+	{
+		int mid = (lo + hi + 1) / 2;
+		if (o->ds[sect][mid] <= off)
+			lo = mid;
+		else
+			hi = mid - 1;
+	}
+	return nunits + o->d0[sect] + lo;
+}
+
+static int gfind(int d)
+{
+	while (units[d].gpar != d)
+		d = units[d].gpar = units[units[d].gpar].gpar;
+	return d;
+}
+
+/*
+ * Data gc (I51-PLAN M3.28): the data of a module of be's that has its
+ * .OGX is cut into items at its labels (mach/i51/be/dgc.h); each item is
+ * a node like a unit, and be's .OGa<i>/.OGb<i> pairs (a label addressed
+ * outside its item) join the items such a range touches into a group.
+ */
+static void build_items(void)
+{
+	int m, i, k, d;
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (i = 0; o->be && i < o->h.oh_nname; i++)
+			if ((o->n[i].on_type & S_TYP) == S_ABS && !strcmp(nm(o, i), ".OGX"))
+				o->dgc = 1;
+		if (o->h.oh_nsect <= IBSS)
+			o->dgc = 0;
+		if (!o->dgc)
+			continue;
+		for (k = ROM; k <= IBSS; k++)
+		{
+			int n = 0;
+			if (!DSECT(k))
+				continue;
+			o->ds[k] = xalloc((o->h.oh_nname + 1) * sizeof(long));
+			for (i = 0; i < o->h.oh_nname; i++)
+			{
+				const char* t = nm(o, i);
+				if ((o->n[i].on_type & S_TYP) == S_MIN + k && !(o->n[i].on_type & S_SCT)
+				    && t[0] && strncmp(t, ".O", 2)
+				    && (long)o->n[i].on_valu < (long)o->s[k].os_size)
+					o->ds[k][n++] = o->n[i].on_valu;
+			}
+			qsort(o->ds[k], n, sizeof(long), cmp_long);
+			for (i = 0; i < n; i++)
+				if (!o->dn[k] || o->ds[k][o->dn[k] - 1] != o->ds[k][i])
+					o->ds[k][o->dn[k]++] = o->ds[k][i];
+			o->d0[k] = nitems;
+			nitems += o->dn[k];
+		}
+	}
+	units = realloc(units, (nunits + nitems + 1) * sizeof *units);
+	if (!units)
+		fatal("overlay: out of memory");
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (k = ROM; o->dgc && k <= IBSS; k++)
+			for (i = 0; i < o->dn[k]; i++)
+			{
+				struct unit* u = &units[d = nunits + o->d0[k] + i];
+				memset(u, 0, sizeof *u);
+				u->m = m;
+				u->dsect = k;
+				u->start = o->ds[k][i];
+				u->end = i + 1 < o->dn[k] ? o->ds[k][i + 1] : (long)o->s[k].os_size;
+				u->os = -1;
+				u->gpar = u->gnext = d;
+			}
+	}
+	/* the groups */
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (i = 0; o->dgc && i < o->h.oh_nname; i++)
+		{
+			const char* t = nm(o, i);
+			long lo, hi;
+			int a, b, j;
+			k = (o->n[i].on_type & S_TYP) - S_MIN;
+			if (strncmp(t, ".OGa", 4) || !DSECT(k) || (o->n[i].on_type & S_SCT))
+				continue;
+			for (j = 0; j < o->h.oh_nname; j++)
+				if (!strncmp(nm(o, j), ".OGb", 4) && !strcmp(nm(o, j) + 4, t + 4))
+					break;
+			if (j == o->h.oh_nname || (o->n[j].on_type & S_TYP) != o->n[i].on_type)
+				fatal("overlay: %s: bad data group %s", o->file, t);
+			lo = (long)(int32_t)o->n[i].on_valu;
+			hi = (long)(int32_t)o->n[j].on_valu;
+			if (!o->dn[k] || hi < o->ds[k][0])
+				continue; /* (only data no item holds) */
+			if (lo < o->ds[k][0])
+				lo = o->ds[k][0];
+			if (hi > (long)o->s[k].os_size)
+				hi = o->s[k].os_size;
+			a = item_at(m, k, lo);
+			b = item_at(m, k, hi);
+			for (; a >= 0 && a < b; a++)
+			{
+				int x = gfind(a), y = gfind(a + 1);
+				if (x != y)
+					units[y].gpar = x;
+			}
+		}
+	}
+	for (d = nunits; d < nunits + nitems; d++)
+	{
+		int r = gfind(d);
+		if (r != d)
+		{
+			units[d].gnext = units[r].gnext;
+			units[r].gnext = d;
+		}
+	}
 }
 
 static void add_edge(int a, int b)
@@ -375,11 +528,6 @@ static void add_ref(int a, int b)
 	u->ref[u->nref++] = b;
 }
 
-static int cmp_long(const void* a, const void* b)
-{
-	long x = *(const long*)a, y = *(const long*)b;
-	return x < y ? -1 : x > y;
-}
 
 static long read2(const unsigned char* p, int type)
 {
@@ -547,10 +695,14 @@ static void build_edges(void)
 					toff = read2(at, r->or_type);
 				else if ((r->or_type & RELSZ) == RELO8051A)
 					toff = (((at[0] >> 5) & 7) << 8 | at[1]) | ((addr + 2) & ~0x7ffL);
+				else if ((r->or_type & RELSZ) == RELO1 && (tsect == IDATA || tsect == IBSS))
+					toff = at[0]; /* (a direct address: idata is below 256) */
 				else
 				{
 					if (tsect == TEXT)
 						o->opaque = 1; /* (gc: where to, is not known) */
+					else if (DSECT(tsect))
+						o->dopaque = 1;
 					continue;
 				}
 			}
@@ -586,10 +738,49 @@ static void build_edges(void)
 				continue;
 			if (tsect == TEXT)
 				mark_entry(tm, toff);
+			su = sect == TEXT ? unit_at(m, addr) : DSECT(sect) ? item_at(m, sect, addr) : -1;
+			if (su < -1)
+				su = -1;
+			if (DSECT(tsect) && tm < nmods && mods[tm].dgc)
+			{
+				/* data gc: the items the reference may reach */
+				long lo = toff, hi = toff;
+				int a, b;
+				if (!(n->on_type & S_SCT))
+				{
+					/* a name: the addend is in the bytes */
+					if ((r->or_type & RELSZ) == RELO1 && (tsect == IDATA || tsect == IBSS))
+						hi = toff + at[0];
+					else if ((r->or_type & RELSZ) != RELO2 || addr + 2 > (long)o->s[sect].os_flen)
+					{
+						mods[tm].dopaque = 1;
+						continue;
+					}
+					else
+						hi = toff + (long)(int16_t)read2(at, r->or_type);
+					if (hi < lo)
+						lo = hi, hi = toff;
+				}
+				else if (tsect == ROM && toff >= 0x8000)
+					lo = hi = toff - 0x8000; /* the code window's bias */
+				a = item_at(tm, tsect, lo);
+				b = item_at(tm, tsect, hi);
+				if (a == -2 || b == -2)
+				{
+					mods[tm].dopaque = 1;
+					continue;
+				}
+				if (a == -1)
+					a = b;
+				for (; a >= 0 && a <= b; a++)
+					add_ref(su, a);
+				continue;
+			}
 			if (tsect != TEXT || (tu = unit_at(tm, toff)) < 0)
 				continue;
-			su = sect == TEXT ? unit_at(m, addr) : -1;
 			add_ref(su, tu);
+			if (sect != TEXT)
+				su = -1; /* (a data item: no call) */
 			if (su >= 0 && (r->or_type & RELSZ) == RELO2 && addr >= 1)
 				call = at[-1] == 0x12 ? 2 : at[-1] == 0x02; /* lcall, ljmp */
 			else if (su >= 0 && (r->or_type & RELSZ) == RELO8051A)
@@ -1106,50 +1297,80 @@ static void switches(void)
  */
 static void gc(void)
 {
-	int* q = xalloc((nunits + 1) * sizeof *q);
+	int* q = xalloc((nunits + nitems + 1) * sizeof *q);
 	int nq = 0, u, i;
 	size_t k;
 
 	for (k = 0; k < gcap; k++)
-		if (gtab[k].name && gtab[k].uroot && gtab[k].defined && gtab[k].sect == TEXT
-		    && (u = unit_at(gtab[k].m, gtab[k].valu)) >= 0)
-			units[u].root = 1;
-	for (u = 0; u < ind; u++)
-		if (nogc || units[u].mainroot || units[u].isrroot || units[u].asm_ || units[u].root
-		    || mods[units[u].m].opaque)
+		if (gtab[k].name && gtab[k].uroot && gtab[k].defined)
+		{
+			if (gtab[k].sect == TEXT && (u = unit_at(gtab[k].m, gtab[k].valu)) >= 0)
+				units[u].root = 1;
+			else if (DSECT(gtab[k].sect) && (u = item_at(gtab[k].m, gtab[k].sect, gtab[k].valu)) >= 0)
+				units[u].root = 1;
+		}
+	for (u = 0; u < nunits + nitems; u++)
+		if (u != ind && (nogc || units[u].mainroot || units[u].isrroot || units[u].asm_
+		    || units[u].root || mods[units[u].m].opaque
+		    || (units[u].dsect && mods[units[u].m].dopaque)))
 		{
 			units[u].live = 1;
 			q[nq++] = u;
 		}
 	while (nq)
 	{
-		int x = q[--nq];
+		int x = q[--nq], w;
 		for (i = 0; i < units[x].nref; i++)
 		{
-			int w = units[x].ref[i];
+			w = units[x].ref[i];
 			if (!units[w].live)
 			{
 				units[w].live = 1;
 				q[nq++] = w;
 			}
 		}
+		/* a data item's group stays with it */
+		for (w = units[x].dsect ? units[x].gnext : x; w != x; w = units[w].gnext)
+			if (!units[w].live)
+			{
+				units[w].live = 1;
+				q[nq++] = w;
+			}
 	}
 	for (k = 0; k < (size_t)nmods; k++)
 		for (i = 0; i < mods[k].h.oh_nname; i++)
 		{
 			struct outname* n = &mods[k].n[i];
 			struct gsym* g;
-			if ((n->on_type & S_EXT) && (n->on_type & S_TYP) == S_MIN + TEXT
+			int t = (n->on_type & S_TYP) - S_MIN;
+			if ((n->on_type & S_EXT) && (t == TEXT || DSECT(t))
 			    && !(n->on_type & S_SCT) && n->on_mptr
-			    && (u = unit_at(k, n->on_valu)) >= 0 && !units[u].live
+			    && (u = t == TEXT ? unit_at(k, n->on_valu) : item_at(k, t, n->on_valu)) >= 0
+			    && !units[u].live
 			    && (g = glook(n->on_mptr, 0)) && g->m == (int)k)
 				g->gone = 1;
 		}
-	for (u = 0; u < ind; u++)
-		if (!units[u].live)
+	for (u = 0; u < nunits + nitems; u++)
+		if (u != ind && !units[u].live)
 		{
 			mods[units[u].m].dead = 1;
-			if (Verbose)
+			if (Verbose && units[u].dsect)
+			{
+				/* (its first name) */
+				struct omod* o = &mods[units[u].m];
+				const char* t = "(data)";
+				for (i = 0; i < o->h.oh_nname; i++)
+					if ((o->n[i].on_type & S_TYP) == S_MIN + units[u].dsect
+					    && !(o->n[i].on_type & S_SCT) && (long)o->n[i].on_valu == units[u].start
+					    && nm(o, i)[0] && strncmp(nm(o, i), ".O", 2))
+					{
+						t = nm(o, i);
+						break;
+					}
+				fprintf(stderr, "%s: %s: data removed, unreferenced (%ld bytes)\n",
+				    o->file, t, units[u].end - units[u].start);
+			}
+			else if (Verbose)
 				fprintf(stderr, "%s: %s: removed, unreferenced (%ld bytes)\n",
 				    mods[units[u].m].file, units[u].name ? units[u].name : "(unit)",
 				    units[u].end - units[u].start);
@@ -1165,6 +1386,7 @@ static void analyse(void)
 	int* size;
 
 	build_units();
+	build_items();
 	build_edges();
 	refs_known_early = 1;
 	gc();
@@ -1530,7 +1752,9 @@ void ovl_rewrite(char* file)
 	long charoff = OFF_CHAR(*h);
 	struct outrelo* r;
 	struct cut* cut;
-	int ncut = 0, i, j, m, ngc;
+	int ncut = 0, i, j, m, ngc, k;
+	struct cut* dcut[IBSS + 1] = { NULL };
+	int ndcut[IBSS + 1] = { 0 };
 	char* used;
 	char* gcname;
 	long d, v;
@@ -1593,6 +1817,30 @@ void ovl_rewrite(char* file)
 		}
 	}
 	ngc = ncut;
+
+	/* data gc: the items nothing reaches */
+	for (k = ROM; m >= 0 && mods[m].dgc && k <= IBSS; k++)
+	{
+		if (!DSECT(k))
+			continue;
+		dcut[k] = xalloc((mods[m].dn[k] + 1) * sizeof *dcut[k]);
+		for (j = 0; j < mods[m].dn[k]; j++)
+		{
+			struct unit* u = &units[nunits + mods[m].d0[k] + j];
+			if (u->live)
+				continue;
+			if (ndcut[k] && dcut[k][ndcut[k] - 1].to == u->start)
+				dcut[k][ndcut[k] - 1].to = u->end;
+			else
+			{
+				dcut[k][ndcut[k]].from = u->start;
+				dcut[k][ndcut[k]].to = u->end;
+				dcut[k][ndcut[k]].kfrom = dcut[k][ndcut[k]].kto = -1;
+				dcut[k][ndcut[k]].keepstart = 0;
+				dcut[k][ndcut[k]++].gc = 1;
+			}
+		}
+	}
 
 	/* the cuts */
 	for (i = 0; i < h->oh_nname; i++)
@@ -1736,6 +1984,8 @@ void ovl_rewrite(char* file)
 			continue;
 		if (sect == TEXT && inside(cut, ncut, x->or_addr, 0))
 			continue;
+		if (DSECT(sect) && inside(dcut[sect], ndcut[sect], x->or_addr, 0))
+			continue; /* (data gc deletes it) */
 		if ((x->or_type & RELSZ) != RELO2)
 			fatal("overlay: %s: unexpected relocation into text", file);
 		at = (unsigned char*)address(ALLOEMIT + sect, *((ind_t*)modulptr(IND_EMIT(*h)) + sect))
@@ -1752,6 +2002,58 @@ void ovl_rewrite(char* file)
 				fatal("overlay: %s: a reference into a deleted variant", file);
 		}
 		write2(at, moved(cut, ncut, v), x->or_type);
+	}
+
+	/* data gc: section-relative addends into the data move down */
+	for (i = 0; i < h->oh_nrelo; i++)
+	{
+		struct outrelo* x = &r[i];
+		int sect = x->or_sect - S_MIN, ts;
+		unsigned char* at;
+		long b;
+		if (x->or_nami >= h->oh_nname || !(n[x->or_nami].on_type & S_SCT))
+			continue;
+		ts = (n[x->or_nami].on_type & S_TYP) - S_MIN;
+		if (!DSECT(ts) || !ndcut[ts])
+			continue;
+		if ((sect == TEXT && inside(cut, ncut, x->or_addr, 0))
+		    || (DSECT(sect) && inside(dcut[sect], ndcut[sect], x->or_addr, 0)))
+			continue;
+		at = (unsigned char*)address(ALLOEMIT + sect, *((ind_t*)modulptr(IND_EMIT(*h)) + sect))
+		    + x->or_addr;
+		if ((x->or_type & RELSZ) == RELO1 && (ts == IDATA || ts == IBSS))
+		{
+			if (inside(dcut[ts], ndcut[ts], *at, 0))
+				fatal("overlay: %s: a reference into deleted data", file);
+			*at = moved(dcut[ts], ndcut[ts], *at);
+			continue;
+		}
+		if ((x->or_type & RELSZ) != RELO2)
+			fatal("overlay: %s: unexpected relocation into data", file);
+		v = read2(at, x->or_type);
+		b = ts == ROM && v >= 0x8000 ? 0x8000 : 0; /* the code window's bias */
+		if (inside(dcut[ts], ndcut[ts], v - b, 0))
+			fatal("overlay: %s: a reference into deleted data", file);
+		write2(at, moved(dcut[ts], ndcut[ts], v - b) + b, x->or_type);
+	}
+	for (k = ROM; k <= IBSS; k++)
+	{
+		long w = 0, e, z = 0;
+		char* p;
+		if (!ndcut[k])
+			continue;
+		p = address(ALLOEMIT + k, *((ind_t*)modulptr(IND_EMIT(*h)) + k));
+		for (e = 0; e < (long)s[k].os_flen; e++)
+			if (!inside(dcut[k], ndcut[k], e, 0))
+				p[w++] = p[e];
+		d = s[k].os_flen - w;
+		for (j = 0; j < ndcut[k]; j++)
+			z += dcut[k][j].to - dcut[k][j].from;
+		s[k].os_flen -= d;
+		s[k].os_size -= z;
+		mems[ALLOEMIT + k].mem_full -= d;
+		mems[ALLOEMIT + k].mem_left += d;
+		outhead.oh_nemit -= d;
 	}
 
 	/* the bytes */
@@ -1782,6 +2084,13 @@ void ovl_rewrite(char* file)
 			if (inside(cut, ncut, x->or_addr, 0))
 				goto drop;
 			x->or_addr = moved(cut, ncut, x->or_addr);
+		}
+		else if (DSECT(x->or_sect - S_MIN) && ndcut[x->or_sect - S_MIN])
+		{
+			k = x->or_sect - S_MIN;
+			if (inside(dcut[k], ndcut[k], x->or_addr, 0))
+				goto drop;
+			x->or_addr = moved(dcut[k], ndcut[k], x->or_addr);
 		}
 		if (!strncmp(t, ".Oi_", 4))
 		{
@@ -1849,6 +2158,16 @@ void ovl_rewrite(char* file)
 			goto forget; /* only the deleted code wanted it */
 		if (gcname[i])
 			goto forget; /* .OE_, .OX_, .OI_<p> of a procedure gc deletes */
+		if (m >= 0 && mods[m].dgc && t[0] == '.' && t[1] == 'O' && t[2] == 'G')
+			goto forget; /* be's data groups (pass 0 read them) */
+		if (DSECT(typ - S_MIN) && !(x->on_type & S_SCT) && ndcut[typ - S_MIN])
+		{
+			k = typ - S_MIN;
+			if (inside(dcut[k], ndcut[k], x->on_valu, 1))
+				goto forget; /* data nothing refers to */
+			x->on_valu = moved(dcut[k], ndcut[k], x->on_valu);
+			continue;
+		}
 		if (typ != S_MIN + TEXT || (x->on_type & S_SCT))
 			continue;
 		if ((flagword & RFLAG) && t[0] == '.' && t[1] == 'O' && strchr("SFE", t[2]) && t[3] == '_')
@@ -1890,6 +2209,8 @@ void ovl_rewrite(char* file)
 	free(used);
 	free(gcname);
 	free(cut);
+	for (k = ROM; k <= IBSS; k++)
+		free(dcut[k]);
 #undef NAME
 }
 
