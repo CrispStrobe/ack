@@ -8,6 +8,9 @@ Links small programs and checks with anm which procedures the image keeps:
   - mach/i51/tests/gc.c: unused globals and statics are gone; a procedure
     whose address is taken in code or in initialised data stays, as do
     data and the interrupt handler a vector names;
+  - a dead procedure that is the only referrer of a name when the first
+    archive defining it is searched: pass 1 must link the same member pass
+    0 analysed, not a later archive's stub (a crash of em_led otherwise);
   - mach/i51/tests/gcdata.c: an unused global, bss array and static, data
     and a string literal only an unused procedure names are gone (the
     literal is looked for in the HEX bytes); used data, and arrays that
@@ -44,6 +47,25 @@ int main(void)
 	return 0;
 }
 """
+
+
+# The dead procedure names gc_pick while libpick.a is searched; libuse.a's
+# member, which main calls, names it again before libstub.a.
+PICK_MAIN = r"""
+#include "test.h"
+extern int gc_pick(void);
+extern int gc_use(void);
+int gc_dead_picker(void) { return gc_pick(); }
+int main(void)
+{
+	ASSERT(gc_use() == 42);
+	finished();
+	return 0;
+}
+"""
+PICK_REAL = "int gc_pick(void) { return 42; }\n"
+PICK_STUB = "int gc_pick(void) { return 0; }\n"
+PICK_USE = "extern int gc_pick(void);\nint gc_use(void) { return gc_pick(); }\n"
 
 
 def hex_image(path):
@@ -129,6 +151,18 @@ def main():
               ["_gc_direct", "_gc_taken", "_gc_tab0", "_gc_tab1", "_gc_table", "_gc_data",
                "_gc_fp"],
               ["_gc_unused_global", "_gc_unused_leaf", "_gc_unused_caller"])
+
+        for f, text in (("real.c", PICK_REAL), ("stub.c", PICK_STUB), ("use.c", PICK_USE),
+                        ("pick.c", PICK_MAIN)):
+            (t / f).write_text(text)
+        for f, a in (("real", "libpick.a"), ("stub", "libstub.a"), ("use", "libuse.a")):
+            run([ack, m, "-O", "-c", "-o", f + ".o", f + ".c"], t)
+            run([aal, "cr", a, f + ".o"], t)
+        for kind in (".out", ".ihx"):
+            run([ack, m, "-O", "-.c", f"-I{lib}", "-o", "pick" + kind, "pick.c", "test.o",
+                 "libpick.a", "libuse.a", "libstub.a"] + (["-c.out"] if kind == ".out" else []), t)
+        check("archive choice", "pick.out", t / "pick.ihx", t, ["_gc_pick", "_gc_use"],
+              ["_gc_dead_picker"])
 
         src = root / "mach/i51/tests/gcdata.c"
         run([ack, m, "-O", "-.c", f"-I{lib}", "-c.out", "-o", "gcdata.out", str(src), "test.o"], t)

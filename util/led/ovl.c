@@ -101,7 +101,6 @@ struct omod {
 	int opaque;        /* a reference into its text led cannot follow:
 	                    * every unit stays (gc) */
 	int dead;          /* has units or data items no root reaches (gc) */
-	int live;          /* something of it stays (or it has nothing gc cuts) */
 	/* data gc (M3.28): be's .OGX says the module has its groups */
 	int dgc;
 	int dopaque;       /* a reference into its data led cannot follow */
@@ -152,6 +151,11 @@ struct gsym {
 	int ref;   /* text that a relocation reaches (an entry in use) */
 	int uroot; /* named by -u */
 	int gone;  /* gc deletes the code it names */
+	int kref;  /* a relocation in kept code or data names it */
+	int named;           /* a module read (or -u) names it */
+	int offers;          /* archive members (ranlib) that define it */
+	const char* ofile;   /* the last one: its archive and position */
+	long opos;
 };
 static int refs_known; /* pass 0 ran: gsym.ref is complete */
 static int refs_known_early; /* the edges are read: gsym.ref is complete */
@@ -196,7 +200,7 @@ static struct gsym* glook(const char* name, int add)
 	}
 	for (i = shash(name) % gcap; gtab[i].name; i = (i + 1) % gcap)
 		if (!strcmp(gtab[i].name, name))
-			return &gtab[i];
+			return add || gtab[i].named ? &gtab[i] : NULL; /* (only offered: unknown) */
 	if (!add)
 		return NULL;
 	gtab[i].name = strdup(name);
@@ -252,6 +256,7 @@ static void read_mod(FILE* f, const char* file, long pos)
 		if (n->on_mptr && (n->on_type & S_EXT) && (n->on_type & S_TYP) != S_CRS)
 		{
 			struct gsym* g = glook(n->on_mptr, 1);
+			g->named = 1;
 			if ((n->on_type & S_COM) && (long)n->on_valu > g->comm)
 			{
 				g->comm = n->on_valu;
@@ -272,7 +277,7 @@ static void read_mod(FILE* f, const char* file, long pos)
 static int undefined(const char* s)
 {
 	struct gsym* g = glook(s, 0);
-	return g && !g->defined;
+	return g && g->named && !g->defined;
 }
 
 /* An archive: the members that define what is undefined, until none. */
@@ -293,6 +298,19 @@ static void read_arch(FILE* f, const char* file)
 	nchar = rd_int4(f);
 	str = xalloc(nchar + 1);
 	rd_bytes(f, str, nchar);
+	for (i = 0; i < nran; i++)
+	{
+		struct gsym* g;
+		if (ran[i].ran_off < 0 || ran[i].ran_off >= nchar)
+			continue;
+		g = glook(str + ran[i].ran_off, 1);
+		if (!g->ofile || strcmp(g->ofile, file) || g->opos != ran[i].ran_pos)
+		{
+			g->offers++;
+			g->ofile = strdup(file);
+			g->opos = ran[i].ran_pos;
+		}
+	}
 	do
 	{
 		resolved = false;
@@ -1377,11 +1395,23 @@ static void gc(void)
 				    units[u].end - units[u].start);
 		}
 	units[ind].live = 1;
+	/* the names that kept code or data refers to by relocation */
 	for (k = 0; k < (size_t)nmods; k++)
-		mods[k].live = mods[k].nu == 0;
-	for (u = 0; u < nunits + nitems; u++)
-		if (u != ind && units[u].live)
-			mods[units[u].m].live = 1;
+	{
+		struct omod* o = &mods[k];
+		for (i = 0; i < o->h.oh_nrelo; i++)
+		{
+			struct outrelo* r = &o->r[i];
+			int sect = r->or_sect - S_MIN, x;
+			struct gsym* g;
+			if (r->or_nami >= o->h.oh_nname || !o->n[r->or_nami].on_mptr
+			    || (o->n[r->or_nami].on_type & S_TYP) != S_UND)
+				continue;
+			x = sect == TEXT ? unit_at(k, r->or_addr) : DSECT(sect) ? item_at(k, sect, r->or_addr) : -1;
+			if ((x < 0 || units[x].live) && (g = glook(o->n[r->or_nami].on_mptr, 0)))
+				g->kref = 1;
+		}
+	}
 	free(q);
 }
 
@@ -1486,7 +1516,10 @@ void ovl_pass0(char** argv)
 				break;
 			case 'u':
 				if (a[1])
-					glook(*++a, 1)->uroot = 1;
+				{
+					struct gsym* g = glook(*++a, 1);
+					g->uroot = g->named = 1;
+				}
 				break;
 			case 'k':
 				nogc = 1;
@@ -1743,6 +1776,19 @@ static void write2(unsigned char* p, long v, int type)
 		p[1] = (v >> 8) & 0xff;
 		p[0] = v & 0xff;
 	}
+}
+
+/*
+ * A name the code or data gc deletes refers to stays undefined if kept
+ * code or data names it too and more than one archive member defines it:
+ * pass 1 then links the member pass 0 chose, not a later archive's
+ * (cemcom -F's `.data2 __doprnt_flt` picks libfp's formatter over libc's
+ * stub). The name is wanted anyway, so this costs nothing.
+ */
+static int keep_undef(struct outname* x, const char* name)
+{
+	struct gsym* g;
+	return (x->on_type & S_TYP) == S_UND && (g = glook(name, 0)) && g->kref && g->offers > 1;
 }
 
 /*
@@ -2088,7 +2134,12 @@ void ovl_rewrite(char* file)
 		if (x->or_sect - S_MIN == TEXT)
 		{
 			if (inside(cut, ncut, x->or_addr, 0))
+			{
+				if (x->or_nami < h->oh_nname && inside(cut, ngc, x->or_addr, 0)
+				    && keep_undef(&n[x->or_nami], NAME(x->or_nami)))
+					used[x->or_nami] = 1; /* (a unit gc deletes) */
 				goto drop;
+			}
 			x->or_addr = moved(cut, ncut, x->or_addr);
 		}
 		else if (DSECT(x->or_sect - S_MIN) && ndcut[x->or_sect - S_MIN])
@@ -2096,15 +2147,8 @@ void ovl_rewrite(char* file)
 			k = x->or_sect - S_MIN;
 			if (inside(dcut[k], ndcut[k], x->or_addr, 0))
 			{
-				/* A name deleted data refers to stays undefined if the
-				 * module pass 0 took its definition from stays: so pass 1
-				 * links that one, not another archive's (cemcom -F's
-				 * `.data2 __doprnt_flt` picks libfp's over libc's stub). */
-				struct gsym* g;
-				if (x->or_nami < h->oh_nname && (n[x->or_nami].on_type & S_TYP) == S_UND
-				    && (g = glook(NAME(x->or_nami), 0)) && g->defined && g->m >= 0
-				    && mods[g->m].live)
-					used[x->or_nami] = 1;
+				if (x->or_nami < h->oh_nname && keep_undef(&n[x->or_nami], NAME(x->or_nami)))
+					used[x->or_nami] = 1; /* (deleted data) */
 				goto drop;
 			}
 			x->or_addr = moved(dcut[k], ndcut[k], x->or_addr);
