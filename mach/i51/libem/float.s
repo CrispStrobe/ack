@@ -735,114 +735,135 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	movx @dptr,a
 	ret
 
-! Before a comparison: flush a packed subnormal R4..R7 to signed zero,
-! matching arithmetic's .funa input contract (normal, inf and NaN bit
-! patterns stay; R0, which carries the other operand's NaN test, too),
-! then A != 0 if it is a NaN.
-.fczn:
-	mov a,r7
-	anl a,#0x7f
-	jnz .fpnan
-	mov a,r6
-	jb ACC7,.fpnan
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,a
-! A != 0 if the packed R4..R7 is a NaN.
-.fpnan:
-	mov a,r6
+! Compare: pop b, pop a, push -1, 0 or 1 for a < b, a = b, a > b.
+! +0 and -0 are equal, and a subnormal is zero (arithmetic's .funa input
+! contract). With a NaN the result is 1: unequal, and neither < nor <=
+! hold (> and >= do: one word cannot say "unordered").
+.cmf4:
+	lcall .pop32b		! b in R0..R3
+	lcall .pop32		! a in R4..R7
+	lcall .cmf4r
+	ljmp .push16
+
+! The same with a in R4..R7 and b in R0..R3 (.cmf4s: the other way),
+! the result in R6:R7. Each operand becomes a key, a 32-bit integer in
+! the same order: 0 for a zero or subnormal, the bits for a positive
+! number, their magnitude negated for a negative one; the keys are then
+! compared as signed integers.
+.cmf4s:
+	lcall .fxch
+.cmf4r:
+	mov a,r6		! a: the exponent in A, the sign in C
 	rlc a
 	mov a,r7
 	rlc a
+	jz 1f			! zero or subnormal: key 0
 	cpl a
-	jnz 1f
+	jnz 2f			! not inf or NaN
 	mov a,r6
 	anl a,#0x7f
 	orl a,r5
 	orl a,r4
-	ret
-1:
+	jnz 9f			! NaN
+2:
+	jnc 3f			! positive: the bits
+	clr c			! negative: 0 - magnitude
 	clr a
-	ret
-
-! Compare: pop b, pop a, push -1, 0 or 1 for a < b, a = b, a > b.
-! +0 and -0 are equal. With a NaN the result is 1: unequal, and neither
-! < nor <= hold (> and >= do: one word cannot say "unordered").
-.cmf4:
-	lcall .pop32
-	lcall .fcmb
-	lcall .pop32
-	lcall .fcmf
-	ljmp .push16
-
-! The same with a in R4..R7 and b in R0..R3 (.cmf4s: the other way),
-! the result in R6:R7.
-.cmf4r:
-	lcall .fxch
-.cmf4s:
-	lcall .fcmb
-	lcall .fcpa
-	sjmp .fcmf
-
-! b (R4..R7) into .t4...t7, B != 0 if it is a NaN.
-.fcmb:
-	lcall .fczn
-	mov BREG,a
-	mov .t4,r4
-	mov .t5,r5
-	mov .t6,r6
-	mov .t7,r7
-	ret
-
-! a (R4..R7) against b: -1, 0 or 1 in R6:R7.
-.fcmf:
-	lcall .fczn
-	orl a,BREG
-	jnz 5f
-	mov a,r7		! both zero (.fczn: exponent 0, then all 0)
-	orl a,.t7
-	anl a,#0x7f
-	jnz 7f
-	mov a,r6
-	orl a,.t6
-	jnb ACC7,3f
-7:
+	subb a,r4
+	mov r4,a
+	clr a
+	subb a,r5
+	mov r5,a
+	clr a
+	subb a,r6
+	mov r6,a
 	mov a,r7
-	xrl a,.t7
-	jnb ACC7,1f
-	mov a,r7		! signs differ: a < b if a is negative
-	rlc a
-	sjmp 2f
-1:
-	mov a,r7		! same sign: compare the bits, high first
-	cjne a,.t7,1f		! (C: a's below)
-	mov a,r6
-	cjne a,.t6,1f
-	mov a,r5
-	cjne a,.t5,1f
-	mov a,r4
-	cjne a,.t4,1f
+	anl a,#0x7f
+	mov r7,a
+	clr a
+	subb a,r7
+	mov r7,a
 	sjmp 3f
 1:
-	mov a,r7
-	jnb ACC7,2f
-	cpl c			! both negative: the order is reversed
+	mov r4,a
+	mov r5,a
+	mov r6,a
+	mov r7,a
+3:
+	mov a,r2		! b the same, in R0..R3
+	rlc a
+	mov a,r3
+	rlc a
+	jz 1f
+	cpl a
+	jnz 2f
+	mov a,r2
+	anl a,#0x7f
+	orl a,r1
+	orl a,r0
+	jnz 9f
 2:
-	jc 6f
+	jnc 3f
+	clr c
+	clr a
+	subb a,r0
+	mov r0,a
+	clr a
+	subb a,r1
+	mov r1,a
+	clr a
+	subb a,r2
+	mov r2,a
+	mov a,r3
+	anl a,#0x7f
+	mov r3,a
+	clr a
+	subb a,r3
+	mov r3,a
+	sjmp 3f
+1:
+	mov r0,a
+	mov r1,a
+	mov r2,a
+	mov r3,a
+3:
+	mov a,r7		! signs of the keys differ: a < b if a < 0
+	xrl a,r3
+	jnb ACC7,4f
+	mov a,r7
+	rlc a
+	sjmp 5f
+4:
+	clr c			! same sign: a - b, borrow when a < b
+	mov a,r4
+	subb a,r0
+	mov r4,a
+	mov a,r5
+	subb a,r1
+	orl a,r4
+	mov r4,a
+	mov a,r6
+	subb a,r2
+	orl a,r4
+	mov r4,a
+	mov a,r7
+	subb a,r3
+	orl a,r4
+	jz 6f			! equal
 5:
-	mov r6,#1
-	sjmp 4f
+	jc 7f
+9:
+	mov r6,#1		! a > b, or a NaN
+	mov r7,#0
+	ret
 6:
+	mov r6,a
+	mov r7,a
+	ret
+7:
 	mov r6,#0xff
 	mov r7,#0xff
 	ret
-3:
-	mov r6,#0
-4:
-	mov r7,#0
-	ret
-
 ! Integer to float: destination size on top, then source size (2 or
 ! 4), then the value. cif signed, cuf unsigned.
 .cif:

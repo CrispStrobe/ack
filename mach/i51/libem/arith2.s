@@ -236,17 +236,18 @@
 
 ! Shift count (popped first) in R2, capped at 16; then the value.
 .shift2:
+	jbc HIN,4f		! HIN: the count is in R6:R7 (.pop16, inline)
 	lcall .pop16
+4:
 	mov a,r7
 	jnz 1f
 	mov a,r6
-	clr c
-	subb a,#17
+	cjne a,#17,2f		! C: below 17
+2:
 	jc 2f
 1:
-	mov r6,#16
+	mov a,#16
 2:
-	mov a,r6
 	mov r2,a
 	jbc HIN2,3f		! HIN2: the value is in R4:R5
 	ljmp .pop16
@@ -270,7 +271,10 @@
 	mov r7,a
 2:
 	djnz r2,1b
+	jbc HOUT,3f		! HOUT: the result stays in R6:R7 (.push16)
 	ljmp .push16
+3:
+	ret
 
 .sri2:
 	lcall .shift2
@@ -286,7 +290,10 @@
 	mov r6,a
 2:
 	djnz r2,1b
+	jbc HOUT,3f		! HOUT: the result stays in R6:R7 (.push16)
 	ljmp .push16
+3:
+	ret
 
 .sru2:
 	lcall .shift2
@@ -302,7 +309,10 @@
 	mov r6,a
 2:
 	djnz r2,1b
+	jbc HOUT,3f		! HOUT: the result stays in R6:R7 (.push16)
 	ljmp .push16
+3:
+	ret
 
 .rol2:
 	lcall .shift2

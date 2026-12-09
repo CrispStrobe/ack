@@ -4231,7 +4231,8 @@ static int reg_dead_at(char** ln, size_t n, size_t j, int r, int* budget, int de
 				return 1; /* set again */
 			return 0;
 		}
-		if (r < 4 && !strncmp(l, "\tlcall _", 8))
+		if (r < 4 && (!strncmp(l, "\tlcall _", 8) || !strncmp(l, "\tlcall .R2_", 11)
+		    || !strncmp(l, "\tlcall .R4_", 11)))
 			return 1; /* a C procedure: arguments on the EM stack or in R4..R7 */
 		if (!strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .asp2")
 		    || !strcmp(l, "\tlcall .asp4") || !strcmp(l, "\tlcall .asp6")
@@ -4392,6 +4393,12 @@ static int acc_dead_after(char** ln, size_t i, size_t n, int want)
 			return 1; /* sets A and the carry, reads neither */
 		if (!strcmp(l, "\tret"))
 			return 1; /* a procedure returns nothing in A or the carry */
+		if (!strncmp(l, "\tlcall _", 8) || !strncmp(l, "\tlcall .R2_", 11)
+		    || !strncmp(l, "\tlcall .R4_", 11))
+			return 1; /* a C procedure reads neither (its arguments are
+			           * in R4..R7 or on the EM stack) */
+		if (want == 'c' && (!strncmp(l, "\tjz .I", 6) || !strncmp(l, "\tjnz .I", 7)))
+			continue; /* to an EM label (C dead there), or on */
 		if (stops_scan(l))
 			return 0;
 		if (want == 'a')
@@ -4990,6 +4997,412 @@ static int fold_reg_hop(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* "lcall X" that may become "ljmp X" before a ret (see peephole). */
+static int tail_callee(const char* l)
+{
+	size_t k;
+	if (strncmp(l, "\tlcall ", 7))
+		return 0;
+	l += 7;
+	k = strcspn(l, " \t");
+	if (l[0] == '_')
+		return !(k == 9 && !strncmp(l, "___setjmp", 9));
+	return (k == 7 && !strncmp(l, ".unwind", 7)) || (k == 5 && !strncmp(l, ".unwp", 5))
+	    || (k == 5 && !strncmp(l, ".frar", 5));
+}
+
+/* Line l may name the byte x of the variable base: x itself, base
+ * alone, or base with a compound offset (base+i+j). */
+static int store_alias(const char* l, const char* base, const char* x)
+{
+	const char* c;
+	size_t bl = strlen(base);
+	if (strstr(l, x))
+		return 1;
+	for (c = strstr(l, base); c; c = strstr(c + 1, base))
+	{
+		const char* e = c + bl;
+		if (c > l && (isalnum((unsigned char)c[-1]) || c[-1] == '_' || c[-1] == '.'))
+			continue;
+		if (isalnum((unsigned char)*e) || *e == '_' || *e == '.')
+			continue; /* a longer name */
+		if (*e != '+')
+			return 1; /* base alone */
+		e += 1 + strspn(e + 1, "0123456789");
+		if (*e == '+')
+			return 1;
+	}
+	return 0;
+}
+
+/* "mov X,#K" and soon after "mov a,X" or "mov rN,X" (X RAM that keeps
+ * its value, nothing between naming X or writing through @Ri): the
+ * read becomes "mov a,#K" (clr a for 0) or "mov rN,#K". */
+static int fold_store_reload(char** ln, size_t i, size_t n)
+{
+	char x[64], k[32], base[64], w[96];
+	size_t j, bl;
+	int m = 0;
+	if (sscanf(ln[i], "\tmov %63[^,],#%31s", x, k) != 2
+	    || strlen(ln[i]) != 7 + strlen(x) + strlen(k) || !ram_keeps(x))
+		return 0;
+	if (x[0] == '0' && strtol(x, NULL, 16) >= 0x20 && strtol(x, NULL, 16) < 0x30)
+		return 0; /* bit-addressable: bit operations change it */
+	bl = strcspn(x, "+");
+	memcpy(base, x, bl);
+	base[bl] = 0;
+	for (j = i + 1; j < n && m < 8; j++)
+	{
+		const char* l = ln[j];
+		char r[8];
+		if (!l[0])
+			continue;
+		m++;
+		if (l[0] != '\t' || stops_scan(l) || strchr(l, '@') || strchr(l, '\n'))
+			return 0;
+		snprintf(w, sizeof w, "\tmov a,%s", x);
+		if (!strcmp(l, w))
+		{
+			ln[j] = !strcmp(k, "0") ? idf_text("\tclr a") : idf_text("\tmov a,#%s", k);
+			return 1;
+		}
+		if (sscanf(l, "\tmov r%1[0-7],", r) == 1)
+		{
+			snprintf(w, sizeof w, "\tmov r%s,%s", r, x);
+			if (!strcmp(l, w))
+			{
+				ln[j] = idf_text("\tmov r%s,#%s", r, k);
+				return 1;
+			}
+		}
+		if (store_alias(l, base, x))
+			return 0;
+	}
+	return 0;
+}
+
+/* "mov rN,#K" and soon after "mov a,rN", rN dead after that: the read
+ * becomes "mov a,#K" (clr a for 0), and fold_dead_reg drops the load. */
+static int fold_const_to_a(char** ln, size_t i, size_t n)
+{
+	char k[32], w[16];
+	size_t j;
+	int r, m = 0, budget = 60;
+	if (strncmp(ln[i], "\tmov r", 6) || ln[i][6] < '0' || ln[i][6] > '5'
+	    || sscanf(ln[i] + 7, ",#%31s", k) != 1 || strlen(ln[i]) != 9 + strlen(k))
+		return 0;
+	r = ln[i][6] - '0';
+	snprintf(w, sizeof w, "\tmov a,r%d", r);
+	for (j = i + 1; j < n && m < 4; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		m++;
+		if (!strcmp(l, w))
+		{
+			if (!reg_dead_at(ln, n, j + 1, r, &budget, 0))
+				return 0;
+			ln[j] = !strcmp(k, "0") ? idf_text("\tclr a") : idf_text("\tmov a,#%s", k);
+			return 1;
+		}
+		if (l[0] != '\t' || stops_scan(l) || strchr(l, '\n') || reg_named(l, r))
+			return 0;
+	}
+	return 0;
+}
+
+/* A known from "mov a,#K" (or clr a) through stores of it: a logic
+ * operation with a constant becomes the load of its result, and jz/jnz
+ * on it a sjmp or nothing. */
+static int fold_acc_known(char** ln, size_t i, size_t n)
+{
+	int k, l, m = 0;
+	size_t j;
+	char op[8], d[64];
+	if (!strcmp(ln[i], "\tclr a"))
+		k = 0;
+	else if (sscanf(ln[i], "\tmov a,#%i", &k) != 1 || strchr(ln[i], '!'))
+		return 0;
+	k &= 0xff;
+	for (j = i + 1; j < n && m < 6; j++)
+	{
+		const char* q = ln[j];
+		if (!q[0])
+			continue;
+		m++;
+		if (strchr(q, '\n') || strchr(q, '!'))
+			return 0;
+		if (sscanf(q, "\tmov %63[^,],a", d) == 1 && strcmp(d, "a")
+		    && strlen(q) == 7 + strlen(d))
+			continue; /* a store of A */
+		if (sscanf(q, "\t%7s a,#%i", op, &l) == 2
+		    && (!strcmp(op, "xrl") || !strcmp(op, "orl") || !strcmp(op, "anl")))
+		{
+			int r = !strcmp(op, "xrl") ? k ^ l : !strcmp(op, "orl") ? k | l : k & l;
+			ln[j] = r & 0xff ? idf_text("\tmov a,#%d", r & 0xff) : idf_text("\tclr a");
+			return 1;
+		}
+		if (sscanf(q, "\tadd a,#%i", &l) == 1 && acc_dead_after(ln, j, n, 'c'))
+		{
+			ln[j] = (k + l) & 0xff ? idf_text("\tmov a,#%d", (k + l) & 0xff)
+			    : idf_text("\tclr a");
+			return 1;
+		}
+		if (sscanf(q, "\tcjne a,#%i,%63s", &l, d) == 2 && d[0] == '.')
+		{
+			/* the carry it sets dead where it goes: on, or an EM label */
+			if ((l & 0xff) == k && acc_dead_after(ln, j, n, 'c'))
+				ln[j][0] = 0;
+			else if ((l & 0xff) != k && d[1] == 'I')
+				ln[j] = idf_text("\tsjmp %s", d);
+			else
+				return 0;
+			return 1;
+		}
+		if (!strncmp(q, "\tjz ", 4) || !strncmp(q, "\tjnz ", 5))
+		{
+			int jump = (q[2] == 'z') == (k == 0);
+			if (jump)
+				ln[j] = idf_text("\tsjmp %s", strchr(q + 1, ' ') + 1);
+			else
+				ln[j][0] = 0;
+			return 1;
+		}
+		return 0;
+	}
+	return 0;
+}
+
+/* The target label of a jump line (sjmp, jz, jnz, jc, jnc, jb, jnb,
+ * jbc, cjne, djnz), its start in *at and length in *len; 0 if l is none. */
+static int jump_target(const char* l, size_t* at, size_t* len)
+{
+	const char* t;
+	if (l[0] != '\t' || strchr(l, '\n') || strchr(l, '!'))
+		return 0;
+	if (strncmp(l, "\tsjmp ", 6) && strncmp(l, "\tjz ", 4) && strncmp(l, "\tjnz ", 5)
+	    && strncmp(l, "\tjc ", 4) && strncmp(l, "\tjnc ", 5) && strncmp(l, "\tjb ", 4)
+	    && strncmp(l, "\tjnb ", 5) && strncmp(l, "\tjbc ", 5) && strncmp(l, "\tcjne ", 6)
+	    && strncmp(l, "\tdjnz ", 6))
+		return 0;
+	t = strrchr(l, ',');
+	t = t ? t + 1 : strchr(l + 1, ' ');
+	while (*t == ' ')
+		t++;
+	if (t[0] != '.' || strchr(t, ' ') || strchr(t, '\t'))
+		return 0;
+	*at = (size_t)(t - l);
+	*len = strlen(t);
+	return 1;
+}
+
+/* The first line with code at or after line k: labels and gaps are
+ * skipped; n if none. */
+static size_t code_at(char** ln, size_t n, size_t k)
+{
+	while (k < n && (!ln[k][0] || is_label(ln[k])))
+		k++;
+	return k;
+}
+
+/* An unconditional transfer: no fall-through past it. */
+static int no_fall(const char* l)
+{
+	return !strncmp(l, "\tsjmp ", 6) || !strncmp(l, "\tljmp ", 6) || !strcmp(l, "\tret")
+	    || !strcmp(l, "\treti") || !strncmp(l, "\tjmp ", 5);
+}
+
+/*
+ * Jumps to jumps. A jump to a label whose first instruction is "sjmp U"
+ * jumps to U instead (when U itself starts with something else), and
+ * "sjmp L" where L starts with ret is a ret. One change per call.
+ */
+static int fold_jump_jump(char** ln, size_t i, size_t n)
+{
+	size_t at, len, t, k;
+	char lab[64];
+	if (!jump_target(ln[i], &at, &len) || len >= sizeof lab - 1)
+		return 0;
+	memcpy(lab, ln[i] + at, len);
+	lab[len] = 0;
+	t = find_label(ln, n, lab, len);
+	if (t >= n)
+		return 0;
+	for (k = i + 1; k < t && (!ln[k][0] || is_label(ln[k])); k++)
+		;
+	if (k == t)
+		return 0; /* to the next line: that jump goes (peephole) */
+	k = code_at(ln, n, t + 1);
+	if (k >= n)
+		return 0;
+	if (!strcmp(ln[k], "\tret") && !strncmp(ln[i], "\tsjmp ", 6))
+	{
+		ln[i] = idf_text("\tret");
+		return 1;
+	}
+	if (!strncmp(ln[k], "\tsjmp .", 7) && !strchr(ln[k], '!') && strcmp(ln[k] + 6, lab))
+	{
+		const char* u = ln[k] + 6;
+		size_t ut = find_label(ln, n, u, strlen(u)), uk;
+		if (ut >= n)
+			return 0;
+		uk = code_at(ln, n, ut + 1);
+		if (uk < n && !strncmp(ln[uk], "\tsjmp ", 6))
+			return 0; /* that one first */
+		ln[i] = idf_text("%.*s%s", (int)at, ln[i], u);
+		return 1;
+	}
+	return 0;
+}
+
+/* A local label (.S<n>, .R<n>, .I<p>_<n>) nothing names any more goes. */
+static int fold_dead_label(char** ln, size_t i, size_t n)
+{
+	size_t q, ll;
+	char name[32];
+	if (ln[i][0] != '.' || !is_label(ln[i]) || strchr(ln[i], '\n'))
+		return 0;
+	ll = strcspn(ln[i], ":");
+	if (ln[i][ll + 1] || ll >= sizeof name || ll < 3)
+		return 0;
+	if (local_label(ln[i]))
+	{
+		if (strspn(ln[i] + 2, "0123456789") != ll - 2)
+			return 0; /* not .R<n> or .S<n> alone (.R2_name is an entry) */
+	}
+	else
+	{
+		/* an EM label .I<p>_<n>: EM names it only in this procedure
+		 * (code and its rom data are in this text) */
+		size_t d = strspn(ln[i] + 2, "0123456789");
+		if (ln[i][1] != 'I' || !d || ln[i][2 + d] != '_'
+		    || strspn(ln[i] + 3 + d, "0123456789") != ll - 3 - d || ll - 3 - d == 0)
+			return 0;
+	}
+	memcpy(name, ln[i], ll);
+	name[ll] = 0;
+	for (q = 0; q < n; q++)
+	{
+		const char* c;
+		if (q == i || !ln[q][0])
+			continue;
+		for (c = strstr(ln[q], name); c; c = strstr(c + 1, name))
+		{
+			/* the name as a whole word (the colon not counted) */
+			char a = c == ln[q] ? ' ' : c[-1], z = c[ll];
+			if (!(isalnum((unsigned char)a) || a == '_' || a == '.')
+			    && !(isalnum((unsigned char)z) || z == '_'))
+				return 0;
+		}
+	}
+	ln[i][0] = 0;
+	return 1;
+}
+
+/* An instruction that may move behind a label in fold_cross_jump: it
+ * does not jump, call, push or pop and is not data (calls and pushes
+ * stay where fold_push_jump looks for them). */
+static int cross_movable(const char* l)
+{
+	return l[0] == '\t' && l[1] != '.' && l[1] != 'j' && !strchr(l, '\n')
+	    && strncmp(l, "\tsjmp", 5) && strncmp(l, "\tljmp", 5) && strncmp(l, "\tcjne", 5)
+	    && strncmp(l, "\tdjnz", 5) && strncmp(l, "\tret", 4) && strncmp(l, "\tacall", 6)
+	    && strncmp(l, "\tajmp", 5) && strncmp(l, "\tlcall", 6) && strncmp(l, "\tpush", 5)
+	    && strncmp(l, "\tpop", 4);
+}
+
+/*
+ * Cross jumping. When two or more forward "sjmp L" have the same
+ * instruction X before them (or one does, and so does the code that
+ * falls into L), X runs once, behind a new label Z just before L, and
+ * those jumps go to Z: X is in the text once. The same instructions run
+ * on every path, so nothing is slower. Only forward jumps: a loop's
+ * back jump is rotate_loop's.
+ */
+static int fold_cross_jump(char** ln, size_t t, size_t n)
+{
+	size_t len = strcspn(ln[t], ":"), k, f, x1 = n, cnt = 0, q;
+	const char* xt = NULL;
+	char lab[64];
+	int fall;
+	if (!is_label(ln[t]) || strchr(ln[t], '\n') || ln[t][len + 1] || len >= sizeof lab
+	    || ln[t][0] != '.')
+		return 0;
+	memcpy(lab, ln[t], len);
+	lab[len] = 0;
+	/* the code that falls into L: the last instruction before it */
+	for (f = t; f-- > 0;)
+		if (ln[f][0] && !is_label(ln[f]))
+			break;
+	if (f == (size_t)-1 || strchr(ln[f], '\n'))
+		return 0;
+	fall = !no_fall(ln[f]);
+	if (fall && !cross_movable(ln[f]))
+		return 0;
+	if (fall)
+		xt = ln[f];
+	for (k = 0; k < t; k++)
+	{
+		size_t p;
+		if (strncmp(ln[k], "\tsjmp ", 6) || strcmp(ln[k] + 6, lab))
+			continue;
+		for (p = k; p-- > 0;)
+			if (ln[p][0])
+				break;
+		if (p == (size_t)-1 || is_label(ln[p]) || !cross_movable(ln[p]) || p == f)
+			continue;
+		if (!xt)
+		{
+			/* no fall-through: the first X with a second alike */
+			for (q = k + 1; q < t; q++)
+			{
+				size_t pq;
+				if (strncmp(ln[q], "\tsjmp ", 6) || strcmp(ln[q] + 6, lab))
+					continue;
+				for (pq = q; pq-- > 0;)
+					if (ln[pq][0])
+						break;
+				if (pq != (size_t)-1 && pq != p && !strcmp(ln[pq], ln[p]))
+					break;
+			}
+			if (q >= t)
+				continue;
+			xt = ln[p];
+		}
+		if (strcmp(ln[p], xt))
+			continue;
+		if (x1 == n)
+			x1 = p;
+		cnt++;
+	}
+	if (!cnt)
+		return 0;
+	skiplab++;
+	{
+		char* x = dup_bytes(xt, strlen(xt));
+		int z = skiplab;
+		for (k = 0; k < t; k++)
+		{
+			size_t p;
+			if (strncmp(ln[k], "\tsjmp ", 6) || strcmp(ln[k] + 6, lab))
+				continue;
+			for (p = k; p-- > 0;)
+				if (ln[p][0])
+					break;
+			if (p == (size_t)-1 || is_label(ln[p]) || p == f || strcmp(ln[p], x))
+				continue;
+			ln[p][0] = 0;
+			ln[k] = idf_text("\tsjmp .S%d", z);
+		}
+		if (fall)
+			ln[f] = idf_text(".S%d:\n%s", z, x);
+		else
+			ln[f] = idf_text("%s\n.S%d:\n%s", ln[f], z, x);
+	}
+	return 1;
+}
+
 /* Register values known from "mov rN,#K" along straight-line code: a
  * second load of the same value goes, and so do orl/xrl a,rN of 0 and
  * anl a,rN of 0xff (A and the carry are as they were). One pass. */
@@ -5319,18 +5732,22 @@ static void peephole(char* text)
 					continue;
 				}
 			}
-			/* lcall .unwind; ret: a tail jump (.unwind and .unwp leave
-			 * the hardware stack alone and end in ret) */
-			if ((!strcmp(ln[i], "\tlcall .unwind") || !strcmp(ln[i], "\tlcall .unwp"))
-			    && !strcmp(ln[j], "\tret"))
+			/* lcall X; ret: a tail jump, X returning for us. X is
+			 * .unwind or .unwp (they leave the hardware stack alone
+			 * and end in ret), .frar, or a C procedure -- not
+			 * __setjmp, which records the hardware SP of its caller */
+			if (tail_callee(ln[i]) && !strcmp(ln[j], "\tret"))
 			{
-				char t[32];
-				snprintf(t, sizeof t, "\tljmp %s", ln[i] + 7);
-				strcpy(ln[i], t);
+				memmove(ln[i] + 2, ln[i] + 3, strlen(ln[i] + 3) + 1);
+				memcpy(ln[i] + 1, "ljmp", 4);
 				ln[j][0] = 0;
 				changed = 1;
 				continue;
 			}
+			if (fold_jump_jump(ln, i, n) || fold_dead_label(ln, i, n)
+			    || fold_cross_jump(ln, i, n) || fold_store_reload(ln, i, n)
+			    || fold_const_to_a(ln, i, n) || fold_acc_known(ln, i, n))
+				changed = 1;
 		}
 		if (fold_known_regs(ln, n))
 			changed = 1;

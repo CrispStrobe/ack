@@ -2895,7 +2895,16 @@ static void emit_thunked(char* text)
 			for (j = i; j <= (size_t)x.runend[i]; j++)
 				if (x.lab[j])
 					emitf("%s\n", x.lab[j]);
-			emitf("\tlcall .T%d\n", x.rep[i]);
+			/* lcall .T<n>; ret: a tail jump (a thunk returns for us,
+			 * and no code there depends on the hardware SP) */
+			j = (size_t)x.runend[i] + 1;
+			if (j < x.n && !x.rep[j] && !x.lab[j] && !strcmp(x.ln[j], "\tret"))
+			{
+				emitf("\tljmp .T%d\n", x.rep[i]);
+				x.rep[j] = -1;
+			}
+			else
+				emitf("\tlcall .T%d\n", x.rep[i]);
 		}
 		else if (!x.rep[i])
 		{
