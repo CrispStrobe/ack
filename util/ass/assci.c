@@ -693,6 +693,8 @@ void read_compact(void)
 		compact_line();
 		line_num++;
 	} while (!eof_seen);
+	if (wide_mode && !mod_sizes)
+		fatal("Missing size specification");
 	endproc(); /* Throw away unwanted garbage */
 	if (mod_sizes)
 		end_module();

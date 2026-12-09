@@ -101,7 +101,7 @@ jobs:
         else
           echo "wine is not installed on this runner; checked the PE headers only"
         fi
-    - name: Check the wide-model specification and slice
+    - name: Check the EM44W specification and narrow EM44 exact-64 control
       run: |
         python3 tests/wide-model/spec-check.py
         python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json

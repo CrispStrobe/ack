@@ -124,6 +124,7 @@ def check_refusals(ass, work):
         ("invalid-88", [fixture(8, 8)], ["--wide"], b"Illegal word size"),
         ("wide-with-narrow", [fixture(4, 4)], ["--wide"], b"--wide requires 4/8"),
         ("mixed", [fixture(4, 8), sizes(4, 4)], ["--wide"], b"Inconsistent pointer size"),
+        ("missing-module-sizes", [fixture(4, 8), MAGIC], ["--wide"], b"Missing size specification"),
         ("cst8", [image + main_proc(4, bytes([LOC, CST8]) + struct.pack("<Q", 1 << 32))],
          ["--wide"], b"EM44W does not support compact 8-byte operands"),
         ("procedure-constant", [image + bytes([CON]) + pname(b"_m_a_i_n") + bytes([CEND]) + main_proc(4)],
