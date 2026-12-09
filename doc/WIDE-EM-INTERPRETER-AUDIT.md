@@ -200,3 +200,96 @@ host/guest ABI qualification is implied by this gate.
   (including its wrong oracle), budget (31/31) and line stops (41/41) passed.
   This reran existing staged tools; no rebuild, CI, host-port or sanitizer
   qualification was performed for this docs-only change.
+
+## Phase A, first increment: checked narrow stack and shadow backing
+
+Implemented on `feat/em44w-w2-objects` on top of `8cf9556ea` (local commit only;
+no 4/8 path, no reader change, no opcode widening). The narrow layouts, the
+public register semantics and every diagnostic string are unchanged.
+
+**What changed.** `stackML`/`stackML_sh` are gone. `util/int/stackmap.h`
+defines the one mapping used by both data and shadow bytes:
+
+- `st_stack_span(a, n)` is `a >= SP`, `a <= ML`, `n-1 <= ML-a` for `n > 0`
+  (and the same empty-span policy as before at the exclusive top `ML+1`);
+- `st_stack_index(a)` is the host offset `ML - a`, formed as an integer
+  subtraction and only after the span has been accepted;
+- `stack_loc(a)` is `stack[st_stack_index(a)]`, `st_sh(a)` is
+  `stack_sh[st_stack_index(a)]`.
+
+`is_in_stack`, `w_is_in_stack`, `is_in_data` and `is_in_FRA` now use ordered
+subtraction, so `UINT64_MAX-3` with length 8 is rejected instead of wrapping
+to a small "valid" length. `init_stack` and `newSP` allocate and realloc the
+real array and never form `stack + ML`; `st_clear_area` clears the shadow area
+through indexes. `mem.h` requires `CHAR_BIT == 8`.
+
+**Remaining unchecked callsites (recorded, not changed).** Every stack byte
+now maps through a real offset, but a few callers still rely on the extent
+they derived elsewhere rather than checking the bytes they touch:
+
+| Site | Extent relied on |
+| --- | --- |
+| `do_logic.c` `DoAND`/`DoIOR`/`DoXOR`/`DoCOM` | operand length from `arg_w`; no `ch_in_stack(SP, 2*l)` |
+| `do_comp.c`, `do_sets.c` byte loops | same, after `arg_w`/`arg_s` |
+| `fra.c` `pushFRA`/`popFRA` | `st_inc(max(sz,wsize))` validates the new `SP`, not `SP+sz-1` explicitly |
+| `moncalls.c` read/write loops | `is_in_mem(a, n)` for the whole span, then per-byte `in_stack` |
+| `data.c`/`memdirect.h` data decode | `data_loc`/`dt_*` assume `ch_in_data` was called; pointer loads still shift signed `char` values (pre-existing UBSan, see below) |
+| `text.h` text fetch | `arg_p` upper bound only; separate Phase A item |
+| `dump.c` `std_*` | `in_stack`/`is_in_stack` per item; RSB field offsets are structurally inside the frame |
+
+**Test-first artifact.** `tests/wide-model/stack-backing.c` links the real
+`util/int` library and, for 2/2, 2/4 and 4/4, compares bytes and shadow bytes
+with independent literal oracles at the last backed guest byte, the last full
+pointer slot, a slot reached after growth past the initial allocation, and
+after protection changes; it checks the empty span, one past the top, a
+wrapping `UINT64_MAX` span, `is_in_data` bounds and that a checked load whose
+span wraps traps (`EMEMFLT`, exit 1) instead of dereferencing.
+`tests/wide-model/stack-bounds.py` builds it, runs it, then rebuilds
+`stack.c` with the old `a + n - 1 <= ML` rule as a mutation control: the
+selftest must fail `span/addition-overflow` and the probe must die on the
+dereference (SIGSEGV/BUS, or an ASan report under `--sanitize`).
+
+Receipts on this tree (baseline `8cf9556ea`, candidate `util/int` working
+tree; interpreter `9f0d7080…` sha256, pre-change `1c19ff2c…`):
+
+```
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2
+  build/fixed, fixed/selftest, fixed/refuse-traps, mutation/selftest-goes-red,
+  mutation/refuse-dereferences           5/5 PASS
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2 --sanitize --workdir .obj/phase-a/san
+  as above; mutation probe reports AddressSanitizer BUS on a high address  5/5 PASS
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging ...   31/31
+python3 scripts/test-em-int-lines.py  --staging .obj/w2/staging ...   41/41
+python3 tests/wide-model/spec-check.py                                PASS
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass
+  --em-int .obj/w2/staging/lib/ack/em_int --baseline-ass .obj/w2/loadfile-base/em_ass
+  8/8 PASS (incl. 2/2, 2/4, 4/4 byte-identical narrow execution)
+python3 tests/wide-model/interpreter.py ...                           4/4 PASS
+python3 tests/wide-model/run.py --staging .obj/w2/staging             PASS
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led ...  15/15 OK
+```
+
+Narrow differential against the pre-change binary (same images, `argv[0]`
+fixed so the diagnostic prefix is identical): nine cases — hello, recursion
+with locals, 40 KB locals (the growth path), heap, divide-by-zero trap,
+nested Pascal, `-d` disassembly, `-s64` stack-limit trap, and `LOG=1` (the
+18 MB log, including `std_all` stack and RSB dumps) — all identical stdout,
+stderr and status; the log files are byte-identical. Source-level diff:
+`em_int` output plus `.obj/phase-a/narrow-differential.json` in the scratch
+tree; the script is intentionally not committed because it needs a pre-change
+binary built from `8cf9556ea`.
+
+ASan/UBSan of the whole interpreter (`util/int/*.c` + `host/main.c`,
+`-fsanitize=address,undefined`, non-sanitized em_data/em_hostio) over the six
+program cases: no AddressSanitizer report, and the UBSan message multiset is
+identical to a sanitized build of `8cf9556ea` — the remaining reports are the
+pre-existing `left shift of negative value` in `memdirect.h`/`text.h`
+decoding, which this increment deliberately does not touch.
+
+**Unverified here.** A 32-bit-`long` interpreter build (no 32-bit runtime on
+this arm64 host); the wide runner, `read.c`, `wide.c` and all 4/8 behavior
+(unchanged and still frozen); the full debug-dump categories beyond `LOG=1`
+on one C program; the other stack-heavy byte loops above; Windows. Note also
+that `ab` does not track header dependencies for these objects: after editing
+`util/int/*.h`, `touch util/int/*.h` before rebuilding or some objects keep
+the old mapping.
