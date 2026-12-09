@@ -854,19 +854,22 @@ void AddRequired(void)
 				 */
 				struct scope *fsc;
 				struct def *fld;
-				struct type *s15 = turbo_string_type(15);
-				struct type *s7 = turbo_string_type(7);
-				struct type *s31 = turbo_string_type(31);
+				struct type *s15, *s7, *s31;
 				struct type *ldays = construct_type(T_ARRAY, int_subrange_type(1, 7));
 				struct type *sdays = construct_type(T_ARRAY, int_subrange_type(1, 7));
 				struct type *lmons = construct_type(T_ARRAY, int_subrange_type(1, 12));
 				struct type *smons = construct_type(T_ARRAY, int_subrange_type(1, 12));
 				arith off = 0;
 
+				arr_descr_lazy = 1;
+				s15 = turbo_string_type(15);
+				s7 = turbo_string_type(7);
+				s31 = turbo_string_type(31);
 				ldays->arr_elem = s15; ArraySizes(ldays);
 				sdays->arr_elem = s7;  ArraySizes(sdays);
 				lmons->arr_elem = s15; ArraySizes(lmons);
 				smons->arr_elem = s7;  ArraySizes(smons);
+				arr_descr_lazy = 0;
 
 				open_scope();
 				fsc = CurrentScope;
