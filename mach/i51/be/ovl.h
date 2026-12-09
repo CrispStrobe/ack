@@ -719,15 +719,19 @@ static void ovl_prologue(struct proc* f, struct e_instr* p)
 		int i;
 		if (g->rn == 4)
 			r2_adapter(p->em_pnam);
+		if (g->rn == 6)
+			r6_adapters(p->em_pnam);
 		emitf("_%s:\n.OS_%s:\n", p->em_pnam, p->em_pnam);
 		sarg_inline(g->rn);
 		if (g->rn == 2)
 			emitf(".R2_%s:\n", p->em_pnam);
-		emitf(".R4_%s:\n", p->em_pnam);
+		if (g->rn <= 4)
+			emitf(".R4_%s:\n", p->em_pnam);
+		emitf(".R6_%s:\n", p->em_pnam);
 		hasnloc = 1;
-		if (o->argsi)
+		if (o->argsi) /* bytes 0..5 from R6 R7 R4 R5 R2 R3 */
 			for (i = 0; i < g->rn; i++)
-				emitf("\tmov 0x%03x,r%d\n", OVL_FAKE + i, i < 2 ? 6 + i : 2 + i);
+				emitf("\tmov 0x%03x,r%d\n", OVL_FAKE + i, i < 2 ? 6 + i : i < 4 ? 2 + i : i - 2);
 		else
 			emitf("\tmov dptr,#.Ox_%s+%d\n\tlcall .xarg%d\n", p->em_pnam, (int)o->argx, g->rn);
 		return;
