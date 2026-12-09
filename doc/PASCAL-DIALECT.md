@@ -153,6 +153,21 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `DateUtils`, `Crt`, `Dos`, `Types`, `Classes` (including Delphi dotted names
   like `System.SysUtils`) and unit-qualified lookups for routines and types
   (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
+  FPC runtime helpers without effect here (`cthreads`, `cmem`, `heaptrc`,
+  `lineinfo`, `objpas`) are accepted and ignored.
+- **User units (separate compilation):** `unit U; interface ... implementation
+  ... end.` compiles with `ack -c` to an object file. Bodies may be
+  `initialization ... [finalization ...] end.`, `begin ... end.`, or plain
+  `end.`. A program (or another unit) that says `uses U` reads U's interface
+  from `U.pas`, `U.p` or `U.pp` beside the source (or beside the target of a
+  symlinked source), then links `U.o`:
+  `ack -mlinux386 -c u.pas && ack -mlinux386 prog.pas u.o -o prog`.
+  Interface-level `uses` dependencies are imported first. The program calls
+  each unit's initialization after opening the standard files, in dependency
+  order, and the finalizations in reverse order at its end (not on `Halt`).
+  Units share the program's `input`/`output`. Not yet supported: compiled
+  interface files (the unit source must be present), `uses U in 'file'`
+  paths, and unit-qualified names for user units (`U.Name`).
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
   `TStringList` (`Create`, `Free`/`Destroy`, `Add`/`Append`, `Clear`, `Sort`,
   `Delete`, `IndexOf`, `Find`, `LoadFromFile`, `SaveToFile`, `Count`,
@@ -253,7 +268,7 @@ Platform coverage is compared separately below.
 | Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) |
 | --- | --- | --- | --- | --- |
 | **Strict ISO 7185 Level 0 + 1** | **100% of PVS 5.7 compile-time cases (`-Rpc-s`)** | Partial | Partial (FPC: `-Miso`) | ISO 7185 support |
-| **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
+| **Separate user `unit` compilation** | Supported (interface read from source; no `U.Name` qualification) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
 | **Dynamic & open arrays** | 1D/2D/3D `SetLength`, `Finalize`, `TArray<T>`, `[e1, e2]` literals, `+`/`+=`, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
@@ -373,9 +388,9 @@ runtime parity with other compilers.
 
 ### Summary of Main Remaining Gaps
 
-1. **User-defined `unit` compilation (`unit U; interface ... implementation ... end.`):**
-   Only the nine built-in shim unit names are recognized in `uses`. Multi-file
-   unit ecosystems (`GMP`, `PrimSieve`, user units) cannot be imported.
+1. **Third-party units:** user units compile and import (see above), but
+   library units such as `GMP`, `Windows`, `Graph`, `fgl` or
+   `Generics.Collections` are not provided.
 2. **Heap `AnsiString` (>255 chars):** `string` and `AnsiString` currently map
    to Turbo Pascal's 255-byte short string representation.
 3. **True 64-bit integer arithmetic:** `Int64`, `UInt64`, and `QWord` currently

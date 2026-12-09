@@ -46,7 +46,13 @@
             || strcmp(name, "crt") == 0
             || strcmp(name, "dos") == 0
             || strcmp(name, "types") == 0
-            || strcmp(name, "classes") == 0;
+            || strcmp(name, "classes") == 0
+            /* FPC runtime helpers with no effect on these targets */
+            || strcmp(name, "cthreads") == 0
+            || strcmp(name, "cmem") == 0
+            || strcmp(name, "heaptrc") == 0
+            || strcmp(name, "lineinfo") == 0
+            || strcmp(name, "objpas") == 0;
     }
 
     static int str_ieq(const char* a, const char* b)
@@ -648,6 +654,7 @@ UsesClause
         char* pending[MAX_UNIT_QUEUE];
         int npend = 0;
         int base = in_unit_import;
+        int real_uses = 0;
     }
     : IDENT
         {
@@ -655,6 +662,8 @@ UsesClause
                 error("uses clause is not standard Pascal");
             else if (strcmp(dot.TOK_IDF->id_text, "uses") != 0)
                 error("\"%s\": unexpected identifier before block", dot.TOK_IDF->id_text);
+            else
+                real_uses = 1;
         }
     IDENT
         { last_id = dot.TOK_IDF; }
@@ -663,7 +672,7 @@ UsesClause
             { last_id = dot.TOK_IDF; }
     ]*
         {
-            if (!options['s'] && last_id)
+            if (!options['s'] && real_uses && last_id)
                 queue_user_unit(last_id->id_text, pending, &npend);
         }
     [
@@ -675,7 +684,7 @@ UsesClause
                 { last_id = dot.TOK_IDF; }
         ]*
             {
-                if (!options['s'] && last_id)
+                if (!options['s'] && real_uses && last_id)
                     queue_user_unit(last_id->id_text, pending, &npend);
             }
     ]*
