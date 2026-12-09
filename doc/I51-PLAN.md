@@ -1208,6 +1208,9 @@ The main route. Split into small, separately reviewable steps.
     (or forgets them with the tail when nothing reaches them: the first
     CI run failed there, on the Occam runtime). top_size and topsize
     keep the EM entry: they measure the hardware stack under them.
+    led's choice between the variants counts a variant's size without
+    the entry code pass 1 then drops (the static variant's argument
+    loads, the frame variant's .OR_ tail).
   - mach/i51/be: the outliner may end a thunk with a register-entry call
     (it jumps to it, so the callee runs without a thunk's return
     address); strcmp has a register entry.

@@ -63,7 +63,7 @@ ACK passes 60 of 62, SDCC 44. Over the 44 tests both pass, ACK's images are 0.79
 | i51/peep | pass | pass | 2687 | 2804 | 0.96 | 23296 | 18112 | 1.29 |
 | i51/recurse | pass | fail: @@FAIL 0x1 | 1756 | 1838 | 0.96 | 5696 | 9600 | 0.59 |
 | i51/regargirq | pass | n/a: ACK's SFR window (no SDCC equivalent) | 1970 | - | - | 5134976 | - | - |
-| i51/regargs | pass | build-failed: regargs.c:84: error 92: Functions called via pointers must be 'reentrant' to take this many (bytes for) arguments | 3467 | - | - | 43264 | - | - |
+| i51/regargs | pass | build-failed: regargs.c:85: error 92: Functions called via pointers must be 'reentrant' to take this many (bytes for) arguments | 3773 | - | - | 49664 | - | - |
 | i51/reset | pass | pass | 1005 | 1024 | 0.98 | 3520 | 4160 | 0.85 |
 | i51/setjmplocal | pass | fail: @@FAIL 0x47 | 1818 | 1774 | 1.02 | 5504 | 7552 | 0.73 |
 | i51/setjmpvolatile | pass | pass | 1372 | 1474 | 0.93 | 4544 | 4096 | 1.11 |
