@@ -51,6 +51,7 @@ for plat in PLATS:
             "./time.c",
             "./trace.c",
             "./trap.c",
+            "./trpset.c",
             "./write.c",
             "./zone.c",
         ],

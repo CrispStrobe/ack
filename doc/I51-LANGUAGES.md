@@ -45,9 +45,9 @@ and 224 on stc89/stc15w.
 | Language | stc12 floor / integer / console (bytes) | stc12 endbss (empty / console) | stc89 floor / integer / console | stc89 endbss (console) |
 | --- | --- | --- | --- | --- |
 | C | 306 / 651 / 3,979 | 22 / 94 | 309 / 713 / 4,318 | 68 |
-| Pascal | 1,833 / 2,326 / 3,604 | 240 / 266 | 1,793 / 2,272 / 3,606 | 68 |
+| Pascal | 1,857 / 2,338 / 3,581 | 240 / 266 | 1,817 / 2,284 / 3,585 | 68 |
 | Modula-2 | 1,796 / 2,139 / 7,869 | 73 / 443 | 1,739 / 2,061 / 7,929 | 58 |
-| BASIC | 1,943 / 2,226 / 3,463 | 122 / 345 | 2,047 / 2,330 / 3,574 | 131 |
+| BASIC | 1,863 / 2,142 / 3,335 | 122 / 345 | 1,967 / 2,246 / 3,446 | 131 |
 | Occam | 1,808 / 2,342 / 7,049 | 95 / 152 | 2,032 / 2,582 / 7,391 | 92 |
 
 The full per-cell figures, including stc15 and stc15w, are in the
@@ -136,7 +136,7 @@ BASIC (library split on every platform, no change in behaviour):
   Other platforms keep 15. With no channels, `OPEN`, `CLOSE` and `EOF`
   are their errors (27, 3, 3) and link no `fopen`/`fclose`, and a bad
   OPEN mode is error 29 without a `printf` of the mode on every platform:
-  a program with OPEN, PRINT # and CLOSE is 3,372 B on stc89 (10,649 B
+  a program with OPEN, PRINT # and CLOSE is 3,252 B on stc89 (10,649 B
   before, over the 8 KB limit) and 6,910 B instead of 10,124 B on stc12.
   The `open` cell of `scripts/test-i51-languages.py` checks it on stc89
   and stc15w.
@@ -185,10 +185,10 @@ whole). Image bytes, empty / integer / console:
 
 | Part | Pascal before | Pascal after | BASIC before | BASIC after |
 | --- | --- | --- | --- | --- |
-| stc12 | 2,095 / 2,588 / 3,588 | 1,833 / 2,326 / 3,604 | 2,255 / 2,560 / 3,797 | 1,943 / 2,226 / 3,463 |
-| stc15 | 2,122 / 2,615 / 3,615 | 1,860 / 2,353 / 3,631 | 2,282 / 2,587 / 3,824 | 1,970 / 2,253 / 3,490 |
-| stc89 | 2,058 / 2,537 / 3,590 | 1,793 / 2,272 / 3,606 | 2,383 / 2,688 / 3,932 | 2,047 / 2,330 / 3,574 |
-| stc15w | 2,096 / 2,575 / 3,628 | 1,831 / 2,310 / 3,644 | 2,421 / 2,726 / 3,970 | 2,085 / 2,368 / 3,612 |
+| stc12 | 2,095 / 2,588 / 3,588 | 1,857 / 2,338 / 3,581 | 2,255 / 2,560 / 3,797 | 1,863 / 2,142 / 3,335 |
+| stc15 | 2,122 / 2,615 / 3,615 | 1,884 / 2,365 / 3,608 | 2,282 / 2,587 / 3,824 | 1,890 / 2,169 / 3,362 |
+| stc89 | 2,058 / 2,537 / 3,590 | 1,817 / 2,284 / 3,585 | 2,383 / 2,688 / 3,932 | 1,967 / 2,246 / 3,446 |
+| stc15w | 2,096 / 2,575 / 3,628 | 1,855 / 2,322 / 3,623 | 2,421 / 2,726 / 3,970 | 2,005 / 2,284 / 3,484 |
 
 - Pascal: `INPUT`/`OUTPUT` set-up moved from `_ini` to a new member
   `_inistd` (`inistd.c`). In non-strict mode every program has both
@@ -197,12 +197,13 @@ whole). Image bytes, empty / integer / console:
   only if some statement used `input` or `output`, and back. With
   `ACKCONF_PC_SMALL_INI 0` (every non-i51 platform) `_ini` still sets
   them up itself and `_inistd` is empty. Programs that write pay one call
-  and the branch (16 B in the console cell).
+  and the branch (a few bytes in the console cell).
 - BASIC: the compiler emits the `setjmp` for ON ERROR (and the dispatch
   through the GOSUB return table) only when the program has an
   `ON ERROR GOTO <line>`, through the same branch to a block after the
   end of `main`; `_trap` reaches `longjmp` through a pointer that
-  `_trpset` sets. Without ON ERROR a program links no `setjmp`,
+  `_trpset` sets, in a member of its own (`trpset.c`) so that code the
+  back end shares within a module cannot tie `_trap` to it. Without ON ERROR a program links no `setjmp`,
   `longjmp` or `.csa`, and a program without GOSUB, RETURN or ON ERROR
   no `returns` table.
 
@@ -215,7 +216,7 @@ Pascal program grows above 1,950 B or an empty BASIC program above
 
 Margins on the 8 KB parts: BASIC console ends its data at 0x83 (131)
 against the limit 0xb0 (45 B of data headroom); its flash margin is
-4,618 B on stc89.
+4,746 B on stc89.
 
 ## Interaction with the Pascal front-end waves
 
