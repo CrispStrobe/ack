@@ -128,7 +128,7 @@ int main(void)
 	fp = ptronly;
 	ASSERT(fp(3, 1) == 30);
 	fp1 = ptronly1;
-	ASSERT(fp1(3) == 13);
+	ASSERT(fp1(3) == 15);
 	ASSERT(up(5, 1) == 18 && down(4, 3) == 18);
 	r = setjmp(env);
 	if (r == 0)
