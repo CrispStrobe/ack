@@ -44,6 +44,9 @@ static char effective_type(struct ir* ir, char type)
 		case 'D':
 			return type;
 
+		case 'p':
+			return (EM_pointersize == EM_wordsize) ? 'I' : 'L';
+
 		case 'i':
 			if (ir->size == EM_wordsize)
 				return 'I';

@@ -1248,7 +1248,7 @@ static void insn_ivalue(int opcode, arith value)
                     appendir(
                         new_ir1(
                             IR_STACKADJUST, EM_pointersize,
-                            new_wordir(value)
+                            new_constir(EM_pointersize, value)
                         )
                     );
                     break;

@@ -1,0 +1,72 @@
+# W5: real mcg AArch64 high-address checkpoint
+
+`run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the
+compact EM to `mach/aarch64/+mcg`. The decoder checks the input but its output
+is not used to generate code. The ELF oracle only translates section, data,
+alignment and export directives, then assembles and links mcg's instructions.
+`start.s` initializes the packed EM stack cursor and exits with the generated
+probe's return value; it does not pass, return or dereference the test pointer.
+
+The oracle checks for `R_AARCH64_ABS64` against `_w5_target` and checks the
+entire linked slot in both images. The generated caller loads the slot,
+passes the pointer to a separately generated function, then dereferences its
+returned pointer. The control changes just that first `ldr xN` to `ldr wN`.
+The high object is at `0x100200000`, the slot is at `0x100200004`, and a distinct
+read-only value is mapped at the low alias `0x200000`. Both images preserve the
+same relocation. Real `qemu-aarch64` exits 73 for the wide path and 91 for the
+truncation control, with empty stdout and stderr in both cases. The same test
+requires explicit refusals for 4/4 input and an indirect call.
+
+## Reproduce
+
+From the repository root with GNU make, Lua, Ninja and Python with `libconf`:
+
+```sh
+mkdir -p .obj/w5/tmp
+export TMPDIR="$PWD/.obj/w5/tmp"
+gmake OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" LUA=lua \
+  NINJA='ninja -j6' AB_SANDBOX=no +common plat/em44/+bootstrap mach/aarch64/+mcg
+ulimit -c 0  # The mcg fatal diagnostic uses abort().
+python3 tests/wide-model/w5/run.py --staging .obj/w5/staging \
+  --mcg .obj/w5/mach/aarch64/+mcg/mcg --work .obj/w5/native
+```
+
+The default oracle expects Clang, LLD, `llvm-readelf` and `qemu-aarch64` on
+PATH. Use a fresh `--work` path per run. On macOS, use the offline inputs
+from the W1 worktree's `tests/wide-model/w1/README.md` read-only. With those
+paths in a sibling `ack-em44w-w1` checkout, replace the `run.py` command with:
+
+```sh
+w1="$PWD/../ack-em44w-w1"
+vm="$w1/.obj/w1-vm"
+zig="$w1/.obj/w1-tools/zig-aarch64-macos-0.15.2/zig"
+export ZIG_LOCAL_CACHE_DIR="$PWD/.obj/w5/zig-cache"
+export ZIG_GLOBAL_CACHE_DIR="$PWD/.obj/w5/zig-global-cache"
+python3 tests/wide-model/w5/run.py --staging .obj/w5/staging \
+  --mcg .obj/w5/mach/aarch64/+mcg/mcg --work .obj/w5/native \
+  --cc "$zig cc -target aarch64-linux-musl" --ld "$zig ld.lld" \
+  --readelf /opt/homebrew/opt/llvm/bin/llvm-readelf \
+  --qemu "python3 $w1/tests/wide-model/w1/qemu-vm.py --kernel $vm/vmlinuz --busybox $vm/root/bin/busybox.static --qemu-user $vm/root/usr/bin/qemu-aarch64 --system $w1/.obj/w1-va-hvf"
+```
+
+`--system` can be omitted if the default QEMU system emulator boots within
+its timeout. The wrapper only accelerates the outer VM; the ELF still runs
+under Linux user-mode QEMU inside it. RED was the pre-W5 MIPS mcg on the same
+4/8 input: `type mismatch: parent IR $41 wanted I, child IR provided L`.
+After adding pointer-sized address roles, the rebuilt MIPS mcg emitted
+byte-identical output on a corresponding 4/4 pointer tracer, and rejected
+4/8 at the model message. Thumb and AVR mcg also built; Thumb emitted assembly
+for the same 4/4 tracer.
+
+## Boundary
+
+`x28` is the packed EM stack cursor, distinct from the aligned architectural
+SP. The callee preserves the incoming cursor as its argument base. Eight-byte
+values use X registers; four-byte values use their aliased W views. This is
+an internal ACK convention, not general AAPCS64, and the test qualifies one
+scalar direct call shape. It does not qualify generic arithmetic, spills,
+indirect calls, variadics, aggregates, libc or a platform ABI. Address
+materialization uses the normal AArch64 ADRP reach; the text and high data are
+within range. No ACK native assembler, `RELO8` link path, ELF64 writer or
+installed platform is exercised here. Next: qualify packed mixed-width and
+nested calls before adding the native object/output path or a public ABI.

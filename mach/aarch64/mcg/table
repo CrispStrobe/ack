@@ -1,0 +1,88 @@
+/* AArch64 EM44W checkpoint. I uses W registers; L uses X views of the
+ * same registers. x16 is scratch; x28 is the packed EM stack cursor.
+ * This is an ACK-internal calling convention, not AAPCS64. */
+OPTIONS
+    REQUIRE_EM44W;
+
+REGISTERS
+    w0 int volatile iret;
+    w1 int volatile;
+    w2 int volatile;
+    w3 int volatile;
+    x0 aliases(w0) long volatile lret;
+    x1 aliases(w1) long volatile;
+    x2 aliases(w2) long volatile;
+    x3 aliases(w3) long volatile;
+
+DECLARATIONS
+
+PATTERNS
+    PAIR(BLOCK.L, BLOCK.L);
+    JUMP(dest:BLOCK.L) emit "b $dest";
+    RET emit "ret";
+
+    dst:(long)reg = symbol:LABEL.L
+        emit "adrp %dst, $symbol"
+        emit "add %dst, %dst, :lo12:$symbol";
+
+    dst:(long)reg = symbol:BLOCK.L
+        emit "adrp %dst, $symbol"
+        emit "add %dst, %dst, :lo12:$symbol";
+
+    dst:(long)reg = slot:LOCAL.L
+        when local_offset_within_range(%slot, 0, 4095)
+        emit "ldr x16, [x29, #16]"
+        emit "add %dst, x16, #$slot";
+
+    dst:(long)reg = slot:LOCAL.L
+        when local_offset_within_range(%slot, -4080, -1)
+        emit "add %dst, x29, #$slot";
+
+    dst:(int)reg = LOAD.I(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    dst:(long)reg = LOAD.L(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    STORE.I(addr:(long)reg, value:(int)reg)
+        emit "str %value, [%addr]";
+    STORE.L(addr:(long)reg, value:(long)reg)
+        emit "str %value, [%addr]";
+
+    dst:(int)reg = value:CONST.I
+        when constant_within_inclusive_range(%value, 0, 65535)
+        emit "mov %dst, #$value";
+
+    dst:(long)reg = value:CONST.L
+        when constant_within_inclusive_range(%value, 0, 65535)
+        emit "mov %dst, #$value";
+
+/* Hardware SP is always aligned and at or below the EM cursor. Update it
+ * before a push's store, and after a caller discards its arguments. */
+#define SYNC_SP \
+        emit "and x16, x28, #-16" \
+        emit "mov sp, x16"
+
+    PUSH.I(value:(int)reg)
+        emit "sub x28, x28, #4"
+        SYNC_SP
+        emit "str %value, [x28]";
+    PUSH.L(value:(long)reg)
+        emit "sub x28, x28, #8"
+        SYNC_SP
+        emit "str %value, [x28]";
+    STACKADJUST.L(delta:CONST.L)
+        when constant_within_inclusive_range(%delta, 0, 4095)
+        emit "add x28, x28, #$delta"
+        SYNC_SP;
+
+    CALL(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(iret)reg = CALL.I(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(lret)reg = CALL.L(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+
+    SETRET.I(value:(iret)reg);
+    SETRET.L(value:(lret)reg);

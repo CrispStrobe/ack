@@ -35,6 +35,13 @@ bool burm_predicate_constant_within_inclusive_range(struct burm_node* node, arit
     return (ir->u.ivalue >= min) && (ir->u.ivalue <= max);
 }
 
+/* The raw EM offset, before platform-specific argument/local base adjustment. */
+bool burm_predicate_local_offset_within_range(struct burm_node* node, arith min, arith max)
+{
+    assert(node->ir->opcode == IR_LOCAL);
+    return node->ir->u.ivalue >= min && node->ir->u.ivalue <= max;
+}
+
 /* vim: set sw=4 ts=4 expandtab : */
 
 
