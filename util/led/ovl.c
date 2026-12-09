@@ -109,6 +109,7 @@ struct unit {
 	/* a procedure with two variants */
 	char* name;
 	long os, of, oe, xs, is;
+	long rs, ror;        /* .R4_<p> in the static variant, .OR_<p> (M3.24) */
 	int keep;            /* the static variant */
 	int thunk;           /* a thunk of be's: its index + 1 */
 	long xoff, ioff;
@@ -130,6 +131,7 @@ struct gsym {
 	int ref;   /* text that a relocation reaches (an entry in use) */
 };
 static int refs_known; /* pass 0 ran: gsym.ref is complete */
+static int refs_known_early; /* the edges are read: gsym.ref is complete */
 static struct gsym* gtab;
 static size_t gcap, gcount;
 
@@ -417,12 +419,16 @@ static void build_units(void)
 				fatal("overlay: %s: %s outside a unit", o->file, s);
 			units[u].name = strdup(s + 4);
 			units[u].os = o->n[i].on_valu;
-			units[u].of = units[u].oe = -1;
+			units[u].of = units[u].oe = units[u].rs = units[u].ror = -1;
 			for (k = 0; k < o->h.oh_nname; k++)
 			{
 				const char* t = nm(o, k);
+				if (!strncmp(t, ".R4_", 4) && !strcmp(t + 4, s + 4))
+					units[u].rs = o->n[k].on_valu;
 				if (strncmp(t, ".O", 2) || strcmp(t + 4, s + 4) || t[3] != '_')
 					continue;
+				if (t[2] == 'R')
+					units[u].ror = o->n[k].on_valu;
 				switch (t[2])
 				{
 					case 'F': units[u].of = o->n[k].on_valu; break;
@@ -871,6 +877,34 @@ static void find_rtmods(void)
 	free(any);
 }
 
+/* Bytes pass 1 drops from a variant as an entry nothing reaches (M3.24):
+ * the static variant's argument loads before .R4_<p> when nothing names
+ * _<p>, the frame variant's .OR_<p> tail when nothing names .R2_ or .R4_<p>. */
+static long entry_cut(struct unit* x, int frame)
+{
+	char buf[300];
+	struct gsym* g;
+	if (!refs_known_early || !x->name || strlen(x->name) > 250)
+		return 0;
+	if (!frame)
+	{
+		if (x->rs <= x->os || x->rs >= x->of)
+			return 0;
+		snprintf(buf, sizeof buf, "_%s", x->name);
+		g = glook(buf, 0);
+		return g && !g->ref ? x->rs - x->os : 0;
+	}
+	if (x->ror < x->of || x->ror >= x->oe)
+		return 0;
+	snprintf(buf, sizeof buf, ".R2_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	snprintf(buf, sizeof buf, ".R4_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	return x->oe - x->ror;
+}
+
 /* The bytes of the procedures with two variants, the thunks and (rt,
  * if a frame stays) the frame routines, as they would be linked. */
 static long image(int need, long rt)
@@ -883,10 +917,10 @@ static long image(int need, long rt)
 		if (x->os < 0)
 			continue;
 		if (x->keep)
-			n += x->of - x->os;
+			n += x->of - x->os - entry_cut(x, 0);
 		else
 		{
-			n += x->oe - x->of;
+			n += x->oe - x->of - entry_cut(x, 1);
 			need = 1;
 		}
 	}
@@ -1020,6 +1054,7 @@ static void analyse(void)
 
 	build_units();
 	build_edges();
+	refs_known_early = 1;
 	switches();
 	stk = xalloc((nunits + 1) * sizeof *stk);
 	for (u = 0; u < nunits; u++)
