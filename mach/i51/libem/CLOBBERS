@@ -178,6 +178,8 @@
 .ret2        A DPTR R6 R7 .fra .sp .lb SP
 .ret4        A DPTR R0 R2 R6 R7 .sp .lb @idata SP
 .retn        A DPTR R0 R2 R6 R7 .sp .lb @idata SP
+.rfrm2       A C DPTR .tf .sp SP ?jmp@a+dptr
+.rfrm4       A B C DPTR .tf .sp SP ?jmp@a+dptr
 .rmi2        A B C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .rmi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .rmi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
@@ -252,6 +254,8 @@
 .unimp       A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .unwind      A DPTR R6 R7 .sp .lb SP
 .unwp        A C DPTR R0 R1 R6 R7 .sp .lb @idata SP
+.xarg2       A DPTR SP
+.xarg4       A DPTR SP
 .xcopy       A DPTR R2 R3 .t0 .t1 .t2 .t3 SP
 .xcopyp      A DPTR R2 R3 .t0 .t1 .t2 .t3 SP
 .xor2        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
