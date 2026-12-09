@@ -170,6 +170,13 @@ void newLB(ptr p)
 	{
 		wtrap(WLBRSB, ESTACK);
 	}
+	/* The whole Return Status Block has to be backed, not just its first
+	 * byte: argument and local bases are derived from LB + rsbsize, so a
+	 * base whose block runs past the top has no argument base at all. */
+	if (!is_in_stack(p, rsbsize))
+	{
+		wtrap(WLBOUT, ESTACK);
+	}
 	LB = p;
 	AB = LB + rsbsize;
 }

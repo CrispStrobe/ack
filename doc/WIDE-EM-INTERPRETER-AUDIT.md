@@ -378,11 +378,12 @@ candidate `e00f367cadf08672d7448d7c03c0134f43835f682a1a063f7db56b1b3a15446a`.
 
 **Still open in Phase A.** `dump.c` still uses direct stack/data/FRA
 pointer macros; `p_in_text` is unused and separate from BE instruction
-operands. Carry full-span checks through RSB/FRA copies and the other
-stack/shadow loops in the table above. Repeat the narrow differential
-after those changes and build with 32-bit `long` before claiming host
-portability. The focused sanitizer pass does not qualify all legacy
-signed integer decoding or the other unchecked sites.
+operands. The remaining stack/shadow byte loops in the table above
+(`do_logic.c`, `do_comp.c`, `do_sets.c`, `moncalls.c`, the data decode) are
+unchanged. Repeat the narrow differential after those changes and build with
+32-bit `long` before claiming host portability. The focused sanitizer pass
+does not qualify all legacy signed integer decoding or the other unchecked
+sites.
 
 ## Phase A, next increment: checked BE operand fetch
 
@@ -543,3 +544,136 @@ disassembler's reader, `arg_wi`/`arg_wn` width gates, `wide.c`, `dump.c`,
 RSB/FRA copies and the remaining stack loops in the table above. The
 procedure extent is cached by `newPC()`; any future code that assigns `PC`
 directly would have to refresh it, which the comment in `textfetch.h` states.
+
+## Phase A, third increment: checked function-result transfer (FRA copy and RSB extent)
+
+Implemented on `feat/em44w-w2-objects` on top of `468d1cb7b` (local commit
+only; no 4/8 admission, no reader change, no opcode or operand widening,
+`wide.c` untouched). The narrow frame layouts, the `FRALimit` option, the
+`max(sz, wsize)` stack motion, the `FRA[sz-1]` entry convention and the
+`RSB_STP`/`RSB_CAL`/`RSB_RTT`/`RSB_NRT` exits are unchanged; every legal call
+and return transfers exactly the bytes and shadow tags it did before.
+
+**What changed.** Both directions of the function-result transfer are now
+bounded before the first byte moves, and a local base has to leave its whole
+Return Status Block inside the operand stack:
+
+- `fra.c` `popFRA(sz)` refuses `sz > FRALimit` and a span that is not backed
+  by the operand stack (`is_in_stack(SP, sz)`) with `EMEMFLT`. Both checks
+  precede the copy, so a refusal leaves the area, the stack and `SP`
+  untouched. Previously `sz` was copied blindly: `DoRTT` restores `FRASize`
+  from the trap frame, which a guest can overwrite, so a trap handler could
+  make the interpreter copy up to `2^(8*wsize)-1` bytes out of a stack that
+  only backs a few, and into an area `Malloc`ed with exactly `FRALimit`
+  bytes.
+- `fra.c` `pushFRA(sz)` refuses `sz > FRALimit` (`EMEMFLT`) before the stack
+  reservation; the destination span is reserved and validated by `st_inc()`
+  itself, so only the area read needs a bound.
+- `stack.c` `newLB(p)` now requires `is_in_stack(p, rsbsize)` in addition to
+  the one-byte `in_stack(p)` it had. `AB = LB + rsbsize` is derived from the
+  base, so a base whose block does not fit left `AB` outside the stack and
+  every later local/parameter access in that frame resolved in the wrong
+  region before trapping. The new test runs after `is_wordaligned` and
+  `is_LB`, so `WLBODD`/`WLBRSB` precedence and every diagnostic a misaligned
+  or RSB-less base produced are unchanged; only a base that used to be
+  accepted is refused (`WLBOUT`, trap `ESTACK`, "Stack overflow").
+
+These refusals are the `EMEMFLT`/`ESTACK` trap classes the surrounding
+unchecked accesses would have taken anyway; what changes is that no host
+index is formed and no byte is copied first. `poprsb` still reads each RSB
+field through the checked `st_*` accessors and keeps its `RSB_STP` early
+return (the saved entry sentinel PI is not restored) and its `RSB_CAL` path
+unchanged, and `DoRET` still takes `FRA[sz-1]`.
+
+**Test-first artifacts.**
+
+- `tests/wide-model/fra-transfer.c` / `fra-transfer.py` build the witness
+  against the real `fra.c` and `stack.c`. `selftest` compares both copies
+  with independent literal bytes and per-byte shadow tags (2/2, 2/4, 4/4,
+  and a 16-byte area), the `max(sz, wsize)` stack motion in both directions,
+  the legacy "shadow undefined beyond `FRASize`" rule for `k = 0`, `1` and
+  `sz`, sentinels immediately around the area and the reservation, a result
+  that ends exactly at the last backed guest byte, a zero-size transfer at
+  the empty stack, and the sizes the legacy word-aligned motion permits. Four
+  probes run one refusal each and must end in the specific trap with no
+  `REACHED` marker and no sanitizer report: `popFRA(FRALimit + wsize)`,
+  `pushFRA(FRALimit + wsize)`, `popFRA(8)` with five backed bytes, and
+  `newLB(ML-1)` in a 2/4 machine with an `RSBCODE` word planted there.
+  Four mutations, one per check, must then reach the transfer or die in the
+  sanitizer.
+- `tests/wide-model/rtt-result.py` assembles real EM for 2/2, 2/4 and 4/4
+  with the staged `em_encode`/`em_ass`: a caller local's address relayed
+  through two frames and dereferenced by a leaf (tag 7 exits 42, tag 8 exits
+  0 through `CAL`/`RET`/`LFR`), a `SIG`/`TRP` trap handled by a guest `RTT`
+  that returns to the interrupted code and exits 33, and the same handler
+  overwriting the trap frame's saved `FRASize` with all-ones before `RTT`.
+  The last case must exit 1 with `trap "Addressing non existent memory"`, be
+  reproducible on a second run, and `--baseline` must show that the
+  pre-change interpreter did not refuse it.
+
+**Local receipts** (macOS arm64, `.obj/w2`, staged tools; no 32-bit-`long`
+build, no CI, no push). The pre-change interpreter was saved as
+`.obj/fra-transfer/base/em_int`, SHA-256
+`ceb48339ca076671e0eef07a4d3476885b65efc5803596d247f772218345ba76`; the
+candidate is `8d8ea1f93701e7ddab240f355c235090795dd1bdcee655c49a2888fc5249d337`.
+
+```sh
+ninja -f .obj/w2/build.ninja -j4 +em-interpreter     # rebuilds fra.c, stack.c
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2           # 10/10
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2 --sanitize \
+  --workdir .obj/fra-transfer/san                                # 10/10
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging \
+  --baseline .obj/fra-transfer/base/em_int                       # 24/24
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging \
+  --interpreter .obj/fra-transfer/em_int-sanitized               # 12/12
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2 --workdir .obj/fra-transfer/stack-bounds    # 5/5
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2 --workdir .obj/fra-transfer/ptr-slots      # 9/9
+python3 tests/wide-model/text-fetch.py --obj .obj/w2 --workdir .obj/fra-transfer/text-fetch        # 10/10
+python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline .obj/fra-transfer/base/em_int                       # 57/57 required
+python3 tests/wide-model/spec-check.py                           # pass
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline-ass .obj/w2/loadfile-base/em_ass                    # 8/8
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int                        # 4/4
+python3 tests/wide-model/object-link.py --led .obj/w2/util/led/+led/led \
+  --ashow .obj/w2/util/amisc/+ashow/ashow \
+  --aout2bin .obj/w2/util/amisc/+aout2bin/aout2bin               # 15/15
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging \
+  --output .obj/fra-transfer/budget                              # 31/31
+python3 scripts/test-em-int-lines.py --staging .obj/w2/staging \
+  --output .obj/fra-transfer/lines                               # 41/41
+python3 .obj/fra-transfer/diff/native-diff.py                    # 9/9
+python3 .obj/fra-transfer/diff/nested-diff.py                    # 6/6
+```
+
+The four `fra-transfer` mutations are all red: removing the pop bound reaches
+`REACHED popFRA(12)` natively and reports a heap-buffer-overflow under ASan;
+removing the pop span check reaches the stack motion after reading past the
+top (`trap "Stack overflow"` instead of `EMEMFLT`, and UBSan reports the
+overflowing `ML - a` index); removing the push bound reaches
+`REACHED pushFRA(12)` and overflows the area under ASan; restoring the
+one-byte base check reaches `REACHED newLB accepted local base 2147483644`.
+
+Runtime evidence (narrow, no 4/8): the pre-change interpreter on
+`rtt-huge-22` and `rtt-huge-24` copies the whole `0xffff` result and then
+fails in the stack motion (`trap "Stack overflow"`), and on `rtt-huge-44`
+dies with `SIGBUS`; the checked one refuses all three with `EMEMFLT` before
+any byte moves. The legal `rtt-ok` and `nested` programmes are identical on
+both binaries (status 33 and 42/0, empty stdout and stderr). The nine
+narrow C/Pascal differential cases (hello, recursion, 40 KB locals, heap,
+caught divide trap, deep Pascal, `-d` byte-identical disassembly, `-s64`
+stack-limit trap, `LOG=1` 18 MB log) are identical stdout, stderr and status
+against the pre-change binary.
+
+**Unverified here / still open.** A 32-bit-`long` interpreter build (no
+32-bit runtime on this host). `DoRTT` is now safe through `popFRA`, but the
+`PI` value it restores is still not range-checked (that is Phase B's "refuse
+an invalid/negative PI"); `poprsb`'s `proctab[PI]` reference under `LOGGING`
+and the `gto`/`LPB`/`LXL` paths are untouched. `pushFRA`'s destination span
+relies on `st_inc()`'s own validation rather than a second explicit check.
+Trap-frame words remain writable by the handler by design — only the copy is
+bounded. `dump.c`, the data decode and the remaining stack/shadow byte loops
+in the table above are unchanged, and `wide.c`, `read.c` and the 4/8 gate are
+still frozen.

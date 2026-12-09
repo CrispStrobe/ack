@@ -52,6 +52,25 @@ Checks in this directory:
   big-endian/sign-extension exit-status cases. All for 2/2, 2/4 and 4/4;
   `--baseline` also requires the pre-change interpreter's status and trap
   diagnostic (with the debug `INR` counter normalized).
+* `fra-transfer.c` / `fra-transfer.py` — checked function-result transfer
+  (Phase A increment). The C witness links the real `fra.c` and `stack.c` and
+  compares both Function Return Area copies with literal bytes and per-byte
+  shadow tags for 2/2, 2/4 and 4/4: the legacy `max(sz, wsize)` stack motion,
+  the "shadow undefined beyond `FRASize`" rule, a result ending exactly at the
+  last backed guest byte, a zero-size transfer and a wider area. Four refused
+  transfers (a pop wider than `FRALimit`, a push wider than it, a pop whose
+  span runs past the backed top, and `newLB` with a Return Status Block that
+  does not fit) must trap with the specific diagnostic. Four mutations, one
+  per check, must then perform the transfer or die in the sanitizer.
+* `rtt-result.py` — real narrow calls, results and handled traps, assembled
+  with the staged `em_encode`/`em_ass` for 2/2, 2/4 and 4/4: a caller local's
+  address relayed through two frames (matching tag 42, changed tag 0), a
+  `SIG`/`TRP` trap handled by a guest `RTT` that returns to the interrupted
+  code (status 33), and the same handler overwriting the trap frame's saved
+  `FRASize` before `RTT`, which must be refused with `EMEMFLT` (exit 1)
+  instead of copying past the area and the stack. `--baseline` replays the
+  images on a pre-change interpreter, and `--interpreter` runs a sanitized
+  `em_int` build.
 * `interpreter.py` — executes real assembler output with `em_int --wide`.
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
@@ -96,6 +115,17 @@ python3 tests/wide-model/text-fetch.py --obj .obj/w2
 python3 tests/wide-model/text-fetch.py --obj .obj/w2 --sanitize --workdir .obj/text-fetch/san
 python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
   --baseline .obj/w2/em_int-before-textfetch   # save the pre-change binary first
+
+# Phase A function-result transfer (interpreter library built first):
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2
+python3 tests/wide-model/fra-transfer.py --obj .obj/w2 --sanitize \
+  --workdir .obj/fra-transfer/san
+
+# Phase A real calls, results and handled traps (staged tools built first):
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging \
+  --baseline .obj/fra-transfer/base/em_int   # save the pre-change binary first
+python3 tests/wide-model/rtt-result.py --staging .obj/w2/staging \
+  --interpreter .obj/fra-transfer/em_int-sanitized
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can

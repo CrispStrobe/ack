@@ -1,9 +1,11 @@
 /* $Id$ */
 
+#include "em_abs.h"
 #include "logging.h"
 #include "global.h"
 #include "mem.h"
 #include "shadow.h"
+#include "trap.h"
 #include "fra.h"
 #include "alloc.h"
 
@@ -27,6 +29,14 @@ void pushFRA(size sz)
 	if (sz == 0)
 		return;
 
+	/* The area holds FRALimit bytes; a wider result would read past its
+	 * allocation.  The stack span itself is reserved and validated by
+	 * st_inc() below, so only the source needs a bound here. */
+	if (sz > FRALimit)
+	{
+		trap(EMEMFLT);
+	}
+
 	st_inc(max(sz, wsize));
 	for (i = 0; i < sz; i++)
 	{
@@ -43,6 +53,14 @@ void popFRA(size sz)
 
 	if (sz == 0)
 		return;
+
+	/* Both ends are bounded before the first byte moves: the area holds
+	 * FRALimit bytes, and the result has to be backed by the operand stack.
+	 * A trap here leaves the area and the stack unchanged. */
+	if (sz > FRALimit || !is_in_stack(SP, sz))
+	{
+		trap(EMEMFLT);
+	}
 
 	for (i = 0; i < sz; i++)
 	{
