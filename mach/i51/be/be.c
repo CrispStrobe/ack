@@ -1195,7 +1195,7 @@ static void pseudo(struct e_instr* p)
 			{
 				emitf(".define _%s\n", p->em_pnam);
 				if (has_rentry(p->em_pnam))
-					emitf(".define .R_%s\n", p->em_pnam);
+					emitf(".define .R2_%s, .R4_%s\n", p->em_pnam, p->em_pnam);
 			}
 			else if (p->em_argtype == nof_ptyp)
 				emitf(".define .D%ld\n", (long)p->em_dlb);
@@ -1469,13 +1469,13 @@ struct proc {
 	int bare;  /* no frame: no locals and nothing reaches LB (ra.h) */
 	int exp;   /* exported (ps_exp) */
 	int taken; /* its address is taken in this file */
-	int rkind; /* its register entry .R_<name> (M3.24): RK_* */
+	int rkind; /* its register entries .R2_/.R4_<name> (M3.24): RK_* */
 	int rn;    /* argument bytes in registers */
 };
 #define RK_NONE 0   /* none: callers push (an excluded name) */
-#define RK_ALIAS 1  /* .R_f is _f: the body reads no argument */
-#define RK_NATIVE 2 /* _f: lcall .sargN, then .R_f: and a body taking R4..R7 */
-#define RK_FRM 3    /* .R_f: lcall .rfrmN, then _f: (the arguments pushed) */
+#define RK_ALIAS 1  /* .R2_f and .R4_f are _f: the body reads no argument */
+#define RK_NATIVE 2 /* _f: argument loads, then .R4_f: and a body taking R4..R7 */
+#define RK_FRM 3    /* .R4_f: lcall .rfrm4, then _f: (the arguments pushed) */
 #define RK_VAR 4    /* static variant native, frame variant through .rfrmN */
 static struct proc* procs;
 static size_t nprocs;
@@ -1500,9 +1500,9 @@ static arith proc_args(const char* name)
  * Register entries (I51-PLAN M3.24). A direct call of a procedure that is
  * exported or not in this file, followed by an asp of 2 or 4, passes the
  * argument bytes in R6:R7 (the first word, at the EM SP) and R4:R5 (the
- * next) and calls .R_<name> instead of _<name>; the asp goes. Every
+ * next) and calls .R2_/.R4_<name> instead of _<name>; the asp goes. Every
  * exported procedure has both entries: _<name> keeps the EM convention
- * (pointers, assembly, the names below), .R_<name> is one of RK_*. The
+ * (pointers, assembly, the names below), .R2_/.R4_<name> are RK_*. The
  * result is in .fra either way. I51_RARGS=0 turns the callers' side off.
  */
 static int rargs_on(void)
@@ -1522,7 +1522,7 @@ static int rargs_on(void)
 static int rcall_excluded(const char* name)
 {
 	static const char* const no[] = {
-		"topsave", "topload", "top_save", "top_load", "i51_hwsave", "i51_hwload",
+		"topsave", "topload", "top_save", "top_load", "top_size", "topsize", "i51_hwsave", "i51_hwload",
 		"i51_hwsize", "longjmp", "code_read8", "code_read16", "code_memcpy",
 		"exit", "_exit", "main", "_m_a_i_n", NULL
 	};
@@ -1563,20 +1563,36 @@ static void sarg_inline(int n)
 		       "\tmovx a,@dptr\n\tmov r5,a\n");
 }
 
-/* A procedure's entry label, and its register entry where it is here. */
+/* A caller that passes 2 bytes to a body taking 4 (EM code may leave an
+ * argument on the stack for the next call, Occam does): .R2_<name> takes
+ * the second word from the EM SP, where the caller left it. */
+static void r2_adapter(const char* name)
+{
+	emitf(".R2_%s:\n\tmov 0x82,0x08\n\tmov 0x83,0x09\n\tmovx a,@dptr\n\tmov r4,a\n"
+	       "\tinc dptr\n\tmovx a,@dptr\n\tmov r5,a\n\tljmp .R4_%s\n", name, name);
+}
+
+/* A procedure's entry label, and its register entries where they are
+ * here: .R2_<name> for callers that pass 2 bytes, .R4_<name> for 4 (README
+ * section 4). led drops those nothing reaches. */
 static void proc_entry(const char* name)
 {
 	struct proc* f = find_proc(name);
 	int k = f && f->exp ? f->rkind : RK_NONE;
 	if (k == RK_FRM)
-		emitf(".R_%s:\n\tlcall .rfrm%d\n", name, f->rn);
+		emitf(".R2_%s:\n\tlcall .rfrm2\n\tljmp _%s\n.R4_%s:\n\tlcall .rfrm4\n",
+		    name, name, name);
+	if (k == RK_NATIVE && f->rn == 4)
+		r2_adapter(name);
 	emitf("_%s:\n", name);
 	if (k == RK_ALIAS)
-		emitf(".R_%s:\n", name);
+		emitf(".R2_%s:\n.R4_%s:\n", name, name);
 	else if (k == RK_NATIVE)
 	{
 		sarg_inline(f->rn);
-		emitf(".R_%s:\n", name);
+		if (f->rn == 2)
+			emitf(".R2_%s:\n", name);
+		emitf(".R4_%s:\n", name);
 	}
 }
 
@@ -2214,7 +2230,7 @@ static void ovl_end(size_t k)
 		return;
 	section(0);
 	if (procs[k].rkind == RK_VAR)
-		/* the frame variant's register entry (led moves .R_ here) */
+		/* the frame variant's register entry (led moves .R2_/.R4_ here) */
 		emitf(".OR_%s:\n\tlcall .rfrm%d\n\tljmp .OF_%s\n", procs[k].name, procs[k].rn,
 		    procs[k].name);
 	emitf(".OE_%s:\n.OX_%s = %ld\n.OI_%s = %ld\n", procs[k].name, procs[k].name,
@@ -2686,7 +2702,8 @@ static void outline(struct asmtext* x)
 				continue;
 			/* a register-argument call (M3.24) only last, where the
 			 * thunk jumps to it: no return address under the callee */
-			for (k = 0; k + 1 < w && strncmp(ln[i + k], "\tlcall .R_", 11); k++)
+			for (k = 0; k + 1 < w && !(!strncmp(ln[i + k], "\tlcall .R", 9)
+			    && (ln[i + k][9] == '2' || ln[i + k][9] == '4') && ln[i + k][10] == '_'); k++)
 				;
 			if (k + 1 < w)
 				continue;

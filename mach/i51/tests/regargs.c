@@ -1,6 +1,6 @@
 /* Register arguments of exported procedures (I51-PLAN M3.24, mach/i51/README
  * section 4): a direct call that drops 2 or 4 argument bytes passes them in
- * R6:R7 and R4:R5 to the register entry .R_<name>; pointers keep the EM
+ * R6:R7 and R4:R5 to the register entry .R2_/.R4_<name>; pointers keep the EM
  * entry _<name>. Each procedure here is reached both ways, with each kind
  * of register entry be makes: a leaf and a light procedure (the body takes
  * the registers), static and frame variants (led keeps one), a procedure
@@ -72,6 +72,35 @@ int deep(int n, int code)
 	return deep(n - 1, code) + v[0];
 }
 
+/* reached only through a pointer, and recursive through it: led keeps
+ * the frame variant and drops the register entry nobody calls (and the
+ * static variant that held .R4_ptronly) */
+int (*volatile fp)(int, int);
+int ptronly(int n, int k)
+{
+	int v[4];
+	int i;
+	for (i = 0; i < 4; i++)
+		v[i] = n + i * k;
+	v[2] = n ? fp(n - 1, k + 1) : k;
+	return v[0] + v[2] + v[3] - v[1];
+}
+
+/* the same with one argument: no .R2_ adapter refers to .R4_ptronly1,
+ * so led drops the frame variant's tail and forgets both register
+ * entries, which were in the static variant it deleted (the Occam
+ * runtime's b_close in CI) */
+int (*volatile fp1)(int);
+int ptronly1(int n)
+{
+	int v[4];
+	int i;
+	for (i = 0; i < 4; i++)
+		v[i] = n + i;
+	v[2] = n ? fp1(n - 1) : 1;
+	return v[0] + v[2] + v[3] - v[1];
+}
+
 int (*volatile f1)(int) = leaf1;
 int (*volatile f2)(int, int) = leaf2;
 int (*volatile fl)(int, int) = light2;
@@ -96,6 +125,10 @@ int main(void)
 	ASSERT(addrof(1, 2) == 67 && fa(1, 2) == 67);
 	ASSERT(sum(1, 7) == 7 && sum(3, 1, 2, 3) == 6 && fs(2, 4, 5) == 9);
 	ASSERT(fib(10) == 55 && fr(10) == 55);
+	fp = ptronly;
+	ASSERT(fp(3, 1) == 30);
+	fp1 = ptronly1;
+	ASSERT(fp1(3) == 13);
 	ASSERT(up(5, 1) == 18 && down(4, 3) == 18);
 	r = setjmp(env);
 	if (r == 0)

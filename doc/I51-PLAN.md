@@ -1187,13 +1187,14 @@ The main route. Split into small, separately reviewable steps.
 - **M3.24 Register arguments for exported procedures**: done (2026-12-09;
   M3.14's deferred ABI change). Measured (stc12 sweep, locally with the
   CI artifact of 1cec7bc96 and the libraries rebuilt): over the 44 tests
-  both compilers pass, ACK's images go from 61671 to 60551 bytes (-1.8%,
+  both compilers pass, ACK's images go from 61671 to 60599 bytes (-1.7%,
   0.80x -> 0.79x SDCC's) and its cycles from 903360 to 901184 (-0.24%,
-  0.92x); over all 58 tests ACK passes, 100338 -> 98887 bytes (-1.4%)
+  0.92x); over all 58 tests ACK passes, 100338 -> 98980 bytes (-1.4%)
   and 14804032 -> 14799232 cycles. The empty test is 667 bytes (685).
   - ABI (mach/i51/README section 4): a direct call that drops 2 or 4
     argument bytes of an exported or external procedure passes them in
-    R6:R7 and R4:R5 to .R_<name>; _<name> keeps the EM convention for
+    R6:R7 and R4:R5 to .R2_<name> or .R4_<name> (by the asp: the
+    callee may read more, from the EM stack); _<name> keeps the EM convention for
     pointers, assembly and everything else. The register entry is an
     alias, native (leaves and light procedures, which now may be
     exported), the static variant's own (stores into its block; the frame
@@ -1203,7 +1204,10 @@ The main route. Split into small, separately reviewable steps.
     result stays in .fra.
   - util/led/ovl.c: pass 0 notes which entries a relocation reaches;
     pass 1 drops the unused one's prefix (argument loads, lcall .rfrmN,
-    the .OR_ tail) and moves .R_<name> to the kept variant.
+    the .OR_ tail) and moves the register entries to the kept variant
+    (or forgets them with the tail when nothing reaches them: the first
+    CI run failed there, on the Occam runtime). top_size and topsize
+    keep the EM entry: they measure the hardware stack under them.
   - mach/i51/be: the outliner may end a thunk with a register-entry call
     (it jumps to it, so the callee runs without a thunk's return
     address); strcmp has a register entry.
@@ -1212,10 +1216,11 @@ The main route. Split into small, separately reviewable steps.
     strcmp), regargirq.c (the same procedures from a Timer 0 handler and
     the program at once, so they keep their frames). i51-fuzz agrees
     (38/38).
-  Per test: every image smaller except stdio (+8 bytes, 4620 -> 4628:
-  __flushbuf keeps its frame variant and links .rfrm4; 896 cycles
-  fewer); cycles: brk and sfr +64 (one tick of the count), the most
-  saved setjmp -1024, stdio -896, calloc -704, bug-157 -640. The
+  Per test: every image smaller except stdio (+12 bytes, 4620 -> 4632:
+  __flushbuf keeps its frame variant and links .rfrm4; 832 cycles
+  fewer); cycles: brk, sfr and setjmpvolatile +64 (one tick of the
+  count), the most
+  saved setjmp -960, stdio -832, calloc -704, bug-157 -640. The
   measured gain is about what M3.14 estimated, only with led dropping the
   entries a program does not use; without that the sweep grew 1.6%. Not
   done: returning results in R6:R7 across files (.unwind clobbers them,

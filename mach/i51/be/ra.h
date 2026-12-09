@@ -3403,7 +3403,7 @@ static int ra_mnem(struct e_instr* p)
 				if (k == 2)
 					ra_place(nv - 2, P45);
 				pop_n(k);
-				emitf("\tlcall .R_%s\n", p->em_pnam);
+				emitf("\tlcall .R%d_%s\n", 2 * k, p->em_pnam);
 				ra_skip_asp = 2; /* the result stays in .fra */
 				return 1;
 			}

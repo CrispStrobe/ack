@@ -8,16 +8,16 @@
 ! Register arguments of exported procedures (I51-PLAN M3.24, mach/i51/README
 ! section 4). A direct call that drops 2 or 4 argument bytes passes them in
 ! R6:R7 (the first argument, the bytes at the EM SP) and R4:R5 (the next two
-! bytes) and calls .R_<name>; every procedure keeps its EM entry _<name>,
+! bytes) and calls .R2_<name> or .R4_<name>; every procedure keeps its EM entry _<name>,
 ! which pointers and assembly call with the arguments on the EM stack.
 
 .define .rfrm2, .rfrm4, .xarg2, .xarg4
 
 ! The register entry of a procedure whose body wants its arguments on the
-! EM stack: ".R_f: lcall .rfrm4" right before "_f:". It pushes R6:R7 at the
+! EM stack: ".R4_f: lcall .rfrm4" right before "_f:". It pushes R6:R7 at the
 ! new EM SP and R4:R5 above it, as the caller would have, calls the code
 ! after the LCALL (_f), drops the arguments when that returns, and returns
-! to the caller of .R_f. The result stays in .fra.
+! to the caller of .R4_f. The result stays in .fra.
 .rfrm4:
 	mov a,r4
 	mov BREG,r5

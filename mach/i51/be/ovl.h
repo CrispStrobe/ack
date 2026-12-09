@@ -717,9 +717,13 @@ static void ovl_prologue(struct proc* f, struct e_instr* p)
 		/* M3.24: the EM entry loads the arguments, the register entry
 		 * stores them into the block */
 		int i;
+		if (g->rn == 4)
+			r2_adapter(p->em_pnam);
 		emitf("_%s:\n.OS_%s:\n", p->em_pnam, p->em_pnam);
 		sarg_inline(g->rn);
-		emitf(".R_%s:\n", p->em_pnam);
+		if (g->rn == 2)
+			emitf(".R2_%s:\n", p->em_pnam);
+		emitf(".R4_%s:\n", p->em_pnam);
 		hasnloc = 1;
 		if (o->argsi)
 			for (i = 0; i < g->rn; i++)

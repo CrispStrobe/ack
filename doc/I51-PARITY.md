@@ -9,12 +9,12 @@ ACK passes 60 of 62, SDCC 44. Over the 44 tests both pass, ACK's images are 0.79
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | core/_dummy | pass | pass | 667 | 733 | 0.91 | 1536 | 2368 | 0.65 |
 | core/andbool | pass | pass | 1714 | 1762 | 0.97 | 4032 | 3968 | 1.02 |
-| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 1871 | - | - | 8640 | - | - |
+| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 1882 | - | - | 8640 | - | - |
 | core/bss | no-mem: aslod: data and bss end at 0x468f; the limit is 0x320 (RAM below the stack). | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | - | - | - | - | - | - |
 | core/bytediv | pass | pass | 1060 | 1233 | 0.86 | 2112 | 10560 | 0.20 |
-| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 2794 | - | - | 7680 | - | - |
-| core/csa | pass | pass | 856 | 948 | 0.90 | 1920 | 2688 | 0.71 |
-| core/csb | pass | pass | 873 | 948 | 0.92 | 1856 | 2688 | 0.69 |
+| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 2805 | - | - | 7680 | - | - |
+| core/csa | pass | pass | 865 | 948 | 0.91 | 1856 | 2688 | 0.69 |
+| core/csb | pass | pass | 885 | 948 | 0.93 | 1856 | 2688 | 0.69 |
 | core/foldcii | pass | pass | 957 | 1025 | 0.93 | 2048 | 2816 | 0.73 |
 | core/foldoverflow | pass | pass | 677 | 742 | 0.91 | 1600 | 2432 | 0.66 |
 | core/intadd | pass | pass | 964 | 1137 | 0.85 | 2048 | 2816 | 0.73 |
@@ -24,15 +24,15 @@ ACK passes 60 of 62, SDCC 44. Over the 44 tests both pass, ACK's images are 0.79
 | core/intrem | pass | pass | 1294 | 1585 | 0.82 | 3136 | 6336 | 0.49 |
 | core/intshift | pass | pass | 1544 | 1859 | 0.83 | 3392 | 3328 | 1.02 |
 | core/intsub | pass | pass | 1023 | 1149 | 0.89 | 2112 | 2816 | 0.75 |
-| core/localinit | pass | pass | 1113 | 1316 | 0.85 | 4352 | 5440 | 0.80 |
+| core/localinit | pass | pass | 1128 | 1316 | 0.86 | 4352 | 5440 | 0.80 |
 | core/mulminus1 | pass | pass | 903 | 1026 | 0.88 | 2368 | 2816 | 0.84 |
 | core/negunsigned | pass | pass | 667 | 733 | 0.91 | 1536 | 2368 | 0.65 |
-| core/setjmp | pass | pass | 1581 | 1670 | 0.95 | 8896 | 8704 | 1.02 |
-| core/structcopy | pass | build-failed: SDCC cannot pass or return structs by value (structcopy,e,.c:31: error 54: Function cannot return aggregate. Func body ignored) | 2816 | - | - | 13760 | - | - |
+| core/setjmp | pass | pass | 1584 | 1670 | 0.95 | 8896 | 8704 | 1.02 |
+| core/structcopy | pass | build-failed: SDCC cannot pass or return structs by value (structcopy,e,.c:31: error 54: Function cannot return aggregate. Func body ignored) | 2831 | - | - | 13696 | - | - |
 | core/utf8 | pass | pass | 811 | 866 | 0.94 | 1856 | 2496 | 0.74 |
 | core/volatile | pass | pass | 1231 | 1285 | 0.96 | 2432 | 3200 | 0.76 |
 | core/wide | pass | pass | 768 | 910 | 0.84 | 1664 | 2688 | 0.62 |
-| bugs/bug-157-i80-varargs | pass | build-failed: no fcntl.h/open() in SDCC's library (bug-157-i80-varargs,c,.c:3:19: fatal error: fcntl.h: No such file or directory) | 2213 | - | - | 35520 | - | - |
+| bugs/bug-157-i80-varargs | pass | build-failed: no fcntl.h/open() in SDCC's library (bug-157-i80-varargs,c,.c:3:19: fatal error: fcntl.h: No such file or directory) | 2217 | - | - | 35520 | - | - |
 | bugs/bug-164-faddrn | pass | pass | 722 | 741 | 0.97 | 2560 | 3136 | 0.82 |
 | bugs/bug-203-ego-sr | pass | pass | 1059 | 1130 | 0.94 | 3136 | 6976 | 0.45 |
 | bugs/bug-310-cpp-no-trailing-newline | pass | pass | 712 | 733 | 0.97 | 1600 | 2368 | 0.68 |
@@ -63,9 +63,9 @@ ACK passes 60 of 62, SDCC 44. Over the 44 tests both pass, ACK's images are 0.79
 | i51/peep | pass | pass | 2687 | 2804 | 0.96 | 23296 | 18112 | 1.29 |
 | i51/recurse | pass | fail: @@FAIL 0x1 | 1756 | 1838 | 0.96 | 5696 | 9600 | 0.59 |
 | i51/regargirq | pass | n/a: ACK's SFR window (no SDCC equivalent) | 1970 | - | - | 5134976 | - | - |
-| i51/regargs | pass | build-failed: regargs.c:91: error 92: Functions called via pointers must be 'reentrant' to take this many (bytes for) arguments | 3290 | - | - | 41728 | - | - |
+| i51/regargs | pass | build-failed: regargs.c:84: error 92: Functions called via pointers must be 'reentrant' to take this many (bytes for) arguments | 3467 | - | - | 43264 | - | - |
 | i51/reset | pass | pass | 1005 | 1024 | 0.98 | 3520 | 4160 | 0.85 |
 | i51/setjmplocal | pass | fail: @@FAIL 0x47 | 1818 | 1774 | 1.02 | 5504 | 7552 | 0.73 |
-| i51/setjmpvolatile | pass | pass | 1363 | 1474 | 0.92 | 4480 | 4096 | 1.09 |
+| i51/setjmpvolatile | pass | pass | 1372 | 1474 | 0.93 | 4544 | 4096 | 1.11 |
 | i51/sfr | pass | n/a: ACK's SFR window (no SDCC equivalent) | 913 | - | - | 1728 | - | - |
-| i51/stdio | pass | build-failed: stdio.c:14: warning 112: function 'ferror' implicit declaration | 4628 | - | - | 27584 | - | - |
+| i51/stdio | pass | build-failed: stdio.c:14: warning 112: function 'ferror' implicit declaration | 4632 | - | - | 27648 | - | - |
