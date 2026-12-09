@@ -234,7 +234,7 @@ they derived elsewhere rather than checking the bytes they touch:
 | `fra.c` `pushFRA`/`popFRA` | `st_inc(max(sz,wsize))` validates the new `SP`, not `SP+sz-1` explicitly |
 | `moncalls.c` read/write loops | `is_in_mem(a, n)` for the whole span, then per-byte `in_stack` |
 | `data.c`/`memdirect.h` data decode | `data_loc`/`dt_*` assume `ch_in_data` was called; pointer loads still shift signed `char` values (pre-existing UBSan, see below) |
-| `text.h` text fetch | `arg_p` upper bound only; separate Phase A item |
+| `text.h` text fetch | every operand is checked against the active fragment (see the checked-fetch increment below); the disassembler keeps its own unchecked reader |
 | `dump.c` `std_*` | `in_stack`/`is_in_stack` per item; RSB field offsets are structurally inside the frame |
 
 **Test-first artifact.** `tests/wide-model/stack-backing.c` links the real
@@ -379,8 +379,167 @@ candidate `e00f367cadf08672d7448d7c03c0134f43835f682a1a063f7db56b1b3a15446a`.
 **Still open in Phase A.** `dump.c` still uses direct stack/data/FRA
 pointer macros; `p_in_text` is unused and separate from BE instruction
 operands. Carry full-span checks through RSB/FRA copies and the other
-stack/shadow loops in the table above. Check generated-dispatch BE fetches
-within each procedure and remove their signed shifts. Repeat the narrow
-differential after those changes and build with 32-bit `long` before
-claiming host portability. The focused sanitizer pass does not qualify
-all legacy signed integer decoding or the other unchecked sites.
+stack/shadow loops in the table above. Repeat the narrow differential
+after those changes and build with 32-bit `long` before claiming host
+portability. The focused sanitizer pass does not qualify all legacy
+signed integer decoding or the other unchecked sites.
+
+## Phase A, next increment: checked BE operand fetch
+
+Implemented on `feat/em44w-w2-objects` on top of `a6112dea7` (local commit
+only; no 4/8 admission, no decoder wide form, no change to `arg_wi` or any
+other width gate, `wide.c` untouched). Normal programs, disassembly,
+budget counting, line stops and trap messages are unchanged apart from the
+debug instruction counter described below.
+
+**What changed.** `util/int/textfetch.h` is the one operand decoder:
+
+- `tf_be_bits(at, n)` assembles 1, 2 or 4 bytes from unsigned `char` values
+  into an `unsigned long`; there is no typed load and no alignment
+  assumption.
+- `tf_sign_extend(bits, n)` takes the sign from bit `n*8-1` of the assembled
+  value and subtracts `2^(n*8)` in `int64_t`, so it never shifts a negative
+  value, never relies on `char` signedness and never converts an
+  out-of-range value to a signed type. `0x8000`/`0x80000000` decode to
+  `-32768`/`-2147483648`, `0xffff`/`0xffffffff` to `-1`, on LP64 and ILP32.
+- `tf_arg_s`, `tf_arg_u`, `tf_shortie` and `nextPCbyte_checked` are the only
+  readers; each checks its span first, then advances `PC` by the width. The
+  shortie form computes `high * 256 + low` instead of shifting a negative
+  `high`, which was undefined behaviour for the `loc sN`/`bra sN` forms.
+- `tf_span_ok(at, n)` is `n > 0 && at >= tf_ep && at <= tf_ff && n <= tf_ff - at`:
+  ordered subtraction, no `at + n` before validation.
+- `tf_ep`/`tf_ff` are the active fragment's extent, refreshed by `newPC()`,
+  which is the only routine that gives `PC` a value. A fetch therefore
+  costs three compares and two loads, not a procedure-table walk, and a
+  fetch before any `newPC()` (both zero) is refused.
+
+`text.h` keeps every macro name the generated `DoCases` uses, but `L/P/N/
+U_arg_2/4` and `S_arg` now expand to those helpers, so all 471 generated
+case labels are checked without touching `mkiswitch`. `switch.c` reads the
+secondary/tertiary escape byte with `nextPCbyte_checked`; the main loop's
+`nextPCbyte()` is unchanged and remains valid because `newPC(PC)` has just
+admitted `PC`. The disassembler keeps its own unchecked `Lt/Pt/Nt/Ut_arg`
+reader and `TC` (comment in `disassemble.c`): it walks all of `[0,DB)`, has
+no active procedure to bound an operand, and reports a bad opcode and
+continues instead of trapping. Decoder and debugger rules are separate on
+purpose.
+
+**Boundaries and fault precedence.** An operand may *end* at `pr_ff` or at
+`DB` — the last instruction of a fragment may finish exactly at its limit,
+including the last fragment at the end of the text — but a fetch that would
+cross either limit is refused *before* any byte is read or any handler runs.
+The refusal is the trap the interpreter would otherwise take when `PC`
+reached the first byte after the operand, using `newPC()`'s own precedence
+(text limit before fragment limit): `wtrap(WPCOVFL, EBADPC)` when `end >= DB`,
+otherwise `wtrap(WPCPROC, EBADPC)`. So a truncated image keeps the same
+`EBADPC` trap, the same message, the same warning number (172 or 173) and the
+same exit status 1; what changes is that the handler no longer executes its
+side effects first and that `PC` still points at the operand, not past it.
+`EBADPC` is not returnable, so no handler can observe the difference except
+through the machine state the (non-returning) trap handler is given.
+
+The one observable difference is the debug instruction counter in the
+message (`INR = n`, compiled in by `logging.h`): the trap now happens in the
+same instruction instead of the next one, so `INR` is one lower for a
+fragment crossing. `tests/wide-model/text-extent.py` compares the full
+diagnostic against the pre-change binary with `INR` normalized and records
+that the rest is byte-identical.
+
+**Fast path cost.** The opcode byte keeps one `newPC` check per instruction;
+the operand check is inlined (no call per byte, no call for the common case —
+only a refused span calls out-of-line `tf_span_fault`). A 10,000,000-iteration
+C loop (`loc`/`add`/`bne`/`bra` mix, 2/4/4) ran in 2.867 s on the pre-change
+binary and 2.884 s on the candidate (minimum of five runs each, ratio 1.006;
+medians 2.868 s / 2.889 s). That is within about half a percent and is the
+price of the check per operand, not per byte.
+
+**Test-first artifacts.**
+
+- `tests/wide-model/text-fetch.c` / `text-fetch.py` links the real library.
+  `selftest` checks the span table at the first byte, the last byte, the last
+  full 2- and 4-byte operand, the whole fragment, one past each limit, zero
+  width, a `UINT64_MAX-3` span and `ULONG_MAX`, then decodes literal byte
+  sequences (big-endian order for 2 and 4 bytes — the reversed value must not
+  appear), both sign boundaries of 2 and 4 bytes, negative and positive
+  shorties, the escape byte at the last byte of a fragment, and that every
+  fetch advances `PC` by exactly its width. `trap <case>` refuses a fragment
+  crossing (warning 173), a text crossing (172), a 4-byte text crossing
+  (172), an escape byte starting at `pr_ff` (173) and a fetch before the
+  fragment start (173), each with exit 1 and the exact
+  `trap "Program counter out of range"` diagnostic. The driver's mutation
+  control restores the unchecked fetch: the span assertions go red, the
+  probe reaches the handler (`REACHED text`) and, with `--sanitize`,
+  AddressSanitizer reports the read past the text allocation, while the
+  fixed witness is clean under ASan/UBSan.
+- `tests/wide-model/text-extent.py` builds loadfiles byte by byte (not with
+  `em_ass`) so an instruction can sit exactly on a boundary: a normal
+  program whose last operand (`ret 0`) ends at `DB`; the same shape in a
+  procedure followed by another (`pr_ff < DB`); a two-byte `loc` at the last
+  byte of the entry fragment whose operand runs into the next procedure; a
+  two-byte `loc` at the last byte of the text; a bare `SECONDARY` opcode as
+  the last byte; and big-endian/sign-extension exit-status cases
+  (`loc 2 0x0102` exits 2, not 1; `loc 4 0x00000102` exits 2, not 0;
+  `-3`/`-1`/`-2` shortie exit 253/255/254). All run for 2/2, 2/4 and 4/4.
+  With `--baseline` every case except the escape-byte one must match the
+  pre-change interpreter's status and diagnostic; the escape-byte case is
+  excluded because the old path read past the text allocation (undefined
+  outcome), while the checked build reports `EBADPC`/172 deterministically.
+
+**Local receipts** (macOS arm64; no 32-bit-`long` build, no CI, no push):
+
+```sh
+mkdir -p .obj/w2/tmp .obj/w2/pylib
+pip install --quiet --target .obj/w2/pylib libconf==2.0.1
+# The copied .obj/w2/Makefile needs the rp2040 entry: its plat references
+# mach/thumb/libem+lib_rp2040, which is only declared for a PLATS entry.
+sed -i '' 's/^PLATS = em44$/PLATS = em44 rp2040/' .obj/w2/Makefile
+TMPDIR=$PWD/.obj/w2/tmp PYTHONPATH=$PWD/.obj/w2/pylib \
+  gmake -f .obj/w2/Makefile OBJ=.obj/w2 PREFIX=$PWD/.obj/w2/staging +em-interpreter
+
+python3 tests/wide-model/text-fetch.py --obj .obj/w2
+python3 tests/wide-model/text-fetch.py --obj .obj/w2 --sanitize \
+  --workdir .obj/text-fetch/san
+python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline .obj/w2/em_int-before-textfetch
+python3 scripts/test-em-int-budget.py --staging .obj/w2/staging \
+  --output .obj/int-budget-text
+python3 scripts/test-em-int-lines.py --staging .obj/w2/staging \
+  --output .obj/int-lines-text
+python3 tests/wide-model/interpreter.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int
+python3 tests/wide-model/stack-bounds.py --obj .obj/w2 --workdir .obj/text-fetch/stack
+python3 tests/wide-model/pointer-slots.py --obj .obj/w2 --workdir .obj/text-fetch/ptrs
+python3 tests/wide-model/spec-check.py
+python3 tests/wide-model/loadfile.py --em-ass .obj/w2/staging/lib/ack/em_ass \
+  --em-int .obj/w2/staging/lib/ack/em_int
+# Differential against the pre-change binary (same .out, same argv[0]):
+python3 .obj/text-fetch/native-diff.py     # 9/9
+python3 .obj/text-fetch/nested-diff.py     # 6/6
+```
+
+Checked-fetch gate 10/10 native and 10/10 ASan/UBSan; hand-built image cases
+57/57 (including 27 that also compare against the pre-change binary); budget 31/31; line stops
+41/41; bounded wide interpreter 4/4; stack backing 5/5; pointer slots 9/9;
+specification pass; loadfile 8/8. Narrow differential 9/9 against
+`e00f367c…` (hello, deep recursion, large locals, heap, a caught divide
+trap, deep Pascal, `-d` disassembly byte-identical, `-s64` stack limit and
+`LOG=1` stack dump byte-identical), nested 2/2, 2/4, 4/4 6/6. `em_int` SHA-256
+baseline `e00f367cadf08672d7448d7c03c0134f43835f682a1a063f7db56b1b3a15446a`,
+candidate `ceb48339ca076671e0eef07a4d3476885b65efc5803596d247f772218345ba76`.
+
+A whole-interpreter ASan/UBSan build (the command in the pointer-slot
+receipt above) also ran the hand-built images: every boundary case passed,
+including both crossings, but the nine cases whose exit status is negative
+die in `stack.c:499` (`st_ldsw`'s `l = (l << 8) | ...` on a sign-extended
+byte), a pre-existing UB in the word load that `mon` uses, not in the new
+operand decode (`stack.c` is untouched here). `interpreter.py` on the same
+sanitized build passes 4/4. This is the same legacy signed-shift class the
+previous section records; it is not fixed in this increment.
+
+
+**Deliberately not in this increment.** 8-byte operand forms (the decoder
+assembles 1/2/4 only; 4/8 needs `ADS 8`/`SBS 8` consumers first), the
+disassembler's reader, `arg_wi`/`arg_wn` width gates, `wide.c`, `dump.c`,
+RSB/FRA copies and the remaining stack loops in the table above. The
+procedure extent is cached by `newPC()`; any future code that assigns `PC`
+directly would have to refresh it, which the comment in `textfetch.h` states.

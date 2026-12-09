@@ -20,10 +20,10 @@ void do_instr(unsigned int opcode)
 	{
 #include "DoCases" /* for the muscle */
 		case SECONDARY:
-			do_instr(SEC_BASE + nextPCbyte());
+			do_instr(SEC_BASE + nextPCbyte_checked());
 			break;
 		case TERTIARY:
-			do_instr(TERT_BASE + nextPCbyte());
+			do_instr(TERT_BASE + nextPCbyte_checked());
 			break;
 		default:
 			wtrap(WBADOPC, EILLINS);

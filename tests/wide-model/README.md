@@ -34,6 +34,24 @@ Checks in this directory:
   stack/data pointer loads and stores. Checks top bits, unaligned slots,
   legacy truncation, protection, shadow tags and short spans. Separate
   wrong-order and low-half-only mutations must fail the load and store oracles.
+* `text-fetch.c` / `text-fetch.py` — the checked big-endian operand decode
+  (Phase A increment). The C witness links the real `util/int` library and
+  checks 1/2/4-byte big-endian assembly, explicit sign extension at both
+  boundaries of each width, negative and positive shorties, the escape byte,
+  and the span table at the first byte, the last full operand and one past
+  each limit; five refused fetches must trap with `EBADPC`, exit 1 and the
+  matching warning number (173 fragment, 172 text). The Python gate builds
+  and runs that witness, then rebuilds `textfetch.h` with the pre-change
+  unchecked fetch as a mutation control that must fail the span checks and
+  read outside the text segment (ASan under `--sanitize`).
+* `text-extent.py` — hand-built narrow loadfiles (not `em_ass`) placed
+  exactly on procedure and text boundaries: a normal program whose last
+  operand ends at `DB`, the same in a procedure followed by another, a
+  two-byte `loc` crossing the fragment end into the next procedure, one
+  crossing `DB`, a bare `SECONDARY` opcode as the last byte, and
+  big-endian/sign-extension exit-status cases. All for 2/2, 2/4 and 4/4;
+  `--baseline` also requires the pre-change interpreter's status and trap
+  diagnostic (with the debug `INR` counter normalized).
 * `interpreter.py` — executes real assembler output with `em_int --wide`.
   Checks full-width pointer comparison against a low-half-only control,
   an independent relocated-pointer load, malformed-input and unsafe-address
@@ -72,6 +90,12 @@ python3 tests/wide-model/stack-bounds.py --obj .obj/w2
 # Phase A pointer slots (same build prerequisites; sanitizes the real callers):
 python3 tests/wide-model/pointer-slots.py --obj .obj/w2
 python3 tests/wide-model/pointer-slots.py --obj .obj/w2 --sanitize --workdir .obj/pointer-slots/sanitized
+
+# Phase A checked operand fetch (interpreter library built first):
+python3 tests/wide-model/text-fetch.py --obj .obj/w2
+python3 tests/wide-model/text-fetch.py --obj .obj/w2 --sanitize --workdir .obj/text-fetch/san
+python3 tests/wide-model/text-extent.py --em-int .obj/w2/staging/lib/ack/em_int \
+  --baseline .obj/w2/em_int-before-textfetch   # save the pre-change binary first
 ```
 
 `run.py` exits 77 when the staged `ack`/`em_int` are absent, so a CI step can
