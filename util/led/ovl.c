@@ -101,6 +101,7 @@ struct omod {
 	int opaque;        /* a reference into its text led cannot follow:
 	                    * every unit stays (gc) */
 	int dead;          /* has units or data items no root reaches (gc) */
+	int live;          /* something of it stays (or it has nothing gc cuts) */
 	/* data gc (M3.28): be's .OGX says the module has its groups */
 	int dgc;
 	int dopaque;       /* a reference into its data led cannot follow */
@@ -1376,6 +1377,11 @@ static void gc(void)
 				    units[u].end - units[u].start);
 		}
 	units[ind].live = 1;
+	for (k = 0; k < (size_t)nmods; k++)
+		mods[k].live = mods[k].nu == 0;
+	for (u = 0; u < nunits + nitems; u++)
+		if (u != ind && units[u].live)
+			mods[units[u].m].live = 1;
 	free(q);
 }
 
@@ -2089,7 +2095,18 @@ void ovl_rewrite(char* file)
 		{
 			k = x->or_sect - S_MIN;
 			if (inside(dcut[k], ndcut[k], x->or_addr, 0))
+			{
+				/* A name deleted data refers to stays undefined if the
+				 * module pass 0 took its definition from stays: so pass 1
+				 * links that one, not another archive's (cemcom -F's
+				 * `.data2 __doprnt_flt` picks libfp's over libc's stub). */
+				struct gsym* g;
+				if (x->or_nami < h->oh_nname && (n[x->or_nami].on_type & S_TYP) == S_UND
+				    && (g = glook(NAME(x->or_nami), 0)) && g->defined && g->m >= 0
+				    && mods[g->m].live)
+					used[x->or_nami] = 1;
 				goto drop;
+			}
 			x->or_addr = moved(dcut[k], ndcut[k], x->or_addr);
 		}
 		if (!strncmp(t, ".Oi_", 4))
