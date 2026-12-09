@@ -15,6 +15,7 @@
 #include	"LLlex.h"
 #include	"Lpars.h"
 #include	"const.h"
+#include	"main.h"
 #include	"node.h"
 #include	"required.h"
 #include	"type.h"
@@ -185,6 +186,24 @@ void cstbin(struct node *expp)
 				& (unsigned long) full_mask[(int) expp->nd_type->tp_size])
 				>> (unsigned) o2);
 			break;
+
+		case POWOP:
+		{
+			arith r = 1, b = o1, e = o2;
+			if (e < 0)
+				r = 0;
+			else
+			{
+				while (e > 0)
+				{
+					if (e & 1) r *= b;
+					b *= b;
+					e >>= 1;
+				}
+			}
+			o1 = r;
+			break;
+		}
 
 		case '=':
 			o1 = str ? !strcmp(s1, s2) : (o1 == o2);
@@ -544,6 +563,16 @@ int cstrealbin(struct node *expp)
 		if (b == 0.0) return 0;
 		res = a / b;
 		break;
+	case POWOP:
+		if (b == 0.0) res = 1.0;
+		else if (a > 0.0) res = cf_exp(b * cf_ln(a));
+		else if (a < 0.0 && (double)(long)b == b)
+		{
+			res = cf_exp(b * cf_ln(-a));
+			if (((long)b) & 1L) res = -res;
+		}
+		else res = 0.0;
+		break;
 	case '=': is_rel = 1; bres = (a == b); break;
 	case NOTEQUAL: is_rel = 1; bres = (a != b); break;
 	case '<': is_rel = 1; bres = (a < b); break;
@@ -880,5 +909,6 @@ void InitCst(void)
 	maxint_str = long2str(max_int, 10);
 	maxint_str = strdup(maxint_str);
 	wrd_bits = 8 * (int) word_size;
-	if( !max_intset ) max_intset = (wrd_bits > 128) ? wrd_bits - 1 : 127;
+	if( !max_intset )
+		max_intset = options['s'] ? ((wrd_bits > 128) ? wrd_bits - 1 : 127) : 255;
 }

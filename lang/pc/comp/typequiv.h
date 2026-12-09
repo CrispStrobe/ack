@@ -15,6 +15,7 @@ struct node;
 /*	test if two types are equivalent. */
 int TstTypeEquiv(struct type *tp1, struct type *tp2);
 arith IsString(struct type *tp);
+arith IsCharArray(struct type *tp);
 /*	test if two types are compatible string-types. */
 int TstStrCompat(struct type *tp1, struct type *tp2);
 /*	test if two types are compatible. ISO 6.4.5 */

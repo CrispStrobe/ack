@@ -145,4 +145,10 @@ enum
     R_RENAME,         /* Turbo/FPC: rename(f, newname) */
     R_KEYPRESSED,     /* Crt: keypressed */
     R_DELAY,          /* Crt: delay(ms) */
+    R_DIVMOD,         /* Math: divmod(a, b, var q, var r) */
+    R_READKEY,        /* Crt: readkey */
+    R_SETTEXTBUF,     /* Turbo/FPC: settextbuf(f, buf[, size]) */
+    R_STRINGREPLACE,  /* SysUtils: stringreplace(s, old, new, flags) */
+    R_LEFTSTR,        /* StrUtils: leftstr(s, count) */
+    R_RIGHTSTR,       /* StrUtils: rightstr(s, count) */
 };

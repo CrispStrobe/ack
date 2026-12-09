@@ -15,6 +15,10 @@ extern double _atn(double x);
 extern double _sin(double x);
 extern double _cos(double x);
 extern double _sqt(double x);
+extern void _wrc(int c, struct file *f);
+extern int _rdc(struct file *f);
+extern int _eln(struct file *f);
+extern int _efl(struct file *f);
 static int fmt_uint(char *buf, unsigned long u, int base, int upper);
 
 static void da_zero(char *p, size_t n)
@@ -1577,4 +1581,295 @@ int _pkeypressed(void)
 void _pdelay(int ms)
 {
 	(void)ms;
+}
+
+/* Wave 11 helpers: unpacked char array I/O, assignment & comparison,
+ * PChar(ShortString), integer **, ReadKey, dynamic array Copy/Concat,
+ * real Val, and StringReplace.
+ */
+void _wrca(int nchars, int *arr, struct file *f)
+{
+	int i;
+	for (i = 0; i < nchars; i++)
+		_wrc(arr[i] & 0377, f);
+}
+
+void _wsca(int w, int nchars, int *arr, struct file *f)
+{
+	int i;
+	if (w > nchars)
+	{
+		for (i = 0; i < w - nchars; i++)
+			_wrc(' ', f);
+	}
+	if (w > 0 && w < nchars)
+		nchars = w;
+	for (i = 0; i < nchars; i++)
+		_wrc(arr[i] & 0377, f);
+}
+
+void _pws_ca(int *arr, int nchars, int width)
+{
+	struct pws_ctx *c;
+	int i, pad;
+	if (pws_sp <= 0) return;
+	c = &pws_stk[pws_sp - 1];
+	pad = (width > nchars) ? (width - nchars) : 0;
+	for (i = 0; i < pad && c->out < c->cap; i++)
+		c->dst[1 + c->out++] = ' ';
+	for (i = 0; i < nchars && c->out < c->cap; i++)
+		c->dst[1 + c->out++] = (char)(arr[i] & 0377);
+}
+
+void _rdca(int nchars, int *arr, struct file *f)
+{
+	int i = 0;
+	while (i < nchars && !_efl(f) && !_eln(f))
+		arr[i++] = _rdc(f) & 0377;
+	while (i < nchars)
+		arr[i++] = ' ';
+}
+
+void _rdpa(int nchars, char *arr, struct file *f)
+{
+	int i = 0;
+	while (i < nchars && !_efl(f) && !_eln(f))
+		arr[i++] = (char)(_rdc(f) & 0377);
+	while (i < nchars)
+		arr[i++] = ' ';
+}
+
+void _asnca(int *dst, int dst_len, const char *src, int src_len)
+{
+	int i;
+	for (i = 0; i < dst_len; i++)
+		dst[i] = (i < src_len) ? ((unsigned char)src[i]) : ' ';
+}
+
+void _asnpca(char *dst, int dst_len, const char *src, int src_len)
+{
+	int i;
+	for (i = 0; i < dst_len; i++)
+		dst[i] = (i < src_len) ? src[i] : ' ';
+}
+
+void _asncac(int *dst, int dst_len, int ch)
+{
+	int i;
+	if (dst_len > 0)
+		dst[0] = ch & 0377;
+	for (i = 1; i < dst_len; i++)
+		dst[i] = ' ';
+}
+
+void _asntca(char *dst, int cap, const int *src, int src_len)
+{
+	int n = src_len, i;
+	if (n < 0) n = 0;
+	if (n > cap) n = cap;
+	dst[0] = (char)n;
+	for (i = 0; i < n; i++)
+		dst[1 + i] = (char)(src[i] & 0377);
+}
+
+int _cmpca(const int *a, int alen, const int *b, int blen)
+{
+	int i, n = (alen < blen) ? alen : blen;
+	for (i = 0; i < n; i++)
+	{
+		int ca = a[i] & 0377;
+		int cb = b[i] & 0377;
+		if (ca != cb)
+			return (ca < cb) ? -1 : 1;
+	}
+	for (; i < alen; i++)
+	{
+		int ca = a[i] & 0377;
+		if (ca != ' ') return (ca < ' ') ? -1 : 1;
+	}
+	for (; i < blen; i++)
+	{
+		int cb = b[i] & 0377;
+		if (' ' != cb) return (' ' < cb) ? -1 : 1;
+	}
+	return 0;
+}
+
+int _cmpcas(const int *a, int alen, const char *b, int blen)
+{
+	int i, n = (alen < blen) ? alen : blen;
+	for (i = 0; i < n; i++)
+	{
+		int ca = a[i] & 0377;
+		int cb = (unsigned char)b[i];
+		if (ca != cb)
+			return (ca < cb) ? -1 : 1;
+	}
+	for (; i < alen; i++)
+	{
+		int ca = a[i] & 0377;
+		if (ca != ' ') return (ca < ' ') ? -1 : 1;
+	}
+	for (; i < blen; i++)
+	{
+		int cb = (unsigned char)b[i];
+		if (' ' != cb) return (' ' < cb) ? -1 : 1;
+	}
+	return 0;
+}
+
+char *_pchar(const char *tstr)
+{
+	static char bufs[4][260];
+	static int idx = 0;
+	char *b = bufs[idx];
+	int len;
+	idx = (idx + 1) & 3;
+	if (!tstr)
+	{
+		b[0] = '\0';
+		return b;
+	}
+	len = (unsigned char)tstr[0];
+	if (len > 255) len = 255;
+	if (len > 0)
+		da_copy(b, tstr + 1, (size_t)len);
+	b[len] = '\0';
+	return b;
+}
+
+int _powi(int base, int ex)
+{
+	int r = 1;
+	if (ex < 0)
+		return 0;
+	while (ex > 0)
+	{
+		if (ex & 1)
+			r *= base;
+		base *= base;
+		ex >>= 1;
+	}
+	return r;
+}
+
+int _preadkey(void)
+{
+	unsigned char c = 0;
+	if (read(0, &c, 1) == 1)
+		return (int)c;
+	return 0;
+}
+
+void *_dacopy(void *arr, int elsz, int start, int count)
+{
+	int len = _dalen(arr);
+	char *blk;
+	if (start < 0) start = 0;
+	if (start >= len || count <= 0)
+		count = 0;
+	else if (start + count > len)
+		count = len - start;
+	if (count == 0)
+		return (void *)0;
+	blk = (char *)malloc((size_t)DYNARR_HDR + (size_t)count * (size_t)elsz);
+	if (!blk)
+		return (void *)0;
+	da_zero(blk, DYNARR_HDR);
+	*(int *)blk = count;
+	da_copy(blk + DYNARR_HDR, (const char *)arr + (size_t)start * (size_t)elsz,
+		(size_t)count * (size_t)elsz);
+	return (void *)(blk + DYNARR_HDR);
+}
+
+void *_daconcat(void *a, void *b, int elsz)
+{
+	int la = _dalen(a);
+	int lb = _dalen(b);
+	int tot = la + lb;
+	char *blk;
+	if (tot <= 0)
+		return (void *)0;
+	blk = (char *)malloc((size_t)DYNARR_HDR + (size_t)tot * (size_t)elsz);
+	if (!blk)
+		return (void *)0;
+	da_zero(blk, DYNARR_HDR);
+	*(int *)blk = tot;
+	if (la > 0)
+		da_copy(blk + DYNARR_HDR, (const char *)a, (size_t)la * (size_t)elsz);
+	if (lb > 0)
+		da_copy(blk + DYNARR_HDR + (size_t)la * (size_t)elsz, (const char *)b,
+			(size_t)lb * (size_t)elsz);
+	return (void *)(blk + DYNARR_HDR);
+}
+
+void _valr(const char *s, int slen, double *out, int *code)
+{
+	int i = 0, ok = 0;
+	while (i < slen && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (i < slen && (s[i] == '+' || s[i] == '-'))
+		i++;
+	while (i < slen && s[i] >= '0' && s[i] <= '9') { ok = 1; i++; }
+	if (i < slen && s[i] == '.')
+	{
+		i++;
+		while (i < slen && s[i] >= '0' && s[i] <= '9') { ok = 1; i++; }
+	}
+	if (ok && i < slen && (s[i] == 'e' || s[i] == 'E'))
+	{
+		i++;
+		if (i < slen && (s[i] == '+' || s[i] == '-')) i++;
+		ok = 0;
+		while (i < slen && s[i] >= '0' && s[i] <= '9') { ok = 1; i++; }
+	}
+	while (i < slen && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (!ok || i < slen)
+	{
+		if (out) *out = 0.0;
+		if (code) *code = (i < slen) ? (i + 1) : 1;
+		return;
+	}
+	if (out) *out = _pstf((char *)s, slen);
+	if (code) *code = 0;
+}
+
+void _pstrrep(char *dst, int cap, const char *src, int slen,
+	const char *oldp, int olen, const char *newp, int nlen, int flags)
+{
+	int i = 0, out = 0, done = 0;
+	int repl_all = (flags & 1);
+	int ign_case = (flags & 2);
+	while (i < slen && out < cap)
+	{
+		int match = 0;
+		if (!done && olen > 0 && i + olen <= slen)
+		{
+			int k;
+			match = 1;
+			for (k = 0; k < olen; k++)
+			{
+				int c1 = (unsigned char)src[i + k];
+				int c2 = (unsigned char)oldp[k];
+				if (ign_case)
+				{
+					if (c1 >= 'A' && c1 <= 'Z') c1 += 32;
+					if (c2 >= 'A' && c2 <= 'Z') c2 += 32;
+				}
+				if (c1 != c2) { match = 0; break; }
+			}
+		}
+		if (match)
+		{
+			int k;
+			for (k = 0; k < nlen && out < cap; k++)
+				dst[1 + out++] = newp[k];
+			i += olen;
+			if (!repl_all) done = 1;
+		}
+		else
+			dst[1 + out++] = src[i++];
+	}
+	dst[0] = (char)out;
 }

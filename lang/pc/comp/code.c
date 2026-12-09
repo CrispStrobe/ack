@@ -12,8 +12,10 @@
 
 #include	"LLlex.h"
 #include	"Lpars.h"
+#include	"const.h"
 #include	"def.h"
 #include	"desig.h"
+#include	"enter.h"
 #include	"f_info.h"
 #include	"idf.h"
 #include	"main.h"
@@ -98,6 +100,8 @@ static void CodeCharAsString(struct node *nd)
  * "tmp".  A single character is not an address, so it is left to
  * PushStringArg().
  */
+static arith StrResultBlock(void);
+
 static void SaveStringOperand(struct node *nd, arith tmp)
 {
 	struct type *tp = BaseType(nd->nd_type);
@@ -107,6 +111,20 @@ static void SaveStringOperand(struct node *nd, arith tmp)
 	 * needs a temporary. */
 	if (tp->tp_fund == T_CHAR || nd->nd_type->tp_fund == T_STRINGCONST)
 		return;
+	if (IsCharArray(tp) && !IsPacked(tp))
+	{
+		/* Convert unpacked array[lo..hi] of char into a temporary ShortString */
+		arith blk = StrResultBlock();
+		C_loc(IsCharArray(tp));
+		CodePExpr(nd);
+		C_loc((arith) 255);
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_asntca");
+		C_asp(2 * pointer_size + 2 * int_size);
+		C_lae_dlb(blk, (arith) 0);
+		CodeAddrToTmp(tmp);
+		return;
+	}
 	CodePExpr(nd);
 	CodeAddrToTmp(tmp);
 }
@@ -131,6 +149,12 @@ static void PushStringArg(struct node *nd, arith tmp)
 		/* the characters of a character string are in read-only data */
 		C_loc(nd->nd_type->tp_psize);
 		C_lae_dlb(nd->nd_SLA, (arith) 0);
+		return;
+	}
+	if (IsCharArray(tp) && IsPacked(tp))
+	{
+		C_loc(IsCharArray(tp));
+		CodeAddrFromTmp(tmp);
 		return;
 	}
 	/* Element 0 holds the length, the characters start after it. */
@@ -288,6 +312,51 @@ void CodeStrAssign(struct node *left, struct node *right)
 	CodeStrCopy(left, right, "_tasc");
 }
 
+void CodeCharArrAssign(struct node *left, struct node *right)
+{
+	struct desig dsl;
+	struct type *ltp = BaseType(left->nd_type);
+	arith dstlen = IsCharArray(ltp);
+	arith dtmp = NewPtr(0);
+	arith stmp = NewPtr(0);
+
+	SaveStringOperand(right, stmp);
+
+	dsl = InitDesig;
+	CodeDesig(left, &dsl);
+	CodeAddress(&dsl);
+	CodeAddrToTmp(dtmp);
+
+	PushStringArg(right, stmp);
+	C_loc(dstlen);
+	CodeAddrFromTmp(dtmp);
+	C_cal(IsPacked(ltp) ? "_asnpca" : "_asnca");
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	FreePtr(stmp);
+	FreePtr(dtmp);
+}
+
+static void CodeCharArrParamValue(struct node *nd, struct type *tp)
+{
+	label blk = ++data_label;
+	arith tmp = NewPtr(0);
+
+	C_df_dlb(blk);
+	C_bss_cst(tp->tp_size > 0 ? tp->tp_size : word_size, (arith) 0, 1);
+
+	SaveStringOperand(nd, tmp);
+	PushStringArg(nd, tmp);
+	C_loc(IsCharArray(tp));
+	C_lae_dlb(blk, (arith) 0);
+	C_cal(IsPacked(tp) ? "_asnpca" : "_asnca");
+	C_asp(2 * pointer_size + 2 * int_size);
+
+	C_lae_dlb(blk, (arith) 0);
+	C_loi(tp->tp_size);
+	FreePtr(tmp);
+}
+
 static void CodeStrAssignOld(struct node *left, struct node *right)
 {
 	struct desig dsl, dsr;
@@ -439,6 +508,19 @@ void BssVar(void)
 			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
 		}
 		df = df->df_nextinscope;
+	}
+	if (!options['s'])
+	{
+		if (StdInputDef && StdInputDef->df_scope == PervasiveScope)
+		{
+			C_df_dnam(StdInputDef->var_name);
+			C_bss_cst(StdInputDef->df_type->tp_size, (arith) 0, 0);
+		}
+		if (StdOutputDef && StdOutputDef->df_scope == PervasiveScope)
+		{
+			C_df_dnam(StdOutputDef->var_name);
+			C_bss_cst(StdOutputDef->df_type->tp_size, (arith) 0, 0);
+		}
 	}
 }
 
@@ -621,20 +703,41 @@ static void emit_tc_elem(struct type *tp, struct node *init, arith slot_size)
 		}
 		emitted = total;
 	}
-	else if (IsString(tp))
+	else if (IsString(tp) || IsCharArray(tp))
 	{
-		arith flen = tp->tp_psize;
+		arith flen = IsString(tp);
 		arith i;
-		char c;
-		for (i = 0; i < flen; i++)
+		if (!flen)
+			flen = IsCharArray(tp);
+		if (IsPacked(tp))
 		{
-			if (init->nd_type == char_type)
-				c = (i == 0) ? (char) init->nd_INT : ' ';
-			else
-				c = (i < init->nd_SLE) ? init->nd_STR[i] : ' ';
-			C_con_scon(&c, (arith) 1);
+			char c;
+			for (i = 0; i < flen; i++)
+			{
+				if (init->nd_type == char_type)
+					c = (i == 0) ? (char) init->nd_INT : ' ';
+				else
+					c = (i < init->nd_SLE) ? init->nd_STR[i] : ' ';
+				C_con_scon(&c, (arith) 1);
+			}
+			emitted = flen;
 		}
-		emitted = flen;
+		else
+		{
+			arith esz = tp->arr_elsize;
+			for (i = 0; i < flen; i++)
+			{
+				char nbuf[16];
+				unsigned char ch;
+				if (init->nd_type == char_type)
+					ch = (i == 0) ? (unsigned char) init->nd_INT : (unsigned char) ' ';
+				else
+					ch = (i < init->nd_SLE) ? (unsigned char) init->nd_STR[i] : (unsigned char) ' ';
+				sprintf(nbuf, "%u", (unsigned) ch);
+				C_con_icon(nbuf, esz);
+			}
+			emitted = flen * esz;
+		}
 	}
 	else if (tp->tp_fund & T_ORDINAL)
 	{
@@ -836,13 +939,56 @@ static void CodeInitVars(struct scope *sc)
 			C_zer(pointer_size);
 			C_lal(d->var_off);
 			C_sti(pointer_size);
-			continue;
+			if (!d->var_init)
+				continue;
 		}
 		if (!d->var_init || (d->df_flags & (D_VALPAR | D_VARPAR)))
 			continue;
 		init = d->var_init;
 		if (init->nd_type == error_type)
 			continue;
+		if (IsDynArray(tp) && init->nd_class == Xset)
+		{
+			/* Typed constant or initialized var dynamic array: array of T = (...) */
+			arith ltmp = NewPtr(0);
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			CodeAddrToTmp(ltmp);
+			CodeDynArrLitToTmp(ltmp, tp, init);
+			FreePtr(ltmp);
+			continue;
+		}
+		if (tp->tp_fund == T_SET && (init->nd_class == Set || init->nd_class == Xset))
+		{
+			struct type *savetp = init->nd_type;
+			if (savetp == emptyset_type)
+				init->nd_type = tp;
+			CodePExpr(init);
+			init->nd_type = savetp;
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_sti(tp->tp_size);
+			continue;
+		}
+		if (IsCharArray(tp))
+		{
+			arith stmp = NewPtr(0);
+			SaveStringOperand(init, stmp);
+			PushStringArg(init, stmp);
+			C_loc(IsCharArray(tp));
+			if (d->var_name)
+				C_lae_dnam(d->var_name, (arith) 0);
+			else
+				C_lal(d->var_off);
+			C_cal(IsPacked(tp) ? "_asnpca" : "_asnca");
+			C_asp(2 * pointer_size + 2 * int_size);
+			FreePtr(stmp);
+			continue;
+		}
 		if (init->nd_class == Name && init->nd_IDF && !d->var_name)
 		{
 			/* Local initialized array/record: copy from static template */
@@ -1298,8 +1444,44 @@ void CodeExpr(struct node *nd, struct desig *ds,
 		break;
 	}
 
-	case Arrow:
 	case Arrsel:
+		if (nd->nd_symb == UPTO)
+		{
+			/* ISO 10206 string slice: s[lo..hi] -> _tcpys(blk, 255, s, slen, lo, hi - lo + 1) */
+			struct node *snd = nd->nd_left;
+			struct node *lo = nd->nd_right->nd_left;
+			struct node *hi = nd->nd_right->nd_right;
+			arith blk = StrResultBlock();
+			arith stmp = NewPtr(0);
+			arith lotmp = NewInt(0);
+
+			SaveStringOperand(snd, stmp);
+			CodePExpr(lo);
+			if (BaseType(lo->nd_type) == long_type)
+				Long2Int();
+			C_stl(lotmp);
+			CodePExpr(hi);
+			if (BaseType(hi->nd_type) == long_type)
+				Long2Int();
+			C_lol(lotmp);
+			C_sbi(int_size);
+			C_inc(); /* count = hi - lo + 1 */
+			C_lol(lotmp); /* start = lo */
+			PushStringArg(snd, stmp);
+			C_loc(TurboStringCap(turbo_string255_type));
+			C_lae_dlb(blk, (arith) 0);
+			C_cal("_tcpys");
+			C_asp(3 * int_size + 3 * pointer_size);
+			FreeInt(lotmp);
+			FreePtr(stmp);
+			C_lae_dlb(blk, (arith) 0);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
+		CodeDesig(nd, ds);
+		break;
+
+	case Arrow:
 	case Def:
 	case LinkDef:
 		CodeDesig(nd, ds);
@@ -1307,9 +1489,24 @@ void CodeExpr(struct node *nd, struct desig *ds,
 
 	case Cast:
 	{
-		/* convert integer to real */
 		struct node *right = nd->nd_right;
 
+		if (nd->nd_symb == '(' && tp->tp_fund == T_POINTER)
+		{
+			/* Turbo/FPC PChar(s) / Pointer(s) on ShortString or string literal */
+			if (IsTurboString(BaseType(right->nd_type)))
+			{
+				CodePExpr(right);
+				C_cal("_pchar");
+				C_asp(pointer_size);
+				C_lfr(pointer_size);
+			}
+			else
+				CodePExpr(right);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
+		/* convert integer to real */
 		CodePExpr(right);
 		Int2Real(right->nd_type->tp_size);
 		ds->dsg_kind = DSG_LOADED;
@@ -1515,6 +1712,32 @@ label true_label) /* label to jump to in logical exprs */
 			crash("(CodeBoper: bad type /)");
 		break;
 
+	case POWOP:
+		if (tp->tp_fund == T_REAL)
+		{
+			fp_used = 1;
+			CodePExpr(rightop);
+			CodePExpr(leftop);
+			C_cal("_ppow");
+			C_asp(2 * real_size);
+			C_lfr(real_size);
+		}
+		else
+		{
+			CodePExpr(rightop);
+			if (BaseType(rightop->nd_type) == long_type)
+				Long2Int();
+			CodePExpr(leftop);
+			if (BaseType(leftop->nd_type) == long_type)
+				Long2Int();
+			C_cal("_powi");
+			C_asp(2 * int_size);
+			C_lfr(int_size);
+			if (tp->tp_fund == T_LONG)
+				Int2Long();
+		}
+		break;
+
 	case DIV:
 	case MOD:
 		Operands(leftop, rightop);
@@ -1541,7 +1764,9 @@ label true_label) /* label to jump to in logical exprs */
 	case '=':
 	case NOTEQUAL:
 		if (IsTurboString(BaseType(leftop->nd_type)) ||
-		    IsTurboString(BaseType(rightop->nd_type)))
+		    IsTurboString(BaseType(rightop->nd_type)) ||
+		    IsCharArray(BaseType(leftop->nd_type)) ||
+		    IsCharArray(BaseType(rightop->nd_type)))
 		{
 			CodeStrCompare(expr, true_label);
 			break;
@@ -1816,6 +2041,15 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg,
 	{
 		/* value parameter of a string type: a copy is passed */
 		CodeStrParamValue(left, tp);
+		return tp;
+	}
+	if (!options['s'] && IsCharArray(tp)
+	    && (left_tp->tp_fund == T_STRINGCONST || left_tp->tp_fund == T_CHAR
+	        || IsTurboString(left_tp)
+	        || (IsCharArray(left_tp) && (IsCharArray(tp) != IsCharArray(left_tp)
+	            || IsPacked(tp) != IsPacked(left_tp)))))
+	{
+		CodeCharArrParamValue(left, tp);
 		return tp;
 	}
 	if (left_tp->tp_fund == T_STRINGCONST)
@@ -2400,6 +2634,22 @@ static void CodeStd(struct node *nd)
 
 	case R_REWRITE:
 	case R_RESET:
+		if (!options['s'] && arg->nd_right)
+		{
+			struct node *a2 = arg->nd_right->nd_left;
+			struct type *t2 = BaseType(a2->nd_type);
+			if (IsTurboString(t2) || t2->tp_fund == T_STRINGCONST
+			    || t2->tp_fund == T_CHAR || IsCharArray(t2))
+			{
+				arith tmp = NewPtr(0);
+				SaveStringOperand(a2, tmp);
+				PushStringArg(a2, tmp);
+				CodeDAddress(left);
+				C_cal("_pasn");
+				C_asp(2 * pointer_size + int_size);
+				FreePtr(tmp);
+			}
+		}
 		CodeDAddress(left);
 		if (tp == text_type)
 			C_loc((arith) 0);
@@ -2725,6 +2975,42 @@ static void CodeStd(struct node *nd)
 		break;
 
 	case R_CONCAT:
+		if (IsDynArray(BaseType(arg->nd_left->nd_type)))
+		{
+			struct type *datp = BaseType(arg->nd_left->nd_type);
+			arith elsz = datp->arr_elsize;
+			arith acc = NewPtr(0);
+			struct node *cur = arg->nd_right;
+			CodePExpr(arg->nd_left);
+			CodeAddrToTmp(acc);
+			if (!cur)
+			{
+				/* Single-arg Concat(a) -> copy of a */
+				C_loc(elsz);
+				C_zer(pointer_size);
+				CodeAddrFromTmp(acc);
+				C_cal("_daconcat");
+				C_asp(2 * pointer_size + int_size);
+				C_lfr(pointer_size);
+				CodeAddrToTmp(acc);
+			}
+			else
+			{
+				for (; cur; cur = cur->nd_right)
+				{
+					C_loc(elsz);
+					CodePExpr(cur->nd_left);
+					CodeAddrFromTmp(acc);
+					C_cal("_daconcat");
+					C_asp(2 * pointer_size + int_size);
+					C_lfr(pointer_size);
+					CodeAddrToTmp(acc);
+				}
+			}
+			CodeAddrFromTmp(acc);
+			FreePtr(acc);
+			break;
+		}
 	{
 		arith blk = StrResultBlock();
 		arith stmp = NewPtr(0);
@@ -3566,6 +3852,28 @@ static void CodeStd(struct node *nd)
 	}
 
 	case R_COPY:
+		if (IsDynArray(BaseType(arg->nd_left->nd_type)))
+		{
+			struct type *datp = BaseType(arg->nd_left->nd_type);
+			struct node *snd = arg->nd_left;
+			struct node *ind = arg->nd_right ? arg->nd_right->nd_left : NULLNODE;
+			struct node *nnd = (arg->nd_right && arg->nd_right->nd_right)
+				? arg->nd_right->nd_right->nd_left : NULLNODE;
+			if (nnd)
+				CodePExpr(nnd);
+			else
+				C_loc(max_int);
+			if (ind)
+				CodePExpr(ind);
+			else
+				C_loc((arith) 0);
+			C_loc(datp->arr_elsize);
+			CodePExpr(snd);
+			C_cal("_dacopy");
+			C_asp(pointer_size + 3 * int_size);
+			C_lfr(pointer_size);
+			break;
+		}
 	{
 		/* copy(s, i, n) */
 		struct node *snd = arg->nd_left;
@@ -3660,19 +3968,175 @@ static void CodeStd(struct node *nd)
 
 	case R_VAL:
 	{
-		/* val(s, v, code) */
+		/* val(s, v[, code]) for integer or real v */
 		struct node *snd = arg->nd_left;
 		struct node *vnd = arg->nd_right->nd_left;
-		struct node *cnd = arg->nd_right->nd_right->nd_left;
+		struct node *cnd = arg->nd_right->nd_right ? arg->nd_right->nd_right->nd_left : NULLNODE;
+		arith stmp = NewPtr(0);
+		arith dtmp = 0;
+
+		SaveStringOperand(snd, stmp);
+		if (cnd)
+			CodeDAddress(cnd);
+		else
+		{
+			dtmp = TmpSpace(int_size, int_align);
+			C_lal(dtmp);
+		}
+		CodeDAddress(vnd);
+		PushStringArg(snd, stmp);
+		if (BaseType(vnd->nd_type) == real_type)
+		{
+			fp_used = 1;
+			C_cal("_valr");
+		}
+		else
+			C_cal("_tvali");
+		C_asp(3 * pointer_size + int_size);
+		FreePtr(stmp);
+		break;
+	}
+
+	case R_DIVMOD:
+	{
+		/* DivMod(a, b, var q, var r): q := a div b; r := a mod b */
+		struct node *and = arg->nd_left;
+		struct node *bnd = arg->nd_right->nd_left;
+		struct node *qnd = arg->nd_right->nd_right->nd_left;
+		struct node *rnd = arg->nd_right->nd_right->nd_right->nd_left;
+		arith atmp = NewInt(0);
+		arith btmp = NewInt(0);
+
+		CodePExpr(and);
+		if (BaseType(and->nd_type) == long_type) Long2Int();
+		C_stl(atmp);
+		CodePExpr(bnd);
+		if (BaseType(bnd->nd_type) == long_type) Long2Int();
+		C_stl(btmp);
+
+		C_lol(atmp);
+		C_lol(btmp);
+		C_cal("_dvi");
+		C_asp(2 * int_size);
+		C_lfr(int_size);
+		if (BaseType(qnd->nd_type) == long_type) Int2Long();
+		CodeDStore(qnd);
+
+		C_lol(atmp);
+		C_lol(btmp);
+		C_cal("_mdi");
+		C_asp(2 * int_size);
+		C_lfr(int_size);
+		if (BaseType(rnd->nd_type) == long_type) Int2Long();
+		CodeDStore(rnd);
+
+		FreeInt(btmp);
+		FreeInt(atmp);
+		break;
+	}
+
+	case R_READKEY:
+		C_cal("_preadkey");
+		C_lfr(int_size);
+		break;
+
+	case R_SETTEXTBUF:
+		/* No-op: ACK libpc manages its own file buffers. */
+		break;
+
+	case R_STRINGREPLACE:
+	{
+		struct node *snd = arg->nd_left;
+		struct node *ond = arg->nd_right->nd_left;
+		struct node *nnd = arg->nd_right->nd_right->nd_left;
+		struct node *fnd = arg->nd_right->nd_right->nd_right->nd_left;
+		arith blk = StrResultBlock();
+		arith stmp = NewPtr(0), otmp = NewPtr(0), ntmp = NewPtr(0);
+
+		SaveStringOperand(snd, stmp);
+		SaveStringOperand(ond, otmp);
+		SaveStringOperand(nnd, ntmp);
+		CodePExpr(fnd);
+		if (fnd->nd_type->tp_fund == T_SET && fnd->nd_type->tp_size > int_size)
+			C_asp(fnd->nd_type->tp_size - int_size);
+		PushStringArg(nnd, ntmp);
+		PushStringArg(ond, otmp);
+		PushStringArg(snd, stmp);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_pstrrep");
+		C_asp(4 * pointer_size + 5 * int_size);
+		FreePtr(ntmp);
+		FreePtr(otmp);
+		FreePtr(stmp);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_LEFTSTR:
+	{
+		struct node *snd = arg->nd_left;
+		struct node *cnd = arg->nd_right->nd_left;
+		arith blk = StrResultBlock();
 		arith stmp = NewPtr(0);
 
 		SaveStringOperand(snd, stmp);
-		CodeDAddress(cnd);
-		CodeDAddress(vnd);
+		CodePExpr(cnd);
+		C_loc((arith) 1);
 		PushStringArg(snd, stmp);
-		C_cal("_tvali");
-		C_asp(2 * pointer_size + 2 * int_size);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_tcpys");
+		C_asp(3 * int_size + 3 * pointer_size);
 		FreePtr(stmp);
+		C_lae_dlb(blk, (arith) 0);
+		break;
+	}
+
+	case R_RIGHTSTR:
+	{
+		struct node *snd = arg->nd_left;
+		struct node *cnd = arg->nd_right->nd_left;
+		arith blk = StrResultBlock();
+		arith stmp = NewPtr(0);
+		arith ctmp = NewInt(0);
+
+		SaveStringOperand(snd, stmp);
+		CodePExpr(cnd);
+		C_stl(ctmp);
+		/* start = slen - count + 1, clamped to >= 1 in _tcpys? Push max(1, slen - count + 1) */
+		C_lol(ctmp); /* count */
+		if (BaseType(snd->nd_type)->tp_fund == T_CHAR)
+			C_loc((arith) 1);
+		else if (snd->nd_type->tp_fund == T_STRINGCONST)
+			C_loc(snd->nd_type->tp_psize);
+		else if (IsCharArray(BaseType(snd->nd_type)) && IsPacked(BaseType(snd->nd_type)))
+			C_loc(IsCharArray(BaseType(snd->nd_type)));
+		else
+		{
+			CodeAddrFromTmp(stmp);
+			C_loi((arith) 1);
+		}
+		C_lol(ctmp);
+		C_sbi(int_size);
+		C_inc();
+		{
+			label ok_lb = ++text_label;
+			C_dup(int_size);
+			C_loc((arith) 1);
+			C_bge(ok_lb);
+			C_asp(int_size);
+			C_loc((arith) 1);
+			C_df_ilb(ok_lb);
+		}
+		PushStringArg(snd, stmp);
+		C_loc(TurboStringCap(turbo_string255_type));
+		C_lae_dlb(blk, (arith) 0);
+		C_cal("_tcpys");
+		C_asp(3 * int_size + 3 * pointer_size);
+		FreeInt(ctmp);
+		FreePtr(stmp);
+		C_lae_dlb(blk, (arith) 0);
 		break;
 	}
 
@@ -3903,9 +4367,11 @@ int ChkForInStat(struct node *var, struct node *cont)
 		etp = char_type;
 	else if (IsDynArray(ctp) || (ctp->tp_fund == T_ARRAY && !IsConformantArray(ctp)))
 		etp = ctp->arr_elem;
+	else if (ctp->tp_fund == T_SET)
+		etp = (ctp == emptyset_type) ? var->nd_type : ElementType(ctp);
 	else
 	{
-		node_error(cont, "for..in: array or string expected");
+		node_error(cont, "for..in: array, string, or set expected");
 		return 0;
 	}
 
@@ -3931,10 +4397,61 @@ void CodeBeginForIn(struct forinstate *st, struct node *var, struct node *cont)
 	st->fi_cont = cont;
 	st->fi_idx = NewInt(0);
 	st->fi_hi = NewInt(0);
-	st->fi_ptr = NewPtr(0);
+	st->fi_ptr = 0;
+	st->fi_settmp = 0;
+	st->fi_setsz = 0;
 	st->fi_top = ++text_label;
+	st->fi_next = ++text_label;
 	st->fi_exit = ++text_label;
+	st->fi_isset = 0;
 	st->fi_ok = 1;
+
+	if (ctp->tp_fund == T_SET)
+	{
+		arith lo = 0, hi = 0;
+		st->fi_isset = 1;
+		if (ctp == emptyset_type)
+		{
+			C_bra(st->fi_exit);
+			C_df_ilb(st->fi_top);
+			return;
+		}
+		etp = BaseType(ElementType(ctp));
+		if (etp == int_type)
+		{
+			lo = 0;
+			hi = max_intset;
+		}
+		else
+			getbounds(etp, &lo, &hi);
+		st->fi_setsz = ctp->tp_size;
+		st->fi_settmp = TmpSpace(st->fi_setsz, word_align);
+		CodePExpr(cont);
+		C_lal(st->fi_settmp);
+		C_sti(st->fi_setsz);
+		C_loc(lo);
+		C_stl(st->fi_idx);
+		C_loc(hi);
+		C_stl(st->fi_hi);
+
+		C_df_ilb(st->fi_top);
+		C_lol(st->fi_idx);
+		C_lol(st->fi_hi);
+		C_bgt(st->fi_exit);
+
+		C_lal(st->fi_settmp);
+		C_loi(st->fi_setsz);
+		C_lol(st->fi_idx);
+		C_inn(st->fi_setsz);
+		C_zeq(st->fi_next);
+
+		C_lol(st->fi_idx);
+		RangeCheck(vtp, ElementType(ctp));
+		CodeDStore(var);
+		return;
+	}
+
+	st->fi_ptr = NewPtr(0);
 
 	if (IsTurboString(ctp))
 	{
@@ -4054,6 +4571,8 @@ void CodeBeginForIn(struct forinstate *st, struct node *var, struct node *cont)
 
 void CodeEndForIn(struct forinstate *st)
 {
+	if (st->fi_isset)
+		C_df_ilb(st->fi_next);
 	C_lol(st->fi_idx);
 	C_inc();
 	C_stl(st->fi_idx);
@@ -4061,7 +4580,8 @@ void CodeEndForIn(struct forinstate *st)
 	C_df_ilb(st->fi_exit);
 	FreeInt(st->fi_idx);
 	FreeInt(st->fi_hi);
-	FreePtr(st->fi_ptr);
+	if (st->fi_ptr)
+		FreePtr(st->fi_ptr);
 }
 
 void EndForInStat(struct node *var)

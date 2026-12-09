@@ -266,6 +266,8 @@ void AddRequired(void)
 		(void) Enter("readstr", D_PROCEDURE, std_type, R_READSTR);
 		(void) Enter("decodedate", D_PROCEDURE, std_type, R_DECODEDATE);
 		(void) Enter("decodetime", D_PROCEDURE, std_type, R_DECODETIME);
+		(void) Enter("divmod", D_PROCEDURE, std_type, R_DIVMOD);
+		(void) Enter("settextbuf", D_PROCEDURE, std_type, R_SETTEXTBUF);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -313,6 +315,7 @@ void AddRequired(void)
 		(void) Enter("utf8string", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("rawbytestring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("tstringarray", D_TYPE, dyn_array_type(turbo_string255_type), 0);
+		(void) Enter("tstringdynarray", D_TYPE, dyn_array_type(turbo_string255_type), 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
 	if( !options['s'] ) {
@@ -371,6 +374,10 @@ void AddRequired(void)
 		(void) Enter("sum", D_FUNCTION, std_type, R_SUM);
 		(void) Enter("ioresult", D_FUNCTION, std_type, R_IORESULT);
 		(void) Enter("keypressed", D_FUNCTION, std_type, R_KEYPRESSED);
+		(void) Enter("readkey", D_FUNCTION, std_type, R_READKEY);
+		(void) Enter("stringreplace", D_FUNCTION, std_type, R_STRINGREPLACE);
+		(void) Enter("leftstr", D_FUNCTION, std_type, R_LEFTSTR);
+		(void) Enter("rightstr", D_FUNCTION, std_type, R_RIGHTSTR);
 		(void) Enter("assigned", D_FUNCTION, std_type, R_ASSIGNED);
 		(void) Enter("trystrtoint", D_FUNCTION, std_type, R_TRYSTRTOINT);
 		(void) Enter("fileexists", D_FUNCTION, std_type, R_FILEEXISTS);
@@ -383,8 +390,16 @@ void AddRequired(void)
 		(void) Enter("textfile", D_TYPE, text_type, 0);
 		(void) Enter("comp", D_TYPE, real_type, 0);
 		(void) Enter("tintegerarray", D_TYPE, dyn_array_type(int_type), 0);
+		(void) Enter("tintegerdynarray", D_TYPE, dyn_array_type(int_type), 0);
+		(void) Enter("tlongintdynarray", D_TYPE, dyn_array_type(int_type), 0);
+		(void) Enter("tint64dynarray", D_TYPE, dyn_array_type(int_type), 0);
 		(void) Enter("trealarray", D_TYPE, dyn_array_type(real_type), 0);
 		(void) Enter("tdoublearray", D_TYPE, dyn_array_type(real_type), 0);
+		(void) Enter("tdoubledynarray", D_TYPE, dyn_array_type(real_type), 0);
+		(void) Enter("tsingledynarray", D_TYPE, dyn_array_type(real_type), 0);
+		(void) Enter("trealdynarray", D_TYPE, dyn_array_type(real_type), 0);
+		(void) Enter("tbooleandynarray", D_TYPE, dyn_array_type(bool_type), 0);
+		(void) Enter("tchardynarray", D_TYPE, dyn_array_type(char_type), 0);
 		/* Turbo Pascal's subranges of integer and scalar aliases */
 		{
 			struct type *byte_tp = int_subrange_type(0, 255);
@@ -419,6 +434,10 @@ void AddRequired(void)
 			if (turbo_string255_type)
 				(void) Enter("pstring", D_TYPE, construct_type(T_POINTER, turbo_string255_type), 0);
 			(void) Enter("tbytes", D_TYPE, dyn_array_type(byte_tp), 0);
+			(void) Enter("tbytedynarray", D_TYPE, dyn_array_type(byte_tp), 0);
+			(void) Enter("tworddynarray", D_TYPE, dyn_array_type(word_tp), 0);
+			(void) Enter("tdworddynarray", D_TYPE, dyn_array_type(uint32_tp), 0);
+			(void) Enter("tcardinaldynarray", D_TYPE, dyn_array_type(uint32_tp), 0);
 			(void) Enter("byte", D_TYPE, byte_tp, 0);
 			(void) Enter("uint8", D_TYPE, byte_tp, 0);
 			(void) Enter("shortint", D_TYPE, shortint_tp, 0);
@@ -522,6 +541,48 @@ void AddRequired(void)
 			df->df_type = char_type;
 			df->con_const = &lfnode;
 			df->df_flags |= D_SET;
+		}
+		{
+			static struct real maxd_neg = { "-1.7976931348623157e+308", 0, 0 };
+			static struct real maxd = { "1.7976931348623157e+308", 0, 0 };
+			static struct node maxdnode = { 0, 0, Value, 0, { REAL, 0 } };
+			static struct real mind_neg = { "-2.2250738585072014e-308", 0, 0 };
+			static struct real mind = { "2.2250738585072014e-308", 0, 0 };
+			static struct node mindnode = { 0, 0, Value, 0, { REAL, 0 } };
+			maxd.r_inverse = &maxd_neg;
+			maxd_neg.r_inverse = &maxd;
+			maxdnode.nd_type = real_type;
+			maxdnode.nd_token.tk_data.tk_real = &maxd;
+			df = define(str2idf("maxdouble", 0), CurrentScope, D_CONST);
+			df->df_type = real_type;
+			df->con_const = &maxdnode;
+			df->df_flags |= D_SET;
+			df = define(str2idf("maxextended", 0), CurrentScope, D_CONST);
+			df->df_type = real_type;
+			df->con_const = &maxdnode;
+			df->df_flags |= D_SET;
+
+			mind.r_inverse = &mind_neg;
+			mind_neg.r_inverse = &mind;
+			mindnode.nd_type = real_type;
+			mindnode.nd_token.tk_data.tk_real = &mind;
+			df = define(str2idf("mindouble", 0), CurrentScope, D_CONST);
+			df->df_type = real_type;
+			df->con_const = &mindnode;
+			df->df_flags |= D_SET;
+		}
+		{
+			/* SysUtils TReplaceFlags = set of (rfReplaceAll, rfIgnoreCase) */
+			struct type *rf_enum = standard_type(T_ENUMERATION, word_align, word_size);
+			struct def *d1 = Enter("rfreplaceall", D_ENUM, rf_enum, 0);
+			struct def *d2 = Enter("rfignorecase", D_ENUM, rf_enum, 0);
+			d1->enm_val = 0; d1->df_flags |= D_SET;
+			d2->enm_val = 1; d2->df_flags |= D_SET;
+			d1->enm_next = d2; d2->enm_next = NULL;
+			rf_enum->enm_enums = d1;
+			rf_enum->enm_ncst = 2;
+			rf_enum->tp_psize = rf_enum->tp_palign = 1;
+			(void) Enter("treplaceflags", D_TYPE, set_type(rf_enum, 0), 0);
 		}
 #ifdef DBSYMTAB
 		if (options['g']) stb_string(df, D_CONST);

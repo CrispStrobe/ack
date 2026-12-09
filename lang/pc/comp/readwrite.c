@@ -10,6 +10,7 @@
 
 #include	"LLlex.h"
 #include	"def.h"
+#include	"enter.h"
 #include	"main.h"
 #include	"misc.h"
 #include	"node.h"
@@ -89,7 +90,9 @@ void ChkRead(struct node *arg)
 			}
 		}
 		else if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
-					( T_CHAR | T_NUMERIC )) )	{
+					( T_CHAR | T_NUMERIC )) &&
+					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -145,7 +148,8 @@ void ChkReadln(struct node *arg)
 
 		if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
 					( T_CHAR | T_NUMERIC )) &&
-					!IsTurboString(BaseType(arg->nd_left->nd_type)) )	{
+					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -268,6 +272,8 @@ static int ChkWriteParameter(struct type *filetype, struct node *arg, char *name
 		if( !(tp == bool_type ||
 				tp->tp_fund & (T_CHAR | T_NUMERIC | T_STRING | T_ENUMERATION) ||
 				IsString(tp) || IsTurboString(tp) ||
+				(!options['s'] && tp->tp_fund == T_STRINGCONST) ||
+				IsCharArray(tp) ||
 				(!options['s'] && tp->tp_fund == T_POINTER
 				 && PointedtoType(tp) == char_type)) )	{
 			node_error(arg->nd_left, "\"%s\": %s", name, mess);
@@ -322,6 +328,14 @@ struct node *ChkStdInOut(char *name, int st_out)
 	struct def *df;
 	struct node *nd;
 
+	if( !options['s'] && (df = st_out ? StdOutputDef : StdInputDef) != 0 )	{
+		nd = MkLeaf(Def, &dot);
+		nd->nd_def = df;
+		nd->nd_type = df->df_type;
+		df->df_flags |= D_USED;
+		return nd;
+	}
+
 	if( !(df = lookup(str2idf(st_out ? output : input, 0),
 			    GlobalScope, D_INUSE)) ||
 			!(df->df_flags & D_PROGPAR) )	{
@@ -351,6 +365,17 @@ static void CodeRead(struct node *file, struct node *arg)
 		CodeDAddress(arg);
 		CodeDAddress(file);
 		C_cal("_rds");
+		C_asp(2 * pointer_size + int_size);
+		return;
+	}
+
+	if ( file->nd_type == text_type && IsCharArray(tp) )
+	{
+		/* read/readln into packed or unpacked array[lo..hi] of char */
+		CodeDAddress(file);
+		CodeDAddress(arg);
+		C_loc(IsCharArray(tp));
+		C_cal(IsPacked(tp) ? "_rdpa" : "_rdca");
 		C_asp(2 * pointer_size + int_size);
 		return;
 	}
@@ -447,7 +472,10 @@ static void CodeWrite(struct node *file, struct node *arg)
 			nbpars += pointer_size + int_size;
 		}
 		else if( tp->tp_fund & (T_ARRAY | T_STRINGCONST) )	{
-			C_loc(IsString(tp));
+			arith slen = IsString(tp);
+			if( !slen && IsCharArray(tp) )
+				slen = IsCharArray(tp);
+			C_loc(slen);
 			nbpars += pointer_size + int_size;
 		}
 		else nbpars += tp->tp_size;
@@ -499,6 +527,12 @@ static void CodeWrite(struct node *file, struct node *arg)
 				break;
 
 			case T_ARRAY:
+				if( IsCharArray(tp) && !IsPacked(tp) )
+					C_cal(width ? "_wsca" : "_wrca");
+				else
+					C_cal(width ? "_wss" : "_wrs");
+				break;
+
 			case T_STRINGCONST:
 				C_cal(width ? "_wss" : "_wrs");
 				break;
@@ -637,13 +671,27 @@ static void CodeWriteStrItem(struct node *item)
 		C_asp(pointer_size + 2 * int_size);
 		FreePtr(stmp);
 	}
-	else if (tp->tp_fund == T_STRINGCONST || IsString(tp))
+	else if (IsCharArray(tp) && !IsPacked(tp))
 	{
 		if (wnode)
 			CodePExpr(wnode->nd_left);
 		else
 			C_loc((arith) 0);
-		C_loc(IsString(tp));
+		C_loc(IsCharArray(tp));
+		CodePExpr(expp);
+		C_cal("_pws_ca");
+		C_asp(pointer_size + 2 * int_size);
+	}
+	else if (tp->tp_fund == T_STRINGCONST || IsString(tp) || IsCharArray(tp))
+	{
+		arith slen = IsString(tp);
+		if (!slen && IsCharArray(tp))
+			slen = IsCharArray(tp);
+		if (wnode)
+			CodePExpr(wnode->nd_left);
+		else
+			C_loc((arith) 0);
+		C_loc(slen);
 		CodePExpr(expp);
 		C_cal("_pws_str");
 		C_asp(pointer_size + 2 * int_size);

@@ -8,6 +8,7 @@
 #include	"progs.h"
 #include	"LLlex.h"
 #include	"def.h"
+#include	"enter.h"
 #include	"main.h"
 #include	"scope.h"
 #include	"type.h"
@@ -37,15 +38,19 @@ void make_extfl(void)
 	C_df_dlb(extfl_label);
 
 	if( inpflag ) {
-		C_ina_dnam(input);
-		C_con_dnam(input, (arith) 0);
+		const char *iname = (StdInputDef && StdInputDef->var_name)
+			? StdInputDef->var_name : input;
+		C_ina_dnam((char *)iname);
+		C_con_dnam((char *)iname, (arith) 0);
 	}
 	else
 		C_con_ucon("0", pointer_size);
 
 	if( outpflag ) {
-		C_ina_dnam(output);
-		C_con_dnam(output, (arith) 0);
+		const char *oname = (StdOutputDef && StdOutputDef->var_name)
+			? StdOutputDef->var_name : output;
+		C_ina_dnam((char *)oname);
+		C_con_dnam((char *)oname, (arith) 0);
 	}
 	else
 		C_con_ucon("0", pointer_size);

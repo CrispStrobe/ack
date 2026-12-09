@@ -628,9 +628,28 @@ void CodeDesig(struct node *nd, struct desig *ds)
 	case Arrsel:	{
 		struct type *tp;
 
-		assert(nd->nd_symb == '[');
+		assert(nd->nd_symb == '[' || nd->nd_symb == UPTO);
 
 		tp = nd->nd_left->nd_type;
+		if (tp->tp_fund == T_STRINGCONST)
+		{
+			/* Indexing a string constant: cBASEDIGITS[i] (1-based) */
+			struct type *idxtp = nd->nd_right->nd_type;
+			C_lae_dlb(nd->nd_left->nd_SLA, (arith) 0);
+			CodePExpr(nd->nd_right);
+			C_dec();
+			if (idxtp->tp_size != pointer_size)
+			{
+				C_loc(idxtp->tp_size);
+				C_loc(pointer_size);
+				C_cii();
+			}
+			C_ads(pointer_size);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_packed = 1;
+			break;
+		}
 		if (IsDynArray(tp))
 		{
 			struct type *idxtp = nd->nd_right->nd_type;
@@ -731,6 +750,16 @@ void CodeDesig(struct node *nd, struct desig *ds)
 			C_lfr(pointer_size);
 			ds->dsg_kind = DSG_PLOADED;
 			ds->dsg_packed = 1;
+			break;
+		}
+
+		if (nd->nd_right->nd_class == Call || nd->nd_right->nd_class == Uoper)
+		{
+			/* Pointer-returning call or pointer typecast: pLongInt(@s[i])^ */
+			CodePExpr(nd->nd_right);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_packed = 0;
 			break;
 		}
 

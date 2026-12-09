@@ -50,34 +50,53 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 
 - Underscores in identifiers (`my_var`), `//` line comments, `{ ... }` and
   `(* ... *)` comments.
-- Hexadecimal integer literals (`$1F`, `$FF`), empty string literals (`''`),
-  double-quoted string literals (`"hello"`), and Turbo/FPC character code
-  literals (`#10`, `#13#10`, `'line'#10`).
+- Hexadecimal integer literals (`$1F`, `$FF`), ISO 10206 based integer literals
+  (`16#2A`, `11#a`, `2#1010`), empty string literals (`''`, including in
+  `Write`/`WriteLn` with field widths), double-quoted string literals
+  (`"hello"`), and Turbo/FPC character code literals (`#10`, `#13#10`,
+  `'line'#10`).
 - Conditional compilation and compiler directives (`{$IFDEF}`, `{$IFNDEF}`,
   `{$ELSE}`, `{$ENDIF}`, `{$MODE ...}`, `{$R+}`, `{$INLINE ON}`, etc.;
   `FPC`/`WINDOWS`/`DELPHI` are undefined by default).
-- Headerless programs (optional `program Name;` and implicit `input`/`output`).
+- Headerless programs (optional `program Name;`), dotted program names
+  (`program foo.pas;`), automatic provisioning of omitted `input`/`output`, and
+  user shadowing of `input`/`output` in global scope without colliding with
+  standard I/O.
 
 ### Declarations & Type System
 
 - Repeated, reordered, and post-routine (`late`) `label`, `const`, `type`, and
   `var` sections; identifier labels (`label done; ... goto done; done: ...`).
 - Constant expressions in `const` and subrange bounds, including constant string
-  `+` concatenation (`const s = 'a' + 'b';`), compile-time real arithmetic
-  (`+`, `-`, `*`, `/`, comparisons), and compile-time folding of standard math
-  and ordinal builtins (`abs`, `sqr`, `sin`, `cos`, `tan`, `arcsin`, `arccos`,
+  `+` concatenation (`const s = 'a' + 'b';`), constant set literals
+  (`const Vowels = ['a', 'e', 'i', 'o', 'u'];`), indexing string constants
+  (`HexDigits[i]`), compile-time real and power (`**`) arithmetic (`+`, `-`,
+  `*`, `/`, `**`, comparisons), and compile-time folding of standard math and
+  ordinal builtins (`abs`, `sqr`, `sin`, `cos`, `tan`, `arcsin`, `arccos`,
   `exp`, `ln`, `sqrt`, `arctan`, `log10`, `log2`, `frac`, `int`, `trunc`,
   `round`, `floor`, `ceil`, `power`, `intpower`, `arctan2`, `degtorad`,
   `radtodeg`, `min`, `max`, `sign`, `upcase`, `lowercase`, and 1/2-arg
   `succ`/`pred`).
 - **Typed constants:** scalar, string, structured 1D/multi-dimensional fixed
-  arrays, and structured records (including nested arrays of records and records
-  of arrays, emitted as static initialized data):
+  arrays (including 1D/2D `array of char` initialized from string literals),
+  dynamic arrays (`const a: array of integer = (10, 20, 30);`), and structured
+  records (including nested arrays of records and records of arrays, emitted as
+  static initialized data):
   `const Origin: TPoint = (x: 10; y: 20; tag: 'P');`
-- **Initialized variables:** global and local scalar, string, fixed-array, and
-  record initializers (`var a: array[1..3] of integer = (1, 2, 3);`,
-  `var p: TPoint = (x: 1; y: 2);`, including `nil` for pointers and procedural
-  variables).
+- **Initialized variables:** global and local scalar, string, set, fixed-array,
+  dynamic-array, and record initializers (`var a: array[1..3] of integer = (1, 2, 3);`,
+  `var p: TPoint = (x: 1; y: 2);`, `var s: TColorSet = [Red, Blue];`,
+  including `nil` for pointers and procedural variables) and ISO 10206 `value`
+  initializers (`var x: integer value 77;`, `var s: string(20) value 'hi';`).
+- **Unpacked and packed `array[lo..hi] of char` parity:** assignment from string
+  literals/chars/ShortStrings (with space padding), passing string literals to
+  `array of char` value parameters, lexicographical comparisons, and `Read`/
+  `ReadLn`/`Write`/`WriteLn`/`WriteStr` on both packed and unpacked char
+  arrays.
+- **Wide variant records & 0..255 sets:** sparse variant tag tables allow full
+  `integer`-typed record variant selectors (`case k: integer of ...`) without
+  table-size blowup (strict ISO `-Rpc-s` still enforces ISO 6.4.3.3), and
+  default `set of integer` supports `0..255` (`set of Byte`).
 - **Procedural and functional types:** `type TBinOp = function(a, b: integer): integer;`
   and `TAction = procedure(x: integer);`, routine assignments (`op := Add` and
   ObjFPC `op := @Mul`), `nil` assignment and `=`/`<>` comparisons, `Assigned(op)`,
@@ -88,7 +107,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `WideString`, `UnicodeString` (mapped to 255-byte short strings), `+`
   concatenation, lexicographical comparisons of differing lengths, `s[0]` length
   byte, `s[i]` indexing, truncating assignment, and `readln(f, s)` / `write(s)`.
-- **Dynamic and open arrays:** `array of T` (1D and 2D), `SetLength(a, n[, m])`,
+- **Dynamic and open arrays:** `array of T` (1D and 2D) and Delphi `TArray<T>`,
+  `SetLength(a, n[, m])`, `Copy(a, start, count)`, `Concat(a, b, ...)`, typed
+  constant and initialized variable dynamic arrays (`array of T = (...)`),
   dynamic array literal assignment (`a := [10, 20, 30]`, `a := []`),
   open-array literal arguments (`foo([10, 20, 30])`), passing static arrays
   (`array[lo..hi] of T`) to both `const`/value **and** `var` `array of T`
@@ -98,29 +119,37 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - **Structured function return types:** functions may return `string`, `record`,
   static `array`, `set`, and dynamic `array of T`.
 - **Function result alias:** implicit `Result` local variable inside functions
-  (unless shadowed by an explicit local named `result`), and Turbo/FPC reading of
-  a parameterized function's own name as its result variable (`f := f + 1`).
-- **Parameter modifiers and directives:** `const` read-only parameters, `out`
-  parameters, default parameter values (`x: integer = 10`, `s: string = 'a'`),
-  empty parameter lists `p()`, `inline;` procedure/function directive (parsed
-  and accepted).
-- **Predeclared scalar & pointer aliases:** `Byte`, `ShortInt`, `SmallInt`,
-  `Word`, `LongWord`, `Cardinal`, `DWord`, `LongInt`, `Int8`/`UInt8`,
-  `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`/`QWord` (mapped to target
-  wide integer), `NativeInt`/`NativeUInt`, `SizeInt`/`SizeUInt`,
-  `PtrInt`/`PtrUInt`, `Single`/`Double`/`Extended`/`Currency`/`Comp`,
-  `TDateTime`, `AnsiChar`/`WideChar`, `UTF8String`/`RawByteString`, `TextFile`,
-  `TBytes`, `TIntegerArray`, `TRealArray`/`TDoubleArray`, `TStringArray`,
-  `Pointer` (untyped generic pointer), `PChar`/`PAnsiChar` (supported in
-  `Write`/`WriteLn`),
+  (unless shadowed by an explicit local named `result`), ISO 10206 explicit
+  result variable names (`function f(x: integer) = res: integer;`), and
+  Turbo/FPC use of a function's own name as its result variable (`f := f + 1`,
+  `f += c`, `Inc(f)`, `SetLength(f, n)`, `f[i] := ...`).
+- **Parameter modifiers, forward re-specification, and directives:** `const`
+  read-only parameters, `out` parameters, default parameter values
+  (`x: integer = 10`, `s: string = 'a'`), repeating full parameter lists and
+  return types on definitions of `forward` routines, empty parameter lists
+  `p()`, `inline;` procedure/function directive (parsed and accepted).
+- **Predeclared scalar, array & pointer aliases:** `Byte`, `ShortInt`,
+  `SmallInt`, `Word`, `LongWord`, `Cardinal`, `DWord`, `LongInt`,
+  `Int8`/`UInt8`, `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`/`QWord`
+  (mapped to target wide integer), `NativeInt`/`NativeUInt`,
+  `SizeInt`/`SizeUInt`, `PtrInt`/`PtrUInt`,
+  `Single`/`Double`/`Extended`/`Currency`/`Comp`, `TDateTime`,
+  `AnsiChar`/`WideChar`, `UTF8String`/`RawByteString`, `TextFile`, `TBytes`,
+  `TIntegerArray`, `TRealArray`/`TDoubleArray`, `TStringArray`, `Types` dynamic
+  array aliases (`TIntegerDynArray`, `TStringDynArray`, `TByteDynArray`,
+  `TWordDynArray`, `TDWordDynArray`, `TCardinalDynArray`, `TDoubleDynArray`,
+  `TSingleDynArray`, `TRealDynArray`, `TBooleanDynArray`, `TCharDynArray`,
+  `TLongIntDynArray`, `TInt64DynArray`), `TReplaceFlags` (`rfReplaceAll`,
+  `rfIgnoreCase`), `Pointer` (untyped generic pointer), `PChar`/`PAnsiChar`
+  (supported in `Write`/`WriteLn` and `PChar(ShortString)` casts),
   `PByte`, `PBoolean`, `PShortInt`/`PInt8`, `PSmallInt`/`PInt16`,
   `PWord`/`PUInt16`, `PInteger`, `PLongInt`, `PUInt32`/`PLongWord`/`PCardinal`/
   `PDWord`, `PNativeInt`/`PNativeUInt`, `PInt64`/`PUInt64`/`PQWord`,
   `PSingle`/`PDouble`/`PExtended`, `PString`.
 - **Built-in unit shims (`uses`):** `System`, `SysUtils`, `Math`, `StrUtils`,
   `DateUtils`, `Crt`, `Dos`, `Types` (including Delphi dotted names like
-  `System.SysUtils`) and unit-qualified lookups (`SysUtils.Format`,
-  `Math.Power`, `DateUtils.EncodeDate`, etc.).
+  `System.SysUtils`) and unit-qualified lookups for routines and types
+  (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
 
 ### Statements, Expressions & Operators
 
@@ -129,17 +158,20 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - `case` label ranges (`'a'..'z'`, `1..10`) and `else` / `otherwise` default
   clauses.
 - `for v in container do stmt` over Turbo strings, string literals, static
-  arrays, and dynamic arrays.
+  arrays, dynamic arrays, and sets.
 - `for` loop control variable may be a local value parameter (disallowed under
   `-Rpc-s`).
 - Compound assignments `+=`, `-=`, `*=`.
+- Exponentiation operator `**` (integer and real), chained unary signs (`--x`,
+  `+-x`), and ISO 10206 string slices (`s[lo..hi]`).
 - Calling functions as statements (discarding return value).
 - Bitwise operators on integers: `and`, `or`, `xor`, `not`, `shl`, `shr`.
 - Address-of operator `@variable` (returns `Pointer`), C-style pointer indexing
   `p[i]`, Delphi implicit pointer dereference `p.field` and `p[i]` on pointers
-  to records/arrays, and pointer arithmetic via `Inc(p[, n])` / `Dec(p[, n])`.
+  to records/arrays, pointer-typecast dereference on LHS (`PInteger(@x)^ := v`),
+  and pointer arithmetic via `Inc(p[, n])` / `Dec(p[, n])`.
 - Scalar, ordinal, real, and pointer typecasts: `TypeId(expr)` (e.g.
-  `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`).
+  `double(n)`, `integer(ch)`, `char(65)`, `pointer(a)`, `pchar(s)`).
 
 ### Built-in Procedures, Functions, Constants & Files
 
@@ -147,40 +179,50 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `%x`/`%X`, `%p`, `%f`, `%e`/`%E`, `%g`/`%G`, `%n`, `%s`, `%c`, `%%`, widths,
   precision, `-` left-align, `0` zero-pad, `*`, `%N:` indexing, and nesting),
   ISO 10206 / FPC `WriteStr(s, ...)` and `ReadStr(s, ...)`, formatted
-  `Str(val[:w[:d]], s)`, `Length`, `Copy`, `Pos`, `PosEx`, `Delete`, `Insert`,
-  `Concat`, `UpCase` (char and string), `LowerCase` (char and string), `Trim`,
-  `TrimLeft`, `TrimRight`, `StringOfChar`, `DupeString`, `Numb2USA`, `IntToStr`,
-  `IntToHex`, `FloatToStr`, `StrToInt`, `StrToIntDef`, `TryStrToInt`,
-  `StrToFloat`, `Val`, `SetLength(s, n)`.
+  `Str(val[:w[:d]], s)`, `Length`, `Copy` (2/3-arg strings and dynamic arrays),
+  `Pos`, `PosEx`, `Delete`, `Insert`, `Concat` (strings and dynamic arrays),
+  `StringReplace`, `LeftStr`, `RightStr`, `UpCase` (char and string),
+  `LowerCase` (char and string), `Trim`, `TrimLeft`, `TrimRight`,
+  `StringOfChar`, `DupeString`, `Numb2USA`, `IntToStr`, `IntToHex`,
+  `FloatToStr`, `StrToInt`, `StrToIntDef`, `TryStrToInt`, `StrToFloat`,
+  `Val` (2- or 3-arg, integer and real targets), `SetLength(s, n)`.
 - **Arrays, sets & memory:** `SetLength(a, n[, m])`, `Length` (strings, static,
   conformant, and dynamic arrays), `High`, `Low`, `SizeOf`, `FillChar`,
   `FillWord`, `FillDWord`, `Move`, `GetMem`, `FreeMem`, `Assigned`, `Include`,
   `Exclude`.
 - **Math, bits & ordinals:** `Inc`/`Dec` (1- or 2-arg, ordinals and pointers),
-  `Pred`/`Succ` (1- or 2-arg), `Floor`, `Ceil`, `Frac`, `Int`, `Power`,
-  `IntPower`, `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`, `RadToDeg`,
-  `Log10`, `Log2`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`, `BsfDWord`/
-  `BsfQWord`, `BsrDWord`/`BsrQWord`, `Random` / `Random(n)`, `Randomize`, `Pi`.
+  `Pred`/`Succ` (1- or 2-arg), `DivMod`, `Floor`, `Ceil`, `Frac`, `Int`,
+  `Power`, `IntPower`, `ArcTan2`, `ArcSin`, `ArcCos`, `Tan`, `DegToRad`,
+  `RadToDeg`, `Log10`, `Log2`, `Sign`, `SinCos`, `Sum`, `Min`, `Max`,
+  `BsfDWord`/`BsfQWord`, `BsrDWord`/`BsrQWord`, `Random` / `Random(n)`,
+  `Randomize`, `Pi`, `MaxDouble`, `MinDouble`, `MaxExtended`.
 - **Files, dates, terminal & environment:** `Assign`/`AssignFile`,
-  `Close`/`CloseFile`, `Append`, `Erase`, `Rename`, `FileExists`, `IOResult`,
+  `Close`/`CloseFile`, 2-arg `Reset(f, name)` / `Rewrite(f, name)`,
+  `SetTextBuf`, `Append`, `Erase`, `Rename`, `FileExists`, `IOResult`,
   `ParamCount`, `ParamStr`, `GetTickCount64`/`GetTickCount`, `Now`, `Date`,
   `Time`, `EncodeDate`, `EncodeTime`, `DecodeDate`, `DecodeTime`, `DayOfWeek`,
-  `FormatDateTime`, `ClrScr`, `GotoXY`, `KeyPressed`, `Delay`, `LineEnding`,
-  `MaxLongInt`, and predeclared `stderr` text file bound to file descriptor 2
-  (linked on demand from `libpascal.a` with zero overhead when unused).
+  `FormatDateTime`, `ClrScr`, `GotoXY`, `KeyPressed`, `ReadKey`, `Delay`,
+  `LineEnding`, `MaxLongInt`, and predeclared `stderr` text file bound to file
+  descriptor 2 (linked on demand from `libpascal.a` with zero overhead when
+  unused).
 
 ---
 
 ## Comparison & Gaps vs. Other Pascal Compilers
 
-| Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) / ISO 10206 |
+The feature comparison is indicative: FPC and Delphi are grouped here only
+for their overlapping language extensions, not as identical implementations.
+ISO 7185 and ISO 10206 are language standards, not compiler implementations.
+Platform coverage is compared separately below.
+
+| Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) |
 | --- | --- | --- | --- | --- |
-| **Strict ISO 7185 Level 0 + 1** | **100% (`-Rpc-s`)** | Partial | Partial (`-Miso`) | Full |
+| **Strict ISO 7185 Level 0 + 1** | **100% of PVS 5.7 compile-time cases (`-Rpc-s`)** | Partial | Partial (FPC: `-Miso`) | ISO 7185 support |
 | **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
-| **Dynamic & open arrays** | 1D/2D `SetLength`, `[e1, e2]` literals, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
-| **Typed constants** | Scalar, string, N-D fixed arrays, records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
+| **Dynamic & open arrays** | 1D/2D `SetLength`, `TArray<T>`, `[e1, e2]` literals, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
+| **Typed constants** | Scalar, string, N-D fixed & dynamic arrays, records | Full (+ mutable scalars) | Full (+ mutable scalars) | `value` initializers |
 | **True 64-bit `Int64`/`UInt64`** | **Gap** (mapped to 32-bit on 32-bit targets) | N/A | Full 64-bit | Full 64-bit |
 | **OOP (`object`, `class`, `interface`)** | **Gap** | `object` | Full (`class`, properties, RTTI) | `object` |
 | **Exceptions (`try..except..finally`)** | **Gap** | N/A | Full | N/A |
@@ -189,8 +231,110 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 | **Varargs `Format(fmt, [...])` / open array constructors** | Supported (`Format(fmt, [...])`, dynamic array literals `a := [...]`, open-array args `foo([...])`, static-to-open array params) | N/A | Full | N/A |
 | **Pointer arithmetic (`p + n`, `p - q`)** | Partial (`@x`, `p[i]`, `Inc`/`Dec`) | Partial | Full (`{$POINTERMATH ON}`) | Full |
 | **Standard library breadth** | Core `libpc` + common `SysUtils`/`Math` | DOS/CRT/Graph/Overlay | Full RTL/FCL (`Classes`, `TStringList`, `StrUtils`, `RegExpr`, `GMP`, ...) | POSIX/GPC RTL |
-| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
-| **Multi-architecture retargetability** | **30 platforms** (8/16/32-bit, EM, CP/M, DOS, Linux, MINIX, 8051, 6502, Z80, 68k, PPC, ARM, MIPS) | x86-16 DOS | Modern 32/64-bit CPUs | GCC targets |
+| **ISO 10206 Extended Pascal** | Partial (`otherwise`, `string(n)`, `value` initializers, `**`, `base#digits`, `s[lo..hi]`, `function f = r: T`, `WriteStr`/`ReadStr`) | Partial | Partial | Full (`module`, `schema`, `bindable`, `pow`/`**`, slices) |
+
+### Target coverage and retargetability
+
+A CPU backend, a platform (CPU + ABI + OS/board/runtime), a compiler host,
+and a verified execution route are different things. Do not compare a count
+of ACK platform configurations with a count of GCC CPU backends or FPC
+operating systems. A complete Pascal target needs code generation,
+assembly/linking, startup and a compatible Pascal runtime; execution and
+language-feature coverage must then be qualified separately.
+
+| Compiler | Platform coverage (not an exhaustive compatibility matrix) |
+| --- | --- |
+| **ACK Pascal** | 28 of 30 configured platform routes have Pascal runtime build support, including small 8/16-bit machines, 32-bit native targets and four EM variants. 26 routes advertise Pascal in the Wasm compiler catalog; see the breakdown below. |
+| Turbo Pascal 7 | 16-bit x86 MS-DOS. |
+| Free Pascal (FPC) | Broad native and cross-compiler coverage: i8086/DOS, i386, x86-64, ARM/AArch64, m68k, PowerPC, MIPS, SPARC, AVR and JVM, among others. Its development series also includes Z80, RISC-V, Xtensa and Wasm targets. Availability and maturity vary by release and platform. |
+| Delphi (RAD Studio) | Selected desktop, server and mobile targets: Windows x86/x64, macOS x64/ARM64, iOS ARM64, Android 32/64-bit and Linux x64 (see the version-specific vendor matrix). |
+| GNU Pascal (GPC) | 25 platform configurations reported working in its 2007 manual; legacy GCC 2.8–3.4 integration, with later patched builds reported through GCC 4.3.5. Other historical GCC backends are potential ports, not established Pascal targets. |
+
+References: [FPC overview](https://www.freepascal.org/),
+[FPC release downloads](https://www.freepascal.org/download.html),
+[FPC development CPU list](https://www.freepascal.org/daily/doc/fcl/fpmkunit/tcpu.html),
+[Delphi/RAD Studio Florence target matrix](https://docwiki.embarcadero.com/RADStudio/Florence/en/Supported_Target_Platforms),
+and [GPC manual, version 20070904, §§3.1.2–3.1.4, pp. 19–21](https://www.gnu-pascal.de/contrib/maurice/gpc-20070904.pdf#page=38).
+
+#### What "GCC targets" means for GNU Pascal
+
+GPC is coupled to specific GCC internals. The 2007 manual documents
+integration with GCC 2.8.1, 2.95.x, 3.2.x, 3.3.x and 3.4.x.
+The [later GPC source tree's README](https://github.com/hebisch/gpc/blob/master/README)
+reports test builds with 3.4.6, 4.1.2, 4.2.4 and 4.3.5 using backend patches.
+It requires disabling multilib and notes additional runtime and build
+limitations. GCC 4.3 is itself [an unsupported release series](https://gcc.gnu.org/gcc-4.3/).
+These sources do not establish compatibility with current GCC or its targets.
+
+The 25 historical configurations listed in the 2007 manual (pp. 20–21)
+can be grouped as follows. They are reports of working GPC environments,
+not a modern cross-compilation or runtime qualification matrix.
+
+| CPU family | Reported environments | Configurations |
+| --- | --- | ---: |
+| 32-bit x86 | GNU/Hurd, Linux (ELF and older formats), FreeBSD, DOS/DJGPP, OS/2/EMX, Windows environments | 10 |
+| x86-64 | AMD64 Linux | 1 |
+| POWER/PowerPC-era systems | AIX and Mac OS X | 3 |
+| MIPS | IRIX | 2 |
+| SPARC | SunOS and Solaris | 6 |
+| Alpha | Linux and DEC OSF/1 | 2 |
+| S/390 | Linux | 1 |
+| **Total** | **Historical configurations, not distinct CPUs** | **25** |
+
+Other processors, such as ARM32, AVR, m68k and PDP-11, had backends in
+the historical GCC series (see [GCC 4.3.6 target options](https://gcc.gnu.org/onlinedocs/gcc-4.3.6/gcc.pdf)).
+That does not establish a working GPC frontend/runtime combination for
+those targets. In particular, modern AArch64 and RISC-V GCC support cannot
+be attributed to GPC on this evidence; nor does a legacy GCC backend
+imply support for a particular microcontroller board. The cited GPC
+documentation does not establish native 8080, Z80, 6502 or 8051 routes.
+These statements concern the documented toolchains, not all possible
+third-party forks or future ports.
+
+#### ACK Pascal platform inventory
+
+The counts below refer to the current source configuration rather than
+a claim that every target passes the full Pascal validation suite.
+The [Wasm target catalog](../wasm/targets.json) lists 26 Pascal-capable
+compiler routes; the other two Pascal routes are native-only compiler
+builds. [Platform build rules](../plat/build.py) include the Pascal runtime
+and startup export from [`lang/pc/libpc`](../lang/pc/libpc/build.py).
+
+| CPU / execution model | Pascal driver targets | Count |
+| --- | --- | ---: |
+| Intel 8080 / CP/M | `cpm` | 1 |
+| Z80 | `z80bench`, `z80native` | 2 |
+| 65C02 | `eater65c02` | 1 |
+| 8051 family | `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89` | 5 |
+| 16-bit x86 | `msdos86`, `pc86` | 2 |
+| 32-bit x86 | `linux386`, `msdos386`, `osx386`, `win32` (native-only) | 4 |
+| Motorola 68k | `linux68000`, `linux68k`, `minix68k` | 3 |
+| ARM32 | `linuxarm` (native-only) | 1 |
+| MIPS | `linuxmips` | 1 |
+| PowerPC | `linuxppc`, `osxppc` | 2 |
+| PDP-11 | `pdpv7` | 1 |
+| VideoCore IV GPU | `rpi` (not Raspberry Pi Pico or ARM Linux) | 1 |
+| EM virtual machine / interpreter | `em22`, `em24`, `em44`, `emvm` | 4 |
+| **Total** | **24 machine/platform routes + 4 EM routes** | **28** |
+
+The remaining two configured platforms, `rp2040` and `mps2an385`, use
+Thumb backends but are C-only: their build rules do not supply a Pascal
+runtime. This inventory does not include native x86-64, AArch64, AVR or
+RISC-V Pascal output. A 64-bit host running ACK is not the same as a
+64-bit native-code target. Likewise the Wasm-hosted compiler emits the
+selected target's artifact; it is not a native Pascal-to-Wasm backend.
+
+For precise target limits, consult the catalog and
+[workflow/runner documentation](WORKFLOWS.md),
+[target data models](TARGET-DATA-MODELS.md) and
+[remaining execution qualification](WASM-REMAINING-EXECUTION-PLAN.md).
+In particular, compile/link coverage is not execution coverage; some
+historical OS targets lack execution gates, and constrained STC devices
+are qualified only for bounded fixtures. File I/O, floating point,
+memory limits and integer widths differ between routes. ACK's distinctive
+scope is its combination of small-machine backends, shared EM models,
+BSD-style licensing and browser-hosted cross-compilation, not blanket
+runtime parity with other compilers.
 
 ### Summary of Main Remaining Gaps
 
@@ -208,14 +352,16 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 5. **Mutable scalar typed constants:** Structured typed constants (arrays and
    records) are emitted as writable static data; scalar typed constants are
    still treated as read-only constants.
-6. **Platform constraints:** `libpascal.a` is built for 28 of ACK's 30 platforms
-   (`rp2040` and `mps2an385` are C-only bare-metal targets). Small 8/16-bit
+6. **Platform constraints:** See the [Pascal platform inventory](#ack-pascal-platform-inventory)
+   for the 28 runtime routes and the two C-only platforms. Small 8/16-bit
    targets (`cpm`, `mcs51`, `eater65c02`, `pdpv7`, `msdos86`) have smaller
-   default address spaces and integer widths (16-bit `integer`).
+   default address spaces and integer widths (16-bit `integer`). Native
+   x86-64, AArch64, AVR and RISC-V Pascal targets are not provided by the
+   configured inventory.
 
 ## Regression Suites
 
-- Extension compile-and-run suite (36 tests under `em_int`):
+- Extension compile-and-run suite (37 tests under `em_int`):
   `python3 scripts/test-pascal-extensions.py --staging .obj/staging`
 - Cross-frontend suite (`linux68k` under `emu`):
   `python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner .obj/plat/linux68k/emu/+emu/emu`
