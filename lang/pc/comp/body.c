@@ -136,6 +136,40 @@ void AssignStat(struct node *left, struct node *right)
 	if (!options['s'] && tstringlist_type && ChkTslAssign(left, right))
 		return;
 
+	/* ISO 10206 string slice assignment: s[lo..hi] := rhs */
+	if (!options['s'] && left->nd_class == Arrsel && left->nd_right
+	    && left->nd_right->nd_class == Link && left->nd_right->nd_symb == UPTO)
+	{
+		struct node *dst = left->nd_left;
+		struct node *lo = left->nd_right->nd_left;
+		struct node *hi = left->nd_right->nd_right;
+		int ok = ChkLhs(dst);
+		ok &= ChkExpression(lo);
+		ok &= ChkExpression(hi);
+		ok &= ChkExpression(right);
+		if (ok)
+		{
+			struct type *dtp = BaseType(dst->nd_type);
+			struct type *rtp2 = BaseType(right->nd_type);
+			if (!IsTurboString(dtp))
+				node_error(dst, "string variable expected for slice assignment");
+			else if (!(IsTurboString(rtp2) || rtp2->tp_fund == T_STRINGCONST
+			           || rtp2 == char_type || IsCharArray(rtp2)))
+				node_error(right, "string expression expected for slice assignment");
+			else if (!err_occurred)
+			{
+				MarkUsed(lo);
+				MarkUsed(hi);
+				MarkUsed(right);
+				MarkDef(dst, D_SET, 1);
+				CodeStrSliceAssign(dst, lo, hi, right);
+			}
+		}
+		FreeNode(left);
+		FreeNode(right);
+		return;
+	}
+
 	struct type *ltp, *rtp;
 	int retval = 0;
 	struct desig dsr;

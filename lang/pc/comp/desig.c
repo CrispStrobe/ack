@@ -704,7 +704,18 @@ void CodeDesig(struct node *nd, struct desig *ds)
 	case LinkDef:
 		assert(nd->nd_symb == '.');
 
-		CodeDesig(nd->nd_left, ds);
+		if (nd->nd_left->nd_class == Call)
+		{
+			/* Constructed (record) return value: CodePExpr pushes pointer to
+			 * caller-allocated temporary holding the returned record.
+			 */
+			CodePExpr(nd->nd_left);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_packed = 0;
+		}
+		else
+			CodeDesig(nd->nd_left, ds);
 		CodeFieldDesig(nd->nd_def, ds);
 		break;
 
@@ -737,8 +748,13 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		{
 			struct type *idxtp = nd->nd_right->nd_type;
 
-			CodeDesig(nd->nd_left, ds);
-			CodeValue(ds, tp);
+			if (nd->nd_left->nd_class == Call)
+				CodePExpr(nd->nd_left);
+			else
+			{
+				CodeDesig(nd->nd_left, ds);
+				CodeValue(ds, tp);
+			}
 			CodePExpr(nd->nd_right);
 			if (idxtp->tp_size != pointer_size)
 			{
@@ -771,8 +787,13 @@ void CodeDesig(struct node *nd, struct desig *ds)
 				: ((etp && etp != error_type && etp->tp_size > 0)
 					? align(etp->tp_size, etp->tp_align) : (arith) 1);
 
-			CodeDesig(nd->nd_left, ds);
-			CodeValue(ds, tp);
+			if (nd->nd_left->nd_class == Call)
+				CodePExpr(nd->nd_left);
+			else
+			{
+				CodeDesig(nd->nd_left, ds);
+				CodeValue(ds, tp);
+			}
 			CodePExpr(nd->nd_right);
 			if (idxtp->tp_size != pointer_size)
 			{

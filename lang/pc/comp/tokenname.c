@@ -37,6 +37,9 @@ struct tokenname tkcomp[] =	{	/* names of the composite tokens */
 	{SYMDIFF, "><"},
 	{EXCEPT, "except"},
 	{FINALLY, "finally"},
+	{IMPLEMENTATION, "implementation"},
+	{INITIALIZATION, "initialization"},
+	{FINALIZATION, "finalization"},
 	{0, ""}
 };
 #endif /* ____ */

@@ -21,6 +21,7 @@ void BssVar(void);
 void BssVarUntil(struct def *stop);
 void CodeTypedConstData(struct def *df, struct node *init);
 void CodeDynArrLit(struct node *left, struct node *right);
+void CodeStrSliceAssign(struct node *dst, struct node *lo, struct node *hi, struct node *rhs);
 
 /* Turbo/FPC for..in loop state */
 struct forinstate {
@@ -43,6 +44,10 @@ void CodeEndForIn(struct forinstate *st);
 void EndForInStat(struct node *var);
 arith CodeBeginBlock(struct def *df);
 void CodeEndBlock(struct def *df, arith StackAdjustment);
+void RegisterImportedUnit(const char *name);
+void CodeBeginUnitProc(struct def *df, const char *prefix, const char *unitname);
+extern int compiling_unit;
+void CodeEndUnitInit(struct def *df);
 void CodeExpr(struct node *nd, struct desig *ds,
 		label true_label);
 void CodeCall(struct node *nd);

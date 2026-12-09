@@ -92,7 +92,8 @@ void ChkRead(struct node *arg)
 		else if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
 					( T_CHAR | T_NUMERIC )) &&
 					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
-					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) &&
+					!( !options['s'] && BaseType(arg->nd_left->nd_type) == bool_type ) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -149,7 +150,8 @@ void ChkReadln(struct node *arg)
 		if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
 					( T_CHAR | T_NUMERIC )) &&
 					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
-					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) &&
+					!( !options['s'] && BaseType(arg->nd_left->nd_type) == bool_type ) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -399,6 +401,14 @@ static void CodeRead(struct node *file, struct node *arg)
 			case T_REAL:
 				C_cal("_rdr");
 				break;
+
+			case T_ENUMERATION:
+				if (tp == bool_type)
+				{
+					C_cal("_rdb");
+					break;
+				}
+				/* fall through */
 
 			default:
 				crash("(CodeRead)");
@@ -831,7 +841,7 @@ void ChkReadStr(struct node *arg)
 			return;
 		}
 		vtp = BaseType(v->nd_type);
-		if (!(vtp->tp_fund & (T_CHAR | T_NUMERIC)) && !IsTurboString(vtp))
+		if (!(vtp->tp_fund & (T_CHAR | T_NUMERIC)) && !IsTurboString(vtp) && vtp != bool_type)
 		{
 			node_error(v, "\"%s\": illegal parameter type", name);
 			return;
@@ -874,6 +884,12 @@ void ChkReadStr(struct node *arg)
 		{
 			C_cal("_prs_char");
 			C_lfr(word_size);
+			CodeDStore(v);
+		}
+		else if (vtp == bool_type)
+		{
+			C_cal("_prs_bool");
+			C_lfr(int_size);
 			CodeDStore(v);
 		}
 		else if (vtp->tp_fund == T_REAL)

@@ -1331,6 +1331,31 @@ void _prs_str(char *dst, int cap)
 	dst[0] = (char)n;
 }
 
+int _prs_bool(void)
+{
+	char c;
+	while (prs_cur.pos < prs_cur.len && (unsigned char)prs_cur.src[prs_cur.pos] <= ' ')
+		prs_cur.pos++;
+	if (prs_cur.pos >= prs_cur.len)
+		return 0;
+	c = prs_cur.src[prs_cur.pos];
+	if (c == 't' || c == 'T')
+	{
+		while (prs_cur.pos < prs_cur.len && ((prs_cur.src[prs_cur.pos] >= 'a' && prs_cur.src[prs_cur.pos] <= 'z')
+		       || (prs_cur.src[prs_cur.pos] >= 'A' && prs_cur.src[prs_cur.pos] <= 'Z')))
+			prs_cur.pos++;
+		return 1;
+	}
+	if (c == 'f' || c == 'F')
+	{
+		while (prs_cur.pos < prs_cur.len && ((prs_cur.src[prs_cur.pos] >= 'a' && prs_cur.src[prs_cur.pos] <= 'z')
+		       || (prs_cur.src[prs_cur.pos] >= 'A' && prs_cur.src[prs_cur.pos] <= 'Z')))
+			prs_cur.pos++;
+		return 0;
+	}
+	return 0;
+}
+
 /* Date/time helpers (SysUtils / DateUtils). */
 double _pdate(void)
 {

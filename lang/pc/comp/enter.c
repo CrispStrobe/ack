@@ -151,6 +151,26 @@ void EnsureImplicitStdFiles(void)
 			set_outp();
 		}
 	}
+	if (StdInputDef && !lookup(str2idf("stdin", 0), PervasiveScope, D_INUSE))
+	{
+		df = define(str2idf("stdin", 0), PervasiveScope, D_VARIABLE);
+		if (df)
+		{
+			df->df_type = text_type;
+			df->df_flags |= (D_SET | D_USED | D_PROGPAR | D_NOREG | D_TCINIT);
+			df->var_name = StdInputDef->var_name;
+		}
+	}
+	if (StdOutputDef && !lookup(str2idf("stdout", 0), PervasiveScope, D_INUSE))
+	{
+		df = define(str2idf("stdout", 0), PervasiveScope, D_VARIABLE);
+		if (df)
+		{
+			df->df_type = text_type;
+			df->df_flags |= (D_SET | D_USED | D_PROGPAR | D_NOREG | D_TCINIT);
+			df->var_name = StdOutputDef->var_name;
+		}
+	}
 }
 
 void EnterImplicitStdFiles(void)
@@ -162,17 +182,34 @@ void EnterEnumList(struct node *Idlist, struct type *type)
 {
 	/*	Put a list of enumeration literals in the symbol table.
 	 They all have type "type". Also assign numbers to them.
+	 Supports FPC/Delphi explicit values via idlist->nd_right.
 	 */
 	struct def *df, *df1 = 0;
 	struct node *idlist = Idlist;
+	arith cur = 0, minv = 0, maxv = -1;
+	int first = 1;
 
 	type->enm_ncst = 0;
+	type->enm_lb = 0;
 	for (; idlist; idlist = idlist->nd_next)
+	{
+		if (idlist->nd_right && idlist->nd_right->nd_class == Value)
+			cur = idlist->nd_right->nd_INT;
 		if ( (df = define(idlist->nd_IDF, CurrentScope, D_ENUM)) )
 		{
 			df->df_type = type;
-			df->enm_val = (type->enm_ncst)++;
+			df->enm_val = (unsigned int)cur;
 			df->df_flags |= D_SET;
+			if (first)
+			{
+				minv = maxv = cur;
+				first = 0;
+			}
+			else
+			{
+				if (cur < minv) minv = cur;
+				if (cur > maxv) maxv = cur;
+			}
 			if (!df1)
 			{
 				type->enm_enums = df;
@@ -181,6 +218,13 @@ void EnterEnumList(struct node *Idlist, struct type *type)
 				df1->enm_next = df;
 			df1 = df;
 		}
+		cur++;
+	}
+	if (!first)
+	{
+		type->enm_lb = minv;
+		type->enm_ncst = (unsigned int)(maxv + 1);
+	}
 	FreeNode(Idlist);
 }
 

@@ -136,6 +136,7 @@ struct def	{		/* list of definitions for a name */
 #define D_RESULT	0x800	/* Turbo Pascal: the "result" of a function */
 #define D_CONSTPAR	0x1000	/* Turbo Pascal: read-only const parameter */
 #define D_TCINIT	0x2000	/* static data already emitted (typed const / extern file) */
+#define D_EXPORTED	0x4000	/* Turbo/FPC unit interface symbol exported across modules */
 
 	struct type *df_type;
 	union {

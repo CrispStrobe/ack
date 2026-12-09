@@ -744,10 +744,10 @@ CaseLabel(struct node** pnd;)
     {
         struct node* hi;
     }
-    : Constant(pnd)
+    : ConstSimpleExpr(pnd)
     [
         UPTO
-        Constant(&hi)
+        ConstSimpleExpr(&hi)
             {
                 if (options['s'])
                     error("case-statement: case label range is not standard Pascal");

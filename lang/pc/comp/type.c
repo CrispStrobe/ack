@@ -53,6 +53,9 @@ struct type
 	*turbo_string255_type,
 	*exception_type,
 	*tstringlist_type,
+	*tlist_type,
+	*tsearchrec_type,
+	*tstrarray_type,
 	*timestamp_type,
 	*formatsettings_type,
 	*gen_pointer_type,
@@ -444,8 +447,8 @@ void getbounds(struct type *tp, arith *plo, arith *phi)
 		*phi = max_int;
 	}
 	else {
-		*plo = 0;
-		*phi = tp->enm_ncst - 1;
+		*plo = tp->enm_lb;
+		*phi = (arith)tp->enm_ncst - 1;
 	}
 }
 

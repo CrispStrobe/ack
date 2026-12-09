@@ -531,6 +531,7 @@ static struct string *GetString(int delim)
 static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
+int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
 
 void CheckForLineDirective(void)
 {
@@ -855,6 +856,32 @@ again:
 				return tk->tk_symb = AND;
 			if( !strcmp(id->id_text, "or_else") )
 				return tk->tk_symb = OR;
+			if( !strcmp(id->id_text, "pow") )
+				return tk->tk_symb = POWOP;
+		}
+		if( !options['s'] )	{
+			if( !strcmp(id->id_text, "__line__") )	{
+				tk->TOK_INT = (arith)LineNumber;
+				toktype = int_type;
+				return tk->tk_symb = INTEGER;
+			}
+			if( !strcmp(id->id_text, "__file__") )	{
+				struct string *str = (struct string *)malloc(sizeof(struct string));
+				const char *fn = FileName ? FileName : "";
+				str->s_length = (int)strlen(fn);
+				str->s_str = strdup(fn);
+				tk->tk_data.tk_str = str;
+				toktype = standard_type(T_STRINGCONST, 1, str->s_length);
+				return tk->tk_symb = STRING;
+			}
+		}
+		if( !options['s'] && unit_kw_mode > 0 )	{
+			if( !strcmp(id->id_text, "implementation") )
+				return tk->tk_symb = IMPLEMENTATION;
+			if( !strcmp(id->id_text, "initialization") )
+				return tk->tk_symb = INITIALIZATION;
+			if( !strcmp(id->id_text, "finalization") )
+				return tk->tk_symb = FINALIZATION;
 		}
 		if( !options['s'] && try_depth > 0 )	{
 			if( !strcmp(id->id_text, "except") )
