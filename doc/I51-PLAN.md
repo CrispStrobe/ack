@@ -1227,6 +1227,15 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
 
 - DoD: per language, one integer fixture at level 3 and one at level 5;
   runtime size per language recorded; failures retained.
+  Status 2026-12-09 (level 3): `scripts/test-i51-languages.py` (CI) runs
+  C, Pascal, Modula-2, BASIC and Occam on stc12, stc15, stc89 and stc15w
+  (empty, self-checking integer fixture with a negative control, console
+  `sums`). All 20 integer cells pass. Console fails as no-mem in five
+  retained cells: Modula-2 on stc12 (data ends at 0x4a0 against 0x320),
+  and Modula-2 and BASIC on the 8 KB parts (code). Runtime floors on stc12
+  are 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam. Table and size breakdown:
+  [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
 
 ### M5 — Tooling parity with the SDCC route
 

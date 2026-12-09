@@ -256,6 +256,10 @@ jobs:
       run: |
         python3 scripts/test-smallboard-runtime.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/smallboard-runtime
         python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
+    - name: I51 M4 language matrix (Pascal, Modula-2, BASIC, Occam, C on four STC parts)
+      run: >-
+        python3 scripts/test-i51-languages.py --staging .obj/staging
+        --emu8051-run .obj/emu8051-run --output .obj/i51-languages
     - name: Check MCG conversion classes against independent IEEE values
       run: python3 scripts/test-mcg-conversions.py --staging .obj/staging --output .obj/mcg-conversions
     - name: Check MCG scalar locals and BSS/HOL memory semantics
@@ -361,6 +365,7 @@ jobs:
         path: |
           .obj/smallboard-runtime/
           .obj/pascal-writes/
+          .obj/i51-languages/
           .obj/fortran-runtime/
           .obj/fortran-em-runtime/
           .obj/fortran-storage/
