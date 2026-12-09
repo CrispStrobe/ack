@@ -5,6 +5,7 @@
 /* $Id$ */
 
 #include <stdio.h>
+#include <string.h>
 
 #include "em_abs.h"
 #include "logging.h"
@@ -21,6 +22,8 @@
 #include "stack.h"
 #include "data.h"
 #include "rsb.h"
+#include "io.h"
+#include "wide.h"
 
 /** initial stack size in bytes */
 #define STACKSIZE 1000L
@@ -80,6 +83,13 @@ void newSP(ptr ap)
 	}
 	if (p < SP)
 	{
+		if (wide_shared_active)
+		{
+			/* The restricted high guest window never grows its host backing. */
+			if (p < SL)
+				fatal("EM44W shared: stack budget exhausted");
+			memset(stack + st_stack_index(SP - 1), 0, (size_t)(SP - p));
+		}
 		if (p < HP)
 		{
 			wtrap(WSPINHEAP, ESTACK);
@@ -120,7 +130,7 @@ void incSP(size n)
 {
 	ptr p = SP - n;
 
-	if (p < HP || maxstack || p < SL)
+	if (p < HP || maxstack || p < SL || wide_shared_active)
 		newSP(p);
 	else
 	{

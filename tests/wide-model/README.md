@@ -103,7 +103,10 @@ Checks in this directory:
   Assembles the audit's exact 4/8 multi-procedure image, decodes it without
   ACK (header, procedure table, entry) and requires the *current* RED: both
   the legacy reader and the bounded wide runner refuse it with a diagnostic,
-  never status 255. `--wide-expect 255` is the GREEN gate for the same image.
+  never status 255. `--wide-expect 255` is the GREEN gate: it runs the same
+  image under `em_int --wide-shared`, requires 255 with empty output, and
+  covers the three value controls, the extra single-instruction refusals
+  (budgets, widths, frames, spills, branches) and the wide-header field checks.
   The narrow mirrors of the same control shape run today for 2/2, 2/4 and 4/4
   (255, and 0 for a changed tag or equal constants) and a negative procedure
   identity must be refused instead of indexing the table.
@@ -153,6 +156,7 @@ python3 tests/wide-model/call-frame.py --obj .obj/w2 --mutate
 python3 tests/wide-model/call-frame.py --obj .obj/w2 --sanitize --mutate \
   --workdir .obj/call-frame/san
 python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging --wide-expect 255
 
 # Phase A function-result transfer (interpreter library built first):
 python3 tests/wide-model/fra-transfer.py --obj .obj/w2

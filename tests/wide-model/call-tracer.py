@@ -12,7 +12,7 @@ state of 4/8 *execution*:
   Every refusal must be a diagnostic, never a status of 255 and never empty
   output.  This is the RED fixture: it stays green while the runner refuses.
 * ``--wide-expect 255`` -- the Phase B GREEN gate.  The same image must then
-  run on the shared path and return 255 with empty stdout/stderr. Changing
+  run under ``--wide-shared`` and return 255 with empty stdout/stderr. Changing
   either tag or clearing only the upper half of the tested pointer must
   return 0 with empty stdout/stderr.
 
@@ -244,14 +244,15 @@ def main():
                and legacy.stdout == "" and legacy.returncode != 255,
                "exit %d, stderr %r" % (legacy.returncode, legacy.stderr.strip()[-160:]))
 
-        wide = execute(image, "--wide")
         if args.wide_expect == "refuse":
+            wide = execute(image, "--wide")
             record("wide/runner-refuses",
                    wide.returncode == 1 and wide.stdout == "" and wide.stderr.strip() != ""
                    and wide.returncode != 255,
                    "exit %d, stderr %r (RED fixture: recorded, not a green run)"
                    % (wide.returncode, wide.stderr.strip()[-160:]))
         else:
+            wide = execute(image, "--wide-shared")
             record("wide/runner-returns-255",
                    wide.returncode == 255 and wide.stdout == "" and wide.stderr == "",
                    "exit %d, stdout %r, stderr %r"
@@ -268,11 +269,72 @@ def main():
                 if control is None:
                     record("wide/" + label, False, error)
                     continue
-                result = execute(control, "--wide")
+                result = execute(control, "--wide-shared")
                 record("wide/" + label,
                        result.returncode == 0 and result.stdout == "" and result.stderr == "",
                        "exit %d (want 0), stdout %r, stderr %r"
                        % (result.returncode, result.stdout[:80], result.stderr.strip()[:160]))
+
+            def shared_check(label, binary, want, diagnostic=""):
+                result = execute(binary, "--wide-shared")
+                record("wide/" + label, result.returncode == want and not result.stdout
+                       and (diagnostic in result.stderr if diagnostic else not result.stderr)
+                       and not (binary.parent / "int.core").exists(),
+                       "exit %d (want %d), stderr %r"
+                       % (result.returncode, want, result.stderr.strip()[:180]))
+
+            def single(label, body, want, diagnostic="", locals_=0):
+                source = (f" mes 2,4,8\n exp $_m_a_i_n\n pro $_m_a_i_n,{locals_}\n"
+                          f"{body} end {locals_}\n")
+                binary, error = assemble("wide-" + label, source, wide=True)
+                if binary is None:
+                    record("wide/" + label, False, error)
+                else:
+                    shared_check(label, binary, want, diagnostic)
+
+            single("arithmetic", " loc 5\n stl -4\n lal -8\n lal -4\n lal -4\n"
+                   " adp -4\n sbs 8\n ads 8\n loi 4\n ret 4\n", 5, locals_=8)
+            single("loop-budget", "1\n bra *1\n ret 4\n", 1, "instruction budget exhausted")
+            single("frame-budget", " cal $_m_a_i_n\n ret 4\n", 1, "frame budget exhausted")
+            single("bounded-stack", " loc 1\n loc 2\n ret 4\n", 1, "stack budget exhausted",
+                   locals_=956)
+            single("missing-result", " ret 4\n", 1, "insufficient operand bytes")
+            single("unsupported-form", " nop\n loc 0\n ret 4\n", 1, "unsupported opcode")
+            single("unsupported-width", " lal -8\n loi 8\n ret 4\n", 1, "unsupported LOI width",
+                   locals_=8)
+            single("store-outside-locals", " loc 1\n stl -12\n ret 4\n", 1,
+                   "invalid local or parameter span", locals_=4)
+            branch, error = assemble("wide-branch-into-operand",
+                                     " mes 2,4,8\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
+                                     " bra *2\n loc 0\n2\n ret 4\n end 0\n", wide=True)
+            if branch is None:
+                record("wide/branch-into-operand", False, error)
+            else:
+                # One byte further: the target becomes the end of the fragment.
+                patched = bytearray(branch.read_bytes())
+                patched[0x50 + 1] += 1
+                branch.write_bytes(patched)
+                shared_check("branch-into-operand", branch, 1,
+                             "branch target is not an instruction")
+            narrow_mirror, error = assemble(
+                "wide-shared-narrow", mirror(4, 4))
+            if narrow_mirror is None:
+                record("wide/shared-refuses-narrow", False, error)
+            else:
+                shared_check("shared-refuses-narrow", narrow_mirror, 1,
+                             "requires a version 3 4/8 loadfile")
+            # Full-width fields and a boundary at the first LDE's immediate.
+            raw = image.read_bytes()
+            for label, field, value, diagnostic in (
+                ("high-entry", 40, 1 << 32, "invalid procedure count, entry or line table"),
+                ("unaligned-locals", len(raw) - 48, 5, "invalid procedure local area"),
+                ("entry-in-operand", len(raw) - 24, 3, 'trap "Program counter out of range"'),
+            ):
+                directory = work / ("wide-" + label)
+                directory.mkdir(exist_ok=True)
+                binary = directory / (label + ".out")
+                binary.write_bytes(raw[:field] + value.to_bytes(8, "little") + raw[field + 8:])
+                shared_check(label, binary, 1, diagnostic)
 
     # --- the narrow mirrors ----------------------------------------------
     for word, pointer in ((2, 2), (2, 4), (4, 4)):

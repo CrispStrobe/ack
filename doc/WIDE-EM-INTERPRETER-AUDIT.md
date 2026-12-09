@@ -998,3 +998,178 @@ control to exit 0 silently. All four 4/8 execution checks remain red due
 to the single-procedure restriction. A bounded shared 4/8 admission path,
 production stack cap independent of guest addressing, and restricted
 dispatch still stand between these handlers and the tracer's exit 255.
+
+(The 4/8 execution checks are green as of the next section; this paragraph
+records the state at that increment.)
+
+## Phase B green: restricted shared 4/8 direct-call tracer
+
+Implemented on `feat/em44w-w2-objects` on top of `e5261606a` (local commit
+only). The audit's exact witness now runs on the shared engine and
+`tests/wide-model/call-tracer.py --wide-expect 255` is green: **35/35**, the
+image returning **255** with empty stdout/stderr, and the three value
+controls (`wrong-first-tag`, `wrong-second-tag`, `clear-upper-half`)
+returning 0. `--wide-expect refuse` (the default) is still 19/19 and the
+frozen `--wide` runner still refuses the multi-procedure image with the same
+diagnostic, so the normal width gate is unchanged.
+
+**No second implementation of EM semantics.** `util/int/wide-shared.c` is
+admission and policy only; every instruction executes through the generated
+`DoCases` and the same handlers as 2/2, 2/4 and 4/4 (`call`, `poprsb`,
+`pushrsb`, `popFRA`, `pushFRA`, `newLB`, `DoADP/DoADS/DoSBS`, `DoLOC`, `DoLAL`,
+`DoLOL`, `DoLDL`, `DoSTL`, `DoSDL`, `DoLDE`, `DoLOI`, `DoCMP`, `DoBNE`,
+`DoBRA`, `DoCAL`, `DoASP`, `DoRET`, `DoLFR`, all with the checked `ptrslot`,
+`stackmap` and `textfetch` primitives). The bounded runner's own byte stack,
+decoder and `dec.rs`-style copies are untouched; `--wide` still uses them.
+
+**Loadfile v3, restricted startup.** `wide.c` now has one reader
+(`read_image(fp, shared)`) feeding two entry points:
+
+| Entry | Restriction |
+| --- | --- |
+| `em_int --wide image` | unchanged: one procedure, zero locals, entry 0, no lines |
+| `em_int --wide-shared image` | version 3 4/8; 1..32 procedures; full-width (8-byte) `NPROC`/`ENTRY` records with `entry < np`; no line table; procedure entries strictly increasing from text offset 0 and below `NTEXT`; whole-word locals <= 1 MiB |
+
+The shared entry does not call `init()`: it installs `wsize/psize`,
+`wsize*4`-derived offsets via `init_rsb()`, the text and data segments through
+`init_text()`/`init_data()`, the procedure table through `init_proctab()` and
+the checked `add_proc()`, then `init_stack()`, `init_FRA()` and
+`init_AB_list()`, and calls `call(ENTRY, RSB_STP)`. It therefore copies no
+`argv`/`environ`, installs no signal handlers, opens no monitor or message
+file, sets no line stops and never reads `FLAGS`. `--wide-shared` refuses a
+narrow image ("requires a version 3 4/8 loadfile") and a host whose `long` is
+not 64-bit, because the shared guest address type is still the existing
+unsigned `long`/signed `long` offset pair.
+
+**Capped backing above 4 GiB.** `ML` is `0x10000FFFF` and the host operand
+stack is the existing 4096-byte allocation, so no guest window above 4 GiB
+implies a gigabyte allocation. `newSP` in shared mode never reallocates: it
+zeroes the admitted span (deterministic, no stale globals), refuses growth
+past `SL` with `EM44W shared: stack budget exhausted`, and `incSP` always
+takes that path. `SZDATA`-derived `HB` keeps data and stack disjoint inside
+that window. This is a deliberate fixture cap, not a production memory model.
+
+**Dispatch admission.** `tests/wide-model`'s `mkiswitch` now emits
+`EM_OP(DoX, op_x, kind, arg)`; `do_instr` defines `EM_OP` to the original
+call, so the 471 generated cases and every existing behaviour are unchanged,
+and `inspect_instr()` expands the *same* operand expressions without side
+effects (`EM_INSPECT_NONE/EXPLICIT/IMPLICIT`). An implicit stack operand is
+refused, so an opcode that also has an explicit form cannot consume a guest
+value as its own operand. The scanner walks each procedure from `pr_ep` to
+`pr_ff`, records instruction starts in a `[0,DB)` table, and refuses an
+unsupported mnemonic or an operand form outside the allowlist; an entry that
+points into an operand is refused before execution. Branches (`bra`, `bne`)
+and `cal` must land on a recorded start *inside the active fragment*; only
+the final procedure may end in the assembler's zero padding after `ret`.
+
+**Instruction policy** (deliberately narrow, all checked before execution):
+
+- operand bytes are counted against `LB - pr_nloc - SP`; `ret 4|8` must consume
+  exactly the frame's remaining bytes, so a missing argument or an unpopped
+  local is refused rather than silently misread;
+- `stl`/`sdl` may only target declared locals, so no store can reach a
+  Return Status Block or a caller's argument area (independent of shadow
+  logging, which is absent here); `lol`/`ldl` must be backed at runtime;
+- `lal` is local-only, `lde` must be inside the data segment;
+- `ads`/`sbs`/`lfr`/`ret` accept only `wsize` or `psize`; the entry's `ret`
+  is `wsize` because the shared entry keeps the bounded runner's low-byte
+  result (`FRA[0]`), not the legacy `ES` convention;
+- `loi 4` only, and the popped address must be a backed stack or data span;
+- `cmp`, `adp` and `loc` are the only other admitted forms.
+
+Frame depth (16), steps (10 000) and stack bytes are bounded; the three
+budget refusals are part of the gate. Warnings are advisory and the shared
+path has no message file, so shadow-type warnings are suppressed; fatal
+checks and traps still report to stderr, and `fatal()` no longer writes
+`int.core` in this mode.
+
+**A legacy UB fix used by the tracer.** `w_in_stack` built a 4-byte word by
+shifting a sign-extended `char` (`btos(byte) << 24`), which is undefined for
+values with bit 7 set — an instruction word read on the conforming path would
+trip UBSan. It now assembles the low three bytes and *adds*
+`btos(byte) * 16777216`, the same value for every 32-bit pattern, and the
+2-byte form likewise multiplies. No width, sign or byte-order semantics
+change for the narrow models.
+
+**Fixture controls now in `call-tracer.py`.**
+
+| Check | Expectation |
+| --- | --- |
+| witness base | 255, empty stdout/stderr |
+| wrong first tag, wrong second tag, upper half cleared | 0, empty output |
+| `loc`/`stl`/`lal`/`adp -4`/`sbs 8`/`ads 8`/`loi 4` with a stack pointer above 4 GiB | 5 |
+| `bra` to itself | `instruction budget exhausted` |
+| self-recursive `cal` | `frame budget exhausted` |
+| 956 locals + two words | `stack budget exhausted` |
+| `ret 4` on an empty frame | `insufficient operand bytes in frame` |
+| `nop` in the stream | `unsupported opcode` |
+| `loi 8` | `unsupported LOI width` |
+| `stl -12` with four locals | `invalid local or parameter span` |
+| branch offset moved one byte past the fragment | `branch target is not an instruction` |
+| 4/4 image under `--wide-shared` | refused, `requires a version 3 4/8 loadfile` |
+| `ENTRY = 2^32`, `nloc = 5`, entry at text offset 3 | header/`EBADPC` refusals |
+
+**Local receipts** (macOS arm64, `.obj/w2`, staged tools; no 32-bit-`long`
+build, no CI, no push). The pre-change interpreter is kept as
+`.obj/shared-call-base/em_int`, SHA-256
+`2692daa2713c59a53481c9c2180c9b442d95e032ddb070566a532fc5baaa122f`; the
+candidate is `8314f94ca285bae00dca4bad6af752bc7232ae9bbef0369ef0192f331fddf3c0`.
+
+```sh
+touch util/int/build.py            # new wide-shared.c is globbed
+TMPDIR=$PWD/.obj/w2/tmp PYTHONPATH=$PWD/.obj/w2/pylib \
+  gmake -f .obj/w2/Makefile OBJ=.obj/w2 PREFIX=$PWD/.obj/w2/staging +em-interpreter
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging \
+  --wide-expect 255 --workdir .obj/shared-call/f7        # 35/35
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging \
+  --workdir .obj/shared-call/r7                          # 19/19 (refuse)
+python3 tests/wide-model/call-tracer.py --staging .obj/w2/staging \
+  --wide-expect 255 --wide-runner .obj/shared-call/em_int-asan2 \
+  --workdir .obj/shared-call/a8                          # 35/35 under ASan
+```
+
+`em_int-asan2` is the whole interpreter built with `-fsanitize=address` (the
+narrow negative-index mirrors still read a deliberately negative saved PI
+through `st_lds`, so the full ASan+UBSan build aborts on that pre-existing
+legacy shift, as `call-frame.py` already records). The rest of the gates on
+this build:
+
+```
+specification            pass
+loadfile                 8/8 + 18 refusals
+bounded wide runner      4/4
+pointer arithmetic      16/16
+stack backing            5/5
+pointer slots            9/9
+checked text fetch      10/10
+FRA transfer            10/10
+text extent             58/58 (vs. the pre-FRA baseline)
+diagnostic slots        59/59
+call frame              12 default + 3 mutation probes, exit 0
+rtt result              24/24 (vs. .obj/fra-transfer/base/em_int)
+narrow C slice          pass (negative control passes)
+instruction budget      31/31
+line stops              41/41
+object link             15/15
+```
+
+`rtt-result.py` compares against the pre-`fra-transfer` binary; using
+`.obj/phase-b/base/em_int` (which already contains that refusal) reports the
+three `rtt-huge-*` baselines as failures, which is a stale-baseline artefact,
+not a regression.
+
+**Deliberately not in this increment, and what still blocks production 4/8.**
+`read.c` still admits only 2/2, 2/4, 4/4: the production reader, `init()`'s
+`argv`/`environ` layout, the real C startup and `ARGV` walking are Phase C.
+`--wide-shared` is an explicit opt-in; the default path and the frozen
+`--wide` runner are unchanged, and no loadfile is admitted by width alone.
+Not admitted: `CAI`, `LPI`, lexical links (`LXL`/`LXA`), `LPB`, nonlocal
+`GTO`, indirect and trap returns (`RTT`), `SIG`/`TRP`, monitor and host I/O,
+`LOE`/`LAE`/`STE`, block moves, `sil`/`sde`/`sti`, `ass`, the set/logic and
+arithmetic families, 8-byte word operations, and any line-table or
+`argv`-carrying image. The stack cap is 4 KiB and the guest window is
+`0x10000FFFF`, so this is a fixture and not a memory model; a production
+implementation needs a real policy (and the pointer-width front-end
+emission and target ABI work are separate lanes). The shared guest address
+remains the host `unsigned long`; ILP32/LLP64 hosts are refused, not
+qualified.

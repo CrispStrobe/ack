@@ -19,9 +19,9 @@
 */
 
 #define w_in_stack(a)                                                                              \
-	((wsize == 2) ? (btol(stack_loc(a)) | (btos(stack_loc(a + 1)) << 8))                           \
-	              : (btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8)                            \
-	                 | (btol(stack_loc(a + 2)) << 16) | (btos(stack_loc(a + 3)) << 24)))
+	((wsize == 2) ? (btol(stack_loc(a)) + btos(stack_loc(a + 1)) * 256L)                          \
+	              : ((btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8)                            \
+	                  | (btol(stack_loc(a + 2)) << 16)) + btos(stack_loc(a + 3)) * 16777216L))
 
 #define w_in_data(a)                                                                               \
 	((wsize == 2) ? (btol(data_loc(a)) | (btos(data_loc(a + 1)) << 8))                             \

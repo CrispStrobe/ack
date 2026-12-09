@@ -40,11 +40,11 @@ in(char* flgs, char c)
 
 
 
-void OutCase(char *mnem,char *base,int first,int i,char *argstr)
+void OutCase(char *mnem,char *base,int first,int i,char *argstr,int code,const char *kind)
 {
 	/* Output a case in the switch statement */
-	fprintf(ofp, "\t\tcase %s+%d:\t%s%s(%s); break;\n",
-		base, first+i, Prefix, mnem, argstr);
+	fprintf(ofp, "		case %s+%d:	EM_OP(%s%s, op_%s, %s, %s); break;\n",
+		base, first+i, Prefix, mnem, em_mnem[code], kind, argstr);
 }
 
 
@@ -221,31 +221,31 @@ int main(int argc,char **argv)
 			if ((em_flag[mnemcode] & EM_PAR) == PAR_W) {
 				/* Implicit argument on stack */
 				ImplicitArg(argstr);
-				OutCase(mnem, base, first, 0, argstr);
+				OutCase(mnem, base, first, 0, argstr, mnemcode, "IMPLICIT");
 			} else {
 				/* No arguments */
 				NoArgs(argstr);
-				OutCase(mnem, base, first, 0, argstr);
+				OutCase(mnem, base, first, 0, argstr, mnemcode, "NONE");
 			}
 		} else if (in(flgs, 'm')) {	/* Mini */
 			for (i = 0; i<cnt; i++) {
 				Mini(argstr, i, flgs);
-				OutCase(mnem, base, first, i, argstr);
+				OutCase(mnem, base, first, i, argstr, mnemcode, "EXPLICIT");
 			}
 		} else if (in(flgs, 's')) {	/* Shortie */
 			for (i = 0; i<cnt; i++) {
 				Shortie(argstr, i, flgs);
-				OutCase(mnem, base, first, i, argstr);
+				OutCase(mnem, base, first, i, argstr, mnemcode, "EXPLICIT");
 			}
 		} else if (in(flgs, '2')) {	/* Two byte signed */
 			TwoSgn(argstr, flgs);
-			OutCase(mnem, base, first, 0, argstr);
+			OutCase(mnem, base, first, 0, argstr, mnemcode, "EXPLICIT");
 		} else if (in(flgs, 'u')) {	/* Two byte unsigned */
 			TwoUns(argstr, flgs);
-			OutCase(mnem, base, first, 0, argstr);
+			OutCase(mnem, base, first, 0, argstr, mnemcode, "EXPLICIT");
 		} else if (in(flgs, '4')) {	/* Four byte signed */
 			FourSgn(argstr, flgs);
-			OutCase(mnem, base, first, 0, argstr);
+			OutCase(mnem, base, first, 0, argstr, mnemcode, "EXPLICIT");
 		} else {
 			fatal("no opcode flag in ip_spec %s\n", flgs);
 		}

@@ -13,6 +13,13 @@
 /* switch.c */
 void do_instr(unsigned int);
 
+struct inspected_instruction
+{
+	int mnemonic;
+	long operand;
+};
+struct inspected_instruction inspect_instr(void);
+
 /* do_*.c */
 void DoAAR(size);
 void DoADF(size);

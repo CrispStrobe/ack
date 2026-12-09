@@ -1,6 +1,6 @@
-/* Bounded EM44W execution. Do not dispatch 4/8 images to the legacy VM:
- * its pointer decoders, frame handling and address checks assume <=32 bits.
- */
+/* Bounded v3 reader shared by the frozen --wide fixture runner and the
+ * opt-in --wide-shared direct-call tracer. Neither enters legacy startup. */
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,12 +11,15 @@
 #include "as_spec.h"
 #include "io.h"
 #include "opcode.h"
+#include "global.h"
+#include "proctab.h"
 #include "wide.h"
 
 #define WORD_BYTES  4
 #define PTR_BYTES   8
 #define MAX_SEGMENT (1024 * 1024)
 #define MAX_STACK   4096
+#define MAX_PROCS   32
 
 struct image
 {
@@ -24,6 +27,9 @@ struct image
 	unsigned char* data;
 	size_t text_size;
 	size_t data_size;
+	size_t proc_count;
+	size_t entry;
+	struct proc procs[MAX_PROCS];
 };
 
 static uint64_t load_le(const unsigned char* src, size_t width)
@@ -127,11 +133,11 @@ static void read_data(FILE* fp, const struct image* im, size_t records)
 		fatal("EM44W: data descriptors do not fill segment");
 }
 
-static struct image read_image(FILE* fp)
+static struct image read_image(FILE* fp, int shared)
 {
 	uint64_t flags, unresolved, version, word, pointer, reserved1, reserved2;
 	uint64_t nt, nd, np, entry, lines, sz, locals, start;
-	struct image im;
+	struct image im = {0};
 
 	if (read_le(fp, 2) != as_magic)
 		fatal("EM44W: bad loadfile magic");
@@ -143,7 +149,7 @@ static struct image read_image(FILE* fp)
 	reserved1 = read_le(fp, 2);
 	reserved2 = read_le(fp, 2);
 	if (version != VERSION || word != WORD_BYTES || pointer != PTR_BYTES)
-		fatal("EM44W: --wide requires a version %d 4/8 loadfile", VERSION);
+		fatal("EM44W: requires a version %d 4/8 loadfile", VERSION);
 	if (flags != 1 || unresolved)
 		fatal("EM44W: unsupported loadfile flags or unresolved references");
 	if (reserved1 || reserved2)
@@ -164,8 +170,10 @@ static struct image read_image(FILE* fp)
 	if (!nt || nt % WORD_BYTES || nt > MAX_SEGMENT || sz < WORD_BYTES + PTR_BYTES || sz % WORD_BYTES
 	    || sz > MAX_SEGMENT || !nd || nd > sz)
 		fatal("EM44W: invalid or unsupported segment sizes or descriptor count");
-	if (np != 1 || entry != 0 || lines != 0)
+	if (!shared && (np != 1 || entry != 0 || lines != 0))
 		fatal("EM44W: requires one entry procedure and no line table");
+	if (!np || np > MAX_PROCS || entry >= np || lines != 0)
+		fatal("EM44W shared: invalid procedure count, entry or line table");
 
 	/* Bounded segments and at most sz descriptors (each <= 9 wire bytes
 	 * per expanded byte) also bound the serialized file below UINT32_MAX. */
@@ -177,10 +185,21 @@ static struct image read_image(FILE* fp)
 		fatal("EM44W: cannot allocate loadfile segments");
 	read_bytes(fp, im.text, im.text_size);
 	read_data(fp, &im, (size_t)nd);
-	locals = read_le(fp, PTR_BYTES);
-	start = read_le(fp, PTR_BYTES);
-	if (locals != 0 || start != 0)
-		fatal("EM44W: unsupported procedure: expected zero locals and text offset");
+	im.proc_count = (size_t)np;
+	im.entry = (size_t)entry;
+	for (size_t i = 0; i < im.proc_count; ++i)
+	{
+		locals = read_le(fp, PTR_BYTES);
+		start = read_le(fp, PTR_BYTES);
+		if (!shared && (locals != 0 || start != 0))
+			fatal("EM44W: unsupported procedure: expected zero locals and text offset");
+		if (locals > MAX_SEGMENT || locals % WORD_BYTES)
+			fatal("EM44W shared: invalid procedure local area");
+		if (start >= nt || (i == 0 ? start != 0 : start <= im.procs[i - 1].pr_ep))
+			fatal("EM44W shared: invalid or unsorted procedure text offset");
+		im.procs[i].pr_nloc = (size)locals;
+		im.procs[i].pr_ep = (ptr)start;
+	}
 	if (getc(fp) != EOF)
 		fatal("EM44W: trailing bytes in loadfile");
 	if (ferror(fp))
@@ -281,17 +300,32 @@ static int execute(const struct image* im)
 	return 1;
 }
 
-int em_int_wide(const char* file)
+static int run_image(const char* file, int shared)
 {
 	FILE* fp = fopen(file, "rb");
 	struct image im;
 	int result;
 	if (!fp)
 		fatal("Cannot open loadfile '%s'", file);
-	im = read_image(fp);
+	im = read_image(fp, shared);
 	fclose(fp);
-	result = execute(&im);
+	result = shared ? run_wide_shared(im.text, im.text_size, im.data, im.data_size, im.procs,
+	                      im.proc_count, im.entry) : execute(&im);
 	free(im.data);
 	free(im.text);
 	return result;
+}
+
+int em_int_wide(const char* file)
+{
+	return run_image(file, 0);
+}
+
+int em_int_wide_shared(const char* file)
+{
+	/* The existing guest address and matching host offset use long. Do not
+	 * narrow the v3 records or the high stack window on a 32-bit-long host. */
+	if (ULONG_MAX != UINT64_MAX)
+		fatal("EM44W shared: requires 64-bit host long");
+	return run_image(file, 1);
 }

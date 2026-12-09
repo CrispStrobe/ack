@@ -27,6 +27,7 @@
 #include "log.h"
 #include "linfil.h"
 #include "whatever.h"
+#include "wide.h"
 
 extern int running; /* from main.c */
 extern char* prog_name; /* from main.c */
@@ -146,7 +147,7 @@ void fatal(char* fmt, ...)
 		va_end(ap);
 	}
 
-	if (running)
+	if (running && !wide_shared_active)
 		core_dump();
 
 	close_down(1);
