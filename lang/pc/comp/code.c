@@ -31,6 +31,7 @@
 #include    "typequiv.h"
 #include    "error.h"
 #include    "lookup.h"
+#include    "oop.h"
 
 int fp_used;
 
@@ -2263,6 +2264,29 @@ label true_label) /* label to jump to in logical exprs */
 
 	case AND:
 	case OR:
+		if (tp == bool_type && !options['s'])
+		{
+			/* Turbo Pascal / FPC {$B-}: the right operand is not
+			 * evaluated when the left one decides (ISO 7185 allows
+			 * this), so "(p <> nil) and (p^.k = 0)" is safe. */
+			label skip = ++text_label;
+			label done = ++text_label;
+
+			CodePExpr(leftop);
+			if (expr->nd_symb == AND)
+				C_zeq(skip);
+			else
+				C_zne(skip);
+			CodePExpr(rightop);
+			C_bra(done);
+			C_df_ilb(skip);
+			C_loc((arith) (expr->nd_symb == OR));
+			C_df_ilb(done);
+			if (true_label != NO_LABEL)
+				C_zeq(true_label);
+			break;
+		}
+		/* fall through */
 	case XOR:
 		Operands(leftop, rightop);
 		if (expr->nd_symb == AND)
@@ -2530,10 +2554,38 @@ void CodeCall(struct node *nd)
 		return;
 	}
 
+	if (nd->nd_oop == OOP_NEW)
+	{
+		/* TClass.Create(...): a zeroed instance with the class's VMT
+		 * is self for the constructor, and the value of the call */
+		struct objinfo *oi = oop_info(nd->nd_otype);
+		arith tmp = NewPtr(0);
+		struct paramlist *pl = ParamList(left->nd_type);
+
+		C_lae_dnam(oi->oi_vmtname, (arith) 0);
+		C_loc(oi->oi_rec->tp_size);
+		C_cal("_cnew");
+		C_asp(int_size + pointer_size);
+		C_lfr(pointer_size);
+		CodeAddrToTmp(tmp);
+		if (right && pl && pl->next)
+			(void) CodeParameters(pl->next, right, cleanups, &nclean);
+		CodeAddrFromTmp(tmp);
+		C_cal(df->prc_name);
+		C_asp(left->nd_type->prc_nbpar);
+		CodeAddrFromTmp(tmp);	/* the value of the call */
+		FreePtr(tmp);
+	}
+	else
+	{
+	oop_code_call_pre(nd);
 	if (right)
 		(void) CodeParameters(ParamList(left->nd_type), right, cleanups, &nclean);
 
-	if (df && (df->df_kind & D_ROUTINE))
+	if (df && (df->df_kind & D_ROUTINE)
+	    && oop_code_call(nd, left->nd_type->prc_nbpar))
+		;	/* a virtual method */
+	else if (df && (df->df_kind & D_ROUTINE))
 	{
 		int level = df->df_scope->sc_level;
 
@@ -2569,6 +2621,7 @@ void CodeCall(struct node *nd)
 		C_cai();
 		C_asp(left->nd_type->prc_nbpar);
 		C_df_ilb(l2);
+	}
 	}
 
 	if ( (result_tp = ResultType(left->nd_type)) )

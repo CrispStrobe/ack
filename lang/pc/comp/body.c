@@ -6,6 +6,7 @@
 #include	<em.h>
 #include	<stdio.h>
 #include	<stdlib.h>
+#include	<string.h>
 
 #include	"LLlex.h"
 #include	"Lpars.h"
@@ -23,6 +24,7 @@
 #include	"tmpvar.h"
 #include	"typequiv.h"
 #include	"error.h"
+#include	"oop.h"
 
 void MarkDef(struct node *nd, unsigned short flags, int on)
 {
@@ -108,6 +110,7 @@ static struct node *CopyNode(struct node *nd)
 }
 
 void AssignStat(struct node *left, struct node *right);
+void ProcStat(struct node *nd);
 
 void CompoundStat(struct node *left, struct node *right, int op)
 {
@@ -135,6 +138,43 @@ void AssignStat(struct node *left, struct node *right)
 
 	if (!options['s'] && tstringlist_type && ChkTslAssign(left, right))
 		return;
+
+	if (!options['s'] && (left->nd_class == Name || left->nd_class == Link)
+	    && oop_is_property_name(left->nd_IDF))
+	{
+		/* obj.Prop := v: a property with a write method is a call */
+		int r;
+		if (!ChkPropertyTarget(left))
+		{
+			FreeNode(left);
+			FreeNode(right);
+			return;
+		}
+		if ((left->nd_class == Def || left->nd_class == LinkDef)
+		    && left->nd_def->df_kind == D_PROPERTY)
+		{
+			r = oop_property_assign(left, right);
+			if (r == 2)
+			{
+				ProcStat(left);
+				if (!err_occurred)
+				{
+					CodeCall(left);
+					if (left->nd_type)
+						C_asp(left->nd_type->tp_size < word_size
+							? word_size : left->nd_type->tp_size);
+				}
+				FreeNode(left);
+				return;
+			}
+			if (!r)
+			{
+				FreeNode(left);
+				FreeNode(right);
+				return;
+			}
+		}
+	}
 
 	/* ISO 10206 string slice assignment: s[lo..hi] := rhs */
 	if (!options['s'] && left->nd_class == Arrsel && left->nd_right
@@ -348,8 +388,70 @@ void AssignStat(struct node *left, struct node *right)
 	FreeNode(right);
 }
 
+/* Turbo Pascal: New(p, Init(...)) is new(p) followed by p^.Init(...),
+ * Dispose(p, Done) is p^.Done followed by dispose(p).  The first of the
+ * two is compiled here; nd becomes the second. */
+static void OopNewDispose(struct node *nd)
+{
+	struct node *left = nd->nd_left;
+	struct node *a2, *m, *margs = NULLNODE, *ar, *sel, *mc, *n1;
+	int isnew;
+
+	if (left->nd_class != Name || !nd->nd_right || !nd->nd_right->nd_right
+	    || nd->nd_right->nd_right->nd_right)
+		return;
+	isnew = !strcmp(left->nd_IDF->id_text, "new");
+	if (!isnew && strcmp(left->nd_IDF->id_text, "dispose"))
+		return;
+	a2 = nd->nd_right->nd_right->nd_left;
+	if ((a2->nd_class == Call || a2->nd_class == NameOrCall)
+	    && a2->nd_left && a2->nd_left->nd_class == Name)
+	{
+		m = a2->nd_left;
+		margs = a2->nd_right;
+	}
+	else if (a2->nd_class == Name)
+		m = a2;
+	else
+		return;
+	if (!oop_is_method_name(m->nd_IDF))
+		return;
+
+	/* p^.m(args) */
+	ar = MkNode(Arrow, NULLNODE, CopyNode(nd->nd_right->nd_left), &m->nd_token);
+	ar->nd_symb = '^';
+	sel = MkNode(Link, ar, NULLNODE, &m->nd_token);
+	sel->nd_symb = '.';
+	sel->nd_IDF = m->nd_IDF;
+	mc = MkNode(Call, sel, margs, &m->nd_token);
+	mc->nd_symb = '(';
+	if (a2 != m)
+		a2->nd_right = NULLNODE;
+	FreeNode(nd->nd_right->nd_right);
+	nd->nd_right->nd_right = NULLNODE;
+
+	if (isnew)
+	{
+		n1 = MkNode(Call, left, nd->nd_right, &nd->nd_token);
+		n1->nd_symb = '(';
+		if (ChkCall(n1) && !err_occurred)
+			CodeCall(n1);
+		FreeNode(n1);
+		*nd = *mc;
+		free_node(mc);
+	}
+	else
+	{
+		if (ChkCall(mc) && !err_occurred)
+			CodeCall(mc);
+		FreeNode(mc);
+	}
+}
+
 void ProcStat(struct node *nd)
 {
+	if (!options['s'] && nd->nd_class == Call)
+		OopNewDispose(nd);
 	if (!ChkCall(nd))
 		return;
 
@@ -526,6 +628,19 @@ void WithStat(struct node *nd)
 	struct desig ds;
 	struct scopelist *scl;
 
+	if (!options['s'] && nd->nd_type->tp_fund == T_POINTER && oop_info(nd->nd_type))
+	{
+		/* with on a class instance */
+		struct node *ar = MkNode(Arrow, NULLNODE, nd, &nd->nd_token);
+		struct node tmp;
+		ar->nd_symb = '^';
+		ar->nd_type = PointedtoType(nd->nd_type);
+		/* keep the caller's node: swap contents */
+		tmp = *nd;
+		*nd = *ar;
+		*ar = tmp;
+		nd->nd_right = ar;
+	}
 	if (nd->nd_type->tp_fund != T_RECORD)
 	{
 		node_error(nd, "record variable expected");
@@ -556,6 +671,8 @@ void WithStat(struct node *nd)
 	wds->w_next = WithDesigs;
 	WithDesigs = wds;
 	wds->w_scope = scl->sc_scope;
+	wds->w_node = nd;
+	wds->w_level = proclevel;
 
 	/* create a desig structure for the temporary */
 	ds.dsg_kind = DSG_FIXED;

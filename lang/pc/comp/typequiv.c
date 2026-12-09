@@ -18,6 +18,7 @@
 #include	"type.h"
 #include	"error.h"
 #include	"typequiv.h"
+#include	"oop.h"
 
 int TstTypeEquiv(struct type *tp1, struct type *tp2)
 {
@@ -111,7 +112,11 @@ int TstCompat(struct type *tp1, struct type *tp2)
 	if( tp1->tp_fund & T_POINTER && tp2->tp_fund & T_POINTER )
 		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type ||
 			(gen_pointer_type && (tp1 == gen_pointer_type || tp2 == gen_pointer_type)) ||
-			(!options['s'] && PointedtoType(tp1) == PointedtoType(tp2));
+			(!options['s'] && PointedtoType(tp1) == PointedtoType(tp2)) ||
+			(!options['s'] && (oop_derived(tp2, tp1) || oop_derived(tp1, tp2)));
+
+	/* an object may be assigned to a variable of an ancestor type */
+	if( !options['s'] && oop_derived(tp2, tp1) ) return 1;
 
 	/* Turbo/FPC dynamic arrays and procedural types are compatible with NIL and untyped pointer. */
 	if( (IsDynArray(tp1) && (tp2 == nil_type || (gen_pointer_type && tp2 == gen_pointer_type))) ||
@@ -258,6 +263,8 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 
 	if(
 		TstTypeEquiv(formaltype, actualtype)
+	    ||
+		( !options['s'] && oop_derived(actualtype, formaltype) )
 	    ||
 		( !VARflag && TstAssCompat(formaltype, actualtype) )
 	    ||

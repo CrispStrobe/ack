@@ -125,6 +125,7 @@ struct type	{
 	int tp_palign;		/* in packed structures */
 	arith tp_size;		/* size of this type */
 	arith tp_psize;		/* in packed structures */
+	struct objinfo *tp_obj;	/* TP object / Delphi class (oop.c), or 0 */
 	union {
 	    struct enume tp_enum;
 	    struct subrange tp_subrange;

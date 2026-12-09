@@ -52,6 +52,9 @@ struct withdesig	{
 	struct desig w_desig;	/* a desig structure for this particular
 				   designator
 				*/
+	struct node *w_node;	/* the record variable of a with statement
+				   (0: self of a method body) */
+	int w_level;		/* proclevel where w_desig is valid */
 };
 
 /* ALLOCDEF "withdesig" 5 */

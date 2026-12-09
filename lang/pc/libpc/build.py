@@ -88,6 +88,7 @@ for plat in PLATS:
             "./w12rt.c",
             "./w13rt.c",
             "./pcharrt.c",
+            "./oopr.c",
             "./gmprt.c",
             "./w13vars.c",
         ],

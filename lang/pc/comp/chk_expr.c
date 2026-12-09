@@ -33,11 +33,18 @@
 #include	"error.h"
 #include	"lookup.h"
 #include	"code.h"
+#include	"oop.h"
+
+/* ChkCall is checking the routine part of a call: a method found there
+ * is not turned into a call of its own (oop.c). */
+static int in_call_head;
 
 static int ChkValue(struct node *);
 static int ChkUnOper(struct node *);
 static int ChkExCall(struct node *);
 static int ChkStandard(struct node *, struct node *);
+static int ChkProcCall(struct node *);
+static int ChkTypeMethodCall(struct node *, struct def *);
 
 
 static void Xerror(struct node *nd, char *mess)
@@ -437,6 +444,28 @@ int ChkLinkOrName(struct node *expp)
 		expp->nd_def = lookfor(expp, CurrVis, 1);
 		expp->nd_class = Def;
 		expp->nd_type = expp->nd_def->df_type;
+		if (expp->nd_def->df_kind == D_METHOD)
+		{
+			/* inside a function method, its name is the result */
+			if (CurrentFuncDef && expp->nd_def->usd_def == CurrentFuncDef
+			    && !in_call_head)
+			{
+				expp->nd_def = CurrentFuncDef;
+				expp->nd_type = CurrentFuncDef->df_type;
+			}
+			else if (!in_call_head)
+			{
+				oop_method_value(expp);
+				return ChkCall(expp);
+			}
+		}
+		else if (expp->nd_def->df_kind == D_PROPERTY && !in_call_head)
+		{
+			if (!oop_property_read(expp))
+				return 0;
+			if (expp->nd_class == Call)
+				return ChkCall(expp);
+		}
 	}
 	else if (expp->nd_class == Link)
 	{
@@ -482,6 +511,13 @@ int ChkLinkOrName(struct node *expp)
 				if ((tdf = lookup(left->nd_IDF, scl->sc_scope, D_INUSE)))
 					break;
 				scl = nextvisible(scl);
+			}
+			if (tdf && (tdf->df_kind & (D_TYPE | D_FTYPE))
+			    && oop_info(tdf->df_type) && !in_call_head)
+			{
+				/* TFoo.Create without parentheses */
+				oop_method_value(expp);
+				return ChkCall(expp);
 			}
 			if (tdf && (tdf->df_kind & (D_TYPE | D_FTYPE)))
 			{
@@ -634,6 +670,18 @@ int ChkLinkOrName(struct node *expp)
 			expp->nd_def = df;
 			expp->nd_type = df->df_type;
 			expp->nd_class = LinkDef;
+			if (df->df_kind == D_METHOD && !in_call_head)
+			{
+				oop_method_value(expp);
+				return ChkCall(expp);
+			}
+			if (df->df_kind == D_PROPERTY && !in_call_head)
+			{
+				if (!oop_property_read(expp))
+					return 0;
+				if (expp->nd_class == Call)
+					return ChkCall(expp);
+			}
 		}
 		return 1;
 	}
@@ -1635,6 +1683,7 @@ static int ChkProcCall(struct node *expp)
 	int cnt = 0;
 	int new_par_section;
 	struct type *lasttp = NULLTYPE;
+	struct node *call = expp;	/* getarg() moves expp along the arguments */
 
 	name = left = expp->nd_left;
 
@@ -1652,7 +1701,10 @@ static int ChkProcCall(struct node *expp)
 
 	/* Check parameter list
 	 */
-	for (param = ParamList(left->nd_type) ; param; param = param->next)
+	param = ParamList(left->nd_type);
+	if (expp->nd_oop == OOP_NEW && param)
+		param = param->next;	/* self is the new instance */
+	for ( ; param; param = param->next)
 	{
 		if (!options['s'] && !expp->nd_right && param->par_def->var_init)
 		{
@@ -1718,7 +1770,63 @@ static int ChkProcCall(struct node *expp)
 		return 0;
 	}
 
+	if (call->nd_oop == OOP_NEW)
+		call->nd_type = call->nd_otype;
 	return retval;
+}
+
+/* T.M(...) with T an object or class type: TClass.Create allocates an
+ * instance; a class method is called without self; otherwise (TParent.M
+ * inside a method) self is passed and the call is static. */
+/* The left side of an assignment that may be a property: check it
+ * without reading the property. */
+int ChkPropertyTarget(struct node *left)
+{
+	int r;
+
+	in_call_head = 1;
+	r = ChkLinkOrName(left);
+	in_call_head = 0;
+	return r;
+}
+
+static int ChkTypeMethodCall(struct node *expp, struct def *tdf)
+{
+	struct node *left = expp->nd_left;
+	struct objinfo *oi = oop_info(tdf->df_type);
+	struct def *md = lookup(left->nd_IDF, oi->oi_scope, D_INUSE);
+	struct def *rdf;
+	struct node *fn;
+
+	if (!md || md->df_kind != D_METHOD)
+	{
+		node_error(left, "\"%s\" is not a method of \"%s\"",
+			left->nd_IDF->id_text, tdf->df_idf->id_text);
+		return 0;
+	}
+	rdf = md->usd_def;
+	fn = MkLeaf(Def, &left->nd_token);
+	fn->nd_def = rdf;
+	fn->nd_type = rdf->df_type;
+	FreeNode(left);
+	expp->nd_left = fn;
+	if (rdf->prc_mflags & M_CLASSM)
+		return ChkProcCall(expp);
+	if ((rdf->prc_mflags & M_CTOR) && oi->oi_kind == OBJ_CLASS)
+	{
+		expp->nd_oop = OOP_NEW;
+		expp->nd_otype = oi->oi_self;
+		return ChkProcCall(expp);
+	}
+	/* TParent.M(...) inside a method of a descendant */
+	{
+		struct node *a = MkLeaf(Name, &fn->nd_token);
+		a->nd_IDF = str2idf("self", 0);
+		a = MkNode(Link, a, expp->nd_right, &fn->nd_token);
+		a->nd_symb = ',';
+		expp->nd_right = a;
+	}
+	return ChkProcCall(expp);
 }
 
 int ChkCall(struct node *expp)
@@ -1772,6 +1880,8 @@ int ChkCall(struct node *expp)
 					break;
 				scl = nextvisible(scl);
 			}
+			if (tdf && (tdf->df_kind & (D_TYPE | D_FTYPE)) && oop_info(tdf->df_type))
+				return ChkTypeMethodCall(expp, tdf);
 			if (tdf && (tdf->df_kind & (D_TYPE | D_FTYPE)))
 			{
 				if ((!strcmp(m, "create") || (!strcmp(m, "createfmt") && tdf->df_type == exception_type))
@@ -1859,10 +1969,31 @@ int ChkCall(struct node *expp)
 		}
 	}
 
-	if (!((left->nd_class == Arrsel || left->nd_class == Arrow)
+	in_call_head = 1;
+	if (left->nd_class == Def || left->nd_class == LinkDef)
+		;	/* resolved already (a method call made in oop.c) */
+	else if (!((left->nd_class == Arrsel || left->nd_class == Arrow)
 	      ? ChkVariable(left)
 	      : ChkLinkOrName(left)))
+	{
+		in_call_head = 0;
 		return 0;
+	}
+	in_call_head = 0;
+	if (oop_is_method_ref(left))
+	{
+		oop_call(expp, 0);
+		return ChkProcCall(expp);
+	}
+	if ((left->nd_class == Def || left->nd_class == LinkDef)
+	    && left->nd_def->df_kind == D_PROPERTY)
+	{
+		/* a property whose getter returns a routine or takes indices */
+		if (!oop_property_read(left))
+			return 0;
+		if (left->nd_class == Call && !ChkCall(left))
+			return 0;
+	}
 
 	{
 		MarkUsed(left);
@@ -4988,9 +5119,9 @@ int (*ExprChkTable[])(struct node*) =
 	ChkNameOrCall,
 	ChkArrow,
 	ChkArr,
-	NodeCrash,
+	done_before,	/* Def: checked already (a method's receiver) */
 	ChkExLinkOrName,
-	NodeCrash,
+	done_before,	/* LinkDef: likewise */
 	NodeCrash,
 	NodeCrash,
 	NodeCrash

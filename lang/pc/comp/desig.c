@@ -499,8 +499,20 @@ void CodeFieldDesig(struct def *df, struct desig *ds)
 
 		/* Found it. Now, act like it was a selection.
 		*/
-		*ds = wds->w_desig;
-		assert(ds->dsg_kind == DSG_PFIXED);
+		if( !wds->w_node && wds->w_level != proclevel )	{
+			/* self of a method, in a procedure nested in it:
+			   self is a parameter of an enclosing procedure */
+			C_lxa((arith) (proclevel - wds->w_level));
+			C_adp(wds->w_desig.dsg_offset);
+			C_loi(pointer_size);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_name = 0;
+		}
+		else	{
+			*ds = wds->w_desig;
+			assert(ds->dsg_kind == DSG_PFIXED);
+		}
 	}
 
 	switch( ds->dsg_kind )	{

@@ -37,6 +37,7 @@
     #include "label.h"
     #include "enter.h"
     #include "lookup.h"
+    #include "oop.h"
     #ifdef DBSYMTAB
         #include "stab.h"
     #endif
@@ -135,13 +136,17 @@ UnitInterfaceDecls(int importing;)
         ]+
     |
         TYPE
-            { in_type_defs = 1; }
+            {
+                in_type_defs = 1;
+                OopImporting = importing;
+            }
         [
             %persistent
             TypeDefinition ';'
         ]+
             {
                 in_type_defs = 0;
+                OopImporting = 0;
                 chk_forw_types();
             }
     |
@@ -734,9 +739,14 @@ TypeDefinition
     : IDENT
         { id = dot.TOK_IDF; }
     '='
+        { TypeDefIdf = id; }
     TypeDenoter(&tp)
         {
-            if ((df = define(id, CurrentScope, D_TYPE)))
+            TypeDefIdf = 0;
+            if (OopDefined == id)
+                /* an object or class type: already defined (oop.c) */
+                OopDefined = 0;
+            else if ((df = define(id, CurrentScope, D_TYPE)))
             {
                 df->df_type = tp;
                 df->df_flags |= D_SET;
@@ -753,7 +763,9 @@ TypeDenoter(struct type** ptp;)
     /* This is a changed rule, because the grammar as specified in the
      * reference is not LL(1), and this gives conflicts.
      */
-    TypeIdentifierOrSubrangeType(ptp)
+    %if (oop_is_type_start())
+    ObjectType(ptp)
+    | TypeIdentifierOrSubrangeType(ptp)
     | PointerType(ptp)
     | StructuredType(ptp)
     | EnumeratedType(ptp)
@@ -1103,14 +1115,19 @@ ProcedureDeclaration
      * also used in a "forward" declaration.
      */
         { open_scope(); }
-    ProcedureHeading(&nd, &tp)
+    [
+        ProcedureHeading(&nd, &tp)
+        | CtorHeading(&nd, &tp)
+    ]
     ';'
         {
             scl = CurrVis;
             close_scope(0);
         }
     [
-        %while (!options['s'] && dot.tk_symb == IDENT && is_routine_modifier(dot.TOK_IDF->id_text))
+        %while (!options['s'] && dot.tk_symb == IDENT
+                && (is_routine_modifier(dot.TOK_IDF->id_text)
+                    || oop_is_directive(dot.TOK_IDF->id_text)))
         IDENT ';'
     ]*
     [
@@ -1119,6 +1136,7 @@ ProcedureDeclaration
         |
             {
                 df = DeclProc(nd, tp, scl);
+                oop_body_begin(df);
     #ifdef DBSYMTAB
                 if (options['g'])
                     stb_string(df, D_PROCEDURE);
@@ -1131,7 +1149,35 @@ ProcedureDeclaration
                 if (options['g'])
                     stb_string(df, D_PEND);
     #endif /* DBSYMTAB */
+                oop_body_end(df);
                 close_scope(1);
+            }
+    ]
+    ;
+
+/* constructor T.M[(params)] / destructor T.M[(params)] (oop.c) */
+CtorHeading(struct node** pnd; register struct type** ptp;)
+    {
+        struct node* fpl;
+        arith nb_pars;
+        struct paramlist* pr = 0;
+    }
+    : [ CONSTRUCTOR | DESTRUCTOR ] IDENT
+        { *pnd = MkLeaf(Name, &dot); }
+    '.' IDENT
+        { oop_impl_name(pnd, dot.TOK_IDF); }
+    [
+        FormalParameterList(&fpl)
+            {
+                nb_pars = EnterParamList(fpl, &pr);
+                clear_heading_inuse();
+                *ptp = proc_type(pr, nb_pars);
+                FreeNode(fpl);
+            }
+        |
+            {
+                SelfParamType = 0;
+                *ptp = proc_type((struct paramlist*)0, (arith)0);
             }
     ]
     ;
@@ -1142,6 +1188,10 @@ ProcedureHeading(struct node** pnd; register struct type** ptp;)
     }
     : PROCEDURE IDENT
         { *pnd = MkLeaf(Name, &dot); }
+    [
+        '.' IDENT
+            { oop_impl_name(pnd, dot.TOK_IDF); }
+    ]?
     [
         FormalParameterList(&fpl)
             {
@@ -1163,7 +1213,10 @@ ProcedureHeading(struct node** pnd; register struct type** ptp;)
             }
         |
         /* empty */
-            { *ptp = proc_type((struct paramlist*)0, (proclevel > 1) ? pointer_size : (arith)0); }
+            {
+                SelfParamType = 0;
+                *ptp = proc_type((struct paramlist*)0, (proclevel > 1) ? pointer_size : (arith)0);
+            }
     ]
     ;
 
@@ -1197,7 +1250,9 @@ FunctionDeclaration
             close_scope(0);
         }
     [
-        %while (!options['s'] && dot.tk_symb == IDENT && is_routine_modifier(dot.TOK_IDF->id_text))
+        %while (!options['s'] && dot.tk_symb == IDENT
+                && (is_routine_modifier(dot.TOK_IDF->id_text)
+                    || oop_is_directive(dot.TOK_IDF->id_text)))
         IDENT ';'
     ]*
     [
@@ -1230,6 +1285,7 @@ FunctionDeclaration
                     saveres = CurrentResultDef;
                     CurrentFuncDef = df;
                     CurrentResultDef = 0;
+                    oop_body_begin(df);
     #ifdef DBSYMTAB
                     if (options['g'])
                         stb_string(df, D_FUNCTION);
@@ -1240,6 +1296,7 @@ FunctionDeclaration
             {
                 if (df)
                 {
+                    oop_body_end(df);
                     CurrentFuncDef = savefunc;
                     CurrentResultDef = saveres;
                 }
@@ -1275,6 +1332,10 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
             if (!parlevel)
                 PendingResName = 0;
         }
+    [
+        '.' IDENT
+            { oop_impl_name(pnd, dot.TOK_IDF); }
+    ]?
     [
         [
             FormalParameterList(&fpl)
@@ -1314,6 +1375,7 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
                 FreeNode(fpl);
             }
     ]?
+        { SelfParamType = 0; }
     ;
 
 /* ISO section 6.4.2.1, p. 96 */
@@ -1415,6 +1477,196 @@ IdentifierList(struct node** nd;)
     ;
 
 /* ISO section 6.4.3.2, p. 98 */
+/* Turbo Pascal object and Delphi/FPC class types (oop.c) */
+ObjectType(struct type** ptp;)
+    {
+        struct objinfo* oi = 0;
+        int hasbody = 0;
+    }
+    : IDENT
+        {
+            if (LLsymb != OF)
+                oi = oop_begin(dot.TOK_IDF);
+            else
+                TypeDefIdf = 0;
+        }
+    [
+        /* class of T: a class reference */
+        OF IDENT
+            { *ptp = oop_classref_type(); }
+    |
+        [
+            '(' IDENT
+                { oop_parent(oi, dot.TOK_IDF); }
+            [
+                ',' IDENT
+            ]*
+            ')'
+        ]?
+            { oop_parent_done(oi); }
+        [
+            /* no body: "TFoo = class;" or "EBar = class(Exception);" */
+            %if (dot.tk_symb != ';')
+            ObjectMembers(oi)
+            END
+                { hasbody = 1; }
+            |
+        ]
+            { *ptp = oop_end(oi, hasbody); }
+    ]
+    ;
+
+ObjectMembers(struct objinfo* oi;)
+    {
+        struct node* fl;
+        struct type* tp;
+    }
+    : [
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 1)
+        IDENT		/* private, public, ... */
+        |
+        CONSTRUCTOR MethodDecl(oi, M_CTOR)
+        |
+        DESTRUCTOR MethodDecl(oi, M_DTOR)
+        |
+        /* the first member, read ahead before the lexer knew */
+        %if (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "constructor"))
+        IDENT MethodDecl(oi, M_CTOR)
+        |
+        %if (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "destructor"))
+        IDENT MethodDecl(oi, M_DTOR)
+        |
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 4)
+        IDENT PropertyDecl(oi)
+        |
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 5)
+        IDENT		/* class method or class variable */
+        [
+            PROCEDURE MethodDecl(oi, M_CLASSM)
+            | FUNCTION MethodDecl(oi, M_CLASSM)
+            | VAR
+            | IDENT PropertyDecl(oi)
+        ]
+        | PROCEDURE MethodDecl(oi, 0)
+        | FUNCTION MethodDecl(oi, 0)
+        | TYPE		/* FPC: nested types (declared in the enclosing scope) */
+        TypeDefinition ';'
+        [
+            %while (dot.tk_symb == IDENT && !oop_is_member_kw(dot.TOK_IDF->id_text))
+            TypeDefinition ';'
+        ]*
+        | CONST
+        ConstantDefinition ';'
+        [
+            %while (dot.tk_symb == IDENT && !oop_is_member_kw(dot.TOK_IDF->id_text))
+            ConstantDefinition ';'
+        ]*
+        | VAR
+        | IdentifierList(&fl) ':' TypeDenoter(&tp)
+            { oop_fields(oi, fl, tp); }
+        [ ';' ]?
+    ]*
+    ;
+
+MethodDecl(struct objinfo* oi; int mk;)
+    {
+        struct node* nd;
+        struct node* fpl = NULLNODE;
+        struct type* rtp = NULLTYPE;
+        struct type* tp;
+        struct scopelist* scl;
+    }
+    : IDENT
+        {
+            nd = MkLeaf(Name, &dot);
+            open_scope();
+            /* types are declared a level below the routines of the
+               same block: the method is compiled one level up */
+            CurrentScope->sc_level = proclevel + 1;
+        }
+    [
+        FormalParameterList(&fpl)
+    ]?
+    [
+        ':' HeadingTypeIdentifier(&rtp)
+    ]?
+        {
+            tp = oop_method_type(oi, mk, fpl, rtp);
+            clear_heading_inuse();
+            scl = CurrVis;
+            close_scope(0);
+        }
+    ';'
+    [
+        %while (dot.tk_symb == IDENT && oop_is_directive(dot.TOK_IDF->id_text))
+        IDENT
+            { mk |= oop_directive(dot.TOK_IDF->id_text); }
+        [
+            STRING | INTEGER | IDENT
+        ]?
+        ';'
+    ]*
+        { oop_add_method(oi, nd, tp, scl, mk); }
+    ;
+
+PropertyDecl(struct objinfo* oi;)
+    {
+        struct idf* pn;
+        struct idf* rd = 0;
+        struct idf* wr = 0;
+        struct idf* kw;
+        struct type* tp = NULLTYPE;
+        struct node* fpl;
+    }
+    : IDENT
+        { pn = dot.TOK_IDF; }
+    [
+        /* array property: the access methods take the indices */
+        '['
+            { fpl = MkLeaf(Link, &dot); }
+        FormalParameterSection(fpl)
+        [
+            ';'
+                {
+                    FreeNode(fpl);
+                    fpl = MkLeaf(Link, &dot);
+                }
+            FormalParameterSection(fpl)
+        ]*
+        ']'
+            { FreeNode(fpl); }
+    ]?
+    [
+        ':' TypeIdentifier(&tp)
+    ]?
+    [
+        IDENT
+            { kw = dot.TOK_IDF; }
+        [
+            %if (oop_propkw_arg(kw->id_text))
+            [
+                IDENT
+                    {
+                        if (!strcmp(kw->id_text, "read"))
+                            rd = dot.TOK_IDF;
+                        else if (!strcmp(kw->id_text, "write"))
+                            wr = dot.TOK_IDF;
+                    }
+                | INTEGER
+                | STRING
+                | '-' INTEGER
+            ]
+            |
+        ]
+    ]*
+    ';'
+    [
+        %while (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "default"))
+        IDENT ';'
+    ]*
+        { oop_property(oi, pn, tp, rd, wr); }
+    ;
+
 StructuredType(struct type** ptp;)
     {
         unsigned short packed = 0;

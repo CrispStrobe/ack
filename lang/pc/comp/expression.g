@@ -25,6 +25,7 @@
     #include "code.h"
     #include "error.h"
     #include "lookup.h"
+    #include "oop.h"
 }
 
 Constant(struct node** pnd;)
@@ -241,7 +242,7 @@ Factor(struct node** pnd;)
             {
                 int class;
 
-                if (options['s'] || LLsymb != '.')
+                if ((options['s'] || LLsymb != '.') && !oop_skip_lookup(*pnd))
                 {
                     df = lookfor(*pnd, CurrVis, 1);
                     /* df->df_flags |= D_USED; */

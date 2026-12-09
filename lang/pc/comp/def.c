@@ -274,7 +274,13 @@ DeclFunc(struct node *nd, struct type *tp,
 
 			df->df_kind = D_FUNCTION;
 
-			if (tp)
+			if (tp && !options['s'] && !ParamList(tp) && ParamList(df->df_type))
+			{
+				/* function f: T; after f(params): T: the forward
+				 * declaration's parameters (a method's self) stay */
+				CurrVis = df->prc_vis;
+			}
+			else if (tp)
 			{
 				if (options['s'])
 				{

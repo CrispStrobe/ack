@@ -15,6 +15,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include	"progs.h"
+#include	"oop.h"
 #include	"enter.h"
 #include	"lookup.h"
 #ifdef DBSYMTAB
@@ -317,6 +318,21 @@ arith EnterParamList(struct node *fpl, struct paramlist **parlist)
 	struct node *id;
 	struct type *tp;
 	struct def *df;
+
+	if (SelfParamType)
+	{
+		/* a method (oop.c): self comes first */
+		if ( (df = define(str2idf("self", 0), CurrentScope, D_VARIABLE)) )
+		{
+			df->var_off = nb_pars;
+			nb_pars += SelfParamVar ? pointer_size : SelfParamType->tp_size;
+			LinkParam(parlist, df, 1);
+			df->df_type = SelfParamType;
+			df->df_flags |= SelfParamVar ? (D_VARPAR | D_USED | D_SET)
+				: (D_VALPAR | D_SET | D_USED);
+		}
+		SelfParamType = 0;
+	}
 
 	for (; fpl; fpl = fpl->nd_right)
 	{

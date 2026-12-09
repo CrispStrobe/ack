@@ -531,6 +531,7 @@ static struct string *GetString(int delim)
 static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
+extern int oop_types_seen;
 int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
 int lex_stop_at_eof = 0;	/* after the final "end.": only EOF follows */
 
@@ -887,6 +888,14 @@ again:
 				return tk->tk_symb = INITIALIZATION;
 			if( !strcmp(id->id_text, "finalization") )
 				return tk->tk_symb = FINALIZATION;
+		}
+		if( !options['s'] && oop_types_seen )	{
+			/* Turbo Pascal / FPC reserved words (only in a program
+			   with objects: ISO Pascal may use them as names) */
+			if( !strcmp(id->id_text, "constructor") )
+				return tk->tk_symb = CONSTRUCTOR;
+			if( !strcmp(id->id_text, "destructor") )
+				return tk->tk_symb = DESTRUCTOR;
 		}
 		if( !options['s'] && try_depth > 0 )	{
 			if( !strcmp(id->id_text, "except") )
