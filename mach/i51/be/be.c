@@ -1442,6 +1442,31 @@ static void asm_block(struct e_instr* p, struct e_instr* end)
 				memcpy(r, f, 4); /* (as long as the name) */
 			}
 	}
+	{
+		/* ".Ipl<n>" (em_pc): the procedure's EM label n, a Pascal
+		 * label the block jumps to (put_ilb) */
+		char *t = asm_texts[nasm], *r, *o;
+		size_t n = 0;
+		for (r = t; (r = strstr(r, ".Ipl")) != NULL; r += 4)
+			n++;
+		if (n)
+		{
+			char* out = malloc(strlen(t) + n * 16 + 1);
+			if (!out)
+				fatal("out of memory", NULL);
+			for (o = out, r = t; *r;)
+				if (!strncmp(r, ".Ipl", 4))
+				{
+					o += sprintf(o, ".I%d_", procno);
+					r += 4;
+				}
+				else
+					*o++ = *r++;
+			*o = 0;
+			free(t);
+			asm_texts[nasm] = out;
+		}
+	}
 	section(0);
 	emitf("\t.asm %d\n", nasm++);
 }

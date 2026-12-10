@@ -315,6 +315,18 @@ static arith asm_direct(struct def *df)
 }
 
 /* a name (lower case) with an optional ".x" part */
+/* the Pascal labels an asm block names (asm_name) */
+#define ASM_MAXLABS 32
+static label asm_labs[ASM_MAXLABS];
+static int asm_nlabs;
+
+/* A procedure's EM name: one another unit exports has its plain name
+ * (and none yet until a call names it) */
+static char *t51_procname(struct def *df)
+{
+	return df->prc_name ? df->prc_name : df->df_idf->id_text;
+}
+
 static void asm_name(struct asmbuf *b, const char *name, const char *sub)
 {
 	struct def *df;
@@ -327,6 +339,13 @@ static void asm_name(struct asmbuf *b, const char *name, const char *sub)
 	}
 	if( !sub && !strcmp(name, "result") )	{
 		ab_puts(b, ".fra");
+		return;
+	}
+	/* Turbo51's AR0..AR7: the direct addresses of R0..R7 (mach/i51
+	 * keeps register bank 0: mach/i51/README) */
+	if( !sub && name[0] == 'a' && name[1] == 'r' && name[2] >= '0' && name[2] <= '7'
+	    && !name[3] && !t51_lookup(name) )	{
+		ab_num(b, (arith) (name[2] - '0'));
 		return;
 	}
 	if( !(df = t51_lookup(name)) )	{
@@ -352,10 +371,29 @@ static void asm_name(struct asmbuf *b, const char *name, const char *sub)
 			return;
 		}
 		ab_puts(b, "_");	/* (mach/i51 names EM's with "_") */
-		ab_puts(b, df->prc_name);
+		/* (one another unit exports has its plain name, and none yet
+		 * until it is called) */
+		ab_puts(b, t51_procname(df));
 		return;
 	case D_VARIABLE:
 		break;
+	case D_LABEL:
+		/* a label of this block's statements: an EM label, which
+		 * mach/i51/be names for this procedure (.Ipl: be.c) */
+		if( sub || df->df_scope != BlockScope )	{
+			asm_error("asm: %s is a label of another block", name);
+			return;
+		}
+		df->df_flags |= D_USED;
+		if( asm_nlabs < ASM_MAXLABS )
+			asm_labs[asm_nlabs++] = df->lab_no;
+		{
+			char t[32];
+
+			sprintf(t, ".Ipl%ld", (long) df->lab_no);
+			ab_puts(b, t);
+		}
+		return;
 	default:
 		asm_error("asm: \"%s\" cannot be used in an instruction", name);
 		return;
@@ -593,7 +631,9 @@ void CodeAsm(struct string *str, unsigned int lineno)
 	struct asmbuf b;
 	const char *p = str->s_str, *end = p + str->s_length;
 	unsigned int save = dot.tk_lineno;
+	int i;
 
+	asm_nlabs = 0;
 	if( !sfr_base )	{
 		error("asm blocks are for the 8051 targets only");
 		return;
@@ -622,8 +662,12 @@ void CodeAsm(struct string *str, unsigned int lineno)
 		C_ms_gto();
 		C_mes_begin(ms_asm);
 		C_scon(b.s, (arith) b.n);
+		/* the labels it jumps to: so named, em_opt keeps them */
+		for( i = 0; i < asm_nlabs; i++ )
+			C_ilb(asm_labs[i]);
 		C_mes_end();
 	}
+	asm_nlabs = 0;
 	free(b.s);
 }
 
@@ -661,18 +705,19 @@ int T51DriverKind(struct def *df)
 char *T51DriverName(struct def *df)
 {
 	struct t51drv *d;
+	char *pn = t51_procname(df);
 
 	if( T51DriverKind(df) == 1 )
-		return df->prc_name;
+		return pn;
 	for( d = t51drvs; d; d = d->next )
-		if( !strcmp(d->proc, df->prc_name) )
+		if( !strcmp(d->proc, pn) )
 			return d->thunk;
 	d = (struct t51drv *) malloc(sizeof(*d));
 	if( !d ) fatal("out of memory");
-	d->proc = df->prc_name;
-	d->thunk = malloc(strlen(df->prc_name) + 8);
+	d->proc = pn;
+	d->thunk = malloc(strlen(pn) + 8);
 	if( !d->thunk ) fatal("out of memory");
-	sprintf(d->thunk, "_t51d_%s", df->prc_name);
+	sprintf(d->thunk, "_t51d_%s", pn);
 	d->next = t51drvs;
 	t51drvs = d;
 	C_inp(d->thunk);

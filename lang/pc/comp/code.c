@@ -5260,6 +5260,17 @@ static void CodeStd(struct node *nd)
 		C_and(int_size);
 		break;
 
+	case R_BCD:
+		/* 10q + r to 16q + r: x + 6 (x div 10) */
+		CodePExpr(left);
+		C_dup(int_size);
+		C_loc((arith) 10);
+		C_dvu(int_size);
+		C_loc((arith) 6);
+		C_mlu(int_size);
+		C_adu(int_size);
+		break;
+
 	case R_IFTHEN:
 	{
 		struct node *cnd = arg->nd_left;

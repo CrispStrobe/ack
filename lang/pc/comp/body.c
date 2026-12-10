@@ -25,6 +25,8 @@
 #include	"typequiv.h"
 #include	"error.h"
 #include	"oop.h"
+#include	"lookup.h"
+#include	"required.h"
 
 extern arith sfr_base;	/* main.c: the 8051 SFR window (Turbo51) */
 
@@ -127,8 +129,51 @@ void CompoundStat(struct node *left, struct node *right, int op)
 	AssignStat(left, bin);
 }
 
+/* Turbo51: Lo(V) := E and Hi(V) := E store a byte of the word V (its
+ * low byte first, as the 8051 keeps words) */
+static int T51ByteAssign(struct node *left, struct node *right)
+{
+	struct def *df;
+	struct node *v;
+	int req;
+
+	if (options['s'] || !sfr_base || left->nd_class != Call || !left->nd_left
+	    || left->nd_left->nd_class != Name || !left->nd_right
+	    || left->nd_right->nd_right)
+		return 0;
+	df = lookfor(left->nd_left, CurrVis, 0);
+	if (!df || df->df_type != std_type
+	    || ((req = df->df_value.df_reqname) != R_LO && req != R_HI))
+		return 0;
+	v = left->nd_right->nd_left;
+	if (ChkLhs(v) & ChkExpression(right))
+	{
+		struct type *vt = BaseType(v->nd_type);
+
+		if (!(vt->tp_fund & (T_INTEGER | T_POINTER)) || vt->tp_size != word_size)
+			node_error(v, "\"%s\" := : a word variable expected",
+				req == R_LO ? "lo" : "hi");
+		else if (!(BaseType(right->nd_type)->tp_fund & (T_INTEGER | T_CHAR | T_ENUMERATION))
+		    || BaseType(right->nd_type)->tp_size > word_size)
+			node_error(right, "a byte value expected");
+		else if (!err_occurred)
+		{
+			CodePExpr(right);
+			CodeDAddress(v);
+			if (req == R_HI)
+				C_adp((arith) 1);
+			C_sti((arith) 1);
+		}
+	}
+	FreeNode(left);
+	FreeNode(right);
+	return 1;
+}
+
 void AssignStat(struct node *left, struct node *right)
 {
+	if (T51ByteAssign(left, right))
+		return;
 	if (CompoundOp)
 	{
 		int op = CompoundOp;

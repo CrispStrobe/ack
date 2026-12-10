@@ -549,6 +549,8 @@ void AddRequired(void)
 					(void) Enter("wordbool", D_TYPE, bool_type, 0);
 					(void) Enter("longbool", D_TYPE, bool_type, 0);
 					(void) Enter("change", D_PROCEDURE, std_type, R_CHANGE);
+					(void) Enter("ofs", D_FUNCTION, std_type, R_OFS);
+					(void) Enter("bcd", D_FUNCTION, std_type, R_BCD);
 				}
 			}
 			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);

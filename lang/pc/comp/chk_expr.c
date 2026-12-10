@@ -35,6 +35,9 @@
 #include	"code.h"
 #include	"oop.h"
 
+extern arith sfr_base;	/* (main.c: Turbo51's targets) */
+
+
 /* ChkCall is checking the routine part of a call: a method found there
  * is not turned into a call of its own (oop.c). */
 static int in_call_head;
@@ -2159,6 +2162,21 @@ int ChkCall(struct node *expp)
 				expp->nd_type = dst;
 				return 1;
 			}
+			/* Turbo51: Byte(S) / Word(S) of a set that is one word
+			 * (its elements 0..15 are its bits) */
+			if (!options['s'] && sfr_base && (bdst->tp_fund & (T_INTEGER | T_ENUMERATION | T_CHAR))
+			    && bsrc->tp_fund == T_SET && bsrc->tp_size == word_size)
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				expp->nd_class = Uoper;
+				expp->nd_symb = '(';
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
 			node_error(left, "illegal typecast");
 			return 0;
 		}
@@ -2374,7 +2392,14 @@ static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 				return 0;
 			}
 			else
+			{
 				getbounds(tp, &lo, &hi);
+				/* High(E) of an enumeration is an E (Turbo,
+				 * FPC): Succ(High(E)), X = High(E) */
+				if (!options['s'] && BaseType(tp)->tp_fund == T_ENUMERATION
+				    && BaseType(tp) != bool_type)
+					res_tp = BaseType(tp);
+			}
 		}
 	}
 
@@ -2386,6 +2411,53 @@ static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 	FreeNode(expp->nd_right);
 	expp->nd_left = expp->nd_right = NULLNODE;
 	return 1;
+}
+
+/* Turbo51's Ofs(T.f.g[i]): the offset of a component in record type T,
+ * a constant (Example 3 names the fields of an EEPROM layout so). The
+ * argument is still unchecked: a type name, then field selections and
+ * array selections with constant indices. */
+static int t51_type_off(struct node *nd, struct type **tpp, arith *off)
+{
+	struct def *df;
+	struct type *tp;
+
+	switch (nd->nd_class)
+	{
+		case Name:
+			df = lookfor(nd, CurrVis, 0);
+			if (!df || df->df_kind != D_TYPE || !df->df_type)
+				return 0;
+			*tpp = df->df_type;
+			*off = 0;
+			return 1;
+		case Link:
+			if (nd->nd_symb != '.' || !nd->nd_left
+			    || !t51_type_off(nd->nd_left, &tp, off))
+				return 0;
+			if (tp->tp_fund != T_RECORD)
+				return 0;
+			df = lookup(nd->nd_IDF, tp->rec_scope, D_INUSE);
+			if (!df || df->df_kind != D_FIELD)
+				return 0;
+			*off += df->fld_off;
+			*tpp = df->df_type;
+			return 1;
+		case Arrsel:
+		{
+			arith lo, hi;
+
+			if (!t51_type_off(nd->nd_left, &tp, off) || tp->tp_fund != T_ARRAY)
+				return 0;
+			if (!ChkExpression(nd->nd_right) || nd->nd_right->nd_class != Value)
+				return 0;
+			getbounds(IndexType(tp), &lo, &hi);
+			*off += (nd->nd_right->nd_INT - lo) * tp->arr_elsize;
+			*tpp = tp->arr_elem;
+			return 1;
+		}
+	}
+	return 0;
 }
 
 /* The argument of a builtin that has to be a string: a string variable, a
@@ -2986,6 +3058,27 @@ static int ChkStandard(struct node *expp, struct node *left)
 			return 0;
 		expp->nd_type = real_type;
 		break;
+
+	case R_OFS:
+	{
+		struct type *tp;
+		arith off;
+
+		if (!arg->nd_right || arg->nd_right->nd_right
+		    || !t51_type_off(arg->nd_right->nd_left, &tp, &off))
+		{
+			Xerror(name, "\"ofs\": a component of a record type expected (T.field)");
+			return 0;
+		}
+		expp->nd_class = Value;
+		expp->nd_symb = INTEGER;
+		expp->nd_type = int_type;
+		expp->nd_INT = off;
+		FreeNode(expp->nd_left);
+		FreeNode(expp->nd_right);
+		expp->nd_left = expp->nd_right = NULLNODE;
+		return 1;
+	}
 
 	case R_INCLUDE:
 	case R_EXCLUDE:
@@ -3882,6 +3975,12 @@ static int ChkStandard(struct node *expp, struct node *left)
 			expp->nd_left = expp->nd_right = NULLNODE;
 			return 1;
 		}
+		break;
+
+	case R_BCD:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
 		break;
 
 	case R_HI:

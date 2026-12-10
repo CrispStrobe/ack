@@ -1545,7 +1545,9 @@ static void merge_plan(struct proc* f)
 	{
 		struct e_instr* p = &body[i];
 		long ref = -1;
-		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == ilb_ptyp)
+		/* (a mes argument: a label an asm block jumps to, em_pc) */
+		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU || p->em_type == EM_MESARG)
+		    && p->em_argtype == ilb_ptyp)
 			ref = p->em_ilb;
 		if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp
 		    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
@@ -5461,12 +5463,19 @@ static int fold_dead_label(char** ln, size_t i, size_t n)
 	for (q = 0; q < n; q++)
 	{
 		const char* c;
+		const char* t;
+		int an;
 		if (q == i || !ln[q][0])
 			continue;
-		for (c = strstr(ln[q], name); c; c = strstr(c + 1, name))
+		t = ln[q];
+		/* an asm block (be.c asm_block): its text, a Pascal label's
+		 * jump (".Ipl" there) */
+		if (sscanf(ln[q], "\t.asm %d", &an) == 1 && an >= 0 && an < nasm)
+			t = asm_texts[an];
+		for (c = strstr(t, name); c; c = strstr(c + 1, name))
 		{
 			/* the name as a whole word (the colon not counted) */
-			char a = c == ln[q] ? ' ' : c[-1], z = c[ll];
+			char a = c == t ? ' ' : c[-1], z = c[ll];
 			if (!(isalnum((unsigned char)a) || a == '_' || a == '.')
 			    && !(isalnum((unsigned char)z) || z == '_'))
 				return 0;

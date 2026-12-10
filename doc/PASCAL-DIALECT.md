@@ -338,8 +338,10 @@ drive the hardware directly
     (`_Name`, `_Name+offset`); a global named in an asm block is placed in
     internal RAM, so that `MOV A,Name` reaches it. Procedures (for
     `LCALL`) are replaced the same way;
-  - `@Label` by a label of the block's own, and `Result` by the function
-    result (two bytes at `.fra`, low byte first);
+  - `@Label` by a label of the block's own, a label of the statements
+    around the block (declared with `label`) by that label, `AR0`..`AR7`
+    by the direct addresses 0..7 of R0..R7 (register bank 0), and
+    `Result` by the function result (two bytes at `.fra`, low byte first);
   - `;` separates instructions; `{...}`, `(*...*)` and `//` are comments.
 
   Local variables and parameters are not reachable from asm: they live on
@@ -372,8 +374,14 @@ drive the hardware directly
   `ack -Rpc-W` keeps the 16-bit storage (Turbo51's Example 6: 1106 bytes
   instead of 832);
 - a global variable can be a `for` control variable; `Change(S, E)`
-  toggles `E` in set `S`; `Hi`/`Lo` take a pointer; a memory type after a
-  parameter's type (`Adr: Byte XDATA`) is accepted;
+  toggles `E` in set `S`; `Hi`/`Lo` take a pointer, and `Lo(W) := B` /
+  `Hi(W) := B` store one byte of a word variable; `Ofs(T.Field[i])` is
+  the offset of a component in record type `T` (a constant); `BCD(B)`
+  packs 0..99 as two decimal digits; `Byte(S)` / `Word(S)` of a set of at
+  most 16 elements are its bits; `High(E)`/`Low(E)` of an enumeration
+  type are values of `E`; a memory type after a parameter's type
+  (`Adr: Byte XDATA`) is accepted; a procedure that only a unit's
+  implementation declares is private to the unit;
 - range checks are off unless `{$R+}` (Turbo51's default).
 - an interrupt handler that calls nothing gets mach/i51's light stub
   (`PUSH PSW`, `PUSH ACC`, only the registers it uses, `RETI`), as
@@ -387,17 +395,28 @@ drive the hardware directly
   no `_ini` and keeps no frame of its own unless a procedure jumps to one
   of its labels or it has a `try`; a `case` that matches no label (and
   has no `else`) does nothing, as in Turbo Pascal: no trap handler, no
-  run-time error reports and no argument handling are linked (an empty program on stc12: 659 bytes instead of
+  run-time error reports and no argument handling are linked (an empty program on stc12: 410 bytes instead of
   1849). A run-time error then stops the program without a message, as
   under Turbo51.
 
-Turbo51's Example 6 (turbo51.com/8051-code-examples, unchanged source)
-compiles to 1388 bytes on stc12 with `-O -Rpc-T` (Turbo51: 415 bytes), an
-empty program to 659; the runtime's share is now mostly the start-up and
-the procedure entry, and 8-bit types are still 16-bit words in ACK.
+Turbo51's examples (turbo51.com/8051-code-examples, unchanged sources),
+code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 
-Not yet supported: `ShortPtr`/`CodePointer`, and memory types on pointer
-types.
+| Example | ACK | Turbo51 |
+|---|---|---|
+| 1 (HelloWorld, a driver text file) | 1885 | 126 |
+| 2 (I2C, SAA7129 units) | 1872 | 589 |
+| 4 (`{$I}` tables) | 2296 | 490 |
+| 6 (UART and timer interrupts) | 828 | 384 |
+
+A program that only loops takes 255 bytes (the start-up, 133, clears and
+copies data and calls the UART set-up), and the text-file runtime
+(buffering, the close at exit) is most of HelloWorld.
+
+Not yet supported: `ShortPtr`/`CodePointer`, memory types on pointer
+types, absolute variables in internal RAM (`absolute $24`, `$24.0`), and
+asm that names a local variable, a parameter or an `absolute Forward`
+variable (Examples 3, 5 and 7 use them).
 `tests/turbo51` (run by `scripts/test-turbo51.py`) checks the dialect on
 the emulator and reports image size and cycles.
 
