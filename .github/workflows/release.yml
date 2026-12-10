@@ -123,7 +123,7 @@ jobs:
   build-macos:
     needs: source
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 90
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     steps:
@@ -153,7 +153,7 @@ jobs:
   build-windows:
     needs: source
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     defaults:
