@@ -6023,6 +6023,13 @@ static void ra_emit_body(size_t k)
 					if (q->em_type == EM_MNEM && (q->em_opcode == op_lin
 					    || q->em_opcode == op_lni || q->em_opcode == op_nop))
 						continue;
+					/* "cal __setjmp; <resume label>; asp 6": the asp
+					 * (README section 4: setjmp takes R6:R7, R4:R5
+					 * and R2:R3 like any call, and longjmp comes back
+					 * to the label with nothing to drop) */
+					if (q->em_type == EM_DEFILB && p->em_type == EM_MNEM
+					    && p->em_opcode == op_cal && !strcmp(p->em_pnam, "__setjmp"))
+						continue;
 					if (q->em_type == EM_MNEM)
 						ra_next = q;
 					break;
