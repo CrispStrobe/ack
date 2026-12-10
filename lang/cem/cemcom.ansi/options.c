@@ -67,6 +67,7 @@ next_option: /* to allow combined one-char options */
 #ifdef DATAFLOW
 		case 'd':
 #endif /* DATAFLOW */
+		case 'F': /* references for float printf/scanf (code.c) */
 		case 'p': /* procentry/procexit */
 		case 'L': /* no fil/lin */
 		case 'n': /* use no registers */

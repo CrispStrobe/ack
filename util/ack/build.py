@@ -36,6 +36,7 @@ cprogram(
         "./grows.h",
         "./list.h",
         "./trans.h",
+        "./version.h",
         ".+tables",
     ],
     deps=[

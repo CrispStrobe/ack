@@ -91,13 +91,18 @@ _write:
 .define _read
 _read:
 	movs	r0, #0
-	sub	sp, #4
-	str	r0, [sp]
 	bx	lr
 
-! _exit(status): store the status, print "exit <status>\n" + EOT, park.
-.define _exit
-_exit:
+! .trp gets the EM trap number in r0. Bare firmware traps are fatal.
+.define .trp
+.trp:
+	adds	r0, #128
+	push	{r0}
+	bl	__exit
+
+! __exit(status): store the status, print "exit <status>\n" + EOT, park.
+.define __exit
+__exit:
 	push	{lr}
 	ldr	r0, [sp, #4]		! the status (sp moved by the push)
 	ldr	r1, =0x20041ffc

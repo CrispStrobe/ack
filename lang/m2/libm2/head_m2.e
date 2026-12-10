@@ -11,6 +11,11 @@
 
  mes 2,EM_WSIZE,EM_PSIZE
 
+#include <ack/plat.h>
+#ifndef ACKCONF_M2_NO_ARGS
+#define ACKCONF_M2_NO_ARGS 0	/* 1: the start-up code always passes argc 0 */
+#endif
+
  exa handler
  exa environ
  exa argv
@@ -36,6 +41,7 @@ bkillbss
  lae environ		; save environment pointer
  sti EM_PSIZE
 
+#if !ACKCONF_M2_NO_ARGS
  lal EM_WSIZE
  loi EM_PSIZE
  lae argv		; save argument pointer
@@ -43,6 +49,7 @@ bkillbss
 
  lol 0
  ste argc		; save argument count
+#endif
 
  lpi $trap_handler
  sig

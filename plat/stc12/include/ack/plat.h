@@ -6,9 +6,12 @@
 #define ACKCONF_WANT_EMULATED_TIME 0
 #define ACKCONF_WANT_STANDARD_SIGNALS 0
 
-/* printf/scanf without %e %f %g: the float conversion costs several KB
- * and every program that uses printf would carry it. Link with -fp for
- * the float-capable versions (libfp.a, built with this set to 1). */
+/* printf/scanf: the integer formatter (lang/cem/libcc.ansi/i51/doprnt.c),
+ * whose %e %f %g are linked only into a program that passes a floating
+ * value to a variadic function (i51/fltfmt.s in libfp.a, which
+ * the descr links ahead of libc.a; the compiler's -F references it).
+ * Likewise scanf's %e %f %g, for a floating pointer. ack -fp links both
+ * always, -nofp never (mach/i51/README). */
 #ifndef ACKCONF_WANT_STDIO_FLOAT
 #define ACKCONF_WANT_STDIO_FLOAT 0
 #endif
@@ -48,6 +51,11 @@
 #define ACKCONF_M2_INOUT_DIRECT 1
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
+/* Modula-2: no 0x66 fill of the bss at start (lang/m2/libm2/init.c). */
+#define ACKCONF_M2_KILLBSS 0
+/* Modula-2: .start passes argc 0, so _m_a_i_n does not save argc and argv
+ * (lang/m2/libm2/head_m2.e). */
+#define ACKCONF_M2_NO_ARGS 1
 
 /* Pascal: write('string') copies the string itself instead of going
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */

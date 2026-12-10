@@ -75,12 +75,18 @@ struct dfproc	{			/* used for procedures and functions */
 	arith pc_res;			/* offset of function result */
 	arith pc_bool;			/* offset of run-time boolean */
 	struct idf *pc_resname;		/* ISO 10206 explicit result variable name */
+	struct type *pc_owner;		/* method: the object/class type */
+	int pc_slot;			/* method: VMT slot, -1 if static */
+	int pc_mflags;			/* method: M_* in oop.h */
 #define prc_vis		df_value.df_proc.pc_vis
 #define prc_name	df_value.df_proc.pc_name
 #define prc_label	df_value.df_proc.pc_label
 #define prc_res		df_value.df_proc.pc_res
 #define prc_bool	df_value.df_proc.pc_bool
 #define prc_resname	df_value.df_proc.pc_resname
+#define prc_owner	df_value.df_proc.pc_owner
+#define prc_slot	df_value.df_proc.pc_slot
+#define prc_mflags	df_value.df_proc.pc_mflags
 };
 
 struct def	{		/* list of definitions for a name */
@@ -112,6 +118,9 @@ struct def	{		/* list of definitions for a name */
 					 * for an undefined variable */
 #define D_MODULE	0x080000L	/* the module */
 #define D_INUSE		0x100000L	/* variable is in use */
+#define D_METHOD	0x200000L	/* member routine of an object/class:
+					 * usd_def is the routine (oop.c) */
+#define D_PROPERTY	0x400000L	/* Delphi property (oop.c) */
 
 /* special values for stab.c */
 #define D_END		(D_PROGRAM|D_PROCEDURE)
@@ -136,6 +145,9 @@ struct def	{		/* list of definitions for a name */
 #define D_RESULT	0x800	/* Turbo Pascal: the "result" of a function */
 #define D_CONSTPAR	0x1000	/* Turbo Pascal: read-only const parameter */
 #define D_TCINIT	0x2000	/* static data already emitted (typed const / extern file) */
+#define D_EXPORTED	0x4000	/* Turbo/FPC unit interface symbol exported across modules */
+#define D_IMPORTED	0x8000	/* read from an imported unit's interface: the
+				 * program may declare the name again (FPC) */
 
 	struct type *df_type;
 	union {
@@ -146,17 +158,23 @@ struct def	{		/* list of definitions for a name */
 		struct field df_field;
 		struct lab df_label;
 		struct used df_used;
+		struct { struct def *pp_read, *pp_write; } df_prop;
 		struct forwtype *df_fwtype;
 		struct dfproc df_proc;
 		int df_reqname;	/* define for required name */
 	} df_value;
 #define df_fortype	df_value.df_fwtype
+#define prop_read	df_value.df_prop.pp_read
+#define prop_write	df_value.df_prop.pp_write
 };
 
 /* ALLOCDEF "def" 50 */
 
 extern struct def *MkDef(struct idf *id, register struct scope *scope,
 		long kind);
+extern int ImportingUnit;	/* def.c: reading an imported unit interface */
+extern int HidesImport(struct idf *id);
+extern struct def *HiddenImport(struct idf *id);
 extern struct def *define(struct idf *id, register struct scope *scope,
 		long kind);
 extern void DoDirective(struct idf *directive, struct node *nd, struct type *tp,

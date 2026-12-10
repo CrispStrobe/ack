@@ -509,14 +509,14 @@ void putaddr(long opc, long ins, long val, int count)
 	if ((tmpval & 0x000000FF) != 0)
 		emit4(opc | ins | reg << 4 | tmpval);
 	else
-		emit4(0xF0000000);	/* No-op if a zero argument */
+		emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) if a zero argument */
 
 	if (count == 3 || count == 4) {	/* Must use three or more instructions */
 		if ((val & 0xFFFF0000) != 0) {
 			tmpval = (val & 0x00FF0000) >> 16 | 0x00000800;
 			emit4(opc | ins | reg << 4 | tmpval);
 		} else
-			emit4(0xF0000000);	/* No-op */
+			emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
 	}
 
 	if (count == 4) {	/* Must use four instructions */
@@ -524,7 +524,7 @@ void putaddr(long opc, long ins, long val, int count)
 			tmpval = (val & 0xFF000000) >> 24 | 0x00000400;
 			emit4(opc | ins | reg << 4 | tmpval);
 		} else
-			emit4(0xF0000000);	/* No-op */
+			emit4(0xE1A00000);	/* No-op (MOV R0,R0; the NV condition is undefined from ARMv5 on) */
 	}
 
 	return;

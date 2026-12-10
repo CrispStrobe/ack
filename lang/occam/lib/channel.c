@@ -5,6 +5,14 @@
 #include "ocm_chan.h"
 #include "unixio.h"
 
+#ifdef __i51
+/* Interprocess channels and the scheduler cost a few KB that a program
+ * with only console channels never uses. Every CHAN declaration calls
+ * c_init (adapters/i51ipc.c), which installs ocm_ipc, and every PAR calls
+ * pc_begin, which installs ocm_yield; both live in adapters/i51hook.c. */
+#include "i51hook.h"
+#endif
+
 static void disaster(void)
 {
 #ifdef __i51
@@ -28,6 +36,13 @@ static ocm_file channel_file(chan *c)
 #endif
 }
 
+#ifdef __i51
+static int ipc(int op, long *v, chan *c)
+{
+    if (!ocm_ipc) disaster();
+    return ocm_ipc(op, v, c);
+}
+#else
 void c_init(chan *c, unsigned z)
 {
     while (z--) {
@@ -35,6 +50,7 @@ void c_init(chan *c, unsigned z)
         c++->c.synch = C_S_FREE;
     }
 }
+#endif
 
 int chan_any(chan *c)
 {
@@ -53,7 +69,11 @@ int chan_any(chan *c)
         return 1;
     }
     case C_T_CHAN:
+#ifdef __i51
+        return ipc(OCM_IPC_ANY, 0, c);
+#else
         return c->c.synch == C_S_ANY;
+#endif
     default:
         disaster();
     }
@@ -64,7 +84,11 @@ void chan_in(long *v, chan *c)
 {
     switch (c->type) {
     case C_T_FILE:
+#ifdef __i51
+        while (!chan_any(c)) if (ocm_yield) ocm_yield();
+#else
         while (!chan_any(c)) resumenext();
+#endif
         if (c->f.flgs & C_F_READAHEAD) {
             *v = (unsigned char)c->f.preread;
             c->f.flgs &= ~C_F_READAHEAD;
@@ -73,10 +97,14 @@ void chan_in(long *v, chan *c)
         }
         break;
     case C_T_CHAN:
+#ifdef __i51
+        ipc(OCM_IPC_IN, v, c);
+#else
         deadlock = 0;
         while (c->c.synch != C_S_ANY) resumenext();
         *v = c->c.val;
         c->c.synch = C_S_ACK;
+#endif
         break;
     default:
         disaster();
@@ -95,6 +123,10 @@ void chan_out(long v, chan *c)
         break;
     }
     case C_T_CHAN:
+#ifdef __i51
+        ipc(OCM_IPC_OUT, &v, c);
+        break;
+#else
         deadlock = 0;
         while (c->c.synch != C_S_FREE) resumenext();
         c->c.val = v;
@@ -103,6 +135,7 @@ void chan_out(long v, chan *c)
         while (c->c.synch != C_S_ACK) resumenext();
         c->c.synch = C_S_FREE;
         break;
+#endif
     default:
         disaster();
     }

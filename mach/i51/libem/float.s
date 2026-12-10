@@ -29,6 +29,7 @@
 .define .cif2r, .cuf2r, .cif4r, .cuf4r, .cfi2r, .cfi4r
 
 ACC0 = 0xe0
+T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 
 ! Register forms (mach/i51/be keeps 4-byte values in registers): the
 ! routines ending in r take a in R4..R7 and b in R0..R3 instead of the
@@ -150,22 +151,18 @@ ACC0 = 0xe0
 1:
 	mov a,r6		! whole bytes first
 	jnz 2f
-	mov a,r5
+	xch a,r3		! (A = 0)
+	xch a,r4
+	xch a,r5
 	mov r6,a
-	mov a,r4
-	mov r5,a
-	mov a,r3
-	mov r4,a
-	mov r3,#0
 	mov a,r0
 	add a,#8
 	mov r0,a
 	sjmp 1b
 2:
 	jb ACC7,4f
-	clr c
 	mov a,r3
-	rlc a
+	add a,r3
 	mov r3,a
 	mov a,r4
 	rlc a
@@ -205,12 +202,24 @@ ACC0 = 0xe0
 	inc r1
 5:
 	mov a,r1
-	jb ACC7,.fzero		! E < 0
-	jnz .finf		! E > 255
+	jnz 7f			! E < 0 or E > 255
 	mov a,r2
 	jz .fzero		! E = 0: no denormals
 	cpl a
-	jz .finf		! E = 255
+	jnz .fpk5		! E < 255
+7:
+	jb ACC7,.fzero		! E < 0 (E = 255: A = 0)
+! Signed infinity, zero (sign SIGNA) in R4..R7.
+.finf:
+	mov r2,#0xff
+	sjmp 1f
+.fzero:
+	mov r2,#0
+1:
+	clr a
+	mov r4,a
+	mov r5,a
+	mov r6,a
 .fpk5:
 	mov a,r2		! pack exponent R2, sign SIGNA
 	mov c,SIGNA
@@ -221,26 +230,7 @@ ACC0 = 0xe0
 	mov r6,a
 	ret
 
-! Signed zero, infinity, quiet NaN in R4..R7 (sign SIGNA).
-.fzero:
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,a
-	mov c,SIGNA
-	rrc a
-	mov r7,a
-	ret
-.finf:
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,#0x80
-	mov a,#0xff
-	mov c,SIGNA
-	rrc a
-	mov r7,a
-	ret
+! Quiet NaN in R4..R7.
 .fnan:
 	clr a
 	mov r4,a
@@ -263,23 +253,6 @@ ACC0 = 0xe0
 	anl a,#0x7f
 	orl a,.t5
 	orl a,.t4
-	ret
-
-! b into R4..R7, SIGNA.
-.fmovb:
-	mov r4,.t4
-	mov r5,.t5
-	mov r6,.t6
-	mov r7,.t7
-	mov c,SIGNB
-	mov SIGNA,c
-	ret
-
-! SIGNA ^= SIGNB.
-.fsign:
-	jnb SIGNB,1f
-	cpl SIGNA
-1:
 	ret
 
 .sbf4:
@@ -308,6 +281,9 @@ ACC0 = 0xe0
 
 ! a + b, unpacked operands, packed result in R4..R7.
 .fadd:
+	jnb SIGNA,1f		! SIGNB := the signs differ (subtract)
+	cpl SIGNB
+1:
 	mov a,r7
 	cjne a,#0xff,1f
 	mov a,.t7		! a is inf or NaN
@@ -316,11 +292,7 @@ ACC0 = 0xe0
 	jnz 9f
 	lcall .fnanb
 	jnz 8f
-	mov c,SIGNA
-	jnb SIGNB,2f
-	cpl c
-2:
-	jnc 9f
+	jnb SIGNB,9f
 	ljmp .fnan		! inf - inf
 1:
 	mov a,.t7
@@ -331,20 +303,26 @@ ACC0 = 0xe0
 	mov a,r7		! b = 0: a; -0 only for -0 + -0
 	jnz 9f
 	mov c,SIGNA
-	anl c,SIGNB
+	anl c,/SIGNB
 	mov SIGNA,c
 	sjmp 9f
 3:
 	mov a,r7
 	jnz 4f
 8:
-	lcall .fmovb		! a = 0: b
+	mov r4,.t4		! a = 0: b
+	mov r5,.t5
+	mov r6,.t6
+	mov r7,.t7
+	jnb SIGNB,9f
+	cpl SIGNA
 9:
 	ljmp .frep
 4:
 	clr c			! the larger exponent in a
 	subb a,.t7
 	jnc 5f
+	mov r0,a
 	mov a,r4
 	xch a,.t4
 	mov r4,a
@@ -357,38 +335,34 @@ ACC0 = 0xe0
 	mov a,r7
 	xch a,.t7
 	mov r7,a
-	mov c,SIGNA
-	mov F0,c
-	mov c,SIGNB
-	mov SIGNA,c
-	mov c,F0
-	mov SIGNB,c
-	mov a,r7
-	clr c
-	subb a,.t7
+	jnb SIGNB,1f		! the sign of b
+	cpl SIGNA
+1:
+	mov a,r0
+	cpl a
+	inc a
 5:
 	mov r0,a		! align b: shift right by the difference
-	clr c
-	subb a,#32
-	jc 6f
+	add a,#224
+	jnc 6f
 	mov r0,#32
 6:
-	clr a
-	mov r3,a		! round bytes
-	mov .t3,a
-	mov .t0,a		! sticky
+	clr a			! .t3: b's round byte; a bit shifted out
+	mov .t3,a		! of it is ORed into its bit 0 (sticky)
 7:
 	mov a,r0
-	clr c
-	subb a,#8
-	jc .fadd10
+	add a,#0xf8
+	jnc .fadd10
 	mov r0,a
 	mov a,.t3
-	orl .t0,a
-	mov .t3,.t4
-	mov .t4,.t5
-	mov .t5,.t6
-	mov .t6,#0
+	add a,#0xff		! C: a bit is lost
+	clr a
+	xch a,.t6
+	xch a,.t5
+	xch a,.t4
+	mov .t3,a
+	jnc 7b
+	setb T3B0
 	sjmp 7b
 .fadd10:
 	mov a,r0
@@ -408,27 +382,17 @@ ACC0 = 0xe0
 	rrc a
 	mov .t3,a
 	jnc .fadd13
-	mov .t0,#1
+	setb T3B0
 .fadd13:
 	djnz r0,.fadd11
 .fadd12:
-	mov a,.t0
-	jz .fadd14
-	orl .t3,#1
-.fadd14:
 	mov a,r7
 	mov r2,a
 	mov r1,#0
-	mov c,SIGNA
-	jnb SIGNB,.fadd15
-	cpl c
-.fadd15:
-	jc .fadd20
-	mov a,r3		! same signs: add
-	add a,.t3
-	mov r3,a
+	jb SIGNB,.fadd20
+	mov r3,.t3		! same signs: add (a's round byte is 0)
 	mov a,r4
-	addc a,.t4
+	add a,.t4
 	mov r4,a
 	mov a,r5
 	addc a,.t5
@@ -456,7 +420,7 @@ ACC0 = 0xe0
 	ljmp .fpk
 .fadd20:
 	clr c			! signs differ: subtract
-	mov a,r3
+	clr a
 	subb a,.t3
 	mov r3,a
 	mov a,r4
@@ -469,11 +433,8 @@ ACC0 = 0xe0
 	subb a,.t6
 	mov r6,a
 	jnc .fadd21
-	cpl SIGNA		! |b| > |a| (equal exponents): negate
-	clr c
-	clr a
-	subb a,r3
-	mov r3,a
+	cpl SIGNA		! |b| > |a| (equal exponents, so
+	clr c			! R3 = 0): negate
 	clr a
 	subb a,r4
 	mov r4,a
@@ -505,7 +466,9 @@ ACC0 = 0xe0
 
 ! a * b, unpacked operands, packed result in R4..R7.
 .fmul:
-	lcall .fsign
+	jnb SIGNB,1f		! the sign of the result
+	cpl SIGNA
+1:
 	mov a,r7
 	cjne a,#0xff,1f
 	lcall .fnana		! a inf or NaN
@@ -534,15 +497,13 @@ ACC0 = 0xe0
 	ljmp .fzero
 4:
 	add a,.t7		! E = ea + eb - 126, in R1 .t0
-	mov .t0,a
-	clr a
-	rlc a
-	mov r1,a
-	mov a,.t0
-	clr c
-	subb a,#126
-	mov .t0,a
+	mov r1,#0
 	jnc 5f
+	inc r1
+5:
+	add a,#130		! -126: a carry unless it borrows
+	mov .t0,a
+	jc 5f
 	dec r1
 5:
 	mov a,.t4		! b with 8 significant bits or fewer
@@ -561,26 +522,38 @@ ACC0 = 0xe0
 	xch a,.t6
 	mov r6,a
 6:
-	clr a			! the 48-bit product in .t8...td
-	mov .t8,a
-	mov .t9,a
-	mov .ta,a
-	mov .tb,a
-	mov .tc,a
-	mov .td,a
-	mov r0,#.t8		! row j: a * b_j into .t8+j..., none for b_j = 0
+	! The 48-bit product in .t8...td: row j, a * b_j, at .t8+j; none
+	! for b_j = 0. The first row made stores its 4 bytes (.fm8s), the
+	! bytes below it are 0, the later rows add (.fm8).
+	mov r0,#.t8
 	mov a,.t4
 	jz 6f
-	lcall .fm8
-6:
+	lcall .fm8s
 	mov r0,#.t9
 	mov a,.t5
-	jz 6f
+	jz 4f
 	lcall .fm8
+	sjmp 5f
+4:
+	mov .tc,a		! (A = 0)
+	sjmp 5f
 6:
+	mov .t8,a		! (A = 0)
+	inc r0
+	mov a,.t5
+	jz 6f
+	lcall .fm8s
+5:
 	mov r0,#.ta
 	mov a,.t6
 	lcall .fm8
+	sjmp 5f
+6:
+	mov .t9,a		! (A = 0)
+	inc r0
+	mov a,.t6
+	lcall .fm8s
+5:
 	mov r6,.td
 	mov r5,.tc
 	mov r4,.tb
@@ -592,6 +565,34 @@ ACC0 = 0xe0
 7:
 	mov r2,.t0
 	ljmp .fpk
+
+! Store a (R4 R5 R6) * A in the 4 bytes at @R0.
+.fm8s:
+	mov r3,a
+	mov BREG,r4
+	mul ab
+	mov @r0,a
+	inc r0
+	mov r2,BREG
+	mov a,r5
+	mov BREG,r3
+	mul ab
+	add a,r2
+	mov @r0,a
+	inc r0
+	mov a,BREG
+	addc a,#0
+	mov r2,a
+	mov a,r6
+	mov BREG,r3
+	mul ab
+	add a,r2
+	mov @r0,a
+	inc r0
+	clr a
+	addc a,BREG
+	mov @r0,a
+	ret
 
 ! Add a (R4 R5 R6) * A to the bytes at @R0 (3 of them, the 4th set).
 .fm8:
@@ -646,12 +647,12 @@ ACC0 = 0xe0
 
 ! a / b, unpacked operands, packed result in R4..R7.
 .fdiv:
-	lcall .fsign
-	lcall .fnanb
-	mov r0,a
+	jnb SIGNB,1f		! the sign of the result
+	cpl SIGNA
+1:
 	mov a,.t7
 	cjne a,#0xff,1f
-	mov a,r0		! b inf or NaN
+	lcall .fnanb		! b inf or NaN
 	jnz 8f
 	mov a,r7
 	cjne a,#0xff,3f		! finite / inf = 0
@@ -677,53 +678,41 @@ ACC0 = 0xe0
 3:
 	ljmp .fzero
 5:
-	clr c			! E = ea - eb + 127, in .tc .td
+	clr c			! the remainder R1 R2 R3 := a; a < b: the
+	mov a,r4		! quotient is below 1, so E - 1 and the
+	mov r1,a		! first step doubles the remainder
+	subb a,.t4
+	mov a,r5
+	mov r2,a
+	subb a,.t5
+	mov a,r6
+	mov r3,a
+	subb a,.t6
+	mov SIGNB,c		! (the sign is done with)
+	mov a,r7		! E = ea - eb - C + 127, in .tc .td
 	subb a,.t7
 	mov .tc,a
-	clr a
-	subb a,#0
+	subb a,0xe0		! A - A - borrow (0xe0: ACC): 0 or -1
 	mov .td,a
 	mov a,.tc
 	add a,#127
 	mov .tc,a
-	clr a
-	addc a,.td
-	mov .td,a
-	mov a,r4		! the remainder R1 R2 R3 := a
-	mov r1,a
-	mov a,r5
-	mov r2,a
-	mov a,r6
-	mov r3,a
-	clr c			! a < b: the quotient is below 1, so take
-	mov a,r1		! 2a and E - 1 (C: bit 24 of the remainder)
-	subb a,.t4
-	mov a,r2
-	subb a,.t5
-	mov a,r3
-	subb a,.t6
 	jnc 6f
-	mov a,.tc
-	jnz 1f
-	dec .td
-1:
-	dec .tc
-	mov a,r1
-	add a,r1
-	mov r1,a
-	mov a,r2
-	rlc a
-	mov r2,a
-	mov a,r3
-	rlc a
-	mov r3,a
+	inc .td
 6:
-	! Restoring division: 24 quotient bits into R6 R5 R4 (R0 points at
-	! the byte, R7 collects it inverted: the 1 it starts with comes out
-	! after 8 bits), then the round bit. The first bit is 1.
-	mov r0,#6
+	! Restoring division: 24 quotient bits into .t6 .t5 .t4 (R0 points
+	! at the byte, R7 collects it inverted: the 1 it starts with comes
+	! out after 8 bits), then the round bit. b is in R4 R5 R6 meanwhile
+	! (SUBB from a register is a cycle less), the quotient moves to R4
+	! R5 R6 at the end. The first bit is 1: a >= b subtracts at once,
+	! 2a > b after the doubling.
+	mov r4,.t4
+	mov r5,.t5
+	mov r6,.t6
+	mov r0,#.t6
 	mov r7,#1
-	sjmp 3f
+	clr c
+	jnb SIGNB,3f
 1:
 	mov a,r1		! remainder *= 2
 	add a,r1
@@ -734,33 +723,33 @@ ACC0 = 0xe0
 	mov a,r3
 	rlc a
 	mov r3,a
-	jc 3f			! the remainder is above 2^24: subtract
-	cjne a,.t6,2f		! the high bytes decide, unless equal
-	mov a,r1
-	subb a,.t4
-	mov a,r2
-	subb a,.t5
-2:
+	jc 5f			! the remainder is above 2^24: subtract
+	subb a,r6		! the high bytes decide, unless equal (C = 0)
 	jc 4f			! remainder < b: bit 0
-3:
-	clr c
+	jnz 3f
 	mov a,r1
-	subb a,.t4
+	subb a,r4
+	mov a,r2
+	subb a,r5
+	jc 4f
+3:
+	mov a,r1		! remainder -= b (C = 0, no borrow: C stays 0)
+	subb a,r4
 	mov r1,a
 	mov a,r2
-	subb a,.t5
+	subb a,r5
 	mov r2,a
 	mov a,r3
-	subb a,.t6
+	subb a,r6
 	mov r3,a
-	clr c
 4:
 	mov a,r7
 	rlc a
 	mov r7,a
 	jnc 1b
+9:
 	cpl a
-	cjne r0,#3,6f
+	cjne r0,#.t3,6f
 	rr a			! the round bit into R3 bit 7, and the
 	anl a,#0x80		! remainder as the sticky bit
 	xch a,r3
@@ -769,6 +758,9 @@ ACC0 = 0xe0
 	jz 7f
 	orl 0x03,#1		! R3: sticky
 7:
+	mov r4,.t4
+	mov r5,.t5
+	mov r6,.t6
 	mov r2,.tc
 	mov r1,.td
 	ljmp .fpk
@@ -776,9 +768,25 @@ ACC0 = 0xe0
 	mov @r0,a		! a quotient byte
 	mov r7,#1
 	dec r0
-	cjne r0,#3,1b
+	cjne r0,#.t3,1b
 	mov r7,#0x80		! one bit only: the round bit
 	sjmp 1b
+5:
+	clr c			! (above 2^24: the 24-bit difference borrows)
+	mov a,r1
+	subb a,r4
+	mov r1,a
+	mov a,r2
+	subb a,r5
+	mov r2,a
+	mov a,r3
+	subb a,r6
+	mov r3,a
+	mov a,r7			! bit 1 (inverted: 0)
+	add a,r7
+	mov r7,a
+	jnc 1b
+	sjmp 9b
 
 ! Negate the float on top of the stack, in place.
 .ngf4:
@@ -793,123 +801,135 @@ ACC0 = 0xe0
 	movx @dptr,a
 	ret
 
-! Before a comparison: flush a packed subnormal R4..R7 to signed zero,
-! matching arithmetic's .funa input contract (normal, inf and NaN bit
-! patterns stay; R0, which carries the other operand's NaN test, too),
-! then A != 0 if it is a NaN.
-.fczn:
-	mov a,r7
-	anl a,#0x7f
-	jnz .fpnan
-	mov a,r6
-	jb ACC7,.fpnan
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,a
-! A != 0 if the packed R4..R7 is a NaN.
-.fpnan:
-	mov a,r6
-	rlc a
-	mov a,r7
-	rlc a
-	cpl a
-	jnz 1f
-	mov a,r6
-	anl a,#0x7f
-	orl a,r5
-	orl a,r4
-	ret
-1:
-	clr a
-	ret
-
 ! Compare: pop b, pop a, push -1, 0 or 1 for a < b, a = b, a > b.
-! +0 and -0 are equal. With a NaN the result is 1: unequal, and neither
-! < nor <= hold (> and >= do: one word cannot say "unordered").
+! +0 and -0 are equal, and a subnormal is zero (arithmetic's .funa input
+! contract). With a NaN the result is 1: unequal, and neither < nor <=
+! hold (> and >= do: one word cannot say "unordered").
 .cmf4:
-	lcall .pop32
-	lcall .fcmb
-	lcall .pop32
-	lcall .fcmf
+	lcall .pop32b		! b in R0..R3
+	lcall .pop32		! a in R4..R7
+	lcall .cmf4r
 	ljmp .push16
 
 ! The same with a in R4..R7 and b in R0..R3 (.cmf4s: the other way),
-! the result in R6:R7.
-.cmf4r:
-	lcall .fxch
+! the result in R6:R7. Each operand becomes a key, a 32-bit integer in
+! the same order: 0 for a zero or subnormal, the bits for a positive
+! number, their magnitude negated for a negative one; the keys are then
+! compared as signed integers.
 .cmf4s:
-	lcall .fcmb
-	lcall .fcpa
-	sjmp .fcmf
-
-! b (R4..R7) into .t4...t7, B != 0 if it is a NaN.
-.fcmb:
-	lcall .fczn
-	mov BREG,a
-	mov .t4,r4
-	mov .t5,r5
-	mov .t6,r6
-	mov .t7,r7
-	ret
-
-! a (R4..R7) against b: -1, 0 or 1 in R6:R7.
-.fcmf:
-	lcall .fczn
-	orl a,BREG
-	jnz 5f
+	lcall .fxch
+.cmf4r:
+	mov a,r6		! a: the exponent in A, the sign in C
+	rlc a
 	mov a,r7
-	orl a,.t7
+	rlc a
+	jz 1f			! zero or subnormal: key 0
+	cpl a
+	jnz 2f			! not inf or NaN
+	mov a,r6
 	anl a,#0x7f
-	orl a,r6
 	orl a,r5
 	orl a,r4
-	orl a,.t6
-	orl a,.t5
-	orl a,.t4
-	jz 3f			! both zero
-	mov a,r7
-	xrl a,.t7
-	jnb ACC7,1f
-	mov a,r7		! signs differ: a < b if a is negative
-	rlc a
-	sjmp 2f
-1:
-	clr c			! same sign: compare the bits
-	mov a,r4
-	subb a,.t4
-	mov r0,a
-	mov a,r5
-	subb a,.t5
-	mov r1,a
-	mov a,r6
-	subb a,.t6
-	mov r2,a
-	mov a,r7
-	subb a,.t7
-	orl a,r0
-	orl a,r1
-	orl a,r2
-	jz 3f
-	mov a,r7
-	jnb ACC7,2f
-	cpl c			! both negative: the order is reversed
+	jnz 9f			! NaN
 2:
-	jc 6f
+	jnc 3f			! positive: the bits
+	clr c			! negative: 0 - magnitude
+	clr a
+	subb a,r4
+	mov r4,a
+	clr a
+	subb a,r5
+	mov r5,a
+	clr a
+	subb a,r6
+	mov r6,a
+	mov a,r7
+	anl a,#0x7f
+	mov r7,a
+	clr a
+	subb a,r7
+	mov r7,a
+	sjmp 3f
+1:
+	mov r4,a
+	mov r5,a
+	mov r6,a
+	mov r7,a
+3:
+	mov a,r2		! b the same, in R0..R3
+	rlc a
+	mov a,r3
+	rlc a
+	jz 1f
+	cpl a
+	jnz 2f
+	mov a,r2
+	anl a,#0x7f
+	orl a,r1
+	orl a,r0
+	jnz 9f
+2:
+	jnc 3f
+	clr c
+	clr a
+	subb a,r0
+	mov r0,a
+	clr a
+	subb a,r1
+	mov r1,a
+	clr a
+	subb a,r2
+	mov r2,a
+	mov a,r3
+	anl a,#0x7f
+	mov r3,a
+	clr a
+	subb a,r3
+	mov r3,a
+	sjmp 3f
+1:
+	mov r0,a
+	mov r1,a
+	mov r2,a
+	mov r3,a
+3:
+	mov a,r7		! signs of the keys differ: a < b if a < 0
+	xrl a,r3
+	jnb ACC7,4f
+	mov a,r7
+	rlc a
+	sjmp 5f
+4:
+	clr c			! same sign: a - b, borrow when a < b
+	mov a,r4
+	subb a,r0
+	mov r4,a
+	mov a,r5
+	subb a,r1
+	orl a,r4
+	mov r4,a
+	mov a,r6
+	subb a,r2
+	orl a,r4
+	mov r4,a
+	mov a,r7
+	subb a,r3
+	orl a,r4
+	jz 6f			! equal
 5:
-	mov r6,#1
+	jc 7f
+9:
+	mov r6,#1		! a > b, or a NaN
 	mov r7,#0
-	sjmp 4f
+	ret
 6:
+	mov r6,a
+	mov r7,a
+	ret
+7:
 	mov r6,#0xff
 	mov r7,#0xff
-	sjmp 4f
-3:
-	mov r6,#0
-	mov r7,#0
-4:
 	ret
-
 ! Integer to float: destination size on top, then source size (2 or
 ! 4), then the value. cif signed, cuf unsigned.
 .cif:
@@ -942,13 +962,14 @@ ACC0 = 0xe0
 .cuf2r:
 	clr F0
 .fcv2:
-	mov r6,#0
-	mov r7,#0
-	jnb F0,.fcv4
+	clr a			! extend: 0, or for cif the sign
+	jnb F0,1f
 	mov a,r5
-	jnb ACC7,.fcv4
-	mov r6,#0xff
-	mov r7,#0xff
+	rlc a
+	subb a,0xe0		! A - A - C (0xe0: ACC): 0 or -1
+1:
+	mov r6,a
+	mov r7,a
 	sjmp .fcv4
 .cif4r:
 	setb F0
@@ -961,28 +982,13 @@ ACC0 = 0xe0
 	mov a,r7
 	jnb ACC7,4f
 	setb SIGNA		! negative: magnitude
-	clr c
-	clr a
-	subb a,r4
-	mov r4,a
-	clr a
-	subb a,r5
-	mov r5,a
-	clr a
-	subb a,r6
-	mov r6,a
-	clr a
-	subb a,r7
-	mov r7,a
+	lcall .neg4567
 4:
-	mov a,r4		! the 32 bits as significand R6..R3
+	mov a,r7		! the 32 bits as significand R6..R3
+	xch a,r6
+	xch a,r5
+	xch a,r4
 	mov r3,a
-	mov a,r5
-	mov r4,a
-	mov a,r6
-	mov r5,a
-	mov a,r7
-	mov r6,a
 	mov r2,#158		! 127 + 31
 	mov r1,#0
 	ljmp .fpk
@@ -1011,63 +1017,43 @@ ACC0 = 0xe0
 	mov .t0,#4
 .fcfi:
 	lcall .funa
-	mov a,r7
-	clr c
-	subb a,#127
-	jc 5f			! |x| < 1
-	mov r0,a		! k = E - 127: the value is M * 2^(k-23)
-	mov a,.t0
-	rl a
-	rl a
-	rl a
-	xch a,r0		! R0 = 8 * size
-	clr c
-	subb a,r0
-	jnc 6f			! k >= 8 * size: out of range
-	add a,r0
-	mov r7,#0
-	clr c
-	subb a,#23
-	jc 2f
-	jz 4f
-	mov r0,a		! k > 23: shift left
-1:
-	clr c
-	mov a,r4
-	rlc a
-	mov r4,a
-	mov a,r5
-	rlc a
-	mov r5,a
-	mov a,r6
-	rlc a
-	mov r6,a
-	mov a,r7
-	rlc a
-	mov r7,a
-	djnz r0,1b
-	sjmp 4f
-2:
-	cpl a			! k < 23: shift right by 23 - k
-	inc a
+	mov a,#158		! s = 158 - E: |x| = (M << 8) >> s,
+	clr c			! M the significand R4..R6
+	subb a,r7
+	jc 6f			! E > 158: out of range (inf and NaN too)
 	mov r0,a
+	add a,#224
+	jc 8f			! s >= 32: |x| < 1
+	mov a,.t0
+	cjne a,#2,1f
+	mov a,r0		! 2 bytes: s < 16 is out of range
+	cjne a,#16,1f
+1:
+	jc 6f
+	clr a			! M << 8 in R4..R7
+	xch a,r4
+	xch a,r5
+	xch a,r6
+	mov r7,a
+2:
+	mov a,r0		! >> s: whole bytes first
+	add a,#0xf8
+	jnc 3f
+	mov r0,a
+	clr a
+	xch a,r7
+	xch a,r6
+	xch a,r5
+	mov r4,a
+	sjmp 2b
 3:
 	mov a,r0
-	clr c
-	subb a,#8
-	jc 7f
-	mov r0,a
-	mov a,r5
-	mov r4,a
-	mov a,r6
-	mov r5,a
-	mov r6,#0
-	sjmp 3b
-7:
-	mov a,r0
 	jz 4f
-8:
+5:
 	clr c
+	mov a,r7
+	rrc a
+	mov r7,a
 	mov a,r6
 	rrc a
 	mov r6,a
@@ -1077,39 +1063,25 @@ ACC0 = 0xe0
 	mov a,r4
 	rrc a
 	mov r4,a
-	djnz r0,8b
+	djnz r0,5b
 4:
-	jnb SIGNA,9f		! negative: negate
-	clr c
-	clr a
-	subb a,r4
-	mov r4,a
-	clr a
-	subb a,r5
-	mov r5,a
-	clr a
-	subb a,r6
-	mov r6,a
-	clr a
-	subb a,r7
-	mov r7,a
+	jnb SIGNA,9f
+	lcall .neg4567
 	sjmp 9f
-5:
-	clr a
-	mov r4,a
-	mov r5,a
-	mov r6,a
-	mov r7,a
-	sjmp 9f
+8:
+	mov r7,#0		! 0
+	sjmp 1f
 6:
+	mov r7,#0x80		! out of range: 0x80000000, 0x8000
+1:
 	clr a
 	mov r4,a
 	mov r5,a
 	mov r6,a
-	mov r7,#0x80
 	mov a,.t0
 	cjne a,#2,9f
-	mov r5,#0x80
+	mov a,r7
+	mov r5,a
 9:
 	mov a,.t0
 	cjne a,#2,.cfu10
@@ -1216,11 +1188,7 @@ ACC0 = 0xe0
 	push 7
 	lcall .push32		! integer part
 	lcall .sbf4		! fraction = x - integer part
-	pop 7
-	pop 6
-	pop 5
-	pop 4
-	ljmp .push32
+	sjmp 6f
 3:
 	lcall .push32		! fraction x
 	sjmp 5f
@@ -1230,6 +1198,7 @@ ACC0 = 0xe0
 	push 6
 	push 7
 	lcall 5f		! fraction: signed zero
+6:
 	pop 7
 	pop 6
 	pop 5

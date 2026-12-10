@@ -45,15 +45,50 @@ and 224 on stc89/stc15w.
 | Language | stc12 floor / integer / console (bytes) | stc12 endbss (empty / console) | stc89 floor / integer / console | stc89 endbss (console) |
 | --- | --- | --- | --- | --- |
 | C | 306 / 651 / 3,979 | 22 / 94 | 309 / 713 / 4,318 | 68 |
-| Pascal | 2,095 / 2,664 / 3,614 | 253 / 266 | 2,058 / 2,537 / 3,618 | 68 |
-| Modula-2 | 1,796 / 2,139 / 7,869 | 73 / 443 | 1,739 / 2,061 / 7,929 | 58 |
-| BASIC | 2,290 / 2,595 / 3,847 | 126 / 349 | 2,418 / 2,723 / 3,982 | 135 |
+| Pascal | 1,857 / 2,338 / 3,581 | 240 / 266 | 1,817 / 2,284 / 3,585 | 68 |
+| Modula-2 | 1,536 / 1,890 / 3,907 | 56 / 132 | 1,512 / 1,845 / 3,982 | 82 |
+| BASIC | 1,863 / 2,142 / 3,335 | 122 / 345 | 1,967 / 2,246 / 3,446 | 131 |
 | Occam | 1,808 / 2,342 / 7,049 | 95 / 152 | 2,032 / 2,582 / 7,391 | 92 |
 
 The full per-cell figures, including stc15 and stc15w, are in the
 `qualification.json` receipt (`ack-restored-runtimes-<sha>` artifact,
 `i51-languages/`). The 8 KB limit is 8,192 B on stc89 and 8,185 B on
 stc15w; RAM for data ends at 0xb0 (176) there.
+
+## Occam runtime
+
+The i51 Occam runtime is split so that a program links only the services it
+uses:
+
+- Console channels (`file[]`) are initialised data, and the trap catcher
+  writes its `TRAP` report itself (`lang/occam/lib/adapters/i51init.e`).
+  An empty program has no C runtime frame code.
+- `block_move` (used only by PAR), ANY and the descriptors, and the `open`,
+  `close` and `exit` builtins are members of their own.
+- Interprocess channels are linked only through `c_init`, which every CHAN
+  declaration calls. The scheduler is linked only through `pc_begin`, which
+  every PAR calls. Before, `chan_out` on the console referenced
+  `resumenext`, and that linked the whole scheduler (`par`, `parco`, `co`,
+  the stack copier, `malloc`). Now `channel.c` handles the console and
+  reaches the interprocess code through `ocm_ipc`, which `c_init` sets.
+  Console input waits through `ocm_yield`, which `pc_begin` sets.
+  Both hooks and `deadlock` are in `adapters/i51hook.c`.
+
+Images in bytes, before and after (`scripts/test-i51-languages.py`):
+
+| Part | empty | integer | console (`hello.ocm`) |
+| --- | --- | --- | --- |
+| stc12 | 1,777 → 939 | 2,301 → 1,553 | 7,107 → 2,148 |
+| stc15 | 1,804 → 966 | 2,328 → 1,580 | 7,134 → 2,175 |
+| stc89 | 2,001 → 960 | 2,541 → 1,574 | 7,472 → 2,408 |
+| stc15w | 2,039 → 998 | 2,579 → 1,612 | 7,510 → 2,446 |
+
+Static data on stc12 drops from 95 / 109 / 156 to 65 / 79 / 86 bytes.
+Programs with PAR or declared channels still link the scheduler, as before.
+`scripts/test-i51-languages.py` fails an empty Occam program above
+1,100 B on any target (`FLOOR_LIMIT`). Other platforms build the same
+objects: the i51 paths are under `#ifdef __i51` or in i51-only members.
+
 
 ## Console libraries on i51
 
@@ -98,8 +133,13 @@ BASIC (library split on every platform, no change in behaviour):
   needs.
 - `ACKCONF_BASIC_CHANNELS 0` on stc89/stc15w: no user file channels (the
   table costs 10 B per channel; a channel number above it is error 27).
-  Other platforms keep 15. A program with OPEN links `fopen` and is larger
-  than 8 KB on these parts anyway (12.7 KB for a three-line example).
+  Other platforms keep 15. With no channels, `OPEN`, `CLOSE` and `EOF`
+  are their errors (27, 3, 3) and link no `fopen`/`fclose`, and a bad
+  OPEN mode is error 29 without a `printf` of the mode on every platform:
+  a program with OPEN, PRINT # and CLOSE is 3,252 B on stc89 (10,649 B
+  before, over the 8 KB limit) and 6,910 B instead of 10,124 B on stc12.
+  The `open` cell of `scripts/test-i51-languages.py` checks it on stc89
+  and stc15w.
 
 ## Runtime floors: Pascal and BASIC
 
@@ -139,17 +179,83 @@ BASIC:
   table (about 0.6 KB). stc89/stc15w already had it, which is why their
   empty floor does not change.
 
-What remains in an empty Pascal program is the start-up, `_ini`, the
-trap handler and its numeric diagnostic; in BASIC the ON ERROR machinery
-(`setjmp`/`longjmp`, `_trap`, `error`). `FLOOR_LIMIT` in
-`scripts/test-i51-languages.py` fails CI if an empty Pascal program grows
-above 2,300 B or an empty BASIC program above 2,700 B on any part.
+Second round (with the link-time procedure gc of `led -O`, which drops
+unreachable procedures of compiled modules but links assembly modules
+whole). Image bytes, empty / integer / console:
 
-Margins on the 8 KB parts: Modula-2 console 263 B of flash on stc89 and
-218 B on stc15w. BASIC console now ends its data at 0x87 (135) against
-the limit 0xb0, 41 B of data headroom instead of 1 B, and the EM stack
-below `.stacktop` (0xe0) gains the same 40 B. Its flash margin is 4,210 B
-on stc89.
+| Part | Pascal before | Pascal after | BASIC before | BASIC after |
+| --- | --- | --- | --- | --- |
+| stc12 | 2,095 / 2,588 / 3,588 | 1,857 / 2,338 / 3,581 | 2,255 / 2,560 / 3,797 | 1,863 / 2,142 / 3,335 |
+| stc15 | 2,122 / 2,615 / 3,615 | 1,884 / 2,365 / 3,608 | 2,282 / 2,587 / 3,824 | 1,890 / 2,169 / 3,362 |
+| stc89 | 2,058 / 2,537 / 3,590 | 1,817 / 2,284 / 3,585 | 2,383 / 2,688 / 3,932 | 1,967 / 2,246 / 3,446 |
+| stc15w | 2,096 / 2,575 / 3,628 | 1,855 / 2,322 / 3,623 | 2,421 / 2,726 / 3,970 | 2,005 / 2,284 / 3,484 |
+
+- Pascal: `INPUT`/`OUTPUT` set-up moved from `_ini` to a new member
+  `_inistd` (`inistd.c`). In non-strict mode every program has both
+  files implicitly, so the compiler now decides by use: the main program
+  branches from its start to a block after its end that calls `_inistd`
+  only if some statement used `input` or `output`, and back. With
+  `ACKCONF_PC_SMALL_INI 0` (every non-i51 platform) `_ini` still sets
+  them up itself and `_inistd` is empty. Programs that write pay one call
+  and the branch (a few bytes in the console cell).
+- BASIC: the compiler emits the `setjmp` for ON ERROR (and the dispatch
+  through the GOSUB return table) only when the program has an
+  `ON ERROR GOTO <line>`, through the same branch to a block after the
+  end of `main`; `_trap` reaches `longjmp` through a pointer that
+  `_trpset` sets, in a member of its own (`trpset.c`) so that code the
+  back end shares within a module cannot tie `_trap` to it. Without ON ERROR a program links no `setjmp`,
+  `longjmp` or `.csa`, and a program without GOSUB, RETURN or ON ERROR
+  no `returns` table.
+
+What remains in an empty Pascal program is the start-up, `_ini`, the
+trap handler and its numeric diagnostic; in BASIC the trap handlers
+(`_trpfatal`, `_trap`, `error` and the EM trap hook `_setsig`).
+`FLOOR_LIMIT` in `scripts/test-i51-languages.py` fails CI if an empty
+Pascal program grows above 1,950 B or an empty BASIC program above
+2,200 B on any part.
+
+Margins on the 8 KB parts: BASIC console ends its data at 0x83 (131)
+against the limit 0xb0 (45 B of data headroom); its flash margin is
+4,746 B on stc89.
+
+## Runtime floor: Modula-2
+
+An empty Modula-2 program already linked none of `Storage`,
+`Conversions`, `CallAtEnd`'s table (only the `_m2_epilogue` pointer) or
+the Unix signal mapping (`ACKCONF_M2_UNIX_SIGNALS 0`). What it linked
+besides the start-up and the trap handler:
+
+- `killbss`, which fills the bss with 0x66 before the main module runs
+  (about 45 B with its marker). `ACKCONF_M2_KILLBSS 0` (every i51
+  `plat.h`) makes it empty; the bss stays as the start-up cleared it.
+- `_m_a_i_n` saving `argc` and `argv`, and the trap report printing
+  `argv[0]` when there is no file name. The i51 `.start` always passes
+  `argc` 0, so with `ACKCONF_M2_NO_ARGS 1` `head_m2.e` saves only the
+  environment and `MainLB`, and `catch` drops the `argv[0]` branch
+  (`Arguments.Argc` stays 0, `Argv` returns 0 as before).
+- `SIG`, called at the end of `catch` to re-install itself after the
+  FOR-loop warning. `catch` now assigns `handler` directly, which is
+  what `SIG` did (on every platform; the output of the M2 test programs
+  on linux386 and CP/M, trap reports included, is unchanged).
+
+Image bytes, empty / integer / console (`scripts/test-i51-languages.py`;
+static data end on stc12 56 / 58 / 132, on stc89 12 / 14 / 82, each 8 B
+less than before):
+
+| Part | before | after |
+| --- | --- | --- |
+| stc12 | 1,688 / 2,042 / 4,059 | 1,536 / 1,890 / 3,907 |
+| stc15 | 1,715 / 2,069 / 4,086 | 1,563 / 1,917 / 3,934 |
+| stc89 | 1,611 / 1,944 / 4,081 | 1,512 / 1,845 / 3,982 |
+| stc15w | 1,649 / 1,982 / 4,119 | 1,550 / 1,883 / 4,020 |
+
+What remains is the start-up, `_m_a_i_n` and the EM trap hook
+`trap_handler`, `catch` with its numeric diagnostic (and, on stc12 and
+stc15, the file and line prefix), `halt` and `_cleanup`. Formatting the
+trap number without division (subtracting powers of ten) saved 25 B in
+the empty program but cost about 150 B in programs that divide anyway,
+so `catch` keeps `%` and `/`. `FLOOR_LIMIT` fails CI if an empty
+Modula-2 program grows above 1,650 B on any part.
 
 ## Interaction with the Pascal front-end waves
 

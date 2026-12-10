@@ -27,6 +27,7 @@ for plat in PLATS:
             "./hlt.c",
             "./incpt.c",
             "./ini.c",
+            "./inistd.c",
             "./log.c",
             "./mdi.c",
             "./mdl.c",
@@ -69,7 +70,8 @@ for plat in PLATS:
             "./wrs.c",
             "./wrz.c",
             "./bts.e",
-            "./encaps.e",
+        # Cortex-M0+ cannot yet allocate the procedure-pair shuffle in encaps.
+        ] + ([] if plat == "rp2040" else ["./encaps.e"]) + [
             "./fef.e",
             "./fif.e",
             "./gto.e",
@@ -85,6 +87,11 @@ for plat in PLATS:
             "./pstderr.c",
             "./fmtset.c",
             "./w12rt.c",
+            "./w13rt.c",
+            "./pcharrt.c",
+            "./oopr.c",
+            "./gmprt.c",
+            "./w13vars.c",
         ],
         deps=[
             "lang/pc/include",

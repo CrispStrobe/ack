@@ -6,5 +6,9 @@ from build.archive import sorted_glob
 ackclibrary(
     name="libsys",
     plat="rp2040",
-    srcs=sorted_glob("plat/rp2040/libsys/*.s"),
+    srcs=sorted_glob("plat/rp2040/libsys/*.s")
+    + sorted_glob("plat/rp2040/libsys/*.c"),
+    # the C sources include <errno.h>, <fcntl.h>, <signal.h> and
+    # <unistd.h>: declare them, or a sandboxed build cannot see them
+    deps=["lang/cem/libcc.ansi/headers", "plat/rp2040/include"],
 )
