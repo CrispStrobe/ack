@@ -135,8 +135,18 @@
             /* the source may be a symlink to a file elsewhere */
             char real[1024];
             char* rslash;
+#ifdef _WIN32
+            if (!FileName || !_fullpath(real, FileName, sizeof(real)))
+                return NULL;
+            rslash = strrchr(real, '\\');
+            if (!rslash || (strrchr(real, '/') && strrchr(real, '/') > rslash))
+                rslash = strrchr(real, '/');
+            if (!rslash)
+                return NULL;
+#else
             if (!FileName || !realpath(FileName, real) || !(rslash = strrchr(real, '/')))
                 return NULL;
+#endif
             *rslash = '\0';
             if (!find_unit_in_dir(real, uname, path, sizeof(path)))
                 return NULL;
