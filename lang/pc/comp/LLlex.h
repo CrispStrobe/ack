@@ -50,6 +50,8 @@ extern struct token dot, aside;
 extern struct type *toktype, *asidetype;
 extern int tokenseen;
 extern int try_depth;
+extern int unit_kw_mode;
+extern int lex_stop_at_eof;
 
 #define	ASIDE	aside.tk_symb
 

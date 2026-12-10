@@ -829,6 +829,19 @@ pat loc							yields {const4, $1}
 
 pat ldc	leaving loc 18 trp
 
+/* LDR/STR reach only 4095 bytes from the base register: a local or
+   parameter further away (a frame with large locals) is addressed
+   through a register. */
+pat lol $1 < 0-4095
+uses VREG
+gen move {const4, 0-$1}, %a
+    SUB %a, LB, %a				yields {regind, %a}
+
+pat lol $1 > 4095
+uses VREG
+gen move {const4, $1}, %a
+    ADD %a, LB, %a				yields {regind, %a}
+
 pat lol							yields {lb_local, $1}
 
 pat loe							yields {absolute, $1}
@@ -995,6 +1008,22 @@ pat lpi					yields {addr_external,$1}
  * GROUP II :	Store Instructions					*
  *									*
  ************************************************************************/
+
+pat stl $1 < 0-4095
+with GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
+uses VREG
+	gen move {const4, 0-$1}, %a
+	    SUB %a, LB, %a
+	    STR %1, {regind, %a}
+
+pat stl $1 > 4095
+with GENREG
+kills address-(absolute+lb_local), lb_local %ind-4 < $1 && %ind+4 > $1
+uses VREG
+	gen move {const4, $1}, %a
+	    ADD %a, LB, %a
+	    STR %1, {regind, %a}
 
 pat stl
 with GENREG
@@ -2346,7 +2375,7 @@ pat lpb					leaving adp 8
 
 pat nop
 kills ALL
-gen MOV_NV R0,R0
+gen MOV R0,R0	/* MOV.NV is undefined from ARMv5 on */
 
 pat rck
 with GENREG REGcon  STACK 

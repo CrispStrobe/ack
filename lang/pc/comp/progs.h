@@ -13,6 +13,7 @@ void set_outp(void);
 void make_extfl(void);
 struct def;
 void use_std_file(struct def *df);
+void use_std_files(void);
 void std_files_branch(void);
 void std_files_setup(void);
 

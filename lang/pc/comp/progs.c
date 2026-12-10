@@ -2,6 +2,7 @@
 #include	"debug.h"
 
 #include	<stdlib.h>
+#include	<string.h>
 #include	<em.h>
 #include	<assert.h>
 
@@ -40,7 +41,10 @@ void make_extfl(void)
 	if( inpflag ) {
 		const char *iname = (StdInputDef && StdInputDef->var_name)
 			? StdInputDef->var_name : input;
-		C_ina_dnam((char *)iname);
+		if (strncmp(iname, "_pstd", 5) == 0)
+			C_exa_dnam((char *)iname);	/* shared with user units */
+		else
+			C_ina_dnam((char *)iname);
 		C_con_dnam((char *)iname, (arith) 0);
 	}
 	else
@@ -49,7 +53,10 @@ void make_extfl(void)
 	if( outpflag ) {
 		const char *oname = (StdOutputDef && StdOutputDef->var_name)
 			? StdOutputDef->var_name : output;
-		C_ina_dnam((char *)oname);
+		if (strncmp(oname, "_pstd", 5) == 0)
+			C_exa_dnam((char *)oname);	/* shared with user units */
+		else
+			C_ina_dnam((char *)oname);
 		C_con_dnam((char *)oname, (arith) 0);
 	}
 	else
@@ -100,6 +107,11 @@ void use_std_file(struct def *df)
 {
 	if( df && (df == StdInputDef || df == StdOutputDef) )
 		std_files_used = 1;
+}
+
+void use_std_files(void)
+{
+	std_files_used = 1;
 }
 
 void std_files_branch(void)

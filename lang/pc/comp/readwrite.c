@@ -39,7 +39,50 @@ static void CodeReadln(struct node *);
 static void CodeWrite(struct node *, struct node *);
 static void CodeWriteln(struct node *);
 
-void ChkRead(struct node *arg)
+/* ISO 7185 6.9.1/6.9.3: the file designator of read/write is evaluated
+ * once.  A designator that is not a plain variable (f[i+j], p^.f) is
+ * evaluated at its first use and its address kept in a temporary.
+ */
+static struct node *cached_file;
+static arith cached_off;
+
+static void FileAddr(struct node *file)
+{
+	if (file == cached_file)
+	{
+		CodeAddrFromTmp(cached_off);
+		return;
+	}
+	CodeDAddress(file);
+	if (!cached_file && file->nd_class != Def && !err_occurred)
+	{
+		cached_file = file;
+		cached_off = NewPtr(0);
+		C_dup(pointer_size);
+		CodeAddrToTmp(cached_off);
+	}
+}
+
+static void UncacheFile(void)
+{
+	if (cached_file)
+	{
+		FreePtr(cached_off);
+		cached_file = 0;
+	}
+}
+
+static void DoChkRead(struct node *);
+static void DoChkReadln(struct node *);
+static void DoChkWrite(struct node *);
+static void DoChkWriteln(struct node *);
+
+void ChkRead(struct node *arg) { DoChkRead(arg); UncacheFile(); }
+void ChkReadln(struct node *arg) { DoChkReadln(arg); UncacheFile(); }
+void ChkWrite(struct node *arg) { DoChkWrite(arg); UncacheFile(); }
+void ChkWriteln(struct node *arg) { DoChkWriteln(arg); UncacheFile(); }
+
+static void DoChkRead(struct node *arg)
 {
 	struct node *file;
 	char *name = "read";
@@ -92,7 +135,8 @@ void ChkRead(struct node *arg)
 		else if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
 					( T_CHAR | T_NUMERIC )) &&
 					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
-					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) &&
+					!( !options['s'] && BaseType(arg->nd_left->nd_type) == bool_type ) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -110,7 +154,7 @@ void ChkRead(struct node *arg)
 	}
 }
 
-void ChkReadln(struct node *arg)
+static void DoChkReadln(struct node *arg)
 {
 	struct node *file;
 	char *name = "readln";
@@ -149,7 +193,8 @@ void ChkReadln(struct node *arg)
 		if( !(BaseType(arg->nd_left->nd_type)->tp_fund &
 					( T_CHAR | T_NUMERIC )) &&
 					!IsTurboString(BaseType(arg->nd_left->nd_type)) &&
-					!IsCharArray(BaseType(arg->nd_left->nd_type)) )	{
+					!IsCharArray(BaseType(arg->nd_left->nd_type)) &&
+					!( !options['s'] && BaseType(arg->nd_left->nd_type) == bool_type ) )	{
 			node_error(arg->nd_left,
 					"\"%s\": illegal parameter type",name);
 			return;
@@ -167,7 +212,7 @@ void ChkReadln(struct node *arg)
 	CodeReadln(file);
 }
 
-void ChkWrite(struct node *arg)
+static void DoChkWrite(struct node *arg)
 {
 	struct node *left, *expp, *file;
 	char *name = "write";
@@ -210,7 +255,7 @@ void ChkWrite(struct node *arg)
 	}
 }
 
-void ChkWriteln(struct node *arg)
+static void DoChkWriteln(struct node *arg)
 {
 	struct node *left, *expp, *file;
 	char *name = "writeln";
@@ -363,7 +408,7 @@ static void CodeRead(struct node *file, struct node *arg)
 		 * into the string, truncating at its capacity. */
 		C_loc(TurboStringCap(tp));
 		CodeDAddress(arg);
-		CodeDAddress(file);
+		FileAddr(file);
 		C_cal("_rds");
 		C_asp(2 * pointer_size + int_size);
 		return;
@@ -372,7 +417,7 @@ static void CodeRead(struct node *file, struct node *arg)
 	if ( file->nd_type == text_type && IsCharArray(tp) )
 	{
 		/* read/readln into packed or unpacked array[lo..hi] of char */
-		CodeDAddress(file);
+		FileAddr(file);
 		CodeDAddress(arg);
 		C_loc(IsCharArray(tp));
 		C_cal(IsPacked(tp) ? "_rdpa" : "_rdca");
@@ -380,7 +425,7 @@ static void CodeRead(struct node *file, struct node *arg)
 		return;
 	}
 
-	CodeDAddress(file);
+	FileAddr(file);
 
 	if( file->nd_type == text_type )	{
 		switch( tp->tp_fund )	{
@@ -399,6 +444,14 @@ static void CodeRead(struct node *file, struct node *arg)
 			case T_REAL:
 				C_cal("_rdr");
 				break;
+
+			case T_ENUMERATION:
+				if (tp == bool_type)
+				{
+					C_cal("_rdb");
+					break;
+				}
+				/* fall through */
 
 			default:
 				crash("(CodeRead)");
@@ -440,7 +493,7 @@ static void CodeReadln(struct node *file)
 {
 	if( err_occurred ) return;
 
-	CodeDAddress(file);
+	FileAddr(file);
 	C_cal("_rln");
 	C_asp(pointer_size);
 }
@@ -457,7 +510,7 @@ static void CodeWrite(struct node *file, struct node *arg)
 
 	if( err_occurred ) return;
 
-	CodeDAddress(file);
+	FileAddr(file);
 	CodePExpr(expp);
 
 	if( file->nd_type == text_type )	{
@@ -562,14 +615,14 @@ static void CodeWrite(struct node *file, struct node *arg)
 			/* CodePExpr pushed the address of the composite value. */
 			if( sz < word_size && word_size % sz == 0 )	{
 				C_loi(sz);
-				CodeDAddress(file);
+				FileAddr(file);
 				C_cal("_wdw");
 				C_asp(pointer_size);
 				C_lfr(pointer_size);
 				C_sti(sz);
 			}
 			else	{
-				CodeDAddress(file);
+				FileAddr(file);
 				C_cal("_wdw");
 				C_asp(pointer_size);
 				C_lfr(pointer_size);
@@ -577,7 +630,7 @@ static void CodeWrite(struct node *file, struct node *arg)
 			}
 		}
 		else	{
-			CodeDAddress(file);
+			FileAddr(file);
 			C_cal("_wdw");
 			C_asp(pointer_size);
 			C_lfr(pointer_size);
@@ -593,7 +646,7 @@ static void CodeWriteln(struct node *file)
 {
 	if( err_occurred ) return;
 
-	CodeDAddress(file);
+	FileAddr(file);
 	C_cal("_wln");
 	C_asp(pointer_size);
 }
@@ -831,7 +884,7 @@ void ChkReadStr(struct node *arg)
 			return;
 		}
 		vtp = BaseType(v->nd_type);
-		if (!(vtp->tp_fund & (T_CHAR | T_NUMERIC)) && !IsTurboString(vtp))
+		if (!(vtp->tp_fund & (T_CHAR | T_NUMERIC)) && !IsTurboString(vtp) && vtp != bool_type)
 		{
 			node_error(v, "\"%s\": illegal parameter type", name);
 			return;
@@ -874,6 +927,12 @@ void ChkReadStr(struct node *arg)
 		{
 			C_cal("_prs_char");
 			C_lfr(word_size);
+			CodeDStore(v);
+		}
+		else if (vtp == bool_type)
+		{
+			C_cal("_prs_bool");
+			C_lfr(int_size);
 			CodeDStore(v);
 		}
 		else if (vtp->tp_fund == T_REAL)
