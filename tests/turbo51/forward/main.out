@@ -1,4 +1,4 @@
-p1 8 p2 6  true  true
-p1 0 false
+p1 8 p2 6 TRUE TRUE
+p1 0 FALSE
 count 4 sum 304
 through A

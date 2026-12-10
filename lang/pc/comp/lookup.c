@@ -835,6 +835,20 @@ void T51EmitDrivers(void)
 		C_ret((arith) 0);
 		C_end((arith) 0);
 	}
+	if( t51_no_xfl && !options['t'] )	{
+		/* and _trp, the run-time errors of the library (file not
+		 * open, negative width, ...): the program stops without a
+		 * message, as under Turbo51, instead of through the EM trap
+		 * (libpc trp.e) and its report */
+		C_exp("_trp");
+		C_pro_narg("_trp");
+		C_ms_par(word_size);
+		C_lol((arith) 0);
+		C_cal("_exit");
+		C_asp(word_size);
+		C_ret((arith) 0);
+		C_end((arith) 0);
+	}
 	if( !t51drvs )
 		return;
 	for( d = t51drvs; d; d = d->next )	{

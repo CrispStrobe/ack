@@ -36,5 +36,6 @@ begin
   for i := 1 to 3 do
     Write(Serial, i, ' ');
   Writeln(Serial);
+  Writeln(Serial, '[', i > 2:6, '][', False, ']');
   Write(Serial, 'no newline at the end')
 end.

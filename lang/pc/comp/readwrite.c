@@ -560,12 +560,11 @@ static void CodeWrite(struct node *file, struct node *arg)
 			right = right->nd_right;
 		}
 		else if( options['T'] && sfr_base
-			 && (tp->tp_fund & (T_INTEGER | T_LONG | T_ENUMERATION))
-			 && tp != bool_type )	{
-			/* Turbo51 (-T on the 8051 targets): a number or an
-			 * enumeration takes as many characters as it needs, as in
-			 * Turbo Pascal (not ISO's default widths; a Boolean
-			 * keeps its own) */
+			 && (tp->tp_fund & (T_INTEGER | T_LONG | T_ENUMERATION)) )	{
+			/* Turbo51 (-T on the 8051 targets): a number, an
+			 * enumeration or a Boolean (_wsbt: TRUE, FALSE) takes as
+			 * many characters as it needs, as in Turbo Pascal (not
+			 * ISO's default widths) */
 			width = 1;
 			C_loc((arith) 0);
 			nbpars += int_size;
@@ -580,7 +579,8 @@ static void CodeWrite(struct node *file, struct node *arg)
 		switch( tp->tp_fund )	{
 			case T_ENUMERATION:	/* boolean or another enumeration */
 				if (tp == bool_type)
-					C_cal(width ? "_wsb" : "_wrb");
+					C_cal(options['T'] && sfr_base ? "_wsbt"
+					      : width ? "_wsb" : "_wrb");
 				else
 					/* Turbo Pascal writes an enumerated value as
 					 * its ordinal number */

@@ -401,8 +401,10 @@ drive the hardware directly
   a character at a time, and an unfinished last line gets no newline, as
   in Turbo Pascal (so the close of every file at the end is not linked).
   A number or an enumeration written without a field width takes as many
-  characters as it needs (`Write(42)` writes `42`, not ISO's `    42`);
-  a Boolean still writes ISO's `true`/` false`, not Turbo's `TRUE`/`FALSE`.
+  characters as it needs (`Write(42)` writes `42`, not ISO's `    42`),
+  and a Boolean is written `TRUE`/`FALSE`. A run-time error of the
+  library (a file not open, a negative width) ends the program through
+  `_exit`, without the EM trap and its report byte.
   When a program's only files are Assign drivers, the flush has no
   `write()` path.
 
@@ -411,15 +413,14 @@ code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 
 | Example | ACK | Turbo51 |
 |---|---|---|
-| 1 (HelloWorld, a driver text file) | 1232 | 126 |
+| 1 (HelloWorld, a driver text file) | 1157 | 126 |
 | 2 (I2C, SAA7129 units) | 1872 | 589 |
 | 4 (`{$I}` tables) | 2218 | 490 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
 An empty program takes 269 bytes (the start-up, 133, clears and copies
 data and calls the UART set-up); the rest of HelloWorld is the text-file
-runtime (`_outcpt`, the driver flush, the string and number writers) and
-its error checks.
+runtime (`_outcpt`, the driver flush, the string and number writers).
 
 Not yet supported: `ShortPtr`/`CodePointer`, memory types on pointer
 types, absolute variables in internal RAM (`absolute $24`, `$24.0`), and
