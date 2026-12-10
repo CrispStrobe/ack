@@ -16,6 +16,7 @@
 
 #include	"LLlex.h"
 #include	"def.h"
+#include	"lookup.h"
 #include	"desig.h"
 #include	"main.h"
 /* next line DEBUG */
@@ -259,6 +260,13 @@ void CodeValue(struct desig *ds, struct type *tp)
 	arith size = ds->dsg_packed ? tp->tp_psize : tp->tp_size;
 	int algn = ds->dsg_packed ? tp->tp_palign : tp->tp_align;
 
+	if( ds->dsg_fwd )	{
+		C_cal(T51FwdName(ds->dsg_fwd, "get"));
+		C_lfr(word_size);
+		ds->dsg_fwd = 0;
+		ds->dsg_kind = DSG_LOADED;
+		return;
+	}
 	if( ds->dsg_bit && ds->dsg_kind == DSG_PLOADED )	{
 		/* a bit: (byte and mask) <> 0; in a condition em_opt drops
 		 * the tne and mach/i51 makes the test JB/JNB */
@@ -379,6 +387,13 @@ void CodeStore(struct desig *ds, struct type *tp)
 
 	save = *ds;
 
+	if( ds->dsg_fwd )	{
+		C_cal(T51FwdName(ds->dsg_fwd, "put"));
+		C_asp(word_size);
+		ds->dsg_fwd = 0;
+		ds->dsg_kind = DSG_INIT;
+		return;
+	}
 	if( ds->dsg_bit && ds->dsg_kind == DSG_PLOADED )	{
 		/* a bit: the value (0 or 1) is under the byte's address;
 		 * set or clear the bit (SETB / CLR on an SFR) */
@@ -473,6 +488,10 @@ void CodeAddress(struct desig *ds)
 
 	if( ds->dsg_bit )
 		error("a bit variable has no address");
+	if( ds->dsg_fwd )	{
+		error("an absolute Forward variable has no address here (it can be read and assigned)");
+		ds->dsg_fwd = 0;
+	}
 
 	switch( ds->dsg_kind )	{
 	case DSG_PLOADED:
@@ -592,6 +611,15 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 
 	assert(ds->dsg_kind == DSG_INIT);
 
+	if( df->var_abs == VA_FWD )	{
+		/* Turbo51 "absolute Forward": the program says where; its
+		 * get and put routines (lookup.c, T51EmitModuleEnd) */
+		ds->dsg_kind = DSG_FIXED;
+		ds->dsg_offset = 0;
+		ds->dsg_name = 0;
+		ds->dsg_fwd = df;
+		return;
+	}
 	if( df->var_abs )	{
 		/* Turbo51 "absolute <address>": the address is a constant, so
 		 * on the i51 a byte in the SFR window becomes MOV direct. A
@@ -621,6 +649,8 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 		ds->dsg_name = df->var_name;
 		ds->dsg_offset = 0;
 		ds->dsg_kind = DSG_FIXED;
+		if( df->var_byte )
+			ds->dsg_packed = 1;	/* Turbo51: one byte (lookup.c) */
 		return;
 	}
 
@@ -644,6 +674,9 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 				C_loi(pointer_size);
 				ds->dsg_offset = 0;
 				ds->dsg_kind = DSG_PLOADED;
+				if( (df->df_flags & D_VARPAR) && T51Bytes()
+				    && df->df_type->tp_psize != df->df_type->tp_size )
+					ds->dsg_packed = 1;	/* lookup.c */
 				return;
 			}
 		}
@@ -665,6 +698,11 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 
 	ds->dsg_offset = df->var_off;
 	ds->dsg_def = df;
+	/* Turbo51: what a var parameter reaches may be stored packed
+	 * (lookup.c, T51Bytes) */
+	if( (df->df_flags & D_VARPAR) && T51Bytes()
+	    && df->df_type->tp_psize != df->df_type->tp_size )
+		ds->dsg_packed = 1;
 }
 
 void CodeBoundDesig(struct def *df, struct desig *ds)
@@ -973,7 +1011,7 @@ void CodeDesig(struct node *nd, struct desig *ds)
 			CodePExpr(nd->nd_right);
 			ds->dsg_kind = DSG_PLOADED;
 			ds->dsg_offset = 0;
-			ds->dsg_packed = 0;
+			ds->dsg_packed = T51Narrow(nd->nd_type);
 			break;
 		}
 
@@ -998,6 +1036,9 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		default:
 			crash("(CodeDesig) Uoper");
 		}
+		/* Turbo51: a byte-sized type is one byte where a pointer
+		 * reaches it (lookup.c, T51Bytes) */
+		ds->dsg_packed = T51Narrow(nd->nd_type);
 		break;
 		
 	default:

@@ -71,10 +71,13 @@
             && LLpeek() == ';';
     }
 
+    static int PendingAssembler;
+
     static int is_t51_proc_directive(const char* name)
     {
         return strcmp(name, "interrupt") == 0 || strcmp(name, "using") == 0
-            || strcmp(name, "usingany") == 0 || strcmp(name, "reentrant") == 0;
+            || strcmp(name, "usingany") == 0 || strcmp(name, "reentrant") == 0
+            || strcmp(name, "assembler") == 0;
     }
 
     /* Interrupt <vector>: the procedure is named for mach/i51's vector
@@ -88,6 +91,15 @@
         };
         arith v;
 
+        if (strcmp(name, "assembler") == 0)
+        {
+            /* the body is an asm block; a function leaves its result
+             * at Result (.fra) */
+            if (nd)
+                error("nothing expected after assembler");
+            PendingAssembler = 1;
+            return;
+        }
         if (!nd || nd->nd_class != Value || nd->nd_symb != INTEGER)
         {
             if (nd)
@@ -135,6 +147,97 @@
             }
         }
         FreeNode(list);
+    }
+
+    /* Turbo51 "Var X: T absolute Forward" (in a unit): the program binds
+     * it; until then it is read and written through t51f_<name>_get and
+     * _put (desig.c, lookup.c) */
+    static void EnterFwdVars(struct node* list, struct type* tp)
+    {
+        struct node* idp;
+
+        if (!(tp->tp_fund & T_ORDINAL) || tp->tp_size != word_size)
+            error("absolute Forward: an ordinal type of one word expected (Boolean, Byte, Char, Word, Integer)");
+        for (idp = list; idp; idp = idp->nd_next)
+        {
+            struct def* d = define(idp->nd_IDF, CurrentScope, D_VARIABLE);
+            if (d)
+            {
+                d->df_type = tp;
+                d->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+                d->var_name = 0;
+                d->var_abs = VA_FWD;
+                d->var_absaddr = 0;
+                d->var_bit = 0;
+            }
+        }
+        FreeNode(list);
+    }
+
+    /* "Unit.Var: T absolute P3.4" in the program: where a unit's absolute
+     * Forward variable lives */
+    static int t51_qualified_ahead(void)
+    {
+        extern arith sfr_base;
+
+        return sfr_base && !options['s'] && dot.tk_symb == IDENT
+            && IsUnitQualifier(dot.TOK_IDF->id_text) && LLpeek() == '.';
+    }
+
+    static void BindForward(struct idf* unit, struct idf* id, struct type* tp,
+        struct idf* abs_id, int bit, struct node* abs_nd)
+    {
+        extern arith sfr_base;
+        struct def* df = t51_lookup(id->id_text);
+        arith addr = 0;
+
+        if (!df || df->df_kind != D_VARIABLE || df->var_abs != VA_FWD)
+        {
+            error("\"%s.%s\": a variable declared absolute Forward expected",
+                unit->id_text, id->id_text);
+            return;
+        }
+        if (tp != error_type && !TstTypeEquiv(tp, df->df_type))
+            error("\"%s.%s\": not the type it was declared with", unit->id_text, id->id_text);
+        if (abs_id)
+        {
+            struct def* cdf = t51_lookup(abs_id->id_text);
+
+            if (cdf && cdf->df_kind == D_CONST && cdf->con_const
+                && cdf->con_const->nd_symb == INTEGER)
+                abs_nd = cdf->con_const;
+            else if (cdf && cdf->df_kind == D_VARIABLE
+                && (cdf->var_abs == VA_ABSBYTE || cdf->var_abs == VA_ABSBIT))
+            {
+                if (bit >= 0 && cdf->var_abs != VA_ABSBYTE)
+                    error("\"%s\": bit of a byte expected", abs_id->id_text);
+                else if (bit < 0 && cdf->var_abs == VA_ABSBIT)
+                    bit = cdf->var_bit;
+                if (bit > 7)
+                    error("bit number 0..7 expected");
+                T51BindForward(df, cdf->var_absaddr, bit);
+                return;
+            }
+            else
+            {
+                error("\"%s\": an SFR, a bit or an address expected after absolute",
+                    abs_id->id_text);
+                return;
+            }
+        }
+        if (!abs_nd || abs_nd->nd_class != Value || abs_nd->nd_symb != INTEGER)
+        {
+            error("integer address expected after absolute");
+            return;
+        }
+        addr = abs_nd->nd_INT;
+        if (addr >= 0x80 && addr <= 0xFF)
+            addr = t51_sfr_addr(addr);
+        else if (addr < 0x80)
+            error("absolute %ld: internal RAM is not addressable here (use an SFR $80..$FF, or XDATA)", (long)addr);
+        if (bit > 7)
+            error("bit number 0..7 expected");
+        T51BindForward(df, addr, bit);
     }
 
     static int is_routine_modifier(const char* name)
@@ -1075,6 +1178,8 @@ VariableDeclaration
         struct node* abs_nd = 0;
         int abs_bit = -1;
         int abs_xdata = 0;
+        struct idf* abs_unit = 0;
+        struct idf* abs_qid = 0;
         struct def* mark;
     }
     :
@@ -1082,6 +1187,32 @@ VariableDeclaration
      * variables in registers across statements: nothing to do) */
     %if (var_directive_ahead())
     IDENT
+    |
+    /* Turbo51: Unit.Var: T absolute P3.4 binds a unit's absolute Forward */
+    %if (t51_qualified_ahead())
+    IDENT
+        { abs_unit = dot.TOK_IDF; }
+    '.' IDENT
+        { abs_qid = dot.TOK_IDF; }
+    ':'
+    TypeDenoter(&tp)
+    IDENT
+        {
+            if (strcmp(dot.TOK_IDF->id_text, "absolute") != 0)
+                error("absolute expected");
+        }
+    [
+        %if (dot.tk_symb == IDENT)
+        IDENT
+            { abs_id = dot.TOK_IDF; }
+        [
+            '.' INTEGER
+                { abs_bit = (int) dot.TOK_INT; }
+        ]?
+    |
+        ConstExpr(&abs_nd)
+    ]
+        { BindForward(abs_unit, abs_qid, tp, abs_id, abs_bit, abs_nd); }
     |
     IdentifierList(&VarList)
     ':'
@@ -1130,6 +1261,17 @@ VariableDeclaration
             }
     ]?
         {
+            if (abs_id && !abs_nd && !strcmp(abs_id->id_text, "forward"))
+            {
+                extern arith sfr_base;
+
+                if (!sfr_base || abs_bit >= 0)
+                    error("absolute Forward is for the 8051 targets' units");
+                else
+                    EnterFwdVars(VarList, tp);
+                VarList = 0;
+                abs_id = 0;
+            }
             if (abs_id && !abs_nd)
             {
                 /* absolute <constant identifier> is an address too */
@@ -1203,6 +1345,9 @@ VariableDeclaration
                             {
                                 d->var_name = tdf->var_name;
                                 d->df_flags |= D_TCINIT;
+                                /* Turbo51: a byte of it (its low byte,
+                                 * as Turbo Pascal reads it) */
+                                d->var_byte = T51Narrow(tp);
                             }
                             else
                                 d->var_off = tdf->var_off;
@@ -1296,23 +1441,30 @@ ProcedureDeclaration
                     || oop_is_directive(dot.TOK_IDF->id_text)
                     || is_t51_proc_directive(dot.TOK_IDF->id_text)))
         IDENT
-            { modname = dot.TOK_IDF->id_text; }
+            { modname = dot.TOK_IDF->id_text; modnd = 0; }
         [
             /* Turbo51: Interrupt <vector>; Using <bank>; */
             ConstExpr(&modnd)
-                { t51_proc_directive(modname, modnd); }
         ]?
+            {
+                if (is_t51_proc_directive(modname))
+                    t51_proc_directive(modname, modnd);
+            }
         ';'
     ]*
     [
         Directive
             {
                 PendingProcName = 0;
+                PendingAssembler = 0;
                 DoDirective(dot.TOK_IDF, nd, tp, scl, 0);
             }
         |
             {
                 df = DeclProc(nd, tp, scl);
+                if (df && (df->df_kind & (D_PROCEDURE | D_FUNCTION)))
+                    df->prc_asm = PendingAssembler;
+                PendingAssembler = 0;
                 oop_body_begin(df);
     #ifdef DBSYMTAB
                 if (options['g'])
@@ -1414,6 +1566,8 @@ FunctionDeclaration
         register struct def* df;
         struct def* savefunc;
         struct def* saveres;
+        char* modname = 0;
+        struct node* modnd = 0;
     }
     :
     /* This is a changed rule, because the grammar as specified in the
@@ -1429,13 +1583,26 @@ FunctionDeclaration
     [
         %while (!options['s'] && dot.tk_symb == IDENT
                 && (is_routine_modifier(dot.TOK_IDF->id_text)
-                    || oop_is_directive(dot.TOK_IDF->id_text)))
-        IDENT ';'
+                    || oop_is_directive(dot.TOK_IDF->id_text)
+                    || is_t51_proc_directive(dot.TOK_IDF->id_text)))
+        IDENT
+            { modname = dot.TOK_IDF->id_text; modnd = 0; }
+        [
+            /* Turbo51: Assembler; (Using <bank>;) */
+            ConstExpr(&modnd)
+        ]?
+            {
+                if (is_t51_proc_directive(modname))
+                    t51_proc_directive(modname, modnd);
+            }
+        ';'
     ]*
     [
         Directive
             {
                 PendingResName = 0;
+                PendingProcName = 0;
+                PendingAssembler = 0;
                 if (!tp)
                 {
                     node_error(nd, "function \"%s\": illegal declaration", nd->nd_IDF->id_text);
@@ -1447,6 +1614,7 @@ FunctionDeclaration
             {
                 if ((df = DeclFunc(nd, tp, scl)))
                 {
+                    df->prc_asm = PendingAssembler;
                     if (PendingResName)
                     {
                         df->prc_resname = PendingResName;
@@ -1471,6 +1639,7 @@ FunctionDeclaration
             }
         Block(df)
             {
+                PendingAssembler = 0;
                 if (df)
                 {
                     oop_body_end(df);
@@ -1855,9 +2024,11 @@ StructuredType(struct type** ptp;)
     UnpackedStructuredType(ptp, packed)
     ;
 
+/* Turbo51 (lookup.c, T51Bytes): arrays and records are packed, so that a
+ * Byte in them is one byte */
 UnpackedStructuredType(struct type** ptp; unsigned short packed;)
-    : ArrayType(ptp, packed)
-    | RecordType(ptp, packed)
+    : ArrayType(ptp, packed | (T51Bytes() ? T_PACKED : 0))
+    | RecordType(ptp, packed | (T51Bytes() ? T_PACKED : 0))
     | SetType(ptp, packed)
     | FileType(ptp)
     ;
@@ -2438,6 +2609,12 @@ FormalParameterSection(struct node* nd;)
             ConformantArraySchema(&(nd->nd_type))
             | TypeIdentifier(&(nd->nd_type))
         ]
+        [
+            /* Turbo51: "Adr: Byte XDATA", where the parameter lives
+             * (ACK keeps parameters on its stack, in XDATA) */
+            %while (!options['s'] && dot.tk_symb == IDENT && is_memory_type(dot.TOK_IDF->id_text))
+            IDENT
+        ]*
             {
                 if (nd->nd_type->tp_flags & T_HASFILE && (nd->nd_INT & D_VALPAR))
                 {

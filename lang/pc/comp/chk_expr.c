@@ -1502,14 +1502,14 @@ char *ChkAllowedVar(struct node *nd, int reading)
 	case LinkDef:
 		assert(nd->nd_def->df_kind == D_FIELD);
 
-		if (nd->nd_def->fld_flags & F_PACKED)
+		if ((nd->nd_def->fld_flags & F_PACKED) && !T51Bytes())
 			message = "field of packed record";
 		else if (nd->nd_def->fld_flags & F_SELECTOR)
 			message = "variant selector";
 		break;
 
 	case Arrsel:
-		if (IsPacked(nd->nd_left->nd_type))
+		if (IsPacked(nd->nd_left->nd_type) && !T51Bytes())
 			if (!reading && (options['s'] || !IsTurboString(BaseType(nd->nd_left->nd_type))))
 				message = "component of packed array";
 		break;
@@ -2989,6 +2989,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_INCLUDE:
 	case R_EXCLUDE:
+	case R_CHANGE:
 	{
 		struct node *snd, *end;
 		if (!(snd = getarg(&arg, T_SET, 2, name, NULLTYPE)))
@@ -3889,7 +3890,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 	case R_SWAPENDIAN:
 	case R_NTOBE:
 	case R_NTOLE:
-		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+		/* Turbo51: Hi(p)/Lo(p) of a pointer, which is a word there */
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG
+				| ((req == R_HI || req == R_LO) && !options['s']
+				   && pointer_size == int_size ? T_POINTER : 0),
+				0, name, NULLTYPE)))
 			return 0;
 		expp->nd_type = int_type;
 		break;
@@ -4698,6 +4703,47 @@ static int ChkStandard(struct node *expp, struct node *left)
 		/* Turbo Pascal assign(f, name) */
 		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
 			return 0;
+		{
+			/* Turbo51 Assign(f, WriteProc): a driver for text file f */
+			extern arith sfr_base;
+			struct node *pn = arg->nd_right ? arg->nd_right->nd_left : NULLNODE;
+			struct def *pdf = 0;
+
+			/* the parser may have made the name a call already */
+			if (pn && (pn->nd_class == Call || pn->nd_class == NameOrCall)
+			    && !pn->nd_right && pn->nd_left
+			    && (pn->nd_left->nd_class == Name || pn->nd_left->nd_class == Def))
+			{
+				struct node *in = pn->nd_left;
+
+				pdf = in->nd_class == Def ? in->nd_def : t51_lookup(in->nd_IDF->id_text);
+				if (pdf && (pdf->df_kind & (D_PROCEDURE | D_FUNCTION)))
+				{
+					pn->nd_left = NULLNODE;
+					FreeNode(pn);
+					arg->nd_right->nd_left = pn = in;
+				}
+			}
+			else if (pn && pn->nd_class == Name)
+				pdf = t51_lookup(pn->nd_IDF->id_text);
+			if (sfr_base && !options['s'] && pn && pdf
+			    && (pdf->df_kind & (D_PROCEDURE | D_FUNCTION)))
+			{
+				if (!T51DriverKind(pdf) || !(BaseType(left->nd_type)->tp_fund & T_FILE)
+				    || BaseType(left->nd_type) != text_type)
+				{
+					Xerror(name, "a Text file and a procedure without parameters or with one Char parameter expected");
+					return 0;
+				}
+				pn->nd_class = Def;
+				pn->nd_def = pdf;
+				pn->nd_type = pdf->df_type;
+				pdf->df_flags |= D_USED;
+				arg = arg->nd_right;	/* the procedure is taken */
+				expp->nd_type = NULLTYPE;
+				break;
+			}
+		}
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
 		if (!(left->nd_type->tp_fund == T_STRINGCONST ||

@@ -26,6 +26,8 @@
 #include	"error.h"
 #include	"oop.h"
 
+extern arith sfr_base;	/* main.c: the 8051 SFR window (Turbo51) */
+
 void MarkDef(struct node *nd, unsigned short flags, int on)
 {
 	while (nd && nd->nd_class != Def)
@@ -521,7 +523,9 @@ void ChkForStat(struct node *nd)
 
 	df = nd->nd_def;
 
-	if (df->df_scope != BlockScope)
+	/* Turbo51 (as Turbo Pascal) takes a global as well */
+	if (df->df_scope != BlockScope
+	    && !(sfr_base && !options['s'] && df->df_scope == GlobalScope))
 	{
 		node_error(nd, "for loop: control variable must be local");
 		return;
@@ -561,7 +565,7 @@ void ChkForStat(struct node *nd)
 	if (df->df_flags & D_CONSTPAR)
 		node_error(nd, "for loop: control variable is a const parameter");
 
-	if (df->df_flags & D_SETINHIGH)
+	if ((df->df_flags & D_SETINHIGH) && df->df_scope == BlockScope)
 		node_error(nd, "for loop: control variable already set in block");
 
 	MarkDef(nd, (unsigned short) (D_LOOPVAR | D_INLOOP | D_SET | D_USED), 1);
@@ -576,7 +580,8 @@ void EndForStat(struct node *nd)
 	if (nd->nd_class != Def || !(df = nd->nd_def) || df->df_kind != D_VARIABLE)
 		return;
 
-	if ((df->df_scope != BlockScope)
+	if ((df->df_scope != BlockScope
+			&& !(sfr_base && !options['s'] && df->df_scope == GlobalScope))
 			|| (df->df_scope != GlobalScope && df->var_off >= 0
 				&& (options['s'] || (df->df_flags & (D_VARPAR | D_CONSTPAR))))
 			|| !(df->df_type->tp_fund & T_ORDINAL))

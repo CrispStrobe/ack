@@ -40,6 +40,7 @@ struct desig	{
 	int dsg_packed;		/* designator is packed or not */
 	int dsg_bit;		/* Turbo51 bit variable: its mask, else 0 */
 	arith dsg_absaddr;	/* and the address of its byte */
+	struct def *dsg_fwd;	/* Turbo51 "absolute Forward" variable */
 };
 
 /* The next structure describes the designator in a with-statement.

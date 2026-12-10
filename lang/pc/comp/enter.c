@@ -281,12 +281,17 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 			 * variable to the offset, as the variable list
 			 * exists only local to a procedure
 			 */
+			/* (a local keeps its word also with Turbo51's
+			 * byte storage, lookup.c: mach/i51 keeps a
+			 * procedure's locals at fixed addresses when it
+			 * reads and writes them as words only) */
 			sc->sc_scope->sc_off -= type->tp_size;
 			df->var_off = sc->sc_scope->sc_off;
 		}
 		else
 		{ /* Global name */
 			df->var_name = df->df_idf->id_text;
+			df->var_byte = T51Narrow(type);
 			if (HidesImport(df->df_idf))
 			{
 				/* the unit's variable of this name keeps it */

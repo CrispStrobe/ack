@@ -407,7 +407,8 @@ static void CodeStrAssignOld(struct node *left, struct node *right)
 	FreePtr(dtmp);
 }
 
-extern void call_ini(void);
+extern void call_ini(int nonlocal);
+extern arith sfr_base;
 
 
 
@@ -507,7 +508,7 @@ void BssVarUntil(struct def *stop)
 			if (df->df_flags & D_EXPORTED)
 				C_exa_dnam(df->var_name);
 			C_df_dnam(df->var_name);
-			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+			C_bss_cst(df->var_byte ? (arith) 1 : df->df_type->tp_size, (arith) 0, 0);
 		}
 		df = df->df_nextinscope;
 	}
@@ -527,7 +528,7 @@ void BssVar(void)
 			C_df_dnam(df->var_name);
 
 			/* ??? undefined value ??? */
-			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+			C_bss_cst(df->var_byte ? (arith) 1 : df->df_type->tp_size, (arith) 0, 0);
 		}
 		df = df->df_nextinscope;
 	}
@@ -1208,7 +1209,7 @@ static void CodeInitVars(struct scope *sc)
 				C_lae_dnam(d->var_name, (arith) 0);
 			else
 				C_lal(d->var_off);
-			C_sti(tp->tp_size);
+			C_sti(d->var_byte ? (arith) 1 : tp->tp_size);	/* lookup.c */
 		}
 		else if (tp == real_type)
 		{
@@ -1272,6 +1273,9 @@ static void CodeInitVars(struct scope *sc)
 }
 
 int compiling_unit = 0;	/* the source file is a "unit", not a program */
+int unit_private = 0;	/* in its implementation: a new procedure is the
+			 * unit's own, as in Turbo Pascal (no other file
+			 * can name it) */
 
 #define MAX_IMPORTED_UNITS 64
 static char *imported_units[MAX_IMPORTED_UNITS];
@@ -1368,11 +1372,17 @@ arith CodeBeginBlock(struct def *df)
 		CodeFil();
 
 		/* initialize external files */
-		call_ini();
-		/* ignore floating point underflow */C_lim();
-		C_loc((arith)(1 << EFUNFL));
-		C_ior(int_size);
-		C_sim();
+		call_ini(offset != 0);
+		/* ignore floating point underflow (the 8051 targets' float
+		 * routines raise no EFUNFL: with -T there is no trap code to
+		 * tell, and none is linked for it) */
+		if (!(options['T'] && sfr_base))
+		{
+			C_lim();
+			C_loc((arith)(1 << EFUNFL));
+			C_ior(int_size);
+			C_sim();
+		}
 		std_files_branch();
 		/* call initialization blocks of imported user units (after
 		 * INPUT/OUTPUT are set up: the units share them) */
@@ -1539,7 +1549,13 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 			C_cal("procexit");
 			C_asp(pointer_size);
 		}
-		if ( (tp = ResultType(df->df_type)) )
+		if ( (tp = ResultType(df->df_type)) && df->prc_asm )
+		{
+			/* Turbo51 Assembler function: its code left the result
+			 * at Result (.fra), where the caller's lfr finds it */
+			C_ret((arith) 0);
+		}
+		else if ( (tp = ResultType(df->df_type)) )
 		{
 			if (!options['R'])
 			{
@@ -3328,7 +3344,18 @@ static void CodeStd(struct node *nd)
 	{
 		/* Turbo Pascal assign(f, name): _pasn(f, name, length) */
 		struct node* snd = arg->nd_right->nd_left;
-		arith tmp = NewPtr(0);
+		arith tmp;
+
+		if (snd->nd_class == Def && (snd->nd_def->df_kind & D_PROCEDURE))
+		{
+			/* Turbo51 Assign(f, WriteProc): _asgdrv(f, routine) */
+			C_lpi(T51DriverName(snd->nd_def));
+			CodeDAddress(left);
+			C_cal("_asgdrv");
+			C_asp(2 * pointer_size);
+			break;
+		}
+		tmp = NewPtr(0);
 
 		SaveStringOperand(snd, tmp);
 		PushStringArg(snd, tmp);
@@ -3815,6 +3842,7 @@ static void CodeStd(struct node *nd)
 
 	case R_INCLUDE:
 	case R_EXCLUDE:
+	case R_CHANGE:
 	{
 		struct node *snd = arg->nd_left;
 		struct node *end = arg->nd_right->nd_left;
@@ -3838,6 +3866,8 @@ static void CodeStd(struct node *nd)
 		C_set(stp->tp_size);
 		if (req == R_INCLUDE)
 			C_ior(stp->tp_size);
+		else if (req == R_CHANGE)
+			C_xor(stp->tp_size);
 		else
 		{
 			C_com(stp->tp_size);
@@ -4495,16 +4525,25 @@ static void CodeStd(struct node *nd)
 		struct node *cnd = arg->nd_right->nd_right ? arg->nd_right->nd_right->nd_left : NULLNODE;
 		arith stmp = NewPtr(0);
 		arith dtmp = 0;
+		/* Turbo51: a variable kept in one byte gets the runtime's
+		 * word through a temporary (lookup.c, T51Narrow) */
+		arith vtmp = T51Narrow(vnd->nd_type) ? TmpSpace(int_size, int_align) : 0;
+		arith ctmp = cnd && T51Narrow(cnd->nd_type) ? TmpSpace(int_size, int_align) : 0;
 
 		SaveStringOperand(snd, stmp);
-		if (cnd)
+		if (ctmp)
+			C_lal(ctmp);
+		else if (cnd)
 			CodeDAddress(cnd);
 		else
 		{
 			dtmp = TmpSpace(int_size, int_align);
 			C_lal(dtmp);
 		}
-		CodeDAddress(vnd);
+		if (vtmp)
+			C_lal(vtmp);
+		else
+			CodeDAddress(vnd);
 		PushStringArg(snd, stmp);
 		if (BaseType(vnd->nd_type) == real_type)
 		{
@@ -4518,6 +4557,16 @@ static void CodeStd(struct node *nd)
 			C_cal("_tvali");
 		C_asp(3 * pointer_size + int_size);
 		FreePtr(stmp);
+		if (vtmp)
+		{
+			C_lol(vtmp);
+			CodeDStore(vnd);
+		}
+		if (ctmp)
+		{
+			C_lol(ctmp);
+			CodeDStore(cnd);
+		}
 		break;
 	}
 
@@ -6878,6 +6927,16 @@ void CodeTryBegin(struct trystate *ts)
 		C_lor((arith) 1);
 		CodeAddrToTmp(ts->ts_spoff);
 		C_lae_dlb(ts->ts_descr, (arith) 0);
+		if (proclevel == 0 && options['T'])
+		{
+			/* -T: the main program's LB for _gto, stored where it
+			 * is first needed (progs.c, call_ini) */
+			C_lxl((arith) 0);
+			if (pointer_size == word_size)
+				C_ste_dnam("_m_lb", (arith) 0);
+			else
+				C_sde_dnam("_m_lb", (arith) 0);
+		}
 		if (proclevel == 0)
 			C_zer(pointer_size);
 		else

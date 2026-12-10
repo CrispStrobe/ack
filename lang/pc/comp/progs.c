@@ -82,14 +82,18 @@ static void make_extfl_args(struct def *df)
 	}
 }
 
-void call_ini(void)
+void call_ini(int nonlocal)
 {
 	if( options['T'] )	{
 		/* -T (Turbo51's lean start): no trap handler, so no run-time
-		 * error reports, and no arguments; the main program's LB for
-		 * a non-local goto here, and the INPUT/OUTPUT table where the
-		 * program uses them (std_files_setup) */
-		C_lxa((arith) 0);
+		 * error reports, and no arguments; the main program's LB
+		 * where a procedure jumps to one of its labels (a try in the
+		 * main program stores it itself: code.c), and the
+		 * INPUT/OUTPUT table where the program uses them
+		 * (std_files_setup) */
+		if( !nonlocal )
+			return;
+		C_lxl((arith) 0);	/* LB, as _ini's mainlb */
 		if( pointer_size == word_size )
 			C_ste_dnam("_m_lb", (arith) 0);
 		else

@@ -186,7 +186,7 @@ void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 	if (df->df_kind == D_FORWARD)
 	{
 		kind = function ? D_FWFUNCTION : D_FWPROCEDURE;
-		inp = (proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF);
+		inp = (proclevel > 1) || unit_private || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF);
 	}
 	else if (df->df_kind == D_EXTERN)
 	{
@@ -289,7 +289,7 @@ struct def *DeclProc(struct node *nd, struct type *tp,
 			}
 			else
 			df->prc_name = gen_proc_name(nd->nd_IDF,
-				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
+				(proclevel > 1) || unit_private || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
 			/* simulate open_scope() */
 			CurrVis = df->prc_vis = scl;
 		}
@@ -322,7 +322,7 @@ DeclFunc(struct node *nd, struct type *tp,
 			CurrVis = df->prc_vis = scl;
 			df->df_type = tp;
 			df->prc_name = gen_proc_name(nd->nd_IDF,
-				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
+				(proclevel > 1) || unit_private || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
 		}
 		else
 		{ /* identification */

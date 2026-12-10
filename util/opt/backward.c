@@ -177,7 +177,9 @@ void backward(void)
 				if (prodepth != 0
 						&& ((int) aoff(lnp->l_a.la_arg, 0) == ms_std
 								|| (int) aoff(lnp->l_a.la_arg, 0) == ms_stb
-								|| (int) aoff(lnp->l_a.la_arg, 0) == ms_ego))
+								|| (int) aoff(lnp->l_a.la_arg, 0) == ms_ego
+								/* inline assembly stays where it is */
+								|| (int) aoff(lnp->l_a.la_arg, 0) == ms_asm))
 				{
 					lnp->l_next = i;
 					i = lnp;

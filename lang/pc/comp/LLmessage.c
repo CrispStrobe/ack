@@ -43,6 +43,12 @@ void LLmessage(int tk)
 		case IDENT:
 			dotp->TOK_IDF = gen_anon_idf();
 			break;
+		case ASMTEXT:	/* (an empty asm block) */
+			dotp->tk_data.tk_str = (struct string *)
+						malloc(sizeof (struct string));
+			dotp->TOK_SLE = 0;
+			dotp->TOK_STR = strdup("");
+			break;
 		case STRING:
 			dotp->tk_data.tk_str = (struct string *)
 						malloc(sizeof (struct string));

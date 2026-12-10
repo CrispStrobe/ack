@@ -23,6 +23,9 @@
 #include <unistd.h>
 #include "pc.h"
 
+#if !ACKCONF_PC_DRIVERS
+/* with drivers, in a module of its own (flush.c): a program that assigns
+ * one defines _flush itself (drv.c) */
 void _flush(struct file* f)
 {
 	int i, n;
@@ -37,6 +40,7 @@ void _flush(struct file* f)
 	if (i != n)
 		_trp(EWRITE);
 }
+#endif
 
 #if ACKCONF_PC_EXIT_FLUSH
 /* Here rather than in cls.c: a program that writes links it with _outcpt,

@@ -8,6 +8,7 @@
 #define	EOFBIT	020000
 #define	ELNBIT	010000
 #define	WINDOW	04000
+#define	DRVBIT	02000	/* Turbo51 Assign(f, WriteProc): drv.c */
 #define	MAGIC	0252
 
 #ifdef __ACK
@@ -25,6 +26,17 @@
 #endif
 #ifndef ACKCONF_PC_SMALL_INI
 #define ACKCONF_PC_SMALL_INI 0
+#endif
+/* ACKCONF_PC_DRIVERS 1: a text file can write through a procedure (Turbo51's
+ * Assign(f, WriteProc), drv.c); the program's own _flush hands it the
+ * character. */
+#ifndef ACKCONF_PC_DRIVERS
+#define ACKCONF_PC_DRIVERS 0
+#endif
+/* ACKCONF_PC_WRITE_OK 1: write() cannot fail or stop short (a console
+ * only, as on the 8051 targets): _flush does not check it. */
+#ifndef ACKCONF_PC_WRITE_OK
+#define ACKCONF_PC_WRITE_OK 0
 #endif
 #ifndef PC_BUFLEN
 #define	PC_BUFLEN	1024	/* a platform may set its own; see -B in the compiler */

@@ -58,6 +58,10 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - Conditional compilation and compiler directives (`{$IFDEF}`, `{$IFNDEF}`,
   `{$ELSE}`, `{$ENDIF}`, `{$MODE ...}`, `{$R+}`, `{$INLINE ON}`, etc.;
   `FPC`/`WINDOWS`/`DELPHI` are undefined by default).
+- Include files: `{$I name}` / `{$INCLUDE name}` read the file in place of
+  the directive (anywhere, also inside a typed constant's initializer),
+  looked for next to the source and then in the current directory; the
+  name's case does not matter. `{$I+}`/`{$I-}` remain options.
 - Headerless programs (optional `program Name;`), dotted program names
   (`program foo.pas;`), automatic provisioning of omitted `input`/`output`, and
   user shadowing of `input`/`output` in global scope without colliding with
@@ -323,6 +327,53 @@ drive the hardware directly
 - `procedure P; Interrupt Timer0; Using 2;`: the routine becomes the
   handler of that vector (mach/i51 `isr_*`; the vector stub saves the
   registers, so `Using` is checked and otherwise ignored);
+- `asm ... end` as a statement, and `procedure P; Assembler; asm ... end;`
+  (a function too). The text is 8051 assembly in Turbo51's notation and
+  goes into the procedure as it stands; in it the compiler replaces:
+  - SFRs and their bits (`P1`, `SBUF`, `TI`, `P1.7`) and absolute bit
+    variables by their addresses, constants and enumeration values by
+    their numbers; `$hex`, `%bin`, Intel `0FFh`/`101b` and `'c'` are
+    accepted;
+  - global variables and record fields of them by their symbols
+    (`_Name`, `_Name+offset`); a global named in an asm block is placed in
+    internal RAM, so that `MOV A,Name` reaches it. Procedures (for
+    `LCALL`) are replaced the same way;
+  - `@Label` by a label of the block's own, and `Result` by the function
+    result (two bytes at `.fra`, low byte first);
+  - `;` separates instructions; `{...}`, `(*...*)` and `//` are comments.
+
+  Local variables and parameters are not reachable from asm: they live on
+  ACK's own stack in XDATA, not at fixed addresses as in Turbo51. Code that
+  writes another procedure's parameter by address (as in Turbo51's
+  `Send_I2C_Byte.Data2Send`) has to be written another way. An `Assembler`
+  procedure without parameters or locals gets no frame at all: its code
+  is entered with the registers as the caller left them, so a character
+  passed in A arrives intact. Registers are not saved around an asm
+  block: R0..R7, A, B and DPTR are free to use;
+- `var Led: Boolean absolute Forward;` in a unit: the program says where
+  it lives (`var Pins.Led: Boolean absolute P1.3;`). The unit is compiled
+  before the address is known, so its code reads and writes the variable
+  through two routines that the program defines (`t51f_led_get` and
+  `t51f_led_put`: the price of separate compilation); the program's own
+  code reaches it directly, a bit by `SETB`/`CLR`/`JB`. Only one-word
+  ordinal types (Boolean, Char, Byte, Word, Integer) can be Forward;
+- `Assign(f, WriteProc)`: text file `f` writes through a procedure, one
+  character at a time: either Turbo51's kind (an `Assembler` procedure
+  that takes the character in A) or a procedure with one `Char`
+  parameter. A program that assigns no driver links none of it;
+- `Byte`, `Char`, `Boolean`, `ShortInt` and enumerations of up to 256
+  values take one byte where they are stored: global variables, array
+  elements and record fields (arrays and records are packed), and what a
+  pointer or a `var` parameter reaches. Values on the EM stack stay 16-bit
+  words, so arithmetic is unchanged; local variables, value parameters
+  and function results keep a word (mach/i51 then keeps a procedure's
+  locals at fixed addresses). `SizeOf(Byte)` is 1, and
+  `var B: Byte absolute W` reads the low byte of a word, as under Turbo51.
+  `ack -Rpc-W` keeps the 16-bit storage (Turbo51's Example 6: 1106 bytes
+  instead of 832);
+- a global variable can be a `for` control variable; `Change(S, E)`
+  toggles `E` in set `S`; `Hi`/`Lo` take a pointer; a memory type after a
+  parameter's type (`Adr: Byte XDATA`) is accepted;
 - range checks are off unless `{$R+}` (Turbo51's default).
 - an interrupt handler that calls nothing gets mach/i51's light stub
   (`PUSH PSW`, `PUSH ACC`, only the registers it uses, `RETI`), as
@@ -333,8 +384,10 @@ drive the hardware directly
 - a `case` with at most six labels is a chain of compares (no table and
   no `csa`/`csb` routine);
 - `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
-  no `_ini`: no trap handler, no run-time error reports and no argument
-  handling are linked (an empty program on stc12: 659 bytes instead of
+  no `_ini` and keeps no frame of its own unless a procedure jumps to one
+  of its labels or it has a `try`; a `case` that matches no label (and
+  has no `else`) does nothing, as in Turbo Pascal: no trap handler, no
+  run-time error reports and no argument handling are linked (an empty program on stc12: 659 bytes instead of
   1849). A run-time error then stops the program without a message, as
   under Turbo51.
 
@@ -343,9 +396,8 @@ compiles to 1388 bytes on stc12 with `-O -Rpc-T` (Turbo51: 415 bytes), an
 empty program to 659; the runtime's share is now mostly the start-up and
 the procedure entry, and 8-bit types are still 16-bit words in ACK.
 
-Not yet supported: `Assembler` procedures and `asm` blocks, `absolute
-Forward` variables of units, `Assign(f, WriteProc)` device drivers,
-`ShortPtr`/`CodePointer`, and memory types on pointer types.
+Not yet supported: `ShortPtr`/`CodePointer`, and memory types on pointer
+types.
 `tests/turbo51` (run by `scripts/test-turbo51.py`) checks the dialect on
 the emulator and reports image size and cycles.
 

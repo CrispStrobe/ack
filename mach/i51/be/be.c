@@ -19,6 +19,8 @@
  * numeric data labels are .D<n>, instruction labels .I<proc>_<n>.
  */
 
+#include <em_mes.h>
+#define MS_ASM ms_asm /* inline assembly (asm_block) */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -1399,6 +1401,87 @@ static int isr_uses(const char* from, const char* to)
 	return used;
 }
 
+/*
+ * Inline assembly (em_pc: Turbo51's asm ... end and Assembler procedures):
+ * "mes 15, <text>" in a procedure, its text already in this assembler's
+ * syntax. It is emitted as a placeholder line, "\t.asm <n>", which every
+ * peephole scan stops at (a directive), and put in at the end (asm_expand).
+ * The front end also puts "mes 11" in the procedure: no register pool, not
+ * light or bare (ra.h), and not a leaf (is_leaf).
+ */
+static char* dup_bytes(const char* s, size_t n);
+static char** asm_texts;
+static int nasm;
+
+static void asm_block(struct e_instr* p, struct e_instr* end)
+{
+	struct e_instr* a = p + 1;
+
+	if (a >= end || a->em_type != EM_MESARG || a->em_argtype != str_ptyp)
+		fatal("mes 15 without its text", NULL);
+	asm_texts = realloc(asm_texts, (size_t)(nasm + 1) * sizeof(*asm_texts));
+	if (!asm_texts)
+		fatal("out of memory", NULL);
+	asm_texts[nasm] = dup_bytes(a->em_string, a->em_size);
+	{
+		/* Result (em_pc: ".fra"): the function return area, and the
+		 * EM stack pointer (".spl", ".sph": an argument on the EM
+		 * stack, em_pc's driver thunks), which libem addresses by
+		 * number (libem/i51.h) */
+		static const struct { const char* name; int addr; } rt[] = {
+			{ ".fra", FRA }, { ".spl", 0x08 }, { ".sph", 0x09 },
+		};
+		char* r;
+		size_t k;
+		for (k = 0; k < sizeof rt / sizeof rt[0]; k++)
+			while ((r = strstr(asm_texts[nasm], rt[k].name)) != NULL
+			    && !(isalnum((unsigned char)r[4]) || r[4] == '_'))
+			{
+				char f[8];
+				snprintf(f, sizeof f, "0x%02x", rt[k].addr);
+				memcpy(r, f, 4); /* (as long as the name) */
+			}
+	}
+	section(0);
+	emitf("\t.asm %d\n", nasm++);
+}
+
+static char* asm_expand(char* text)
+{
+	size_t len = 0, n;
+	char *p, *out, *o;
+	int i;
+
+	if (!nasm)
+		return text;
+	for (i = 0; i < nasm; i++)
+		len += strlen(asm_texts[i]);
+	out = malloc(strlen(text) + len + 1);
+	if (!out)
+		fatal("out of memory", NULL);
+	o = out;
+	p = text;
+	while (*p)
+	{
+		char* e = strchr(p, '\n');
+		n = e ? (size_t)(e - p + 1) : strlen(p);
+		if (!strncmp(p, "\t.asm ", 6) && (i = atoi(p + 6)) >= 0 && i < nasm)
+		{
+			strcpy(o, asm_texts[i]);
+			o += strlen(o);
+		}
+		else
+		{
+			memcpy(o, p, n);
+			o += n;
+		}
+		p += n;
+	}
+	*o = 0;
+	free(text);
+	return out;
+}
+
 static char* light_isrs(char* text)
 {
 	int i;
@@ -1666,6 +1749,8 @@ static void keep(struct e_instr* p)
 	*c = *p;
 	if (p->em_type == EM_DEFDNAM)
 		c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam));
+	else if (p->em_type == EM_MESARG && p->em_argtype == str_ptyp)
+		c->em_string = dup_bytes(p->em_string, p->em_size);
 	else if (p->em_type == EM_MNEM || p->em_type == EM_PSEU)
 		switch (p->em_argtype)
 		{
@@ -1691,6 +1776,8 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 	for (i = from + 1; i < to; i++)
 	{
 		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == MS_ASM)
+			return 0; /* inline assembly may call anything */
 		if (p->em_type != EM_MNEM)
 			continue;
 		switch (p->em_opcode)
@@ -2183,6 +2270,47 @@ static void idata_scan(void)
 			o[k2].refs++;
 			if (off + n > o[k2].extent)
 				o[k2].extent = off + n;
+		}
+	}
+
+	/* the variables inline assembly names by their direct address
+	 * ("mov a,_x": em_pc's asm blocks, mes 15) live in idata, as
+	 * Turbo51 keeps its variables */
+	for (i = 0; i + 1 < nbody; i++)
+	{
+		const char *t, *e;
+		if (body[i].em_type != EM_STARTMES || body[i].em_cst != MS_ASM
+		    || body[i + 1].em_type != EM_MESARG || body[i + 1].em_argtype != str_ptyp)
+			continue;
+		t = body[i + 1].em_string;
+		e = t + body[i + 1].em_size;
+		for (; t < e; t++)
+		{
+			const char* w;
+			size_t wn;
+			if (*t != '_' || (t > body[i + 1].em_string
+			    && (isalnum((unsigned char)t[-1]) || t[-1] == '_' || t[-1] == '.')))
+				continue;
+			w = ++t;
+			while (t < e && (isalnum((unsigned char)*t) || *t == '_'))
+				t++;
+			wn = (size_t)(t - w);
+			for (k = 0; k < no; k++)
+			{
+				for (j = o[k].lab; j < o[k].endlab; j++)
+					if (body[j].em_type == EM_DEFDNAM && strlen(body[j].em_dnam) == wn
+					    && !strncmp(body[j].em_dnam, w, wn))
+						break;
+				if (j == o[k].endlab)
+					continue;
+				if (o[k].bad & 2)
+					fatal("a variable that inline assembly names is exported (asm can name only the program's own): ",
+					    body[j].em_dnam);
+				if (o[k].bad)
+					fatal("a variable that inline assembly names must live in internal RAM, but its address is taken or it is not plain data: ",
+					    body[j].em_dnam);
+				o[k].explicit_ = 1;
+			}
 		}
 	}
 
@@ -3305,6 +3433,7 @@ int main(int argc, char** argv)
 		/* (kept to tell led about the data the text addresses: dgc.h) */
 		struct output_buffer out = { NULL, 0, 0 };
 		capture_output = &out;
+		file.data = asm_expand(file.data);
 		if (!getenv("I51_FULL_ISR"))
 			file.data = light_isrs(file.data);
 		emit_thunked(file.data);
@@ -3344,6 +3473,13 @@ static void dispatch(struct e_instr* p)
 			case EM_DEFILB:
 				flush_loc();
 				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				break;
+			case EM_STARTMES:
+				if (p->em_cst == MS_ASM)
+				{
+					flush_loc();
+					asm_block(p, body + nbody);
+				}
 				break;
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */

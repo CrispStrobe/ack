@@ -17,8 +17,13 @@ struct variable	{
 	arith va_absaddr;	/* Turbo51: "absolute <address>" (va_abs != 0) */
 	int va_abs;		/* 0, VA_ABSBYTE or VA_ABSBIT */
 	int va_bit;		/* VA_ABSBIT: the bit number 0..7 */
+	int va_byte;		/* Turbo51: a global of a byte-sized type
+				   kept in one byte (lookup.c, T51Narrow) */
 #define VA_ABSBYTE	1	/* at a fixed address */
 #define VA_ABSBIT	2	/* one bit of the byte at a fixed address */
+#define VA_FWD		3	/* "absolute Forward": the program binds it
+				   (lookup.c, T51BindForward); code here goes
+				   through t51f_<name>_get / _put */
 #define var_off		df_value.df_variable.va_off
 #define var_name	df_value.df_variable.va_name
 #define var_result	df_value.df_variable.va_result
@@ -26,6 +31,7 @@ struct variable	{
 #define var_absaddr	df_value.df_variable.va_absaddr
 #define var_abs		df_value.df_variable.va_abs
 #define var_bit		df_value.df_variable.va_bit
+#define var_byte	df_value.df_variable.va_byte
 };
 
 struct bound	{
@@ -86,6 +92,7 @@ struct dfproc	{			/* used for procedures and functions */
 	struct type *pc_owner;		/* method: the object/class type */
 	int pc_slot;			/* method: VMT slot, -1 if static */
 	int pc_mflags;			/* method: M_* in oop.h */
+	int pc_asm;			/* Turbo51: an Assembler routine */
 #define prc_vis		df_value.df_proc.pc_vis
 #define prc_name	df_value.df_proc.pc_name
 #define prc_label	df_value.df_proc.pc_label
@@ -95,6 +102,7 @@ struct dfproc	{			/* used for procedures and functions */
 #define prc_owner	df_value.df_proc.pc_owner
 #define prc_slot	df_value.df_proc.pc_slot
 #define prc_mflags	df_value.df_proc.pc_mflags
+#define prc_asm		df_value.df_proc.pc_asm
 };
 
 struct def	{		/* list of definitions for a name */

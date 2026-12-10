@@ -107,6 +107,10 @@
 /* ISO section 6.8.3.2, p. 128 */
 CompoundStatement
     : BEGIN StatementSequence END
+    |
+    /* Turbo51: asm ... end (LLlex.c asm_text; lookup.c CodeAsm) */
+    ASMTEXT
+        { CodeAsm(dot.tk_data.tk_str, (unsigned int)dot.tk_lineno); }
     ;
 
 /* ISO section 6.8.3.1, p. 128 */

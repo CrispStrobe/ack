@@ -18,6 +18,7 @@
 #include	"f_info.h"
 #include	"idf.h"
 #include	"input.h"
+#include	"lookup.h"
 #include	"main.h"
 #include	"node.h"
 #include	"required.h"
@@ -153,6 +154,7 @@ int Compile(char *src, char *dst)
 	}
 	AddRequired();
 	LLparse();
+	T51EmitDrivers();	/* (lookup.c: Turbo51 Assign(f, WriteProc)) */
 	C_ms_src((int)LineNumber - 1, FileName);
 	if( fp_used ) C_ms_flt();
 	C_close();
@@ -546,6 +548,7 @@ void AddRequired(void)
 					(void) Enter("bytebool", D_TYPE, bool_type, 0);
 					(void) Enter("wordbool", D_TYPE, bool_type, 0);
 					(void) Enter("longbool", D_TYPE, bool_type, 0);
+					(void) Enter("change", D_PROCEDURE, std_type, R_CHANGE);
 				}
 			}
 			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);

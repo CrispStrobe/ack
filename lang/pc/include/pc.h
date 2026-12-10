@@ -108,6 +108,8 @@ extern void _its(int v, char *dst);
 extern void _pstr(int i, char *dst);
 extern void _tvali(char *s, int len, int *v, int *code);
 extern void _tvall(char *s, int len, long *v, int *code);
+extern void _asgdrv(struct file *f, void (*drv)(int));
+extern void _dflush(struct file *f);
 extern void _pasn(struct file *f, char *s, int len);
 extern char *_pasg_name(struct file *f);
 extern void _tasc(char *dst, int cap, char *src, int srclen);

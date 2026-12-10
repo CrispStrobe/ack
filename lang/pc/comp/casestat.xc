@@ -300,6 +300,10 @@ static void CaseCode(
 		C_asp(word_size);
 		if( default_label )
 			C_bra(default_label);
+		else if( options['T'] )
+			/* -T: Turbo Pascal's case, where no label matching
+			 * is no error (and no trap code is linked) */
+			C_bra(exit_label);
 		else	{
 			C_loc((arith) ECASE);
 			C_trp();
@@ -311,6 +315,8 @@ static void CaseCode(
 	C_df_dlb(CaseDescrLab);
 	if( default_label )
 		C_rom_ilb(default_label);
+	else if( options['T'] )
+		C_rom_ilb(exit_label);	/* -T: no match is no error */
 	else
 		C_rom_icon("0", pointer_size);	/* no match: ECASE trap */
 
