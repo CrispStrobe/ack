@@ -21,7 +21,7 @@ CHECK(long_width, sizeof(long) == MODEL_BYTES);
 CHECK(pointer_width, sizeof(void *) == MODEL_BYTES);
 CHECK(size_t_width, sizeof(size_t) == MODEL_BYTES);
 CHECK(sizeof_result_width, sizeof(sizeof(int)) == sizeof(size_t));
-CHECK(sizeof_result_unsigned, !(sizeof(int) > -1));
+CHECK(sizeof_result_unsigned, sizeof(int) - (sizeof(int) + 1) > 0);
 CHECK(ptrdiff_t_width, sizeof(ptrdiff_t) == MODEL_BYTES);
 CHECK(intptr_t_width, sizeof(intptr_t) == MODEL_BYTES);
 CHECK(size_t_unsigned, (size_t)-1 > 0);

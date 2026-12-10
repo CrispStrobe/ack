@@ -29,7 +29,7 @@ CHECK(uintptr_t_unsigned, (uintptr_t)-1 > 0);
 CHECK(pointer_difference_width, sizeof((int *)0 - (int *)0) == sizeof(ptrdiff_t));
 CHECK(sizeof_result_width, sizeof(sizeof(int)) == sizeof(size_t));
 CHECK(sizeof_expression_result_width, sizeof(sizeof 0) == sizeof(size_t));
-CHECK(sizeof_result_unsigned, !(sizeof(int) > -1));
+CHECK(sizeof_result_unsigned, sizeof(int) - (sizeof(int) + 1) > 0);
 
 #ifndef WINDOWS_ORACLE
 CHECK(int_max, INT_MAX == 2147483647 && UINT_MAX == 4294967295U);
