@@ -299,8 +299,9 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 {
 	size_t i, j;
 	arith args = 0;
-	int argsi = 1, nc = 0, m;
-	struct { arith off; long count; } cand[64], bcand[32];
+	int argsi = 1, nc = 0, m, sz2;
+	struct { arith off; long count; int size; } cand[64];
+	struct { arith off; long count; } bcand[32];
 	int nbc = 0;
 
 	memset(o, 0, sizeof *o);
@@ -323,9 +324,11 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 					a[na] = body[i].em_argtype == cst_ptyp ? body[i].em_cst : -99999;
 				na++;
 			}
-			if (na >= 2 && a[1] == 2 && a[0] < 0 && a[0] != -99999 && nc < 64)
+			if (na >= 2 && (a[1] == 2 || a[1] == 4) && a[0] < 0 && a[0] != -99999
+			    && nc < 64)
 			{
 				cand[nc].off = a[0];
+				cand[nc].size = (int)a[1];
 				cand[nc].count = na >= 4 ? (long)a[3] : 1;
 				nc++;
 			}
@@ -387,7 +390,8 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 				o->argsp = 1;
 			if (p->em_cst + sz > args)
 				args = p->em_cst + sz;
-			if (sz != 2 || (p->em_cst & 1))
+			/* idata takes words, and longs as two words (ovl_build) */
+			if ((sz != 2 && (sz != 4 || p->em_opcode == op_lal)) || (p->em_cst & 1))
 				argsi = 0;
 		}
 		else if (p->em_cst < -f->nlocals || p->em_cst + sz > 0)
@@ -415,7 +419,14 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 				if (sz ? bcand[m].off >= q && bcand[m].off < q + sz : bcand[m].off >= q)
 					bcand[m].off = -99999;
 		for (m = 0; m < nc; m++)
-			if (ovl_word(p->em_opcode) ? q != cand[m].off && q > cand[m].off - 2
+			if (cand[m].size == 4)
+			{
+				/* a long: ldl and sdl at its offset only (two words) */
+				if (!((p->em_opcode == op_ldl || p->em_opcode == op_sdl) && q == cand[m].off)
+				    && q > cand[m].off - (sz ? sz : 2) && q < cand[m].off + 4)
+					cand[m].off = -99999;
+			}
+			else if (ovl_word(p->em_opcode) ? q != cand[m].off && q > cand[m].off - 2
 			        && q < cand[m].off + 2
 			    : q > cand[m].off - (sz ? sz : 2) && q < cand[m].off + 2)
 				cand[m].off = -99999;
@@ -433,15 +444,21 @@ static int ovl_ok(struct proc* f, struct ovl* o)
 	if (argsi)
 		for (j = 0; j < (size_t)args / 2; j++)
 			o->var[o->nvar++] = (arith)(2 * j);
-	while (2 * o->nvar + 2 <= OVL_IMAX)
+	/* the words first, then the longs in what is left (a long takes
+	 * two adjacent slots, ovl_build) */
+	for (sz2 = 2; sz2 <= 4; sz2 += 2)
+	while (2 * o->nvar + sz2 <= OVL_IMAX)
 	{
 		int best = -1;
 		for (m = 0; m < nc; m++)
-			if (cand[m].off != -99999 && (best < 0 || cand[m].count > cand[best].count))
+			if (cand[m].off != -99999 && cand[m].size == sz2
+			    && (best < 0 || cand[m].count > cand[best].count))
 				best = m;
 		if (best < 0)
 			break;
 		o->var[o->nvar++] = cand[best].off;
+		if (cand[best].size == 4) /* a long: two words, ovl_build */
+			o->var[o->nvar++] = cand[best].off + 2;
 		cand[best].off = -99999;
 	}
 	o->isize = 2 * o->nvar;
@@ -579,7 +596,7 @@ static void ovl_build(size_t k, struct ovl* o)
 	{
 		struct e_instr p = body[i];
 		arith hol = bodyhol[i];
-		int sz;
+		int sz, m;
 		if (i == f->from || i + 1 == n)
 		{
 			ovl_append(&p, hol); /* pro and end */
@@ -622,6 +639,15 @@ static void ovl_build(size_t k, struct ovl* o)
 				i = j;
 				continue;
 			}
+		}
+		if ((sz = ovl_access(&p)) == 4 && (m = ovl_slot(o, p.em_cst)) >= 0
+		    && ovl_slot(o, p.em_cst + 2) == m + 1)
+		{
+			/* a 4-byte argument or local in two adjacent words of
+			 * the idata block: lde/sde of the block (ra.h) */
+			ovl_sym(&p, p.em_opcode == op_ldl ? op_lde : op_sde, iname, 2 * m);
+			ovl_append(&p, hol);
+			continue;
 		}
 		if ((sz = ovl_access(&p)) >= 0 && ovl_slot(o, p.em_cst) < 0)
 		{

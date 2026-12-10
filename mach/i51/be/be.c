@@ -203,12 +203,17 @@ static void idata_rmw(struct e_instr* p)
 	}
 }
 
+static int case_incode(long dlb); /* case.h */
+
 static void place(int s)
 {
 	if (pending[0])
 	{
 		incode = strstr(pending, "__code:\n") != NULL;
-		inrom = !pending_named && is_rom_dlb(pending_dlb);
+		/* (a case descriptor read with MOVC, case.h: in .rom, which
+		 * follows the code in flash on every platform) */
+		inrom = !pending_named && (is_rom_dlb(pending_dlb)
+		    || (pending_dlb >= 0 && case_incode(pending_dlb)));
 		inidata = pending_idata;
 		inidata_space = -1;
 		if (inidata)
@@ -1536,18 +1541,17 @@ static int rargs_on(void)
 }
 
 /* Names whose callers always push: routines that read the hardware stack
- * or the caller's frame (setjmp, the coroutine switches), and the
- * assembly routines of the runtime without a register entry. */
+ * or the caller's frame (the coroutine switches), and the assembly
+ * routines of the runtime without a register entry. setjmp and longjmp
+ * have register entries (lang/cem/libcc.ansi/i51/setjmp.s). */
 static int rcall_excluded(const char* name)
 {
 	static const char* const no[] = {
 		"topsave", "topload", "top_save", "top_load", "top_size", "topsize", "i51_hwsave", "i51_hwload",
-		"i51_hwsize", "longjmp", "code_read8", "code_read16", "code_memcpy",
+		"i51_hwsize", "code_read8", "code_read16", "code_memcpy",
 		"exit", "_exit", "main", "_m_a_i_n", NULL
 	};
 	int i;
-	if (strstr(name, "setjmp"))
-		return 1;
 	for (i = 0; no[i]; i++)
 		if (!strcmp(name, no[i]))
 			return 1;
@@ -2459,9 +2463,9 @@ static void emit_all(void)
  * more, saving bytes, becomes "lcall .Tn" and a thunk ending in RET; the
  * longest runs first. Not in a run: labels, branches, jumps, RET, PUSH
  * and POP, and calls of procedures (as above) and of the runtime
- * routines that read the hardware stack (.pro, .prop, .isave). The line
- * labels of -Gline do not end a run: they stay where the run's call is,
- * so the code does not depend on them.
+ * routines that read the hardware stack (.pro, .prop, .isave,
+ * .R6___setjmp). The line labels of -Gline do not end a run: they stay
+ * where the run's call is, so the code does not depend on them.
  */
 #define TAIL 8 /* lines of pushes and loads (3 bytes each) a thunk may take */
 /*
@@ -2670,7 +2674,8 @@ static int run_bytes(const char* l)
 		return 0;
 	if (!strcmp(op, "lcall"))
 		return a[0] == '.' && strncmp(a, ".rfrm", 5) && strcmp(a, ".pro") && strcmp(a, ".prop") && strcmp(a, ".isave")
-		    && strncmp(a, ".T", 2) && strcmp(a, ".cai") && strcmp(a, ".calldptr") ? 3 : 0;
+		    && strncmp(a, ".T", 2) && strcmp(a, ".cai") && strcmp(a, ".calldptr")
+		    && !strstr(a, "setjmp") ? 3 : 0; /* .R6___setjmp: the caller's SP */
 	if (op[0] == 'j' || strstr(op, "jmp") || !strcmp(op, "cjne") || !strcmp(op, "djnz")
 	    || !strncmp(op, "ret", 3) || !strcmp(op, "push") || !strcmp(op, "pop")
 	    || !strcmp(op, "acall"))

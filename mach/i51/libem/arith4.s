@@ -10,6 +10,7 @@
 .define .bin4, .adi4, .sbi4, .mli4, .dvu4, .rmu4, .dvi4, .rmi4, .ngi4
 .define .sli4, .sri4, .sru4, .neg4567, .bin4r, .bin4s
 .define .sli4r, .sri4r, .sru4r, .sl4, .sr4i, .sr4u
+.define .sli4x, .sri4x, .sru4x
 .define .adi4r, .sbi4r, .mli4r, .dvu4r, .rmu4r, .dvi4r, .rmi4r
 .define .adi4s, .sbi4s, .mli4s, .dvu4s, .rmu4s, .dvi4s, .rmi4s
 
@@ -45,12 +46,22 @@
 	mov .t7,r3
 	ret
 
-.adi4s:
-	lcall .bin4s
-	sjmp .add32
-.adi4r:
-	lcall .bin4r
-	sjmp .add32
+.adi4s:				! a + b = b + a
+	sjmp .adi4r
+.adi4r:				! register to register
+	mov a,r4
+	add a,r0
+	mov r4,a
+	mov a,r5
+	addc a,r1
+	mov r5,a
+	mov a,r6
+	addc a,r2
+	mov r6,a
+	mov a,r7
+	addc a,r3
+	mov r7,a
+	ret
 .adi4:
 	lcall .bin4
 	lcall .add32
@@ -70,12 +81,36 @@
 	mov r7,a
 	ret
 
-.sbi4s:
-	lcall .bin4s
-	sjmp .sub32
+.sbi4s:				! register to register
+	clr c
+	mov a,r0
+	subb a,r4
+	mov r4,a
+	mov a,r1
+	subb a,r5
+	mov r5,a
+	mov a,r2
+	subb a,r6
+	mov r6,a
+	mov a,r3
+	subb a,r7
+	mov r7,a
+	ret
 .sbi4r:
-	lcall .bin4r
-	sjmp .sub32
+	clr c
+	mov a,r4
+	subb a,r0
+	mov r4,a
+	mov a,r5
+	subb a,r1
+	mov r5,a
+	mov a,r6
+	subb a,r2
+	mov r6,a
+	mov a,r7
+	subb a,r3
+	mov r7,a
+	ret
 .sbi4:
 	lcall .bin4
 	lcall .sub32
@@ -108,7 +143,8 @@
 	ljmp .push32
 
 ! a * b, low 32 bits: byte products (MUL AB) added row by row into
-! .t8...tb; row i is a_i * b, from .t8+i up, carry in .tc.
+! .t8...tb; row i is a_i * b, from .t8+i up, carry in .tc; none for
+! a_i = 0.
 .mul32:
 	clr a
 	mov .t8,a
@@ -122,6 +158,7 @@
 	add a,#4-.t8		! a_i is R(4+i)
 	mov r1,a
 	mov a,@r1
+	jz 4f			! a_i = 0: the row adds nothing
 	mov r3,a
 	mov r1,#.t4
 	mov .tc,#0
@@ -142,6 +179,7 @@
 	inc r0
 	inc r1
 	cjne r0,#.tc,2b
+4:
 	inc r2
 	cjne r2,#.tc,1b
 	mov r4,.t8
@@ -151,6 +189,8 @@
 	ret
 
 ! R4..R7 / .t4...t7, unsigned: quotient in R4..R7, remainder in .t8...tb.
+! A divisor up to 16 (printf's bases, a 10) divides a nibble at a time
+! with DIV: (remainder << 4 | nibble) is below 256.
 .udiv32:
 	mov a,.t4
 	orl a,.t5
@@ -171,6 +211,44 @@
 	mov .tb,a
 	ret
 1:
+	mov a,.t5
+	orl a,.t6
+	orl a,.t7
+	jnz 5f
+	mov a,.t4
+	add a,#256-17
+	jc 5f
+	mov .tc,#0		! the remainder
+	mov r0,#4		! R7 down to R4, turning them round so that
+6:				! the next comes to R7 and this one to R4
+	mov a,r7		! (r << 4 | x >> 4) / d
+	anl a,#0xf0
+	orl a,.tc
+	swap a
+	mov BREG,.t4
+	div ab
+	swap a
+	xch a,r7
+	anl a,#0x0f		! (r << 4 | x & 15) / d
+	xch a,BREG
+	swap a
+	orl a,BREG
+	mov BREG,.t4
+	div ab
+	orl a,r7
+	mov .tc,BREG
+	xch a,r4
+	xch a,r5
+	xch a,r6
+	mov r7,a
+	djnz r0,6b
+	mov .t8,.tc
+	clr a
+	mov .t9,a
+	mov .ta,a
+	mov .tb,a
+	ret
+5:
 	mov .t8,#0
 	mov .t9,#0
 	mov .ta,#0
@@ -381,25 +459,45 @@
 	lcall .sr4u
 	ljmp .push32
 
-! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place;
-! .sl4, .sr4i and .sr4u take a count up to 32 in R2 and move whole
-! bytes before the bit loop (the be moves them itself when the count is
-! a constant).
+! The register forms of mach/i51/be: R4..R7 shifted in place by R2:R3
+! (.sli4r, .sri4r, .sru4r) or by the word in xdata at DPTR (.sli4x,
+! .sri4x, .sru4x: R0..R3 stay), a count over 32 as 32; .sl4, .sr4i and
+! .sr4u take a count up to 32 in R2 (the be moves whole bytes itself when
+! the count is a constant). The count goes to B; whole bytes move first,
+! then single bits.
+.sli4x:
+	movx a,@dptr
+	mov BREG,a
+	inc dptr
+	movx a,@dptr
+	ljmp .sli4c
 .sli4r:
-	lcall .cnt4
+	mov BREG,r2
+	mov a,r3
+.sli4c:				! A: the count's high byte
+	jnz 1f
+	mov a,BREG
+	add a,#0xdf
+	jnc .sl4b
+1:
+	mov BREG,#32
+	sjmp .sl4b
 .sl4:
-	mov a,r2		! whole bytes first
+	mov BREG,r2
+.sl4b:
+3:
+	mov a,BREG		! whole bytes first
 	add a,#0xf8
-	jnc 3f
-	mov r2,a
+	jnc 4f
+	mov BREG,a
 	mov a,r4
 	mov r4,#0
 	xch a,r5
 	xch a,r6
 	mov r7,a
-	sjmp .sl4
-3:
-	inc r2			! then bits: R2 times (DJNZ)
+	sjmp 3b
+4:
+	inc BREG		! then bits: B times (DJNZ)
 	sjmp 2f
 1:
 	mov a,r4		! doubled: ADD needs no CLR C
@@ -415,28 +513,54 @@
 	addc a,r7
 	mov r7,a
 2:
-	djnz r2,1b
+	djnz BREG,1b
 	ret
 
+! Right: F0 says signed.
+.sri4x:
+	setb F0
+	sjmp .shr4x
+.sru4x:
+	clr F0
+.shr4x:
+	movx a,@dptr
+	mov BREG,a
+	inc dptr
+	movx a,@dptr
+	ljmp .shr4c
 .sri4r:
-	lcall .cnt4
+	setb F0
+	sjmp .shr4r
+.sru4r:
+	clr F0
+.shr4r:
+	mov BREG,r2
+	mov a,r3
+.shr4c:				! A: the count's high byte
+	jnz 1f
+	mov a,BREG
+	add a,#0xdf
+	jnc .shr4b
+1:
+	mov BREG,#32
+	sjmp .shr4b
 .sr4i:
 	setb F0
 	sjmp .shr4
-.sru4r:
-	lcall .cnt4
 .sr4u:
 	clr F0
-.shr4:				! F0: signed
+.shr4:
+	mov BREG,r2
+.shr4b:
 	mov a,r7		! F0: the bit shifted in
 	mov c,ACC7
 	anl c,F0
 	mov F0,c
 3:
-	mov a,r2		! whole bytes first
+	mov a,BREG		! whole bytes first
 	add a,#0xf8
 	jnc 4f
-	mov r2,a
+	mov BREG,a
 	clr a			! the byte shifted in
 	jnb F0,5f
 	cpl a
@@ -447,7 +571,7 @@
 	mov r4,a
 	sjmp 3b
 4:
-	inc r2
+	inc BREG
 	sjmp 2f
 1:
 	mov a,r7
@@ -464,7 +588,7 @@
 	rrc a
 	mov r4,a
 2:
-	djnz r2,1b
+	djnz BREG,1b
 	ret
 
 .define .rol4, .ror4
