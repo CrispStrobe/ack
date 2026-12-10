@@ -108,7 +108,8 @@
 	ljmp .push32
 
 ! a * b, low 32 bits: byte products (MUL AB) added row by row into
-! .t8...tb; row i is a_i * b, from .t8+i up, carry in .tc.
+! .t8...tb; row i is a_i * b, from .t8+i up, carry in .tc; none for
+! a_i = 0.
 .mul32:
 	clr a
 	mov .t8,a
@@ -122,6 +123,7 @@
 	add a,#4-.t8		! a_i is R(4+i)
 	mov r1,a
 	mov a,@r1
+	jz 4f			! a_i = 0: the row adds nothing
 	mov r3,a
 	mov r1,#.t4
 	mov .tc,#0
@@ -142,6 +144,7 @@
 	inc r0
 	inc r1
 	cjne r0,#.tc,2b
+4:
 	inc r2
 	cjne r2,#.tc,1b
 	mov r4,.t8

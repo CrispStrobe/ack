@@ -203,12 +203,17 @@ static void idata_rmw(struct e_instr* p)
 	}
 }
 
+static int case_incode(long dlb); /* case.h */
+
 static void place(int s)
 {
 	if (pending[0])
 	{
 		incode = strstr(pending, "__code:\n") != NULL;
-		inrom = !pending_named && is_rom_dlb(pending_dlb);
+		/* (a case descriptor read with MOVC, case.h: in .rom, which
+		 * follows the code in flash on every platform) */
+		inrom = !pending_named && (is_rom_dlb(pending_dlb)
+		    || (pending_dlb >= 0 && case_incode(pending_dlb)));
 		inidata = pending_idata;
 		inidata_space = -1;
 		if (inidata)
