@@ -415,6 +415,8 @@ extern arith sfr_base;
  * (standard output, Assign drivers), so nothing waits to be flushed, and
  * Turbo Pascal adds no newline after an unfinished last line; _hlt would
  * link the close of every file. */
+int t51_no_xfl;
+
 static char *HaltName(void)
 {
 	return options['T'] && sfr_base ? "_exit" : "_hlt";
@@ -1539,6 +1541,9 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 		std_files_setup();
 		C_loc((arith) 0);
 		C_cal(HaltName());
+		/* (no end-of-program file close to link: lookup.c) */
+		if (options['T'] && sfr_base)
+			t51_no_xfl = 1;
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{

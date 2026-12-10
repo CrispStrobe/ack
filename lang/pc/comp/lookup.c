@@ -816,11 +816,24 @@ static void T51EmitForwards(void)
 }
 
 /* at the end of the module: absolute Forward bindings, driver thunks */
+extern int t51_no_xfl;
+
 void T51EmitDrivers(void)
 {
 	struct t51drv *d;
 
 	T51EmitForwards();
+	if( t51_no_xfl )	{
+		/* A -T main program ends through _exit (code.c HaltName):
+		 * an empty _pcxfl in place of the library's (libpc xfl.c),
+		 * which _outcpt installs for _hlt, so that the close of every
+		 * file at the end is not linked */
+		C_exp("_pcxfl");
+		C_pro_narg("_pcxfl");
+		C_ms_par((arith) 0);
+		C_ret((arith) 0);
+		C_end((arith) 0);
+	}
 	if( !t51drvs )
 		return;
 	for( d = t51drvs; d; d = d->next )	{
