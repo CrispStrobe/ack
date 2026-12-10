@@ -27,10 +27,14 @@ installs into `.obj/nat/staging/share/ack/rp2040/`: `boot.o`, `boot2.bin`,
 
     ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -mrp2040 hello.c -o hello.uf2
 
-works for programs that do not need the C library (the `cv` step writes the
-UF2 with boot2 in front and `-r` ROM data).  `libc.a` for rp2040 does not
-build yet (see NOTES-RP2040.md), so a program that calls `printf` fails in
-`mcg` with "no register available for phi value".
+The target also links the Pascal runtime and the bare-board startup shim.
+
+    ACKDIR=$PWD/.obj/nat/staging .obj/nat/staging/bin/ack -mrp2040 -.p hello.p -o hello.uf2
+
+Pascal console output and C interop have simulator coverage. The RP2040
+runtime omits Pascal's `encaps` procedure because the Thumb backend cannot
+lower its register shuffle. The bare-board port provides UART0 console I/O
+and has no filesystem or Unix signal delivery.
 
 ## Running
 

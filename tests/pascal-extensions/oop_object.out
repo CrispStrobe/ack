@@ -1,0 +1,6 @@
+point at           1,          2 area           0
+rect at           3,          4 area          30
+rect at          13,         24 area          30
+via pointer:          30
+rect at          13,         24 area          30
+with: rect           5x          6 =          30

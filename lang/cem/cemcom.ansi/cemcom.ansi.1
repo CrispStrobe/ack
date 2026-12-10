@@ -36,6 +36,11 @@ machine.
 don't generate the EM \fBfil\fR and \fBlin\fR instructions 
 that usually are generated to enable
 an interpreter to keep track of the current location in the source code.
+.IP \fB\-F\fR
+reference \fB_doprnt_flt\fR (from a \fBrom\fR word) in a file that passes a
+floating value to a function with a variadic prototype, and \fB_doscan\fR
+in one that passes a pointer to a floating value: the i51 platforms link
+the float conversions of printf and scanf only then.
 .IP \fB\-p\fR
 generate code at each procedure entry to call the routine
 .BR procentry ,

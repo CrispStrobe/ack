@@ -21,6 +21,9 @@
 #ifndef ACKCONF_M2_UNIX_SIGNALS
 #define ACKCONF_M2_UNIX_SIGNALS 1
 #endif
+#ifndef ACKCONF_M2_NO_ARGS
+#define ACKCONF_M2_NO_ARGS 0 /* 1: argc is always 0 (head_m2.e) */
+#endif
 #ifndef ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
 #define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 1
 #endif
@@ -146,8 +149,10 @@ void catch (int trapno)
 		report_text(name);
 		report_text("\"");
 	}
+#if !ACKCONF_M2_NO_ARGS
 	else if (argc > 0 && argv)
 		report_text(argv[0]);
+#endif
 	if (line)
 	{
 		report_text(", line ");
@@ -173,5 +178,6 @@ void catch (int trapno)
 		_cleanup();
 		_exit(trapno + 1);
 	}
-	SIG(catch);
+	/* as SIG(catch), without linking SIG */
+	handler = catch;
 }

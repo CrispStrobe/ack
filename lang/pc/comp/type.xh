@@ -16,10 +16,12 @@ struct paramlist {		/* structure for parameterlist of a PROCEDURE */
 
 struct enume	{
 	struct def *en_enums;
-	unsigned int en_ncst;	/* number of constants */
+	unsigned int en_ncst;	/* number of constants (upper bound + 1) */
+	arith en_lb;		/* lower bound (0 for ISO, may be non-zero for FPC explicit enum) */
 	label en_rck;		/* label of range check descriptor */
 #define enm_enums	tp_value.tp_enum.en_enums
 #define enm_ncst	tp_value.tp_enum.en_ncst
+#define enm_lb		tp_value.tp_enum.en_lb
 #define enm_rck		tp_value.tp_enum.en_rck
 };
 
@@ -123,6 +125,7 @@ struct type	{
 	int tp_palign;		/* in packed structures */
 	arith tp_size;		/* size of this type */
 	arith tp_psize;		/* in packed structures */
+	struct objinfo *tp_obj;	/* TP object / Delphi class (oop.c), or 0 */
 	union {
 	    struct enume tp_enum;
 	    struct subrange tp_subrange;
@@ -241,9 +244,12 @@ struct type *dyn_array_type(struct type *elem);
 extern struct type *gen_pointer_type;
 /* The predefined type "string", i.e. string[255] (Turbo Pascal). */
 extern struct type *turbo_string255_type;
-/* Predeclared Wave 12 built-in class/record types (non-strict mode only). */
+/* Predeclared Wave 12/13 built-in class/record types (non-strict mode only). */
 extern struct type *exception_type;
 extern struct type *tstringlist_type;
+extern struct type *tlist_type;
+extern struct type *tsearchrec_type;
+extern struct type *tstrarray_type;
 extern struct type *timestamp_type;
 extern struct type *formatsettings_type;
 /* A subrange of the predefined integer type with the given bounds, as used

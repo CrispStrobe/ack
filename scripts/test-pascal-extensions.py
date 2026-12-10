@@ -9,6 +9,9 @@ with status 0 without output.  Programs listed in TRAPS must compile and then st
 whose message contains the given text.  Programs listed in REJECTS must fail
 to compile with all of the given diagnostics, with the given compiler
 options.
+A NAME.units file lists user units (NAME.pas files beside the test) that are
+compiled separately with -c and linked into NAME; the program imports their
+interfaces with "uses".
 """
 import argparse
 import os
@@ -97,8 +100,18 @@ def main():
 
         def compile_(name, options=()):
             image = tmp / (name + '.out')
+            objects = []
+            units = TESTS / (name + '.units')
+            if units.exists():
+                for unit in units.read_text().split():
+                    obj = tmp / (unit + '.o')
+                    result = run([ack, '-m' + args.target, '-c', *options,
+                                  TESTS / (unit + '.pas'), '-o', obj], env, cwd=tmp)
+                    if result.returncode != 0:
+                        return result, image
+                    objects.append(obj)
             result = run([ack, '-m' + args.target, *options, TESTS / (name + '.p'),
-                          '-o', image], env, cwd=tmp)
+                          *objects, '-o', image], env, cwd=tmp)
             return result, image
 
         for source in sorted(TESTS.glob('*.p')):

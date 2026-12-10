@@ -5,6 +5,14 @@
 /* OPEN and EOF, apart from file.c: a program that opens no file does not
  * link fopen. */
 
+#if MAXCHAN == 0
+/* No user channels (<ack/plat.h>): _setchan has already refused the
+ * channel with error 27, so OPEN links no fopen. */
+void _opnchn(int reclen, String* fname, String* mode)
+{
+	error(27);
+}
+#else
 void _opnchn(int reclen, String* fname, String* mode)
 {
 	/* channel has been set */
@@ -40,7 +48,8 @@ void _opnchn(int reclen, String* fname, String* mode)
 			m = RMODE;
 			break;
 		default:
-			printf("file mode %s\n", mode->strval);
+			/* error 29 (bad file mode); no printf, which would link
+			 * the whole formatting runtime into every OPEN */
 			error(29);
 	}
 	_chanwr = _chanrd = _fdtable[_chann].fd = f;
@@ -51,6 +60,7 @@ void _opnchn(int reclen, String* fname, String* mode)
 	printf("file descr %d\n", f);
 #endif
 }
+#endif
 
 void _opnchn2(int reclen, int modech, String* fname)
 {
@@ -67,6 +77,11 @@ void _opnchn2(int reclen, int modech, String* fname)
 
 int _ioeof(int channel)
 {
+#if MAXCHAN == 0
+	/* channel 0 (DATA) has no file and there are no user channels */
+	error(3);
+	return 0;
+#else
 	FILE* fd;
 	char c;
 	if (channel < 0 || channel > MAXCHAN)
@@ -79,4 +94,5 @@ int _ioeof(int channel)
 		return (-1);
 	ungetc(c, fd);
 	return (0);
+#endif
 }

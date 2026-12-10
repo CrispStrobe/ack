@@ -26,6 +26,7 @@
 #include	"code.h"
 #include	"tmpvar.h"
 #include	"error.h"
+#include	"progs.h"
 
 struct desig	InitDesig = {DSG_INIT, 0, 0, NULL, 0};
 struct withdesig *WithDesigs;
@@ -499,8 +500,20 @@ void CodeFieldDesig(struct def *df, struct desig *ds)
 
 		/* Found it. Now, act like it was a selection.
 		*/
-		*ds = wds->w_desig;
-		assert(ds->dsg_kind == DSG_PFIXED);
+		if( !wds->w_node && wds->w_level != proclevel )	{
+			/* self of a method, in a procedure nested in it:
+			   self is a parameter of an enclosing procedure */
+			C_lxa((arith) (proclevel - wds->w_level));
+			C_adp(wds->w_desig.dsg_offset);
+			C_loi(pointer_size);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_name = 0;
+		}
+		else	{
+			*ds = wds->w_desig;
+			assert(ds->dsg_kind == DSG_PFIXED);
+		}
 	}
 
 	switch( ds->dsg_kind )	{
@@ -538,6 +551,7 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 		/* this variable has been given a name, so it is global.
 		   It is directly accessible.
 		*/
+		use_std_file(df);
 		ds->dsg_name = df->var_name;
 		ds->dsg_offset = 0;
 		ds->dsg_kind = DSG_FIXED;
@@ -704,7 +718,18 @@ void CodeDesig(struct node *nd, struct desig *ds)
 	case LinkDef:
 		assert(nd->nd_symb == '.');
 
-		CodeDesig(nd->nd_left, ds);
+		if (nd->nd_left->nd_class == Call)
+		{
+			/* Constructed (record) return value: CodePExpr pushes pointer to
+			 * caller-allocated temporary holding the returned record.
+			 */
+			CodePExpr(nd->nd_left);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = 0;
+			ds->dsg_packed = 0;
+		}
+		else
+			CodeDesig(nd->nd_left, ds);
 		CodeFieldDesig(nd->nd_def, ds);
 		break;
 
@@ -737,8 +762,13 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		{
 			struct type *idxtp = nd->nd_right->nd_type;
 
-			CodeDesig(nd->nd_left, ds);
-			CodeValue(ds, tp);
+			if (nd->nd_left->nd_class == Call)
+				CodePExpr(nd->nd_left);
+			else
+			{
+				CodeDesig(nd->nd_left, ds);
+				CodeValue(ds, tp);
+			}
 			CodePExpr(nd->nd_right);
 			if (idxtp->tp_size != pointer_size)
 			{
@@ -771,8 +801,13 @@ void CodeDesig(struct node *nd, struct desig *ds)
 				: ((etp && etp != error_type && etp->tp_size > 0)
 					? align(etp->tp_size, etp->tp_align) : (arith) 1);
 
-			CodeDesig(nd->nd_left, ds);
-			CodeValue(ds, tp);
+			if (nd->nd_left->nd_class == Call)
+				CodePExpr(nd->nd_left);
+			else
+			{
+				CodeDesig(nd->nd_left, ds);
+				CodeValue(ds, tp);
+			}
 			CodePExpr(nd->nd_right);
 			if (idxtp->tp_size != pointer_size)
 			{

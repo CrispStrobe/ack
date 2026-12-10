@@ -238,4 +238,50 @@ enum
     R_TSL_SETCOMMA,   /* sl.CommaText write */
     R_TSL_GETDELIM,   /* sl.DelimitedText read */
     R_TSL_SETDELIM,   /* sl.DelimitedText write */
+    /* Wave 13 builtins & methods */
+    R_BITSIZEOF,      /* FPC: bitsizeof(x) = sizeof(x) * 8 */
+    R_CARD,           /* ISO 10206: card(set) */
+    R_STR_EQ,         /* ISO 10206: EQ(a, b) */
+    R_STR_NE,         /* ISO 10206: NE(a, b) */
+    R_STR_LT,         /* ISO 10206: LT(a, b) */
+    R_STR_LE,         /* ISO 10206: LE(a, b) */
+    R_STR_GT,         /* ISO 10206: GT(a, b) */
+    R_STR_GE,         /* ISO 10206: GE(a, b) */
+    R_COMPAREBYTE,    /* System: comparebyte(a, b, len) */
+    R_FORMATFLOAT,    /* SysUtils: formatfloat(fmt, val) */
+    R_COMPAREVALUE,   /* Math: comparevalue(a, b) */
+    R_ISVALIDDATE,    /* DateUtils: isvaliddate(y, m, d) */
+    R_EXTDIR,         /* SysUtils: extractfiledir(s) */
+    R_EXTPATH,        /* SysUtils: extractfilepath(s) */
+    R_EXTNAME,        /* SysUtils: extractfilename(s) */
+    R_EXTEXT,         /* SysUtils: extractfileext(s) */
+    R_CHGEXT,         /* SysUtils: changefileext(s, ext) */
+    R_CONCATPATHS,    /* SysUtils: concatpaths(arr) */
+    R_FILEGETATTR,    /* SysUtils: filegetattr(s) */
+    R_FINDFIRST,      /* Dos/SysUtils: findfirst(pat, attr, rec) */
+    R_FINDNEXT,       /* Dos/SysUtils: findnext(rec) */
+    R_FINDCLOSE,      /* SysUtils: findclose(rec) */
+    R_TSL_ADDDELIM,   /* sl.AddDelimitedText(s) */
+    R_TSL_ADDSTRINGS, /* sl.AddStrings(arr) */
+    R_TSL_CSORT,      /* sl.CustomSort(@cmp) */
+    R_TSL_TOARR,      /* sl.ToStringArray */
+    R_TSL_INSERT,     /* sl.Insert(i, s) */
+    R_TSL_EXCH,       /* sl.Exchange(i, j) */
+    R_TLST_CREATE,    /* TList.Create */
+    R_TLST_FREE,      /* list.Free / Destroy */
+    R_TLST_CLEAR,     /* list.Clear */
+    R_TLST_ADD,       /* list.Add(p) */
+    R_TLST_INSERT,    /* list.Insert(i, p) */
+    R_TLST_DELETE,    /* list.Delete(i) */
+    R_TLST_EXCH,      /* list.Exchange(i, j) */
+    R_TLST_FIRST,     /* list.First */
+    R_TLST_LAST,      /* list.Last */
+    R_TLST_INDEXOF,   /* list.IndexOf(p) */
+    R_TLST_GET,       /* list.Items[i] / list[i] read */
+    R_TLST_SET,       /* list.Items[i] / list[i] write */
+    R_STR_SPLIT,      /* s.Split(seps[, opts]) */
+    R_STR_JOIN,       /* string.Join(sep, arr) */
+    R_MAXVALUE,       /* Math: maxvalue(arr) / maxintvalue */
+    R_MINVALUE,       /* Math: minvalue(arr) / minintvalue */
+    R_SUMOFSQUARES    /* Math: sumofsquares(arr) / sumofsquares(ptr, n) */
 };

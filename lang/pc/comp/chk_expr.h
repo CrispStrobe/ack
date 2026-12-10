@@ -14,6 +14,7 @@ extern int	(*VarAccChkTable[])(struct node*);	/* table of variable-access checki
 #define	ChkVarAccess(expp)	((*VarAccChkTable[(expp)->nd_class])(expp))
 
 int ChkConstant(struct node *expp);
+int ChkPropertyTarget(struct node *left);
 int ChkVariable(struct node *expp);
 /* Check that "expp" indicates an item that can be the lhs
    of an assignment, return 1 if possible, on return 0.
@@ -24,3 +25,5 @@ char *ChkAllowedVar(struct node *nd, int reading);
 int ChkCall(struct node *expp);
 int ChkTslAssign(struct node *left, struct node *right);
 void MarkUsed(struct node *nd);
+int IsPcharType(struct type *tp);
+struct node *PcharConvert(struct node *nd, struct type *target);

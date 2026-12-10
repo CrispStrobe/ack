@@ -42,6 +42,10 @@ struct node {
 #define nd_REL          nd_token.TOK_REL
 #define nd_RLA          nd_token.TOK_RLA
 #define nd_RIV          nd_token.TOK_RIV
+    /* last: main.c initializes a node by position */
+    int nd_oop;                 /* Call of a method: OOP_* in oop.h */
+    int nd_slot;                /* OOP_VIRTUAL: VMT slot */
+    struct type *nd_otype;      /* OOP_VIRTUAL/OOP_NEW/OOP_SETVMT: the type */
 
 
 

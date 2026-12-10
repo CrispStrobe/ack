@@ -40,6 +40,12 @@ jobs:
             fi
             git merge-base --is-ancestor "$revision" origin/main
             version=$GITHUB_REF_NAME
+            # `ack --version` must report the tagged version.
+            built=$(sed -n 's/^#define ACK_VERSION "\(.*\)"$/\1/p' util/ack/version.h)
+            if [[ "v$built" != "$version" ]]; then
+              echo "Tag $version does not match ACK_VERSION \"$built\" in util/ack/version.h" >&2
+              exit 1
+            fi
           fi
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -69,6 +75,8 @@ jobs:
       - name: Build and test ACK
         run: |
           make
+          make +em-interpreter
+          .obj/staging/bin/ack --version
           python3 util/ego/descr/test_schemachecker.py util/ego/descr/schemachecker.py .obj/util/ego/+i386_descr/i386.descr .obj/modules/src/em_data/+em_data_hdr/em_mnem.h
           python3 util/ego/descr/test_readers.py .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
           bash scripts/check-c-runtime.sh
@@ -114,8 +122,8 @@ jobs:
 
   build-macos:
     needs: source
-    runs-on: macos-14
-    timeout-minutes: 40
+    runs-on: macos-15
+    timeout-minutes: 90
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     steps:
@@ -126,6 +134,8 @@ jobs:
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           make
+          make +em-interpreter
+          .obj/staging/bin/ack --version
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj             --platform em22 --platform em24 --platform em44 --platform cpm             --receipt .obj/target-matrix/receipt.json
       - name: Package macOS compiler
         run: |
@@ -143,7 +153,7 @@ jobs:
   build-windows:
     needs: source
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     defaults:

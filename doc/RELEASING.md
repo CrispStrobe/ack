@@ -134,8 +134,10 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 2. Run the manual compiler-packages workflow as a rehearsal. Verify that the
    archives are useful from a clean installation directory and that their
    manifests identify the intended commit. Preserve any failures.
-3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Create and push
-   that tag at the reviewed commit. Tag creation is a deliberate maintainer
+3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Set
+   `ACK_VERSION` in `util/ack/version.h` to it (without the `v`) and add its
+   entry to `CHANGELOG.md` on `main`; the tag workflow refuses a tag that does
+   not match `ack --version`. Create and push that tag at the reviewed commit. Tag creation is a deliberate maintainer
    action; none of the workflows invents a version or updates a tag.
 4. The tag workflow checks its syntax and ancestry on `main`, rebuilds Linux and
    Windows, runs the Linux qualification commands, verifies the package checksums
