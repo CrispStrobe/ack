@@ -16,6 +16,7 @@
 #include	"node.h"
 #include	"scope.h"
 #include	"type.h"
+#include	"const.h"
 #include	"code.h"
 #include	"tmpvar.h"
 #include	"chk_expr.h"
@@ -507,11 +508,24 @@ static void CodeWrite(struct node *file, struct node *arg)
 	struct type *tp = BaseType(expp->nd_type);
 	arith stmp = 0;
 	int turbo = 0;
+	int wordw = 0;	/* a Word written as a LongInt */
 
 	if( err_occurred ) return;
 
 	FileAddr(file);
 	CodePExpr(expp);
+
+	/* Word (0..65535) where Integer has 16 bits: written as the LongInt
+	 * it is, not as a negative Integer */
+	if( file->nd_type == text_type && tp == int_type && long_type
+	    && long_type->tp_size > int_size && expp->nd_type->tp_fund == T_SUBRANGE
+	    && expp->nd_type->sub_ub > max_int )	{
+		C_loc(int_size);
+		C_loc(long_type->tp_size);
+		C_cuu();
+		tp = long_type;
+		wordw = 1;
+	}
 
 	if( file->nd_type == text_type )	{
 		if( IsTurboString(tp) )
@@ -546,6 +560,12 @@ static void CodeWrite(struct node *file, struct node *arg)
 			CodePExpr(right->nd_left);
 			nbpars += int_size;
 			right = right->nd_right;
+		}
+		else if( wordw )	{
+			/* (an Integer's default width: 6 digits and sign) */
+			width = 1;
+			C_loc((arith) 6);
+			nbpars += int_size;
 		}
 
 		switch( tp->tp_fund )	{
