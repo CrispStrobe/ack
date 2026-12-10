@@ -9,19 +9,23 @@ void finished(void)
     _exit(0);
 }
 
+/* The digits one at a time, each straight from the constant table: no
+ * buffer, so on i51 every write in this file reads code memory and the
+ * program needs no other write (mach/i51/README, section 9). */
 void writehex(unsigned int code)
 {
-    char buf[8];
-    char* p = &buf[sizeof(buf)];
+    static const char hex[] = "0123456789abcdef";
+    int shift = sizeof(code) * 8 - 4;
 
-    do
+    while (shift > 0 && (code >> shift) == 0)
+        shift -= 4;
+    for (;;)
     {
-        *--p = "0123456789abcdef"[(unsigned int)code & 0xf];
-        code >>= 4;
+        write(1, &hex[(code >> shift) & 0xf], 1);
+        if (shift == 0)
+            break;
+        shift -= 4;
     }
-    while (code > 0);
-
-    write(1, p, buf + sizeof(buf) - p);
 }
 
 void fail(unsigned int code)

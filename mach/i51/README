@@ -541,8 +541,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     merged across adjacent objects take those objects along, all or
     none;
   - the buffer of "loc n; lae; <fd>; cal $write", n within the object,
-    when the file does not define write: the call goes to __writec
-    (libem/rodata.s), the console's write reading MOVC.
+    or of "loc n; lae; <index>; ads 2; <fd>; cal $write" (an element's
+    address, as the indexed load), when the file does not define
+    write: the call goes to __writec (libem/rodata.s), the console's
+    write reading MOVC. The test library (tests/plat/lib/test.c) writes
+    only so -- writehex a digit at a time from its table -- so a test
+    links __writec alone, not write as well.
   Anything else -- a store, an address kept in a variable, passed to
   another procedure or held in data, an exported name -- keeps the
   object in xdata. Such objects are not copied at reset and take no

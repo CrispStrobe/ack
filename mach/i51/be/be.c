@@ -1909,11 +1909,11 @@ static long ro_blm(size_t i)
 	return b;
 }
 
-/* For "lae X" at body[i]: the index of the loi 1 or 2 of an indexed
- * load "lae X; <index>; ads 2; loi n", else -1. The index is a short
- * sequence of plain word operations that leaves one word on top of X
- * and never reaches below it. */
-static long ro_index(size_t i)
+/* For "lae X" at body[i]: the index of the ads 2 of "lae X; <index>;
+ * ads 2", else -1. The index is a short sequence of plain word
+ * operations that leaves one word on top of X and never reaches below
+ * it. */
+static long ro_ads(size_t i)
 {
 	size_t j;
 	int depth = 0, steps = 0;
@@ -1956,11 +1956,7 @@ static long ro_index(size_t i)
 			case op_ads:
 				if (!two || depth != 2)
 					return -1;
-				if (j + 1 < nbody && body[j + 1].em_type == EM_MNEM
-				    && body[j + 1].em_opcode == op_loi && body[j + 1].em_argtype == cst_ptyp
-				    && (body[j + 1].em_cst == 1 || body[j + 1].em_cst == 2))
-					return (long)(j + 1);
-				return -1;
+				return (long)j;
 			default:
 				return -1;
 		}
@@ -1968,9 +1964,23 @@ static long ro_index(size_t i)
 	return -1;
 }
 
+/* For "lae X" at body[i]: the index of the loi 1 or 2 of an indexed
+ * load "lae X; <index>; ads 2; loi n" (ro_ads), else -1. */
+static long ro_index(size_t i)
+{
+	long j = ro_ads(i);
+	if (j >= 0 && (size_t)j + 1 < nbody && body[j + 1].em_type == EM_MNEM
+	    && body[j + 1].em_opcode == op_loi && body[j + 1].em_argtype == cst_ptyp
+	    && (body[j + 1].em_cst == 1 || body[j + 1].em_cst == 2))
+		return j + 1;
+	return -1;
+}
+
 /* For "lae X" at body[i]: the index of the cal of "loc n; lae X; <fd>;
  * cal $write" (the console's write, mach/i51/libem/mon.s, only reads
- * its buffer), the byte count n in *n; else -1. */
+ * its buffer), the byte count n in *n; else -1. The buffer may be
+ * indexed, "lae X; <index>; ads 2" (ro_ads): within the object (C), *n
+ * then 0 (tests/plat/lib/test.c's writehex writes its digits so). */
 static int ro_own_write; /* this file defines write: leave it alone */
 static long ro_write(size_t i, arith* n)
 {
@@ -1979,7 +1989,12 @@ static long ro_write(size_t i, arith* n)
 	    || body[i - 1].em_opcode != op_loc || body[i - 1].em_argtype != cst_ptyp
 	    || body[i - 1].em_cst < 0)
 		return -1;
-	if ((d = ro_next(i)) < 0 || body[d].em_argtype != cst_ptyp)
+	*n = body[i - 1].em_cst;
+	if ((d = ro_ads(i)) >= 0)
+		*n = 0;
+	else
+		d = (long)i;
+	if ((d = ro_next((size_t)d)) < 0 || body[d].em_argtype != cst_ptyp)
 		return -1;
 	switch (body[d].em_opcode)
 	{
@@ -1992,7 +2007,6 @@ static long ro_write(size_t i, arith* n)
 	if (c < 0 || body[c].em_opcode != op_cal || body[c].em_argtype != pro_ptyp
 	    || strcmp(body[c].em_pnam, "write") != 0)
 		return -1;
-	*n = body[i - 1].em_cst;
 	return c;
 }
 
@@ -2153,8 +2167,8 @@ static void rodata_scan(void)
 						n = body[b].em_cst;
 					else if (ro_index(i) >= 0 && off < o[k2].size)
 						n = 0; /* indexed: within the object (C) */
-					else if (ro_write(i, &cnt) >= 0)
-						n = cnt;
+					else if (ro_write(i, &cnt) >= 0 && (cnt > 0 || off < o[k2].size))
+						n = cnt; /* indexed (cnt 0): as ro_index */
 					break;
 				}
 			}
