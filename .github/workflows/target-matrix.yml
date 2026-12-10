@@ -47,12 +47,26 @@ jobs:
         run: npm install --prefix .obj/avrjs --ignore-scripts --no-audit --no-fund avr8js@0.21.1
       - name: Fetch the DOS test environment
         run: python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+      # eater65c02 and rp2040 run on bw-board's machine models; pin the same
+      # revision as the C/C++ CI RP2040 step.
+      - name: Check out the pinned bw-board emulators
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/bw-board
+          ref: ad8c02e760bee67e8ada1f20d4e308cdd6a6c912
+          path: .obj/bw-board
+          persist-credentials: false
+      - name: Install the pinned RP2040 emulator
+        run: npm install --prefix .obj/tools/npm --no-audit --no-fund rp2040js@1.4.3
       - name: Build every platform
         run: make
       - name: Build the platform emulators the matrix runs on
         run: make plat/cpm/emu/+emu plat/pc86/emu/+emu plat/z80bench/emu/+emu
       - name: Run every target suite
         shell: bash
+        env:
+          BW_BOARD: ${{ github.workspace }}/.obj/bw-board
+          RP2040_ENGINE: rp2040js
         run: >-
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj
           --receipt .obj/target-matrix/receipt.json | tee target-matrix.txt
