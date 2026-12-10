@@ -349,6 +349,19 @@ static void asm_name(struct asmbuf *b, const char *name, const char *sub)
 		return;
 	}
 	if( !(df = t51_lookup(name)) )	{
+		/* Turbo51's <Function>_Result: the function's Result */
+		size_t n = strlen(name);
+		char fn[128];
+
+		if( !sub && n > 7 && n - 7 < sizeof(fn)
+		    && !strcmp(name + n - 7, "_result") )	{
+			memcpy(fn, name, n - 7);
+			fn[n - 7] = 0;
+			if( (df = t51_lookup(fn)) && df->df_kind == D_FUNCTION )	{
+				ab_puts(b, ".fra");
+				return;
+			}
+		}
 		asm_error("asm: \"%s\" not declared", name);
 		return;
 	}
@@ -399,7 +412,15 @@ static void asm_name(struct asmbuf *b, const char *name, const char *sub)
 		return;
 	}
 	if( df->var_abs == VA_FWD )	{
-		asm_error("asm: %s is absolute Forward: the program binds it later", name);
+		/* the symbol the binding program defines as the address
+		 * (T51EmitForwards): a bit address for a Boolean, else a
+		 * direct one */
+		if( sub )	{
+			asm_error("asm: %s is absolute Forward: no part of it can be named", name);
+			return;
+		}
+		ab_puts(b, "_t51a_");
+		ab_puts(b, df->df_idf->id_text);
 		return;
 	}
 	if( df->var_abs == VA_ABSBIT )	{
@@ -784,6 +805,24 @@ static void T51EmitForwards(void)
 			C_loc(mask);
 			C_and(word_size);
 			C_tne();
+		}
+		{
+			/* the address for asm in the unit (asm_name), as an
+			 * absolute symbol */
+			arith d = asm_direct(df);
+			char t[160];
+
+			if( d >= 0 )	{
+				if( df->var_abs == VA_ABSBIT )
+					d = (d & 0xf8) == d ? d + df->var_bit : -1;
+				if( d >= 0 )	{
+					sprintf(t, ".define _t51a_%s\n_t51a_%s = %ld\n",
+						df->df_idf->id_text, df->df_idf->id_text, (long) d);
+					C_mes_begin(ms_asm);
+					C_scon(t, (arith) strlen(t));
+					C_mes_end();
+				}
+			}
 		}
 		C_ret(word_size);
 		C_end((arith) 0);

@@ -7,6 +7,7 @@
 #include	"debug.h"
 #include	<assert.h>
 #include	<em.h>
+#include	<em_mes.h>
 #include	<em_reg.h>
 #include	<em_abs.h>
 
@@ -1569,7 +1570,18 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 		if ( (tp = ResultType(df->df_type)) && df->prc_asm )
 		{
 			/* Turbo51 Assembler function: its code left the result
-			 * at Result (.fra), where the caller's lfr finds it */
+			 * at Result (.fra), where the caller's lfr finds it; a
+			 * Byte or Char result in A, as Turbo51 returns it */
+			if (sfr_base && tp->tp_size == word_size
+			    && (tp == char_type || (tp->tp_fund == T_SUBRANGE
+				&& tp->sub_lb >= 0 && tp->sub_ub <= 255)))
+			{
+				static char t[] = "\tmov .fra,a\n\tmov .fra+1,#0\n";
+
+				C_mes_begin(ms_asm);
+				C_scon(t, (arith) strlen(t));
+				C_mes_end();
+			}
 			C_ret((arith) 0);
 		}
 		else if ( (tp = ResultType(df->df_type)) )

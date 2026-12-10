@@ -2328,10 +2328,12 @@ static void idata_scan(void)
 						break;
 				if (j == o[k].endlab)
 					continue;
-				if (o[k].bad & 2)
+				/* (an exported one, unless its name says it
+				 * lives in idata wherever it is used) */
+				if ((o[k].bad & 2) && !idata_suffix(body[j].em_dnam))
 					fatal("a variable that inline assembly names is exported (asm can name only the program's own): ",
 					    body[j].em_dnam);
-				if (o[k].bad)
+				if (o[k].bad & (idata_suffix(body[j].em_dnam) ? ~2 : ~0))
 					fatal("a variable that inline assembly names must live in internal RAM, but its address is taken or it is not plain data: ",
 					    body[j].em_dnam);
 				o[k].explicit_ = 1;

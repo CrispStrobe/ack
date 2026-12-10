@@ -422,10 +422,20 @@ An empty program takes 269 bytes (the start-up, 133, clears and copies
 data and calls the UART set-up); the rest of HelloWorld is the text-file
 runtime (`_outcpt`, the driver flush, the string and number writers).
 
+In `asm`, an `absolute Forward` variable is the symbol the binding
+program defines (`_t51a_<name>`: the bit address of a Boolean, else the
+direct address), `<Function>_Result` is the function's result, and an
+Assembler function with a Byte or Char result returns it in `A`, as
+Turbo51's do. A unit's interface variable of at most a word (an ordinal
+or a pointer) lives in internal RAM, under the same name in the unit and
+wherever it is imported, so the unit's `asm` can name it. Example 5
+(I2C, PCF8583 units) builds: 5586 bytes against Turbo51's 1834.
+
 Not yet supported: `ShortPtr`/`CodePointer`, memory types on pointer
-types, absolute variables in internal RAM (`absolute $24`, `$24.0`), and
-asm that names a local variable, a parameter or an `absolute Forward`
-variable (Examples 3, 5 and 7 use them).
+types, absolute variables in internal RAM (`absolute $24`, `$24.0`),
+`MemIDATA`/`MemXDATA`, and asm that names a local variable or a
+parameter, or that calls a routine with Turbo51's register and static
+parameter conventions (Examples 3 and 7 use them).
 `tests/turbo51` (run by `scripts/test-turbo51.py`) checks the dialect on
 the emulator and reports image size and cycles.
 

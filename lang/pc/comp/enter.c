@@ -20,6 +20,8 @@
 #include	"oop.h"
 #include	"enter.h"
 #include	"lookup.h"
+
+extern int ImportingUnit, compiling_unit, unit_private;	/* (def.c, code.c) */
 #ifdef DBSYMTAB
 #include	"stab.h"
 #endif
@@ -298,6 +300,19 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 				char *nm = malloc(strlen(df->var_name) + 4);
 
 				sprintf(nm, "_h_%s", df->var_name);
+				df->var_name = nm;
+			}
+			else if (T51Bytes() && type->tp_size <= word_size
+				 && (BaseType(type)->tp_fund & (T_ORDINAL | T_POINTER))
+				 && (ImportingUnit || (compiling_unit && !unit_private)))
+			{
+				/* a unit's interface variable: in internal RAM
+				 * (mach/i51 "__idata"), as Turbo51 keeps it, under
+				 * the same name in the unit and wherever it is
+				 * imported, so that the unit's asm can name it */
+				char *nm = malloc(strlen(df->var_name) + 8);
+
+				sprintf(nm, "%s__idata", df->var_name);
 				df->var_name = nm;
 			}
 			df->df_flags |= D_NOREG;

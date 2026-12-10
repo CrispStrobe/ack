@@ -31,6 +31,12 @@ begin
   writeln('p1 ', P1, ' p2 ', P2, ' ', LedOn, ' ', Led);
   Led := False;
   writeln('p1 ', P1, ' ', LedOn);
+  Hits := 40;
+  Pulse;
+  Pulse;
+  Pulse;
+  P2 := $A7;
+  writeln('hits ', Hits, ' ', Led, ' low ', Low4, ' ', Low4 + 1);
   Assign(Counter, Count);
   Write(Counter, 'abc');
   Writeln(Counter);
