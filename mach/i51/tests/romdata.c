@@ -67,6 +67,8 @@ int main(void)
 	ASSERT(tmp[0] == 'L');
 	ASSERT(empty[0] == 0);
 	ASSERT(write(1, empty, 0) == 0);
+	for (i = 0; i < 16; i += 5)         /* an indexed buffer (writehex) */
+		ASSERT(write(1, &hex[i], 0) == 0);
 
 	escape = shared;
 	ASSERT(escape[0] == 'x' && escape[4] == 'a');
