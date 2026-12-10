@@ -65,11 +65,10 @@ SP. The callee preserves the incoming cursor as its argument base. Eight-byte
 values use X registers; four-byte values use their aliased W views. This is
 an internal ACK convention, not general AAPCS64, and the test qualifies one
 scalar direct call shape. It does not qualify generic arithmetic, spills,
-indirect calls, variadics, aggregates, libc or a platform ABI. Address
-materialization uses the normal AArch64 ADRP reach; the text and high data are
-within range. No ACK native assembler, `RELO8` link path, ELF64 writer or
-installed platform is exercised here. Next: qualify packed mixed-width and
-nested calls before adding the native object/output path or a public ABI.
+indirect calls, variadics, aggregates, generic libc calls or a platform ABI.
+Address materialization uses the normal AArch64 ADRP reach; the text and
+high data are within range. No ACK native assembler, `RELO8` link path,
+ELF64 writer or installed platform is exercised here.
 
 ## Native macOS feasibility check
 
@@ -88,8 +87,7 @@ ad-hoc signature. The Darwin entry checks the live target address is above
 binary runs directly and exits 73 with no output. The entry adapter does not
 pass the pointer to the generated relay or dereference it; both operations
 are done by code from `mcg`. This is not an installed `-mosxarm64` target or
-an ACK Mach-O writer, and it does not qualify calls into Darwin libc from
-ACK-generated code.
+an ACK Mach-O writer.
 
 Add `--mixed` with a fresh `--work` directory to test two nested ACK calls
 with packed arguments at offsets 0, 4, 12 and 16. The inner leaf selects the
@@ -98,3 +96,26 @@ with `--mixed --other-pointer` to select the pointer at offset 16 instead;
 the native result must be 91. The integers exercise packing and forwarding,
 not arithmetic or integer value comparisons. This fixture has only been
 qualified on Apple Silicon.
+
+## Native Darwin `write` bridge
+
+```sh
+python3 tests/wide-model/w5/run-macos.py --staging .obj/w5/staging \
+  --mcg .obj/w5/mach/aarch64/+mcg/mcg --work .obj/w5/darwin-write --libc-write
+```
+
+ACK-generated C packs `fd`, `buffer`, and `count` at offsets 0, 4, and 12
+from `x28`. The private `_w5_darwin_write` adapter loads `w0`, `x1`, and `x2`
+from that packet and tail-calls libSystem's `_write` with aligned SP. The C
+caller supplies the pointer from a relocated slot; the native entry checks
+the target is above 4 GiB at runtime. The libc `ssize_t` result in `x0` is
+returned through the generated C function, and the native entry checks all
+64 bits are in range before exposing the result as an exit status.
+
+The normal case returns 7 and writes exactly `b'ACK\x00W5\n'` with empty
+stderr. A control reuses the same generated code and relocation but
+decrements only the adapter's outgoing count: it returns 6 and writes
+exactly `b'ACK\x00W5'`, also with empty stderr. The byte after the requested
+span is not printed. This shim covers only `write(int, const void *, size_t)`;
+it is not a generic Darwin ABI bridge and does not qualify stdio, error
+handling, variadics, aggregates, or stack-passed native arguments.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the W5 mcg pointer witness as an experimental native arm64 Mach-O."""
+"""Run W5 mcg witnesses as experimental native arm64 Mach-O binaries."""
 import argparse
 from pathlib import Path
 import platform
@@ -25,10 +25,17 @@ _main:
     mov x28, sp
     bl _w5_probe
     ldp x28, x30, [sp], #16
-    ret
+{result}    ret
 1:
     mov w0, #92
     ret
+'''
+
+# Export small counts as process exit statuses only after checking all 64
+# bits of the value returned through ACK C. Never accept a wrapped status.
+WRITE_RESULT = '''    cmp x0, #7
+    mov w9, #93
+    csel w0, w0, w9, ls
 '''
 
 
@@ -47,12 +54,27 @@ def macho_syntax(text):
     return text
 
 
+def link_and_run(clang, work, name, inputs, status, stdout):
+    # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
+    # classic rebases rather than requiring chained-fixup slot alignment.
+    run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', *inputs, '-o', name], work)
+    run(['/usr/bin/codesign', '--force', '--sign', '-', name], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', name], work)
+    result = run(['./' + name], work, status)
+    require(result.stdout == stdout and not result.stderr,
+            f'{name}: expected stdout {stdout!r}, empty stderr; '
+            f'got {result.stdout!r}, {result.stderr!r}')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
     parser.add_argument('--mcg', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
-    parser.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
+    mode.add_argument('--libc-write', action='store_true', help='run the Darwin write bridge fixture')
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     args = parser.parse_args()
     if args.other_pointer and not args.mixed:
@@ -60,13 +82,14 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = 'probe-mixed.c' if args.mixed else 'probe.c'
+    fixture = ('probe-write.c' if args.libc_write else
+               'probe-mixed.c' if args.mixed else 'probe.c')
     defines = ['-DW5_OTHER_POINTER'] if args.other_pointer else []
     run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
     (work / 'probe.s').write_text(assembly)
-    (work / 'entry.s').write_text(ENTRY)
+    (work / 'entry.s').write_text(ENTRY.format(result=WRITE_RESULT if args.libc_write else ''))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
     relocs = run(['/usr/bin/otool', '-rv', 'probe.o'], work).stdout.decode()
@@ -74,14 +97,17 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
-    # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
-    # classic rebases rather than requiring chained-fixup slot alignment.
-    run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', '-o', 'probe'], work)
-    run(['/usr/bin/codesign', '--force', '--sign', '-', 'probe'], work)
-    run(['/usr/bin/codesign', '--verify', '--strict', 'probe'], work)
+    if args.libc_write:
+        for name, flags, count, stdout in (
+                ('write', [], 7, b'ACK\x00W5\n'),
+                ('write-short', ['-DW5_SHORT_WRITE'], 6, b'ACK\x00W5')):
+            run([*clang, *flags, '-c', HERE / 'write-darwin.S', '-o', name + '.o'], work)
+            result = link_and_run(clang, work, name, [name + '.o'], count, stdout)
+            print(f'PASS signed arm64 Mach-O: {name}; return {result.returncode}, '
+                  f'stdout {result.stdout!r}, empty stderr')
+        return
     expected = 91 if args.other_pointer else 73
-    result = run(['./probe'], work, expected)
-    require(not result.stdout and not result.stderr, 'unexpected native output')
+    link_and_run(clang, work, 'probe', [], expected, b'')
     case = 'packed nested calls' if args.mixed else 'direct call'
     print(f'PASS signed arm64 Mach-O: {case}; exit {expected}, empty output')
 
