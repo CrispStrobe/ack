@@ -25,6 +25,52 @@ qemu-i386 .obj/hello
 The program prints `ACK smoke ok`. The [target and runner table](doc/WORKFLOWS.md#choose-a-target-and-runner)
 explains how to select a guest machine or produce an EM program.
 
+## What this fork adds
+
+- **8051 / STC microcontrollers**: `-mstc12`, `-mstc15`, `-mstc89`,
+  `-mstc15w` and `-mmcs51`, with C, Pascal, Modula-2, BASIC and Occam
+  runtimes, Intel HEX output, and the `i51asm` assembler front end. See
+  [languages](doc/I51-LANGUAGES.md), [parity with SDCC](doc/I51-PARITY.md)
+  and [i51asm](doc/I51-ASM.md).
+- **RP2040 and ARMv6-M**: `-mrp2040` writes UF2 images; `-mmps2an385` runs
+  on QEMU.
+- **Image writers**: `aout2hex`, `aout2bin`, `aout2uf2`.
+- **More targets and EM work**: win32, 65C02, Z80, AVR, a 64-bit-exact EM
+  interpreter, Algol 68, and extended Pascal and BASIC dialects.
+
+The [changelog](CHANGELOG.md) lists each release.
+
+## Install a release package
+
+Download the archive for your host, its `.manifest.json` and its `.sha256` from the
+[releases page](https://github.com/CrispStrobe/ack/releases),
+and check them before you unpack:
+
+```sh
+sha256sum --check ack-v0.1.0-rc.1-linux-x86_64.sha256   # macOS: shasum -a 256 -c
+tar xzf ack-v0.1.0-rc.1-linux-x86_64.tar.gz             # creates ./ack
+export ACKDIR=$PWD/ack PATH=$PWD/ack/bin:$PATH
+ack --version
+```
+
+On Windows, run `ack-<version>-windows-x86_64-setup.exe`. Install to a path
+without spaces.
+
+### Flash an STC part
+
+ACK writes Intel HEX from address 0, which any STC flasher reads unchanged.
+ACK does not ship a flasher. For example, with
+[stcgal](https://github.com/grigorig/stcgal) (`pip install stcgal`):
+
+```sh
+ack -mstc12 -O -o blink.ihx blink.c
+stcgal -P stc12 -p /dev/ttyUSB0 blink.ihx   # power-cycle the board when stcgal asks
+```
+
+Use `-P stc15` for STC15 parts, and `-P stc89` for STC89 parts. Assembly
+sources go through `python3 "$ACKDIR/share/ack/i51asm/scripts/i51asm" file.a51`.
+For RP2040, copy the `.uf2` to the board's BOOTSEL USB drive.
+
 ## Find a workflow
 
 | I want to | Read |

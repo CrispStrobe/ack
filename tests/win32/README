@@ -12,6 +12,12 @@ under wine and compares standard output, standard error and exit status.
 `share/ack/win32`. Without `--wine` the script only builds, so a CI runner
 without wine can still catch a broken platform or writer.
 
+`expected/` holds the em44 results recorded with em_int (`<name>.out`, plus
+`<name>.err` and `<name>.status` when not empty and 0). Where em_int is built,
+the check fails if the em44 run no longer reproduces them; on Windows, where it
+is not, they are the reference. Re-record them when a program changes.
+Programs run with standard input from /dev/null.
+
 A program's arguments, if any, come from `programs/<name>.args` (one line,
 shell-quoted). The work directory is `.obj/win32-check`.
 
