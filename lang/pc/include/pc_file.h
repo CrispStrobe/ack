@@ -17,8 +17,9 @@
  * flushes the files that were written to (through a pointer that _outcpt
  * sets), and closes none: an empty program then links no file closing,
  * buffer flushing or close(). For targets without a file system (i51).
- * ACKCONF_PC_SMALL_INI 1: _ini sets up INPUT and OUTPUT through one helper
- * instead of twice inline (smaller code, same records). */
+ * ACKCONF_PC_SMALL_INI 1: _ini leaves INPUT and OUTPUT to _inistd, which
+ * the compiler calls only when the program heading names one of them (a
+ * caller of _ini other than the Pascal compiler must call it too). */
 #ifndef ACKCONF_PC_EXIT_FLUSH
 #define ACKCONF_PC_EXIT_FLUSH 0
 #endif

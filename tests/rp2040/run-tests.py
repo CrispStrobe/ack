@@ -40,8 +40,8 @@ failures = []
 skipped = []
 
 
-def run(cmd, cwd=None):
-    return subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE,
+def run(cmd, cwd=None, env=None):
+    return subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT)
 
 
@@ -274,8 +274,12 @@ def main():
     uf2 = os.path.join(tmp, "console.uf2")
     with open(source, "w") as f:
         f.write("program console(output); begin writeln('PASCAL OK') end.\n")
-    compiler = os.path.join(t.stage, "bin", "ack")
-    r = run([compiler, "-mrp2040", "-.p", "-o", uf2, source], cwd=tmp)
+    # the driver runs in tmp: give it absolute paths
+    stage = os.path.abspath(t.stage)
+    compiler = os.path.join(stage, "bin", "ack")
+    ackenv = dict(os.environ, ACKDIR=stage)
+    r = run([compiler, "-mrp2040", "-.p", "-o", uf2, source], cwd=tmp,
+            env=ackenv)
     if r.returncode:
         fail("pascal", r.stdout.decode(errors="replace").strip())
     else:
@@ -285,7 +289,8 @@ def main():
     uf2 = os.path.join(tmp, "basic-console.uf2")
     with open(source, "w") as f:
         f.write('10 A$="BASIC":PRINT A$+" OK"\n20 END\n')
-    r = run([compiler, "-mrp2040", "-.bas", "-o", uf2, source], cwd=tmp)
+    r = run([compiler, "-mrp2040", "-.bas", "-o", uf2, source], cwd=tmp,
+            env=ackenv)
     if r.returncode:
         fail("basic", r.stdout.decode(errors="replace").strip())
     else:

@@ -495,7 +495,14 @@ int ChkLinkOrName(struct node *expp)
 				expp->nd_left = NULLNODE;
 				expp->nd_class = Name;
 				expp->nd_IDF = rhs;
-				expp->nd_def = lookfor(expp, CurrVis, 1);
+				/* U.X reaches the unit's X even where the program
+				 * declared its own X (nd_def shares nd_IDF's
+				 * storage: look up first) */
+				{
+					struct def *hdf = HiddenImport(rhs);
+
+					expp->nd_def = hdf ? hdf : lookfor(expp, CurrVis, 1);
+				}
 				expp->nd_class = Def;
 				expp->nd_type = expp->nd_def->df_type;
 				goto resolved_def;

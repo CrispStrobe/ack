@@ -1,5 +1,7 @@
 /* H I G H   L E V E L   S Y M B O L   E N T R Y */
 
+#include	<stdio.h>
+#include	<stdlib.h>
 #include	<string.h>
 #include	<alloc.h>
 #include	<assert.h>
@@ -285,6 +287,14 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 		else
 		{ /* Global name */
 			df->var_name = df->df_idf->id_text;
+			if (HidesImport(df->df_idf))
+			{
+				/* the unit's variable of this name keeps it */
+				char *nm = malloc(strlen(df->var_name) + 4);
+
+				sprintf(nm, "_h_%s", df->var_name);
+				df->var_name = nm;
+			}
 			df->df_flags |= D_NOREG;
 		}
 #ifdef DBSYMTAB

@@ -4,6 +4,7 @@
  * found.  Their routines are implemented in libpascal (gmprt.c).
  */
 
+#include "progs.h"
 #include <stdlib.h>
 #include <string.h>
 #include "builtinunit.h"
@@ -106,7 +107,11 @@ char *BuiltinUnitInterface(const char *name, int *len)
 	size_t n;
 
 	if (strcmp(name, "gmp") == 0)
+	{
 		text = gmp_interface;
+		/* mp_printf and mpz_out_str write to OUTPUT */
+		use_std_files();
+	}
 	if (!text)
 		return 0;
 	n = strlen(text);

@@ -25,6 +25,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include    "code.h"
+#include    "progs.h"
 #include    "body.h"
 #include    "chk_expr.h"
 #include    "tmpvar.h"
@@ -1367,7 +1368,9 @@ arith CodeBeginBlock(struct def *df)
 		C_loc((arith)(1 << EFUNFL));
 		C_ior(int_size);
 		C_sim();
-		/* call initialization blocks of imported user units */
+		std_files_branch();
+		/* call initialization blocks of imported user units (after
+		 * INPUT/OUTPUT are set up: the units share them) */
 		{
 			int ui;
 			for (ui = 0; ui < n_imported_units; ui++)
@@ -1503,6 +1506,11 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 			snprintf(sym, sizeof(sym), "_ufini_%s", imported_units[ui]);
 			C_cal(sym);
 		}
+		/* a unit may read or write INPUT/OUTPUT where the program
+		 * itself does not */
+		if (n_imported_units)
+			use_std_files();
+		std_files_setup();
 		C_loc((arith) 0);
 		C_cal("_hlt");
 	}

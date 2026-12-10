@@ -712,10 +712,12 @@ UsesClause
     ';'
     [
         %while (in_unit_import > base)
+            { ImportingUnit++; }
         UsesClause?
         UnitInterfaceDecls(1)
         IMPLEMENTATION /* sentinel appended to the imported interface text */
             {
+                ImportingUnit--;
                 in_unit_import--;
                 unit_kw_mode--;
                 finish_unit_import();

@@ -21,11 +21,10 @@
 int _trpline; /* BASIC return label */
 jmp_buf trpbuf;
 
-void _trpset(int nr)
-{
-	/*debug  printf("trap set to %d\n",nr);*/
-	_trpline = nr;
-}
+/* Set by _trpset/_settrap (trpset.c), the only callers that make
+ * _trpline nonzero: only a program with ON ERROR links longjmp. */
+void (*_trpjump)(int);
+
 void _trpfatal(int i)
 {
 	extern int _errsym, _erlsym;
@@ -91,10 +90,6 @@ void _ini_trp(void)
 #endif
 }
 
-void _settrap(int nr)
-{
-	_trpline = nr;
-}
 void _trap(void)
 {
 	int line;
@@ -104,5 +99,5 @@ void _trap(void)
 	line = _trpline;
 	_trpline = 0; /* should be reset by user */
 	_ini_trp();
-	longjmp(trpbuf, line);
+	(*_trpjump)(line);
 }

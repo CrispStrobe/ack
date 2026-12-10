@@ -381,6 +381,15 @@ Module(struct def* df; arith* i;)
     ProcedureAndFunctionDeclarationPart
         {
             text_label = save_label;
+            {
+                /* a label section after the routines (FPC) numbered its
+                 * labels from their counter: keep clear of them */
+                struct def* ld;
+
+                for (ld = CurrentScope->sc_def; ld; ld = ld->df_nextinscope)
+                    if (ld->df_kind == D_LABEL && ld->lab_no > text_label)
+                        text_label = ld->lab_no;
+            }
 
             proclevel--;
             chk_directives();

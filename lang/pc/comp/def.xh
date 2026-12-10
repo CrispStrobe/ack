@@ -146,6 +146,8 @@ struct def	{		/* list of definitions for a name */
 #define D_CONSTPAR	0x1000	/* Turbo Pascal: read-only const parameter */
 #define D_TCINIT	0x2000	/* static data already emitted (typed const / extern file) */
 #define D_EXPORTED	0x4000	/* Turbo/FPC unit interface symbol exported across modules */
+#define D_IMPORTED	0x8000	/* read from an imported unit's interface: the
+				 * program may declare the name again (FPC) */
 
 	struct type *df_type;
 	union {
@@ -170,6 +172,9 @@ struct def	{		/* list of definitions for a name */
 
 extern struct def *MkDef(struct idf *id, register struct scope *scope,
 		long kind);
+extern int ImportingUnit;	/* def.c: reading an imported unit interface */
+extern int HidesImport(struct idf *id);
+extern struct def *HiddenImport(struct idf *id);
 extern struct def *define(struct idf *id, register struct scope *scope,
 		long kind);
 extern void DoDirective(struct idf *directive, struct node *nd, struct type *tp,

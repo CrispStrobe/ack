@@ -1249,7 +1249,7 @@ The main route. Split into small, separately reviewable steps.
   procedure; `led -r` links and other targets are unchanged (no -O).
   Data stays: be's data sections are not cut into items (EM allows
   `lae label+k` past a label), so data only dead code named is still
-  linked -- the next step if data matters.
+  linked -- M3.28 does that.
   Measured locally with the CI artifact of fb42b006a and em_led rebuilt
   (main's ovl.c without and with this change; libraries before M3.24):
   stc12 sweep, all 60 passing tests: 107295 -> 105244 bytes (-1.9%);
@@ -1388,6 +1388,149 @@ The main route. Split into small, separately reviewable steps.
   byte-wise division instead of the 32-bit one (+76 bytes, though 24%
   fewer cycles). Not done: the formatter in assembly (it is still about
   1.4 KB of the 4.4 KB stdio test).
+- **M3.25 Round 7: loop setup and leaf entries**: done (2026-12-09).
+  Measured (stc12 sweep, locally with the CI artifact of 32bf8cac5, the
+  tree of main at #248, and stc12's C libraries rebuilt): over the 44
+  tests both compilers passed before this round, ACK's images go from
+  60599 to 60417 bytes (-0.3%, 0.790x -> 0.787x SDCC's) and its cycles
+  from 901184 to 898816 (0.921x -> 0.919x). With the new test
+  loophoist.c (both compilers pass it), 45 tests: 62820 -> 62614 bytes
+  (0.795x -> 0.793x), 1049664 -> 1043968 cycles (0.982x -> 0.977x). No
+  test grows or slows; peep 23296 -> 21696 cycles (1.29x -> 1.20x
+  SDCC's), cases 7104 -> 6720 (1.23x -> 1.17x), andbool 4032 -> 3904.
+  - mach/i51/be/ra.h, rotate_loop: the signed test's "mov a,X; xrl
+    a,#0x80; mov 0xf0,a" runs once before a rotated loop when the body
+    changes neither X nor B and calls nothing -- M3.17's hoist, which
+    d7f1b1af9 reverted because a jump into the body skipped it. Now it
+    also needs that no line outside the loop names Lh or a label of the
+    body (loopentry.c keeps the full test). A volatile limit stays in
+    xdata and is read each pass (#150's rule).
+  - mach/i51/be/be.c: a leaf whose EM stack is provably back at its
+    entry depth at every ret (ovl_balanced, as for static variants) no
+    longer saves the EM SP at entry and restores it at ret: 12 bytes
+    and 8 cycles per leaf call less. Leaves that cannot be proven
+    balanced keep the save.
+  - Tests: mach/i51/tests/loophoist.c (a hoisted test with branches in
+    the body, a multiply that keeps it in the loop, leaves with a
+    switch, several returns, long and float arithmetic called in a
+    loop). i51-fuzz 38/38; the stc12, stc89 and stc15w suites and the
+    language matrix pass.
+  - Tried and dropped: a counted BSS clear at reset (-70..140 cycles per
+    program, +7 bytes each); a peephole for "mov rX,a ... mov a,rX; mov
+    rY,a" with rX dead (-33 bytes over the sweep, but intshift +18 and
+    setjmp +12 as outlined runs stop matching).
+  - Open: idata (1514 vs 1478) and cases (2396 vs 2360) stay 1.02x
+    SDCC's size; the remaining cycle outliers are runtime-bound (narrow:
+    .shr4/.sl4 bit loops; floatbench: .fdiv; setjmp: the 16-byte pool
+    copy).
+  - BASIC headroom on stc89/stc15w (back end only): unchanged by this
+    round -- the console cell's data ends at 0xaf against 0xb0 (1 B),
+    the EM stack about 33 B; the leaf SP save sat in idata, not in that
+    RAM. Runtime-side savings are I51-LANGUAGES' work.
+- **M3.30 printf's float conversions in assembly**: done (2026-12-09).
+  lang/cem/libcc.ansi/i51/fltfmt.s replaces core/printf/fltfmt.c in
+  libfp.a, with the same output. The method is the same (the exact
+  fixed-point number, digits by dividing or multiplying it by 10, ties
+  to even), with three changes for size: the number is in internal RAM
+  (0x30..0x43, the leaf block and the start of the pool) and each digit
+  is made from a fresh copy of it, so nothing but the pool -- saved on
+  entry on the hardware stack, 16 bytes -- has to live across
+  _doprnt_out(); positions are bytes (200 + the decimal position; every
+  digit below -149 is 0); and division by 10 is two DIV ABs a byte, with
+  no long arithmetic from libem.
+  Measured (stc12, emu8051-stc; toolchain 07aa0be with M3.27's libc
+  members rebuilt): the conversion linked into printflt costs 968 bytes
+  instead of 3551 (the C member and the libem long routines it pulls
+  in): printflt 8408 -> 5825 bytes, 25.0M -> 2.40M cycles;
+  printf("%f %d\n", x, 42) 7739 -> 5295 bytes (stc89 8100 -> 5706,
+  stc15w 8138 -> 5744), 83008 -> 32448 cycles. It uses no xdata (the C
+  version had about 20 bytes of statics).
+  - mach/i51/tests/printfltx.c: 77 cases with glibc's strings, the table
+    in code memory, so it runs on every part (stc89 and stc15w
+    included): precision 0..9 for %f %e %g %#g, ties and carries out,
+    zeroes and -0, FLT_MAX, FLT_MIN, the smallest subnormal, %.30f,
+    %.40e, widths and flags. The stub fails it.
+  - Checked against glibc beyond the tests: 2,040 random cases (formats
+    with every flag, widths to 50, precisions to 200; edge, random and
+    near-1 values), on mcs51. The only differences are glibc's own:
+    %#g of a value that rounds up to the next power of ten (glibc
+    "1.e+06"; this one and the C version both "1.00000e+06").
+- **M3.25 Register arguments of six bytes and more**: done (2026-12-09;
+  M3.24's exclusions). Measured (stc12 sweep, locally with the CI
+  artifact of 07aa0be08 and the libraries rebuilt): over the 44 tests both
+  compilers pass, ACK's images go from 60599 to 58363 bytes (-3.7%) and
+  its cycles from 901184 to 879552 (-2.4%); over all 60 tests ACK
+  passes, 104723 -> 102261 bytes (-2.35%) and 19983872 -> 19958848
+  cycles (-0.13%). The empty test is 609 bytes (667): the test library's
+  write(1, buf, n) now reaches a native .R6_write.
+  - ABI (mach/i51/README section 4): a third entry .R6_<name> takes the
+    third word in R2:R3; a call that drops 6 bytes calls it and drops
+    nothing, one that drops more calls it and drops the rest afterwards.
+    Natives (leaves and light procedures reading 6 bytes) and static
+    variants copying 6 bytes take R2:R3 directly; .R2_/.R4_ of such a
+    body load the missing words and jump to .R6_; .rfrm6 and .xarg6
+    are new in libem/regarg.s. libem/mon.s gives write and read native
+    .R4_/.R6_ entries; strcmp gets .R6_strcmp.
+  - util/led/ovl.c knows .R6_ as a register entry (up to four entry
+    positions per procedure).
+  - Tests: mach/i51/tests/regargs6.c (every kind of entry with 6 and 8
+    bytes, direct and through pointers, a long result, varargs, &arg,
+    recursion, arguments computed from calls, write, memcpy, memset).
+  Per test: every image smaller except structcopy (+83: struct-returning
+  procedures of 6 bytes get adapters the outliner shares), bug-157
+  (+67, varargs through .rfrm6), float (+85, frexp/modf take &arg and
+  go through .rfrm6), bug-62 (+5), regargs (+4). Not done: returning
+  32-bit results in registers across files (as M3.24: .unwind and the
+  callee kind).
+- **M3.28 Data gc: led deletes unreferenced data**: done (2026-12-09).
+  M3.26 left data whole, because led cannot tell the label a reference
+  inside a module was written against: the assembler makes it relative to
+  the section, and EM addresses past a label (a one-past-the-end pointer,
+  `lae a-4` for an array whose first index is not 0, and em_opt merging
+  the loads of adjacent constants into `lae .5; blm 16` across four
+  labels). Now be says it (mach/i51/be/dgc.h): it records the bytes each
+  EM access of a data label reaches (loe/ste 2, lde/sde 4, lae followed by
+  adp, loi/sti/blm n, lof/ldf, loc n; bls), before it folds anything, and
+  the offsets the final assembly writes after each label (after the
+  peephole pass), and for every label of its own data addressed outside
+  [L, L + its item's size) emits `.OGa<i> = L+lo` and `.OGb<i> = L+hi`;
+  `.OGX = 1` says a module has this. With -O, led cuts the .rom, .data,
+  .bss, .idata and .ibss of such a module into items at its labels (data
+  before the first label is not an item and stays), joins the items each
+  .OGa/.OGb range touches into a group (one stays, all stay), and treats
+  every item as a node of M3.26's graph: a reference from a kept unit or
+  item keeps it; a reference from data or assembly that is not be's, or
+  from text outside the units, a -u name, and a reference led cannot read
+  (not a 2-byte one into xdata, or past the section) keep it (the last
+  for all of the module's data). A reference by name from another module
+  keeps every item from the name to where its addend lands. Pass 1 cuts
+  the dead items like dead units (bytes, sizes, relocations there, names
+  there; section-relative addends, including the code window's +0x8000
+  ones and the 1-byte idata ones, move down), so a procedure or archive
+  member only dead data named goes too. Modules without .OGX (assembly,
+  objects of an older be) keep their data whole; led -k keeps everything.
+  Measured locally with the CI artifact of fb42b006a, every i51 platform's
+  libraries rebuilt with this be, base em_led = M3.26's: stc12 sweep, the
+  60 tests both pass: 98748 -> 98483 bytes (-0.3%; the initialised data is
+  in the HEX), xdata used (endbss) over all 64: 25459 -> 25109 (-1.4%);
+  no test larger, none slower (14 faster: less to copy at reset).
+  Language matrix (75 cells): 218696 -> 216553 bytes (-1.0%), xdata used
+  22888 -> 17241 (-24.7%): C 0, Pascal -6.1%, Modula-2 -34.6%, BASIC -16.0%,
+  Occam -53.2% (stc12 consoles: Pascal 0x271 -> 0x253, BASIC 0x564 ->
+  0x483, Occam 0x152 -> 0x105); stc12 Modula-2 console now fits (was
+  no-mem), as does m2/StringTest of i51-suite stc12. Occam matrix (194
+  cells), i51-suite stc12/stc89/stc15w, i51 examples on the five
+  platforms, debuginfo (-Gline map), interrupt-stack and memory-limit
+  checks: the same results or better.
+  - Tests: mach/i51/tests/gcdata.c (an unused global, bss array and
+    static; data and a string literal only an unused procedure names; an
+    array addressed only one past its end, one only below its start: both
+    kept and read back) in the sweep and i51-suite, and its anm/HEX checks
+    in scripts/test-i51-gc.py (which fails against M3.26's led).
+  - Limit: an access whose reach be cannot see in the EM or the
+    assembly (a pointer walked at run time from one label into the next,
+    which C does not allow and the front ends do not emit) is not
+    detected; peep.c's merged float constants were the one case met.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
@@ -1421,6 +1564,14 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   BASIC console on stc89 7,532 -> 3,982 B with 41 B of data headroom
   (was 1 B). CI guards the floors (`FLOOR_LIMIT`).
   Table and size breakdown: [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  are 3,095 B for Pascal, 4,861 B for Modula-2, 3,182 B for BASIC and
+  1,777 B for Occam. Table and size breakdown:
+  [I51-LANGUAGES.md](I51-LANGUAGES.md). Level 5 is pending hardware.
+  Occam runtime split (2026-12-09): the console channels no longer link
+  the scheduler, and the startup is EM with initialised data. On stc12 the
+  empty program goes from 1,777 to 939 B, integer from 2,301 to 1,553 B and
+  console from 7,107 to 2,148 B. `test-occam-i51.py` passes all 194 cells.
+  The empty Occam floor is gated at 1,100 B (`FLOOR_LIMIT`).
 
 ### M5 — Tooling parity with the SDCC route
 

@@ -403,10 +403,11 @@ static int fold_pass(void)
 			changed = 1;
 			continue;
 		}
-		/* a conversion to the same size, of words: nothing */
-		if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp && p->em_cst == 2 && k >= 0
+		/* a conversion to the same size, of words or longs: nothing */
+		if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp
+		    && (p->em_cst == 2 || p->em_cst == 4) && k >= 0
 		    && body[j].em_opcode == op_loc && body[j].em_argtype == cst_ptyp
-		    && body[j].em_cst == 2 && (body[k].em_opcode == op_cii || body[k].em_opcode == op_ciu
+		    && body[j].em_cst == p->em_cst && (body[k].em_opcode == op_cii || body[k].em_opcode == op_ciu
 		        || body[k].em_opcode == op_cui || body[k].em_opcode == op_cuu))
 		{
 			fold_nop(i);

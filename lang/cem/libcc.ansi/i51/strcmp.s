@@ -21,10 +21,12 @@ DPH = 0x83
 .sect .bss
 .sect .text
 
-.define _strcmp, .R4_strcmp
+.define _strcmp, .R4_strcmp, .R6_strcmp
 
-! The register entry (mach/i51/README, section 4): s1 in R6:R7, s2 in R4:R5.
+! The register entries (mach/i51/README, section 4): s1 in R6:R7, s2 in
+! R4:R5 (and R2:R3, unread, for .R6_).
 .R4_strcmp:
+.R6_strcmp:
 	mov 0x02,r6
 	mov 0x03,r7
 	sjmp 1f

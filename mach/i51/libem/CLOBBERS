@@ -8,6 +8,10 @@
 # SP the hardware stack pointer (calls, push, pop); ?x an unresolved
 # target (an indirect jump: assume everything).
 #
+.R4_read     A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
+.R4_write    A DPTR R2 R3 R4 R5 .fra SP ?.putc
+.R6_read     A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
+.R6_write    A DPTR R2 R3 R4 R5 .fra SP ?.putc
 .aar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .adf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t3 .t4 .t5 .t6 .t7 .tf .sp SP
 .adf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .t3 .t4 .t5 .t6 .t7 .tf SP
@@ -42,9 +46,9 @@
 .cif2r       A C R0 R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cif4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cii         A C DPTR R4 R5 R6 R7 .t0 .t1 .tf .sp PSW SP
-.cmf4        A B C DPTR R4 R5 R6 R7 .t4 .t5 .t6 .t7 .tf .sp SP
-.cmf4r       A B C R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 SP
-.cmf4s       A B C R4 R5 R6 R7 .t4 .t5 .t6 .t7 SP
+.cmf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp SP
+.cmf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 SP
+.cmf4s       A C R0 R1 R2 R3 R4 R5 R6 R7 SP
 .cmi2        A C DPTR R2 R3 R4 R6 R7 .tf .sp SP
 .cmi4        A C DPTR R0 R1 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .tf .sp SP
 .cmi4r       A C R0 R1 R6 R7 .t4 .t5 .t6 .t7 SP
@@ -180,6 +184,7 @@
 .retn        A DPTR R0 R2 R6 R7 .sp .lb @idata SP
 .rfrm2       A C DPTR .tf .sp SP ?jmp@a+dptr
 .rfrm4       A B C DPTR .tf .sp SP ?jmp@a+dptr
+.rfrm6       A B C DPTR .tf .sp SP ?jmp@a+dptr
 .rmi2        A B C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .rmi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .rmi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
@@ -256,6 +261,7 @@
 .unwp        A C DPTR R0 R1 R6 R7 .sp .lb @idata SP
 .xarg2       A DPTR SP
 .xarg4       A DPTR SP
+.xarg6       A DPTR SP
 .xcopy       A DPTR R2 R3 .t0 .t1 .t2 .t3 SP
 .xcopyp      A DPTR R2 R3 .t0 .t1 .t2 .t3 SP
 .xor2        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
