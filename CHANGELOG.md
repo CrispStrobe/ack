@@ -48,8 +48,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### Other targets
 
-- Windows `win32` console target (PE32), checked natively on Windows and under
-  wine on Linux.
+- Windows `win32` console target (PE32), **experimental: verified under wine
+  only**. The images load on real Windows but currently fault at start-up.
 - 65C02 (`eater65c02`), Z80 back end (`z80native`), AVR code generator, and a
   qualification matrix that runs each target's own suite on its emulator
   (`scripts/target-matrix.py`).
@@ -68,6 +68,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### Known limitations
 
+- win32 output runs under wine but not yet on Windows itself; the native
+  run is reported in CI but does not gate a release.
 - The win32 C library has no `unlink` or clock yet: `unlink()` and
   `gettimeofday()` return -1.
 - macOS and Windows packages are not code-signed or notarized.
