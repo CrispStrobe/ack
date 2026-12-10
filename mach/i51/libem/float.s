@@ -202,12 +202,13 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	inc r1
 5:
 	mov a,r1
-	jb ACC7,.fzero		! E < 0
-	jnz .finf		! E > 255
+	jnz 7f			! E < 0 or E > 255
 	mov a,r2
 	jz .fzero		! E = 0: no denormals
 	cpl a
 	jnz .fpk5		! E < 255
+7:
+	jb ACC7,.fzero		! E < 0 (E = 255: A = 0)
 ! Signed infinity, zero (sign SIGNA) in R4..R7.
 .finf:
 	mov r2,#0xff
@@ -521,26 +522,38 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	xch a,.t6
 	mov r6,a
 6:
-	clr a			! the 48-bit product in .t8...td
-	mov .t8,a
-	mov .t9,a
-	mov .ta,a
-	mov .tb,a
-	mov .tc,a
-	mov .td,a
-	mov r0,#.t8		! row j: a * b_j into .t8+j..., none for b_j = 0
+	! The 48-bit product in .t8...td: row j, a * b_j, at .t8+j; none
+	! for b_j = 0. The first row made stores its 4 bytes (.fm8s), the
+	! bytes below it are 0, the later rows add (.fm8).
+	mov r0,#.t8
 	mov a,.t4
 	jz 6f
-	lcall .fm8
-6:
+	lcall .fm8s
 	mov r0,#.t9
 	mov a,.t5
-	jz 6f
+	jz 4f
 	lcall .fm8
+	sjmp 5f
+4:
+	mov .tc,a		! (A = 0)
+	sjmp 5f
 6:
+	mov .t8,a		! (A = 0)
+	inc r0
+	mov a,.t5
+	jz 6f
+	lcall .fm8s
+5:
 	mov r0,#.ta
 	mov a,.t6
 	lcall .fm8
+	sjmp 5f
+6:
+	mov .t9,a		! (A = 0)
+	inc r0
+	mov a,.t6
+	lcall .fm8s
+5:
 	mov r6,.td
 	mov r5,.tc
 	mov r4,.tb
@@ -552,6 +565,34 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 7:
 	mov r2,.t0
 	ljmp .fpk
+
+! Store a (R4 R5 R6) * A in the 4 bytes at @R0.
+.fm8s:
+	mov r3,a
+	mov BREG,r4
+	mul ab
+	mov @r0,a
+	inc r0
+	mov r2,BREG
+	mov a,r5
+	mov BREG,r3
+	mul ab
+	add a,r2
+	mov @r0,a
+	inc r0
+	mov a,BREG
+	addc a,#0
+	mov r2,a
+	mov a,r6
+	mov BREG,r3
+	mul ab
+	add a,r2
+	mov @r0,a
+	inc r0
+	clr a
+	addc a,BREG
+	mov @r0,a
+	ret
 
 ! Add a (R4 R5 R6) * A to the bytes at @R0 (3 of them, the 4th set).
 .fm8:
@@ -659,12 +700,18 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	jnc 6f
 	inc .td
 6:
-	! Restoring division: 24 quotient bits into R6 R5 R4 (R0 points at
-	! the byte, R7 collects it inverted: the 1 it starts with comes out
-	! after 8 bits), then the round bit. The first bit is 1: a >= b
-	! subtracts at once, 2a > b after the doubling.
-	mov r0,#6
+	! Restoring division: 24 quotient bits into .t6 .t5 .t4 (R0 points
+	! at the byte, R7 collects it inverted: the 1 it starts with comes
+	! out after 8 bits), then the round bit. b is in R4 R5 R6 meanwhile
+	! (SUBB from a register is a cycle less), the quotient moves to R4
+	! R5 R6 at the end. The first bit is 1: a >= b subtracts at once,
+	! 2a > b after the doubling.
+	mov r4,.t4
+	mov r5,.t5
+	mov r6,.t6
+	mov r0,#.t6
 	mov r7,#1
+	clr c
 	jnb SIGNB,3f
 1:
 	mov a,r1		! remainder *= 2
@@ -676,33 +723,33 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	mov a,r3
 	rlc a
 	mov r3,a
-	jc 3f			! the remainder is above 2^24: subtract
-	cjne a,.t6,2f		! the high bytes decide, unless equal
-	mov a,r1
-	subb a,.t4
-	mov a,r2
-	subb a,.t5
-2:
+	jc 5f			! the remainder is above 2^24: subtract
+	subb a,r6		! the high bytes decide, unless equal (C = 0)
 	jc 4f			! remainder < b: bit 0
-3:
-	clr c
+	jnz 3f
 	mov a,r1
-	subb a,.t4
+	subb a,r4
+	mov a,r2
+	subb a,r5
+	jc 4f
+3:
+	mov a,r1		! remainder -= b (C = 0, no borrow: C stays 0)
+	subb a,r4
 	mov r1,a
 	mov a,r2
-	subb a,.t5
+	subb a,r5
 	mov r2,a
 	mov a,r3
-	subb a,.t6
+	subb a,r6
 	mov r3,a
-	clr c
 4:
 	mov a,r7
 	rlc a
 	mov r7,a
 	jnc 1b
+9:
 	cpl a
-	cjne r0,#3,6f
+	cjne r0,#.t3,6f
 	rr a			! the round bit into R3 bit 7, and the
 	anl a,#0x80		! remainder as the sticky bit
 	xch a,r3
@@ -711,6 +758,9 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	jz 7f
 	orl 0x03,#1		! R3: sticky
 7:
+	mov r4,.t4
+	mov r5,.t5
+	mov r6,.t6
 	mov r2,.tc
 	mov r1,.td
 	ljmp .fpk
@@ -718,9 +768,25 @@ T3B0 = 0x18		! .t3 bit 0 (.t3 = 0x23)
 	mov @r0,a		! a quotient byte
 	mov r7,#1
 	dec r0
-	cjne r0,#3,1b
+	cjne r0,#.t3,1b
 	mov r7,#0x80		! one bit only: the round bit
 	sjmp 1b
+5:
+	clr c			! (above 2^24: the 24-bit difference borrows)
+	mov a,r1
+	subb a,r4
+	mov r1,a
+	mov a,r2
+	subb a,r5
+	mov r2,a
+	mov a,r3
+	subb a,r6
+	mov r3,a
+	mov a,r7			! bit 1 (inverted: 0)
+	add a,r7
+	mov r7,a
+	jnc 1b
+	sjmp 9b
 
 ! Negate the float on top of the stack, in place.
 .ngf4:

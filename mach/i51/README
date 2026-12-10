@@ -509,6 +509,13 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   0x8000 and above is external memory, and on the 60 KB parts code can
   reach past 0x7F80.
 
+  Case descriptors (every platform): a descriptor of this file that
+  only "lae; csa 2" or "lae; csb 2" names and that mach/i51/be does not
+  turn into compares (be/case.h) goes into .rom at its plain code
+  address; the jump passes that address in DPTR and the index in A:B
+  to .csac or .csbc (libem/case.s), which read it with MOVC. It is not
+  copied at reset and takes no xdata.
+
   <i51code.h> (every platform) keeps a table in flash explicitly:
   CODE_TABLE(type, name) declares name__code, which mach/i51/be places
   in .text (a data label ending in "__code" and the items after it);
