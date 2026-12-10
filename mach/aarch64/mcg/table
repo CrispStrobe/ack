@@ -29,6 +29,10 @@ PATTERNS
         emit "adrp %dst, $symbol"
         emit "add %dst, %dst, :lo12:$symbol";
 
+    dst:(long)reg = ADD.L(base:(long)reg, offset:CONST.L)
+        when constant_within_inclusive_range(%offset, 0, 4095)
+        emit "add %dst, %base, #$offset";
+
     dst:(long)reg = slot:LOCAL.L
         when local_offset_within_range(%slot, 0, 4095)
         emit "ldr x16, [x29, #16]"
