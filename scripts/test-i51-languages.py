@@ -71,11 +71,12 @@ CONSOLE = {
 }
 
 # Largest accepted image of the empty program (bytes, every target): the
-# Pascal, BASIC and Occam runtime floors after the i51 splits
+# Pascal, BASIC, Modula-2 and Occam runtime floors after the i51 splits
 # (doc/I51-LANGUAGES.md, "Runtime floors" and "Occam runtime"). A change
-# that links file closing, Unix signals, channel I/O, the Occam scheduler or
+# that links file closing, Unix signals, channel I/O, the Occam scheduler,
+# the Modula-2 bss fill, argument saving, Storage or CallAtEnd's table or
 # C startup code back into an empty program fails here.
-FLOOR_LIMIT = {"pascal": 1950, "basic": 2200, "occam": 1100}
+FLOOR_LIMIT = {"pascal": 1950, "modula2": 1650, "basic": 2200, "occam": 1100}
 
 # BASIC OPEN on the 8 KB parts, which have no user channels
 # (ACKCONF_BASIC_CHANNELS 0): the program links (no fopen, no printf) and
