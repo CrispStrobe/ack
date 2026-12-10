@@ -457,7 +457,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   so a program that uses neither links neither. stdio is the console's:
   every stream unbuffered (ACKCONF_WANT_STDIO_BUFFERING 0 in
   <ack/plat.h>), putc a call of __flushbuf, which write()s the
-  character; setvbuf can only select _IONBF; no malloc, nothing to do
+  character (lang/cem/libcc.ansi/i51/flushbuf.s, in assembly, as are
+  printf's per-character steps: _doprnt_out in i51/doprnto.s and
+  _vfprintf_putc in i51/vfputc.s); setvbuf can only select _IONBF; no malloc, nothing to do
   at exit. printf's formatter is lang/cem/libcc.ansi/i51/doprnt.c, an
   integer formatter (one procedure, no switch tables in data, digits
   without recursion, every character put through one counting

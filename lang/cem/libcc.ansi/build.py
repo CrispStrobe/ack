@@ -53,6 +53,8 @@ for plat in PLATS:
         "./core/string/strcmp.c": "./i51/strcmp.s",
         "./core/setjmp/setjmp.e": "./i51/setjmp.s",
         "./core/printf/doprnt.c": "./i51/doprnt.c",
+        "./core/printf/vfputc.c": "./i51/vfputc.s",
+        "./sys/stdio/flushbuf.c": "./i51/flushbuf.s",
         "./core/printf/fltpr.c": "./core/printf/fltstub.c",
     } if plat in I51_PLATS else {}
 
@@ -235,7 +237,7 @@ for plat in PLATS:
             "./sys/stdio/tmpfile.c",
             "./sys/stdio/tmpnam.c",
             "./sys/stdio/ungetc.c",
-        ]],
+        ]] + (["./i51/doprnto.s"] if plat in I51_PLATS else []),
         deps=["lang/cem/libcc.ansi/headers"],
     )
 
