@@ -63,16 +63,10 @@ void finished(void)
 void writehex(unsigned int code)
 {
 	static const char hex[] = "0123456789abcdef";
-	int shift = sizeof(code) * 8 - 4;
-	while (shift > 0 && (code >> shift) == 0)
-		shift -= 4;
-	for (;;)
-	{
-		write(1, &hex[(code >> shift) & 0xf], 1);
-		if (shift == 0)
-			break;
-		shift -= 4;
-	}
+
+	if (code > 0xf)
+		writehex(code >> 4);
+	write(1, &hex[code & 0xf], 1);
 }
 
 void fail(unsigned int code)
