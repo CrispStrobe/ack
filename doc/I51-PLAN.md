@@ -478,6 +478,16 @@ The main route. Split into small, separately reviewable steps.
   too large). Where both pass, ACK's images are 3.7x SDCC's size and
   5.8x its cycles; the empty program alone is 3951 bytes against 733.
   CI runs the sweep and fails on any ACK regression.
+  Size/speed gate (2026-12-10): `scripts/i51-baseline.py` compares the
+  sweep's `--json` output and the M4 language matrix's image sizes with
+  the checked-in `tests/i51/baseline.json`. CI fails when a test grows by
+  more than 8 bytes, slows by more than 0.5% (and 64 cycles), stops
+  passing, or newly becomes larger than SDCC. To accept a change on
+  purpose, download the run's `ack-i51-baseline-<sha>` artifact into
+  `.obj/` and commit the result of
+  `python3 scripts/i51-baseline.py --sweep .obj/i51-sweep.json
+  --languages .obj/i51-languages/qualification.json --update`
+  with the change; the failing CI step prints this command.
   Fixed on the way: Modula-2 coroutines (SemaTest) stopped with EMEMFLT
   on i51. TRANSFER saves and restores the EM stack only, but i51 keeps
   return addresses on the 8051 stack in idata; topsize/topsave/topload

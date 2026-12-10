@@ -500,8 +500,21 @@ jobs:
         python3 scripts/test-i51-gc.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
     - name: i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)
       run: |
-        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md
+        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md --json .obj/i51-sweep.json
         tee -a "$GITHUB_STEP_SUMMARY" < .obj/I51-PARITY.md
+    - name: i51 size/speed gate against tests/i51/baseline.json
+      run: |
+        set -o pipefail
+        python3 scripts/i51-baseline.py --sweep .obj/i51-sweep.json --languages .obj/i51-languages/qualification.json | tee -a "$GITHUB_STEP_SUMMARY"
+    - name: Preserve i51 size/speed gate inputs
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-i51-baseline-${{ github.sha }}
+        path: |
+          .obj/i51-sweep.json
+          .obj/i51-languages/qualification.json
+        if-no-files-found: warn
     - name: Check out bw-board (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
