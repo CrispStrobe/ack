@@ -1201,6 +1201,259 @@ static void isr_stub(const char* name)
 		}
 }
 
+
+/*
+ * Light interrupt stubs. isr_stub's stub saves everything the runtime
+ * might be using (.isave: B, R0..R7, the EM registers, scratch and leaf
+ * locals), because a handler may call anything. When the handler's own
+ * code is known to touch no runtime state - every instruction a plain
+ * 8051 one, no call, no jump out of it, no runtime symbol, as in a
+ * Turbo51-style handler that updates SFRs and globals - the stub
+ * saves PSW and ACC, and B, DPTR and R0..R7 only as far as the handler
+ * names them. Anything not understood keeps the full stub.
+ */
+static const char* const mnem51[] = {
+	"acall", "add", "addc", "ajmp", "anl", "cjne", "clr", "cpl", "da", "dec",
+	"div", "djnz", "inc", "jb", "jbc", "jc", "jmp", "jnb", "jnc", "jnz", "jz",
+	"lcall", "ljmp", "mov", "movc", "movx", "mul", "nop", "orl", "pop", "push",
+	"ret", "reti", "rl", "rlc", "rr", "rrc", "setb", "sjmp", "subb", "swap",
+	"xch", "xchd", "xrl", NULL
+};
+
+#define ISR_B 0x100
+#define ISR_DPTR 0x200
+
+static int isr_word(const char* w, size_t n, const char* const* list)
+{
+	int i;
+	for (i = 0; list[i]; i++)
+		if (strlen(list[i]) == n && !strncmp(list[i], w, n))
+			return 1;
+	return 0;
+}
+
+/* Whether the region [from, to) defines the label w (n bytes). */
+static int isr_has_label(const char* from, const char* to, const char* w, size_t n)
+{
+	const char* p = from;
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		if (!e)
+			e = to;
+		if ((size_t)(e - p) == n + 1 && !strncmp(p, w, n) && p[n] == ':')
+			return 1;
+		p = e + 1;
+	}
+	return 0;
+}
+
+/* What the handler's code in [from, to) uses: R0..R7 as bits 0..7, ISR_B,
+ * ISR_DPTR; or -1 when it needs the full stub. */
+static int isr_uses(const char* from, const char* to)
+{
+	int used = 0, text = 1;
+	const char* p = from;
+
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		const char *q, *m;
+		size_t mn;
+		int target;
+
+		if (!e)
+			e = to;
+		q = p;
+		p = e + 1;
+		if (!strncmp(q, ".sect ", 6))
+		{
+			text = !strncmp(q, ".sect .text", 11);
+			continue;
+		}
+		if (!text || *q != '\t')
+			continue; /* labels, data and directives */
+		while (q < e && isspace((unsigned char)*q))
+			q++;
+		if (q == e || *q == '!')
+			continue;
+		if (*q == '.')
+			return -1; /* a directive inside the code */
+		m = q;
+		while (q < e && isalpha((unsigned char)*q))
+			q++;
+		mn = (size_t)(q - m);
+		if (!isr_word(m, mn, mnem51))
+			return -1;
+		/* .dpwin (libem stack.s), the SFR window check before a
+		 * computed MOVX, uses only A and PSW unless it traps, and a
+		 * memory fault in a handler does not return */
+		if (mn == 5 && !strncmp(m, "lcall", 5))
+		{
+			const char* t = q;
+			while (t < e && isspace((unsigned char)*t))
+				t++;
+			if ((size_t)(e - t) == 6 && !strncmp(t, ".dpwin", 6))
+				continue;
+		}
+		if ((mn == 5 && (!strncmp(m, "lcall", 5) || !strncmp(m, "acall", 5)))
+		    || (mn == 4 && !strncmp(m, "reti", 4))
+		    || (mn == 3 && !strncmp(m, "jmp", 3)))
+			return -1;
+		/* a jump's target (its last operand) must be a label here */
+		target = (m[0] == 'j' && strncmp(m, "jmp", 3)) || !strncmp(m, "ljmp", 4)
+		    || !strncmp(m, "ajmp", 4) || !strncmp(m, "sjmp", 4)
+		    || !strncmp(m, "cjne", 4) || !strncmp(m, "djnz", 4);
+		if (target)
+		{
+			const char* t = e;
+			while (t > q && t[-1] != ',' && !isspace((unsigned char)t[-1]))
+				t--;
+			if (!isr_has_label(from, to, t, (size_t)(e - t)))
+				return -1;
+		}
+		/* the operands */
+		while (q < e)
+		{
+			const char *op = q, *oe, *w;
+			int imm = 0, ident = 0;
+
+			while (q < e && *q != ',')
+				q++;
+			oe = q;
+			if (q < e)
+				q++;
+			while (op < oe && isspace((unsigned char)*op))
+				op++;
+			if (op < oe && *op == '#')
+				imm = 1;
+			/* identifiers */
+			for (w = op; w < oe;)
+			{
+				const char* ws;
+				size_t wn;
+
+				if (*w == '0' && w + 1 < oe && (w[1] == 'x' || w[1] == 'X'))
+				{
+					/* a number: an address unless immediate or an offset */
+					long v = strtol(w, NULL, 16);
+					int offset = w > op && w[-1] == '+';
+					ws = w + 2;
+					while (ws < oe && isxdigit((unsigned char)*ws))
+						ws++;
+					if (!imm && !offset)
+					{
+						if (v >= 0 && v <= 7)
+							used |= 1 << v;
+						else if (v == 0xf0)
+							used |= ISR_B;
+						else if (v == 0x82 || v == 0x83)
+							used |= ISR_DPTR;
+					}
+					w = ws;
+					continue;
+				}
+				if (isdigit((unsigned char)*w))
+				{
+					long v = strtol(w, NULL, 10);
+					int offset = w > op && w[-1] == '+';
+					while (w < oe && isalnum((unsigned char)*w))
+						w++;
+					if (!imm && !offset && v >= 0 && v <= 7 && !ident)
+						used |= 1 << v;
+					continue;
+				}
+				if (!(isalpha((unsigned char)*w) || *w == '_' || *w == '.'))
+				{
+					w++;
+					continue;
+				}
+				ws = w;
+				while (w < oe && (isalnum((unsigned char)*w) || *w == '_' || *w == '.'))
+					w++;
+				wn = (size_t)(w - ws);
+				ident = 1;
+				if ((wn == 1 && *ws == 'a') || (wn == 3 && !strncmp(ws, "acc", 3))
+				    || (wn == 1 && *ws == 'c'))
+					continue; /* saved anyway, or PSW */
+				if (wn == 2 && !strncmp(ws, "ab", 2))
+					used |= ISR_B;
+				else if (wn == 1 && *ws == 'b')
+					used |= ISR_B;
+				else if ((wn == 4 && !strncmp(ws, "dptr", 4))
+				    || (wn == 3 && (!strncmp(ws, "dpl", 3) || !strncmp(ws, "dph", 3))))
+					used |= ISR_DPTR;
+				else if (wn == 2 && ws[0] == 'r' && ws[1] >= '0' && ws[1] <= '7')
+					used |= 1 << (ws[1] - '0');
+				else if (wn == 3 && ws[0] == 'a' && ws[1] == 'r' && ws[2] >= '0' && ws[2] <= '7')
+					used |= 1 << (ws[2] - '0');
+				else if (*ws == '_')
+					; /* a variable or routine of the program */
+				else if (wn > 2 && ws[0] == '.' && ws[1] == 'D' && isdigit((unsigned char)ws[2]))
+					; /* a data label */
+				else if (!isr_has_label(from, to, ws, wn))
+					return -1; /* runtime state */
+			}
+		}
+	}
+	return used;
+}
+
+static char* light_isrs(char* text)
+{
+	int i;
+
+	for (i = 0; isr_names[i]; i++)
+	{
+		char stub[256], label[64], light[512];
+		char *s, *b, *end, *out;
+		int used, r, n;
+		size_t len;
+
+		snprintf(stub, sizeof(stub), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+		    "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+		    "\tljmp .irestore\n", isr_names[i], isr_names[i]);
+		snprintf(label, sizeof(label), "\n_%s:\n", isr_names[i]);
+		if (!(s = strstr(text, stub)) || !(b = strstr(text, label)))
+			continue;
+		b += strlen(label);
+		end = strstr(b, "\n.OU");
+		if (!end)
+			end = b + strlen(b);
+		used = isr_uses(b, end);
+		if (used < 0)
+			continue;
+		n = snprintf(light, sizeof(light), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n",
+		    isr_names[i]);
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0xf0\n");
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0x82\n\tpush 0x83\n");
+		for (r = 0; r < 8; r++)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpush 0x0%d\n", r);
+		n += snprintf(light + n, sizeof(light) - n, "\tlcall _%s\n", isr_names[i]);
+		for (r = 7; r >= 0; r--)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpop 0x0%d\n", r);
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0x83\n\tpop 0x82\n");
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0xf0\n");
+		n += snprintf(light + n, sizeof(light) - n, "\tpop 0xe0\n\tpop 0xd0\n\treti\n");
+		len = strlen(text) - strlen(stub) + (size_t)n + 1;
+		out = malloc(len);
+		if (!out)
+			fatal("out of memory", NULL);
+		memcpy(out, text, (size_t)(s - text));
+		memcpy(out + (s - text), light, (size_t)n);
+		strcpy(out + (s - text) + n, s + strlen(stub));
+		free(text);
+		text = out;
+	}
+	return text;
+}
+
 static void pseudo(struct e_instr* p)
 {
 	switch (p->em_opcode)
@@ -3052,6 +3305,8 @@ int main(int argc, char** argv)
 		/* (kept to tell led about the data the text addresses: dgc.h) */
 		struct output_buffer out = { NULL, 0, 0 };
 		capture_output = &out;
+		if (!getenv("I51_FULL_ISR"))
+			file.data = light_isrs(file.data);
 		emit_thunked(file.data);
 		capture_output = NULL;
 		if (out.data)

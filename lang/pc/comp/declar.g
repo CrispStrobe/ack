@@ -55,6 +55,88 @@
         return IsUnitQualifier(name);
     }
 
+    /* Turbo51 (turbo51.com/documentation) */
+    static int is_memory_type(const char* name)
+    {
+        return strcmp(name, "data") == 0 || strcmp(name, "idata") == 0
+            || strcmp(name, "xdata") == 0;
+    }
+
+    /* "Volatile;" / "BitAddressable;" after a variable declaration */
+    static int var_directive_ahead(void)
+    {
+        return !options['s'] && dot.tk_symb == IDENT
+            && (strcmp(dot.TOK_IDF->id_text, "volatile") == 0
+                || strcmp(dot.TOK_IDF->id_text, "bitaddressable") == 0)
+            && LLpeek() == ';';
+    }
+
+    static int is_t51_proc_directive(const char* name)
+    {
+        return strcmp(name, "interrupt") == 0 || strcmp(name, "using") == 0
+            || strcmp(name, "usingany") == 0 || strcmp(name, "reentrant") == 0;
+    }
+
+    /* Interrupt <vector>: the procedure is named for mach/i51's vector
+     * table (be.c isr_names: vector 3 + 8 * index) */
+    static void t51_proc_directive(const char* name, struct node* nd)
+    {
+        static const char* isr[] = {
+            "isr_int0", "isr_timer0", "isr_int1", "isr_timer1", "isr_uart",
+            "isr_adc", "isr_lvd", "isr_pca", "isr_uart2", "isr_spi",
+            "isr_int2", "isr_int3", "isr_timer2"
+        };
+        arith v;
+
+        if (!nd || nd->nd_class != Value || nd->nd_symb != INTEGER)
+        {
+            if (nd)
+                error("integer expected after %s", name);
+            return;
+        }
+        v = nd->nd_INT;
+        if (strcmp(name, "interrupt") == 0)
+        {
+            if (v < 3 || (v - 3) % 8 || (v - 3) / 8 >= (arith)(sizeof(isr) / sizeof(isr[0])))
+                error("interrupt vector %ld is not one of this target's", (long)v);
+            else
+                PendingProcName = (char*)isr[(v - 3) / 8];
+        }
+        else if (strcmp(name, "using") == 0 && (v < 0 || v > 3))
+            error("register bank 0..3 expected after using");
+    }
+
+    static void EnterAbsVars(struct node* list, struct type* tp,
+        arith addr, int map, int bit)
+    {
+        extern arith sfr_base;
+        struct node* idp;
+
+        if (map && sfr_base)
+        {
+            if (addr >= 0x80 && addr <= 0xFF)
+                addr = t51_sfr_addr(addr);
+            else if (addr < 0x80)
+                error("absolute %ld: internal RAM is not addressable here (use an SFR $80..$FF, or XDATA)", (long)addr);
+        }
+        if (bit > 7)
+            error("bit number 0..7 expected");
+        for (idp = list; idp; idp = idp->nd_next)
+        {
+            struct def* d = define(idp->nd_IDF, CurrentScope, D_VARIABLE);
+            if (d)
+            {
+                d->df_type = tp;
+                d->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+                d->var_name = 0;
+                d->var_abs = bit >= 0 ? VA_ABSBIT : VA_ABSBYTE;
+                d->var_absaddr = addr;
+                d->var_bit = bit >= 0 ? bit : 0;
+            }
+        }
+        FreeNode(list);
+    }
+
     static int is_routine_modifier(const char* name)
     {
         return strcmp(name, "inline") == 0
@@ -750,6 +832,11 @@ TypeDefinition
     '='
         { TypeDefIdf = id; }
     TypeDenoter(&tp)
+    [
+        /* Turbo51: PByteX = ^Byte XDATA (ACK has one data space) */
+        %while (!options['s'] && dot.tk_symb == IDENT && is_memory_type(dot.TOK_IDF->id_text))
+        IDENT
+    ]*
         {
             TypeDefIdf = 0;
             if (OopDefined == id)
@@ -985,16 +1072,42 @@ VariableDeclaration
         struct type* tp;
         struct node* init = NULLNODE;
         struct idf* abs_id = 0;
+        struct node* abs_nd = 0;
+        int abs_bit = -1;
+        int abs_xdata = 0;
         struct def* mark;
     }
-    : IdentifierList(&VarList)
+    :
+    /* Turbo51: "Volatile;" after a declaration (ACK does not keep
+     * variables in registers across statements: nothing to do) */
+    %if (var_directive_ahead())
+    IDENT
+    |
+    IdentifierList(&VarList)
     ':'
     TypeDenoter(&tp)
     [
+        /* Turbo51 memory type: DATA, IDATA, XDATA (ACK keeps all of
+         * them in its one data space; it matters to "absolute") */
+        %while (!options['s'] && dot.tk_symb == IDENT && is_memory_type(dot.TOK_IDF->id_text))
+        IDENT
+            { abs_xdata = strcmp(dot.TOK_IDF->id_text, "xdata") == 0; }
+    ]*
+    [
         %if (!options['s'] && dot.tk_symb == IDENT && strcmp(dot.TOK_IDF->id_text, "absolute") == 0)
         IDENT
-        IDENT
-            { abs_id = dot.TOK_IDF; }
+        [
+            %if (dot.tk_symb == IDENT)
+            IDENT
+                { abs_id = dot.TOK_IDF; }
+            [
+                /* Turbo51: Boolean absolute P1.7 (a bit of a byte) */
+                '.' INTEGER
+                    { abs_bit = (int) dot.TOK_INT; }
+            ]?
+        |
+            ConstExpr(&abs_nd)
+        ]
         |
         [
             '='
@@ -1017,7 +1130,49 @@ VariableDeclaration
             }
     ]?
         {
-            if (abs_id)
+            if (abs_id && !abs_nd)
+            {
+                /* absolute <constant identifier> is an address too */
+                struct node* cn = MkLeaf(Name, &dot);
+                struct def* cdf;
+
+                cn->nd_IDF = abs_id;
+                cdf = lookfor(cn, CurrVis, 0);
+                if (cdf && cdf->df_kind == D_CONST && cdf->con_const
+                    && cdf->con_const->nd_symb == INTEGER)
+                {
+                    abs_nd = cdf->con_const;
+                    abs_id = 0;
+                }
+                else if (cdf && cdf->df_kind == D_VARIABLE && cdf->var_abs)
+                {
+                    /* absolute <SFR or absolute variable>[.bit] */
+                    if (abs_bit >= 0 && cdf->var_abs != VA_ABSBYTE)
+                        error("\"%s\": bit of a byte expected", abs_id->id_text);
+                    EnterAbsVars(VarList, tp, cdf->var_absaddr, 0,
+                        abs_bit >= 0 ? abs_bit : cdf->var_abs == VA_ABSBIT ? cdf->var_bit : -1);
+                    abs_id = 0;
+                    VarList = 0;
+                }
+                else if (abs_bit >= 0)
+                {
+                    error("\"%s\": bit of an absolute byte expected", abs_id->id_text);
+                    abs_bit = -1;
+                }
+                FreeNode(cn);
+            }
+            if (abs_nd)
+            {
+                /* Turbo51 / TP: var a: T absolute <address> */
+                if (abs_nd->nd_class != Value || abs_nd->nd_symb != INTEGER)
+                    error("integer address expected after absolute");
+                else
+                    EnterAbsVars(VarList, tp, abs_nd->nd_INT, !abs_xdata, abs_bit);
+                VarList = 0;
+            }
+            else if (!abs_id && !VarList)
+                ;
+            else if (abs_id)
             {
                 /* Turbo/FPC variable aliasing: var a: T absolute b; */
                 struct scopelist* sc = CurrVis;
@@ -1114,6 +1269,8 @@ ProcedureDeclaration
         struct type* tp;
         register struct scopelist* scl;
         register struct def* df;
+        char* modname = 0;
+        struct node* modnd = 0;
     }
     :
     /* This is a changed rule, because the grammar as specified in the
@@ -1136,12 +1293,23 @@ ProcedureDeclaration
     [
         %while (!options['s'] && dot.tk_symb == IDENT
                 && (is_routine_modifier(dot.TOK_IDF->id_text)
-                    || oop_is_directive(dot.TOK_IDF->id_text)))
-        IDENT ';'
+                    || oop_is_directive(dot.TOK_IDF->id_text)
+                    || is_t51_proc_directive(dot.TOK_IDF->id_text)))
+        IDENT
+            { modname = dot.TOK_IDF->id_text; }
+        [
+            /* Turbo51: Interrupt <vector>; Using <bank>; */
+            ConstExpr(&modnd)
+                { t51_proc_directive(modname, modnd); }
+        ]?
+        ';'
     ]*
     [
         Directive
-            { DoDirective(dot.TOK_IDF, nd, tp, scl, 0); }
+            {
+                PendingProcName = 0;
+                DoDirective(dot.TOK_IDF, nd, tp, scl, 0);
+            }
         |
             {
                 df = DeclProc(nd, tp, scl);

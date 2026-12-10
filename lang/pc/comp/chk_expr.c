@@ -1256,15 +1256,29 @@ static int ChkBinOper(struct node *expp)
 			expp->nd_right = MkNode(Cast, NULLNODE, expp->nd_right, &dot);
 			expp->nd_right->nd_type = tpr = real_type;
 		}
+		/* an integer constant becomes a long constant (cstbin folds
+		 * Value operands only); anything else is coerced */
 		if (tpl == int_type && tpr == long_type)
 		{
-			expp->nd_left = MkNode(IntCoerc, NULLNODE, expp->nd_left, &dot);
-			expp->nd_left->nd_type = long_type;
+			if (left->nd_class == Value)
+				left->nd_type = long_type;
+			else
+			{
+				expp->nd_left = MkNode(IntCoerc, NULLNODE, expp->nd_left, &dot);
+				expp->nd_left->nd_type = long_type;
+			}
+			tpl = long_type;
 		}
 		else if (tpl == long_type && tpr == int_type)
 		{
-			expp->nd_right = MkNode(IntCoerc, NULLNODE, expp->nd_right, &dot);
-			expp->nd_right->nd_type = long_type;
+			if (right->nd_class == Value)
+				right->nd_type = long_type;
+			else
+			{
+				expp->nd_right = MkNode(IntCoerc, NULLNODE, expp->nd_right, &dot);
+				expp->nd_right->nd_type = long_type;
+			}
+			tpr = long_type;
 		}
 	}
 
@@ -2344,12 +2358,23 @@ static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 				if (!options['s'] && tp && BaseType(tp) == char_type)
 					res_tp = char_type;
 			}
-			if (!tp || !bounded(tp))
+			if (!options['s'] && tp && long_type
+			    && BaseType(tp) == long_type && !bounded(tp))
+			{
+				/* High(LongInt): a LongInt constant */
+				extern arith max_long;
+
+				lo = -max_long;	/* as Low(Integer): -MaxInt */
+				hi = max_long;
+				res_tp = long_type;
+			}
+			else if (!tp || !bounded(tp))
 			{
 				Xerror(left, "\"high\"/\"low\": illegal parameter type");
 				return 0;
 			}
-			getbounds(tp, &lo, &hi);
+			else
+				getbounds(tp, &lo, &hi);
 		}
 	}
 
@@ -2643,6 +2668,15 @@ static int ChkStandard(struct node *expp, struct node *left)
 			arg->nd_right = ZeroParam();
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
+		if (!noarg && !options['s'] && long_type
+		    && BaseType(left->nd_type) == long_type)
+		{
+			/* Random(n) for a LongInt n: the runtime's is an
+			 * Integer one */
+			arg->nd_left = MkNode(IntReduc, NULLNODE, left, &dot);
+			arg->nd_left->nd_type = int_type;
+			left = arg->nd_left;
+		}
 		if (!noarg && !(BaseType(left->nd_type)->tp_fund & T_INTEGER))
 		{
 			Xerror(name, "unexpected parameter type");
@@ -3423,10 +3457,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 		{
 			struct node *vnd, *cnd;
 
-			if (!(vnd = getarg(&arg, T_INTEGER | T_REAL, 1, name, NULLTYPE)))
+			if (!(vnd = getarg(&arg, T_INTEGER | T_LONG | T_REAL, 1, name, NULLTYPE)))
 				return 0;
 			if (BaseType(vnd->nd_type) != int_type
-			    && BaseType(vnd->nd_type) != real_type)
+			    && BaseType(vnd->nd_type) != real_type
+			    && !(long_type && BaseType(vnd->nd_type) == long_type))
 			{
 				Xerror(name, "\"val\": numeric variable expected");
 				return 0;

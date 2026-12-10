@@ -364,6 +364,30 @@ void AssignStat(struct node *left, struct node *right)
 			C_zer(2 * pointer_size);
 			CodeDStore(left);
 		}
+		else if (left->nd_class == Def && left->nd_def
+			 && left->nd_def->df_kind == D_VARIABLE
+			 && left->nd_def->var_abs == VA_ABSBIT
+			 && right->nd_class == Value)
+		{
+			/* Turbo51 bit := constant: one or/and of the byte, which
+			 * mach/i51 turns into SETB/CLR for an SFR bit */
+			struct def *bdf = left->nd_def;
+
+			BitRMW(bdf->var_absaddr, (arith) 1 << bdf->var_bit,
+				right->nd_INT != 0);
+		}
+		else if (left->nd_class == Def && left->nd_def
+			 && left->nd_def->df_kind == D_VARIABLE
+			 && left->nd_def->var_abs == VA_ABSBIT
+			 && right->nd_class == Uoper && right->nd_symb == NOT
+			 && right->nd_right->nd_class == Def
+			 && right->nd_right->nd_def == left->nd_def)
+		{
+			/* bit := not bit: CPL */
+			struct def *bdf = left->nd_def;
+
+			BitRMW(bdf->var_absaddr, (arith) 1 << bdf->var_bit, 2);
+		}
 		else
 		{
 			dsr = InitDesig;
@@ -528,7 +552,7 @@ void ChkForStat(struct node *nd)
 		node_error(nd,
 				"for loop: final value incompatible with control variable");
 
-	if (df->df_type == long_type)
+	if (df->df_type == long_type && options['s'])
 		node_error(nd, "for loop: control variable can not be a long");
 
 	if (df->df_flags & D_INLOOP)
@@ -598,8 +622,89 @@ void CodeFor(struct node *nd, int stepsize, label l1, label l2)
 	CodeDStore(nd);
 }
 
+/* Turbo Pascal: a LongInt control variable where LongInt is wider than
+ * Integer (the 16-bit targets) */
+static int ForLong(struct node *nd)
+{
+	return long_type && long_size > int_size
+		&& BaseType(nd->nd_type) == long_type;
+}
+
+static void ForWiden(struct node *nd)
+{
+	if (BaseType(nd->nd_type) != long_type)
+		Int2Long();
+}
+
+/* The start of a for loop: initial and final value, the first test, the
+ * body's label and the store of the control variable. The temporary of
+ * the final value (or 0) is returned for CodeEndFor and FreeForTmp. */
+arith CodeForStart(struct node *nd, int stepsize, label l1, label l2)
+{
+	arith tmp = 0;
+
+	if (!ForLong(nd))
+	{
+		CodePExpr(nd->nd_left);
+		C_dup(int_size);
+		tmp = CodeInitFor(nd->nd_right, 2);
+		CodeFor(nd, stepsize, l1, l2);
+		return tmp;
+	}
+	CodePExpr(nd->nd_left);
+	ForWiden(nd->nd_left);
+	C_dup(long_size);
+	CodePExpr(nd->nd_right);
+	ForWiden(nd->nd_right);
+	if (nd->nd_right->nd_class != Value)
+	{
+		tmp = TmpSpace(long_size, long_align);
+		C_dup(long_size);
+		C_sdl(tmp);
+	}
+	C_cmi(long_size);
+	if (stepsize == 1)
+		C_zgt(l2);
+	else
+		C_zlt(l2);
+	C_df_ilb(l1);
+	CodeDStore(nd);
+	return tmp;
+}
+
+void FreeForTmp(struct node *nd, arith tmp)
+{
+	/* a long temporary is not reused (TmpSpace) */
+	if (tmp && !ForLong(nd))
+		FreeInt(tmp);
+}
+
 void CodeEndFor(struct node *nd, int stepsize, label l1, label l2, arith tmp2)
 {
+	if (ForLong(nd))
+	{
+		CodePExpr(nd);
+		C_dup(long_size);
+		if (tmp2)
+			C_ldl(tmp2);
+		else
+		{
+			CodePExpr(nd->nd_right);
+			ForWiden(nd->nd_right);
+		}
+		C_cmi(long_size);
+		C_zeq(l2);
+		C_ldc((arith) 1);
+		if (stepsize == 1)
+			C_adi(long_size);
+		else
+			C_sbi(long_size);
+		C_bra(l1);
+		C_df_ilb(l2);
+		C_asp(long_size);
+		return;
+	}
+
 	/* Test if loop has to be done once more */
 	CodePExpr(nd);
 	C_dup(int_size);
@@ -675,6 +780,7 @@ void WithStat(struct node *nd)
 	wds->w_level = proclevel;
 
 	/* create a desig structure for the temporary */
+	ds = InitDesig;
 	ds.dsg_kind = DSG_FIXED;
 	ds.dsg_offset = NewPtr(1);
 	ds.dsg_name = 0;

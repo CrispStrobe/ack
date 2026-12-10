@@ -878,12 +878,7 @@ ForStatement
             {
                 ChkForStat(nd);
                 if (!err_occurred)
-                {
-                    CodePExpr(nd->nd_left);
-                    C_dup(int_size);
-                    tmp2 = CodeInitFor(nd->nd_right, 2);
-                    CodeFor(nd, stepsize, l1, l2);
-                }
+                    tmp2 = CodeForStart(nd, stepsize, l1, l2);
                 EnterLoop(&save, NO_LABEL);
             }
         DO Statement
@@ -899,9 +894,9 @@ ForStatement
                 LeaveLoop(&save);
                 EndForStat(nd);
                 chk_labels(slevel + 1);
-                FreeNode(nd);
                 if (tmp2)
-                    FreeInt(tmp2);
+                    FreeForTmp(nd, tmp2);
+                FreeNode(nd);
             }
         | IN
         Expression(&cont)

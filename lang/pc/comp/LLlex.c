@@ -532,6 +532,26 @@ static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
 extern int oop_types_seen;
+/* An integer literal above maxint is a long constant when long is wider
+ * (Turbo Pascal longint); otherwise it is clamped to maxint with a
+ * warning. */
+static arith int_literal(arith val, int ovfl)
+{
+	extern arith max_int, max_long;
+
+	if( !ovfl && val <= max_int )	{
+		toktype = int_type;
+		return val;
+	}
+	if( !ovfl && options['d'] && long_type && val <= max_long )	{
+		toktype = long_type;
+		return val;
+	}
+	lexwarning("overflow in constant");
+	toktype = int_type;
+	return max_int;
+}
+
 int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
 int lex_stop_at_eof = 0;	/* after the final "end.": only EOF follows */
 
@@ -610,6 +630,26 @@ void CheckForLineDirective(void)
 		return;
 	}
 	LineNumber = i;
+}
+
+/* The symbol after "dot", which stays the current token: it is read and
+ * put aside, so the next LLlex() returns it. */
+int LLpeek(void)
+{
+	struct token save;
+	struct type *savetype;
+	int s;
+
+	if( ASIDE )
+		return ASIDE;
+	save = dot;
+	savetype = toktype;
+	s = LLlex();
+	aside = dot;
+	asidetype = toktype;
+	dot = save;
+	toktype = savetype;
+	return s;
 }
 
 int LLlex(void)
@@ -692,7 +732,7 @@ again:
 				else if( base == 16 && ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
 				else if( base == 16 && ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
 				else break;
-				if( val > (max_int - d) / base ) ovfl = 1;
+				if( val > (max_long - d) / base ) ovfl = 1;
 				else val = val * base + d;
 				digits++;
 			}
@@ -709,12 +749,7 @@ again:
 			}
 			if( options['s'] )
 				lexerror("hexadecimal constant is not standard Pascal");
-			if( ovfl )	{
-				lexwarning("overflow in constant");
-				val = max_int;
-			}
-			tk->TOK_INT = val;
-			toktype = int_type;
+			tk->TOK_INT = int_literal(val, ovfl);
 			return tk->tk_symb = INTEGER;
 		}
 		if( (unsigned) ch < 0177 && ch >= ' ' )
@@ -972,7 +1007,7 @@ again:
 				else if( ch >= 'A' && ch <= 'Z' ) d = ch - 'A' + 10;
 				else break;
 				if( d >= base ) break;
-				if( val > (max_int - d) / (arith) base ) ovfl = 1;
+				if( val > (max_long - d) / (arith) base ) ovfl = 1;
 				else val = val * (arith) base + d;
 				digits++;
 			}
@@ -980,12 +1015,7 @@ again:
 			else PushBack();
 			if( !digits )
 				lexerror("digit expected after # in based integer literal");
-			if( ovfl )	{
-				lexwarning("overflow in constant");
-				val = max_int;
-			}
-			tk->TOK_INT = val;
-			toktype = int_type;
+			tk->TOK_INT = int_literal(val, ovfl);
 			return tk->tk_symb = INTEGER;
 		}
 
@@ -1064,8 +1094,19 @@ again:
 				if( (tk->TOK_INT < 0) ||
 				    (strlen(np) > strlen(maxint_str)) ||
 					(strlen(np) == strlen(maxint_str) &&
-					strcmp(np, maxint_str) > 0) )
-					     lexwarning("overflow in constant");
+					strcmp(np, maxint_str) > 0) )	{
+					if( options['d'] && long_type && !options['s']
+					    && strlen(np) <= 18 && tk->TOK_INT >= 0
+					    && tk->TOK_INT <= max_long )
+						toktype = long_type;
+					else	{
+						lexwarning("overflow in constant");
+						toktype = int_type;
+					}
+				}
+				else
+					toktype = int_type;
+				return tk->tk_symb = INTEGER;
 			}
 			toktype = int_type;
 			return tk->tk_symb = INTEGER;

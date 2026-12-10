@@ -14,10 +14,18 @@ struct variable	{
 	struct def *va_result;	/* Turbo Pascal: the function whose result
 				   this variable is, or 0 */
 	struct node *va_init;	/* Turbo Pascal / FPC: optional initializer */
+	arith va_absaddr;	/* Turbo51: "absolute <address>" (va_abs != 0) */
+	int va_abs;		/* 0, VA_ABSBYTE or VA_ABSBIT */
+	int va_bit;		/* VA_ABSBIT: the bit number 0..7 */
+#define VA_ABSBYTE	1	/* at a fixed address */
+#define VA_ABSBIT	2	/* one bit of the byte at a fixed address */
 #define var_off		df_value.df_variable.va_off
 #define var_name	df_value.df_variable.va_name
 #define var_result	df_value.df_variable.va_result
 #define var_init	df_value.df_variable.va_init
+#define var_absaddr	df_value.df_variable.va_absaddr
+#define var_abs		df_value.df_variable.va_abs
+#define var_bit		df_value.df_variable.va_bit
 };
 
 struct bound	{
@@ -172,7 +180,8 @@ struct def	{		/* list of definitions for a name */
 
 extern struct def *MkDef(struct idf *id, register struct scope *scope,
 		long kind);
-extern int ImportingUnit;	/* def.c: reading an imported unit interface */
+extern int ImportingUnit;
+extern char *PendingProcName;	/* Turbo51 Interrupt: the routine's EM name */	/* def.c: reading an imported unit interface */
 extern int HidesImport(struct idf *id);
 extern struct def *HiddenImport(struct idf *id);
 extern struct def *define(struct idf *id, register struct scope *scope,

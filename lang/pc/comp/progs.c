@@ -91,7 +91,9 @@ void call_ini(void)
 		C_zer(pointer_size);
 	C_loc((arith) extflc);
 	C_lxa((arith) 0);
-	C_cal("_ini");
+	/* -T (Turbo51's lean start): no trap handler, so no run-time error
+	 * reports linked (libpc hlt.c _ini0) */
+	C_cal(options['T'] ? "_ini0" : "_ini");
 	C_asp(3 * pointer_size + word_size);
 }
 

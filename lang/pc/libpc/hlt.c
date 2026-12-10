@@ -21,6 +21,34 @@
 #include <unistd.h>
 #include "pc.h"
 
+int _pargc;
+char** _pargv;
+char** _penvp;
+
+char* _m_lb; /* LB of _m_a_i_n */
+struct file* _curfil; /* points to file struct in case of errors */
+
+int _extflc;
+struct file** _extfl;
+
+/* The start of every program: its arguments, program-parameter files and
+ * LB. _ini (ini.c) adds the run-time error reports; em_pc -T calls this
+ * alone. */
+void _ini0(char *args, int c, struct file **p, char *mainlb)
+{
+	_pargc = *(int*)args;
+	args += sizeof(int);
+	_pargv = *(char***)args;
+	args += sizeof(char**);
+	_penvp = *(char***)args;
+	_extfl = p;
+	_extflc = c;
+	/* _gto needs the main program's LB for a non-local goto to a
+	 * label of the main program, also without program parameters.
+	 */
+	_m_lb = mainlb;
+}
+
 #if ACKCONF_PC_EXIT_FLUSH
 /* Completes and flushes the files; set by _outcpt, so a program that writes
  * nothing links no file output. */

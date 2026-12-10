@@ -183,3 +183,37 @@ void _tvali(char* s, int len, int* v, int* code)
 	*v = (sign < 0) ? -(int) u : (int) u;
 	*code = 0;
 }
+
+/* val(s, v[, code]) for a LongInt v where it is wider than Integer */
+void _tvall(char* s, int len, long* v, int* code)
+{
+	int i = 0;
+	int sign = 1;
+	unsigned long u = 0;
+	int digits = 0;
+
+	while (i < len && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (i < len && (s[i] == '-' || s[i] == '+'))
+	{
+		if (s[i] == '-')
+			sign = -1;
+		i++;
+	}
+	while (i < len && s[i] >= '0' && s[i] <= '9')
+	{
+		u = u * 10UL + (unsigned long) (s[i] - '0');
+		digits++;
+		i++;
+	}
+	while (i < len && (s[i] == ' ' || s[i] == '\t'))
+		i++;
+	if (digits == 0 || i < len)
+	{
+		*v = 0;
+		*code = i + 1;
+		return;
+	}
+	*v = (sign < 0) ? -(long) u : (long) u;
+	*code = 0;
+}

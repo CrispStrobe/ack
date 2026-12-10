@@ -4,6 +4,7 @@ extern long
 	mach_long_sign;	/* sign bit of the machine long */
 extern arith
 	max_int,	/* maximum integer on target machine */
+	max_long,	/* maximum long (Turbo Pascal longint) */
 	wrd_bits,	/* number of bits in a word */
 	max_intset;	/* largest value of set of integer */
 extern char

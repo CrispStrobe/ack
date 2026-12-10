@@ -77,6 +77,18 @@ void DoOption(char *text)
 		break;
 	}
 
+	case 'Y': {	/* 8051: the SFR window; "absolute $80..$FF" lies at
+			 * this base + the address (mach/i51/README, sec. 7) */
+		char *t = text;
+		extern arith sfr_base;
+
+		sfr_base = txt2int(&t);
+		text = t;
+		if( *t )
+			error("bad -Y flag : use -Y<num>");
+		break;
+	}
+
 	case 'B': {	/* Pascal file buffer length on the target */
 		char *t = text;
 		arith buflen = txt2int(&t);

@@ -26,4 +26,7 @@ struct def *lookup(struct idf *id, struct scope *scope, long inuse);
 */
 struct def *lookfor(struct node *id, struct scopelist *vis, int give_error);
 
+/* Turbo51: the SFR window address of the 8051 direct address addr */
+arith t51_sfr_addr(arith addr);
+
 #endif /* LOOKUP_H_ */

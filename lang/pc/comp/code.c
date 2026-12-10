@@ -1196,9 +1196,14 @@ static void CodeInitVars(struct scope *sc)
 		}
 		if (tp->tp_fund & T_ORDINAL)
 		{
-			C_loc(init->nd_INT);
-			if (BaseType(tp) == long_type)
-				Int2Long();
+			if (BaseType(tp) == long_type && long_type->tp_size > word_size)
+				C_ldc(init->nd_INT);
+			else
+			{
+				C_loc(init->nd_INT);
+				if (BaseType(tp) == long_type)
+					Int2Long();
+			}
 			if (d->var_name)
 				C_lae_dnam(d->var_name, (arith) 0);
 			else
@@ -1632,7 +1637,10 @@ void CodeExpr(struct node *nd, struct desig *ds,
 		switch (nd->nd_symb)
 		{
 		case INTEGER:
-			C_loc(nd->nd_INT);
+			if (tp->tp_size > word_size)
+				C_ldc(nd->nd_INT);	/* a long constant */
+			else
+				C_loc(nd->nd_INT);
 			break;
 		case REAL:
 			RomReal(nd);
@@ -2280,6 +2288,30 @@ label true_label) /* label to jump to in logical exprs */
 			label skip = ++text_label;
 			label done = ++text_label;
 
+			if (true_label != NO_LABEL)
+			{
+				/* a condition: jumping code, no Boolean value
+				 * (true_label is where to go when it is false) */
+				struct desig d1, d2;
+
+				d1 = InitDesig;
+				d2 = InitDesig;
+				if (expr->nd_symb == AND)
+				{
+					CodeExpr(leftop, &d1, true_label);
+					CodeExpr(rightop, &d2, true_label);
+				}
+				else
+				{
+					/* left false: try the right one; true: done */
+					CodeExpr(leftop, &d1, skip);
+					C_bra(done);
+					C_df_ilb(skip);
+					CodeExpr(rightop, &d2, true_label);
+					C_df_ilb(done);
+				}
+				break;
+			}
 			CodePExpr(leftop);
 			if (expr->nd_symb == AND)
 				C_zeq(skip);
@@ -4479,6 +4511,9 @@ static void CodeStd(struct node *nd)
 			fp_used = 1;
 			C_cal("_valr");
 		}
+		else if (long_type && long_size > int_size
+			 && BaseType(vnd->nd_type) == long_type)
+			C_cal("_tvall");
 		else
 			C_cal("_tvali");
 		C_asp(3 * pointer_size + int_size);

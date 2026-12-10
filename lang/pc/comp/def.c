@@ -8,6 +8,7 @@
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em_arith.h>
+#include	<em.h>
 #include	<em_label.h>
 
 #include	"LLlex.h"
@@ -48,6 +49,7 @@ struct def *MkDef(struct idf *id, struct scope *scope,
 	return df;
 }
 
+char *PendingProcName;
 int ImportingUnit;	/* reading the interface of a unit named in uses */
 
 /* FPC: a program's own declaration hides a name a unit exports.  Both
@@ -276,6 +278,16 @@ struct def *DeclProc(struct node *nd, struct type *tp,
 		else
 		{ /* normal declaration */
 			df->df_type = tp;
+			if (PendingProcName)
+			{
+				/* Turbo51 interrupt handler: mach/i51's vector
+				 * table calls it by this name */
+				C_exp(PendingProcName);
+				df->prc_name = PendingProcName;
+				df->df_flags |= D_USED;
+				PendingProcName = 0;
+			}
+			else
 			df->prc_name = gen_proc_name(nd->nd_IDF,
 				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
 			/* simulate open_scope() */

@@ -291,6 +291,62 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `stderr` text file bound to file descriptor 2 (linked on demand from
   `libpascal.a` with zero overhead when unused).
 
+### 32-bit `LongInt` on 16-bit targets
+
+As in Turbo Pascal and Turbo51, `LongInt` is 32 bits on the targets whose
+`integer` is 16 bits (em22, msdos86, pc86, cpm, the 8051 and Z80 targets,
+...) in the default mode; `-s` keeps ISO's single integer type. An integer
+literal above `MaxInt` (`22118400`, `$12345678`) is a `LongInt` constant,
+constant expressions fold in 32 bits (`Osc div 12 div 32 div BaudRate`), and
+mixed `Integer`/`LongInt` operands are widened. As in Turbo Pascal,
+`Integer * Integer` is still a 16-bit operation: widen one operand first
+(`LongInt(i) * i`) when the product can exceed 16 bits.
+
+### Turbo51 dialect on the 8051 targets
+
+On the 8051 platforms (stc12, stc15, stc15w, stc89, mcs51; `em_pc -Y<base>`
+names the SFR window) the default mode accepts the Turbo51 extensions that
+drive the hardware directly
+([turbo51.com](https://turbo51.com/documentation)):
+
+- the SFRs, bits and interrupt vectors of Turbo51's System unit (`P0`..`P3`,
+  `TCON`, `TMOD`, `TL0`..`TH1`, `SCON`, `SBUF`, `IE`, `IP`, `PSW`, `ACC`, `B`,
+  `TR0`, `TI`, `RI`, `EA`, `ET0`, ..., `Timer0`, `Serial`, ...). They are
+  predeclared only for names the program does not declare itself;
+- `var X: Byte absolute $8E;` (an SFR at $80..$FF; other addresses need
+  `XDATA`) and `var Led: Boolean absolute P1.7;` (one bit of an SFR or of
+  another absolute byte). A constant address becomes `MOV direct`; a bit
+  set to a constant becomes `SETB`/`CLR`, `Led := not Led` becomes `CPL`;
+- `DATA`/`IDATA`/`XDATA` after a variable's type, and `Volatile;` /
+  `BitAddressable;` after a declaration (accepted; ACK has one data space
+  and keeps no variable in a register across statements);
+- `procedure P; Interrupt Timer0; Using 2;`: the routine becomes the
+  handler of that vector (mach/i51 `isr_*`; the vector stub saves the
+  registers, so `Using` is checked and otherwise ignored);
+- range checks are off unless `{$R+}` (Turbo51's default).
+- an interrupt handler that calls nothing gets mach/i51's light stub
+  (`PUSH PSW`, `PUSH ACC`, only the registers it uses, `RETI`), as
+  Turbo51 compiles it;
+- without range checks an array element is addressed by plain arithmetic
+  (no descriptor, no `lar`/`sar` call) on every target, and a Boolean
+  `and`/`or` used as a condition is compiled as jumping code;
+- `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
+  `_ini0` instead of `_ini`, so no trap handler and no run-time error
+  reports are linked (an empty program on stc12: about 670 bytes instead of
+  1840). A run-time error then stops the program without a message, as
+  under Turbo51.
+
+Turbo51's Example 6 (turbo51.com/8051-code-examples, unchanged source)
+compiles to 1716 bytes on stc12 with `-O -Rpc-T` (Turbo51: 415 bytes); the
+runtime's share is now mostly the start-up, the procedure entry and case
+dispatch, and 8-bit types are still 16-bit words in ACK.
+
+Not yet supported: `Assembler` procedures and `asm` blocks, `absolute
+Forward` variables of units, `Assign(f, WriteProc)` device drivers,
+`ShortPtr`/`CodePointer`, and memory types on pointer types.
+`tests/turbo51` (run by `scripts/test-turbo51.py`) checks the dialect on
+the emulator and reports image size and cycles.
+
 ---
 
 ## Comparison & Gaps vs. Other Pascal Compilers
