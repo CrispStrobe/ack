@@ -67,6 +67,7 @@ for plat in PLATS:
             "./wrc.c",
             "./wrf.c",
             "./wri.c",
+            "./wru.c",
             "./wrl.c",
             "./wrr.c",
             "./wrs.c",

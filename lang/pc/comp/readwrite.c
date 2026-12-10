@@ -508,22 +508,18 @@ static void CodeWrite(struct node *file, struct node *arg)
 	struct type *tp = BaseType(expp->nd_type);
 	arith stmp = 0;
 	int turbo = 0;
-	int wordw = 0;	/* a Word written as a LongInt */
+	int wordw = 0;	/* a Word, written unsigned (_wsu) */
 
 	if( err_occurred ) return;
 
 	FileAddr(file);
 	CodePExpr(expp);
 
-	/* Word (0..65535) where Integer has 16 bits: written as the LongInt
-	 * it is, not as a negative Integer */
-	if( file->nd_type == text_type && tp == int_type && long_type
-	    && long_type->tp_size > int_size && expp->nd_type->tp_fund == T_SUBRANGE
+	/* Word (0..65535) where Integer has 16 bits: written unsigned
+	 * (libpc wru.c), not as a negative Integer */
+	if( file->nd_type == text_type && tp == int_type && int_size == 2
+	    && expp->nd_type->tp_fund == T_SUBRANGE
 	    && expp->nd_type->sub_ub > max_int )	{
-		C_loc(int_size);
-		C_loc(long_type->tp_size);
-		C_cuu();
-		tp = long_type;
 		wordw = 1;
 	}
 
@@ -583,7 +579,7 @@ static void CodeWrite(struct node *file, struct node *arg)
 				break;
 
 			case T_INTEGER:
-				C_cal(width ? "_wsi" : "_wri");
+				C_cal(wordw ? "_wsu" : width ? "_wsi" : "_wri");
 				break;
 
 			case T_LONG:

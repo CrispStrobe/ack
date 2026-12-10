@@ -131,6 +131,7 @@ extern void _wrz(char *s, struct file *f);
 extern void _wsb(int w, int b, struct file* f);
 extern void _wsc(int w, char c, struct file* f);
 extern void _wsi(int w, int i, struct file* f);
+extern void _wsu(int w, unsigned u, struct file* f);
 extern void _wsl(int w, long l, struct file *f);
 extern void _wsr(int w, double r, struct file *f);
 extern void _wss(int w, int len, char* s, struct file* f);

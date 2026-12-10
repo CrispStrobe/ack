@@ -410,6 +410,17 @@ static void CodeStrAssignOld(struct node *left, struct node *right)
 extern void call_ini(int nonlocal);
 extern arith sfr_base;
 
+/* The routine that ends the program. With -T on the 8051 targets
+ * (Turbo51), _exit: their files are written a character at a time
+ * (standard output, Assign drivers), so nothing waits to be flushed, and
+ * Turbo Pascal adds no newline after an unfinished last line; _hlt would
+ * link the close of every file. */
+static char *HaltName(void)
+{
+	return options['T'] && sfr_base ? "_exit" : "_hlt";
+}
+
+
 
 
 /* Label in front of the epilogue of the routine (or main program) whose
@@ -1527,7 +1538,7 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 			use_std_files();
 		std_files_setup();
 		C_loc((arith) 0);
-		C_cal("_hlt");
+		C_cal(HaltName());
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{
@@ -6375,7 +6386,7 @@ static void CodeStd(struct node *nd)
 			CodePExpr(left);
 		else
 			C_zer(int_size);
-		C_cal("_hlt"); /* can't return */
+		C_cal(HaltName()); /* can't return */
 		C_asp(int_size); /* help the optimizer(s) */
 		break;
 
