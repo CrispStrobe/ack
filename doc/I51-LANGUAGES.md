@@ -46,7 +46,7 @@ and 224 on stc89/stc15w.
 | --- | --- | --- | --- | --- |
 | C | 306 / 651 / 3,979 | 22 / 94 | 309 / 713 / 4,318 | 68 |
 | Pascal | 1,857 / 2,338 / 3,581 | 240 / 266 | 1,817 / 2,284 / 3,585 | 68 |
-| Modula-2 | 1,796 / 2,139 / 7,869 | 73 / 443 | 1,739 / 2,061 / 7,929 | 58 |
+| Modula-2 | 1,536 / 1,890 / 3,907 | 56 / 132 | 1,512 / 1,845 / 3,982 | 82 |
 | BASIC | 1,863 / 2,142 / 3,335 | 122 / 345 | 1,967 / 2,246 / 3,446 | 131 |
 | Occam | 1,808 / 2,342 / 7,049 | 95 / 152 | 2,032 / 2,582 / 7,391 | 92 |
 
@@ -217,6 +217,45 @@ Pascal program grows above 1,950 B or an empty BASIC program above
 Margins on the 8 KB parts: BASIC console ends its data at 0x83 (131)
 against the limit 0xb0 (45 B of data headroom); its flash margin is
 4,746 B on stc89.
+
+## Runtime floor: Modula-2
+
+An empty Modula-2 program already linked none of `Storage`,
+`Conversions`, `CallAtEnd`'s table (only the `_m2_epilogue` pointer) or
+the Unix signal mapping (`ACKCONF_M2_UNIX_SIGNALS 0`). What it linked
+besides the start-up and the trap handler:
+
+- `killbss`, which fills the bss with 0x66 before the main module runs
+  (about 45 B with its marker). `ACKCONF_M2_KILLBSS 0` (every i51
+  `plat.h`) makes it empty; the bss stays as the start-up cleared it.
+- `_m_a_i_n` saving `argc` and `argv`, and the trap report printing
+  `argv[0]` when there is no file name. The i51 `.start` always passes
+  `argc` 0, so with `ACKCONF_M2_NO_ARGS 1` `head_m2.e` saves only the
+  environment and `MainLB`, and `catch` drops the `argv[0]` branch
+  (`Arguments.Argc` stays 0, `Argv` returns 0 as before).
+- `SIG`, called at the end of `catch` to re-install itself after the
+  FOR-loop warning. `catch` now assigns `handler` directly, which is
+  what `SIG` did (on every platform; the output of the M2 test programs
+  on linux386 and CP/M, trap reports included, is unchanged).
+
+Image bytes, empty / integer / console (`scripts/test-i51-languages.py`;
+static data end on stc12 56 / 58 / 132, on stc89 12 / 14 / 82, each 8 B
+less than before):
+
+| Part | before | after |
+| --- | --- | --- |
+| stc12 | 1,688 / 2,042 / 4,059 | 1,536 / 1,890 / 3,907 |
+| stc15 | 1,715 / 2,069 / 4,086 | 1,563 / 1,917 / 3,934 |
+| stc89 | 1,611 / 1,944 / 4,081 | 1,512 / 1,845 / 3,982 |
+| stc15w | 1,649 / 1,982 / 4,119 | 1,550 / 1,883 / 4,020 |
+
+What remains is the start-up, `_m_a_i_n` and the EM trap hook
+`trap_handler`, `catch` with its numeric diagnostic (and, on stc12 and
+stc15, the file and line prefix), `halt` and `_cleanup`. Formatting the
+trap number without division (subtracting powers of ten) saved 25 B in
+the empty program but cost about 150 B in programs that divide anyway,
+so `catch` keeps `%` and `/`. `FLOOR_LIMIT` fails CI if an empty
+Modula-2 program grows above 1,650 B on any part.
 
 ## Interaction with the Pascal front-end waves
 

@@ -51,6 +51,11 @@
 #define ACKCONF_M2_INOUT_DIRECT 1
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
+/* Modula-2: no 0x66 fill of the bss at start (lang/m2/libm2/init.c). */
+#define ACKCONF_M2_KILLBSS 0
+/* Modula-2: .start passes argc 0, so _m_a_i_n does not save argc and argv
+ * (lang/m2/libm2/head_m2.e). */
+#define ACKCONF_M2_NO_ARGS 1
 
 /* Pascal: write('string') copies the string itself instead of going
  * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
