@@ -19,6 +19,11 @@
 #ifndef ACKCONF_M2_UNIX_SIGNALS
 #define ACKCONF_M2_UNIX_SIGNALS 1
 #endif
+/* 0: killbss leaves the bss as the start-up code cleared it (zero) instead
+ * of filling it with 0x66 to make uninitialised variables conspicuous. */
+#ifndef ACKCONF_M2_KILLBSS
+#define ACKCONF_M2_KILLBSS 1
+#endif
 
 #if ACKCONF_M2_UNIX_SIGNALS
 static const char signals_list[] = {
@@ -81,7 +86,7 @@ void init(void)
 #endif
 #endif
 }
-#if defined(__em22) || defined(__em24) || defined(__em44)
+#if defined(__em22) || defined(__em24) || defined(__em44) || !ACKCONF_M2_KILLBSS
 void killbss(void)
 {
 }

@@ -11,8 +11,8 @@
  * core/printf/fltstub.c, which prints nothing.
  *
  * Written for the code generator of mach/i51: the counting and the error
- * state of the output in one procedure (out()), so that no call site
- * tests a result; few locals, chars where they suffice; no switch (its
+ * state of the output in one procedure (out(), in assembly in
+ * i51/doprnto.s), so that no call site tests a result; few locals, chars where they suffice; no switch (its
  * table would be data); one digit loop.
  */
 
@@ -25,14 +25,11 @@
 
 int (*_doprnt_put)(int c);
 
-static int nr; /* characters put; -1 after an output error */
-
-/* Puts c out and counts it; also for fltfmt.s. */
-void _doprnt_out(int c)
-{
-	if (nr >= 0)
-		nr = _doprnt_put(c) ? -1 : nr + 1;
-}
+/* Characters put; -1 after an output error, in idata. _doprnt_out(c)
+ * puts c through _doprnt_put and counts it, also for fltfmt.s:
+ * i51/doprnto.s, in assembly, as it is called for every character. */
+extern int _doprnt_nr__idata;
+#define nr _doprnt_nr__idata
 
 #define out _doprnt_out
 
