@@ -43,7 +43,7 @@ def macho_syntax(text):
     text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
     text, pages = re.subn(r'^(adrp x\d+, )(_\w+)$', r'\1\2@PAGE', text, flags=re.M)
     text, offsets = re.subn(r':lo12:(_\w+)', r'\1@PAGEOFF', text)
-    require(pages == offsets == 1, 'expected one page relocation pair in this fixture')
+    require(pages == offsets and pages > 0, 'expected matching page relocation pairs')
     return text
 
 
@@ -52,11 +52,17 @@ def main():
     parser.add_argument('--staging', type=Path, required=True)
     parser.add_argument('--mcg', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
+    parser.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
+    parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     args = parser.parse_args()
+    if args.other_pointer and not args.mixed:
+        parser.error('--other-pointer requires --mixed')
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', '-c.k', HERE / 'probe.c', '-o', 'probe.k'], work)
+    fixture = 'probe-mixed.c' if args.mixed else 'probe.c'
+    defines = ['-DW5_OTHER_POINTER'] if args.other_pointer else []
+    run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
     (work / 'probe.s').write_text(assembly)
@@ -73,9 +79,11 @@ def main():
     run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', '-o', 'probe'], work)
     run(['/usr/bin/codesign', '--force', '--sign', '-', 'probe'], work)
     run(['/usr/bin/codesign', '--verify', '--strict', 'probe'], work)
-    result = run(['./probe'], work, 73)
+    expected = 91 if args.other_pointer else 73
+    result = run(['./probe'], work, expected)
     require(not result.stdout and not result.stderr, 'unexpected native output')
-    print('PASS signed arm64 Mach-O: ACK mcg passed, returned and read a pointer above 4 GiB; exit 73')
+    case = 'packed nested calls' if args.mixed else 'direct call'
+    print(f'PASS signed arm64 Mach-O: {case}; exit {expected}, empty output')
 
 
 if __name__ == '__main__':

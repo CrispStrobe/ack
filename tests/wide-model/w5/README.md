@@ -90,3 +90,11 @@ pass the pointer to the generated relay or dereference it; both operations
 are done by code from `mcg`. This is not an installed `-mosxarm64` target or
 an ACK Mach-O writer, and it does not qualify calls into Darwin libc from
 ACK-generated code.
+
+Add `--mixed` with a fresh `--work` directory to test two nested ACK calls
+with packed arguments at offsets 0, 4, 12 and 16. The inner leaf selects the
+potentially unaligned pointer at offset 4; the native result is 73. Rerun
+with `--mixed --other-pointer` to select the pointer at offset 16 instead;
+the native result must be 91. The integers exercise packing and forwarding,
+not arithmetic or integer value comparisons. This fixture has only been
+qualified on Apple Silicon.
