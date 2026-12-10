@@ -20,20 +20,30 @@
 
 #include "pc.h"
 
+/* _pargc, _pargv, _penvp, _m_lb, _curfil, _extflc, _extfl: hlt.c, which
+ * a program compiled with em_pc -T links without this file */
+
 int _fp_hook = 1; /* This is for Minix, but does not harm others */
 
 
-/* The program's arguments, files and LB: _ini0 (hlt.c); and the trap
- * handler that reports run-time errors, which a program compiled with
- * em_pc -T (Turbo51's lean start) does without. */
 void _ini(char *args, int c, struct file **p, char *mainlb)
 {
 #if !ACKCONF_PC_SMALL_INI
 	struct file* f;
 #endif
 
-	_ini0(args, c, p, mainlb);
+	_pargc = *(int*)args;
+	args += sizeof(int);
+	_pargv = *(char***)args;
+	args += sizeof(char**);
+	_penvp = *(char***)args;
 	_sig(_catch);
+	_extfl = p;
+	_extflc = c;
+	/* _gto needs the main program's LB for a non-local goto to a
+	 * label of the main program, also without program parameters.
+	 */
+	_m_lb = mainlb;
 #if ACKCONF_PC_SMALL_INI
 	/* INPUT and OUTPUT: _inistd (inistd.c), which the compiler calls only
 	 * when the program heading names one of them */

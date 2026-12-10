@@ -83,7 +83,6 @@ extern void _get(struct file *f);
 extern void _hlt(int ecode);
 extern void _incpt(struct file *f);
 extern void _ini(char *args, int c, struct file **p, char *mainlb);
-extern void _ini0(char *args, int c, struct file **p, char *mainlb);
 extern void _inistd(void);
 extern void _new(int n, void **ptr);
 extern void _nfa(int bool);

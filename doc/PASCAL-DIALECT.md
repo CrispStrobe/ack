@@ -333,9 +333,9 @@ drive the hardware directly
 - a `case` with at most six labels is a chain of compares (no table and
   no `csa`/`csb` routine);
 - `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
-  `_ini0` instead of `_ini`, so no trap handler and no run-time error
-  reports are linked (an empty program on stc12: about 670 bytes instead of
-  1840). A run-time error then stops the program without a message, as
+  no `_ini`: no trap handler, no run-time error reports and no argument
+  handling are linked (an empty program on stc12: 659 bytes instead of
+  1849). A run-time error then stops the program without a message, as
   under Turbo51.
 
 Turbo51's Example 6 (turbo51.com/8051-code-examples, unchanged source)
