@@ -33,6 +33,12 @@ PATTERNS
         when constant_within_inclusive_range(%offset, 0, 4095)
         emit "add %dst, %base, #$offset";
 
+    dst:(long)reg = ADD.L(base:(long)reg, offset:(long)reg)
+        emit "add %dst, %base, %offset";
+
+    dst:(long)reg = NEG.L(value:(long)reg)
+        emit "neg %dst, %value";
+
     dst:(long)reg = slot:LOCAL.L
         when local_offset_within_range(%slot, 0, 4095)
         emit "ldr x16, [x29, #16]"

@@ -48,8 +48,9 @@ def macho_syntax(text):
     text = re.sub(r'^([\t ]*)\.data([1248])\b', lambda m: m[1] + '.' + data[m[2]],
                   text, flags=re.M)
     text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
-    text, pages = re.subn(r'^(adrp x\d+, )(_\w+)$', r'\1\2@PAGE', text, flags=re.M)
-    text, offsets = re.subn(r':lo12:(_\w+)', r'\1@PAGEOFF', text)
+    symbol = r'([_.]\w+)'
+    text, pages = re.subn(r'^(adrp x\d+, )' + symbol + '$', r'\1\2@PAGE', text, flags=re.M)
+    text, offsets = re.subn(r':lo12:' + symbol, r'\1@PAGEOFF', text)
     require(pages == offsets and pages > 0, 'expected matching page relocation pairs')
     return text
 
@@ -76,15 +77,20 @@ def main():
     mode.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
     mode.add_argument('--libc-write', action='store_true', help='run the Darwin write bridge fixture')
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
+    parser.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
     args = parser.parse_args()
     if args.other_pointer and not args.mixed:
         parser.error('--other-pointer requires --mixed')
+    if args.negative_offset and not args.other_pointer:
+        parser.error('--negative-offset requires --mixed --other-pointer')
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
     fixture = ('probe-write.c' if args.libc_write else
                'probe-mixed.c' if args.mixed else 'probe.c')
     defines = ['-DW5_OTHER_POINTER'] if args.other_pointer else []
+    if args.negative_offset:
+        defines.append('-DW5_NEGATIVE_OFFSET')
     run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
@@ -106,7 +112,7 @@ def main():
             print(f'PASS signed arm64 Mach-O: {name}; return {result.returncode}, '
                   f'stdout {result.stdout!r}, empty stderr')
         return
-    expected = 91 if args.other_pointer else 73
+    expected = 19 if args.negative_offset else 91 if args.other_pointer else 73
     link_and_run(clang, work, 'probe', [], expected, b'')
     case = 'packed nested calls' if args.mixed else 'direct call'
     print(f'PASS signed arm64 Mach-O: {case}; exit {expected}, empty output')

@@ -93,7 +93,11 @@ Add `--mixed` with a fresh `--work` directory to test two nested ACK calls
 with packed arguments at offsets 0, 4, 12 and 16. The inner leaf selects the
 potentially unaligned pointer at offset 4; the native result is 73. Rerun
 with `--mixed --other-pointer` to select the pointer at offset 16 instead;
-the native result must be 91. The integers exercise packing and forwarding,
+the native result must be 91. Add `--negative-offset` to that run to load a
+relocated pointer to the second element and step back to the first (exit
+19). This path uses ACK's eight-byte `ngi` and `ads`, including a local
+read-only constant addressed by a Darwin page-relocation pair. The
+integers exercise packing and forwarding,
 not arithmetic or integer value comparisons. This fixture has only been
 qualified on Apple Silicon.
 
