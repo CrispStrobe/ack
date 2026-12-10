@@ -35,7 +35,7 @@ explains how to select a guest machine or produce an EM program.
 - **RP2040 and ARMv6-M**: `-mrp2040` writes UF2 images; `-mmps2an385` runs
   on QEMU.
 - **Image writers**: `aout2hex`, `aout2bin`, `aout2uf2`.
-- **More targets and EM work**: win32, 65C02, Z80, AVR, a 64-bit-exact EM
+- **More targets and EM work**: win32 (experimental, verified under wine only), 65C02, Z80, AVR, a 64-bit-exact EM
   interpreter, Algol 68, and extended Pascal and BASIC dialects.
 
 The [changelog](CHANGELOG.md) lists each release.

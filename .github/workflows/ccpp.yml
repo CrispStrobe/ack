@@ -94,6 +94,7 @@ jobs:
         printf 'int main(void) { return 42; }\n' > smoke.c
         "$ACKDIR/bin/ack" -mwin32 smoke.c -o smoke.exe
         objdump -x smoke.exe | grep -q 'pei-i386'
+        python3 ../../tests/win32/pe-extent.py smoke.exe
         if command -v wine >/dev/null 2>&1; then
           code=0
           WINEDEBUG=-all wine ./smoke.exe || code=$?

@@ -35,6 +35,9 @@ case "$ACKDIR" in
 	/*) ;;
 	*) ACKDIR=$(cd "$ACKDIR" && pwd) ;;
 esac
+# The driver finds its descriptions and libraries through ACKDIR; an
+# installed or staged tree is not where it was built to look.
+export ACKDIR
 
 WINE=
 RUN=
@@ -145,6 +148,9 @@ for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
 		echo "$status" > "$WORK/win32/$name.status"
 	fi
 done
+
+# Every image must hold all the bytes its section table promises.
+python3 "$HERE/pe-extent.py" "$WORK"/win32/*.exe || fail=1
 
 cd "$WORK"
 for f in reference/*.out; do

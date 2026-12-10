@@ -465,7 +465,10 @@ static void layout(void)
 	outsection[S_TEXT].has_data = true;
 
 	outsection[S_RDATA].name = ".rdata";
-	outsection[S_RDATA].characteristics = IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ;
+	/* Writable: the import address table is in here and the loader fills
+	 * it in.  Windows faults binding imports into a read-only section. */
+	outsection[S_RDATA].characteristics
+	    = IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE;
 	outsection[S_RDATA].has_data = true;
 
 	outsection[S_DATA].name = ".data";
@@ -622,7 +625,10 @@ static void emit_idata(void)
 
 	emitstr(dllname);
 	emit8(0);
-	emitpad(outsection[S_IDATA].vsize
+	/* Pad to the raw size in the section header, not the virtual size: the
+	 * Windows loader rejects an image whose last section runs past the end
+	 * of the file ("not a valid Win32 application"); wine does not check. */
+	emitpad(outsection[S_IDATA].rawsize
 	    - ((uint32_t)ftell(output) - outsection[S_IDATA].rawoffset));
 
 	(void)ndesc;
@@ -776,14 +782,19 @@ int main(int argc, char* argv[])
 	emit32(0); /* CheckSum */
 	emit16(IMAGE_SUBSYSTEM_WINDOWS_CUI);
 	emit16(0); /* DllCharacteristics */
+	/* Commit the whole stack up front.  ACK code does not probe the stack,
+	 * so a frame larger than a page would step over Windows' guard page and
+	 * fault; wine commits the stack anyway and never shows this. */
 	emit32(0x00100000); /* SizeOfStackReserve */
-	emit32(0x00001000); /* SizeOfStackCommit */
+	emit32(0x00100000); /* SizeOfStackCommit */
 	emit32(0x00100000); /* SizeOfHeapReserve */
 	emit32(0x00001000); /* SizeOfHeapCommit */
 	emit32(0); /* LoaderFlags */
 	emit32(NUM_DATA_DIRS);
 
-	/* Data directories: only the import directory (entry 1) is used. */
+	/* Data directories: the import directory (entry 1) and the import
+	 * address table (entry 12).  The IAT lives in .rdata; naming it lets the
+	 * Windows loader make it writable while it binds the imports. */
 
 	emit32(0); /* ExportTable */
 	emit32(0);
@@ -791,6 +802,12 @@ int main(int argc, char* argv[])
 	emit32((NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE);
 	for (i = 2; i < (int)NUM_DATA_DIRS; i++)
 	{
+		if (i == 12 && nimports)
+		{
+			emit32(iat_rva); /* IAT */
+			emit32(nimports * IAT_ENTRY_SIZE);
+			continue;
+		}
 		emit32(0);
 		emit32(0);
 	}
