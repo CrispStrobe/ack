@@ -2,41 +2,47 @@
 ! %e %f %g %E %F %G of the i51 formatter (i51/doprnt.c), in libfp.a
 ! (I51-PLAN M3.27, M3.30). It replaces a C version (core/printf/
 ! fltfmt.c, removed) with the same output from about a third of the
-! code, and no xdata.
+! code, and no xdata of its own.
 !
 ! void _doprnt_flt(void): the item in _doprnt_fa (core/printf/doprnt.h,
 ! at _doprnt_buf+20: v +20..23, width +24, precision +26, c +28, flags
 ! +29), put out through _doprnt_out() (its register entry: the character
 ! in R6:R7). A double is an IEEE single, least significant byte first.
 !
-! The method: |v| = m * 2^e exactly, as a fixed-point
-! number of 20 bytes (NB, least significant first, the binary point
-! after BP bytes); a digit is made from it exactly, dividing the integer
-! part by 10 or multiplying the fraction by 10, and rounding is to
-! nearest, ties to even. Here every digit is made on its own from a fresh
-! copy of the number (DIGIT), so that the number can live in internal RAM
-! that _doprnt_out() may change: q = 200 + the digit's decimal position
-! (0 is units) names a digit. A digit below position -149 is 0 (2^-149
-! has 149 decimals), which DIGIT returns for any q below 51.
+! The method: |v| = m * 2^e exactly, as a fixed-point number of 20
+! bytes (NB, least significant first, the binary point after BPA - NB
+! bytes); the digits are made from it exactly, and rounding is to
+! nearest, ties to even. q = 200 + the digit's decimal position (0 is
+! units) names a digit.
+!
+! Once (SETUP), into _doprnt_buf[0..19], whose integer digits the item
+! does not use: the integer part's digits, divided off by 10, two to a
+! byte (0..99), digit i in byte i / 2, the units for an even i (39
+! digits at most); and the fraction's KB bytes at [20 - KB..19]. They
+! do not meet: with a fraction there are at most 8 integer digits, with
+! more than 4 bytes of fraction none. An integer digit is read from
+! there. The fraction's digits come in order from multiplying it by 10
+! in place (GQ: the q of the next; by 100 for two digits passed over),
+! and from v again (RESET) when a pass goes back up. A digit below
+! position -149 is 0 (2^-149 has 149 decimals), which DIGIT returns for
+! any q below 51.
 !
 ! A first pass (SCAN) rounds the digits to be shown and finds the last
 ! that the rounding leaves nonzero (for %g's trimming); the digits are
 ! made again as they are put out.
 !
 ! Internal RAM: NB at 0x30..0x43 (the leaf block and the start of the
-! pool); the state that lives across _doprnt_out() in the pool, which
-! _doprnt_out() preserves; the rest in .t (not .tf, whose bits are the
-! runtime's). The pool is saved on entry and restored on return.
+! pool), only while it is in use; the state that lives across
+! _doprnt_out() in the pool, which _doprnt_out() preserves, and GQ KB FT
+! in .t, which OUT saves around it; the rest in .t (not .tf, whose bits
+! are the runtime's). The pool is saved on entry and restored on return.
 
 DPL = 0x82
 DPH = 0x83
 ACC = 0xe0
 BREG = 0xf0
 
-NB = 0x30		! the number, 20 bytes
-
 BPA = 0x20		! .t: NB + the bytes below the binary point
-REM = 0x21		! nonzero digits divided off below DIGIT's digit
 L9 = 0x22		! SCAN: q of the last digit that is not 9 (255: none)
 NZ = 0x23		! SCAN: q of the last nonzero digit (255: none)
 LD = 0x24		! SCAN: the last digit
@@ -45,6 +51,13 @@ PL = 0x26		! the precision
 PH = 0x27
 TRIM = 0x28		! %g without #: trailing zeroes removed
 CY = 0x29		! rounding carries out, to a leading 1
+TOP = 0x2a		! SETUP: the top byte of the integer part
+GQ = 0x2b		! the q of the fraction's next digit
+KB = 0x2c		! the fraction's bytes
+FT = 0x2d		! of them, those up to the top nonzero one
+LDIG = 0x2e		! the digit at GQ + 1 (not across OUT)
+
+NB = 0x30		! the number, 20 bytes
 
 Q = 0x44		! pool: the q of the next digit
 QTOP = 0x45		! the q of the first digit shown (0: inf or nan)
@@ -134,20 +147,25 @@ __doprnt_flt:
 
 .Ffin:
 	orl a,r3
-	mov Q,#200
+	mov TRIM,a
+	lcall .Fsetup		! Q: the top integer digit
+	mov a,TRIM
 	jz 7f			! 0
-	lcall .Fload		! the integer part's digits, less one
-	dec Q
-1:
-	inc Q
-	lcall .Fdiv10
-	mov a,r2
-	jnz 1b
 8:
 	lcall .Fdigit		! then the first nonzero digit from there
 	jnz 7f
+9:
 	dec Q
-	sjmp 8b
+	mov a,FT		! two 0 digits at a time while the
+	clr c			! fraction's top byte is 0 (below 1/256)
+	subb a,KB
+	jnc 8b
+	mov a,#100
+	lcall .Fmul
+	dec GQ
+	dec GQ
+	dec Q
+	sjmp 9b
 7:
 	mov QF,Q
 
@@ -435,7 +453,7 @@ __doprnt_flt:
 	jnz 1b
 	lcall .Fdigit		! the next digit: up above 5, or at 5 with
 	cjne a,#5,6f		! more below it, or after an odd digit
-	mov a,REM
+	lcall .Frem
 	jnz 7f
 	mov a,LD
 	rrc a
@@ -460,49 +478,178 @@ __doprnt_flt:
 9:
 	ret
 
-! The digit at Q in A; REM nonzero if a digit below it is.
+! The digit at Q in A. Uses R0..R7, B, DPTR.
 .Fdigit:
-	mov REM,#0
 	mov a,Q
 	cjne a,#51,1f
 1:
 	jc 7f
-	lcall .Fload
-	mov a,Q
 	add a,#56		! - 200
-	jnc 4f
-	mov r6,a		! an integer digit: divide off those below
-	inc r6
-	sjmp 3f
+	jnc 2f
+	ljmp .Fnib		! an integer digit
 2:
-	lcall .Fdiv10
-	orl REM,a
+	mov a,GQ		! the fraction's: the last one again, or
+	inc a			! from the start if the pass went back up,
+	cjne a,Q,3f		! else on to Q, two digits at a time while
+	mov a,LDIG		! both are passed over
+	ret
 3:
-	djnz r6,2b
-	lcall .Fdiv10
-	sjmp 6f
+	jnc 4f
+	lcall .Freset
 4:
-	cpl a			! a decimal: 200 - Q times the fraction by 10
-	inc a
-	mov r6,a
-5:
-	lcall .Fmul10
-	djnz r6,5b
-6:
+	mov a,GQ
+	clr c
+	subb a,Q
 	mov r7,a
-	mov r0,#NB		! and the fraction that is left
-	sjmp 9f
-8:
-	mov a,@r0
-	orl REM,a
-	inc r0
-9:
-	mov a,r0
-	cjne a,BPA,8b
+	subb a,#2
+	jc 5f
+	mov a,#100
+	lcall .Fmul
+	dec GQ
+	dec GQ
+	sjmp 4b
+5:
+	mov a,#10
+	lcall .Fmul
+	dec GQ
+	mov LDIG,a
 	mov a,r7
+	jnz 4b
+	mov a,LDIG
 	ret
 7:
 	clr a
+	ret
+
+! A nonzero if a digit below Q's is. Uses R0..R7, B, DPTR.
+.Frem:
+	mov r4,#0
+	mov a,Q
+	add a,#56
+	jnc 5f			! below the point: the fraction that is left
+	mov a,GQ		! else the integer digits below and all
+	cjne a,#199,1f		! the fraction
+	sjmp 2f
+1:
+	lcall .Freset
+2:
+	mov a,Q
+	add a,#56
+	mov r3,a
+3:
+	mov a,r3
+	jz 5f
+	dec r3
+	mov a,r3
+	lcall .Fnib
+	orl 0x04,a
+	sjmp 3b
+5:
+	lcall .Ffrac
+	jz 7f
+6:
+	movx a,@dptr
+	orl 0x04,a
+	inc dptr
+	djnz r2,6b
+7:
+	mov a,r4
+	ret
+
+! Integer digit A (from units) in A. Uses B, DPTR.
+.Fnib:
+	lcall .Fadr
+	movx a,@dptr
+	mov BREG,#10
+	jc 1f
+	div ab
+	mov a,BREG
+	ret
+1:
+	div ab
+	ret
+
+! DPTR := _doprnt_buf + A / 2, C := A odd. Uses B.
+.Fadr:
+	mov BREG,a
+	clr c
+	rrc a
+	mov dptr,#__doprnt_buf
+	add a,DPL
+	mov DPL,a
+	clr a
+	addc a,DPH
+	mov DPH,a
+	mov a,BREG
+	rrc a
+	ret
+
+! DPTR := the fraction's first byte, A R2 := KB.
+.Ffrac:
+	mov dptr,#__doprnt_buf+20
+	mov a,DPL
+	clr c
+	subb a,KB
+	mov DPL,a
+	jnc 1f
+	dec DPH
+1:
+	mov a,KB
+	mov r2,a
+	ret
+
+! The integer part's digits and the fraction to _doprnt_buf, Q := 200 +
+! the top digit's position. Uses R0..R7, B, DPTR.
+.Fsetup:
+	lcall .Freset
+	mov TOP,#NB+19
+	mov Q,#199
+1:
+	inc Q
+	lcall .Fdiv10
+	mov r7,a
+	mov a,Q
+	add a,#56
+	lcall .Fadr
+	mov a,r7
+	jnc 2f
+	mov BREG,#10		! the tens of a byte
+	mul ab
+	mov r7,a
+	movx a,@dptr
+	add a,r7
+2:
+	movx @dptr,a
+	mov a,r2
+	jnz 1b
+	ret
+
+! The fraction from v again: KB, its bytes to _doprnt_buf, GQ := 199.
+! Uses R0..R7, DPTR.
+.Freset:
+	lcall .Fload
+	mov a,BPA
+	clr c
+	subb a,#NB
+	mov KB,a
+	lcall .Ffrac
+	mov r0,#NB
+	mov FT,#0
+	sjmp 2f
+1:
+	mov a,@r0
+	movx @dptr,a
+	inc r0
+	inc dptr
+	jz 2f
+	mov a,r0
+	clr c
+	subb a,#NB
+	mov FT,a
+2:
+	mov a,r0
+	cjne a,BPA,1b
+	mov GQ,#199
 	ret
 
 ! NB := |v|, BPA. Uses R0..R7.
@@ -584,10 +731,53 @@ __doprnt_flt:
 	anl 0x06,#0x7f
 	ret
 
-! The integer part by 10: the remainder in A; R2 nonzero if the quotient
-! is. Uses R0 R1 B.
+! The fraction times A (10 or 100): the digits out of it in A. Its bytes
+! above FT are 0: a carry out of FT's goes into the next, and the
+! digits are 0 until FT is KB. Uses R1..R3 B DPTR.
+.Fmul:
+	mov r3,a
+	lcall .Ffrac
+	mov r1,#0
+	mov a,FT
+	jz 2f
+	mov r2,a
+1:
+	movx a,@dptr
+	mov BREG,r3
+	mul ab
+	add a,r1
+	movx @dptr,a
+	clr a
+	addc a,BREG
+	mov r1,a
+	inc dptr
+	djnz r2,1b
+	mov a,FT
+	cjne a,KB,3f
+2:
+	mov a,r1
+	ret
+3:
+	mov a,r1
+	jz 2b
+	movx @dptr,a
+	inc FT
+	clr a
+	ret
+
+! The integer part (TOP down to BPA) by 10: the remainder in A; R2
+! nonzero if the quotient is. Uses R0 R1 B.
 .Fdiv10:
-	mov r0,#NB+19
+	mov r0,TOP		! past the zero bytes on top
+	mov a,@r0
+	jnz 1f
+	mov a,r0
+	cjne a,BPA,2f
+	sjmp 1f
+2:
+	dec TOP
+	sjmp .Fdiv10
+1:
 	mov r1,#0
 	mov r2,#0
 1:
@@ -611,27 +801,6 @@ __doprnt_flt:
 	mov r1,BREG
 	mov a,r0
 	dec r0
-	cjne a,BPA,1b
-	mov a,r1
-	ret
-
-! The fraction by 10: the digit out of it in A. Uses R0 R1 B.
-.Fmul10:
-	mov r0,#NB
-	mov r1,#0
-	sjmp 2f
-1:
-	mov a,@r0
-	mov BREG,#10
-	mul ab
-	add a,r1
-	mov @r0,a
-	clr a
-	addc a,BREG
-	mov r1,a
-	inc r0
-2:
-	mov a,r0
 	cjne a,BPA,1b
 	mov a,r1
 	ret
@@ -698,9 +867,16 @@ __doprnt_flt:
 	ret
 
 .Fout:
+	push GQ
+	push KB
+	push FT
 	mov r6,a
 	mov r7,#0
-	ljmp .R2__doprnt_out
+	lcall .R2__doprnt_out
+	pop FT
+	pop KB
+	pop GQ
+	ret
 
 .Fstr:
 	.ascii "infINFnanNAN"
