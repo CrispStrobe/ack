@@ -487,7 +487,14 @@ The main route. Split into small, separately reviewable steps.
   `.obj/` and commit the result of
   `python3 scripts/i51-baseline.py --sweep .obj/i51-sweep.json
   --languages .obj/i51-languages/qualification.json --update`
-  with the change; the failing CI step prints this command.
+  with the change; the failing CI step prints this command. A PR that
+  trades size for speed (or the reverse) on purpose therefore carries its
+  own baseline update: push once, let the gate fail, regenerate from that
+  run's artifact, commit `tests/i51/baseline.json`, and say in the PR why
+  the numbers moved. The gate accepts any shrink or speed-up silently, so
+  refresh the baseline after improvements too, or later growth back to
+  the old numbers goes unnoticed. If main moves while such a PR is open,
+  regenerate after rebasing.
   Fixed on the way: Modula-2 coroutines (SemaTest) stopped with EMEMFLT
   on i51. TRANSFER saves and restores the EM stack only, but i51 keeps
   return addresses on the 8051 stack in idata; topsize/topsave/topload

@@ -1,7 +1,7 @@
 {
  "languages": {
   "stc12-basic-console": {
-   "imageBytes": 3319,
+   "imageBytes": 3291,
    "result": "pass"
   },
   "stc12-basic-empty": {
@@ -13,7 +13,7 @@
    "result": "pass"
   },
   "stc12-c-console": {
-   "imageBytes": 3842,
+   "imageBytes": 3614,
    "result": "pass"
   },
   "stc12-c-empty": {
@@ -25,15 +25,15 @@
    "result": "pass"
   },
   "stc12-modula2-console": {
-   "imageBytes": 4059,
+   "imageBytes": 3907,
    "result": "pass"
   },
   "stc12-modula2-empty": {
-   "imageBytes": 1688,
+   "imageBytes": 1536,
    "result": "pass"
   },
   "stc12-modula2-integer": {
-   "imageBytes": 2042,
+   "imageBytes": 1890,
    "result": "pass"
   },
   "stc12-occam-console": {
@@ -45,7 +45,7 @@
    "result": "pass"
   },
   "stc12-occam-integer": {
-   "imageBytes": 1507,
+   "imageBytes": 1570,
    "result": "pass"
   },
   "stc12-pascal-console": {
@@ -61,7 +61,7 @@
    "result": "pass"
   },
   "stc15-basic-console": {
-   "imageBytes": 3346,
+   "imageBytes": 3318,
    "result": "pass"
   },
   "stc15-basic-empty": {
@@ -73,7 +73,7 @@
    "result": "pass"
   },
   "stc15-c-console": {
-   "imageBytes": 3869,
+   "imageBytes": 3641,
    "result": "pass"
   },
   "stc15-c-empty": {
@@ -85,15 +85,15 @@
    "result": "pass"
   },
   "stc15-modula2-console": {
-   "imageBytes": 4086,
+   "imageBytes": 3934,
    "result": "pass"
   },
   "stc15-modula2-empty": {
-   "imageBytes": 1715,
+   "imageBytes": 1563,
    "result": "pass"
   },
   "stc15-modula2-integer": {
-   "imageBytes": 2069,
+   "imageBytes": 1917,
    "result": "pass"
   },
   "stc15-occam-console": {
@@ -105,7 +105,7 @@
    "result": "pass"
   },
   "stc15-occam-integer": {
-   "imageBytes": 1534,
+   "imageBytes": 1597,
    "result": "pass"
   },
   "stc15-pascal-console": {
@@ -121,7 +121,7 @@
    "result": "pass"
   },
   "stc15w-basic-console": {
-   "imageBytes": 3468,
+   "imageBytes": 3433,
    "result": "pass"
   },
   "stc15w-basic-empty": {
@@ -133,11 +133,11 @@
    "result": "pass"
   },
   "stc15w-basic-open": {
-   "imageBytes": 3265,
+   "imageBytes": 3230,
    "result": "pass"
   },
   "stc15w-c-console": {
-   "imageBytes": 4196,
+   "imageBytes": 3938,
    "result": "pass"
   },
   "stc15w-c-empty": {
@@ -149,15 +149,15 @@
    "result": "pass"
   },
   "stc15w-modula2-console": {
-   "imageBytes": 4119,
+   "imageBytes": 4020,
    "result": "pass"
   },
   "stc15w-modula2-empty": {
-   "imageBytes": 1649,
+   "imageBytes": 1550,
    "result": "pass"
   },
   "stc15w-modula2-integer": {
-   "imageBytes": 1982,
+   "imageBytes": 1883,
    "result": "pass"
   },
   "stc15w-occam-console": {
@@ -169,7 +169,7 @@
    "result": "pass"
   },
   "stc15w-occam-integer": {
-   "imageBytes": 1566,
+   "imageBytes": 1629,
    "result": "pass"
   },
   "stc15w-pascal-console": {
@@ -185,7 +185,7 @@
    "result": "pass"
   },
   "stc89-basic-console": {
-   "imageBytes": 3430,
+   "imageBytes": 3395,
    "result": "pass"
   },
   "stc89-basic-empty": {
@@ -197,11 +197,11 @@
    "result": "pass"
   },
   "stc89-basic-open": {
-   "imageBytes": 3227,
+   "imageBytes": 3192,
    "result": "pass"
   },
   "stc89-c-console": {
-   "imageBytes": 4158,
+   "imageBytes": 3900,
    "result": "pass"
   },
   "stc89-c-empty": {
@@ -213,15 +213,15 @@
    "result": "pass"
   },
   "stc89-modula2-console": {
-   "imageBytes": 4081,
+   "imageBytes": 3982,
    "result": "pass"
   },
   "stc89-modula2-empty": {
-   "imageBytes": 1611,
+   "imageBytes": 1512,
    "result": "pass"
   },
   "stc89-modula2-integer": {
-   "imageBytes": 1944,
+   "imageBytes": 1845,
    "result": "pass"
   },
   "stc89-occam-console": {
@@ -233,7 +233,7 @@
    "result": "pass"
   },
   "stc89-occam-integer": {
-   "imageBytes": 1528,
+   "imageBytes": 1591,
    "result": "pass"
   },
   "stc89-pascal-console": {
@@ -254,14 +254,14 @@
   "tests": {
    "bugs/bug-157-i80-varargs": {
     "ack": "pass",
-    "ackBytes": 2274,
-    "ackCycles": 33856,
+    "ackBytes": 2337,
+    "ackCycles": 10880,
     "sdcc": "build-failed"
    },
    "bugs/bug-164-faddrn": {
     "ack": "pass",
     "ackBytes": 406,
-    "ackCycles": 1728,
+    "ackCycles": 1664,
     "sdcc": "pass",
     "sdccBytes": 741,
     "sdccCycles": 3136
@@ -269,7 +269,7 @@
    "bugs/bug-203-ego-sr": {
     "ack": "pass",
     "ackBytes": 992,
-    "ackCycles": 2944,
+    "ackCycles": 2880,
     "sdcc": "pass",
     "sdccBytes": 1130,
     "sdccCycles": 6976
@@ -277,7 +277,7 @@
    "bugs/bug-310-cpp-no-trailing-newline": {
     "ack": "pass",
     "ackBytes": 395,
-    "ackCycles": 960,
+    "ackCycles": 896,
     "sdcc": "pass",
     "sdccBytes": 733,
     "sdccCycles": 2368
@@ -285,7 +285,7 @@
    "bugs/bug-62-notvar_var": {
     "ack": "pass",
     "ackBytes": 922,
-    "ackCycles": 1728,
+    "ackCycles": 1664,
     "sdcc": "pass",
     "sdccBytes": 1004,
     "sdccCycles": 2688
@@ -293,7 +293,7 @@
    "core/_dummy": {
     "ack": "pass",
     "ackBytes": 350,
-    "ackCycles": 896,
+    "ackCycles": 832,
     "sdcc": "pass",
     "sdccBytes": 733,
     "sdccCycles": 2368
@@ -301,7 +301,7 @@
    "core/andbool": {
     "ack": "pass",
     "ackBytes": 1661,
-    "ackCycles": 3648,
+    "ackCycles": 3584,
     "sdcc": "pass",
     "sdccBytes": 1762,
     "sdccCycles": 3968
@@ -309,7 +309,7 @@
    "core/brk": {
     "ack": "pass",
     "ackBytes": 1854,
-    "ackCycles": 8320,
+    "ackCycles": 8256,
     "sdcc": "build-failed"
    },
    "core/bss": {
@@ -319,7 +319,7 @@
    "core/bytediv": {
     "ack": "pass",
     "ackBytes": 1005,
-    "ackCycles": 1984,
+    "ackCycles": 1856,
     "sdcc": "pass",
     "sdccBytes": 1233,
     "sdccCycles": 10560
@@ -327,13 +327,13 @@
    "core/calloc": {
     "ack": "pass",
     "ackBytes": 2722,
-    "ackCycles": 7168,
+    "ackCycles": 7040,
     "sdcc": "no-mem"
    },
    "core/csa": {
     "ack": "pass",
     "ackBytes": 794,
-    "ackCycles": 1664,
+    "ackCycles": 1600,
     "sdcc": "pass",
     "sdccBytes": 948,
     "sdccCycles": 2688
@@ -341,7 +341,7 @@
    "core/csb": {
     "ack": "pass",
     "ackBytes": 818,
-    "ackCycles": 1664,
+    "ackCycles": 1536,
     "sdcc": "pass",
     "sdccBytes": 948,
     "sdccCycles": 2688
@@ -349,7 +349,7 @@
    "core/foldcii": {
     "ack": "pass",
     "ackBytes": 897,
-    "ackCycles": 1856,
+    "ackCycles": 1792,
     "sdcc": "pass",
     "sdccBytes": 1025,
     "sdccCycles": 2816
@@ -357,7 +357,7 @@
    "core/foldoverflow": {
     "ack": "pass",
     "ackBytes": 360,
-    "ackCycles": 960,
+    "ackCycles": 896,
     "sdcc": "pass",
     "sdccBytes": 742,
     "sdccCycles": 2432
@@ -365,7 +365,7 @@
    "core/intadd": {
     "ack": "pass",
     "ackBytes": 909,
-    "ackCycles": 1856,
+    "ackCycles": 1792,
     "sdcc": "pass",
     "sdccBytes": 1137,
     "sdccCycles": 2816
@@ -373,7 +373,7 @@
    "core/intcmp": {
     "ack": "pass",
     "ackBytes": 1433,
-    "ackCycles": 2560,
+    "ackCycles": 2496,
     "sdcc": "pass",
     "sdccBytes": 1682,
     "sdccCycles": 3200
@@ -381,15 +381,15 @@
    "core/intdiv": {
     "ack": "pass",
     "ackBytes": 1238,
-    "ackCycles": 2944,
+    "ackCycles": 2880,
     "sdcc": "pass",
     "sdccBytes": 1564,
     "sdccCycles": 21184
    },
    "core/intdivmin": {
     "ack": "pass",
-    "ackBytes": 1318,
-    "ackCycles": 6720,
+    "ackBytes": 1381,
+    "ackCycles": 3776,
     "sdcc": "pass",
     "sdccBytes": 2514,
     "sdccCycles": 20992
@@ -397,7 +397,7 @@
    "core/intrem": {
     "ack": "pass",
     "ackBytes": 1237,
-    "ackCycles": 2944,
+    "ackCycles": 2880,
     "sdcc": "pass",
     "sdccBytes": 1585,
     "sdccCycles": 6336
@@ -405,7 +405,7 @@
    "core/intshift": {
     "ack": "pass",
     "ackBytes": 1503,
-    "ackCycles": 3136,
+    "ackCycles": 3072,
     "sdcc": "pass",
     "sdccBytes": 1859,
     "sdccCycles": 3328
@@ -413,7 +413,7 @@
    "core/intsub": {
     "ack": "pass",
     "ackBytes": 966,
-    "ackCycles": 1920,
+    "ackCycles": 1792,
     "sdcc": "pass",
     "sdccBytes": 1149,
     "sdccCycles": 2816
@@ -421,7 +421,7 @@
    "core/localinit": {
     "ack": "pass",
     "ackBytes": 1075,
-    "ackCycles": 4160,
+    "ackCycles": 4096,
     "sdcc": "pass",
     "sdccBytes": 1316,
     "sdccCycles": 5440
@@ -429,7 +429,7 @@
    "core/mulminus1": {
     "ack": "pass",
     "ackBytes": 852,
-    "ackCycles": 1984,
+    "ackCycles": 1856,
     "sdcc": "pass",
     "sdccBytes": 1026,
     "sdccCycles": 2816
@@ -437,7 +437,7 @@
    "core/negunsigned": {
     "ack": "pass",
     "ackBytes": 350,
-    "ackCycles": 896,
+    "ackCycles": 832,
     "sdcc": "pass",
     "sdccBytes": 733,
     "sdccCycles": 2368
@@ -445,7 +445,7 @@
    "core/setjmp": {
     "ack": "pass",
     "ackBytes": 1505,
-    "ackCycles": 8448,
+    "ackCycles": 8320,
     "sdcc": "pass",
     "sdccBytes": 1670,
     "sdccCycles": 8704
@@ -453,13 +453,13 @@
    "core/structcopy": {
     "ack": "pass",
     "ackBytes": 2907,
-    "ackCycles": 13632,
+    "ackCycles": 13568,
     "sdcc": "build-failed"
    },
    "core/utf8": {
     "ack": "pass",
     "ackBytes": 740,
-    "ackCycles": 1728,
+    "ackCycles": 1664,
     "sdcc": "pass",
     "sdccBytes": 866,
     "sdccCycles": 2496
@@ -467,7 +467,7 @@
    "core/volatile": {
     "ack": "pass",
     "ackBytes": 1185,
-    "ackCycles": 2304,
+    "ackCycles": 2176,
     "sdcc": "pass",
     "sdccBytes": 1285,
     "sdccCycles": 3200
@@ -475,7 +475,7 @@
    "core/wide": {
     "ack": "pass",
     "ackBytes": 703,
-    "ackCycles": 1536,
+    "ackCycles": 1472,
     "sdcc": "pass",
     "sdccBytes": 910,
     "sdccCycles": 2688
@@ -483,7 +483,7 @@
    "floats/constfold": {
     "ack": "pass",
     "ackBytes": 2527,
-    "ackCycles": 12224,
+    "ackCycles": 12160,
     "sdcc": "fail",
     "sdccBytes": 3074,
     "sdccCycles": 28352
@@ -491,7 +491,7 @@
    "floats/doublecmp": {
     "ack": "pass",
     "ackBytes": 951,
-    "ackCycles": 2432,
+    "ackCycles": 2304,
     "sdcc": "pass",
     "sdccBytes": 1183,
     "sdccCycles": 3008
@@ -499,7 +499,7 @@
    "floats/from_d_to_si": {
     "ack": "pass",
     "ackBytes": 887,
-    "ackCycles": 2560,
+    "ackCycles": 2496,
     "sdcc": "pass",
     "sdccBytes": 1178,
     "sdccCycles": 3584
@@ -507,7 +507,7 @@
    "floats/from_d_to_ui": {
     "ack": "pass",
     "ackBytes": 842,
-    "ackCycles": 2048,
+    "ackCycles": 1984,
     "sdcc": "pass",
     "sdccBytes": 1076,
     "sdccCycles": 2944
@@ -515,7 +515,7 @@
    "floats/from_si_to_d": {
     "ack": "pass",
     "ackBytes": 927,
-    "ackCycles": 2304,
+    "ackCycles": 2240,
     "sdcc": "pass",
     "sdccBytes": 1226,
     "sdccCycles": 3264
@@ -523,7 +523,7 @@
    "floats/from_ui_to_d": {
     "ack": "pass",
     "ackBytes": 901,
-    "ackCycles": 1920,
+    "ackCycles": 1856,
     "sdcc": "pass",
     "sdccBytes": 1133,
     "sdccCycles": 2880
@@ -531,7 +531,7 @@
    "i51/casecode": {
     "ack": "pass",
     "ackBytes": 1246,
-    "ackCycles": 3008,
+    "ackCycles": 2944,
     "sdcc": "pass",
     "sdccBytes": 1285,
     "sdccCycles": 3136
@@ -539,7 +539,7 @@
    "i51/cases": {
     "ack": "pass",
     "ackBytes": 2246,
-    "ackCycles": 5184,
+    "ackCycles": 5120,
     "sdcc": "pass",
     "sdccBytes": 2360,
     "sdccCycles": 5760
@@ -547,13 +547,13 @@
    "i51/float": {
     "ack": "pass",
     "ackBytes": 6874,
-    "ackCycles": 47488,
+    "ackCycles": 47424,
     "sdcc": "build-failed"
    },
    "i51/float-subnormal": {
     "ack": "pass",
     "ackBytes": 1590,
-    "ackCycles": 7552,
+    "ackCycles": 7488,
     "sdcc": "fail",
     "sdccBytes": 1854,
     "sdccCycles": 1600
@@ -561,7 +561,7 @@
    "i51/floatbench": {
     "ack": "pass",
     "ackBytes": 3813,
-    "ackCycles": 435776,
+    "ackCycles": 435712,
     "sdcc": "pass",
     "sdccBytes": 3862,
     "sdccCycles": 466880
@@ -573,7 +573,7 @@
    "i51/fold": {
     "ack": "pass",
     "ackBytes": 402,
-    "ackCycles": 960,
+    "ackCycles": 896,
     "sdcc": "pass",
     "sdccBytes": 816,
     "sdccCycles": 2432
@@ -581,7 +581,7 @@
    "i51/frames": {
     "ack": "pass",
     "ackBytes": 2731,
-    "ackCycles": 7104,
+    "ackCycles": 7040,
     "sdcc": "pass",
     "sdccBytes": 2956,
     "sdccCycles": 8576
@@ -589,7 +589,7 @@
    "i51/gc": {
     "ack": "pass",
     "ackBytes": 993,
-    "ackCycles": 2176,
+    "ackCycles": 2112,
     "sdcc": "pass",
     "sdccBytes": 1292,
     "sdccCycles": 2944
@@ -597,7 +597,7 @@
    "i51/gcdata": {
     "ack": "pass",
     "ackBytes": 892,
-    "ackCycles": 2176,
+    "ackCycles": 2112,
     "sdcc": "pass",
     "sdccBytes": 1319,
     "sdccCycles": 3328
@@ -605,7 +605,7 @@
    "i51/hot": {
     "ack": "pass",
     "ackBytes": 4605,
-    "ackCycles": 131712,
+    "ackCycles": 131648,
     "sdcc": "fail",
     "sdccBytes": 5858,
     "sdccCycles": 208640
@@ -613,7 +613,7 @@
    "i51/idata": {
     "ack": "pass",
     "ackBytes": 1383,
-    "ackCycles": 8256,
+    "ackCycles": 8128,
     "sdcc": "pass",
     "sdccBytes": 1478,
     "sdccCycles": 13184
@@ -621,27 +621,27 @@
    "i51/idata4": {
     "ack": "pass",
     "ackBytes": 1361,
-    "ackCycles": 2624,
+    "ackCycles": 2560,
     "sdcc": "pass",
     "sdccBytes": 1483,
     "sdccCycles": 3456
    },
    "i51/irq": {
     "ack": "pass",
-    "ackBytes": 2393,
-    "ackCycles": 12818752,
+    "ackBytes": 2456,
+    "ackCycles": 11430784,
     "sdcc": "n/a"
    },
    "i51/loopentry": {
     "ack": "pass",
     "ackBytes": 941,
-    "ackCycles": 2880,
+    "ackCycles": 2816,
     "sdcc": "n/a"
    },
    "i51/loophoist": {
     "ack": "pass",
     "ackBytes": 2096,
-    "ackCycles": 89152,
+    "ackCycles": 89088,
     "sdcc": "pass",
     "sdccBytes": 2263,
     "sdccCycles": 90368
@@ -649,7 +649,7 @@
    "i51/loops": {
     "ack": "pass",
     "ackBytes": 2809,
-    "ackCycles": 27392,
+    "ackCycles": 27328,
     "sdcc": "pass",
     "sdccBytes": 3142,
     "sdccCycles": 31680
@@ -657,7 +657,7 @@
    "i51/narrow": {
     "ack": "pass",
     "ackBytes": 4473,
-    "ackCycles": 34816,
+    "ackCycles": 34688,
     "sdcc": "pass",
     "sdccBytes": 12075,
     "sdccCycles": 38720
@@ -665,35 +665,35 @@
    "i51/peep": {
     "ack": "pass",
     "ackBytes": 2602,
-    "ackCycles": 18944,
+    "ackCycles": 18816,
     "sdcc": "pass",
     "sdccBytes": 2804,
     "sdccCycles": 18112
    },
    "i51/printflt": {
     "ack": "pass",
-    "ackBytes": 5869,
-    "ackCycles": 2417984,
+    "ackBytes": 6088,
+    "ackCycles": 228800,
     "sdcc": "fail",
     "sdccBytes": 4747,
     "sdccCycles": 139520
    },
    "i51/printfltx": {
     "ack": "pass",
-    "ackBytes": 6774,
-    "ackCycles": 6230912,
+    "ackBytes": 6993,
+    "ackCycles": 944064,
     "sdcc": "build-failed"
    },
    "i51/printint": {
     "ack": "pass",
-    "ackBytes": 6060,
-    "ackCycles": 499968,
+    "ackBytes": 5811,
+    "ackCycles": 193408,
     "sdcc": "build-failed"
    },
    "i51/recurse": {
     "ack": "pass",
     "ackBytes": 1678,
-    "ackCycles": 5376,
+    "ackCycles": 5248,
     "sdcc": "fail",
     "sdccBytes": 1838,
     "sdccCycles": 9600
@@ -701,25 +701,25 @@
    "i51/regargirq": {
     "ack": "pass",
     "ackBytes": 1931,
-    "ackCycles": 5006080,
+    "ackCycles": 5006016,
     "sdcc": "n/a"
    },
    "i51/regargs": {
     "ack": "pass",
     "ackBytes": 3684,
-    "ackCycles": 49088,
+    "ackCycles": 49024,
     "sdcc": "build-failed"
    },
    "i51/regargs6": {
     "ack": "pass",
     "ackBytes": 3903,
-    "ackCycles": 21952,
+    "ackCycles": 21888,
     "sdcc": "build-failed"
    },
    "i51/reset": {
     "ack": "pass",
     "ackBytes": 953,
-    "ackCycles": 3264,
+    "ackCycles": 3200,
     "sdcc": "pass",
     "sdccBytes": 1024,
     "sdccCycles": 4160
@@ -727,7 +727,7 @@
    "i51/setjmplocal": {
     "ack": "pass",
     "ackBytes": 1726,
-    "ackCycles": 5056,
+    "ackCycles": 4992,
     "sdcc": "fail",
     "sdccBytes": 1774,
     "sdccCycles": 7552
@@ -735,7 +735,7 @@
    "i51/setjmpvolatile": {
     "ack": "pass",
     "ackBytes": 1283,
-    "ackCycles": 3904,
+    "ackCycles": 3840,
     "sdcc": "pass",
     "sdccBytes": 1474,
     "sdccCycles": 4096
@@ -743,19 +743,19 @@
    "i51/sfr": {
     "ack": "pass",
     "ackBytes": 832,
-    "ackCycles": 1536,
+    "ackCycles": 1408,
     "sdcc": "n/a"
    },
    "i51/stdio": {
     "ack": "pass",
-    "ackBytes": 4499,
-    "ackCycles": 25728,
+    "ackBytes": 4250,
+    "ackCycles": 10240,
     "sdcc": "build-failed"
    },
    "parity/intops": {
     "ack": "pass",
-    "ackBytes": 2249,
-    "ackCycles": 130816,
+    "ackBytes": 2312,
+    "ackCycles": 130496,
     "sdcc": "pass",
     "sdccBytes": 4757,
     "sdccCycles": 197120
@@ -771,7 +771,7 @@
    "parity/table": {
     "ack": "pass",
     "ackBytes": 746,
-    "ackCycles": 7552,
+    "ackCycles": 7488,
     "sdcc": "pass",
     "sdccBytes": 1318,
     "sdccCycles": 14272
