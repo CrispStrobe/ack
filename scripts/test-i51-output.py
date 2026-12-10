@@ -38,8 +38,9 @@ def inline_thunks(lines):
     """mach/i51/be ends a file with thunks, ".Tn:" up to a RET or LJMP,
     which code repeated in it calls; a label may also stand inside
     another's body. Put each called thunk's instructions in place of the
-    call and drop the thunks, so the checks see the code each procedure
-    runs where it runs."""
+    call (and of a tail jump to one, with the return after it) and drop
+    the thunks, so the checks see the code each procedure runs where it
+    runs."""
     thunk = re.compile(rb'^\.T[0-9]+:$')
     starts = [i for i, line in enumerate(lines) if thunk.match(line)]
     if not starts:
@@ -64,7 +65,13 @@ def inline_thunks(lines):
     out = []
     for line in lines[:region]:
         target = line[len(b'\tlcall '):] if line.startswith(b'\tlcall .T') else None
-        out += bodies[target] if target in bodies else [line]
+        if target in bodies:
+            out += bodies[target]
+            continue
+        # a tail call of a thunk ("lcall .Tn; ret" as "ljmp .Tn"): its
+        # instructions, then the return
+        target = line[len(b'\tljmp '):] if line.startswith(b'\tljmp .T') else None
+        out += bodies[target] + [b'\tret'] if target in bodies else [line]
     return out
 
 
