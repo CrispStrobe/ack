@@ -1531,6 +1531,37 @@ The main route. Split into small, separately reviewable steps.
     assembly (a pointer walked at run time from one label into the next,
     which C does not allow and the front ends do not emit) is not
     detected; peep.c's merged float constants were the one case met.
+- **M3.31 Round 8: long arguments, long shifts, loop tests**: done
+  (2026-12-10). Measured (stc12 sweep, locally with the CI artifact of
+  c12473fd5, the tree of main at #259, be and libem rebuilt): over the 47
+  tests both compilers pass, ACK's images go from 59973 to 59670 bytes
+  (0.735x -> 0.731x SDCC's) and its cycles from 1008000 to 910912
+  (0.938x -> 0.847x). No test slows. loophoist 144704 -> 89728 cycles
+  (1.60x -> 0.99x SDCC's), narrow 43456 -> 34816 (1.12x -> 0.90x), peep
+  21312 -> 19072 (1.18x -> 1.05x; most of the rest is .start),
+  floatbench 490752 -> 461248 (1.05x -> 0.99x). Larger: floatbench +79
+  bytes, float +42, intops +33, hot +13, volatile +7 (all still below
+  SDCC's).
+  - mach/i51/be/ovl.h: a static variant keeps 4-byte arguments in its
+    idata block too (.sfargi, no longer .sfarg to xdata as soon as one
+    argument is a long), and long locals whose every access is ldl/sdl
+    at their offset, after the words, in two adjacent slots; ldl/sdl of
+    them become lde/sde of .Oi_<name> (MOV direct when in registers,
+    else .ldi4/.sdi4); ra.h makes lazy reads of the slots first.
+  - ra.h: ret 4 of a static variant with the value in R4..R7 calls
+    .frar instead of push32 + .sdi4 (also, by the peephole, on a path
+    that reaches a shared ret); a long shift by a count in xdata with
+    another long in registers below (a compare of two shifts) keeps that
+    one in R0..R3 and lets the runtime read the count (.sli4x .sri4x
+    .sru4x) instead of spilling both to the EM stack; a rotated loop's
+    "inc X; mov a,X; jnz L" jumps past the test's reload of X.
+  - libem: .adi4r/.sbi4r/.adi4s/.sbi4s add and subtract register to
+    register (no copy to .t4); .ldi4 is unrolled; the long shifts count
+    in B, so R0..R3 stay (.sl4 .sr4i .sr4u still take R2: objects of an
+    older be link unchanged).
+  - Tried and dropped: four bits at once (SWAP) in the shift loops
+    (narrow -2000 cycles, +45 bytes per direction in every program that
+    shifts longs); an unrolled .sdi4.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

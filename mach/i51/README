@@ -150,16 +150,19 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 
   - The static variant has no frame. The word variables the front end
     marks as register candidates live in an idata block .Oi_<name> (MOV
-    direct, like the variable pool below), and after them, while the
-    block has room, the byte locals whose every access is one byte (no
+    direct, like the variable pool below), then, while the block has
+    room, the long ones whose every access is a 4-byte load or store at
+    their offset (two adjacent words, read and written as lde/sde of the
+    block), then the byte locals whose every access is one byte (no
     address taken); the other locals in an xdata block .Ox_<name> (an
     array element is "MOV DPTR,#.Ox_<name>+k"). The entry copies the
     arguments there from the EM stack (.sfargi into idata when all are
-    words or bytes of words used as such, else .sfarg) -- unless the
+    words, longs or bytes of words used as such, else .sfarg) -- unless the
     procedure takes an argument's address (varargs): then they stay
     where the caller pushed them, reached through the entry SP, which an
     idata variable of the variant keeps. It saves no pool slots and
-    returns with RET. Not a candidate (frame variant only): a procedure
+    returns with RET (a long or float result in R4..R7 goes to .fra by
+    .frar). Not a candidate (frame variant only): a procedure
     with lxl, lxa, lpb, dch, lor 0, str, gto or rtt, a non-local goto
     target (setjmp, Pascal labels), a coroutine switch (topsave,
     topload), a result other than 0, 2 or 4 bytes, or an EM stack that

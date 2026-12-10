@@ -205,8 +205,29 @@
 
 ! lde and sde of a variable in idata (mach/i51/be): R0 = its address.
 .ldi4:
-	mov dptr,#4
-	ljmp .ldin
+	mov a,.spl		! unrolled: the EM SP down by 4
+	add a,#0xfc
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	addc a,#0xff
+	mov .sph,a
+	mov DPH,a
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	mov a,@r0
+	movx @dptr,a
+	ret
 .sdi4:
 	mov DPL,.spl
 	mov DPH,.sph
