@@ -531,6 +531,9 @@ static struct string *GetString(int delim)
 static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
+extern int oop_types_seen;
+int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
+int lex_stop_at_eof = 0;	/* after the final "end.": only EOF follows */
 
 void CheckForLineDirective(void)
 {
@@ -628,6 +631,10 @@ int LLlex(void)
 	}
 
 	tk->tk_lineno = LineNumber;
+
+	/* the final "." of the program has been returned: stop */
+	if( lex_stop_at_eof && prev == '.' )
+		return tk->tk_symb = -1;
 
 again1:
 	if( eofseen )	{
@@ -855,6 +862,40 @@ again:
 				return tk->tk_symb = AND;
 			if( !strcmp(id->id_text, "or_else") )
 				return tk->tk_symb = OR;
+			if( !strcmp(id->id_text, "pow") )
+				return tk->tk_symb = POWOP;
+		}
+		if( !options['s'] )	{
+			if( !strcmp(id->id_text, "__line__") )	{
+				tk->TOK_INT = (arith)LineNumber;
+				toktype = int_type;
+				return tk->tk_symb = INTEGER;
+			}
+			if( !strcmp(id->id_text, "__file__") )	{
+				struct string *str = (struct string *)malloc(sizeof(struct string));
+				const char *fn = FileName ? FileName : "";
+				str->s_length = (int)strlen(fn);
+				str->s_str = strdup(fn);
+				tk->tk_data.tk_str = str;
+				toktype = standard_type(T_STRINGCONST, 1, str->s_length);
+				return tk->tk_symb = STRING;
+			}
+		}
+		if( !options['s'] && unit_kw_mode > 0 )	{
+			if( !strcmp(id->id_text, "implementation") )
+				return tk->tk_symb = IMPLEMENTATION;
+			if( !strcmp(id->id_text, "initialization") )
+				return tk->tk_symb = INITIALIZATION;
+			if( !strcmp(id->id_text, "finalization") )
+				return tk->tk_symb = FINALIZATION;
+		}
+		if( !options['s'] && oop_types_seen )	{
+			/* Turbo Pascal / FPC reserved words (only in a program
+			   with objects: ISO Pascal may use them as names) */
+			if( !strcmp(id->id_text, "constructor") )
+				return tk->tk_symb = CONSTRUCTOR;
+			if( !strcmp(id->id_text, "destructor") )
+				return tk->tk_symb = DESTRUCTOR;
 		}
 		if( !options['s'] && try_depth > 0 )	{
 			if( !strcmp(id->id_text, "except") )

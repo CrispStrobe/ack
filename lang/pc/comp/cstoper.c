@@ -854,7 +854,7 @@ void cstcall(struct node *expp, int req)
 			)
 		   ||
 			( expp->nd_type->tp_fund & T_ENUMERATION &&
-				expp->nd_INT < 0
+				expp->nd_INT < expp->nd_type->enm_lb
 			)
 		  )
 			node_warning(expp, "\"pred\": no predecessor");

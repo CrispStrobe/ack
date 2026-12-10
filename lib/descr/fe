@@ -77,7 +77,7 @@ name cem
 	args \
 		-Vw{w}.{wa}i{w}.{wa}p{p}.{pa}f{f}.{fa}s{s}.{sa}l{l}.{la}d{d}.{da}x{x}.{xa} \
 		{CC_ALIGN?} \
-		{CEM_F?} {LFLAG?} < >
+		{CEM_PLAT_F?} {CEM_F?} {LFLAG?} < >
 	callname acc
 	callname cc
 end

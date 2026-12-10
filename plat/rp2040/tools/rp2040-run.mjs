@@ -253,7 +253,7 @@ if (results.length === 2 && !results[0].skipped && !results[1].skipped) {
   }
 }
 if (json) console.log(JSON.stringify({
-  results: results.map(r => ({ ...r, uart: printable(r.uart) })),
+  results: results.map(r => ({ ...r, uart: r.uart === undefined ? null : printable(r.uart) })),
   match: results.length < 2 ? null : !mismatch,
 }, null, 2));
 

@@ -1,0 +1,4 @@
+smallest=0 largest=100 middle=50
+sum=10009
+big[0]=x big[99999]=x
+realloc kept v[0]=0 v[399]=4242

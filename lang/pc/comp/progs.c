@@ -2,6 +2,7 @@
 #include	"debug.h"
 
 #include	<stdlib.h>
+#include	<string.h>
 #include	<em.h>
 #include	<assert.h>
 
@@ -40,7 +41,10 @@ void make_extfl(void)
 	if( inpflag ) {
 		const char *iname = (StdInputDef && StdInputDef->var_name)
 			? StdInputDef->var_name : input;
-		C_ina_dnam((char *)iname);
+		if (strncmp(iname, "_pstd", 5) == 0)
+			C_exa_dnam((char *)iname);	/* shared with user units */
+		else
+			C_ina_dnam((char *)iname);
 		C_con_dnam((char *)iname, (arith) 0);
 	}
 	else
@@ -49,7 +53,10 @@ void make_extfl(void)
 	if( outpflag ) {
 		const char *oname = (StdOutputDef && StdOutputDef->var_name)
 			? StdOutputDef->var_name : output;
-		C_ina_dnam((char *)oname);
+		if (strncmp(oname, "_pstd", 5) == 0)
+			C_exa_dnam((char *)oname);	/* shared with user units */
+		else
+			C_ina_dnam((char *)oname);
 		C_con_dnam((char *)oname, (arith) 0);
 	}
 	else
@@ -86,4 +93,46 @@ void call_ini(void)
 	C_lxa((arith) 0);
 	C_cal("_ini");
 	C_asp(3 * pointer_size + word_size);
+}
+
+/* The INPUT and OUTPUT records are set up by _inistd (libpc/inistd.c).
+ * Whether the program uses them is known only at the end of the main
+ * body, so the main program branches from its start to a block at its
+ * end (std_files_setup) that calls _inistd only when they were used, and
+ * back: a program that uses neither links none of the set-up. */
+static int std_files_used;
+static label std_setup_label, std_body_label;
+
+void use_std_file(struct def *df)
+{
+	if( df && (df == StdInputDef || df == StdOutputDef) )
+		std_files_used = 1;
+}
+
+void use_std_files(void)
+{
+	std_files_used = 1;
+}
+
+void std_files_branch(void)
+{
+	std_setup_label = ++text_label;
+	std_body_label = ++text_label;
+	C_bra(std_setup_label);
+	C_df_ilb(std_body_label);
+}
+
+void std_files_setup(void)
+{
+	/* the end of the main program: branch over the set-up block to the
+	 * final _hlt (the global optimizer expects a procedure to end in a
+	 * block that falls through, not in a branch) */
+	label halt = ++text_label;
+
+	C_bra(halt);
+	C_df_ilb(std_setup_label);
+	if( std_files_used && (inpflag || outpflag) )
+		C_cal("_inistd");
+	C_bra(std_body_label);
+	C_df_ilb(halt);
 }

@@ -1,0 +1,3 @@
+p=(3,4)
+rect box area=50
+rs[0] area=2 rs[1] area=6

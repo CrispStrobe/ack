@@ -32,6 +32,7 @@
     #include "label.h"
     #include "lookup.h"
     #include "required.h"
+    #include "oop.h"
 
     int slevel = 0; /* nesting level of statements */
 
@@ -192,6 +193,36 @@ SimpleStatement
             CodeRaise(expp);
             if (expp)
                 FreeNode(expp);
+        }
+    |
+    /* Turbo Pascal / Delphi: inherited [Method [(args)]] (oop.c) */
+    %if (!options['s'] && !strcmp(dot.TOK_IDF->id_text, "inherited"))
+    IDENT
+        {
+            pnd = NULLNODE;
+            expp = NULLNODE;
+        }
+    [
+        IDENT
+            { pnd = MkLeaf(Name, &dot); }
+        ActualParameterList(&expp)?
+    ]?
+        {
+            pnd = oop_inherited(pnd, expp);
+            if (pnd)
+            {
+                ProcStat(pnd);
+                if (!err_occurred)
+                {
+                    CodeCall(pnd);
+                    if (pnd->nd_type)
+                        C_asp(IsConstructed(pnd->nd_type)
+                            ? pointer_size
+                            : (pnd->nd_type->tp_size < word_size
+                               ? word_size : pnd->nd_type->tp_size));
+                }
+                FreeNode(pnd);
+            }
         }
     | IDENT
         { pnd = MkLeaf(Name, &dot); }
@@ -744,10 +775,10 @@ CaseLabel(struct node** pnd;)
     {
         struct node* hi;
     }
-    : Constant(pnd)
+    : ConstSimpleExpr(pnd)
     [
         UPTO
-        Constant(&hi)
+        ConstSimpleExpr(&hi)
             {
                 if (options['s'])
                     error("case-statement: case label range is not standard Pascal");

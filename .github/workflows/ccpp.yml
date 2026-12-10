@@ -94,6 +94,7 @@ jobs:
         printf 'int main(void) { return 42; }\n' > smoke.c
         "$ACKDIR/bin/ack" -mwin32 smoke.c -o smoke.exe
         objdump -x smoke.exe | grep -q 'pei-i386'
+        python3 ../../tests/win32/pe-extent.py smoke.exe
         if command -v wine >/dev/null 2>&1; then
           code=0
           WINEDEBUG=-all wine ./smoke.exe || code=$?
@@ -462,8 +463,8 @@ jobs:
         # The calloc fixture requires successful allocation. malloc's minimum
         # 512-byte break request cannot fit these parts' 256-byte xdata.
         # Varargs and INN now execute, so neither is a capacity exclusion.
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c,hot.c --skip calloc --output .obj/i51-suite-stc89
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c,hot.c --skip calloc --output .obj/i51-suite-stc15w
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c,hot.c,printflt.c --skip calloc --output .obj/i51-suite-stc89
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c,hot.c,printflt.c --skip calloc --output .obj/i51-suite-stc15w
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --output .obj/i51-suite-mcs51
     - name: Preserve i51 execution and capacity receipts
@@ -530,8 +531,21 @@ jobs:
         python3 scripts/test-i51-gc.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
     - name: i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)
       run: |
-        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md
+        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md --json .obj/i51-sweep.json
         tee -a "$GITHUB_STEP_SUMMARY" < .obj/I51-PARITY.md
+    - name: i51 size/speed gate against tests/i51/baseline.json
+      run: |
+        set -o pipefail
+        python3 scripts/i51-baseline.py --sweep .obj/i51-sweep.json --languages .obj/i51-languages/qualification.json | tee -a "$GITHUB_STEP_SUMMARY"
+    - name: Preserve i51 size/speed gate inputs
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-i51-baseline-${{ github.sha }}
+        path: |
+          .obj/i51-sweep.json
+          .obj/i51-languages/qualification.json
+        if-no-files-found: warn
     - name: Check out bw-board (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:

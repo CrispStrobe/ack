@@ -153,6 +153,37 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `DateUtils`, `Crt`, `Dos`, `Types`, `Classes` (including Delphi dotted names
   like `System.SysUtils`) and unit-qualified lookups for routines and types
   (`SysUtils.Format`, `Math.Power`, `Types.TIntegerDynArray`, etc.).
+  FPC runtime helpers without effect here (`cthreads`, `cmem`, `heaptrc`,
+  `lineinfo`, `objpas`) are accepted and ignored.
+- **Built-in `gmp` unit:** `uses gmp` provides `mpz_t` and the `mpz_*`
+  integer routines of Free Pascal's GMP binding (init/set/get, string
+  conversion in bases 2..36, add/sub/mul, truncating/floor/ceiling division
+  and remainders, `pow_ui`, `powm`, `sqrt`, `gcd`/`lcm`, comparisons,
+  `probab_prime_p`, `nextprime`, 2^n shifts) and `mp_printf` with one
+  argument (`%Zd`, `%Zx`, `%Zo`, `%s`), implemented in libpascal
+  (`gmprt.c`), so no external library is needed. Not provided: `mpq_*`,
+  `mpf_*`, the `MPInteger` / `z_*` API (it needs routine overloading) and
+  bitwise `mpz_and`/`ior`/`xor`. A `gmp.pas` beside the program takes
+  precedence.
+- **Implicit `PChar` conversions:** a string, character string or `Char`
+  assigned or passed (by value) to a `PChar` becomes a NUL-terminated copy
+  on the heap; a `PChar` assigned or passed to a string is copied into it
+  (up to 255 characters). `length(p)` and `write(p)` accept a `PChar`.
+- **Text after the final `end.`** is ignored, as in FPC.
+- **User units (separate compilation):** `unit U; interface ... implementation
+  ... end.` compiles with `ack -c` to an object file. Bodies may be
+  `initialization ... [finalization ...] end.`, `begin ... end.`, or plain
+  `end.`. A program (or another unit) that says `uses U` reads U's interface
+  from `U.pas`, `U.p` or `U.pp` beside the source (or beside the target of a
+  symlinked source), then links `U.o`:
+  `ack -mlinux386 -c u.pas && ack -mlinux386 prog.pas u.o -o prog`.
+  Interface-level `uses` dependencies are imported first. The program calls
+  each unit's initialization after opening the standard files, in dependency
+  order, and the finalizations in reverse order at its end (not on `Halt`).
+  Units share the program's `input`/`output`, and their names qualify
+  identifiers (`U.Name` for types, constants, variables and routines).
+  Not yet supported: compiled interface files (the unit source must be
+  present) and `uses U in 'file'` paths.
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
   `TStringList` (`Create`, `Free`/`Destroy`, `Add`/`Append`, `Clear`, `Sort`,
   `Delete`, `IndexOf`, `Find`, `LoadFromFile`, `SaveToFile`, `Count`,
@@ -160,6 +191,22 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `StrictDelimiter`, `Sorted`, `CaseSensitive`, `Duplicates`, and
   `for s in sl do`), plus `Exception` (and common `SysUtils` exception aliases)
   with `Exception.Create(msg)` and `.Message`.
+- **Turbo Pascal objects:** `object` types with fields, methods (implicit
+  `self`), inheritance, `constructor`/`destructor`, `virtual` methods
+  dispatched through a per-type VMT (also through pointers to a base type),
+  `inherited [Name[(args)]]`, `with` on an object, and the extended
+  `New(p, Init(...))` / `Dispose(p, Done)` forms.
+- **Delphi/FPC classes:** `class` types are references to heap instances
+  with a root class providing `Create`, `Destroy`, `Free` (calls the
+  overridden `Destroy`) and `ClassName`. Supported: `TFoo.Create(...)`,
+  `virtual`/`override`/`abstract`, `property` with field or method
+  `read`/`write` accessors, `class procedure`/`class function`, nested
+  `type`/`const` sections in a class body, forward class declarations,
+  `class of`, visibility sections (parsed, not enforced) and `with` on a class
+  instance. `object`, `class`, `constructor` and `destructor` remain usable as
+  ordinary identifiers in programs that do not declare such types.
+  Not yet supported: interfaces, `is`/`as`, generics, advanced records with
+  methods, method pointers (`procedure of object`) and operator overloading.
 
 ### Statements, Expressions & Operators
 
@@ -182,6 +229,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
 - Calling functions and dotted/indexed method calls (`sl.Free`, `sl.Add(s)`,
   `ops[i](x, y)`) as statements.
 - Bitwise operators on integers: `and`, `or`, `xor`, `not`, `shl`, `shr`.
+- Boolean `and` / `or` short-circuit as in Turbo Pascal and FPC (`{$B-}`;
+  ISO 7185 permits it), so `(p <> nil) and (p^.k = 0)` is safe. Under
+  `-Rpc-s` both operands are evaluated.
 - Address-of operator `@variable` (returns `Pointer`), C-style pointer indexing
   `p[i]`, Delphi implicit pointer dereference `p.field` and `p[i]` on pointers
   to records/arrays, `New(TPointerType)` expression form, LHS pointer-cast and
@@ -253,7 +303,7 @@ Platform coverage is compared separately below.
 | Feature / Area | ACK `em_pc` | Turbo Pascal 7 | Free Pascal (FPC) / Delphi | GNU Pascal (GPC) |
 | --- | --- | --- | --- | --- |
 | **Strict ISO 7185 Level 0 + 1** | **100% of PVS 5.7 compile-time cases (`-Rpc-s`)** | Partial | Partial (FPC: `-Miso`) | ISO 7185 support |
-| **Separate user `unit` compilation** | **Gap** (built-in shims only) | Full | Full | Full (`unit` / `module`) |
+| **Separate user `unit` compilation** | Supported (interface read from source) | Full | Full | Full (`unit` / `module`) |
 | **Short strings (`string[255]`)** | Supported | Full | Full | Full |
 | **Arbitrary-length heap `AnsiString`** | **Gap** (capped at 255 bytes) | N/A | Full | Schema strings |
 | **Dynamic & open arrays** | 1D/2D/3D `SetLength`, `Finalize`, `TArray<T>`, `[e1, e2]` literals, `+`/`+=`, `Copy`, `Concat`, `Length`/`High`/`Low` | Open arrays only | Full (N-D, `Copy`, `Concat`, slices) | Schemata |
@@ -373,16 +423,17 @@ runtime parity with other compilers.
 
 ### Summary of Main Remaining Gaps
 
-1. **User-defined `unit` compilation (`unit U; interface ... implementation ... end.`):**
-   Only the nine built-in shim unit names are recognized in `uses`. Multi-file
-   unit ecosystems (`GMP`, `PrimSieve`, user units) cannot be imported.
+1. **Third-party units:** user units compile and import (see above), but
+   library units such as `GMP`, `Windows`, `Graph`, `fgl` or
+   `Generics.Collections` are not provided.
 2. **Heap `AnsiString` (>255 chars):** `string` and `AnsiString` currently map
    to Turbo Pascal's 255-byte short string representation.
 3. **True 64-bit integer arithmetic:** `Int64`, `UInt64`, and `QWord` currently
    alias the target's widest `em_pc` integer (`32-bit` on 32-bit targets,
    `16/32-bit` on 16-bit targets).
-4. **User-defined OOP & modern Delphi/FPC features:** user-declared `class`,
-   `object`, `interface`, `property`, generics, and operator overloading.
+4. **Modern Delphi/FPC features:** objects and classes are supported (see
+   above); interfaces, `is`/`as`, generics, method pointers, advanced
+   records and operator/routine overloading are not.
 5. **Mutable scalar typed constants:** Structured typed constants (arrays and
    records) are emitted as writable static data; scalar typed constants are
    still treated as read-only constants.

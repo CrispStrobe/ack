@@ -10,6 +10,12 @@
  * no case runtime. case_scan decides this for the whole file before any
  * code is emitted, as dispatch drops the descriptor's data.
  *
+ * A descriptor of this kind that is too large to inline but has the
+ * same single use (case_code) moves to code memory instead: be places
+ * it in .text, so the startup code does not copy it to xdata, and the
+ * jump passes its code address in DPTR and the index in A (low) and B
+ * (high) to .csac or .csbc (libem/case.s), which read it with MOVC.
+ *
  * The same for "loe .D<n>" (or "lae .D<n>; loi 2") of a rom that is one code label (the
  * C front end passes the resume address to __setjmp so): the label's
  * address is a constant (ra.h), and the rom goes.
@@ -26,6 +32,8 @@ struct casetab {
 };
 static struct casetab* casetabs;
 static size_t ncasetabs;
+static struct casetab* codetabs; /* descriptors in code memory */
+static size_t ncodetabs;
 static int case_skip; /* dispatch: the items of an inlined descriptor */
 
 static struct casetab* case_find(long dlb)
@@ -124,6 +132,19 @@ static int case_ok(struct casetab* t)
 	return k <= CASE_MAX;
 }
 
+/* Whether descriptor t has the shape .csac or .csbc reads: 2-byte
+ * items only, as many as its count says. */
+static int case_codeok(struct casetab* t)
+{
+	long v, cnt;
+	int lab, i;
+	for (i = 0; i < t->n; i++)
+		if (!case_item(t, i, &v, &lab))
+			return 0;
+	cnt = case_count(t);
+	return cnt >= 0 && cnt <= 0x7fff && (t->csb ? 2 + 2 * cnt : 3 + cnt) == t->n;
+}
+
 /* The next instruction after body[i] that makes code. */
 static struct e_instr* case_next(size_t i)
 {
@@ -217,7 +238,33 @@ static void case_scan(void)
 	for (i = j = 0; i < ncasetabs; i++)
 		if (casetabs[i].csb >= 0 && case_ok(&casetabs[i]))
 			casetabs[j++] = casetabs[i];
+		else if ((casetabs[i].csb == 0 || casetabs[i].csb == 1) && case_codeok(&casetabs[i]))
+		{
+			codetabs = realloc(codetabs, (ncodetabs + 1) * sizeof *codetabs);
+			if (!codetabs)
+				fatal("out of memory", NULL);
+			codetabs[ncodetabs++] = casetabs[i];
+		}
 	ncasetabs = j;
+}
+
+/* Whether data label dlb is a descriptor in code memory. */
+static int case_incode(long dlb)
+{
+	size_t i;
+	for (i = 0; i < ncodetabs; i++)
+		if (codetabs[i].dlb == dlb)
+			return 1;
+	return 0;
+}
+
+/* Whether lae p starts a case jump through a descriptor in code memory. */
+static int case_code(struct e_instr* p)
+{
+	int csb;
+	if (!ncodetabs || p->em_argtype != nof_ptyp || p < body || p >= body + nbody)
+		return 0;
+	return case_use((size_t)(p - body), &csb) && csb != CASE_LAB && case_incode(p->em_dlb);
 }
 
 /* Whether lae p starts an inlined case jump. */

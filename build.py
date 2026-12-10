@@ -80,13 +80,37 @@ export(name="em-interpreter", deps=["util/int+all"])
 # `make plat/rp2040/+all`); naming it here keeps it reachable from a parent
 # build file.  The C library for it is not part of that yet --
 # lang/cem/libcc.ansi does not compile for ARMv6-M (NOTES-RP2040.md).
-export(name="rp2040", deps=["plat/rp2040+all"])
+# Only when the platform is configured: a build with a restricted PLATS
+# (the DOS/CP/M compile matrix) has no mach/thumb/libem+lib_rp2040.
+if "rp2040" in PLATS:
+    export(name="rp2040", deps=["plat/rp2040+all"])
+
+# Release documentation and the i51 assembler front end, installed next to the
+# compiler so a release package or the Windows installer carries them.
+# i51asm and its helpers keep their source-tree layout under share/ack/i51asm:
+# asm51toack.py finds mach/i51/parts/mcs51.json and its sibling scripts there.
+export(
+    name="release-files",
+    items={
+        "$(INSDIR)/share/doc/ack/README.md": "./README.md",
+        "$(INSDIR)/share/doc/ack/CHANGELOG.md": "./CHANGELOG.md",
+        "$(INSDIR)/share/doc/ack/I51-ASM.md": "./doc/I51-ASM.md",
+        "$(INSDIR)/share/doc/ack/I51-LANGUAGES.md": "./doc/I51-LANGUAGES.md",
+        "$(INSDIR)/share/doc/ack/I51-PARITY.md": "./doc/I51-PARITY.md",
+        "$(PLATIND)/i51asm/scripts/i51asm": "./scripts/i51asm",
+        "$(PLATIND)/i51asm/scripts/asm51toack.py": "./scripts/asm51toack.py",
+        "$(PLATIND)/i51asm/scripts/sdas2ack.py": "./scripts/sdas2ack.py",
+        "$(PLATIND)/i51asm/scripts/i51-aout2ihx.py": "./scripts/i51-aout2ihx.py",
+        "$(PLATIND)/i51asm/mach/i51/parts/mcs51.json": "./mach/i51/parts/mcs51.json",
+    },
+)
 
 export(
     name="all",
     deps=(
         [
             ".+compiler",
+            ".+release-files",
             "examples+all",
             "mach/i51+as",
             "mach/i51+be",

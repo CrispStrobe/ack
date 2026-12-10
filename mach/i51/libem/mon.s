@@ -11,6 +11,7 @@
 
 .define .mon, .mexit, .mwrite, .mread
 .define _write, _read, __exit
+.define .R4_write, .R4_read, .R6_write, .R6_read
 
 .mon:
 	lcall .pop16
@@ -168,90 +169,108 @@
 ! EM calling convention: the arguments on the EM stack, the first on
 ! top; a result in .fra. Every fd is the console, as in .mwrite.
 
-! write(fd, buf, n) -> n
+! write(fd, buf, n) -> n. The register entries (mach/i51/README, section
+! 4) take fd in R6:R7 and buf in R4:R5; n in R2:R3 (.R6_write) or at the
+! EM SP (.R4_write).
 _write:
 	mov DPL,.spl
 	mov DPH,.sph
 	inc dptr
 	inc dptr		! past fd
 	movx a,@dptr
-	mov r2,a		! buf
-	inc dptr
-	movx a,@dptr
-	mov r3,a
-	inc dptr
-	movx a,@dptr
-	mov r4,a		! n, also the result
-	mov .fra,a
+	mov r4,a		! buf
 	inc dptr
 	movx a,@dptr
 	mov r5,a
-	mov .fra+1,a
-1:
-	mov a,r4
-	orl a,r5
+	inc dptr
+	ljmp .wrn
+
+.R4_write:
+	mov DPL,.spl
+	mov DPH,.sph
+.wrn:				! DPTR at n
+	movx a,@dptr
+	mov r2,a
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	ljmp .R6_write
+
+.R6_write:
+	mov .fra,r2		! n, also the result
+	mov .fra+1,r3
+	mov a,r2		! R2 the bytes of the first pass, R3 the passes
 	jz 3f
-	mov DPL,r2
-	mov DPH,r3
+	inc r3
+1:
+	mov DPL,r4
+	mov DPH,r5
 #ifdef __I51_CODEWIN
 	lcall .rdb		! the buffer may be in the code window
 #else
 	movx a,@dptr
 #endif
 	inc dptr
-	mov r2,DPL
-	mov r3,DPH
+	mov r4,DPL
+	mov r5,DPH
 	lcall .putc
-	mov a,r4
-	jnz 2f
-	dec r5
-2:
-	dec r4
-	sjmp 1b
+	djnz r2,1b
+	djnz r3,1b
 3:
+	mov a,r3		! (n a multiple of 256: R3 passes; 0: none)
+	jnz 1b
 	ret
 
 ! read(fd, buf, n) -> count: up to n bytes from .getc, ending after a
-! newline.
+! newline. The register entries as write's.
 _read:
 	mov DPL,.spl
 	mov DPH,.sph
 	inc dptr
 	inc dptr		! past fd
 	movx a,@dptr
-	mov r2,a		! buf
-	inc dptr
-	movx a,@dptr
-	mov r3,a
-	inc dptr
-	movx a,@dptr
-	mov r4,a		! remaining
+	mov r4,a		! buf
 	inc dptr
 	movx a,@dptr
 	mov r5,a
-	mov r6,#0		! count
+	inc dptr
+	ljmp .rdn
+
+.R4_read:
+	mov DPL,.spl
+	mov DPH,.sph
+.rdn:				! DPTR at n
+	movx a,@dptr
+	mov r2,a
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	ljmp .R6_read
+
+.R6_read:
+	mov r6,#0		! count; R2:R3 the bytes remaining
 	mov r7,#0
 1:
-	mov a,r4
-	orl a,r5
+	mov a,r2
+	orl a,r3
 	jz 3f
 	lcall .getc
 	mov r1,a
-	mov DPL,r2
-	mov DPH,r3
+	mov DPL,r4
+	mov DPH,r5
 	movx @dptr,a
 	inc dptr
-	mov r2,DPL
-	mov r3,DPH
+	mov r4,DPL
+	mov r5,DPH
 	inc r6
 	cjne r6,#0,4f
 	inc r7
 4:
-	mov a,r4
+	mov a,r2
 	jnz 2f
-	dec r5
+	dec r3
 2:
-	dec r4
+	dec r2
 	cjne r1,#10,1b
 3:
 	mov .fra,r6

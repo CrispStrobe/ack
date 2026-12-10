@@ -43,7 +43,45 @@ struct def *MkDef(struct idf *id, struct scope *scope,
 	 */
 	df->df_nextinscope = scope->sc_def;
 	scope->sc_def = df;
+	if (ImportingUnit)
+		df->df_flags |= D_IMPORTED;
 	return df;
+}
+
+int ImportingUnit;	/* reading the interface of a unit named in uses */
+
+/* FPC: a program's own declaration hides a name a unit exports.  Both
+ * live in the global scope here, so the unit's definition is moved to a
+ * scope nothing looks in. */
+static struct def *hidden_defs[256];
+static int n_hidden;
+
+static void HideImported(struct def *df)
+{
+	static struct scope hidden;
+
+	df->df_scope = &hidden;
+	if (n_hidden < 256)
+		hidden_defs[n_hidden++] = df;
+}
+
+/* The unit's definition of id that a program declaration hides: U.id
+ * still reaches it. */
+struct def *HiddenImport(struct idf *id)
+{
+	int i;
+
+	for (i = 0; i < n_hidden; i++)
+		if (hidden_defs[i]->df_idf == id)
+			return hidden_defs[i];
+	return 0;
+}
+
+/* The program declares id again, hiding a unit's export of the same name:
+ * the program's object needs a link name of its own. */
+int HidesImport(struct idf *id)
+{
+	return HiddenImport(id) != 0;
 }
 
 struct def *define(struct idf *id, struct scope *scope,
@@ -56,7 +94,13 @@ struct def *define(struct idf *id, struct scope *scope,
 	 */
 	struct def *df;
 
-	if ( (df = lookup(id, scope, 0L)) )
+	if ( (df = lookup(id, scope, 0L)) && (df->df_flags & D_IMPORTED)
+	    && !ImportingUnit && !options['s'] && kind != D_INUSE)
+	{
+		HideImported(df);
+		df = 0;
+	}
+	if ( df )
 	{
 		if (df->df_kind == D_INUSE)
 		{
@@ -140,7 +184,7 @@ void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 	if (df->df_kind == D_FORWARD)
 	{
 		kind = function ? D_FWFUNCTION : D_FWPROCEDURE;
-		inp = (proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text);
+		inp = (proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF);
 	}
 	else if (df->df_kind == D_EXTERN)
 	{
@@ -233,7 +277,7 @@ struct def *DeclProc(struct node *nd, struct type *tp,
 		{ /* normal declaration */
 			df->df_type = tp;
 			df->prc_name = gen_proc_name(nd->nd_IDF,
-				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text));
+				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
 			/* simulate open_scope() */
 			CurrVis = df->prc_vis = scl;
 		}
@@ -266,7 +310,7 @@ DeclFunc(struct node *nd, struct type *tp,
 			CurrVis = df->prc_vis = scl;
 			df->df_type = tp;
 			df->prc_name = gen_proc_name(nd->nd_IDF,
-				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text));
+				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text) || HidesImport(nd->nd_IDF));
 		}
 		else
 		{ /* identification */
@@ -274,7 +318,13 @@ DeclFunc(struct node *nd, struct type *tp,
 
 			df->df_kind = D_FUNCTION;
 
-			if (tp)
+			if (tp && !options['s'] && !ParamList(tp) && ParamList(df->df_type))
+			{
+				/* function f: T; after f(params): T: the forward
+				 * declaration's parameters (a method's self) stay */
+				CurrVis = df->prc_vis;
+			}
+			else if (tp)
 			{
 				if (options['s'])
 				{

@@ -248,6 +248,7 @@ void AddRequired(void)
 		(void) Enter("str", D_PROCEDURE, std_type, R_STR);
 		(void) Enter("setlength", D_PROCEDURE, std_type, R_SETLENGTH);
 		(void) Enter("fillchar", D_PROCEDURE, std_type, R_FILLCHAR);
+		(void) Enter("fillbyte", D_PROCEDURE, std_type, R_FILLCHAR);
 		(void) Enter("fillword", D_PROCEDURE, std_type, R_FILLWORD);
 		(void) Enter("filldword", D_PROCEDURE, std_type, R_FILLDWORD);
 		(void) Enter("move", D_PROCEDURE, std_type, R_MOVE);
@@ -285,6 +286,7 @@ void AddRequired(void)
 		(void) Enter("seek", D_PROCEDURE, std_type, R_SEEK);
 		(void) Enter("truncate", D_PROCEDURE, std_type, R_TRUNCATE);
 		(void) Enter("sleep", D_PROCEDURE, std_type, R_DELAY);
+		(void) Enter("findclose", D_PROCEDURE, std_type, R_FINDCLOSE);
 	}
 
 	/* TRANSFER PROCEDURES */
@@ -331,8 +333,9 @@ void AddRequired(void)
 		(void) Enter("unicodestring", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("utf8string", D_TYPE, turbo_string255_type, 0);
 		(void) Enter("rawbytestring", D_TYPE, turbo_string255_type, 0);
-		(void) Enter("tstringarray", D_TYPE, dyn_array_type(turbo_string255_type), 0);
-		(void) Enter("tstringdynarray", D_TYPE, dyn_array_type(turbo_string255_type), 0);
+		tstrarray_type = dyn_array_type(turbo_string255_type);
+		(void) Enter("tstringarray", D_TYPE, tstrarray_type, 0);
+		(void) Enter("tstringdynarray", D_TYPE, tstrarray_type, 0);
 		(void) Enter("length", D_FUNCTION, std_type, R_LENGTH);
 	}
 	if( !options['s'] ) {
@@ -476,6 +479,33 @@ void AddRequired(void)
 		(void) Enter("gettempfilename", D_FUNCTION, std_type, R_GETTEMPFILENAME);
 		(void) Enter("executeprocess", D_FUNCTION, std_type, R_EXECUTEPROCESS);
 		(void) Enter("getenvironmentvariable", D_FUNCTION, std_type, R_GETENV);
+		/* Wave 13 functions */
+		(void) Enter("bitsizeof", D_FUNCTION, std_type, R_BITSIZEOF);
+		(void) Enter("card", D_FUNCTION, std_type, R_CARD);
+		(void) Enter("eq", D_FUNCTION, std_type, R_STR_EQ);
+		(void) Enter("ne", D_FUNCTION, std_type, R_STR_NE);
+		(void) Enter("lt", D_FUNCTION, std_type, R_STR_LT);
+		(void) Enter("le", D_FUNCTION, std_type, R_STR_LE);
+		(void) Enter("gt", D_FUNCTION, std_type, R_STR_GT);
+		(void) Enter("ge", D_FUNCTION, std_type, R_STR_GE);
+		(void) Enter("comparebyte", D_FUNCTION, std_type, R_COMPAREBYTE);
+		(void) Enter("formatfloat", D_FUNCTION, std_type, R_FORMATFLOAT);
+		(void) Enter("comparevalue", D_FUNCTION, std_type, R_COMPAREVALUE);
+		(void) Enter("isvaliddate", D_FUNCTION, std_type, R_ISVALIDDATE);
+		(void) Enter("extractfiledir", D_FUNCTION, std_type, R_EXTDIR);
+		(void) Enter("extractfilepath", D_FUNCTION, std_type, R_EXTPATH);
+		(void) Enter("extractfilename", D_FUNCTION, std_type, R_EXTNAME);
+		(void) Enter("extractfileext", D_FUNCTION, std_type, R_EXTEXT);
+		(void) Enter("changefileext", D_FUNCTION, std_type, R_CHGEXT);
+		(void) Enter("concatpaths", D_FUNCTION, std_type, R_CONCATPATHS);
+		(void) Enter("filegetattr", D_FUNCTION, std_type, R_FILEGETATTR);
+		(void) Enter("findfirst", D_FUNCTION, std_type, R_FINDFIRST);
+		(void) Enter("findnext", D_FUNCTION, std_type, R_FINDNEXT);
+		(void) Enter("maxvalue", D_FUNCTION, std_type, R_MAXVALUE);
+		(void) Enter("maxintvalue", D_FUNCTION, std_type, R_MAXVALUE);
+		(void) Enter("minvalue", D_FUNCTION, std_type, R_MINVALUE);
+		(void) Enter("minintvalue", D_FUNCTION, std_type, R_MINVALUE);
+		(void) Enter("sumofsquares", D_FUNCTION, std_type, R_SUMOFSQUARES);
 		(void) Enter("textfile", D_TYPE, text_type, 0);
 		(void) Enter("comp", D_TYPE, real_type, 0);
 		(void) Enter("tintegerarray", D_TYPE, dyn_array_type(int_type), 0);
@@ -503,6 +533,7 @@ void AddRequired(void)
 			(void) Enter("pchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
+			(void) Enter("puint8", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("pbytearray", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("pboolean", D_TYPE, construct_type(T_POINTER, bool_type), 0);
 			(void) Enter("pinteger", D_TYPE, construct_type(T_POINTER, int_type), 0);
@@ -520,9 +551,15 @@ void AddRequired(void)
 			(void) Enter("pnativeuint", D_TYPE, construct_type(T_POINTER, uint32_tp), 0);
 			(void) Enter("psingle", D_TYPE, construct_type(T_POINTER, real_type), 0);
 			(void) Enter("pdouble", D_TYPE, construct_type(T_POINTER, real_type), 0);
+			(void) Enter("preal", D_TYPE, construct_type(T_POINTER, real_type), 0);
 			(void) Enter("pextended", D_TYPE, construct_type(T_POINTER, real_type), 0);
 			if (turbo_string255_type)
-				(void) Enter("pstring", D_TYPE, construct_type(T_POINTER, turbo_string255_type), 0);
+			{
+				struct type *pstr_tp = construct_type(T_POINTER, turbo_string255_type);
+				(void) Enter("pstring", D_TYPE, pstr_tp, 0);
+				(void) Enter("pshortstring", D_TYPE, pstr_tp, 0);
+				(void) Enter("pansistring", D_TYPE, pstr_tp, 0);
+			}
 			(void) Enter("tbytes", D_TYPE, dyn_array_type(byte_tp), 0);
 			(void) Enter("tbytedynarray", D_TYPE, dyn_array_type(byte_tp), 0);
 			(void) Enter("tworddynarray", D_TYPE, dyn_array_type(word_tp), 0);
@@ -548,6 +585,7 @@ void AddRequired(void)
 		(void) Enter("sizeuint", D_TYPE, int_subrange_type(0, max_int), 0);
 		(void) Enter("single", D_TYPE, real_type, 0);
 		(void) Enter("double", D_TYPE, real_type, 0);
+		(void) Enter("float", D_TYPE, real_type, 0);
 		(void) Enter("extended", D_TYPE, real_type, 0);
 		(void) Enter("currency", D_TYPE, real_type, 0);
 		(void) Enter("tdatetime", D_TYPE, real_type, 0);
@@ -660,6 +698,23 @@ void AddRequired(void)
 			df->df_type = real_type;
 			df->con_const = &mindnode;
 			df->df_flags |= D_SET;
+
+			/* ISO 10206 Extended Pascal real constants: maxreal, minreal, epsreal */
+			{
+				static struct real epsr_neg = { "-2.2204460492503131e-16", 0, 0 };
+				static struct real epsr = { "2.2204460492503131e-16", 0, 0 };
+				static struct node epsnode = { 0, 0, Value, 0, { REAL, 0 } };
+				epsr.r_inverse = &epsr_neg;
+				epsr_neg.r_inverse = &epsr;
+				epsnode.nd_type = real_type;
+				epsnode.nd_token.tk_data.tk_real = &epsr;
+				df = define(str2idf("maxreal", 0), CurrentScope, D_CONST);
+				df->df_type = real_type; df->con_const = &maxdnode; df->df_flags |= D_SET;
+				df = define(str2idf("minreal", 0), CurrentScope, D_CONST);
+				df->df_type = real_type; df->con_const = &mindnode; df->df_flags |= D_SET;
+				df = define(str2idf("epsreal", 0), CurrentScope, D_CONST);
+				df->df_type = real_type; df->con_const = &epsnode; df->df_flags |= D_SET;
+			}
 		}
 		{
 			/* SysUtils TReplaceFlags = set of (rfReplaceAll, rfIgnoreCase) */
@@ -913,6 +968,112 @@ void AddRequired(void)
 				df->df_type = formatsettings_type;
 				df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
 				df->var_name = "_pfmtset";
+			}
+
+			/* Wave 13 predeclared types, constants, and demand-linked globals */
+			{
+				/* Classes TList (matches struct p_tlst in w13rt.c) */
+				struct scope *lsc;
+				struct def *fld;
+				struct type *lrec;
+				arith off = 0;
+
+				open_scope();
+				lsc = CurrentScope;
+				close_scope(0);
+				fld = define(str2idf("count", 0), lsc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("_tlst_cap", 0), lsc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				off = align(off, pointer_align);
+				lrec = standard_type(T_RECORD, int_align, off + pointer_size);
+				lrec->rec_scope = lsc;
+				tlist_type = construct_type(T_POINTER, lrec);
+				(void) Enter("tlist", D_TYPE, tlist_type, 0);
+			}
+			if (turbo_string255_type)
+			{
+				/* Dos/SysUtils SearchRec / TSearchRec */
+				struct scope *ssc;
+				struct def *fld;
+				arith off = 0;
+
+				open_scope();
+				ssc = CurrentScope;
+				close_scope(0);
+				fld = define(str2idf("time", 0), ssc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("size", 0), ssc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("attr", 0), ssc, D_FIELD);
+				fld->df_type = int_type; fld->fld_off = off; off += int_size;
+				fld = define(str2idf("name", 0), ssc, D_FIELD);
+				fld->df_type = turbo_string255_type;
+				fld->fld_off = off; off += turbo_string255_type->tp_size;
+				tsearchrec_type = standard_type(T_RECORD, int_align, off);
+				tsearchrec_type->rec_scope = ssc;
+				(void) Enter("searchrec", D_TYPE, tsearchrec_type, 0);
+				(void) Enter("tsearchrec", D_TYPE, tsearchrec_type, 0);
+			}
+			{
+				/* SysUtils TStringSplitOptions = (None, ExcludeEmpty, ExcludeLastEmpty) */
+				struct type *sso_enum = standard_type(T_ENUMERATION, 1, 1);
+				struct def *s1 = Enter("none", D_ENUM, sso_enum, 0);
+				struct def *s2 = Enter("excludeempty", D_ENUM, sso_enum, 0);
+				struct def *s3 = Enter("excludelastempty", D_ENUM, sso_enum, 0);
+				s1->enm_val = 0; s1->df_flags |= D_SET; s1->enm_next = s2;
+				s2->enm_val = 1; s2->df_flags |= D_SET; s2->enm_next = s3;
+				s3->enm_val = 2; s3->df_flags |= D_SET; s3->enm_next = NULL;
+				sso_enum->enm_enums = s1; sso_enum->enm_ncst = 3;
+				(void) Enter("tstringsplitoptions", D_TYPE, sso_enum, 0);
+			}
+			{
+				/* Dos/SysUtils file attribute constants */
+				static const char *fa_names[] = {
+					"fareadonly", "fahidden", "fasysfile", "favolumeid",
+					"fadirectory", "faarchive", "faanyfile", "anyfile",
+					"readonly", "hidden", "sysfile", "volumeid",
+					"directory", "archive"
+				};
+				static const int fa_vals[] = {
+					0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x3F, 0x3F,
+					0x01, 0x02, 0x04, 0x08, 0x10, 0x20
+				};
+				static struct node fa_nodes[14];
+				int fi;
+				for (fi = 0; fi < 14; fi++)
+				{
+					fa_nodes[fi].nd_class = Value;
+					fa_nodes[fi].nd_symb = INTEGER;
+					fa_nodes[fi].nd_type = int_type;
+					fa_nodes[fi].nd_INT = fa_vals[fi];
+					df = define(str2idf((char *)fa_names[fi], 0), CurrentScope, D_CONST);
+					df->df_type = int_type;
+					df->con_const = &fa_nodes[fi];
+					df->df_flags |= D_SET;
+				}
+			}
+			{
+				/* Demand-linked globals in libpc/w13vars.c (zero cost unless used) */
+				df = define(str2idf("doserror", 0), CurrentScope, D_VARIABLE);
+				df->df_type = int_type; df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pdoserr";
+
+				df = define(str2idf("textattr", 0), CurrentScope, D_VARIABLE);
+				df->df_type = int_type; df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_ptextattr";
+
+				df = define(str2idf("windmin", 0), CurrentScope, D_VARIABLE);
+				df->df_type = int_type; df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pwindmin";
+
+				df = define(str2idf("windmax", 0), CurrentScope, D_VARIABLE);
+				df->df_type = int_type; df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pwindmax";
+
+				df = define(str2idf("exitproc", 0), CurrentScope, D_VARIABLE);
+				df->df_type = gen_pointer_type; df->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+				df->var_name = "_pexitproc";
 			}
 		}
 #ifdef DBSYMTAB

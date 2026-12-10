@@ -19,6 +19,7 @@
     #include <assert.h>
     #include <em_arith.h>
     #include <em_label.h>
+    #include <em_code.h>
     #include <pc_file.h>
 
     #include "LLlex.h"
@@ -36,6 +37,7 @@
     #include "label.h"
     #include "enter.h"
     #include "lookup.h"
+    #include "oop.h"
     #ifdef DBSYMTAB
         #include "stab.h"
     #endif
@@ -50,14 +52,18 @@
 
     static int is_builtin_unit_pfx(const char* name)
     {
-        return strcmp(name, "system") == 0
-            || strcmp(name, "sysutils") == 0
-            || strcmp(name, "math") == 0
-            || strcmp(name, "strutils") == 0
-            || strcmp(name, "dateutils") == 0
-            || strcmp(name, "crt") == 0
-            || strcmp(name, "dos") == 0
-            || strcmp(name, "types") == 0;
+        return IsUnitQualifier(name);
+    }
+
+    static int is_routine_modifier(const char* name)
+    {
+        return strcmp(name, "inline") == 0
+            || strcmp(name, "overload") == 0
+            || strcmp(name, "cdecl") == 0
+            || strcmp(name, "stdcall") == 0
+            || strcmp(name, "register") == 0
+            || strcmp(name, "pascal") == 0
+            || strcmp(name, "safecall") == 0;
     }
 
     /* ISO 6.2.2-12 (DEV043): record applied type/pointer identifiers inside a
@@ -106,6 +112,104 @@
         }
     }
 }
+
+/* Turbo Pascal / FPC unit interface declarations.
+ * When importing == 0 (compiling the unit itself), routines are entered as
+ * forward declarations with exported names and variables are marked D_EXPORTED.
+ * When importing == 1 (imported via uses), routines are entered as D_EXTERN
+ * and variables are marked D_TCINIT (external BSS owned by the unit object).
+ */
+UnitInterfaceDecls(int importing;)
+    {
+        struct node* nd;
+        struct type* tp;
+        struct scopelist* scl;
+        struct def* mark;
+        struct def* d;
+    }
+    :
+    [
+        CONST
+        [
+            %persistent
+            ConstantDefinition ';'
+        ]+
+    |
+        TYPE
+            {
+                in_type_defs = 1;
+                OopImporting = importing;
+            }
+        [
+            %persistent
+            TypeDefinition ';'
+        ]+
+            {
+                in_type_defs = 0;
+                OopImporting = 0;
+                chk_forw_types();
+            }
+    |
+        VAR
+            { mark = CurrentScope->sc_def; }
+        [
+            %persistent
+            VariableDeclaration ';'
+        ]+
+            {
+                for (d = CurrentScope->sc_def; d && d != mark; d = d->df_nextinscope)
+                {
+                    if (d->df_kind == D_VARIABLE)
+                    {
+                        if (importing)
+                        {
+                            d->df_flags |= (D_SET | D_USED | D_NOREG | D_TCINIT);
+                            if (d->var_name && !err_occurred)
+                                C_exa_dnam(d->var_name);
+                        }
+                        else
+                            d->df_flags |= (D_USED | D_NOREG | D_EXPORTED);
+                    }
+                }
+            }
+    |
+        LabelDeclarationSection
+    |
+        { open_scope(); }
+        ProcedureHeading(&nd, &tp)
+        ';'
+            {
+                scl = CurrVis;
+                close_scope(0);
+            }
+        [
+            %while (!options['s'] && dot.tk_symb == IDENT && is_routine_modifier(dot.TOK_IDF->id_text))
+            IDENT ';'
+        ]*
+            {
+                DoDirective(str2idf(importing ? "extern" : "forward", 0), nd, tp, scl, 0);
+            }
+    |
+        { open_scope(); }
+        FunctionHeading(&nd, &tp)
+        ';'
+            {
+                scl = CurrVis;
+                close_scope(0);
+            }
+        [
+            %while (!options['s'] && dot.tk_symb == IDENT && is_routine_modifier(dot.TOK_IDF->id_text))
+            IDENT ';'
+        ]*
+            {
+                PendingResName = 0;
+                if (!tp)
+                    node_error(nd, "function \"%s\": illegal declaration", nd->nd_IDF->id_text);
+                else
+                    DoDirective(str2idf(importing ? "extern" : "forward", 0), nd, tp, scl, 1);
+            }
+    ]*
+    ;
 
 /* ISO section 6.2.1, p. 93 */
 Block(struct def* df;)
@@ -277,6 +381,15 @@ Module(struct def* df; arith* i;)
     ProcedureAndFunctionDeclarationPart
         {
             text_label = save_label;
+            {
+                /* a label section after the routines (FPC) numbered its
+                 * labels from their counter: keep clear of them */
+                struct def* ld;
+
+                for (ld = CurrentScope->sc_def; ld; ld = ld->df_nextinscope)
+                    if (ld->df_kind == D_LABEL && ld->lab_no > text_label)
+                        text_label = ld->lab_no;
+            }
 
             proclevel--;
             chk_directives();
@@ -635,9 +748,14 @@ TypeDefinition
     : IDENT
         { id = dot.TOK_IDF; }
     '='
+        { TypeDefIdf = id; }
     TypeDenoter(&tp)
         {
-            if ((df = define(id, CurrentScope, D_TYPE)))
+            TypeDefIdf = 0;
+            if (OopDefined == id)
+                /* an object or class type: already defined (oop.c) */
+                OopDefined = 0;
+            else if ((df = define(id, CurrentScope, D_TYPE)))
             {
                 df->df_type = tp;
                 df->df_flags |= D_SET;
@@ -654,7 +772,9 @@ TypeDenoter(struct type** ptp;)
     /* This is a changed rule, because the grammar as specified in the
      * reference is not LL(1), and this gives conflicts.
      */
-    TypeIdentifierOrSubrangeType(ptp)
+    %if (oop_is_type_start())
+    ObjectType(ptp)
+    | TypeIdentifierOrSubrangeType(ptp)
     | PointerType(ptp)
     | StructuredType(ptp)
     | EnumeratedType(ptp)
@@ -864,12 +984,18 @@ VariableDeclaration
         struct node* VarList;
         struct type* tp;
         struct node* init = NULLNODE;
+        struct idf* abs_id = 0;
         struct def* mark;
     }
     : IdentifierList(&VarList)
     ':'
     TypeDenoter(&tp)
     [
+        %if (!options['s'] && dot.tk_symb == IDENT && strcmp(dot.TOK_IDF->id_text, "absolute") == 0)
+        IDENT
+        IDENT
+            { abs_id = dot.TOK_IDF; }
+        |
         [
             '='
             |
@@ -891,50 +1017,92 @@ VariableDeclaration
             }
     ]?
         {
-            mark = CurrentScope->sc_def;
-            EnterVarList(VarList, tp, proclevel > 1
-				|| (proclevel == 1 && !LateDecls));
-            if (init)
+            if (abs_id)
             {
-                struct def* d;
-                for (d = CurrentScope->sc_def; d && d != mark; d = d->df_nextinscope)
+                /* Turbo/FPC variable aliasing: var a: T absolute b; */
+                struct scopelist* sc = CurrVis;
+                struct def* tdf = 0;
+                struct node* idp;
+                while (sc)
                 {
-                    if (d->df_kind == D_VARIABLE)
+                    if ((tdf = lookup(abs_id, sc->sc_scope, D_INUSE)))
+                        break;
+                    sc = nextvisible(sc);
+                }
+                if (!tdf || tdf->df_kind != D_VARIABLE)
+                {
+                    error("\"%s\": variable expected after absolute", abs_id->id_text);
+                    EnterVarList(VarList, tp, proclevel > 1 || (proclevel == 1 && !LateDecls));
+                }
+                else
+                {
+                    tdf->df_flags |= D_NOREG;
+                    for (idp = VarList; idp; idp = idp->nd_next)
                     {
-                        if (init->nd_class == Link && tp != error_type
-                            && ((tp->tp_fund == T_ARRAY && !IsTurboString(tp) && !IsDynArray(tp))
-                                || tp->tp_fund == T_RECORD))
+                        struct def* d = define(idp->nd_IDF, CurrentScope, D_VARIABLE);
+                        if (d)
                         {
-                            if (d->var_name)
+                            d->df_type = tp;
+                            d->df_flags |= (D_SET | D_USED | D_NOREG);
+                            if (tdf->var_name)
                             {
-                                d->df_flags |= (D_SET | D_NOREG | D_TCINIT);
-                                CodeTypedConstData(d, init);
+                                d->var_name = tdf->var_name;
+                                d->df_flags |= D_TCINIT;
+                            }
+                            else
+                                d->var_off = tdf->var_off;
+                        }
+                    }
+                    FreeNode(VarList);
+                }
+            }
+            else
+            {
+                mark = CurrentScope->sc_def;
+                EnterVarList(VarList, tp, proclevel > 1
+                    || (proclevel == 1 && !LateDecls));
+                if (init)
+                {
+                    struct def* d;
+                    for (d = CurrentScope->sc_def; d && d != mark; d = d->df_nextinscope)
+                    {
+                        if (d->df_kind == D_VARIABLE)
+                        {
+                            if (init->nd_class == Link && tp != error_type
+                                && ((tp->tp_fund == T_ARRAY && !IsTurboString(tp) && !IsDynArray(tp))
+                                    || tp->tp_fund == T_RECORD))
+                            {
+                                if (d->var_name)
+                                {
+                                    d->df_flags |= (D_SET | D_NOREG | D_TCINIT);
+                                    CodeTypedConstData(d, init);
+                                }
+                                else
+                                {
+                                    static int vtc_seq = 0;
+                                    char tbuf[32];
+                                    struct def tmpd;
+                                    sprintf(tbuf, "_vtc%d", ++vtc_seq);
+                                    memset(&tmpd, 0, sizeof(tmpd));
+                                    tmpd.df_type = tp;
+                                    tmpd.var_name = strdup(tbuf);
+                                    CodeTypedConstData(&tmpd, init);
+                                    d->var_init = MkLeaf(Name, &dot);
+                                    d->var_init->nd_IDF = str2idf(tbuf, 1);
+                                    d->var_init->nd_type = tp;
+                                    d->df_flags |= D_SET;
+                                }
                             }
                             else
                             {
-                                static int vtc_seq = 0;
-                                char tbuf[32];
-                                struct def tmpd;
-                                sprintf(tbuf, "_vtc%d", ++vtc_seq);
-                                memset(&tmpd, 0, sizeof(tmpd));
-                                tmpd.df_type = tp;
-                                tmpd.var_name = strdup(tbuf);
-                                CodeTypedConstData(&tmpd, init);
-                                d->var_init = MkLeaf(Name, &dot);
-                                d->var_init->nd_IDF = str2idf(tbuf, 1);
-                                d->var_init->nd_type = tp;
+                                d->var_init = init;
                                 d->df_flags |= D_SET;
                             }
                         }
-                        else
-                        {
-                            d->var_init = init;
-                            d->df_flags |= D_SET;
-                        }
                     }
+                    if (init->nd_class == Link)
+                        FreeNode(init);
                 }
-                if (init->nd_class == Link)
-                    FreeNode(init);
             }
         }
     ;
@@ -956,23 +1124,28 @@ ProcedureDeclaration
      * also used in a "forward" declaration.
      */
         { open_scope(); }
-    ProcedureHeading(&nd, &tp)
+    [
+        ProcedureHeading(&nd, &tp)
+        | CtorHeading(&nd, &tp)
+    ]
     ';'
         {
             scl = CurrVis;
             close_scope(0);
         }
     [
-        %if (!options['s'] && !strcmp(dot.TOK_IDF->id_text, "inline"))
+        %while (!options['s'] && dot.tk_symb == IDENT
+                && (is_routine_modifier(dot.TOK_IDF->id_text)
+                    || oop_is_directive(dot.TOK_IDF->id_text)))
         IDENT ';'
-        | /* empty */
-    ]
+    ]*
     [
         Directive
             { DoDirective(dot.TOK_IDF, nd, tp, scl, 0); }
         |
             {
                 df = DeclProc(nd, tp, scl);
+                oop_body_begin(df);
     #ifdef DBSYMTAB
                 if (options['g'])
                     stb_string(df, D_PROCEDURE);
@@ -985,7 +1158,35 @@ ProcedureDeclaration
                 if (options['g'])
                     stb_string(df, D_PEND);
     #endif /* DBSYMTAB */
+                oop_body_end(df);
                 close_scope(1);
+            }
+    ]
+    ;
+
+/* constructor T.M[(params)] / destructor T.M[(params)] (oop.c) */
+CtorHeading(struct node** pnd; register struct type** ptp;)
+    {
+        struct node* fpl;
+        arith nb_pars;
+        struct paramlist* pr = 0;
+    }
+    : [ CONSTRUCTOR | DESTRUCTOR ] IDENT
+        { *pnd = MkLeaf(Name, &dot); }
+    '.' IDENT
+        { oop_impl_name(pnd, dot.TOK_IDF); }
+    [
+        FormalParameterList(&fpl)
+            {
+                nb_pars = EnterParamList(fpl, &pr);
+                clear_heading_inuse();
+                *ptp = proc_type(pr, nb_pars);
+                FreeNode(fpl);
+            }
+        |
+            {
+                SelfParamType = 0;
+                *ptp = proc_type((struct paramlist*)0, (arith)0);
             }
     ]
     ;
@@ -996,6 +1197,10 @@ ProcedureHeading(struct node** pnd; register struct type** ptp;)
     }
     : PROCEDURE IDENT
         { *pnd = MkLeaf(Name, &dot); }
+    [
+        '.' IDENT
+            { oop_impl_name(pnd, dot.TOK_IDF); }
+    ]?
     [
         FormalParameterList(&fpl)
             {
@@ -1017,7 +1222,10 @@ ProcedureHeading(struct node** pnd; register struct type** ptp;)
             }
         |
         /* empty */
-            { *ptp = proc_type((struct paramlist*)0, (proclevel > 1) ? pointer_size : (arith)0); }
+            {
+                SelfParamType = 0;
+                *ptp = proc_type((struct paramlist*)0, (proclevel > 1) ? pointer_size : (arith)0);
+            }
     ]
     ;
 
@@ -1051,10 +1259,11 @@ FunctionDeclaration
             close_scope(0);
         }
     [
-        %if (!options['s'] && !strcmp(dot.TOK_IDF->id_text, "inline"))
+        %while (!options['s'] && dot.tk_symb == IDENT
+                && (is_routine_modifier(dot.TOK_IDF->id_text)
+                    || oop_is_directive(dot.TOK_IDF->id_text)))
         IDENT ';'
-        | /* empty */
-    ]
+    ]*
     [
         Directive
             {
@@ -1085,6 +1294,7 @@ FunctionDeclaration
                     saveres = CurrentResultDef;
                     CurrentFuncDef = df;
                     CurrentResultDef = 0;
+                    oop_body_begin(df);
     #ifdef DBSYMTAB
                     if (options['g'])
                         stb_string(df, D_FUNCTION);
@@ -1095,6 +1305,7 @@ FunctionDeclaration
             {
                 if (df)
                 {
+                    oop_body_end(df);
                     CurrentFuncDef = savefunc;
                     CurrentResultDef = saveres;
                 }
@@ -1130,6 +1341,10 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
             if (!parlevel)
                 PendingResName = 0;
         }
+    [
+        '.' IDENT
+            { oop_impl_name(pnd, dot.TOK_IDF); }
+    ]?
     [
         [
             FormalParameterList(&fpl)
@@ -1169,6 +1384,7 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
                 FreeNode(fpl);
             }
     ]?
+        { SelfParamType = 0; }
     ;
 
 /* ISO section 6.4.2.1, p. 96 */
@@ -1182,26 +1398,26 @@ OrdinalType(struct type** ptp;)
     | EnumeratedType(ptp)
     ;
 
-/* ISO section 6.4.2.3, p. 97 */
+/* ISO section 6.4.2.3, p. 97 (plus FPC/Delphi explicit values: a = 1, b := 5) */
 EnumeratedType(struct type** ptp;)
     {
         struct node* EnumList;
         arith i = (arith)1;
     }
     : '('
-    IdentifierList(&EnumList)
+    EnumItemList(&EnumList)
     ')'
         {
             register struct type* tp = standard_type(T_ENUMERATION, word_align, word_size);
 
             *ptp = tp;
             EnterEnumList(EnumList, tp);
-            if (tp->enm_ncst == 0)
+            if (tp->enm_enums == 0)
                 *ptp = error_type;
-            else
+            else if (tp->enm_lb >= 0)
                 do
                 {
-                    if (ufit(tp->enm_ncst - 1, i))
+                    if (ufit((arith)tp->enm_ncst - 1, i))
                     {
                         tp->tp_psize = i;
                         tp->tp_palign = i;
@@ -1210,6 +1426,47 @@ EnumeratedType(struct type** ptp;)
                     i <<= 1;
                 } while (i < word_size);
         }
+    ;
+
+EnumItemList(struct node** nd;)
+    {
+        register struct node* tnd;
+        struct node* vnd;
+    }
+    : IDENT
+        { *nd = tnd = MkLeaf(Name, &dot); }
+    [
+        [ '=' | BECOMES ]
+        ConstSimpleExpr(&vnd)
+            {
+                if (options['s'])
+                    error("explicit enumeration value is not standard Pascal");
+                else if (BaseType(vnd->nd_type) != int_type)
+                    node_error(vnd, "integer constant expected");
+                else
+                    tnd->nd_right = vnd;
+            }
+    ]?
+    [
+        %persistent
+        ',' IDENT
+            {
+                tnd->nd_next = MkLeaf(Name, &dot);
+                tnd = tnd->nd_next;
+            }
+        [
+            [ '=' | BECOMES ]
+            ConstSimpleExpr(&vnd)
+                {
+                    if (options['s'])
+                        error("explicit enumeration value is not standard Pascal");
+                    else if (BaseType(vnd->nd_type) != int_type)
+                        node_error(vnd, "integer constant expected");
+                    else
+                        tnd->nd_right = vnd;
+                }
+        ]?
+    ]*
     ;
 
 IdentifierList(struct node** nd;)
@@ -1229,6 +1486,196 @@ IdentifierList(struct node** nd;)
     ;
 
 /* ISO section 6.4.3.2, p. 98 */
+/* Turbo Pascal object and Delphi/FPC class types (oop.c) */
+ObjectType(struct type** ptp;)
+    {
+        struct objinfo* oi = 0;
+        int hasbody = 0;
+    }
+    : IDENT
+        {
+            if (LLsymb != OF)
+                oi = oop_begin(dot.TOK_IDF);
+            else
+                TypeDefIdf = 0;
+        }
+    [
+        /* class of T: a class reference */
+        OF IDENT
+            { *ptp = oop_classref_type(); }
+    |
+        [
+            '(' IDENT
+                { oop_parent(oi, dot.TOK_IDF); }
+            [
+                ',' IDENT
+            ]*
+            ')'
+        ]?
+            { oop_parent_done(oi); }
+        [
+            /* no body: "TFoo = class;" or "EBar = class(Exception);" */
+            %if (dot.tk_symb != ';')
+            ObjectMembers(oi)
+            END
+                { hasbody = 1; }
+            |
+        ]
+            { *ptp = oop_end(oi, hasbody); }
+    ]
+    ;
+
+ObjectMembers(struct objinfo* oi;)
+    {
+        struct node* fl;
+        struct type* tp;
+    }
+    : [
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 1)
+        IDENT		/* private, public, ... */
+        |
+        CONSTRUCTOR MethodDecl(oi, M_CTOR)
+        |
+        DESTRUCTOR MethodDecl(oi, M_DTOR)
+        |
+        /* the first member, read ahead before the lexer knew */
+        %if (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "constructor"))
+        IDENT MethodDecl(oi, M_CTOR)
+        |
+        %if (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "destructor"))
+        IDENT MethodDecl(oi, M_DTOR)
+        |
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 4)
+        IDENT PropertyDecl(oi)
+        |
+        %if (dot.tk_symb == IDENT && oop_is_member_kw(dot.TOK_IDF->id_text) == 5)
+        IDENT		/* class method or class variable */
+        [
+            PROCEDURE MethodDecl(oi, M_CLASSM)
+            | FUNCTION MethodDecl(oi, M_CLASSM)
+            | VAR
+            | IDENT PropertyDecl(oi)
+        ]
+        | PROCEDURE MethodDecl(oi, 0)
+        | FUNCTION MethodDecl(oi, 0)
+        | TYPE		/* FPC: nested types (declared in the enclosing scope) */
+        TypeDefinition ';'
+        [
+            %while (dot.tk_symb == IDENT && !oop_is_member_kw(dot.TOK_IDF->id_text))
+            TypeDefinition ';'
+        ]*
+        | CONST
+        ConstantDefinition ';'
+        [
+            %while (dot.tk_symb == IDENT && !oop_is_member_kw(dot.TOK_IDF->id_text))
+            ConstantDefinition ';'
+        ]*
+        | VAR
+        | IdentifierList(&fl) ':' TypeDenoter(&tp)
+            { oop_fields(oi, fl, tp); }
+        [ ';' ]?
+    ]*
+    ;
+
+MethodDecl(struct objinfo* oi; int mk;)
+    {
+        struct node* nd;
+        struct node* fpl = NULLNODE;
+        struct type* rtp = NULLTYPE;
+        struct type* tp;
+        struct scopelist* scl;
+    }
+    : IDENT
+        {
+            nd = MkLeaf(Name, &dot);
+            open_scope();
+            /* types are declared a level below the routines of the
+               same block: the method is compiled one level up */
+            CurrentScope->sc_level = proclevel + 1;
+        }
+    [
+        FormalParameterList(&fpl)
+    ]?
+    [
+        ':' HeadingTypeIdentifier(&rtp)
+    ]?
+        {
+            tp = oop_method_type(oi, mk, fpl, rtp);
+            clear_heading_inuse();
+            scl = CurrVis;
+            close_scope(0);
+        }
+    ';'
+    [
+        %while (dot.tk_symb == IDENT && oop_is_directive(dot.TOK_IDF->id_text))
+        IDENT
+            { mk |= oop_directive(dot.TOK_IDF->id_text); }
+        [
+            STRING | INTEGER | IDENT
+        ]?
+        ';'
+    ]*
+        { oop_add_method(oi, nd, tp, scl, mk); }
+    ;
+
+PropertyDecl(struct objinfo* oi;)
+    {
+        struct idf* pn;
+        struct idf* rd = 0;
+        struct idf* wr = 0;
+        struct idf* kw;
+        struct type* tp = NULLTYPE;
+        struct node* fpl;
+    }
+    : IDENT
+        { pn = dot.TOK_IDF; }
+    [
+        /* array property: the access methods take the indices */
+        '['
+            { fpl = MkLeaf(Link, &dot); }
+        FormalParameterSection(fpl)
+        [
+            ';'
+                {
+                    FreeNode(fpl);
+                    fpl = MkLeaf(Link, &dot);
+                }
+            FormalParameterSection(fpl)
+        ]*
+        ']'
+            { FreeNode(fpl); }
+    ]?
+    [
+        ':' TypeIdentifier(&tp)
+    ]?
+    [
+        IDENT
+            { kw = dot.TOK_IDF; }
+        [
+            %if (oop_propkw_arg(kw->id_text))
+            [
+                IDENT
+                    {
+                        if (!strcmp(kw->id_text, "read"))
+                            rd = dot.TOK_IDF;
+                        else if (!strcmp(kw->id_text, "write"))
+                            wr = dot.TOK_IDF;
+                    }
+                | INTEGER
+                | STRING
+                | '-' INTEGER
+            ]
+            |
+        ]
+    ]*
+    ';'
+    [
+        %while (dot.tk_symb == IDENT && !strcmp(dot.TOK_IDF->id_text, "default"))
+        IDENT ';'
+    ]*
+        { oop_property(oi, pn, tp, rd, wr); }
+    ;
+
 StructuredType(struct type** ptp;)
     {
         unsigned short packed = 0;
@@ -1580,13 +2027,14 @@ VariantTail(struct scope* scope;
 
 VariantSelector(struct type** ptp; register struct idf** pid;)
     {
-        register struct node* nd;
+        struct node *nd, *nd2;
     }
     :
     /* This is a changed rule, because the grammar as specified in the
      * reference is not LL(1), and this gives conflicts.
      */
 
+    %prefer
     IDENT
         { nd = MkLeaf(Name, &dot); }
     [
@@ -1599,6 +2047,18 @@ VariantSelector(struct type** ptp; register struct idf** pid;)
                 FreeNode(nd);
             }
         |
+        /* Extended/Turbo Pascal subrange variant tag: case lo..hi of */
+        UPTO
+        ConstSimpleExpr(&nd2)
+            {
+                if (options['s'])
+                    error("subrange variant tag is not standard Pascal");
+                (void)ChkConstant(nd);
+                *ptp = subr_type(nd, nd2);
+                FreeNode(nd);
+                FreeNode(nd2);
+            }
+        |
         /* IDENT is now the TagField */
         ':'
         TypeIdentifier(ptp)
@@ -1607,6 +2067,17 @@ VariantSelector(struct type** ptp; register struct idf** pid;)
                 FreeNode(nd);
             }
     ]
+    |
+    Constant(&nd)
+    UPTO
+    ConstSimpleExpr(&nd2)
+        {
+            if (options['s'])
+                error("subrange variant tag is not standard Pascal");
+            *ptp = subr_type(nd, nd2);
+            FreeNode(nd);
+            FreeNode(nd2);
+        }
     ;
 
 Variant(struct scope* scope; arith* cnt; int* palign; unsigned short packed; struct selector* sel;)
@@ -1645,27 +2116,37 @@ SetType(struct type** ptp; unsigned short packed;)
         { *ptp = set_type(*ptp, packed); }
     ;
 
-/* ISO section 6.4.3.5, p. 101 */
+/* ISO section 6.4.3.5, p. 101 (plus Turbo/FPC untyped "file") */
 FileType(struct type** ptp;)
-    : FILET OF
+    : FILET
         {
             *ptp = construct_type(T_FILE, NULLTYPE);
             (*ptp)->tp_flags |= T_HASFILE;
         }
-    ComponentType(&(*ptp)->next)
-        {
-            if ((*ptp)->next->tp_flags & T_HASFILE)
+    [
+        OF
+        ComponentType(&(*ptp)->next)
             {
-                error("file type has an illegal component type");
-                (*ptp)->next = error_type;
+                if ((*ptp)->next->tp_flags & T_HASFILE)
+                {
+                    error("file type has an illegal component type");
+                    (*ptp)->next = error_type;
+                }
+                else
+                {
+                    if ((*ptp)->next->tp_size > file_bufsize())
+                        (*ptp)->tp_size = (*ptp)->tp_psize
+                            = (*ptp)->next->tp_size + file_size() - file_bufsize();
+                }
             }
-            else
+        |
+        /* Turbo Pascal / FPC untyped file: var f: file; */
             {
-                if ((*ptp)->next->tp_size > file_bufsize())
-                    (*ptp)->tp_size = (*ptp)->tp_psize
-                        = (*ptp)->next->tp_size + file_size() - file_bufsize();
+                if (options['s'])
+                    error("untyped file type is not standard Pascal");
+                (*ptp)->next = char_type;
             }
-        }
+    ]
     ;
 
 /* ISO section 6.4.4, p. 103 */
