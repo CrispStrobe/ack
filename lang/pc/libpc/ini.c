@@ -32,9 +32,12 @@ struct file** _extfl;
 
 int _fp_hook = 1; /* This is for Minix, but does not harm others */
 
+
 void _ini(char *args, int c, struct file **p, char *mainlb)
 {
+#if !ACKCONF_PC_SMALL_INI
 	struct file* f;
+#endif
 
 	_pargc = *(int*)args;
 	args += sizeof(int);
@@ -48,6 +51,11 @@ void _ini(char *args, int c, struct file **p, char *mainlb)
 	 * label of the main program, also without program parameters.
 	 */
 	_m_lb = mainlb;
+#if ACKCONF_PC_SMALL_INI
+	/* INPUT and OUTPUT: _inistd (inistd.c), which the compiler calls only
+	 * when the program heading names one of them */
+}
+#else
 	if (!c)
 		return;
 	if ((f = _extfl[0]) != (struct file*)0)
@@ -71,3 +79,4 @@ void _ini(char *args, int c, struct file **p, char *mainlb)
 		f->buflen = f->count;
 	}
 }
+#endif

@@ -89,16 +89,23 @@ TI = 0x99
 2:
 	djnz r4,3b
 	djnz r5,3b
+	clr c			! the count of BSS bytes, endbss - DPTR, in
+	mov a,.hpl		! R5:R4 plus 1 each again
+	subb a,DPL
+	mov r4,a
+	mov a,.hph
+	subb a,DPH
+	mov r5,a
+	inc r4
+	inc r5
+	clr a
 	sjmp 4f
 5:
-	clr a
 	movx @dptr,a
 	inc dptr
 4:
-	mov a,DPL
-	cjne a,.hpl,5b
-	mov a,DPH
-	cjne a,.hph,5b
+	djnz r4,5b
+	djnz r5,5b
 	! Initialised idata variables (.idata, mach/i51/be): their values
 	! follow the data's in code memory, where the source pointer now is.
 #ifdef DUALDPTR

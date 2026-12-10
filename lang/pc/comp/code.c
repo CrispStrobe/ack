@@ -25,6 +25,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include    "code.h"
+#include    "progs.h"
 #include    "body.h"
 #include    "chk_expr.h"
 #include    "tmpvar.h"
@@ -1247,6 +1248,7 @@ arith CodeBeginBlock(struct def *df)
 		C_loc((arith)(1 << EFUNFL));
 		C_ior(int_size);
 		C_sim();
+		std_files_branch();
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{
@@ -1366,6 +1368,7 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 	}
 	if (df->df_kind == D_PROGRAM)
 	{
+		std_files_setup();
 		C_loc((arith) 0);
 		C_cal("_hlt");
 	}

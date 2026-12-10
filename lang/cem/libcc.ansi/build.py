@@ -46,10 +46,14 @@ for plat in PLATS:
         deps=["h"],
     )
 
-    # The i51 platforms have some routines in assembly (./i51/).
+    # The i51 platforms have some routines of their own (./i51/): in
+    # assembly, and printf's formatter, whose %e %f %g are a member of
+    # libfp.a below (else the stub, fltstub.c, from libc.a).
     i51_asm = {
         "./core/string/strcmp.c": "./i51/strcmp.s",
         "./core/setjmp/setjmp.e": "./i51/setjmp.s",
+        "./core/printf/doprnt.c": "./i51/doprnt.c",
+        "./core/printf/fltpr.c": "./core/printf/fltstub.c",
     } if plat in I51_PLATS else {}
 
     libc = ackclibrary(
@@ -236,37 +240,23 @@ for plat in PLATS:
     )
 
     # The i51 platforms build printf/scanf without float conversions
-    # (plat/*/include/ack/plat.h); libfp.a holds the float-capable ones,
-    # linked ahead of libc.a with ack -fp.
+    # (plat/*/include/ack/plat.h). libfp.a, which their descr links ahead
+    # of libc.a, holds them: printf's %e %f %g (_doprnt_flt) and the
+    # float-capable scanf (_doscan). A program links them when one of its
+    # files references those names, as the compiler's -F makes a file
+    # that passes a floating value (or pointer) to a variadic function;
+    # else libc.a's stub and integer scanf are linked as before.
     fp = {}
     if plat in I51_PLATS:
         fp = {
             f"$(PLATIND)/{plat}/libfp.a": ackclibrary(
                 name=f"libfp_{plat}",
                 plat=plat,
-                # with every caller of _doprnt/_doscan, so that the
-                # library is searched before libc.a resolves them
                 srcs=[
-                    "./core/printf/doprnt.c",
                     "./core/printf/doprnt.h",
-                    "./core/printf/fltpr.c",
-                    "./core/printf/fprintf.c",
-                    "./core/printf/printf.c",
-                    "./core/printf/snprintf.c",
-                    "./core/printf/sprintf.c",
-                    "./core/printf/vfprintf.c",
-                    "./core/printf/vfputc.c",
-                    "./core/printf/vprintf.c",
-                    "./core/printf/vsnprintf.c",
-                    "./core/printf/vsprintf.c",
+                    "./i51/fltfmt.s",
                     "./core/scanf/doscan.c",
                     "./core/scanf/doscan.h",
-                    "./core/scanf/fscanf.c",
-                    "./core/scanf/scanf.c",
-                    "./core/scanf/sscanf.c",
-                    "./core/scanf/vfscanf.c",
-                    "./core/stdlib/ecvt.c",
-                    "./core/stdlib/ext_fmt.h",
                 ],
                 cflags=["-DACKCONF_WANT_STDIO_FLOAT=1"],
                 deps=["lang/cem/libcc.ansi/headers"],

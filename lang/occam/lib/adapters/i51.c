@@ -2,6 +2,15 @@
 #include <unistd.h>
 #include "ocm_chan.h"
 #include "unixio.h"
+#include <stddef.h>
+
+/* adapters/i51init.e lays out the console channels byte by byte. */
+typedef char channel_layout_check[
+    sizeof(chan) == sizeof(int) + sizeof(long) ? 1 : -1];
+typedef char channel_value_offset_check[
+    offsetof(chan, c.val) == sizeof(int) ? 1 : -1];
+typedef char file_layout_check[
+    offsetof(chan, f.index) == 1 && offsetof(chan, f.flgs) == 2 ? 1 : -1];
 
 #define SCON (*(volatile unsigned char *)0xff98)
 #define SBUF (*(volatile unsigned char *)0xff99)

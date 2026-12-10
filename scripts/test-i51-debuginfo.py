@@ -68,7 +68,9 @@ int main(void)
 
 
 # Static frames (mach/i51/README, section 4): sum() keeps an array and
-# its index in static blocks, fact() recurses and keeps its frame.
+# its index in static blocks, fact() recurses and keeps its frame (its
+# array's address is taken: with k[0] alone be keeps k in a register and
+# fact is a light procedure without a frame, I51-PLAN M3.24).
 LOCALS = """int sum(int n)
 {
     int v[6], i, s = 0;
@@ -81,8 +83,9 @@ LOCALS = """int sum(int n)
 int fact(int n)
 {
     int k[2];
-    k[0] = n;
-    return n < 2 ? 1 : k[0] * fact(n - 1);
+    int* q = k;
+    q[0] = n;
+    return n < 2 ? 1 : q[0] * fact(n - 1);
 }
 int main(void)
 {

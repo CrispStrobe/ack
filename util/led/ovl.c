@@ -70,7 +70,9 @@
 
 
 #define TEXT 0 /* sections (mach/i51/be) */
+#define ROM 1
 #define BSS 3
+#define DSECT(s) (((s) >= ROM && (s) <= BSS) || (s) == IDATA || (s) == IBSS) /* data gc */
 #define IDATA 5
 #define IBSS 6
 
@@ -80,6 +82,7 @@ long ovl_ibase = -1;
 long ovl_pos = -1; /* archive position of the module pass 1 reads */
 
 static long ilimit, xlimit, xbase;
+static int nogc; /* -k: keep the procedures nothing reaches */
 extern int Verbose; /* -v */
 
 /* ------------------------------------------------------------ pass 0 */
@@ -95,6 +98,14 @@ struct omod {
 	int be;            /* has .OU units */
 	long* us;          /* unit starts (be), sorted */
 	int nu, u0;        /* units, the first's index */
+	int opaque;        /* a reference into its text led cannot follow:
+	                    * every unit stays (gc) */
+	int dead;          /* has units or data items no root reaches (gc) */
+	/* data gc (M3.28): be's .OGX says the module has its groups */
+	int dgc;
+	int dopaque;       /* a reference into its data led cannot follow */
+	long* ds[IBSS + 1]; /* item starts per data section, sorted */
+	int dn[IBSS + 1], d0[IBSS + 1]; /* items, the first's index in units */
 };
 
 struct unit {
@@ -109,18 +120,28 @@ struct unit {
 	/* a procedure with two variants */
 	char* name;
 	long os, of, oe, xs, is;
+	long rs, ror;        /* .R6_<p> in the static variant, .OR_<p> (M3.24) */
 	int keep;            /* the static variant */
 	int thunk;           /* a thunk of be's: its index + 1 */
 	long xoff, ioff;
 	/* graph */
 	int scc, idx, low, onstack, reach; /* reach: 1 program, 2 interrupts */
 	int sw;              /* reaches a coroutine switch */
+	/* gc: every reference, not only calls */
+	int* ref;
+	int nref, cref;
+	int root;            /* referenced from data or from outside a unit */
+	int live;            /* a root reaches it: it stays */
+	/* a data item (units[nunits...]): its section, its group (one
+	 * stays, all stay) as a ring */
+	int dsect, gpar, gnext;
 };
 
 static struct omod* mods;
 static int nmods;
 static struct unit* units;
 static int nunits, ind = -1; /* IND: calls through pointers */
+static int nitems;           /* data items: units[nunits + i] */
 
 struct gsym {
 	char* name;
@@ -128,8 +149,16 @@ struct gsym {
 	long valu;
 	long comm; /* a common: its largest size, in section sect */
 	int ref;   /* text that a relocation reaches (an entry in use) */
+	int uroot; /* named by -u */
+	int gone;  /* gc deletes the code it names */
+	int kref;  /* a relocation in kept code or data names it */
+	int named;           /* a module read (or -u) names it */
+	int offers;          /* archive members (ranlib) that define it */
+	const char* ofile;   /* the last one: its archive and position */
+	long opos;
 };
 static int refs_known; /* pass 0 ran: gsym.ref is complete */
+static int refs_known_early; /* the edges are read: gsym.ref is complete */
 static struct gsym* gtab;
 static size_t gcap, gcount;
 
@@ -171,7 +200,7 @@ static struct gsym* glook(const char* name, int add)
 	}
 	for (i = shash(name) % gcap; gtab[i].name; i = (i + 1) % gcap)
 		if (!strcmp(gtab[i].name, name))
-			return &gtab[i];
+			return add || gtab[i].named ? &gtab[i] : NULL; /* (only offered: unknown) */
 	if (!add)
 		return NULL;
 	gtab[i].name = strdup(name);
@@ -227,6 +256,7 @@ static void read_mod(FILE* f, const char* file, long pos)
 		if (n->on_mptr && (n->on_type & S_EXT) && (n->on_type & S_TYP) != S_CRS)
 		{
 			struct gsym* g = glook(n->on_mptr, 1);
+			g->named = 1;
 			if ((n->on_type & S_COM) && (long)n->on_valu > g->comm)
 			{
 				g->comm = n->on_valu;
@@ -247,7 +277,7 @@ static void read_mod(FILE* f, const char* file, long pos)
 static int undefined(const char* s)
 {
 	struct gsym* g = glook(s, 0);
-	return g && !g->defined;
+	return g && g->named && !g->defined;
 }
 
 /* An archive: the members that define what is undefined, until none. */
@@ -268,6 +298,19 @@ static void read_arch(FILE* f, const char* file)
 	nchar = rd_int4(f);
 	str = xalloc(nchar + 1);
 	rd_bytes(f, str, nchar);
+	for (i = 0; i < nran; i++)
+	{
+		struct gsym* g;
+		if (ran[i].ran_off < 0 || ran[i].ran_off >= nchar)
+			continue;
+		g = glook(str + ran[i].ran_off, 1);
+		if (!g->ofile || strcmp(g->ofile, file) || g->opos != ran[i].ran_pos)
+		{
+			g->offers++;
+			g->ofile = strdup(file);
+			g->opos = ran[i].ran_pos;
+		}
+	}
 	do
 	{
 		resolved = false;
@@ -301,6 +344,12 @@ static const char* nm(struct omod* o, int i)
 	return i < o->h.oh_nname && o->n[i].on_mptr ? o->n[i].on_mptr : "";
 }
 
+static int cmp_long(const void* a, const void* b)
+{
+	long x = *(const long*)a, y = *(const long*)b;
+	return x < y ? -1 : x > y;
+}
+
 /* The unit holding text offset off of module m, or -1. */
 static int unit_at(int m, long off)
 {
@@ -323,6 +372,142 @@ static int unit_at(int m, long off)
 	return o->u0 + lo;
 }
 
+/* The data item holding offset off of section sect (ROM..BSS) of module
+ * m (an index into units), -1 if none (data before the first label, or a
+ * module whose data is not cut), -2 if off is outside the section. The
+ * end of the section counts as its last item's. */
+static int item_at(int m, int sect, long off)
+{
+	struct omod* o = &mods[m];
+	int lo = 0, hi = o->dn[sect] - 1;
+	if (!o->dgc || !o->dn[sect] || off < o->ds[sect][0])
+		return off < 0 ? -2 : -1;
+	if (off > (long)o->s[sect].os_size)
+		return -2;
+	while (lo < hi)
+	{
+		int mid = (lo + hi + 1) / 2;
+		if (o->ds[sect][mid] <= off)
+			lo = mid;
+		else
+			hi = mid - 1;
+	}
+	return nunits + o->d0[sect] + lo;
+}
+
+static int gfind(int d)
+{
+	while (units[d].gpar != d)
+		d = units[d].gpar = units[units[d].gpar].gpar;
+	return d;
+}
+
+/*
+ * Data gc (I51-PLAN M3.28): the data of a module of be's that has its
+ * .OGX is cut into items at its labels (mach/i51/be/dgc.h); each item is
+ * a node like a unit, and be's .OGa<i>/.OGb<i> pairs (a label addressed
+ * outside its item) join the items such a range touches into a group.
+ */
+static void build_items(void)
+{
+	int m, i, k, d;
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (i = 0; o->be && i < o->h.oh_nname; i++)
+			if ((o->n[i].on_type & S_TYP) == S_ABS && !strcmp(nm(o, i), ".OGX"))
+				o->dgc = 1;
+		if (o->h.oh_nsect <= IBSS)
+			o->dgc = 0;
+		if (!o->dgc)
+			continue;
+		for (k = ROM; k <= IBSS; k++)
+		{
+			int n = 0;
+			if (!DSECT(k))
+				continue;
+			o->ds[k] = xalloc((o->h.oh_nname + 1) * sizeof(long));
+			for (i = 0; i < o->h.oh_nname; i++)
+			{
+				const char* t = nm(o, i);
+				if ((o->n[i].on_type & S_TYP) == S_MIN + k && !(o->n[i].on_type & S_SCT)
+				    && t[0] && strncmp(t, ".O", 2)
+				    && (long)o->n[i].on_valu < (long)o->s[k].os_size)
+					o->ds[k][n++] = o->n[i].on_valu;
+			}
+			qsort(o->ds[k], n, sizeof(long), cmp_long);
+			for (i = 0; i < n; i++)
+				if (!o->dn[k] || o->ds[k][o->dn[k] - 1] != o->ds[k][i])
+					o->ds[k][o->dn[k]++] = o->ds[k][i];
+			o->d0[k] = nitems;
+			nitems += o->dn[k];
+		}
+	}
+	units = realloc(units, (nunits + nitems + 1) * sizeof *units);
+	if (!units)
+		fatal("overlay: out of memory");
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (k = ROM; o->dgc && k <= IBSS; k++)
+			for (i = 0; i < o->dn[k]; i++)
+			{
+				struct unit* u = &units[d = nunits + o->d0[k] + i];
+				memset(u, 0, sizeof *u);
+				u->m = m;
+				u->dsect = k;
+				u->start = o->ds[k][i];
+				u->end = i + 1 < o->dn[k] ? o->ds[k][i + 1] : (long)o->s[k].os_size;
+				u->os = -1;
+				u->gpar = u->gnext = d;
+			}
+	}
+	/* the groups */
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (i = 0; o->dgc && i < o->h.oh_nname; i++)
+		{
+			const char* t = nm(o, i);
+			long lo, hi;
+			int a, b, j;
+			k = (o->n[i].on_type & S_TYP) - S_MIN;
+			if (strncmp(t, ".OGa", 4) || !DSECT(k) || (o->n[i].on_type & S_SCT))
+				continue;
+			for (j = 0; j < o->h.oh_nname; j++)
+				if (!strncmp(nm(o, j), ".OGb", 4) && !strcmp(nm(o, j) + 4, t + 4))
+					break;
+			if (j == o->h.oh_nname || (o->n[j].on_type & S_TYP) != o->n[i].on_type)
+				fatal("overlay: %s: bad data group %s", o->file, t);
+			lo = (long)(int32_t)o->n[i].on_valu;
+			hi = (long)(int32_t)o->n[j].on_valu;
+			if (!o->dn[k] || hi < o->ds[k][0])
+				continue; /* (only data no item holds) */
+			if (lo < o->ds[k][0])
+				lo = o->ds[k][0];
+			if (hi > (long)o->s[k].os_size)
+				hi = o->s[k].os_size;
+			a = item_at(m, k, lo);
+			b = item_at(m, k, hi);
+			for (; a >= 0 && a < b; a++)
+			{
+				int x = gfind(a), y = gfind(a + 1);
+				if (x != y)
+					units[y].gpar = x;
+			}
+		}
+	}
+	for (d = nunits; d < nunits + nitems; d++)
+	{
+		int r = gfind(d);
+		if (r != d)
+		{
+			units[d].gnext = units[r].gnext;
+			units[r].gnext = d;
+		}
+	}
+}
+
 static void add_edge(int a, int b)
 {
 	struct unit* u = &units[a];
@@ -340,11 +525,28 @@ static void add_edge(int a, int b)
 	u->out[u->nout++] = b;
 }
 
-static int cmp_long(const void* a, const void* b)
+/* gc: unit a refers to unit b (a < 0: data, or code outside a unit) */
+static void add_ref(int a, int b)
 {
-	long x = *(const long*)a, y = *(const long*)b;
-	return x < y ? -1 : x > y;
+	struct unit* u;
+	if (a < 0)
+	{
+		units[b].root = 1;
+		return;
+	}
+	if (a == b)
+		return;
+	u = &units[a];
+	if (u->nref == u->cref)
+	{
+		u->cref = u->cref ? 2 * u->cref : 4;
+		u->ref = realloc(u->ref, u->cref * sizeof *u->ref);
+		if (!u->ref)
+			fatal("overlay: out of memory");
+	}
+	u->ref[u->nref++] = b;
 }
+
 
 static long read2(const unsigned char* p, int type)
 {
@@ -417,12 +619,16 @@ static void build_units(void)
 				fatal("overlay: %s: %s outside a unit", o->file, s);
 			units[u].name = strdup(s + 4);
 			units[u].os = o->n[i].on_valu;
-			units[u].of = units[u].oe = -1;
+			units[u].of = units[u].oe = units[u].rs = units[u].ror = -1;
 			for (k = 0; k < o->h.oh_nname; k++)
 			{
 				const char* t = nm(o, k);
+				if (!strncmp(t, ".R6_", 4) && !strcmp(t + 4, s + 4))
+					units[u].rs = o->n[k].on_valu;
 				if (strncmp(t, ".O", 2) || strcmp(t + 4, s + 4) || t[3] != '_')
 					continue;
+				if (t[2] == 'R')
+					units[u].ror = o->n[k].on_valu;
 				switch (t[2])
 				{
 					case 'F': units[u].of = o->n[k].on_valu; break;
@@ -443,7 +649,7 @@ static void build_units(void)
 }
 
 /* The global names of module m at text offset off are in use (M3.24:
- * be's entries _<p>, .R2_<p> and .R4_<p>, which pass 1 may drop when unused). */
+ * be's entries _<p>, .R2_<p>, .R4_<p> and .R6_<p>, which pass 1 may drop when unused). */
 static void mark_entry(int m, long off)
 {
 	struct omod* o = &mods[m];
@@ -508,8 +714,16 @@ static void build_edges(void)
 					toff = read2(at, r->or_type);
 				else if ((r->or_type & RELSZ) == RELO8051A)
 					toff = (((at[0] >> 5) & 7) << 8 | at[1]) | ((addr + 2) & ~0x7ffL);
+				else if ((r->or_type & RELSZ) == RELO1 && (tsect == IDATA || tsect == IBSS))
+					toff = at[0]; /* (a direct address: idata is below 256) */
 				else
+				{
+					if (tsect == TEXT)
+						o->opaque = 1; /* (gc: where to, is not known) */
+					else if (DSECT(tsect))
+						o->dopaque = 1;
 					continue;
+				}
 			}
 			else if ((n->on_type & S_TYP) == S_UND || (n->on_type & S_EXT))
 			{
@@ -543,9 +757,49 @@ static void build_edges(void)
 				continue;
 			if (tsect == TEXT)
 				mark_entry(tm, toff);
+			su = sect == TEXT ? unit_at(m, addr) : DSECT(sect) ? item_at(m, sect, addr) : -1;
+			if (su < -1)
+				su = -1;
+			if (DSECT(tsect) && tm < nmods && mods[tm].dgc)
+			{
+				/* data gc: the items the reference may reach */
+				long lo = toff, hi = toff;
+				int a, b;
+				if (!(n->on_type & S_SCT))
+				{
+					/* a name: the addend is in the bytes */
+					if ((r->or_type & RELSZ) == RELO1 && (tsect == IDATA || tsect == IBSS))
+						hi = toff + at[0];
+					else if ((r->or_type & RELSZ) != RELO2 || addr + 2 > (long)o->s[sect].os_flen)
+					{
+						mods[tm].dopaque = 1;
+						continue;
+					}
+					else
+						hi = toff + (long)(int16_t)read2(at, r->or_type);
+					if (hi < lo)
+						lo = hi, hi = toff;
+				}
+				else if (tsect == ROM && toff >= 0x8000)
+					lo = hi = toff - 0x8000; /* the code window's bias */
+				a = item_at(tm, tsect, lo);
+				b = item_at(tm, tsect, hi);
+				if (a == -2 || b == -2)
+				{
+					mods[tm].dopaque = 1;
+					continue;
+				}
+				if (a == -1)
+					a = b;
+				for (; a >= 0 && a <= b; a++)
+					add_ref(su, a);
+				continue;
+			}
 			if (tsect != TEXT || (tu = unit_at(tm, toff)) < 0)
 				continue;
-			su = sect == TEXT ? unit_at(m, addr) : -1;
+			add_ref(su, tu);
+			if (sect != TEXT)
+				su = -1; /* (a data item: no call) */
 			if (su >= 0 && (r->or_type & RELSZ) == RELO2 && addr >= 1)
 				call = at[-1] == 0x12 ? 2 : at[-1] == 0x02; /* lcall, ljmp */
 			else if (su >= 0 && (r->or_type & RELSZ) == RELO8051A)
@@ -789,7 +1043,7 @@ static void find_thunks(void)
 			toff = n->on_type & S_SCT
 			    ? read2((unsigned char*)o->emit[TEXT] + r->or_addr, r->or_type) : (long)n->on_valu;
 			if ((tu = unit_at(m, toff)) < 0 || !units[tu].thunk
-			    || (su = unit_at(m, r->or_addr)) < 0)
+			    || (su = unit_at(m, r->or_addr)) < 0 || !units[su].live)
 				continue;
 			t = &thunks[units[tu].thunk - 1];
 			t->r = realloc(t->r, (t->nr + 1) * sizeof *t->r);
@@ -839,6 +1093,8 @@ static void find_rtmods(void)
 			if (mods[md].be || mods[md].h.oh_nsect <= TEXT || frame_routines(md) || any[md])
 				continue;
 			su = o->be && r->or_sect == S_MIN + TEXT ? unit_at(m, r->or_addr) : -1;
+			if (su >= 0 && !units[su].live)
+				continue; /* (gc deletes it) */
 			if (su < 0 || units[su].os < 0 || r->or_addr < units[su].os
 			    || r->or_addr >= units[su].oe)
 			{
@@ -871,6 +1127,37 @@ static void find_rtmods(void)
 	free(any);
 }
 
+/* Bytes pass 1 drops from a variant as an entry nothing reaches (M3.24):
+ * the static variant's argument loads before .R6_<p> when nothing names
+ * _<p>, the frame variant's .OR_<p> tail when nothing names .R2_, .R4_ or .R6_<p>. */
+static long entry_cut(struct unit* x, int frame)
+{
+	char buf[300];
+	struct gsym* g;
+	if (!refs_known_early || !x->name || strlen(x->name) > 250)
+		return 0;
+	if (!frame)
+	{
+		if (x->rs <= x->os || x->rs >= x->of)
+			return 0;
+		snprintf(buf, sizeof buf, "_%s", x->name);
+		g = glook(buf, 0);
+		return g && !g->ref ? x->rs - x->os : 0;
+	}
+	if (x->ror < x->of || x->ror >= x->oe)
+		return 0;
+	snprintf(buf, sizeof buf, ".R2_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	snprintf(buf, sizeof buf, ".R4_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	snprintf(buf, sizeof buf, ".R6_%s", x->name);
+	if ((g = glook(buf, 0)) && g->ref)
+		return 0;
+	return x->oe - x->ror;
+}
+
 /* The bytes of the procedures with two variants, the thunks and (rt,
  * if a frame stays) the frame routines, as they would be linked. */
 static long image(int need, long rt)
@@ -880,13 +1167,13 @@ static long image(int need, long rt)
 	for (u = 0; u < ind; u++)
 	{
 		struct unit* x = &units[u];
-		if (x->os < 0)
+		if (x->os < 0 || !x->live)
 			continue;
 		if (x->keep)
-			n += x->of - x->os;
+			n += x->of - x->os - entry_cut(x, 0);
 		else
 		{
-			n += x->oe - x->of;
+			n += x->oe - x->of - entry_cut(x, 1);
 			need = 1;
 		}
 	}
@@ -946,7 +1233,7 @@ static void choose(void)
 	for (u = 0; u < ind; u++)
 	{
 		safe[u] = units[u].os >= 0 && units[u].keep;
-		if (units[u].os >= 0 && !units[u].keep)
+		if (units[u].os >= 0 && !units[u].keep && units[u].live)
 			need = 1;
 	}
 	for (m = 0; m < nmods && !need; m++)
@@ -962,6 +1249,8 @@ static void choose(void)
 			if (strcmp(s, ".pro") && strcmp(s, ".prop"))
 				continue;
 			su = r->or_sect == S_MIN + TEXT ? unit_at(m, r->or_addr) : -1;
+			if (su >= 0 && !units[su].live)
+				continue; /* (gc deletes it) */
 			if (su < 0 || units[su].os < 0 || r->or_addr < units[su].of)
 				need = 1;
 		}
@@ -1012,6 +1301,120 @@ static void switches(void)
 	}
 }
 
+/*
+ * Section gc (I51-PLAN M3.26): a unit stays if a root reaches it through
+ * references of any kind -- calls, jumps, an address taken in code
+ * (a call through a pointer needs the address first), section-relative
+ * addends (case tables). Roots: .start and main, the interrupt handlers
+ * the vectors name, the names -u gives, every unit not be's (assembly
+ * and the runtime: one unit, linked whole), the units data or code
+ * outside the units refers to (a function pointer in an initialised
+ * table), and every unit of a module whose text has a reference led
+ * cannot follow. Pass 1 deletes the rest of each be module's text like a
+ * variant not kept: the bytes, the relocations there (so the members of
+ * archives that only those named are not linked) and the names there.
+ */
+static void gc(void)
+{
+	int* q = xalloc((nunits + nitems + 1) * sizeof *q);
+	int nq = 0, u, i;
+	size_t k;
+
+	for (k = 0; k < gcap; k++)
+		if (gtab[k].name && gtab[k].uroot && gtab[k].defined)
+		{
+			if (gtab[k].sect == TEXT && (u = unit_at(gtab[k].m, gtab[k].valu)) >= 0)
+				units[u].root = 1;
+			else if (DSECT(gtab[k].sect) && (u = item_at(gtab[k].m, gtab[k].sect, gtab[k].valu)) >= 0)
+				units[u].root = 1;
+		}
+	for (u = 0; u < nunits + nitems; u++)
+		if (u != ind && (nogc || units[u].mainroot || units[u].isrroot || units[u].asm_
+		    || units[u].root || mods[units[u].m].opaque
+		    || (units[u].dsect && mods[units[u].m].dopaque)))
+		{
+			units[u].live = 1;
+			q[nq++] = u;
+		}
+	while (nq)
+	{
+		int x = q[--nq], w;
+		for (i = 0; i < units[x].nref; i++)
+		{
+			w = units[x].ref[i];
+			if (!units[w].live)
+			{
+				units[w].live = 1;
+				q[nq++] = w;
+			}
+		}
+		/* a data item's group stays with it */
+		for (w = units[x].dsect ? units[x].gnext : x; w != x; w = units[w].gnext)
+			if (!units[w].live)
+			{
+				units[w].live = 1;
+				q[nq++] = w;
+			}
+	}
+	for (k = 0; k < (size_t)nmods; k++)
+		for (i = 0; i < mods[k].h.oh_nname; i++)
+		{
+			struct outname* n = &mods[k].n[i];
+			struct gsym* g;
+			int t = (n->on_type & S_TYP) - S_MIN;
+			if ((n->on_type & S_EXT) && (t == TEXT || DSECT(t))
+			    && !(n->on_type & S_SCT) && n->on_mptr
+			    && (u = t == TEXT ? unit_at(k, n->on_valu) : item_at(k, t, n->on_valu)) >= 0
+			    && !units[u].live
+			    && (g = glook(n->on_mptr, 0)) && g->m == (int)k)
+				g->gone = 1;
+		}
+	for (u = 0; u < nunits + nitems; u++)
+		if (u != ind && !units[u].live)
+		{
+			mods[units[u].m].dead = 1;
+			if (Verbose && units[u].dsect)
+			{
+				/* (its first name) */
+				struct omod* o = &mods[units[u].m];
+				const char* t = "(data)";
+				for (i = 0; i < o->h.oh_nname; i++)
+					if ((o->n[i].on_type & S_TYP) == S_MIN + units[u].dsect
+					    && !(o->n[i].on_type & S_SCT) && (long)o->n[i].on_valu == units[u].start
+					    && nm(o, i)[0] && strncmp(nm(o, i), ".O", 2))
+					{
+						t = nm(o, i);
+						break;
+					}
+				fprintf(stderr, "%s: %s: data removed, unreferenced (%ld bytes)\n",
+				    o->file, t, units[u].end - units[u].start);
+			}
+			else if (Verbose)
+				fprintf(stderr, "%s: %s: removed, unreferenced (%ld bytes)\n",
+				    mods[units[u].m].file, units[u].name ? units[u].name : "(unit)",
+				    units[u].end - units[u].start);
+		}
+	units[ind].live = 1;
+	/* the names that kept code or data refers to by relocation */
+	for (k = 0; k < (size_t)nmods; k++)
+	{
+		struct omod* o = &mods[k];
+		for (i = 0; i < o->h.oh_nrelo; i++)
+		{
+			struct outrelo* r = &o->r[i];
+			int sect = r->or_sect - S_MIN, x;
+			struct gsym* g;
+			if (r->or_nami >= o->h.oh_nname || !o->n[r->or_nami].on_mptr
+			    || (o->n[r->or_nami].on_type & S_TYP) != S_UND)
+				continue;
+			x = sect == TEXT ? unit_at(k, r->or_addr) : DSECT(sect) ? item_at(k, sect, r->or_addr) : -1;
+			if ((x < 0 || units[x].live) && (g = glook(o->n[r->or_nami].on_mptr, 0)))
+				g->kref = 1;
+		}
+	}
+	free(q);
+}
+
 static void analyse(void)
 {
 	int u;
@@ -1019,7 +1422,10 @@ static void analyse(void)
 	int* size;
 
 	build_units();
+	build_items();
 	build_edges();
+	refs_known_early = 1;
+	gc();
 	switches();
 	stk = xalloc((nunits + 1) * sizeof *stk);
 	for (u = 0; u < nunits; u++)
@@ -1038,10 +1444,13 @@ static void analyse(void)
 	for (u = 0; u < nunits; u++)
 	{
 		struct unit* x = &units[u];
-		/* (what no root reaches never runs: placed as the program's) */
-		if (!x->reach)
+		/* (what no root reaches never runs: placed as the program's,
+		 * unless gc deletes it) */
+		if (!x->live)
+			x->reach = 0;
+		else if (!x->reach)
 			x->reach = 1;
-		x->keep = x->os >= 0 && size[x->scc] == 1 && !x->self && !x->sw
+		x->keep = x->os >= 0 && x->live && size[x->scc] == 1 && !x->self && !x->sw
 		    && (x->reach == 1 || x->reach == 2);
 	}
 	choose();
@@ -1052,7 +1461,7 @@ static void analyse(void)
 	ovl_isize = iend2;
 	if (Verbose)
 		for (u = 0; u < nunits; u++)
-			if (units[u].os >= 0)
+			if (units[u].os >= 0 && units[u].live)
 				fprintf(stderr, "%s: %s: %s frame (%s%s%s)\n", mods[units[u].m].file,
 				    units[u].name, units[u].keep ? "static" : "EM",
 				    units[u].reach == 3 ? "program and interrupts"
@@ -1107,7 +1516,13 @@ void ovl_pass0(char** argv)
 				break;
 			case 'u':
 				if (a[1])
-					glook(*++a, 1);
+				{
+					struct gsym* g = glook(*++a, 1);
+					g->uroot = g->named = 1;
+				}
+				break;
+			case 'k':
+				nogc = 1;
 				break;
 			case 'b':
 				if (s[2] == '2' && s[3] == ':')
@@ -1183,6 +1598,7 @@ static struct unit* decision(const char* file, const char* name)
 struct cut {
 	long from, to;
 	int keepstart; /* names at from stay (the procedure's label) */
+	int gc;        /* a unit nothing reaches: its names go, global or not */
 	long kfrom, kto; /* the variant kept */
 };
 
@@ -1217,17 +1633,17 @@ static int inside(struct cut* c, int nc, long v, int name)
 	return 0;
 }
 
-/* <p> if s is a register entry .R2_<p> or .R4_<p> (mach/i51/be, I51-PLAN
- * M3.24), else NULL. */
+/* <p> if s is a register entry .R2_<p>, .R4_<p> or .R6_<p> (mach/i51/be,
+ * I51-PLAN M3.24), else NULL. */
 static const char* rentry(const char* s)
 {
-	if (s[0] == '.' && s[1] == 'R' && (s[2] == '2' || s[2] == '4') && s[3] == '_')
+	if (s[0] == '.' && s[1] == 'R' && (s[2] == '2' || s[2] == '4' || s[2] == '6') && s[3] == '_')
 		return s + 4;
 	return NULL;
 }
 
 /* The frame variant's register entry .OR_<p> (mach/i51/be, I51-PLAN
- * M3.24): where .R2_/.R4_<p>, in the static variant, go when that is deleted.
+ * M3.24): where .R2_/.R4_/.R6_<p>, in the static variant, go when that is deleted.
  * -1 if there is none. */
 static long reg_entry(struct outname* n, int nn, char* chars, long charoff, long nchar,
     const char* p)
@@ -1329,8 +1745,8 @@ static void dead_thunks(struct outhead* h, struct outname* n, char* chars,
 	}
 	for (k = 0; k < nu; k++)
 	{
-		if (live[k])
-			continue;
+		if (live[k] || inside(cut, nv, us[k], 0))
+			continue; /* (called, or gc deletes it already) */
 		for (i = 0; i < h->oh_nname; i++)
 			if ((n[i].on_type & S_TYP) == S_MIN + TEXT && n[i].on_valu == us[k]
 			    && !strncmp(NM(i), ".T", 2) && NM(i)[2] >= '0' && NM(i)[2] <= '9')
@@ -1363,6 +1779,19 @@ static void write2(unsigned char* p, long v, int type)
 }
 
 /*
+ * A name the code or data gc deletes refers to stays undefined if kept
+ * code or data names it too and more than one archive member defines it:
+ * pass 1 then links the member pass 0 chose, not a later archive's
+ * (cemcom -F's `.data2 __doprnt_flt` picks libfp's formatter over libc's
+ * stub). The name is wanted anyway, so this costs nothing.
+ */
+static int keep_undef(struct outname* x, const char* name)
+{
+	struct gsym* g;
+	return (x->on_type & S_TYP) == S_UND && (g = glook(name, 0)) && g->kref && g->offers > 1;
+}
+
+/*
  * The module pass 1 has just read (in core, with its names not yet
  * entered): keep one variant of each procedure that has two.
  */
@@ -1375,8 +1804,11 @@ void ovl_rewrite(char* file)
 	long charoff = OFF_CHAR(*h);
 	struct outrelo* r;
 	struct cut* cut;
-	int ncut = 0, i, j;
+	int ncut = 0, i, j, m, ngc, k;
+	struct cut* dcut[IBSS + 1] = { NULL };
+	int ndcut[IBSS + 1] = { 0 };
 	char* used;
+	char* gcname;
 	long d, v;
 	unsigned char* text;
 	extern struct orig relorig[];
@@ -1386,20 +1818,81 @@ void ovl_rewrite(char* file)
 #define NAME(k) (n[k].on_foff >= charoff && n[k].on_foff < charoff + (long)h->oh_nchar \
     ? chars + (n[k].on_foff - charoff) : "")
 
-	if (ovl_ibase >= 0)
-		module(file);
+	m = ovl_ibase >= 0 ? module(file) : -1;
 	for (i = 0; i < h->oh_nname; i++)
 		if (!strncmp(NAME(i), ".OS_", 4) || (refs_known && rentry(NAME(i))))
 			break;
-	if (i == h->oh_nname)
+	if (i == h->oh_nname && !(m >= 0 && mods[m].dead))
+	{
+		/* a name of code gc deletes, which this module names without a
+		 * relocation (.define): forgotten, not undefined */
+		for (i = 0; refs_known && i < h->oh_nname; i++)
+		{
+			struct gsym* g;
+			if ((n[i].on_type & S_EXT) && (n[i].on_type & S_TYP) == S_UND
+			    && (g = glook(NAME(i), 0)) && g->gone)
+			{
+				for (j = 0; j < h->oh_nrelo; j++)
+					if (((struct outrelo*)address(ALLORELO,
+					    *(ind_t*)modulptr(IND_RELO(*h))))[j].or_nami == i)
+						fatal("overlay: %s: %s deleted but named", file, NAME(i));
+				n[i].on_foff = 0;
+				n[i].on_type = S_ABS;
+				n[i].on_valu = 0;
+			}
+		}
 		return;
+	}
 	if (!incore)
 		fatal("overlay: %s: the program does not fit in core", file);
 	if (flagword & (RFLAG | CFLAG))
 		ovl_ibase = -1; /* relocatable output: frames */
-	cut = xalloc(3 * (h->oh_nname + 1) * sizeof *cut);
+	cut = xalloc((3 * (h->oh_nname + 1) + (m >= 0 ? mods[m].nu : 0)) * sizeof *cut);
 	r = (struct outrelo*)address(ALLORELO, *(ind_t*)modulptr(IND_RELO(*h)));
 	text = (unsigned char*)address(ALLOEMIT + TEXT, *(ind_t*)modulptr(IND_EMIT(*h)));
+
+	/* gc: the units nothing reaches (pass 0 read the same bytes) */
+	for (j = 0; m >= 0 && j < mods[m].nu; j++)
+	{
+		struct unit* u = &units[mods[m].u0 + j];
+		if (u->live || u->asm_)
+			continue;
+		if (ncut && cut[ncut - 1].to == u->start)
+			cut[ncut - 1].to = u->end; /* (one cut) */
+		else
+		{
+			cut[ncut].from = u->start;
+			cut[ncut].to = u->end;
+			cut[ncut].kfrom = cut[ncut].kto = -1;
+			cut[ncut].keepstart = 0;
+			cut[ncut++].gc = 1;
+		}
+	}
+	ngc = ncut;
+
+	/* data gc: the items nothing reaches */
+	for (k = ROM; m >= 0 && mods[m].dgc && k <= IBSS; k++)
+	{
+		if (!DSECT(k))
+			continue;
+		dcut[k] = xalloc((mods[m].dn[k] + 1) * sizeof *dcut[k]);
+		for (j = 0; j < mods[m].dn[k]; j++)
+		{
+			struct unit* u = &units[nunits + mods[m].d0[k] + j];
+			if (u->live)
+				continue;
+			if (ndcut[k] && dcut[k][ndcut[k] - 1].to == u->start)
+				dcut[k][ndcut[k] - 1].to = u->end;
+			else
+			{
+				dcut[k][ndcut[k]].from = u->start;
+				dcut[k][ndcut[k]].to = u->end;
+				dcut[k][ndcut[k]].kfrom = dcut[k][ndcut[k]].kto = -1;
+				dcut[k][ndcut[k]].keepstart = 0;
+				dcut[k][ndcut[k]++].gc = 1;
+			}
+		}
+	}
 
 	/* the cuts */
 	for (i = 0; i < h->oh_nname; i++)
@@ -1422,6 +1915,8 @@ void ovl_rewrite(char* file)
 		}
 		if (of < os || oe < of)
 			fatal("overlay: %s: bad variants of %s", file, nmi + 4);
+		if (inside(cut, ngc, os, 0))
+			continue; /* gc deletes the procedure */
 		u = decision(file, nmi + 4);
 		if (u && u->keep)
 		{
@@ -1441,7 +1936,7 @@ void ovl_rewrite(char* file)
 		}
 	}
 	/* M3.24: an entry nothing reaches goes. A procedure's entries _<p>,
-	 * .R2_<p> and .R4_<p> come before its body, which starts at the last
+	 * .R2_<p>, .R4_<p> and .R6_<p> come before its body, which starts at the last
 	 * of them; the code from an entry no relocation reaches up to the next
 	 * entry (argument loads, lcall .rfrmN, the .R2_ adapter) goes, and so
 	 * does the frame variant's .OR_<p> tail if neither register entry is
@@ -1450,10 +1945,10 @@ void ovl_rewrite(char* file)
 	{
 		const char* nmi = NAME(i);
 		const char* p = rentry(nmi);
-		long os = -1, of = -1, orr = -1, oe = -1, pos[3], body = -1;
-		int ref[3], np = 0, keep = 1, refr = 0, a, b;
+		long os = -1, of = -1, orr = -1, oe = -1, pos[4], body = -1;
+		int ref[4], np = 0, keep = 1, refr = 0, a, b;
 		if (!p || nmi[2] != '4' || (n[i].on_type & S_TYP) != S_MIN + TEXT
-		    || (n[i].on_type & S_SCT))
+		    || (n[i].on_type & S_SCT) || inside(cut, ngc, n[i].on_valu, 0))
 			continue;
 		for (j = 0; j < h->oh_nname; j++)
 		{
@@ -1493,7 +1988,7 @@ void ovl_rewrite(char* file)
 				;
 			if (a == np)
 			{
-				if (np == 3)
+				if (np == 4)
 					break;
 				pos[np] = v;
 				ref[np++] = 0;
@@ -1541,6 +2036,8 @@ void ovl_rewrite(char* file)
 			continue;
 		if (sect == TEXT && inside(cut, ncut, x->or_addr, 0))
 			continue;
+		if (DSECT(sect) && inside(dcut[sect], ndcut[sect], x->or_addr, 0))
+			continue; /* (data gc deletes it) */
 		if ((x->or_type & RELSZ) != RELO2)
 			fatal("overlay: %s: unexpected relocation into text", file);
 		at = (unsigned char*)address(ALLOEMIT + sect, *((ind_t*)modulptr(IND_EMIT(*h)) + sect))
@@ -1557,6 +2054,58 @@ void ovl_rewrite(char* file)
 				fatal("overlay: %s: a reference into a deleted variant", file);
 		}
 		write2(at, moved(cut, ncut, v), x->or_type);
+	}
+
+	/* data gc: section-relative addends into the data move down */
+	for (i = 0; i < h->oh_nrelo; i++)
+	{
+		struct outrelo* x = &r[i];
+		int sect = x->or_sect - S_MIN, ts;
+		unsigned char* at;
+		long b;
+		if (x->or_nami >= h->oh_nname || !(n[x->or_nami].on_type & S_SCT))
+			continue;
+		ts = (n[x->or_nami].on_type & S_TYP) - S_MIN;
+		if (!DSECT(ts) || !ndcut[ts])
+			continue;
+		if ((sect == TEXT && inside(cut, ncut, x->or_addr, 0))
+		    || (DSECT(sect) && inside(dcut[sect], ndcut[sect], x->or_addr, 0)))
+			continue;
+		at = (unsigned char*)address(ALLOEMIT + sect, *((ind_t*)modulptr(IND_EMIT(*h)) + sect))
+		    + x->or_addr;
+		if ((x->or_type & RELSZ) == RELO1 && (ts == IDATA || ts == IBSS))
+		{
+			if (inside(dcut[ts], ndcut[ts], *at, 0))
+				fatal("overlay: %s: a reference into deleted data", file);
+			*at = moved(dcut[ts], ndcut[ts], *at);
+			continue;
+		}
+		if ((x->or_type & RELSZ) != RELO2)
+			fatal("overlay: %s: unexpected relocation into data", file);
+		v = read2(at, x->or_type);
+		b = ts == ROM && v >= 0x8000 ? 0x8000 : 0; /* the code window's bias */
+		if (inside(dcut[ts], ndcut[ts], v - b, 0))
+			fatal("overlay: %s: a reference into deleted data", file);
+		write2(at, moved(dcut[ts], ndcut[ts], v - b) + b, x->or_type);
+	}
+	for (k = ROM; k <= IBSS; k++)
+	{
+		long w = 0, e, z = 0;
+		char* p;
+		if (!ndcut[k])
+			continue;
+		p = address(ALLOEMIT + k, *((ind_t*)modulptr(IND_EMIT(*h)) + k));
+		for (e = 0; e < (long)s[k].os_flen; e++)
+			if (!inside(dcut[k], ndcut[k], e, 0))
+				p[w++] = p[e];
+		d = s[k].os_flen - w;
+		for (j = 0; j < ndcut[k]; j++)
+			z += dcut[k][j].to - dcut[k][j].from;
+		s[k].os_flen -= d;
+		s[k].os_size -= z;
+		mems[ALLOEMIT + k].mem_full -= d;
+		mems[ALLOEMIT + k].mem_left += d;
+		outhead.oh_nemit -= d;
 	}
 
 	/* the bytes */
@@ -1585,8 +2134,24 @@ void ovl_rewrite(char* file)
 		if (x->or_sect - S_MIN == TEXT)
 		{
 			if (inside(cut, ncut, x->or_addr, 0))
+			{
+				if (x->or_nami < h->oh_nname && inside(cut, ngc, x->or_addr, 0)
+				    && keep_undef(&n[x->or_nami], NAME(x->or_nami)))
+					used[x->or_nami] = 1; /* (a unit gc deletes) */
 				goto drop;
+			}
 			x->or_addr = moved(cut, ncut, x->or_addr);
+		}
+		else if (DSECT(x->or_sect - S_MIN) && ndcut[x->or_sect - S_MIN])
+		{
+			k = x->or_sect - S_MIN;
+			if (inside(dcut[k], ndcut[k], x->or_addr, 0))
+			{
+				if (x->or_nami < h->oh_nname && keep_undef(&n[x->or_nami], NAME(x->or_nami)))
+					used[x->or_nami] = 1; /* (deleted data) */
+				goto drop;
+			}
+			x->or_addr = moved(dcut[k], ndcut[k], x->or_addr);
 		}
 		if (!strncmp(t, ".Oi_", 4))
 		{
@@ -1616,6 +2181,17 @@ void ovl_rewrite(char* file)
 	}
 
 	/* the names */
+	gcname = xalloc(h->oh_nname + 1);
+	for (i = 0; ngc && i < h->oh_nname; i++)
+	{
+		const char* t = NAME(i);
+		if (t[0] != '.' || t[1] != 'O' || !t[2] || t[3] != '_')
+			continue;
+		for (j = 0; j < h->oh_nname; j++)
+			if (!strncmp(NAME(j), ".OS_", 4) && !strcmp(NAME(j) + 4, t + 4)
+			    && (n[j].on_type & S_TYP) == S_MIN + TEXT && inside(cut, ngc, n[j].on_valu, 0))
+				gcname[i] = 1;
+	}
 	for (i = 0; i < h->oh_nname; i++)
 	{
 		struct outname* x = &n[i];
@@ -1641,13 +2217,29 @@ void ovl_rewrite(char* file)
 		}
 		if ((x->on_type & S_EXT) && typ == S_UND && !used[i])
 			goto forget; /* only the deleted code wanted it */
+		if (gcname[i])
+			goto forget; /* .OE_, .OX_, .OI_<p> of a procedure gc deletes */
+		if (m >= 0 && mods[m].dgc && t[0] == '.' && t[1] == 'O' && t[2] == 'G')
+			goto forget; /* be's data groups (pass 0 read them) */
+		if (DSECT(typ - S_MIN) && !(x->on_type & S_SCT) && ndcut[typ - S_MIN])
+		{
+			k = typ - S_MIN;
+			if (inside(dcut[k], ndcut[k], x->on_valu, 1))
+				goto forget; /* data nothing refers to */
+			x->on_valu = moved(dcut[k], ndcut[k], x->on_valu);
+			continue;
+		}
 		if (typ != S_MIN + TEXT || (x->on_type & S_SCT))
 			continue;
 		if ((flagword & RFLAG) && t[0] == '.' && t[1] == 'O' && strchr("SFE", t[2]) && t[3] == '_')
 			goto forget; /* (a relocatable output: the variants are decided) */
 		if (inside(cut, ncut, x->on_valu, 1))
 		{
-			long w = rentry(t)
+			long w;
+			for (j = 0; j < ncut; j++)
+				if (cut[j].gc && x->on_valu >= cut[j].from && x->on_valu < cut[j].to)
+					goto forget; /* (nothing refers to it) */
+			w = rentry(t)
 			    ? reg_entry(n, h->oh_nname, chars, charoff, h->oh_nchar, rentry(t)) : -1;
 			if (w >= 0 && !inside(cut, ncut, w, 1))
 			{
@@ -1676,7 +2268,10 @@ void ovl_rewrite(char* file)
 		x->on_valu = 0;
 	}
 	free(used);
+	free(gcname);
 	free(cut);
+	for (k = ROM; k <= IBSS; k++)
+		free(dcut[k]);
 #undef NAME
 }
 

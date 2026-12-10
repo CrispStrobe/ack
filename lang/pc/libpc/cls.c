@@ -22,6 +22,7 @@
 #include <unistd.h>
 #include "pc.h"
 
+#if !ACKCONF_PC_EXIT_FLUSH /* else in outcpt.c */
 void _xcls(struct file* f)
 {
 
@@ -38,6 +39,7 @@ void _xcls(struct file* f)
 	}
 	_flush(f);
 }
+#endif
 
 void _cls(struct file* f)
 {
