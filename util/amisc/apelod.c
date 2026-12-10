@@ -622,7 +622,10 @@ static void emit_idata(void)
 
 	emitstr(dllname);
 	emit8(0);
-	emitpad(outsection[S_IDATA].vsize
+	/* Pad to the raw size in the section header, not the virtual size: the
+	 * Windows loader rejects an image whose last section runs past the end
+	 * of the file ("not a valid Win32 application"); wine does not check. */
+	emitpad(outsection[S_IDATA].rawsize
 	    - ((uint32_t)ftell(output) - outsection[S_IDATA].rawoffset));
 
 	(void)ndesc;
