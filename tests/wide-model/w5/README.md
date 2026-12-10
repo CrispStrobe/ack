@@ -99,7 +99,11 @@ relocated pointer to the second element and step back to the first (exit
 read-only constant addressed by a Darwin page-relocation pair. The
 integers exercise packing and forwarding,
 not arithmetic or integer value comparisons. This fixture has only been
-qualified on Apple Silicon.
+qualified on Apple Silicon. Use `--mixed --other-pointer --dynamic-index=N`
+with `N` set to `-1`, `0`, or `1` to load a volatile signed index, extend
+it from 32 to 64 bits, scale it, and pass the resulting pointer through the
+same nested calls. The expected exits are 19, 91, and 57, respectively.
+The negative case exercises sign extension rather than zero extension.
 
 ## Native Darwin `write` bridge
 

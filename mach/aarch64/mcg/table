@@ -39,6 +39,12 @@ PATTERNS
     dst:(long)reg = NEG.L(value:(long)reg)
         emit "neg %dst, %value";
 
+    dst:(long)reg = FROMSI.L(value:(int)reg)
+        emit "sxtw %dst, %value";
+
+    dst:(long)reg = MUL.L(left:(long)reg, right:(long)reg)
+        emit "mul %dst, %left, %right";
+
     dst:(long)reg = slot:LOCAL.L
         when local_offset_within_range(%slot, 0, 4095)
         emit "ldr x16, [x29, #16]"
