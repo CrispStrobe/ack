@@ -35,6 +35,9 @@ case "$ACKDIR" in
 	/*) ;;
 	*) ACKDIR=$(cd "$ACKDIR" && pwd) ;;
 esac
+# The driver finds its descriptions and libraries through ACKDIR; an
+# installed or staged tree is not where it was built to look.
+export ACKDIR
 
 WINE=
 RUN=
