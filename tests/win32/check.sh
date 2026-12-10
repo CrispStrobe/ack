@@ -70,12 +70,23 @@ INT=$ACKDIR/lib/ack/em_int
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=$HERE/../../.obj/win32-check
 
-for tool in "$ACK" "$INT"; do
-	if [ ! -x "$tool" ]; then
-		echo "$0: $tool is missing; build +compiler first" >&2
+EXPECTED=$HERE/expected
+
+# em_int is a POSIX host tool and is not built on Windows.  Without it the
+# checked-in expected/ results (recorded from em_int on em44) are the
+# reference; with it, the em44 run must still reproduce them.
+if [ ! -x "$ACK" ]; then
+	echo "$0: $ACK is missing; build +compiler first" >&2
+	exit 1
+fi
+if [ ! -x "$INT" ]; then
+	if [ ! -d "$EXPECTED" ]; then
+		echo "$0: $INT is missing; build +em-interpreter first" >&2
 		exit 1
 	fi
-done
+	echo "$INT is not built: using the recorded results in $EXPECTED"
+	INT=
+fi
 
 case "$WORK" in
 	*/.obj/win32-check) rm -rf "$WORK" ;;
@@ -97,21 +108,39 @@ for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
 	# run it in the work directory.
 	cd "$WORK"
 	$ACK -mwin32 "$src" -o "$WORK/win32/$name.exe"
-	$ACK -mem44 "$src" -o "$WORK/reference/$name.em44"
+	if [ ! -f "$EXPECTED/$name.out" ]; then
+		echo "FAIL  $name: no recorded result in $EXPECTED" >&2
+		fail=1
+	fi
+	if [ -n "$INT" ]; then
+		$ACK -mem44 "$src" -o "$WORK/reference/$name.em44"
 
-	# shellcheck disable=SC2086
-	eval "\"$INT\" \"$WORK/reference/$name.em44\" $args" \
-		> "$WORK/reference/$name.out" 2> "$WORK/reference/$name.err" && status=0 || status=$?
-	echo "$status" > "$WORK/reference/$name.status"
+		# shellcheck disable=SC2086
+		eval "\"$INT\" \"$WORK/reference/$name.em44\" $args" \
+			> "$WORK/reference/$name.out" 2> "$WORK/reference/$name.err" < /dev/null && status=0 || status=$?
+		echo "$status" > "$WORK/reference/$name.status"
+	else
+		cp "$EXPECTED/$name.out" "$WORK/reference/$name.out"
+		if [ -f "$EXPECTED/$name.err" ]; then
+			cp "$EXPECTED/$name.err" "$WORK/reference/$name.err"
+		else
+			: > "$WORK/reference/$name.err"
+		fi
+		if [ -f "$EXPECTED/$name.status" ]; then
+			cp "$EXPECTED/$name.status" "$WORK/reference/$name.status"
+		else
+			echo 0 > "$WORK/reference/$name.status"
+		fi
+	fi
 
 	if [ -n "$RUN" ]; then
 		# shellcheck disable=SC2086
 		if [ "$RUN" = native ]; then
 			eval "\"$WORK/win32/$name.exe\" $args" \
-				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" && status=0 || status=$?
+				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" < /dev/null && status=0 || status=$?
 		else
 			eval "\"$WINE\" \"$WORK/win32/$name.exe\" $args" \
-				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" && status=0 || status=$?
+				> "$WORK/win32/$name.out" 2> "$WORK/win32/$name.err" < /dev/null && status=0 || status=$?
 		fi
 		echo "$status" > "$WORK/win32/$name.status"
 	fi
@@ -120,6 +149,21 @@ done
 cd "$WORK"
 for f in reference/*.out; do
 	name=$(basename "$f" .out)
+	# An em_int reference must agree with the recorded one that a Windows
+	# runner (which has no em_int) compares against.
+	if [ -n "$INT" ] && [ -f "$EXPECTED/$name.out" ]; then
+		want_err=/dev/null
+		[ -f "$EXPECTED/$name.err" ] && want_err=$EXPECTED/$name.err
+		want_status=0
+		[ -f "$EXPECTED/$name.status" ] && want_status=$(cat "$EXPECTED/$name.status")
+		if ! cmp -s "reference/$name.out" "$EXPECTED/$name.out" ||
+				! cmp -s "reference/$name.err" "$want_err" ||
+				[ "$(cat "reference/$name.status")" != "$want_status" ]; then
+			echo "FAIL  $name: em44 reference differs from $EXPECTED"
+			diff -u "$EXPECTED/$name.out" "reference/$name.out" || true
+			fail=1
+		fi
+	fi
 	if [ -z "$RUN" ]; then
 		echo "built $name"
 		continue

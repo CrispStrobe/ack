@@ -14,6 +14,7 @@
 #include "trans.h"
 #include <local.h>
 #include "data.h"
+#include "version.h"
 #include <signal.h>
 
 #ifndef NORCSID
@@ -183,6 +184,11 @@ void vieuwargs(int argc, char** argv)
 	{
 		argp = argv[nextarg];
 		nextarg++;
+		if (strcmp(argp, "--version") == 0)
+		{
+			printf("ack (Amsterdam Compiler Kit, CrispStrobe fork) %s\n", ACK_VERSION);
+			exit(0);
+		}
 		if (argp[0] != '-' || argp[1] == 'l')
 		{
 			/* Not a flag, or a library */

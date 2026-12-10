@@ -1,0 +1,74 @@
+# Changelog
+
+This is the changelog of the CrispStrobe fork of the Amsterdam Compiler Kit.
+Upstream history is in [HISTORY.md](HISTORY.md), [CHANGES](CHANGES) and the
+historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
+`-rc.N` suffix for release candidates; `ack --version` prints the version
+recorded in `util/ack/version.h`, and a release tag must match it.
+
+## 0.1.0-rc.1 (unreleased)
+
+The first versioned release of the fork. Packages are built from one commit on
+`main` by the "Compiler packages and versioned releases" workflow: a Linux
+x86_64 archive, a macOS arm64 archive and a Windows x86_64 installer, each with
+a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
+[doc/RELEASING.md](doc/RELEASING.md) for how they are built and verified.
+
+### 8051 / STC microcontrollers (new)
+
+- New i51 code generator and runtimes, with platforms `stc12`
+  (STC12C5A60S2), `stc15` (STC15F2K60S2), `stc89`, `stc15w` and generic
+  `mcs51`. `ack -mstc12 -O -o prog.ihx prog.c` writes Intel HEX ready for a
+  flasher.
+- Five languages on every STC part: C, Pascal, Modula-2, BASIC and Occam each
+  pass a self-checking integer fixture and a console program on stc12, stc15,
+  stc89 and stc15w in the emulator ([doc/I51-LANGUAGES.md](doc/I51-LANGUAGES.md)).
+- Against SDCC 4.2.0 (`-mmcs51 --model-large`) on the shared parity sweep, ACK
+  passes 67 of 69 tests (SDCC 47); over the tests both pass, ACK's images are
+  0.73x SDCC's size and take 0.94x its machine cycles
+  ([doc/I51-PARITY.md](doc/I51-PARITY.md)). A checked-in baseline gates size and
+  speed in CI.
+- `i51asm`: one command for hand-written 8051 assembly in ACK, ASM51 or sdas
+  syntax, writing Intel HEX or binary with optional listing and map
+  ([doc/I51-ASM.md](doc/I51-ASM.md)). Installed under `share/ack/i51asm`.
+- Qualification so far is emulator level (emu8051-stc). No physical-board
+  result has been recorded yet.
+
+### RP2040 and ARMv6-M (new)
+
+- Thumb (ARMv6-M) assembler and `mcg` code generator; `mps2an385` (QEMU) and
+  `rp2040` (Raspberry Pi Pico) platforms with C, Pascal and BASIC startup.
+- `ack -mrp2040 prog.c -o prog.uf2` writes a UF2 image with boot2 in front.
+
+### Image writers (new)
+
+- `aout2hex`, `aout2bin` and `aout2uf2` convert ACK a.out files to Intel HEX,
+  raw binary and UF2, sharing one section reader and the same `-b`/`-B`/`-r`
+  options. Man pages are installed.
+
+### Other targets
+
+- Windows `win32` console target (PE32), checked natively on Windows and under
+  wine on Linux.
+- 65C02 (`eater65c02`), Z80 back end (`z80native`), AVR code generator, and a
+  qualification matrix that runs each target's own suite on its emulator
+  (`scripts/target-matrix.py`).
+
+### EM, interpreters and languages
+
+- Full EM interpreter `em_int` with exact 64-bit integer operations, source
+  stepping and breakpoints; `emvm` targets; external EM ingestion for other
+  front ends; Algol 68 (`a68s`) restored on EM24/EM44 with its own
+  interpreters.
+- Pascal: ISO 7185 conformance plus Turbo Pascal / Free Pascal extensions
+  ([doc/PASCAL-DIALECT.md](doc/PASCAL-DIALECT.md)); BASIC: GW-BASIC, DEC and
+  ANSI Full BASIC extensions ([doc/BASIC-DIALECT.md](doc/BASIC-DIALECT.md)).
+- WebAssembly build of the compiler and EM runner, published separately as
+  `brickwright-wasm-*` releases.
+
+### Known limitations
+
+- The win32 C library has no `unlink` or clock yet: `unlink()` and
+  `gettimeofday()` return -1.
+- macOS and Windows packages are not code-signed or notarized.
+- `emvm`'s host runner is not installed by the packages.
