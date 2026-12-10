@@ -105,6 +105,14 @@ it from 32 to 64 bits, scale it, and pass the resulting pointer through the
 same nested calls. The expected exits are 19, 91, and 57, respectively.
 The negative case exercises sign extension rather than zero extension.
 
+Use `--pointer-difference=forward` and `--pointer-difference=reverse` with
+fresh workdirs to subtract two relocated pointers in the same array of
+12-byte structs. The ACK code must return +3 or -3 in `x0`; the test entry
+checks the full signed 64-bit result before returning a process status.
+This exercises `sbs 8` and `dvi 8` on ordinary, defined C pointer
+differences. It does not test EM division traps or differences across
+allocations.
+
 ## Native Darwin `write` bridge
 
 ```sh

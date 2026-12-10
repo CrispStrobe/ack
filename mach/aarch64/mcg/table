@@ -45,6 +45,13 @@ PATTERNS
     dst:(long)reg = MUL.L(left:(long)reg, right:(long)reg)
         emit "mul %dst, %left, %right";
 
+    dst:(long)reg = SUB.L(left:(long)reg, right:(long)reg)
+        emit "sub %dst, %left, %right";
+
+    /* Defined signed division; EM trap delivery is not implemented here. */
+    dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
+        emit "sdiv %dst, %left, %right";
+
     dst:(long)reg = slot:LOCAL.L
         when local_offset_within_range(%slot, 0, 4095)
         emit "ldr x16, [x29, #16]"

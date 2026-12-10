@@ -76,6 +76,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
     mode.add_argument('--libc-write', action='store_true', help='run the Darwin write bridge fixture')
+    mode.add_argument('--pointer-difference', choices=('forward', 'reverse'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -90,18 +91,26 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-write.c' if args.libc_write else
+    fixture = ('probe-difference.c' if args.pointer_difference else
+               'probe-write.c' if args.libc_write else
                'probe-mixed.c' if args.mixed else 'probe.c')
     defines = ['-DW5_OTHER_POINTER'] if args.other_pointer else []
     if args.negative_offset:
         defines.append('-DW5_NEGATIVE_OFFSET')
     if args.dynamic_index is not None:
         defines.append(f'-DW5_DYNAMIC_INDEX={args.dynamic_index}')
+    if args.pointer_difference == 'reverse':
+        defines.append('-DW5_REVERSE_DIFFERENCE')
     run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
     (work / 'probe.s').write_text(assembly)
-    (work / 'entry.s').write_text(ENTRY.format(result=WRITE_RESULT if args.libc_write else ''))
+    result_check = WRITE_RESULT if args.libc_write else ''
+    if args.pointer_difference:
+        # Check x0 before converting the signed result to a process status.
+        compare = 'cmn' if args.pointer_difference == 'reverse' else 'cmp'
+        result_check = f'    {compare} x0, #3\n    cset w0, ne\n'
+    (work / 'entry.s').write_text(ENTRY.format(result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
     relocs = run(['/usr/bin/otool', '-rv', 'probe.o'], work).stdout.decode()
@@ -117,6 +126,10 @@ def main():
             result = link_and_run(clang, work, name, [name + '.o'], count, stdout)
             print(f'PASS signed arm64 Mach-O: {name}; return {result.returncode}, '
                   f'stdout {result.stdout!r}, empty stderr')
+        return
+    if args.pointer_difference:
+        link_and_run(clang, work, 'probe', [], 0, b'')
+        print(f'PASS signed arm64 Mach-O: {args.pointer_difference} pointer difference, full 64-bit result')
         return
     if args.dynamic_index is not None:
         expected = {-1: 19, 0: 91, 1: 57}[args.dynamic_index]
