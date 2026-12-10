@@ -2132,7 +2132,9 @@ static int ra_quad(struct e_instr* p)
 				return 1;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
-			if (op == op_lde && is_idata(p))
+			if (op == op_lde && is_rodata(p))
+				emitf("\tmov dptr,#%s\n\tlcall .cld32%s\n", idata_addr(p, 0), qsuf[q]);
+			else if (op == op_lde && is_idata(p))
 			{
 				int i; /* in idata: MOV direct */
 				for (i = 0; i < 4; i++)
@@ -2856,6 +2858,16 @@ static int ra_mnem(struct e_instr* p)
 				ra_lab_const(case_inline(p)); /* (case.h) */
 				return 1;
 			}
+			if (is_rodata(p))
+			{
+				/* read-only data in code memory (rodata_scan): MOVC */
+				r = alloc_pair();
+				ro_load16(p, rn(r, 0), rn(r, 1));
+				push_vr(r);
+				if (idata_byte(p))
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			if (is_idata(p))
 			{
 				/* a variable in idata (idata_scan): read lazily */
@@ -2976,6 +2988,19 @@ static int ra_mnem(struct e_instr* p)
 			/* a short forward copy from a data label (to a local or
 			 * another label): DPTR the source, R2:R3 the destination,
 			 * R1 the count (.bcopy, not .blmf with its pops) */
+			if (p->em_argtype == cst_ptyp && (n & BLMCODE) && (n & ~BLMCODE) <= 255 && nv >= 2
+			    && vs[nv - 2].k == VS && !vs[nv - 2].rom
+			    && (vs[nv - 1].k == VS || vs[nv - 1].k == VF) && !vs[nv - 1].rom)
+			{
+				/* from read-only data in code memory (rodata_scan) */
+				flush_below(2);
+				set_dptr(nv - 1);
+				emitf("\tmov r2,0x82\n\tmov r3,0x83\n");
+				set_dptr(nv - 2);
+				emitf("\tmov r1,#%d\n\tlcall .bcopyc\n", (int)(n & ~BLMCODE));
+				pop_n(2);
+				return 1;
+			}
 			if (p->em_argtype != cst_ptyp || n < 1 || n > 255 || nv < 2
 			    || vs[nv - 2].k != VS || vs[nv - 2].rom
 			    || (vs[nv - 1].k != VS && vs[nv - 1].k != VF) || vs[nv - 1].rom
@@ -3340,6 +3365,21 @@ static int ra_mnem(struct e_instr* p)
 					dptr_sym_as(&vs[nv - 1], 1);
 				else
 					emitf("\tmov dptr,#%ld\n", vs[nv - 1].v & 0x7fff);
+				pop_n(1);
+				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
+				if (bytes == 1)
+					emitf("\tmov %s,#0\n", rn(r, 1));
+				else
+					emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 1));
+				push_vr(r);
+				if (bytes == 1)
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
+			if (ro_loi(p))
+			{
+				/* indexed rodata (rodata_scan): MOVC, no window */
+				set_dptr(nv - 1);
 				pop_n(1);
 				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
 				if (bytes == 1)

@@ -8,8 +8,10 @@
 # SP the hardware stack pointer (calls, push, pop); ?x an unresolved
 # target (an indirect jump: assume everything).
 #
+.R4___writec A DPTR R2 R3 .fra SP ?.putc
 .R4_read     A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
 .R4_write    A DPTR R2 R3 R4 R5 .fra SP ?.putc
+.R6___writec A DPTR R2 R3 .fra SP ?.putc
 .R6_read     A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
 .R6_write    A DPTR R2 R3 R4 R5 .fra SP ?.putc
 .aar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
@@ -30,11 +32,13 @@
 .asp6        A C .sp SP
 .aspa        A C .sp SP
 .bcopy       A DPTR R1 R2 R3 SP
+.bcopyc      A DPTR R1 R2 R3 SP
 .bin2        A DPTR R2 R3 R6 R7 .tf .sp SP
 .bin4        A DPTR R4 R5 R6 R7 .t4 .t5 .t6 .t7 .sp SP
 .bin4r       .t4 .t5 .t6 .t7 SP
 .bin4s       A R4 R5 R6 R7 .t4 .t5 .t6 .t7 SP
 .blm         A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
+.blmc        A DPTR R2 R3 R6 R7 .t2 .t3 .tf .sp SP
 .blmf        A DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cai         A DPTR R6 R7 .tf .sp SP ?jmp@a+dptr
 .calldptr    A ?jmp@a+dptr
@@ -46,6 +50,8 @@
 .cif2r       A C R0 R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cif4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cii         A C DPTR R4 R5 R6 R7 .t0 .t1 .tf .sp PSW SP
+.cld32       A R4 R5 R6 R7 SP
+.cld32b      A R0 R1 R2 R3 SP
 .cmf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp SP
 .cmf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 SP
 .cmf4s       A C R0 R1 R2 R3 R4 R5 R6 R7 SP
@@ -66,6 +72,7 @@
 .com2        A DPTR R2 SP
 .com4        A DPTR R2 SP
 .comn        A DPTR R2 SP
+.cpush32     A C DPTR R4 R5 R6 R7 .sp SP
 .csa         A C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .csac        A B C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .csb         A C DPTR R2 R3 R4 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
@@ -277,6 +284,7 @@
 .zern        A C DPTR R2 R3 .t2 .t3 .sp SP
 .zre         A DPTR SP
 .zrl         A C DPTR SP
+___writec    A DPTR R2 R3 R4 R5 .fra SP ?.putc
 __exit       A DPTR ?.exit
 _code_memcpy A DPTR R6 R7 .t0 .t1 .t2 .t3 .fra SP
 _code_read16 A DPTR R6 R7 .fra SP
