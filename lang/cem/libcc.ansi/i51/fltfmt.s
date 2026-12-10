@@ -88,23 +88,22 @@ __doprnt_flt:
 	inc r0
 	cjne r0,#0x50,1b
 
-	mov dptr,#__doprnt_buf+23	! the sign; |v| in place
-	movx a,@dptr
-	mov r7,a
-	anl a,#0x7f
-	movx @dptr,a
 	lcall .Fgetfl
 	mov r6,a
+	mov dptr,#__doprnt_buf+23	! the sign; |v| in place
+	movx a,@dptr
 	mov SIGN,#0x2d		! '-'
-	mov a,r7
-	jb ACC+7,2f
+	jbc ACC+7,1f
+	xch a,r6
 	mov SIGN,#0x2b		! '+' for FL_SIGN
-	mov a,r6
 	jb ACC+1,2f
 	mov SIGN,#0x20		! ' ' for FL_SPACE
 	jb ACC+2,2f
 	mov SIGN,#0
 2:
+	xch a,r6
+1:
+	movx @dptr,a
 	mov dptr,#__doprnt_buf+26	! the precision, 6 if none
 	movx a,@dptr
 	mov PL,a
@@ -122,18 +121,13 @@ __doprnt_flt:
 	orl a,r6		! the mantissa, nonzero
 	cjne r3,#255,.Ffin
 
-	jz 4f			! inf or nan: "inf" "INF" "nan" "NAN"
-	mov a,#6
+	jz 4f			! inf or nan: "inf" "nan"
+	mov a,#3
 4:
-	mov r2,a
-	lcall .Fgetc
-	cjne a,#0x61,5f		! C: upper case
-5:
-	mov a,r2
-	jnc 6f
-	add a,#3
-6:
 	mov Q,a			! the index of the string
+	lcall .Fgetc
+	orl a,#0xdf		! upper case (anl 0xdf) for %E %F %G
+	mov PTC,a
 	lcall .Fgetfl		! no zero fill
 	anl a,#0xef
 	movx @dptr,a
@@ -148,7 +142,65 @@ __doprnt_flt:
 .Ffin:
 	orl a,r3
 	mov TRIM,a
-	lcall .Fsetup		! Q: the top integer digit
+	! the integer part's digits and the fraction to _doprnt_buf, Q :=
+	! 200 + the top digit's position
+	lcall .Freset
+	mov TOP,#NB+19
+	mov Q,#199
+.Fsl:
+	inc Q
+.Fdv:			! the integer part (TOP down to BPA) by 10: the
+			! remainder in A; R2 nonzero if the quotient is
+	mov r0,TOP		! past the zero bytes on top
+	mov a,@r0
+	jnz 1f
+	mov a,r0
+	cjne a,BPA,2f
+	sjmp 1f
+2:
+	dec TOP
+	sjmp .Fdv
+1:
+	mov r1,#0
+	mov r2,#0
+1:
+	mov a,@r0		! a nibble at a time: (r << 4 | x >> 4) / 10
+	anl a,#0xf0
+	orl a,r1
+	swap a
+	mov BREG,#10
+	div ab
+	swap a
+	xch a,@r0
+	anl a,#0x0f
+	xch a,BREG
+	swap a
+	orl a,BREG
+	mov BREG,#10
+	div ab
+	orl a,@r0
+	mov @r0,a
+	orl 0x02,a
+	mov r1,BREG
+	mov a,r0
+	dec r0
+	cjne a,BPA,1b
+	mov a,r1
+	mov r7,a
+	mov a,Q
+	add a,#56
+	lcall .Fadr
+	mov a,r7
+	jnc 2f
+	mov BREG,#10		! the tens of a byte
+	mul ab
+	mov r7,a
+	movx a,@dptr
+	add a,r7
+2:
+	movx @dptr,a
+	mov a,r2
+	jnz .Fsl
 	mov a,TRIM
 	jz 7f			! 0
 8:
@@ -160,10 +212,7 @@ __doprnt_flt:
 	clr c			! fraction's top byte is 0 (below 1/256)
 	subb a,KB
 	jnc 8b
-	mov a,#100
-	lcall .Fmul
-	dec GQ
-	dec GQ
+	lcall .Fm100
 	dec Q
 	sjmp 9b
 7:
@@ -211,7 +260,17 @@ __doprnt_flt:
 	mov a,r2		! %f: precision - (1 + X)
 	add a,#57
 2:
-	lcall .Fsubp
+	mov r2,a		! PH:PL -= A, sign-extended
+	rlc a
+	subb a,ACC
+	mov r3,a
+	mov a,PL
+	clr c
+	subb a,r2
+	mov PL,a
+	mov a,PH
+	subb a,r3
+	mov PH,a
 	lcall .Fgetfl
 	anl a,#8
 	jnz .Fef
@@ -223,8 +282,7 @@ __doprnt_flt:
 	! decimals
 	lcall .Fise
 	jnz 1f
-	mov a,QF
-	mov QTOP,a
+	mov QTOP,QF
 	mov a,#1
 	sjmp 3f
 1:
@@ -318,8 +376,9 @@ __doprnt_flt:
 	subb a,r7
 	mov PADH,a
 	jnb ACC+7,8f
-	mov PADL,#0
-	mov PADH,#0
+	clr a
+	mov PADL,a
+	mov PADH,a
 8:
 	lcall .Fgetfl		! spaces, sign, zeroes, the item, spaces
 	anl a,#0x11
@@ -342,6 +401,7 @@ __doprnt_flt:
 	mov a,Q			! inf or nan
 	mov dptr,#.Fstr
 	movc a,@a+dptr
+	anl a,PTC
 	lcall .Fout
 	inc Q
 	djnz CNL,4b
@@ -382,8 +442,7 @@ __doprnt_flt:
 	dec Q
 9:
 	mov a,r2
-	add a,#0x30
-	lcall .Fout
+	lcall .Fdout
 	lcall .Fdeccn
 	sjmp .Floop
 
@@ -407,11 +466,9 @@ __doprnt_flt:
 	mov BREG,#10
 	div ab
 	mov QTOP,BREG
-	add a,#0x30
-	lcall .Fout
+	lcall .Fdout
 	mov a,QTOP
-	add a,#0x30
-	lcall .Fout
+	lcall .Fdout
 
 .Ftail:
 	lcall .Fgetfl
@@ -452,77 +509,8 @@ __doprnt_flt:
 	lcall .Fdeccn
 	jnz 1b
 	lcall .Fdigit		! the next digit: up above 5, or at 5 with
-	cjne a,#5,6f		! more below it, or after an odd digit
-	lcall .Frem
-	jnz 7f
-	mov a,LD
-	rrc a
-	sjmp 8f
-6:
-	cpl c
-	sjmp 8f
-7:
-	setb c
-8:
-	clr a
-	rlc a
-	mov UP,a
-	mov QKEY,NZ
-	mov CY,#0
-	jz 9f
-	mov QKEY,L9
-	mov a,L9
-	inc a
-	jnz 9f
-	inc CY
-9:
-	ret
-
-! The digit at Q in A. Uses R0..R7, B, DPTR.
-.Fdigit:
-	mov a,Q
-	cjne a,#51,1f
-1:
-	jc 7f
-	add a,#56		! - 200
-	jnc 2f
-	ljmp .Fnib		! an integer digit
-2:
-	mov a,GQ		! the fraction's: the last one again, or
-	inc a			! from the start if the pass went back up,
-	cjne a,Q,3f		! else on to Q, two digits at a time while
-	mov a,LDIG		! both are passed over
-	ret
-3:
-	jnc 4f
-	lcall .Freset
-4:
-	mov a,GQ
-	clr c
-	subb a,Q
-	mov r7,a
-	subb a,#2
-	jc 5f
-	mov a,#100
-	lcall .Fmul
-	dec GQ
-	dec GQ
-	sjmp 4b
-5:
-	mov a,#10
-	lcall .Fmul
-	dec GQ
-	mov LDIG,a
-	mov a,r7
-	jnz 4b
-	mov a,LDIG
-	ret
-7:
-	clr a
-	ret
-
-! A nonzero if a digit below Q's is. Uses R0..R7, B, DPTR.
-.Frem:
+	cjne a,#5,.Fs6		! more below it, or after an odd digit
+	! A nonzero if a digit below Q's is
 	mov r4,#0
 	mov a,Q
 	add a,#56
@@ -554,6 +542,62 @@ __doprnt_flt:
 	djnz r2,6b
 7:
 	mov a,r4
+	add a,#0xff
+	jc .Fs8
+	mov a,LD
+	rrc a
+	sjmp .Fs8
+.Fs6:
+	cpl c
+.Fs8:
+	clr a
+	rlc a
+	mov UP,a
+	mov QKEY,NZ
+	mov CY,#0
+	jz 9f
+	mov QKEY,L9
+	mov a,L9
+	inc a
+	jnz 9f
+	inc CY
+9:
+	ret
+
+! The digit at Q in A. Uses R0..R7, B, DPTR.
+.Fdigit:
+	mov a,Q
+	cjne a,#51,1f
+1:
+	jc 7f
+	add a,#56		! - 200
+	jc .Fnib		! an integer digit
+	mov a,GQ		! the fraction's: the last one again, or
+	inc a			! from the start if the pass went back up,
+	cjne a,Q,3f		! else on to Q, two digits at a time while
+	mov a,LDIG		! both are passed over
+	ret
+3:
+	jnc 4f
+	lcall .Freset
+4:
+	mov a,GQ
+	clr c
+	subb a,Q
+	mov r7,a
+	subb a,#2
+	jc 5f
+	lcall .Fm100
+	sjmp 4b
+5:
+	lcall .Fm10
+	mov LDIG,a
+	mov a,r7
+	jnz 4b
+	mov a,LDIG
+	ret
+7:
+	clr a
 	ret
 
 ! Integer digit A (from units) in A. Uses B, DPTR.
@@ -598,62 +642,9 @@ __doprnt_flt:
 	mov r2,a
 	ret
 
-! The integer part's digits and the fraction to _doprnt_buf, Q := 200 +
-! the top digit's position. Uses R0..R7, B, DPTR.
-.Fsetup:
-	lcall .Freset
-	mov TOP,#NB+19
-	mov Q,#199
-1:
-	inc Q
-	lcall .Fdiv10
-	mov r7,a
-	mov a,Q
-	add a,#56
-	lcall .Fadr
-	mov a,r7
-	jnc 2f
-	mov BREG,#10		! the tens of a byte
-	mul ab
-	mov r7,a
-	movx a,@dptr
-	add a,r7
-2:
-	movx @dptr,a
-	mov a,r2
-	jnz 1b
-	ret
-
-! The fraction from v again: KB, its bytes to _doprnt_buf, GQ := 199.
-! Uses R0..R7, DPTR.
+! NB := |v|, BPA; then the fraction from it: KB, its bytes to
+! _doprnt_buf, GQ := 199. Uses R0..R7, DPTR.
 .Freset:
-	lcall .Fload
-	mov a,BPA
-	clr c
-	subb a,#NB
-	mov KB,a
-	lcall .Ffrac
-	mov r0,#NB
-	mov FT,#0
-	sjmp 2f
-1:
-	mov a,@r0
-	movx @dptr,a
-	inc r0
-	inc dptr
-	jz 2f
-	mov a,r0
-	clr c
-	subb a,#NB
-	mov FT,a
-2:
-	mov a,r0
-	cjne a,BPA,1b
-	mov GQ,#199
-	ret
-
-! NB := |v|, BPA. Uses R0..R7.
-.Fload:
 	mov r0,#NB
 1:
 	mov @r0,#0
@@ -711,6 +702,28 @@ __doprnt_flt:
 	mov @r0,0x06
 	inc r0
 	mov @r0,0x07
+	mov a,BPA
+	clr c
+	subb a,#NB
+	mov KB,a
+	lcall .Ffrac
+	mov r0,#NB
+	mov FT,#0
+	sjmp 2f
+1:
+	mov a,@r0
+	movx @dptr,a
+	inc r0
+	inc dptr
+	jz 2f
+	mov a,r0
+	clr c
+	subb a,#NB
+	mov FT,a
+2:
+	mov a,r0
+	cjne a,BPA,1b
+	mov GQ,#199
 	ret
 
 ! R4..R6 := v's 23 mantissa bits, A := its exponent (v without sign).
@@ -731,9 +744,18 @@ __doprnt_flt:
 	anl 0x06,#0x7f
 	ret
 
-! The fraction times A (10 or 100): the digits out of it in A. Its bytes
-! above FT are 0: a carry out of FT's goes into the next, and the
-! digits are 0 until FT is KB. Uses R1..R3 B DPTR.
+! The fraction times 100 (GQ -= 2) or 10 (GQ -= 1), or A: the digits
+! out of it in A. Its bytes above FT are 0: a carry out of FT's goes
+! into the next, and the digits are 0 until FT is KB. Uses R1..R3 B
+! DPTR.
+.Fm100:
+	dec GQ
+	mov a,#100
+	sjmp 1f
+.Fm10:
+	mov a,#10
+1:
+	dec GQ
 .Fmul:
 	mov r3,a
 	lcall .Ffrac
@@ -763,61 +785,6 @@ __doprnt_flt:
 	movx @dptr,a
 	inc FT
 	clr a
-	ret
-
-! The integer part (TOP down to BPA) by 10: the remainder in A; R2
-! nonzero if the quotient is. Uses R0 R1 B.
-.Fdiv10:
-	mov r0,TOP		! past the zero bytes on top
-	mov a,@r0
-	jnz 1f
-	mov a,r0
-	cjne a,BPA,2f
-	sjmp 1f
-2:
-	dec TOP
-	sjmp .Fdiv10
-1:
-	mov r1,#0
-	mov r2,#0
-1:
-	mov a,@r0		! a nibble at a time: (r << 4 | x >> 4) / 10
-	anl a,#0xf0
-	orl a,r1
-	swap a
-	mov BREG,#10
-	div ab
-	swap a
-	xch a,@r0
-	anl a,#0x0f
-	xch a,BREG
-	swap a
-	orl a,BREG
-	mov BREG,#10
-	div ab
-	orl a,@r0
-	mov @r0,a
-	orl 0x02,a
-	mov r1,BREG
-	mov a,r0
-	dec r0
-	cjne a,BPA,1b
-	mov a,r1
-	ret
-
-! PH:PL -= A, sign-extended.
-.Fsubp:
-	mov r2,a
-	rlc a
-	subb a,ACC
-	mov r3,a
-	mov a,PL
-	clr c
-	subb a,r2
-	mov PL,a
-	mov a,PH
-	subb a,r3
-	mov PH,a
 	ret
 
 ! A PADH:PADL times A.
@@ -866,6 +833,9 @@ __doprnt_flt:
 	movx a,@dptr
 	ret
 
+! Puts A out (.Fdout: the digit A); keeps the state in .t.
+.Fdout:
+	add a,#0x30
 .Fout:
 	push GQ
 	push KB
@@ -879,4 +849,4 @@ __doprnt_flt:
 	ret
 
 .Fstr:
-	.ascii "infINFnanNAN"
+	.ascii "infnan"
