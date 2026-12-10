@@ -395,23 +395,31 @@ drive the hardware directly
   no `_ini` and keeps no frame of its own unless a procedure jumps to one
   of its labels or it has a `try`; a `case` that matches no label (and
   has no `else`) does nothing, as in Turbo Pascal: no trap handler, no
-  run-time error reports and no argument handling are linked (an empty program on stc12: 410 bytes instead of
+  run-time error reports and no argument handling are linked (an empty program on stc12: 269 bytes instead of
   1849). A run-time error then stops the program without a message, as
-  under Turbo51.
+  under Turbo51. The program ends through `_exit`: its files are written
+  a character at a time, and an unfinished last line gets no newline, as
+  in Turbo Pascal (so the close of every file at the end is not linked).
+  A number or an enumeration written without a field width takes as many
+  characters as it needs (`Write(42)` writes `42`, not ISO's `    42`);
+  a Boolean still writes ISO's `true`/` false`, not Turbo's `TRUE`/`FALSE`.
+  When a program's only files are Assign drivers, the flush has no
+  `write()` path.
 
 Turbo51's examples (turbo51.com/8051-code-examples, unchanged sources),
 code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 
 | Example | ACK | Turbo51 |
 |---|---|---|
-| 1 (HelloWorld, a driver text file) | 1885 | 126 |
+| 1 (HelloWorld, a driver text file) | 1232 | 126 |
 | 2 (I2C, SAA7129 units) | 1872 | 589 |
-| 4 (`{$I}` tables) | 2296 | 490 |
+| 4 (`{$I}` tables) | 2218 | 490 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
-A program that only loops takes 255 bytes (the start-up, 133, clears and
-copies data and calls the UART set-up), and the text-file runtime
-(buffering, the close at exit) is most of HelloWorld.
+An empty program takes 269 bytes (the start-up, 133, clears and copies
+data and calls the UART set-up); the rest of HelloWorld is the text-file
+runtime (`_outcpt`, the driver flush, the string and number writers) and
+its error checks.
 
 Not yet supported: `ShortPtr`/`CodePointer`, memory types on pointer
 types, absolute variables in internal RAM (`absolute $24`, `$24.0`), and

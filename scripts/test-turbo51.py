@@ -40,6 +40,8 @@ def main():
     p.add_argument("--plat", default="stc12")
     p.add_argument("--part", default="0")
     p.add_argument("--only")
+    p.add_argument("--update", action="store_true",
+                   help="write each program's output as its expected .out")
     args = p.parse_args()
     staging = args.staging.resolve()
     env = dict(os.environ, ACKDIR=str(staging))
@@ -101,7 +103,11 @@ def main():
                 else:
                     lines.append(line)
             got = "".join(lines).rstrip("\n") + "\n"
-            want = (src.with_suffix(".out")).read_text()
+            wantf = src.with_suffix(".out")
+            if args.update and (not wantf.exists() or wantf.read_text() != got):
+                wantf.write_text(got)
+                print(f"updated {wantf}")
+            want = wantf.read_text()
             size = image_size(ihx)
             if got != want:
                 failures.append(name)

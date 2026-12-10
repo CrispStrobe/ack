@@ -499,6 +499,8 @@ static void CodeReadln(struct node *file)
 	C_asp(pointer_size);
 }
 
+extern arith sfr_base;
+
 static void CodeWrite(struct node *file, struct node *arg)
 {
 	int width = 0;
@@ -556,6 +558,17 @@ static void CodeWrite(struct node *file, struct node *arg)
 			CodePExpr(right->nd_left);
 			nbpars += int_size;
 			right = right->nd_right;
+		}
+		else if( options['T'] && sfr_base
+			 && (tp->tp_fund & (T_INTEGER | T_LONG | T_ENUMERATION))
+			 && tp != bool_type )	{
+			/* Turbo51 (-T on the 8051 targets): a number or an
+			 * enumeration takes as many characters as it needs, as in
+			 * Turbo Pascal (not ISO's default widths; a Boolean
+			 * keeps its own) */
+			width = 1;
+			C_loc((arith) 0);
+			nbpars += int_size;
 		}
 		else if( wordw )	{
 			/* (an Integer's default width: 6 digits and sign) */

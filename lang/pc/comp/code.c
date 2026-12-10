@@ -416,6 +416,7 @@ extern arith sfr_base;
  * Turbo Pascal adds no newline after an unfinished last line; _hlt would
  * link the close of every file. */
 int t51_no_xfl;
+int t51_real_files;	/* a reset or rewrite was compiled */
 
 static char *HaltName(void)
 {
@@ -1292,7 +1293,7 @@ int unit_private = 0;	/* in its implementation: a new procedure is the
 
 #define MAX_IMPORTED_UNITS 64
 static char *imported_units[MAX_IMPORTED_UNITS];
-static int n_imported_units = 0;
+int n_imported_units = 0;	/* (also lookup.c) */
 
 static char *own_unit_name;
 
@@ -3187,6 +3188,7 @@ static void CodeStd(struct node *nd)
 		else
 			C_loc(tp->next->tp_psize);
 		/* ??? elements of packed size ??? */
+		t51_real_files = 1;	/* (lookup.c: _flush) */
 		if (req == R_REWRITE)
 			C_cal("_cre");
 		else

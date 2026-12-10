@@ -125,6 +125,12 @@ void use_std_file(struct def *df)
 		std_files_used = 1;
 }
 
+/* (after the main program: were INPUT or OUTPUT set up?) */
+int std_files_were_used(void)
+{
+	return std_files_used && (inpflag || outpflag);
+}
+
 void use_std_files(void)
 {
 	std_files_used = 1;

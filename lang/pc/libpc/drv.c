@@ -53,4 +53,16 @@ void _dflush(struct file* f)
 	}
 #endif
 }
+
+/* _dflush where every file is a driver (lang/pc/comp lookup.c): -T
+ * programs that write to nothing else */
+void _dflush1(struct file* f)
+{
+	f->ptr = f->bufadr;
+	if (f->count == 0)
+	{
+		f->count = 1;
+		(*(void (*)(int))f->fname)(*f->bufadr & 0377);
+	}
+}
 #endif

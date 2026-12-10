@@ -93,7 +93,7 @@ begin
     rs[i].c := chr(ord('a') + i)
   end;
   Bump(rs[1].a);
-  writeln('records ', rs[0].a, rs[1].a, rs[2].a, ' ', rs[0].w, ' ', rs[2].w, ' ', rs[1].c);
+  writeln('records ', rs[0].a, ' ', rs[1].a, ' ', rs[2].a, ' ', rs[0].w, ' ', rs[2].w, ' ', rs[1].c);
   p := @b3;
   p^ := p^ + 40;
   writeln('pointer ', b2, ' ', b3, ' ', p^);

@@ -816,7 +816,8 @@ static void T51EmitForwards(void)
 }
 
 /* at the end of the module: absolute Forward bindings, driver thunks */
-extern int t51_no_xfl;
+extern int t51_no_xfl, t51_real_files, n_imported_units;
+int std_files_were_used(void);
 
 void T51EmitDrivers(void)
 {
@@ -859,13 +860,17 @@ void T51EmitDrivers(void)
 
 	/* _flush as a call of _dflush, the driver-aware one (libpc drv.c):
 	 * the library's plain _flush (flush.c) is then not linked, so
-	 * that programs without drivers pay nothing for them */
+	 * that programs without drivers pay nothing for them. A -T main
+	 * program whose only files are drivers (no INPUT or OUTPUT, no
+	 * reset or rewrite, no units that might use them) calls _dflush1,
+	 * which has no write() path. */
 	C_exp("_flush");
 	C_pro_narg("_flush");
 	C_ms_par(pointer_size);
 	C_lal((arith) 0);
 	C_loi(pointer_size);
-	C_cal("_dflush");
+	C_cal(t51_no_xfl && !t51_real_files && !std_files_were_used()
+	      && !n_imported_units ? "_dflush1" : "_dflush");
 	C_asp(pointer_size);
 	C_ret((arith) 0);
 	C_end((arith) 0);
