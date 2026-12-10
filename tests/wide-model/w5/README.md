@@ -70,3 +70,23 @@ materialization uses the normal AArch64 ADRP reach; the text and high data are
 within range. No ACK native assembler, `RELO8` link path, ELF64 writer or
 installed platform is exercised here. Next: qualify packed mixed-width and
 nested calls before adding the native object/output path or a public ABI.
+
+## Native macOS feasibility check
+
+On Apple Silicon, build the same ACK C leaf and pointer relay as a Mach-O:
+
+```sh
+python3 tests/wide-model/w5/run-macos.py --staging .obj/w5/staging \
+  --mcg .obj/w5/mach/aarch64/+mcg/mcg --work .obj/w5/darwin
+```
+
+The test adapts only ACK's assembly directives and the spelling of the page
+relocations for Apple's assembler. It requires the Mach-O pointer relocation
+against `_w5_target`, links with Apple's linker, and applies and verifies an
+ad-hoc signature. The Darwin entry checks the live target address is above
+4 GiB even after ASLR, then sets up ACK's private `x28` convention. The signed
+binary runs directly and exits 73 with no output. The entry adapter does not
+pass the pointer to the generated relay or dereference it; both operations
+are done by code from `mcg`. This is not an installed `-mosxarm64` target or
+an ACK Mach-O writer, and it does not qualify calls into Darwin libc from
+ACK-generated code.

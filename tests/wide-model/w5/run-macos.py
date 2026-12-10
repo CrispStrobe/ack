@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Run the W5 mcg pointer witness as an experimental native arm64 Mach-O."""
+import argparse
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+
+from run import require, run
+
+HERE = Path(__file__).resolve().parent
+
+# Apple's linker locates the image. Check the live symbol after ASLR, then
+# make the ABI boundary explicit: x28 is initialized only for the ACK call.
+ENTRY = '''.text
+.globl _main
+.p2align 2
+_main:
+    adrp x9, _w5_target@PAGE
+    add x9, x9, _w5_target@PAGEOFF
+    lsr x9, x9, #32
+    cbz x9, 1f
+    stp x28, x30, [sp, #-16]!
+    mov x28, sp
+    bl _w5_probe
+    ldp x28, x30, [sp], #16
+    ret
+1:
+    mov w0, #92
+    ret
+'''
+
+
+def macho_syntax(text):
+    sections = {'.text': '.text', '.rom': '.section __TEXT,__const',
+                '.data': '.data', '.bss': '.section __DATA,__bss'}
+    data = {'1': 'byte', '2': 'short', '4': 'long', '8': 'quad'}
+    text = re.sub(r'^\.sect (\S+)$', lambda m: sections[m[1]], text, flags=re.M)
+    text = re.sub(r'^\.extern\b', '.globl', text, flags=re.M)
+    text = re.sub(r'^([\t ]*)\.data([1248])\b', lambda m: m[1] + '.' + data[m[2]],
+                  text, flags=re.M)
+    text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
+    text, pages = re.subn(r'^(adrp x\d+, )(_\w+)$', r'\1\2@PAGE', text, flags=re.M)
+    text, offsets = re.subn(r':lo12:(_\w+)', r'\1@PAGEOFF', text)
+    require(pages == offsets == 1, 'expected one page relocation pair in this fixture')
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--staging', type=Path, required=True)
+    parser.add_argument('--mcg', type=Path, required=True)
+    parser.add_argument('--work', type=Path, required=True)
+    args = parser.parse_args()
+    require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
+    staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
+    work.mkdir(parents=True)
+    run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', '-c.k', HERE / 'probe.c', '-o', 'probe.k'], work)
+    run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
+    assembly = macho_syntax((work / 'probe.ack.s').read_text())
+    (work / 'probe.s').write_text(assembly)
+    (work / 'entry.s').write_text(ENTRY)
+    clang = ['/usr/bin/clang', '-arch', 'arm64']
+    run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
+    relocs = run(['/usr/bin/otool', '-rv', 'probe.o'], work).stdout.decode()
+    (work / 'relocs.txt').write_text(relocs)
+    # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
+    require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
+            'missing Mach-O pointer relocation')
+    # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
+    # classic rebases rather than requiring chained-fixup slot alignment.
+    run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', '-o', 'probe'], work)
+    run(['/usr/bin/codesign', '--force', '--sign', '-', 'probe'], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', 'probe'], work)
+    result = run(['./probe'], work, 73)
+    require(not result.stdout and not result.stderr, 'unexpected native output')
+    print('PASS signed arm64 Mach-O: ACK mcg passed, returned and read a pointer above 4 GiB; exit 73')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        sys.exit(f'FAIL: {exc}')
