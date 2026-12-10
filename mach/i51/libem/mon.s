@@ -199,10 +199,10 @@ _write:
 .R6_write:
 	mov .fra,r2		! n, also the result
 	mov .fra+1,r3
-1:
-	mov a,r2
-	orl a,r3
+	mov a,r2		! R2 the bytes of the first pass, R3 the passes
 	jz 3f
+	inc r3
+1:
 	mov DPL,r4
 	mov DPH,r5
 #ifdef __I51_CODEWIN
@@ -214,13 +214,11 @@ _write:
 	mov r4,DPL
 	mov r5,DPH
 	lcall .putc
-	mov a,r2
-	jnz 2f
-	dec r3
-2:
-	dec r2
-	sjmp 1b
+	djnz r2,1b
+	djnz r3,1b
 3:
+	mov a,r3		! (n a multiple of 256: R3 passes; 0: none)
+	jnz 1b
 	ret
 
 ! read(fd, buf, n) -> count: up to n bytes from .getc, ending after a

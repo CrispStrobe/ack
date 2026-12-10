@@ -1455,6 +1455,30 @@ The main route. Split into small, separately reviewable steps.
     near-1 values), on mcs51. The only differences are glibc's own:
     %#g of a value that rounds up to the next power of ten (glibc
     "1.e+06"; this one and the C version both "1.00000e+06").
+- **Console output path and fltfmt.s size**: done (2026-12-10).
+  Every character printf puts went _doprnt_out -> _vfprintf_putc ->
+  __flushbuf -> write(), three C procedures with frames. Now each of
+  the three is in assembly (lang/cem/libcc.ansi/i51/doprnto.s,
+  vfputc.s, flushbuf.s), frameless, with the same tests and results:
+  __flushbuf's checks of the stream, _IOERR when write() falls short,
+  EOF, printf's count and -1 after an error; the byte still goes
+  through write() (its register entry .R6_write), so a program that
+  defines write() still gets all of stdio's output. printf's count is
+  in idata (_doprnt_nr__idata). .R6_write counts the bytes with DJNZ.
+  fltfmt.s: 1204 -> 1156 bytes (the single-use routines inline, one
+  "inf"/"nan" string cased by a mask, shared x10/x100 steps), the
+  same speed. Measured (stc12, emu8051-stc, the C/C++ CI artifact of
+  85e8d33 with the changed members rebuilt): emulator cycles per
+  character printf("%s") 881 -> 322, printf(literal) 843 -> 251,
+  putchar 248 -> 215, fputs 226 -> 193, write 32 -> 24; sweep
+  printint 220800 -> 193344 cycles and 6123 -> 5848 bytes, stdio
+  17152 -> 10112 and 4562 -> 4287, printflt 254464 -> 227456 and
+  6167 -> 6125, printfltx 1036992 -> 939520 and 7072 -> 7030; no test
+  bigger or slower; language matrix C console 3905 -> 3677 bytes and
+  9472 -> 6592 cycles, BASIC console 3319 -> 3291 and 9088 -> 8832.
+  Output byte-identical with the previous build: printfltx, a stdio
+  flag/return-value test, and 32000 random %e %f %g formats and
+  values on stc12 (2000 each on stc15, stc89, stc15w).
 - **M3.25 Register arguments of six bytes and more**: done (2026-12-09;
   M3.24's exclusions). Measured (stc12 sweep, locally with the CI
   artifact of 07aa0be08 and the libraries rebuilt): over the 44 tests both
