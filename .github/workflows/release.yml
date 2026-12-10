@@ -106,6 +106,11 @@ jobs:
       (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
       contains(needs.source.outputs.platforms, ',wasm,')
     uses: ./.github/workflows/brickwright-wasm-release.yml
+    # The called workflow's publish job declares contents: write, which a
+    # caller must be able to grant even though that job is skipped here.
+    # Its package job is limited to contents: read.
+    permissions:
+      contents: write
     with:
       ref: ${{ needs.source.outputs.revision }}
 
