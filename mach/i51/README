@@ -237,10 +237,13 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   exported or not in the file; a call followed by a larger asp calls
   .R6_<name> and drops the bytes beyond the sixth after it returns (they
   stay on the EM stack above the register words, where the callee reads
-  them). It calls _<name> for other calls and for setjmp and the names
+  them). It calls _<name> for other calls and for the names
   that read the hardware stack or are assembly without register entries
   (topsave, topload, topsize, top_save, top_load, top_size, i51_hw*,
-  longjmp, code_read*/code_memcpy, exit, _exit, main). I51_RARGS=1 keeps
+  code_read*/code_memcpy, exit, _exit, main). C's __setjmp, whose call
+  the front end follows with the resume label before the asp 6, takes
+  the register entry .R6___setjmp all the same, and longjmp .R4_longjmp
+  (lang/cem/libcc.ansi/i51/setjmp.s). I51_RARGS=1 keeps
   the register entries to asp 2 and 4 (the M3.24 rule), I51_RARGS=0 turns
   them off. The asp counts what the caller drops, not what the callee
   reads: EM code may leave an argument on the stack for the next call
@@ -511,6 +514,13 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   Elsewhere (stc12, stc15, mcs51) `rom` data stays in xdata: on mcs51
   0x8000 and above is external memory, and on the 60 KB parts code can
   reach past 0x7F80.
+
+  Case descriptors (every platform): a descriptor of this file that
+  only "lae; csa 2" or "lae; csb 2" names and that mach/i51/be does not
+  turn into compares (be/case.h) goes into .rom at its plain code
+  address; the jump passes that address in DPTR and the index in A:B
+  to .csac or .csbc (libem/case.s), which read it with MOVC. It is not
+  copied at reset and takes no xdata.
 
   <i51code.h> (every platform) keeps a table in flash explicitly:
   CODE_TABLE(type, name) declares name__code, which mach/i51/be places

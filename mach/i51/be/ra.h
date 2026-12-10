@@ -2675,6 +2675,32 @@ static void ra_case(struct casetab* t)
 	ra_dead = 1;
 }
 
+/* A case jump through a descriptor in code memory (case.h): the index
+ * in A:B, the descriptor's code address in DPTR. */
+static void ra_case_code(struct e_instr* p, int csb)
+{
+	struct ve* x;
+	need(1);
+	flush_below(1);
+	simple(nv - 1);
+	x = &vs[nv - 1];
+	if (x->k == VC)
+		emitf("\tmov a,#%d\n\tmov 0xf0,#%d\n", (int)(x->v & 0xff), (int)((x->v >> 8) & 0xff));
+	else if (x->k == VR)
+		emitf("\tmov a,%s\n\tmov 0xf0,%s\n", rn(x->r, 0), rn(x->r, 1));
+	else if (x->k == VL)
+		emitf("\tmov a,%s\n\tmov 0xf0,%s\n", bsrc(x, 0), bsrc(x, 1));
+	else
+	{
+		flush_n(1);
+		emitf("\tlcall .pop16\n\tmov a,r6\n\tmov 0xf0,r7\n");
+	}
+	if (nv)
+		pop_n(1);
+	emitf("\tmov dptr,#.D%ld\n\tljmp .cs%cc\n", p->em_dlb, csb ? 'b' : 'a');
+	ra_dead = 1;
+}
+
 /* The file's idata variables the model reads lazily (VL with s) are read
  * before any instruction but a load, arithmetic, a compare or a branch:
  * one that may store, call, or leave the model to the first path. */
@@ -2924,6 +2950,12 @@ static int ra_mnem(struct e_instr* p)
 			{
 				ra_used_next = 1; /* the loi */
 				ra_lab_const(case_inline(p));
+				return 1;
+			}
+			if (op == op_lae && ra_next && case_code(p))
+			{
+				ra_case_code(p, ra_next->em_opcode == op_csb);
+				ra_used_next = 1; /* the csa or csb */
 				return 1;
 			}
 			if (op == op_lae && ra_next && case_inline(p))
@@ -6093,6 +6125,13 @@ static void ra_emit_body(size_t k)
 					struct e_instr* q = &body[j];
 					if (q->em_type == EM_MNEM && (q->em_opcode == op_lin
 					    || q->em_opcode == op_lni || q->em_opcode == op_nop))
+						continue;
+					/* "cal __setjmp; <resume label>; asp 6": the asp
+					 * (README section 4: setjmp takes R6:R7, R4:R5
+					 * and R2:R3 like any call, and longjmp comes back
+					 * to the label with nothing to drop) */
+					if (q->em_type == EM_DEFILB && p->em_type == EM_MNEM
+					    && p->em_opcode == op_cal && !strcmp(p->em_pnam, "__setjmp"))
 						continue;
 					if (q->em_type == EM_MNEM)
 						ra_next = q;
