@@ -402,15 +402,8 @@ struct type *subr_type(struct node *lb, struct node *ub)
 	    && (lb->nd_type == long_type || lb->nd_type == int_type)
 	    && (ub->nd_type == long_type || ub->nd_type == int_type) )	{
 		/* a subrange with a LongInt bound on a 16-bit target is one
-		 * of Integer, as before LongInt was wider: a bound beyond
-		 * MaxInt is cut to it */
-		if( lb->nd_INT > max_int || lb->nd_INT < -max_int
-		    || ub->nd_INT > max_int || ub->nd_INT < -max_int )
-			node_warning(ub, "overflow in constant");
-		if( lb->nd_INT > max_int ) lb->nd_INT = max_int;
-		if( lb->nd_INT < -max_int ) lb->nd_INT = -max_int;
-		if( ub->nd_INT > max_int ) ub->nd_INT = max_int;
-		if( ub->nd_INT < -max_int ) ub->nd_INT = -max_int;
+		 * of Integer, as before LongInt was wider; a bound beyond
+		 * MaxInt keeps its value (and an array of it is too large) */
 		lb->nd_type = ub->nd_type = tp = int_type;
 	}
 

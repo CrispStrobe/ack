@@ -84,6 +84,18 @@ static void make_extfl_args(struct def *df)
 
 void call_ini(void)
 {
+	if( options['T'] )	{
+		/* -T (Turbo51's lean start): no trap handler, so no run-time
+		 * error reports, and no arguments; the main program's LB for
+		 * a non-local goto here, and the INPUT/OUTPUT table where the
+		 * program uses them (std_files_setup) */
+		C_lxa((arith) 0);
+		if( pointer_size == word_size )
+			C_ste_dnam("_m_lb", (arith) 0);
+		else
+			C_sde_dnam("_m_lb", (arith) 0);
+		return;
+	}
 	C_lxl((arith) 0);
 	if( extflc )
 		C_lae_dlb(extfl_label, (arith) 0);
@@ -91,9 +103,7 @@ void call_ini(void)
 		C_zer(pointer_size);
 	C_loc((arith) extflc);
 	C_lxa((arith) 0);
-	/* -T (Turbo51's lean start): no trap handler, so no run-time error
-	 * reports linked (libpc hlt.c _ini0) */
-	C_cal(options['T'] ? "_ini0" : "_ini");
+	C_cal("_ini");
 	C_asp(3 * pointer_size + word_size);
 }
 
@@ -133,8 +143,19 @@ void std_files_setup(void)
 
 	C_bra(halt);
 	C_df_ilb(std_setup_label);
-	if( std_files_used && (inpflag || outpflag) )
+	if( std_files_used && (inpflag || outpflag) )	{
+		if( options['T'] )	{
+			/* (what _ini would have stored: call_ini) */
+			C_lae_dlb(extfl_label, (arith) 0);
+			if( pointer_size == word_size )
+				C_ste_dnam("_extfl", (arith) 0);
+			else
+				C_sde_dnam("_extfl", (arith) 0);
+			C_loc((arith) extflc);
+			C_ste_dnam("_extflc", (arith) 0);
+		}
 		C_cal("_inistd");
+	}
 	C_bra(std_body_label);
 	C_df_ilb(halt);
 }

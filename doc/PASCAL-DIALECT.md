@@ -330,6 +330,8 @@ drive the hardware directly
 - without range checks an array element is addressed by plain arithmetic
   (no descriptor, no `lar`/`sar` call) on every target, and a Boolean
   `and`/`or` used as a condition is compiled as jumping code;
+- a `case` with at most six labels is a chain of compares (no table and
+  no `csa`/`csb` routine);
 - `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
   `_ini0` instead of `_ini`, so no trap handler and no run-time error
   reports are linked (an empty program on stc12: about 670 bytes instead of
@@ -337,9 +339,9 @@ drive the hardware directly
   under Turbo51.
 
 Turbo51's Example 6 (turbo51.com/8051-code-examples, unchanged source)
-compiles to 1716 bytes on stc12 with `-O -Rpc-T` (Turbo51: 415 bytes); the
-runtime's share is now mostly the start-up, the procedure entry and case
-dispatch, and 8-bit types are still 16-bit words in ACK.
+compiles to 1388 bytes on stc12 with `-O -Rpc-T` (Turbo51: 415 bytes), an
+empty program to 659; the runtime's share is now mostly the start-up and
+the procedure entry, and 8-bit types are still 16-bit words in ACK.
 
 Not yet supported: `Assembler` procedures and `asm` blocks, `absolute
 Forward` variables of units, `Assign(f, WriteProc)` device drivers,
