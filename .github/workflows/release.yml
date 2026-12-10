@@ -97,6 +97,9 @@ jobs:
     needs: source
     if: needs.source.outputs.upload != 'true'
     uses: ./.github/workflows/target-matrix.yml
+    with:
+      # macOS assets are optional, so its target suites are too.
+      macos-optional: true
 
   wasm:
     # Optional: the release goes out without it, and it can be added later
