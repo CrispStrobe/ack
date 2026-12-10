@@ -5,10 +5,8 @@
  * doc/THUMB-FEASIBILITY.md for the architecture notes.
  *
  * Registers: r0 is the integer return register (iret); r0-r3 are volatile and
- * are the only registers ARMv6-M's 16-bit forms can use; r4 is callee-saved
- * and is saved by platform.c.  r5, r6 and r7 belong to the platform: r7 is
- * the frame pointer, r5 and r6 are address scratch, and none of them are
- * declared here, so the allocator never touches them.
+ * hold 32-bit volatile values. r4 and r5 are callee-saved. The allocator
+ * never uses r6 (scratch) or r7 (frame pointer).
  *
  * There is no 16-bit immediate materialisation on ARMv6-M (no movw/movt), so
  * any constant outside 0..255 is a literal-pool load (`ldr rd, =value`).
@@ -815,13 +813,15 @@ PATTERNS
         cost 2;
 
 /* Division: ARMv6-M has no divide instruction.  The helpers take the
- * dividend in r0 and the divisor in r1 and return in r0 (mach/thumb/libem). */
+ * dividend in r0 and the divisor in r1 and return in r0 (mach/thumb/libem).
+ * Preserve the divisor before assigning r0, which can hold either operand. */
 
 #define DIVCALL(name, helper) \
     out:(int)reg = name(left:(int)reg, right:(int)reg) \
         with corrupted(volatile) \
+        emit "mov r6, %right" \
         emit "mov r0, %left" \
-        emit "mov r1, %right" \
+        emit "mov r1, r6" \
         emit "bl " helper \
         emit "movs %out, r0" \
         cost 30;

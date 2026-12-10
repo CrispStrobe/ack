@@ -40,8 +40,8 @@ failures = []
 skipped = []
 
 
-def run(cmd, cwd=None):
-    return subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE,
+def run(cmd, cwd=None, env=None):
+    return subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT)
 
 
@@ -68,8 +68,8 @@ class Tools:
         self.obj = obj
         self.stage = os.path.join(obj, "staging")
         self.plat = os.path.join(self.stage, "share/ack/rp2040")
-        self.asm = os.path.join(obj, "mach/thumb/+as/as")
-        self.mcg = os.path.join(obj, "mach/thumb/+mcg/mcg")
+        self.asm = os.path.join(self.stage, "lib/ack/rp2040/as")
+        self.mcg = os.path.join(self.stage, "lib/ack/rp2040/mcg")
         self.led = os.path.join(obj, "util/led/+led/led")
         self.cem = os.path.join(self.stage, "lib/ack/em_cemcom.ansi")
         self.pc = os.path.join(self.stage, "lib/ack/em_pc")
@@ -94,6 +94,18 @@ def ldflags():
 C_PROGRAMS = [
     ("c42", "int main(void) { return 42; }\n", 42, ""),
     ("c48", "int main(void) { return 6 * 8; }\n", 48, ""),
+    ("divide-live", """
+static int decode_bcd(int packed)
+{
+    if (packed % 16 > 9 || packed / 16 > 9)
+        return -1;
+    return packed / 16 * 10 + packed % 16;
+}
+int main(void)
+{
+    return decode_bcd(1) != 1 || decode_bcd(0x99) != 99 || decode_bcd(0x1f) != -1;
+}
+""", 0, ""),
     ("fib", """
 int fib(int n) { return n < 2 ? n : fib(n-1) + fib(n-2); }
 int main(void) { return fib(10); }
@@ -199,6 +211,28 @@ def uf2_decode(data):
     return bytes(img.get(a, 0) for a in range(lo, hi)), lo, fam
 
 
+def verify_run(t, name, uf2, engine, want_status, want_text):
+    rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
+    try:
+        import json
+        rep = json.loads(rr.stdout.decode())
+    except Exception:
+        fail(name, "runner: " + rr.stdout.decode(errors="replace")[-300:])
+        return
+    got = [r for r in rep["results"] if not r.get("skipped")]
+    if not got:
+        skip(name, "no engine ran")
+        return
+    bad = [g for g in got if g["status"] != want_status or
+           not g["uart"].startswith(want_text) or
+           not g["uart"].endswith("exit %d\\n" % want_status)]
+    if bad or (rep.get("match") is False):
+        fail(name, "status %s, uart %r" %
+             ([g["status"] for g in got], [g["uart"] for g in got]))
+    else:
+        ok(name, "exit %d on %s" % (want_status,
+           " + ".join(g["name"] for g in got)))
+
 def main():
     ackdir = sys.argv[1] if len(sys.argv) > 1 else ROOT
     t = Tools(ackdir)
@@ -234,26 +268,33 @@ def main():
         if r.returncode:
             fail(name, "aout2uf2: " + r.stdout.decode(errors="replace").strip())
             continue
-        rr = run(["node", t.runner, "--uf2", uf2, "--engine", engine, "--json"])
-        try:
-            import json
-            rep = json.loads(rr.stdout.decode())
-        except Exception:
-            fail(name, "runner: " + rr.stdout.decode(errors="replace")[-300:])
-            continue
-        got = [r for r in rep["results"] if not r.get("skipped")]
-        if not got:
-            skip(name, "no engine ran")
-            continue
-        bad = [g for g in got if g["status"] != want_status or
-               not g["uart"].startswith(want_text) or
-               not g["uart"].endswith("exit %d\\n" % want_status)]
-        if bad or (rep.get("match") is False):
-            fail(name, "status %s, uart %r" %
-                 ([g["status"] for g in got], [g["uart"] for g in got]))
-        else:
-            ok(name, "exit %d on %s" % (want_status,
-               " + ".join(g["name"] for g in got)))
+        verify_run(t, name, uf2, engine, want_status, want_text)
+
+    source = os.path.join(tmp, "console.p")
+    uf2 = os.path.join(tmp, "console.uf2")
+    with open(source, "w") as f:
+        f.write("program console(output); begin writeln('PASCAL OK') end.\n")
+    # the driver runs in tmp: give it absolute paths
+    stage = os.path.abspath(t.stage)
+    compiler = os.path.join(stage, "bin", "ack")
+    ackenv = dict(os.environ, ACKDIR=stage)
+    r = run([compiler, "-mrp2040", "-.p", "-o", uf2, source], cwd=tmp,
+            env=ackenv)
+    if r.returncode:
+        fail("pascal", r.stdout.decode(errors="replace").strip())
+    else:
+        verify_run(t, "pascal", uf2, engine, 0, "PASCAL OK\\n")
+
+    source = os.path.join(tmp, "console.bas")
+    uf2 = os.path.join(tmp, "basic-console.uf2")
+    with open(source, "w") as f:
+        f.write('10 A$="BASIC":PRINT A$+" OK"\n20 END\n')
+    r = run([compiler, "-mrp2040", "-.bas", "-o", uf2, source], cwd=tmp,
+            env=ackenv)
+    if r.returncode:
+        fail("basic", r.stdout.decode(errors="replace").strip())
+    else:
+        verify_run(t, "basic", uf2, engine, 0, "BASIC OK\\n")
 
     # boot2 CRC and vector table of one image, and an independent UF2 decode
     out, err = build(t, "int main(void) { return 42; }\n")

@@ -18,7 +18,7 @@
 !     bootrom's table at 0;
 !   * the console is UART0, a PL011 at 0x40034000 on GP0 (function 2), with
 !     CLK_PERI on and the UART0 reset released;
-!   * exit: `_exit(status)` (plat/rp2040/libsys) stores the status at
+!   * exit: `__exit(status)` (plat/rp2040/libsys) stores the status at
 !     0x20041FFC and writes 0x04 (EOT) to the UART, then parks.  A runner
 !     stops on the EOT byte and reads the status word; a fault stores
 !     0xDEAD there instead.
@@ -29,7 +29,7 @@
 .sect .bss
 
 .define _reset
-.define _exit
+.define __exit
 .define _write
 .define _read
 .define _fault
@@ -88,8 +88,8 @@ _reset:
 
 4:	bl	_uartinit
 	bl	_main
-	push	{r0}			! _exit's argument
-	bl	_exit
+	push	{r0}			! __exit's argument
+	bl	__exit
 5:	b	5b
 
 .thumb_func
@@ -107,6 +107,8 @@ _fault:
 .comm _errno, 4
 .comm .trppc, 4
 .comm .ignmask, 4
+.define .hol0
+.comm .hol0, 8
 
 .sect .data
 begdata:

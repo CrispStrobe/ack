@@ -70,7 +70,8 @@ for plat in PLATS:
             "./wrs.c",
             "./wrz.c",
             "./bts.e",
-            "./encaps.e",
+        # Cortex-M0+ cannot yet allocate the procedure-pair shuffle in encaps.
+        ] + ([] if plat == "rp2040" else ["./encaps.e"]) + [
             "./fef.e",
             "./fif.e",
             "./gto.e",
