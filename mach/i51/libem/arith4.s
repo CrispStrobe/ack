@@ -189,6 +189,8 @@
 	ret
 
 ! R4..R7 / .t4...t7, unsigned: quotient in R4..R7, remainder in .t8...tb.
+! A divisor up to 16 (printf's bases, a 10) divides a nibble at a time
+! with DIV: (remainder << 4 | nibble) is below 256.
 .udiv32:
 	mov a,.t4
 	orl a,.t5
@@ -209,6 +211,44 @@
 	mov .tb,a
 	ret
 1:
+	mov a,.t5
+	orl a,.t6
+	orl a,.t7
+	jnz 5f
+	mov a,.t4
+	add a,#256-17
+	jc 5f
+	mov .tc,#0		! the remainder
+	mov r0,#4		! R7 down to R4, turning them round so that
+6:				! the next comes to R7 and this one to R4
+	mov a,r7		! (r << 4 | x >> 4) / d
+	anl a,#0xf0
+	orl a,.tc
+	swap a
+	mov BREG,.t4
+	div ab
+	swap a
+	xch a,r7
+	anl a,#0x0f		! (r << 4 | x & 15) / d
+	xch a,BREG
+	swap a
+	orl a,BREG
+	mov BREG,.t4
+	div ab
+	orl a,r7
+	mov .tc,BREG
+	xch a,r4
+	xch a,r5
+	xch a,r6
+	mov r7,a
+	djnz r0,6b
+	mov .t8,.tc
+	clr a
+	mov .t9,a
+	mov .ta,a
+	mov .tb,a
+	ret
+5:
 	mov .t8,#0
 	mov .t9,#0
 	mov .ta,#0
