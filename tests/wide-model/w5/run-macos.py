@@ -53,13 +53,13 @@ def macho_syntax(text):
     return text
 
 
-def link_and_run(clang, work, name, inputs, status, stdout, argv=()):
+def link_and_run(clang, work, name, inputs, status, stdout, argv=(), prefix=()):
     # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
     # classic rebases rather than requiring chained-fixup slot alignment.
     run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', *inputs, '-o', name], work)
     run(['/usr/bin/codesign', '--force', '--sign', '-', name], work)
     run(['/usr/bin/codesign', '--verify', '--strict', name], work)
-    result = run(['./' + name, *argv], work, status)
+    result = run([*prefix, './' + name, *argv], work, status)
     require(result.stdout == stdout and not result.stderr,
             f'{name}: expected stdout {stdout!r}, empty stderr; '
             f'got {result.stdout!r}, {result.stderr!r}')
@@ -83,6 +83,7 @@ def main():
     mode.add_argument('--memmove', choices=('left', 'right'))
     mode.add_argument('--memcmp', choices=('equal', 'greater', 'less'))
     mode.add_argument('--argv', action='store_true', help='pass native process arguments to ACK C')
+    mode.add_argument('--startup', action='store_true', help='pass native argc, argv and envp to ACK C')
     mode.add_argument('--varargs', choices=('forward', 'reverse', 'wrong-sentinel'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
@@ -98,7 +99,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-varargs.c' if args.varargs else
+    fixture = ('probe-startup.c' if args.startup else
+               'probe-varargs.c' if args.varargs else
                'probe-argv.c' if args.argv else
                'probe-memcmp.c' if args.memcmp else
                'probe-memmove.c' if args.memmove else
@@ -174,14 +176,28 @@ def main():
         result_check = f'    {compare} w0, #{abs(expected)}\n    cset w0, ne\n'
     address = '    adrp x9, _w5_target@PAGE\n    add x9, x9, _w5_target@PAGEOFF\n'
     pack = unpack = ''
-    if args.argv:
+    if args.argv or args.startup:
+        frame = 32 if args.startup else 16
         address = '    mov x9, x1\n'
-        pack = ('    sub sp, sp, #16\n    mov x28, sp\n'
+        pack = (f'    sub sp, sp, #{frame}\n    mov x28, sp\n'
                 '    str w0, [x28]\n    stur x1, [x28, #4]\n')
-        unpack = '    add sp, sp, #16\n'
+        unpack = f'    add sp, sp, #{frame}\n'
+    if args.startup:
+        address = '    lsr x9, x2, #32\n    cbz x9, 1f\n' + address
+        pack += '    stur x2, [x28, #12]\n'
     (work / 'entry.s').write_text(ENTRY.format(address=address, pack=pack, unpack=unpack, result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
+    if args.startup:
+        empty_env = ['/usr/bin/env', '-i']
+        link_and_run(clang, work, 'probe', [], 23, b'', ('Probe',), empty_env)
+        cases = ((('X=A',), ('Probe',), 65), (('X=Z',), ('Probe',), 90),
+                 (('X=A',), ('Wrong',), 94), (('Y=A',), ('Probe',), 95))
+        for env, argv, expected in cases:
+            result = run([*empty_env, *env, './probe', *argv], work, expected)
+            require(not (result.stdout or result.stderr), 'unexpected startup probe output')
+        print('PASS signed arm64 Mach-O: native argc/argv/envp above 4 GiB, empty and populated environment, wrong-vector controls')
+        return
     if args.argv:
         link_and_run(clang, work, 'probe', [], 67, b'', ('Apple',))
         for argv, expected in ((('Apple', 'Zebra'), 93), ((b'\xc3\xa9',), 197)):

@@ -179,6 +179,14 @@ the same binary cover distinct counts and strings, including a high-bit
 byte. This tests the argument bridge, not a general Darwin startup or
 environment implementation.
 
+Run `--startup` to pass Darwin's third argument (`envp`) as well. The
+entry checks both vector addresses above 4 GiB and packs `envp` at offset
+12 without changing the `argc` or `argv` offsets. ACK C checks the real
+vector terminators, handles an empty environment and reads two different
+values of `X` on separate runs of the same binary. Wrong argument and
+environment names give distinct failure results. This is test startup
+glue, not a platform descriptor or a replacement for libc initialization.
+
 ## Native ACK packed variadic calls
 
 Run `--varargs=forward`, `--varargs=reverse`, and
