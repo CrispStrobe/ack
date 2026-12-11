@@ -15,7 +15,7 @@ The high object is at `0x100200000`, the slot is at `0x100200004`, and a distinc
 read-only value is mapped at the low alias `0x200000`. Both images preserve the
 same relocation. Real `qemu-aarch64` exits 73 for the wide path and 91 for the
 truncation control, with empty stdout and stderr in both cases. The same test
-requires explicit refusals for 4/4 input and an indirect call.
+requires explicit refusal of 4/4 input.
 
 ## Reproduce
 
@@ -65,7 +65,7 @@ SP. The callee preserves the incoming cursor as its argument base. Eight-byte
 values use X registers; four-byte values use their aliased W views. This is
 an internal ACK convention, not general AAPCS64, and the test qualifies one
 scalar direct call shape. It does not qualify generic arithmetic, spills,
-indirect calls, variadics, aggregates, generic libc calls or a platform ABI.
+variadics, aggregates, generic libc calls or a platform ABI.
 Address materialization uses the normal AArch64 ADRP reach; the text and
 high data are within range. No ACK native assembler, `RELO8` link path,
 ELF64 writer or installed platform is exercised here.
@@ -112,6 +112,17 @@ checks the full signed 64-bit result before returning a process status.
 This exercises `sbs 8` and `dvi 8` on ordinary, defined C pointer
 differences. It does not test EM division traps or differences across
 allocations.
+
+## Native indirect calls
+
+Use `--indirect-call=read` and `--indirect-call=alternate` with fresh
+workdirs. ACK calls a void store, a pointer-returning relay with packed
+4/8 arguments, and an integer-returning function through volatile function
+pointer slots. The test checks their Mach-O relocations and three `blr xN`
+instructions. The normal callee reads the stored 73 through the returned
+pointer; changing only the last slot's relocation selects a callee that
+returns 91. These are fixed-signature ACK-to-ACK calls, not calls through
+function pointers to Darwin libc.
 
 ## Native Darwin `write` bridge
 

@@ -74,14 +74,10 @@ def main():
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = oracle_syntax((work / 'probe.ack.s').read_text())
 
-    (work / 'indirect.c').write_text('int indirect(int (*f)(void)) { return f(); }\n')
-    for options, name, diagnostic in (
-            ([], 'narrow', b'this backend requires EM 4/8'),
-            (['-Vl8.8p8.8'], 'wide-indirect', b'could not find any patterns to match')):
-        run([staging / 'bin/ack', '-mem44', *options, '-c.k', 'indirect.c',
-             '-o', name + '.k'], work)
-        refuse_mcg(mcg, work, name + '.k', diagnostic)
-    print('PASS wrong-model and indirect-call refusals', flush=True)
+    (work / 'narrow.c').write_text('int narrow(void) { return 42; }\n')
+    run([staging / 'bin/ack', '-mem44', '-c.k', 'narrow.c', '-o', 'narrow.k'], work)
+    refuse_mcg(mcg, work, 'narrow.k', b'this backend requires EM 4/8')
+    print('PASS wrong-model refusal', flush=True)
 
     # Narrow just the load through the address of the relocated slot. Leave
     # the relocation, argument packing, return and dereference untouched.
@@ -110,6 +106,7 @@ def main():
         receipt = run([*qemu, name + '.elf'], work, status)
         require(not (receipt.stdout or receipt.stderr), f'{name}: unexpected QEMU output')
         print(f'PASS {name}: ABS64 {slot:#x} -> {target:#x}; QEMU exit {status}, empty output')
+
 
 
 if __name__ == '__main__':

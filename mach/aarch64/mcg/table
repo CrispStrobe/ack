@@ -107,5 +107,15 @@ PATTERNS
         with corrupted(volatile)
         emit "bl $dest";
 
+    CALL(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+    out:(iret)reg = CALL.I(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+    out:(lret)reg = CALL.L(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+
     SETRET.I(value:(iret)reg);
     SETRET.L(value:(lret)reg);

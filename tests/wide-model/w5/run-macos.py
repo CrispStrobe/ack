@@ -77,6 +77,7 @@ def main():
     mode.add_argument('--mixed', action='store_true', help='run the packed nested-call fixture')
     mode.add_argument('--libc-write', action='store_true', help='run the Darwin write bridge fixture')
     mode.add_argument('--pointer-difference', choices=('forward', 'reverse'))
+    mode.add_argument('--indirect-call', choices=('read', 'alternate'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -91,7 +92,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-difference.c' if args.pointer_difference else
+    fixture = ('probe-indirect.c' if args.indirect_call else
+               'probe-difference.c' if args.pointer_difference else
                'probe-write.c' if args.libc_write else
                'probe-mixed.c' if args.mixed else 'probe.c')
     defines = ['-DW5_OTHER_POINTER'] if args.other_pointer else []
@@ -101,6 +103,8 @@ def main():
         defines.append(f'-DW5_DYNAMIC_INDEX={args.dynamic_index}')
     if args.pointer_difference == 'reverse':
         defines.append('-DW5_REVERSE_DIFFERENCE')
+    if args.indirect_call == 'alternate':
+        defines.append('-DW5_OTHER_CALLEE')
     run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
@@ -118,6 +122,17 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
+    if args.indirect_call:
+        expected = 91 if args.indirect_call == 'alternate' else 73
+        callee = '_w5_read_other' if args.indirect_call == 'alternate' else '_w5_read'
+        require(len(re.findall(r'^blr x\d+$', assembly, re.M)) == 3,
+                'expected three indirect calls through 64-bit registers')
+        for dest in ('_w5_store', '_w5_return_pointer', callee):
+            require(re.search(rf'(?m)^.*\bUNSIGN(?:E)?D\b.*{dest}[ \t]*$', relocs),
+                    f'missing Mach-O function pointer relocation to {dest}')
+        link_and_run(clang, work, 'probe', [], expected, b'')
+        print(f'PASS signed arm64 Mach-O: indirect calls ({args.indirect_call}); exit {expected}')
+        return
     if args.libc_write:
         for name, flags, count, stdout in (
                 ('write', [], 7, b'ACK\x00W5\n'),
