@@ -949,6 +949,6 @@ int T51Bytes(void)
 int T51Narrow(struct type *tp)
 {
 	return T51Bytes() && tp && tp != error_type
-		&& (tp->tp_fund & T_ORDINAL) && !(tp->tp_fund & T_LONG)
+		&& (tp->tp_fund & (T_ORDINAL | T_SET)) && !(tp->tp_fund & T_LONG)
 		&& tp->tp_size == word_size && tp->tp_psize == 1;
 }

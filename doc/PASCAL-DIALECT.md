@@ -414,13 +414,27 @@ code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 | Example | ACK | Turbo51 |
 |---|---|---|
 | 1 (HelloWorld, a driver text file) | 1157 | 126 |
-| 2 (I2C, SAA7129 units) | 1872 | 589 |
-| 4 (`{$I}` tables) | 2059 | 490 |
+| 2 (I2C, SAA7129 units) | 1868 | 589 |
+| 4 (`{$I}` tables) | 1714 | 490 |
+| 5 (I2C, PCF8583 units) | 5335 | 1834 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
 An empty program takes 269 bytes (the start-up, 133, clears and copies
 data and calls the UART set-up); the rest of HelloWorld is the text-file
 runtime (`_outcpt`, the driver flush, the string and number writers).
+
+Sets take Turbo Pascal's sizes under `-T` on the 8051 targets: a set of
+an integer subrange or an enumeration takes the bytes up to its upper
+bound (`Set of 0..7` is one byte, `Set of 0..31` four, so it overlays a
+LongInt), where ISO mode keeps 32 bytes for any integer set. Sets of
+different sizes meet in assignments, value parameters and the set
+operators, which widen (zero bits) or narrow (the bits beyond dropped)
+as needed. A set constructor is built at the size its elements need
+(constants, or variables of a bounded type): `s = [1, 3, 7]` compares
+one word, not 32 bytes, which matters on the parts with 256 bytes of
+RAM.
+`Include`, `Exclude` and `in` with a constant element on a set of at
+most two words take its bit directly, without a runtime call.
 
 In `asm`, an `absolute Forward` variable is the symbol the binding
 program defines (`_t51a_<name>`: the bit address of a Boolean, else the

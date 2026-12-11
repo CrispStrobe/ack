@@ -217,6 +217,10 @@ int IsPcharType(struct type *tp)
  * PChar (a NUL-terminated copy on the heap), and a PChar to a string.
  * Returns "nd" or a Cast node around it.
  */
+
+static arith SetConstSize(struct node *nd);
+static struct type *SetConstShrink(struct node *nd, arith sz);
+
 struct node *PcharConvert(struct node *nd, struct type *target)
 {
 	struct type *st, *bt;
@@ -1299,6 +1303,52 @@ static int ChkBinOper(struct node *expp)
 			left->nd_type = tpr;
 		else if (tpr == emptyset_type)
 			right->nd_type = tpl;
+		else if (tpl->tp_size != tpr->tp_size)
+		{
+			/* sets of two sizes (Turbo51): a constant set (a
+			 * constructor is the full set, type.c set_full) as small
+			 * as its elements let it, then both at the larger */
+			arith need;
+
+			if (tpl->tp_size > tpr->tp_size && (need = SetConstSize(left)))
+			{
+				if (need <= tpr->tp_size)
+					left->nd_type = tpr;
+				else
+					SetConstShrink(left, need);
+				if (expp->nd_type == tpl)
+					expp->nd_type = left->nd_type;
+				tpl = left->nd_type;
+			}
+			else if (tpr->tp_size > tpl->tp_size && (need = SetConstSize(right)))
+			{
+				if (need <= tpl->tp_size)
+					right->nd_type = tpl;
+				else
+					SetConstShrink(right, need);
+				if (expp->nd_type == tpr)
+					expp->nd_type = right->nd_type;
+				tpr = right->nd_type;
+			}
+		}
+		if (tpl->tp_fund & T_SET && tpl != emptyset_type && tpr != emptyset_type
+		    && tpl->tp_size != tpr->tp_size)
+		{
+			if (tpl->tp_size < tpr->tp_size)
+			{
+				expp->nd_left = left = SetFit(left, tpr);
+				if (expp->nd_type == tpl)
+					expp->nd_type = tpr;
+				tpl = tpr;
+			}
+			else
+			{
+				expp->nd_right = right = SetFit(right, tpl);
+				if (expp->nd_type == tpr)
+					expp->nd_type = tpl;
+				tpr = tpl;
+			}
+		}
 
 		if (expp->nd_type == emptyset_type ||
 		    ((expp->nd_type->tp_flags & T_SETCONST) &&
@@ -1316,6 +1366,103 @@ static int ChkBinOper(struct node *expp)
 		cstrealbin(expp);
 
 	return 1;
+}
+
+/* A set value nd where a set of type to is wanted, of another size
+ * (Turbo51's set sizes, type.c set_type): a constant retyped (the bits
+ * beyond the smaller size dropped), anything else converted (code.c,
+ * Cast 'Z') */
+/* the largest value element el of a set constructor can have, or -1
+ * if it is not bounded or can be negative */
+static arith SetElMax(struct node *el)
+{
+	arith lb, ub;
+
+	if( el->nd_class == Link && el->nd_symb == UPTO )	{
+		arith l = SetElMax(el->nd_left), r = SetElMax(el->nd_right);
+		return l < 0 || r < 0 ? -1 : (l > r ? l : r);
+	}
+	if( el->nd_class == Value )
+		return el->nd_INT;
+	if( !el->nd_type || !bounded(el->nd_type) )
+		return -1;
+	getbounds(el->nd_type, &lb, &ub);
+	return lb < 0 ? -1 : ub;
+}
+
+/* The bytes (whole words) a set constructor nd needs for its elements:
+ * a folded one its elements' (Set), one with variable elements their
+ * types' (Xset); 0 if those are not bounded (the full set it is) */
+static arith SetConstSize(struct node *nd)
+{
+	arith i;
+
+	if( nd->nd_class == Xset && T51Bytes() )	{
+		arith max = 0, m, bits = word_size * 8;
+		struct node *l;
+
+		for( l = nd->nd_right; l; l = l->nd_right )	{
+			if( (m = SetElMax(l->nd_left)) < 0 )
+				return 0;
+			if( m > max )
+				max = m;
+		}
+		return (max / bits + 1) * word_size;
+	}
+	if( nd->nd_class != Set )
+		return 0;
+	if( !nd->nd_set )
+		return word_size;
+	for( i = nd->nd_type->tp_size / word_size; i > 1; i-- )
+		if( nd->nd_set[i - 1] )
+			break;
+	return i * word_size;
+}
+
+/* a constant set nd retyped to sz bytes (its elements fit) */
+static struct type *SetConstShrink(struct node *nd, arith sz)
+{
+	struct type *tp = nd->nd_type;
+
+	if( tp->tp_size != sz )	{
+		tp = construct_type(T_SET, ElementType(nd->nd_type));
+		tp->tp_flags |= T_SETCONST;
+		tp->tp_size = tp->tp_psize = sz;
+		tp->tp_align = tp->tp_palign = word_align;
+		nd->nd_type = tp;
+	}
+	return tp;
+}
+
+struct node *SetFit(struct node *nd, struct type *to)
+{
+	struct type *from = nd->nd_type;
+	struct node *cv;
+
+	if( !to || !from || to->tp_fund != T_SET || from->tp_fund != T_SET
+	    || from == emptyset_type || to == emptyset_type
+	    || from->tp_size == to->tp_size )
+		return nd;
+	if( nd->nd_class == Set && from->tp_size > to->tp_size )	{
+		/* (an assignment or a value parameter: the elements beyond
+		 * are dropped, as a conversion would) */
+		nd->nd_type = to;
+		return nd;
+	}
+	if( nd->nd_class == Xset && from->tp_size > to->tp_size )	{
+		/* built at the size wanted, if its elements fit (a
+		 * constructor is the full set, type.c set_full) */
+		arith need = SetConstSize(nd);
+
+		if( need && need <= to->tp_size )	{
+			nd->nd_type = to;
+			return nd;
+		}
+	}
+	cv = MkNode(Cast, NULLNODE, nd, &dot);
+	cv->nd_symb = 'Z';
+	cv->nd_type = to;
+	return cv;
 }
 
 static int ChkElement(struct node *expp, struct type **tp,
@@ -1372,7 +1519,9 @@ static int ChkElement(struct node *expp, struct type **tp,
 		/* first element in set determines the type of the set */
 		unsigned size;
 
+		set_full = 1;
 		*tp = set_type(expp->nd_type, 0);
+		set_full = 0;
 		if (*tp == error_type)
 			return 0;
 		(*tp)->tp_flags |= T_SETCONST;
@@ -1748,6 +1897,7 @@ static int ChkProcCall(struct node *expp)
 		if (!IsVarParam(param))
 		{
 			expp->nd_left = PcharConvert(left, TypeOfParam(param));
+			expp->nd_left = SetFit(expp->nd_left, TypeOfParam(param));
 			left = expp->nd_left;
 		}
 		new_par_section = lasttp != TypeOfParam(param);

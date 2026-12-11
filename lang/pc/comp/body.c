@@ -366,6 +366,7 @@ void AssignStat(struct node *left, struct node *right)
 	}
 
 	right = PcharConvert(right, ltp);
+	right = SetFit(right, ltp);
 	rtp = right->nd_type;
 
 	if (!TstAssCompat(ltp, rtp))

@@ -419,6 +419,8 @@ extern arith sfr_base;
 int t51_no_xfl;
 int t51_real_files;	/* a reset or rewrite was compiled */
 
+static int T51ConstSet(struct node *el, arith sz);
+
 static char *HaltName(void)
 {
 	return options['T'] && sfr_base ? "_exit" : "_hlt";
@@ -1826,6 +1828,24 @@ void CodeExpr(struct node *nd, struct desig *ds,
 	{
 		struct node *right = nd->nd_right;
 
+		if (nd->nd_symb == 'Z')
+		{
+			/* a set of another size (chk_expr.c SetFit): through a
+			 * temporary, the high words zero or dropped (the low
+			 * word is on top) */
+			arith from = right->nd_type->tp_size, to = nd->nd_type->tp_size;
+			arith tmp = TmpSpace(from, word_align);
+
+			CodePExpr(right);
+			C_lal(tmp);
+			C_sti(from);
+			if (to > from)
+				C_zer(to - from);
+			C_lal(tmp);
+			C_loi(to < from ? to : from);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
 		if (nd->nd_symb == 'P')
 		{
 			/* implicit string -> PChar (PcharConvert) */
@@ -2288,8 +2308,22 @@ label true_label) /* label to jump to in logical exprs */
 		 instruction expects the bit number on top of the stack
 		 */
 		CodePExpr(rightop);
-		CodePExpr(leftop);
-		if (rightop->nd_type == emptyset_type)
+		if (rightop->nd_type != emptyset_type
+		    && T51ConstSet(leftop, rightop->nd_type->tp_size))
+		{
+			/* a constant element of a small set: its bit */
+			arith sz = rightop->nd_type->tp_size;
+
+			C_and(sz);
+			if (sz != word_size)
+			{
+				C_zer(sz);
+				C_cms(sz);
+			}
+			C_tne();
+		}
+		/* (otherwise the element, then one of the forms below) */
+		else if ((CodePExpr(leftop), rightop->nd_type == emptyset_type))
 			C_and(rightop->nd_type->tp_size);
 		else if (InNeedsGuard(leftop, rightop->nd_type))
 		{
@@ -2413,6 +2447,35 @@ static void CodeSet(struct node *nd)
 	}
 }
 
+/* Turbo51's small sets (at most two words, type.c set_type): the set
+ * {k} of a constant element k pushed as constants, in place of "loc k;
+ * set n" (a runtime call on the 8051 targets) */
+static arith T51SetWord(arith k, arith w)
+{
+	arith bits = word_size * 8, v;
+
+	if( k / bits != w )
+		return 0;
+	v = (arith) 1 << (k % bits);
+	if( word_size == 2 && v >= 32768 )
+		v -= 65536;
+	return v;
+}
+
+static int T51ConstSet(struct node *el, arith sz)
+{
+	arith k, w;
+
+	if( !T51Bytes() || sz > 2 * word_size || el->nd_class != Value )
+		return 0;
+	k = el->nd_INT;
+	if( k < 0 || k >= sz * 8 )
+		return 0;
+	for( w = sz / word_size - 1; w >= 0; w-- )
+		C_loc(T51SetWord(k, w));
+	return 1;
+}
+
 static void CodeEl(struct node *nd, struct type *tp)
 {
 	if (nd->nd_class == Link && nd->nd_symb == UPTO)
@@ -2424,8 +2487,10 @@ static void CodeEl(struct node *nd, struct type *tp)
 	}
 	else
 	{
-		CodePExpr(nd);
-		C_set(tp->tp_size);
+		if( !T51ConstSet(nd, tp->tp_size) )	{
+			CodePExpr(nd);
+			C_set(tp->tp_size);
+		}
 		C_ior(tp->tp_size);
 	}
 }
@@ -3892,8 +3957,10 @@ static void CodeStd(struct node *nd)
 		}
 		val = ds;
 		CodeValue(&val, snd->nd_type);
-		CodePExpr(end);
-		C_set(stp->tp_size);
+		if( !T51ConstSet(end, stp->tp_size) )	{
+			CodePExpr(end);
+			C_set(stp->tp_size);
+		}
 		if (req == R_INCLUDE)
 			C_ior(stp->tp_size);
 		else if (req == R_CHANGE)
