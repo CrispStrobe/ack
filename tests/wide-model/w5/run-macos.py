@@ -79,6 +79,7 @@ def main():
     mode.add_argument('--pointer-difference', choices=('forward', 'reverse'))
     mode.add_argument('--indirect-call', choices=('read', 'alternate'))
     mode.add_argument('--byte-access', choices=('signed', 'unsigned'))
+    mode.add_argument('--strlen', choices=('empty', 'embedded-nul'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -93,7 +94,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-byte.c' if args.byte_access else
+    fixture = ('probe-strlen.c' if args.strlen else
+               'probe-byte.c' if args.byte_access else
                'probe-indirect.c' if args.indirect_call else
                'probe-difference.c' if args.pointer_difference else
                'probe-write.c' if args.libc_write else
@@ -109,7 +111,13 @@ def main():
         defines.append('-DW5_OTHER_CALLEE')
     if args.byte_access == 'signed':
         defines.append('-DW5_SIGNED_BYTE')
-    run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
+    model = ['-mem44', '-Vl8.8p8.8']
+    if args.strlen:
+        headers = HERE.parents[2] / 'lang/cem/libcc.ansi/headers'
+        model = [f'-m{HERE.parent / "c-lp64.descr"}', f'-I{headers}']
+        if args.strlen == 'empty':
+            defines.append('-DW5_EMPTY_STRING')
+    run([staging / 'bin/ack', *model, *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
     (work / 'probe.s').write_text(assembly)
@@ -121,6 +129,9 @@ def main():
     if args.byte_access:
         compare = 'cmn w0, #127' if args.byte_access == 'signed' else 'cmp w0, #129'
         result_check = f'    {compare}\n    cset w0, ne\n'
+    if args.strlen:
+        length = 0 if args.strlen == 'empty' else 3
+        result_check = f'    cmp x0, #{length}\n    cset w0, ne\n'
     (work / 'entry.s').write_text(ENTRY.format(result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
@@ -129,6 +140,10 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
+    if args.strlen:
+        link_and_run(clang, work, 'probe', [], 0, b'')
+        print(f'PASS signed arm64 Mach-O: ACK libc strlen ({args.strlen}) returned {length} in x0')
+        return
     if args.byte_access:
         run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
         link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x81\x42\x53\x64')

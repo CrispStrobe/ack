@@ -21,6 +21,17 @@ PATTERNS
     JUMP(dest:BLOCK.L) emit "b $dest";
     RET emit "ret";
 
+    CJUMPEQ(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cbnz %value, 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
+    dst:(int)reg = COMPARESI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, gt"
+        emit "csinv %dst, %dst, wzr, ge";
+
     dst:(long)reg = symbol:LABEL.L
         emit "adrp %dst, $symbol"
         emit "add %dst, %dst, :lo12:$symbol";
@@ -45,6 +56,8 @@ PATTERNS
     dst:(int)reg = FROMSI.I(value:(int)reg)
         with %dst == %value;
     dst:(int)reg = FROMUI.I(value:(int)reg)
+        with %dst == %value;
+    dst:(long)reg = FROMSL.L(value:(long)reg)
         with %dst == %value;
     dst:(int)reg = EXTENDB.I(value:(int)reg)
         emit "sxtb %dst, %value";

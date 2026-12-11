@@ -133,6 +133,16 @@ unchanged bytes surrounding the store. The entry compares the full 32-bit
 return against -127 for a signed load or 129 for an unsigned load, since
 both would have the same low-byte process status.
 
+## Native ACK `strlen`
+
+Run `--strlen=embedded-nul` and `--strlen=empty` in fresh workdirs. The
+fixture compiles the repository's unmodified ACK `strlen.c` with the LP64
+CPP and compiler descriptor and calls the resulting routine, not Darwin's
+`strlen`. The native entry checks the full 64-bit `size_t` result: 3 at the
+start of the buffer and 0 when the relocated pointer starts at its NUL.
+The bytes after the NUL ensure that scanning past it gives a wrong result.
+This covers the byte loop and equality branching, not general C control flow.
+
 ## Native Darwin `write` bridge
 
 ```sh
