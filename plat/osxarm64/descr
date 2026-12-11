@@ -1,5 +1,4 @@
-# Experimental Apple Silicon C target. It stops at ACK AArch64 assembly;
-# use tests/wide-model/w5/build-macos.py to finish a Darwin executable.
+# Experimental Apple Silicon C target. Uses Apple host tools for Mach-O.
 var w=4
 var wa=4
 var p=8
@@ -16,6 +15,7 @@ var x=8
 var xa=4
 var ARCH=aarch64
 var PLATFORM=osxarm64
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -Dmain=ack_main
 var C_INCLUDES=-I{EM}/share/ack/osxarm64/include -I{EM}/share/ack/include/ansi
 var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/em44w.descr
@@ -26,4 +26,20 @@ name be
     program {EM}/lib/ack/osxarm64/mcg
     args -o > <
     need .e
+end
+
+name as
+    from .s
+    to .o
+    program /usr/bin/python3
+    args {PLATFORMDIR}/darwin.py assemble > <
+end
+
+name led
+    from .o
+    to .exe
+    program /usr/bin/python3
+    args {PLATFORMDIR}/darwin.py link > <
+    outfile osxarm64.exe
+    linker
 end

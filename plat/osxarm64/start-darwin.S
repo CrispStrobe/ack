@@ -1,4 +1,4 @@
-/* Experimental Darwin LC_MAIN bridge to the private EM44W C convention.
+/* Darwin LC_MAIN bridge to the private EM44W C convention.
  * Darwin supplies argc/argv/envp in w0/x1/x2. ACK expects their packed
  * 4/8/8-byte packet at x28. Return the C status to the Darwin runtime. */
 .text

@@ -2,6 +2,7 @@
 """Build and exercise a two-translation-unit EM44W macOS console program."""
 import argparse
 from pathlib import Path
+import subprocess
 import sys
 
 from run import require, run
@@ -16,16 +17,37 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--mcg', type=Path)
     mode.add_argument('--driver', action='store_true', help='use staged ack -mosxarm64')
+    mode.add_argument('--installed', action='store_true', help='link directly with staged ack -mosxarm64')
     parser.add_argument('--optimize', action='store_true', help='enable ACK -O in driver mode')
     args = parser.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
-    run([sys.executable, HERE / 'build-macos.py', '--staging', args.staging.resolve(),
-         '--work', work / 'build',
-         *(['--driver'] if args.driver else ['--mcg', args.mcg.resolve()]),
-         *(['--optimize'] if args.optimize else []),
-         HERE / 'console-main.c', HERE / 'console-length.c'], work)
-    exe = work / 'build/program'
+    sources = [HERE / 'console-main.c', HERE / 'console-length.c']
+    stage = args.staging.resolve()
+    opt = ['-O'] if args.optimize else []
+    if args.installed:
+        exe = work / 'native program'
+        run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+             *opt, *sources, '-o', exe], work)
+        run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+        for name, prototype, call, diagnostic in (
+                ('puts', 'int puts(const char *);', 'puts(argv[0])', b'no ACK ABI bridge for: _puts'),
+                ('write', 'long write(int, const void *, unsigned long);',
+                 'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
+            source = work / f'refuse-{name}.c'
+            source.write_text(f'{prototype}\nint main(int argc, char **argv) {{ return {call}; }}\n')
+            output = work / f'refuse-{name}'
+            result = subprocess.run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack',
+                                     '-mosxarm64', source, '-o', output], cwd=work,
+                                    capture_output=True, timeout=120)
+            require(result.returncode != 0 and diagnostic in result.stderr and not output.exists(),
+                    f'expected refusal for {name}: {result}')
+    else:
+        run([sys.executable, HERE / 'build-macos.py', '--staging', stage,
+             '--work', work / 'build',
+             *(['--driver'] if args.driver else ['--mcg', args.mcg.resolve()]),
+             *(['--optimize'] if opt else []), *sources], work)
+        exe = work / 'build/program'
     symbols = run(['/usr/bin/nm', str(exe)], work).stdout.splitlines()
     for symbol in (b'_ack_main', b'_console_length', b'_strlen'):
         require(any(line.split()[1:] == [b'T', symbol] for line in symbols),

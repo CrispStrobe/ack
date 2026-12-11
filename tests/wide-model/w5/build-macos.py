@@ -6,7 +6,7 @@ import platform
 import subprocess
 import sys
 
-from darwin import macho_syntax
+from darwin import DARWIN, macho_syntax
 from run import require, run
 
 HERE = Path(__file__).resolve().parent
@@ -46,7 +46,7 @@ def main():
         (work / asm).write_text(macho_syntax((work / raw).read_text(), require_page_pairs=False))
         run([*clang, '-c', asm, '-o', obj], work)
         objects.append(obj)
-    run([*clang, '-Wl,-no_fixup_chains', HERE / 'start-darwin.S', HERE / 'write-darwin.S',
+    run([*clang, '-Wl,-no_fixup_chains', DARWIN / 'start-darwin.S', DARWIN / 'write-darwin.S',
          *objects, '-o', 'program'], work)
     run(['/usr/bin/codesign', '--force', '--sign', '-', 'program'], work)
     run(['/usr/bin/codesign', '--verify', '--strict', 'program'], work)

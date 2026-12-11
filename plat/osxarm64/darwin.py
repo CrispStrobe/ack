@@ -1,0 +1,74 @@
+"""Assembly syntax adapter for the experimental ACK Darwin tooling."""
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+
+
+def macho_syntax(text, *, require_page_pairs=True):
+    sections = {'.text': '.text', '.rom': '.section __TEXT,__const',
+                '.data': '.data', '.bss': '.section __DATA,__bss'}
+    data = {'1': 'byte', '2': 'short', '4': 'long', '8': 'quad'}
+    text = re.sub(r'^\.sect (\S+)$', lambda m: sections[m[1]], text, flags=re.M)
+    text = re.sub(r'^\.extern\b', '.globl', text, flags=re.M)
+    text = re.sub(r'^([\t ]*)\.data([1248])\b', lambda m: m[1] + '.' + data[m[2]],
+                  text, flags=re.M)
+    text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
+    symbol = r'([_.]\w+)'
+    text, pages = re.subn(r'^(adrp x\d+, )' + symbol + '$', r'\1\2@PAGE', text, flags=re.M)
+    text, offsets = re.subn(r':lo12:' + symbol, r'\1@PAGEOFF', text)
+    if pages != offsets or (not pages and require_page_pairs):
+        raise ValueError('expected matching page relocation pairs')
+    return text
+
+
+def main(mode, output, *inputs):
+    if platform.system() != 'Darwin':
+        raise ValueError('Mach-O assembly and linking require macOS and Apple developer tools')
+    clang = ['/usr/bin/clang', '-arch', 'arm64']
+    output = Path(output).absolute()
+    with tempfile.TemporaryDirectory(prefix='.ack-osxarm64-', dir=output.parent) as temp:
+        tmp = Path(temp)
+        result = tmp / 'output'
+        if mode == 'assemble' and len(inputs) == 1:
+            source = tmp / 'input.s'
+            source.write_text(macho_syntax(Path(inputs[0]).read_text(), require_page_pairs=False))
+            subprocess.run([*clang, '-c', source, '-o', result], check=True)
+        elif mode == 'link' and inputs:
+            here = Path(__file__).resolve().parent
+            # A private-ABI caller must not reference or replace the native
+            # write symbol reserved for the bridge.
+            defined, undefined = set(), set()
+            for obj in inputs:
+                symbols = subprocess.check_output(['/usr/bin/nm', '-g', '-P', obj])
+                for line in symbols.splitlines():
+                    fields = line.split()
+                    if len(fields) >= 2:
+                        (undefined if fields[1] == b'U' else defined).add(fields[0])
+            if b'_write' in defined | undefined:
+                raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
+            check_imports(undefined - defined - {b'_w5_darwin_write'})
+            subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
+                            here / 'write-darwin.S', *inputs, '-o', result], check=True)
+            imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
+            check_imports(imports - {b'_write', b'dyld_stub_binder'})
+            subprocess.run(['/usr/bin/codesign', '--force', '--sign', '-', result], check=True)
+            subprocess.run(['/usr/bin/codesign', '--verify', '--strict', result], check=True)
+        else:
+            raise ValueError('expected assemble OUTPUT INPUT or link OUTPUT INPUT...')
+        result.replace(output)
+
+
+def check_imports(unsupported):
+    if unsupported:
+        names = b', '.join(sorted(unsupported)).decode(errors='replace')
+        raise ValueError(f'no ACK ABI bridge for: {names}')
+
+
+if __name__ == '__main__':
+    try:
+        main(*sys.argv[1:])
+    except (TypeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(f'osxarm64: {exc}')

@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from darwin import macho_syntax
+from darwin import DARWIN, macho_syntax
 from run import require, run
 
 HERE = Path(__file__).resolve().parent
@@ -217,14 +217,14 @@ def main():
         print(f'PASS signed arm64 Mach-O: ACK memcmp ({args.memcmp}); correct signed 32-bit result')
         return
     if args.memmove:
-        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        run([*clang, '-c', DARWIN / 'write-darwin.S', '-o', 'write.o'], work)
         expected = {'left': b'\x11\x00\xfe\x44\x44\x55',
                     'right': b'\x11\x81\x81\x00\xfe\x55'}[args.memmove]
         link_and_run(clang, work, 'probe', ['write.o'], 0, expected)
         print(f'PASS signed arm64 Mach-O: ACK memmove ({args.memmove}); exact buffer and 64-bit destination return')
         return
     if args.memcpy:
-        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        run([*clang, '-c', DARWIN / 'write-darwin.S', '-o', 'write.o'], work)
         expected = b'\x11\x81\x00\xfe\x55' if args.memcpy == 'binary' else b'\x11\x22\x33\x44\x55'
         link_and_run(clang, work, 'probe', ['write.o'], 0, expected)
         print(f'PASS signed arm64 Mach-O: ACK memcpy ({args.memcpy}); exact buffer and 64-bit destination return')
@@ -234,12 +234,12 @@ def main():
         print(f'PASS signed arm64 Mach-O: ACK libc strlen ({args.strlen}) returned {length} in x0')
         return
     if args.byte_access:
-        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        run([*clang, '-c', DARWIN / 'write-darwin.S', '-o', 'write.o'], work)
         link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x81\x42\x53\x64')
         print(f'PASS signed arm64 Mach-O: {args.byte_access} byte read, exact byte store and full 32-bit result')
         return
     if args.halfword_access:
-        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        run([*clang, '-c', DARWIN / 'write-darwin.S', '-o', 'write.o'], work)
         link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x22\x02\x81\x55\x66')
         print(f'PASS signed arm64 Mach-O: {args.halfword_access} halfword read, exact store and full 32-bit result')
         return
@@ -258,7 +258,7 @@ def main():
         for name, flags, count, stdout in (
                 ('write', [], 7, b'ACK\x00W5\n'),
                 ('write-short', ['-DW5_SHORT_WRITE'], 6, b'ACK\x00W5')):
-            run([*clang, *flags, '-c', HERE / 'write-darwin.S', '-o', name + '.o'], work)
+            run([*clang, *flags, '-c', DARWIN / 'write-darwin.S', '-o', name + '.o'], work)
             result = link_and_run(clang, work, name, [name + '.o'], count, stdout)
             print(f'PASS signed arm64 Mach-O: {name}; return {result.returncode}, '
                   f'stdout {result.stdout!r}, empty stderr')

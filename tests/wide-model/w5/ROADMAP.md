@@ -15,7 +15,10 @@ review branches (#257 and #258); the backend work is on draft #265.
 | 5 | Release qualification | Pass a locally executable target kit and the full hosted macOS gate, plus narrow compatibility controls. Package and verify a relocatable release. Keep PR quick CI unchanged. |
 
 Milestone 1 passed locally with `test-console-macos.py`; it is not a hosted
-or release qualification. Four milestones remain. These are acceptance
+or release qualification. The staged driver now builds and signs the console
+fixture directly with Apple tools, with and without `-O`. Milestone 3 still
+needs runtime libraries and ordinary C library calls; currently only the
+explicit console write bridge is installed. Four milestones remain. These are acceptance
 milestones, not time estimates. Start 2 and 3 in
 parallel where the console subset allows. An installable Apple-tool-backed
 target is milestone 3; the self-contained, release-qualified target is 5.
