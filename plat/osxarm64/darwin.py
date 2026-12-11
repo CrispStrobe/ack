@@ -20,7 +20,11 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'_fopen': 'fopen.o', b'_fclose': 'fclose.o', b'_fflush': 'fflush.o',
         b'___iotab': 'data.o', b'_fseek': 'fseek.o', b'_ftell': 'ftell.o',
         b'_fgetpos': 'fgetpos.o', b'_fsetpos': 'fsetpos.o', b'_rewind': 'rewind.o',
-        b'_ungetc': 'ungetc.o'}
+        b'_ungetc': 'ungetc.o', b'_scanf': 'scanf.o', b'_fscanf': 'fscanf.o',
+        b'_vfscanf': 'vfscanf.o', b'_sscanf': 'sscanf.o', b'__doscan': 'doscan.o',
+        b'__doscan_get': 'doscan.o', b'__doscan_unget': 'doscan.o',
+        b'_strtol': 'strtol.o', b'_strtoul': 'strtol.o',
+        b'___ctype': 'ctype_tab.o', b'_errno': 'errno.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
 FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
 PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek'}
@@ -35,7 +39,9 @@ def scan_symbols(obj, defined, undefined):
 
 
 def macho_syntax(text, *, require_page_pairs=True):
-    sections = {'.text': '.text', '.rom': '.section __TEXT,__const',
+    # EM ROM can contain pointers (including switch tables). dyld may
+    # rebase these constants, so don't place them in executable __TEXT.
+    sections = {'.text': '.text', '.rom': '.section __DATA_CONST,__const',
                 '.data': '.data', '.bss': '.section __DATA,__bss'}
     data = {'1': 'byte', '2': 'short', '4': 'long', '8': 'quad'}
     text = re.sub(r'^\.sect (\S+)$', lambda m: sections[m[1]], text, flags=re.M)

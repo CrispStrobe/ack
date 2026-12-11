@@ -139,6 +139,26 @@ def check_pushback(stage, opt, work):
     print('PASS ACK ungetc: first read, byte conversion, EOF, seek and one-byte limit')
 
 
+def check_formatted_input(stage, opt, work):
+    ack = ['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt]
+    switches = work / 'switch-probe'
+    run([*ack, HERE / 'console-switch.c', '-o', switches], work)
+    result = run([switches], work)
+    require(not (result.stdout or result.stderr), 'unexpected switch output')
+    scanner = work / 'scanf-probe'
+    run([*ack, HERE / 'console-scanf.c', '-o', scanner], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', scanner], work)
+    symbols = run(['/usr/bin/nm', '-P', str(scanner)], work).stdout.splitlines()
+    for symbol in (b'_scanf', b'_sscanf', b'_fscanf', b'_vfscanf', b'__doscan', b'_strtoul'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK scanner symbol {symbol!r}')
+    path = work / 'scanf input.txt'
+    path.write_bytes(b'73 f123456789abcdef radar!')
+    result = subprocess.run([scanner, path], cwd=work, input=b'123x', capture_output=True, timeout=20)
+    require(result.returncode == 0 and not (result.stdout or result.stderr), f'formatted input: {result}')
+    print('PASS ACK switch/scanf: dense and sparse cases, string and stream scans, width, EOF and overflow')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -210,6 +230,7 @@ def main():
         check_named_files(stage, opt, work)
         check_stream_positions(stage, opt, work)
         check_pushback(stage, opt, work)
+        check_formatted_input(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
                  b'no ACK ABI bridge for: _getenv'),

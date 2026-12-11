@@ -37,6 +37,10 @@ if platform.system() == "Darwin":
                                     "ungetc")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
+    sources.update({routine: f"lang/cem/libcc.ansi/core/scanf/{routine}.c"
+                    for routine in ("scanf", "fscanf", "vfscanf", "sscanf", "doscan")})
+    sources.update(strtol="lang/cem/libcc.ansi/core/stdlib/strtol.c",
+                   ctype_tab="lang/cem/libcc.ansi+ctype_tab", errno="./errno.c")
     for routine, source in sources.items():
         shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
@@ -52,7 +56,9 @@ if platform.system() == "Darwin":
                 ["./stdio-shim/fcntl.h", "./open-flags.h"] if routine == "fopen" else []) + (
                 ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine == "fflush" else []) + (
                 ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
-                if routine in ("printf", "vfprintf", "vfputc", "doprnt") else []),
+                if routine in ("printf", "vfprintf", "vfputc", "doprnt") else []) + (
+                ["lang/cem/libcc.ansi/core/scanf/doscan.h"]
+                if routine in ("sscanf", "vfscanf", "doscan") else []),
             commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],
         )
         runtime[f"$(PLATIND)/osxarm64/libc/{routine}.o"] = f".+{routine}"

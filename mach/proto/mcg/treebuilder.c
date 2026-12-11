@@ -1318,10 +1318,12 @@ static void insn_ivalue(int opcode, arith value)
 
         case op_csa:
         {
+            if (value != EM_wordsize)
+                fatal("csa selector must be one EM word");
+            /* The descriptor address is pointer-sized; the selector is not. */
             struct ir* descriptor = pop(EM_pointersize);
-            struct ir* targetvalue = appendir(pop(EM_pointersize));
+            struct ir* targetvalue = appendir(pop(EM_wordsize));
             struct jumptable jumptable = {};
-            int i;
 
             if (descriptor->opcode != IR_LABEL)
                 fatal("csa is only supported if it refers "
@@ -1334,10 +1336,11 @@ static void insn_ivalue(int opcode, arith value)
 
         case op_csb:
         {
+            if (value != EM_wordsize)
+                fatal("csb selector must be one EM word");
             struct ir* descriptor = pop(EM_pointersize);
-            struct ir* targetvalue = appendir(pop(EM_pointersize));
+            struct ir* targetvalue = appendir(pop(EM_wordsize));
             struct jumptable jumptable = {};
-            int i;
 
             if (descriptor->opcode != IR_LABEL)
                 fatal("csb is only supported if it refers "
