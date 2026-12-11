@@ -9,19 +9,16 @@ void finished(void)
     _exit(0);
 }
 
+/* The digits high first, each written straight from the constant table
+ * (recursion, no buffer): on i51 every write in this file then reads
+ * code memory and a test needs no other write (mach/i51/README, 9). */
 void writehex(unsigned int code)
 {
-    char buf[8];
-    char* p = &buf[sizeof(buf)];
+    static const char hex[] = "0123456789abcdef";
 
-    do
-    {
-        *--p = "0123456789abcdef"[(unsigned int)code & 0xf];
-        code >>= 4;
-    }
-    while (code > 0);
-
-    write(1, p, buf + sizeof(buf) - p);
+    if (code > 0xf)
+        writehex(code >> 4);
+    write(1, &hex[code & 0xf], 1);
 }
 
 void fail(unsigned int code)
