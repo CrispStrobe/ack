@@ -169,6 +169,16 @@ destination pointer. Run `--memcmp=equal`, `--memcmp=greater`, and
 NUL and for both orders of a high-bit byte mismatch. These compile ACK's own
 LP64 routines; only the output oracle uses Darwin `write`.
 
+## Native Darwin argument entry
+
+Run `--argv` in a fresh workdir. The test `_main` receives real Darwin
+process arguments, checks that `argv` is above 4 GiB, and packs `argc` at
+offset 0 and `argv` at offset 4 in a 16-byte aligned frame. ACK C selects
+`argv[argc - 1]` and adds its first unsigned byte to `argc`. Three runs of
+the same binary cover distinct counts and strings, including a high-bit
+byte. This tests the argument bridge, not a general Darwin startup or
+environment implementation.
+
 ## Native Darwin `write` bridge
 
 ```sh

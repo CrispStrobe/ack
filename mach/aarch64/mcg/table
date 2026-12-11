@@ -85,6 +85,12 @@ PATTERNS
     dst:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
         emit "sub %dst, %left, %right";
 
+    dst:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
+        emit "add %dst, %left, %right";
+
+    dst:(int)reg = AND.I(left:(int)reg, right:(int)reg)
+        emit "and %dst, %left, %right";
+
     /* Defined signed division; EM trap delivery is not implemented here. */
     dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
         emit "sdiv %dst, %left, %right";

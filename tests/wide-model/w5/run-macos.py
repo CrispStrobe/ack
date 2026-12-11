@@ -17,14 +17,12 @@ ENTRY = '''.text
 .globl _main
 .p2align 2
 _main:
-    adrp x9, _w5_target@PAGE
-    add x9, x9, _w5_target@PAGEOFF
-    lsr x9, x9, #32
+{address}    lsr x9, x9, #32
     cbz x9, 1f
     stp x28, x30, [sp, #-16]!
     mov x28, sp
-    bl _w5_probe
-    ldp x28, x30, [sp], #16
+{pack}    bl _w5_probe
+{unpack}    ldp x28, x30, [sp], #16
 {result}    ret
 1:
     mov w0, #92
@@ -55,13 +53,13 @@ def macho_syntax(text):
     return text
 
 
-def link_and_run(clang, work, name, inputs, status, stdout):
+def link_and_run(clang, work, name, inputs, status, stdout, argv=()):
     # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
     # classic rebases rather than requiring chained-fixup slot alignment.
     run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', *inputs, '-o', name], work)
     run(['/usr/bin/codesign', '--force', '--sign', '-', name], work)
     run(['/usr/bin/codesign', '--verify', '--strict', name], work)
-    result = run(['./' + name], work, status)
+    result = run(['./' + name, *argv], work, status)
     require(result.stdout == stdout and not result.stderr,
             f'{name}: expected stdout {stdout!r}, empty stderr; '
             f'got {result.stdout!r}, {result.stderr!r}')
@@ -84,6 +82,7 @@ def main():
     mode.add_argument('--memcpy', choices=('empty', 'binary'))
     mode.add_argument('--memmove', choices=('left', 'right'))
     mode.add_argument('--memcmp', choices=('equal', 'greater', 'less'))
+    mode.add_argument('--argv', action='store_true', help='pass native process arguments to ACK C')
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -98,7 +97,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-memcmp.c' if args.memcmp else
+    fixture = ('probe-argv.c' if args.argv else
+               'probe-memcmp.c' if args.memcmp else
                'probe-memmove.c' if args.memmove else
                'probe-memcpy.c' if args.memcpy else
                'probe-strlen.c' if args.strlen else
@@ -162,9 +162,23 @@ def main():
     if args.memcmp:
         wrong_condition = {'equal': 'ne', 'greater': 'le', 'less': 'ge'}[args.memcmp]
         result_check = f'    cmp w0, #0\n    cset w0, {wrong_condition}\n'
-    (work / 'entry.s').write_text(ENTRY.format(result=result_check))
+    address = '    adrp x9, _w5_target@PAGE\n    add x9, x9, _w5_target@PAGEOFF\n'
+    pack = unpack = ''
+    if args.argv:
+        address = '    mov x9, x1\n'
+        pack = ('    sub sp, sp, #16\n    mov x28, sp\n'
+                '    str w0, [x28]\n    stur x1, [x28, #4]\n')
+        unpack = '    add sp, sp, #16\n'
+    (work / 'entry.s').write_text(ENTRY.format(address=address, pack=pack, unpack=unpack, result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
+    if args.argv:
+        link_and_run(clang, work, 'probe', [], 67, b'', ('Apple',))
+        for argv, expected in ((('Apple', 'Zebra'), 93), ((b'\xc3\xa9',), 197)):
+            result = run(['./probe', *argv], work, expected)
+            require(not (result.stdout or result.stderr), 'unexpected argv probe output')
+        print('PASS signed arm64 Mach-O: native argc and argv above 4 GiB, exits 67, 93, and 197')
+        return
     relocs = run(['/usr/bin/otool', '-rv', 'probe.o'], work).stdout.decode()
     (work / 'relocs.txt').write_text(relocs)
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
