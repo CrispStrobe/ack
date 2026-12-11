@@ -28,7 +28,7 @@ work directory. This calls `ack -mosxarm64 main.c other.c -o program`
 directly. The driver delegates Mach-O assembly, linking and signing to Apple
 tools via the staged `darwin.py` (requires macOS developer tools). The
 startup shim and `w5_darwin_write` bridge are installed with the descriptor;
-unbridged host symbols such as `getchar` and direct `write` are refused. On
+unbridged host symbols such as `getenv` and direct `read`/`write` are refused. On
 macOS the build stages ACK's `strlen`, `memcpy`, `memmove` and `memcmp` as
 separate runtime objects; the driver links only those needed by the user
 objects. The installed test checks that all four are defined in the binary,
@@ -38,8 +38,11 @@ The installed tests check binary output and independent stream errors with
 stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's lean formatter;
 the tests check exact output and counts for integers, strings, width and
 precision, `%zu` and `%p`, and a closed-stream failure. Floating-point and
-`long long` formats, buffering, input and user archives are not supported
-yet. `--driver` remains available to
+`long long` formats, buffering and user archives are not supported yet.
+Unbuffered `stdin`, `getchar`, `fgetc` and `feof` use ACK's shared runtime
+and a private `read` bridge. Tests distinguish EOF from a closed descriptor
+and check unsigned bytes from a pipe and a redirected file. Opening files
+via `fopen` and formatted input are still unsupported. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

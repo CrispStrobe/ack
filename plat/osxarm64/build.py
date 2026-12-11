@@ -10,6 +10,7 @@ export(
         "$(PLATIND)/osxarm64/darwin.py": "./darwin.py",
         "$(PLATIND)/osxarm64/start-darwin.S": "./start-darwin.S",
         "$(PLATIND)/osxarm64/write-darwin.S": "./write-darwin.S",
+        "$(PLATIND)/osxarm64/read-darwin.S": "./read-darwin.S",
     },
 )
 
@@ -23,13 +24,14 @@ if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
                for routine in ("strlen", "memcpy", "memmove", "memcmp")}
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
-                    for routine in ("puts", "fputc", "fputs", "ferror", "clearerr")})
+                    for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
+                                    "fgetc", "getchar", "feof")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
-                    for routine in ("stdout", "stderr", "flushbuf")})
+                    for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
     for routine, source in sources.items():
-        shim = routine == "flushbuf"
+        shim = routine in ("flushbuf", "fillbuf")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
         simplerule(
             name=routine,

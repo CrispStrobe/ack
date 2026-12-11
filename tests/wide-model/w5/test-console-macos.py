@@ -33,6 +33,30 @@ def check_formatted_output(stage, opt, work):
     print('PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure')
 
 
+def check_console_input(stage, opt, work):
+    exe = work / 'input-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-input.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    for symbol in (b'_fgetc', b'_getchar', b'_feof', b'___fillbuf', b'_ack_darwin_read'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK input symbol {symbol!r}')
+    imports = run(['/usr/bin/nm', '-u', str(exe)], work).stdout.splitlines()
+    require(b'_read' in imports, 'input binary did not link the Darwin read bridge')
+    data = b'\x80\0\xff'
+    result = subprocess.run([exe], cwd=work, input=data, capture_output=True, timeout=20)
+    require(result.returncode == 0 and not (result.stdout or result.stderr), f'pipe input: {result}')
+    path = work / 'input.bin'
+    path.write_bytes(data)
+    with path.open('rb') as stdin:
+        result = subprocess.run([exe], cwd=work, stdin=stdin, capture_output=True, timeout=20)
+    require(result.returncode == 0 and not (result.stdout or result.stderr), f'file input: {result}')
+    result = run(['/bin/sh', '-c', 'exec "$1" closed 0<&-', 'closed-stdin', exe], work)
+    require(not (result.stdout or result.stderr), 'unexpected closed-stdin output')
+    print('PASS ACK stdin: pipe, file, unsigned bytes, EOF and closed-descriptor error')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -53,6 +77,8 @@ def main():
         run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
              *opt, *sources, '-o', exe], work)
         run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+        imports = run(['/usr/bin/nm', '-u', str(exe)], work).stdout.splitlines()
+        require(b'_read' not in imports, 'output-only binary pulled in the read bridge')
         libc = work / 'libc-probe'
         run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
              *opt, HERE / 'console-libc.c', '-o', libc], work)
@@ -97,8 +123,12 @@ def main():
         require(result.stdout == b'' and result.stderr == b'stderr still works\n',
                 f'unexpected closed-stream error behavior: {result}')
         check_formatted_output(stage, opt, work)
+        check_console_input(stage, opt, work)
         for name, prototype, call, diagnostic in (
-                ('getchar', 'int getchar(void);', 'getchar()', b'no ACK ABI bridge for: _getchar'),
+                ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
+                 b'no ACK ABI bridge for: _getenv'),
+                ('read', 'long read(int, void *, unsigned long);', 'read(0, argv[0], 1)',
+                 b'native read does not use the ACK ABI'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'

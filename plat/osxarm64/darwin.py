@@ -13,7 +13,9 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'___stderr': 'stderr.o', b'___flushbuf': 'flushbuf.o',
         b'_printf': 'printf.o', b'_fprintf': 'fprintf.o', b'_vfprintf': 'vfprintf.o',
         b'__doprnt_put': 'doprnt.o', b'__vfprintf': 'doprnt.o',
-        b'__vfprintf_putc': 'vfputc.o', b'__vfprintf_stream': 'vfputc.o'}
+        b'__vfprintf_putc': 'vfputc.o', b'__vfprintf_stream': 'vfputc.o',
+        b'_fgetc': 'fgetc.o', b'_getchar': 'getchar.o', b'_feof': 'feof.o',
+        b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o'}
 
 
 def scan_symbols(obj, defined, undefined):
@@ -55,15 +57,17 @@ def main(mode, output, *inputs):
             subprocess.run([*clang, '-c', source, '-o', result], check=True)
         elif mode == 'link' and inputs:
             here = Path(__file__).resolve().parent
-            # A private-ABI caller must not reference or replace the native
-            # write symbol reserved for the bridge.
+            # A private-ABI caller must not reference or replace native
+            # symbols reserved for the fixed-signature bridges.
             defined, undefined = set(), set()
             for obj in inputs:
                 scan_symbols(obj, defined, undefined)
             if b'_write' in defined | undefined:
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
+            if b'_read' in defined | undefined:
+                raise ValueError('native read does not use the ACK ABI; use ACK stdio')
             runtime = []
-            while needed := undefined - defined - {b'_w5_darwin_write'}:
+            while needed := undefined - defined - {b'_w5_darwin_write', b'_ack_darwin_read'}:
                 check_imports(needed - LIBC.keys())
                 symbol = min(needed)
                 obj = here / 'libc' / LIBC[symbol]
@@ -71,10 +75,15 @@ def main(mode, output, *inputs):
                 if symbol not in defined:
                     raise ValueError(f'{obj} does not define {symbol!r}')
                 runtime.append(obj)
+            input_bridge = b'_ack_darwin_read' in undefined - defined
+            native_imports = {b'_write', b'dyld_stub_binder'}
+            if input_bridge:
+                runtime.append(here / 'read-darwin.S')
+                native_imports.add(b'_read')
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
-            check_imports(imports - {b'_write', b'dyld_stub_binder'})
+            check_imports(imports - native_imports)
             subprocess.run(['/usr/bin/codesign', '--force', '--sign', '-', result], check=True)
             subprocess.run(['/usr/bin/codesign', '--verify', '--strict', result], check=True)
         else:

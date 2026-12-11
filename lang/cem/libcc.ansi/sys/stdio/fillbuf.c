@@ -17,6 +17,7 @@ int __fillbuf(FILE* stream)
 {
 	static unsigned char ch[FOPEN_MAX];
 	int fd = fileno(stream);
+	int n;
 
 	stream->_count = 0;
 	if (fd < 0 || fd >= FOPEN_MAX || io_testflag(stream, _IOEOF))
@@ -29,18 +30,18 @@ int __fillbuf(FILE* stream)
 	stream->_flags |= _IOREADING;
 	stream->_buf = stream->_ptr = &ch[fd];
 	stream->_bufsiz = 1;
-	switch (read(fd, (char*)&ch[fd], 1))
+	/* A one-byte read returns only -1, 0 or 1, even with wide ssize_t. */
+	n = read(fd, (char*)&ch[fd], 1);
+	if (n == 1)
 	{
-		case 1:
-			stream->_ptr++;
-			return ch[fd];
-		case 0:
-			stream->_flags |= _IOEOF;
-			return EOF;
-		default:
-			stream->_flags |= _IOERR;
-			return EOF;
+		stream->_ptr++;
+		return ch[fd];
 	}
+	if (n == 0)
+		stream->_flags |= _IOEOF;
+	else
+		stream->_flags |= _IOERR;
+	return EOF;
 }
 
 #else
