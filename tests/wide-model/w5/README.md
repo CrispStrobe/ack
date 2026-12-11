@@ -179,6 +179,17 @@ the same binary cover distinct counts and strings, including a high-bit
 byte. This tests the argument bridge, not a general Darwin startup or
 environment implementation.
 
+## Native ACK packed variadic calls
+
+Run `--varargs=forward`, `--varargs=reverse`, and
+`--varargs=wrong-sentinel` in fresh workdirs. The LP64 fixture uses ACK's
+own `<stdarg.h>` and the real AArch64 `mcg` backend. After a named word,
+`va_arg` fetches pointer, word, pointer, word at offsets 4, 12, 16, and 24
+in the 28-byte packet. Reversing only the two relocated pointers changes
+the full 32-bit return from 54 to -54; changing only the tail word triggers
+the callee's sentinel check (95) before either dereference. This verifies
+ACK-to-ACK variadic calls, not Darwin's public variadic ABI.
+
 ## Native Darwin `write` bridge
 
 ```sh

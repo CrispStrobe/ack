@@ -83,6 +83,7 @@ def main():
     mode.add_argument('--memmove', choices=('left', 'right'))
     mode.add_argument('--memcmp', choices=('equal', 'greater', 'less'))
     mode.add_argument('--argv', action='store_true', help='pass native process arguments to ACK C')
+    mode.add_argument('--varargs', choices=('forward', 'reverse', 'wrong-sentinel'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -97,7 +98,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-argv.c' if args.argv else
+    fixture = ('probe-varargs.c' if args.varargs else
+               'probe-argv.c' if args.argv else
                'probe-memcmp.c' if args.memcmp else
                'probe-memmove.c' if args.memmove else
                'probe-memcpy.c' if args.memcpy else
@@ -122,7 +124,7 @@ def main():
     if args.halfword_access == 'signed':
         defines.append('-DW5_SIGNED_HALFWORD')
     model = ['-mem44', '-Vl8.8p8.8']
-    if args.strlen or args.memcpy or args.memmove or args.memcmp:
+    if args.strlen or args.memcpy or args.memmove or args.memcmp or args.varargs:
         headers = HERE.parents[2] / 'lang/cem/libcc.ansi/headers'
         model = [f'-m{HERE.parent / "c-lp64.descr"}', f'-I{headers}']
         if args.strlen == 'empty':
@@ -135,6 +137,10 @@ def main():
             defines.append('-DW5_EQUAL_PREFIX')
         if args.memcmp == 'less':
             defines.append('-DW5_REVERSE_COMPARE')
+        if args.varargs == 'reverse':
+            defines.append('-DW5_REVERSE_ARGS')
+        if args.varargs == 'wrong-sentinel':
+            defines.append('-DW5_WRONG_SENTINEL')
     run([staging / 'bin/ack', *model, *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
@@ -162,6 +168,10 @@ def main():
     if args.memcmp:
         wrong_condition = {'equal': 'ne', 'greater': 'le', 'less': 'ge'}[args.memcmp]
         result_check = f'    cmp w0, #0\n    cset w0, {wrong_condition}\n'
+    if args.varargs:
+        expected = {'forward': 54, 'reverse': -54, 'wrong-sentinel': 95}[args.varargs]
+        compare = 'cmn' if expected < 0 else 'cmp'
+        result_check = f'    {compare} w0, #{abs(expected)}\n    cset w0, ne\n'
     address = '    adrp x9, _w5_target@PAGE\n    add x9, x9, _w5_target@PAGEOFF\n'
     pack = unpack = ''
     if args.argv:
@@ -184,6 +194,10 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
+    if args.varargs:
+        link_and_run(clang, work, 'probe', [], 0, b'')
+        print(f'PASS signed arm64 Mach-O: ACK packed varargs ({args.varargs}), exact result {expected}')
+        return
     if args.memcmp:
         link_and_run(clang, work, 'probe', [], 0, b'')
         print(f'PASS signed arm64 Mach-O: ACK memcmp ({args.memcmp}); correct signed 32-bit result')
