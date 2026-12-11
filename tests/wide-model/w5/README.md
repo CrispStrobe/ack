@@ -159,6 +159,16 @@ above 4 GiB. The fixture exercises bounded integer and pointer spills,
 including a pointer kept live across the Darwin `write` shim. It does not
 qualify stack-to-stack moves, stack swaps or nonlocal frames.
 
+## Native ACK `memmove` and `memcmp`
+
+Run `--memmove=left` and `--memmove=right` in separate workdirs. The
+unmodified ACK routine moves overlapping bytes in both directions within
+one buffer above 4 GiB. Check the complete buffer and the full returned
+destination pointer. Run `--memcmp=equal`, `--memcmp=greater`, and
+`--memcmp=less` to check the signed result for a common prefix containing
+NUL and for both orders of a high-bit byte mismatch. These compile ACK's own
+LP64 routines; only the output oracle uses Darwin `write`.
+
 ## Native Darwin `write` bridge
 
 ```sh

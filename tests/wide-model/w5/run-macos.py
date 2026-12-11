@@ -82,6 +82,8 @@ def main():
     mode.add_argument('--halfword-access', choices=('signed', 'unsigned'))
     mode.add_argument('--strlen', choices=('empty', 'embedded-nul'))
     mode.add_argument('--memcpy', choices=('empty', 'binary'))
+    mode.add_argument('--memmove', choices=('left', 'right'))
+    mode.add_argument('--memcmp', choices=('equal', 'greater', 'less'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -96,7 +98,9 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-memcpy.c' if args.memcpy else
+    fixture = ('probe-memcmp.c' if args.memcmp else
+               'probe-memmove.c' if args.memmove else
+               'probe-memcpy.c' if args.memcpy else
                'probe-strlen.c' if args.strlen else
                'probe-byte.c' if args.byte_access else
                'probe-halfword.c' if args.halfword_access else
@@ -118,13 +122,19 @@ def main():
     if args.halfword_access == 'signed':
         defines.append('-DW5_SIGNED_HALFWORD')
     model = ['-mem44', '-Vl8.8p8.8']
-    if args.strlen or args.memcpy:
+    if args.strlen or args.memcpy or args.memmove or args.memcmp:
         headers = HERE.parents[2] / 'lang/cem/libcc.ansi/headers'
         model = [f'-m{HERE.parent / "c-lp64.descr"}', f'-I{headers}']
         if args.strlen == 'empty':
             defines.append('-DW5_EMPTY_STRING')
         if args.memcpy == 'empty':
             defines.append('-DW5_EMPTY_COPY')
+        if args.memmove == 'left':
+            defines.append('-DW5_MOVE_LEFT')
+        if args.memcmp == 'equal':
+            defines.append('-DW5_EQUAL_PREFIX')
+        if args.memcmp == 'less':
+            defines.append('-DW5_REVERSE_COMPARE')
     run([staging / 'bin/ack', *model, *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
@@ -143,11 +153,15 @@ def main():
     if args.strlen:
         length = 0 if args.strlen == 'empty' else 3
         result_check = f'    cmp x0, #{length}\n    cset w0, ne\n'
-    if args.memcpy:
+    if args.memcpy or args.memmove:
+        dest = 2 if args.memmove == 'right' else 1
         result_check = ('    adrp x9, _w5_target@PAGE\n'
                         '    add x9, x9, _w5_target@PAGEOFF\n'
-                        '    add x9, x9, #1\n'
+                        f'    add x9, x9, #{dest}\n'
                         '    cmp x0, x9\n    cset w0, ne\n')
+    if args.memcmp:
+        wrong_condition = {'equal': 'ne', 'greater': 'le', 'less': 'ge'}[args.memcmp]
+        result_check = f'    cmp w0, #0\n    cset w0, {wrong_condition}\n'
     (work / 'entry.s').write_text(ENTRY.format(result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
@@ -156,6 +170,17 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
+    if args.memcmp:
+        link_and_run(clang, work, 'probe', [], 0, b'')
+        print(f'PASS signed arm64 Mach-O: ACK memcmp ({args.memcmp}); correct signed 32-bit result')
+        return
+    if args.memmove:
+        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        expected = {'left': b'\x11\x00\xfe\x44\x44\x55',
+                    'right': b'\x11\x81\x81\x00\xfe\x55'}[args.memmove]
+        link_and_run(clang, work, 'probe', ['write.o'], 0, expected)
+        print(f'PASS signed arm64 Mach-O: ACK memmove ({args.memmove}); exact buffer and 64-bit destination return')
+        return
     if args.memcpy:
         run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
         expected = b'\x11\x81\x00\xfe\x55' if args.memcpy == 'binary' else b'\x11\x22\x33\x44\x55'
