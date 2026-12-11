@@ -20,7 +20,7 @@ const CASES = [
     // (Pascal Wave 11) instead of a table of the whole range
     id: 'wide-variant-tag-32', flags: [HOST32], diagnostic: null,
     source: 'program p(output); type r = record case i: integer of 1: (a: integer) end; '
-      + 'var x: ^r; begin new(x, 1) end.\n',
+      + 'var x: ^r; begin new(x, 1); x^.a := 3; writeln(x^.a) end.\n',
   },
   {
     id: 'small-variant-cpm16', flags: [CPM16, '-B1024'], diagnostic: null,
