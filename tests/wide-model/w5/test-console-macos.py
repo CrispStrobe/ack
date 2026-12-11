@@ -12,13 +12,18 @@ HERE = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
-    parser.add_argument('--mcg', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--mcg', type=Path)
+    mode.add_argument('--driver', action='store_true', help='use staged ack -mosxarm64')
+    parser.add_argument('--optimize', action='store_true', help='enable ACK -O in driver mode')
     args = parser.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     run([sys.executable, HERE / 'build-macos.py', '--staging', args.staging.resolve(),
-         '--mcg', args.mcg.resolve(), '--work', work / 'build',
+         '--work', work / 'build',
+         *(['--driver'] if args.driver else ['--mcg', args.mcg.resolve()]),
+         *(['--optimize'] if args.optimize else []),
          HERE / 'console-main.c', HERE / 'console-length.c'], work)
     exe = work / 'build/program'
     symbols = run(['/usr/bin/nm', str(exe)], work).stdout.splitlines()

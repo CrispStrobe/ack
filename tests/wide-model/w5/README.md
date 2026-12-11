@@ -21,6 +21,13 @@ assembly files bridge Darwin's process entry and the fixed-signature
 The test checks exact output, empty output, argument/environment rejection,
 and the C program's error return with stdout closed.
 
+To exercise the installed compile-to-assembly descriptor rather than invoke
+`mcg` directly, build `gmake OBJ=.obj/osxarm64 plat/osxarm64/+all`, then run
+`test-console-macos.py --driver --staging .obj/osxarm64/staging --work <new-dir>`.
+Repeat with `--optimize` in a different work directory to exercise ACK's
+`-O` path. The helper still assembles, links and signs using Apple tools:
+the staged `ack -mosxarm64 -c.s` does not yet link executables on its own.
+
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the
 compact EM to `mach/aarch64/+mcg`. The decoder checks the input but its output
 is not used to generate code. The ELF oracle only translates section, data,
