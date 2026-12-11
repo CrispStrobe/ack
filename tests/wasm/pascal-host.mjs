@@ -10,7 +10,15 @@ const HOST32 = '-Vw4.4i4.4l4.4p4.4f8.4S4.4';
 const CPM16 = '-Vw2.2i2.2l4.2p2.2f8.2S2.2';
 const CASES = [
   {
-    id: 'wide-variant-tag-32', flags: [HOST32], diagnostic: 'range of variant tag too wide',
+    // strict ISO: every value of the tag type needs a variant
+    id: 'wide-variant-tag-32-strict', flags: [HOST32, '-s'], diagnostic: 'range of variant tag too wide',
+    source: 'program p(output); type r = record case i: integer of 1: (a: integer) end; '
+      + 'var x: ^r; begin new(x, 1) end.\n',
+  },
+  {
+    // the default dialect keeps a wide tag's variants in a sparse list
+    // (Pascal Wave 11) instead of a table of the whole range
+    id: 'wide-variant-tag-32', flags: [HOST32], diagnostic: null,
     source: 'program p(output); type r = record case i: integer of 1: (a: integer) end; '
       + 'var x: ^r; begin new(x, 1) end.\n',
   },
