@@ -37,7 +37,7 @@ it alone; the rest of this file is the longer-range plan.
     merging `SHA256SUMS`.
   - Last full dry run (48717133954, pre-merge head of #280): all required
     jobs, macOS x86_64, macOS targets and Wasm green; macOS arm64 failed
-    (runner capacity / see R-3).
+    with a real build error (see R-3).
 - **Not yet released.** No tag has been pushed. Publishing is public: the
   owner must approve the tag push.
 
@@ -75,7 +75,8 @@ is green.
 
 **R-3. Make the macOS arm64 build reliable**
 - Steps: read the failing job log of run 48717133954 (`build-macos (arm64)`);
-  separate runner-capacity failures from real build errors; fix real errors.
+  it got a runner and a build step exited 2, so it is a real build error,
+  not runner capacity; find and fix it.
 - DoD: one dispatch dry run where `build-macos (arm64)` passes and its tarball
   prints the version on an arm64 runner.
 
