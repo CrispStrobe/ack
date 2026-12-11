@@ -50,7 +50,10 @@ int _rndm(int n)
 {
 	if (n <= 0)
 		return 0;
-	return (int) (next() % (unsigned long) n);
+	/* next() is at most 0x7fff: an unsigned int takes it on every
+	 * target, and the remainder needs no 32-bit division (which the
+	 * 8-bit targets would link for it) */
+	return (int) ((unsigned) next() % (unsigned) n);
 }
 
 /* random: 0 <= result < 1 */

@@ -415,7 +415,7 @@ code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 |---|---|---|
 | 1 (HelloWorld, a driver text file) | 1157 | 126 |
 | 2 (I2C, SAA7129 units) | 1872 | 589 |
-| 4 (`{$I}` tables) | 2218 | 490 |
+| 4 (`{$I}` tables) | 2059 | 490 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
 An empty program takes 269 bytes (the start-up, 133, clears and copies
