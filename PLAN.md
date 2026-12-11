@@ -455,7 +455,11 @@ the 8051 targets". The regression programs are in `tests/turbo51/`, run by
 **Gate** (no regressions allowed: the expected numbers below must hold):
 - Tools are local to the Mac, in `~/code/local/ack-t51/`; see its README.
 - Rebuild first:
-  `ninja -f .obj/build.ninja $(cat ~/code/local/ack-t51/{i51,be}-targets.txt)`.
+  `ninja -f .obj/build.ninja $(cat ~/code/local/ack-t51/{i51,be,i51-all}-targets.txt)`.
+  `i51-all-targets.txt` lists every staged file for the five 8051 platforms.
+  After a merge from `main`, rebuilding only `be` and `libpascal` leaves
+  `libem`/`libc` stale. Every C program then fails to link (for example
+  "undefined `.R6___writec`").
   After adding a libpc source file, first run
   `PYTHONPATH=$PWD/.obj/python-deps gmake .obj/build.ninja`.
 - Then run `~/code/local/ack-t51/gate.sh`. Expected results:
@@ -463,9 +467,11 @@ the 8051 targets". The regression programs are in `tests/turbo51/`, run by
   - 49/49 Pascal extensions
   - 73 frontend checks on linux386 and on linux68k
   - Turbo51 12/12 on all five parts
-  - i51 suites: stc12 92/92, mcs51 95/95
-- The sweep reports two known "regressions", core/structcopy and
-  i51/floatbench. They come from the local SDCC version, not from ACK.
+  - i51 suites: stc12 93/93, mcs51 96/96
+- The sweep reports one known "regression", core/structcopy. It comes
+  from the local SDCC version, not from ACK. It also lists the Pascal
+  image sizes below `tests/i51/baseline.json` (for example
+  stc12-pascal-console -116); smaller images are expected, not failures.
 - Example sizes: `t51build.sh` as in the README. Units come before the main
   program: `2 I2C SAA7129 Example2`, `5 I2C PCF8583 Example5`.
 - CI on public `CrispStrobe/ack` is fine. Keep CI use minimal on private
