@@ -24,8 +24,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
   pass a self-checking integer fixture and a console program on stc12, stc15,
   stc89 and stc15w in the emulator ([doc/I51-LANGUAGES.md](doc/I51-LANGUAGES.md)).
 - Against SDCC 4.2.0 (`-mmcs51 --model-large`) on the shared parity sweep, ACK
-  passes 67 of 69 tests (SDCC 47); over the tests both pass, ACK's images are
-  0.73x SDCC's size and take 0.94x its machine cycles
+  passes 69 of 71 tests (SDCC 49); over the tests both pass, ACK's images are
+  0.72x SDCC's size and take 0.78x its machine cycles
   ([doc/I51-PARITY.md](doc/I51-PARITY.md)). A checked-in baseline gates size and
   speed in CI.
 - `i51asm`: one command for hand-written 8051 assembly in ACK, ASM51 or sdas
