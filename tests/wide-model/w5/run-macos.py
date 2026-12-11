@@ -79,6 +79,7 @@ def main():
     mode.add_argument('--pointer-difference', choices=('forward', 'reverse'))
     mode.add_argument('--indirect-call', choices=('read', 'alternate'))
     mode.add_argument('--byte-access', choices=('signed', 'unsigned'))
+    mode.add_argument('--halfword-access', choices=('signed', 'unsigned'))
     mode.add_argument('--strlen', choices=('empty', 'embedded-nul'))
     mode.add_argument('--memcpy', choices=('empty', 'binary'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
@@ -98,6 +99,7 @@ def main():
     fixture = ('probe-memcpy.c' if args.memcpy else
                'probe-strlen.c' if args.strlen else
                'probe-byte.c' if args.byte_access else
+               'probe-halfword.c' if args.halfword_access else
                'probe-indirect.c' if args.indirect_call else
                'probe-difference.c' if args.pointer_difference else
                'probe-write.c' if args.libc_write else
@@ -113,6 +115,8 @@ def main():
         defines.append('-DW5_OTHER_CALLEE')
     if args.byte_access == 'signed':
         defines.append('-DW5_SIGNED_BYTE')
+    if args.halfword_access == 'signed':
+        defines.append('-DW5_SIGNED_HALFWORD')
     model = ['-mem44', '-Vl8.8p8.8']
     if args.strlen or args.memcpy:
         headers = HERE.parents[2] / 'lang/cem/libcc.ansi/headers'
@@ -133,6 +137,9 @@ def main():
     if args.byte_access:
         compare = 'cmn w0, #127' if args.byte_access == 'signed' else 'cmp w0, #129'
         result_check = f'    {compare}\n    cset w0, ne\n'
+    if args.halfword_access:
+        extension = '    sxth w9, w9\n' if args.halfword_access == 'signed' else ''
+        result_check = f'    mov w9, #0x8102\n{extension}    cmp w0, w9\n    cset w0, ne\n'
     if args.strlen:
         length = 0 if args.strlen == 'empty' else 3
         result_check = f'    cmp x0, #{length}\n    cset w0, ne\n'
@@ -163,6 +170,11 @@ def main():
         run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
         link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x81\x42\x53\x64')
         print(f'PASS signed arm64 Mach-O: {args.byte_access} byte read, exact byte store and full 32-bit result')
+        return
+    if args.halfword_access:
+        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x22\x02\x81\x55\x66')
+        print(f'PASS signed arm64 Mach-O: {args.halfword_access} halfword read, exact store and full 32-bit result')
         return
     if args.indirect_call:
         expected = 91 if args.indirect_call == 'alternate' else 73

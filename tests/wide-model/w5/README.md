@@ -133,6 +133,11 @@ unchanged bytes surrounding the store. The entry compares the full 32-bit
 return against -127 for a signed load or 129 for an unsigned load, since
 both would have the same low-byte process status.
 
+Run `--halfword-access=signed` and `--halfword-access=unsigned` to repeat
+that check for a two-byte store of `0x8102`. The native entry compares all
+32 bits of the promoted return, and the write bridge verifies the exact
+six-byte output including both guard halfwords.
+
 ## Native ACK `strlen`
 
 Run `--strlen=embedded-nul` and `--strlen=empty` in fresh workdirs. The

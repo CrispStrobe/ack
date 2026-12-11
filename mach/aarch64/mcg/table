@@ -73,6 +73,8 @@ PATTERNS
         with %dst == %value;
     dst:(int)reg = EXTENDB.I(value:(int)reg)
         emit "sxtb %dst, %value";
+    dst:(int)reg = EXTENDH.I(value:(int)reg)
+        emit "sxth %dst, %value";
 
     dst:(long)reg = MUL.L(left:(long)reg, right:(long)reg)
         emit "mul %dst, %left, %right";
@@ -99,12 +101,16 @@ PATTERNS
         emit "ldr %dst, [%addr]";
     dst:(int)reg = LOADB.I(addr:(long)reg)
         emit "ldrb %dst, [%addr]";
+    dst:(int)reg = LOADH.I(addr:(long)reg)
+        emit "ldrh %dst, [%addr]";
     STORE.I(addr:(long)reg, value:(int)reg)
         emit "str %value, [%addr]";
     STORE.L(addr:(long)reg, value:(long)reg)
         emit "str %value, [%addr]";
     STOREB.I(addr:(long)reg, value:(int)reg)
         emit "strb %value, [%addr]";
+    STOREH.I(addr:(long)reg, value:(int)reg)
+        emit "strh %value, [%addr]";
 
     dst:(int)reg = value:CONST.I
         when constant_within_inclusive_range(%value, 0, 65535)
