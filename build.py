@@ -85,11 +85,33 @@ export(name="em-interpreter", deps=["util/int+all"])
 if "rp2040" in PLATS:
     export(name="rp2040", deps=["plat/rp2040+all"])
 
+# Release documentation and the i51 assembler front end, installed next to the
+# compiler so a release package or the Windows installer carries them.
+# i51asm and its helpers keep their source-tree layout under share/ack/i51asm:
+# asm51toack.py finds mach/i51/parts/mcs51.json and its sibling scripts there.
+export(
+    name="release-files",
+    items={
+        "$(INSDIR)/share/doc/ack/Copyright": "./Copyright",
+        "$(INSDIR)/share/doc/ack/README.md": "./README.md",
+        "$(INSDIR)/share/doc/ack/CHANGELOG.md": "./CHANGELOG.md",
+        "$(INSDIR)/share/doc/ack/I51-ASM.md": "./doc/I51-ASM.md",
+        "$(INSDIR)/share/doc/ack/I51-LANGUAGES.md": "./doc/I51-LANGUAGES.md",
+        "$(INSDIR)/share/doc/ack/I51-PARITY.md": "./doc/I51-PARITY.md",
+        "$(PLATIND)/i51asm/scripts/i51asm": "./scripts/i51asm",
+        "$(PLATIND)/i51asm/scripts/asm51toack.py": "./scripts/asm51toack.py",
+        "$(PLATIND)/i51asm/scripts/sdas2ack.py": "./scripts/sdas2ack.py",
+        "$(PLATIND)/i51asm/scripts/i51-aout2ihx.py": "./scripts/i51-aout2ihx.py",
+        "$(PLATIND)/i51asm/mach/i51/parts/mcs51.json": "./mach/i51/parts/mcs51.json",
+    },
+)
+
 export(
     name="all",
     deps=(
         [
             ".+compiler",
+            ".+release-files",
             "examples+all",
             "mach/i51+as",
             "mach/i51+be",

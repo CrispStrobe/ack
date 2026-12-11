@@ -1,9 +1,126 @@
 # ACK development plan
 
-Updated 6 December 2026. This is the forward plan. Delivered work, revisions
+Updated 11 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
+
+## Checkpoint — 11 December 2026 (read this first)
+
+This section is the hand-off point. A fresh agent should be able to act from
+it alone; the rest of this file is the longer-range plan.
+
+### Where we stand
+
+- **i51/STC backend vs SDCC 4.2.0** (`-mmcs51 --model-large`, stc12, emulator):
+  ACK passes 69 of 71 parity tests, SDCC 49. Over the 49 both pass, ACK images
+  are 0.72x SDCC's size and take 0.78x its machine cycles
+  ([doc/I51-PARITY.md](doc/I51-PARITY.md), regenerated from main at
+  `0d461b4b0`). ACK is at or below SDCC's size on every test both pass.
+- **Language floors on stc12** (`scripts/test-i51-languages.py`, `FLOOR_LIMIT`):
+  Pascal ~1.86 KB, BASIC ~1.86 KB, Modula-2 ~1.54 KB, Occam ~0.93 KB.
+- **CI gate:** `tests/i51/baseline.json` + `scripts/i51-baseline.py` fail a PR on
+  >8 B growth per test, >0.5 % and >64-cycle slowdown, a lost pass, ACK larger
+  than SDCC, or language image growth. Main is green with the baseline from
+  `0d461b4b0` (after #273 ROM data in code memory and #282 shared `__writec`).
+- **Release pipeline** (`.github/workflows/release.yml`, merged in #280):
+  - A `v*` tag matching `util/ack/version.h` (now `0.1.0-rc.1`) builds Linux
+    x86_64, a Windows x86_64 installer, macOS x86_64 (`macos-15-intel`) and
+    macOS arm64 (`macos-15`), the Wasm compiler bundles, and runs
+    `target-matrix.yml`.
+  - **Required for publish:** source, Linux, Windows, Linux/Windows target
+    jobs. **Optional:** both macOS builds, macOS targets, Wasm. Missing assets
+    are listed in the release body; `SHA256SUMS` covers all assets.
+  - `workflow_dispatch` without `tag` = full dry run, publishes nothing.
+    With `tag=vX` and `platforms=...` it builds those platforms from the tag
+    and uploads them to the existing release (`gh release upload --clobber`),
+    merging `SHA256SUMS`.
+  - Last full dry run (48717133954, pre-merge head of #280): all required
+    jobs, macOS x86_64, macOS targets and Wasm green; macOS arm64 failed
+    with a real build error (see R-3).
+- **Not yet released.** No tag has been pushed. Publishing is public: the
+  owner must approve the tag push.
+
+### Known limitations (go in the release notes)
+
+- win32 target: builds and links, PE extent checked; executables crash
+  natively (exit 139) and are verified under wine only — experimental.
+- Packages and installer are unsigned. The Windows install path must not
+  contain spaces. `em_int` is not built on Windows.
+- STC programs are verified in the emulator only, not on hardware.
+- win32 libc `unlink`/`gettimeofday` are stubs.
+- Linking a Pascal unit as a program reports unresolved references on stdout,
+  not stderr.
+
+### Executable tasks
+
+Each task is one PR unless noted. Verify through GitHub CI (download the
+`ack-linux-<sha>` artifact, use `ACKDIR=… AB_SANDBOX=no`); do not run full ACK
+builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
+is green.
+
+**R-1. Tag and publish v0.1.0-rc.1** — *owner approval required*
+- Steps: draft the release notes from `CHANGELOG.md` plus the limitations
+  above; show them to the owner; on approval push tag `v0.1.0-rc.1` at main.
+- DoD: release exists as a prerelease with Linux tarball, Windows installer,
+  `SHA256SUMS`, `target-matrix.txt`, and every optional asset that built;
+  missing ones are named in the body; `sha256sum -c` passes on a download;
+  `ack --version` from the Linux package prints `0.1.0-rc.1`.
+
+**R-2. Backfill missing release assets**
+- Steps: for each asset named missing in R-1, run `release.yml` via
+  `workflow_dispatch` with `tag=v0.1.0-rc.1` and `platforms=<missing>`.
+- DoD: the asset and its line in `SHA256SUMS` are on the release; the
+  checksum verifies; old entries are kept.
+
+**R-3. Make the macOS arm64 build reliable**
+- Steps: read the failing job log of run 48717133954 (`build-macos (arm64)`);
+  it got a runner and a build step exited 2, so it is a real build error,
+  not runner capacity; find and fix it.
+- DoD: one dispatch dry run where `build-macos (arm64)` passes and its tarball
+  prints the version on an arm64 runner.
+
+**R-4. win32 native crash**
+- Steps: reproduce the exit-139 crash of a minimal win32 `hello` on
+  `windows-latest`; compare the PE headers and startup against a known-good
+  PE; fix in `plat/win32`/linker. Notes so far are on PR #276's comments and
+  in `NOTES-WIN32.md`.
+- DoD: `windows-targets` native step passes without `continue-on-error`, and
+  that flag is removed.
+
+**R-5. Pascal unresolved-reference diagnostic to stderr**
+- DoD: linking a unit as a program prints "Unresolved references" on stderr
+  with a non-zero exit; `tests/wasm/pascal-em44.mjs` gains a case for it.
+
+**R-6. Open PRs to land or close**
+- #279 Turbo51 Pascal dialect: CI green and mergeable at checkpoint; review,
+  confirm the i51 gate passes with no language-floor growth, merge.
+- #257, #258 (EM44W): fail `multi-language-cpm`; diagnose, fix or rebase.
+- #265 (AArch64 spike): draft; keep as draft until #257/#258 land.
+- #245 (Brickwright i51 fixture repair): `build-linux` fails and it is likely
+  superseded by later main; rebase or close with a note.
+- DoD per PR: merged with green CI, or closed with a one-line reason.
+
+**O-1. Keep shrinking/speeding the i51 runtime** (ongoing)
+- Targets with the most headroom are the float/printf tests and the language
+  floors. Every PR must pass the gate and refresh `tests/i51/baseline.json`
+  from its run's `ack-i51-baseline-<sha>` artifact:
+  `python3 scripts/i51-baseline.py --sweep <dir>/i51-sweep.json --languages <dir>/i51-languages/qualification.json --update`.
+- After a merge that moves the numbers, regenerate `doc/I51-PARITY.md` from
+  main's sweep (`markdown()` in `scripts/i51-sweep.py`) and the SDCC figures in
+  `CHANGELOG.md`, as a `[skip ci]` commit.
+- DoD per PR: gate green, baseline refreshed, parity doc updated.
+
+### Working rules that bit us
+
+- The i51 gate only runs if the PR branch contains it: rebase old PRs onto
+  main before trusting a green result (#273 merged green and broke main).
+- Stacked PRs close when their base branch is deleted on merge; retarget to
+  `main` first.
+- The CI queue is shared: push rarely, use `[skip ci]` for doc-only commits,
+  cancel superseded runs.
+- Clean-room: SDCC, Keil, sdas and ASEM-51 are black-box only; never read or
+  redistribute their sources.
 
 ## Goal and boundaries
 

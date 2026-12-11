@@ -5,6 +5,19 @@ on:
     branches: [main, default]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: >-
+          Existing v* release to add assets to (built from that tag and
+          uploaded with --clobber). Empty: build everything, publish nothing.
+        type: string
+        default: ''
+      platforms:
+        description: >-
+          With a tag: which assets to build, comma-separated, from linux,
+          windows, macos-x86_64, macos-arm64, wasm.
+        type: string
+        default: 'macos-x86_64,macos-arm64'
 
 permissions:
   contents: read
@@ -13,7 +26,7 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 concurrency:
-  group: ack-release-${{ github.ref }}
+  group: ack-release-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -23,44 +36,102 @@ jobs:
     outputs:
       version: ${{ steps.identity.outputs.version }}
       revision: ${{ steps.identity.outputs.revision }}
+      platforms: ${{ steps.identity.outputs.platforms }}
+      upload: ${{ steps.identity.outputs.upload }}
+      macos: ${{ steps.identity.outputs.macos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
       - name: Validate release identity
         id: identity
         shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PLATFORMS: ${{ inputs.platforms }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           revision=$(git rev-parse HEAD)
           version=$revision
+          platforms=linux,windows,macos-x86_64,macos-arm64,wasm
+          upload=false
+          tag=
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]]; then
+            tag=$GITHUB_REF_NAME
+          elif [[ -n "$INPUT_TAG" ]]; then
+            # Add assets to an existing release, built from its own tag.
+            tag=$INPUT_TAG
+            upload=true
+            platforms=$INPUT_PLATFORMS
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$revision"
+          fi
+          if [[ -n "$tag" ]]; then
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z]+\.[0-9]+)?$ ]]; then
               echo 'Expected a version such as v0.1.0 or v0.1.0-rc.1' >&2
               exit 1
             fi
             git merge-base --is-ancestor "$revision" origin/main
-            version=$GITHUB_REF_NAME
+            version=$tag
+            # `ack --version` must report the tagged version.
+            built=$(sed -n 's/^#define ACK_VERSION "\(.*\)"$/\1/p' util/ack/version.h)
+            if [[ "v$built" != "$version" ]]; then
+              echo "Tag $version does not match ACK_VERSION \"$built\" in util/ack/version.h" >&2
+              exit 1
+            fi
           fi
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "platforms=,$platforms," >> "$GITHUB_OUTPUT"
+          echo "upload=$upload" >> "$GITHUB_OUTPUT"
+          macos=()
+          [[ ",$platforms," == *,macos-x86_64,* ]] && macos+=('{"arch":"x86_64","runner":"macos-15-intel"}')
+          [[ ",$platforms," == *,macos-arm64,* ]] && macos+=('{"arch":"arm64","runner":"macos-15"}')
+          echo "macos=[$(IFS=,; echo "${macos[*]}")]" >> "$GITHUB_OUTPUT"
 
   targets:
     # Every target's own suite on its own emulator or host: this is the
     # qualification record that a release attaches, not a per-commit check.
+    # Adding assets to an existing release reuses its qualification record.
     needs: source
+    if: needs.source.outputs.upload != 'true'
     uses: ./.github/workflows/target-matrix.yml
+    with:
+      # macOS assets are optional, so its target suites are too.
+      macos-optional: true
+
+  wasm:
+    # Optional: the release goes out without it, and it can be added later
+    # with the tag input.
+    needs: source
+    if: >-
+      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      contains(needs.source.outputs.platforms, ',wasm,')
+    uses: ./.github/workflows/brickwright-wasm-release.yml
+    # The called workflow's publish job declares contents: write, which a
+    # caller must be able to grant even though that job is skipped here.
+    # Its package job is limited to contents: read.
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.source.outputs.revision }}
 
   build-linux:
     needs: source
     # Branch pushes get Linux artifacts from C/C++ CI. A release/dispatch
     # rebuilds and qualifies its exact checkout before it can publish.
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      contains(needs.source.outputs.platforms, ',linux,')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.revision }}
       - name: Dependencies
         run: |
           sudo apt-get update
@@ -69,6 +140,8 @@ jobs:
       - name: Build and test ACK
         run: |
           make
+          make +em-interpreter
+          .obj/staging/bin/ack --version
           python3 util/ego/descr/test_schemachecker.py util/ego/descr/schemachecker.py .obj/util/ego/+i386_descr/i386.descr .obj/modules/src/em_data/+em_data_hdr/em_mnem.h
           python3 util/ego/descr/test_readers.py .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
           bash scripts/check-c-runtime.sh
@@ -113,37 +186,57 @@ jobs:
           if-no-files-found: error
 
   build-macos:
+    # Optional: the release goes out without macOS assets if these fail or
+    # never get a runner (the arm64 pool is often starved), and they can be
+    # added later with the tag input.
     needs: source
-    runs-on: macos-14
-    timeout-minutes: 40
+    if: >-
+      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.macos != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.source.outputs.macos) }}
+    name: build-macos (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 90
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
+      HOST: darwin-${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.revision }}
       - name: Dependencies
         run: brew install make bison flex lua libconfig pkg-config
       - name: Build and test ACK
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           make
+          make +em-interpreter
+          .obj/staging/bin/ack --version
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj             --platform em22 --platform em24 --platform em44 --platform cpm             --receipt .obj/target-matrix/receipt.json
       - name: Package macOS compiler
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
-          python3 scripts/package-release.py --staging .obj/staging --host darwin-arm64 --version "$RELEASE_VERSION"
+          python3 scripts/package-release.py --staging .obj/staging --host "$HOST" --version "$RELEASE_VERSION"
       - name: Qualify extracted macOS compiler
-        run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-darwin-arm64.manifest.json"
+        run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-$HOST.manifest.json"
       - name: Upload macOS compiler
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ack-release-macos-${{ github.sha }}
+          name: ack-release-${{ env.HOST }}-${{ github.sha }}
           path: .obj/release/
           if-no-files-found: error
 
   build-windows:
     needs: source
+    if: >-
+      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      contains(needs.source.outputs.platforms, ',windows,')
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
     defaults:
@@ -170,6 +263,8 @@ jobs:
             ninja
             diffutils
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.revision }}
       - name: Build and package installer
         run: |
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
@@ -192,49 +287,107 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [source, targets, build-linux, build-windows, build-macos]
-    # A branch push or manual dispatch only builds downloadable artifacts.
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [source, targets, build-linux, build-windows, build-macos, wasm]
+    # Only a pushed v* tag publishes. Linux, Windows and the target matrix
+    # are required; macOS and Wasm are optional and listed as missing in the
+    # release notes when they did not finish.
+    if: >-
+      always() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      needs.source.result == 'success' && needs.targets.result == 'success' &&
+      needs.build-linux.result == 'success' && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
       SOURCE_REVISION: ${{ needs.source.outputs.revision }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.revision }}
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           pattern: ack-release-*
-          path: packages
+          path: .obj/packages
           merge-multiple: true
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          name: brickwright-ack-wasm
+          path: .obj/wasm
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           pattern: ack-target-matrix-*
-          path: receipts
+          path: .obj/receipts
           merge-multiple: true
-      - name: Verify package checksums and source revisions
-        working-directory: packages
+      - name: Verify and stage the release assets
         run: |
-          sha256sum --check ./*.sha256
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          manifests = [json.loads(p.read_text()) for p in Path('.').glob('*.manifest.json')]
-          assert sorted(m['host'] for m in manifests) == ['darwin-arm64', 'linux-x86_64', 'windows-x86_64']
-          assert all(m['revision'] == os.environ['SOURCE_REVISION'] for m in manifests)
-          assert all(m['version'] == os.environ['RELEASE_VERSION'] for m in manifests)
-          PY
+          python3 scripts/stage-release-assets.py --packages .obj/packages --wasm .obj/wasm \
+            --version "$RELEASE_VERSION" --revision "$SOURCE_REVISION" \
+            --require linux-x86_64 --require windows-x86_64 \
+            --optional darwin-x86_64 --optional darwin-arm64 --optional wasm \
+            --output .obj/assets/files
+          cp .obj/receipts/target-matrix.txt .obj/assets/files/
       - name: Publish versioned compiler packages
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ needs.source.outputs.version }}
           target_commitish: ${{ needs.source.outputs.revision }}
           name: ACK ${{ needs.source.outputs.version }}
-          files: |
-            packages/*
-            receipts/target-matrix.txt
+          body_path: .obj/assets/missing.md
+          files: .obj/assets/files/*
           fail_on_unmatched_files: true
           overwrite_files: false
           generate_release_notes: true
           prerelease: ${{ contains(needs.source.outputs.version, '-') }}
+
+  upload:
+    needs: [source, build-linux, build-windows, build-macos, wasm]
+    # workflow_dispatch with a tag: add whatever built to that release and
+    # rewrite its SHA256SUMS. Nothing else uploads.
+    if: always() && needs.source.result == 'success' && needs.source.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ needs.source.outputs.version }}
+      SOURCE_REVISION: ${{ needs.source.outputs.revision }}
+      PLATFORMS: ${{ needs.source.outputs.platforms }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.revision }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          pattern: ack-release-*
+          path: .obj/packages
+          merge-multiple: true
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          name: brickwright-ack-wasm
+          path: .obj/wasm
+      - name: Verify, stage and upload to the existing release
+        run: |
+          mkdir -p .obj/packages .obj/existing
+          gh release download "$RELEASE_VERSION" --pattern SHA256SUMS --dir .obj/existing || true
+          optional=()
+          for p in linux:linux-x86_64 windows:windows-x86_64 macos-x86_64:darwin-x86_64 \
+                   macos-arm64:darwin-arm64 wasm:wasm; do
+            [[ "$PLATFORMS" == *",${p%%:*},"* ]] && optional+=(--optional "${p#*:}")
+          done
+          python3 scripts/stage-release-assets.py --packages .obj/packages --wasm .obj/wasm \
+            --version "$RELEASE_VERSION" --revision "$SOURCE_REVISION" "${optional[@]}" \
+            --existing-sums .obj/existing/SHA256SUMS --output .obj/assets/files
+          cat .obj/assets/missing.md
+          files=(.obj/assets/files/*)
+          if [[ ${#files[@]} -le 1 ]]; then
+            echo 'Nothing was built; the release is unchanged.' >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_VERSION" --clobber "${files[@]}"

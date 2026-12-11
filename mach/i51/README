@@ -29,7 +29,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   initialised data, BSS, heap and the EM stack -- except, on stc89 and
   stc15w, the code window 0x8000..0xFF7F, which names code memory, and
   variables that no pointer can reach, which mach/i51/be keeps in idata
-  (below, M3.12).
+  (below, M3.12), and read-only data no pointer can reach, which it
+  keeps in code memory (section 9).
 
   code   program text and read-only tables (MOVC). On stc89 and stc15w
          EM `rom` data -- string literals, floating constants, case
@@ -521,7 +522,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     when it drops pointer checks. A pointer into the window is an
     ordinary EM pointer, so assembly routines that read through C
     pointers must test DPH bit 7 too (.rdb, .ldp16 or .cwchk).
-  Elsewhere (stc12, stc15, mcs51) `rom` data stays in xdata: on mcs51
+  Elsewhere (stc12, stc15, mcs51) `rom` data stays in xdata, except
+  read-only data (below), which no pointer can reach: on mcs51
   0x8000 and above is external memory, and on the 60 KB parts code can
   reach past 0x7F80.
 
@@ -531,6 +533,34 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   address; the jump passes that address in DPTR and the index in A:B
   to .csac or .csbc (libem/case.s), which read it with MOVC. It is not
   copied at reset and takes no xdata.
+
+  Read-only data (every platform; be.c, rodata_scan): a data object of
+  this file -- `con` or `rom` of plain constants (integers, floating
+  constants, strings), with numeric labels or names the file does not
+  export -- goes into .rom at its plain code address when every
+  reference to it is a load be turns into MOVC:
+  - loe, lde, or "lae; loi 1, 2 or 4" (rewritten to loe/lde): MOVC
+    inline, 4 bytes through .cld32/.cld32b (libem/rodata.s);
+  - an indexed load "lae; <index>; ads 2; loi 1 or 2", the index a
+    short sequence of word operations on top of the address: MOVC at
+    the computed address (a C table indexed by a variable);
+  - the source of "lae; <destination>; blm n": .bcopyc or .blmc (an
+    array or struct initialised or assigned from it); loads em_opt
+    merged across adjacent objects take those objects along, all or
+    none;
+  - the buffer of "loc n; lae; <fd>; cal $write", n within the object,
+    or of "loc n; lae; <index>; ads 2; <fd>; cal $write" (an element's
+    address, as the indexed load), when the file does not define
+    write: the call goes to __writec (libem/rodata.s), the console's
+    write reading MOVC. The test library (tests/plat/lib/test.c) writes
+    only so -- writehex a digit at a time from its table -- so a test
+    links __writec alone, not write as well.
+  Anything else -- a store, an address kept in a variable, passed to
+  another procedure or held in data, an exported name -- keeps the
+  object in xdata. Such objects are not copied at reset and take no
+  xdata; the C library's and the test library's constant strings
+  (finished(), fail()) are among them. An object idata_scan placed in
+  idata stays there; -x places neither.
 
   <i51code.h> (every platform) keeps a table in flash explicitly:
   CODE_TABLE(type, name) declares name__code, which mach/i51/be places

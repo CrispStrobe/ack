@@ -62,7 +62,8 @@ def skip(name, why):
 class Tools:
     def __init__(self, ackdir):
         self.ackdir = ackdir
-        obj = os.path.join(ackdir, ".obj/nat")
+        # scripts/target-matrix.py names the build it is qualifying.
+        obj = os.environ.get("ACKMATRIX_OBJ") or os.path.join(ackdir, ".obj/nat")
         if not os.path.isdir(obj):
             obj = os.path.join(ackdir, ".obj")
         self.obj = obj

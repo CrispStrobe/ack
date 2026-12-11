@@ -29,8 +29,9 @@ const nativeArgs = ['-mem44', '-O1', 'main.p', '-o', 'program.out'];
 const options = {language: 'pascal', target: 'em44', optimize: 1, entrypoints: ['main.p'], output: 'program.out'};
 const fixture = await readFile(new URL('./pascal/classical-console.p', import.meta.url), 'utf8');
 const typeError = 'program probe(output);\nvar value: integer;\nbegin\n  value := true\nend.\n';
-// (units compile since Pascal Wave 13; a library is still refused)
-const unsupportedLibrary = 'library example;\nbegin\nend.\n';
+// Units are accepted since Pascal Wave 13; a library is still not a
+// compilation unit ACK knows.
+const unsupportedUnit = 'library example;\nbegin\nend.\n';
 const receipt = {
     schemaVersion: 1, profile: 'classical-console-v1', packageSource: manifest.source,
     manifestSha256: sha(manifestBytes), nativeDriverSha256: sha(await readFile(native)),
@@ -67,7 +68,7 @@ try {
     }
     for (const [name, source, diagnostic] of [
         ['assignment', typeError, /"main\.p", line 4: type incompatibility in assignment/],
-        ['unsupported-library', unsupportedLibrary, /"main\.p", line 1: "library": unexpected identifier before block/]
+        ['unsupported-unit', unsupportedUnit, /"main\.p", line 1: "library": unexpected identifier before block/]
     ]) {
         await writeFile(join(cwd, 'main.p'), source);
         const failure = spawnSync(native, nativeArgs, nativeOptions);

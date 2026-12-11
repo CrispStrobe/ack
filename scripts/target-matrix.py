@@ -158,7 +158,7 @@ PLATFORMS = [
         "targets": ["eater65c02", "6500"],
         "requires": ["plat/eater65c02/tests/run-tests.sh"],
         "tools": ["node"],
-        "cmd": ["sh", "plat/eater65c02/tests/run-tests.sh"],
+        "cmd": ["sh", "plat/eater65c02/tests/run-tests.sh", "{staging}"],
         "note": "65C02 ROM images in the bw-board 65C02 emulator",
     },
     {
@@ -167,7 +167,7 @@ PLATFORMS = [
         "requires": ["scripts/z80native-compare.py"],
         "tools": ["python3"],
         "cmd": ["sh", "-c",
-                "python3 -c 'import z80' 2>/dev/null || { echo 'the z80 Python package is missing'; exit 78; }; "
+                "python3 -c 'import z80' 2>/dev/null || {{ echo 'the z80 Python package is missing'; exit 78; }}; "
                 "python3 scripts/z80native-compare.py --ack {ack} "
                 "--emu {obj}/plat/z80bench/emu/+emu/emu --python python3"],
         "note": "Z80-backend images on a real Z80 core, compared with the 8080 route",
