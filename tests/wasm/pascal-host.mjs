@@ -9,10 +9,17 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const HOST32 = '-Vw4.4i4.4l4.4p4.4f8.4S4.4';
 const CPM16 = '-Vw2.2i2.2l4.2p2.2f8.2S2.2';
 const CASES = [
+  // A 32-bit tag type is rejected by ISO (-s) and, since 1cec7bc96, kept
+  // in the sparse tag list in the default mode.
   {
-    id: 'wide-variant-tag-32', flags: [HOST32], diagnostic: 'range of variant tag too wide',
+    id: 'wide-variant-tag-32-strict', flags: [HOST32, '-s'], diagnostic: 'range of variant tag too wide',
     source: 'program p(output); type r = record case i: integer of 1: (a: integer) end; '
-      + 'var x: ^r; begin new(x, 1) end.\n',
+      + 'var x: ^r; begin new(x, 1); x^.a := 7; writeln(x^.a) end.\n',
+  },
+  {
+    id: 'wide-variant-tag-32-default', flags: [HOST32], diagnostic: null,
+    source: 'program p(output); type r = record case i: integer of 1: (a: integer) end; '
+      + 'var x: ^r; begin new(x, 1); x^.a := 7; writeln(x^.a) end.\n',
   },
   {
     id: 'small-variant-cpm16', flags: [CPM16, '-B1024'], diagnostic: null,
