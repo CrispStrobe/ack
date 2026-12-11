@@ -123,6 +123,22 @@ def check_stream_positions(stage, opt, work):
     print('PASS ACK seek: all origins, >4 GiB offsets, EOF/error, pipe refusal and update streams')
 
 
+def check_pushback(stage, opt, work):
+    exe = work / 'pushback-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-ungetc.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    require(any(line.split()[:2] == [b'_ungetc', b'T'] for line in symbols),
+            'missing ACK ungetc definition')
+    path = work / 'pushback.bin'
+    path.write_bytes(b'AB')
+    result = run([exe, path], work)
+    require(not (result.stdout or result.stderr) and path.read_bytes() == b'AB',
+            'pushback changed file contents or produced output')
+    print('PASS ACK ungetc: first read, byte conversion, EOF, seek and one-byte limit')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -193,6 +209,7 @@ def main():
         check_block_io(stage, opt, work)
         check_named_files(stage, opt, work)
         check_stream_positions(stage, opt, work)
+        check_pushback(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
                  b'no ACK ABI bridge for: _getenv'),

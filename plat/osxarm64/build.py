@@ -33,7 +33,8 @@ if platform.system() == "Darwin":
                                     "fgetpos", "fsetpos", "rewind")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
                     for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf",
-                                    "fopen", "fclose", "fflush", "data", "fseek", "ftell")})
+                                    "fopen", "fclose", "fflush", "data", "fseek", "ftell",
+                                    "ungetc")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
     for routine, source in sources.items():

@@ -22,8 +22,10 @@ routines and the shared unbuffered output path now link automatically.
 The lean shared formatter covers tested integer, string and pointer output.
 Unbuffered I/O works on inherited streams and on named files opened for
 reading, writing or appending. The tested unbuffered update and 64-bit seek
-paths work. Floating formatting, formatted input and buffering are still
-open. Four milestones remain. These are acceptance
+paths work. One-byte pushback is available for the formatted-input runtime,
+but ACK's `doscan.c` still hits a case-selector width mismatch in `mcg`.
+Floating formatting, formatted input and buffering are still open.
+Four milestones remain. These are acceptance
 milestones, not time estimates. Start 2 and 3 in
 parallel where the console subset allows. An installable Apple-tool-backed
 target is milestone 3; the self-contained, release-qualified target is 5.

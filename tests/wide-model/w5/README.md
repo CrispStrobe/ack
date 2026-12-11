@@ -47,8 +47,9 @@ also work with named files: the tests cover `rb`, `wb`, and `ab`, file
 creation permissions, and high descriptor numbers. `fseek`, `ftell`,
 `fgetpos`, `fsetpos` and `rewind` use 64-bit positions through the private
 Darwin seek bridge. Tests cover offsets beyond 4 GiB, failure on a pipe,
-and read/write transitions on unbuffered update streams. Formatted input
-is unsupported. `--driver` remains available to
+and read/write transitions on unbuffered update streams. `ungetc` supports
+one pending byte per stream, including before the first read and after EOF.
+Formatted input is unsupported. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the
