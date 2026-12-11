@@ -35,6 +35,13 @@ PATTERNS
         emit "1:"
         emit "b $other";
 
+    CJUMPLT(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cmp %value, #0"
+        emit "b.ge 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
     dst:(int)reg = COMPARESI.I(left:(int)reg, right:(int)reg)
         emit "cmp %left, %right"
         emit "cset %dst, gt"

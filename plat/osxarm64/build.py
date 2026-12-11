@@ -1,4 +1,6 @@
-from build.ab import export
+import platform
+
+from build.ab import export, simplerule
 
 export(
     name="tools",
@@ -11,7 +13,20 @@ export(
     },
 )
 
-# Experimental subset, using Apple host tools. No full ACK libc yet.
-export(name="all", deps=[".+tools", "util/ack+all", "plat/osxarm64/include+all",
-                         "lang/cem/libcc.ansi/headers+all", "lang/cem/cpp.ansi+all",
-                         "lang/cem/cemcom.ansi+all", "util/opt+all"])
+tool_deps = [".+tools", "util/ack+all", "plat/osxarm64/include+all",
+             "lang/cem/libcc.ansi/headers+all", "lang/cem/cpp.ansi+all",
+             "lang/cem/cemcom.ansi+all", "util/opt+all"]
+
+# Other hosts can stage the backend, but do not have the Apple assembler.
+runtime = {}
+if platform.system() == "Darwin":
+    for routine in ("strlen", "memcpy", "memmove", "memcmp"):
+        simplerule(
+            name=routine,
+            ins=[f"lang/cem/libcc.ansi/core/string/{routine}.c"],
+            outs=[f"={routine}.o"],
+            deps=tool_deps,
+            commands=["ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 -c.o -o $[outs[0]] $[ins[0]]"],
+        )
+        runtime[f"$(PLATIND)/osxarm64/libc/{routine}.o"] = f".+{routine}"
+export(name="all", items=runtime, deps=tool_deps)

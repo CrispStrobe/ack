@@ -6,6 +6,9 @@ import subprocess
 import sys
 import tempfile
 
+LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
+        b'_memmove': 'memmove.o', b'_memcmp': 'memcmp.o'}
+
 
 def macho_syntax(text, *, require_page_pairs=True):
     sections = {'.text': '.text', '.rom': '.section __TEXT,__const',
@@ -49,9 +52,11 @@ def main(mode, output, *inputs):
                         (undefined if fields[1] == b'U' else defined).add(fields[0])
             if b'_write' in defined | undefined:
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
-            check_imports(undefined - defined - {b'_w5_darwin_write'})
+            needed = undefined - defined - {b'_w5_darwin_write'}
+            check_imports(needed - LIBC.keys())
+            runtime = [here / 'libc' / LIBC[symbol] for symbol in sorted(needed)]
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
-                            here / 'write-darwin.S', *inputs, '-o', result], check=True)
+                            here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
             check_imports(imports - {b'_write', b'dyld_stub_binder'})
             subprocess.run(['/usr/bin/codesign', '--force', '--sign', '-', result], check=True)

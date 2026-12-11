@@ -30,6 +30,17 @@ def main():
         run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
              *opt, *sources, '-o', exe], work)
         run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+        libc = work / 'libc-probe'
+        run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+             *opt, HERE / 'console-libc.c', '-o', libc], work)
+        run(['/usr/bin/codesign', '--verify', '--strict', libc], work)
+        symbols = run(['/usr/bin/nm', '-P', str(libc)], work).stdout.splitlines()
+        for symbol in (b'_strlen', b'_memcpy', b'_memmove', b'_memcmp'):
+            require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                    f'missing ACK libc definition {symbol!r}')
+        for argv, status in ((['abc'], 0), (['ab'], 20), ([], 20)):
+            result = run([libc, *argv], work, status)
+            require(not (result.stdout or result.stderr), 'unexpected output from libc probe')
         for name, prototype, call, diagnostic in (
                 ('puts', 'int puts(const char *);', 'puts(argv[0])', b'no ACK ABI bridge for: _puts'),
                 ('write', 'long write(int, const void *, unsigned long);',
