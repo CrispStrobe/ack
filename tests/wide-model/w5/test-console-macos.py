@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build and exercise a two-translation-unit EM44W macOS console program."""
 import argparse
+from contextlib import ExitStack
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
@@ -77,6 +79,33 @@ def check_block_io(stage, opt, work):
     print('PASS ACK fgets/fread/fwrite: bounded lines, short elements, binary output and write failure')
 
 
+def check_named_files(stage, opt, work):
+    exe = work / 'file-probe'
+    build = run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+                 *opt, HERE / 'console-file.c', '-o', exe], work)
+    require(b'alignment (4)' not in build.stderr, 'misaligned file stream table')
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    for symbol in (b'_fopen', b'_fclose', b'_fflush', b'_ack_darwin_open'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK file symbol {symbol!r}')
+    path = work / 'named file.bin'
+    missing = work / 'missing.bin'
+    with ExitStack() as stack:
+        # Keep low fd numbers busy so a stream table indexed by fd fails.
+        fds = tuple(stack.enter_context(open('/dev/null', 'rb')).fileno() for _ in range(24))
+        result = subprocess.run([exe, path, missing], cwd=work, pass_fds=fds,
+                                umask=0o027, capture_output=True, timeout=20)
+        require(result.returncode == 0 and not (result.stdout or result.stderr), f'file I/O: {result}')
+    require(path.read_bytes() == b'\x80\0\xff' and not missing.exists(), 'wrong file contents or side effect')
+    require(stat.S_IMODE(path.stat().st_mode) == 0o640, 'wrong permissions on created file')
+    path.write_bytes(b'old contents must be truncated')
+    result = run([exe, path, missing], work)
+    require(not (result.stdout or result.stderr) and path.read_bytes() == b'\x80\0\xff',
+            'write mode failed to truncate or append mode overwrote data')
+    print('PASS ACK fopen/fclose: create, truncate, append, reopen, permissions and high descriptors')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -145,11 +174,14 @@ def main():
         check_formatted_output(stage, opt, work)
         check_console_input(stage, opt, work)
         check_block_io(stage, opt, work)
+        check_named_files(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
                  b'no ACK ABI bridge for: _getenv'),
                 ('read', 'long read(int, void *, unsigned long);', 'read(0, argv[0], 1)',
                  b'native read does not use the ACK ABI'),
+                ('open', 'int open(const char *, int, ...);', 'open(argv[0], 0)',
+                 b'no ACK ABI bridge for: _open'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'

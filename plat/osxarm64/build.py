@@ -11,6 +11,9 @@ export(
         "$(PLATIND)/osxarm64/start-darwin.S": "./start-darwin.S",
         "$(PLATIND)/osxarm64/write-darwin.S": "./write-darwin.S",
         "$(PLATIND)/osxarm64/read-darwin.S": "./read-darwin.S",
+        "$(PLATIND)/osxarm64/file-darwin.S": "./file-darwin.S",
+        "$(PLATIND)/osxarm64/file-host.c": "./file-host.c",
+        "$(PLATIND)/osxarm64/open-flags.h": "./open-flags.h",
     },
 )
 
@@ -27,17 +30,24 @@ if platform.system() == "Darwin":
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
                                     "fgetc", "getchar", "feof", "fgets", "fread", "fwrite")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
-                    for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf")})
+                    for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf",
+                                    "fopen", "fclose", "fflush", "data")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
     for routine, source in sources.items():
-        shim = routine in ("flushbuf", "fillbuf")
+        shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
+        if routine in ("fopen", "fclose"):
+            flags += " -Dmalloc=ack_darwin_malloc -Dfree=ack_darwin_free"
+        if routine == "fopen":
+            flags += " -DACKCONF_WANT_POSIX_OPEN_FLAGS=1"
         simplerule(
             name=routine,
             ins=[source],
             outs=[f"={routine}.o"],
             deps=tool_deps + (["./stdio-shim/unistd.h"] if shim else []) + (
+                ["./stdio-shim/fcntl.h", "./open-flags.h"] if routine == "fopen" else []) + (
+                ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine == "fflush" else []) + (
                 ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
                 if routine in ("printf", "vfprintf", "vfputc", "doprnt") else []),
             commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],

@@ -16,7 +16,11 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'__vfprintf_putc': 'vfputc.o', b'__vfprintf_stream': 'vfputc.o',
         b'_fgetc': 'fgetc.o', b'_getchar': 'getchar.o', b'_feof': 'feof.o',
         b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o',
-        b'_fgets': 'fgets.o', b'_fread': 'fread.o', b'_fwrite': 'fwrite.o'}
+        b'_fgets': 'fgets.o', b'_fread': 'fread.o', b'_fwrite': 'fwrite.o',
+        b'_fopen': 'fopen.o', b'_fclose': 'fclose.o', b'_fflush': 'fflush.o',
+        b'___iotab': 'data.o'}
+FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
+FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
 
 
 def scan_symbols(obj, defined, undefined):
@@ -67,8 +71,10 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             if b'_read' in defined | undefined:
                 raise ValueError('native read does not use the ACK ABI; use ACK stdio')
+            if reserved := FILE_IMPORTS & (defined | undefined):
+                check_imports(reserved)
             runtime = []
-            while needed := undefined - defined - {b'_w5_darwin_write', b'_ack_darwin_read'}:
+            while needed := undefined - defined - {b'_w5_darwin_write', b'_ack_darwin_read'} - FILE_BRIDGES:
                 check_imports(needed - LIBC.keys())
                 symbol = min(needed)
                 obj = here / 'libc' / LIBC[symbol]
@@ -81,6 +87,9 @@ def main(mode, output, *inputs):
             if input_bridge:
                 runtime.append(here / 'read-darwin.S')
                 native_imports.add(b'_read')
+            if FILE_BRIDGES & (undefined - defined):
+                runtime.extend([here / 'file-darwin.S', here / 'file-host.c'])
+                native_imports |= FILE_IMPORTS
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())

@@ -4,6 +4,7 @@
 OPTIONS
     REQUIRE_EM44W;
     UNIQUE_SPILL_HOMES;
+    ALIGN_POINTER_DATA;
 
 REGISTERS
     w0 int volatile iret;

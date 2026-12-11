@@ -203,10 +203,18 @@ void data_block(const uint8_t* data, size_t datalen, size_t size, bool is_ro)
 void data_offset(const char* label, arith offset, bool is_ro)
 {
 	bool had_pending = (pending != NULL);
+	int section = is_ro ? SECTION_ROM : SECTION_DATA;
+	int alignment = (int)EM_wordsize;
+
+#ifdef MCGG_OPTION_ALIGN_POINTER_DATA
+	/* Align an object's leading pointer without repadding packed fields. */
+	if (EM_pointersize > EM_wordsize)
+		alignment = (int)EM_pointersize;
+#endif
 
 	note_referenced_label(label);
 
-	emit_header(is_ro ? SECTION_ROM : SECTION_DATA);
+	emit_header_aligned(section, alignment);
 	if (!had_pending)
 		align_to_word();
     fprintf(outputfile, "	.data%d %s+%ld\n",

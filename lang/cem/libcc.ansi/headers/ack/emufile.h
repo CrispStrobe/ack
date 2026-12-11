@@ -11,6 +11,9 @@ struct FILE {
 	int		_bufsiz;
 	unsigned char	*_buf;
 	unsigned char	*_ptr;
+#ifdef ACKCONF_WANT_INLINE_STDIO_BYTE
+	unsigned char	_char;
+#endif
 };
 
 #define	_IOFBF		0x000

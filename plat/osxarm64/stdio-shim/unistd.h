@@ -1,12 +1,15 @@
 #ifndef ACK_OSXARM64_STDIO_UNISTD_H
 #define ACK_OSXARM64_STDIO_UNISTD_H
 
-/* Private to the build of unbuffered fillbuf.c and flushbuf.c. The platform
- * does not yet provide public ACK-ABI read/write or the POSIX headers. */
+/* Private to the stdio build. These are not public POSIX interfaces. */
 #include <stddef.h>
 extern long ack_darwin_read(int fd, void *buffer, size_t count);
 extern long w5_darwin_write(int fd, const void *buffer, size_t count);
+extern int ack_darwin_open(const char *path, int flags, int mode);
+extern int ack_darwin_close(int fd);
 #define read ack_darwin_read
 #define write w5_darwin_write
+#define open ack_darwin_open
+#define close ack_darwin_close
 
 #endif

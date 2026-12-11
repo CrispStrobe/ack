@@ -15,27 +15,37 @@
  * can give back). No output is buffered, so none needs flushing first. */
 int __fillbuf(FILE* stream)
 {
-	static unsigned char ch[FOPEN_MAX];
+#ifndef ACKCONF_WANT_INLINE_STDIO_BYTE
+	static unsigned char bytes[FOPEN_MAX];
+#endif
+	unsigned char* ch;
 	int fd = fileno(stream);
 	int n;
 
 	stream->_count = 0;
-	if (fd < 0 || fd >= FOPEN_MAX || io_testflag(stream, _IOEOF))
+	if (fd < 0 || io_testflag(stream, _IOEOF))
 		return EOF;
+#ifdef ACKCONF_WANT_INLINE_STDIO_BYTE
+	ch = &stream->_char;
+#else
+	if (fd >= FOPEN_MAX)
+		return EOF;
+	ch = &bytes[fd];
+#endif
 	if (!io_testflag(stream, _IOREAD) || io_testflag(stream, _IOWRITING))
 	{
 		stream->_flags |= _IOERR;
 		return EOF;
 	}
 	stream->_flags |= _IOREADING;
-	stream->_buf = stream->_ptr = &ch[fd];
+	stream->_buf = stream->_ptr = ch;
 	stream->_bufsiz = 1;
 	/* A one-byte read returns only -1, 0 or 1, even with wide ssize_t. */
-	n = read(fd, (char*)&ch[fd], 1);
+	n = read(fd, (char*)ch, 1);
 	if (n == 1)
 	{
 		stream->_ptr++;
-		return ch[fd];
+		return *ch;
 	}
 	if (n == 0)
 		stream->_flags |= _IOEOF;
