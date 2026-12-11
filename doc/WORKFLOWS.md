@@ -68,10 +68,22 @@ are preserved in [README](../README).
 | Develop for CP/M-80 | `cpm` | COM program for a CP/M guest |
 | Develop for DOS | `msdos86` | COM program for a DOS guest |
 | Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
+| Build a Windows x86 console program | `win32` (experimental) | PE executable; tested under Wine, not qualified for native Windows |
+| Develop for a Ben Eater-style 65C02 machine | `eater65c02` | ROM image; use the bw-board runner |
+| Try a Z80-specific binary | `z80native` | Z80 bench binary; `z80bench` is the separate 8080-compatible path |
+| Develop for RP2040 | `rp2040` | UF2; use the Pico runner, or copy the image to a board in BOOTSEL mode |
+| Run Thumb code in QEMU | `mps2an385` | Cortex-M evaluation-board binary |
 | Develop for an 8051 board | `mcs51` or part-specific STC platform | Intel HEX firmware for an 8051 machine or emulator |
 | Inspect or run EM | `em22`, `em24`, or `em44` | Readable `.e` with `-c.e`, or a linked image for the EM interpreter |
 
 Use `ack -mTARGET` to select a native driver target. The target sets the runtime, calling conventions and output format. Consult the [target inventory](../wasm/targets.json) for the browser driver and the [external EM guide](EXTERNAL-EM.md) for EM model width and foreign-frontend inputs.
+
+The [target matrix](../scripts/target-matrix.py) and [qualification kit](../tests/targets/runners.json)
+record which runners are automated. A descriptor on `main`, an emulator pass,
+and a tested hardware or release package are different levels of support.
+The `rpi` descriptor targets VideoCore IV; use `linuxarm` for the separate
+32-bit ARM Linux target. The experimental Apple Silicon target is tracked in
+[draft PR #265](https://github.com/CrispStrobe/ack/pull/265), not on `main`.
 
 The EM linker records interpreter options in the linked image. For example,
 `ack -mem44 --t -o program.out program.e` clears the TEST bit, while `-+t`
@@ -79,6 +91,28 @@ enables the checked interpreter behavior. The default is enabled. Repeated
 options apply in command-line order. `em22`, `em24`, `em44` and `emvm` write
 these flags into the image. The selected runner determines which flags it
 honors. Pascal's `--d` still enables the frontend's `long` type.
+
+### Flash an STC part
+
+ACK produces Intel HEX. Use a separate board flasher, for example
+[stcgal](https://github.com/grigorig/stcgal):
+
+```sh
+ack -mstc12 -O -o blink.ihx blink.c
+stcgal -P stc12 -p /dev/ttyUSB0 blink.ihx
+```
+
+Use `-P stc15` or `-P stc89` for those parts and follow the flasher's
+power-cycle prompt. See [i51asm](I51-ASM.md) for assembly inputs.
+
+### Runtime and SDK ownership
+
+ACK owns the C runtime it needs to link ordinary programs: startup, standard
+headers and libc, and the platform-specific ABI and OS bridges. Keep portable
+libc implementations in `lang/cem/libcc.ansi` and platform glue under `plat/`.
+[CrispLib](https://github.com/CrispStrobe/CrispLib) is a separate, optional
+cross-language SDK for application libraries. It can target ACK and exercise
+ACK's ABI, but is not required to build ACK or link standard C programs.
 
 ## Browser use
 
