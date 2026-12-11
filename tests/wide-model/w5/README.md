@@ -187,6 +187,18 @@ values of `X` on separate runs of the same binary. Wrong argument and
 environment names give distinct failure results. This is test startup
 glue, not a platform descriptor or a replacement for libc initialization.
 
+Run `--getenv` to exercise ACK's own `environ`, `getenv`, and `strncmp`
+with this entry. The fixture renames the ACK symbols so the Mach-O cannot
+accidentally call the Darwin implementations. It tests empty environments,
+a nonmatching prefix (`XY`), lookup after skipping that prefix, a changed
+value, and an existing variable with an empty value. It does not test
+environment mutation or automatic publication of `environ` by a platform.
+This also guards against sharing a spill slot between the original key and
+the scan cursor while both are live: the old allocator returned 23 (missing)
+instead of 65 for `XY=Z X=A`. AArch64 selects per-value spill homes; narrow
+backends retain their existing policy. Stack-to-stack moves and swaps that
+involve spill slots are still unsupported on AArch64.
+
 ## Native ACK packed variadic calls
 
 Run `--varargs=forward`, `--varargs=reverse`, and

@@ -84,6 +84,7 @@ def main():
     mode.add_argument('--memcmp', choices=('equal', 'greater', 'less'))
     mode.add_argument('--argv', action='store_true', help='pass native process arguments to ACK C')
     mode.add_argument('--startup', action='store_true', help='pass native argc, argv and envp to ACK C')
+    mode.add_argument('--getenv', action='store_true', help='run ACK getenv on the native environment')
     mode.add_argument('--varargs', choices=('forward', 'reverse', 'wrong-sentinel'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
@@ -99,7 +100,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-startup.c' if args.startup else
+    fixture = ('probe-getenv.c' if args.getenv else
+               'probe-startup.c' if args.startup else
                'probe-varargs.c' if args.varargs else
                'probe-argv.c' if args.argv else
                'probe-memcmp.c' if args.memcmp else
@@ -126,7 +128,7 @@ def main():
     if args.halfword_access == 'signed':
         defines.append('-DW5_SIGNED_HALFWORD')
     model = ['-mem44', '-Vl8.8p8.8']
-    if args.strlen or args.memcpy or args.memmove or args.memcmp or args.varargs:
+    if args.strlen or args.memcpy or args.memmove or args.memcmp or args.varargs or args.getenv:
         headers = HERE.parents[2] / 'lang/cem/libcc.ansi/headers'
         model = [f'-m{HERE.parent / "c-lp64.descr"}', f'-I{headers}']
         if args.strlen == 'empty':
@@ -176,18 +178,28 @@ def main():
         result_check = f'    {compare} w0, #{abs(expected)}\n    cset w0, ne\n'
     address = '    adrp x9, _w5_target@PAGE\n    add x9, x9, _w5_target@PAGEOFF\n'
     pack = unpack = ''
-    if args.argv or args.startup:
-        frame = 32 if args.startup else 16
+    use_envp = args.startup or args.getenv
+    if args.argv or use_envp:
+        frame = 32 if use_envp else 16
         address = '    mov x9, x1\n'
         pack = (f'    sub sp, sp, #{frame}\n    mov x28, sp\n'
                 '    str w0, [x28]\n    stur x1, [x28, #4]\n')
         unpack = f'    add sp, sp, #{frame}\n'
-    if args.startup:
+    if use_envp:
         address = '    lsr x9, x2, #32\n    cbz x9, 1f\n' + address
         pack += '    stur x2, [x28, #12]\n'
     (work / 'entry.s').write_text(ENTRY.format(address=address, pack=pack, unpack=unpack, result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
+    if args.getenv:
+        empty_env = ['/usr/bin/env', '-i']
+        link_and_run(clang, work, 'probe', [], 23, b'', prefix=empty_env)
+        for env, expected in ((('XY=Z',), 23), (('XY=Z', 'X=A'), 65),
+                              (('X=Z',), 90), (('X=',), 0)):
+            result = run([*empty_env, *env, './probe'], work, expected)
+            require(not (result.stdout or result.stderr), 'unexpected getenv probe output')
+        print('PASS signed arm64 Mach-O: ACK getenv found native values, rejected prefix, distinguished empty and absent')
+        return
     if args.startup:
         empty_env = ['/usr/bin/env', '-i']
         link_and_run(clang, work, 'probe', [], 23, b'', ('Probe',), empty_env)

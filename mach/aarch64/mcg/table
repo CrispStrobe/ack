@@ -3,6 +3,7 @@
  * This is an ACK-internal calling convention, not AAPCS64. */
 OPTIONS
     REQUIRE_EM44W;
+    UNIQUE_SPILL_HOMES;
 
 REGISTERS
     w0 int volatile iret;
@@ -71,6 +72,9 @@ PATTERNS
         with %dst == %value;
     dst:(long)reg = FROMSL.L(value:(long)reg)
         with %dst == %value;
+    dst:(int)reg = FROMSL.I(value:(long)reg)
+        emit "mov x16, %value"
+        emit "mov %dst, w16";
     dst:(int)reg = EXTENDB.I(value:(int)reg)
         emit "sxtb %dst, %value";
     dst:(int)reg = EXTENDH.I(value:(int)reg)
@@ -122,7 +126,7 @@ PATTERNS
         emit "strh %value, [%addr]";
 
     dst:(int)reg = value:CONST.I
-        when constant_within_inclusive_range(%value, 0, 65535)
+        when constant_within_inclusive_range(%value, -65536, 65535)
         emit "mov %dst, #$value";
 
     dst:(long)reg = value:CONST.L
