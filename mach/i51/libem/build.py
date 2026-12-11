@@ -25,7 +25,7 @@ isr_defaults = [
 # (./split.py, I51-PLAN M3.9) so that led links only what a program uses.
 SOURCES = [
     "arith2", "arith4", "case", "code", "cwin", "float", "hwstack", "cmp", "conv",
-    "copy", "frame", "mon", "regarg", "stack", "start", "sets", "trap",
+    "copy", "frame", "mon", "regarg", "rodata", "stack", "start", "sets", "trap",
 ]
 
 

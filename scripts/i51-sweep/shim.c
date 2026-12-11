@@ -62,14 +62,11 @@ void finished(void)
 
 void writehex(unsigned int code)
 {
-	char buf[8];
-	char* p = &buf[sizeof(buf)];
-	do
-	{
-		*--p = "0123456789abcdef"[code & 0xf];
-		code >>= 4;
-	} while (code > 0);
-	write(1, p, buf + sizeof(buf) - p);
+	static const char hex[] = "0123456789abcdef";
+
+	if (code > 0xf)
+		writehex(code >> 4);
+	write(1, &hex[code & 0xf], 1);
 }
 
 void fail(unsigned int code)
