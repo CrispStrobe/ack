@@ -92,6 +92,7 @@ if "rp2040" in PLATS:
 export(
     name="release-files",
     items={
+        "$(INSDIR)/share/doc/ack/Copyright": "./Copyright",
         "$(INSDIR)/share/doc/ack/README.md": "./README.md",
         "$(INSDIR)/share/doc/ack/CHANGELOG.md": "./CHANGELOG.md",
         "$(INSDIR)/share/doc/ack/I51-ASM.md": "./doc/I51-ASM.md",
