@@ -27,10 +27,22 @@ PATTERNS
         emit "1:"
         emit "b $other";
 
+    CJUMPLE(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cmp %value, #0"
+        emit "b.gt 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
     dst:(int)reg = COMPARESI.I(left:(int)reg, right:(int)reg)
         emit "cmp %left, %right"
         emit "cset %dst, gt"
         emit "csinv %dst, %dst, wzr, ge";
+
+    dst:(int)reg = COMPAREUL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, hi"
+        emit "csinv %dst, %dst, wzr, hs";
 
     dst:(long)reg = symbol:LABEL.L
         emit "adrp %dst, $symbol"

@@ -7,23 +7,26 @@
 
 void platform_calculate_offsets(void)
 {
-    if (current_proc->spills_size || current_proc->save_all_registers)
-        fatal("AArch64 checkpoint does not support spills or nonlocal frames");
-    if (current_proc->locals_size < 0 || current_proc->locals_size > 4080)
+    if (current_proc->save_all_registers)
+        fatal("AArch64 checkpoint does not support nonlocal frames");
+    int locals = current_proc->locals_size;
+    int spills = current_proc->spills_size;
+    if (locals < 0 || locals > 4080 || spills < 0 || spills > 4080 - locals)
         fatal("AArch64 checkpoint frame out of range");
+    current_proc->fp_to_sb = -(locals + spills);
     current_proc->fp_to_ab = 0; /* Based at the saved incoming x28. */
     current_proc->fp_to_lb = 0; /* Based at x29. */
 }
 
 struct hop* platform_prologue(void)
 {
-    int locals = (current_proc->locals_size + 15) & ~15;
+    int frame = (-current_proc->fp_to_sb + 15) & ~15;
     struct hop* hop = new_hop(current_proc->entry, NULL);
     hop_add_insel(hop, "stp x29, x30, [sp, #-32]!");
     hop_add_insel(hop, "mov x29, sp");
     hop_add_insel(hop, "str x28, [x29, #16]");
-    if (locals)
-        hop_add_insel(hop, "sub sp, sp, #%d", locals);
+    if (frame)
+        hop_add_insel(hop, "sub sp, sp, #%d", frame);
     hop_add_insel(hop, "mov x28, sp");
     return hop;
 }
@@ -42,10 +45,24 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
         struct hreg* src, struct hreg* dest)
 {
     struct hop* hop = new_hop(bb, NULL);
-    if (src->is_stacked || dest->is_stacked ||
+    if ((src->is_stacked && dest->is_stacked) ||
             ((src->attrs ^ dest->attrs) & burm_long_ATTR))
         fatal("AArch64 checkpoint does not support this register move");
-    hop_add_insel(hop, "mov %H, %H", dest, src);
+    if (src->is_stacked || dest->is_stacked)
+    {
+        /* %S resolves at emission, after the allocator has laid out spills. */
+        struct hreg* slot = src->is_stacked ? src : dest;
+        struct hreg* reg = src->is_stacked ? dest : src;
+        if (!(slot->attrs & reg->attrs & (burm_int_ATTR | burm_long_ATTR)))
+            fatal("AArch64 checkpoint only supports integer spill slots");
+        hop_add_insel(hop, "add x16, x29, #%S", slot);
+        if (src->is_stacked)
+            hop_add_insel(hop, "ldr %H, [x16]", dest);
+        else
+            hop_add_insel(hop, "str %H, [x16]", src);
+    }
+    else
+        hop_add_insel(hop, "mov %H, %H", dest, src);
     return hop;
 }
 

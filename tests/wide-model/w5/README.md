@@ -143,6 +143,17 @@ start of the buffer and 0 when the relocated pointer starts at its NUL.
 The bytes after the NUL ensure that scanning past it gives a wrong result.
 This covers the byte loop and equality branching, not general C control flow.
 
+## Native ACK `memcpy`
+
+Run `--memcpy=binary` and `--memcpy=empty` with fresh workdirs. These compile
+the unmodified ACK routine as LP64. The three-byte copy includes a NUL and
+high-bit bytes; the oracle compares all five destination bytes, including
+both guards. The zero-length case must leave all five bytes unchanged. Both
+compare the complete returned pointer against the original destination
+above 4 GiB. The fixture exercises bounded integer and pointer spills,
+including a pointer kept live across the Darwin `write` shim. It does not
+qualify stack-to-stack moves, stack swaps or nonlocal frames.
+
 ## Native Darwin `write` bridge
 
 ```sh
