@@ -25,7 +25,7 @@ if platform.system() == "Darwin":
                for routine in ("strlen", "memcpy", "memmove", "memcmp")}
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
-                                    "fgetc", "getchar", "feof")})
+                                    "fgetc", "getchar", "feof", "fgets", "fread", "fwrite")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
                     for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"

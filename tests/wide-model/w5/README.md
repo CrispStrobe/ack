@@ -39,10 +39,11 @@ stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's lean formatter;
 the tests check exact output and counts for integers, strings, width and
 precision, `%zu` and `%p`, and a closed-stream failure. Floating-point and
 `long long` formats, buffering and user archives are not supported yet.
-Unbuffered `stdin`, `getchar`, `fgetc` and `feof` use ACK's shared runtime
-and a private `read` bridge. Tests distinguish EOF from a closed descriptor
-and check unsigned bytes from a pipe and a redirected file. Opening files
-via `fopen` and formatted input are still unsupported. `--driver` remains available to
+Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
+use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
+and check unsigned bytes, bounded lines, partial elements, and exact binary
+output on inherited streams. Opening files via `fopen` and formatted input
+are still unsupported. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

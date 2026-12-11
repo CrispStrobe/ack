@@ -57,6 +57,26 @@ def check_console_input(stage, opt, work):
     print('PASS ACK stdin: pipe, file, unsigned bytes, EOF and closed-descriptor error')
 
 
+def check_block_io(stage, opt, work):
+    exe = work / 'block-io-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-block-io.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    for symbol in (b'_fgets', b'_fread', b'_fwrite'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK stream symbol {symbol!r}')
+    for cmd, data, status, stdout in (
+            ([exe, 'lines'], b'abc\nz', 0, b''),
+            ([exe], b'\x80\0\xff', 0, b'\x80\0'),
+            (['/bin/sh', '-c', 'exec "$1" 1>&-', 'closed-stdout', exe],
+             b'\x80\0\xff', 39, b'')):
+        result = subprocess.run(cmd, cwd=work, input=data, capture_output=True, timeout=20)
+        require(result.returncode == status and result.stdout == stdout and not result.stderr,
+                f'unexpected block or line I/O: {result}')
+    print('PASS ACK fgets/fread/fwrite: bounded lines, short elements, binary output and write failure')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -124,6 +144,7 @@ def main():
                 f'unexpected closed-stream error behavior: {result}')
         check_formatted_output(stage, opt, work)
         check_console_input(stage, opt, work)
+        check_block_io(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
                  b'no ACK ABI bridge for: _getenv'),

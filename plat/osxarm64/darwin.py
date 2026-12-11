@@ -15,7 +15,8 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'__doprnt_put': 'doprnt.o', b'__vfprintf': 'doprnt.o',
         b'__vfprintf_putc': 'vfputc.o', b'__vfprintf_stream': 'vfputc.o',
         b'_fgetc': 'fgetc.o', b'_getchar': 'getchar.o', b'_feof': 'feof.o',
-        b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o'}
+        b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o',
+        b'_fgets': 'fgets.o', b'_fread': 'fread.o', b'_fwrite': 'fwrite.o'}
 
 
 def scan_symbols(obj, defined, undefined):
