@@ -23,6 +23,10 @@ def cgg(self, name, srcs: Targets = [], deps: Targets = [], cflags=[]):
         replaces=self,
         ins=["util/cgg", cpptable],
         outs=["=tables.c", "=tables.h"],
-        commands=["$[ins]", "mv tables.c tables.h $[dir]"],
+        # Write straight into this rule's directory: cgg defaults to
+        # ./tables.c and ./tables.h, so two cgg rules (z80, 6500) running
+        # in parallel in the build root overwrote and moved each other's
+        # output ("mv: rename tables.c ...: No such file or directory").
+        commands=["$[ins[0]] -c$[outs[0]] -h$[outs[1]] $[ins[1:]]"],
         label="CGG",
     )

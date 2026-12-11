@@ -110,7 +110,8 @@ char** argv = arguments;
 int argc = 1;
 int __signo;
 void _cleanup(void) { cleaned++; }
-void SIG(void (*handler)(int)) { (void)handler; installed++; }
+/* catch() re-installs itself by assigning handler (as SIG would). */
+void (*handler)(int);
 int LINO(void) { return test_line; }
 char* FILN(void) { return test_file; }
 void _Traps__Message(char* str, int low, unsigned high, int size)
@@ -134,8 +135,10 @@ void _Traps__Message(char* str, int low, unsigned high, int size)
 #include "m2-diagnostic.c"
 static void run(int number)
 {
+    handler = NULL;
     if (!setjmp(stopped))
         catch(number);
+    if (handler == catch) installed++;
 }
 int main(void)
 {
@@ -191,6 +194,7 @@ static int capture_printf(const char* format, ...)
 void _setline(void) { }
 #include "basic-diagnostic.c"
 #include "basic-trap.c"
+#include "basic-trpset.c"
 #undef printf
 static void run(int number, int fatal)
 {
@@ -235,7 +239,7 @@ int main(void)
         }
         reset();
         if (monitor_handler(0)!=0 || monitor_handler(128)!=0 || used) failed++;
-        _trpline=17;
+        _trpset(17); /* ON ERROR GOTO 17: also installs the jump */
         i=setjmp(trpbuf);
         if (!i) monitor_handler(4);
         if (i!=17 || _trpline!=0 || _errsym!=SIGFPE || monitor_installs!=1 || used) failed++;
