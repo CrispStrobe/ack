@@ -18,8 +18,8 @@ Milestone 1 passed locally with `test-console-macos.py`; it is not a hosted
 or release qualification. The staged driver now builds and signs the console
 fixture directly with Apple tools, with and without `-O`. Milestone 3 still
 needs broader runtime and standard I/O coverage. Four ACK string/memory
-routines now link automatically; console I/O still uses an explicit write
-bridge. Four milestones remain. These are acceptance
+routines and unbuffered `puts` now link automatically. Full stdio still
+needs the shared `FILE` runtime. Four milestones remain. These are acceptance
 milestones, not time estimates. Start 2 and 3 in
 parallel where the console subset allows. An installable Apple-tool-backed
 target is milestone 3; the self-contained, release-qualified target is 5.

@@ -28,12 +28,15 @@ work directory. This calls `ack -mosxarm64 main.c other.c -o program`
 directly. The driver delegates Mach-O assembly, linking and signing to Apple
 tools via the staged `darwin.py` (requires macOS developer tools). The
 startup shim and `w5_darwin_write` bridge are installed with the descriptor;
-unbridged host symbols such as `puts` and direct `write` are refused. On
+unbridged host symbols such as `getchar` and direct `write` are refused. On
 macOS the build stages ACK's `strlen`, `memcpy`, `memmove` and `memcmp` as
 separate runtime objects; the driver links only those needed by the user
 objects. The installed test checks that all four are defined in the binary,
-not imported from Darwin. General libc and user archives are not supported
-yet. `--driver` remains available to
+not imported from Darwin. A target-local `puts` also links automatically:
+it writes the string and a newline through the bridge, without buffering
+or a `FILE` runtime. The test covers empty strings, closed stdout, and
+injected short and zero-progress writes. General libc and user archives are
+not supported yet. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

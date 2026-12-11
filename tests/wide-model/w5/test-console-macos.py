@@ -41,8 +41,36 @@ def main():
         for argv, status in ((['abc'], 0), (['ab'], 20), ([], 20)):
             result = run([libc, *argv], work, status)
             require(not (result.stdout or result.stderr), 'unexpected output from libc probe')
+        puts = work / 'puts-probe'
+        run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+             *opt, HERE / 'console-puts.c', '-o', puts], work)
+        run(['/usr/bin/codesign', '--verify', '--strict', puts], work)
+        symbols = run(['/usr/bin/nm', '-P', str(puts)], work).stdout.splitlines()
+        for symbol in (b'_puts', b'_strlen'):
+            require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                    f'missing private-ABI {symbol!r} in puts probe')
+        for argv, status, stdout in ((['ACK console'], 0, b'ACK console\n'),
+                                     ([''], 0, b'\n'), ([], 20, b'')):
+            result = run([puts, *argv], work, status)
+            require(result.stdout == stdout and not result.stderr, f'unexpected puts output: {result}')
+        for text in ('ACK console', ''):
+            result = run(['/bin/sh', '-c', 'exec "$1" "$2" 1>&-', 'closed-stdout', puts, text], work, 21)
+            require(not (result.stdout or result.stderr), 'unexpected closed-stdout puts output')
+        # Reuse the shipped runtime objects, substituting a deterministic
+        # write implementation to exercise short writes and no progress.
+        runtime = stage / 'share/ack/osxarm64'
+        stub = work / 'puts-short.o'
+        run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt,
+             '-c.o', HERE / 'console-puts-short.c', '-o', stub], work)
+        short = work / 'puts-short'
+        run(['/usr/bin/clang', '-arch', 'arm64', '-Wl,-no_fixup_chains',
+             runtime / 'start-darwin.S', stub, runtime / 'libc/puts.o',
+             runtime / 'libc/strlen.o', '-o', short], work)
+        for argv in ([], ['stop']):
+            result = run([short, *argv], work)
+            require(not (result.stdout or result.stderr), 'unexpected stubbed puts output')
         for name, prototype, call, diagnostic in (
-                ('puts', 'int puts(const char *);', 'puts(argv[0])', b'no ACK ABI bridge for: _puts'),
+                ('getchar', 'int getchar(void);', 'getchar()', b'no ACK ABI bridge for: _getchar'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'

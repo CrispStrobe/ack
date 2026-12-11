@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
-        b'_memmove': 'memmove.o', b'_memcmp': 'memcmp.o'}
+        b'_memmove': 'memmove.o', b'_memcmp': 'memcmp.o', b'_puts': 'puts.o'}
 
 
 def macho_syntax(text, *, require_page_pairs=True):
@@ -54,6 +54,10 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             needed = undefined - defined - {b'_w5_darwin_write'}
             check_imports(needed - LIBC.keys())
+            # The unbuffered puts shim calls ACK strlen and the always-linked
+            # write bridge. Respect an existing private-ABI strlen definition.
+            if b'_puts' in needed and b'_strlen' not in defined:
+                needed.add(b'_strlen')
             runtime = [here / 'libc' / LIBC[symbol] for symbol in sorted(needed)]
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)

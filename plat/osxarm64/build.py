@@ -20,10 +20,13 @@ tool_deps = [".+tools", "util/ack+all", "plat/osxarm64/include+all",
 # Other hosts can stage the backend, but do not have the Apple assembler.
 runtime = {}
 if platform.system() == "Darwin":
-    for routine in ("strlen", "memcpy", "memmove", "memcmp"):
+    sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
+               for routine in ("strlen", "memcpy", "memmove", "memcmp")}
+    sources["puts"] = "./puts.c"
+    for routine, source in sources.items():
         simplerule(
             name=routine,
-            ins=[f"lang/cem/libcc.ansi/core/string/{routine}.c"],
+            ins=[source],
             outs=[f"={routine}.o"],
             deps=tool_deps,
             commands=["ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 -c.o -o $[outs[0]] $[ins[0]]"],
