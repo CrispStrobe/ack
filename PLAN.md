@@ -76,7 +76,10 @@ is green.
 **R-3. Make the macOS arm64 build reliable**
 - Steps: read the failing job log of run 48717133954 (`build-macos (arm64)`);
   it got a runner and a build step exited 2, so it is a real build error,
-  not runner capacity; find and fix it.
+  not runner capacity: `make` failed generating the 6502 code generator's
+  tables (`.obj/mach/6500/+cg/tables/tables.c`). The same step flaked once in
+  `build-linux` and passed on rerun, so suspect a race or nondeterminism in
+  the cgg table generation under parallel make; find and fix it.
 - DoD: one dispatch dry run where `build-macos (arm64)` passes and its tarball
   prints the version on an arm64 runner.
 
