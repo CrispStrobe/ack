@@ -44,8 +44,11 @@ use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
 and check unsigned bytes, bounded lines, partial elements, and exact binary
 output on inherited streams. ACK's unbuffered `fopen`, `fflush` and `fclose`
 also work with named files: the tests cover `rb`, `wb`, and `ab`, file
-creation permissions, and high descriptor numbers. Update modes and seek
-are not yet qualified; formatted input is unsupported. `--driver` remains available to
+creation permissions, and high descriptor numbers. `fseek`, `ftell`,
+`fgetpos`, `fsetpos` and `rewind` use 64-bit positions through the private
+Darwin seek bridge. Tests cover offsets beyond 4 GiB, failure on a pipe,
+and read/write transitions on unbuffered update streams. Formatted input
+is unsupported. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

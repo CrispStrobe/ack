@@ -12,6 +12,7 @@ export(
         "$(PLATIND)/osxarm64/write-darwin.S": "./write-darwin.S",
         "$(PLATIND)/osxarm64/read-darwin.S": "./read-darwin.S",
         "$(PLATIND)/osxarm64/file-darwin.S": "./file-darwin.S",
+        "$(PLATIND)/osxarm64/seek-darwin.S": "./seek-darwin.S",
         "$(PLATIND)/osxarm64/file-host.c": "./file-host.c",
         "$(PLATIND)/osxarm64/open-flags.h": "./open-flags.h",
     },
@@ -28,14 +29,15 @@ if platform.system() == "Darwin":
                for routine in ("strlen", "memcpy", "memmove", "memcmp")}
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
-                                    "fgetc", "getchar", "feof", "fgets", "fread", "fwrite")})
+                                    "fgetc", "getchar", "feof", "fgets", "fread", "fwrite",
+                                    "fgetpos", "fsetpos", "rewind")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
                     for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf",
-                                    "fopen", "fclose", "fflush", "data")})
+                                    "fopen", "fclose", "fflush", "data", "fseek", "ftell")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
     for routine, source in sources.items():
-        shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush")
+        shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
         if routine in ("fopen", "fclose"):
             flags += " -Dmalloc=ack_darwin_malloc -Dfree=ack_darwin_free"

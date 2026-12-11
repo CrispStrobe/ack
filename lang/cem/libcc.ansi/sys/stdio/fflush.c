@@ -95,10 +95,13 @@ void __register_stdio_cleanup(void)
  * with ungetc, as fflush on an input stream does above. */
 int fflush(FILE* stream)
 {
-	if (stream && io_testflag(stream, _IOREADING))
+	if (stream)
 	{
-		stream->_count = 0;
-		if (io_testflag(stream, _IOWRITE))
+		if (io_testflag(stream, _IOREADING))
+			stream->_count = 0;
+		/* There are no pending writes, but this is an output-to-input
+		 * sequence point on an update stream. */
+		if (io_testflag(stream, _IOREAD) && io_testflag(stream, _IOWRITE))
 			stream->_flags &= ~(_IOREADING | _IOWRITING);
 	}
 	return 0;

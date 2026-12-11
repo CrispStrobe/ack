@@ -106,6 +106,23 @@ def check_named_files(stage, opt, work):
     print('PASS ACK fopen/fclose: create, truncate, append, reopen, permissions and high descriptors')
 
 
+def check_stream_positions(stage, opt, work):
+    exe = work / 'seek-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-seek.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    for symbol in (b'_fseek', b'_ftell', b'_fgetpos', b'_fsetpos', b'_rewind', b'_ack_darwin_lseek'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK positioning symbol {symbol!r}')
+    path = work / 'seek file.bin'
+    path.write_bytes(b'ABCD')
+    result = subprocess.run([exe, path], cwd=work, input=b'', capture_output=True, timeout=20)
+    require(result.returncode == 0 and not (result.stdout or result.stderr), f'file positioning: {result}')
+    require(path.read_bytes() == b'AxCD!', 'update or append changed unexpected bytes')
+    print('PASS ACK seek: all origins, >4 GiB offsets, EOF/error, pipe refusal and update streams')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -175,6 +192,7 @@ def main():
         check_console_input(stage, opt, work)
         check_block_io(stage, opt, work)
         check_named_files(stage, opt, work)
+        check_stream_positions(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
                  b'no ACK ABI bridge for: _getenv'),
@@ -182,6 +200,8 @@ def main():
                  b'native read does not use the ACK ABI'),
                 ('open', 'int open(const char *, int, ...);', 'open(argv[0], 0)',
                  b'no ACK ABI bridge for: _open'),
+                ('lseek', 'long lseek(int, long, int);', 'lseek(0, 0L, 0)',
+                 b'no ACK ABI bridge for: _lseek'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'

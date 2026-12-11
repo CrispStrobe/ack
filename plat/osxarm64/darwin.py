@@ -18,9 +18,11 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o',
         b'_fgets': 'fgets.o', b'_fread': 'fread.o', b'_fwrite': 'fwrite.o',
         b'_fopen': 'fopen.o', b'_fclose': 'fclose.o', b'_fflush': 'fflush.o',
-        b'___iotab': 'data.o'}
+        b'___iotab': 'data.o', b'_fseek': 'fseek.o', b'_ftell': 'ftell.o',
+        b'_fgetpos': 'fgetpos.o', b'_fsetpos': 'fsetpos.o', b'_rewind': 'rewind.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
 FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
+PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek'}
 
 
 def scan_symbols(obj, defined, undefined):
@@ -71,10 +73,10 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             if b'_read' in defined | undefined:
                 raise ValueError('native read does not use the ACK ABI; use ACK stdio')
-            if reserved := FILE_IMPORTS & (defined | undefined):
+            if reserved := (FILE_IMPORTS | {b'_lseek'}) & (defined | undefined):
                 check_imports(reserved)
             runtime = []
-            while needed := undefined - defined - {b'_w5_darwin_write', b'_ack_darwin_read'} - FILE_BRIDGES:
+            while needed := undefined - defined - PRIVATE_BRIDGES:
                 check_imports(needed - LIBC.keys())
                 symbol = min(needed)
                 obj = here / 'libc' / LIBC[symbol]
@@ -90,6 +92,9 @@ def main(mode, output, *inputs):
             if FILE_BRIDGES & (undefined - defined):
                 runtime.extend([here / 'file-darwin.S', here / 'file-host.c'])
                 native_imports |= FILE_IMPORTS
+            if b'_ack_darwin_lseek' in undefined - defined:
+                runtime.append(here / 'seek-darwin.S')
+                native_imports.add(b'_lseek')
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
