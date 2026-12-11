@@ -3,6 +3,7 @@
 
 /* The experimental Darwin target ships unbuffered output streams. */
 #define ACKCONF_WANT_STDIO_BUFFERING 0
+#define ACKCONF_WANT_STDIO_FLOAT 0
 #define ACKCONF_WANT_EMULATED_TIME 0
 #define ACKCONF_WANT_STANDARD_SIGNALS 0
 #define ACKCONF_WANT_STANDARD_O 0

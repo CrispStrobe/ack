@@ -10,6 +10,29 @@ from run import require, run
 HERE = Path(__file__).resolve().parent
 
 
+def check_formatted_output(stage, opt, work):
+    ack = ['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt]
+    formatted = work / 'printf-probe'
+    run([*ack, HERE / 'console-printf.c', '-o', formatted], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', formatted], work)
+    symbols = run(['/usr/bin/nm', '-P', str(formatted)], work).stdout.splitlines()
+    for symbol in (b'_printf', b'_fprintf', b'_vfprintf', b'__vfprintf', b'__vfprintf_putc'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK formatter symbol {symbol!r}')
+    result = run([formatted, 'abcdef'], work)
+    require(result.stdout == b'-17|abc   |a5|%\n' and result.stderr == b'err:-4294967297\n',
+            f'unexpected formatted output: {result}')
+    result = run(['/bin/sh', '-c', 'exec "$1" abcdef 1>&-', 'closed-stdout', formatted], work, 21)
+    require(not (result.stdout or result.stderr), 'unexpected closed-stdout formatter output')
+
+    wide = work / 'printf-wide'
+    run([*ack, HERE.parent / 'printf-wide.c', '-o', wide], work)
+    result = run([wide], work)
+    require(result.stdout == b'-17|17375808098319191535|51\n23|0x812345672468ace0|-72\n'
+            and not result.stderr, f'unexpected wide formatted output: {result}')
+    print('PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -73,6 +96,7 @@ def main():
         result = run(['/bin/sh', '-c', 'exec "$1" closed 1>&-', 'closed-stdout', stream], work)
         require(result.stdout == b'' and result.stderr == b'stderr still works\n',
                 f'unexpected closed-stream error behavior: {result}')
+        check_formatted_output(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('getchar', 'int getchar(void);', 'getchar()', b'no ACK ABI bridge for: _getchar'),
                 ('write', 'long write(int, const void *, unsigned long);',

@@ -19,7 +19,8 @@ or release qualification. The staged driver now builds and signs the console
 fixture directly with Apple tools, with and without `-O`. Milestone 3 still
 needs broader runtime and standard I/O coverage. Four ACK string/memory
 routines and the shared unbuffered output path now link automatically.
-Formatted output, input and buffering are still open. Four milestones remain. These are acceptance
+The lean shared formatter covers tested integer, string and pointer output.
+Floating formatting, input and buffering are still open. Four milestones remain. These are acceptance
 milestones, not time estimates. Start 2 and 3 in
 parallel where the console subset allows. An installable Apple-tool-backed
 target is milestone 3; the self-contained, release-qualified target is 5.

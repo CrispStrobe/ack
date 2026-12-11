@@ -35,8 +35,11 @@ objects. The installed test checks that all four are defined in the binary,
 not imported from Darwin. The shared ACK stdio runtime supplies unbuffered
 `stdout` and `stderr`, `puts`, `fputs`, `fputc`, `ferror` and `clearerr`.
 The installed tests check binary output and independent stream errors with
-stdout closed. Formatted I/O, buffering, input and user archives are not
-supported yet. `--driver` remains available to
+stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's lean formatter;
+the tests check exact output and counts for integers, strings, width and
+precision, `%zu` and `%p`, and a closed-stream failure. Floating-point and
+`long long` formats, buffering, input and user archives are not supported
+yet. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the
@@ -235,8 +238,9 @@ environment mutation or automatic publication of `environ` by a platform.
 This also guards against sharing a spill slot between the original key and
 the scan cursor while both are live: the old allocator returned 23 (missing)
 instead of 65 for `XY=Z X=A`. AArch64 selects per-value spill homes; narrow
-backends retain their existing policy. Stack-to-stack moves and swaps that
-involve spill slots are still unsupported on AArch64.
+backends retain their existing policy. AArch64 supports same-width copies
+between spill slots; cycles that require swaps involving spill slots remain
+unsupported.
 
 ## Native ACK packed variadic calls
 

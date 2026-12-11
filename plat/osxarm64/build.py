@@ -26,6 +26,8 @@ if platform.system() == "Darwin":
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
                     for routine in ("stdout", "stderr", "flushbuf")})
+    sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
+                    for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
     for routine, source in sources.items():
         shim = routine == "flushbuf"
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
@@ -33,7 +35,9 @@ if platform.system() == "Darwin":
             name=routine,
             ins=[source],
             outs=[f"={routine}.o"],
-            deps=tool_deps + (["./stdio-shim/unistd.h"] if shim else []),
+            deps=tool_deps + (["./stdio-shim/unistd.h"] if shim else []) + (
+                ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
+                if routine in ("printf", "vfprintf", "vfputc", "doprnt") else []),
             commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],
         )
         runtime[f"$(PLATIND)/osxarm64/libc/{routine}.o"] = f".+{routine}"

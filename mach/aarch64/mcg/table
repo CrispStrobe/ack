@@ -1,5 +1,5 @@
 /* AArch64 EM44W checkpoint. I uses W registers; L uses X views of the
- * same registers. x16 is scratch; x28 is the packed EM stack cursor.
+ * same registers. x16/x17 are scratch; x28 is the packed EM stack cursor.
  * This is an ACK-internal calling convention, not AAPCS64. */
 OPTIONS
     REQUIRE_EM44W;
@@ -47,6 +47,11 @@ PATTERNS
         emit "cset %dst, gt"
         emit "csinv %dst, %dst, wzr, ge";
 
+    dst:(int)reg = COMPAREUI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, hi"
+        emit "csinv %dst, %dst, wzr, hs";
+
     dst:(int)reg = COMPAREUL.I(left:(long)reg, right:(long)reg)
         emit "cmp %left, %right"
         emit "cset %dst, hi"
@@ -75,6 +80,13 @@ PATTERNS
     dst:(long)reg = NEG.L(value:(long)reg)
         emit "neg %dst, %value";
 
+    dst:(int)reg = NEG.I(value:(int)reg)
+        emit "neg %dst, %value";
+
+    dst:(long)reg = FROMUI.L(value:(int)reg)
+        emit "mov w16, %value"
+        emit "mov %dst, x16";
+
     dst:(long)reg = FROMSI.L(value:(int)reg)
         emit "sxtw %dst, %value";
 
@@ -86,6 +98,9 @@ PATTERNS
         with %dst == %value;
     dst:(long)reg = FROMUL.L(value:(long)reg)
         with %dst == %value;
+    dst:(int)reg = FROMUL.I(value:(long)reg)
+        emit "mov x16, %value"
+        emit "mov %dst, w16";
     dst:(int)reg = FROMSL.I(value:(long)reg)
         emit "mov x16, %value"
         emit "mov %dst, w16";
@@ -106,6 +121,12 @@ PATTERNS
     dst:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
         emit "add %dst, %left, %right";
 
+    dst:(int)reg = MUL.I(left:(int)reg, right:(int)reg)
+        emit "mul %dst, %left, %right";
+
+    dst:(int)reg = ASL.I(left:(int)reg, right:(int)reg)
+        emit "lsl %dst, %left, %right";
+
     dst:(int)reg = AND.I(left:(int)reg, right:(int)reg)
         emit "and %dst, %left, %right";
 
@@ -119,9 +140,16 @@ PATTERNS
         emit "cmp %value, #0"
         emit "cset %dst, eq";
 
-    /* Defined signed division; EM trap delivery is not implemented here. */
+    /* Defined division/remainder; EM trap delivery is not implemented. */
     dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
         emit "sdiv %dst, %left, %right";
+
+    dst:(long)reg = DIVU.L(left:(long)reg, right:(long)reg)
+        emit "udiv %dst, %left, %right";
+
+    dst:(long)reg = MODU.L(left:(long)reg, right:(long)reg)
+        emit "udiv x16, %left, %right"
+        emit "msub %dst, x16, %right, %left";
 
     dst:(long)reg = slot:LOCAL.L
         when local_offset_within_range(%slot, 0, 4095)
@@ -152,6 +180,11 @@ PATTERNS
     dst:(int)reg = value:CONST.I
         when constant_within_inclusive_range(%value, -65536, 65535)
         emit "mov %dst, #$value";
+
+    dst:(int)reg = value:CONST.I
+        emit "movz %dst, #($value & 65535)"
+        emit "movk %dst, #(($value >> 16) & 65535), lsl #16"
+        cost 2;
 
     dst:(long)reg = value:CONST.L
         when constant_within_inclusive_range(%value, 0, 65535)

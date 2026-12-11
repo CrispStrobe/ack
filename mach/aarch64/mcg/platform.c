@@ -45,16 +45,20 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
         struct hreg* src, struct hreg* dest)
 {
     struct hop* hop = new_hop(bb, NULL);
-    if ((src->is_stacked && dest->is_stacked) ||
-            ((src->attrs ^ dest->attrs) & burm_long_ATTR))
+    if (!(src->attrs & dest->attrs & (burm_int_ATTR | burm_long_ATTR)))
         fatal("AArch64 checkpoint does not support this register move");
-    if (src->is_stacked || dest->is_stacked)
+    /* %S resolves at emission, after the allocator has laid out spills. */
+    if (src->is_stacked && dest->is_stacked)
     {
-        /* %S resolves at emission, after the allocator has laid out spills. */
+        const char* temp = (src->attrs & burm_long_ATTR) ? "x17" : "w17";
+        hop_add_insel(hop, "add x16, x29, #%S", src);
+        hop_add_insel(hop, "ldr %s, [x16]", temp);
+        hop_add_insel(hop, "add x16, x29, #%S", dest);
+        hop_add_insel(hop, "str %s, [x16]", temp);
+    }
+    else if (src->is_stacked || dest->is_stacked)
+    {
         struct hreg* slot = src->is_stacked ? src : dest;
-        struct hreg* reg = src->is_stacked ? dest : src;
-        if (!(slot->attrs & reg->attrs & (burm_int_ATTR | burm_long_ATTR)))
-            fatal("AArch64 checkpoint only supports integer spill slots");
         hop_add_insel(hop, "add x16, x29, #%S", slot);
         if (src->is_stacked)
             hop_add_insel(hop, "ldr %H, [x16]", dest);
