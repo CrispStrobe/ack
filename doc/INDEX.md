@@ -321,6 +321,7 @@ named in the description.
 | [WORKFLOWS.md](WORKFLOWS.md) | Build on Linux/macOS, choose a target and runner, compile examples. | current |
 | [RELEASING.md](RELEASING.md) | Packages versus releases, host cells, signing and verification. | current |
 | [SHARED-TOOLCHAIN-ROADMAP.md](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical ACK/Cowgol/CrispBASIC scope (SC01–SC08, EM01–EM06, W64). | current |
+| [HOST-PORTABILITY-PLAN.md](HOST-PORTABILITY-PLAN.md) | EGO inlining, C diagnostics, host widths and reproducible target output (HP-1–HP-7). | current |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The compilation pipeline and where each stage lives. | current |
 | [INDEX.md](INDEX.md) | This file. | current |
 | [../PLAN.md](../PLAN.md) | Forward plan and scoped open tasks. | current |

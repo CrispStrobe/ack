@@ -67,7 +67,8 @@ interfaces, but do not establish current runtime qualification.
 The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) is the canonical cross-project
 scope; [PLAN.md](../PLAN.md) maps it into ACK's current tasks, and
 [HISTORY.md](../HISTORY.md) records completed work and evidence. The
-specialized active plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
+specialized active plans are [compiler diagnostics and host portability](HOST-PORTABILITY-PLAN.md),
+[Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
 [DOS86](WASM-DOS-MATRIX-PLAN.md), [DOS386](WASM-DOS386-MATRIX-PLAN.md) and
 [remaining target execution](WASM-REMAINING-EXECUTION-PLAN.md). Their current
 addenda preserve earlier receipts and unfinished work. Historical audit and

@@ -104,6 +104,19 @@ is green.
   superseded by later main; rebase or close with a note.
 - DoD per PR: merged with green CI, or closed with a one-line reason.
 
+**Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
+
+- P0, two independent PRs. HP-1 initializes the EGO inliner's return label
+  and proves that the intended calls were inlined. HP-2 makes `#warning`
+  nonfatal in active code and silent in skipped code. Both failures were
+  reproduced at `2e36ef84`. Both fixes are open.
+- P1, HP-3 through HP-6. Review seven more files, add focused GCC and Clang
+  checks, run static analysis and audit host widths. P2, HP-7 compares the
+  same target output across native and Wasm compiler hosts.
+- The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
+  for the two historical ACK patches. Existing black-box rules still apply
+  to the other toolchains listed below.
+
 **O-1. Keep shrinking/speeding the i51 runtime** (ongoing)
 - Targets with the most headroom are the float/printf tests and the language
   floors. Every PR must pass the gate and refresh `tests/i51/baseline.json`
@@ -708,6 +721,7 @@ required before any hardware claim).
 | ID | Target | Backend | Platform and output | Runner | State |
 | --- | --- | --- | --- | --- | --- |
 | T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | bw-board M6502Machine | Backend + eater65c02 in PR #193; next: soft float, KIM-1/CP/M-65, CI smoke |
+| T-NES | NES / Ricoh 2A03 | Audit `mach/6500` for the NMOS instruction subset | Proposed `plat/nes`, iNES mapper 0 (NROM) | NES emulator with a RAM signature | Conditional feasibility study only |
 | T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | `linux68000` test ELF; later bare-metal vectors/ROM | qemu-m68k (VPS) | Revival in progress |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
@@ -727,6 +741,20 @@ Existing and kept: i80/i86/i386/m68020/mips/powerpc/pdp/vc4/i51 platforms,
 CP/M and the EM/EMVM interpreters. Dormant backends with low demand
 (`z8000`, `ns`, `vax4`, `sparc`, `m68k2`) and assembler-only directories
 (`6800`, `6805`, `6809`, `s2650`) are revived only on request.
+
+### T-NES feasibility
+
+Start only with a concrete consumer and an emulator that can check an
+original test program. Build on the [6502 work](NOTES-6500.md). The
+[historical NES library](https://github.com/Godzil/ack/blob/ffe13a45830bf3fd310a1db9feff879031ed9b5c/plat/nes/libsys/pmfile)
+selects a single placeholder. It supplies no verified runtime.
+
+- [ ] Check opcode and decimal-mode assumptions, RAM and stack budgets,
+      reset/NMI/IRQ vectors and the cartridge layout separately from Eater.
+- [ ] Decide whether to proceed. A pilot must produce a reproducible NROM
+      image, pass independent header and vector checks, then change its
+      emulator RAM result from 42 to 48 after a source edit. Keep hardware
+      qualification and Brickwright export separate.
 
 ### Order of work
 
@@ -771,7 +799,8 @@ date-promise M4–M8 before their feasibility steps.
   [external EM](doc/EXTERNAL-EM.md), [release guide](doc/RELEASING.md).
 - [Target data models](doc/TARGET-DATA-MODELS.md) and
   [EM64 qualification](doc/EM64-QUALIFICATION-2026-12-04.md).
-- Active scoped plans: [Brickwright](doc/BRICKWRIGHT-PLAN.md),
+- Active scoped plans: [compiler diagnostics and host portability](doc/HOST-PORTABILITY-PLAN.md),
+  [Brickwright](doc/BRICKWRIGHT-PLAN.md),
   [i51/STC](doc/I51-PLAN.md), [DOS86](doc/WASM-DOS-MATRIX-PLAN.md),
   [DOS386](doc/WASM-DOS386-MATRIX-PLAN.md),
   [remaining execution](doc/WASM-REMAINING-EXECUTION-PLAN.md).
