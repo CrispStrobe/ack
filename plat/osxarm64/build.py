@@ -22,14 +22,19 @@ runtime = {}
 if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
                for routine in ("strlen", "memcpy", "memmove", "memcmp")}
-    sources["puts"] = "./puts.c"
+    sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
+                    for routine in ("puts", "fputc", "fputs", "ferror", "clearerr")})
+    sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
+                    for routine in ("stdout", "stderr", "flushbuf")})
     for routine, source in sources.items():
+        shim = routine == "flushbuf"
+        flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
         simplerule(
             name=routine,
             ins=[source],
             outs=[f"={routine}.o"],
-            deps=tool_deps,
-            commands=["ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 -c.o -o $[outs[0]] $[ins[0]]"],
+            deps=tool_deps + (["./stdio-shim/unistd.h"] if shim else []),
+            commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],
         )
         runtime[f"$(PLATIND)/osxarm64/libc/{routine}.o"] = f".+{routine}"
 export(name="all", items=runtime, deps=tool_deps)

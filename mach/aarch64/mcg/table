@@ -109,6 +109,16 @@ PATTERNS
     dst:(int)reg = AND.I(left:(int)reg, right:(int)reg)
         emit "and %dst, %left, %right";
 
+    dst:(int)reg = OR.I(left:(int)reg, right:(int)reg)
+        emit "orr %dst, %left, %right";
+
+    dst:(int)reg = EOR.I(left:(int)reg, right:(int)reg)
+        emit "eor %dst, %left, %right";
+
+    dst:(int)reg = IFEQ.I(value:(int)reg)
+        emit "cmp %value, #0"
+        emit "cset %dst, eq";
+
     /* Defined signed division; EM trap delivery is not implemented here. */
     dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
         emit "sdiv %dst, %left, %right";

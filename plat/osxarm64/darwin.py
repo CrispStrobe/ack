@@ -7,7 +7,18 @@ import sys
 import tempfile
 
 LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
-        b'_memmove': 'memmove.o', b'_memcmp': 'memcmp.o', b'_puts': 'puts.o'}
+        b'_memmove': 'memmove.o', b'_memcmp': 'memcmp.o', b'_puts': 'puts.o',
+        b'_fputc': 'fputc.o', b'_fputs': 'fputs.o', b'_ferror': 'ferror.o',
+        b'_clearerr': 'clearerr.o', b'___stdout': 'stdout.o',
+        b'___stderr': 'stderr.o', b'___flushbuf': 'flushbuf.o'}
+
+
+def scan_symbols(obj, defined, undefined):
+    symbols = subprocess.check_output(['/usr/bin/nm', '-g', '-P', obj])
+    for line in symbols.splitlines():
+        fields = line.split()
+        if len(fields) >= 2:
+            (undefined if fields[1] == b'U' else defined).add(fields[0])
 
 
 def macho_syntax(text, *, require_page_pairs=True):
@@ -45,20 +56,18 @@ def main(mode, output, *inputs):
             # write symbol reserved for the bridge.
             defined, undefined = set(), set()
             for obj in inputs:
-                symbols = subprocess.check_output(['/usr/bin/nm', '-g', '-P', obj])
-                for line in symbols.splitlines():
-                    fields = line.split()
-                    if len(fields) >= 2:
-                        (undefined if fields[1] == b'U' else defined).add(fields[0])
+                scan_symbols(obj, defined, undefined)
             if b'_write' in defined | undefined:
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
-            needed = undefined - defined - {b'_w5_darwin_write'}
-            check_imports(needed - LIBC.keys())
-            # The unbuffered puts shim calls ACK strlen and the always-linked
-            # write bridge. Respect an existing private-ABI strlen definition.
-            if b'_puts' in needed and b'_strlen' not in defined:
-                needed.add(b'_strlen')
-            runtime = [here / 'libc' / LIBC[symbol] for symbol in sorted(needed)]
+            runtime = []
+            while needed := undefined - defined - {b'_w5_darwin_write'}:
+                check_imports(needed - LIBC.keys())
+                symbol = min(needed)
+                obj = here / 'libc' / LIBC[symbol]
+                scan_symbols(obj, defined, undefined)
+                if symbol not in defined:
+                    raise ValueError(f'{obj} does not define {symbol!r}')
+                runtime.append(obj)
             subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
