@@ -1,5 +1,26 @@
 # W5: real mcg AArch64 high-address checkpoint
 
+See the [Apple Silicon roadmap](ROADMAP.md) for the remaining platform gates.
+
+## Experimental multi-file console build
+
+On Apple Silicon, with staged ACK and `mcg` as below, run:
+
+```sh
+python3 tests/wide-model/w5/test-console-macos.py \
+  --staging .obj/w5/staging --mcg .obj/w5/mach/aarch64/+mcg/mcg \
+  --work .obj/w5/console
+```
+
+For a build without the test oracle, use `build-macos.py` with the same
+options and append the `.c` inputs. It compiles each translation unit as
+LP64, maps C `main` to the private `ack_main` entry, links with Apple tools
+and prints the path to the verified, ad-hoc-signed `program`. The supplied
+assembly files bridge Darwin's process entry and the fixed-signature
+`w5_darwin_write` call. This is not an installed ACK platform or full libc.
+The test checks exact output, empty output, argument/environment rejection,
+and the C program's error return with stdout closed.
+
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the
 compact EM to `mach/aarch64/+mcg`. The decoder checks the input but its output
 is not used to generate code. The ELF oracle only translates section, data,

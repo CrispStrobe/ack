@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 
+from darwin import macho_syntax
 from run import require, run
 
 HERE = Path(__file__).resolve().parent
@@ -36,21 +37,6 @@ WRITE_RESULT = '''    cmp x0, #7
     csel w0, w0, w9, ls
 '''
 
-
-def macho_syntax(text):
-    sections = {'.text': '.text', '.rom': '.section __TEXT,__const',
-                '.data': '.data', '.bss': '.section __DATA,__bss'}
-    data = {'1': 'byte', '2': 'short', '4': 'long', '8': 'quad'}
-    text = re.sub(r'^\.sect (\S+)$', lambda m: sections[m[1]], text, flags=re.M)
-    text = re.sub(r'^\.extern\b', '.globl', text, flags=re.M)
-    text = re.sub(r'^([\t ]*)\.data([1248])\b', lambda m: m[1] + '.' + data[m[2]],
-                  text, flags=re.M)
-    text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
-    symbol = r'([_.]\w+)'
-    text, pages = re.subn(r'^(adrp x\d+, )' + symbol + '$', r'\1\2@PAGE', text, flags=re.M)
-    text, offsets = re.subn(r':lo12:' + symbol, r'\1@PAGEOFF', text)
-    require(pages == offsets and pages > 0, 'expected matching page relocation pairs')
-    return text
 
 
 def link_and_run(clang, work, name, inputs, status, stdout, argv=(), prefix=()):

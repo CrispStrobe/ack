@@ -45,6 +45,11 @@ PATTERNS
         emit "cset %dst, hi"
         emit "csinv %dst, %dst, wzr, hs";
 
+    dst:(int)reg = COMPARESL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, gt"
+        emit "csinv %dst, %dst, wzr, ge";
+
     dst:(long)reg = symbol:LABEL.L
         emit "adrp %dst, $symbol"
         emit "add %dst, %dst, :lo12:$symbol";
@@ -71,6 +76,8 @@ PATTERNS
     dst:(int)reg = FROMUI.I(value:(int)reg)
         with %dst == %value;
     dst:(long)reg = FROMSL.L(value:(long)reg)
+        with %dst == %value;
+    dst:(long)reg = FROMUL.L(value:(long)reg)
         with %dst == %value;
     dst:(int)reg = FROMSL.I(value:(long)reg)
         emit "mov x16, %value"
