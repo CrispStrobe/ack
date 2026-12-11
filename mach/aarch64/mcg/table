@@ -42,6 +42,13 @@ PATTERNS
     dst:(long)reg = FROMSI.L(value:(int)reg)
         emit "sxtw %dst, %value";
 
+    dst:(int)reg = FROMSI.I(value:(int)reg)
+        with %dst == %value;
+    dst:(int)reg = FROMUI.I(value:(int)reg)
+        with %dst == %value;
+    dst:(int)reg = EXTENDB.I(value:(int)reg)
+        emit "sxtb %dst, %value";
+
     dst:(long)reg = MUL.L(left:(long)reg, right:(long)reg)
         emit "mul %dst, %left, %right";
 
@@ -65,10 +72,14 @@ PATTERNS
         emit "ldr %dst, [%addr]";
     dst:(long)reg = LOAD.L(addr:(long)reg)
         emit "ldr %dst, [%addr]";
+    dst:(int)reg = LOADB.I(addr:(long)reg)
+        emit "ldrb %dst, [%addr]";
     STORE.I(addr:(long)reg, value:(int)reg)
         emit "str %value, [%addr]";
     STORE.L(addr:(long)reg, value:(long)reg)
         emit "str %value, [%addr]";
+    STOREB.I(addr:(long)reg, value:(int)reg)
+        emit "strb %value, [%addr]";
 
     dst:(int)reg = value:CONST.I
         when constant_within_inclusive_range(%value, 0, 65535)

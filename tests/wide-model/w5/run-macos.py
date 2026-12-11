@@ -78,6 +78,7 @@ def main():
     mode.add_argument('--libc-write', action='store_true', help='run the Darwin write bridge fixture')
     mode.add_argument('--pointer-difference', choices=('forward', 'reverse'))
     mode.add_argument('--indirect-call', choices=('read', 'alternate'))
+    mode.add_argument('--byte-access', choices=('signed', 'unsigned'))
     parser.add_argument('--other-pointer', action='store_true', help='select the other packed pointer in the mixed fixture')
     offset = parser.add_mutually_exclusive_group()
     offset.add_argument('--negative-offset', action='store_true', help='step backward within the mixed fixture array')
@@ -92,7 +93,8 @@ def main():
     require(platform.system() == 'Darwin' and platform.machine() == 'arm64', 'requires arm64 macOS')
     staging, mcg, work = (path.resolve() for path in (args.staging, args.mcg, args.work))
     work.mkdir(parents=True)
-    fixture = ('probe-indirect.c' if args.indirect_call else
+    fixture = ('probe-byte.c' if args.byte_access else
+               'probe-indirect.c' if args.indirect_call else
                'probe-difference.c' if args.pointer_difference else
                'probe-write.c' if args.libc_write else
                'probe-mixed.c' if args.mixed else 'probe.c')
@@ -105,6 +107,8 @@ def main():
         defines.append('-DW5_REVERSE_DIFFERENCE')
     if args.indirect_call == 'alternate':
         defines.append('-DW5_OTHER_CALLEE')
+    if args.byte_access == 'signed':
+        defines.append('-DW5_SIGNED_BYTE')
     run([staging / 'bin/ack', '-mem44', '-Vl8.8p8.8', *defines, '-c.k', HERE / fixture, '-o', 'probe.k'], work)
     run([mcg, '-o', 'probe.ack.s', 'probe.k'], work)
     assembly = macho_syntax((work / 'probe.ack.s').read_text())
@@ -114,6 +118,9 @@ def main():
         # Check x0 before converting the signed result to a process status.
         compare = 'cmn' if args.pointer_difference == 'reverse' else 'cmp'
         result_check = f'    {compare} x0, #3\n    cset w0, ne\n'
+    if args.byte_access:
+        compare = 'cmn w0, #127' if args.byte_access == 'signed' else 'cmp w0, #129'
+        result_check = f'    {compare}\n    cset w0, ne\n'
     (work / 'entry.s').write_text(ENTRY.format(result=result_check))
     clang = ['/usr/bin/clang', '-arch', 'arm64']
     run([*clang, '-c', 'probe.s', '-o', 'probe.o'], work)
@@ -122,6 +129,11 @@ def main():
     # otool abbreviates ARM64_RELOC_UNSIGNED as UNSIGND on some SDKs.
     require(re.search(r'(?m)^.*\bUNSIGN(?:E)?D\b.*_w5_target[ \t]*$', relocs),
             'missing Mach-O pointer relocation')
+    if args.byte_access:
+        run([*clang, '-c', HERE / 'write-darwin.S', '-o', 'write.o'], work)
+        link_and_run(clang, work, 'probe', ['write.o'], 0, b'\x11\x81\x42\x53\x64')
+        print(f'PASS signed arm64 Mach-O: {args.byte_access} byte read, exact byte store and full 32-bit result')
+        return
     if args.indirect_call:
         expected = 91 if args.indirect_call == 'alternate' else 73
         callee = '_w5_read_other' if args.indirect_call == 'alternate' else '_w5_read'

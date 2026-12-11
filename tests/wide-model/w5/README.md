@@ -124,6 +124,15 @@ pointer; changing only the last slot's relocation selects a callee that
 returns 91. These are fixed-signature ACK-to-ACK calls, not calls through
 function pointers to Darwin libc.
 
+## Native byte loads and stores
+
+Run `--byte-access=signed` and `--byte-access=unsigned` in separate
+workdirs. ACK stores `0x81` through a relocated 64-bit pointer. The Darwin
+`write` bridge exposes the complete five-byte buffer, including the
+unchanged bytes surrounding the store. The entry compares the full 32-bit
+return against -127 for a signed load or 129 for an unsigned load, since
+both would have the same low-byte process status.
+
 ## Native Darwin `write` bridge
 
 ```sh
