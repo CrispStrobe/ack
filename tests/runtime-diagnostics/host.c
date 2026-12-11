@@ -11,11 +11,7 @@
 
 static char output[8192];
 static size_t used;
-static int status, cleaned, expected_fd, failed, checks;
-#if RUNTIME == 2
-/* catch re-installs itself by assigning handler (libm2.h) */
-void (*handler)(int);
-#endif
+static int status, cleaned, installed, expected_fd, failed, checks;
 static jmp_buf stopped;
 int test_line;
 char* test_file;
@@ -40,10 +36,7 @@ static void reset(void)
     used = 0;
     output[0] = 0;
     status = 9876;
-    cleaned = 0;
-#if RUNTIME == 2
-    handler = 0;
-#endif
+    cleaned = installed = 0;
     test_line = 0;
     test_file = NULL;
 }
@@ -117,6 +110,8 @@ char** argv = arguments;
 int argc = 1;
 int __signo;
 void _cleanup(void) { cleaned++; }
+/* catch() re-installs itself by assigning handler (as SIG would). */
+void (*handler)(int);
 int LINO(void) { return test_line; }
 char* FILN(void) { return test_file; }
 void _Traps__Message(char* str, int low, unsigned high, int size)
@@ -140,8 +135,10 @@ void _Traps__Message(char* str, int low, unsigned high, int size)
 #include "m2-diagnostic.c"
 static void run(int number)
 {
+    handler = NULL;
     if (!setjmp(stopped))
         catch(number);
+    if (handler == catch) installed++;
 }
 int main(void)
 {
@@ -160,14 +157,14 @@ int main(void)
 #else
     check("source","\"source.mod\", line 42: error number 6\n",EIDIVZ+1);
 #endif
-    if (cleaned!=1 || handler) failed++;
+    if (cleaned!=1 || installed!=0) failed++;
     reset(); run(M2_FORCH);
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT
     check("warning","program: (warning) FOR-loop control variable was changed in the body\n",9876);
 #else
     check("warning","program: error number 68\n",9876);
 #endif
-    if (cleaned!=0 || handler!=catch) failed++;
+    if (cleaned!=0 || installed!=1) failed++;
 #if !ACKCONF_WANT_RUNTIME_ERROR_TEXT
     reset(); test_line=INT_MIN; run(INT_MIN);
     snprintf(expected,sizeof(expected),"program, line %d: error number %d\n",INT_MIN,INT_MIN);
@@ -242,7 +239,7 @@ int main(void)
         }
         reset();
         if (monitor_handler(0)!=0 || monitor_handler(128)!=0 || used) failed++;
-        _trpset(17); /* as ON ERROR GOTO 17 */
+        _trpset(17); /* ON ERROR GOTO 17: also installs the jump */
         i=setjmp(trpbuf);
         if (!i) monitor_handler(4);
         if (i!=17 || _trpline!=0 || _errsym!=SIGFPE || monitor_installs!=1 || used) failed++;

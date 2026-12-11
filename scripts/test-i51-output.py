@@ -37,10 +37,10 @@ CODE_WINDOW_FIXTURE = 'tests/wasm/i51-code-window-output.e'
 def inline_thunks(lines):
     """mach/i51/be ends a file with thunks, ".Tn:" up to a RET or LJMP,
     which code repeated in it calls; a label may also stand inside
-    another's body. Put each called thunk's instructions in place of the
-    call (and of a tail jump to one, with the return after it) and drop
-    the thunks, so the checks see the code each procedure runs where it
-    runs."""
+    another's body. A shared procedure tail is reached by LJMP instead and
+    returns for the procedure. Put each thunk's instructions in place of
+    the call or jump and drop the thunks, so the checks see the code each
+    procedure runs where it runs."""
     thunk = re.compile(rb'^\.T[0-9]+:$')
     starts = [i for i, line in enumerate(lines) if thunk.match(line)]
     if not starts:
@@ -50,28 +50,32 @@ def inline_thunks(lines):
         region -= 1
     region -= 1
     bodies = {}
+    tails = {}
     for i in starts:
         body = []
+        tail = []
         for line in lines[i + 1:]:
             if thunk.match(line):
                 continue
             if line == b'\tret':
+                tail = [line]
                 break
             if line.startswith(b'\tljmp '):
                 body.append(b'\tlcall ' + line[len(b'\tljmp '):])
+                tail = [line]
                 break
             body.append(line)
         bodies[lines[i][:-1]] = body
+        # Reached by a tail jump, the thunk's own exit ends the procedure.
+        tails[lines[i][:-1]] = body[:-1] + tail if tail[:1] != [b'\tret'] else body + tail
     out = []
     for line in lines[:region]:
-        target = line[len(b'\tlcall '):] if line.startswith(b'\tlcall .T') else None
-        if target in bodies:
-            out += bodies[target]
-            continue
-        # a tail call of a thunk ("lcall .Tn; ret" as "ljmp .Tn"): its
-        # instructions, then the return
-        target = line[len(b'\tljmp '):] if line.startswith(b'\tljmp .T') else None
-        out += bodies[target] + [b'\tret'] if target in bodies else [line]
+        if line.startswith(b'\tlcall .T') and line[len(b'\tlcall '):] in bodies:
+            out += bodies[line[len(b'\tlcall '):]]
+        elif line.startswith(b'\tljmp .T') and line[len(b'\tljmp '):] in tails:
+            out += tails[line[len(b'\tljmp '):]]
+        else:
+            out.append(line)
     return out
 
 
