@@ -54,7 +54,10 @@ and shares one Linux-built package across runner jobs.
   the comparison, even if all linked images agree. For changed bytes the
   report includes the first offset and both byte sequences. The
   [negative controls](../tests/host/repro.py) change an object byte,
-  truncate EM and remove EM without changing the executable.
+  truncate EM and remove EM without changing the executable. If native
+  compilation stops early, `nativeFailure` records the command, status,
+  raw stdout and stderr in hex, hashes of surviving intermediates and
+  the first absent file. A separate control simulates that partial build.
 - No generated output bytes are normalized. For the separate comparison
   of existing native archives with packaged inputs, the [archive
   helper](../scripts/build-wasm.py) normalizes only timestamp, UID, GID

@@ -128,6 +128,13 @@ def compare_row(row, directories, names):
         for name in names:
             left, right = baseline / name, directory / name
             check = compare(name, left, right)
+            if 'error' in check:
+                # A missing peer must not erase the surviving file's hash.
+                for side, path in [('left', left), ('right', right)]:
+                    if path.is_file():
+                        data = path.read_bytes()
+                        check[side + 'Bytes'] = len(data)
+                        check[side + 'Sha256'] = sha(data)
             if not check['equal'] and first is None:
                 first = name
                 errors.append(f'{directory.parent.name}/{directory.name}: {name} differs from {baseline.name}')
@@ -135,6 +142,31 @@ def compare_row(row, directories, names):
             row['comparisons'].append(check)
         row['firstDifference'][directory.name] = first
     return errors
+
+
+def run_native(cmd, directory, environment, row):
+    """Keep partial results even when the first reference build stops early."""
+    result = None
+    try:
+        result = subprocess.run(cmd, cwd=directory, env=environment, capture_output=True,
+                                check=True, timeout=60)
+        if result.stdout or result.stderr:
+            raise RuntimeError(f'{directory}: unexpected output {result.stdout!r} {result.stderr!r}')
+    except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+        outcome = result if result is not None else error
+        evidence = dict(build=directory.name, command=list(map(str, cmd)),
+                        exitCode=getattr(outcome, 'returncode', None), files={})
+        for stream in ('stdout', 'stderr'):
+            evidence[stream + 'Hex'] = (getattr(outcome, stream, None) or b'').hex()
+        for name in row['files']:
+            path = directory / name
+            if path.is_file():
+                data = path.read_bytes()
+                evidence['files'][name] = dict(bytes=len(data), sha256=sha(data))
+            else:
+                evidence.setdefault('firstMissing', name)
+        row['nativeFailure'] = evidence
+        raise
 
 
 def qualify(package, sdk, out, report, args):
@@ -170,9 +202,7 @@ def qualify(package, sdk, out, report, args):
                     shutil.copyfile(FIXTURE, directory / 'mul.c')
                     if host == 'native':
                         cmd = [ack, '-m' + target, '-O' + str(level), '-t', 'mul.c', '-o', output]
-                        p = subprocess.run(cmd, cwd=directory, env=environment, capture_output=True, timeout=60)
-                        if p.returncode or p.stdout or p.stderr:
-                            raise RuntimeError(f'{directory}: {p.returncode} {p.stdout!r} {p.stderr!r}')
+                        run_native(cmd, directory, environment, row)
                     else:
                         plans[host].append(dict(target=target, optimize=level, directory=str(directory),
                                                 stops=stops, output=output))

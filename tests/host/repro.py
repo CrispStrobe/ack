@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Prove that intermediate drift fails even when the executable is unchanged."""
 import hashlib
+import os
 from pathlib import Path
 import runpy
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -42,4 +44,20 @@ with tempfile.TemporaryDirectory() as tmp:
     em.unlink()
     first, checks = comparison(changed)
     assert first == 'mul.k' and checks['mul.k']['error'] == 'comparison artifact missing'
-print('Detected a changed object, a truncated EM file and a missing EM file before identical images')
+    assert checks['mul.k']['leftSha256'] == hashlib.sha256((source / 'mul.k').read_bytes()).hexdigest()
+
+    partial = Path(tmp) / 'native-1'
+    partial.mkdir()
+    row = dict(files=names)
+    program = ("import pathlib, sys; pathlib.Path('mul.k').write_bytes(b'EM'); "
+               "sys.stderr.buffer.write(b'stop'); sys.exit(7)")
+    try:
+        test['run_native']([sys.executable, '-c', program], partial, os.environ, row)
+    except subprocess.CalledProcessError:
+        failure = row['nativeFailure']
+        assert failure['exitCode'] == 7 and failure['stderrHex'] == b'stop'.hex()
+        assert failure['firstMissing'] == 'mul.m'
+        assert failure['files'] == {'mul.k': dict(bytes=2, sha256=hashlib.sha256(b'EM').hexdigest())}
+    else:
+        raise AssertionError('accepted a partial native build')
+print('Detected changed, truncated and missing intermediates and retained the partial native build')
