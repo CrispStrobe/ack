@@ -49,7 +49,7 @@ TYPE_VARIABLES = {
 }
 FRONTEND_ARGS = (
     "-Vw{w}.{wa}i{w}.{wa}p{p}.{pa}f{f}.{fa}s{s}.{sa}l{l}.{la}"
-    "d{d}.{da}x{x}.{xa} {CC_ALIGN?} {CEM_F?} {LFLAG?} < >"
+    "d{d}.{da}x{x}.{xa} {CC_ALIGN?} {CEM_PLAT_F?} {CEM_F?} {LFLAG?} < >"
 )
 FRONTEND_MAPFLAGS = (
     "mapflag -M* CEM_F={CEM_F?} -M*",

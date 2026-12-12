@@ -115,7 +115,8 @@ class TargetCatalog(unittest.TestCase):
         self.assertEqual(maintained, {path.parent.name for path in self.root.glob("plat/*/build.py")})
 
     def test_invalid_selection_fails_closed(self):
-        for selected in ([], ["missing"], ["rp2040"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):
+        for selected in ([], ["missing"], ["rp2040"], ["osxarm64"],
+                         ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):
             with self.subTest(selected=selected), self.assertRaises(ValueError):
                 build.load_targets(self.catalog, selected)
 

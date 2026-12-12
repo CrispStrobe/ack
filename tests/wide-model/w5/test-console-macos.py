@@ -391,10 +391,11 @@ def main():
             source.write_text(f'{prototype}\nint main(int argc, char **argv) {{ return {call}; }}\n')
             output = work / f'refuse-{name}'
             result = subprocess.run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack',
-                                     '-mosxarm64', source, '-o', output], cwd=work,
+                                     '-mosxarm64', *opt, source, '-o', output], cwd=work,
                                     capture_output=True, timeout=120)
             require(result.returncode != 0 and diagnostic in result.stderr and not output.exists(),
                     f'expected refusal for {name}: {result}')
+        print('PASS ACK ABI refusals: setenv, read, open, lseek, malloc and write')
     else:
         run([sys.executable, HERE / 'build-macos.py', '--staging', stage,
              '--work', work / 'build',

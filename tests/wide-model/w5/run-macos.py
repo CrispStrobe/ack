@@ -40,8 +40,8 @@ WRITE_RESULT = '''    cmp x0, #7
 
 
 def link_and_run(clang, work, name, inputs, status, stdout, argv=(), prefix=()):
-    # The packed EM data puts the 8-byte slot at 4-byte alignment. Use
-    # classic rebases rather than requiring chained-fixup slot alignment.
+    # Use classic rebases for packed data that may contain pointer fields
+    # at four-byte offsets. The standalone pointer in probe.c is aligned.
     run([*clang, '-Wl,-no_fixup_chains', 'entry.s', 'probe.o', *inputs, '-o', name], work)
     run(['/usr/bin/codesign', '--force', '--sign', '-', name], work)
     run(['/usr/bin/codesign', '--verify', '--strict', name], work)
