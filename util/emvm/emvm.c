@@ -677,7 +677,13 @@ static void step(void)
 		/* -- pointers --------------------------------------------------- */
 		case OP_ADP: push16(pop16() + s); break;
 		case OP_ADS: x = pops(s); push16(pop16() + (uint16_t)x); break;
-		case OP_SBS: t = pop16(); a = pop16(); pushs(s, (int16_t)(a - t)); break;
+		case OP_SBS:
+			t = pop16();
+			a = pop16();
+			/* Two 16-bit addresses can differ by more than INT16_MAX.
+			 * Subtract at full width and let pushs narrow only SBS 2. */
+			pushs(s, (uint32_t)a - t);
+			break;
 
 		/* -- logic and sets --------------------------------------------- */
 		case OP_AND:
