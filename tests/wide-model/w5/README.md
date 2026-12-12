@@ -12,6 +12,11 @@ python3 tests/wide-model/w5/test-console-macos.py \
   --work .obj/w5/console
 ```
 
+The default `make` and `make +compiler` builds omit the experimental
+platform. Use a separate `OBJ` directory for W5 because release packaging
+copies the entire staging tree. On Apple Silicon, `gmake OBJ=.obj/osxarm64
++osxarm64` explicitly stages the driver and runtime.
+
 For a build without the test oracle, use `build-macos.py` with the same
 options and append the `.c` inputs. It compiles each translation unit as
 LP64, maps C `main` to the private `ack_main` entry, links with Apple tools
@@ -90,8 +95,10 @@ requires explicit refusal of 4/4 input.
 ## Hosted checks
 
 The [AArch64 prototype workflow](../../../.github/workflows/w5-aarch64.yml)
-runs on changes to this test directory, the backend, the Apple platform
-or the workflow itself. Linux uses ACK to generate AArch64 instructions
+runs on changes to this test directory, the backend, the Apple platform,
+the top-level build file or the workflow itself. Both hosts check the
+generated Ninja graph for default and explicit builds.
+Linux uses ACK to generate AArch64 instructions
 and external tools to assemble, link and execute the two high-address
 cases. The macOS job requires arm64 and runs the staged console driver
 twice, once with default options and once with `-O`. Each job saves its

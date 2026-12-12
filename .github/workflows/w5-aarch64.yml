@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/w5-aarch64.yml'
+      - 'build.py'
       - 'mach/aarch64/**'
       - 'plat/osxarm64/**'
       - 'tests/wide-model/w5/**'
@@ -39,6 +40,7 @@ jobs:
       - name: Build the frontend, decoder and AArch64 code generator
         run: |
           make OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" +common plat/em44/+bootstrap mach/aarch64/+mcg
+          sh tests/wide-model/w5/check-build.sh .obj/w5/build.ninja
       - name: Check the high pointer, truncated control and wrong-model refusal
         shell: bash
         run: |
@@ -71,6 +73,7 @@ jobs:
         run: |
           export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
           gmake OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" plat/osxarm64/+all
+          sh tests/wide-model/w5/check-build.sh .obj/w5/build.ninja
       - name: Run the installed console tests with and without optimization
         shell: bash
         run: |
