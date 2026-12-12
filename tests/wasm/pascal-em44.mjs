@@ -29,9 +29,9 @@ const nativeArgs = ['-mem44', '-O1', 'main.p', '-o', 'program.out'];
 const options = {language: 'pascal', target: 'em44', optimize: 1, entrypoints: ['main.p'], output: 'program.out'};
 const fixture = await readFile(new URL('./pascal/classical-console.p', import.meta.url), 'utf8');
 const typeError = 'program probe(output);\nvar value: integer;\nbegin\n  value := true\nend.\n';
-// Units are accepted since Pascal Wave 13; a library is still not a
-// compilation unit ACK knows.
-const unsupportedUnit = 'library example;\nbegin\nend.\n';
+const unsupportedLibrary = 'library example;\nbegin\nend.\n';
+// A valid Pascal unit compiles, but linking it alone leaves the program's file symbols undefined.
+const unit = 'unit example;\ninterface\nimplementation\nend.\n';
 const receipt = {
     schemaVersion: 1, profile: 'classical-console-v1', packageSource: manifest.source,
     manifestSha256: sha(manifestBytes), nativeDriverSha256: sha(await readFile(native)),
@@ -68,24 +68,36 @@ try {
     }
     for (const [name, source, diagnostic] of [
         ['assignment', typeError, /"main\.p", line 4: type incompatibility in assignment/],
-        ['unsupported-unit', unsupportedUnit, /"main\.p", line 1: "library": unexpected identifier before block/]
+        // Keep the original receipt key for the unsupported library syntax.
+        ['unsupported-unit', unsupportedLibrary, /"main\.p", line 1: "library": unexpected identifier before block/],
+        ['unit-as-program', unit, /Unresolved references\r?\n  Procedures:\r?\n  Data:\r?\n    _pstdin\r?\n    _pstdout/]
     ]) {
         await writeFile(join(cwd, 'main.p'), source);
         const failure = spawnSync(native, nativeArgs, nativeOptions);
         assert.ifError(failure.error);
         assert.ok(Number.isInteger(failure.status) && failure.status !== 0, 'Native compile must reject ' + name);
+        assert.equal(failure.stdout.length, 0);
         assert.match(failure.stderr.toString(), diagnostic);
         await assert.rejects(compiler.compile({...options, files: {'main.p': source}}), error => {
             assert.equal(error.code, 'COMPILE_FAILED');
+            assert.ok(Number.isInteger(error.exitCode) && error.exitCode !== 0, 'Worker must reject ' + name);
+            assert.equal(error.stdout, '');
+            assert.match(error.stderr, diagnostic);
             assert.match(error.diagnostics, diagnostic);
+            if (name === 'unit-as-program') {
+                const link = error.stages.find(stage => stage.program === '/ack/lib/ack/em_ass');
+                assert.equal(link?.exitCode, 1, 'Unit must reach the linker and fail there');
+            }
             receipt.refusals.push({name, source, sourceSha256: sha(source), nativeExitCode: failure.status,
-                nativeDiagnostic: failure.stderr.toString(), workerDiagnostic: error.diagnostics});
+                nativeStdout: failure.stdout.toString(), nativeDiagnostic: failure.stderr.toString(),
+                workerExitCode: error.exitCode, workerStdout: error.stdout, workerStderr: error.stderr,
+                workerDiagnostic: error.diagnostics});
             return true;
         });
     }
     await mkdir(dirname(resolve(receiptFile)), {recursive: true});
     await writeFile(receiptFile, JSON.stringify(receipt, null, 2) + '\n');
-    console.log('EM44 Pascal native and worker compile/link/run: 42, edited 54, two diagnostic controls passed');
+    console.log('EM44 Pascal native and worker compile/link/run: 42, edited 54, three diagnostic controls passed');
 } finally {
     compiler.dispose();
     runner.dispose();
