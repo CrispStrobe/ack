@@ -144,6 +144,11 @@ hosts can use the packaged files even when their own SDK omits them.
 Older references without the staging list can only be replayed locally.
 Local runs can use fewer browsers or an SDK built from the same tree.
 The original schema without a language field is accepted only for C.
+The reader rejects duplicate JSON keys at every depth, including two
+records for the same runtime path. Replay checks the types of retained
+results as well as their values. A boolean `false` cannot stand in for
+exit code `0`, and a numeric `1` cannot stand in for a successful
+byte comparison.
 The controls remove all Firefox evidence together, change the compiler
 identity and attempt to substitute another language.
 Swapping the Pascal and Modula-2 frontend names in a synthetic trace

@@ -72,8 +72,23 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f'duplicate JSON field: {key}')
+        fields[key] = value
+    return fields
+
+
 def read(path):
-    return json.loads(path.read_bytes())
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+
+
+def same_json(left, right):
+    # Python equates False, 0 and 0.0 even inside nested lists and dictionaries.
+    return (json.dumps(left, sort_keys=True, allow_nan=False)
+            == json.dumps(right, sort_keys=True, allow_nan=False))
 
 
 def git(*args):
@@ -92,7 +107,7 @@ def source_tree(revision):
 def provenance(stage, manifest, language):
     source = manifest['source']
     revision = source['revision']
-    if source['dirty'] or not re.fullmatch('[0-9a-f]{40}', revision):
+    if source['dirty'] is not False or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('expected a clean, revision-bound Wasm package')
     tree = source_tree(revision)
     path = fixture(language)
@@ -110,7 +125,7 @@ def provenance(stage, manifest, language):
     elif platform.system() == 'Linux':
         inventory = staged_inventory(stage)
         if (inventory['sha256'] != manifest['native']['toolchainSha256']
-                or inventory['fileCount'] != manifest['native']['toolchainFileCount']):
+                or not same_json(inventory['fileCount'], manifest['native']['toolchainFileCount'])):
             raise ValueError('Linux staging differs from the Wasm packager toolchain')
         native = dict(revision=revision, sourceTree=tree, toolchainSha256=inventory['sha256'],
                       toolchainFiles=inventory['files'])
@@ -134,7 +149,7 @@ def prepare(stage, package, root, report):
     report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
     # Windows Path ordering folds case, while the package is produced on Linux.
     files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
-    if sorted(files, key=lambda f: f['path']) != manifest['files']:
+    if not same_json(sorted(files, key=lambda f: f['path']), manifest['files']):
         raise ValueError('Wasm package inventory differs from the manifest')
     if manifest['filesystem'] != 'filesystem.json':
         raise ValueError('unexpected package filesystem')
@@ -205,11 +220,11 @@ def verify_linux_runtime(reference, current, manifest, digests):
         # Only the packager's Linux build must canonicalize to the shared
         # bytes. Other hosts can lack the original libraries altogether.
         item = runtime[rel]
+        expected_item = dict(nativeSha256=raw, sharedSha256=shared,
+                             nativeCanonicalSha256=shared, nativeMatchesShared=True)
         if (rel not in pending or digests.get(rel) != raw
                 or current['runtime'].get(rel, {}).get('sharedSha256') != shared
-                or item != dict(nativeSha256=raw, sharedSha256=shared,
-                                nativeCanonicalSha256=shared, nativeMatchesShared=True)
-                or item['nativeMatchesShared'] is not True):
+                or not same_json(item, expected_item)):
             raise ValueError(f'inconsistent Linux runtime input: {rel}')
         pending.remove(rel)
     if pending:
@@ -224,15 +239,15 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
     if not isinstance(ego, bool) or reference.get('nativeEgo', False) is not ego:
         raise ValueError('different native optimizer coverage')
     if (language not in FIXTURES or reference.get('language', 'c') != language
-            or reference['schemaVersion'] != 1 or reference['status'] != 'passed'
-            or reference['errors'] or reference['unsupported']
+            or not same_json(reference['schemaVersion'], 1) or reference['status'] != 'passed'
+            or reference['errors'] != [] or reference['unsupported'] != {}
             or host_id(reference['host'], reference['arch']) != 'linux-x86_64'
             or reference['manifestSha256'] != current['manifestSha256']
             or reference['sourceSha256'] != current['sourceSha256']
             or reference['sourceSha256'] != sha(fixture(language).read_bytes())
             or reference['source']['tree'] != current['source']['tree']
             or reference['source']['native']['sourceTree'] != current['source']['tree']
-            or reference['source']['wasm'] != current['source']['wasm']):
+            or not same_json(reference['source']['wasm'], current['source']['wasm'])):
         raise ValueError('expected a passing Linux x86-64 reference for the same compiler and fixture')
     browsers = reference['browsers']
     if not set(browsers) <= set(BROWSERS) or not all(browsers.values()):
@@ -247,11 +262,11 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
             raise ValueError('CI reference requires Chromium, Firefox and WebKit')
         files = native.get('toolchainFiles', [])
         package = ci_manifest['native']
-        if (not isinstance(files, list) or len(files) != package['toolchainFileCount']
+        if (not isinstance(files, list) or not same_json(len(files), package['toolchainFileCount'])
                 or inventory_hash(files) != package['toolchainSha256']):
             raise ValueError('missing or changed Linux staging inventory')
         digests = {entry['path']: entry['sha256'] for entry in files}
-        if (reference['source']['wasm'] != ci_manifest['source']
+        if (not same_json(reference['source']['wasm'], ci_manifest['source'])
                 or native.get('revision') != ci_manifest['source']['revision']
                 or native.get('toolchainSha256') != package['toolchainSha256']
                 or tools.get('bin/ack') != package['ackSha256']
@@ -262,7 +277,7 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
     pending = {(target, level) for target in TARGETS for level in levels(ego)}
     for cell in reference['cells']:
         target, level = cell['target'], cell['optimize']
-        if (target, level) not in pending:
+        if type(level) is not int or (target, level) not in pending:
             raise ValueError('unexpected or duplicate Linux reference cell')
         pending.remove((target, level))
         location = root / f'{target}-O{level}'
@@ -271,9 +286,10 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
         dirs = [location / build for build in builds]
         names = ['mul.' + s for s in stages(target, level)]
         names.append('program.out' if target == 'em44' else 'program.com')
-        if (cell['files'] != names or cell.get('untested') or cell.get('wasmFailures')
-                or cell.get('nativeFailure')
-                or cell['executions'] != {build: expected(language, target) for build in builds}):
+        executions = {build: expected(language, target) for build in builds}
+        if (cell['files'] != names or cell.get('untested', []) != []
+                or cell.get('wasmFailures', {}) != {} or 'nativeFailure' in cell
+                or not same_json(cell['executions'], executions)):
             raise ValueError(f'{location}: incomplete files or execution results')
         for directory in dirs:
             if sha((directory / FIXTURES[language]).read_bytes()) != current['sourceSha256']:
@@ -282,7 +298,7 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
         errors = compare_row(rebuilt, dirs, names)
         if errors:
             raise ValueError('Linux reference changed: ' + errors[0])
-        if any(cell[key] != value for key, value in rebuilt.items()):
+        if any(not same_json(cell[key], value) for key, value in rebuilt.items()):
             raise ValueError(f'{location}: Linux comparisons disagree with retained files')
     if pending:
         raise ValueError(f'incomplete Linux reference, missing {sorted(pending)}')
@@ -422,14 +438,14 @@ def qualify(package, sdk, out, report, args):
     write(out / 'summary.json', report)
     # A missing image already failed compare_row. Still execute the others.
     images = [image for image in images if Path(image['path']).is_file()]
-    results = json.loads(node('host-repro-run', images))
+    results = json.loads(node('host-repro-run', images), object_pairs_hook=unique_fields)
     if len(results) != len(images):
         raise ValueError('missing execution result')
     for image, result in zip(images, results):
         directory = Path(image['path']).parent
         row = next(r for r, dirs, _ in cases if directory in dirs)
         row['executions'][directory.name] = result
-        if result != expected(language, row['target']):
+        if not same_json(result, expected(language, row['target'])):
             report['errors'].append(f'{directory}: unexpected execution {result}')
 
 
