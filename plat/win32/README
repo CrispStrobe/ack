@@ -2,8 +2,8 @@ The win32 platform
 ==================
 
 win32 is an i386 BSP that produces Windows PE32 console executables: 32-bit
-.exe files for the Windows console subsystem, which run on Windows and under
-wine.
+.exe files for the Windows console subsystem. The target is experimental.
+See tests/win32/README for native and Wine verification.
 
 It reuses the i386 ncg backend and the i386 assembler, like plat/linux386 and
 plat/msdos386; there is no new backend. The output writer is a new program,
@@ -32,9 +32,10 @@ directory.
 
 The kernel32 functions the runtime uses are declared as import slots in
 plat/win32/libsys/win32.s, and apelod builds the import directory from those
-symbols (see apelod(1) and NOTES-WIN32.md). The ones used so far are
-GetStdHandle, WriteFile, ReadFile, ExitProcess, VirtualAlloc, GetCommandLineA
-and GetFileType.
+symbols (see apelod(1) and NOTES-WIN32.md). Keep a four-byte zero immediately
+after the last slot. The file contains the same terminated array of hint/name
+RVAs at FirstThunk and OriginalFirstThunk. Windows replaces the entries at
+FirstThunk when it loads the image. Rebuild libsys.a with the writer.
 
 Starting a program
 ==================

@@ -3,14 +3,16 @@ Windows x86 console target tests
 
 `check.sh` builds every program in `programs/` twice — once for em44, which is
 run through the EM interpreter and whose output is the reference, and once for
-the win32 platform — and, if a wine command is given, runs the win32 images
-under wine and compares standard output, standard error and exit status.
+the win32 platform — and checks PE section sizes and import tables.
+Use --native on Windows or --wine on another host to execute the images
+and compare standard output, standard error and exit status.
 
-    sh tests/win32/check.sh <ackdir> [--wine <wine-command>]
+    sh tests/win32/check.sh <ackdir> [--native | --wine <wine-command>]
 
 `<ackdir>` is a staging directory containing `bin/ack`, `lib/ack/em_int` and
-`share/ack/win32`. Without `--wine` the script only builds, so a CI runner
-without wine can still catch a broken platform or writer.
+`share/ack/win32`. Without a runner the script still checks that
+the unbound address and lookup tables agree, including the final null word.
+The return42 case exercises startup and exit without using stdio.
 
 `expected/` holds the em44 results recorded with em_int (`<name>.out`, plus
 `<name>.err` and `<name>.status` when not empty and 0). Where em_int is built,
