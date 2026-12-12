@@ -54,20 +54,30 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
 
 
+def source_tree(revision):
+    # UCRT64 has passed HEAD^{tree} to Git as HEAD^tree. Ask for the
+    # commit's tree directly, as in test-mips-table-reproducibility.py.
+    tree = git('show', '-s', '--format=%T', revision)
+    if not re.fullmatch('[0-9a-f]{40}', tree):
+        raise ValueError('expected one source tree')
+    return tree
+
+
 def provenance(stage, manifest):
     source = manifest['source']
     revision = source['revision']
     if source['dirty'] or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('expected a clean, revision-bound Wasm package')
-    tree = git('rev-parse', '--verify', revision + '^{tree}')
+    tree = source_tree(revision)
     # Release SDKs carry SOURCE.json. CI builds the staging tree in this checkout.
     if (stage / 'SOURCE.json').exists():
         native = read(stage / 'SOURCE.json')
-        if (native['repository'] != source['repository'] or native['sourceTree'] != tree
-                or git('rev-parse', '--verify', native['revision'] + '^{tree}') != tree):
+        if (not re.fullmatch('[0-9a-f]{40}', native['revision'])
+                or native['repository'] != source['repository'] or native['sourceTree'] != tree
+                or source_tree(native['revision']) != tree):
             raise ValueError('native SDK and Wasm source trees differ')
     else:
-        native = dict(revision=git('rev-parse', 'HEAD'), sourceTree=git('rev-parse', 'HEAD^{tree}'))
+        native = dict(revision=git('rev-parse', 'HEAD'), sourceTree=source_tree('HEAD'))
         if native['revision'] != revision or git('status', '--porcelain', '--untracked-files=no'):
             raise ValueError('use fresh CI staging at the clean Wasm revision or an SDK with SOURCE.json')
     return dict(native=native, wasm=source, tree=tree)
