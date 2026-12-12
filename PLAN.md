@@ -42,12 +42,13 @@ it alone; the rest of this file is the longer-range plan.
     The Apple Silicon build failed. See R-3 for the subsequent fix.
   - [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`.
     Its [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
-    passed Windows and Wasm packaging and all three target-matrix jobs
-    at `81b5c7ce`. Linux and macOS SDK packaging and final staging remain
+    has passed Linux, Windows and Wasm packaging and all three target-matrix
+    jobs at `81b5c7ce`. Both macOS SDK builds and final staging remain
     pending. The [download checks](HISTORY.md#2026-12-12--release-source-validation-and-wasm-packages)
     retain that source revision.
-- **The SDK prerelease awaits integrated verification.** The remaining open fixes
-  still need their CI results and a rehearsal on integrated `main`.
+- **The SDK prerelease awaits integrated verification.** The Linux runtime
+  checker and staged release notes are merged. Complete the remaining CI
+  gates and rehearse the selected integrated `main` revision before tagging.
 - The existing standalone [Wasm publication run on main](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
   remains pending at this checkpoint. No `v0.1.0-rc.1` tag has been pushed.
 - [#338](https://github.com/CrispStrobe/ack/pull/338) merged at `4b88a0ae`
@@ -55,13 +56,31 @@ it alone; the rest of this file is the longer-range plan.
   passed. The [release workflow on the merge](https://github.com/CrispStrobe/ack/actions/runs/49021738977)
   correctly skipped ordinary main-branch work. The standalone
   [target matrix](https://github.com/CrispStrobe/ack/actions/runs/49021738956) remains scheduled.
-- [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e` adds
-  an installed Linux runtime check. Its full build is queued. See the
-  [local checkpoint](HISTORY.md#2026-12-12--local-checks-for-pending-host-and-release-fixes).
-- [#339](https://github.com/CrispStrobe/ack/pull/339) at `12dcef13`
-  includes the reviewed release notes in the staged checksums and uses
-  that file as the publication body. Its local tests passed. The full build
-  is queued.
+- [#337](https://github.com/CrispStrobe/ack/pull/337) merged at `eaa444ef`
+  after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49017810726)
+  passed at `e98fbc8e`. The actual SDK's installed runtime checker detected
+  all ten missing-libconfig failures and passed all 104 tools with the
+  library available. Its two optimized EM44 smoke runs passed. See the
+  [downloaded SDK evidence](HISTORY.md#2026-12-12--release-tooling-merged-and-compiler-candidates-pending).
+- [#339](https://github.com/CrispStrobe/ack/pull/339) merged at `ceb0b716`
+  after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49018078293)
+  passed at `12dcef13`. Staging includes the reviewed release notes in
+  the checksum inventory, and publication uses the verified notes file.
+- **P0-5 candidate:** [#344](https://github.com/CrispStrobe/ack/pull/344)
+  at `a11959f3` adds signed `MLI 8` to EM22/24/44. Its 165-check,
+  156-image suite passed with normal and fatal-UBSan interpreter components.
+  Supplementary Node/Wasm checks passed; the
+  [exact-head push gate](https://github.com/CrispStrobe/ack/actions/runs/49025917638) and
+  pinned hosted qualification remain pending. The `ci:full` label requests
+  the 32-/64-bit host matrix and pinned Wasm/browser runs.
+- **HP-6 candidate:** [#345](https://github.com/CrispStrobe/ack/pull/345)
+  at `9142e9f8` fixes EGO compact-library header widths, bounds and message
+  parsing. Both local Linux and wasm32 passed 84 focused checks. Installed
+  component tests passed 48 program executions and 24 malformed-library
+  refusals, with 42 preserved images unchanged. The
+  [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49026131749) and
+  five-host qualification remain pending. The `ci:wasm` label also requests
+  the packaged compiler qualification. Both candidates are outside `main`.
 
 ### Known limitations (go in the release notes)
 
@@ -81,14 +100,17 @@ is green.
 
 **R-1. Tag and publish v0.1.0-rc.1** — *integrated verification pending*
 
-- Verify [#339](https://github.com/CrispStrobe/ack/pull/339), which stages
-  the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md).
-  [#333](https://github.com/CrispStrobe/ack/pull/333) is merged. Complete its
+- [#333](https://github.com/CrispStrobe/ack/pull/333),
+  [#337](https://github.com/CrispStrobe/ack/pull/337), #338 and
+  [#339](https://github.com/CrispStrobe/ack/pull/339) are merged, including
+  the staged [release notes](doc/RELEASE-NOTES-0.1.0-rc.1.md).
+  Complete the earlier
   [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829),
-  whose Windows and Wasm packages and three target jobs passed. Linux and
-  macOS SDK packages and final staging remain pending. #338 is merged.
-  Integrate the remaining verified fixes, including #337 and #339,
-  then rehearse that revision on main before publication.
+  whose Linux, Windows and Wasm packages and three target jobs passed.
+  Both macOS SDK builds and final staging remain pending. That run remains
+  bound to `81b5c7ce`; it does not qualify the later merged runtime checker
+  or release-note staging. Verify #335 and any other selected fixes, then
+  rehearse the resulting revision on `main` before publication.
   Compare the inventory with all files, including `target-matrix.txt`
   and `RELEASE-NOTES.md`.
   The local replay of
@@ -149,20 +171,24 @@ is green.
   merged at `e98de6d3` after the full push C/C++ CI passed. All 57
   converter cases also passed with its packaged Linux SDK. The
   [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
-  has passed on Intel macOS and Windows. Linux, wasm32 and Apple Silicon
-  remain pending at this checkpoint, so HP-6 stays open. See the
+  has passed on Linux LP64, wasm32, Intel macOS and Windows. Apple Silicon
+  remains pending, so HP-6 stays open. The new Linux/wasm32 job results
+  still need downloaded receipt verification. See the existing
   [merge evidence](HISTORY.md#2026-12-12--image-converters-merged-host-checks-pending).
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
-  at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
-  [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
-  when available and check its receipt with `--require-audit --rerun`.
+  at `8c18cd20` covers Linux, Intel macOS and Windows. Its
+  [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332/job/150760650736)
+  was cancelled. Use the
+  [current run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+  for new consumer artifacts and check each receipt with `--require-audit --rerun`.
   Keep Windows CP/M excluded. [#335](https://github.com/CrispStrobe/ack/pull/335)
   at `aaa0f4e4` also verifies the Linux receipt when replaying a consumer.
   Its 84 rejection tests and historical artifact replays passed locally.
   The current [Linux reference job](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
   passed. Its [saved receipt](doc/audit/2026-12-12/hp7-current-linux.json)
   matched a fresh local replay of 612 comparisons and 156 image executions.
-  Consumer jobs and the full push build remain queued.
+  The current Windows consumer job has passed; its downloaded receipt
+  still needs replay. Both macOS consumers and the full push build remain pending.
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.

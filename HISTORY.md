@@ -192,6 +192,80 @@ generated a local receipt and verified it after relocation. Each build
 counts once. Windows covered EM44 only. The Apple Silicon job was
 cancelled before executing any steps and is excluded from these totals.
 
+## 2026-12-12 — Release tooling merged and compiler candidates pending
+
+[#339](https://github.com/CrispStrobe/ack/pull/339) merged at
+`ceb0b716e3690a70ef2269efb438e73a11c8c928` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49018078293)
+passed at `12dcef136ffbeb5270b02c022c6a6ef69b4c1faa`. Release staging
+includes the reviewed notes in `SHA256SUMS`; publication verifies and uses
+that same file as its body.
+
+[#337](https://github.com/CrispStrobe/ack/pull/337) merged at
+`eaa444efa7db0a033150a129c9a4709ea1d65537` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49017810726)
+passed at `e98fbc8ed5797c217f89b975b89709eb5af2e76a`. Its
+[downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49017810726/artifacts/16638877691)
+passed package identity verification for that revision and Linux x86-64.
+The installed `ack-check-runtime` detected all ten affected helpers when
+`libconfig.so.9` was absent and passed all 104 tools with the library present.
+The driver reported `0.1.0-rc.1`. C on EM44 at `-O2` and `-O6` printed
+exactly `ACK smoke ok`, exited zero and wrote no stderr; both linked images
+were identical. The [compact receipt](doc/audit/2026-12-12/linux-sdk-runtime-merged.json)
+records the archive digests and execution results. These are checks of the
+actual PR SDK, separate from the earlier locally repacked fixtures and the
+later combined `main` revision.
+
+The earlier [release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+at `81b5c7ce` has now passed Linux SDK packaging, alongside Windows,
+Wasm and all three target jobs. Both macOS SDK builds remain in progress.
+Final staging and a rehearsal containing the newly merged fixes remain
+outstanding. No `v0.1.0-rc.1` tag or SDK prerelease was published.
+
+Current job status for the [image-converter host run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+is success on Linux LP64, wasm32, Intel macOS and Windows; Apple Silicon
+remains queued. The [new HP-7 run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+has successful Linux-reference and Windows-consumer jobs; both macOS
+consumers remain queued. The older
+[Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332/job/150760650736)
+was cancelled. These updates record live job status. New Linux/wasm32
+host-width receipts and the Windows reproduction receipt still require
+downloaded verification; the existing three-host integrated receipt is unchanged.
+
+Two additional implementation candidates remain outside `main`:
+
+- [#344](https://github.com/CrispStrobe/ack/pull/344) at `a11959f3`
+  adds checked, masked and unchecked signed `MLI 8` for EM22/24/44 while
+  preserving EM44W's existing policy. Its suite passed 165 checks over
+  156 images with a normal interpreter component and again with fatal
+  GCC UBSan. Existing exact64 checks passed 253 checks over 237 images;
+  all 48 EM44W startup/argument checks also passed. A supplementary
+  Emscripten 3.1.69 build passed 105 public Node executions, 51 EM24
+  refusals and four result/state controls. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/a11959f3bcc874df76749ee918ae4dc4dedefb4f/doc/audit/2026-12-12/em64-mli.json)
+  distinguishes those local results from the pending full push gate and
+  pinned Emscripten 4.0.23/browser qualification. The `ci:full` label has
+  requested the 32-/64-bit host matrix and hosted qualification. Signed division,
+  remainder, left shift and the remaining conversions stay separate.
+- [#345](https://github.com/CrispStrobe/ack/pull/345) at `9142e9f8`
+  validates EGO's compact-library header fields, member extents and I/O;
+  preserves member EOF and fixes string metadata before an export list.
+  Its focused probe passed 84 checks on Linux and 84 on wasm32, both
+  with fatal UBSan. The installed component passed 24 four-language
+  executions, 24 valid-library executions, 24 malformed-library refusals
+  and three archive-first checks. All 42 preserved images matched the
+  original SDK byte for byte. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/9142e9f87b96b0f66de4a4a7bb37c302f8411088/doc/audit/2026-12-12/ego-archive.json)
+  retains the local component identities. Full push CI and the five-host
+  gate remain pending; local wasm32 used Emscripten 3.1.69. The `ci:wasm`
+  label has requested packaged compiler qualification.
+
+Both candidates reused the verified compiler SDK at `0212fd25`, rebuilding
+only their affected component locally. A clean local combination with
+`eaa444ef` in either merge order produced tree
+`7c6ab2e018e38e872fb7f5b67d156d6daea1f01a`. This establishes merge
+compatibility. Hosted execution and release acceptance remain separate gates.
+
 ## 2026-12-12 — Archive indexes on five hosts
 
 [#322](https://github.com/CrispStrobe/ack/pull/322) merged at `3e55105d`
