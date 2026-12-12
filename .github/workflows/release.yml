@@ -26,11 +26,15 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 concurrency:
-  group: ack-release-${{ github.ref }}-${{ inputs.tag }}
+  # An ordinary push must not displace a pending manual rehearsal on main.
+  group: ack-release-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   source:
+    # target-matrix.yml already runs all three jobs on these branch pushes.
+    # Keep manual rehearsals, version tags and opt-in rehearsal branches.
+    if: github.event_name != 'push' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/default')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -95,7 +99,7 @@ jobs:
     # qualification record that a release attaches, not a per-commit check.
     # Adding assets to an existing release reuses its qualification record.
     needs: source
-    if: needs.source.outputs.upload != 'true'
+    if: needs.source.outputs.upload == 'false'
     uses: ./.github/workflows/target-matrix.yml
     with:
       # macOS assets are optional, so its target suites are too.
