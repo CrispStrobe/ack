@@ -30,6 +30,15 @@ extern long strtol(const char *_nptr, char **_endptr, int _base);
 extern unsigned long strtoul(const char *_nptr, char **_endptr, int _base);
 extern int rand(void);
 extern void srand(unsigned int _seed);
+#ifdef ACKCONF_HEAP_BRIDGE_PREFIX
+/* Keep ACK-ABI calls distinct from the native allocator symbols. */
+#define _ACK_HEAP_JOIN_INNER(prefix, name) prefix##name
+#define _ACK_HEAP_JOIN(prefix, name) _ACK_HEAP_JOIN_INNER(prefix, name)
+#define calloc _ACK_HEAP_JOIN(ACKCONF_HEAP_BRIDGE_PREFIX, calloc)
+#define free _ACK_HEAP_JOIN(ACKCONF_HEAP_BRIDGE_PREFIX, free)
+#define malloc _ACK_HEAP_JOIN(ACKCONF_HEAP_BRIDGE_PREFIX, malloc)
+#define realloc _ACK_HEAP_JOIN(ACKCONF_HEAP_BRIDGE_PREFIX, realloc)
+#endif
 extern void* calloc(size_t _nmemb, size_t _size);
 extern void free(void *_ptr);
 extern void* malloc(size_t _size);

@@ -198,11 +198,10 @@ static bool register_used(register_assignment_t* regs, struct hreg* hreg)
     return false;
 }
 
-/* One stack slot per vreg (or phi congruence group), reused for the whole
- * function: a value that lives in memory lives in exactly one place, so no
- * move ever has to go from stack slot to stack slot with a different
- * destination.  The caller appends the hreg to the register table, which is
- * what gives it an offset in layout_stack_frame(). */
+/* Keep a stable spill home for each value. Legacy backends may still share
+ * homes across phi groups to avoid slot-to-slot copies. UNIQUE_SPILL_HOMES
+ * keeps distinct SSA values separate even if connected by a phi; their
+ * lifetimes can overlap. The caller registers the slot for frame layout. */
 
 static struct hreg* stack_slot_for(struct vreg* vreg, uint32_t type)
 {
@@ -210,13 +209,17 @@ static struct hreg* stack_slot_for(struct vreg* vreg, uint32_t type)
 
     if (!hreg)
     {
+#ifndef MCGG_OPTION_UNIQUE_SPILL_HOMES
         if (vreg->congruence)
             hreg = vreg->evicted = vreg->congruence->evicted;
+#endif
         if (!hreg)
         {
             hreg = vreg->evicted = new_stacked_hreg(type);
+#ifndef MCGG_OPTION_UNIQUE_SPILL_HOMES
             if (vreg->congruence)
                 vreg->congruence->evicted = hreg;
+#endif
         }
     }
 
@@ -252,7 +255,11 @@ static struct hreg* allocate_phi_hreg(register_assignment_t* regs,
     tracef('R', "R: no register free for %%%d, spilling the phi value\n",
         vreg->id);
     hreg = stack_slot_for(vreg, type);
+#ifdef MCGG_OPTION_UNIQUE_SPILL_HOMES
+    array_appendu(&hregs, hreg);
+#else
     array_append(&hregs, hreg);
+#endif
     return hreg;
 }
 
@@ -737,6 +744,11 @@ static void assign_hregs_to_vregs(void)
 
                 struct hreg* hreg = pmap_findright(
                     phi->prev->regsout, phi->ir->result);
+#ifdef MCGG_OPTION_UNIQUE_SPILL_HOMES
+                /* A phi is not proof that its operands have disjoint lifetimes. */
+                if (hreg && hreg->is_stacked)
+                    hreg = NULL;
+#endif
                 if (hreg && !register_used(old, hreg))
                 {
                     tracef('R', "R: import hreg %s for %%%d, imported from %s %%%d\n",

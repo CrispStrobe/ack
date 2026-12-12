@@ -125,6 +125,7 @@ export(
             # plat/Avr exists; see doc/AVR-FEASIBILITY.md.
             "mach/avr+as",
             "mach/avr+mcg",
+            "mach/aarch64+mcg",
         ]
         + (
             []

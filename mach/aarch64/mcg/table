@@ -1,0 +1,242 @@
+/* AArch64 EM44W checkpoint. I uses W registers; L uses X views of the
+ * same registers. x16/x17 are scratch; x28 is the packed EM stack cursor.
+ * This is an ACK-internal calling convention, not AAPCS64. */
+OPTIONS
+    REQUIRE_EM44W;
+    UNIQUE_SPILL_HOMES;
+    ALIGN_POINTER_DATA;
+    WORD_LSR_COUNT;
+
+REGISTERS
+    w0 int volatile iret;
+    w1 int volatile;
+    w2 int volatile;
+    w3 int volatile;
+    x0 aliases(w0) long volatile lret;
+    x1 aliases(w1) long volatile;
+    x2 aliases(w2) long volatile;
+    x3 aliases(w3) long volatile;
+
+DECLARATIONS
+
+PATTERNS
+    PAIR(BLOCK.L, BLOCK.L);
+    JUMP(dest:BLOCK.L) emit "b $dest";
+    RET emit "ret";
+
+    CJUMPEQ(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cbnz %value, 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
+    CJUMPLE(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cmp %value, #0"
+        emit "b.gt 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
+    CJUMPLT(value:(int)reg, PAIR(taken:BLOCK.L, other:BLOCK.L))
+        emit "cmp %value, #0"
+        emit "b.ge 1f"
+        emit "b $taken"
+        emit "1:"
+        emit "b $other";
+
+    dst:(int)reg = COMPARESI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, gt"
+        emit "csinv %dst, %dst, wzr, ge";
+
+    dst:(int)reg = COMPAREUI.I(left:(int)reg, right:(int)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, hi"
+        emit "csinv %dst, %dst, wzr, hs";
+
+    dst:(int)reg = COMPAREUL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, hi"
+        emit "csinv %dst, %dst, wzr, hs";
+
+    dst:(int)reg = COMPARESL.I(left:(long)reg, right:(long)reg)
+        emit "cmp %left, %right"
+        emit "cset %dst, gt"
+        emit "csinv %dst, %dst, wzr, ge";
+
+    dst:(long)reg = symbol:LABEL.L
+        emit "adrp %dst, $symbol"
+        emit "add %dst, %dst, :lo12:$symbol";
+
+    dst:(long)reg = symbol:BLOCK.L
+        emit "adrp %dst, $symbol"
+        emit "add %dst, %dst, :lo12:$symbol";
+
+    dst:(long)reg = ADD.L(base:(long)reg, offset:CONST.L)
+        when constant_within_inclusive_range(%offset, 0, 4095)
+        emit "add %dst, %base, #$offset";
+
+    dst:(long)reg = ADD.L(base:(long)reg, offset:(long)reg)
+        emit "add %dst, %base, %offset";
+
+    dst:(long)reg = NEG.L(value:(long)reg)
+        emit "neg %dst, %value";
+
+    dst:(int)reg = NEG.I(value:(int)reg)
+        emit "neg %dst, %value";
+
+    dst:(long)reg = FROMUI.L(value:(int)reg)
+        emit "mov w16, %value"
+        emit "mov %dst, x16";
+
+    dst:(long)reg = FROMSI.L(value:(int)reg)
+        emit "sxtw %dst, %value";
+
+    dst:(int)reg = FROMSI.I(value:(int)reg)
+        with %dst == %value;
+    dst:(int)reg = FROMUI.I(value:(int)reg)
+        with %dst == %value;
+    dst:(long)reg = FROMSL.L(value:(long)reg)
+        with %dst == %value;
+    dst:(long)reg = FROMUL.L(value:(long)reg)
+        with %dst == %value;
+    dst:(int)reg = FROMUL.I(value:(long)reg)
+        emit "mov x16, %value"
+        emit "mov %dst, w16";
+    dst:(int)reg = FROMSL.I(value:(long)reg)
+        emit "mov x16, %value"
+        emit "mov %dst, w16";
+    dst:(int)reg = EXTENDB.I(value:(int)reg)
+        emit "sxtb %dst, %value";
+    dst:(int)reg = EXTENDH.I(value:(int)reg)
+        emit "sxth %dst, %value";
+
+    dst:(long)reg = MUL.L(left:(long)reg, right:(long)reg)
+        emit "mul %dst, %left, %right";
+
+    dst:(long)reg = SUB.L(left:(long)reg, right:(long)reg)
+        emit "sub %dst, %left, %right";
+
+    dst:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
+        emit "sub %dst, %left, %right";
+
+    dst:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
+        emit "add %dst, %left, %right";
+
+    dst:(int)reg = MUL.I(left:(int)reg, right:(int)reg)
+        emit "mul %dst, %left, %right";
+
+    dst:(int)reg = ASL.I(left:(int)reg, right:(int)reg)
+        emit "lsl %dst, %left, %right";
+
+    dst:(long)reg = LSR.L(left:(long)reg, right:(long)reg)
+        emit "lsr %dst, %left, %right";
+
+    dst:(int)reg = AND.I(left:(int)reg, right:(int)reg)
+        emit "and %dst, %left, %right";
+
+    dst:(int)reg = OR.I(left:(int)reg, right:(int)reg)
+        emit "orr %dst, %left, %right";
+
+    dst:(int)reg = EOR.I(left:(int)reg, right:(int)reg)
+        emit "eor %dst, %left, %right";
+
+    dst:(int)reg = IFEQ.I(value:(int)reg)
+        emit "cmp %value, #0"
+        emit "cset %dst, eq";
+
+    dst:(int)reg = IFLE.I(value:(int)reg)
+        emit "cmp %value, #0"
+        emit "cset %dst, le";
+
+    /* Defined division/remainder; EM trap delivery is not implemented. */
+    dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
+        emit "sdiv %dst, %left, %right";
+
+    dst:(long)reg = DIVU.L(left:(long)reg, right:(long)reg)
+        emit "udiv %dst, %left, %right";
+
+    dst:(long)reg = MODU.L(left:(long)reg, right:(long)reg)
+        emit "udiv x16, %left, %right"
+        emit "msub %dst, x16, %right, %left";
+
+    dst:(long)reg = slot:LOCAL.L
+        when local_offset_within_range(%slot, 0, 4095)
+        emit "ldr x16, [x29, #16]"
+        emit "add %dst, x16, #$slot";
+
+    dst:(long)reg = slot:LOCAL.L
+        when local_offset_within_range(%slot, -4080, -1)
+        emit "add %dst, x29, #$slot";
+
+    dst:(int)reg = LOAD.I(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    dst:(long)reg = LOAD.L(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    dst:(int)reg = LOADB.I(addr:(long)reg)
+        emit "ldrb %dst, [%addr]";
+    dst:(int)reg = LOADH.I(addr:(long)reg)
+        emit "ldrh %dst, [%addr]";
+    STORE.I(addr:(long)reg, value:(int)reg)
+        emit "str %value, [%addr]";
+    STORE.L(addr:(long)reg, value:(long)reg)
+        emit "str %value, [%addr]";
+    STOREB.I(addr:(long)reg, value:(int)reg)
+        emit "strb %value, [%addr]";
+    STOREH.I(addr:(long)reg, value:(int)reg)
+        emit "strh %value, [%addr]";
+
+    dst:(int)reg = value:CONST.I
+        when constant_within_inclusive_range(%value, -65536, 65535)
+        emit "mov %dst, #$value";
+
+    dst:(int)reg = value:CONST.I
+        emit "movz %dst, #($value & 65535)"
+        emit "movk %dst, #(($value >> 16) & 65535), lsl #16"
+        cost 2;
+
+    dst:(long)reg = value:CONST.L
+        when constant_within_inclusive_range(%value, 0, 65535)
+        emit "mov %dst, #$value";
+
+/* Hardware SP is always aligned and at or below the EM cursor. Update it
+ * before a push's store, and after a caller discards its arguments. */
+#define SYNC_SP \
+        emit "and x16, x28, #-16" \
+        emit "mov sp, x16"
+
+    PUSH.I(value:(int)reg)
+        emit "sub x28, x28, #4"
+        SYNC_SP
+        emit "str %value, [x28]";
+    PUSH.L(value:(long)reg)
+        emit "sub x28, x28, #8"
+        SYNC_SP
+        emit "str %value, [x28]";
+    STACKADJUST.L(delta:CONST.L)
+        when constant_within_inclusive_range(%delta, 0, 4095)
+        emit "add x28, x28, #$delta"
+        SYNC_SP;
+
+    CALL(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(iret)reg = CALL.I(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(lret)reg = CALL.L(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+
+    CALL(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+    out:(iret)reg = CALL.I(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+    out:(lret)reg = CALL.L(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+
+    SETRET.I(value:(iret)reg);
+    SETRET.L(value:(lret)reg);

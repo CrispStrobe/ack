@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
 
@@ -25,6 +26,8 @@ int setvbuf(FILE* stream, char* buf, int mode, size_t size)
 
 	__register_stdio_cleanup();
 	if (mode != _IOFBF && mode != _IOLBF && mode != _IONBF)
+		return EOF;
+	if (mode != _IONBF && (!size || size > INT_MAX))
 		return EOF;
 
 	if (stream->_buf && io_testflag(stream, _IOMYBUF))
