@@ -105,11 +105,57 @@ def exercise_filesystem(package):
     print(f'Rejected {len(faults)} inconsistent virtual filesystems')
 
 
+def exercise_linux(reference, package, revision):
+    host = module['LINUX']
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / 'relocated'
+        shutil.copytree(reference, root)
+        receipt = root / 'audit.json'
+        receipt.unlink(missing_ok=True)
+        report = audit(root, None, package, host, revision)
+        assert report['comparisons'] == 612 and report['executionRecords'] == 156
+        assert report['rerun'] == 0
+        assert report['summarySha256'] == {
+            lang: dict(linux=repro.sha((root / lang / 'summary.json').read_bytes()))
+            for lang in repro.FIXTURES}
+
+        def reject(*, required=False, ref=None):
+            try:
+                audit(root, ref, package, host, revision, require_audit=required)
+            except ValueError:
+                return
+            raise AssertionError('accepted an inconsistent Linux replay')
+
+        reject(required=True)
+        reject(ref=reference)
+        saved = dict(report, rerun=156)
+        repro.write(receipt, saved)
+        assert audit(root, None, package, host, revision, require_audit=True) == report
+        repro.write(receipt, dict(saved, rerun=155))
+        reject()
+        repro.write(receipt, saved)
+        path = root / 'pascal' / 'summary.json'
+        raw = path.read_bytes()
+        path.write_bytes(raw + b' ')
+        reject()  # Same parsed JSON, different original bytes.
+        receipt.unlink()
+        original = repro.read(path)
+        for key, value in [('nativeEgo', False), ('manifestSha256', '0' * 64), ('language', 'c')]:
+            repro.write(path, dict(original, **{key: value}))
+            reject()
+        path.write_bytes(raw)
+        image = root / 'modula2/cpm-O1/webkit-2/program.com'
+        image.write_bytes(image.read_bytes()[:-1])
+        reject()
+    print('Linux replay passed, eight inconsistent inputs rejected')
+
+
 def exercise(reference, package):
     exercise_filesystem(package)
     revision = repro.read(package / 'manifest.json')['source']['revision']
+    exercise_linux(reference, package, revision)
     rejected = 0
-    for host in module['HOSTS']:
+    for host in module['CONSUMERS']:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for lang in repro.FIXTURES:

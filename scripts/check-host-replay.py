@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck a three-language native CI artifact against its original Linux build."""
+"""Recheck the Linux reference or a native consumer of that reference."""
 import argparse
 import importlib.util
 import json
@@ -13,12 +13,34 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('repro', HERE / 'test-host-repro.py')
 repro = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repro)
-HOSTS = ('darwin-arm64', 'darwin-x86_64', 'windows-x86_64')
+LINUX = 'linux-x86_64'
+CONSUMERS = ('darwin-arm64', 'darwin-x86_64', 'windows-x86_64')
+HOSTS = (LINUX, *CONSUMERS)
 
 
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_linux(root, language, manifest, digest, images, results):
+    data = repro.read(root / 'summary.json')
+    check(data['language'] == language and data['nativeEgo'] is True
+          and data['manifestSha256'] == digest and re.fullmatch('[0-9a-f]{40}', data['source']['tree']),
+          f'{root}: wrong language, coverage, package or source tree')
+    # Rebuild every comparison and validate the exact build names, file lists
+    # and guest results before using them to locate the images in this copy.
+    repro.verify_reference(root, data, data, ci_manifest=manifest)
+    count = 0
+    for cell in data['cells']:
+        target = cell['target']
+        folder = root / f"{target}-O{cell['optimize']}"
+        count += len(cell['comparisons'])
+        for build in cell['executions']:
+            image = folder / build / cell['files'][-1]
+            images.append(dict(target=target, path=str(image.resolve())))
+            results.append(repro.expected(language, target))
+    return count, data
 
 
 def check_language(root, reference, language, host, manifest, digest, images, results):
@@ -82,6 +104,8 @@ def check_language(root, reference, language, host, manifest, digest, images, re
 
 
 def audit(root, reference, package, host, revision, rerun=False, require_audit=False):
+    check((host == LINUX) == (reference is None),
+          'supply --reference only for macOS and Windows, where it is required')
     manifest = repro.read(package / 'manifest.json')
     digest = repro.sha((package / 'manifest.json').read_bytes())
     check(host in HOSTS and re.fullmatch('[0-9a-f]{40}', revision) and
@@ -92,8 +116,12 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
     count = 0
     identity = None
     for language in repro.FIXTURES:
-        n, data = check_language(root / language, reference / language, language, host,
-                                 manifest, digest, images, results)
+        directory = root / language
+        if host == LINUX:
+            n, data = check_linux(directory, language, manifest, digest, images, results)
+        else:
+            n, data = check_language(directory, reference / language, language, host,
+                                     manifest, digest, images, results)
         count += n
         if identity is None:
             identity = (data['source']['tree'], data['runtime'])
@@ -101,8 +129,9 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
               f'{language}: inconsistent source tree or runtime')
         for name, value in data['tools'].items():
             check(tools.setdefault(name, value) == value, f'{language}: inconsistent {name}')
-        summaries[language] = dict(linux=data['linuxReferenceSha256'],
-                                   native=repro.sha((root / language / 'summary.json').read_bytes()))
+        summary = repro.sha((directory / 'summary.json').read_bytes())
+        summaries[language] = (dict(linux=summary) if host == LINUX else
+                               dict(linux=data['linuxReferenceSha256'], native=summary))
     report = dict(host=host, revision=revision, manifestSha256=digest, summarySha256=summaries,
                   comparisons=count, executionRecords=len(results))
     # CI always reruns every image. An offline check must verify that recorded
@@ -125,8 +154,8 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('root', type=Path, help='extracted native CI artifact')
-    parser.add_argument('--reference', required=True, type=Path, help='Linux host-repro directory')
+    parser.add_argument('root', type=Path, help='host-repro directory or extracted native CI artifact')
+    parser.add_argument('--reference', type=Path, help='Linux host-repro directory for a native consumer')
     parser.add_argument('--package', required=True, type=Path, help='extracted Linux ack-wasm.zip')
     parser.add_argument('--host', choices=HOSTS, required=True)
     parser.add_argument('--revision', required=True, help='expected workflow checkout SHA')
