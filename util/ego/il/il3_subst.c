@@ -1,6 +1,7 @@
 /* $Id$ */
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
+ * Return label initialization © 2013 Manoel Trapier (Godzil/ack 0f10f918).
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /*  I N L I N E   S U B S T I T U T I O N
@@ -69,7 +70,7 @@ void substitute(FILE* lf, call_p c, line_p cal, line_p firstline)
 	 * up to date.
 	 */
 
-	line_p l, text, lab;
+	line_p l, text, lab = NULL;
 	offset ab_off, lb_off;
 	line_p startscan, ncal;
 	short lastcid;
