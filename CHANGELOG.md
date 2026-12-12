@@ -64,11 +64,15 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
   against the host seek limit before computing file positions.
 - [#296](https://github.com/CrispStrobe/ack/pull/296) makes the generated
   ctype source records independent of the build directory.
-  [#298](https://github.com/CrispStrobe/ack/pull/298) defines wrapping
-  operations in compact EMVM, keeps normal return values separate from
-  trap codes and adds an opt-in optimizer description. Some loops cost
-  more instructions with this setting, so the default stays unchanged.
-  Both changes await integration.
+- Under review, [#302](https://github.com/CrispStrobe/ack/pull/302)
+  keeps symbol pointers intact on LLP64 and checks padded archive
+  offsets before seeking. [#301](https://github.com/CrispStrobe/ack/pull/301)
+  preserves the full 32-bit result of compact EM pointer subtraction.
+- The proposed [compact runtime changes](https://github.com/CrispStrobe/ack/pull/298)
+  define wrapping operations, separate normal exits from traps and add
+  an optional wrapping EGO profile. [#304](https://github.com/CrispStrobe/ack/pull/304)
+  offers native `-memvm-mul` to retain direct multiplication with checked
+  EGO settings. The default profile stays unchanged.
 - C `#warning` reports an active directive without failing compilation and
   stays silent in skipped branches.
 - EGO initializes the return label when inlining a fall-through callee.

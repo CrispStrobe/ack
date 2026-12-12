@@ -16,6 +16,11 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   failure at 2 GiB. Exercise the shared word arithmetic, host types,
   82 bytes of disk fields and explicit range diagnostics on Linux and
   wasm32. See [#297](https://github.com/CrispStrobe/ack/pull/297).
+- [x] Exercise multi-section names, null names and padded archive seeks
+  in [#302](https://github.com/CrispStrobe/ack/pull/302) under fatal
+  UBSan on Linux and wasm32. Exercise [32-bit pointer differences](https://github.com/CrispStrobe/ack/pull/301)
+  on full EM22 and the two compact runners. See the
+  [follow-up results](audit/2026-12-12/host-followup.json).
 - [ ] Run the same probe on native Windows x64, macOS arm64 and macOS
   x86-64. Record the executed ABI, check the original field hashes and
   review any diagnostic changes. Cross-linking proves neither execution
@@ -37,6 +42,12 @@ addresses differing original libraries.
   original images, stdout, stderr and exit status. Preserve changed-object,
   truncated-EM, missing-EM and partial-build controls. See the
   [combined results](audit/2026-12-12/host-repro-combined.json).
+- [x] Rebuild the scoped Linux and Wasm compilers on the combined tree
+  with [#296](https://github.com/CrispStrobe/ack/pull/296) merged. Check
+  all 18 stage hashes against the earlier run. Exercise [reference validation](https://github.com/CrispStrobe/ack/pull/303)
+  including a missing browser, a damaged image and an incomplete reference.
+  [Follow-up results](audit/2026-12-12/host-followup.json) record the
+  source trees, raw archive hashes and measured execution results.
 - [ ] Compare both macOS architectures to the same saved Linux files.
   Check Windows EM44 with the shared target data. Stock Windows omits
   the CP/M backend. Count that route as unsupported.

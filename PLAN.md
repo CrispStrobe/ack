@@ -106,18 +106,22 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. Verify the [field and arithmetic checks](https://github.com/CrispStrobe/ack/pull/297)
-  on native Windows x64 and both macOS architectures. Keep the 32-bit
-  file-offset range errors and the high-bit symbol regression in the gate.
-- P2, HP-7. Review [generated ctype records](https://github.com/CrispStrobe/ack/pull/296)
-  and run the [stage comparison](https://github.com/CrispStrobe/ack/pull/299)
-  on the integrated revision. Preserve the original hashes, missing-host
-  list and first difference for any failed comparison.
-- Check the [opt-in compact EMVM profile](https://github.com/CrispStrobe/ack/pull/298)
-  against other expressions and real workloads. Loop length alone cannot
-  predict whether strength reduction saves instructions.
-  [Measured results](HISTORY.md#2026-12-12--compiler-host-qualification)
-  include regressions even at 64 iterations.
+- P1, HP-6. Run the [field probes](https://github.com/CrispStrobe/ack/pull/297)
+  and [symbol and archive controls](https://github.com/CrispStrobe/ack/pull/302)
+  on native Windows x64 and both macOS architectures. Keep the high-bit
+  symbol, zero name and padded seek boundaries in the gate. Recheck
+  [compact pointer subtraction](https://github.com/CrispStrobe/ack/pull/301)
+  with both compact runners after integration.
+- P2, HP-7. The [ctype fix](https://github.com/CrispStrobe/ack/pull/296)
+  landed. Compare macOS and Windows outputs to the [Linux reference](https://github.com/CrispStrobe/ack/pull/299)
+  with the [evidence checks](https://github.com/CrispStrobe/ack/pull/303).
+  Repeat on integrated main. Keep original file hashes and distinguish
+  untested hosts from the first differing file.
+- Compare [wrapping EGO](https://github.com/CrispStrobe/ack/pull/298)
+  and [direct multiplication](https://github.com/CrispStrobe/ack/pull/304)
+  on additional programs. Measure timing separately from VM dispatches.
+  [Local results](HISTORY.md#2026-12-12--host-and-compact-vm-recheck)
+  show that expression shape affects the choice. Keep both options explicit.
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.

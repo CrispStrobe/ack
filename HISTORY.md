@@ -6,6 +6,79 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Host and compact VM recheck
+
+The [ctype source record change](https://github.com/CrispStrobe/ack/pull/296)
+merged at [80e4c9e2](https://github.com/CrispStrobe/ack/commit/80e4c9e2ac69f097f478a87bb1dd655529fda916).
+The [follow-up report](doc/audit/2026-12-12/host-followup.json) records
+the subsequent **local** integration. To reproduce tree
+`f7bc08504c53bab4540a66e894811076722bed28`, merge the listed heads
+for #297 through #303 in order on that base. Use the recorded #300
+revision before this documentation update. Native Windows and both
+macOS runs remain open.
+
+### Pointer and offset checks
+
+- [#301](https://github.com/CrispStrobe/ack/pull/301) corrects compact
+  `SBS 4`. The VM narrowed the difference of two 16-bit addresses before
+  returning four bytes. This changed +32768 to −32768 and −32769 to
+  +32767. Fourteen checks passed at each level from 0 to 4 on full EM22,
+  compact EMVM and the hosted compact runner.
+- [#302](https://github.com/CrispStrobe/ack/pull/302) removes two pointer
+  conversions through 32-bit `long` in `anm` on Windows x64. The original
+  Windows cross-build rejected both conversions. The corrected utility
+  cross-linked for Windows x64, macOS x86-64 and macOS arm64. Linux and
+  Wasm executed the two-section fixture with high-bit values and a
+  nameless symbol. Both produced the same 124-byte fixture hash and
+  the same 82-byte field hash under fatal UBSan.
+- On wasm32 the old archive reader overflowed while padding a member
+  of size 2,147,483,647 or adding the header to a padded size. A member
+  of 2,147,483,618 bytes still fits after a 28-byte prefix. Increasing
+  it by one requires a pad and crosses the signed host seek limit.
+  The regression checks both outcomes and rejects negative sizes.
+
+### Native and Wasm recheck
+
+The scoped rebuild used `python3 scripts/build-wasm.py --targets em44 cpm`.
+For [#299](https://github.com/CrispStrobe/ack/pull/299) with
+[#303](https://github.com/CrispStrobe/ack/pull/303), Linux x86-64, Node,
+Chromium, Firefox and WebKit each compiled C twice at levels 0 and 1
+for both targets. All 162 file comparisons and 40 executions passed.
+All 18 stage hashes matched the previous checkpoint. Replaying the
+saved Linux reference with Linux and Node passed another 72 comparisons
+and 20 executions. The two independently built 91,144-byte EM44 C
+libraries differed in archive metadata. Canonicalizing only date,
+owner, group and mode gave identical bytes, including the member index.
+
+An incomplete Linux reference now fails validation. In a separate
+negative test with a missing Firefox executable, the run failed and
+marked eight executions untested. All 24 Linux, Node and Chromium
+results remained available. A damaged image also leaves the results
+of the surrounding images available for diagnosis.
+
+### Two optional EMVM profiles
+
+Adding [#304](https://github.com/CrispStrobe/ack/pull/304) produced
+tree `2d6b1d3c0ca76227dda3bf30a930dc30a913e8c2` for a separate
+compact VM sweep. The direct profile disables expansion of constant
+multiplications while retaining checked EM22 EGO settings. Across 420
+builds and 840 executions the sweep measured 140 cases on three
+profiles. Repeated runs produced identical reports. Against the default,
+100 cases saved both dispatches and bytes. All 40 power-of-two controls
+produced byte-identical images.
+
+| 50 iterations at level 3 | Default | Direct multiply | Wrapping EGO (#298) |
+| --- | ---: | ---: | ---: |
+| `7 * (i + 3)` | 1,329 / 181 | 779 / 149 | 781 / 155 |
+| `63 * (i + argc + 3)` | 1,429 / 183 | 879 / 153 | 796 / 191 |
+
+Each pair gives VM dispatches and image bytes. In the earlier C fixture
+a comma expression keeps the constant on the left, avoiding the costly
+expansion. Forcing that order produced identical default and direct
+images at levels 3 and 4. The second loop above favors wrapping EGO
+for dispatches and direct multiplication for size. Hardware timing
+remains unmeasured.
+
 ## 2026-12-12 — Compiler host qualification
 
 This checkpoint records a **local integration test** of four candidates.
