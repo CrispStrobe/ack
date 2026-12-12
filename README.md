@@ -12,9 +12,14 @@ From the repository root, follow the [Linux build guide](doc/WORKFLOWS.md#build-
 or [install a native SDK](doc/RELEASING.md). The examples use a POSIX
 installation with the full EM interpreter. For an extracted SDK, set
 `ACKDIR` to the absolute directory containing `bin/ack` instead of the
-staging path below. For the Linux x86-64 SDK, install the runtime library
-`libconfig.so.9` to use the EGO optimizer at `-O2` and higher. The driver
-can print its version even when this library is missing.
+staging path below.
+
+On Linux x86-64, run `"$ACKDIR/bin/ack-check-runtime"` after extracting a
+verified SDK. This Python 3 command checks the compiler stages as well as
+the driver. If an EGO stage reports a missing library, install the matching
+libconfig runtime before compiling at `-O2` or higher. Older archives
+without the checker may need `libconfig.so.9` even when `ack --version`
+works. See [Linux runtime requirements](doc/RELEASING.md#linux-runtime-requirements).
 
 ```sh
 export ACKDIR="$PWD/.obj/staging"
@@ -74,6 +79,11 @@ See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
 
+The next exact64 candidates are [signed multiplication](https://github.com/CrispStrobe/ack/pull/344)
+and [signed left shift](https://github.com/CrispStrobe/ack/pull/346) on EM22/24/44.
+Their combined local regression passes; both await full hosted CI before
+integration. Signed division and remainder remain subsequent work.
+
 ## What this fork adds
 
 - **Backends and boards:** revived 6502/65C02 and Z80 paths, extended 68k and ARM
@@ -93,11 +103,15 @@ execution options.
 - **Testing and distribution:** added target runners, regression suites,
   emulator checks and release tooling. The [cross-host comparison](doc/HOST-REPRODUCIBILITY.md)
   checks C, Pascal and Modula-2 on EM44 and CP/M at `-O0` and `-O1`.
+  The [EGO library checks](doc/HOST-WIDTHS.md#ego-compact-libraries) cover
+  archive bounds and metadata plus optimized programs in all four main languages.
   The native compiler checks also cover EGO at `-O2` through `-O4`.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
   include both Apple Silicon and Intel Macs. The [replay checker](doc/HOST-REPRODUCIBILITY.md)
-  can verify the downloaded summaries against each host's saved results.
+  independently verifies the Linux reference and each consumer's saved
+  results, including the paired reference receipt. The classic BIN, HEX
+  and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 

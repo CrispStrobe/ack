@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recheck a three-language native CI artifact against its original Linux build."""
+"""Recheck the Linux reference or a native consumer of that reference."""
 import argparse
 import importlib.util
 import json
@@ -13,12 +13,34 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('repro', HERE / 'test-host-repro.py')
 repro = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(repro)
-HOSTS = ('darwin-arm64', 'darwin-x86_64', 'windows-x86_64')
+LINUX = 'linux-x86_64'
+CONSUMERS = ('darwin-arm64', 'darwin-x86_64', 'windows-x86_64')
+HOSTS = (LINUX, *CONSUMERS)
 
 
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_linux(root, language, manifest, digest, images, results):
+    data = repro.read(root / 'summary.json')
+    check(data['language'] == language and data['nativeEgo'] is True
+          and data['manifestSha256'] == digest and re.fullmatch('[0-9a-f]{40}', data['source']['tree']),
+          f'{root}: wrong language, coverage, package or source tree')
+    # Rebuild every comparison and validate the exact build names, file lists
+    # and guest results before using them to locate the images in this copy.
+    repro.verify_reference(root, data, data, ci_manifest=manifest)
+    count = 0
+    for cell in data['cells']:
+        target = cell['target']
+        folder = root / f"{target}-O{cell['optimize']}"
+        count += len(cell['comparisons'])
+        for build in cell['executions']:
+            image = folder / build / cell['files'][-1]
+            images.append(dict(target=target, path=str(image.resolve())))
+            results.append(repro.expected(language, target))
+    return count, data
 
 
 def check_language(root, reference, language, host, manifest, digest, images, results):
@@ -78,10 +100,23 @@ def check_language(root, reference, language, host, manifest, digest, images, re
             images.append(dict(target=target, path=str((directory / names[-1]).resolve())))
             results.append(expected)
     check(not pending, f'{root}: missing cells {sorted(pending)}')
-    return count, data
+    return count, data, linux
+
+
+def check_receipt(root, report, required=False):
+    # CI reruns every image, even if the present invocation only checks files.
+    receipt = root / 'audit.json'
+    if receipt.exists():
+        expected = dict(report, rerun=report['executionRecords'])
+        check(repro.same_json(repro.read(receipt), expected),
+              f'{receipt}: saved CI audit disagrees with the replay')
+    elif required:
+        raise ValueError(f'{receipt}: missing required CI audit')
 
 
 def audit(root, reference, package, host, revision, rerun=False, require_audit=False):
+    check((host == LINUX) == (reference is None),
+          'supply --reference only for macOS and Windows, where it is required')
     manifest = repro.read(package / 'manifest.json')
     digest = repro.sha((package / 'manifest.json').read_bytes())
     check(host in HOSTS and re.fullmatch('[0-9a-f]{40}', revision) and
@@ -90,10 +125,20 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
     repro.package_inputs(package, manifest)
     images, results, tools, summaries = [], [], {}, {}
     count = 0
+    reference_comparisons = reference_executions = 0
     identity = None
     for language in repro.FIXTURES:
-        n, data = check_language(root / language, reference / language, language, host,
-                                 manifest, digest, images, results)
+        directory = root / language
+        if host == LINUX:
+            n, data = check_linux(directory, language, manifest, digest, images, results)
+        else:
+            n, data, linux = check_language(directory, reference / language, language, host,
+                                            manifest, digest, images, results)
+            # verify_reference already reconstructed all the Linux cells,
+            # including the CP/M builds omitted from Windows.
+            for cell in linux['cells']:
+                reference_comparisons += len(cell['comparisons'])
+                reference_executions += len(cell['executions'])
         count += n
         if identity is None:
             identity = (data['source']['tree'], data['runtime'])
@@ -101,18 +146,17 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
               f'{language}: inconsistent source tree or runtime')
         for name, value in data['tools'].items():
             check(tools.setdefault(name, value) == value, f'{language}: inconsistent {name}')
-        summaries[language] = dict(linux=data['linuxReferenceSha256'],
-                                   native=repro.sha((root / language / 'summary.json').read_bytes()))
+        summary = repro.sha((directory / 'summary.json').read_bytes())
+        summaries[language] = (dict(linux=summary) if host == LINUX else
+                               dict(linux=data['linuxReferenceSha256'], native=summary))
     report = dict(host=host, revision=revision, manifestSha256=digest, summarySha256=summaries,
                   comparisons=count, executionRecords=len(results))
-    # CI always reruns every image. An offline check must verify that recorded
-    # count even when this invocation does not execute any images.
-    receipt = root / 'audit.json'
-    if receipt.exists():
-        check(repro.same_json(repro.read(receipt), dict(report, rerun=len(results))),
-              f'{receipt}: saved CI audit disagrees with the replay')
-    elif require_audit:
-        raise ValueError(f'{receipt}: missing required CI audit')
+    check_receipt(root, report, require_audit)
+    if reference is not None:
+        linux_summaries = {lang: dict(linux=item['linux']) for lang, item in summaries.items()}
+        check_receipt(reference, dict(report, host=LINUX, summarySha256=linux_summaries,
+                                      comparisons=reference_comparisons,
+                                      executionRecords=reference_executions))
     if rerun:
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / 'images.json'
@@ -125,8 +169,8 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('root', type=Path, help='extracted native CI artifact')
-    parser.add_argument('--reference', required=True, type=Path, help='Linux host-repro directory')
+    parser.add_argument('root', type=Path, help='host-repro directory or extracted native CI artifact')
+    parser.add_argument('--reference', type=Path, help='Linux host-repro directory for a native consumer')
     parser.add_argument('--package', required=True, type=Path, help='extracted Linux ack-wasm.zip')
     parser.add_argument('--host', choices=HOSTS, required=True)
     parser.add_argument('--revision', required=True, help='expected workflow checkout SHA')

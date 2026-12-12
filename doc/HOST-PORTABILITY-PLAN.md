@@ -33,9 +33,19 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   [#322 and #326](../HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
   passed both padding conventions, exact output bytes and preservation
   of the original archive on five refused rewrites.
-- [ ] Check the classic image writers on the five host profiles in
+- [x] Check the classic image writers on the five host profiles in
   [#334](https://github.com/CrispStrobe/ack/pull/334). An image spanning
   the top of the 32-bit address space could previously put data at zero.
+  All five verified ZIP receipts agree on 57 cases each; see the
+  [completed five-host audit](audit/2026-12-12/host-images-five-hosts.json).
+- [ ] Qualify the separate [EGO compact-library reader](HOST-WIDTHS.md#ego-compact-libraries)
+  on all five host profiles. Signed header decoding, checked member extents,
+  stable EOF and message strings passed the local LP64/wasm32 probes and
+  installed optimized-program checks. The [audit](audit/2026-12-12/ego-archive.json)
+  keeps the component build separate from hosted SDK qualification.
+  [#345](https://github.com/CrispStrobe/ack/pull/345) is merged after its
+  full push build passed. Its [four available host receipts](audit/2026-12-12/ego-four-hosts.json)
+  passed 84 cases each. Apple Silicon acceptance remains pending.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -85,9 +95,12 @@ addresses differing original libraries.
 - [x] Recheck Linux, Intel Mac and Windows at [integrated main](https://github.com/CrispStrobe/ack/actions/runs/49006738332).
   The [archive and summary hashes](audit/2026-12-12/hp7-integrated.json)
   cover 1,230 comparisons and 327 reruns. Linux used a local receipt.
-- [ ] Check the Apple Silicon artifact from the retry against the same
-  reference. Verify [#335](https://github.com/CrispStrobe/ack/pull/335)
-  with a Linux receipt produced in CI.
+- [x] Integrate [#335](https://github.com/CrispStrobe/ack/pull/335) with an
+  independently replayable Linux receipt produced in CI. The
+  [current Linux, Intel Mac and Windows replay](audit/2026-12-12/hp7-current-consumers.json)
+  passed 1,230 comparisons and 327 executions with all saved receipts present.
+- [ ] Replay the Apple Silicon retry, job `150813848429`, against that same
+  Linux reference after its native job finishes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

@@ -5,9 +5,38 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
-## 2026-12-12 — Signed full-EM multiplication
+## 2026-12-12 — Signed left shift and combined exact64 preflight
 
-The full interpreter now executes `MLI 8` on EM22, EM24 and EM44. Checked
+[#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic
+EM22/24/44 with checked overflow, masked wrapping and bounded shift-count
+recovery. Its negative-count tests also exposed an undefined signed shift
+in the shared word reader. The corrected decoder preserves signed arithmetic
+on both long32 and long64 hosts.
+
+The new suite derives 430 value/count pairs from Python integer and byte
+oracles. It passed 246 checks over 237 images normally and with fatal GCC
+UBSan, including nine genuine predecessor failures. A supplementary
+Emscripten 3.1.69/public Node run passed 159 executions, 78 required EM24
+refusals and four result/state controls. The candidate retains its full
+native and supplementary Wasm evidence, including original source identities.
+
+The [combined preflight](doc/audit/2026-12-12/em64-combined-preflight.json)
+joined main `e156df0f`, corrected multiplication `7436b94c` and left-shift
+source `9129d17` at local commit `61ec60d0`. All seven exact64 CI commands
+passed: 343 parser cases and 1,215 interpreter checks, covering 1,128
+runtime-image entries. The production C merged cleanly. The three workflows
+needed both adjacent suite steps, artifact paths and separate browser loops
+preserved. Their YAML and affected shell bodies parse successfully.
+
+Only the interpreter component was rebuilt locally against the retained
+SDK at `0212fd25`. This verifies local compatibility; full push CI, native
+long32 and the pinned browser matrix remain separate gates. Merge #344
+before #346 after their required gates pass.
+
+## 2026-12-12 — Signed full-EM multiplication candidate
+
+At implementation checkpoint `7436b94c`, the full interpreter executes
+`MLI 8` on EM22, EM24 and EM44. Checked
 classic images raise integer overflow; masking that trap or disabling the
 TEST flag preserves the low eight product bytes. The bounded EM44W path
 keeps its existing checked behavior. Host multiplication uses unsigned bits.
@@ -24,16 +53,99 @@ A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
 executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
 keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
 
-The first full [push build](https://github.com/CrispStrobe/ack/actions/runs/49025917638)
-stopped at an obsolete unsigned-suite expectation that `MLI 8` would fail.
-The same case failed locally with the identical image digest. The refusal
-fixture now uses the still-unsupported `DVI 8`, matching the values suite.
-All six exact64 CI commands then passed locally: 343 parser cases and
+## 2026-12-12 — Host replay and EGO reader integrated
+
+[#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49016392653)
+passed at `aaa0f4e4`. Its clean merge onto `edadeb2e` also passed all 84
+malformed-report and virtual-filesystem controls. Linux now saves its own
+replay receipt, and consumers check that receipt as well as their own.
+The [downloaded Linux, Intel Mac and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
+passed 1,230 file comparisons and 327 fresh image executions using the original
+Wasm package. All saved CI receipts agree; Windows differs only in text
+line endings. Windows remains EM44-only. These artifacts retain their tested
+merge checkout `01ed30f4`; they do not represent a new compiler build at `1dce14bb`.
+
+[#345](https://github.com/CrispStrobe/ack/pull/345) merged at `3371f474`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49026131749)
+passed at `9142e9f8`. The clean merge onto `1dce14bb` passed all
+[84 actual-source archive checks](doc/audit/2026-12-12/ego-main-integration.json)
+with fatal GCC UBSan and reproduced the three predecessor faults. EGO now
+decodes signed archive fields explicitly, checks file extents and offsets,
+keeps member EOF stable, and parses string metadata without hanging.
+Its separate five-host matrix and the current HP-7 Apple Silicon consumer
+remain open qualifications. The integrated trees match the local merge checks.
+The cancelled HP-7 Apple Silicon job was retried as `150813848429` after
+the Intel Mac job finished; that retry remains pending at this checkpoint.
+
+The [four available EGO host receipts](doc/audit/2026-12-12/ego-four-hosts.json)
+passed 84 cases each on Linux LP64, wasm32, Intel macOS and Windows LLP64.
+All ZIP identities and source hashes verify. Of the 84 cases, 83 have the
+same results on all four hosts. A deliberately huge member is refused
+everywhere: LP64 reports truncated data, while long32 hosts detect the file
+offset limit first. Linux and wasm32 used sanitizers. Apple Silicon remains
+pending; these 336 results do not complete its five-host acceptance.
+
+## 2026-12-12 — Classic image writers verified on five hosts
+
+The [#334 host-width workflow](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+completed on Linux LP64, wasm32, Intel macOS, Apple Silicon and Windows LLP64.
+All five ZIP sizes and SHA-256 digests verify. The
+[saved receipt comparison](doc/audit/2026-12-12/host-images-five-hosts.json)
+agrees on all 57 converter cases per host: 17 BIN, 18 HEX and 22 UF2 cases,
+or 285 hosted results. BIN and UF2 compare raw bytes; HEX normalizes CRLF.
+The six converter/test source blobs also match the checked main revision.
+
+The same reports agree on 118 linked images and 12 refusal results per host,
+serialized field bytes and symbol displays. This closes the classic
+image-writer subtask. Other host-width conversions and EGO's new archive
+reader keep their separate acceptance work.
+
+## 2026-12-12 — Completed release rehearsal and macOS archives
+
+The [rehearsal at `81b5c7ce`](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+completed all four native packages, Wasm, three target jobs and staging.
+Publication and upload were correctly skipped. The
+[final staged archive audit](doc/audit/2026-12-12/release-rehearsal-complete.json)
+verifies all 18 checksum entries, complete inventory coverage and an empty
+optional-assets omission list. `target-matrix.txt` is included. This older
+revision predates release-note staging, so it has no `RELEASE-NOTES.md`.
+
+For each Mac archive, the audit reconstructs all 927 installed-file identities,
+checks the actual Mach-O driver architecture, version `0.1.0-rc.1`, source
+record and executable digests, and verifies the retained native test logs.
+Original staging was hidden during the relocated tests and restored afterward.
+Each Mac passed 16 C/Pascal/Modula-2/BASIC executions on EM22 and EM44 at
+default optimization and `-O6`, for 32 native executions altogether.
+
+These are verified records of execution on the original Mac runners, not
+new local Mach-O executions. The relocation jobs used different source paths;
+their Pascal and Modula-2 image hashes differ, and the images were not retained
+for a byte-level comparison. Their execution results all pass. Cross-host
+byte reproducibility remains the separate HP-7 gate.
+
+The standalone [Wasm publication](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+also passed, producing [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
+The SDK prerelease still needs a rehearsal of the selected integrated main
+revision, including the later Linux runtime checker and staged release notes.
+The new [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+is queued at `3371f474`, through the opt-in branch
+`ci/release-rehearsal-integrated-3371f474`. It includes #335 and #345 and
+publishes nothing. The SDK tag remains unpushed while that run is pending.
+
+## 2026-12-12 — Signed multiplication CI expectation corrected
+
+The first full build of [#344](https://github.com/CrispStrobe/ack/pull/344)
+failed because the unsigned suite still expected `MLI 8` to be unsupported.
+The identical failing image reproduced locally. Commit `7436b94c` changes
+that negative control to the still-unsupported `DVI 8`, matching the values
+suite. All six exact64 CI commands then passed locally: 343 parser cases and
 978 interpreter checks covering 891 runtime-image entries. The
-[regression receipt](doc/audit/2026-12-12/em64-mli-ci-regression.json)
-retains the failed CI artifact identity, the local failure and each successful
-report. These checks reused the previously audited interpreter component and
-SDK; the corrected PR head still requires its own full push build.
+[candidate receipt](https://github.com/CrispStrobe/ack/blob/7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2/doc/audit/2026-12-12/em64-mli-ci-regression.json)
+keeps the reused SDK/interpreter identities and failed CI artifact separate.
+The implementation and corrected regression remain at `7436b94c` after
+synchronization with current main. The synchronized PR head requires its own
+successful full push C/C++ CI run before integration.
 
 ## 2026-12-12 — Release source validation and Wasm packages
 
@@ -92,6 +204,25 @@ all 612 comparisons and executed all 156 images. The saved CI receipt
 and new local receipt are byte-identical. The checker and fixture blobs
 match PR head `aaa0f4e4`. Native consumers and the full push build remain
 queued at this checkpoint, so #335 remains open.
+
+## 2026-12-12 — EGO compact-library headers and messages
+
+EGO's separate `.ma` reader now decodes signed 32-bit header fields
+consistently, checks file positions and member extents, rejects short headers
+and retains EOF at member boundaries. It accepts archive-first input and
+valid string metadata before `MES ms_ext`; the earlier string case could
+hang the installed optimizer. Incomplete messages and strings fail promptly.
+
+The [local audit](doc/audit/2026-12-12/ego-archive.json) records 84 successful
+checks each under fatal UBSan on Linux LP64 and supplementary wasm32.
+An isolated `ic` build in the verified SDK at `0212fd25` passed 24 optimized
+four-language executions, 24 valid-library executions, 24 malformed-library
+refusals and three archive-first checks. All 42 preserved linked images were
+byte-identical to the baseline. The original SDK accepted 18 malformed
+header/extent cases and hung on valid MES string metadata. The test stops
+that original hang after two seconds and cleans up its optimizer processes.
+The [reproduction guide](doc/HOST-WIDTHS.md#ego-compact-libraries) distinguishes
+these component checks from full hosted builds and five-host acceptance.
 
 ## 2026-12-12 — Image converters merged, host checks pending
 
@@ -221,6 +352,80 @@ included their CI receipts. For Linux the checker from [#335](https://github.com
 generated a local receipt and verified it after relocation. Each build
 counts once. Windows covered EM44 only. The Apple Silicon job was
 cancelled before executing any steps and is excluded from these totals.
+
+## 2026-12-12 — Release tooling merged and compiler candidates pending
+
+[#339](https://github.com/CrispStrobe/ack/pull/339) merged at
+`ceb0b716e3690a70ef2269efb438e73a11c8c928` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49018078293)
+passed at `12dcef136ffbeb5270b02c022c6a6ef69b4c1faa`. Release staging
+includes the reviewed notes in `SHA256SUMS`; publication verifies and uses
+that same file as its body.
+
+[#337](https://github.com/CrispStrobe/ack/pull/337) merged at
+`eaa444efa7db0a033150a129c9a4709ea1d65537` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49017810726)
+passed at `e98fbc8ed5797c217f89b975b89709eb5af2e76a`. Its
+[downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49017810726/artifacts/16638877691)
+passed package identity verification for that revision and Linux x86-64.
+The installed `ack-check-runtime` detected all ten affected helpers when
+`libconfig.so.9` was absent and passed all 104 tools with the library present.
+The driver reported `0.1.0-rc.1`. C on EM44 at `-O2` and `-O6` printed
+exactly `ACK smoke ok`, exited zero and wrote no stderr; both linked images
+were identical. The [compact receipt](doc/audit/2026-12-12/linux-sdk-runtime-merged.json)
+records the archive digests and execution results. These are checks of the
+actual PR SDK, separate from the earlier locally repacked fixtures and the
+later combined `main` revision.
+
+The earlier [release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+at `81b5c7ce` has now passed Linux SDK packaging, alongside Windows,
+Wasm and all three target jobs. Both macOS SDK builds remain in progress.
+Final staging and a rehearsal containing the newly merged fixes remain
+outstanding. No `v0.1.0-rc.1` tag or SDK prerelease was published.
+
+Current job status for the [image-converter host run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+is success on Linux LP64, wasm32, Intel macOS and Windows; Apple Silicon
+remains queued. The [new HP-7 run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+has successful Linux-reference and Windows-consumer jobs; both macOS
+consumers remain queued. The older
+[Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332/job/150760650736)
+was cancelled. These updates record live job status. New Linux/wasm32
+host-width receipts and the Windows reproduction receipt still require
+downloaded verification; the existing three-host integrated receipt is unchanged.
+
+Two additional implementation candidates remain outside `main`:
+
+- [#344](https://github.com/CrispStrobe/ack/pull/344) at `a11959f3`
+  adds checked, masked and unchecked signed `MLI 8` for EM22/24/44 while
+  preserving EM44W's existing policy. Its suite passed 165 checks over
+  156 images with a normal interpreter component and again with fatal
+  GCC UBSan. Existing exact64 checks passed 253 checks over 237 images;
+  all 48 EM44W startup/argument checks also passed. A supplementary
+  Emscripten 3.1.69 build passed 105 public Node executions, 51 EM24
+  refusals and four result/state controls. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/a11959f3bcc874df76749ee918ae4dc4dedefb4f/doc/audit/2026-12-12/em64-mli.json)
+  distinguishes those local results from the pending full push gate and
+  pinned Emscripten 4.0.23/browser qualification. The `ci:full` label has
+  requested the 32-/64-bit host matrix and hosted qualification. Signed division,
+  remainder, left shift and the remaining conversions stay separate.
+- [#345](https://github.com/CrispStrobe/ack/pull/345) at `9142e9f8`
+  validates EGO's compact-library header fields, member extents and I/O;
+  preserves member EOF and fixes string metadata before an export list.
+  Its focused probe passed 84 checks on Linux and 84 on wasm32, both
+  with fatal UBSan. The installed component passed 24 four-language
+  executions, 24 valid-library executions, 24 malformed-library refusals
+  and three archive-first checks. All 42 preserved images matched the
+  original SDK byte for byte. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/9142e9f87b96b0f66de4a4a7bb37c302f8411088/doc/audit/2026-12-12/ego-archive.json)
+  retains the local component identities. Full push CI and the five-host
+  gate remain pending; local wasm32 used Emscripten 3.1.69. The `ci:wasm`
+  label has requested packaged compiler qualification.
+
+Both candidates reused the verified compiler SDK at `0212fd25`, rebuilding
+only their affected component locally. A clean local combination with
+`eaa444ef` in either merge order produced tree
+`7c6ab2e018e38e872fb7f5b67d156d6daea1f01a`. This establishes merge
+compatibility. Hosted execution and release acceptance remain separate gates.
 
 ## 2026-12-12 — Archive indexes on five hosts
 

@@ -20,9 +20,11 @@ import runpy
 import shutil
 import sys
 import tarfile
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 native = runpy.run_path(str(Path(__file__).with_name("verify-native-package.py")))
 sha256 = native["digest"]
+ROOT = Path(__file__).resolve().parents[1]
 
 OPTIONAL_LABELS = {
     "darwin-x86_64": "macOS x86_64 compiler archive",
@@ -55,6 +57,42 @@ def check_sums(sums_file, required):
             raise SystemExit("checksum mismatch: %s (from %s)" % (target, sums_file.name))
 
 
+def release_notes(version, revision):
+    """Render the checked-out draft with immutable links for publication."""
+    header = (ROOT / "util/ack/version.h").read_text(encoding="utf-8")
+    versions = re.findall(r'^#define ACK_VERSION "([0-9]+\.[0-9]+\.[0-9]+(?:-[a-z]+\.[0-9]+)?)"$',
+                          header, re.MULTILINE)
+    if len(versions) != 1:
+        raise ValueError("expected one ACK_VERSION in util/ack/version.h")
+    built = versions[0]
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or version not in ("v" + built, revision):
+        raise ValueError("release notes version or revision does not match the source")
+    path = ROOT / "doc" / ("RELEASE-NOTES-" + built + ".md")
+    draft = path.read_text(encoding="utf-8")
+    heading, _, body = draft.partition("\n")
+    if heading != "# ACK " + built + " — draft release notes" or not body.strip():
+        raise ValueError("expected nonempty draft release notes for ACK " + built)
+
+    def link(match):
+        url = urlsplit(match[1])
+        if url.scheme or url.netloc or not url.path:
+            return match[0]
+        target = (path.parent / unquote(url.path)).resolve()
+        try:
+            relative = target.relative_to(ROOT)
+        except ValueError:
+            raise ValueError("release notes link leaves the source tree")
+        if not target.is_file():
+            raise ValueError("release notes link is missing: " + relative.as_posix())
+        absolute = urlunsplit(("https", "github.com",
+                              "/CrispStrobe/ack/blob/" + revision + "/" +
+                              quote(relative.as_posix()), url.query, url.fragment))
+        return "](" + absolute + ")"
+
+    body = re.sub(r"\]\(([^\s()]+)\)", link, body)
+    return "# ACK " + built + "\n" + body.rstrip() + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -70,9 +108,14 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--existing-sums", type=Path, help="SHA256SUMS of the existing release")
     mode.add_argument("--target-matrix", type=Path, help="Linux target-matrix.txt for this build")
+    parser.add_argument("--release-notes", action="store_true",
+                        help="include the source release notes in a new release or rehearsal")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
+    if args.release_notes and not args.target_matrix:
+        parser.error("--release-notes requires --target-matrix")
+    notes = release_notes(args.version, args.revision) if args.release_notes else None
     sums = read_sums(args.existing_sums) if args.existing_sums else {}
     out = args.output
     if out.exists() and any(out.iterdir()):
@@ -124,16 +167,20 @@ def main():
         raise SystemExit("required release assets are missing: " + ", ".join(absent))
     missing = [host for host in args.optional if host not in hosts]
 
+    note = ""
+    if missing:
+        note = ("This staged build omits " +
+                ", ".join(OPTIONAL_LABELS.get(host, host) for host in missing) +
+                ". Their builds did not finish. They may be added to this release later.\n")
+    (args.output.parent / "missing.md").write_text(note)
+
+    if notes is not None:
+        (out / "RELEASE-NOTES.md").write_text(notes + ("\n" + note if note else ""),
+                                             encoding="utf-8")
+        staged.append("RELEASE-NOTES.md")
     for name in staged:
         sums[name] = sha256(out / name)
     (out / "SHA256SUMS").write_text("".join("%s  %s\n" % (sums[name], name) for name in sorted(sums)))
-
-    note = ""
-    if missing:
-        note = ("**Not in this release yet:** " +
-                ", ".join(OPTIONAL_LABELS.get(host, host) for host in missing) +
-                ". Their builds did not finish; they may be added to this release later.\n")
-    (args.output.parent / "missing.md").write_text(note)
 
     print("staged: " + ", ".join(sorted(staged)))
     print("missing: " + (", ".join(missing) or "none"))

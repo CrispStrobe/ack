@@ -19,6 +19,8 @@ import subprocess
 import tarfile
 import tempfile
 
+import linux_runtime
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -235,6 +237,16 @@ def main():
             sources[suffix] = {"path": str(source), "sha256": digest(source)}
         record["sources"] = sources
         with hidden_staging(staging, record):
+            if not is_darwin:
+                runtime = linux_runtime.inventory(installation)
+                if runtime != manifest.get("linuxRuntime") or runtime != embedded.get("linuxRuntime"):
+                    raise RuntimeError("extracted Linux runtime differs from the package manifests")
+                probe = run([installation / linux_runtime.CHECKER], work, env,
+                            output / "linux-runtime.json", 60)
+                if probe["returncode"] != 0:
+                    raise RuntimeError("Linux SDK runtime check failed: " + probe["stderr"])
+                record["linuxRuntime"] = runtime
+                print(probe["stdout"].rstrip(), flush=True)
             record["driver"] = check_driver(installation, work, env, output, manifest)
             print(f"{host} extracted {record['driver']['stdout'].rstrip()}", flush=True)
             for target in targets:
