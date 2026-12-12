@@ -5,7 +5,7 @@ and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
 
-## Checkpoint — 11 December 2026 (read this first)
+## Checkpoint — 12 December 2026 (read this first)
 
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
@@ -73,15 +73,13 @@ is green.
 - DoD: the asset and its line in `SHA256SUMS` are on the release; the
   checksum verifies; old entries are kept.
 
-**R-3. Make the macOS arm64 build reliable**
-- Steps: read the failing job log of run 48717133954 (`build-macos (arm64)`);
-  it got a runner and a build step exited 2, so it is a real build error,
-  not runner capacity: `make` failed generating the 6502 code generator's
-  tables (`.obj/mach/6500/+cg/tables/tables.c`). The same step flaked once in
-  `build-linux` and passed on rerun, so suspect a race or nondeterminism in
-  the cgg table generation under parallel make; find and fix it.
-- DoD: one dispatch dry run where `build-macos (arm64)` passes and its tarball
-  prints the version on an arm64 runner.
+**R-3. Verify the macOS arm64 release archive**
+- [#285](https://github.com/CrispStrobe/ack/pull/285) gave the 6500 and Z80
+  code generators separate output paths. The remaining check is a release
+  dry run with the tag input empty. On the arm64 runner, extract the archive
+  and run its `bin/ack --version` with `ACKDIR` pointing at that installation.
+- Keep the arm64 job result, archive digest and driver output. The version
+  must match `ACK_VERSION` in `util/ack/version.h`.
 
 **R-4. win32 native crash**
 - Steps: reproduce the exit-139 crash of a minimal win32 `hello` on
@@ -95,14 +93,11 @@ is green.
 - DoD: linking a unit as a program prints "Unresolved references" on stderr
   with a non-zero exit; `tests/wasm/pascal-em44.mjs` gains a case for it.
 
-**R-6. Open PRs to land or close**
-- #279 Turbo51 Pascal dialect: CI green and mergeable at checkpoint; review,
-  confirm the i51 gate passes with no language-floor growth, merge.
-- #257, #258 (EM44W): fail `multi-language-cpm`; diagnose, fix or rebase.
-- #265 (AArch64 spike): draft; keep as draft until #257/#258 land.
-- #245 (Brickwright i51 fixture repair): `build-linux` fails and it is likely
-  superseded by later main; rebase or close with a note.
-- DoD per PR: merged with green CI, or closed with a one-line reason.
+**R-6. Review the AArch64 prototype**
+- [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
+  Its EM44W prerequisites have merged. Check the Linux and Apple Silicon
+  examples against current main and keep the scope in
+  [W5](doc/WIDE-MODEL-TASKS.md) separate from a packaged macOS target.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
@@ -458,7 +453,7 @@ optimization settings; exact-reference and malformed-input tests pass.
 
 ### P1-10. Turbo51 dialect on the 8051 targets (T51), handoff 11 December 2026
 
-**State.** Branch `turbo51-dialect`, PR #279 on public `CrispStrobe/ack`.
+**State.** [Turbo51 merged](HISTORY.md#2026-12-12--turbo51-and-wide-em-integration) on 12 December.
 `-Rpc-T` on stc12, stc15, stc89, stc15w and mcs51 compiles Turbo51 sources:
 units, `{$I}`, `asm`, SFR/`absolute`, interrupts, Assign drivers, and
 Turbo-sized sets.
@@ -503,10 +498,6 @@ the 8051 targets". The regression programs are in `tests/turbo51/`, run by
 
 Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
 
-- [ ] **T51-1. Land PR #279.**
-  **DoD:** CI green on the head (wasm multi-language-cpm, macOS, Windows,
-  Linux, quick, cuf64, exact64), the PR merged to `main`, and this section's
-  evidence moved to `HISTORY.md`.
 - [ ] **T51-2. Drop the EM trap path under `-T`** (about 60 bytes per program).
   - `.trap` and `.trapu` (`mach/i51/libem/trap.s`) are still linked through:
     - `ljmp/lcall .trap` in `mach/i51/libem/sets.s`: ESET at line 171,

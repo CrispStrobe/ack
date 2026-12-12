@@ -129,6 +129,22 @@ C termination. The [C metadata check](tests/wasm/c-source-metadata.mjs)
 also matched 90 native frontend cases. This sample leaves intermediate
 EM for the loop, other native hosts and the broader HP-7 matrix open.
 
+## 2026-12-12 — Turbo51 and wide EM integration
+
+- T51-1 landed in [#279](https://github.com/CrispStrobe/ack/pull/279)
+  at `e5d1d21e`. The [native checks](https://github.com/CrispStrobe/ack/actions/runs/48894582116)
+  passed on Linux, macOS and Windows. The [Wasm compiler](https://github.com/CrispStrobe/ack/actions/runs/48894582286),
+  [exact64](https://github.com/CrispStrobe/ack/actions/runs/48894582131)
+  and [conversion tests](https://github.com/CrispStrobe/ack/actions/runs/48894582096)
+  also passed. See the [Pascal dialect guide](doc/PASCAL-DIALECT.md)
+  for the five 8051 platforms and remaining limits.
+- [#257](https://github.com/CrispStrobe/ack/pull/257) and
+  [#258](https://github.com/CrispStrobe/ack/pull/258) merged at `4d9817ca`
+  and `a385fb53`. They cover opt-in wide objects, bounded interpretation,
+  the optimizer and C data models. Native AArch64 code generation remains
+  a separate prototype. The earlier [i51 fixture PR](https://github.com/CrispStrobe/ack/pull/245)
+  closed without merging.
+
 ## 2026-12-06 — Full EM signed right shift qualification
 
 - [#187](https://github.com/CrispStrobe/ack/pull/187) qualified `SRI 8` and

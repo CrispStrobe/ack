@@ -214,7 +214,7 @@ named in the description.
 
 | Note | Description | Status |
 | --- | --- | --- |
-| [EGO-WORD-RECURRENCES.md](EGO-WORD-RECURRENCES.md) | Loop strength reduction, word increments and overflow checks in full EM. | current |
+| [EGO-WORD-RECURRENCES.md](EGO-WORD-RECURRENCES.md) | Loop strength reduction and overflow checks in full EM, plus optional wrapping and direct multiplication in compact EMVM. | current |
 | [EM64-QUALIFICATION-2026-12-04.md](EM64-QUALIFICATION-2026-12-04.md) | Reconciled SC01/W64 qualification: constants, unsigned arithmetic, i51 setjmp. | current |
 | [EM64-VALUES-2026-12-03.md](EM64-VALUES-2026-12-03.md) | Exact64 constants and comparisons in full EM. | partly outdated |
 | [EM64-UNSIGNED-2026-12-03.md](EM64-UNSIGNED-2026-12-03.md) | Full EM unsigned64 arithmetic. | partly outdated |
@@ -300,6 +300,7 @@ named in the description.
 | [MCG-MEMORY-2026-11-30.md](MCG-MEMORY-2026-11-30.md) | MCG scalar locals and optional storage. | historical |
 | [MODULA2-IO-WIDTHS-2026-12-01.md](MODULA2-IO-WIDTHS-2026-12-01.md) | Modula-2 foreign I/O widths on all three EM models. | current |
 | [POSIX-HEADERS-2026-12-01.md](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` and why `sys/mman.h` needs stubs. | current |
+| [HOST-WIDTHS.md](HOST-WIDTHS.md) | LP64, LLP64 and wasm32 field checks, archive positions and native symbol display. | current |
 | [HOST-TEMPFILES.md](HOST-TEMPFILES.md) | Temporary-directory requirements and cleanup. | current |
 | [WCHAR-ABI.md](WCHAR-ABI.md) | Why `wchar_t` stays byte-sized; what a 4-byte ABI needs. | current |
 
