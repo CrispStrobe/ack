@@ -82,9 +82,26 @@ and appending. Read-only operations no longer create a temporary archive.
 
 The two archiver builds share the check for the padded end position.
 Fixtures with just the magic and a 26-byte header exercise the limit of
-the host's `long` for both an index and an ordinary file. This checks
-seek arithmetic. It does not qualify all on-disk ranlib fields for
-archives larger than 2 GiB.
+the host's `long` for both an index and an ordinary file.
+
+## Archive output
+
+ACK reads member sizes and ranlib positions as signed 32-bit values.
+`aal` counts member positions before adding the magic, index header,
+entries and padded string data. It now checks the resulting positions
+and index size before opening the original archive for replacement.
+It also checks the final byte extent against the host seek limit.
+The signed field limit applies to each indexed member's start, not
+to the combined length of raw members on a 64-bit host.
+
+The [output probe](../tests/archiver/ranlib.c) seeds two symbol records
+and runs the ordinary rewrite on two short raw files. The 58-byte prefix
+puts the second index entry's member at `0x7ffffffe` in the accepted
+case. The test compares the serialized fields and requires an unchanged
+input for `0x80000000`, a position near `LONG_MAX`, excessive symbol
+and string counts, and a final extent beyond the host's range. These
+synthetic offsets test arithmetic without allocating a multi-gigabyte
+archive.
 
 Run `python3 -B tests/archiver/positions.py --model lp64 --cc gcc --sanitize`
 on Linux. For other hosts use the model, compiler and sanitizer options
