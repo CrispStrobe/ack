@@ -352,6 +352,8 @@ jobs:
           --emvm-host .obj/util/emvm/+emvm_host/emvm_host --output .obj/occam-runtime/emvm
         python3 scripts/test-emvm-host.py --staging .obj/staging \
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host --output .obj/emvm-host
+        python3 scripts/test-emvm-pointers.py --staging .obj/staging \
+          --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host
     - name: Execute installed Algol programs and retain explicit link-only routes
       run: >-
         python3 scripts/test-a68-runtime.py --staging .obj/staging
