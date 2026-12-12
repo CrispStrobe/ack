@@ -6,6 +6,129 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Inlining, C diagnostics and loop arithmetic
+
+The Linux x86-64 baseline is [a385fb53](https://github.com/CrispStrobe/ack/actions/runs/48905567488).
+The native driver tests below take `--staging <extracted SDK>`.
+The revisions identify the tested PR heads. The Wasm worker runs on
+GitHub's separate PR merge tree.
+
+- **HP-1** [#291](https://github.com/CrispStrobe/ack/pull/291),
+  [54a9b973](https://github.com/CrispStrobe/ack/actions/runs/48934060167).
+  GCC 14.2 reported the uninitialized label in `substitute` under both
+  `-O2 -Werror=maybe-uninitialized` and
+  `-O0 -fanalyzer -Werror=analyzer-use-of-uninitialized-value`. Both pass
+  with the null initializer. No changed guest output was observed.
+  `python3 scripts/test-driver-optimization.py` checks the actual
+  `.m` and `.gk` intermediates. EM44 reports 1, 1 and 3 substitutions for
+  fall-through, three-return and nested calls at `-O4 -Q`. Only `printf`
+  remains. All 12 runs at levels 0 and 4 print and return 42. Repeated image
+  bytes match within each level.
+- **HP-2** [#292](https://github.com/CrispStrobe/ack/pull/292),
+  [a596a18c](https://github.com/CrispStrobe/ack/actions/runs/48934108009).
+  `make lang/cem/cpp.ansi/+test` and
+  `python3 scripts/test-cpp-warning.py` pass 10 standalone and 40 driver
+  probes. The baseline failed 7 and 28 respectively. EM44, Eater 65C02,
+  Linux i386 and CP/M now produce an object and one diagnostic for an active
+  warning, and silently skip inactive warnings. The tests cover header
+  locations, continuations, literal text, subsequent errors and unknown
+  directives. The [packaged Wasm compiler](https://github.com/CrispStrobe/ack/actions/runs/48934131455)
+  at `3b5b821f` passed eight EM44 cases through
+  `node tests/wasm/cpp-warning.mjs PACKAGE REPORT.json`. The native
+  and Wasm builds used the same source tree (`a11d4daf`). Local replay
+  with Node 24 matched the eight Node 22 results, including diagnostics
+  and artifact lengths. Repeating the eight cases locally with the
+  target changed and the output filename left to the worker also passed
+  on Eater 65C02, Linux i386 and CP/M. The packaged compiler retains
+  the updated notice.
+- **HP-3–5** [#293](https://github.com/CrispStrobe/ack/pull/293),
+  [d97cf7b6](https://github.com/CrispStrobe/ack/actions/runs/48934614393).
+  The [seven-file review](doc/HOST-INITIALIZATION-REVIEW.md) found no
+  further initialization fixes. [GCC and Clang](doc/HOST-DIAGNOSTICS.md)
+  and the [on-demand GCC analyzer](https://github.com/CrispStrobe/ack/actions/runs/48934632062)
+  passed 26 translation units each and rejected a private copy with the
+  HP-1 initializer removed. Other warning classes remain visible.
+- **HP-6, partial** [#294](https://github.com/CrispStrobe/ack/pull/294),
+  [b4b92e09](https://github.com/CrispStrobe/ack/actions/runs/48937531476).
+  `python3 scripts/test-ego-strength-reduction.py` exercises C, Pascal,
+  Modula-2 and explicit EM on EM22, EM24 and EM44. A sum returned 102
+  instead of 126 at levels 3 and 4 on the original EM22 and EM44 paths.
+  A decrement of 65537 could become 1. Checked operations could gain
+  or lose an overflow trap. The [updated rules](doc/EGO-WORD-RECURRENCES.md)
+  pass 388 builds, 373 executions and 86 positive reduction checks.
+  Fifteen out-of-range shift cases are compile-only. A local GCC 14.2
+  build with undefined behavior checks on both modified optimizer files
+  passed the same regression. Cross-host qualification remains open.
+- **i51 verification.** The [first sweep](https://github.com/CrispStrobe/ack/actions/runs/48935305531)
+  caught a slowdown from 2176 to 3200 cycles in the STC12 bug 203 test.
+  Setting the i51 word overflow policy to match the backend restored
+  all four reductions and the original 956 bytes at 2176 cycles. The
+  [size and cycle limits](tests/i51/baseline.json) are unchanged. The
+  complete 71-row sweep matches the [pre-change CI file](https://github.com/CrispStrobe/ack/actions/runs/48934614393)
+  byte for byte.
+  Local replay with the downloaded SDK also reproduces all 69 linked
+  images exactly. The same two tests exceed memory (`core/bss` and
+  `i51/floatio`).
+  [The C loop](tests/ego/mul.c) also exposed the wrong sum on all five
+  i51 platforms. The baseline prints and returns 102 at levels 3 and 4.
+  All 25 corrected runs at levels 0 through 4 print and return 126.
+  Each run at level 3 or 4 reports one strength reduction. These are
+  emulator results.
+
+To repeat the i51 sum check with the [CI runner](scripts/stc12-run/emu8051-run.c)
+and the extracted SDK, use `stc12` with part 0, `stc15` with 1, `stc89`
+and `mcs51` with 2, and `stc15w` with 3. The final UART byte is the status.
+
+```sh
+"$ACKDIR/bin/ack" -mstc12 -O3 -Q -o sum.ihx tests/ego/mul.c
+.obj/emu8051-run -p 0 -n 1000000 sum.ihx </dev/null | od -An -tu1
+# Expected bytes 49 50 54 10 126
+```
+
+### Integrated checks
+
+[Main at 2713c7d6](https://github.com/CrispStrobe/ack/commit/2713c7d6ff011303e3cdd6bb049678dcb3e2e9fe)
+matches the locally tested tree (`e4889022`). A local replay of the
+26-file checks on those sources passed with GCC 14.2, the Clang 19.1.7
+frontend via libclang and the GCC analyzer. All three rejected the
+uninitialized control. The inliner, C warning and loop suites also
+passed together with the HP-1 inliner and HP-2 preprocessor from CI
+in a private copy of the HP-6 Linux SDK.
+
+Both the HP-2 Wasm run above and the [HP-6 Wasm run](https://github.com/CrispStrobe/ack/actions/runs/48937535500)
+at `613a72bb` matched 624 of 624 native images in each of Node, Chromium,
+Firefox and WebKit. In each engine 492 execution checks passed and 132
+cases were compile-only. The public Wasm API exposes levels 0 and 1.
+The level 3 and 4 EGO results above come from native ACK.
+
+### Linux and Wasm sample for HP-7
+
+The two HP-2 packages above used the same Git tree. For each host,
+build [the C fixture](tests/ego/mul.c) twice as `mul.c` with each setting.
+Repeat with the following four lines prepended. Only line 1 emits a
+warning. The SHA-256 values of the linked images matched across both
+hosts, both builds and both versions of the source, without normalization.
+
+```c
+#warning board default chosen
+#if 0
+#warning skipped
+#endif
+```
+
+| Target | Option | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| EM44 | `-O0` | 11522 | `59e4328de1147b620fe92c210ea13955e0a0a569a348e515c9d43ca9953849d8` |
+| EM44 | `-O1` | 11506 | `59a330f90293b8dd5606c084fde81a5cf74098758a3d10fa1f110bffbf57525a` |
+| CP/M | `-O0` | 8073 | `d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21` |
+| CP/M | `-O1` | 8073 | `d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21` |
+
+All 32 runs on the packaged runners printed 126. EM44 returned 126.
+The [CP/M runner](doc/WASM.md) reported 0, as expected for ordinary
+C termination. The [C metadata check](tests/wasm/c-source-metadata.mjs)
+also matched 90 native frontend cases. This sample leaves intermediate
+EM for the loop, other native hosts and the broader HP-7 matrix open.
+
 ## 2026-12-06 — Full EM signed right shift qualification
 
 - [#187](https://github.com/CrispStrobe/ack/pull/187) qualified `SRI 8` and

@@ -56,6 +56,13 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### EM, interpreters and languages
 
+- C `#warning` reports an active directive without failing compilation and
+  stays silent in skipped branches.
+- EGO initializes the return label when inlining a fall-through callee.
+  Loop optimization now uses the correct multiplier for compound indices
+  and preserves wide steps. The full EM targets [keep checked signed
+  arithmetic](doc/EGO-WORD-RECURRENCES.md) where reducing it could change
+  overflow traps.
 - Full EM interpreter `em_int` with exact 64-bit integer operations, source
   stepping and breakpoints; `emvm` targets; external EM ingestion for other
   front ends; Algol 68 (`a68s`) restored on EM24/EM44 with its own

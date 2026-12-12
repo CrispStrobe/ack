@@ -40,7 +40,9 @@ program masks overflow. The EM22, EM24 and EM44 driver descriptors also
 disable the optional generic constant-multiply expansion in both compact
 optimizer passes. This affects unsigned multiplies too. Ordinary pattern
 rules remain enabled. Hardware target and compact EMVM driver flags are
-unchanged.
+unchanged. [Compact EMVM](../plat/emvm/descr) shares the checked EM22
+EGO description. It can therefore lose some signed reductions even
+though its runtime wraps. Its performance has not been qualified here.
 
 The i51 backend shares the same wrapping add, multiply and left shift
 for signed and unsigned words in both [direct code](../mach/i51/be/be.c)

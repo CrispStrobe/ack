@@ -214,6 +214,7 @@ named in the description.
 
 | Note | Description | Status |
 | --- | --- | --- |
+| [EGO-WORD-RECURRENCES.md](EGO-WORD-RECURRENCES.md) | Loop strength reduction, word increments and overflow checks in full EM. | current |
 | [EM64-QUALIFICATION-2026-12-04.md](EM64-QUALIFICATION-2026-12-04.md) | Reconciled SC01/W64 qualification: constants, unsigned arithmetic, i51 setjmp. | current |
 | [EM64-VALUES-2026-12-03.md](EM64-VALUES-2026-12-03.md) | Exact64 constants and comparisons in full EM. | partly outdated |
 | [EM64-UNSIGNED-2026-12-03.md](EM64-UNSIGNED-2026-12-03.md) | Full EM unsigned64 arithmetic. | partly outdated |
@@ -306,6 +307,7 @@ named in the description.
 
 | Note | Description | Status |
 | --- | --- | --- |
+| [HOST-INITIALIZATION-REVIEW.md](HOST-INITIALIZATION-REVIEW.md) | Control-flow review of the remaining 2013 initialization changes. | current |
 | [AUDIT-2026-11-29.md](AUDIT-2026-11-29.md) | Fork delta audit: verified defects, repairs, evidence, gaps. | historical |
 | [REPAIRS-2026-11-29.md](REPAIRS-2026-11-29.md) | Numerical and host-filesystem follow-up to that audit. | historical |
 | [PR79-REVIEW-2026-12-01.md](PR79-REVIEW-2026-12-01.md) | Read-only review and keep decision for PR #79. | historical |
@@ -321,6 +323,7 @@ named in the description.
 | [WORKFLOWS.md](WORKFLOWS.md) | Build on Linux/macOS, choose a target and runner, compile examples. | current |
 | [RELEASING.md](RELEASING.md) | Packages versus releases, host cells, signing and verification. | current |
 | [SHARED-TOOLCHAIN-ROADMAP.md](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical ACK/Cowgol/CrispBASIC scope (SC01–SC08, EM01–EM06, W64). | current |
+| [HOST-DIAGNOSTICS.md](HOST-DIAGNOSTICS.md) | Reproduce the GCC and Clang warning checks and opt-in analyzer. | current |
 | [HOST-PORTABILITY-PLAN.md](HOST-PORTABILITY-PLAN.md) | EGO inlining, C diagnostics, host widths and reproducible target output (HP-1–HP-7). | current |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The compilation pipeline and where each stage lives. | current |
 | [INDEX.md](INDEX.md) | This file. | current |

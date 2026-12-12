@@ -1,6 +1,6 @@
 # ACK development plan
 
-Updated 11 December 2026. This is the forward plan. Delivered work, revisions
+Updated 12 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
@@ -106,13 +106,11 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P0, two independent PRs. HP-1 initializes the EGO inliner's return label
-  and proves that the intended calls were inlined. HP-2 makes `#warning`
-  nonfatal in active code and silent in skipped code. Both failures were
-  reproduced at `2e36ef84`. Both fixes are open.
-- P1, HP-3 through HP-6. Review seven more files, add focused GCC and Clang
-  checks, run static analysis and audit host widths. P2, HP-7 compares the
-  same target output across native and Wasm compiler hosts.
+- P1, HP-6. Extend the [loop arithmetic checks](doc/EGO-WORD-RECURRENCES.md)
+  to the remaining host-width cases. Measure labels, pointer sizes and
+  serialized fields on Linux, macOS, Windows and Wasm.
+- P2, HP-7. Compare emitted EM and target images across compiler hosts
+  after HP-6. See [completed diagnostics and regressions](HISTORY.md#2026-12-12--inlining-c-diagnostics-and-loop-arithmetic).
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.
