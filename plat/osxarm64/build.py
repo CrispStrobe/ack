@@ -37,7 +37,8 @@ if platform.system() == "Darwin":
                                     "fopen", "fclose", "fflush", "data", "fseek", "ftell",
                                     "ungetc")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
-                    for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt")})
+                    for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt",
+                                    "snprintf", "vsnprintf")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/scanf/{routine}.c"
                     for routine in ("scanf", "fscanf", "vfscanf", "sscanf", "doscan")})
     sources.update(strtol="lang/cem/libcc.ansi/core/stdlib/strtol.c",
@@ -59,7 +60,7 @@ if platform.system() == "Darwin":
                 ["./stdio-shim/fcntl.h", "./open-flags.h"] if routine == "fopen" else []) + (
                 ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine == "fflush" else []) + (
                 ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
-                if routine in ("printf", "vfprintf", "vfputc", "doprnt") else []) + (
+                if routine in ("printf", "vfprintf", "vfputc", "doprnt", "vsnprintf") else []) + (
                 ["lang/cem/libcc.ansi/core/scanf/doscan.h"]
                 if routine in ("sscanf", "vfscanf", "doscan") else []),
             commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],

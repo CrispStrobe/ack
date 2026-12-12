@@ -37,7 +37,9 @@ not imported from Darwin. The shared ACK stdio runtime supplies unbuffered
 The installed tests check binary output and independent stream errors with
 stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's lean formatter;
 the tests check exact output and counts for integers, strings, width and
-precision, `%zu` and `%p`, and a closed-stream failure. Floating-point and
+precision, `%zu` and `%p`, and a closed-stream failure. `snprintf` and
+`vsnprintf` use the same formatter and are tested for zero-size buffers,
+truncation, embedded NUL bytes and writes within the given bounds. Floating-point and
 `long long` formats, buffering and user archives are not supported yet.
 Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
 use ACK's shared runtime. Tests distinguish EOF from a closed descriptor

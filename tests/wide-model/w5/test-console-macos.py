@@ -34,6 +34,17 @@ def check_formatted_output(stage, opt, work):
             and not result.stderr, f'unexpected wide formatted output: {result}')
     print('PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure')
 
+    bounded = work / 'snprintf-probe'
+    run([*ack, HERE / 'console-snprintf.c', '-o', bounded], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', bounded], work)
+    symbols = run(['/usr/bin/nm', '-P', str(bounded)], work).stdout.splitlines()
+    for symbol in (b'_snprintf', b'_vsnprintf'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK buffer formatter symbol {symbol!r}')
+    result = run([bounded], work)
+    require(not (result.stdout or result.stderr), 'unexpected buffer formatter output')
+    print('PASS ACK snprintf/vsnprintf: zero size, truncation, guard bytes and embedded NUL')
+
 
 def check_console_input(stage, opt, work):
     exe = work / 'input-probe'
