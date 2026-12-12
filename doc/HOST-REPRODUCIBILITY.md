@@ -16,8 +16,15 @@ with the target files from the Wasm package. The original SDK is untouched.
 | --- | --- | --- |
 | EM44 | 0 | Compact EM `.k`, load file `.out` |
 | EM44 | 1 | `.k`, optimized EM `.m`, load file `.out` |
+| EM44 | 2–4, native | `.k`, `.m`, EGO output `.gk`, second optimizer output `.g`, `.out` |
 | CP/M | 0 | `.k`, `.m`, assembly `.s`, object `.o`, linked `.out`, image `.com` |
 | CP/M | 1 | `.k`, `.m`, `.s`, optimized assembly `.so`, `.o`, `.out`, `.com` |
+| CP/M | 2–4, native | `.k`, `.m`, `.gk`, `.g`, `.s`, `.so`, `.o`, `.out`, `.com` |
+
+The default run compares levels 0 and 1 on all requested hosts. CI adds
+`--native-ego` to test levels 2 through 4 on native compiler hosts. EGO
+uses the packaged EM44 descriptor. The Wasm compiler supports levels
+0 and 1. The packaged runners in Node execute images from **all** levels.
 
 EM44 links EM directly. CP/M needs the compact optimizer even at level
 zero. Native ACK uses `-t` to retain the original files. In Node and
@@ -41,14 +48,15 @@ The following uses the native compiler built by the packager.
 python3 scripts/build-wasm.py --targets em44 cpm
 for lang in c pascal modula2; do
   out=".obj/host-repro/$lang"
-  python3 scripts/test-host-repro.py --language "$lang" \
+  python3 scripts/test-host-repro.py --language "$lang" --native-ego \
     --staging .obj/wasm/native/staging --package .obj/wasm/package \
     --output "$out" --browser chromium --browser firefox --browser webkit
   python3 tests/host/repro.py "$out" --package .obj/wasm/package --require-ci-reference
 done
 ```
 
-For Node alone, omit the browser arguments and `--require-ci-reference`. To select a local binary,
+For Linux and Node alone, omit the browser arguments and
+`--require-ci-reference`. To select a local binary,
 add e.g. `--executable chromium=/path/to/chromium`. Use a new output
 directory for every invocation. With a released native SDK, fetch both
 source commits into this repository first. Its `SOURCE.json` and the
@@ -65,9 +73,10 @@ checks the OS and machine type with `--expect-host`. The Python package
 check sorts file paths case-sensitively even on Windows. Git supplies
 the tree ID via `git show -s --format=%T` to avoid the earlier
 [UCRT64 revision parsing error](audit/2026-12-01/mips-reproducibility/windows-harness-failure.json).
-Changes to the workflow, harness or fixtures also run the matrix on
-`main` after integration. Each language has a separate report. A failure
-in one leaves the other two eligible to run and fails the overall job.
+The workflow runs on pull requests and on pushes to `ci/hp7-*` and
+`main` when the listed harness, package, workflow or fixture paths change.
+Each language has a separate report. A failure in one leaves the other
+two eligible to run and fails the overall job.
 
 ## Reading the results
 
@@ -104,9 +113,10 @@ in one leaves the other two eligible to run and fails the overall job.
   reports 0, which does not expose the C return value. Stderr must be empty.
 - On macOS and Windows the job also supplies `--reference` with the
   matching language directory from the original Linux job. Before
-  importing any images the check requires all four cells, both repeats
-  of each host, matching guest
-  results, and an unbroken set of stage comparisons. It reconstructs
+  importing any images the check requires the four Linux reference cells
+  at levels 0 and 1, plus six native cells with `--native-ego`. It requires
+  both repeats per participating compiler host, matching guest results
+  and an unbroken set of stage comparisons. It reconstructs
   each comparison from the saved files and checks both original hashes
   and sizes. It then executes the Linux image alongside the local builds.
   Windows uses its own compiler programs and assembler with the shared
@@ -126,14 +136,21 @@ change the compiler identity and attempt to substitute another language.
 Swapping the Pascal and Modula-2 frontend names in a synthetic trace
 must also fail when all three EM44 files still match byte for byte.
 
-The full Linux job covers twelve cells. For each language it compares
-18 files across nine peers of the first native build and executes ten
-images in each of four cells. That gives 486 comparisons and 120
-executions. Each macOS job adds 216 comparisons and 60 executions.
-The Windows EM44 subset adds 60 comparisons and 30 executions.
-These counts describe the expected coverage of successful runs. They
-exclude other programs and languages, higher native optimization levels,
-mobile browsers and hardware execution.
+A reference that drops native levels, claims a Node compile at level 4
+or changes either `.gk` or `.g` with an identical final executable must fail.
+The following counts describe a successful run across all three fixtures.
+A cell is a language, target and optimization level. The Linux job compares
+each output with the first native build. Other jobs also compare that build
+with the retained Linux files and execute the saved image.
+
+| Expected coverage | Cells | Comparisons at 0–1 | Native comparisons at 2–4 | Executions at all levels |
+| --- | ---: | ---: | ---: | ---: |
+| Linux, Node and three browsers | 30 | 486 | 126 | 156 |
+| Each macOS architecture with Node | 30 | 216 | 252 | 114 |
+| Windows EM44 with Node | 15 | 60 | 90 | 57 |
+
+These checks cover the listed fixtures only. Mobile browsers and physical
+targets require separate testing.
 
 ## Local replay on 12 December 2026
 
@@ -175,7 +192,7 @@ tree. Windows and macOS require separate native results.
 
 ## Three-language replay on 12 December 2026
 
-The [local results](audit/2026-12-12/host-languages.json) record all 54
+The [local results](audit/2026-12-12/host-languages.json) record all 180
 stage hashes and the expected output bytes and exit codes. The
 [Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/48951641996)
 at `330b45c7` and the [Wasm build](https://github.com/CrispStrobe/ack/actions/runs/48951670990)
@@ -186,27 +203,50 @@ tree predates #296. The independently built EM44 `libc.a` still differs
 after archive metadata normalization. All compiler comparisons use the
 same packaged library.
 
-| Language | Stage comparisons | Executions | Linux and Node reference replay |
-| --- | ---: | ---: | ---: |
-| C | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
-| Pascal | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
-| Modula-2 | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
+| Compiler hosts | Levels | Comparisons | Executions |
+| --- | --- | ---: | ---: |
+| Linux, Node and three browsers | 0–1 | 486 / 486 | 120 / 120 |
+| Linux native EGO | 2–4 | 126 / 126 | 36 / 36 |
+| Linux and Node replay with the saved Linux images | 0–1 | 216 / 216 | 60 / 60 |
+| Native EGO replay with the saved Linux images | 2–4 | 252 / 252 | 54 / 54 |
 
-The first pass ran both builds on Linux x86-64, Node 24.24.0,
-Chromium 156.0.8078.129, Firefox 153.0 and WebKit 26.5. Early Firefox
-process failures left some CP/M or EM44 builds untested. The report
-retains two examples separately. For the complete run the host kept
-only the active browser unpacked in memory-backed storage and used
-three CPU cores. The harness started each browser build in a new process
-and used a separate worker for each intermediate. No missing results
-were filled in from earlier attempts.
+The first pass ran both builds on Linux x86-64 and, for levels 0 and 1,
+Node 24.24.0, Chromium 156.0.8078.129, Firefox 153.0 and WebKit 26.5.
+Early Firefox process failures left some CP/M or EM44 builds untested.
+The report retains two examples separately. For the complete run the
+host kept only the active browser unpacked in memory-backed storage and
+used three CPU cores. Each browser build started in a new process with
+a separate worker for each intermediate. No missing results were filled
+in from earlier attempts.
 
-The second pass used the saved reference for each language, repeated
-the native and Node builds and executed the saved Linux images as well.
-The harness hashes identify this final validation pass. All eleven
-negative reference controls passed for each language. A separate
-inventory unit test used the staged SDK to exercise the eight stricter
-CI controls. The release-style SDK lacks the original packager staging
-list, so the regular replay uses the equivalent-tree mode.
-The integrated compiler build and the native macOS and Windows comparisons
-require new CI results.
+The second pass used each saved Linux reference, repeated the native
+and supported Node builds and executed the saved Linux images as well.
+All eleven original negative reference checks passed for each language,
+along with three EGO coverage controls and two intermediate truncations.
+The separate inventory unit test used the staged SDK to exercise eight
+stricter CI controls, including a changed EGO strength-reduction helper.
+The release-style SDK lacks the original packager staging list, so the
+regular replay uses equivalent-tree mode. CI must verify the full list
+and run the actual macOS and Windows compilers.
+
+### Merged Linux compiler
+
+A separate Linux x86-64 build at [`31994b83`](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
+used its own headers and libraries. The scoped build selected CP/M,
+EM22, EM44 and EMVM. The EM24 bootstrap and Modula-2 library were
+added for the width and library tests.
+
+For each fixture and level 0 through 4, two fresh directories received
+the same relative source file. The driver ran
+`ack -mTARGET -OLEVEL -t SOURCE -o IMAGE`. Native `em_int` ran EM44
+load files and the CP/M emulator ran the COM images. Both runs matched
+all 180 stage hashes in the report, including the 126 native-only
+comparisons at levels 2–4. All 60 executions produced the expected
+output and exit status. This comparison spans two revisions and cannot
+qualify a new Wasm distribution.
+
+The same merged build passed 12 EM I/O, 24 Pascal pointer and 46
+Modula-2 I/O cases, plus six repeat-build library checks. All 13 ctype
+members per model matched in EM22, EM24, EM44 and EMVM. This particular
+ctype test only links the EMVM image. The compact multiplication sweep
+ran 840 executions and reproduced the earlier benchmark digest.

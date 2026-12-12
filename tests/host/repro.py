@@ -88,6 +88,18 @@ with tempfile.TemporaryDirectory() as tmp:
             return
         raise AssertionError(f'accepted {label} in saved Linux reference')
 
+    if original_report.get('nativeEgo'):
+        partial_ego = deepcopy(original_report)
+        partial_ego['cells'] = [c for c in partial_ego['cells'] if c['optimize'] < 2]
+        reject_reference(root, partial_ego, 'missing EGO cells')
+        partial_ego['nativeEgo'] = False
+        reject_reference(root, partial_ego, 'downgraded optimizer coverage')
+        fabricated = deepcopy(original_report)
+        fourth = next(c for c in fabricated['cells'] if c['optimize'] == 4)
+        fourth['executions']['node-1'] = fourth['executions']['native-1']
+        reject_reference(root, fabricated, 'invented Wasm compile at -O4')
+        print('Rejected missing, downgraded and fabricated EGO coverage')
+
     wrong_language = deepcopy(original_report)
     wrong_language['language'] = 'c' if language != 'c' else 'pascal'
     reject_reference(root, wrong_language, 'wrong language')
@@ -121,6 +133,19 @@ with tempfile.TemporaryDirectory() as tmp:
         artifact.write_bytes(modified)
     reject_reference(drift, original_report, 'all objects changed together')
 
+    if original_report.get('nativeEgo'):
+        shutil.copytree(root / 'cpm-O4', Path(tmp) / 'ego')
+        for name in ('mul.gk', 'mul.g'):
+            peer = Path(tmp) / 'ego/native-2' / name
+            saved = peer.read_bytes()
+            peer.write_bytes(saved[:-1])
+            row = dict(comparisons=[], firstDifference={})
+            files = ['mul.' + s for s in test['stages']('cpm', 4)] + ['program.com']
+            errors = test['compare_row'](row, [peer.parent.with_name('native-1'), peer.parent], files)
+            assert len(errors) == 1 and row['firstDifference']['native-2'] == name
+            assert row['comparisons'][-1]['equal']
+            peer.write_bytes(saved)
+
     if args.package:
         # The old batch runner discarded both valid results on the first
         # rejected image. Keep all three outcomes in their original order.
@@ -142,6 +167,8 @@ with tempfile.TemporaryDirectory() as tmp:
             reduced = deepcopy(original_report)
             del reduced['browsers']['firefox']
             for cell in reduced['cells']:
+                if cell['optimize'] >= 2:
+                    continue
                 for host in ('firefox-1', 'firefox-2'):
                     del cell['firstDifference'][host]
                     del cell['executions'][host]

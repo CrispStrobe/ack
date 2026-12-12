@@ -9,18 +9,37 @@ on:
       - 'scripts/host-repro-native.sh'
       - 'scripts/host_repro_browser.py'
       - 'scripts/test-host-repro.py'
+      - 'scripts/test-em-library-reproducibility.py'
+      - 'scripts/brickwright_provenance.py'
+      - 'scripts/build-wasm.py'
+      - 'scripts/test-wasm.py'
+      - 'wasm/ack.mjs'
+      - 'wasm/worker.mjs'
+      - 'wasm/runtime.mjs'
+      - 'wasm/em*.mjs'
+      - 'wasm/cpm*.mjs'
       - 'tests/host/repro.py'
       - 'tests/ego/mul.c'
       - 'tests/ego/mul.p'
       - 'tests/ego/mul.mod'
   push:
-    branches: [main]
+    # Qualify standalone HP-7 heads as well as the integrated main tree.
+    branches: [main, 'ci/hp7-*']
     paths:
       - '.github/workflows/host-repro.yml'
       - 'scripts/host-repro-*.mjs'
       - 'scripts/host-repro-native.sh'
       - 'scripts/host_repro_browser.py'
       - 'scripts/test-host-repro.py'
+      - 'scripts/test-em-library-reproducibility.py'
+      - 'scripts/brickwright_provenance.py'
+      - 'scripts/build-wasm.py'
+      - 'scripts/test-wasm.py'
+      - 'wasm/ack.mjs'
+      - 'wasm/worker.mjs'
+      - 'wasm/runtime.mjs'
+      - 'wasm/em*.mjs'
+      - 'wasm/cpm*.mjs'
       - 'tests/host/repro.py'
       - 'tests/ego/mul.c'
       - 'tests/ego/mul.p'
@@ -60,7 +79,7 @@ jobs:
           status=0
           for lang in c pascal modula2; do
             out=".obj/host-repro/$lang"
-            if python3 scripts/test-host-repro.py --language "$lang" --expect-host linux-x86_64 \
+            if python3 scripts/test-host-repro.py --language "$lang" --native-ego --expect-host linux-x86_64 \
                 --staging .obj/wasm/native/staging --package .obj/wasm/package --output "$out" \
                 --browser chromium --browser firefox --browser webkit; then
               python3 tests/host/repro.py "$out" --package .obj/wasm/package --require-ci-reference || status=1

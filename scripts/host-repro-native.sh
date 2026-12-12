@@ -4,7 +4,7 @@ set -eu
 python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
 status=0
 for lang in c pascal modula2; do
-  python3 scripts/test-host-repro.py --language "$lang" --expect-host "$1" \
+  python3 scripts/test-host-repro.py --language "$lang" --native-ego --expect-host "$1" \
     --staging .obj/staging --package .obj/package --require-ci-reference \
     --reference ".obj/reference/host-repro/$lang" --output ".obj/host-repro/$lang" || status=1
 done
