@@ -45,8 +45,12 @@ execution options.
   and Node embedders such as Brickwright, and an [external EM path](doc/EXTERNAL-EM.md)
   for other compilers.
 - **Testing and distribution:** added target runners, regression suites,
-  emulator checks and release tooling. See the [changelog](CHANGELOG.md) and
-  [current plan](PLAN.md) for the detail and remaining gaps.
+  emulator checks and release tooling. The [cross-host comparison](doc/HOST-REPRODUCIBILITY.md)
+  checks C, Pascal and Modula-2 on EM44 and CP/M at `-O0` and `-O1`.
+  The native compiler checks also cover EGO at `-O2` through `-O4`.
+  The Windows job covers EM44 only, with shared target files.
+  See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
+  results and remaining gaps.
 
 ## Get started
 

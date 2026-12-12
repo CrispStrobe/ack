@@ -1,0 +1,1472 @@
+{
+  "scope": "Local replay with SDKs from the same Git tree. The SDKs predate #296. A separate merged Linux build is recorded below. Use shared target data for all compiler hosts. No native macOS or Windows claim.",
+  "date": "2026-12-12",
+  "artifacts": [
+    {
+      "run": 48951641996,
+      "id": 16610411756,
+      "zipSha256": "e99e4b796ea85ce34ecdc4758d9fa446e96e4b541829f38b30d891f2ff1a1a4e"
+    },
+    {
+      "run": 48951670990,
+      "id": 16609605849,
+      "zipSha256": "fa20ed57467b370c5b2a33bcffabcd4f9d83b0ba594ef8b6172c0f0cec99347d"
+    }
+  ],
+  "languages": {
+    "c": {
+      "summarySha256": "fdb8723842c116dfa55480641723d376e2072ef5995781ab6e4ee0e1900bb6be",
+      "fixtureSha256": "6cb2b0a5e103866c03980b8f56c718098d7e2a78e6a071437d64747a8cd2d7a4",
+      "tools": {
+        "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+        "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "lib/ack/em_ass": "8756c6138f4cf75084b40bd4f4f5202629e3064e2e1cddc429e3ac8120193af8",
+        "lib/ack/cpp.ansi": "98a53f7fc7fd1460c3f8b824d4b53f067f3e490ab7000bff190afe5a7d718e06",
+        "lib/ack/em_cemcom.ansi": "72c90104f170745140230496a68b8b323e108046b7368da6d81922cddb294cb8",
+        "lib/ack/cpm/as": "4897f39b10a4d3453efb887c75815df7fc3a78ff842628e6fcd0645af3aa7d15",
+        "lib/ack/cpm/ncg": "b4f7d846c827a554406120a2d44b17fc4dadf26fc40f17e22b8a9e9475259fc7",
+        "lib/ack/cpm/top": "b06c35fb4162c7a71f15e63e91816b38ed7db2badc2e31b3f3af5ff3124cfff6",
+        "lib/ack/em_led": "ad0ee32c15de6cdbe84a225e93b1556c68d399532b1c74dae98ef5181a5ca9ee",
+        "bin/aslod": "7a827808f629c77504d5f7b5987a8e0e3947e6cf5d6cc95d609aa93613134a4a",
+        "lib/ack/em_ego": "d7c378fd4f1040b10c5e6ff7aa56d6570f82adc5d9ea23693d784fcf22437885",
+        "lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0",
+        "lib/ack/ego/bo": "8bbf05dd267a3c799259072ca45b9d6848be6b30cede6429023d0acf0fcb3fc7",
+        "lib/ack/ego/ca": "f4cf6d69218b27f576167b43cf67930e7c04bcff3f8ab658f35ec100dad15f27",
+        "lib/ack/ego/cf": "50f2a5f87ed4506462a3b5cdd32281bdcb0db6349a463de9cb7e7412b500ec49",
+        "lib/ack/ego/cj": "174548a0b3e514ce839456a5a20a05498626e7319d73f2e209f50a67d09fb78a",
+        "lib/ack/ego/cs": "d1c14a7d454a36e35919de2a4cb977bfc06f6a83f624cbf4649ca4cd97f00e20",
+        "lib/ack/ego/ic": "de0f62704e577300da80265f6c3fc3512e598595cfb99672250e4b537da50bbe",
+        "lib/ack/ego/il": "330a18dee1ab5a76a4ae84e65e2c41e2071feccf6c7bbeee8cecbe9d02cb9f3f",
+        "lib/ack/ego/lv": "3a9b4b3fd3667783bbc737d6255fb42faf64ded517852145b1d50c2ffd38d654",
+        "lib/ack/ego/ra": "ebe13d59fe38d287e4e9adfcca5e186bc1c1244815a24af006ea53f993466a8f",
+        "lib/ack/ego/sp": "b1c064e185a087fb25a5c97fde6549aeedd856250b48ba8e13b086d1a529305e",
+        "lib/ack/ego/sr": "d9e21ff1899cf15a6ff2f85b47f800f673c8ed8a5bcc889266c62ebeeb4f18a7",
+        "lib/ack/ego/ud": "473ee3da402d55846dd58f8d507a980ee708df19c389bb786f60281feaa5fba9"
+      },
+      "cells": [
+        {
+          "target": "em44",
+          "optimize": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "result": {
+            "exitCode": 126,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e"
+            },
+            "program.out": {
+              "bytes": 11006,
+              "sha256": "2f7d89184c35b9d553187bfc7f6d094d55fe0595d308d8fa5fff8e0ed2229ef6"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "result": {
+            "exitCode": 126,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82"
+            },
+            "program.out": {
+              "bytes": 10990,
+              "sha256": "541fe50ad340d7d0ed32ad4239e18e6206768ca73a6c0ec791b4a95ac56d2382"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 126,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82"
+            },
+            "mul.gk": {
+              "bytes": 119,
+              "sha256": "f21d9bd50677bbee3a570547455db6ef5cb28a9684fa0b89fbcebdf9ba5cc6d1"
+            },
+            "mul.g": {
+              "bytes": 119,
+              "sha256": "58b32b7328f6fbdc2a12620dba06baef70638814e213ef418a7218c4513fb7b0"
+            },
+            "program.out": {
+              "bytes": 10990,
+              "sha256": "541fe50ad340d7d0ed32ad4239e18e6206768ca73a6c0ec791b4a95ac56d2382"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 126,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82"
+            },
+            "mul.gk": {
+              "bytes": 119,
+              "sha256": "14b3f22d6d17c535059e2ec6c51fc72fa0fc6d07d910a7a856c7bb6904ea2eb4"
+            },
+            "mul.g": {
+              "bytes": 119,
+              "sha256": "624ddc32f2804566abc9ec2ab5ea7fc8c5cbb39cedd4c3b7dd35df843da36a43"
+            },
+            "program.out": {
+              "bytes": 10990,
+              "sha256": "541fe50ad340d7d0ed32ad4239e18e6206768ca73a6c0ec791b4a95ac56d2382"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 126,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82"
+            },
+            "mul.gk": {
+              "bytes": 119,
+              "sha256": "14b3f22d6d17c535059e2ec6c51fc72fa0fc6d07d910a7a856c7bb6904ea2eb4"
+            },
+            "mul.g": {
+              "bytes": 119,
+              "sha256": "624ddc32f2804566abc9ec2ab5ea7fc8c5cbb39cedd4c3b7dd35df843da36a43"
+            },
+            "program.out": {
+              "bytes": 10990,
+              "sha256": "541fe50ad340d7d0ed32ad4239e18e6206768ca73a6c0ec791b4a95ac56d2382"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c"
+            },
+            "mul.s": {
+              "bytes": 491,
+              "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e"
+            },
+            "mul.o": {
+              "bytes": 485,
+              "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774"
+            },
+            "mul.out": {
+              "bytes": 12001,
+              "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3"
+            },
+            "program.com": {
+              "bytes": 8073,
+              "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c"
+            },
+            "mul.s": {
+              "bytes": 491,
+              "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e"
+            },
+            "mul.so": {
+              "bytes": 491,
+              "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e"
+            },
+            "mul.o": {
+              "bytes": 485,
+              "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774"
+            },
+            "mul.out": {
+              "bytes": 12001,
+              "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3"
+            },
+            "program.com": {
+              "bytes": 8073,
+              "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c"
+            },
+            "mul.gk": {
+              "bytes": 119,
+              "sha256": "807cb1322475161779e05e57e846cc5f816ffbc87d635f0102d311c69a7663e5"
+            },
+            "mul.g": {
+              "bytes": 119,
+              "sha256": "f5c2c4a4b64a8aaa35db46bb656f5568eb1590b12166cc5074cee59a95d39056"
+            },
+            "mul.s": {
+              "bytes": 497,
+              "sha256": "a46093dc2f24124faf36e69987ff5d51498ee350f094bcc8fade246611b4caba"
+            },
+            "mul.so": {
+              "bytes": 497,
+              "sha256": "a46093dc2f24124faf36e69987ff5d51498ee350f094bcc8fade246611b4caba"
+            },
+            "mul.o": {
+              "bytes": 488,
+              "sha256": "8a258b85d0e394caa771c138763ce3b9b912fa6649adaf263b52d895cdeac1f9"
+            },
+            "mul.out": {
+              "bytes": 12004,
+              "sha256": "d872f0a4ce476347a667064fe90c2f118f03a274213c111973477d49ab3ba94c"
+            },
+            "program.com": {
+              "bytes": 8073,
+              "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c"
+            },
+            "mul.gk": {
+              "bytes": 138,
+              "sha256": "43c063a7dd1465170b41fff02474954bfca10a293c80f0096e602f6ce4fb2214"
+            },
+            "mul.g": {
+              "bytes": 138,
+              "sha256": "a018df4a2a30db85b8ba97a367fb9bda3bd28f16145da76a2d912331c7279365"
+            },
+            "mul.s": {
+              "bytes": 588,
+              "sha256": "782481f2d1bead78d67597ca045cd24e5849d8c9e838ef34aa1eac63f7ff17e4"
+            },
+            "mul.so": {
+              "bytes": 588,
+              "sha256": "782481f2d1bead78d67597ca045cd24e5849d8c9e838ef34aa1eac63f7ff17e4"
+            },
+            "mul.o": {
+              "bytes": 592,
+              "sha256": "21bdf9f770c0dd4ccaf6b08e2700deda99e6f5e533a98975e502a56f6d63d83c"
+            },
+            "mul.out": {
+              "bytes": 12022,
+              "sha256": "8e3eca51a2905d6734eaf1638f573f7acf4dc27c5879df6546d5da5accdf9495"
+            },
+            "program.com": {
+              "bytes": 8091,
+              "sha256": "3b03b0944eaaab876fbe07517b9c1df43ef9414d72a492b4f3e07039fb6379a2"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 154,
+              "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd"
+            },
+            "mul.m": {
+              "bytes": 119,
+              "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c"
+            },
+            "mul.gk": {
+              "bytes": 138,
+              "sha256": "43c063a7dd1465170b41fff02474954bfca10a293c80f0096e602f6ce4fb2214"
+            },
+            "mul.g": {
+              "bytes": 138,
+              "sha256": "a018df4a2a30db85b8ba97a367fb9bda3bd28f16145da76a2d912331c7279365"
+            },
+            "mul.s": {
+              "bytes": 588,
+              "sha256": "782481f2d1bead78d67597ca045cd24e5849d8c9e838ef34aa1eac63f7ff17e4"
+            },
+            "mul.so": {
+              "bytes": 588,
+              "sha256": "782481f2d1bead78d67597ca045cd24e5849d8c9e838ef34aa1eac63f7ff17e4"
+            },
+            "mul.o": {
+              "bytes": 592,
+              "sha256": "21bdf9f770c0dd4ccaf6b08e2700deda99e6f5e533a98975e502a56f6d63d83c"
+            },
+            "mul.out": {
+              "bytes": 12022,
+              "sha256": "8e3eca51a2905d6734eaf1638f573f7acf4dc27c5879df6546d5da5accdf9495"
+            },
+            "program.com": {
+              "bytes": 8091,
+              "sha256": "3b03b0944eaaab876fbe07517b9c1df43ef9414d72a492b4f3e07039fb6379a2"
+            }
+          }
+        }
+      ],
+      "replay": {
+        "summarySha256": "e170cfada2a738db5e99a2287c8567d7b3fcd28a83e1fc4fb4c91bd759dc04d8",
+        "comparisons": 156,
+        "executions": 38
+      }
+    },
+    "pascal": {
+      "summarySha256": "1d0f3e9b0c40f21445153e2c633212302350e179bd4cea005a943ee897273583",
+      "fixtureSha256": "944a56118a985fba0b318b2fc4f6dd8f9c48763ca8b0d6741cdb5543e335cf76",
+      "tools": {
+        "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+        "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "lib/ack/em_ass": "8756c6138f4cf75084b40bd4f4f5202629e3064e2e1cddc429e3ac8120193af8",
+        "lib/ack/em_pc": "8f2cd1c2216adf6971854a13dbc36fefca1114d0ee3c599b02a479bbaa5452f7",
+        "lib/ack/cpm/as": "4897f39b10a4d3453efb887c75815df7fc3a78ff842628e6fcd0645af3aa7d15",
+        "lib/ack/cpm/ncg": "b4f7d846c827a554406120a2d44b17fc4dadf26fc40f17e22b8a9e9475259fc7",
+        "lib/ack/cpm/top": "b06c35fb4162c7a71f15e63e91816b38ed7db2badc2e31b3f3af5ff3124cfff6",
+        "lib/ack/em_led": "ad0ee32c15de6cdbe84a225e93b1556c68d399532b1c74dae98ef5181a5ca9ee",
+        "bin/aslod": "7a827808f629c77504d5f7b5987a8e0e3947e6cf5d6cc95d609aa93613134a4a",
+        "lib/ack/em_ego": "d7c378fd4f1040b10c5e6ff7aa56d6570f82adc5d9ea23693d784fcf22437885",
+        "lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0",
+        "lib/ack/ego/bo": "8bbf05dd267a3c799259072ca45b9d6848be6b30cede6429023d0acf0fcb3fc7",
+        "lib/ack/ego/ca": "f4cf6d69218b27f576167b43cf67930e7c04bcff3f8ab658f35ec100dad15f27",
+        "lib/ack/ego/cf": "50f2a5f87ed4506462a3b5cdd32281bdcb0db6349a463de9cb7e7412b500ec49",
+        "lib/ack/ego/cj": "174548a0b3e514ce839456a5a20a05498626e7319d73f2e209f50a67d09fb78a",
+        "lib/ack/ego/cs": "d1c14a7d454a36e35919de2a4cb977bfc06f6a83f624cbf4649ca4cd97f00e20",
+        "lib/ack/ego/ic": "de0f62704e577300da80265f6c3fc3512e598595cfb99672250e4b537da50bbe",
+        "lib/ack/ego/il": "330a18dee1ab5a76a4ae84e65e2c41e2071feccf6c7bbeee8cecbe9d02cb9f3f",
+        "lib/ack/ego/lv": "3a9b4b3fd3667783bbc737d6255fb42faf64ded517852145b1d50c2ffd38d654",
+        "lib/ack/ego/ra": "ebe13d59fe38d287e4e9adfcca5e186bc1c1244815a24af006ea53f993466a8f",
+        "lib/ack/ego/sp": "b1c064e185a087fb25a5c97fde6549aeedd856250b48ba8e13b086d1a529305e",
+        "lib/ack/ego/sr": "d9e21ff1899cf15a6ff2f85b47f800f673c8ed8a5bcc889266c62ebeeb4f18a7",
+        "lib/ack/ego/ud": "473ee3da402d55846dd58f8d507a980ee708df19c389bb786f60281feaa5fba9"
+      },
+      "cells": [
+        {
+          "target": "em44",
+          "optimize": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "d62277039a49a8d3695c485e6d56c593bc415456b76a1d81b608633089767503"
+            },
+            "program.out": {
+              "bytes": 2905,
+              "sha256": "91d31c3fdc43ce854898cee499618ca9fb90f50f3828def2794be0c5e2bfd5b5"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "d62277039a49a8d3695c485e6d56c593bc415456b76a1d81b608633089767503"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "04e9e11441933647863798e671ab9a0670c0b5bf416e1f8461359eda6ce0d50f"
+            },
+            "program.out": {
+              "bytes": 2893,
+              "sha256": "4ff5df9eab3c13bf0e265e8a0ce580a434635b9396311c9bba5007e145153eac"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "d62277039a49a8d3695c485e6d56c593bc415456b76a1d81b608633089767503"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "04e9e11441933647863798e671ab9a0670c0b5bf416e1f8461359eda6ce0d50f"
+            },
+            "mul.gk": {
+              "bytes": 334,
+              "sha256": "fca4a6eddc8a0685e9a04e0c138a8867797845572400ca1e8d46acfab4d9fb46"
+            },
+            "mul.g": {
+              "bytes": 331,
+              "sha256": "5f946cd1ab709d29becd590da316be64dbe91cc57687507148138f8109bd127b"
+            },
+            "program.out": {
+              "bytes": 2885,
+              "sha256": "d45fc2589f28bfe02be317794b2955e479874fbf60e3b5a69923dab4ccd80793"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "d62277039a49a8d3695c485e6d56c593bc415456b76a1d81b608633089767503"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "04e9e11441933647863798e671ab9a0670c0b5bf416e1f8461359eda6ce0d50f"
+            },
+            "mul.gk": {
+              "bytes": 334,
+              "sha256": "846698ad233295551502d2f5cca40588f8f7ec1c87a0a1c88288d2b98e2d8f53"
+            },
+            "mul.g": {
+              "bytes": 331,
+              "sha256": "7bae98c8d14be2d1b5eb3cf90eabee2db0df8df2d17990f1b4f2d0e9005bc84b"
+            },
+            "program.out": {
+              "bytes": 2885,
+              "sha256": "d45fc2589f28bfe02be317794b2955e479874fbf60e3b5a69923dab4ccd80793"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "d62277039a49a8d3695c485e6d56c593bc415456b76a1d81b608633089767503"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "04e9e11441933647863798e671ab9a0670c0b5bf416e1f8461359eda6ce0d50f"
+            },
+            "mul.gk": {
+              "bytes": 334,
+              "sha256": "846698ad233295551502d2f5cca40588f8f7ec1c87a0a1c88288d2b98e2d8f53"
+            },
+            "mul.g": {
+              "bytes": 331,
+              "sha256": "7bae98c8d14be2d1b5eb3cf90eabee2db0df8df2d17990f1b4f2d0e9005bc84b"
+            },
+            "program.out": {
+              "bytes": 2885,
+              "sha256": "d45fc2589f28bfe02be317794b2955e479874fbf60e3b5a69923dab4ccd80793"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "b83787e7dbdbdab79b23cc1fdf33b836e641c4f73464d6c6fe67de9d27f35cd0"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "56229070d0cde539dbd2b66c2e161817f0e94cf4e0b1f169d05c1856a9bca928"
+            },
+            "mul.s": {
+              "bytes": 1263,
+              "sha256": "41f7727d4d6057145d5545d798ee5eecf6224d376646e0a49262617d2b01bd91"
+            },
+            "mul.o": {
+              "bytes": 1144,
+              "sha256": "f1ddf2d50070c982d42cfd19ce16740ac649641e02aecee7cfebcf59c960b112"
+            },
+            "mul.out": {
+              "bytes": 9740,
+              "sha256": "65209eedafbafd3476992909ccba27eea1a99a64bb7d4a8dbcf055f586a6c9d3"
+            },
+            "program.com": {
+              "bytes": 5170,
+              "sha256": "8f2bdc323308ba5cd90e14c84442123e4557acb7881bc7177e77dfb2b3a5f6ea"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "b83787e7dbdbdab79b23cc1fdf33b836e641c4f73464d6c6fe67de9d27f35cd0"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "56229070d0cde539dbd2b66c2e161817f0e94cf4e0b1f169d05c1856a9bca928"
+            },
+            "mul.s": {
+              "bytes": 1263,
+              "sha256": "41f7727d4d6057145d5545d798ee5eecf6224d376646e0a49262617d2b01bd91"
+            },
+            "mul.so": {
+              "bytes": 1263,
+              "sha256": "faaccdfc0ff9d5f64cf841f7b484647170a9624db57163af8c57aed6e9e46de6"
+            },
+            "mul.o": {
+              "bytes": 1142,
+              "sha256": "d2b3f73b25960616daf53898d431ac24c80de79e852738339ad216ca0bcec392"
+            },
+            "mul.out": {
+              "bytes": 9738,
+              "sha256": "b8cea9e2cd2005a6fda5f5cafdcb5dcac4f1cb9a26ffb71a87bad2dc90f07d08"
+            },
+            "program.com": {
+              "bytes": 5168,
+              "sha256": "0f60c3a947d78b6f467bf8cf4dfde65e2033f62e05bd5f9e34df9ccac70759e1"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "b83787e7dbdbdab79b23cc1fdf33b836e641c4f73464d6c6fe67de9d27f35cd0"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "56229070d0cde539dbd2b66c2e161817f0e94cf4e0b1f169d05c1856a9bca928"
+            },
+            "mul.gk": {
+              "bytes": 334,
+              "sha256": "86606df03f33f6dda86841e77e0f227b6b845b57a1f71490443116e958578245"
+            },
+            "mul.g": {
+              "bytes": 331,
+              "sha256": "e83466f87cd73686b3bffd64b3885eb791e0874381ae9e4437ad8a6b8f6dde53"
+            },
+            "mul.s": {
+              "bytes": 1231,
+              "sha256": "fdbcefc54e76bacc3dbd8c45d57d1c92e3b05f0bd205a9a2ca39b3878f20a4fa"
+            },
+            "mul.so": {
+              "bytes": 1231,
+              "sha256": "b9dfd3def38cb8906db1218a3b2e736bfaa04817e303c9f15e24c353ffb8de60"
+            },
+            "mul.o": {
+              "bytes": 1113,
+              "sha256": "b192862399a48c5fd0068cc9b12a359a299665cfd5049b204de70f93ed028ba2"
+            },
+            "mul.out": {
+              "bytes": 9740,
+              "sha256": "ebeaa6346dda83569e66c0271f64a0b205ee45ba6a23b206d901309fbe0dd24d"
+            },
+            "program.com": {
+              "bytes": 5160,
+              "sha256": "9d0696811ea6cec90b83ecae9a30e417e794d26a3697db76b1c69a2285560789"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "b83787e7dbdbdab79b23cc1fdf33b836e641c4f73464d6c6fe67de9d27f35cd0"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "56229070d0cde539dbd2b66c2e161817f0e94cf4e0b1f169d05c1856a9bca928"
+            },
+            "mul.gk": {
+              "bytes": 353,
+              "sha256": "a802041c6f472a4b0012cd40fb1296468eb7257602b2e4012c31a8584452fa7e"
+            },
+            "mul.g": {
+              "bytes": 350,
+              "sha256": "21f8a3f08f573ff3e38fec0fed6d06603b301f2d4bc901ea2b82a12ae83d5d8e"
+            },
+            "mul.s": {
+              "bytes": 1322,
+              "sha256": "3c31a8450b0ce412305e3421f1bbd2e1161f080075ed2262be2976c97c99998d"
+            },
+            "mul.so": {
+              "bytes": 1322,
+              "sha256": "00d9b00c51de5133484ea8aac6a1b156e0979f23f98775fd3f9c859073925f86"
+            },
+            "mul.o": {
+              "bytes": 1217,
+              "sha256": "69139b93b819c0f35df8d145146c1b07a5849d0a5133df5d669aa7a290c87568"
+            },
+            "mul.out": {
+              "bytes": 9758,
+              "sha256": "f7bbdbd932a387f7b18adad36286fb743507dfce1ba608d6e49d89d46a9bea65"
+            },
+            "program.com": {
+              "bytes": 5178,
+              "sha256": "0c480106004d9ea414dea4e9f4bcc60d8f28d76e1c0cde08abe276b91ef26e14"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 369,
+              "sha256": "b83787e7dbdbdab79b23cc1fdf33b836e641c4f73464d6c6fe67de9d27f35cd0"
+            },
+            "mul.m": {
+              "bytes": 342,
+              "sha256": "56229070d0cde539dbd2b66c2e161817f0e94cf4e0b1f169d05c1856a9bca928"
+            },
+            "mul.gk": {
+              "bytes": 353,
+              "sha256": "a802041c6f472a4b0012cd40fb1296468eb7257602b2e4012c31a8584452fa7e"
+            },
+            "mul.g": {
+              "bytes": 350,
+              "sha256": "21f8a3f08f573ff3e38fec0fed6d06603b301f2d4bc901ea2b82a12ae83d5d8e"
+            },
+            "mul.s": {
+              "bytes": 1322,
+              "sha256": "3c31a8450b0ce412305e3421f1bbd2e1161f080075ed2262be2976c97c99998d"
+            },
+            "mul.so": {
+              "bytes": 1322,
+              "sha256": "00d9b00c51de5133484ea8aac6a1b156e0979f23f98775fd3f9c859073925f86"
+            },
+            "mul.o": {
+              "bytes": 1217,
+              "sha256": "69139b93b819c0f35df8d145146c1b07a5849d0a5133df5d669aa7a290c87568"
+            },
+            "mul.out": {
+              "bytes": 9758,
+              "sha256": "f7bbdbd932a387f7b18adad36286fb743507dfce1ba608d6e49d89d46a9bea65"
+            },
+            "program.com": {
+              "bytes": 5178,
+              "sha256": "0c480106004d9ea414dea4e9f4bcc60d8f28d76e1c0cde08abe276b91ef26e14"
+            }
+          }
+        }
+      ],
+      "replay": {
+        "summarySha256": "227479cb7f5c37a8e10cb431b4337f2b955009a8d6f0ad5c676bbd369a7ac97b",
+        "comparisons": 156,
+        "executions": 38
+      }
+    },
+    "modula2": {
+      "summarySha256": "6b51f667d22a4b97a499ce48c2ad6a02d999da408793518b6d72e76f77bbcc87",
+      "fixtureSha256": "3991ee2ab494037fef17bd60712a4eded088d325d0ffe44a62c22e66908fbb94",
+      "tools": {
+        "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+        "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "lib/ack/em_ass": "8756c6138f4cf75084b40bd4f4f5202629e3064e2e1cddc429e3ac8120193af8",
+        "lib/ack/em_m2": "3fc26ad3098c2bbea998156afc92464e23001c429bcda9150c0e14af9ca66e56",
+        "lib/ack/cpm/as": "4897f39b10a4d3453efb887c75815df7fc3a78ff842628e6fcd0645af3aa7d15",
+        "lib/ack/cpm/ncg": "b4f7d846c827a554406120a2d44b17fc4dadf26fc40f17e22b8a9e9475259fc7",
+        "lib/ack/cpm/top": "b06c35fb4162c7a71f15e63e91816b38ed7db2badc2e31b3f3af5ff3124cfff6",
+        "lib/ack/em_led": "ad0ee32c15de6cdbe84a225e93b1556c68d399532b1c74dae98ef5181a5ca9ee",
+        "bin/aslod": "7a827808f629c77504d5f7b5987a8e0e3947e6cf5d6cc95d609aa93613134a4a",
+        "lib/ack/em_ego": "d7c378fd4f1040b10c5e6ff7aa56d6570f82adc5d9ea23693d784fcf22437885",
+        "lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0",
+        "lib/ack/ego/bo": "8bbf05dd267a3c799259072ca45b9d6848be6b30cede6429023d0acf0fcb3fc7",
+        "lib/ack/ego/ca": "f4cf6d69218b27f576167b43cf67930e7c04bcff3f8ab658f35ec100dad15f27",
+        "lib/ack/ego/cf": "50f2a5f87ed4506462a3b5cdd32281bdcb0db6349a463de9cb7e7412b500ec49",
+        "lib/ack/ego/cj": "174548a0b3e514ce839456a5a20a05498626e7319d73f2e209f50a67d09fb78a",
+        "lib/ack/ego/cs": "d1c14a7d454a36e35919de2a4cb977bfc06f6a83f624cbf4649ca4cd97f00e20",
+        "lib/ack/ego/ic": "de0f62704e577300da80265f6c3fc3512e598595cfb99672250e4b537da50bbe",
+        "lib/ack/ego/il": "330a18dee1ab5a76a4ae84e65e2c41e2071feccf6c7bbeee8cecbe9d02cb9f3f",
+        "lib/ack/ego/lv": "3a9b4b3fd3667783bbc737d6255fb42faf64ded517852145b1d50c2ffd38d654",
+        "lib/ack/ego/ra": "ebe13d59fe38d287e4e9adfcca5e186bc1c1244815a24af006ea53f993466a8f",
+        "lib/ack/ego/sp": "b1c064e185a087fb25a5c97fde6549aeedd856250b48ba8e13b086d1a529305e",
+        "lib/ack/ego/sr": "d9e21ff1899cf15a6ff2f85b47f800f673c8ed8a5bcc889266c62ebeeb4f18a7",
+        "lib/ack/ego/ud": "473ee3da402d55846dd58f8d507a980ee708df19c389bb786f60281feaa5fba9"
+      },
+      "cells": [
+        {
+          "target": "em44",
+          "optimize": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "7ce138f008bbaddbff7e74ee91933ee195d27ba052cce7488bd8df04f276d850"
+            },
+            "program.out": {
+              "bytes": 10361,
+              "sha256": "1cda9c7bab4aabf5fc2530b7233bc38d0883e4fb2cf4d6395229998604784c5e"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "7ce138f008bbaddbff7e74ee91933ee195d27ba052cce7488bd8df04f276d850"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "93a9b2577d19b5ebe0f35678ce6052614b60cb21c12eb5c6013fd8a638b7f4dd"
+            },
+            "program.out": {
+              "bytes": 10341,
+              "sha256": "0d483951abf8c64ece84bf910a276530c75c9eeef9980c45b7da302d589d1b65"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "7ce138f008bbaddbff7e74ee91933ee195d27ba052cce7488bd8df04f276d850"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "93a9b2577d19b5ebe0f35678ce6052614b60cb21c12eb5c6013fd8a638b7f4dd"
+            },
+            "mul.gk": {
+              "bytes": 223,
+              "sha256": "4bbc306ccbcbaf0506971fd25708b2ffc5905707b8aa04717570a24923a31a5b"
+            },
+            "mul.g": {
+              "bytes": 223,
+              "sha256": "10a6910a1309ac0927115f7a3ddfc6cea5c821b62db4398b8e055711ddcc8659"
+            },
+            "program.out": {
+              "bytes": 10341,
+              "sha256": "0d483951abf8c64ece84bf910a276530c75c9eeef9980c45b7da302d589d1b65"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "7ce138f008bbaddbff7e74ee91933ee195d27ba052cce7488bd8df04f276d850"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "93a9b2577d19b5ebe0f35678ce6052614b60cb21c12eb5c6013fd8a638b7f4dd"
+            },
+            "mul.gk": {
+              "bytes": 223,
+              "sha256": "ee28f680de8109289a7dd06c3bb377ed72eb19e647bf8d70d73d6ccc16c794b3"
+            },
+            "mul.g": {
+              "bytes": 223,
+              "sha256": "334761b63821acd9263b57174d7da686f6c859b0f46b2fe81910996c62a62917"
+            },
+            "program.out": {
+              "bytes": 10341,
+              "sha256": "0d483951abf8c64ece84bf910a276530c75c9eeef9980c45b7da302d589d1b65"
+            }
+          }
+        },
+        {
+          "target": "em44",
+          "optimize": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "7ce138f008bbaddbff7e74ee91933ee195d27ba052cce7488bd8df04f276d850"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "93a9b2577d19b5ebe0f35678ce6052614b60cb21c12eb5c6013fd8a638b7f4dd"
+            },
+            "mul.gk": {
+              "bytes": 197,
+              "sha256": "c16cdb1d72775b47df0e725e0b4f18a0e98c1c65e1c6d1e30f8478f1ea29874d"
+            },
+            "mul.g": {
+              "bytes": 197,
+              "sha256": "1a5b7e0012c7e8975900ec6f4f19f38cfd43d609ea6342a095e8737690b30308"
+            },
+            "program.out": {
+              "bytes": 10329,
+              "sha256": "08b741a75700769d4177f04af785c74004efd29783cfe6b185ad5122cb0766dc"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "9ce6cd516702ddf690a7186c51358ad6017cce70f95f247be4d03f64719b9bd3"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "e14e0780dcabdcaade37029f9f1342af2abf4919cb850fa65a79ca89b9180f08"
+            },
+            "mul.s": {
+              "bytes": 915,
+              "sha256": "659fec7056b34de85e234dc5de7edfa8f362ac1112ae80170ac0f5684b0d8e29"
+            },
+            "mul.o": {
+              "bytes": 987,
+              "sha256": "9d8932fba330075e2cdfcbafb4e783b5015fe6f324f8f49506cf7638831355a8"
+            },
+            "mul.out": {
+              "bytes": 35157,
+              "sha256": "94e099711381b8f02d43f1e6ed486edb3fa955fd3c1bbf0bbf1fac786bb0f45a"
+            },
+            "program.com": {
+              "bytes": 26136,
+              "sha256": "9e19368ab11903bbe1a5c42100f66b8fac537e5fcd416e2d5357ddbd4b70af8e"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "9ce6cd516702ddf690a7186c51358ad6017cce70f95f247be4d03f64719b9bd3"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "e14e0780dcabdcaade37029f9f1342af2abf4919cb850fa65a79ca89b9180f08"
+            },
+            "mul.s": {
+              "bytes": 915,
+              "sha256": "659fec7056b34de85e234dc5de7edfa8f362ac1112ae80170ac0f5684b0d8e29"
+            },
+            "mul.so": {
+              "bytes": 915,
+              "sha256": "8d918f778ba1825507cdef911f0112fd89b7dac2c1a24dcb08640454e5d8c69c"
+            },
+            "mul.o": {
+              "bytes": 985,
+              "sha256": "c5c32dba0747826221d089e622d0ffa77fac6a54b9fc5677ed5934e55d04a97a"
+            },
+            "mul.out": {
+              "bytes": 35155,
+              "sha256": "14c8ccb15bf4e0202bbf8097d07658738938b3cd7d99f49287890f58fd65a3cf"
+            },
+            "program.com": {
+              "bytes": 26134,
+              "sha256": "578c43b48e7ab9593fd816eed69ad6301b354a8143504a30b05801888915c6ce"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "9ce6cd516702ddf690a7186c51358ad6017cce70f95f247be4d03f64719b9bd3"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "e14e0780dcabdcaade37029f9f1342af2abf4919cb850fa65a79ca89b9180f08"
+            },
+            "mul.gk": {
+              "bytes": 223,
+              "sha256": "a3c62f2534f9871aa82c1be3d516292dc4ef70b5b3f17712eb951007589510b3"
+            },
+            "mul.g": {
+              "bytes": 223,
+              "sha256": "10fafffe2e70f5d178bdd9c00e5f4ed066373d57901c05270b528ad20a3599be"
+            },
+            "mul.s": {
+              "bytes": 924,
+              "sha256": "02fa2432ecd0cc5f456b8e8b23dce4a438aee05c39db31659c9da9d1dca5a7bd"
+            },
+            "mul.so": {
+              "bytes": 924,
+              "sha256": "bf4cb6b8434baf403906d46b4169b57973f7a740de33de3a14198cee9e0f2eae"
+            },
+            "mul.o": {
+              "bytes": 985,
+              "sha256": "3416a447211b47f9f90679d93dd1a2dc05544e198c8e6259c714d78cc72e5a1b"
+            },
+            "mul.out": {
+              "bytes": 35155,
+              "sha256": "a658303eacc190583752fe42a711aa9d8118063095f67c896c57ef0f25cc0c4a"
+            },
+            "program.com": {
+              "bytes": 26134,
+              "sha256": "578c43b48e7ab9593fd816eed69ad6301b354a8143504a30b05801888915c6ce"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "9ce6cd516702ddf690a7186c51358ad6017cce70f95f247be4d03f64719b9bd3"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "e14e0780dcabdcaade37029f9f1342af2abf4919cb850fa65a79ca89b9180f08"
+            },
+            "mul.gk": {
+              "bytes": 242,
+              "sha256": "f6ef0334ba586d62634c3487a448523312bdb8e80aed38c3737f069cfd762ad9"
+            },
+            "mul.g": {
+              "bytes": 242,
+              "sha256": "645e001e43e393a044b9c8466ed1d557a7d347f8d915c9beff8cece693dd3b0c"
+            },
+            "mul.s": {
+              "bytes": 1015,
+              "sha256": "2d6f360c4c7474c28476f597777a8b4184148885aa42feb55523408c21e9dd9d"
+            },
+            "mul.so": {
+              "bytes": 1015,
+              "sha256": "d343f2e6baf2c2637fb8b9b366d8cfbc38e3319c5b8058d8ae58593494856d8f"
+            },
+            "mul.o": {
+              "bytes": 1089,
+              "sha256": "4dcc57873003b8556edb3c005a6ccd766653d5ac92a9310b18048a50a7c6bcb4"
+            },
+            "mul.out": {
+              "bytes": 35173,
+              "sha256": "0da27a221f31f3742326b83324992f2bb0137b32140a74b579e4f89f2d5609e5"
+            },
+            "program.com": {
+              "bytes": 26152,
+              "sha256": "d1e444a982368d15e54590489b306eb31f80cd41e234825a0afbabf07b78f0e9"
+            }
+          }
+        },
+        {
+          "target": "cpm",
+          "optimize": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "result": {
+            "exitCode": 0,
+            "stdoutHex": "3132360d0a",
+            "stderrHex": ""
+          },
+          "files": {
+            "mul.k": {
+              "bytes": 262,
+              "sha256": "9ce6cd516702ddf690a7186c51358ad6017cce70f95f247be4d03f64719b9bd3"
+            },
+            "mul.m": {
+              "bytes": 223,
+              "sha256": "e14e0780dcabdcaade37029f9f1342af2abf4919cb850fa65a79ca89b9180f08"
+            },
+            "mul.gk": {
+              "bytes": 216,
+              "sha256": "64be3357030075974d60d14660a925ef03910da10886734816ebec50aea1c1f2"
+            },
+            "mul.g": {
+              "bytes": 216,
+              "sha256": "403c68b623d8cfd3480bcbcb67ea80e1cf9595a29846f5e1f7aa200bbbad22a3"
+            },
+            "mul.s": {
+              "bytes": 955,
+              "sha256": "bc08fbff6c0ba08e98a81d03032840d58798341dc44127de687d8b074a87ad21"
+            },
+            "mul.so": {
+              "bytes": 955,
+              "sha256": "6b907e47a54f4ad4b63d76f15c3869a4898dc850660513e3edf2fcf42b57fd6e"
+            },
+            "mul.o": {
+              "bytes": 1014,
+              "sha256": "b0689e70bb41ebca0e99aebe1bcdd089520a58f38eaf866d13f78ff9eef33c36"
+            },
+            "mul.out": {
+              "bytes": 35145,
+              "sha256": "987d9c0e5f8267b6ee56a7cfa9b722f601096cd1523d89f806e53eeacd8240ed"
+            },
+            "program.com": {
+              "bytes": 26142,
+              "sha256": "cb9282e3cea68df2f4f0743d2cb2e02789921dc30a750230e35a068fe3cbf97a"
+            }
+          }
+        }
+      ],
+      "replay": {
+        "summarySha256": "75b91e90cfa00d260fa04bee80cb2c6ab69a6a5c4ec4952e26bf99bd4aa45672",
+        "comparisons": 156,
+        "executions": 38
+      }
+    }
+  },
+  "partialRuns": [
+    {
+      "language": "modula2",
+      "summarySha256": "7b30181eccfdedf0df9f5a1d3a7c19b0869577bad13ac77f6a188b9295e8e2a7",
+      "errors": [
+        "firefox: Page.evaluate: Target crashed "
+      ],
+      "untested": {
+        "cpm-O1": [
+          "firefox-2"
+        ]
+      },
+      "executions": 39
+    },
+    {
+      "language": "pascal",
+      "summarySha256": "a0ce6e154ac74233b0912e86a2e8d3875ebeb0ae9f1a0aa9fb4a04300e20802d",
+      "errors": [
+        "firefox: Page.evaluate: Target crashed "
+      ],
+      "untested": {
+        "em44-O0": [
+          "firefox-2"
+        ],
+        "em44-O1": [
+          "firefox-1",
+          "firefox-2"
+        ],
+        "cpm-O0": [
+          "firefox-1",
+          "firefox-2"
+        ],
+        "cpm-O1": [
+          "firefox-1",
+          "firefox-2"
+        ]
+      },
+      "executions": 33
+    }
+  ],
+  "source": {
+    "native": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "330b45c7e055db05aded8822bd37d159f2add63d",
+      "sourceTree": "0571155976e1f9a029408143e9f6648caca1a07e",
+      "sourceCommitTime": "2026-12-12T09:19:53+01:00",
+      "host": "linux-x86_64",
+      "version": "330b45c7e055db05aded8822bd37d159f2add63d",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/330b45c7e055db05aded8822bd37d159f2add63d",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified."
+    },
+    "wasm": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "00039683f5df56e2cb19ec652109ba2fc5f2a8ce",
+      "sourceFileCount": 10699,
+      "sourceTreeSha256": "da16e5f179ba738d22f9889d89da840366531e6cf74af4df62ac5a09577c6376"
+    },
+    "tree": "0571155976e1f9a029408143e9f6648caca1a07e"
+  },
+  "manifestSha256": "cc5bb1688c9fe1787a6f9f73c5729582eb86dc56f2241b80d2f8c1ac6eacd716",
+  "host": "Linux",
+  "arch": "x86_64",
+  "node": "v24.24.0",
+  "browsers": {
+    "firefox": "153.0",
+    "chromium": "156.0.8078.129",
+    "webkit": "26.5"
+  },
+  "runtime": {
+    "share/ack/cpm/boot.o": {
+      "sharedSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeCanonicalSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/c-ansi.o": {
+      "sharedSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeCanonicalSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libc.a": {
+      "sharedSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeSha256": "dc94e6b433d6eeb847d2c9f2a2041f88c40ab07907859444ca465b8fe92c5dbc",
+      "nativeCanonicalSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libem.a": {
+      "sharedSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeSha256": "74742f4aa4b060b0720eb39cb8d8df3d6adcc809c0464094dd463abd248b9bd8",
+      "nativeCanonicalSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libend.a": {
+      "sharedSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeSha256": "498d7da3614c726d1fc42d89e74ff404b796e0314af64ee3d2d25046b598b04a",
+      "nativeCanonicalSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libmodula2.a": {
+      "sharedSha256": "5ef536917175f5acf0170b62aa1b4d5b6c3edb60a9ca0f540522f383d6c51ca8",
+      "nativeSha256": "48cd4192f223912f9c616722bf59dc485150d4d1f4aa058de7fe38df54934a68",
+      "nativeCanonicalSha256": "5ef536917175f5acf0170b62aa1b4d5b6c3edb60a9ca0f540522f383d6c51ca8",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libpascal.a": {
+      "sharedSha256": "83f0b62d7b7a51c6793bae54b56c48ba2b312fe48b7cb208d85fceadb4f3264e",
+      "nativeSha256": "aedcc88f685fe0f9c0b52caf3e4357bf4e47493954bf448c04c0c7c770604235",
+      "nativeCanonicalSha256": "83f0b62d7b7a51c6793bae54b56c48ba2b312fe48b7cb208d85fceadb4f3264e",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libsys.a": {
+      "sharedSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeSha256": "f2f493871862da17c8729462984f3a53ebea6f8d9cfd2faa991290bb017fd44d",
+      "nativeCanonicalSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/modula2.o": {
+      "sharedSha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "nativeSha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "nativeCanonicalSha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/pascal.o": {
+      "sharedSha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "nativeSha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "nativeCanonicalSha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/c-ansi.m": {
+      "sharedSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeCanonicalSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libc.a": {
+      "sharedSha256": "e7043d881d60e1349b620d75f2affa986453539410cc6306ab5d66657ab9bf71",
+      "nativeSha256": "88664a2a346feb31dbdfd5de18bc55bc48740faa953f05ceff70a5412a8f8cf8",
+      "nativeCanonicalSha256": "d153fb5c75b676803f584275f12303a532be98ebcb3790286be2ad8c5d0de7ee",
+      "nativeMatchesShared": false
+    },
+    "share/ack/em44/libend.a": {
+      "sharedSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeSha256": "94e6566bcc6e47b9ffc94587d2fcc0681ad6cd676844fcab8b94e1425e48cbdd",
+      "nativeCanonicalSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libmodula2.a": {
+      "sharedSha256": "35bca10e7bd2d5840dc84b3ed75d565db6cb77e552cf70dcd1dfbe237237883c",
+      "nativeSha256": "b8421b4f69ac6b10093fc3e5af2eb3c15bd8cfc431d1bc6db1e64a28b38aff93",
+      "nativeCanonicalSha256": "35bca10e7bd2d5840dc84b3ed75d565db6cb77e552cf70dcd1dfbe237237883c",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libpascal.a": {
+      "sharedSha256": "10b8a12a76aa8fe1e2473a72163c3b16314da202d360fe216788764a3edab70f",
+      "nativeSha256": "272bcf5c3ff4edb33cb4733cd340e6d38813821993dc5779f14dfcfab9d8c2ea",
+      "nativeCanonicalSha256": "10b8a12a76aa8fe1e2473a72163c3b16314da202d360fe216788764a3edab70f",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libsys.a": {
+      "sharedSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeSha256": "54ee63fed6f7b3d81d63a95a4ca4de85f44cc75d52a6ee903ec1fa2c32342846",
+      "nativeCanonicalSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/modula2.m": {
+      "sharedSha256": "8c490367b5ed97657d77e8192904216ac427b483039941c68e4db13091779950",
+      "nativeSha256": "8c490367b5ed97657d77e8192904216ac427b483039941c68e4db13091779950",
+      "nativeCanonicalSha256": "8c490367b5ed97657d77e8192904216ac427b483039941c68e4db13091779950",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/pascal.m": {
+      "sharedSha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1",
+      "nativeSha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1",
+      "nativeCanonicalSha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1",
+      "nativeMatchesShared": true
+    }
+  },
+  "replayHarnessSha256": {
+    "scripts/test-host-repro.py": "73f98334ea93efe16b30ee8352fb27b02bbfa2f5583504f2867f5d79a4fbe346",
+    "scripts/host-repro-build.mjs": "dbd1204124c05ce436dbb4a6c46de4bff80174c1d00080c5d7bdb9f70931fce2",
+    "scripts/host-repro-run.mjs": "9bcf75b8ed2b1f6a1e108ae6fb619e7a060a9e7eda0b251341b30a57e98af622",
+    "scripts/host-repro-stages.mjs": "406261853de4cb674164c163f1e8f4c451166308659e09150af766ce7cd2204c",
+    "scripts/host_repro_browser.py": "43989f3351ed608a30763fdde40117b20deaabdec4030c710f4d37b68f00926d",
+    "tests/host/repro.py": "2e2744e9666706a62cc740dafecb5bbdea3a22540ea2f694ad1ff049aff8ee17"
+  },
+  "coverage": {
+    "levels0and1": "Linux, Node, Chromium, Firefox and WebKit. Two compilations per host, packaged runners in Node.",
+    "levels2through4": "Linux native EGO only. Two compilations per cell, packaged runners in Node.",
+    "replay": "Repeat with Linux, Node at supported levels and retained Linux reference. Execute all images."
+  },
+  "mergedLinuxReplay": {
+    "scope": "Scoped native build with separately built target data. Every stage matches the hashes above, including both EGO files. Cross-revision check only. No merged Wasm package was used.",
+    "revision": "31994b83c9912b7b5abffadd313282fe65b9ecdf",
+    "tree": "61d9603755159e608daf0900fdc9149da068b478",
+    "platforms": [
+      "cpm",
+      "em22",
+      "em44",
+      "emvm"
+    ],
+    "fixtureBuilds": 60,
+    "executions": 60,
+    "nativeRepeatComparisons": 180,
+    "matchesAgainstEarlierSDK": 180,
+    "nativeToolsSha256": {
+      "staging/bin/ack": "2de17a20bb5a9546e6b8fa94c420ffaa350dff647ec3c5bbd3e5e0a755ef9bdf",
+      "staging/lib/ack/em_int": "25963ce92a7b4ad848cb90e0b7146b9661d6aea4c139e9bd3938f9631ad1f643",
+      "plat/cpm/emu/+emu/emu": "eecf0ab73ba0abdbf57e71ceebf18ec4e2fd716232db222d8a7e33c6b967e18f",
+      "util/emvm/+emvm/emvm": "16b3aba1e65e231fbd0881f284e399fa599ec4d91d1da955ff4e8136c6420c55",
+      "util/emvm/+emvm_host/emvm_host": "b1f2156a17407a9889f6267f763f2fdc7982dbfca03ea99663c4ccf5d9a27dd9"
+    },
+    "otherChecks": {
+      "em-io-widths": {
+        "passed": 12,
+        "qualificationSha256": "b67f514b068d66f68863d2e41ab5711df6bda4f9c6145536ac4a9d1b1e84a5e3"
+      },
+      "pascal-pointer-widths": {
+        "passed": 24,
+        "qualificationSha256": "6f175c5f8073447a77944d2d113d810ee9651ef97483f2c2eac4b570c911e426"
+      },
+      "m2-io-widths": {
+        "passed": 46,
+        "qualificationSha256": "97ae9d16975b7fdc95a2b5f652a8b108bb86c6e88659d7c5fbd18efe442d6f86"
+      },
+      "emvm-multiply": {
+        "builds": 420,
+        "executions": 840,
+        "sweepSha256": "8a2135ef038690c9bf8072c7979adac326f7a1715f1b0da1b103aa239fdfe663"
+      }
+    }
+  }
+}
