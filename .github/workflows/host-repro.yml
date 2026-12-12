@@ -92,6 +92,12 @@ jobs:
             fi
           done
           exit "$status"
+      - name: Save the Linux reference audit after rerunning every image
+        run: |
+          python3 scripts/check-host-replay.py .obj/host-repro --host linux-x86_64 \
+            --revision "$(git rev-parse HEAD)" --package .obj/wasm/package --rerun > .obj/linux-audit.json
+          mv .obj/linux-audit.json .obj/host-repro/audit.json
+          cat .obj/host-repro/audit.json
       - name: Test native report checks with synthetic profiles and real Linux outputs
         run: python3 tests/host/replay.py .obj/host-repro --package .obj/wasm/package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

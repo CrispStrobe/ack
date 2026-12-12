@@ -172,11 +172,28 @@ targets require separate testing.
 
 ## Audit a saved native run
 
-Use the native and Linux artifacts from the **same workflow run**. Extract the
-native archive into `.obj/native`, the Linux archive into `.obj/reference`
-and its `wasm/ack-wasm.zip` into `.obj/package`. Set `REVISION` to the full
-checkout SHA in the workflow artifact names. For a pull request this is
-the tested merge commit. Choose the host that produced the native files.
+For the Linux reference alone, extract the Linux artifact into
+`.obj/reference` and its `wasm/ack-wasm.zip` into `.obj/package`.
+Set `REVISION` to the full checkout SHA from the artifact name.
+For a pull request this is the tested merge commit. Verify the ZIP
+digest against GitHub Actions before running the packaged code.
+
+```sh
+python3 scripts/check-host-replay.py .obj/reference/host-repro \
+  --host linux-x86_64 --revision "$REVISION" --package .obj/package \
+  --require-audit --rerun
+```
+
+This checks the three original Linux summaries, reconstructs 612 file
+comparisons and executes all 156 retained images in Node. It includes
+both builds from each browser and the native EGO levels. It can run
+while a Mac or Windows job is still waiting for a runner. Older Linux
+artifacts lack `audit.json`. Omit `--require-audit` for those archives.
+
+To check a Mac or Windows build, also extract the corresponding artifact
+from the **same workflow run** into `.obj/native`. Use `--reference`
+to identify the original Linux files. Choose the host that produced the
+native files.
 
 ```sh
 python3 scripts/check-host-replay.py .obj/native \
@@ -184,8 +201,8 @@ python3 scripts/check-host-replay.py .obj/native \
   --reference .obj/reference/host-repro --package .obj/package --require-audit
 ```
 
-The other host names are `darwin-x86_64` and `windows-x86_64`. The check
-requires all three languages. It reads the saved results, rebuilds every
+Use `darwin-x86_64` or `windows-x86_64` for the other two hosts.
+The check requires all three languages. It reads the saved results, rebuilds every
 comparison and compares each imported file to the original Linux bytes.
 It checks that shared compiler tools have the same recorded hash across
 languages on this host. The native executables are absent from these
@@ -211,12 +228,16 @@ describes this invocation and is zero when the flag is absent.
 
 After rerunning every image, the native CI job saves `audit.json`. The
 checker compares this receipt with the host, revision, package manifest
-digest, all six summary digests and the expected comparison, execution
-and rerun counts. This detects changes to metadata such as the recorded
-Pascal compiler hash if the receipt is intact. Keep the receipt unchanged
-and redirect local output elsewhere. For older three-language archives,
-omit `--require-audit` to allow a missing receipt. A present receipt is
-always checked. The earlier C-only archives remain unsupported.
+digest and the expected comparison, execution and rerun counts. It checks
+three summary digests on Linux and six on each consumer. An intact
+receipt exposes changes to metadata such as the Pascal compiler hash.
+Keep the receipt unchanged and redirect local output elsewhere.
+`--require-audit` applies to the host selected with `--host`. The checker
+also verifies the Linux receipt in `--reference` whenever it is present,
+including all 156 Linux executions even for Windows. New CI jobs require
+that receipt. Offline replay still accepts older Linux references that
+lack it. For older three-language archives missing the selected host's
+receipt, omit `--require-audit`. C-only archives remain unsupported.
 
 ## Local replay on 12 December 2026
 
