@@ -102,10 +102,12 @@ requires explicit refusal of 4/4 input.
 
 ## Hosted checks
 
-The [AArch64 prototype workflow](../../../.github/workflows/w5-aarch64.yml)
-runs on changes to this test directory, the backend, the Apple platform,
-the top-level build file or the workflow itself. Both hosts check the
-generated Ninja graph for default and explicit builds.
+Run the console suite locally for ordinary changes. On a PR touching W5,
+adding `ci:aarch64` requests only the Linux prototype job. Manual dispatch
+of the [AArch64 prototype workflow](../../../.github/workflows/w5-aarch64.yml)
+can select Linux, Apple Silicon, or both. Routine PR updates do not run
+either prototype job. Both hosts check the generated Ninja graph for
+default and explicit builds.
 Linux uses ACK to generate AArch64 instructions
 and external tools to assemble, link and execute the two high-address
 cases. The macOS job requires arm64. It checks the signed Mach-O pointer

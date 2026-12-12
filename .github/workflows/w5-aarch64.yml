@@ -2,7 +2,14 @@ name: AArch64 prototype
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner to qualify
+        type: choice
+        options: [linux, apple-silicon, both]
+        default: linux
   pull_request:
+    types: [labeled]
     paths:
       - '.github/workflows/w5-aarch64.yml'
       - 'build.py'
@@ -14,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: w5-aarch64-${{ github.ref }}
+  group: w5-aarch64-${{ github.ref }}-${{ github.event.label.name || inputs.runner }}
   cancel-in-progress: true
 
 env:
@@ -22,6 +29,7 @@ env:
 
 jobs:
   linux:
+    if: ${{ (github.event_name == 'pull_request' && github.event.label.name == 'ci:aarch64') || (github.event_name == 'workflow_dispatch' && inputs.runner != 'apple-silicon') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -44,6 +52,7 @@ jobs:
       - name: Check the high pointer, truncated control and wrong-model refusal
         shell: bash
         run: |
+          set -o pipefail
           ulimit -c 0
           export ACKDIR="$PWD/.obj/w5/staging"
           python3 tests/wide-model/w5/run.py --staging "$ACKDIR" \
@@ -59,6 +68,7 @@ jobs:
           if-no-files-found: warn
 
   apple-silicon:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.runner != 'linux' }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:

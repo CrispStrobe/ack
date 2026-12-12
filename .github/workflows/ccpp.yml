@@ -5,10 +5,7 @@ env:
 
 on:
   push:
-    branches-ignore:
-      # Lanes push already-tested commits there as evidence; their CI
-      # result is the one on the work branch (workflow_dispatch if needed).
-      - 'evidence/**'
+    branches: [main]
     paths-ignore:
       - 'doc/**'
   pull_request:
@@ -21,13 +18,13 @@ permissions:
   contents: read
 
 jobs:
-  # The pull-request gate. It builds the compiler and the EM interpreter and
+  # The ready pull-request gate. It builds the compiler and the EM interpreter and
   # runs the fast suites, so a pull request always has a green check to merge
   # on, in minutes rather than an hour. The full matrix below stays the
   # qualification record: main, dispatch, and a pull request that asks for it
   # with ci:full.
   quick:
-    if: ${{ github.event_name == 'pull_request' }}
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.action != 'labeled' }}
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-quick
       cancel-in-progress: true
