@@ -104,31 +104,40 @@ PATTERNS
  * explicitly. */
 
     STACKADJUST.I(delta:CONST.I)
-        emit "in r0, 0x3d"
-        emit "subi r0, lo8(-($delta))"
-        emit "out 0x3d, r0"
-        emit "in r0, 0x3e"
-        emit "sbci r0, hi8(-($delta))"
-        emit "out 0x3e, r0"
-        cost 12;
+        emit "in r0, 0x3f"
+        emit "cli"
+        emit "in r30, 0x3d"
+        emit "in r31, 0x3e"
+        emit "subi r30, lo8(0-$delta)"
+        emit "sbci r31, hi8(0-$delta)"
+        emit "out 0x3e, r31"
+        emit "out 0x3d, r30"
+        emit "out 0x3f, r0"
+        cost 18;
 
     STACKADJUST.I(in:(int)reg)
-        emit "in r0, 0x3d"
-        emit "add r0, %in.0"
-        emit "out 0x3d, r0"
-        emit "in r0, 0x3e"
-        emit "adc r0, %in.1"
-        emit "out 0x3e, r0"
-        cost 12;
+        emit "in r0, 0x3f"
+        emit "cli"
+        emit "in r30, 0x3d"
+        emit "in r31, 0x3e"
+        emit "add r30, %in.0"
+        emit "adc r31, %in.1"
+        emit "out 0x3e, r31"
+        emit "out 0x3d, r30"
+        emit "out 0x3f, r0"
+        cost 18;
 
     STACKADJUST.I(NEG.I(in:(int)reg))
-        emit "in r0, 0x3d"
-        emit "sub r0, %in.0"
-        emit "out 0x3d, r0"
-        emit "in r0, 0x3e"
-        emit "sbc r0, %in.1"
-        emit "out 0x3e, r0"
-        cost 12;
+        emit "in r0, 0x3f"
+        emit "cli"
+        emit "in r30, 0x3d"
+        emit "in r31, 0x3e"
+        emit "sub r30, %in.0"
+        emit "sbc r31, %in.1"
+        emit "out 0x3e, r31"
+        emit "out 0x3d, r30"
+        emit "out 0x3f, r0"
+        cost 18;
 
     out:(int)reg = GETSP.I
         emit "in %out.0, 0x3d"
@@ -139,8 +148,8 @@ PATTERNS
         emit "in r0, 0x3f"
         emit "cli"
         emit "out 0x3e, %in.1"
-        emit "out 0x3f, r0"
         emit "out 0x3d, %in.0"
+        emit "out 0x3f, r0"
         cost 12;
 
     out:(int)reg = GETFP.I
@@ -200,13 +209,13 @@ PATTERNS
         emit "movw r30, %addr";
 
     address = ADD.I(addr:(int)reg, offset:CONST.I)
-        emit "movw r30, %addr; subi r30, lo8(-($offset)); sbci r31, hi8(-($offset))";
+        emit "movw r30, %addr; subi r30, lo8(0-$offset); sbci r31, hi8(0-$offset)";
 
     address = in:LOCAL.I
-        emit "movw r30, r28; subi r30, lo8(-($in)); sbci r31, hi8(-($in))";
+        emit "movw r30, r28; subi r30, lo8(0-$in); sbci r31, hi8(0-$in)";
 
     address = ADD.I(addr:LABEL.I, offset:CONST.I)
-        emit "ldi r30, lo8($addr+($offset)); ldi r31, hi8($addr+($offset))";
+        emit "ldi r30, lo8($addr+$offset); ldi r31, hi8($addr+$offset)";
 
     address = addr:LABEL.I
         emit "ldi r30, lo8($addr); ldi r31, hi8($addr)";
@@ -427,8 +436,8 @@ PATTERNS
 
     out:(int)reg = in:LOCAL.I
         emit "movw %out, r28"
-        emit "subi %out.0, lo8(-($in))"
-        emit "sbci %out.1, hi8(-($in))"
+        emit "subi %out.0, lo8(0-$in)"
+        emit "sbci %out.1, hi8(0-$in)"
         cost 6;
 
 /* ------------------------------------------------------------------ */
@@ -654,8 +663,8 @@ PATTERNS
 
     out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
         emit "movw %out, %left"
-        emit "subi %out.0, lo8(-($right))"
-        emit "sbci %out.1, hi8(-($right))"
+        emit "subi %out.0, lo8(0-$right)"
+        emit "sbci %out.1, hi8(0-$right)"
         cost 6;
 
     out:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
