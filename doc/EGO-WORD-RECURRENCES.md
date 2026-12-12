@@ -115,7 +115,7 @@ gave the same differences across 208 builds and 416 executions.
 - With `63 * (i + argc + 3)`, the opt-in profile added four dispatches
   at one iteration and saved nine at two. The measured difference was
   `17 - 13 * iterations`, with eight additional bytes at every bound.
-- With `7 * (i + 3)`, all three languages paid 15 extra dispatches and
+- In the three `tests/ego/mul.*` fixtures, the profile cost 15 extra dispatches and
   38 extra bytes at **every** tested bound, including 64. Loop length
   alone cannot predict the benefit. Keep the profile opt-in.
 
@@ -134,3 +134,50 @@ The regression separately checks 32-bit operations at level zero, including
 `INT32_MIN` divided by `-1` (wrapped quotient and zero remainder).
 Division and remainder by zero still raise trap 6. These double-word
 tests exercise the interpreter independently of EGO's word reductions.
+
+### Keeping a direct multiply on EMVM
+
+Operand order helps explain the different results. The C regression
+uses `((void)i, 7) * (i + 3)` to keep the constant on the left. In plain
+`7 * (i + 3)` the C front end moves the constant to the right. With
+that ordering the default peephole optimizer can expand a single word
+multiply into shifts and additions. Each extra instruction costs another
+dispatch in the compact interpreter.
+
+The optional native driver description `-memvm-mul` changes only
+`MACHOPT_F` from `-m8` to `-m0`. This disables optional constant
+multiply expansion in the local optimizer. The startup code, libraries
+and checked EM22 EGO policy stay the same. Use the new description
+independently of the wrapping EGO option above.
+
+```sh
+export ACKDIR="$PWD/.obj/staging"
+"$ACKDIR/bin/ack" -memvm-mul -O3 tests/emvm/affine.c -o .obj/affine.out
+python3 scripts/test-emvm-multiply.py --staging "$ACKDIR" \
+    --emvm .obj/util/emvm/+emvm/emvm --sweep .obj/emvm-multiply.json
+```
+
+The table gives dispatches and image bytes for two 50-iteration C loops
+at level 3. Both use the unsigned accumulator and masked return value
+in [affine.c](../tests/emvm/affine.c).
+
+| Product | Default | Direct multiply | Wrapping EGO |
+| --- | ---: | ---: | ---: |
+| `7 * (i + 3)` | 1,329 / 181 | 779 / 149 | 781 / 155 |
+| `63 * (i + argc + 3)` | 1,429 / 183 | 879 / 153 | 796 / 191 |
+
+The [sweep](../scripts/test-emvm-multiply.py) varies the index, factor,
+bound (1, 4, 16, 50 or 64) and level (3 or 4). All 100 cases for
+3, 7, 15, 63 and 127 took fewer dispatches and produced smaller images
+with direct multiplication than with the default. For 8 and 64 all 40
+images matched the default byte for byte. The forced left operand also
+gave identical images at both levels. The short CI test covers 7 and 8
+at 50 iterations. A separate signed overflow case at levels 0 through 4
+checks that the direct image still triggers integer overflow in the full
+interpreter and yields the wrapped result in EMVM.
+
+For the second loop the wrapping profile saves another 83 dispatches
+at a cost of 38 bytes compared to direct multiplication. The choice
+depends on the expression and the size budget. The default stays unchanged.
+These measurements cover interpreter dispatches on Linux x86-64.
+Hardware timings and a broader workload comparison remain open.
