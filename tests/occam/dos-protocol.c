@@ -5,12 +5,16 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include "libsys.h"
 #include "ocm_chan.h"
 #include "unixio.h"
 #include "dos.h"
 
 int dos_test_key(int key);
+#if _EM_WSIZE == 4
+int dos_test_creat(const char *path, unsigned attributes, unsigned incoming_cx);
+#endif
 
 static void check_at(int yes, int source_line)
 {
@@ -52,6 +56,16 @@ int main(void)
     check(ocm_dos_ready(32760) == -1 && errno == EBADF);
     errno = 0;
     check(ocm_dos_setinfo(32760, 0) == -1 && errno == EBADF);
+
+#if _EM_WSIZE == 4
+    /* DOSBox-X refuses directory attributes (0x10) for a regular file.
+     * Only the stack argument should affect the result of INT 21h/3Ch. */
+    i = dos_test_creat("CREATE.BIN", 0, 0x10);
+    check(i >= 0);
+    check(close(i) == 0 && _sys_exists("CREATE.BIN"));
+    check(dos_test_creat("INVALID.BIN", 0x10, 0) == -1);
+    check(!_sys_exists("INVALID.BIN"));
+#endif
 
     disk = fopen("BYTES.BIN", "wb");
     check(disk != NULL);

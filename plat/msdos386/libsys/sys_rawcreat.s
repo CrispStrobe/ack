@@ -15,11 +15,12 @@ __sys_rawcreat:
 	call .sys_scpyout
 	jc 9f
 
-	! Make the DOS call.
+	! INT 21h / AH=3Ch takes the file attributes in CX.
+	! .sys_scpyout preserves the caller's ECX, which can hold anything.
 
 	xchg edx, eax
-	movb ah, 0x3c
-	movb al, 8(esp)
+	mov eax, 0x3c00
+	mov ecx, 8(esp)
 	call .sys_dpmidos
 
 	jmp .sys_axret
