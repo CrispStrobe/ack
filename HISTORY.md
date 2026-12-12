@@ -5,7 +5,25 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
-## 2026-12-12 — Runtime check against the latest main SDK
+## 2026-12-12 — Image converters merged, host checks pending
+
+[#334](https://github.com/CrispStrobe/ack/pull/334) merged at `e98de6d3`
+after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49016394635)
+passed at `5abb75ea`. All 57 converter cases also passed with the
+[actual packaged Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/49016394635/artifacts/16635149455).
+The [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+has passed on Intel macOS and Windows. Linux, wasm32 and Apple Silicon
+remain pending at this checkpoint. HP-6 remains open.
+All 57 results match across the packaged SDK, Linux and local Wasm builds,
+and the two native CI receipts. The [converter audit](doc/audit/2026-12-12/host-images.json)
+records the source identities, artifact hashes and case results.
+
+The documentation from [#340](https://github.com/CrispStrobe/ack/pull/340)
+and [#341](https://github.com/CrispStrobe/ack/pull/341) is also merged.
+The [48 program checks below](#2026-12-12--runtime-check-against-the-main-sdk-at-0212fd25)
+retain their original SDK revision.
+
+## 2026-12-12 — Runtime check against the main SDK at 0212fd25
 
 The [main Linux build at `0212fd25`](https://github.com/CrispStrobe/ack/actions/runs/49014002497)
 passed. After verifying the [downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49014002497/artifacts/16635556904),
@@ -24,11 +42,12 @@ feature branch's pending full build.
 
 ## 2026-12-12 — Local checks for pending host and release fixes
 
-The five PRs below remain open. Remaining checks on their current heads are
-queued or running. These results cover focused local tests and historical CI
-artifacts. [#333](https://github.com/CrispStrobe/ack/pull/333) also awaits
-its ongoing release rehearsal. Publication requires a successful rehearsal
-on the integrated main revision.
+The local results below were recorded before #334 merged. Checks for
+#335, #337, #338 and #339 remain queued or running on the revisions shown.
+These results cover focused local tests and historical CI artifacts.
+[#333](https://github.com/CrispStrobe/ack/pull/333) also awaits its ongoing
+release rehearsal. Publication requires a successful rehearsal on the
+integrated main revision.
 
 - [#334](https://github.com/CrispStrobe/ack/pull/334) at `5abb75ea`
   fixes image address overflow, section ranges and empty ROM placements.

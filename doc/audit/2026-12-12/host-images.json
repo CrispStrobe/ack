@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "pullRequest": "https://github.com/CrispStrobe/ack/pull/334",
+  "sourceRevision": "5abb75eaf70244733022fe78db00c68cb02aca89",
+  "mergedRevision": "e98de6d3f5a1b8aa8136483c4ddeb5a3a623f6b2",
+  "nativeProbeCheckout": "d416a2ac1b1bfcde685fe824268f1db2f85c2538",
+  "sourceBlobs": {
+    "scripts/test-host-images.py": "3b9783cfbbb32a40daadecf9705ed708c8cda0f0",
+    "util/amisc/aimage.c": "1fa7cfa9b97f22562a26e521096a944cebe9b959",
+    "util/amisc/aimage.h": "1c6e453c939834165a617e4f9443df2ffcb20fe7",
+    "util/amisc/aout2bin.c": "4964a191889da8e5751ef2edaadd88612d361b08",
+    "util/amisc/aout2hex.c": "6c52c122facfe0e7105ece8854acee05287be934",
+    "util/amisc/aout2uf2.c": "9266e6db94f44757cdf8c9b644b50972350a287b"
+  },
+  "fullBuild": {
+    "runId": 49016394635,
+    "event": "push",
+    "conclusion": "success"
+  },
+  "artifacts": {
+    "linuxSdk": {
+      "id": 16635149455,
+      "name": "ack-linux-5abb75eaf70244733022fe78db00c68cb02aca89",
+      "size_in_bytes": 24262109,
+      "digest": "sha256:7b9c00be5b0dbcbc36e2a526b6b77d8f4b5e5abf9a7d57b8ffe55568f7335f78",
+      "workflow_run": {
+        "id": 49016394635,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/host-image-extents",
+        "head_sha": "5abb75eaf70244733022fe78db00c68cb02aca89"
+      }
+    },
+    "intelMac": {
+      "id": 16635530980,
+      "name": "ack-widths-macos-15-intel-lp64-d416a2ac1b1bfcde685fe824268f1db2f85c2538",
+      "size_in_bytes": 5289,
+      "digest": "sha256:e82a4d950bd3849835f4425ca1808fef36f762d9368de95e58cf5e9640a61795",
+      "workflow_run": {
+        "id": 49016398807,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/host-image-extents",
+        "head_sha": "5abb75eaf70244733022fe78db00c68cb02aca89"
+      }
+    },
+    "windows": {
+      "id": 16635448374,
+      "name": "ack-widths-windows-latest-llp64-d416a2ac1b1bfcde685fe824268f1db2f85c2538",
+      "size_in_bytes": 5350,
+      "digest": "sha256:8ff28e5e8a9c706473eafd0b4223e3a1d235149e9268ad18a92aed201f9769aa",
+      "workflow_run": {
+        "id": 49016398807,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/host-image-extents",
+        "head_sha": "5abb75eaf70244733022fe78db00c68cb02aca89"
+      }
+    }
+  },
+  "packagedSdk": {
+    "archive": "ack-5abb75eaf70244733022fe78db00c68cb02aca89-linux-x86_64.tar.gz",
+    "sha256": "aa77b7d99c3c69b5cf1aaaca3260018c65500b7a39542ad64428b13ccad9abc2",
+    "manifestSha256": "a86f6ac7833f3a00bc99446e327ba1db8ffbeca7c066f841a5269040f53d29c8",
+    "manifest": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "5abb75eaf70244733022fe78db00c68cb02aca89",
+      "sourceTree": "b40512809c68b34c30ac46ca66819f5aca46649b",
+      "sourceCommitTime": "2026-12-12T20:29:12+01:00",
+      "host": "linux-x86_64",
+      "version": "5abb75eaf70244733022fe78db00c68cb02aca89",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/5abb75eaf70244733022fe78db00c68cb02aca89",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-5abb75eaf70244733022fe78db00c68cb02aca89-linux-x86_64.tar.gz",
+        "bytes": 24333690,
+        "sha256": "aa77b7d99c3c69b5cf1aaaca3260018c65500b7a39542ad64428b13ccad9abc2"
+      }
+    }
+  },
+  "counts": {
+    "bin": 17,
+    "hex": 18,
+    "uf2": 22
+  },
+  "matchingCaseResults": true,
+  "reports": {
+    "linuxFocused": {
+      "sha256": "e90d07b812089e92d21dddcef5a0a7f41bf6c57901b41a69aa523bfd02000505",
+      "model": "lp64",
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "sanitized": true,
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "wasmFocused": {
+      "sha256": "75f59d1a6b10c971307cb64b5528cfc8a468a89162bbe319d48bec98c2d3ae53",
+      "model": "wasm32",
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "sanitized": true,
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.69 ()"
+    },
+    "intelMacCI": {
+      "sha256": "6468d92045efd18ce084128e4a64eddcb4e00236f2c33dedc3221be58a0fe7be",
+      "model": "lp64",
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "sanitized": false,
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)"
+    },
+    "windowsCI": {
+      "sha256": "6da7fa2f16bb368895abe912a4813dee3ba5d6f509c9d9b0a31027d869ae8658",
+      "model": "llp64",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "sanitized": false,
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0"
+    },
+    "packagedLinux": {
+      "sha256": "96954b2e7231ff69b8146b9972891194bfd6a475fcd7c9531715d42a56abbd4c"
+    }
+  },
+  "caseResults": {
+    "bin": {
+      "last-page": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "bc0c317fa5b0313e544eafbf29fc55d6739ea2c48c29affe05b3c038ccb04b53",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "flat": "bfcbfcc89fa19effd01958e9ea35b23846d3c0d31abc50321a54414c25511dae",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    },
+    "hex": {
+      "last-page": "ef3af576fcb274f662c611831da8c6036e3346aed4de6628812945f9748d829e",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "904870a0852e5972d0abd9d80c6da5793fc087f06632e4f28311398e1e723166",
+      "window": "80485ab75cc0718e58e43395e921b631ab27e00db5bc54b0f576ee747da3e554",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "56c28de57f82ca10d7e03382825f7af64294598966546e282b39a224817b1268",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "d92f578012283be81653b7575222474ca28bb20cba77d57e2d7b77e2d205eb90",
+      "flat": "15353d5d0b115f678c1a4796c8cca1ac10d9c422a502a55f29efbada8d106adb",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    },
+    "uf2": {
+      "last-page": "ca4b08af9be3df91e3de6a6ea75afa6b414b5f28d781a6d0d83959e8f9e6a0ed",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "8550799343d9eefb8fc563f373a8200403f63b498024992600c73aab2a06a9b7",
+      "two-blocks": "cb96b2b0fb06751db4fe3cc57b6abaf28dac25cc88a913e4e6ff7b4e069d600c",
+      "two-blocks-overflow": "padded image exceeds 32-bit addresses",
+      "negative-family": "bad number '-1'",
+      "padding": "padded image exceeds 32-bit addresses",
+      "large-family": "bad number '0x100000000'",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "bd455f69326ecfb033cdd70cb978a929494bb1a12cc4f5fe0848e0534f50ab9d",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "454ab9a6277293e7063fbb97b5bcc36713778c554f1fbed7a53a7a244d0ca95d",
+      "flat": "2f01b287a09a28271de0a0f47d6a84b8114c65fc47280db9ed3c93acd43c9e71",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    }
+  },
+  "scope": "All 57 cases match across the packaged Linux converters, focused Linux and local Wasm builds, and current Intel Mac and Windows CI reports. The native probe checkout and merged main have the same converter and test sources as the PR head. Linux, emsdk 4.0.23 and Apple Silicon jobs in the current host-width matrix are still pending. Local Wasm used Emscripten 3.1.69. Physical-board qualification and integrated release qualification remain separate."
+}
