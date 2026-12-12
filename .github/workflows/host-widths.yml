@@ -14,6 +14,9 @@ on:
       - 'scripts/test-host-symbols.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
+      - 'scripts/test-host-images.py'
+      - 'util/amisc/aimage.*'
+      - 'util/amisc/aout2*.c'
       - 'scripts/test-host-linker.py'
       - 'tests/host/led.c'
       - 'util/led/**'
@@ -55,6 +58,10 @@ jobs:
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
+      - name: Check 32-bit image addresses on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-images.py --model llp64 --cc gcc
       - name: Compare in-memory and file-backed links on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -76,6 +83,7 @@ jobs:
           fi
           python3 -B tests/archiver/positions.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-images.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-linker.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -85,5 +93,6 @@ jobs:
           path: |
             .obj/host-widths.json
             .obj/host-symbols.json
+            .obj/host-images.json
             .obj/host-linker.json
           if-no-files-found: error
