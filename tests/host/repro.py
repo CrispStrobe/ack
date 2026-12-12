@@ -216,7 +216,39 @@ with tempfile.TemporaryDirectory() as tmp:
                             if entry['path'] == 'lib/ack/em_opt':
                                 entry['sha256'] = '0' * 64
                 reject_reference(root, damaged, fault, ci_manifest=manifest)
-            print('Rejected eight incomplete or mismatched CI references')
+            # These receipts keep every compiled byte and tool digest intact.
+            # The raw archive hash can legitimately differ from the shared one.
+            archive = 'share/ack/em44/libc.a'
+            start = 'share/ack/cpm/boot.o'
+            for fault in ('absent', 'missing', 'extra', 'sharedSha256', 'nativeSha256',
+                          'nativeCanonicalSha256', 'nativeMatchesShared', 'numeric-match'):
+                damaged = deepcopy(original_report)
+                runtime = damaged['runtime']
+                if fault == 'absent':
+                    del damaged['runtime']
+                elif fault == 'missing':
+                    del runtime[start]
+                elif fault == 'extra':
+                    runtime['share/ack/em44/extra.a'] = runtime[archive]
+                elif fault == 'numeric-match':
+                    runtime[archive]['nativeMatchesShared'] = 1
+                else:
+                    runtime[archive][fault] = False if fault == 'nativeMatchesShared' else '0' * 64
+                reject_reference(root, damaged, 'runtime ' + fault, ci_manifest=manifest)
+            # Tampering with both summaries cannot hide a disagreement
+            # with the Linux staging inventory.
+            altered = deepcopy(manifest)
+            entry = next(e for e in altered['filesystemInventory'] if e['path'] == '/ack/' + archive)
+            damaged = deepcopy(original_report)
+            entry['nativeSha256'] = damaged['runtime'][archive]['nativeSha256'] = '0' * 64
+            reject_reference(root, damaged, 'substituted raw archive', ci_manifest=altered)
+            # Windows and macOS consume Linux target inputs even if their own
+            # SDK lacks those files. Only their shared bytes must agree.
+            consumer = deepcopy(original_report)
+            consumer['runtime'] = {k: dict(sharedSha256=v['sharedSha256'])
+                                   for k, v in consumer['runtime'].items()}
+            test['verify_reference'](root, original_report, consumer, ci_manifest=manifest)
+            print('Rejected eight compiler and nine runtime inventory mutations')
         try:
             test['provenance'](partial, manifest, language)
         except ValueError as error:

@@ -31,6 +31,14 @@ EGO = ['lib/ack/em_ego', 'lib/ack/em_opt2'] + [
 TARGETS = ('em44', 'cpm')
 CPM = ['lib/ack/cpm/as', 'lib/ack/cpm/ncg', 'lib/ack/cpm/top', 'lib/ack/em_led', 'bin/aslod']
 BROWSERS = ['chromium', 'firefox', 'webkit']
+RUNTIME_PATHS = {
+    f'share/ack/{target}/{name}'
+    for target, extras in (
+        ('em44', ('c-ansi.m', 'pascal.m', 'modula2.m')),
+        ('cpm', ('boot.o', 'c-ansi.o', 'pascal.o', 'modula2.o', 'libem.a')),
+    )
+    for name in ('libc.a', 'libend.a', 'libsys.a', 'libpascal.a', 'libmodula2.a', *extras)
+}
 
 
 def expected(language, target):
@@ -150,8 +158,7 @@ def prepare(stage, package, root, report):
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open('xb') as stream:
             stream.write(data)
-        if rel.name in ('c-ansi.m', 'c-ansi.o', 'boot.o', 'libem.a', 'libc.a', 'libend.a', 'libsys.a',
-                        'pascal.m', 'pascal.o', 'libpascal.a', 'modula2.m', 'modula2.o', 'libmodula2.a'):
+        if str(rel) in RUNTIME_PATHS:
             original = stage / rel
             item = report['runtime'][str(rel)] = dict(sharedSha256=sha(data))
             if original.is_file():
@@ -179,6 +186,34 @@ def stages(target, level):
 def host_id(system, machine):
     arch = {'amd64': 'x86_64', 'aarch64': 'arm64'}.get(machine.lower(), machine.lower())
     return system.lower() + '-' + arch
+
+
+def verify_linux_runtime(reference, current, manifest, digests):
+    """Bind the saved Linux runtime to its staging files and the shared package."""
+    runtime = reference.get('runtime')
+    if not isinstance(runtime, dict) or set(runtime) != RUNTIME_PATHS:
+        raise ValueError('missing or unexpected Linux runtime inputs')
+    pending = RUNTIME_PATHS.copy()
+    for entry in manifest['filesystemInventory']:
+        path = entry['path']
+        if not path.startswith('/ack/'):
+            raise ValueError(f'unexpected package path: {path}')
+        rel = path.removeprefix('/ack/')
+        if rel not in RUNTIME_PATHS:
+            continue
+        raw, shared = entry['nativeSha256'], entry['sha256']
+        # Only the packager's Linux build must canonicalize to the shared
+        # bytes. Other hosts can lack the original libraries altogether.
+        item = runtime[rel]
+        if (rel not in pending or digests.get(rel) != raw
+                or current['runtime'].get(rel, {}).get('sharedSha256') != shared
+                or item != dict(nativeSha256=raw, sharedSha256=shared,
+                                nativeCanonicalSha256=shared, nativeMatchesShared=True)
+                or item['nativeMatchesShared'] is not True):
+            raise ValueError(f'inconsistent Linux runtime input: {rel}')
+        pending.remove(rel)
+    if pending:
+        raise ValueError(f'missing package runtime inputs: {sorted(pending)}')
 
 
 def verify_reference(root, reference, current, *, ci_manifest=None):
@@ -223,6 +258,7 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
                 or set(tools) != set(native_tools(language, ego, True))
                 or any(digests.get(path) != digest for path, digest in tools.items())):
             raise ValueError('CI reference does not identify the packaged Linux compiler')
+        verify_linux_runtime(reference, current, ci_manifest, digests)
     pending = {(target, level) for target in TARGETS for level in levels(ego)}
     for cell in reference['cells']:
         target, level = cell['target'], cell['optimize']

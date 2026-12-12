@@ -136,11 +136,16 @@ The CI jobs require `--require-ci-reference`. This checks the three
 browser entries, the Linux revision, the native tool inventory, the
 driver digest and the staging digest against the package build. The
 consumer rehashes the complete Linux inventory and checks every reported
-compiler program against its entry. Older references without that list
-can only be replayed locally. Local runs can use fewer browsers or an SDK
-built from the same tree. The original schema without a language field
-is accepted only for C. The controls remove all Firefox evidence together,
-change the compiler identity and attempt to substitute another language.
+compiler program against its entry. For the 18 startup files and libraries
+on EM44 and CP/M, it also checks each original Linux digest against the
+staging list and the package's filesystem inventory. The Linux digest
+after archive metadata normalization must match the shared bytes. Other
+hosts can use the packaged files even when their own SDK omits them.
+Older references without the staging list can only be replayed locally.
+Local runs can use fewer browsers or an SDK built from the same tree.
+The original schema without a language field is accepted only for C.
+The controls remove all Firefox evidence together, change the compiler
+identity and attempt to substitute another language.
 Swapping the Pascal and Modula-2 frontend names in a synthetic trace
 must also fail when all three EM44 files still match byte for byte.
 
