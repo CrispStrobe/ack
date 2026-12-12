@@ -758,6 +758,12 @@ static void check_high_byte_section(struct outrelo* relo, int sectindex)
 		    (unsigned long)outsect[sectindex].os_base);
 }
 
+static bool signed_branch(uint16_t type)
+{
+	unsigned kind = type & RELSZ;
+	return kind == RELOAVR13 || kind == RELOAVR7 || kind == RELOARM || kind == RELOTHUMBBL;
+}
+
 /*
  * There are two cases: `local' is an undefined external or common name,
  * or `local' is a section name.
@@ -811,9 +817,12 @@ static unsigned relocation_delta(
 		name = searchname(local->on_mptr, hash(local->on_mptr));
 		if (name == (struct outname*)0)
 			fatal("name %s not found in pass 2", local->on_mptr);
-		if (ISCOMMON(name) || ISUNDEFINED(name))
+		/* With -r keep the symbol even when it is already defined.
+		 * Its address may be much larger than the signed branch field.
+		 * The final link can then resolve it at the actual section base. */
+		if (ISCOMMON(name) || ISUNDEFINED(name)
+		    || ((flagword & RFLAG) && signed_branch(relo->or_type)))
 		{
-			debug("can't relocate from %s\n", local->on_mptr, 0, 0, 0);
 			index += indexof(name);
 		}
 		else
@@ -877,8 +886,7 @@ void relocate(
 	valu = getvalu(slot, type);
 	/* These signed branch addends are stored as uint32_t by getvalu().
 	 * Recover the sign before adding the symbol and checking the range. */
-	if (((type & RELSZ) == RELOTHUMBBL || (type & RELSZ) == RELOAVR13
-	        || (type & RELSZ) == RELOAVR7) && valu > INT32_MAX)
+	if (signed_branch(type) && valu > INT32_MAX)
 		valu -= INT64_C(1) << 32;
 	/*
 	 * An 8051 AJMP/ACALL holds 11 bits of its target. The assembler only
@@ -923,43 +931,35 @@ void relocate(
 	if (relo->or_type & RELPC)
 		valu -= (int64_t)relorig[sectindex].org_size + outsect[sectindex].os_base;
 
-	/*
-	 * The AVR branch fields hold a word offset counted from the end of
-	 * the branch, and the assembler stores the target's offset in its
-	 * own section (0 for an undefined name, since the name's value is
-	 * added here).  The generic pc-relative correction above only knows
-	 * about the referenced section's origin, so the AVR types subtract
-	 * the address of the branch itself and check the result.
-	 */
-	if ((relo->or_type & RELSZ) == RELOAVR13
-	    || (relo->or_type & RELSZ) == RELOAVR7)
+	/* AVR uses the target addend alone until the final link. ARM and
+	 * Thumb already account for the PC in their RELPC addends. Check
+	 * partial links too, since the next link reads the field back. */
+	if ((type & RELSZ) == RELOAVR13 || (type & RELSZ) == RELOAVR7)
 	{
-		int bits = (relo->or_type & RELSZ) == RELOAVR13 ? 12 : 7;
+		int bits = (type & RELSZ) == RELOAVR13 ? 12 : 7;
 
-		valu -= (int64_t)realaddress + 2;
-		if (!(flagword & RFLAG)
-		    && ((valu & 1) || valu < -(1L << bits)
-			|| valu > (1L << bits) - 2))
-			fatal("avr %s at 0x%lx: target 0x%lx is outside "
+		if (!(flagword & RFLAG))
+			valu -= (int64_t)realaddress + 2;
+		if ((valu & 1) || valu < -(1L << bits) || valu > (1L << bits) - 2)
+			fatal("avr %s at 0x%lx: offset 0x%lx is outside "
 			      "the %d-bit word range",
 			    bits == 12 ? "rjmp/rcall" : "branch",
 			    (unsigned long)realaddress, (unsigned long)valu,
 			    bits);
 	}
-	/*	 * A Thumb function symbol carries the Thumb state bit (bit 0) in its
-	 * value, the GNU convention.  A BL target is an instruction address,
-	 * so the bit has to go before the offset is encoded.
-	 */
-	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
-		valu &= ~1L;
-
-	/* The final target must still be in the instruction's page: this
-	 * fails if the section does not start on a 2 KB boundary. */
-	if ((relo->or_type & RELSZ) == RELOTHUMBBL && !(flagword & RFLAG)
-	    && (valu < -16777216L || valu > 16777214L || (valu & 1)))
-		fatal("thumb bl at 0x%lx: offset 0x%lx is outside +/-16 MB",
+	if ((type & RELSZ) == RELOARM && (valu < -33554432L || valu > 33554428L))
+		fatal("ARM branch at 0x%lx: offset 0x%lx is outside +/-32 MB",
 		    (unsigned long)realaddress, (unsigned long)valu);
+	if ((type & RELSZ) == RELOTHUMBBL)
+	{
+		/* Strip the Thumb state bit on function addresses. */
+		valu &= ~INT64_C(1);
+		if ((realaddress & 1) || valu < -16777216L || valu > 16777214L)
+			fatal("thumb bl at 0x%lx: offset 0x%lx is outside +/-16 MB or unaligned",
+			    (unsigned long)realaddress, (unsigned long)valu);
+	}
 
+	/* The final 8051 target must still be in the instruction's page. */
 	if ((relo->or_type & RELSZ) == RELO8051A && !(flagword & RFLAG)
 	    && ((valu ^ (realaddress + 2)) & 0xf800))
 		fatal("ajmp/acall at 0x%lx: target 0x%lx is outside its 2 KB page",

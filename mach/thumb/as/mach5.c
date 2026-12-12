@@ -607,36 +607,18 @@ void th_bl(expr_t e)
 {
 	int t = e.typ & S_TYP;
 
-	if (t != S_ABS && t != DOTTYP) {
-		/* Another section or an external symbol: the linker decides.
-		 * The stored value is the displacement from the BL itself, so
-		 * that adding the target's absolute address (which led does for
-		 * an undefined name) and subtracting the referencing section's
-		 * base (RELPC) gives the encoded offset.
-		 *
-		 * For a label in another section led adds that section's base
-		 * only, so the label's own offset has to be part of the stored
-		 * value; a pass-3 value is the label's offset in its section.
-		 */
-		int stored = (t == S_UND) ? -((int)DOTVAL + 4)
-			: (int)e.val - ((int)DOTVAL + 4);
+	/* The expression already includes any explicit addend, even for an
+	 * undefined symbol. Preserve it in the RELPC slot until final link.
+	 * Discard the Thumb state bit when computing the instruction address. */
+	uvalu_t d = ((uvalu_t)e.val & ~(uvalu_t)1) - (uvalu_t)DOTVAL - 4;
 
 #ifdef RELOCATION
-		if (rflag != 0 && PASS_RELO)
-			newrelo(e.typ, RELOTHUMBBL | RELPC);
+	if (t != S_ABS && t != DOTTYP && rflag != 0 && PASS_RELO)
+		newrelo(e.typ, RELOTHUMBBL | RELPC);
 #endif
-		th_bl_emit(stored);
-		return;
-	}
-	if (pass == PASS_3) {
-		int d = (int)(e.val & ~1) - ((int)DOTVAL + 4);
-
-		if (d < -16777216 || d > 16777214)
-			serror("thumb: bl: target out of range (+/-16 MB)");
-		th_bl_emit(d);
-		return;
-	}
-	th_bl_emit(0);
+	if (pass == PASS_3 && ((d & 1) || d + 16777216 >= 33554432))
+		serror("thumb: bl: target out of range (+/-16 MB)");
+	th_bl_emit((unsigned)d);
 }
 
 void th_bx(int rm, int link)

@@ -122,14 +122,17 @@ operations now.
 
 The [regression](../scripts/test-host-linker.py) builds the real linker
 with a [test entry point](../tests/host/led.c) that can select the
-file-backed path without exhausting memory. Nine inputs cover a small
+file-backed path without exhausting memory. Ten inputs cover a small
 section, multiple blocks with more than 64 records, PowerPC pairs and
-single branches, MIPS, signed AVR and Thumb branches, and VideoCore IV
+single branches, MIPS, signed ARM, AVR and Thumb branches, and VideoCore IV
 loads and branches. Each includes an unnamed local symbol. Python
 packs the expected bytes independently, including the symbol strings
 and any retained relocations. The two strategies and four output modes
-(default, `-s`, `-c`, `-r`) give 72 complete file comparisons. This
-exercises the two linking strategies with valid objects. Allocator
+(default, `-s`, `-c`, `-r`) give 80 complete file comparisons. Linking
+each partial object again gives another 20. Testing ARM branches at
+different final bases adds 18 complete comparisons and 12 expected
+refusals. Both strategies must agree on all 118 outputs and reject
+misaligned and out-of-range ARM branches. Allocator
 exhaustion and overlapping relocation records are outside this test.
 Wide links still require the in-memory strategy.
 
@@ -141,6 +144,25 @@ end of a section needs just one instruction. Only a pair needs the next
 word. The [Thumb tests](../tests/mach-thumb/run-tests.py) also check
 direct and relocated calls at +4, +8 and +12 MiB. Both encoders used
 to force J1 and J2 high, turning all three offsets into zero.
+
+### Branches through partial links
+
+`led -r` produces input for another link. It now keeps global symbols
+for signed ARM, AVR and Thumb branch relocations. A narrow field can
+hold the addend even when the final address would overflow it. AVR
+subtracts the branch address and two bytes only at the final link.
+Previously a direct link produced the AVR words `c002 f409` while a
+partial link followed by a final link produced `c001 f7f9`. The `-c`
+option still leaves records for inspection in a finished image.
+
+ARM B and BL encode a signed 24-bit word displacement. The assembler
+and linker check the aligned byte range from −33,554,432 through
+33,554,428. The first positive overflow used to become the largest
+backward jump. Thumb BL also keeps explicit addends on external symbols.
+The [native regression](../tests/host/branches.py) assembles real objects
+and compares a direct link with two consecutive partial links followed by
+a final link. It exercises both early and late symbol definitions. After
+a full Linux build, run `python3 tests/host/branches.py --obj .obj`.
 
 ## Reproduction
 

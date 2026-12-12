@@ -14,13 +14,15 @@ MODELS = {"lp64": (8, 8), "llp64": (4, 8), "wasm32": (4, 4)}
 DELTA = 0x12345678
 
 
-def encode(payload, relocs, delta, *, linked=False, option=""):
+def encode(payload, relocs, delta, *, linked=False, option="", keep_symbol=False, base=0):
     """One classic section, two locals, an absolute global and a section name."""
     strip = option == "-s"
     retain = option in ("-c", "-r")
     strings = b"" if strip else b"local\0abs\0"
-    # A resolved absolute refers one past the last symbol in retained records.
-    records = b"".join(struct.pack("<HHHI", kind, 2, 4 if linked else 3, addr)
+    # A retained global is the third symbol after the two locals.
+    # Folded absolute references point one past the symbol table.
+    symbol = 2 if keep_symbol else 4 if linked else 3
+    records = b"".join(struct.pack("<HHHI", kind, 2, symbol, addr)
                        for kind, addr in relocs if not linked or retain)
     start = 40 + len(payload) + len(records) + 4 * 12
     section = (0, 0x102, 0, 0)
@@ -29,7 +31,7 @@ def encode(payload, relocs, delta, *, linked=False, option=""):
     names = b"" if strip else b"".join(struct.pack("<IHHI", *symbol) for symbol in symbols)
     return (struct.pack("<6H2I", 0x202, 0, 0, 1, len(records) // 10, len(names) // 12,
                         len(payload), len(strings))
-            + struct.pack("<5I", 0, len(payload), 40, len(payload), 0 if option == "-r" else 1)
+            + struct.pack("<5I", base, len(payload), 40, len(payload), 0 if option == "-r" else 1)
             + payload + records + names + strings)
 
 
@@ -84,6 +86,11 @@ def fixtures():
     dst = struct.pack("<HHI", 0xf000, 0xf000, 0)
     yield "thumb-bl", src, dst, [(20 | 0x2000, 0)], 0x400005
 
+    # ARM BL carries a -8 byte pipeline addend. The largest positive
+    # displacement has all 23 nonsign bits set and preserves the opcode.
+    yield "arm-bl", struct.pack("<I", 0xebfffffe), struct.pack("<I", 0xeb7fffff), [
+        (23 | 0x2000, 0)], 0x02000004
+
     # VideoCore IV load at a block boundary, signed byte displacement -4.
     src = bytearray(65540)
     dst = src.copy()
@@ -120,25 +127,66 @@ def check(args, work, report):
     for name, src, dst, records, delta in fixtures():
         (work / "input.o").write_bytes(encode(src, records, delta))
         for option in ("", "-s", "-c", "-r"):
-            expected = encode(dst, records, delta, linked=True, option=option)
+            keep = option == "-r" and name in ("avr", "thumb-bl", "arm-bl")
+            expected = encode(src if keep else dst, records, delta, linked=True, option=option,
+                              keep_symbol=keep)
             for mode in ("memory", "stream"):
-                output = work / "linked.o"
-                output.unlink(missing_ok=True)
+                label = f"{name}/{option or 'default'}/{mode}"
                 flags = ["--stream"] if mode == "stream" else []
                 if option:
                     flags.append(option)
-                result = subprocess.run([*command, *flags, "-o", output.name, "input.o"],
-                                        cwd=work, capture_output=True, timeout=30)
-                label = f"{name}/{option or 'default'}/{mode}"
-                if result.returncode or result.stdout or result.stderr:
-                    raise ValueError(f"{label}: {result}")
-                data = output.read_bytes()
-                report["links"][label] = hashlib.sha256(data).hexdigest()
-                if data != expected:
-                    offset = next((i for i, (a, b) in enumerate(zip(data, expected)) if a != b),
-                                  min(len(data), len(expected)))
-                    raise ValueError(f"{label} at byte {offset}: {data[offset:offset+8].hex()}"
-                                     f" != {expected[offset:offset+8].hex()}")
+                link(command, flags, "input.o", expected, label, work, report)
+                if option == "-r":
+                    # Only -r promises an object that can itself be linked.
+                    (work / "linked.o").replace(work / "partial.o")
+                    final = encode(dst, records, delta, linked=True, option="-s")
+                    link(command, [*flags[:-1], "-s"], "partial.o", final,
+                         f"{name}/relink/{mode}", work, report)
+
+    # Test final bases that do not fit in the instruction field. A high
+    # address is legal when the displacement itself fits.
+    arm = [(23 | 0x2000, 0)]
+    for mode in ("memory", "stream"):
+        flags = ["--stream"] if mode == "stream" else []
+        for case, base, value, expected in (
+                ("min", 0x02000000, 8, 0xeb800000),
+                ("high", 0x80000000, 0x80000008, 0xeb000000),
+                ("negative", 0x02000000, 4, "outside +/-32 MB"),
+                ("positive", 0, 0x02000008, "outside +/-32 MB"),
+                ("misaligned", 0, 9, "invalid ARM branch relocation")):
+            source = struct.pack("<I", 0xebfffffe)
+            (work / "input.o").write_bytes(encode(source, arm, value))
+            prefix = f"arm-{case}"
+            partial = encode(source, arm, value, linked=True, option="-r", keep_symbol=True)
+            link(command, [*flags, "-r"], "input.o", partial, f"{prefix}/-r/{mode}", work, report)
+            (work / "linked.o").replace(work / "partial.o")
+            if isinstance(expected, int):
+                expected = encode(struct.pack("<I", expected), arm, value, linked=True,
+                                  option="-s", base=base)
+            for input_name in ("input.o", "partial.o"):
+                link(command, [*flags, "-s", f"-b0:{base:#x}"], input_name, expected,
+                     f"{prefix}/{input_name}/{mode}", work, report)
+
+
+def link(command, flags, source, expected, label, work, report):
+    output = work / "linked.o"
+    output.unlink(missing_ok=True)
+    result = subprocess.run([*command, *flags, "-o", output.name, source],
+                            cwd=work, capture_output=True, timeout=30)
+    if isinstance(expected, str):
+        if result.returncode != 1 or result.stdout or expected.encode() not in result.stderr:
+            raise ValueError(f"{label}: expected {expected!r}, got {result}")
+        report["refusals"].append(label)
+        return
+    if result.returncode or result.stdout or result.stderr:
+        raise ValueError(f"{label}: {result}")
+    data = output.read_bytes()
+    report["links"][label] = hashlib.sha256(data).hexdigest()
+    if data != expected:
+        offset = next((i for i, (a, b) in enumerate(zip(data, expected)) if a != b),
+                      min(len(data), len(expected)))
+        raise ValueError(f"{label} at byte {offset}: {data[offset:offset+8].hex()}"
+                         f" != {expected[offset:offset+8].hex()}")
 
 
 def main():
@@ -150,7 +198,7 @@ def main():
     args = parser.parse_args()
     report = dict(model=args.model, runner=platform.platform(), sanitized=args.sanitize,
                   compiler=subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0],
-                  passed=False, links={})
+                  passed=False, links={}, refusals=[])
     try:
         with tempfile.TemporaryDirectory() as work:
             check(args, Path(work).resolve(), report)
@@ -158,7 +206,7 @@ def main():
     finally:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{args.model}: {len(report['links'])} byte-exact links passed")
+    print(f"{args.model}: {len(report['links'])} byte-exact links and {len(report['refusals'])} refusals passed")
 
 
 if __name__ == "__main__":
