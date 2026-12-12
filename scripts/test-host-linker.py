@@ -14,7 +14,7 @@ MODELS = {"lp64": (8, 8), "llp64": (4, 8), "wasm32": (4, 4)}
 DELTA = 0x12345678
 
 
-def encode(payload, relocs, *, linked=False, option=""):
+def encode(payload, relocs, delta, *, linked=False, option=""):
     """One classic section, two locals, an absolute global and a section name."""
     strip = option == "-s"
     retain = option in ("-c", "-r")
@@ -24,7 +24,7 @@ def encode(payload, relocs, *, linked=False, option=""):
                        for kind, addr in relocs if not linked or retain)
     start = 40 + len(payload) + len(records) + 4 * 12
     section = (0, 0x102, 0, 0)
-    symbols = [(0, 0x202, 42, 0), (start, 2, 0, 3), (start + 6, 0x81, 0, DELTA)]
+    symbols = [(0, 0x202, 42, 0), (start, 2, 0, 3), (start + 6, 0x81, 0, delta)]
     symbols.insert(3 if linked else 0, section)
     names = b"" if strip else b"".join(struct.pack("<IHHI", *symbol) for symbol in symbols)
     return (struct.pack("<6H2I", 0x202, 0, 0, 1, len(records) // 10, len(names) // 12,
@@ -45,7 +45,7 @@ def fixtures():
             records.append((3, pos))
             struct.pack_into("<I", src, pos, 0x7fffffff)
             struct.pack_into("<I", dst, pos, 0x7fffffff + DELTA)
-        yield "word-" + str(size), src, dst, records
+        yield "word-" + str(size), src, dst, records, DELTA
 
     # A PowerPC addis/addi pair needs all seven following bytes. The low
     # half starts negative, so the original high half includes a carry.
@@ -56,14 +56,46 @@ def fixtures():
     value = (0x8000ffff + DELTA) & 0xffffffff
     struct.pack_into("<II", dst, pos, 0x3c000000 | ((value + 0x8000) >> 16),
                      0x38000000 | (value & 0xffff))
-    yield "powerpc", src, dst, [(4, pos)]
+    yield "powerpc", src, dst, [(4, pos)], DELTA
 
     # Negative MIPS branch addend, encoded in words, with the opcode kept.
     src = bytearray(65539)
     dst = src.copy()
     struct.pack_into("<I", src, pos, 0x1000ffff)
     struct.pack_into("<I", dst, pos, 0x10000000 | (((DELTA - 4) >> 2) & 0xffff))
-    yield "mips", src, dst, [(7, pos)]
+    yield "mips", src, dst, [(7, pos)], DELTA
+
+    # A branch can end the section. Only addis pairs have a second word.
+    src = bytearray(65536)
+    dst = src.copy()
+    struct.pack_into("<I", src, 65532, 0x48000001)
+    struct.pack_into("<I", dst, 65532, 0x48000009)
+    yield "powerpc-branch", src, dst, [(4, 65532)], 8
+
+    # Both AVR instructions refer to abs-2 (byte 6). From PC+2, the
+    # displacements are two words for RJMP and one word for BRNE.
+    src = struct.pack("<HHI", 0xcfff, 0xf7f9, 0)
+    dst = struct.pack("<HHI", 0xc002, 0xf409, 0)
+    yield "avr", src, dst, [(11, 0), (12, 2)], 8
+
+    # Thumb BL to an external function with its state bit set. The
+    # addend is -4, so the final offset is +4 MiB and J2 must clear.
+    src = struct.pack("<HHI", 0xf7ff, 0xfffe, 0)
+    dst = struct.pack("<HHI", 0xf000, 0xf000, 0)
+    yield "thumb-bl", src, dst, [(20 | 0x2000, 0)], 0x400005
+
+    # VideoCore IV load at a block boundary, signed byte displacement -4.
+    src = bytearray(65540)
+    dst = src.copy()
+    struct.pack_into("<HI", src, 65534, 0xe700, 0xfffffffc)
+    struct.pack_into("<HI", dst, 65534, 0xe700, 0xf8000004)
+    yield "vc4-load", src, dst, [(6, 65534)], 8
+
+    # BL splits the 27-bit word displacement over two halfwords. The
+    # conditional branch has 23 bits. Both start at -1 word and end at +3.
+    src = struct.pack("<4H", 0x9fff, 0xffff, 0x907f, 0xffff)
+    dst = struct.pack("<4H", 0x9080, 3, 0x9000, 3)
+    yield "vc4-branches", src, dst, [(6, 0), (6, 4)], 8
 
 
 def check(args, work, report):
@@ -85,10 +117,10 @@ def check(args, work, report):
     subprocess.run([args.cc, *flags, "tests/host/led.c", *sources, "-o", target],
                    cwd=ROOT, check=True, timeout=180)
     command = ["node", target] if wasm else [target]
-    for name, src, dst, records in fixtures():
-        (work / "input.o").write_bytes(encode(src, records))
+    for name, src, dst, records, delta in fixtures():
+        (work / "input.o").write_bytes(encode(src, records, delta))
         for option in ("", "-s", "-c", "-r"):
-            expected = encode(dst, records, linked=True, option=option)
+            expected = encode(dst, records, delta, linked=True, option=option)
             for mode in ("memory", "stream"):
                 output = work / "linked.o"
                 output.unlink(missing_ok=True)

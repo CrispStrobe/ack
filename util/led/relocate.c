@@ -76,6 +76,14 @@ static uint32_t read4(char* addr, int type)
 		return ((uint32_t)word1 << (2 * WIDTH)) + word0;
 }
 
+/* Extend a field narrower than 32 bits without shifting into a signed
+ * sign bit or relying on an arithmetic right shift. */
+static int32_t signed_field(uint32_t value, unsigned bits)
+{
+	uint32_t sign = UINT32_C(1) << (bits - 1);
+	return (int32_t)(value & (sign - 1)) - (int32_t)(value & sign);
+}
+
 /* VideoCore 4 fixups are complex as we need to patch the instruction in
  * one of several different ways (depending on what the instruction is).
  */
@@ -90,10 +98,7 @@ static uint32_t get_vc4_valu(char* addr)
 		 * st<w> rd, $+o:  [1110 0111 ww 1 d:5] [11111 o:27]
 		 */
 
-		int32_t value = read4(addr + 2, 0);
-		value &= 0x07ffffff;
-		value = value << 5 >> 5;
-		return value;
+		return (uint32_t)signed_field(read4(addr + 2, 0), 27);
 	}
 
 	if ((opcode & 0xf080) == 0x9000)
@@ -102,11 +107,7 @@ static uint32_t get_vc4_valu(char* addr)
 		 * Yes, big-endian (the first 16 bits is the MSB).
 		 */
 
-		uint32_t value = read4(addr, RELWR);
-		value &= 0x007fffff;
-		value = value << 9 >> 9;
-		value *= 2;
-		return value;
+		return (uint32_t)(signed_field(read4(addr, RELWR), 23) * 2);
 	}
 
 	if ((opcode & 0xf080) == 0x9080)
@@ -116,13 +117,10 @@ static uint32_t get_vc4_valu(char* addr)
 		 * (Note that o is split.)
 		 */
 
-		int32_t value = read4(addr, RELWR);
-		int32_t lov = value & 0x007fffff;
-		int32_t hiv = value & 0x0f000000;
-		value = lov | (hiv >> 1);
-		value = value << 5 >> 5;
-		value *= 2;
-		return value;
+		uint32_t value = read4(addr, RELWR);
+		uint32_t lov = value & 0x007fffff;
+		uint32_t hiv = value & 0x0f000000;
+		return (uint32_t)(signed_field(lov | (hiv >> 1), 27) * 2);
 	}
 
 	if ((opcode & 0xffe0) == 0xe500)
@@ -167,14 +165,16 @@ static bool is_powerpc_memory_op(uint32_t opcode)
 static uint32_t get_powerpc_valu(char* addr, uint16_t type)
 {
 	uint32_t opcode1 = read4(addr + 0, type);
-	uint32_t opcode2 = read4(addr + 4, type);
+	uint32_t opcode2;
 
 	if ((opcode1 & 0xfc000000) == 0x48000000)
 	{
 		/* branch instruction */
 		return opcode1 & 0x03fffffd;
 	}
-	else if (((opcode1 & 0xfc1f0000) == 0x3c000000) && ((opcode2 & 0xfc000000) == 0x60000000))
+
+	opcode2 = read4(addr + 4, type);
+	if (((opcode1 & 0xfc1f0000) == 0x3c000000) && ((opcode2 & 0xfc000000) == 0x60000000))
 	{
 		/* addis / ori instruction pair */
 		return ((opcode1 & 0xffff) << 16) | (opcode2 & 0xffff);
@@ -220,21 +220,14 @@ static uint32_t get_lis_valu(char* addr, uint16_t type)
  *    long as the section base of the code shares its alignment, which the
  *    ATmega328P platform guarantees (code at 0).
  */
-static int avr_sign(int v, int bits)
-{
-	if (v & (1 << (bits - 1)))
-		v -= 1 << bits;
-	return v;
-}
-
 static uint32_t get_avr13_valu(char* addr)
 {
-	return (uint32_t)(avr_sign(read2(addr, 0) & 0x0fff, 12) * 2);
+	return (uint32_t)(signed_field(read2(addr, 0), 12) * 2);
 }
 
 static uint32_t get_avr7_valu(char* addr)
 {
-	return (uint32_t)(avr_sign((read2(addr, 0) >> 3) & 0x7f, 7) * 2);
+	return (uint32_t)(signed_field(read2(addr, 0) >> 3, 7) * 2);
 }
 
 /* The 22-bit word address of jmp/call in the second halfword. */
@@ -296,7 +289,7 @@ static uint32_t get_thumbbl_valu(char* addr)
 		| ((hw1 & 0x3ff) << 12) | ((hw2 & 0x7ff) << 1);
 
 	/* sign extend from bit 24 */
-	return (uint32_t)((int32_t)(value << 7) >> 7);
+	return (uint32_t)signed_field(value, 25);
 }
 
 /* RELOARM is used for ARM mode B and BL instructions only: the low 24 bits
@@ -506,7 +499,7 @@ static void put_vc4_valu(char* addr, uint32_t value)
 static void put_powerpc_valu(char* addr, uint32_t value, uint16_t type)
 {
 	uint32_t opcode1 = read4(addr + 0, type);
-	uint32_t opcode2 = read4(addr + 4, type);
+	uint32_t opcode2;
 
 	if ((opcode1 & 0xfc000000) == 0x48000000)
 	{
@@ -514,8 +507,11 @@ static void put_powerpc_valu(char* addr, uint32_t value, uint16_t type)
 		uint32_t i = opcode1 & ~0x03fffffd;
 		i |= value & 0x03fffffd;
 		write4(i, addr, type);
+		return;
 	}
-	else if (((opcode1 & 0xfc1f0000) == 0x3c000000) && ((opcode2 & 0xfc000000) == 0x60000000))
+
+	opcode2 = read4(addr + 4, type);
+	if (((opcode1 & 0xfc1f0000) == 0x3c000000) && ((opcode2 & 0xfc000000) == 0x60000000))
 	{
 		/* addis / ori instruction pair */
 		uint16_t hi = value >> 16;
@@ -581,7 +577,7 @@ static void put_thumbbl_valu(char* addr, uint32_t value)
 	uint32_t j2 = !(i2 ^ s);
 
 	write2(0xf000 | (s << 10) | ((value >> 12) & 0x3ff), addr, 0);
-	write2(0xf800 | (j1 << 13) | (j2 << 11) | ((value >> 1) & 0x7ff), addr + 2, 0);
+	write2(0xd000 | (j1 << 13) | (j2 << 11) | ((value >> 1) & 0x7ff), addr + 2, 0);
 }
 
 /* RELOARM: insert the word displacement into bits 23..0 of the branch. */
@@ -879,12 +875,11 @@ void relocate(
 	 * Pick up previous value at location to be relocated.
 	 */
 	valu = getvalu(slot, type);
-	/*
-	 * A Thumb BL holds a signed 24-bit offset; sign extend it before the
-	 * symbol value is added, so the arithmetic below stays signed.
-	 */
-	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
-		valu = (int32_t)valu;
+	/* These signed branch addends are stored as uint32_t by getvalu().
+	 * Recover the sign before adding the symbol and checking the range. */
+	if (((type & RELSZ) == RELOTHUMBBL || (type & RELSZ) == RELOAVR13
+	        || (type & RELSZ) == RELOAVR7) && valu > INT32_MAX)
+		valu -= INT64_C(1) << 32;
 	/*
 	 * An 8051 AJMP/ACALL holds 11 bits of its target. The assembler only
 	 * allows a target in the same section and the same 2 KB page (counted

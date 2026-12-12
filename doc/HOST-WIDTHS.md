@@ -122,15 +122,25 @@ operations now.
 
 The [regression](../scripts/test-host-linker.py) builds the real linker
 with a [test entry point](../tests/host/led.c) that can select the
-file-backed path without exhausting memory. Four inputs cover a small
-section, multiple blocks with more than 64 relocation records, a PowerPC
-pair and a MIPS branch. Each includes an unnamed local symbol. Python
+file-backed path without exhausting memory. Nine inputs cover a small
+section, multiple blocks with more than 64 records, PowerPC pairs and
+single branches, MIPS, signed AVR and Thumb branches, and VideoCore IV
+loads and branches. Each includes an unnamed local symbol. Python
 packs the expected bytes independently, including the symbol strings
 and any retained relocations. The two strategies and four output modes
-(default, `-s`, `-c`, `-r`) give 32 complete file comparisons. This
+(default, `-s`, `-c`, `-r`) give 72 complete file comparisons. This
 exercises the two linking strategies with valid objects. Allocator
 exhaustion and overlapping relocation records are outside this test.
 Wide links still require the in-memory strategy.
+
+For an AVR branch with an addend of −2 bytes and a symbol at byte 8,
+the linker must use byte 6 as the destination. Zero extension previously
+added 4 GiB and caused a false range error. VideoCore IV now extends
+signed fields without overflowing a signed shift. A PowerPC branch at the
+end of a section needs just one instruction. Only a pair needs the next
+word. The [Thumb tests](../tests/mach-thumb/run-tests.py) also check
+direct and relocated calls at +4, +8 and +12 MiB. Both encoders used
+to force J1 and J2 high, turning all three offsets into zero.
 
 ## Reproduction
 
