@@ -2,6 +2,7 @@
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 from pathlib import Path
 import threading
 
@@ -39,14 +40,17 @@ def build(package, browser, plan, executable=None):
                         page.goto(origin)
                         directory = Path(row['directory'])
                         source = list((directory / 'mul.c').read_bytes())
-                        files = page.evaluate('''async ([row, bytes]) => {
+                        files, failures = page.evaluate('''async ([row, bytes]) => {
                             const {buildStages} = await import('/host-repro-stages.mjs');
-                            const files = await buildStages(location.href, row, Uint8Array.from(bytes));
-                            return Object.fromEntries(Object.entries(files).map(([name, data]) =>
-                                [name, Array.from(data)]));
+                            const {artifacts, failures} = await buildStages(location.href, row, Uint8Array.from(bytes));
+                            return [Object.fromEntries(Object.entries(artifacts).map(([name, data]) =>
+                                [name, Array.from(data)])), failures];
                         }''', [{k: v for k, v in row.items() if k != 'directory'}, source])
+                        if failures:
+                            (directory / 'wasm-failures.json').write_text(json.dumps(failures), encoding='utf-8')
                         for name in [row['output'], *('mul.' + s for s in row['stops'])]:
-                            (directory / name).write_bytes(bytes(files[name]))
+                            if name in files:
+                                (directory / name).write_bytes(bytes(files[name]))
                         page.close()
                     return engine.version
                 finally:
