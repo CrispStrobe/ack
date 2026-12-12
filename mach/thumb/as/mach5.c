@@ -590,7 +590,7 @@ void th_bcond(int cond, expr_t e)
 }
 
 /* Pack a signed byte offset into the two halfwords of a Thumb BL. */
-static void th_bl_emit(int d)
+static void th_bl_emit(unsigned d)
 {
 	int s, i1, i2, j1, j2;
 
@@ -600,7 +600,7 @@ static void th_bl_emit(int d)
 	j1 = !(i1 ^ s);
 	j2 = !(i2 ^ s);
 	th_emit32(0xf000 | (s << 10) | ((d >> 12) & 0x3ff),
-		0xf800 | (j1 << 13) | (j2 << 11) | ((d >> 1) & 0x7ff));
+		0xd000 | (j1 << 13) | (j2 << 11) | ((d >> 1) & 0x7ff));
 }
 
 void th_bl(expr_t e)
