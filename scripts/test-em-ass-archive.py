@@ -30,20 +30,25 @@ def run(cmd, **kwargs):
     return result.stdout + result.stderr
 
 
-def check_entry(tmp, ack, em_ass):
+def check_entry(tmp, ack, em_ass, emvm):
     """A unit is a valid input module, even when it cannot be the whole program."""
     # Keep a repeated heading and an abbreviated one. The latter inherits
-    # its parameter scope from the interface and must address its own local.
+    # its parameter scope from the interface. Its nested routine must
+    # reach both that parameter and its parent's local through a static link.
     (tmp / "helpers.p").write_text(
         "unit helpers; interface function twice(x: integer): integer;\n"
         "function successor(x: integer): integer; implementation\n"
         "function twice(x: integer): integer; begin twice := 2*x end;\n"
-        "function successor; var t: integer; begin t := x + 1; successor := t end; end.\n")
+        "function successor; var t: integer;\n"
+        "procedure add; begin t := x + 1 end;\n"
+        "begin add; successor := t end; end.\n")
     (tmp / "use.p").write_text(
         "program test; uses helpers; begin writeln(twice(successor(20)):1) end.\n")
     data = "Unresolved references\n  Procedures:\n  Data:\n    _pstdin\n    _pstdout\n"
     entry = "Unresolved references\n  Procedures:\n    _m_a_i_n\n  Data:\n"
+    executed = 0
     for target in ("em22", "em24", "em44", "emvm"):
+        runner = emvm if target == "emvm" else em_ass.with_name("em_int")
         for level in (0, 1, 2, 6):
             options = [ack, "-m" + target, f"-O{level}"]
             output = tmp / f"unit-{target}-{level}.out"
@@ -54,11 +59,12 @@ def check_entry(tmp, ack, em_ass):
                 raise SystemExit(f"standalone Pascal unit: {result}")
             run([*options, "-c", "helpers.p", "-o", "helpers.o"], cwd=tmp)
             run([*options, "use.p", "helpers.o", "-o", output], cwd=tmp)
-            if target != "emvm":
-                result = subprocess.run([em_ass.with_name("em_int"), output], cwd=tmp,
+            if runner is not None:
+                result = subprocess.run([runner, output], cwd=tmp,
                                         capture_output=True, timeout=30)
                 if result.returncode or result.stdout != b"42\n" or result.stderr:
                     raise SystemExit(f"program using a unit: {result}")
+                executed += 1
     # An explicit incomplete link must not advertise a complete image.
     (tmp / "empty.p").write_text("unit empty; interface implementation end.\n")
     run([ack, "-mem44", "-O2", "-c.g", "empty.p", "-o", "empty.g"], cwd=tmp)
@@ -68,12 +74,13 @@ def check_entry(tmp, ack, em_ass):
     if (result.returncode or result.stdout or result.stderr != entry
             or partial.read_bytes()[4:6] != b"\x01\x00"):
         raise SystemExit(f"missing entry with -U: {result}")
-    print("PASS: Pascal units, program entry and explicit incomplete link")
+    print(f"PASS: Pascal units ({executed} executions), program entry and explicit incomplete link")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True, help="staged ACK prefix")
+    parser.add_argument("--emvm", type=Path, help="also execute compact images with this runner")
     args = parser.parse_args()
     staging = args.staging.resolve()
     ack = staging / "bin" / "ack"
@@ -84,7 +91,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        check_entry(tmp, ack, em_ass)
+        check_entry(tmp, ack, em_ass, args.emvm.resolve() if args.emvm else None)
         for name, text in SOURCES.items():
             (tmp / name).write_text(text)
         for name in ("c", "b", "unused"):
