@@ -280,6 +280,20 @@ def check_strings(stage, opt, work):
     print('PASS ACK string/memory routines: guards, high bytes, tokenization, and wide strdup size')
 
 
+def check_locale(stage, opt, work):
+    exe = work / 'locale-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-locale.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = [line.split()[:2] for line in run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()]
+    for symbol in (b'_setlocale', b'_localeconv', b'_strcoll', b'_strxfrm', b'_strerror', b'_perror'):
+        require([symbol, b'T'] in symbols, f'missing ACK definition for {symbol!r}')
+    result = run([exe], work)
+    require(not result.stdout and result.stderr == b'probe: Invalid argument\n',
+            f'unexpected ACK error output: {result}')
+    print('PASS ACK C locale and error messages: collation, transform bounds, localeconv and perror')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -359,6 +373,7 @@ def main():
         check_sort_search(stage, opt, work)
         check_casefold(stage, opt, work)
         check_strings(stage, opt, work)
+        check_locale(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),

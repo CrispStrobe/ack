@@ -72,7 +72,9 @@ are converted to unsigned bytes before case folding with ACK's `tolower`.
 The staged `<string.h>` runtime includes copying, concatenation, scanning,
 tokenization and `strdup`. The tests cover bounds, high bytes, and a
 synthetic `strdup` length above 4 GiB without allocating a large buffer.
-`strcoll`, `strxfrm` and `strerror` are not staged yet.
+`setlocale`, `localeconv`, `strcoll` and `strxfrm` support ACK's C locale
+only. `strerror` and `perror` use ACK's error table and `errno` cell;
+Darwin errors are not propagated into that cell by the OS bridges.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 

@@ -31,6 +31,12 @@ localeconv(void)
 	lcp->n_sep_by_space = CHAR_MAX;
 	lcp->p_sign_posn = CHAR_MAX;
 	lcp->n_sign_posn = CHAR_MAX;
+	lcp->int_p_cs_precedes = CHAR_MAX;
+	lcp->int_n_cs_precedes = CHAR_MAX;
+	lcp->int_p_sep_by_space = CHAR_MAX;
+	lcp->int_n_sep_by_space = CHAR_MAX;
+	lcp->int_p_sign_posn = CHAR_MAX;
+	lcp->int_n_sign_posn = CHAR_MAX;
 
 	return lcp;
 }

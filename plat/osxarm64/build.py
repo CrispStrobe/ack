@@ -32,7 +32,10 @@ if platform.system() == "Darwin":
                                "strcasecmp", "strncasecmp", "memchr", "memset",
                                "strcat", "strchr", "strcmp", "strcpy", "strcspn", "strdup",
                                "strncat", "strncpy", "strpbrk", "strrchr", "strspn",
-                               "strstr", "strtok")}
+                               "strstr", "strtok", "strcoll", "strxfrm")}
+    for family, routines in (("locale", ("setlocale", "localeconv")),
+                             ("errno", ("strerror", "errlist", "perror"))):
+        sources.update({name: f"lang/cem/libcc.ansi/core/{family}/{name}.c" for name in routines})
     sources["tolower"] = "lang/cem/libcc.ansi/core/ctype/tolower.c"
     sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdlib/{routine}.c"
