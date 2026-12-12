@@ -32,7 +32,11 @@ parallel where the console subset allows. An installable Apple-tool-backed
 target is milestone 3; the self-contained, release-qualified target is 5.
 
 For the broader EM44W roadmap, see `../../../doc/WIDE-MODEL-TASKS.md`.
-Linux/AArch64 still needs its production ELF64 platform. Linux/x86-64,
-Windows/x64 and Intel macOS require separate backend/ABI/output and runtime
-qualification; an Apple Silicon pass does not qualify them. The shared
-interpreter's bounded 4/8 support is also a separate gate from native code.
+Linux/AArch64 still needs its production ELF64 platform. Keep x86-64 and
+Windows 11 x64 as a second delivery track (W6/W7): first run an ACK-built
+x86-64 ELF console program, then build and run an LLP64 PE32+ console
+program natively on Windows. Reuse the portable libc and EM44W fixtures,
+with explicit LP64/LLP64 expectations; do not reuse Darwin assembly or its
+call bridges. Intel macOS likewise needs x86-64 codegen and its own ABI
+qualification, even though the Mach-O tooling can be shared. The bounded
+interpreter is a separate gate from all native targets.

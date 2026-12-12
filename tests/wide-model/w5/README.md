@@ -67,6 +67,8 @@ The header routes them through fixed-signature bridges to Darwin's heap;
 this does not expose Darwin's thread-local `errno` to ACK code.
 `qsort` and `bsearch` use ACK's implementations and call ACK-ABI
 comparators. The tests cover nested sorts and 64-bit unsigned right shift.
+ACK's `<strings.h>` provides `strcasecmp` and `strncasecmp`; their inputs
+are converted to unsigned bytes before case folding with ACK's `tolower`.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 

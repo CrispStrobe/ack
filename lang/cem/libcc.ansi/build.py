@@ -178,6 +178,8 @@ for plat in PLATS:
             "./core/string/strcat.c",
             "./core/string/strchr.c",
             "./core/string/strcmp.c",
+            "./core/string/strcasecmp.c",
+            "./core/string/strncasecmp.c",
             "./core/string/strcoll.c",
             "./core/string/strcpy.c",
             "./core/string/strcspn.c",

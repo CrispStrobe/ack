@@ -28,7 +28,9 @@ tool_deps = [".+tools", "util/ack+all", "plat/osxarm64/include+all",
 runtime = {}
 if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
-               for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp")}
+               for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp",
+                               "strcasecmp", "strncasecmp")}
+    sources["tolower"] = "lang/cem/libcc.ansi/core/ctype/tolower.c"
     sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdlib/{routine}.c"
                     for routine in ("qsort", "bsearch")})
