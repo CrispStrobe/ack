@@ -87,6 +87,20 @@ same relocation. Real `qemu-aarch64` exits 73 for the wide path and 91 for the
 truncation control, with empty stdout and stderr in both cases. The same test
 requires explicit refusal of 4/4 input.
 
+## Hosted checks
+
+The [AArch64 prototype workflow](../../../.github/workflows/w5-aarch64.yml)
+runs on changes to this test directory, the backend, the Apple platform
+or the workflow itself. Linux uses ACK to generate AArch64 instructions
+and external tools to assemble, link and execute the two high-address
+cases. The macOS job requires arm64 and runs the staged console driver
+twice, once with default options and once with `-O`. Each job saves its
+own results. The Apple tools remain required.
+
+`osxarm64` is native-only. The Linux job also checks the existing Wasm
+target inventory and data models. Neither job publishes a package.
+The separate release check runs the ACK host SDK on Apple Silicon.
+
 ## Reproduce
 
 From the repository root with GNU make, Lua, Ninja and Python with `libconf`:

@@ -1,0 +1,94 @@
+name: AArch64 prototype
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/w5-aarch64.yml'
+      - 'mach/aarch64/**'
+      - 'plat/osxarm64/**'
+      - 'tests/wide-model/w5/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w5-aarch64-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check Wasm inventory and narrow layout declarations
+        run: |
+          python3 tests/wasm/build.py
+          python3 tests/wasm/data_model.py
+          python3 tests/wasm/data_model_package.py
+          python3 scripts/generate-target-data-models.py --check
+      - name: Install host tools and the AArch64 test toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bison flex ninja-build lua5.3 libconfig-dev pkg-config python3-pip clang lld llvm qemu-user
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - name: Build the frontend, decoder and AArch64 code generator
+        run: |
+          make OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" +common plat/em44/+bootstrap mach/aarch64/+mcg
+      - name: Check the high pointer, truncated control and wrong-model refusal
+        shell: bash
+        run: |
+          ulimit -c 0
+          export ACKDIR="$PWD/.obj/w5/staging"
+          python3 tests/wide-model/w5/run.py --staging "$ACKDIR" \
+            --mcg .obj/w5/mach/aarch64/+mcg/mcg --work .obj/w5/native 2>&1 | tee .obj/w5/linux.log
+      - name: Save the Linux test inputs and results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w5-linux-${{ github.sha }}
+          path: |
+            .obj/w5/linux.log
+            .obj/w5/native/
+          if-no-files-found: warn
+
+  apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require a native Apple Silicon host
+        run: |
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          brew install make bison flex lua libconfig pkg-config ninja
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - name: Stage the Apple-tool-backed driver and runtime
+        run: |
+          export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
+          gmake OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" plat/osxarm64/+all
+      - name: Run the installed console tests with and without optimization
+        shell: bash
+        run: |
+          status=0
+          for mode in default optimized; do
+            options=()
+            if [[ "$mode" == optimized ]]; then
+              options+=(--optimize)
+            fi
+            python3 tests/wide-model/w5/test-console-macos.py --installed \
+              --staging .obj/w5/staging --work ".obj/w5/$mode" "${options[@]}" \
+              2>&1 | tee ".obj/w5/$mode.log" || status=1
+          done
+          exit "$status"
+      - name: Save the Apple Silicon console results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: w5-darwin-arm64-${{ github.sha }}
+          path: .obj/w5/*.log
+          if-no-files-found: warn
