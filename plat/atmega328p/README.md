@@ -35,3 +35,23 @@ produce 2076 bytes of static storage in a small program with output,
 so the platform needs matched compact compiler and runtime buffer sizes.
 BASIC requires its console and string routines. The general target also
 needs a scheme for constants that the compiler addresses as ordinary data.
+
+Build both fixtures from source and verify native UART output by running
+this from the ACK checkout.
+
+```sh
+OBJ=/path/to/build AVR8JS_DIR=/path/to/avr8js/project sh plat/atmega328p/probe-console.sh
+```
+
+The probe reports the flash image size, the SRAM span through the end of BSS
+(including linker padding), and the lowest stack pointer observed through the
+final output byte.
+
+| Fixture | UART | Flash | Static SRAM | Peak stack |
+| --- | --- | ---: | ---: | ---: |
+| ACK EM BASIC `PRINT` | `AVR` | 318 B | 32 B | 10 B |
+| ACK Pascal external UART call | `P` | 342 B | 46 B | 14 B |
+
+These measurements use the small assembly runtime in
+`console-probe-runtime.s`. Its entry points implement the operations the two
+fixtures exercise, including reading a BASIC string descriptor from flash.

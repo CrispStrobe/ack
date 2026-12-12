@@ -141,12 +141,12 @@ avr_cbr(int rd, expr_t e)
 }
 
 void
-avr_lo8(int fn, int rd, expr_t e)
+avr_lo8(int opc, int fn, int rd, expr_t e)
 {
 	int k = 0;
 	int ty = RELOAVRLO8;
 
-	avr_lowhigh(rd, "ldi");
+	avr_lowhigh(rd, "the immediate forms");
 	switch (fn) {
 	case 0:  ty = RELOAVRLO8;   break;
 	case 1:  ty = RELOAVRHI8;   break;
@@ -171,7 +171,7 @@ avr_lo8(int fn, int rd, expr_t e)
 	if (rflag != 0 && PASS_RELO)
 		newrelo(e.typ, ty);
 #endif
-	avr_emit2(0xe000 | ((rd - 16) << 4) | ((k & 0xf0) << 4) | (k & 0x0f));
+	avr_emit2(opc | ((rd - 16) << 4) | ((k & 0xf0) << 4) | (k & 0x0f));
 }
 
 void

@@ -21,7 +21,7 @@ void avr_none(int hw);				/* no-operand forms */
 void avr_imm8(int opc, int rd, expr_t e);	/* LDI, ANDI, ...: 8-bit K */
 void avr_ser(int rd);				/* ser = ldi rd,0xff */
 void avr_cbr(int rd, expr_t e);			/* cbr = andi rd,~K */
-void avr_lo8(int fn, int rd, expr_t e);		/* ldi rd, lo8/hi8/... */
+void avr_lo8(int opc, int fn, int rd, expr_t e);	/* immediate with lo8/hi8 */
 void avr_adiw(int opc, int rd, expr_t e);	/* adiw/sbiw r24-r30, 0..63 */
 void avr_movw(int rd, int rr);
 void avr_in(int rd, expr_t e);

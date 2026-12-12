@@ -49,7 +49,7 @@ operation
 	|	CBR REG ',' imm
 			{ avr_cbr($2, $4); }
 	|	IMM8 REG ',' LOFN '(' expr ')'
-			{ avr_lo8($4, $2, $6); }
+			{ avr_lo8($1, $4, $2, $6); }
 	|	ADDIW REG ',' imm
 			{ avr_adiw($1, $2, $4); }
 
