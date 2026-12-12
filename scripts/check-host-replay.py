@@ -81,7 +81,7 @@ def check_language(root, reference, language, host, manifest, digest, images, re
     return count, data
 
 
-def audit(root, reference, package, host, revision, rerun=False):
+def audit(root, reference, package, host, revision, rerun=False, require_audit=False):
     manifest = repro.read(package / 'manifest.json')
     digest = repro.sha((package / 'manifest.json').read_bytes())
     check(host in HOSTS and re.fullmatch('[0-9a-f]{40}', revision) and
@@ -103,6 +103,16 @@ def audit(root, reference, package, host, revision, rerun=False):
             check(tools.setdefault(name, value) == value, f'{language}: inconsistent {name}')
         summaries[language] = dict(linux=data['linuxReferenceSha256'],
                                    native=repro.sha((root / language / 'summary.json').read_bytes()))
+    report = dict(host=host, revision=revision, manifestSha256=digest, summarySha256=summaries,
+                  comparisons=count, executionRecords=len(results))
+    # CI always reruns every image. An offline check must verify that recorded
+    # count even when this invocation does not execute any images.
+    receipt = root / 'audit.json'
+    if receipt.exists():
+        check(repro.same_json(repro.read(receipt), dict(report, rerun=len(results))),
+              f'{receipt}: saved CI audit disagrees with the replay')
+    elif require_audit:
+        raise ValueError(f'{receipt}: missing required CI audit')
     if rerun:
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / 'images.json'
@@ -110,8 +120,7 @@ def audit(root, reference, package, host, revision, rerun=False):
             raw = subprocess.check_output(['node', HERE / 'host-repro-run.mjs', package, plan], timeout=240)
             check(repro.same_json(json.loads(raw, object_pairs_hook=repro.unique_fields), results),
                   'rerun disagrees with the recorded output or status')
-    return dict(host=host, revision=revision, manifestSha256=digest, summarySha256=summaries,
-                comparisons=count, executionRecords=len(results), rerun=len(results) if rerun else 0)
+    return dict(report, rerun=len(results) if rerun else 0)
 
 
 def main():
@@ -121,6 +130,8 @@ def main():
     parser.add_argument('--package', required=True, type=Path, help='extracted Linux ack-wasm.zip')
     parser.add_argument('--host', choices=HOSTS, required=True)
     parser.add_argument('--revision', required=True, help='expected workflow checkout SHA')
+    parser.add_argument('--require-audit', action='store_true',
+                        help='reject older archives without audit.json (always checked when present)')
     parser.add_argument('--rerun', action='store_true', help='also run the images with the trusted package in Node')
     try:
         print(json.dumps(audit(**vars(parser.parse_args())), indent=2))

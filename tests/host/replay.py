@@ -150,6 +150,39 @@ def exercise(reference, package):
                 refuse(lambda d: d.update(unsupported={}))
                 refuse(lambda d: d['cells'][0].update(target='cpm'))
 
+            # Simulate the full CI receipt while checking offline. A legacy
+            # archive passed above, but an expected receipt must be present.
+            receipt = root / 'audit.json'
+            saved = dict(result, rerun=result['executionRecords'])
+
+            def refuse_receipt(required=False):
+                nonlocal rejected
+                try:
+                    audit(root, reference, package, host, revision, require_audit=required)
+                except ValueError:
+                    rejected += 1
+                else:
+                    raise AssertionError(f'accepted inconsistent CI audit on {host}')
+
+            refuse_receipt(required=True)
+            repro.write(receipt, saved)
+            assert audit(root, reference, package, host, revision, require_audit=True) == result
+            # Only Pascal records em_pc. Cross-language checks cannot detect
+            # this substitution without comparing the saved summary digest.
+            frontend = 'lib/ack/em_pc' + ('.exe' if windows else '')
+            refuse(lambda d: d['tools'].update({frontend: '0' * 64}))
+            for changed in (dict(saved, rerun=0), dict(saved, revision='0' * 40),
+                            dict(saved, comparisons=float(saved['comparisons']))):
+                repro.write(receipt, changed)
+                refuse_receipt()
+            repro.write(receipt, saved)
+            raw = receipt.read_bytes()
+            receipt.write_bytes(b'{"rerun": 0,' + raw[1:])
+            refuse_receipt()
+            receipt.write_bytes(raw[:16])
+            refuse_receipt()
+            receipt.unlink()
+
             # Modify every local EGO copy, including the imported one. Even
             # perfectly consistent local hashes must disagree with Linux.
             dirs = [root / 'pascal/em44-O4' / name for name in ('native-1', 'native-2', 'linux-reference')]
