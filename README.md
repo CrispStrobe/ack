@@ -34,6 +34,13 @@ lines. ACK selects C, Pascal or Modula-2 from the file extension.
 `-mem44` selects a machine with four-byte words and pointers. Running in
 `.obj/demo` keeps intermediate files and interpreter logs together.
 
+For a [Pascal unit](doc/PASCAL-DIALECT.md#declarations--type-system),
+compile the unit with `-c` and link its object with the program that
+uses it. Keep the unit source alongside the program so ACK can read
+the interface. If you try to link a unit alone, the EM linker reports
+unresolved symbols on stderr. An optimized unit may report a missing
+`_m_a_i_n` instead of missing standard files.
+
 For browser and Node applications, see the [Wasm compiler and worker API](doc/WASM.md)
 and the [Pascal console example](doc/WASM.md#classical-pascal-on-the-em44-console).
 The stock Windows installation omits the native `em_int` runner.

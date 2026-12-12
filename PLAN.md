@@ -49,8 +49,6 @@ it alone; the rest of this file is the longer-range plan.
   contain spaces. `em_int` is not built on Windows.
 - STC programs are verified in the emulator only, not on hardware.
 - win32 libc `unlink`/`gettimeofday` are stubs.
-- Linking a Pascal unit as a program reports unresolved references on stdout,
-  not stderr.
 
 ### Executable tasks
 
@@ -92,44 +90,45 @@ is green.
   and keep the native gate mandatory. Recheck the merged target before
   revising release limitations.
 
-**R-5. Pascal unresolved-reference diagnostic to stderr**
-- Check [#307](https://github.com/CrispStrobe/ack/pull/307) in the worker
-  and [#316](https://github.com/CrispStrobe/ack/pull/316) at native EGO
-  levels. A unit linked alone must exit nonzero with unresolved references
-  on stderr and no new output image. Keep separate compilation working.
-- For valid imports, [#317](https://github.com/CrispStrobe/ack/pull/317)
-  checks shared standard files with explicit Pascal program headings.
-  Check [#319](https://github.com/CrispStrobe/ack/pull/319) with `stderr`
-  before a file argument and in strict mode. The [local trial](HISTORY.md#2026-12-12--archive-and-pascal-integration-trial)
-  passed both cases. Investigate addressing of routine-local variables in
-  imported units separately.
+**R-5. Pascal unit programs and standard files**
+- [#307 and #316 fixed the standalone-unit diagnostic](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability).
+  Preserve the worker and native checks, including optimized links.
+- [#319](https://github.com/CrispStrobe/ack/pull/319) merged with the
+  explicit `stderr` and strict mode tests. Check [#317](https://github.com/CrispStrobe/ack/pull/317)
+  on the same tree for shared standard files. The
+  [local trial](HISTORY.md#2026-12-12--archive-and-pascal-integration-trial)
+  covered shared input and output, descriptor 2 and strict mode.
+- [#325](https://github.com/CrispStrobe/ack/pull/325) addresses exit 22
+  when an exported routine accesses a local variable. Verify the nested
+  procedure and inherited parameters on EM44, then check the abbreviated
+  and repeated headings together on all four EM profiles.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  Its EM44W prerequisites have merged. Check the Linux and Apple Silicon
-  [examples in #312](https://github.com/CrispStrobe/ack/pull/312) against current main and keep the scope in
-  [W5](doc/WIDE-MODEL-TASKS.md) separate from a packaged macOS target.
+  The [two prototype jobs](HISTORY.md#2026-12-12--aarch64-prototype-on-two-hosts)
+  passed. Recheck the newer string and memory routines on the updated
+  base. Keep [W5](doc/WIDE-MODEL-TASKS.md) separate from the SDK release.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. Check [#308](https://github.com/CrispStrobe/ack/pull/308) on
-  all five host profiles. The two linker paths must agree on 118 complete
-  images and reject all 12 invalid displacements. Preserve the
-  [five-host field and symbol checks](HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration)
-  and the compact pointer regression. Check [#322](https://github.com/CrispStrobe/ack/pull/322)
-  on the same five hosts. The archive listing must be identical with
-  internal and external index padding. Large ranlib output positions
-  need a separate review.
+- P1, HP-6. [#308 passed on all five hosts](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability).
+  Check [#322](https://github.com/CrispStrobe/ack/pull/322) on the same
+  hosts with both index padding conventions. After it lands, retarget
+  [#326](https://github.com/CrispStrobe/ack/pull/326) to main and verify
+  the final ranlib positions. The last even signed position must survive
+  serialization and every refusal must preserve the original file.
 - P2, HP-7. #299, #303 and #305 merged. Both [comparison runs](HISTORY.md#2026-12-12--native-compiler-comparisons)
   for #305 passed on both Macs and Windows as well as Linux and Wasm.
   Check the [main replay at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665).
-  Integrate #306 → #313 → #314 → #320 in order. Retarget each successor as its
-  parent lands. Check the push and PR runs on each head. Repeat the archive
-  checks on integrated main. Keep Windows CP/M excluded.
-- Check the [compact VM workload job](https://github.com/CrispStrobe/ack/pull/321)
-  against the [local results](HISTORY.md#2026-12-12--compact-vm-program-timings).
-  Review the 36 image hashes, output checks and dispatch counts. Keep
-  timing separate from correctness. Retain the two opt-in choices.
+  [#306 merged](HISTORY.md#2026-12-12--runtime-inventories-and-package-checks).
+  Check the [merged inventory replay](https://github.com/CrispStrobe/ack/actions/runs/48988098258).
+  #313 now targets main. Integrate #313 → #314 → #320 in order, retargeting
+  each successor as its parent lands. Check the push and PR runs on each
+  head. Repeat the archive checks on integrated main. Keep Windows CP/M excluded.
+- Compare the [hosted workload report](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782)
+  with the [local results](HISTORY.md#2026-12-12--compact-vm-program-timings)
+  for all 36 image hashes, reduction counts and dispatch counts. Keep
+  the two opt-in choices independent and exclude timing from the gate.
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.

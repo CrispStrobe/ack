@@ -6,6 +6,76 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — EM diagnostics and linker portability
+
+- A Pascal unit linked alone now fails on stderr without a new image.
+  [#307](https://github.com/CrispStrobe/ack/pull/307) passed both
+  [native and worker checks](https://github.com/CrispStrobe/ack/actions/runs/48966577179/job/150607604924)
+  for EM44. [#316](https://github.com/CrispStrobe/ack/pull/316)
+  closes the remaining case where optimization removes the references
+  to the standard files. The [Linux test](https://github.com/CrispStrobe/ack/actions/runs/48976759532/job/150639896526)
+  rejected 16 standalone links on EM22, EM24, EM44 and EMVM at levels
+  0, 1, 2 and 6. The matching programs using the unit linked on all four
+  profiles and printed `42` in all 12 full-interpreter runs.
+- [#319](https://github.com/CrispStrobe/ack/pull/319) merged at
+  [bb549272](https://github.com/CrispStrobe/ack/commit/bb54927254c64595f22a6568fb95dc25a9b68d53).
+  The [Linux build](https://github.com/CrispStrobe/ack/actions/runs/48979472678)
+  and [PR check](https://github.com/CrispStrobe/ack/actions/runs/48979624173)
+  passed the Pascal suite. The new cases distinguish the default
+  descriptor 2 binding from strict mode's ordinary file parameter and
+  check both output streams.
+- [#315](https://github.com/CrispStrobe/ack/pull/315) removed the unused
+  `C_LIB` assignment that caused a driver warning with `-ansi`.
+  The [Linux check](https://github.com/CrispStrobe/ack/actions/runs/48975367004/job/150635478974)
+  compared eight pairs of linked images across the four EM profiles,
+  at default optimization and `-O6`. All pairs matched.
+- [#308](https://github.com/CrispStrobe/ack/pull/308) fixed relocations
+  spanning a linker buffer boundary and preserved branch addends during
+  partial links. In the [five-host run](https://github.com/CrispStrobe/ack/actions/runs/48974883519),
+  Linux x86-64, Windows x64, both macOS architectures and wasm32 each
+  passed 118 byte-exact links and 12 refusal checks. Each also passed
+  the 82-byte field check and the two symbol display tests.
+- [#321](https://github.com/CrispStrobe/ack/pull/321) merged at
+  [5696e8a0](https://github.com/CrispStrobe/ack/commit/5696e8a02d745945a75909ceaafb563ed77c50ea).
+  The [Linux job](https://github.com/CrispStrobe/ack/actions/runs/48979775992/job/150649652801)
+  passed the four workloads and saved its own [batch results](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782).
+  The timings below come from the earlier Linux SDK. The job checks
+  program results without applying a timing threshold.
+
+## 2026-12-12 — AArch64 prototype on two hosts
+
+At `9c707c9d` in [#312](https://github.com/CrispStrobe/ack/pull/312),
+[Linux under QEMU](https://github.com/CrispStrobe/ack/actions/runs/48976187456/job/150638087296)
+returned 73 for the full pointer and 91 for the deliberately truncated
+one. The ABS64 relocation at `0x100200008` pointed to `0x100200000`.
+The driver also rejected the wrong model.
+[Apple Silicon](https://github.com/CrispStrobe/ack/actions/runs/48976187456/job/150638086754)
+returned 73 with empty output from the signed Mach-O. Both the default
+and optimized console suites passed, including the six ABI refusals.
+These results apply to the prototype based on `d19bffcc`. They do not
+qualify later additions to the draft or an SDK release.
+
+## 2026-12-12 — Runtime inventories and package checks
+
+The [#306 branch run](https://github.com/CrispStrobe/ack/actions/runs/48969949932)
+and [PR run](https://github.com/CrispStrobe/ack/actions/runs/48969953879)
+each passed 105 language, target and optimization combinations before
+[the merge](https://github.com/CrispStrobe/ack/commit/69610042738d49372a1c2b0e2208fdc97a5c0385). Linux and
+each Mac checked 30, Windows checked 15 on EM44. For each language the
+Linux checker rejected eight compiler changes, nine runtime changes,
+two duplicate keys and seven incorrectly typed fields.
+
+The [#314 PR run](https://github.com/CrispStrobe/ack/actions/runs/48974337016)
+rejected 14 inconsistent virtual filesystems and 38 inconsistent reports.
+Both Macs and Windows obtained the same Linux reference archive and
+reported the same manifest digest. Each Mac compared 468 files and
+reran 114 images. Windows compared 150 files and reran 57 images.
+
+The [job records](doc/audit/2026-12-12/host-checks.json) include the
+tested revisions and artifact digests for these runs, the five linker
+jobs and both prototype jobs. They distinguish each PR checkout from
+its source branch. Integrated main needs its own run.
+
 ## 2026-12-12 — Compact VM program timings
 
 The [workload comparison](https://github.com/CrispStrobe/ack/pull/321)

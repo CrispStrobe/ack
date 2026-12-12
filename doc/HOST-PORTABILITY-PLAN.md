@@ -26,6 +26,14 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   the LLP64 and LP64 layouts. Windows and wasm32 agree on each range
   diagnostic. All five configurations agree on the field bytes and
   both symbol displays. See [scope and limits](../HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration).
+- [x] Compare the in-memory and file-backed linker paths on Linux,
+  Windows, both Macs and wasm32. [#308](https://github.com/CrispStrobe/ack/actions/runs/48974883519)
+  passed 118 byte-exact links and 12 refusals on each host.
+- [ ] Check [archive traversal](https://github.com/CrispStrobe/ack/pull/322)
+  and [ranlib output](https://github.com/CrispStrobe/ack/pull/326) across
+  the same five configurations. Require both index padding conventions,
+  unchanged valid output and preservation of the original archive on
+  out-of-range index counters or positions.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -60,10 +68,14 @@ addresses differing original libraries.
   passed on all four jobs. Each Mac covered EM44 and CP/M. Windows
   covered EM44 with shared target data. The stock Windows build omits
   CP/M. See the [artifact hashes](audit/2026-12-12/host-native.json).
-- [ ] Verify the [runtime inventory](https://github.com/CrispStrobe/ack/pull/306)
-  and [downloaded reports](https://github.com/CrispStrobe/ack/pull/313)
-  including [decoded file contents](https://github.com/CrispStrobe/ack/pull/314)
-  on CI. Recheck all hosts on integrated main and retain its own hashes.
+- [x] Require all 18 [runtime inputs](https://github.com/CrispStrobe/ack/pull/306)
+  and reject duplicate JSON keys and incorrect field types. Both
+  [four-job runs](../HISTORY.md#2026-12-12--runtime-inventories-and-package-checks)
+  passed on the branch and PR.
+- [ ] Integrate [downloaded reports](https://github.com/CrispStrobe/ack/pull/313),
+  [decoded file contents](https://github.com/CrispStrobe/ack/pull/314)
+  and [saved receipts](https://github.com/CrispStrobe/ack/pull/320).
+  Recheck all hosts on integrated main and retain its own hashes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when
