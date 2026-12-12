@@ -5,6 +5,23 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Runtime check against the latest main SDK
+
+The [main Linux build at `0212fd25`](https://github.com/CrispStrobe/ack/actions/runs/49014002497)
+passed. After verifying the [downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49014002497/artifacts/16635556904),
+all 48 C, Pascal, Modula-2 and BASIC programs compiled and ran on EM22,
+EM24 and EM44 at levels 0, 1, 2 and 6. Every execution returned zero,
+printed `ACK smoke ok` with a newline and wrote no stderr. The SDK's
+host tools and source record were unchanged after testing.
+
+The checker from [#337 at `e98fbc8e`](https://github.com/CrispStrobe/ack/commit/e98fbc8ed5797c217f89b975b89709eb5af2e76a)
+was tested with copied host files and a local runtime-manifest fixture.
+It again identified ten helpers without libconfig and passed all 104
+when Debian libconfig9 1.5-0.4 was available. The [runtime record](doc/audit/2026-12-12/linux-sdk-runtime.json)
+contains the SDK, checker, library, fixture and image digests. The downloaded
+archive predates the installed checker and remains separate from the
+feature branch's pending full build.
+
 ## 2026-12-12 — Local checks for pending host and release fixes
 
 The five PRs below remain open. Remaining checks on their current heads are
