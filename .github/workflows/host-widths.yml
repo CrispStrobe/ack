@@ -11,6 +11,9 @@ on:
       - 'util/arch/archiver.c'
       - 'modules/src/object/**'
       - 'util/ego/sr/**'
+      - 'util/ego/ic/**'
+      - 'scripts/test-ego-archive.py'
+      - 'tests/host/ego-archive.c'
       - 'scripts/test-host-symbols.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
@@ -50,6 +53,10 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - name: Check compact libraries on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-ego-archive.py --model llp64 --cc gcc
       - name: Check padded archive traversal on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -81,6 +88,7 @@ jobs:
             .obj/emsdk/emsdk activate 4.0.23
             source .obj/emsdk/emsdk_env.sh
           fi
+          python3 scripts/test-ego-archive.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 -B tests/archiver/positions.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-images.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
@@ -92,6 +100,7 @@ jobs:
           name: ack-widths-${{ matrix.os }}-${{ matrix.model }}-${{ github.sha }}
           path: |
             .obj/host-widths.json
+            .obj/ego-archive.json
             .obj/host-symbols.json
             .obj/host-images.json
             .obj/host-linker.json

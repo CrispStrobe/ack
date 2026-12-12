@@ -36,6 +36,11 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [ ] Check the classic image writers on the five host profiles in
   [#334](https://github.com/CrispStrobe/ack/pull/334). An image spanning
   the top of the 32-bit address space could previously put data at zero.
+- [ ] Qualify the separate [EGO compact-library reader](HOST-WIDTHS.md#ego-compact-libraries)
+  on all five host profiles. Signed header decoding, checked member extents,
+  stable EOF and message strings passed the local LP64/wasm32 probes and
+  installed optimized-program checks. The [audit](audit/2026-12-12/ego-archive.json)
+  keeps the component build separate from hosted SDK qualification.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).

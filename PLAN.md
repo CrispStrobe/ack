@@ -152,6 +152,11 @@ is green.
   has passed on Intel macOS and Windows. Linux, wasm32 and Apple Silicon
   remain pending at this checkpoint, so HP-6 stays open. See the
   [merge evidence](HISTORY.md#2026-12-12--image-converters-merged-host-checks-pending).
+- HP-6 also covers the separate [EGO compact-library reader](doc/HOST-WIDTHS.md#ego-compact-libraries).
+  Its header/offset, EOF and message fixes passed 84 local fatal-UBSan checks
+  each on LP64 and wasm32. The installed component passed 75 program,
+  library and refusal checks with 42 preserved images byte-identical to the
+  original SDK. Full push and five-host CI remain separate gates.
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
   at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
   [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)

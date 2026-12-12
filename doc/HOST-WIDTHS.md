@@ -84,6 +84,47 @@ The two archiver builds share the check for the padded end position.
 Fixtures with just the magic and a 26-byte header exercise the limit of
 the host's `long` for both an index and an ordinary file.
 
+## EGO compact libraries
+
+EGO reads `.ma` library headers separately from the shared object reader.
+Its signed high-word shifts produced host-dependent date/size decoding.
+The reader now decodes signed 32-bit fields without signed shifts, rejects
+negative sizes and checks each member's end against both `LONG_MAX` and the
+actual file length. It distinguishes a short header or read failure from
+normal EOF and checks every archive seek and position query. Historical
+archives may still omit a final odd member's padding byte.
+
+Member EOF stays stable across repeated reads. Opening another archive resets
+the compact-reader state, including when an archive is the first input.
+Message strings use their actual length-plus-bytes format, so valid source
+metadata before the exported-name message no longer hangs the optimizer.
+Truncated strings/identifiers, negative lengths and unterminated messages
+produce diagnostics.
+
+The [isolated probe](../scripts/test-ego-archive.py) compiles both real reader
+units and runs 84 cases, including exact signed header values, raw string
+bytes, both constant formats, useful/skipped members, injected I/O failures
+and a translated file origin at `LONG_MAX`. It allocates only small files.
+
+```sh
+python3 scripts/test-ego-archive.py --model lp64 --cc gcc --sanitize
+python3 scripts/test-ego-archive.py --model wasm32 --cc emcc --sanitize
+python3 scripts/test-ego-library.py --staging .obj/staging --output .obj/ego-library
+```
+
+Use `--model llp64 --cc gcc` on native Windows. Both macOS architectures use
+`lp64` with Clang. The host-width workflow runs these profiles separately.
+Optional `--baseline-ref` on the isolated probe and `--baseline-staging` on
+the installed check preserve before/after witnesses.
+
+The [local audit](audit/2026-12-12/ego-archive.json) records 84 successful
+fatal-UBSan checks each on Linux LP64 and wasm32. The local Emscripten 3.1.69
+check is supplementary to the pinned hosted build. Replacing only the `ic`
+component of the verified SDK passed 24 C/Pascal/Modula-2/BASIC executions
+on EM22/24/44 at `-O2`/`-O6`, 24 valid-library executions, 24 malformed-library
+refusals and three archive-first checks. All 42 preserved images matched
+the original SDK byte for byte. Hosted full builds remain a separate gate.
+
 ## Archive output
 
 ACK reads member sizes and ranlib positions as signed 32-bit values.

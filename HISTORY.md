@@ -63,6 +63,25 @@ and new local receipt are byte-identical. The checker and fixture blobs
 match PR head `aaa0f4e4`. Native consumers and the full push build remain
 queued at this checkpoint, so #335 remains open.
 
+## 2026-12-12 — EGO compact-library headers and messages
+
+EGO's separate `.ma` reader now decodes signed 32-bit header fields
+consistently, checks file positions and member extents, rejects short headers
+and retains EOF at member boundaries. It accepts archive-first input and
+valid string metadata before `MES ms_ext`; the earlier string case could
+hang the installed optimizer. Incomplete messages and strings fail promptly.
+
+The [local audit](doc/audit/2026-12-12/ego-archive.json) records 84 successful
+checks each under fatal UBSan on Linux LP64 and supplementary wasm32.
+An isolated `ic` build in the verified SDK at `0212fd25` passed 24 optimized
+four-language executions, 24 valid-library executions, 24 malformed-library
+refusals and three archive-first checks. All 42 preserved linked images were
+byte-identical to the baseline. The original SDK accepted 18 malformed
+header/extent cases and hung on valid MES string metadata. The test stops
+that original hang after two seconds and cleans up its optimizer processes.
+The [reproduction guide](doc/HOST-WIDTHS.md#ego-compact-libraries) distinguishes
+these component checks from full hosted builds and five-host acceptance.
+
 ## 2026-12-12 — Image converters merged, host checks pending
 
 [#334](https://github.com/CrispStrobe/ack/pull/334) merged at `e98de6d3`

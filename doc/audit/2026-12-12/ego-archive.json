@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local EGO reader and installed component integration; hosted five-profile qualification remains separate",
+  "baseRevision": "4220e42844a36fbaa67c1019bde50e2d2f2dca8c",
+  "hosts": {
+    "lp64": {
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sanitized": true,
+      "checks": 84,
+      "sources": {
+        "util/ego/ic/ic_lib.c": "27ef1b8dbaa32c490436708e18d0c51c7fa6f78f9d9874bc2c1a10742888ce8d",
+        "util/ego/ic/ic_io.c": "d1f5aff907ffe79ccbb8d5b81c67db7644dd4a90b101b94f87989cf5213a826b",
+        "tests/host/ego-archive.c": "a2a97effeaf39bb5c096b973d68d3f8f88b01bef89a411e695b69e1041503755",
+        "scripts/test-ego-archive.py": "20d9ba14406e8b7d8294e269cbd55800627a96f8400089fe134b649454549f92",
+        "h/em_table": "6902cd838afb7d7444758960f68c148955962feb67e7855f17b302d40206c2e2"
+      },
+      "baseline": {
+        "revision": "4220e428",
+        "checks": [
+          {
+            "name": "signed-header",
+            "exit": 0,
+            "stdout": "date 4294967295 size 0 uid 128 gid 255 mode 420\n",
+            "stderr": ""
+          },
+          {
+            "name": "stable-eof",
+            "exit": 0,
+            "stdout": "boundary 165 264 256 -1\n",
+            "stderr": ""
+          },
+          {
+            "name": "archive-first",
+            "exit": 1,
+            "stdout": "",
+            "stderr": "EGO archive: wrong archive magic number: -1\n"
+          }
+        ]
+      },
+      "reportSha256": "ba292e16d276d38d857fd64a63a43cc5a6cc81819746edc0d9354467fa52edd1"
+    },
+    "wasm32": {
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.69 ()",
+      "sanitized": true,
+      "checks": 84,
+      "sources": {
+        "util/ego/ic/ic_lib.c": "27ef1b8dbaa32c490436708e18d0c51c7fa6f78f9d9874bc2c1a10742888ce8d",
+        "util/ego/ic/ic_io.c": "d1f5aff907ffe79ccbb8d5b81c67db7644dd4a90b101b94f87989cf5213a826b",
+        "tests/host/ego-archive.c": "a2a97effeaf39bb5c096b973d68d3f8f88b01bef89a411e695b69e1041503755",
+        "scripts/test-ego-archive.py": "20d9ba14406e8b7d8294e269cbd55800627a96f8400089fe134b649454549f92",
+        "h/em_table": "6902cd838afb7d7444758960f68c148955962feb67e7855f17b302d40206c2e2"
+      },
+      "baseline": {
+        "revision": "4220e428",
+        "checks": [
+          {
+            "name": "signed-header",
+            "exit": 1,
+            "stdout": "",
+            "stderr": "/tmp/tmp2fddcv91/baseline/ic_lib.c:211:32: runtime error: left shift of 65535 by 16 places cannot be represented in type 'long'\n"
+          },
+          {
+            "name": "stable-eof",
+            "exit": 0,
+            "stdout": "boundary 165 264 256 -1\n",
+            "stderr": ""
+          },
+          {
+            "name": "archive-first",
+            "exit": 1,
+            "stdout": "",
+            "stderr": "EGO archive: wrong archive magic number: -1\n"
+          }
+        ]
+      },
+      "reportSha256": "d42039e6c29aca9e409d079bf44ef40a000c3826e6a07d67fedb14234a24402b"
+    }
+  },
+  "integration": {
+    "status": "passed",
+    "scriptSha256": "bff4bdb6970302b118fe3ea6f22ccd3aafcbea0e53308addfcc76d3d1b8f2105",
+    "sourceFiles": {
+      "util/ego/ic/ic_lib.c": "27ef1b8dbaa32c490436708e18d0c51c7fa6f78f9d9874bc2c1a10742888ce8d",
+      "util/ego/ic/ic_io.c": "d1f5aff907ffe79ccbb8d5b81c67db7644dd4a90b101b94f87989cf5213a826b"
+    },
+    "compilerSdkSource": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+      "sourceTree": "e44778216ec2afcd6633a16affd05425a8aef667",
+      "sourceCommitTime": "2026-12-12T20:05:56+01:00",
+      "host": "linux-x86_64",
+      "version": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/0212fd2580b1c00ae605520ba2b2652a82dafafd",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified."
+    },
+    "baselineTools": {
+      "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+      "lib/ack/ego/ic": "de0f62704e577300da80265f6c3fc3512e598595cfb99672250e4b537da50bbe",
+      "lib/ack/em_int": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099",
+      "lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+      "lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+    },
+    "candidateTools": {
+      "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+      "lib/ack/ego/ic": "c87978b53f6fb87f91752fec08271233ac675e96a8878e4d9f6feeee7e74c133",
+      "lib/ack/em_int": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099",
+      "lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+      "lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+    },
+    "fourLanguageExecutions": 24,
+    "validLibraryExecutions": 24,
+    "malformedLibraryRefusals": 24,
+    "archiveFirstChecks": 3,
+    "unchangedLinkedImages": 42,
+    "reportSha256": "4800d5f2072f1e0e27ac52d8d9ec9cfef4a2101e2aaf2cd7c536e310fe578421",
+    "oldAcceptedMalformedCases": 18,
+    "oldArchiveFirstFailures": 3,
+    "oldMesStringTimeoutSeconds": 2
+  }
+}
