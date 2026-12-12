@@ -51,7 +51,7 @@ static void litemit(short typ, valu_t val)
 
 void branch(word_t brtyp, word_t link, valu_t val, short typ)
 {
-	valu_t offset;
+	uvalu_t offset;
 
 	/*
 	 * A branch to a symbol in another section, or not yet defined, needs a
@@ -61,11 +61,12 @@ void branch(word_t brtyp, word_t link, valu_t val, short typ)
 	 * referencing and the referenced section (and the pipeline offset of
 	 * 8 bytes is included here, before the division by four).
 	 */
-	offset = val - DOTVAL - 8;		/* Allow for pipeline */
-	if ((offset & 0xFC000000) != 0 && (offset & 0xFC000000) != 0xFC000000) {
-		serror("offset out of range");
-	}
-	offset = offset >> 2 & 0xFFFFFF;
+	/* A signed 24-bit word displacement covers [-2^25, 2^25) bytes.
+	 * Bias in unsigned arithmetic so extreme expressions cannot overflow. */
+	offset = (uvalu_t)val - (uvalu_t)DOTVAL - 8;
+	if (pass == PASS_3 && ((offset & 3) || offset + 0x02000000 >= 0x04000000))
+		serror("ARM branch offset out of range or unaligned");
+	offset = (offset >> 2) & 0xFFFFFF;
 
 	if (typ == S_UND || (typ & S_TYP) != DOTTYP) {
 #ifdef RELOCATION

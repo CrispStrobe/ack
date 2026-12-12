@@ -255,35 +255,25 @@ static int
 avr_reladdr(expr_t e, int bits, int ty, const char *what)
 {
 	int t = e.typ & S_TYP;
-	long dist;
-	long k;
+	uvalu_t dist = (uvalu_t)e.val;
+	uvalu_t limit = (uvalu_t)1 << bits;
 
 	if (t == S_ABS || t == DOTTYP) {
-		/* The assembler resolves it: the field holds the distance from
-		 * the end of the branch.  No relocation record: led would have
-		 * to know that the offset is counted from the branch, and its
-		 * generic pc-relative handling cannot express that. */
-		if (pass != PASS_3)
-			return 0;
-		dist = (long)e.val - ((long)DOTVAL + 2);
-		k = dist >> 1;
-		if ((dist & 1) || k < -(1L << (bits - 1))
-		    || k > (1L << (bits - 1)) - 1)
-			serror("avr: %s: target %ld bytes away does not fit "
-			       "in %d bits", what, (long)dist, bits);
-		return (int)k;
-	}
-	/* An undefined, common or other-section name: led subtracts the
-	 * address of the branch itself (see the RELOAVR13/RELOAVR7 case in
-	 * relocate()) so the stored value is the target's offset in its own
-	 * section, which is 0 while unknown. */
+		/* The assembler resolves a local branch from its end. */
+		dist -= (uvalu_t)DOTVAL + 2;
+	} else {
+		/* Preserve the signed byte addend. led will add the symbol
+		 * and subtract the branch address on the final link. */
 #ifdef RELOCATION
-	if (rflag != 0 && PASS_RELO)
-		newrelo(e.typ, ty);
+		if (rflag != 0 && PASS_RELO)
+			newrelo(e.typ, ty);
 #endif
+	}
 	if (pass != PASS_3)
 		return 0;
-	return (int)((long)e.val >> 1);
+	if ((dist & 1) || dist + limit >= 2 * limit)
+		serror("avr: %s: byte offset does not fit in %d signed word bits", what, bits);
+	return (int)((dist >> 1) & (limit - 1));
 }
 
 void
