@@ -70,6 +70,39 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## From symbol offsets to host pointers
+
+The [symbol display check](../scripts/test-host-symbols.py) builds the real
+`anm` and `ashow` tools against the shared reader. It supplies a 124-byte
+object with two 8086 sections, one unnamed section symbol, three different
+string offsets and an absolute symbol valued `0x89abcdef`. The test checks
+the sorted `anm` rows, the names in file order from `ashow` and the high-bit
+value. The fixture's SHA-256 is
+`4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c`.
+
+- `anm` used to cast a string pointer to `long` and back, losing its upper
+  half on LLP64. It now subtracts the file offsets, checks the string and
+  adds the relative offset to the original pointer. It also reads one
+  8086 section at a time. Reading both into a single structure gave
+  incorrect names and addresses even on Linux x86-64.
+- `ashow` and the linker's second pass now explicitly store a null pointer
+  for an unnamed symbol. In the LLP64 symbol union the zero offset occupies
+  only four of the pointer's eight bytes. The other four can still hold
+  the on-disk symbol type and descriptor.
+- In a 28-byte archive prefix, wasm32 UBSan caught both `28 + 2147483647`
+  when skipping the index and `2147483647 + 1` when rounding an odd member.
+  `anm` now checks the signed size, current position and pad before
+  adding. The same headers fit on LP64. The test also covers the largest
+  even position below that boundary, an odd index followed by an object,
+  a negative length, a truncated header and three invalid symbol names.
+  A short header ends iteration even if the read error callback returns.
+- GCC with UBSan and Clang on Linux x86-64 and Emscripten 4.0.23 with
+  UBSan under Node produced identical output. The Windows x64 cross-build
+  rejected the original pointer casts and linked both corrected utilities.
+  Both macOS architectures also cross-linked. Native Windows and macOS
+  runs remain separate. The display check does not exercise the linker's
+  low-memory fallback.
+
 ## Reproduction
 
 Run the command corresponding to the host from the repository root.
@@ -82,6 +115,9 @@ python3 scripts/test-host-widths.py --model lp64 --cc clang
 python3 scripts/test-host-widths.py --model llp64 --cc gcc
 python3 scripts/test-host-widths.py --model wasm32 --cc emcc --sanitize
 ```
+
+Run `scripts/test-host-symbols.py` with the same options for the symbol
+check. Its default report is `.obj/host-symbols.json`.
 
 The [workflow](../.github/workflows/host-widths.yml) saves
 `.obj/host-widths.json` for each host. Use `--output` to retain separate
