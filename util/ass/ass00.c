@@ -668,10 +668,21 @@ static void check_def(void)
 	glob_t* g;
 	int count;
 
+	/* A module can have no unresolved symbols and still lack a program
+	 * entry. In particular, EGO can remove every unused import of a
+	 * Pascal unit. Do not let copyout use procedure zero by accident.
+	 * Keep existing symbol diagnostics and the separate wide checks. */
+	bool missing_entry = !wide_mode && !nerrors && !unresolved
+	    && !(searchproc(MAIN, xprocs, oursize->n_xproc)->p_status & DEF);
+	if (missing_entry)
+		++unresolved;
+
 	/* -U permits an incomplete narrow image, but still report every symbol. */
 	if (unresolved)
 	{
 		fprintf(stderr, "Unresolved references\n  Procedures:\n");
+		if (missing_entry)
+			fprintf(stderr, "    " MAIN "\n");
 		count = oursize->n_xproc;
 		for (p = xprocs; count--; p++)
 			if (p->p_name && (p->p_status & DEF) == 0)

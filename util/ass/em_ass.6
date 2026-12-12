@@ -28,7 +28,8 @@ procedure number and module of definition.
 Used for debugging em_ass itself.
 .IP -U
 With this flag, em_ass has exit status 0 even when there are unresolved
-references.
+references in a narrow image. The diagnostics still go to standard error
+and the header records the number of unresolved references.
 .PD
 .PP
 em_ass assembles and links together compact EM assembly language modules
@@ -59,6 +60,9 @@ from EM modules.
 Note that it is not possible to do a partial load;
 loading starts from compact EM code and produces binary
 EM code. No symbol table and no relocation bits are produced.
+A complete program must define the external entry procedure _m_a_i_n.
+If the modules otherwise resolve but lack this entry, em_ass reports it
+as an unresolved procedure. Compiling a module without linking is unaffected.
 .SH "SEE ALSO"
 ack(1), arch(1)
 .PD 0

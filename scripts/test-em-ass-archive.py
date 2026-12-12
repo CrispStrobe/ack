@@ -30,6 +30,43 @@ def run(cmd, **kwargs):
     return result.stdout + result.stderr
 
 
+def check_entry(tmp, ack, em_ass):
+    """A unit is a valid input module, even when it cannot be the whole program."""
+    (tmp / "helpers.p").write_text(
+        "unit helpers; interface function twice(x: integer): integer; implementation\n"
+        "function twice(x: integer): integer; begin twice := 2*x end; end.\n")
+    (tmp / "use.p").write_text(
+        "program test; uses helpers; begin writeln(twice(21):1) end.\n")
+    data = "Unresolved references\n  Procedures:\n  Data:\n    _pstdin\n    _pstdout\n"
+    entry = "Unresolved references\n  Procedures:\n    _m_a_i_n\n  Data:\n"
+    for target in ("em22", "em24", "em44", "emvm"):
+        for level in (0, 1, 2, 6):
+            options = [ack, "-m" + target, f"-O{level}"]
+            output = tmp / f"unit-{target}-{level}.out"
+            result = subprocess.run([*options, "helpers.p", "-o", output], cwd=tmp,
+                                    capture_output=True, text=True, timeout=30)
+            if (result.returncode != 1 or output.exists() or result.stdout
+                    or result.stderr != (entry if level >= 2 else data)):
+                raise SystemExit(f"standalone Pascal unit: {result}")
+            run([*options, "-c", "helpers.p", "-o", "helpers.o"], cwd=tmp)
+            run([*options, "use.p", "helpers.o", "-o", output], cwd=tmp)
+            if target != "emvm":
+                result = subprocess.run([em_ass.with_name("em_int"), output], cwd=tmp,
+                                        capture_output=True, timeout=30)
+                if result.returncode or result.stdout != b"42\n" or result.stderr:
+                    raise SystemExit(f"program using a unit: {result}")
+    # An explicit incomplete link must not advertise a complete image.
+    (tmp / "empty.p").write_text("unit empty; interface implementation end.\n")
+    run([ack, "-mem44", "-O2", "-c.g", "empty.p", "-o", "empty.g"], cwd=tmp)
+    partial = tmp / "no-entry.out"
+    result = subprocess.run([em_ass, "-U", "-o", partial, "empty.g"], cwd=tmp,
+                            capture_output=True, text=True, timeout=20)
+    if (result.returncode or result.stdout or result.stderr != entry
+            or partial.read_bytes()[4:6] != b"\x01\x00"):
+        raise SystemExit(f"missing entry with -U: {result}")
+    print("PASS: Pascal units, program entry and explicit incomplete link")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True, help="staged ACK prefix")
@@ -43,6 +80,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        check_entry(tmp, ack, em_ass)
         for name, text in SOURCES.items():
             (tmp / name).write_text(text)
         for name in ("c", "b", "unused"):
