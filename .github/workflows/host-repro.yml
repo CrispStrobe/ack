@@ -1,0 +1,117 @@
+name: ACK cross-host reproducibility
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/host-repro.yml'
+      - 'scripts/host-repro-*.mjs'
+      - 'scripts/host_repro_browser.py'
+      - 'scripts/test-host-repro.py'
+      - 'tests/host/repro.py'
+      - 'tests/ego/mul.c'
+
+permissions:
+  contents: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Install build and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
+          python3 -m playwright install --with-deps chromium firefox webkit
+      - name: Build the native tools and one shared Wasm distribution
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+          git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          .obj/emsdk/emsdk install 4.0.23
+          .obj/emsdk/emsdk activate 4.0.23
+          source .obj/emsdk/emsdk_env.sh
+          python3 scripts/build-wasm.py --targets em44 cpm
+      - name: Compare every stage and execute every image
+        run: |
+          python3 scripts/test-host-repro.py --staging .obj/wasm/native/staging \
+            --package .obj/wasm/package --output .obj/host-repro \
+            --browser chromium --browser firefox --browser webkit
+          python3 tests/host/repro.py .obj/host-repro
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ack-repro-linux-${{ github.sha }}
+          path: |
+            .obj/host-repro/
+            .obj/wasm/ack-wasm.zip
+          if-no-files-found: error
+
+  other-hosts:
+    needs: reference
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ack-repro-linux-${{ github.sha }}
+          path: .obj/reference
+      - name: Build macOS compiler programs
+        if: runner.os == 'macOS'
+        run: |
+          brew install make bison flex lua libconfig pkg-config ninja
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+          sed 's/^PLATS = all$/PLATS = cpm em44/' Makefile > .obj/Makefile
+          gmake -f .obj/Makefile DEFAULT_PLATFORM=cpm +common util/ass/+all plat/cpm/+tools
+      - if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: UCRT64
+          path-type: inherit
+          install: >-
+            make ninja bison flex git diffutils
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-lua
+            mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-libconfig mingw-w64-ucrt-x86_64-pkg-config
+      - name: Build Windows programs for EM with shared target data
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+          sed 's/^PLATS = all$/PLATS = em22/' Makefile > .obj/Makefile
+          make -f .obj/Makefile DEFAULT_PLATFORM=em22 AB_SANDBOX=no +common util/ass/+all
+      - name: Compare macOS against Linux and Wasm
+        if: runner.os == 'macOS'
+        run: |
+          python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
+          python3 scripts/test-host-repro.py --staging .obj/staging --package .obj/package \
+            --reference .obj/reference/host-repro --output .obj/host-repro
+      - name: Compare Windows against Linux and Wasm
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
+          python3 scripts/test-host-repro.py --staging .obj/staging --package .obj/package \
+            --reference .obj/reference/host-repro --output .obj/host-repro
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ack-repro-${{ matrix.os }}-${{ github.sha }}
+          path: .obj/host-repro/
+          if-no-files-found: error
