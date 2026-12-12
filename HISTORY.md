@@ -5,6 +5,89 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Host replay and EGO reader integrated
+
+[#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49016392653)
+passed at `aaa0f4e4`. Its clean merge onto `edadeb2e` also passed all 84
+malformed-report and virtual-filesystem controls. Linux now saves its own
+replay receipt, and consumers check that receipt as well as their own.
+The [downloaded Linux and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
+passed 762 file comparisons and 213 fresh image executions using the original
+Wasm package. Both saved CI receipts agree; Windows differs only in text
+line endings. Windows remains EM44-only. These artifacts retain their tested
+merge checkout `01ed30f4`; they do not represent a new compiler build at `1dce14bb`.
+
+[#345](https://github.com/CrispStrobe/ack/pull/345) merged at `3371f474`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49026131749)
+passed at `9142e9f8`. The clean merge onto `1dce14bb` passed all
+[84 actual-source archive checks](doc/audit/2026-12-12/ego-main-integration.json)
+with fatal GCC UBSan and reproduced the three predecessor faults. EGO now
+decodes signed archive fields explicitly, checks file extents and offsets,
+keeps member EOF stable, and parses string metadata without hanging.
+Its separate five-host matrix and the current HP-7 macOS consumers remain
+open qualifications. The integrated trees match the local merge checks.
+
+## 2026-12-12 — Classic image writers verified on five hosts
+
+The [#334 host-width workflow](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+completed on Linux LP64, wasm32, Intel macOS, Apple Silicon and Windows LLP64.
+All five ZIP sizes and SHA-256 digests verify. The
+[saved receipt comparison](doc/audit/2026-12-12/host-images-five-hosts.json)
+agrees on all 57 converter cases per host: 17 BIN, 18 HEX and 22 UF2 cases,
+or 285 hosted results. BIN and UF2 compare raw bytes; HEX normalizes CRLF.
+The six converter/test source blobs also match the checked main revision.
+
+The same reports agree on 118 linked images and 12 refusal results per host,
+serialized field bytes and symbol displays. This closes the classic
+image-writer subtask. Other host-width conversions and EGO's new archive
+reader keep their separate acceptance work.
+
+## 2026-12-12 — Completed release rehearsal and macOS archives
+
+The [rehearsal at `81b5c7ce`](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+completed all four native packages, Wasm, three target jobs and staging.
+Publication and upload were correctly skipped. The
+[final staged archive audit](doc/audit/2026-12-12/release-rehearsal-complete.json)
+verifies all 18 checksum entries, complete inventory coverage and an empty
+optional-assets omission list. `target-matrix.txt` is included. This older
+revision predates release-note staging, so it has no `RELEASE-NOTES.md`.
+
+For each Mac archive, the audit reconstructs all 927 installed-file identities,
+checks the actual Mach-O driver architecture, version `0.1.0-rc.1`, source
+record and executable digests, and verifies the retained native test logs.
+Original staging was hidden during the relocated tests and restored afterward.
+Each Mac passed 16 C/Pascal/Modula-2/BASIC executions on EM22 and EM44 at
+default optimization and `-O6`, for 32 native executions altogether.
+
+These are verified records of execution on the original Mac runners, not
+new local Mach-O executions. The relocation jobs used different source paths;
+their Pascal and Modula-2 image hashes differ, and the images were not retained
+for a byte-level comparison. Their execution results all pass. Cross-host
+byte reproducibility remains the separate HP-7 gate.
+
+The standalone [Wasm publication](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+also passed, producing [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
+The SDK prerelease still needs a rehearsal of the selected integrated main
+revision, including the later Linux runtime checker and staged release notes.
+The new [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+is queued at `3371f474`, through the opt-in branch
+`ci/release-rehearsal-integrated-3371f474`. It includes #335 and #345 and
+publishes nothing. The SDK tag remains unpushed while that run is pending.
+
+## 2026-12-12 — Signed multiplication CI expectation corrected
+
+The first full build of [#344](https://github.com/CrispStrobe/ack/pull/344)
+failed because the unsigned suite still expected `MLI 8` to be unsupported.
+The identical failing image reproduced locally. Commit `7436b94c` changes
+that negative control to the still-unsupported `DVI 8`, matching the values
+suite. All six exact64 CI commands then passed locally: 343 parser cases and
+978 interpreter checks covering 891 runtime-image entries. The
+[candidate receipt](https://github.com/CrispStrobe/ack/blob/7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2/doc/audit/2026-12-12/em64-mli-ci-regression.json)
+keeps the reused SDK/interpreter identities and failed CI artifact separate.
+The corrected [full push build](https://github.com/CrispStrobe/ack/actions/runs/49029762124)
+must pass before integration.
+
 ## 2026-12-12 — Release source validation and Wasm packages
 
 [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`

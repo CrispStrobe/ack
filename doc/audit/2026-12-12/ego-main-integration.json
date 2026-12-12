@@ -1,0 +1,636 @@
+{
+  "model": "lp64",
+  "sanitized": true,
+  "passed": true,
+  "checks": [
+    {
+      "name": "header--2147483648-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -2147483648 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--2147483648-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -2147483648 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--2147483648-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -2147483648 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--65537-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -65537 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--65537-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -65537 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--65537-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -65537 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--1-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -1 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--1-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -1 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header--1-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date -1 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-0-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 0 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-0-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 0 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-0-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 0 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-32768-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 32768 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-32768-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 32768 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-32768-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 32768 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-2147483647-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 2147483647 size 0 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-2147483647-1",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 2147483647 size 1 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-2147483647-2147483647",
+      "passed": true,
+      "exit": 0,
+      "stdout": "date 2147483647 size 2147483647 uid 128 gid 255 mode 420\n",
+      "stderr": ""
+    },
+    {
+      "name": "negative-size--2147483648",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative archive member size\n"
+    },
+    {
+      "name": "negative-size--65537",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative archive member size\n"
+    },
+    {
+      "name": "negative-size--1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative archive member size\n"
+    },
+    {
+      "name": "header-length-0",
+      "passed": true,
+      "exit": 0,
+      "stdout": "eof\n",
+      "stderr": ""
+    },
+    {
+      "name": "header-length-1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-2",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-3",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-4",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-5",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-6",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-7",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-8",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-9",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-10",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-11",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-12",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-13",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-14",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-15",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-16",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-17",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-18",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-19",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-20",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-21",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-22",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-23",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-24",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-length-25",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "header-read-error",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot read archive header\n"
+    },
+    {
+      "name": "repeated-member-eof",
+      "passed": true,
+      "exit": 0,
+      "stdout": "boundary 165 264 264 90\n",
+      "stderr": ""
+    },
+    {
+      "name": "archive-first",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module select.m 14 5f771db0\nmodule data.m 18 4a5c6211\n",
+      "stderr": ""
+    },
+    {
+      "name": "ordinary-then-archive",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module seed.m 6 0040caa1\nmodule select.m 14 5f771db0\nmodule data.m 18 4a5c6211\n",
+      "stderr": ""
+    },
+    {
+      "name": "string-message-",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module string.m 19 e079ca7e\n",
+      "stderr": ""
+    },
+    {
+      "name": "string-message-616263",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module string.m 22 62944987\n",
+      "stderr": ""
+    },
+    {
+      "name": "string-message-00ff80",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module string.m 22 9b85c5e0\n",
+      "stderr": ""
+    },
+    {
+      "name": "numeric-message-251",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module number.m 23 90ef8a14\n",
+      "stderr": ""
+    },
+    {
+      "name": "numeric-message-252",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module number.m 23 41c9f055\n",
+      "stderr": ""
+    },
+    {
+      "name": "numeric-message-253",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module number.m 23 f2a45696\n",
+      "stderr": ""
+    },
+    {
+      "name": "final-pad-True",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module odd.m 13 21ec5638\n",
+      "stderr": ""
+    },
+    {
+      "name": "two-archives-True",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module select.m 14 5f771db0\nmodule data.m 18 4a5c6211\nmodule odd.m 13 21ec5638\n",
+      "stderr": ""
+    },
+    {
+      "name": "final-pad-False",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module odd.m 13 21ec5638\n",
+      "stderr": ""
+    },
+    {
+      "name": "two-archives-False",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module select.m 14 5f771db0\nmodule data.m 18 4a5c6211\nmodule odd.m 13 21ec5638\n",
+      "stderr": ""
+    },
+    {
+      "name": "empty-archive",
+      "passed": true,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "short-trailing-header",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive header\n"
+    },
+    {
+      "name": "member-size-0",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: wrong magic number: -1\n"
+    },
+    {
+      "name": "member-size-1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive member\n"
+    },
+    {
+      "name": "member-size--1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative archive member size\n"
+    },
+    {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive member\n"
+    },
+    {
+      "name": "unterminated archive message",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: unterminated archive message\n"
+    },
+    {
+      "name": "negative string length in archive message",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative string length in archive message\n"
+    },
+    {
+      "name": "unexpected end of EM string",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: unexpected end of EM string\n"
+    },
+    {
+      "name": "negative EM identifier length",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: negative EM identifier length\n"
+    },
+    {
+      "name": "unexpected end of EM identifier",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: unexpected end of EM identifier\n"
+    },
+    {
+      "name": "last-host-offset",
+      "passed": true,
+      "exit": 0,
+      "stdout": "module odd.m 13 21ec5638\n",
+      "stderr": ""
+    },
+    {
+      "name": "past-host-offset",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: archive member exceeds host file offsets\n"
+    },
+    {
+      "name": "tell-failure-1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot determine archive position\n"
+    },
+    {
+      "name": "tell-failure-2",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot determine archive position\n"
+    },
+    {
+      "name": "tell-failure-3",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot determine archive position\n"
+    },
+    {
+      "name": "tell-failure-4",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot determine archive position\n"
+    },
+    {
+      "name": "seek-failure-1",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot determine archive size\n"
+    },
+    {
+      "name": "seek-failure-2",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot seek in archive\n"
+    },
+    {
+      "name": "seek-failure-3",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot seek in archive\n"
+    },
+    {
+      "name": "seek-failure-4",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot seek in archive\n"
+    },
+    {
+      "name": "seek-failure-5",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot seek in archive\n"
+    },
+    {
+      "name": "archive-read-error",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: cannot read archive header\n"
+    }
+  ],
+  "sources": {
+    "util/ego/ic/ic_lib.c": "27ef1b8dbaa32c490436708e18d0c51c7fa6f78f9d9874bc2c1a10742888ce8d",
+    "util/ego/ic/ic_io.c": "d1f5aff907ffe79ccbb8d5b81c67db7644dd4a90b101b94f87989cf5213a826b",
+    "tests/host/ego-archive.c": "a2a97effeaf39bb5c096b973d68d3f8f88b01bef89a411e695b69e1041503755",
+    "scripts/test-ego-archive.py": "20d9ba14406e8b7d8294e269cbd55800627a96f8400089fe134b649454549f92",
+    "h/em_table": "6902cd838afb7d7444758960f68c148955962feb67e7855f17b302d40206c2e2"
+  },
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "baseline": {
+    "revision": "1dce14bb41269ed9134e8e076a71891fbd701687",
+    "checks": [
+      {
+        "name": "signed-header",
+        "exit": 0,
+        "stdout": "date 4294967295 size 0 uid 128 gid 255 mode 420\n",
+        "stderr": ""
+      },
+      {
+        "name": "stable-eof",
+        "exit": 0,
+        "stdout": "boundary 165 264 256 -1\n",
+        "stderr": ""
+      },
+      {
+        "name": "archive-first",
+        "exit": 1,
+        "stdout": "",
+        "stderr": "EGO archive: wrong archive magic number: -1\n"
+      }
+    ]
+  },
+  "integration": {
+    "base": "1dce14bb41269ed9134e8e076a71891fbd701687",
+    "pullRequest": 345,
+    "pullRequestHead": "9142e9f87b96b0f66de4a4a7bb37c302f8411088",
+    "requiredPushRun": 49026131749,
+    "mergeCommit": "3371f4744a85c5b25ddd43c6e25960e1eff142f8",
+    "testedTree": "e923e14a42c6683a9ffe6e85abe04b159513fa84",
+    "remoteTreeMatchesLocalMerge": true,
+    "scope": "84 actual-source LP64 archive checks under fatal UBSan; no full local compiler build"
+  }
+}

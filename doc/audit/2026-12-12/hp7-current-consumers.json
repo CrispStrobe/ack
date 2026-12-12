@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-12T21:39:16.262173+00:00",
+  "scope": "Offline replay of current Linux reference and native Windows EM44 consumer using the original pinned Wasm package, with both CI receipts preserved",
+  "workflowRunId": 49016397946,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49016397946",
+  "pullRequest": 335,
+  "pullRequestHead": "aaa0f4e4724a57f7a461e9f60e7937862125eb44",
+  "testedCheckout": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+  "testedSourceTree": "0a4035d1c42b88e71908f64e7e4a7b042fefbb3b",
+  "linuxArtifact": {
+    "id": 16637380085,
+    "name": "ack-repro-linux-01ed30f4094149763d67726f5ef0616d33aac0c6",
+    "bytes": 4047468,
+    "sha256": "2230c192d2bd0b26e228e68e9c5fd1021aad09fdba50f2df84a3887850fa3d0a"
+  },
+  "consumerArtifacts": {
+    "windows-x86_64": {
+      "id": 16638493556,
+      "name": "ack-repro-windows-latest-01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "bytes": 365044,
+      "sha256": "7596bcb6a589e6c1696f2d3fac47441d71987323e5640bb057ecd1af262f66a4"
+    }
+  },
+  "package": {
+    "zipSha256": "2c9be5d6692a3aab520f15241c9bc70eec74c1ef8d4b8eeb638b9a6f6df3ab1c",
+    "manifestSha256": "b5b95ea1065d42bc8afb9bab76a096ea6057696213f81bc834667c4207b0d405",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "sourceFileCount": 10767,
+      "sourceTreeSha256": "9961b122f35153193b5ec780ba2384931b928df19da618fbfb3b98e1c4c26a17"
+    }
+  },
+  "checker": {
+    "revision": "aaa0f4e4724a57f7a461e9f60e7937862125eb44",
+    "sha256": "b710a70c80d2a89c900b081446e9318367425a454254b240d99a316fcc7650cc",
+    "gitBlobs": {
+      "scripts/check-host-replay.py": "869a09cc907f2eae8d07c76db1bd883b05f6b128",
+      "scripts/test-host-repro.py": "7d0279169b7df4412dd7f729f144b7d07ed950f3",
+      "scripts/host-repro-run.mjs": "fdf86863b4ba2673544a9ecbf0a390456477f0a9",
+      "scripts/build-wasm.py": "bad95c82c48e57944b32b482cf8352777dac8f26",
+      "scripts/test-em-library-reproducibility.py": "f846a23cbca193bf87b06ea7e39873a1cdf07d18",
+      "scripts/test-wasm.py": "b03790606b5fdaad0fc4481eed030debd622cba6",
+      "scripts/brickwright_provenance.py": "4d73a121c0401d0194e6e50362e56e587ca0df4e",
+      "tests/ego/mul.c": "52fd1d881e13129f776c75d4396dbf48301519ab",
+      "tests/ego/mul.p": "e081424013aac17b8dd62c75273bb961900479dc",
+      "tests/ego/mul.mod": "8475e01a6be4c0c45412c39082082c54b13d48f4",
+      "scripts/target_data_model.py": "91c8803c1d00a6ad767c426e6f0f4ebd93470b66"
+    }
+  },
+  "runtime": {
+    "python": "Python 3.12.16",
+    "node": "v24.24.0"
+  },
+  "invocations": [
+    {
+      "host": "linux-x86_64",
+      "arguments": [
+        "python3",
+        "scripts/check-host-replay.py",
+        "HOST_ARTIFACT",
+        "--host",
+        "linux-x86_64",
+        "--revision",
+        "01ed30f4094149763d67726f5ef0616d33aac0c6",
+        "--package",
+        "LINUX_PACKAGE",
+        "--require-audit",
+        "--rerun"
+      ]
+    },
+    {
+      "host": "windows-x86_64",
+      "arguments": [
+        "python3",
+        "scripts/check-host-replay.py",
+        "HOST_ARTIFACT",
+        "--host",
+        "windows-x86_64",
+        "--revision",
+        "01ed30f4094149763d67726f5ef0616d33aac0c6",
+        "--package",
+        "LINUX_PACKAGE",
+        "--require-audit",
+        "--rerun",
+        "--reference",
+        "LINUX_ARTIFACT/host-repro"
+      ]
+    }
+  ],
+  "replays": {
+    "linux-x86_64": {
+      "host": "linux-x86_64",
+      "revision": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "manifestSha256": "b5b95ea1065d42bc8afb9bab76a096ea6057696213f81bc834667c4207b0d405",
+      "summarySha256": {
+        "c": {
+          "linux": "d9b6937b7e8c6c1b3a0ff207dd717c051b667bda15a40897a2682c65f3418889"
+        },
+        "pascal": {
+          "linux": "13186e7ba9e97ad0628efb55440e5c556a401fee42162054beff3270ca5ed5f0"
+        },
+        "modula2": {
+          "linux": "fec161e6b0ff8092555274a9c6140ac9239f83c3fdfdb54b10034c49d4509793"
+        }
+      },
+      "comparisons": 612,
+      "executionRecords": 156,
+      "rerun": 156
+    },
+    "windows-x86_64": {
+      "host": "windows-x86_64",
+      "revision": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "manifestSha256": "b5b95ea1065d42bc8afb9bab76a096ea6057696213f81bc834667c4207b0d405",
+      "summarySha256": {
+        "c": {
+          "linux": "d9b6937b7e8c6c1b3a0ff207dd717c051b667bda15a40897a2682c65f3418889",
+          "native": "485dfd48c583f83fa96652f51b127377c235db6f64b4d5a7f0d69f0873e48c1f"
+        },
+        "pascal": {
+          "linux": "13186e7ba9e97ad0628efb55440e5c556a401fee42162054beff3270ca5ed5f0",
+          "native": "713c72ea8a4692de5b061f4e20a899f857cb4f1f1467628e483883226389e262"
+        },
+        "modula2": {
+          "linux": "fec161e6b0ff8092555274a9c6140ac9239f83c3fdfdb54b10034c49d4509793",
+          "native": "3cc8a80dcd816501e5528bb797ead530cd772f0bfedeb6137f7953c73ba01f68"
+        }
+      },
+      "comparisons": 150,
+      "executionRecords": 57,
+      "rerun": 57
+    }
+  },
+  "receipts": {
+    "linux-x86_64": {
+      "ciSha256": "8e6b9c18dd2c06d0440ab3d80ca4741368886c08ecb16d2c17bcd5198ee971c7",
+      "localSha256": "8e6b9c18dd2c06d0440ab3d80ca4741368886c08ecb16d2c17bcd5198ee971c7",
+      "equalJson": true,
+      "byteIdentical": true
+    },
+    "windows-x86_64": {
+      "ciSha256": "e6cdce40ebfd11581a9c4a858073868741d6e2fbdefc0a19a42e00109363ff91",
+      "localSha256": "fbe6789f140a6df5f03e26c09b5d03f68f2c20acd083d0b2326e7c46b091f754",
+      "equalJson": true,
+      "byteIdentical": false,
+      "byteIdenticalAfterCrlfToLf": true
+    }
+  },
+  "counts": {
+    "fileComparisons": 762,
+    "imageExecutions": 213
+  },
+  "limits": [
+    "Replays run saved linked EM/CPM images in the reference package under Node; they do not rebuild native compilers.",
+    "Windows remains EM44-only; Linux also covers CP/M.",
+    "macOS consumer qualifications are recorded separately and are pending in this checkpoint."
+  ],
+  "jobsAtVerification": [
+    {
+      "id": 150767455712,
+      "name": "reference",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150783836821,
+      "name": "other-hosts (macos-15, darwin-arm64)",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 150783836829,
+      "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150783836864,
+      "name": "other-hosts (windows-latest, windows-x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

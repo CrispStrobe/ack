@@ -102,7 +102,9 @@ execution options.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
   include both Apple Silicon and Intel Macs. The [replay checker](doc/HOST-REPRODUCIBILITY.md)
-  can verify the downloaded summaries against each host's saved results.
+  independently verifies the Linux reference and each consumer's saved
+  results, including the paired reference receipt. The classic BIN, HEX
+  and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 
