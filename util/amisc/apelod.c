@@ -9,7 +9,7 @@
  *
  * The output is a PE32 (32-bit PE) image for i386 with:
  *
- *   - four sections made from the ack segments: .text, .rdata, .data and
+ *   - up to four nonempty sections from the ack segments: .text, .rdata, .data and
  *     .bss, in that order;
  *   - one extra section, .idata, holding the import directory (which the
  *     linker never sees, because only the loader reads it);
@@ -25,6 +25,7 @@
  *         __imp_GetStdHandle: .space 4
  *         __imp_WriteFile:    .space 4
  *         ...
+ *                             .data4 0   (after the last slot)
  *
  * Section alignment is 0x1000 and file alignment 0x200.  The ack
  * segments must already be placed on 0x1000-byte boundaries relative to
@@ -43,6 +44,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <unistd.h>
 #include "out.h"
 
@@ -129,6 +131,7 @@ struct import
 
 static struct import* imports = NULL;
 static int nimports = 0;
+static int iat_segment;
 
 /* The output section table. */
 
@@ -272,7 +275,7 @@ static void emits(struct outsect* section)
 /* Macros from modules/src/object/obj.h */
 #define Xchar(ch) ((ch)&0377)
 #define uget2(c) (Xchar((c)[0]) | ((unsigned)Xchar((c)[1]) << 8))
-#define get4(c) (uget2(c) | ((long)uget2((c) + 2) << 16))
+#define get4(c) (uget2(c) | ((uint32_t)uget2((c) + 2) << 16))
 
 /* Read the ack.out file header. */
 
@@ -419,6 +422,9 @@ static void collect_imports(void)
 		sectindex = (n->on_type & S_TYP) - S_MIN;
 		if (sectindex != ROM && sectindex != TEXT)
 			fatal("%s: the import slot is not in .text or .rdata.", name);
+		if (nimports && sectindex != iat_segment)
+			fatal("import slots must all be in one segment.");
+		iat_segment = sectindex;
 		if (n->on_valu & 3)
 			fatal("%s: the import slot is not word aligned.", name);
 
@@ -449,15 +455,12 @@ static void collect_imports(void)
  * then file offsets. */
 
 static uint32_t headersize;
+static uint16_t section_count;
 
 static void layout(void)
 {
 	uint32_t off, next;
 	int i;
-
-	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
-	        + SECTION_HEADER_SIZE * NUM_OUT_SECTIONS,
-	    FILE_ALIGNMENT);
 
 	outsection[S_TEXT].name = ".text";
 	outsection[S_TEXT].characteristics
@@ -508,7 +511,11 @@ static void layout(void)
 	outsection[S_BSS].vsize = align(outsect[BSS].os_size, SECT_ALIGNMENT);
 
 	for (i = 0; i < NUM_SEGMENTS; i++)
+	{
+		if (outsect[i].os_flen > outsection[i].vsize)
+			fatal("segment %d has more file data than its image extent.", i);
 		outsection[i].rva = rva_of(outsect[i].os_base);
+	}
 
 	/* .idata goes after everything else. */
 
@@ -538,6 +545,18 @@ static void layout(void)
 
 		dllname_rva = hint;
 	}
+
+	/* A zero-width segment shares the next segment's RVA. Keep the ACK
+	 * indices for layout and import patching, but omit empty PE sections.
+	 * Do not insert a dummy page into an already linked image. */
+	section_count = 0;
+	for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		if (outsection[i].vsize)
+			section_count++;
+
+	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
+	        + SECTION_HEADER_SIZE * section_count,
+	    FILE_ALIGNMENT);
 
 	/* File offsets. */
 
@@ -590,6 +609,51 @@ static void emit_dos_header(void)
 	emitpad(PE_OFFSET - 0x40 - (uint32_t)sizeof(stub));
 }
 
+/* Until binding, the import address table and the lookup table must
+ * contain the same hint/name RVAs and a final null entry. */
+static void emit_thunks(void)
+{
+	int i;
+	for (i = 0; i < nimports; i++)
+		emit32(imports[i].hintname_rva);
+	emit32(0);
+}
+
+/* Patch only the space reserved by the runtime. Older libsys archives
+ * can put another object's ROM data immediately after the last slot. */
+static void emit_iat(void)
+{
+	struct outsect* segment = &outsect[iat_segment];
+	struct outsection* section = &outsection[iat_segment];
+	uint32_t offset = imports[0].slot - segment->os_base;
+	uint64_t terminator = (uint64_t)offset + nimports * IAT_ENTRY_SIZE;
+	uint64_t pos;
+
+	if (imports[0].slot < segment->os_base || terminator + IAT_ENTRY_SIZE > segment->os_size
+	    || terminator + IAT_ENTRY_SIZE > section->rawsize)
+		fatal("no space for the import address table and its terminator.");
+
+	/* Uninitialized trailing bytes are already zero-filled by the writer. */
+	if (terminator < segment->os_flen)
+	{
+		unsigned char word[IAT_ENTRY_SIZE] = { 0 };
+		size_t count = segment->os_flen - terminator;
+		if (count > sizeof(word))
+			count = sizeof(word);
+		pos = segment->os_foff + terminator;
+		if (pos > LONG_MAX || fseek(input, (long)pos, SEEK_SET)
+		    || fread(word, 1, count, input) != count)
+			fatal("cannot read import address table terminator.");
+		if (get4(word) != 0)
+			fatal("missing import address table terminator; rebuild win32 libsys.");
+	}
+
+	pos = (uint64_t)section->rawoffset + offset;
+	if (pos > LONG_MAX || fseek(output, (long)pos, SEEK_SET))
+		fatal("cannot seek to import address table.");
+	emit_thunks();
+}
+
 /* Write the import directory: one descriptor, its name table, the
  * hint/name entries and the DLL name. */
 
@@ -608,9 +672,7 @@ static void emit_idata(void)
 	}
 	emitpad(IMPORT_DESCRIPTOR_SIZE); /* terminator */
 
-	for (i = 0; i < nimports; i++)
-		emit32(imports[i].hintname_rva);
-	emit32(0); /* terminator */
+	emit_thunks();
 
 	for (i = 0; i < nimports; i++)
 	{
@@ -749,7 +811,7 @@ int main(int argc, char* argv[])
 	/* Image file header. */
 
 	emit16(IMAGE_FILE_MACHINE_I386);
-	emit16(NUM_OUT_SECTIONS);
+	emit16(section_count);
 	emit32(0); /* TimeDateStamp: reproducible output */
 	emit32(0); /* PointerToSymbolTable */
 	emit32(0); /* NumberOfSymbols */
@@ -807,7 +869,7 @@ int main(int argc, char* argv[])
 		if (i == 12 && nimports)
 		{
 			emit32(iat_rva); /* IAT */
-			emit32(nimports * IAT_ENTRY_SIZE);
+			emit32((nimports + 1) * IAT_ENTRY_SIZE);
 			continue;
 		}
 		emit32(0);
@@ -818,10 +880,16 @@ int main(int argc, char* argv[])
 
 	for (i = 0; i < NUM_OUT_SECTIONS; i++)
 	{
-		char name[8];
+		char name[8] = { 0 };
+		size_t length;
 
-		memset(name, 0, sizeof(name));
-		strncpy(name, outsection[i].name, sizeof(name));
+		if (!outsection[i].vsize)
+			continue;
+
+		length = strlen(outsection[i].name);
+		if (length > sizeof(name))
+			fatal("internal error: section name too long");
+		memcpy(name, outsection[i].name, length);
 
 		writef(name, 1, sizeof(name));
 		emit32(outsection[i].vsize);
@@ -856,6 +924,9 @@ int main(int argc, char* argv[])
 	emits(&outsect[DATA]);
 	emitpad(outsection[S_DATA].vsize - outsect[DATA].os_flen);
 
+	if (nimports)
+		emit_iat();
+
 	/* .bss has no file image, so .idata starts where it would be. */
 
 	if (fseek(output, outsection[S_IDATA].rawoffset, SEEK_SET))
@@ -871,8 +942,12 @@ int main(int argc, char* argv[])
 	{
 		printf("        rva      size     file     name\n");
 		for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		{
+			if (!outsection[i].vsize)
+				continue;
 			printf("  %08" PRIx32 " %08" PRIx32 " %08" PRIx32 " %s\n", outsection[i].rva,
 			    outsection[i].vsize, outsection[i].rawsize, outsection[i].name);
+		}
 		printf("image  : %08" PRIx32 " headers %08" PRIx32 " entry %08" PRIx32 "\n", sizeofimage,
 		    headersize, rva_of(outsect[TEXT].os_base));
 		printf("imports: %d from %s\n", nimports, dllname);

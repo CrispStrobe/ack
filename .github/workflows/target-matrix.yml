@@ -151,15 +151,9 @@ jobs:
         run: |
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
           make AB_SANDBOX=no
-      # The win32 target is experimental and verified under wine only (see
-      # CHANGELOG.md): its images load on Windows but fault at once. The
-      # blocking check builds and links every program and checks each PE
-      # image against its section table; running the images natively is
-      # reported but not required.
-      - name: Build and check the win32 images
-        run: sh tests/win32/check.sh .obj/staging
-      - name: Run the win32 images natively (experimental, not required)
-        continue-on-error: true
+      # One invocation checks the same images structurally and natively.
+      # The recorded EM44 outputs cover Windows hosts without em_int.
+      - name: Check PE32 imports and run the win32 images natively
         run: sh tests/win32/check.sh .obj/staging --native
       - name: Preserve the target matrix receipt
         if: always()
