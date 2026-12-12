@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "reviewedMain": "f438cf4256ce6a475914b983bf6d51fd528110d5",
+  "candidates": {
+    "333": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "branch": "ci/release-rehearsal-source",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/333"
+    },
+    "334": {
+      "revision": "5abb75eaf70244733022fe78db00c68cb02aca89",
+      "branch": "fix/host-image-extents",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/334"
+    },
+    "335": {
+      "revision": "aaa0f4e4724a57f7a461e9f60e7937862125eb44",
+      "branch": "test/hp7-linux-receipt",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/335"
+    },
+    "337": {
+      "revision": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+      "branch": "feat/linux-sdk-runtime-check",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/337"
+    },
+    "338": {
+      "revision": "3693205a4344a279a5f85a096fa008a1b93ed318",
+      "branch": "ci/avoid-duplicate-release-matrix",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/338"
+    },
+    "339": {
+      "revision": "12dcef136ffbeb5270b02c022c6a6ef69b4c1faa",
+      "branch": "fix/stage-release-notes",
+      "pullRequest": "https://github.com/CrispStrobe/ack/pull/339"
+    }
+  },
+  "combined": {
+    "branch": "evidence/ack-candidates-4b5b119c",
+    "sha": "1e0e1b5884af0353a1082beae8d9fd7245ab1959",
+    "tree": "4b5b119ca7cefe66e085cd8092217b521cc98775",
+    "heads": [
+      "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "5abb75eaf70244733022fe78db00c68cb02aca89",
+      "aaa0f4e4724a57f7a461e9f60e7937862125eb44",
+      "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+      "3693205a4344a279a5f85a096fa008a1b93ed318",
+      "12dcef136ffbeb5270b02c022c6a6ef69b4c1faa"
+    ],
+    "localTestCommit": "89f50003c49ce4b16c44b5c8c3f0d62f47550071"
+  },
+  "sourceSdkArtifact": {
+    "id": 16632842122,
+    "name": "ack-linux-4d88aa4a5ab9bf14b530e9fa7697f9160a88f093",
+    "size_in_bytes": 24258402,
+    "digest": "sha256:c3661b1fdb3044248b45f65fce8e49dca04717e47a893a97b96ef85a258082e4",
+    "workflow_run": {
+      "id": 49007209394,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "test/pascal-emvm-nested-units",
+      "head_sha": "4d88aa4a5ab9bf14b530e9fa7697f9160a88f093"
+    }
+  },
+  "intelMacArtifact": {
+    "id": 16635530980,
+    "name": "ack-widths-macos-15-intel-lp64-d416a2ac1b1bfcde685fe824268f1db2f85c2538",
+    "size_in_bytes": 5289,
+    "digest": "sha256:e82a4d950bd3849835f4425ca1808fef36f762d9368de95e58cf5e9640a61795",
+    "workflow_run": {
+      "id": 49016398807,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "fix/host-image-extents",
+      "head_sha": "5abb75eaf70244733022fe78db00c68cb02aca89"
+    }
+  },
+  "scope": "Focused local tests and historical compiler artifacts. The combined source tree is preserved in the evidence branch. The current Intel Mac image job passed. Remaining hosted builds and integrated release qualification are pending. No versioned release has been published.",
+  "imageConverters": {
+    "linuxGcc": {
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "sanitized": true,
+      "formats": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22
+      }
+    },
+    "wasm32": {
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.69 ()",
+      "sanitized": true,
+      "formats": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22
+      }
+    },
+    "intelMacCI": {
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "formats": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22
+      }
+    },
+    "matchingResults": true,
+    "validImageComparisons": {
+      "rp2040": 30,
+      "mps2an385": 10
+    },
+    "rp2040Simulation": {
+      "passed": 12,
+      "engine": "rp2040js",
+      "physicalHardware": false
+    }
+  },
+  "hostWidths": {
+    "linuxLp64": {
+      "links": 118,
+      "refusals": 12,
+      "serializedFieldBytes": 82,
+      "fieldSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+      "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+      "archivers": {
+        "aalCommands": 22,
+        "archCommands": 22,
+        "comparisonsEach": 2,
+        "outputRefusals": 5
+      },
+      "sanitized": true
+    },
+    "wasm32": {
+      "links": 118,
+      "refusals": 12,
+      "serializedFieldBytes": 82,
+      "fieldSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+      "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+      "archivers": {
+        "aalCommands": 22,
+        "archCommands": 22,
+        "comparisonsEach": 2,
+        "outputRefusals": 5
+      },
+      "sanitized": true
+    },
+    "diagnostic": "Clang 19 warns that the unsigned-short relocation count cannot exceed SIZE_MAX/sizeof(struct outrelo) in util/led/scan.c. All checks passed with fatal UBSan. Emscripten 3.1.69 was used locally and CI uses 4.0.23."
+  },
+  "replay": {
+    "rejectionTests": 84,
+    "linuxInputs": 8,
+    "consumerReports": 59,
+    "pairedReceipts": 3,
+    "virtualFilesystems": 14,
+    "integrated": {
+      "linux-x86_64": {
+        "host": "linux-x86_64",
+        "revision": "8c18cd20d6db03bb222a48b22dc81eb3dc259311",
+        "manifestSha256": "644cb197720eff00c22c189375d8c081029d4a423698489a3702014591e5503b",
+        "summarySha256": {
+          "c": {
+            "linux": "7d6bb5caaaeb23a95fa2a4f01498266ae6449eb1cb69a02301365f7af68fe63b"
+          },
+          "pascal": {
+            "linux": "24cb396ef067a5bd0de9fe4127048ee9dd69b1ebc3dbac231525835788cdb416"
+          },
+          "modula2": {
+            "linux": "5b475a9f424877e81ff9a18a06825ba692d0d6dd92e46bface0f63dd53600a88"
+          }
+        },
+        "comparisons": 612,
+        "executionRecords": 156,
+        "rerun": 156
+      },
+      "darwin-x86_64": {
+        "host": "darwin-x86_64",
+        "revision": "8c18cd20d6db03bb222a48b22dc81eb3dc259311",
+        "manifestSha256": "644cb197720eff00c22c189375d8c081029d4a423698489a3702014591e5503b",
+        "summarySha256": {
+          "c": {
+            "linux": "7d6bb5caaaeb23a95fa2a4f01498266ae6449eb1cb69a02301365f7af68fe63b",
+            "native": "a429c43a4adc3e58861dd45d131c21a145c0c089bb992320b4d494f3f11936cf"
+          },
+          "pascal": {
+            "linux": "24cb396ef067a5bd0de9fe4127048ee9dd69b1ebc3dbac231525835788cdb416",
+            "native": "4d7ca28387b9ea91a4010a6e5e5510b198e26fd9f512417152dbf4e4848af32e"
+          },
+          "modula2": {
+            "linux": "5b475a9f424877e81ff9a18a06825ba692d0d6dd92e46bface0f63dd53600a88",
+            "native": "e118bdbdcbffdbffab289b2e8acf89f9965d80b2b9743d19d55fb439302cdca2"
+          }
+        },
+        "comparisons": 468,
+        "executionRecords": 114,
+        "rerun": 114
+      },
+      "windows-x86_64": {
+        "host": "windows-x86_64",
+        "revision": "8c18cd20d6db03bb222a48b22dc81eb3dc259311",
+        "manifestSha256": "644cb197720eff00c22c189375d8c081029d4a423698489a3702014591e5503b",
+        "summarySha256": {
+          "c": {
+            "linux": "7d6bb5caaaeb23a95fa2a4f01498266ae6449eb1cb69a02301365f7af68fe63b",
+            "native": "593b641c52af6ab5ece8e46f65562718500cba6cabd1259ea38b99141f3deaec"
+          },
+          "pascal": {
+            "linux": "24cb396ef067a5bd0de9fe4127048ee9dd69b1ebc3dbac231525835788cdb416",
+            "native": "7949b72e06fe73f1cb88a667ba4b93ce14cee5ad5c86b2f0aa5dc4b81b9db932"
+          },
+          "modula2": {
+            "linux": "5b475a9f424877e81ff9a18a06825ba692d0d6dd92e46bface0f63dd53600a88",
+            "native": "1d8ad64249cfcca97d56668276abbd29b0aaa4c0987b24a4adb90aafeb47c273"
+          }
+        },
+        "comparisons": 150,
+        "executionRecords": 57,
+        "rerun": 57
+      }
+    },
+    "earlierFourHosts": {
+      "linux-x86_64": {
+        "host": "linux-x86_64",
+        "revision": "b6141e1b4fb183c45ca4764da0348241bfd57c43",
+        "manifestSha256": "7bc43e2bb72fffd0edcc48bc79582a522a948b9d1c4b85eb094dd2ba26d63c29",
+        "summarySha256": {
+          "c": {
+            "linux": "91d6412c96c95d0ce0fd2b8924b9eb52209a2e3b626de1d71d3c324232a14f13"
+          },
+          "pascal": {
+            "linux": "f39d4066f92135f202e8ab0d2575631bf61b698ac8fa419c06ba8998d9b5ef7c"
+          },
+          "modula2": {
+            "linux": "a12475cec36df8f53c7233d7960a9822a37a938a17b7b35282c4e089f7e07797"
+          }
+        },
+        "comparisons": 612,
+        "executionRecords": 156,
+        "rerun": 156
+      },
+      "darwin-arm64": {
+        "host": "darwin-arm64",
+        "revision": "b6141e1b4fb183c45ca4764da0348241bfd57c43",
+        "manifestSha256": "7bc43e2bb72fffd0edcc48bc79582a522a948b9d1c4b85eb094dd2ba26d63c29",
+        "summarySha256": {
+          "c": {
+            "linux": "91d6412c96c95d0ce0fd2b8924b9eb52209a2e3b626de1d71d3c324232a14f13",
+            "native": "f6bb06d495f6844d47bd32768d52c27a40e0eb3f7fb409271d81a6410d151092"
+          },
+          "pascal": {
+            "linux": "f39d4066f92135f202e8ab0d2575631bf61b698ac8fa419c06ba8998d9b5ef7c",
+            "native": "298beaad573ea925c3e48a39f70b3c777767c84f7c22fb24c827e1cb214eafdf"
+          },
+          "modula2": {
+            "linux": "a12475cec36df8f53c7233d7960a9822a37a938a17b7b35282c4e089f7e07797",
+            "native": "fa9fd74b6d4ce2b14612f0e82f85375ec4389a6c159544734b359afa8fa66908"
+          }
+        },
+        "comparisons": 468,
+        "executionRecords": 114,
+        "rerun": 114
+      },
+      "darwin-x86_64": {
+        "host": "darwin-x86_64",
+        "revision": "b6141e1b4fb183c45ca4764da0348241bfd57c43",
+        "manifestSha256": "7bc43e2bb72fffd0edcc48bc79582a522a948b9d1c4b85eb094dd2ba26d63c29",
+        "summarySha256": {
+          "c": {
+            "linux": "91d6412c96c95d0ce0fd2b8924b9eb52209a2e3b626de1d71d3c324232a14f13",
+            "native": "e1f90988cefb146dfd10e36fba61f7a33527915f0bf8b676b423e201ecc7dd1b"
+          },
+          "pascal": {
+            "linux": "f39d4066f92135f202e8ab0d2575631bf61b698ac8fa419c06ba8998d9b5ef7c",
+            "native": "ea65a7daba7d17fd25db89a1ffc88a644ea637cf3d81e92e8f4435d0c69c6ca7"
+          },
+          "modula2": {
+            "linux": "a12475cec36df8f53c7233d7960a9822a37a938a17b7b35282c4e089f7e07797",
+            "native": "d6a2ede24922894ab5e8f3d1e7e7f0d80971ad2ad007fe42775fbfd96457f8a0"
+          }
+        },
+        "comparisons": 468,
+        "executionRecords": 114,
+        "rerun": 114
+      },
+      "windows-x86_64": {
+        "host": "windows-x86_64",
+        "revision": "b6141e1b4fb183c45ca4764da0348241bfd57c43",
+        "manifestSha256": "7bc43e2bb72fffd0edcc48bc79582a522a948b9d1c4b85eb094dd2ba26d63c29",
+        "summarySha256": {
+          "c": {
+            "linux": "91d6412c96c95d0ce0fd2b8924b9eb52209a2e3b626de1d71d3c324232a14f13",
+            "native": "41941bb3e6f5a1073c8a4555af8b98df8e89e7c97a69eed147f5c755c0a8b6f9"
+          },
+          "pascal": {
+            "linux": "f39d4066f92135f202e8ab0d2575631bf61b698ac8fa419c06ba8998d9b5ef7c",
+            "native": "9568ec6dfb17d4c5317ad14a078a139fe7315bbbecabb7b9efa76a51708b5476"
+          },
+          "modula2": {
+            "linux": "a12475cec36df8f53c7233d7960a9822a37a938a17b7b35282c4e089f7e07797",
+            "native": "f225b2fbb4af71e983e92d401d0283b2535c5ccea886054a9c3ffbf2b2ae3b83"
+          }
+        },
+        "comparisons": 150,
+        "executionRecords": 57,
+        "rerun": 57
+      }
+    }
+  },
+  "linuxRuntime": {
+    "unitTests": 10,
+    "fixtureRevision": "4d88aa4a5ab9bf14b530e9fa7697f9160a88f093",
+    "fixtureTree": "556b6ef2c4a4f040f652080a2a679c9c0d0680f7",
+    "fixtureArchive": {
+      "filename": "ack-4d88aa4a5ab9bf14b530e9fa7697f9160a88f093-linux-x86_64.tar.gz",
+      "bytes": 24329735,
+      "sha256": "00993f4e5d0ba1856965568440cf3332b3127fa2434e8fd867717c4caec04f9d"
+    },
+    "localPackagingTestCommit": "682613abec5b39eeb6377fdc26a3b007277ede00",
+    "candidateTree": "86b34621be21e25f3b225bca4fee7819f32a83b7",
+    "tools": 104,
+    "libraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "missingLibraryFailures": 10,
+    "linkedPrograms": 32,
+    "executedPrograms": 16,
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "success": true,
+    "runnerPackagingControls": 13,
+    "relocatedRunnerExecutions": 8,
+    "compilerRebuiltLocally": false,
+    "dependency": "Debian libconfig9 1.5-0.4, verified against signed APT index",
+    "qemu": "10.0.13, Debian 1:10.0.13+ds-0+deb13u1"
+  },
+  "combinedChecks": {
+    "packageTests": 35,
+    "runtimeTests": 10,
+    "wasmBuildTests": 32,
+    "dataModelTests": 16,
+    "dataModelPackageTests": 16,
+    "declaredLayouts": 26,
+    "packageLayouts": 2,
+    "packageDescriptorFiles": 3,
+    "pascalExtensionTests": 53,
+    "relocationLinked": 32,
+    "relocationExecuted": 16,
+    "repeatedPackagingByteIdentical": true,
+    "packageFixtureScope": "Repackaging the unmodified host binaries from the 4d88aa4a CI SDK. Source identity in these local test archives identifies packaging code. These archives were not released."
+  },
+  "releaseWorkflows": {
+    "matrixScenarios": 33,
+    "independentSourceShellScenarios": 9,
+    "requiredJobFailureControls": 12,
+    "concurrencyScenarios": 12,
+    "notesTestsOnBranch": 32,
+    "notesRecheckCases": [
+      "valid succeeds",
+      "changed fails",
+      "unlisted fails",
+      "missing fails"
+    ],
+    "notesSourceUnchanged": true,
+    "backfillNotesUnchanged": true
+  }
+}

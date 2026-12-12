@@ -41,8 +41,16 @@ it alone; the rest of this file is the longer-range plan.
     passed the required jobs, Intel Mac builds, Mac targets and Wasm.
     The Apple Silicon build failed. See R-3 for the subsequent fix and
     [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
-- **Not yet released.** No tag has been pushed. Publishing is public: the
-  owner must approve the tag push.
+- **Publication is pending integrated verification.** The current fixes
+  still need their CI results and a rehearsal on integrated `main`.
+- [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e` adds
+  an installed Linux runtime check. [#338](https://github.com/CrispStrobe/ack/pull/338)
+  at `3693205a` removes the duplicate release matrix on pushes to `main`
+  and `default` and separates push and dispatch concurrency. Both remain open with CI
+  queued or running. See the [local checkpoint](HISTORY.md#2026-12-12--local-checks-for-pending-host-and-release-fixes).
+- [#339](https://github.com/CrispStrobe/ack/pull/339) at `12dcef13`
+  includes the reviewed release notes in the staged checksums and uses
+  that file as the publication body. Its local tests passed. CI is pending.
 
 ### Known limitations (go in the release notes)
 
@@ -60,21 +68,26 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *owner approval required*
-- Review the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md) with the owner.
+**R-1. Tag and publish v0.1.0-rc.1** — *integrated verification pending*
+
+- Verify [#339](https://github.com/CrispStrobe/ack/pull/339), which stages
+  the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md).
   Check [#333](https://github.com/CrispStrobe/ack/pull/333) and its
-  [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
+  ongoing [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
   The reusable Wasm job rejected version tags even though the empty-tag
-  path passed. Rehearse the integrated revision on main before publication.
-  Compare the inventory with all files, including `target-matrix.txt`.
+  path passed. Integrate the verified fixes, including #337, #338 and #339,
+  then rehearse that revision on main before publication.
+  Compare the inventory with all files, including `target-matrix.txt`
+  and `RELEASE-NOTES.md`.
   The local replay of
   [the previous rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
-  checked all 15 staged assets with #329. On approval, push the tag at
-  the qualified revision of main.
-- DoD: release exists as a prerelease with Linux tarball, Windows installer,
-  `SHA256SUMS`, `target-matrix.txt`, and every optional asset that built;
-  missing ones are named in the body; `sha256sum -c` passes on a download;
-  `ack --version` from the Linux package prints `0.1.0-rc.1`.
+  checked all 15 staged assets with #329. Push the tag at the qualified
+  revision of main once the integrated verification passes.
+- Completion requires a prerelease with Linux tarball, Windows installer,
+  `SHA256SUMS`, `target-matrix.txt`, `RELEASE-NOTES.md`, and every
+  optional asset that built.
+  List missing assets in the body. Run `sha256sum -c` on a download and
+  check that `ack --version` from the Linux package prints `0.1.0-rc.1`.
 
 **R-2. Backfill missing release assets**
 - Steps: for each asset named missing in R-1, run `release.yml` via
@@ -120,16 +133,18 @@ is green.
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
 - HP-6. [Archive traversal and output](HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
-  passed on all five hosts. Check [#334](https://github.com/CrispStrobe/ack/pull/334)
-  and the [image converter jobs](https://github.com/CrispStrobe/ack/actions/runs/49014559456).
-  The Windows x64 and Intel Mac reports matched all 39 local Linux
-  results. Check the remaining hosts before closing this item.
+  passed on all five hosts. [#334](https://github.com/CrispStrobe/ack/pull/334)
+  at `5abb75ea` passed the expanded local converter checks and RP2040
+  simulations. Its new Intel Mac job also passed all 57 cases. Verify
+  the remaining current-head host jobs before merging.
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
   at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
   [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
   when available and check its receipt with `--require-audit --rerun`.
-  Keep Windows CP/M excluded. Verify the independent Linux receipt in
-  [#335](https://github.com/CrispStrobe/ack/pull/335).
+  Keep Windows CP/M excluded. [#335](https://github.com/CrispStrobe/ack/pull/335)
+  at `aaa0f4e4` also verifies the Linux receipt when replaying a consumer.
+  Its 84 rejection tests and historical artifact replays passed locally.
+  Current CI remains queued or running for both #334 and #335.
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.
