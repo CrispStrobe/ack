@@ -170,6 +170,35 @@ with the retained Linux files and execute the saved image.
 These checks cover the listed fixtures only. Mobile browsers and physical
 targets require separate testing.
 
+## Audit a saved native run
+
+Use the native and Linux artifacts from the **same workflow run**. Extract the
+native archive into `.obj/native`, the Linux archive into `.obj/reference`
+and its `wasm/ack-wasm.zip` into `.obj/package`. Set `REVISION` to the full
+checkout SHA in the workflow artifact names. For a pull request this is
+the tested merge commit. Choose the host that produced the native files.
+
+```sh
+python3 scripts/check-host-replay.py .obj/native \
+  --host darwin-arm64 --revision "$REVISION" \
+  --reference .obj/reference/host-repro --package .obj/package
+```
+
+The other host names are `darwin-x86_64` and `windows-x86_64`. The check
+requires all three languages. It reads the saved results, rebuilds every
+comparison and compares each imported file to the original Linux bytes.
+It also checks the package inventory and verifies that shared compiler
+tools have the same recorded hash across languages on this host. The
+native executables are absent from these archives, so their hashes cannot
+be recomputed offline.
+
+Pass `--rerun` with a trusted package to execute the images again in Node.
+The checker rebuilds the image list from the local directories. It ignores
+the absolute paths from the CI runner. Each successful native CI job
+saves `audit.json` with the summary digests, comparison count, execution
+records and separate count of repeated executions. The earlier C-only
+artifacts lack the information required for this check.
+
 ## Local replay on 12 December 2026
 
 The [stage hashes and exact results](audit/2026-12-12/host-repro.json)

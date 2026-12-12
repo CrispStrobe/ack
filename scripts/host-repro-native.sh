@@ -8,4 +8,9 @@ for lang in c pascal modula2; do
     --staging .obj/staging --package .obj/package --require-ci-reference \
     --reference ".obj/reference/host-repro/$lang" --output ".obj/host-repro/$lang" || status=1
 done
-exit "$status"
+if [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+python3 scripts/check-host-replay.py .obj/host-repro --host "$1" --revision "$(git rev-parse HEAD)" \
+  --reference .obj/reference/host-repro --package .obj/package --rerun > .obj/host-repro/audit.json
+cat .obj/host-repro/audit.json
