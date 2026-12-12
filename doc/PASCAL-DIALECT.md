@@ -187,6 +187,11 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Units share the program's `input` and `output` even when the program
   names either or both in its heading. The `stdin` and `stdout` aliases
   refer to those same files. Other file parameters keep their order.
+  An implementation heading can repeat the interface parameters or
+  inherit them. After declaring `function Sum(a, b: integer): integer;`
+  in the interface, write `function Sum;` in the implementation.
+  The [LocUnit example](../tests/pascal-extensions/locunit.pas) also
+  uses a nested procedure to update an inherited `var` parameter.
   Use `U.Name` to qualify a type, constant, variable or routine.
   Not yet supported: compiled interface files (the unit source must be
   present) and `uses U in 'file'` paths.

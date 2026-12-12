@@ -1,0 +1,54 @@
+# ACK 0.1.0-rc.1 — draft release notes
+
+This release candidate brings the CrispStrobe fork of the Amsterdam
+Compiler Kit to Linux x86-64 and Windows x64. It includes the native
+compiler driver, language frontends and target libraries. The available
+downloads list any additional macOS and WebAssembly builds.
+
+## Highlights
+
+- Compile for 8051 and STC microcontrollers, Raspberry Pi Pico and
+  Cortex-M targets. ACK can produce Intel HEX, raw binary and UF2 files.
+  The STC results come from emulation. Physical boards still need testing.
+- Build Windows PE32 console programs. All 13 native Windows fixtures
+  matched the expected output, error stream and exit status, including
+  the minimal program that returns 42.
+- Compile Pascal units separately with `-c`. Units share the program's
+  input and output streams and can inherit parameters from their
+  interface declarations. The linker diagnoses a missing program entry.
+- Use the full EM interpreter on supported POSIX hosts for 64-bit integer
+  operations and source stepping. Compact EMVM users can opt into direct
+  multiplication independently of wrapping loop optimization.
+- Read archives with either padding convention for an odd symbol index.
+  The archiver checks final symbol positions before replacing a file.
+
+## Check the download
+
+Download `SHA256SUMS` and the packages you want into one directory.
+With GNU coreutils, use `sha256sum --check --ignore-missing SHA256SUMS`
+for a partial download. Check that every file you downloaded is listed
+as OK. For the complete set, use `sha256sum --strict --check SHA256SUMS`.
+The packages and installer are unsigned.
+
+After extracting the Linux archive, run the following in its parent
+directory.
+
+```sh
+export ACKDIR="$PWD/ack"
+"$ACKDIR/bin/ack" --version
+```
+
+The version line ends with `0.1.0-rc.1`. See the [getting started guide](../README.md#run-your-first-program)
+for C, Pascal and Modula-2 examples.
+
+## Limits
+
+Install the Windows SDK in a path without spaces. It omits CP/M and the
+POSIX full EM interpreter. The Windows console target's `unlink()` and
+`gettimeofday()` still return -1. The compact EMVM host runner is a
+separate build. Native Apple Silicon code generation remains experimental
+and outside this SDK. A macOS arm64 compiler package identifies the host
+that runs ACK.
+
+See the [changelog](../CHANGELOG.md) for details and the target matrix
+for the tested and skipped configurations.

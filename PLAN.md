@@ -30,7 +30,9 @@ it alone; the rest of this file is the longer-range plan.
     `target-matrix.yml`.
   - **Required for publish:** source, Linux, Windows, Linux/Windows target
     jobs. **Optional:** both macOS builds, macOS targets, Wasm. Missing assets
-    are listed in the release body; `SHA256SUMS` covers all assets.
+    are listed in the release body. [#329](https://github.com/CrispStrobe/ack/pull/329)
+    addresses the missing matrix checksum and protects existing entries
+    when adding assets.
   - `workflow_dispatch` without `tag` = full dry run, publishes nothing.
     With `tag=vX` and `platforms=...` it builds those platforms from the tag
     and uploads them to the existing release (`gh release upload --clobber`),
@@ -43,8 +45,8 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Known limitations (go in the release notes)
 
-- win32 target: builds and links, PE extent checked; executables crash
-  natively (exit 139) and are verified under wine only — experimental.
+- The [Windows console tests](HISTORY.md#2026-12-12--windows-console-programs)
+  cover 13 PE32 programs. Native 64-bit Windows output remains separate.
 - Packages and installer are unsigned. The Windows install path must not
   contain spaces. `em_int` is not built on Windows.
 - STC programs are verified in the emulator only, not on hardware.
@@ -58,8 +60,13 @@ builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
 **R-1. Tag and publish v0.1.0-rc.1** — *owner approval required*
-- Steps: draft the release notes from `CHANGELOG.md` plus the limitations
-  above; show them to the owner; on approval push tag `v0.1.0-rc.1` at main.
+- Review the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md) with the owner.
+  Check [#329](https://github.com/CrispStrobe/ack/pull/329) and run the
+  empty-tag rehearsal before publication. Compare the release inventory
+  with the files, including `target-matrix.txt`. The local replay of
+  [the previous rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
+  checked all 15 staged assets with #329. On approval, push the tag at
+  the qualified revision of main.
 - DoD: release exists as a prerelease with Linux tarball, Windows installer,
   `SHA256SUMS`, `target-matrix.txt`, and every optional asset that built;
   missing ones are named in the body; `sha256sum -c` passes on a download;
@@ -82,54 +89,42 @@ is green.
   Verify the new arm64 archive digest and the relocated `ack --version`
   against `util/ack/version.h`. Check the compiler output after #315.
 
-**R-4. Verify native Windows executables**
-- All 12 original cases passed on [#311](https://github.com/CrispStrobe/ack/pull/311).
-  The [minimal program failed to load](HISTORY.md#2026-12-12--windows-console-programs).
-  Verify the [new matrix](https://github.com/CrispStrobe/ack/actions/runs/48978483021)
-  on `6d9c926f` with the empty PE section omitted. Check all 13 programs
-  and keep the native gate mandatory. Recheck the merged target before
-  revising release limitations.
+**R-4. Native Windows console programs — complete for the 13 fixtures**
+- The [PR and merged jobs](HISTORY.md#2026-12-12--windows-console-programs)
+  both passed. Keep the native gate mandatory, including the minimal
+  `return42` program. The full Windows EM interpreter remains separate.
 
 **R-5. Pascal unit programs and standard files**
-- [#307 and #316 fixed the standalone-unit diagnostic](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability).
-  Preserve the worker and native checks, including optimized links.
-- [#319](https://github.com/CrispStrobe/ack/pull/319) merged with the
-  explicit `stderr` and strict mode tests. Check [#317](https://github.com/CrispStrobe/ack/pull/317)
-  on the same tree for shared standard files. The
-  [local trial](HISTORY.md#2026-12-12--archive-and-pascal-integration-trial)
-  covered shared input and output, descriptor 2 and strict mode.
-- [#325](https://github.com/CrispStrobe/ack/pull/325) addresses exit 22
-  when an exported routine accesses a local variable. Verify the nested
-  procedure and inherited parameters on EM44, then check the abbreviated
-  and repeated headings together on all four EM profiles.
+- [The linker checks](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability)
+  and [the unit fixes](HISTORY.md#2026-12-12--pascal-unit-frames) are
+  merged. [#331](https://github.com/CrispStrobe/ack/pull/331) extends the
+  CI execution check to all 16 profile and optimization combinations.
+  Verify the compact runs in the Linux job before merging.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  The [two prototype jobs](HISTORY.md#2026-12-12--aarch64-prototype-on-two-hosts)
-  passed. Recheck the newer string and memory routines on the updated
-  base. Keep [W5](doc/WIDE-MODEL-TASKS.md) separate from the SDK release.
+  [#312](https://github.com/CrispStrobe/ack/pull/312) now checks the
+  string, memory and locale routines at `3acaeb5b`. Verify the new
+  [two-host run](https://github.com/CrispStrobe/ack/actions/runs/49007273428)
+  separately from the [earlier results](HISTORY.md#2026-12-12--aarch64-prototype-on-two-hosts).
+  Keep [W5](doc/WIDE-MODEL-TASKS.md) separate from the SDK release.
+- Both branches exposed a DOS386 file-creation failure. [#330](https://github.com/CrispStrobe/ack/pull/330)
+  targets main independently. The local DOSBox-X matrix passed all 64
+  cases. Check its Linux CI and the [prototype build](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
+  with the same fix.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. [#308 passed on all five hosts](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability).
-  Check [#322](https://github.com/CrispStrobe/ack/pull/322) on the same
-  hosts with both index padding conventions. After it lands, retarget
-  [#326](https://github.com/CrispStrobe/ack/pull/326) to main and verify
-  the final ranlib positions. The last even signed position must survive
-  serialization and every refusal must preserve the original file.
-- P2, HP-7. #299, #303 and #305 merged. Both [comparison runs](HISTORY.md#2026-12-12--native-compiler-comparisons)
-  for #305 passed on both Macs and Windows as well as Linux and Wasm.
-  Check the [main replay at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665).
-  [#306, #313 and #314 merged](HISTORY.md#2026-12-12--runtime-inventories-and-package-checks).
-  Check the [integrated replay on f55a79b7](https://github.com/CrispStrobe/ack/actions/runs/48988891792).
-  [#320](https://github.com/CrispStrobe/ack/pull/320) now targets main.
-  Verify its native jobs and compare each saved receipt with the six
-  original summaries. After integration, repeat on the new main archives.
-  Keep Windows CP/M excluded.
-- Compare the [hosted workload report](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782)
-  with the [local results](HISTORY.md#2026-12-12--compact-vm-program-timings)
-  for all 36 image hashes, reduction counts and dispatch counts. Keep
-  the two opt-in choices independent and exclude timing from the gate.
+- HP-6. [Archive traversal and output](HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
+  passed on all five hosts. Continue checking conversions beyond the
+  covered object I/O, linker and EGO paths.
+- HP-7. [#320 merged](HISTORY.md#2026-12-12--saved-replay-receipts).
+  Repeat the download and `--require-audit --rerun` checks with
+  [main at 8c18cd20](https://github.com/CrispStrobe/ack/actions/runs/49006738332).
+  Retain the new summary and archive digests. Keep Windows CP/M excluded.
+- Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
+  matched all 36 local image digests and counts. Keep direct multiplication
+  and wrapping EGO independent, with no timing threshold.
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.
@@ -745,7 +740,7 @@ required before any hardware claim).
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
-| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | Experimental, see R-4. The 64-bit target is a separate W7 task. |
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
 
 | T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
 

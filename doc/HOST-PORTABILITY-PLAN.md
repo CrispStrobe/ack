@@ -29,11 +29,10 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [x] Compare the in-memory and file-backed linker paths on Linux,
   Windows, both Macs and wasm32. [#308](https://github.com/CrispStrobe/ack/actions/runs/48974883519)
   passed 118 byte-exact links and 12 refusals on each host.
-- [ ] Check [archive traversal](https://github.com/CrispStrobe/ack/pull/322)
-  and [ranlib output](https://github.com/CrispStrobe/ack/pull/326) across
-  the same five configurations. Require both index padding conventions,
-  unchanged valid output and preservation of the original archive on
-  out-of-range index counters or positions.
+- [x] Check archive traversal and ranlib output on the same five hosts.
+  [#322 and #326](../HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
+  passed both padding conventions, exact output bytes and preservation
+  of the original archive on five refused rewrites.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -76,9 +75,12 @@ addresses differing original libraries.
   and check [decoded file contents](https://github.com/CrispStrobe/ack/pull/314).
   Each [PR run](audit/2026-12-12/host-checks.json) recorded 1,086 file
   comparisons and 285 image reruns on the three native consumers.
-- [ ] Check [integrated main](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
-  and verify [saved receipts](https://github.com/CrispStrobe/ack/pull/320).
-  After integration, recheck all hosts and retain the new hashes.
+- [x] Verify [saved receipts](../HISTORY.md#2026-12-12--saved-replay-receipts)
+  against all six summary hashes per native consumer. The [downloaded
+  PR results](audit/2026-12-12/hp7-receipts.json) include the Linux
+  reference and identify the revision used in each comparison.
+- [ ] Recheck [integrated main](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+  with `--require-audit --rerun` and retain the new hashes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when
