@@ -40,7 +40,7 @@ the tests check exact output and counts for integers, strings, width and
 precision, `%zu` and `%p`, and a closed-stream failure. `snprintf` and
 `vsnprintf` use the same formatter and are tested for zero-size buffers,
 truncation, embedded NUL bytes and writes within the given bounds. Floating-point and
-`long long` formats, buffering and user archives are not supported yet.
+`long long` formats and user archives are not supported yet.
 Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
 use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
 and check unsigned bytes, bounded lines, partial elements, and exact binary
@@ -59,7 +59,9 @@ not enabled. ACK's `getenv` reads the inherited environment captured by
 startup, without importing Darwin's `getenv` or `environ`. Environment
 mutation is not supported. ACK's `atexit` handlers run in reverse
 registration order on both `exit` and return from `main`. This uses the
-shared ACK exit path; buffered stream cleanup is not yet qualified.
+shared ACK exit path. Streams default to unbuffered, but `setvbuf` can
+select full or line buffering. Tests cover caller-supplied and allocated
+buffers, delayed writes, newline and exit flushes, and closed stdout.
 Include `<stdlib.h>` to use `malloc`, `calloc`, `realloc` and `free`.
 The header routes them through fixed-signature bridges to Darwin's heap;
 this does not expose Darwin's thread-local `errno` to ACK code.

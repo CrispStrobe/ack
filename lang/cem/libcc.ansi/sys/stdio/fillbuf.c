@@ -58,7 +58,9 @@ int __fillbuf(FILE* stream)
 
 int __fillbuf(FILE* stream)
 {
+#ifndef ACKCONF_WANT_INLINE_STDIO_BYTE
 	static unsigned char ch[FOPEN_MAX];
+#endif
 	int i;
 
 	stream->_count = 0;
@@ -104,7 +106,11 @@ int __fillbuf(FILE* stream)
 
 	if (!stream->_buf)
 	{
+#ifdef ACKCONF_WANT_INLINE_STDIO_BYTE
+		stream->_buf = &stream->_char;
+#else
 		stream->_buf = &ch[fileno(stream)];
+#endif
 		stream->_bufsiz = 1;
 	}
 	stream->_ptr = stream->_buf;
@@ -119,6 +125,7 @@ int __fillbuf(FILE* stream)
 		else
 			stream->_flags |= _IOERR;
 
+		stream->_count = 0;
 		return EOF;
 	}
 	stream->_count--;

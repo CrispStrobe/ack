@@ -24,7 +24,8 @@ Unbuffered I/O works on inherited streams and on named files opened for
 reading, writing or appending. The tested unbuffered update and 64-bit seek
 paths work. Word-sized case selectors now lower correctly with wide
 descriptor pointers, and integer/string formatted input passes through the
-shared scanner. Floating formatting/scanning and buffering are still open.
+shared scanner. Opt-in buffering and cleanup at exit pass the console gate.
+Floating formatting/scanning remain open.
 Four milestones remain. These are acceptance
 milestones, not time estimates. Start 2 and 3 in
 parallel where the console subset allows. An installable Apple-tool-backed

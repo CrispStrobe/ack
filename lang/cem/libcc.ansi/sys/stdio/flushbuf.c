@@ -63,6 +63,7 @@ int __flushbuf(int c, FILE* stream)
 	{
 		if (!stream->_buf)
 		{
+#ifndef ACKCONF_STDIO_UNBUFFERED_DEFAULT
 			if (stream == stdout && isatty(fileno(stdout)))
 			{
 				if (!(stream->_buf = (unsigned char*)malloc(BUFSIZ)))
@@ -77,6 +78,7 @@ int __flushbuf(int c, FILE* stream)
 				}
 			}
 			else
+#endif
 			{
 				if (!(stream->_buf = (unsigned char*)malloc(BUFSIZ)))
 				{

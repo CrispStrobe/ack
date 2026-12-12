@@ -141,6 +141,10 @@ PATTERNS
         emit "cmp %value, #0"
         emit "cset %dst, eq";
 
+    dst:(int)reg = IFLE.I(value:(int)reg)
+        emit "cmp %value, #0"
+        emit "cset %dst, le";
+
     /* Defined division/remainder; EM trap delivery is not implemented. */
     dst:(long)reg = DIV.L(left:(long)reg, right:(long)reg)
         emit "sdiv %dst, %left, %right";

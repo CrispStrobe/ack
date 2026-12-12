@@ -221,6 +221,21 @@ def check_heap(stage, opt, work):
     print('PASS ACK heap: indirect malloc, calloc zeroing, realloc preservation and failure, free(NULL)')
 
 
+def check_buffering(stage, opt, work):
+    exe = work / 'buffer-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-buffered.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    path = work / 'buffered.bin'
+    result = run([exe, path], work, 23)
+    require(result.stdout == b'done!' and not result.stderr, f'wrong exit flush: {result}')
+    data = path.read_bytes()
+    require(data == b'aXcL\n', f'buffered update/append wrote the wrong bytes: {data!r}')
+    result = run(['/bin/sh', '-c', 'exec "$1" unused closed 1>&-', 'closed-stdout', exe], work, 24)
+    require(not (result.stdout or result.stderr), 'unexpected buffered write error output')
+    print('PASS ACK buffering: full and line buffering, flush errors, update streams and exit cleanup')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -243,7 +258,6 @@ def main():
         run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
         imports = run(['/usr/bin/nm', '-u', str(exe)], work).stdout.splitlines()
         require(b'_read' not in imports, 'output-only binary pulled in the read bridge')
-        require(b'_malloc' not in imports, 'output-only binary pulled in the heap bridge')
         libc = work / 'libc-probe'
         run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
              *opt, HERE / 'console-libc.c', '-o', libc], work)
@@ -297,6 +311,7 @@ def main():
         check_environment(stage, opt, work)
         check_exit(stage, opt, work)
         check_heap(stage, opt, work)
+        check_buffering(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),

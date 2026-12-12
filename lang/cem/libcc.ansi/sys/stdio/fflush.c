@@ -19,11 +19,18 @@ int fflush(FILE* stream)
 	if (!stream)
 	{
 		for (i = 0; i < FOPEN_MAX; i++)
-			if (__iotab[i] && fflush(__iotab[i]))
+			if (__iotab[i] && io_testflag(__iotab[i], _IOWRITING) && fflush(__iotab[i]))
 				retval = EOF;
 		return retval;
 	}
 
+	if (io_testflag(stream, _IONBF))
+	{
+		stream->_count = 0;
+		if (io_testflag(stream, _IOREAD) && io_testflag(stream, _IOWRITE))
+			stream->_flags &= ~(_IOREADING | _IOWRITING);
+		return 0;
+	}
 	if (!stream->_buf
 	    || (!io_testflag(stream, _IOREADING)
 	           && !io_testflag(stream, _IOWRITING)))
@@ -42,14 +49,13 @@ int fflush(FILE* stream)
 		stream->_ptr = stream->_buf;
 		return 0;
 	}
-	else if (io_testflag(stream, _IONBF))
-		return 0;
 
 	if (io_testflag(stream, _IOREAD)) /* "a" or "+" mode */
 		stream->_flags &= ~_IOWRITING;
 
 	count = stream->_ptr - stream->_buf;
 	stream->_ptr = stream->_buf;
+	stream->_count = 0;
 
 	if (count <= 0)
 		return 0;
@@ -62,15 +68,18 @@ int fflush(FILE* stream)
 			return EOF;
 		}
 	}
-	c1 = write(stream->_fd, (char*)stream->_buf, count);
-
-	stream->_count = 0;
-
-	if (count == c1)
-		return 0;
-
-	stream->_flags |= _IOERR;
-	return EOF;
+	i = 0;
+	while (i < count)
+	{
+		c1 = write(stream->_fd, (char*)stream->_buf + i, count - i);
+		if (c1 <= 0)
+		{
+			stream->_flags |= _IOERR;
+			return EOF;
+		}
+		i += c1;
+	}
+	return 0;
 }
 
 static void cleanup(void)

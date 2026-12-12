@@ -116,6 +116,9 @@ FILE* fopen(const char* name, const char* mode)
 
 	stream->_count = 0;
 	stream->_fd = fd;
+#ifdef ACKCONF_STDIO_UNBUFFERED_DEFAULT
+	flags |= _IONBF;
+#endif
 	stream->_flags = flags;
 	stream->_buf = NULL;
 	__iotab[i] = stream;

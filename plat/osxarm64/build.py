@@ -39,7 +39,7 @@ if platform.system() == "Darwin":
     sources.update({routine: f"lang/cem/libcc.ansi/sys/stdio/{routine}.c"
                     for routine in ("stdout", "stderr", "flushbuf", "stdin", "fillbuf",
                                     "fopen", "fclose", "fflush", "data", "fseek", "ftell",
-                                    "ungetc")})
+                                    "ungetc", "setvbuf")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt",
                                     "snprintf", "vsnprintf")})

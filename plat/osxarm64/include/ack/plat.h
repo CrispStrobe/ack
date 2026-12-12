@@ -1,8 +1,8 @@
 #ifndef _ACK_PLAT_H
 #define _ACK_PLAT_H
 
-/* The experimental Darwin target ships unbuffered standard streams. */
-#define ACKCONF_WANT_STDIO_BUFFERING 0
+/* Preserve immediate I/O unless the program requests buffering. */
+#define ACKCONF_STDIO_UNBUFFERED_DEFAULT 1
 #define ACKCONF_WANT_STDIO_FLOAT 0
 #define ACKCONF_WANT_INLINE_STDIO_BYTE 1
 #define ACKCONF_HEAP_BRIDGE_PREFIX ack_darwin_
