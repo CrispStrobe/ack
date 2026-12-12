@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "host": "Linux",
+  "arch": "x86_64",
+  "node": "v24.24.0",
+  "sourceSha256": "6cb2b0a5e103866c03980b8f56c718098d7e2a78e6a071437d64747a8cd2d7a4",
+  "tools": {
+    "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "lib/ack/cpp.ansi": "98a53f7fc7fd1460c3f8b824d4b53f067f3e490ab7000bff190afe5a7d718e06",
+    "lib/ack/em_cemcom.ansi": "72c90104f170745140230496a68b8b323e108046b7368da6d81922cddb294cb8",
+    "lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+    "lib/ack/em_ass": "8756c6138f4cf75084b40bd4f4f5202629e3064e2e1cddc429e3ac8120193af8",
+    "lib/ack/cpm/as": "4897f39b10a4d3453efb887c75815df7fc3a78ff842628e6fcd0645af3aa7d15",
+    "lib/ack/cpm/ncg": "b4f7d846c827a554406120a2d44b17fc4dadf26fc40f17e22b8a9e9475259fc7",
+    "lib/ack/cpm/top": "b06c35fb4162c7a71f15e63e91816b38ed7db2badc2e31b3f3af5ff3124cfff6",
+    "lib/ack/em_led": "ad0ee32c15de6cdbe84a225e93b1556c68d399532b1c74dae98ef5181a5ca9ee",
+    "bin/aslod": "7a827808f629c77504d5f7b5987a8e0e3947e6cf5d6cc95d609aa93613134a4a"
+  },
+  "runtime": {
+    "share/ack/cpm/boot.o": {
+      "sharedSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeCanonicalSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/c-ansi.o": {
+      "sharedSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeCanonicalSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libc.a": {
+      "sharedSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeSha256": "6dcde347443cbfadfc3643993fe98ffa0dabe93f5bcccef7e36530e894d687a5",
+      "nativeCanonicalSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libem.a": {
+      "sharedSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeSha256": "9f55daeddd176e9dca03debfaa438261aae7413d66828bf646abcd194e6a1d4f",
+      "nativeCanonicalSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libend.a": {
+      "sharedSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeSha256": "33ec64da7f2b7e3382e0a4d6d57aa0664177ddd9c83ee7f547e9711bdfc64d66",
+      "nativeCanonicalSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libsys.a": {
+      "sharedSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeSha256": "14f1f62770848bb37499ba6f217b7e98068ca9c6df06a8b3926c769fd9254192",
+      "nativeCanonicalSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/c-ansi.m": {
+      "sharedSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeCanonicalSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libc.a": {
+      "sharedSha256": "5ebb841958ed0aa90d68fc67c412f9c8851720bb3c6ecaed1377b6f8acdda4c9",
+      "nativeSha256": "f2dead66df3d26079594cea2d943ea2acd82ececc902b4be45ea3b4ae0f56fcb",
+      "nativeCanonicalSha256": "562c0eca4c61f997c568d0b35e4fcd4b59db3a34e1f44d056fc34d2ceeb78168",
+      "nativeMatchesShared": false
+    },
+    "share/ack/em44/libend.a": {
+      "sharedSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeSha256": "774717b35c27b9a580eae13233545a0395ba6292205f0741465025f7abf89c51",
+      "nativeCanonicalSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libsys.a": {
+      "sharedSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeSha256": "aff9050140f5fbd98296998fa348781168340112a6c2092b7731bda6ec2b9ec9",
+      "nativeCanonicalSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeMatchesShared": true
+    }
+  },
+  "cells": [
+    {
+      "target": "em44",
+      "optimize": 0,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2",
+        "chromium-1",
+        "chromium-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 126,
+        "stdoutHex": "3132360a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e",
+          "bytes": 154
+        },
+        "program.out": {
+          "sha256": "59e4328de1147b620fe92c210ea13955e0a0a569a348e515c9d43ca9953849d8",
+          "bytes": 11522
+        }
+      }
+    },
+    {
+      "target": "em44",
+      "optimize": 1,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2",
+        "chromium-1",
+        "chromium-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 126,
+        "stdoutHex": "3132360a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82",
+          "bytes": 119
+        },
+        "program.out": {
+          "sha256": "59a330f90293b8dd5606c084fde81a5cf74098758a3d10fa1f110bffbf57525a",
+          "bytes": 11506
+        }
+      }
+    },
+    {
+      "target": "cpm",
+      "optimize": 0,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2",
+        "chromium-1",
+        "chromium-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 0,
+        "stdoutHex": "3132360d0a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c",
+          "bytes": 119
+        },
+        "mul.s": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.o": {
+          "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774",
+          "bytes": 485
+        },
+        "mul.out": {
+          "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3",
+          "bytes": 12001
+        },
+        "program.com": {
+          "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21",
+          "bytes": 8073
+        }
+      }
+    },
+    {
+      "target": "cpm",
+      "optimize": 1,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2",
+        "chromium-1",
+        "chromium-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 0,
+        "stdoutHex": "3132360d0a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c",
+          "bytes": 119
+        },
+        "mul.s": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.so": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.o": {
+          "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774",
+          "bytes": 485
+        },
+        "mul.out": {
+          "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3",
+          "bytes": 12001
+        },
+        "program.com": {
+          "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21",
+          "bytes": 8073
+        }
+      }
+    }
+  ],
+  "browsers": {
+    "firefox": "153.0",
+    "webkit": "26.5",
+    "chromium": "158.0.8127.0"
+  },
+  "unsupported": {},
+  "errors": [],
+  "source": {
+    "native": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "a596a18c8a483fdfc9b9d90c1961c4ab307bf09d",
+      "sourceTree": "a11d4dafc626bcf09a429e50bca37bfee972865f",
+      "sourceCommitTime": "2026-12-12T06:03:25+01:00",
+      "host": "linux-x86_64",
+      "version": "a596a18c8a483fdfc9b9d90c1961c4ab307bf09d",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/a596a18c8a483fdfc9b9d90c1961c4ab307bf09d",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified."
+    },
+    "wasm": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "3b5b821f78ff217cce0980e5e7879cd4d16c3951",
+      "sourceFileCount": 10678,
+      "sourceTreeSha256": "0aa349443e81fb4cc5161025f872ecbd39a43eaf72dca1b551876e63a331ffa5"
+    },
+    "tree": "a11d4dafc626bcf09a429e50bca37bfee972865f"
+  },
+  "manifestSha256": "f36395afc2d285123952c74e5f96d73faf85aa88158c0eca5bce181d8b57239b",
+  "comparisonCount": 162,
+  "executionCount": 40,
+  "note": "Condensed from summary.json. Each identicalBytes entry applies to every listed build. All images ran in the packaged Node runners. The independent Linux EM44 libc.a differs from the shared input. Both compilers used the exact shared file."
+}
