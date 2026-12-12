@@ -222,7 +222,17 @@ jobs:
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           python3 scripts/package-release.py --staging .obj/staging --host "$HOST" --version "$RELEASE_VERSION"
       - name: Qualify extracted macOS compiler
-        run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-$HOST.manifest.json"
+        run: |
+          manifest=".obj/release/ack-$RELEASE_VERSION-$HOST.manifest.json"
+          python3 scripts/verify-native-package.py --manifest "$manifest" --revision "$(git rev-parse HEAD)" --host "$HOST"
+          python3 scripts/check-relocated-package.py --staging .obj/staging --manifest "$manifest"
+      - name: Upload macOS package qualification diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-package-check-${{ env.HOST }}-${{ github.sha }}
+          path: .obj/package-check/
+          if-no-files-found: warn
       - name: Upload macOS compiler
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

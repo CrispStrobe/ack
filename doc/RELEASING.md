@@ -157,9 +157,9 @@ Existing release assets are not overwritten on a rerun.
 `scripts/package-release.py` writes a compiler archive or installer plus a JSON
 manifest and a `.sha256` file. The manifest records the full Git commit, Git tree,
 source commit time, host label, version, artifact size and artifact SHA-256. It
-refuses tracked modifications and unknown untracked source files. The Linux tar archive preserves executable
-modes and embeds `ack/SOURCE.json`; the external manifest also hashes the archive.
-The Linux archive also includes the upstream `Copyright` and a `SOURCE.txt`
+refuses tracked modifications and unknown untracked source files. Linux and macOS archives preserve executable
+modes and embed `ack/SOURCE.json`. The external manifest hashes the archive.
+Each archive includes the upstream `Copyright` and a `SOURCE.txt`
 pointer to the exact revision under `share/doc/ack`. Existing generated notice
 paths are replaced during packaging so the archive has one authoritative copy.
 The packaging command rechecks clean source identity before writing its manifest.
@@ -175,7 +175,7 @@ export TMPDIR="$PWD/ack-tmp"
 "$ACKDIR/bin/ack" -mlinux386 -ansi -o hello hello.c
 ```
 
-For either native package, the offline verifier checks the three downloaded
+For each native package, the offline verifier checks the three downloaded
 files against an explicitly selected source revision and host. Obtain the
 expected full Git commit from the trusted release record, and use the actual
 manifest filename (the version can be a tag or a commit).
@@ -185,14 +185,23 @@ python3 scripts/verify-native-package.py --manifest ack-VERSION-linux-x86_64.man
     --revision FULL_GIT_COMMIT --host linux-x86_64
 ```
 
-On Windows, use the same command with `python`, the Windows manifest filename
-and `--host windows-x86_64`. The checker verifies the exact two-entry checksum
-inventory, artifact filename, size and digest, source revision and host; on
-Linux it also compares the embedded `ack/SOURCE.json` without extracting the
-archive. It exits nonzero for missing or inconsistent files. Keep the manifest
-and checksums alongside the installer. This is a byte-identity check, not an
-independent signature, safe-extraction check or evidence that the compiler runs.
-Only use packages and expected source identities from a trusted distribution.
+Use the manifest and host label for your package. Both macOS archives
+use the same verification procedure as Linux. You can verify a downloaded
+archive on another operating system before copying it to the target host.
+
+| Package | Host label | Payload |
+| --- | --- | --- |
+| Linux x86-64 | `linux-x86_64` | `.tar.gz` |
+| Intel macOS | `darwin-x86_64` | `.tar.gz` |
+| Apple Silicon macOS | `darwin-arm64` | `.tar.gz` |
+| Windows x64 | `windows-x86_64` | `-setup.exe` |
+
+The checker verifies the two-entry checksum inventory, filename, size,
+digest, Git revision and host. For tar archives it also reads the embedded
+`ack/SOURCE.json` without extracting the archive. A missing, duplicate or
+inconsistent source record fails the check. Keep the manifest and checksums
+alongside the package. The checks establish byte identity. Signature
+verification and execution on the intended host require separate evidence.
 
 Synthetic positive and negative controls run without building the compiler:
 `python3 -B scripts/test-verify-native-package.py`. Native CI additionally
@@ -218,9 +227,9 @@ host toolchains, dependencies, generated paths and the target libraries must be
 controlled and compared before making that claim. Checksums establish byte
 identity; they are not an independent signature or proof of language conformance.
 
-## Extracted Linux package gate
+## Extracted Linux and macOS packages
 
-After packaging a committed checkout, run:
+After packaging a committed checkout, run the checker on the corresponding host.
 
 ```sh
 python3 scripts/check-relocated-package.py --staging .obj/staging \
@@ -228,16 +237,27 @@ python3 scripts/check-relocated-package.py --staging .obj/staging \
 ```
 
 Replace `REVISION` with the full package commit ID, or the selected version tag
-when packaging with `--version`. This gate requires Python 3.12 or a Python
-version with tar extraction filters, plus `qemu-i386` and `qemu-m68k`.
+when packaging with `--version`. For macOS use the corresponding host label
+in the manifest filename. The checker requires Python with tar extraction
+filters. Linux also needs `qemu-i386` and `qemu-m68k`. macOS uses `lipo`
+from the developer tools and the interpreter inside the archive.
 
-The checker verifies archive identity, extracts outside the source checkout,
-copies the four language smoke sources, sets `ACKDIR` and a private `TMPDIR`,
-and temporarily hides the original staging directory. At default optimization
-and `-O6` it links 32 programs: C, Pascal, Modula-2, and BASIC on linux386,
-linux68k, msdos86, and cpm. The 16 Linux programs must execute with exact expected
-output; DOS/CP/M results remain link checks. Compiler and emulator processes are
-bounded, including the compiler's descendant process group.
+The checker matches the host OS and architecture to the manifest, verifies
+the archive, extracts it outside the checkout and hides the original staging
+directory. With `ACKDIR` pointing at the extracted installation and a private
+`TMPDIR`, it runs `bin/ack --version` and compares stdout with
+[`ACK_VERSION`](../util/ack/version.h). A release tag must also match that
+version. A snapshot's filename can contain its commit ID instead. On macOS,
+`lipo -verify_arch` checks that the driver contains the requested architecture.
+
+The checker compiles C, Pascal, Modula-2 and BASIC at the default optimization
+level and at `-O6`. Executions must return zero and print `ACK smoke ok` with a
+trailing newline and empty stderr.
+
+| Host | Links | Output-checked executions |
+| --- | ---: | --- |
+| Linux x86-64 | 32 | 16 under QEMU on linux386 and linux68k. DOS and CP/M are link checks only. |
+| Each macOS architecture | 16 | 16 with the packaged EM22 and EM44 interpreter |
 
 Before a successful receipt is written, the checker revalidates source identity,
 package bytes, fixtures, runner executables, the extracted compiler installation,
@@ -247,9 +267,11 @@ can still interrupt cleanup. Failure logs and the extracted workspace are kept;
 successful diagnostics and the machine-readable receipt are under
 `.obj/package-check/` and are uploaded by CI.
 
-This gate qualifies the named Linux-host route. It does not install the Windows
-installer, qualify macOS relocation, or establish bit-for-bit reproducible
-compiler builds. Those remain B3 follow-ups even when host build jobs pass.
+The receipt records the driver's SHA-256 digest, version and host. On macOS
+the release workflow uploads the diagnostics per architecture, separately
+from the distributable assets. A skipped or failed macOS job leaves that
+architecture unqualified. Windows installation and reproducible compiler
+builds require separate checks.
 
 ## Qualification boundaries
 
