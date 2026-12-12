@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Verify and qualify an extracted Linux compiler outside its original staging tree.
+"""Qualify an extracted Linux or macOS compiler with staging hidden.
 
-This checks the four smoke languages on linux386/linux68k (execution) and
-msdos86/cpm (linking only), at default optimization and -O6. It does not qualify
-every installed platform or establish reproducible compiler builds.
+Linux runs linux386/linux68k images and links msdos86/cpm. macOS runs
+em22/em44 with the packaged interpreter. Both check the extracted driver.
 """
 
 import argparse
@@ -13,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -103,6 +103,36 @@ def run(command, cwd, env, log, timeout):
     return record
 
 
+def check_host(host):
+    actual = platform.system().lower() + "-" + platform.machine().lower()
+    if host not in ("linux-x86_64", "darwin-x86_64", "darwin-arm64") or host != actual:
+        raise RuntimeError(f"expected a native Linux x86-64 or macOS archive for {actual}, got {host}")
+
+
+def check_driver(installation, work, env, output, manifest):
+    header = (ROOT / "util/ack/version.h").read_text(encoding="ascii")
+    versions = re.findall(r'^#define ACK_VERSION "([^"\n]+)"$', header, re.MULTILINE)
+    if len(versions) != 1:
+        raise RuntimeError("expected one ACK_VERSION in util/ack/version.h")
+    version = versions[0]
+    if manifest["version"].startswith("v") and manifest["version"] != "v" + version:
+        raise RuntimeError("release tag differs from ACK_VERSION")
+    driver = installation / "bin/ack"
+    if manifest["host"].startswith("darwin-"):
+        # An arm64 runner may also be able to launch an Intel-only binary.
+        arch = manifest["host"].removeprefix("darwin-")
+        probe = run(["lipo", driver, "-verify_arch", arch], work, env,
+                    output / "driver-architecture.json", 30)
+        if probe["returncode"] != 0:
+            raise RuntimeError("extracted driver lacks the requested macOS architecture: " + arch)
+    result = run([driver, "--version"], work, env, output / "driver-version.json", 30)
+    expected = f"ack (Amsterdam Compiler Kit, CrispStrobe fork) {version}\n"
+    if result["returncode"] != 0 or result["stderr"] or result["stdout"] != expected:
+        raise RuntimeError("extracted ack --version failed or differs from ACK_VERSION")
+    return {"version": version, "host": manifest["host"], "sha256": digest(driver),
+            "stdout": result["stdout"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
@@ -129,12 +159,8 @@ def main():
     # images under qemu; a macOS archive is checked with the packaged EM
     # interpreter, which is the target every host package carries.
     host = manifest["host"]
-    if host == "linux-x86_64":
-        is_darwin = False
-    elif host.startswith("darwin-"):
-        is_darwin = True
-    else:
-        parser.error("this check qualifies linux-x86_64 and darwin-* archives only")
+    check_host(host)
+    is_darwin = host.startswith("darwin-")
     artifact = manifest["artifact"]
     if Path(artifact["filename"]).name != artifact["filename"]:
         raise RuntimeError("artifact filename is not a basename")
@@ -209,6 +235,8 @@ def main():
             sources[suffix] = {"path": str(source), "sha256": digest(source)}
         record["sources"] = sources
         with hidden_staging(staging, record):
+            record["driver"] = check_driver(installation, work, env, output, manifest)
+            print(f"{host} extracted {record['driver']['stdout'].rstrip()}", flush=True)
             for target in targets:
                 for optimization, flags in (("default", []), ("O6", ["-O6"])):
                     for suffix in sources:

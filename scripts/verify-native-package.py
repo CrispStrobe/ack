@@ -13,6 +13,9 @@ import re
 import tarfile
 
 
+ARCHIVE_HOSTS = {"linux-x86_64", "darwin-x86_64", "darwin-arm64"}
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -28,7 +31,7 @@ def digest(path):
 
 def verify(manifest_path, revision, host):
     require(re.fullmatch(r"[0-9a-f]{40}", revision), "expected full Git revision")
-    require(host in ("linux-x86_64", "windows-x86_64"), "unsupported native package host")
+    require(host in ARCHIVE_HOSTS or host == "windows-x86_64", "unsupported native package host")
     manifest = json.loads(manifest_path.read_bytes())
     require(isinstance(manifest, dict), "invalid manifest")
     require(type(manifest.get("schemaVersion")) is int and manifest["schemaVersion"] == 1,
@@ -43,7 +46,7 @@ def verify(manifest_path, revision, host):
             "invalid version")
     stem = "ack-" + version + "-" + host
     require(manifest_path.name == stem + ".manifest.json", "manifest filename mismatch")
-    name = stem + (".tar.gz" if host == "linux-x86_64" else "-setup.exe")
+    name = stem + (".tar.gz" if host in ARCHIVE_HOSTS else "-setup.exe")
     artifact = manifest.get("artifact")
     require(isinstance(artifact, dict) and artifact.get("filename") == name,
             "artifact filename mismatch")
@@ -65,7 +68,7 @@ def verify(manifest_path, revision, host):
     require(actual == expected, "checksum inventory mismatch")
     require(payload.stat().st_size == size and digest(payload) == sha,
             "artifact bytes mismatch")
-    if host == "linux-x86_64":
+    if host in ARCHIVE_HOSTS:
         # Read the source record without extracting any archive member.
         with tarfile.open(payload, "r:gz") as archive:
             members = [member for member in archive
