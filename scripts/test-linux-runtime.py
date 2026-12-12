@@ -145,6 +145,25 @@ class LinuxRuntimeTests(unittest.TestCase):
         result = self.check_runtime(with_library=False)
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    def test_static_metadata_cannot_skip_changed_tool(self):
+        compile_c(self.root / HELPER, "void _start(void) { __builtin_trap(); }",
+                  "-static", "-nostdlib")
+        info = self.record()
+        self.assertEqual(info["staticTools"], [HELPER])
+        # A partial SDK update can leave the old static classification behind.
+        # The replacement has the same path and ELF machine, but needs a library.
+        shutil.copy2(self.sdk / HELPER, self.root / HELPER)
+        result = self.check_runtime(with_library=False)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(HELPER, result.stdout)
+
+        self.record()
+        missing = self.check_runtime(with_library=False)
+        self.assertNotEqual(missing.returncode, 0, missing.stdout)
+        self.assertIn(PRIVATE, missing.stdout)
+        available = self.check_runtime()
+        self.assertEqual(available.returncode, 0, available.stdout)
+
     def test_missing_tool(self):
         self.record()
         (self.root / HELPER).unlink()
@@ -157,6 +176,20 @@ class LinuxRuntimeTests(unittest.TestCase):
         (self.root / HELPER).chmod(0o644)
         with self.assertRaises(ValueError):
             linux_runtime.inventory(self.root)
+        result = self.check_runtime()
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(HELPER, result.stdout)
+
+    def test_current_user_cannot_execute_tool(self):
+        if os.geteuid() == 0:
+            self.skipTest("root can execute a file with any execute bit set")
+        self.record()
+        helper = self.root / HELPER
+        # The group has execute permission, but the owning user does not.
+        helper.chmod(0o654)
+        self.assertFalse(os.access(helper, os.X_OK))
+        with self.assertRaises(PermissionError):
+            subprocess.run([helper], capture_output=True, timeout=10)
         result = self.check_runtime()
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn(HELPER, result.stdout)

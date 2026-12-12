@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Record Linux SDK dependencies at build time and check a trusted installation."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,14 @@ import sys
 HOST = "linux-x86_64"
 LOADER = "/lib64/ld-linux-x86-64.so.2"
 CHECKER = "bin/ack-check-runtime"
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
 
 
 def tools(root):
@@ -66,7 +75,8 @@ def inventory(root):
         raise ValueError("could not determine glibc symbol requirements")
     highest = max(versions, key=lambda version: tuple(map(int, version.split("."))), default=None)
     return {"tools": names, "staticTools": static, "interpreter": LOADER if libraries else None,
-            "libraries": libraries, "highestGlibcSymbol": "GLIBC_" + highest if highest else None}
+            "libraries": libraries, "highestGlibcSymbol": "GLIBC_" + highest if highest else None,
+            "sha256": {name: digest(root / name) for name in names}}
 
 
 def check(root):
@@ -83,6 +93,10 @@ def check(root):
     # Use the system loader to resolve transitive dependencies and versions.
     failures = []
     for name in names:
+        if digest(root / name) != requirements["sha256"][name]:
+            raise ValueError(f"{name}: tool bytes differ from SOURCE.json")
+        if not os.access(root / name, os.X_OK):
+            raise ValueError(f"{name}: current user cannot execute this tool")
         if name in requirements["staticTools"]:
             continue
         result = subprocess.run([LOADER, "--list", root / name], timeout=10,

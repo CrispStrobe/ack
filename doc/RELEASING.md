@@ -255,6 +255,8 @@ After verifying and extracting a trusted Linux x86-64 SDK, run
 `"$ACKDIR/bin/ack-check-runtime"` with Python 3 on the path. It asks the
 system dynamic loader to resolve the shared libraries of each packaged
 host program. It also checks for missing tools and lost execute permissions.
+Each tool's bytes must match its recorded SHA-256, including static tools
+that have no shared libraries to resolve.
 The command uses its own installation directory and works from any directory.
 It does not compile a program or run a target executable.
 
@@ -266,7 +268,8 @@ version and a C program ran at `-O1`, but compilation failed at `-O2` and
 the exact library name for the SDK you downloaded.
 
 New Linux archives record `linuxRuntime` in the manifest and in
-`ack/SOURCE.json`. It lists the native ELF tools under `bin` and `lib/ack`,
+`ack/SOURCE.json`. It lists the native ELF tools and their SHA-256 digests
+under `bin` and `lib/ack`,
 the dynamic loader, direct dependencies grouped by library, static tools
 and the highest required numeric glibc symbol version. Guest programs in
 `share/ack/examples` are excluded. The symbol version is a lower bound
