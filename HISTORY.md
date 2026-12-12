@@ -5,6 +5,34 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Signed left shift and combined exact64 preflight
+
+[#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic
+EM22/24/44 with checked overflow, masked wrapping and bounded shift-count
+recovery. Its negative-count tests also exposed an undefined signed shift
+in the shared word reader. The corrected decoder preserves signed arithmetic
+on both long32 and long64 hosts.
+
+The new suite derives 430 value/count pairs from Python integer and byte
+oracles. It passed 246 checks over 237 images normally and with fatal GCC
+UBSan, including nine genuine predecessor failures. A supplementary
+Emscripten 3.1.69/public Node run passed 159 executions, 78 required EM24
+refusals and four result/state controls. The candidate retains its full
+native and supplementary Wasm evidence, including original source identities.
+
+The [combined preflight](doc/audit/2026-12-12/em64-combined-preflight.json)
+joined main `e156df0f`, corrected multiplication `7436b94c` and left-shift
+source `9129d17` at local commit `61ec60d0`. All seven exact64 CI commands
+passed: 343 parser cases and 1,215 interpreter checks, covering 1,128
+runtime-image entries. The production C merged cleanly. The three workflows
+needed both adjacent suite steps, artifact paths and separate browser loops
+preserved. Their YAML and affected shell bodies parse successfully.
+
+Only the interpreter component was rebuilt locally against the retained
+SDK at `0212fd25`. This verifies local compatibility; full push CI, native
+long32 and the pinned browser matrix remain separate gates. Merge #344
+before #346 after their required gates pass.
+
 ## 2026-12-12 — Host replay and EGO reader integrated
 
 [#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
@@ -12,9 +40,9 @@ after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/4
 passed at `aaa0f4e4`. Its clean merge onto `edadeb2e` also passed all 84
 malformed-report and virtual-filesystem controls. Linux now saves its own
 replay receipt, and consumers check that receipt as well as their own.
-The [downloaded Linux and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
-passed 762 file comparisons and 213 fresh image executions using the original
-Wasm package. Both saved CI receipts agree; Windows differs only in text
+The [downloaded Linux, Intel Mac and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
+passed 1,230 file comparisons and 327 fresh image executions using the original
+Wasm package. All saved CI receipts agree; Windows differs only in text
 line endings. Windows remains EM44-only. These artifacts retain their tested
 merge checkout `01ed30f4`; they do not represent a new compiler build at `1dce14bb`.
 
@@ -25,8 +53,18 @@ passed at `9142e9f8`. The clean merge onto `1dce14bb` passed all
 with fatal GCC UBSan and reproduced the three predecessor faults. EGO now
 decodes signed archive fields explicitly, checks file extents and offsets,
 keeps member EOF stable, and parses string metadata without hanging.
-Its separate five-host matrix and the current HP-7 macOS consumers remain
-open qualifications. The integrated trees match the local merge checks.
+Its separate five-host matrix and the current HP-7 Apple Silicon consumer
+remain open qualifications. The integrated trees match the local merge checks.
+The cancelled HP-7 Apple Silicon job was retried as `150813848429` after
+the Intel Mac job finished; that retry remains pending at this checkpoint.
+
+The [four available EGO host receipts](doc/audit/2026-12-12/ego-four-hosts.json)
+passed 84 cases each on Linux LP64, wasm32, Intel macOS and Windows LLP64.
+All ZIP identities and source hashes verify. Of the 84 cases, 83 have the
+same results on all four hosts. A deliberately huge member is refused
+everywhere: LP64 reports truncated data, while long32 hosts detect the file
+offset limit first. Linux and wasm32 used sanitizers. Apple Silicon remains
+pending; these 336 results do not complete its five-host acceptance.
 
 ## 2026-12-12 — Classic image writers verified on five hosts
 

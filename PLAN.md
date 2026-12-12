@@ -78,6 +78,13 @@ it alone; the rest of this file is the longer-range plan.
   and 891 runtime-image entries. The corrected
   [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49029762124),
   native-width matrix and pinned browser qualification remain pending.
+- **P0-5 signed left-shift candidate:** [#346](https://github.com/CrispStrobe/ack/pull/346)
+  implements `SLI 8` and fixes negative signed-word decoding. Its 246 checks
+  over 237 images passed normally and with fatal UBSan. Supplementary
+  public Node replay passed 159 executions, 78 EM24 refusals and four controls.
+  The combined MLI/SLI preflight passed all seven exact64 commands: 1,558
+  checks and 1,128 runtime-image entries. Integrate #344 before #346;
+  both still need their own successful full push gates.
 - **HP-6 integration:** [#345](https://github.com/CrispStrobe/ack/pull/345)
   merged at `3371f474` after its full push gate passed. The integrated
   EGO reader passed 84 LP64 checks with fatal UBSan and reproduced three
@@ -85,8 +92,8 @@ it alone; the rest of this file is the longer-range plan.
   keeps its five-host qualification separate.
 - **HP-7 integration:** [#335](https://github.com/CrispStrobe/ack/pull/335)
   merged at `1dce14bb` after its full push gate and all 84 local rejection
-  controls passed. Current Linux and Windows receipts replayed successfully;
-  current macOS consumer acceptance remains open.
+  controls passed. Current Linux, Intel Mac and Windows receipts replayed
+  successfully; the Apple Silicon retry remains open.
 
 ### Known limitations (go in the release notes)
 
@@ -190,7 +197,8 @@ is green.
   library and refusal checks with 42 preserved images byte-identical to the
   original SDK. The full push gate passed and #345 is merged. Its separate
   [five-host run](https://github.com/CrispStrobe/ack/actions/runs/49026333440)
-  passed wasm32, Intel macOS and Windows; Linux and Apple Silicon remain pending.
+  has [verified receipts on Linux, wasm32, Intel macOS and Windows](doc/audit/2026-12-12/ego-four-hosts.json),
+  with 84 successful cases each. Apple Silicon remains pending.
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
   at `8c18cd20` covers Linux, Intel macOS and Windows. Its
   [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332/job/150760650736)
@@ -200,10 +208,10 @@ is green.
   Keep Windows CP/M excluded. [#335](https://github.com/CrispStrobe/ack/pull/335)
   merged at `1dce14bb`, saving and checking the Linux reference receipt.
   The [current paired replay](doc/audit/2026-12-12/hp7-current-consumers.json)
-  passed 762 comparisons and 213 image executions across Linux and Windows.
-  Both original CI receipts agree; the Windows text differs only in line endings.
-  Intel macOS remains running. The Apple Silicon job was cancelled; retry it
-  after the workflow finishes, then download and replay both Mac consumers.
+  passed 1,230 comparisons and 327 image executions across Linux, Intel Mac
+  and Windows. All three original CI receipts agree; the Windows text differs
+  only in line endings. The cancelled Apple Silicon job was retried as
+  job `150813848429`. Download and replay that consumer when it finishes.
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.
@@ -363,9 +371,11 @@ example. Expose only verified operations.
       add/subtract/negate (#185), rotates (#186) and arithmetic right shift
       (#187). The existing exact64 suites also passed in the full local
       six-command replay for the corrected signed-multiply candidate #344.
-- [ ] Implement signed left shift (`SLI 8`) with checked overflow and
-      masked recovery. Qualify signed multiply, divide, remainder and the
-      remaining conversions as separate increments.
+- [ ] Integrate signed multiplication (#344) and signed left shift (#346)
+      after their full push gates pass. Checked overflow, masked recovery,
+      negative-count decoding and local combined qualification are done.
+      Qualify signed divide, remainder and the remaining conversions as
+      separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -382,7 +392,8 @@ native64 output stay in W64-2/W64-3. For signed shifts, extend the
 with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
-Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+Complete the pending `MLI 8` (#344) and `SLI 8` (#346) integrations, then
+implement `DVI 8` and `RMI 8` as separate increments.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.

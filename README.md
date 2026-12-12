@@ -79,6 +79,11 @@ See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
 
+The next exact64 candidates are [signed multiplication](https://github.com/CrispStrobe/ack/pull/344)
+and [signed left shift](https://github.com/CrispStrobe/ack/pull/346) on EM22/24/44.
+Their combined local regression passes; both await full hosted CI before
+integration. Signed division and remainder remain subsequent work.
+
 ## What this fork adds
 
 - **Backends and boards:** revived 6502/65C02 and Z80 paths, extended 68k and ARM
