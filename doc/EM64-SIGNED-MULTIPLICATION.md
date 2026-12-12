@@ -67,6 +67,24 @@ This is separate from the pinned Emscripten 4.0.23 browser package. The full pus
 Node/Chromium/Firefox/WebKit workflow run the new gate on their own builds.
 A local native pass does not qualify those builds by inheritance.
 
+The first full push build exposed a stale `MLI 8` refusal fixture in
+`em64-unsigned.py`. The [follow-up receipt](audit/2026-12-12/em64-mli-ci-regression.json)
+records the matching CI/local failure and the correction to the unsupported
+`DVI 8`. Replaying the complete exact64 step with the retained SDK and
+audited interpreter passed all six commands:
+
+| Suite | Checks or parser cases | Runtime-image entries |
+| --- | ---: | ---: |
+| Initializer parser | 343 | 0 |
+| Values and signed peepholes | 253 | 237 |
+| Unsigned arithmetic and logical shifts | 264 | 195 |
+| Unsigned conversions | 168 | 168 |
+| Arithmetic right shifts | 137 | 135 |
+| Signed multiplication, without the optional predecessor | 156 | 156 |
+
+The source receipt identifies the one changed test on PR head `a11959f3`.
+This replay does not replace a full push build of the corrected revision.
+
 `DVI 8`, `RMI 8`, `SLI 8` and remaining signed conversions are separate
 increments. This change qualifies interpreter arithmetic; it does not add
 native 64-bit machine targets or qualify every language frontend and runtime.

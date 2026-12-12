@@ -24,6 +24,17 @@ A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
 executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
 keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
 
+The first full [push build](https://github.com/CrispStrobe/ack/actions/runs/49025917638)
+stopped at an obsolete unsigned-suite expectation that `MLI 8` would fail.
+The same case failed locally with the identical image digest. The refusal
+fixture now uses the still-unsupported `DVI 8`, matching the values suite.
+All six exact64 CI commands then passed locally: 343 parser cases and
+978 interpreter checks covering 891 runtime-image entries. The
+[regression receipt](doc/audit/2026-12-12/em64-mli-ci-regression.json)
+retains the failed CI artifact identity, the local failure and each successful
+report. These checks reused the previously audited interpreter component and
+SDK; the corrected PR head still requires its own full push build.
+
 ## 2026-12-12 — Release source validation and Wasm packages
 
 [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`
