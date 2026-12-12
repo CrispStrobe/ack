@@ -18,57 +18,54 @@
 
 void DoCII(void)
 {
-	/* CII -: Convert integer to integer (*) */
-	int newsize = swpop();
-	long s;
+	/* CII -: Convert integer to integer (*). Small sources occupy one
+	 * stack word; destinations must contain whole words. Keep all value
+	 * operations unsigned so eight-byte signed minimum is representable
+	 * on both long32 and long64 hosts. */
+	unsigned long newsize = uwpop();
+	unsigned long oldsize = uwpop();
+	uint64_t value;
 
 	LOG(("@C6 DoCII()"));
 	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
+	/* Validate each width separately. A decimal pair key aliases invalid
+	 * widths (for example 1 -> 14 and 2 -> 4). Unsigned width loads also
+	 * reject negative model words without signed host arithmetic. */
+	if (!(oldsize == 1 || oldsize == 2 || oldsize == 4 || oldsize == 8)
+	    || !(newsize == (unsigned long)wsize || newsize == 4 || newsize == 8))
 	{
-		case 12:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			npush(spop(1L), 2L);
-			return;
-		case 14:
-			npush(spop(1L), 4L);
-			return;
-		case 22:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			return;
-		case 24:
-			npush(spop(2L), 4L);
-			return;
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			s = spop(4L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (s < I_MINS2 || s > I_MAXS2)
-					trap(ECONV);
-			}
-			npush(s, 2L);
-			return;
-		case 44:
-			return;
-		case 48:
-			if (wsize == 4 && psize == 8)
-			{
-				upush64((uint64_t)spop(4L));
-				return;
-			}
-			/* fall through */
-		default:
-			wtrap(WILLCONV, EILLINS);
+		wtrap(WILLCONV, EILLINS);
+		return;
+	}
+	if (oldsize == newsize)
+		return;
+
+	value = oldsize == 8 ? upop64() : upop((size)oldsize);
+	if (oldsize < 8 && (value & (UINT64_C(1) << (8 * oldsize - 1))))
+		value |= UINT64_MAX << (8 * oldsize);
+
+	if (newsize < oldsize && must_test && !(IgnMask & BIT(ECONV)))
+	{
+		uint64_t sign = UINT64_C(1) << (8 * newsize - 1);
+		uint64_t mask = (sign << 1) - 1;
+		uint64_t restored = value & mask;
+
+		if (restored & sign)
+			restored |= ~mask;
+		if (restored != value)
+			trap(ECONV);
+	}
+
+	if (newsize == 8)
+		upush64(value);
+	else
+	{
+		/* Form a representable signed long from the low 32 bits instead
+		 * of narrowing an out-of-range unsigned value to a long32 host. */
+		long low = (long)(value & UINT64_C(0x7fffffff));
+		if (value & UINT64_C(0x80000000))
+			low += I_MINS4;
+		npush(low, (size)newsize);
 	}
 }
 

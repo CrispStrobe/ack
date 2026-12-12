@@ -224,6 +224,7 @@ jobs:
         python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em64-values
         python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em64-unsigned
         python3 tests/wide-integers/em64-cuu.py --staging .obj/staging --output .obj/em64-cuu
+        python3 tests/wide-integers/em64-cii.py --staging .obj/staging --output .obj/em64-cii
         python3 tests/wide-integers/em64-sri.py --staging .obj/staging --output .obj/em64-sri
     - name: Preserve exact64 EM evidence
       if: always()
@@ -235,6 +236,7 @@ jobs:
           .obj/em64-values/
           .obj/em64-unsigned/
           .obj/em64-cuu/
+          .obj/em64-cii/
           .obj/em64-sri/
         if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps

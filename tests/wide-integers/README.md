@@ -180,3 +180,27 @@ holds the interpreter fixed while switching optimizer versions. The
 [archived reports and signed test images](../../doc/audit/2026-12-05/em64-signed/reports.tar.xz)
 include the native and public runner results, the Wasm stage build commands,
 and the manifest for the tested interpreter and worker adapters.
+
+## Full EM signed integer conversion
+
+`CII` accepts 1/2/4/8-byte signed sources and model-word or larger
+2/4/8-byte destinations. Subword sources consume one word, including the
+legacy 2-byte source on EM44. Widening sign-extends. Checked narrowing
+raises `ECONV` when the signed value does not fit; masked or unchecked
+narrowing preserves the low destination bytes. A handled trap consumes the
+operands and resumes without a result.
+
+```sh
+python3 tests/wide-integers/em64-cii.py --staging .obj/staging \
+  --baseline-interpreter /path/to/previous-sdk/lib/ack/em_int \
+  --output .obj/em64-cii
+```
+
+The baseline option is optional. The suite derives 1,024 integer/raw-byte
+oracle pairs over 32 model/width profiles. It covers plain assembly and both
+compact optimizers, immediate/runtime sizes, signed limits, masked recovery,
+handler state, first-trap order, byte stores and remaining stack bytes,
+call/result transport, FRA invalidation, malformed widths and wrong-result
+controls. The public Wasm replay uses its retained runtime images, admitting
+EM22/44 and refusing EM24. The [operation guide](../../doc/EM64-SIGNED-CONVERSIONS.md)
+explains the behavior and separate qualification gates.

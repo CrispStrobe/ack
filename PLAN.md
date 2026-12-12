@@ -85,6 +85,13 @@ it alone; the rest of this file is the longer-range plan.
   The combined MLI/SLI preflight passed all seven exact64 commands: 1,558
   checks and 1,128 runtime-image entries. Integrate #344 before #346;
   both still need their own successful full push gates.
+- **P0-5 signed conversion candidate:** [exact `CII`](doc/EM64-SIGNED-CONVERSIONS.md)
+  adds eight-byte widening/narrowing and preserves subword source semantics.
+  The local suite passed 579 checks over 558 images with 1,024 independent
+  value/width oracle pairs. It also exposed and fixes invalid-width erasure,
+  partial-store stack loss and an EM44 literal fold into unsupported `LDC`.
+  This is independent of #344/#346; its full push, native long32 and pinned
+  browser gates remain separate. The other integer conversions remain open.
 - **HP-6 integration:** [#345](https://github.com/CrispStrobe/ack/pull/345)
   merged at `3371f474` after its full push gate passed. The integrated
   EGO reader passed 84 LP64 checks with fatal UBSan and reproduced three
@@ -382,8 +389,11 @@ example. Expose only verified operations.
 - [ ] Use independent Python integer/raw-byte oracles and negative controls.
 
 The unsigned-to-unsigned `CUU` cases have a [byte-level regression](doc/EM64-UNSIGNED-CONVERSIONS.md).
-Next, qualify `CII`, `CUI` and `CIU` with signed boundaries and the specified
-conversion-trap behavior. Track integer/floating conversions separately.
+The [signed `CII` candidate](doc/EM64-SIGNED-CONVERSIONS.md) now covers signed
+boundaries, conversion traps, masked truncation and optimizer stack effects
+with local execution evidence. Integrate it after its full push gate passes.
+Qualify `CUI` and `CIU` as separate increments; track integer/floating
+conversions separately.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
