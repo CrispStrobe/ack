@@ -6,38 +6,66 @@ records the revisions, commands and original failures. See the
 [compiler checks](HOST-DIAGNOSTICS.md). Follow the
 [ACK execution rules](../PLAN.md#execution-rules) for the remaining work.
 
-## P1 host widths
+## HP-6. Host widths
 
-The first [loop arithmetic regressions](EGO-WORD-RECURRENCES.md) cover
-16- and 32-bit EM words on a Linux x86-64 compiler host. The additional
-hosts and field-level checks below are still required.
+[The first loop regressions](EGO-WORD-RECURRENCES.md) cover full EM22,
+EM24 and EM44 and the i51 wrapping policy. The probes test the
+compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 
-- [ ] **HP-6. Audit host widths.** Measure `long`, pointers and label signedness
-      on LP64 Linux/macOS, LLP64 Windows x64 and wasm32. Exercise boundary
-      constants, shifts and serialized offsets. For a fixed target, require
-      the expected values and field bytes or an explicit range error. Keep
-      [target layouts](TARGET-DATA-MODELS.md) and [EM44W](WIDE-MODEL-TASKS.md)
-      under their existing contracts.
+- [x] Reproduce the two signed archive shifts and the LP64 name-offset
+  failure at 2 GiB. Exercise the shared word arithmetic, host types,
+  82 bytes of disk fields and explicit range diagnostics on Linux and
+  wasm32. See [#297](https://github.com/CrispStrobe/ack/pull/297).
+- [x] Exercise multi-section names, null names and padded archive seeks
+  in [#302](https://github.com/CrispStrobe/ack/pull/302) under fatal
+  UBSan on Linux and wasm32. Exercise [32-bit pointer differences](https://github.com/CrispStrobe/ack/pull/301)
+  on full EM22 and the two compact runners. See the
+  [follow-up results](audit/2026-12-12/host-followup.json).
+- [x] Run both probes on Windows x64 and macOS arm64 and x86-64.
+  The [native reports](audit/2026-12-12/host-widths-ci.json) confirm
+  the LLP64 and LP64 layouts. Windows and wasm32 agree on each range
+  diagnostic. All five configurations agree on the field bytes and
+  both symbol displays. See [scope and limits](../HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration).
+- [ ] Keep auditing unchecked conversions between host pointers, file
+  positions and target constants outside the tested object I/O and EGO
+  paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
 
-## P2 reproducibility
+## HP-7. Emitted code on different hosts
 
-### HP-7. Compare emitted code across compiler hosts
+The [original sample](../HISTORY.md#linux-and-wasm-sample-for-hp-7)
+compared linked images. The [new comparison](https://github.com/CrispStrobe/ack/pull/299)
+starts at compact EM. It checks every applicable stage through the final
+image using one set of target files. The separate [ctype fix](https://github.com/CrispStrobe/ack/pull/296)
+addresses differing original libraries.
 
-The [Linux and Wasm sample](../HISTORY.md#linux-and-wasm-sample-for-hp-7)
-records the first four linked image comparisons and their hashes.
+- [x] Build C twice on Linux x86-64 and Wasm in Node, Chromium, Firefox
+  and WebKit for EM44 and CP/M at levels 0 and 1. Compare intermediates,
+  original images, stdout, stderr and exit status. Preserve changed-object,
+  truncated-EM, missing-EM and partial-build controls. See the
+  [combined results](audit/2026-12-12/host-repro-combined.json).
+- [x] Rebuild the scoped Linux and Wasm compilers on the combined tree
+  with [#296](https://github.com/CrispStrobe/ack/pull/296) merged. Check
+  all 18 stage hashes against the earlier run. Exercise [reference validation](https://github.com/CrispStrobe/ack/pull/303)
+  including a missing browser, a damaged image and an incomplete reference.
+  [Follow-up results](audit/2026-12-12/host-followup.json) record the
+  source trees, raw archive hashes and measured execution results.
+- [x] Rebuild merged compiler `31994b83` for EM44 and CP/M and compare
+  C, Pascal and Modula-2 across five compiler hosts at levels 0 and 1.
+  Repeat the native Linux builds at levels 2 through 4, checking both
+  EGO intermediates. Verify all 18 target libraries against a second
+  build and the Wasm package. See the [merged replay](audit/2026-12-12/host-main.json)
+  and its [scope](../HISTORY.md#2026-12-12--merged-compiler-replay).
+- [ ] Compare both macOS architectures to the same saved Linux files.
+  Test Windows EM44 with shared target data after the Git lookup fix.
+  The earlier jobs failed before the first comparison. Stock Windows
+  omits CP/M. Keep that route out of the pass counts.
+- [ ] Integrate the [three-language matrix](https://github.com/CrispStrobe/ack/pull/305)
+  after its parents, then recheck the workflow on main. Record native
+  compiler results separately from the completed ABI probes.
 
-- [ ] After HP-6, use one revision, identical source paths, target libraries
-      and flags. Start with C on EM44 and CP/M at `-O0` and `-O1` across
-      the supported native and [Wasm](WASM.md) hosts. Reuse the
-      [archive reproducibility checks](../scripts/test-em-library-reproducibility.py).
-- [ ] Build twice per host. Compare EM first, then the linked target image.
-      Save original hashes, identify the first differing stage and report
-      unsupported combinations separately.
-
-**Done when** each claimed combination has matching program output and exit
-status on the same runner, plus matching bytes after any explicitly documented
-metadata normalization. A changed instruction, relocation or data byte fails
-the comparison. Report missing hosts as untested.
+A differing instruction, relocation, data byte or image fails the gate.
+Only archive header dates, ownership and mode may be normalized when
+examining original library inputs. Preserve both hashes in that case.
 
 ## Source and license
 

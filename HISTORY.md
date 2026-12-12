@@ -6,6 +6,264 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Merged compiler replay
+
+A local Linux x86-64 rebuild used [merged ACK at `31994b83`](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
+and the [comparison scripts at `a07c082a`](https://github.com/CrispStrobe/ack/blob/a07c082a0cf6a3c3a8fbd48888ff09ed4c253388/doc/HOST-REPRODUCIBILITY.md).
+The sparse compiler checkout omitted historical audit subdirectories.
+The [report](doc/audit/2026-12-12/host-main.json) records the Git trees,
+source inventory, archive sizes and hashes, tools, failed attempt and
+per-language counts. The release configuration and VM defaults are unchanged.
+
+The first native build selected CP/M, EM22, EM44 and EMVM. A second
+independent build used `python3 scripts/build-wasm.py --targets em44 cpm`
+with Emscripten 4.0.23 and a different object directory. For each of the
+18 target archives the two original hashes differed. After normalizing
+member dates, owners, groups and modes, all 18 matched each other and the
+packaged bytes. This includes the 91,144-byte EM44 C library from #296.
+The check preserved the member index, contents and offsets.
+
+| Comparison | Matching files | Successful executions |
+| --- | ---: | ---: |
+| Linux, Node, Chromium, Firefox and WebKit at levels 0 and 1 | 486 / 486 | 120 / 120 |
+| Linux native EGO at levels 2 through 4 | 126 / 126 | 36 / 36 |
+| Linux replay using the extracted ZIP and saved reference | 468 / 468 | 114 / 114 |
+
+Each language used its own multiplication fixture on EM44 and CP/M.
+The original Modula-2 run lost the second Firefox CP/M build at level 1.
+The failed report retained 51 executions. The table uses a complete
+Modula-2 rerun in a new directory on two CPU cores. Every reported stage
+matched the [180 earlier hashes](https://github.com/CrispStrobe/ack/blob/a07c082a0cf6a3c3a8fbd48888ff09ed4c253388/doc/audit/2026-12-12/host-languages.json).
+The replay extracted the new ZIP, verified the 176-file Linux inventory
+and rejected all eight incomplete or mismatched CI references per language.
+The Wasm compiler supports levels 0 and 1. Node also ran the native EGO
+images at higher levels.
+
+The separate CP/M check used `scripts/test-wasm.py --browser`. Node and
+Chromium each matched all 37 native images and their expected output
+across C, Pascal, Modula-2, ACK BASIC, Fortran and Occam. The two negative checks
+rejected the wrong output and the deliberately changed image. This
+six-language check covers final images and execution. The intermediate
+file comparison above covers the three multiplication fixtures.
+
+The original Windows jobs for [#299](https://github.com/CrispStrobe/ack/actions/runs/48947882218/job/150576421522)
+and [#303](https://github.com/CrispStrobe/ack/actions/runs/48951670990/job/150576144860)
+built the compiler and then failed to parse `REV^{tree}` in UCRT64.
+The replacement uses `git show -s --format=%T` and accepts one 40-digit
+hexadecimal tree ID. The Windows and macOS comparison jobs must still
+qualify the updated stack. Stock Windows excludes CP/M.
+
+## 2026-12-12 — Native host widths and compact VM integration
+
+The [field matrix](https://github.com/CrispStrobe/ack/actions/runs/48948858006)
+and [extended matrix](https://github.com/CrispStrobe/ack/actions/runs/48951101656)
+each passed five jobs. The [reports](doc/audit/2026-12-12/host-widths-ci.json)
+include the PR head, synthetic test merge, job, artifact ID and verified
+ZIP digest. All ten field reports contain the same 82 bytes. All five
+extended jobs agree on the 124-byte object and on the output of both
+symbol tools. The fixes merged at `51560f98` and `3eae6907`.
+
+| Runner | Bytes in long / pointer | Expected range diagnostics | Fatal UBSan |
+| --- | --- | ---: | --- |
+| Linux x86-64 | 8 / 8 | 2 | yes |
+| [Windows x64 UCRT64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273458) | 4 / 8 | 8 | no |
+| [macOS arm64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273404) | 8 / 8 | 2 | no |
+| [macOS x86-64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273416) | 8 / 8 | 2 | no |
+| wasm32 in Node | 4 / 4 | 8 | yes |
+
+After a 28-byte prefix, Windows and wasm32 accept a member size of
+2,147,483,618 and reject the next odd size because its padding crosses
+the seek limit. These small headers test arithmetic and seeking. Large
+payloads and the linker's low-memory path remain outside this check.
+
+The full Linux jobs passed for [wrapping arithmetic](https://github.com/CrispStrobe/ack/actions/runs/48947882996),
+[pointer subtraction](https://github.com/CrispStrobe/ack/actions/runs/48950773910)
+and [direct multiplication](https://github.com/CrispStrobe/ack/actions/runs/48952652396).
+The merge commits are `4f747530`, `98132dae` and `31994b83`. A local
+replay used the compiler SDK from the last job at `bf9a0b33` and rebuilt
+both compact runners from [integrated main](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
+with fatal GCC UBSan. The pointer test passed all 210 checks. The monitor
+and capacity controls passed. The arithmetic suite passed 118 builds,
+236 executions and 36 expected reductions. The multiply sweep repeated
+420 builds and 840 executions with report SHA-256
+`8a2135ef038690c9bf8072c7979adac326f7a1715f1b0da1b103aa239fdfe663`.
+This replay checks the merged runners with an earlier compiler SDK.
+The full compiler rebuild on main has its own CI record.
+
+## 2026-12-12 — Host and compact VM recheck
+
+The [ctype source record change](https://github.com/CrispStrobe/ack/pull/296)
+merged at [80e4c9e2](https://github.com/CrispStrobe/ack/commit/80e4c9e2ac69f097f478a87bb1dd655529fda916).
+The [follow-up report](doc/audit/2026-12-12/host-followup.json) records
+the subsequent **local** integration. To reproduce tree
+`f7bc08504c53bab4540a66e894811076722bed28`, merge the listed heads
+for #297 through #303 in order on that base. Use the recorded #300
+revision before this documentation update. The native width runs above followed this checkpoint.
+
+### Pointer and offset checks
+
+- [#301](https://github.com/CrispStrobe/ack/pull/301) corrects compact
+  `SBS 4`. The VM narrowed the difference of two 16-bit addresses before
+  returning four bytes. This changed +32768 to −32768 and −32769 to
+  +32767. Fourteen checks passed at each level from 0 to 4 on full EM22,
+  compact EMVM and the hosted compact runner.
+- [#302](https://github.com/CrispStrobe/ack/pull/302) removes two pointer
+  conversions through 32-bit `long` in `anm` on Windows x64. The original
+  Windows cross-build rejected both conversions. The corrected utility
+  cross-linked for Windows x64, macOS x86-64 and macOS arm64. Linux and
+  Wasm executed the two-section fixture with high-bit values and a
+  nameless symbol. Both produced the same 124-byte fixture hash and
+  the same 82-byte field hash under fatal UBSan.
+- On wasm32 the old archive reader overflowed while padding a member
+  of size 2,147,483,647 or adding the header to a padded size. A member
+  of 2,147,483,618 bytes still fits after a 28-byte prefix. Increasing
+  it by one requires a pad and crosses the signed host seek limit.
+  The regression checks both outcomes and rejects negative sizes.
+
+### Native and Wasm recheck
+
+The scoped rebuild used `python3 scripts/build-wasm.py --targets em44 cpm`.
+For [#299](https://github.com/CrispStrobe/ack/pull/299) with
+[#303](https://github.com/CrispStrobe/ack/pull/303), Linux x86-64, Node,
+Chromium, Firefox and WebKit each compiled C twice at levels 0 and 1
+for both targets. All 162 file comparisons and 40 executions passed.
+All 18 stage hashes matched the previous checkpoint. Replaying the
+saved Linux reference with Linux and Node passed another 72 comparisons
+and 20 executions. The two independently built 91,144-byte EM44 C
+libraries differed in archive metadata. Canonicalizing only date,
+owner, group and mode gave identical bytes, including the member index.
+
+An incomplete Linux reference now fails validation. In a separate
+negative test with a missing Firefox executable, the run failed and
+marked eight executions untested. All 24 Linux, Node and Chromium
+results remained available. A damaged image also leaves the results
+of the surrounding images available for diagnosis.
+
+### Two optional EMVM profiles
+
+Adding [#304](https://github.com/CrispStrobe/ack/pull/304) produced
+tree `2d6b1d3c0ca76227dda3bf30a930dc30a913e8c2` for a separate
+compact VM sweep. The direct profile disables expansion of constant
+multiplications while retaining checked EM22 EGO settings. Across 420
+builds and 840 executions the sweep measured 140 cases on three
+profiles. Repeated runs produced identical reports. Against the default,
+100 cases saved both dispatches and bytes. All 40 power-of-two controls
+produced byte-identical images.
+
+| 50 iterations at level 3 | Default | Direct multiply | Wrapping EGO (#298) |
+| --- | ---: | ---: | ---: |
+| `7 * (i + 3)` | 1,329 / 181 | 779 / 149 | 781 / 155 |
+| `63 * (i + argc + 3)` | 1,429 / 183 | 879 / 153 | 796 / 191 |
+
+Each pair gives VM dispatches and image bytes. In the earlier C fixture
+a comma expression keeps the constant on the left, avoiding the costly
+expansion. Forcing that order produced identical default and direct
+images at levels 3 and 4. The second loop above favors wrapping EGO
+for dispatches and direct multiplication for size. Hardware timing
+remains unmeasured.
+
+## 2026-12-12 — Compiler host qualification
+
+This checkpoint records a **local integration test** of four candidates.
+On [bf29dac9](https://github.com/CrispStrobe/ack/commit/bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83),
+merge the heads listed below in numerical order to reproduce Git tree
+`adf182c4755c753aae52821767939194006aeda6`. The JSON reports include
+the full head IDs and a local merge ID. Track remaining host runs in the
+[portability plan](doc/HOST-PORTABILITY-PLAN.md).
+
+| Change | Tested head | Local result |
+| --- | --- | --- |
+| [#296](https://github.com/CrispStrobe/ack/pull/296) | `143eaaf2` | Generated ctype members match across build paths |
+| [#297](https://github.com/CrispStrobe/ack/pull/297) | `48f5238e` | Linux and Emscripten agree on disk fields and enforce host limits |
+| [#298](https://github.com/CrispStrobe/ack/pull/298) | `b66cfd8b` | Compact runtime and optional EGO profile exercised separately |
+| [#299](https://github.com/CrispStrobe/ack/pull/299) | `62d4901c` | Native Linux and four Wasm hosts match from EM through execution |
+
+### HP-6b field and arithmetic checks
+
+The [two probe reports](doc/audit/2026-12-12/host-widths-combined.json)
+cover GCC 14.2 on Linux x86-64 and Emscripten 4.0.23 in Node with
+UBSan on both hosts. Both emitted the same 82 bytes. The original reader shifted two
+negative archive high words. It also interpreted a symbol name at
+`0x80000000` as a negative position on LP64. The corrected reader
+preserves the position on LP64 and reports a range error on wasm32.
+A returning error callback now has a tested zero fallback.
+
+An additional Wasm sanitizer run caught signed overflow in both
+classic object paths. Adding one relocation to a file position of
+2,147,483,647 overflowed a 32-bit `long`. The reader and writer now
+calculate the full extent in 64 bits before assigning file positions.
+The checks exercise a header ending exactly at the limit, the same
+data with a one-byte archive prefix, the original overflowing relocation
+and a wide write beyond the 32-bit format. Rejected writes leave empty
+files.
+
+The 15 object-link tests, 18 archive padding tests and 15 CP/M member-list
+controls passed. Both CP/M programs ran in the emulator.
+
+The earlier probe cross-linked for Windows x64 and both Mac architectures.
+Native Windows LLP64, macOS x86-64 and macOS arm64 execution remain open
+for this checkpoint. The tests cover specific conversions and arithmetic,
+leaving other pointer and file-position conversions for further review.
+
+### HP-7b intermediate and image comparisons
+
+The [original hashes and results](doc/audit/2026-12-12/host-repro-combined.json)
+cover [mul.c](tests/ego/mul.c) at levels 0 and 1 on EM44 and CP/M.
+Each compiler host built each case twice with shared target inputs.
+Linux x86-64, Node 24.24.0, Chromium 158.0.8127.0, Firefox 153.0 and
+WebKit 26.5 passed 162 byte comparisons and 40 executions. No emitted
+bytes were normalized. The runners checked both output streams and
+termination. EM44 returned 126 and printed `126\n`. CP/M printed
+`126\r\n` and returned normally to the command processor (emulator
+status 0). A Linux replay of the saved-reference path passed another
+72 comparisons and 20 executions.
+
+- A modified CP/M object differed at byte 17. Truncation and removal
+  of compact EM also failed before the unchanged image. A stopped
+  native build retained its surviving EM hash and first missing stage.
+- EM44 links EM directly. CP/M also compares assembly, optimized
+  assembly when present, the object and the linked file before conversion.
+  The two native builds of EM44 `libc.a` produced 91,144 bytes apiece.
+  Their raw hashes differ. Normalizing only archive timestamp, UID, GID
+  and mode reproduces the packaged library exactly. The ctype test checks
+  13 members each on EM22, EM24, EM44 and EMVM, with execution on the
+  first three. The independent EM library pipeline passed all six cells.
+
+Compared with the [HP-2 sample](#linux-and-wasm-sample-for-hp-7),
+all CP/M files and the EM44 intermediates still match. Both EM44 load
+files first differ at byte offset 16. Each shrank by 516 bytes, to
+11,006 and 10,990 bytes respectively. To isolate the cause, keep the
+new compiler fixed and replace only its packaged EM44 `libc.a` in a
+temporary SDK. The HP-2 archive recreates both earlier images. The HP-6a
+archive already produces both new hashes. All six executions agree.
+
+Rebuilding the ten changed HP-6a members with the prior `MACHOPT_F=-m10`
+reproduced their HP-2 bytes. Substituting each separately isolated
+`doprnt.o` and `ext_comp.o`. Restoring those two together reproduced
+both original image hashes. The 13 ctype metadata changes since HP-6a
+leave these images unchanged. See `crossRevisionEm44` in the results.
+
+### Compact EMVM
+
+The new regression passed 118 builds, 236 executions with ordinary
+and UBSan runners, and 36 confirmed reductions. The hosted runner
+passed another 118 executions. A seven-iteration C loop returning 294
+had been misreported as trap 38. Both normal exit paths now return
+the low byte. A real divide by zero still traps.
+
+The [loop sweep](doc/audit/2026-12-12/emvm-loop-lengths.json) varied
+four programs over 13 bounds at levels 3 and 4. Two runs reproduced all
+208 image hashes and dispatch counts. At 50 iterations the expression
+`63 * (i + argc + 3)` dropped from 1,429 to 796 instructions for eight
+extra bytes. The three `7 * (i + 3)` programs each added 15 instructions
+and 38 bytes at every tested bound, even 64. Keep the profile opt-in.
+These are instruction counts. Hardware speed remains unmeasured.
+
+The checked EM22, EM24 and EM44 regression passed 388 builds, 373
+executions and 86 expected reductions. Additional controls passed for
+Pascal extensions (49), compact Occam (46) and Wasm preprocessing (8).
+The EM44 and EM22 target kit had 125 passes and 13 skips.
+
 ## 2026-12-12 — Inlining, C diagnostics and loop arithmetic
 
 The Linux x86-64 baseline is [a385fb53](https://github.com/CrispStrobe/ack/actions/runs/48905567488).

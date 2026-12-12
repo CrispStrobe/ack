@@ -56,6 +56,22 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### EM, interpreters and languages
 
+- The [object reader](https://github.com/CrispStrobe/ack/pull/297) preserves symbol names at offsets of 2 GiB and above
+  on hosts with 64-bit `long`. Hosts with 32-bit `long` report an error for
+  offsets they cannot represent. Archive high words decode without signed
+  shift overflow. Both object I/O paths check the complete extent
+  against the host seek limit before computing file positions.
+- [#296](https://github.com/CrispStrobe/ack/pull/296) makes the generated
+  ctype source records independent of the build directory.
+- [#302](https://github.com/CrispStrobe/ack/pull/302)
+  keeps symbol pointers intact on LLP64 and checks padded archive
+  offsets before seeking. [#301](https://github.com/CrispStrobe/ack/pull/301)
+  preserves the full 32-bit result of compact EM pointer subtraction.
+- The [compact runtime changes](https://github.com/CrispStrobe/ack/pull/298)
+  define wrapping operations, separate normal exits from traps and add
+  an optional wrapping EGO profile. [#304](https://github.com/CrispStrobe/ack/pull/304)
+  offers native `-memvm-mul` to retain direct multiplication with checked
+  EGO settings. The default profile stays unchanged.
 - C `#warning` reports an active directive without failing compilation and
   stays silent in skipped branches.
 - EGO initializes the return label when inlining a fall-through callee.
