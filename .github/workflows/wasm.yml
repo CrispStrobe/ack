@@ -254,6 +254,8 @@ jobs:
             --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu --output "$profile/qualification"
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check C preprocessor diagnostics through the packaged EM44 compiler
+        run: node tests/wasm/cpp-warning.mjs .obj/wasm/extracted .obj/wasm/cpp-warning.json
       - name: Qualify standalone native and Wasm full EM runners on common linked images
         run: |
           out=".obj/wasm/standalone-em"
@@ -717,6 +719,7 @@ jobs:
             .obj/wasm/embedding/
             .obj/wasm/offline/
             .obj/wasm/offline-lifecycle/
+            .obj/wasm/cpp-warning.json
             .obj/wasm/pascal-em44.json
             .obj/wasm/pascal-provider.json
             .obj/wasm/pascal-provider-chromium.json

@@ -78,6 +78,8 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M
+      run: python3 scripts/test-cpp-warning.py --staging .obj/staging
     - name: Thumb (ARMv6-M) assembler and relocations
       # Skips (exit 77) when arm-none-eabi-as or qemu-system-arm is absent.
       run: python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
