@@ -358,6 +358,15 @@ jobs:
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host --output .obj/emvm-host
         python3 scripts/test-emvm-pointers.py --staging .obj/staging \
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host
+    - name: Compare multiplication profiles on compact EMVM workloads
+      run: |
+        python3 scripts/test-emvm-workloads.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm --output .obj/emvm-workloads.json
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-emvm-workloads-${{ github.sha }}
+        path: .obj/emvm-workloads.json
+        if-no-files-found: error
     - name: Execute installed Algol programs and retain explicit link-only routes
       run: >-
         python3 scripts/test-a68-runtime.py --staging .obj/staging

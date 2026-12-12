@@ -107,6 +107,7 @@ Expect `ACK smoke ok`. For other machines, use the
 | --- | --- |
 | How does ACK encode a target word or pointer? | [Target data models](doc/TARGET-DATA-MODELS.md) |
 | Do different compiler hosts write the same object fields? | [Host widths and reproduction commands](doc/HOST-WIDTHS.md) |
+| How can I compare compact VM speed and code size? | [Whole-program timings, dispatch counts and image sizes](doc/EGO-WORD-RECURRENCES.md#comparing-whole-programs-on-the-compact-vm) |
 | Which loop optimizations preserve overflow checks? | [Full EM and compact EMVM arithmetic](doc/EGO-WORD-RECURRENCES.md) |
 | How do I check the compiler itself? | [Warnings and static analysis](doc/HOST-DIAGNOSTICS.md) and [portability plan](doc/HOST-PORTABILITY-PLAN.md) |
 
