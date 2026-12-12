@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise saved-host checks using synthetic reports and real Linux CI files."""
 import argparse
+import base64
 from copy import deepcopy
 from pathlib import Path
 import runpy
@@ -48,7 +49,64 @@ def simulate(root, reference, language, host):
     repro.write(root / 'summary.json', data)
 
 
+def exercise_filesystem(package):
+    """Repack a damaged filesystem with a matching outer file hash."""
+    manifest = repro.read(package / 'manifest.json')
+    filesystem = repro.read(package / 'filesystem.json')
+    faults = ('startup', 'header', 'rehash', 'extra', 'missing', 'duplicate', 'inventory-duplicate',
+              'size', 'native', 'count', 'schema', 'encoding', 'archive', 'unlisted')
+    with tempfile.TemporaryDirectory() as tmp:
+        candidate = Path(tmp) / 'package'
+        shutil.copytree(package, candidate)
+        path = candidate / 'filesystem.json'
+        repro.package_inputs(candidate, manifest)
+        for fault in faults:
+            data, altered = deepcopy(filesystem), deepcopy(manifest)
+            files, inventory = data['files'], altered['filesystemInventory']
+            name = {'startup': 'cpm/boot.o', 'archive': 'em44/libc.a'}.get(fault, 'include/ansi/stdio.h')
+            full = '/ack/share/ack/' + name
+            row = next(f for f in files if f['path'] == full)
+            item = next(f for f in inventory if f['path'] == full)
+            if fault in ('startup', 'header', 'rehash', 'archive'):
+                payload = bytearray(base64.b64decode(row['data']))
+                # The first member date starts after the magic and 14-byte name.
+                payload[16 if fault == 'archive' else 0] ^= 1
+                row['data'] = base64.b64encode(payload).decode('ascii')
+                if fault in ('archive', 'rehash'):
+                    item['sha256'] = repro.sha(payload)
+            elif fault == 'extra':
+                files.append(dict(row, path=full + '.extra'))
+            elif fault == 'missing':
+                files.remove(row)
+            elif fault == 'duplicate':
+                files[0] = files[1]
+            elif fault == 'inventory-duplicate':
+                inventory[0] = inventory[1]
+            elif fault == 'size':
+                item['bytes'] = float(item['bytes'])
+            elif fault == 'native':
+                item['nativeSha256'] = '0' * 64
+            elif fault == 'count':
+                altered['filesystemFileCount'] += 1
+            elif fault == 'schema':
+                data['schemaVersion'] = True
+            elif fault == 'encoding':
+                row['data'] = '!'
+            elif fault == 'unlisted':
+                inventory.remove(item)
+            repro.write(path, data)
+            outer = next(f for f in altered['files'] if f['path'] == path.name)
+            outer.update(sha256=repro.sha(path.read_bytes()), bytes=path.stat().st_size)
+            try:
+                repro.package_inputs(candidate, altered)
+            except ValueError:
+                continue
+            raise AssertionError(f'accepted inconsistent package filesystem: {fault}')
+    print(f'Rejected {len(faults)} inconsistent virtual filesystems')
+
+
 def exercise(reference, package):
+    exercise_filesystem(package)
     revision = repro.read(package / 'manifest.json')['source']['revision']
     rejected = 0
     for host in module['HOSTS']:

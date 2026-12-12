@@ -272,13 +272,20 @@ with tempfile.TemporaryDirectory() as tmp:
             damaged = deepcopy(original_report)
             entry['nativeSha256'] = damaged['runtime'][archive]['nativeSha256'] = '0' * 64
             reject_reference(root, damaged, 'substituted raw archive', ci_manifest=altered)
+            # Headers and descriptors are outside the 18 runtime rows.
+            # The full staging list must still identify their original bytes.
+            altered = deepcopy(manifest)
+            header = next(e for e in altered['filesystemInventory']
+                          if e['path'] == '/ack/share/ack/include/ansi/stdio.h')
+            header['nativeSha256'] = header['sha256'] = '0' * 64
+            reject_reference(root, original_report, 'substituted header', ci_manifest=altered)
             # Windows and macOS consume Linux target inputs even if their own
             # SDK lacks those files. Only their shared bytes must agree.
             consumer = deepcopy(original_report)
             consumer['runtime'] = {k: dict(sharedSha256=v['sharedSha256'])
                                    for k, v in consumer['runtime'].items()}
             test['verify_reference'](root, original_report, consumer, ci_manifest=manifest)
-            print('Rejected eight compiler and nine runtime inventory mutations')
+            print('Rejected eight compiler, nine runtime and one header inventory mutations')
         try:
             test['provenance'](partial, manifest, language)
         except ValueError as error:

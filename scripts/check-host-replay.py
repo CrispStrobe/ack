@@ -87,9 +87,7 @@ def audit(root, reference, package, host, revision, rerun=False):
     check(host in HOSTS and re.fullmatch('[0-9a-f]{40}', revision) and
           manifest['source']['revision'] == revision and manifest['source']['dirty'] is False,
           'expected a clean package from the specified revision')
-    files = [item for item in repro.package_inventory(package)['files'] if item['path'] != 'manifest.json']
-    check(repro.same_json(sorted(files, key=lambda item: item['path']), manifest['files']),
-          'package file inventory changed')
+    repro.package_inputs(package, manifest)
     images, results, tools, summaries = [], [], {}, {}
     count = 0
     identity = None

@@ -141,34 +141,70 @@ def native_tools(language, ego, cpm):
     return TOOLS + FRONTENDS[language] + (CPM if cpm else []) + (EGO if ego else [])
 
 
-def prepare(stage, package, root, report):
-    """Use native programs, with exactly the headers, descriptors and libraries in Wasm."""
-    manifest = read(package / 'manifest.json')
-    language = report['language']
-    report['source'] = provenance(stage, manifest, language)
-    report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
+def package_inputs(package, manifest):
+    """Verify both the outer files and the entries used by the virtual compiler."""
     # Windows Path ordering folds case, while the package is produced on Linux.
     files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
     if not same_json(sorted(files, key=lambda f: f['path']), manifest['files']):
         raise ValueError('Wasm package inventory differs from the manifest')
     if manifest['filesystem'] != 'filesystem.json':
         raise ValueError('unexpected package filesystem')
+    filesystem = read(package / 'filesystem.json')
+    rows = filesystem['files']
+    inventory = manifest['filesystemInventory']
+    if (not same_json(manifest['schemaVersion'], 1) or not same_json(filesystem['schemaVersion'], 1)
+            or not isinstance(rows, list)
+            or not isinstance(inventory, list) or len(rows) != len(inventory)
+            or not same_json(len(rows), manifest['filesystemFileCount'])):
+        raise ValueError('inconsistent package filesystem schema or file count')
+    pending = {item['path']: item for item in inventory}
+    if len(pending) != len(inventory):
+        raise ValueError('duplicate package inventory path')
+    inputs = {}
+    for row in rows:
+        name = row['path']
+        path = PurePosixPath(name)
+        item = pending.pop(name, None)
+        if (item is None or not name.startswith('/ack/') or str(path) != name
+                or '..' in path.parts or '\\' in name or ':' in name):
+            raise ValueError(f'unexpected or duplicate package path: {name}')
+        data = base64.b64decode(row['data'], validate=True)
+        digest = sha(data)
+        if not same_json(item['bytes'], len(data)) or item['sha256'] != digest:
+            raise ValueError(f'package bytes differ from inventory: {name}')
+        # build-wasm normalizes only archive member metadata.
+        if path.suffix == '.a':
+            try:
+                canonical = canonical_archive(data)
+            except RuntimeError as exc:
+                raise ValueError(f'invalid packaged archive: {name}') from exc
+            if canonical != data:
+                raise ValueError(f'noncanonical packaged archive: {name}')
+        elif item['nativeSha256'] != digest:
+            raise ValueError(f'non-archive differs from native input: {name}')
+        inputs[path] = data
+    return inputs
+
+
+def prepare(stage, package, root, report):
+    """Use native programs, with exactly the headers, descriptors and libraries in Wasm."""
+    manifest = read(package / 'manifest.json')
+    language = report['language']
+    report['source'] = provenance(stage, manifest, language)
+    report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
+    inputs = package_inputs(package, manifest)
     for rel in native_tools(language, report['nativeEgo'], os.name != 'nt'):
         name = rel + ('.exe' if os.name == 'nt' else '')
         dst = root / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(stage / name, dst)
         report['tools'][name] = sha(dst.read_bytes())
-    for entry in read(package / 'filesystem.json')['files']:
-        path = PurePosixPath(entry['path'])
-        if not path.is_relative_to('/ack/share/ack'):
+    for path, data in inputs.items():
+        if not path.is_relative_to('/ack/share/ack') or len(path.parts) < 5:
             continue
         rel = path.relative_to('/ack')
-        if '..' in rel.parts or '\\' in str(rel) or ':' in str(rel):
-            raise ValueError('unexpected package path: ' + str(rel))
         if rel.parts[2] not in ('em', 'include', 'em44', 'cpm', 'descr', 'ego'):
             continue
-        data = base64.b64decode(entry['data'], validate=True)
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open('xb') as stream:
@@ -214,6 +250,8 @@ def verify_linux_runtime(reference, current, manifest, digests):
         if not path.startswith('/ack/'):
             raise ValueError(f'unexpected package path: {path}')
         rel = path.removeprefix('/ack/')
+        if rel not in digests or digests[rel] != entry['nativeSha256']:
+            raise ValueError(f'package input disagrees with Linux staging: {rel}')
         if rel not in RUNTIME_PATHS:
             continue
         raw, shared = entry['nativeSha256'], entry['sha256']
@@ -222,7 +260,7 @@ def verify_linux_runtime(reference, current, manifest, digests):
         item = runtime[rel]
         expected_item = dict(nativeSha256=raw, sharedSha256=shared,
                              nativeCanonicalSha256=shared, nativeMatchesShared=True)
-        if (rel not in pending or digests.get(rel) != raw
+        if (rel not in pending
                 or current['runtime'].get(rel, {}).get('sharedSha256') != shared
                 or not same_json(item, expected_item)):
             raise ValueError(f'inconsistent Linux runtime input: {rel}')
