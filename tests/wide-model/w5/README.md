@@ -72,6 +72,14 @@ The header routes them through fixed-signature bridges to Darwin's heap;
 this does not expose Darwin's thread-local `errno` to ACK code.
 `qsort` and `bsearch` use ACK's implementations and call ACK-ABI
 comparators. The tests cover nested sorts and 64-bit unsigned right shift.
+ACK's `<strings.h>` provides `strcasecmp` and `strncasecmp`; their inputs
+are converted to unsigned bytes before case folding with ACK's `tolower`.
+The staged `<string.h>` runtime includes copying, concatenation, scanning,
+tokenization and `strdup`. The tests cover bounds, high bytes, and a
+synthetic `strdup` length above 4 GiB without allocating a large buffer.
+`setlocale`, `localeconv`, `strcoll` and `strxfrm` support ACK's C locale
+only. `strerror` and `perror` use ACK's error table and `errno` cell;
+Darwin errors are not propagated into that cell by the OS bridges.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
