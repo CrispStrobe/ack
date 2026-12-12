@@ -18,6 +18,7 @@
 #include	"f_info.h"
 #include	"idf.h"
 #include	"input.h"
+#include	"lookup.h"
 #include	"main.h"
 #include	"node.h"
 #include	"required.h"
@@ -153,6 +154,7 @@ int Compile(char *src, char *dst)
 	}
 	AddRequired();
 	LLparse();
+	T51EmitDrivers();	/* (lookup.c: Turbo51 Assign(f, WriteProc)) */
 	C_ms_src((int)LineNumber - 1, FileName);
 	if( fp_used ) C_ms_flt();
 	C_close();
@@ -531,6 +533,26 @@ void AddRequired(void)
 			gen_pointer_type = construct_type(T_POINTER, void_type);
 			(void) Enter("pointer", D_TYPE, gen_pointer_type, 0);
 			(void) Enter("pchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
+			{
+				extern arith sfr_base;
+
+				if (sfr_base)	{
+					/* Turbo51's pointers to IDATA and CODE: ACK
+					 * has one data space (code through the code
+					 * window, mach/i51/README) */
+					(void) Enter("shortptr", D_TYPE, gen_pointer_type, 0);
+					(void) Enter("codepointer", D_TYPE, gen_pointer_type, 0);
+					(void) Enter("shortpchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
+					(void) Enter("codepchar", D_TYPE, construct_type(T_POINTER, char_type), 0);
+					/* a Boolean that is a byte, not a bit */
+					(void) Enter("bytebool", D_TYPE, bool_type, 0);
+					(void) Enter("wordbool", D_TYPE, bool_type, 0);
+					(void) Enter("longbool", D_TYPE, bool_type, 0);
+					(void) Enter("change", D_PROCEDURE, std_type, R_CHANGE);
+					(void) Enter("ofs", D_FUNCTION, std_type, R_OFS);
+					(void) Enter("bcd", D_FUNCTION, std_type, R_BCD);
+				}
+			}
 			(void) Enter("pansichar", D_TYPE, construct_type(T_POINTER, char_type), 0);
 			(void) Enter("pbyte", D_TYPE, construct_type(T_POINTER, byte_tp), 0);
 			(void) Enter("puint8", D_TYPE, construct_type(T_POINTER, byte_tp), 0);

@@ -458,6 +458,105 @@ and one retro or newly qualified route; unsupported calls fail predictably.
 **Gate:** original minimized failures pass on supported targets at both
 optimization settings; exact-reference and malformed-input tests pass.
 
+### P1-10. Turbo51 dialect on the 8051 targets (T51), handoff 11 December 2026
+
+**State.** Branch `turbo51-dialect`, PR #279 on public `CrispStrobe/ack`.
+`-Rpc-T` on stc12, stc15, stc89, stc15w and mcs51 compiles Turbo51 sources:
+units, `{$I}`, `asm`, SFR/`absolute`, interrupts, Assign drivers, and
+Turbo-sized sets.
+User documentation is `doc/PASCAL-DIALECT.md`, section "Turbo51 dialect on
+the 8051 targets". The regression programs are in `tests/turbo51/`, run by
+`scripts/test-turbo51.py`.
+
+**Gate** (no regressions allowed: the expected numbers below must hold):
+- Tools are local to the Mac, in `~/code/local/ack-t51/`; see its README.
+- Rebuild first:
+  `ninja -f .obj/build.ninja $(cat ~/code/local/ack-t51/{i51,be,i51-all}-targets.txt)`.
+  `i51-all-targets.txt` lists every staged file for the five 8051 platforms.
+  After a merge from `main`, rebuilding only `be` and `libpascal` leaves
+  `libem`/`libc` stale. Every C program then fails to link (for example
+  "undefined `.R6___writec`").
+  After adding a libpc source file, first run
+  `PYTHONPATH=$PWD/.obj/python-deps gmake .obj/build.ninja`.
+- Then run `~/code/local/ack-t51/gate.sh`. Expected results:
+  - CONFORM 221/221, DEVIANCE 266/266, EXTEND 9/9
+  - 49/49 Pascal extensions
+  - 73 frontend checks on linux386 and on linux68k
+  - Turbo51 12/12 on all five parts
+  - i51 suites: stc12 93/93, mcs51 96/96
+- The sweep reports one known "regression", core/structcopy. It comes
+  from the local SDCC version, not from ACK. It also lists the Pascal
+  image sizes below `tests/i51/baseline.json` (for example
+  stc12-pascal-console -116); smaller images are expected, not failures.
+- Example sizes: `t51build.sh` as in the README. Units come before the main
+  program: `2 I2C SAA7129 Example2`, `5 I2C PCF8583 Example5`.
+- CI on public `CrispStrobe/ack` is fine. Keep CI use minimal on private
+  repos.
+
+**Code bytes on stc12, ACK vs Turbo51:**
+
+| Example | ACK | Turbo51 |
+|---|---|---|
+| 1 | 1157 | 126 |
+| 2 | 1868 | 589 |
+| 4 | 1714 | 490 |
+| 5 | 5335 | 1834 |
+| 6 | 828 | 384 |
+
+Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
+
+- [ ] **T51-1. Land PR #279.**
+  **DoD:** CI green on the head (wasm multi-language-cpm, macOS, Windows,
+  Linux, quick, cuf64, exact64), the PR merged to `main`, and this section's
+  evidence moved to `HISTORY.md`.
+- [ ] **T51-2. Drop the EM trap path under `-T`** (about 60 bytes per program).
+  - `.trap` and `.trapu` (`mach/i51/libem/trap.s`) are still linked through:
+    - `ljmp/lcall .trap` in `mach/i51/libem/sets.s`: ESET at line 171,
+      EARRAY in `.aelem` at 218, ERANGE at 314;
+    - `arith2.s` line 107.
+  - Turbo51 has no run-time checks. Route these to `_exit`, the way
+    `lookup.c` `T51EmitDrivers` already overrides `_trp`, `_pcxfl` and
+    `_flush` with stubs emitted into the program.
+  - **DoD:** an Example 4 link map without `.trap`; the gate unchanged;
+    sizes updated in `doc/PASCAL-DIALECT.md` and here.
+- [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
+  - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
+    `_wstrin`/`_wsi` and the start-up (133 bytes).
+  - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
+    calls for `Write` of strings and chars on an Assign file, bypassing the
+    file buffer.
+  - **DoD:** HelloWorld under 600 bytes; `tests/turbo51/driver.p` and
+    `hello.p` unchanged in output; the gate unchanged.
+- [ ] **T51-4. Examples 3 and 7: Turbo51's memory model.**
+  Their `asm` relies on four things ACK does not do:
+  - Booleans as bits (`MOV C, Carry`);
+  - global arrays in idata (`MOV R0,#EncryptedCode`);
+  - static parameters written by the caller
+    (`MOV Send_I2C_Byte.Data2Send, DPH`);
+  - `MemIDATA`/`MemXDATA` and `absolute $24`.
+
+  This is a storage-mode redesign across em_pc, `mach/i51/be` and the linker.
+  **Needs the user's go-ahead before starting.**
+  **DoD:** both examples build unchanged and run in emu8051, each with a
+  `tests/turbo51/` regression; existing i51 programs byte-identical without
+  `-T`.
+- [ ] **T51-5 (optional). Records packed to bytes under `-T`.**
+  A record of three Bytes has SizeOf 4 (word rounding); Turbo51 gives 3.
+  **DoD:** SizeOf matches Turbo51 for byte records; variant overlays and
+  `tests/turbo51/sets.p` (`record 4 ...` becomes 3) updated; the gate
+  unchanged.
+
+How the set sizing works:
+- `type.c` `set_type` sizes the sets.
+- `chk_expr.c` `SetFit`, `SetConstSize` and `SetConstShrink` convert
+  between sizes and shrink constructors.
+- `code.c` Cast `'Z'` does the size conversion, and `T51ConstSet` emits
+  constant bits.
+
+stc89 and stc15w give the EM stack only 48 bytes. Any change that
+materialises a 32-byte set on those parts breaks `sets.p` there. This is
+intended: the test catches that regression.
+
 ## P2 — conditional expansion
 
 Do not start these before the named feasibility gate. No new target is

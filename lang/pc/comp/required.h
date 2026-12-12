@@ -110,6 +110,9 @@ enum
     R_ENCODEDATE,     /* SysUtils: encodedate(y, m, d) */
     R_INCLUDE,        /* FPC/Delphi: include(s, e) */
     R_EXCLUDE,        /* FPC/Delphi: exclude(s, e) */
+    R_CHANGE,         /* Turbo51: change(s, e), e in or out of s */
+    R_BCD,            /* Turbo51: bcd(b), 0..99 to packed BCD */
+    R_OFS,            /* Turbo51: ofs(T.f[i]), a field's offset in a record type */
     R_ASSIGNED,       /* FPC/Delphi: assigned(p) */
     R_GETMEM,         /* Turbo/FPC: getmem(p, size) */
     R_FREEMEM,        /* Turbo/FPC: freemem(p[, size]) */

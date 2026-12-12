@@ -419,6 +419,11 @@ jobs:
         python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
         python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3
         python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2
+        python3 scripts/test-turbo51.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0
+        python3 scripts/test-turbo51.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1
+        python3 scripts/test-turbo51.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
+        python3 scripts/test-turbo51.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3
+        python3 scripts/test-turbo51.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2
         python3 scripts/test-i51-hex-loaders.py --staging .obj/staging --plat stc12 --stcgal
     - name: Check strict Pascal heap-exhaustion classification
       run: python3 tests/i51/check-suite-classification.py

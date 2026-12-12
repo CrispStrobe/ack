@@ -16,6 +16,7 @@
 #include	"node.h"
 #include	"scope.h"
 #include	"type.h"
+#include	"const.h"
 #include	"code.h"
 #include	"tmpvar.h"
 #include	"chk_expr.h"
@@ -498,6 +499,8 @@ static void CodeReadln(struct node *file)
 	C_asp(pointer_size);
 }
 
+extern arith sfr_base;
+
 static void CodeWrite(struct node *file, struct node *arg)
 {
 	int width = 0;
@@ -507,11 +510,20 @@ static void CodeWrite(struct node *file, struct node *arg)
 	struct type *tp = BaseType(expp->nd_type);
 	arith stmp = 0;
 	int turbo = 0;
+	int wordw = 0;	/* a Word, written unsigned (_wsu) */
 
 	if( err_occurred ) return;
 
 	FileAddr(file);
 	CodePExpr(expp);
+
+	/* Word (0..65535) where Integer has 16 bits: written unsigned
+	 * (libpc wru.c), not as a negative Integer */
+	if( file->nd_type == text_type && tp == int_type && int_size == 2
+	    && expp->nd_type->tp_fund == T_SUBRANGE
+	    && expp->nd_type->sub_ub > max_int )	{
+		wordw = 1;
+	}
 
 	if( file->nd_type == text_type )	{
 		if( IsTurboString(tp) )
@@ -547,11 +559,28 @@ static void CodeWrite(struct node *file, struct node *arg)
 			nbpars += int_size;
 			right = right->nd_right;
 		}
+		else if( options['T'] && sfr_base
+			 && (tp->tp_fund & (T_INTEGER | T_LONG | T_ENUMERATION)) )	{
+			/* Turbo51 (-T on the 8051 targets): a number, an
+			 * enumeration or a Boolean (_wsbt: TRUE, FALSE) takes as
+			 * many characters as it needs, as in Turbo Pascal (not
+			 * ISO's default widths) */
+			width = 1;
+			C_loc((arith) 0);
+			nbpars += int_size;
+		}
+		else if( wordw )	{
+			/* (an Integer's default width: 6 digits and sign) */
+			width = 1;
+			C_loc((arith) 6);
+			nbpars += int_size;
+		}
 
 		switch( tp->tp_fund )	{
 			case T_ENUMERATION:	/* boolean or another enumeration */
 				if (tp == bool_type)
-					C_cal(width ? "_wsb" : "_wrb");
+					C_cal(options['T'] && sfr_base ? "_wsbt"
+					      : width ? "_wsb" : "_wrb");
 				else
 					/* Turbo Pascal writes an enumerated value as
 					 * its ordinal number */
@@ -563,7 +592,7 @@ static void CodeWrite(struct node *file, struct node *arg)
 				break;
 
 			case T_INTEGER:
-				C_cal(width ? "_wsi" : "_wri");
+				C_cal(wordw ? "_wsu" : width ? "_wsi" : "_wri");
 				break;
 
 			case T_LONG:

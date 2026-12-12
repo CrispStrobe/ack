@@ -107,6 +107,10 @@
 /* ISO section 6.8.3.2, p. 128 */
 CompoundStatement
     : BEGIN StatementSequence END
+    |
+    /* Turbo51: asm ... end (LLlex.c asm_text; lookup.c CodeAsm) */
+    ASMTEXT
+        { CodeAsm(dot.tk_data.tk_str, (unsigned int)dot.tk_lineno); }
     ;
 
 /* ISO section 6.8.3.1, p. 128 */
@@ -878,12 +882,7 @@ ForStatement
             {
                 ChkForStat(nd);
                 if (!err_occurred)
-                {
-                    CodePExpr(nd->nd_left);
-                    C_dup(int_size);
-                    tmp2 = CodeInitFor(nd->nd_right, 2);
-                    CodeFor(nd, stepsize, l1, l2);
-                }
+                    tmp2 = CodeForStart(nd, stepsize, l1, l2);
                 EnterLoop(&save, NO_LABEL);
             }
         DO Statement
@@ -899,9 +898,9 @@ ForStatement
                 LeaveLoop(&save);
                 EndForStat(nd);
                 chk_labels(slevel + 1);
-                FreeNode(nd);
                 if (tmp2)
-                    FreeInt(tmp2);
+                    FreeForTmp(nd, tmp2);
+                FreeNode(nd);
             }
         | IN
         Expression(&cont)

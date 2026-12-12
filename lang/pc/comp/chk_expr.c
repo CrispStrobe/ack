@@ -35,6 +35,9 @@
 #include	"code.h"
 #include	"oop.h"
 
+extern arith sfr_base;	/* (main.c: Turbo51's targets) */
+
+
 /* ChkCall is checking the routine part of a call: a method found there
  * is not turned into a call of its own (oop.c). */
 static int in_call_head;
@@ -214,6 +217,10 @@ int IsPcharType(struct type *tp)
  * PChar (a NUL-terminated copy on the heap), and a PChar to a string.
  * Returns "nd" or a Cast node around it.
  */
+
+static arith SetConstSize(struct node *nd);
+static struct type *SetConstShrink(struct node *nd, arith sz);
+
 struct node *PcharConvert(struct node *nd, struct type *target)
 {
 	struct type *st, *bt;
@@ -1256,15 +1263,29 @@ static int ChkBinOper(struct node *expp)
 			expp->nd_right = MkNode(Cast, NULLNODE, expp->nd_right, &dot);
 			expp->nd_right->nd_type = tpr = real_type;
 		}
+		/* an integer constant becomes a long constant (cstbin folds
+		 * Value operands only); anything else is coerced */
 		if (tpl == int_type && tpr == long_type)
 		{
-			expp->nd_left = MkNode(IntCoerc, NULLNODE, expp->nd_left, &dot);
-			expp->nd_left->nd_type = long_type;
+			if (left->nd_class == Value)
+				left->nd_type = long_type;
+			else
+			{
+				expp->nd_left = MkNode(IntCoerc, NULLNODE, expp->nd_left, &dot);
+				expp->nd_left->nd_type = long_type;
+			}
+			tpl = long_type;
 		}
 		else if (tpl == long_type && tpr == int_type)
 		{
-			expp->nd_right = MkNode(IntCoerc, NULLNODE, expp->nd_right, &dot);
-			expp->nd_right->nd_type = long_type;
+			if (right->nd_class == Value)
+				right->nd_type = long_type;
+			else
+			{
+				expp->nd_right = MkNode(IntCoerc, NULLNODE, expp->nd_right, &dot);
+				expp->nd_right->nd_type = long_type;
+			}
+			tpr = long_type;
 		}
 	}
 
@@ -1282,6 +1303,52 @@ static int ChkBinOper(struct node *expp)
 			left->nd_type = tpr;
 		else if (tpr == emptyset_type)
 			right->nd_type = tpl;
+		else if (tpl->tp_size != tpr->tp_size)
+		{
+			/* sets of two sizes (Turbo51): a constant set (a
+			 * constructor is the full set, type.c set_full) as small
+			 * as its elements let it, then both at the larger */
+			arith need;
+
+			if (tpl->tp_size > tpr->tp_size && (need = SetConstSize(left)))
+			{
+				if (need <= tpr->tp_size)
+					left->nd_type = tpr;
+				else
+					SetConstShrink(left, need);
+				if (expp->nd_type == tpl)
+					expp->nd_type = left->nd_type;
+				tpl = left->nd_type;
+			}
+			else if (tpr->tp_size > tpl->tp_size && (need = SetConstSize(right)))
+			{
+				if (need <= tpl->tp_size)
+					right->nd_type = tpl;
+				else
+					SetConstShrink(right, need);
+				if (expp->nd_type == tpr)
+					expp->nd_type = right->nd_type;
+				tpr = right->nd_type;
+			}
+		}
+		if (tpl->tp_fund & T_SET && tpl != emptyset_type && tpr != emptyset_type
+		    && tpl->tp_size != tpr->tp_size)
+		{
+			if (tpl->tp_size < tpr->tp_size)
+			{
+				expp->nd_left = left = SetFit(left, tpr);
+				if (expp->nd_type == tpl)
+					expp->nd_type = tpr;
+				tpl = tpr;
+			}
+			else
+			{
+				expp->nd_right = right = SetFit(right, tpl);
+				if (expp->nd_type == tpr)
+					expp->nd_type = tpl;
+				tpr = tpl;
+			}
+		}
 
 		if (expp->nd_type == emptyset_type ||
 		    ((expp->nd_type->tp_flags & T_SETCONST) &&
@@ -1299,6 +1366,103 @@ static int ChkBinOper(struct node *expp)
 		cstrealbin(expp);
 
 	return 1;
+}
+
+/* A set value nd where a set of type to is wanted, of another size
+ * (Turbo51's set sizes, type.c set_type): a constant retyped (the bits
+ * beyond the smaller size dropped), anything else converted (code.c,
+ * Cast 'Z') */
+/* the largest value element el of a set constructor can have, or -1
+ * if it is not bounded or can be negative */
+static arith SetElMax(struct node *el)
+{
+	arith lb, ub;
+
+	if( el->nd_class == Link && el->nd_symb == UPTO )	{
+		arith l = SetElMax(el->nd_left), r = SetElMax(el->nd_right);
+		return l < 0 || r < 0 ? -1 : (l > r ? l : r);
+	}
+	if( el->nd_class == Value )
+		return el->nd_INT;
+	if( !el->nd_type || !bounded(el->nd_type) )
+		return -1;
+	getbounds(el->nd_type, &lb, &ub);
+	return lb < 0 ? -1 : ub;
+}
+
+/* The bytes (whole words) a set constructor nd needs for its elements:
+ * a folded one its elements' (Set), one with variable elements their
+ * types' (Xset); 0 if those are not bounded (the full set it is) */
+static arith SetConstSize(struct node *nd)
+{
+	arith i;
+
+	if( nd->nd_class == Xset && T51Bytes() )	{
+		arith max = 0, m, bits = word_size * 8;
+		struct node *l;
+
+		for( l = nd->nd_right; l; l = l->nd_right )	{
+			if( (m = SetElMax(l->nd_left)) < 0 )
+				return 0;
+			if( m > max )
+				max = m;
+		}
+		return (max / bits + 1) * word_size;
+	}
+	if( nd->nd_class != Set )
+		return 0;
+	if( !nd->nd_set )
+		return word_size;
+	for( i = nd->nd_type->tp_size / word_size; i > 1; i-- )
+		if( nd->nd_set[i - 1] )
+			break;
+	return i * word_size;
+}
+
+/* a constant set nd retyped to sz bytes (its elements fit) */
+static struct type *SetConstShrink(struct node *nd, arith sz)
+{
+	struct type *tp = nd->nd_type;
+
+	if( tp->tp_size != sz )	{
+		tp = construct_type(T_SET, ElementType(nd->nd_type));
+		tp->tp_flags |= T_SETCONST;
+		tp->tp_size = tp->tp_psize = sz;
+		tp->tp_align = tp->tp_palign = word_align;
+		nd->nd_type = tp;
+	}
+	return tp;
+}
+
+struct node *SetFit(struct node *nd, struct type *to)
+{
+	struct type *from = nd->nd_type;
+	struct node *cv;
+
+	if( !to || !from || to->tp_fund != T_SET || from->tp_fund != T_SET
+	    || from == emptyset_type || to == emptyset_type
+	    || from->tp_size == to->tp_size )
+		return nd;
+	if( nd->nd_class == Set && from->tp_size > to->tp_size )	{
+		/* (an assignment or a value parameter: the elements beyond
+		 * are dropped, as a conversion would) */
+		nd->nd_type = to;
+		return nd;
+	}
+	if( nd->nd_class == Xset && from->tp_size > to->tp_size )	{
+		/* built at the size wanted, if its elements fit (a
+		 * constructor is the full set, type.c set_full) */
+		arith need = SetConstSize(nd);
+
+		if( need && need <= to->tp_size )	{
+			nd->nd_type = to;
+			return nd;
+		}
+	}
+	cv = MkNode(Cast, NULLNODE, nd, &dot);
+	cv->nd_symb = 'Z';
+	cv->nd_type = to;
+	return cv;
 }
 
 static int ChkElement(struct node *expp, struct type **tp,
@@ -1355,7 +1519,9 @@ static int ChkElement(struct node *expp, struct type **tp,
 		/* first element in set determines the type of the set */
 		unsigned size;
 
+		set_full = 1;
 		*tp = set_type(expp->nd_type, 0);
+		set_full = 0;
 		if (*tp == error_type)
 			return 0;
 		(*tp)->tp_flags |= T_SETCONST;
@@ -1488,14 +1654,14 @@ char *ChkAllowedVar(struct node *nd, int reading)
 	case LinkDef:
 		assert(nd->nd_def->df_kind == D_FIELD);
 
-		if (nd->nd_def->fld_flags & F_PACKED)
+		if ((nd->nd_def->fld_flags & F_PACKED) && !T51Bytes())
 			message = "field of packed record";
 		else if (nd->nd_def->fld_flags & F_SELECTOR)
 			message = "variant selector";
 		break;
 
 	case Arrsel:
-		if (IsPacked(nd->nd_left->nd_type))
+		if (IsPacked(nd->nd_left->nd_type) && !T51Bytes())
 			if (!reading && (options['s'] || !IsTurboString(BaseType(nd->nd_left->nd_type))))
 				message = "component of packed array";
 		break;
@@ -1731,6 +1897,7 @@ static int ChkProcCall(struct node *expp)
 		if (!IsVarParam(param))
 		{
 			expp->nd_left = PcharConvert(left, TypeOfParam(param));
+			expp->nd_left = SetFit(expp->nd_left, TypeOfParam(param));
 			left = expp->nd_left;
 		}
 		new_par_section = lasttp != TypeOfParam(param);
@@ -2145,6 +2312,21 @@ int ChkCall(struct node *expp)
 				expp->nd_type = dst;
 				return 1;
 			}
+			/* Turbo51: Byte(S) / Word(S) of a set that is one word
+			 * (its elements 0..15 are its bits) */
+			if (!options['s'] && sfr_base && (bdst->tp_fund & (T_INTEGER | T_ENUMERATION | T_CHAR))
+			    && bsrc->tp_fund == T_SET && bsrc->tp_size == word_size)
+			{
+				link->nd_left = NULLNODE;
+				FreeNode(left);
+				FreeNode(link);
+				expp->nd_class = Uoper;
+				expp->nd_symb = '(';
+				expp->nd_left = NULLNODE;
+				expp->nd_right = argnd;
+				expp->nd_type = dst;
+				return 1;
+			}
 			node_error(left, "illegal typecast");
 			return 0;
 		}
@@ -2344,12 +2526,30 @@ static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 				if (!options['s'] && tp && BaseType(tp) == char_type)
 					res_tp = char_type;
 			}
-			if (!tp || !bounded(tp))
+			if (!options['s'] && tp && long_type
+			    && BaseType(tp) == long_type && !bounded(tp))
+			{
+				/* High(LongInt): a LongInt constant */
+				extern arith max_long;
+
+				lo = -max_long;	/* as Low(Integer): -MaxInt */
+				hi = max_long;
+				res_tp = long_type;
+			}
+			else if (!tp || !bounded(tp))
 			{
 				Xerror(left, "\"high\"/\"low\": illegal parameter type");
 				return 0;
 			}
-			getbounds(tp, &lo, &hi);
+			else
+			{
+				getbounds(tp, &lo, &hi);
+				/* High(E) of an enumeration is an E (Turbo,
+				 * FPC): Succ(High(E)), X = High(E) */
+				if (!options['s'] && BaseType(tp)->tp_fund == T_ENUMERATION
+				    && BaseType(tp) != bool_type)
+					res_tp = BaseType(tp);
+			}
 		}
 	}
 
@@ -2361,6 +2561,53 @@ static int ChkHighLow(struct node *expp, struct node **argp, struct node *name,
 	FreeNode(expp->nd_right);
 	expp->nd_left = expp->nd_right = NULLNODE;
 	return 1;
+}
+
+/* Turbo51's Ofs(T.f.g[i]): the offset of a component in record type T,
+ * a constant (Example 3 names the fields of an EEPROM layout so). The
+ * argument is still unchecked: a type name, then field selections and
+ * array selections with constant indices. */
+static int t51_type_off(struct node *nd, struct type **tpp, arith *off)
+{
+	struct def *df;
+	struct type *tp;
+
+	switch (nd->nd_class)
+	{
+		case Name:
+			df = lookfor(nd, CurrVis, 0);
+			if (!df || df->df_kind != D_TYPE || !df->df_type)
+				return 0;
+			*tpp = df->df_type;
+			*off = 0;
+			return 1;
+		case Link:
+			if (nd->nd_symb != '.' || !nd->nd_left
+			    || !t51_type_off(nd->nd_left, &tp, off))
+				return 0;
+			if (tp->tp_fund != T_RECORD)
+				return 0;
+			df = lookup(nd->nd_IDF, tp->rec_scope, D_INUSE);
+			if (!df || df->df_kind != D_FIELD)
+				return 0;
+			*off += df->fld_off;
+			*tpp = df->df_type;
+			return 1;
+		case Arrsel:
+		{
+			arith lo, hi;
+
+			if (!t51_type_off(nd->nd_left, &tp, off) || tp->tp_fund != T_ARRAY)
+				return 0;
+			if (!ChkExpression(nd->nd_right) || nd->nd_right->nd_class != Value)
+				return 0;
+			getbounds(IndexType(tp), &lo, &hi);
+			*off += (nd->nd_right->nd_INT - lo) * tp->arr_elsize;
+			*tpp = tp->arr_elem;
+			return 1;
+		}
+	}
+	return 0;
 }
 
 /* The argument of a builtin that has to be a string: a string variable, a
@@ -2643,6 +2890,15 @@ static int ChkStandard(struct node *expp, struct node *left)
 			arg->nd_right = ZeroParam();
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
+		if (!noarg && !options['s'] && long_type
+		    && BaseType(left->nd_type) == long_type)
+		{
+			/* Random(n) for a LongInt n: the runtime's is an
+			 * Integer one */
+			arg->nd_left = MkNode(IntReduc, NULLNODE, left, &dot);
+			arg->nd_left->nd_type = int_type;
+			left = arg->nd_left;
+		}
 		if (!noarg && !(BaseType(left->nd_type)->tp_fund & T_INTEGER))
 		{
 			Xerror(name, "unexpected parameter type");
@@ -2953,8 +3209,30 @@ static int ChkStandard(struct node *expp, struct node *left)
 		expp->nd_type = real_type;
 		break;
 
+	case R_OFS:
+	{
+		struct type *tp;
+		arith off;
+
+		if (!arg->nd_right || arg->nd_right->nd_right
+		    || !t51_type_off(arg->nd_right->nd_left, &tp, &off))
+		{
+			Xerror(name, "\"ofs\": a component of a record type expected (T.field)");
+			return 0;
+		}
+		expp->nd_class = Value;
+		expp->nd_symb = INTEGER;
+		expp->nd_type = int_type;
+		expp->nd_INT = off;
+		FreeNode(expp->nd_left);
+		FreeNode(expp->nd_right);
+		expp->nd_left = expp->nd_right = NULLNODE;
+		return 1;
+	}
+
 	case R_INCLUDE:
 	case R_EXCLUDE:
+	case R_CHANGE:
 	{
 		struct node *snd, *end;
 		if (!(snd = getarg(&arg, T_SET, 2, name, NULLTYPE)))
@@ -3423,10 +3701,11 @@ static int ChkStandard(struct node *expp, struct node *left)
 		{
 			struct node *vnd, *cnd;
 
-			if (!(vnd = getarg(&arg, T_INTEGER | T_REAL, 1, name, NULLTYPE)))
+			if (!(vnd = getarg(&arg, T_INTEGER | T_LONG | T_REAL, 1, name, NULLTYPE)))
 				return 0;
 			if (BaseType(vnd->nd_type) != int_type
-			    && BaseType(vnd->nd_type) != real_type)
+			    && BaseType(vnd->nd_type) != real_type
+			    && !(long_type && BaseType(vnd->nd_type) == long_type))
 			{
 				Xerror(name, "\"val\": numeric variable expected");
 				return 0;
@@ -3848,13 +4127,23 @@ static int ChkStandard(struct node *expp, struct node *left)
 		}
 		break;
 
+	case R_BCD:
+		if (!(left = getarg(&arg, T_INTEGER, 0, name, NULLTYPE)))
+			return 0;
+		expp->nd_type = int_type;
+		break;
+
 	case R_HI:
 	case R_LO:
 	case R_SWAP:
 	case R_SWAPENDIAN:
 	case R_NTOBE:
 	case R_NTOLE:
-		if (!(left = getarg(&arg, T_INTEGER | T_LONG, 0, name, NULLTYPE)))
+		/* Turbo51: Hi(p)/Lo(p) of a pointer, which is a word there */
+		if (!(left = getarg(&arg, T_INTEGER | T_LONG
+				| ((req == R_HI || req == R_LO) && !options['s']
+				   && pointer_size == int_size ? T_POINTER : 0),
+				0, name, NULLTYPE)))
 			return 0;
 		expp->nd_type = int_type;
 		break;
@@ -4663,6 +4952,47 @@ static int ChkStandard(struct node *expp, struct node *left)
 		/* Turbo Pascal assign(f, name) */
 		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE)))
 			return 0;
+		{
+			/* Turbo51 Assign(f, WriteProc): a driver for text file f */
+			extern arith sfr_base;
+			struct node *pn = arg->nd_right ? arg->nd_right->nd_left : NULLNODE;
+			struct def *pdf = 0;
+
+			/* the parser may have made the name a call already */
+			if (pn && (pn->nd_class == Call || pn->nd_class == NameOrCall)
+			    && !pn->nd_right && pn->nd_left
+			    && (pn->nd_left->nd_class == Name || pn->nd_left->nd_class == Def))
+			{
+				struct node *in = pn->nd_left;
+
+				pdf = in->nd_class == Def ? in->nd_def : t51_lookup(in->nd_IDF->id_text);
+				if (pdf && (pdf->df_kind & (D_PROCEDURE | D_FUNCTION)))
+				{
+					pn->nd_left = NULLNODE;
+					FreeNode(pn);
+					arg->nd_right->nd_left = pn = in;
+				}
+			}
+			else if (pn && pn->nd_class == Name)
+				pdf = t51_lookup(pn->nd_IDF->id_text);
+			if (sfr_base && !options['s'] && pn && pdf
+			    && (pdf->df_kind & (D_PROCEDURE | D_FUNCTION)))
+			{
+				if (!T51DriverKind(pdf) || !(BaseType(left->nd_type)->tp_fund & T_FILE)
+				    || BaseType(left->nd_type) != text_type)
+				{
+					Xerror(name, "a Text file and a procedure without parameters or with one Char parameter expected");
+					return 0;
+				}
+				pn->nd_class = Def;
+				pn->nd_def = pdf;
+				pn->nd_type = pdf->df_type;
+				pdf->df_flags |= D_USED;
+				arg = arg->nd_right;	/* the procedure is taken */
+				expp->nd_type = NULLTYPE;
+				break;
+			}
+		}
 		if (!(left = getarg(&arg, 0, 0, name, NULLTYPE)))
 			return 0;
 		if (!(left->nd_type->tp_fund == T_STRINGCONST ||

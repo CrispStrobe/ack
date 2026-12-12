@@ -575,6 +575,7 @@ UnitFile
                 d->df_flags |= D_USED;
         }
     IMPLEMENTATION
+        { unit_private = 1; }
     UsesClause?
     Module(df, &dummy)
     [

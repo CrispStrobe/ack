@@ -19,6 +19,8 @@
  * numeric data labels are .D<n>, instruction labels .I<proc>_<n>.
  */
 
+#include <em_mes.h>
+#define MS_ASM ms_asm /* inline assembly (asm_block) */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -1302,6 +1304,365 @@ static void isr_stub(const char* name)
 		}
 }
 
+
+/*
+ * Light interrupt stubs. isr_stub's stub saves everything the runtime
+ * might be using (.isave: B, R0..R7, the EM registers, scratch and leaf
+ * locals), because a handler may call anything. When the handler's own
+ * code is known to touch no runtime state - every instruction a plain
+ * 8051 one, no call, no jump out of it, no runtime symbol, as in a
+ * Turbo51-style handler that updates SFRs and globals - the stub
+ * saves PSW and ACC, and B, DPTR and R0..R7 only as far as the handler
+ * names them. Anything not understood keeps the full stub.
+ */
+static const char* const mnem51[] = {
+	"acall", "add", "addc", "ajmp", "anl", "cjne", "clr", "cpl", "da", "dec",
+	"div", "djnz", "inc", "jb", "jbc", "jc", "jmp", "jnb", "jnc", "jnz", "jz",
+	"lcall", "ljmp", "mov", "movc", "movx", "mul", "nop", "orl", "pop", "push",
+	"ret", "reti", "rl", "rlc", "rr", "rrc", "setb", "sjmp", "subb", "swap",
+	"xch", "xchd", "xrl", NULL
+};
+
+#define ISR_B 0x100
+#define ISR_DPTR 0x200
+
+static int isr_word(const char* w, size_t n, const char* const* list)
+{
+	int i;
+	for (i = 0; list[i]; i++)
+		if (strlen(list[i]) == n && !strncmp(list[i], w, n))
+			return 1;
+	return 0;
+}
+
+/* Whether the region [from, to) defines the label w (n bytes). */
+static int isr_has_label(const char* from, const char* to, const char* w, size_t n)
+{
+	const char* p = from;
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		if (!e)
+			e = to;
+		if ((size_t)(e - p) == n + 1 && !strncmp(p, w, n) && p[n] == ':')
+			return 1;
+		p = e + 1;
+	}
+	return 0;
+}
+
+/* What the handler's code in [from, to) uses: R0..R7 as bits 0..7, ISR_B,
+ * ISR_DPTR; or -1 when it needs the full stub. */
+static int isr_uses(const char* from, const char* to)
+{
+	int used = 0, text = 1;
+	const char* p = from;
+
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		const char *q, *m;
+		size_t mn;
+		int target;
+
+		if (!e)
+			e = to;
+		q = p;
+		p = e + 1;
+		if (!strncmp(q, ".sect ", 6))
+		{
+			text = !strncmp(q, ".sect .text", 11);
+			continue;
+		}
+		if (!text || *q != '\t')
+			continue; /* labels, data and directives */
+		while (q < e && isspace((unsigned char)*q))
+			q++;
+		if (q == e || *q == '!')
+			continue;
+		if (*q == '.')
+			return -1; /* a directive inside the code */
+		m = q;
+		while (q < e && isalpha((unsigned char)*q))
+			q++;
+		mn = (size_t)(q - m);
+		if (!isr_word(m, mn, mnem51))
+			return -1;
+		/* .dpwin (libem stack.s), the SFR window check before a
+		 * computed MOVX, uses only A and PSW unless it traps, and a
+		 * memory fault in a handler does not return */
+		if (mn == 5 && !strncmp(m, "lcall", 5))
+		{
+			const char* t = q;
+			while (t < e && isspace((unsigned char)*t))
+				t++;
+			if ((size_t)(e - t) == 6 && !strncmp(t, ".dpwin", 6))
+				continue;
+		}
+		if ((mn == 5 && (!strncmp(m, "lcall", 5) || !strncmp(m, "acall", 5)))
+		    || (mn == 4 && !strncmp(m, "reti", 4))
+		    || (mn == 3 && !strncmp(m, "jmp", 3)))
+			return -1;
+		/* a jump's target (its last operand) must be a label here */
+		target = (m[0] == 'j' && strncmp(m, "jmp", 3)) || !strncmp(m, "ljmp", 4)
+		    || !strncmp(m, "ajmp", 4) || !strncmp(m, "sjmp", 4)
+		    || !strncmp(m, "cjne", 4) || !strncmp(m, "djnz", 4);
+		if (target)
+		{
+			const char* t = e;
+			while (t > q && t[-1] != ',' && !isspace((unsigned char)t[-1]))
+				t--;
+			if (!isr_has_label(from, to, t, (size_t)(e - t)))
+				return -1;
+		}
+		/* the operands */
+		while (q < e)
+		{
+			const char *op = q, *oe, *w;
+			int imm = 0, ident = 0;
+
+			while (q < e && *q != ',')
+				q++;
+			oe = q;
+			if (q < e)
+				q++;
+			while (op < oe && isspace((unsigned char)*op))
+				op++;
+			if (op < oe && *op == '#')
+				imm = 1;
+			/* identifiers */
+			for (w = op; w < oe;)
+			{
+				const char* ws;
+				size_t wn;
+
+				if (*w == '0' && w + 1 < oe && (w[1] == 'x' || w[1] == 'X'))
+				{
+					/* a number: an address unless immediate or an offset */
+					long v = strtol(w, NULL, 16);
+					int offset = w > op && w[-1] == '+';
+					ws = w + 2;
+					while (ws < oe && isxdigit((unsigned char)*ws))
+						ws++;
+					if (!imm && !offset)
+					{
+						if (v >= 0 && v <= 7)
+							used |= 1 << v;
+						else if (v == 0xf0)
+							used |= ISR_B;
+						else if (v == 0x82 || v == 0x83)
+							used |= ISR_DPTR;
+					}
+					w = ws;
+					continue;
+				}
+				if (isdigit((unsigned char)*w))
+				{
+					long v = strtol(w, NULL, 10);
+					int offset = w > op && w[-1] == '+';
+					while (w < oe && isalnum((unsigned char)*w))
+						w++;
+					if (!imm && !offset && v >= 0 && v <= 7 && !ident)
+						used |= 1 << v;
+					continue;
+				}
+				if (!(isalpha((unsigned char)*w) || *w == '_' || *w == '.'))
+				{
+					w++;
+					continue;
+				}
+				ws = w;
+				while (w < oe && (isalnum((unsigned char)*w) || *w == '_' || *w == '.'))
+					w++;
+				wn = (size_t)(w - ws);
+				ident = 1;
+				if ((wn == 1 && *ws == 'a') || (wn == 3 && !strncmp(ws, "acc", 3))
+				    || (wn == 1 && *ws == 'c'))
+					continue; /* saved anyway, or PSW */
+				if (wn == 2 && !strncmp(ws, "ab", 2))
+					used |= ISR_B;
+				else if (wn == 1 && *ws == 'b')
+					used |= ISR_B;
+				else if ((wn == 4 && !strncmp(ws, "dptr", 4))
+				    || (wn == 3 && (!strncmp(ws, "dpl", 3) || !strncmp(ws, "dph", 3))))
+					used |= ISR_DPTR;
+				else if (wn == 2 && ws[0] == 'r' && ws[1] >= '0' && ws[1] <= '7')
+					used |= 1 << (ws[1] - '0');
+				else if (wn == 3 && ws[0] == 'a' && ws[1] == 'r' && ws[2] >= '0' && ws[2] <= '7')
+					used |= 1 << (ws[2] - '0');
+				else if (*ws == '_')
+					; /* a variable or routine of the program */
+				else if (wn > 2 && ws[0] == '.' && ws[1] == 'D' && isdigit((unsigned char)ws[2]))
+					; /* a data label */
+				else if (!isr_has_label(from, to, ws, wn))
+					return -1; /* runtime state */
+			}
+		}
+	}
+	return used;
+}
+
+/*
+ * Inline assembly (em_pc: Turbo51's asm ... end and Assembler procedures):
+ * "mes 15, <text>" in a procedure, its text already in this assembler's
+ * syntax. It is emitted as a placeholder line, "\t.asm <n>", which every
+ * peephole scan stops at (a directive), and put in at the end (asm_expand).
+ * The front end also puts "mes 11" in the procedure: no register pool, not
+ * light or bare (ra.h), and not a leaf (is_leaf).
+ */
+static char* dup_bytes(const char* s, size_t n);
+static char** asm_texts;
+static int nasm;
+
+static void asm_block(struct e_instr* p, struct e_instr* end)
+{
+	struct e_instr* a = p + 1;
+
+	if (a >= end || a->em_type != EM_MESARG || a->em_argtype != str_ptyp)
+		fatal("mes 15 without its text", NULL);
+	asm_texts = realloc(asm_texts, (size_t)(nasm + 1) * sizeof(*asm_texts));
+	if (!asm_texts)
+		fatal("out of memory", NULL);
+	asm_texts[nasm] = dup_bytes(a->em_string, a->em_size);
+	{
+		/* Result (em_pc: ".fra"): the function return area, and the
+		 * EM stack pointer (".spl", ".sph": an argument on the EM
+		 * stack, em_pc's driver thunks), which libem addresses by
+		 * number (libem/i51.h) */
+		static const struct { const char* name; int addr; } rt[] = {
+			{ ".fra", FRA }, { ".spl", 0x08 }, { ".sph", 0x09 },
+		};
+		char* r;
+		size_t k;
+		for (k = 0; k < sizeof rt / sizeof rt[0]; k++)
+			while ((r = strstr(asm_texts[nasm], rt[k].name)) != NULL
+			    && !(isalnum((unsigned char)r[4]) || r[4] == '_'))
+			{
+				char f[8];
+				snprintf(f, sizeof f, "0x%02x", rt[k].addr);
+				memcpy(r, f, 4); /* (as long as the name) */
+			}
+	}
+	{
+		/* ".Ipl<n>" (em_pc): the procedure's EM label n, a Pascal
+		 * label the block jumps to (put_ilb) */
+		char *t = asm_texts[nasm], *r, *o;
+		size_t n = 0;
+		for (r = t; (r = strstr(r, ".Ipl")) != NULL; r += 4)
+			n++;
+		if (n)
+		{
+			char* out = malloc(strlen(t) + n * 16 + 1);
+			if (!out)
+				fatal("out of memory", NULL);
+			for (o = out, r = t; *r;)
+				if (!strncmp(r, ".Ipl", 4))
+				{
+					o += sprintf(o, ".I%d_", procno);
+					r += 4;
+				}
+				else
+					*o++ = *r++;
+			*o = 0;
+			free(t);
+			asm_texts[nasm] = out;
+		}
+	}
+	section(0);
+	emitf("\t.asm %d\n", nasm++);
+}
+
+static char* asm_expand(char* text)
+{
+	size_t len = 0, n;
+	char *p, *out, *o;
+	int i;
+
+	if (!nasm)
+		return text;
+	for (i = 0; i < nasm; i++)
+		len += strlen(asm_texts[i]);
+	out = malloc(strlen(text) + len + 1);
+	if (!out)
+		fatal("out of memory", NULL);
+	o = out;
+	p = text;
+	while (*p)
+	{
+		char* e = strchr(p, '\n');
+		n = e ? (size_t)(e - p + 1) : strlen(p);
+		if (!strncmp(p, "\t.asm ", 6) && (i = atoi(p + 6)) >= 0 && i < nasm)
+		{
+			strcpy(o, asm_texts[i]);
+			o += strlen(o);
+		}
+		else
+		{
+			memcpy(o, p, n);
+			o += n;
+		}
+		p += n;
+	}
+	*o = 0;
+	free(text);
+	return out;
+}
+
+static char* light_isrs(char* text)
+{
+	int i;
+
+	for (i = 0; isr_names[i]; i++)
+	{
+		char stub[256], label[64], light[512];
+		char *s, *b, *end, *out;
+		int used, r, n;
+		size_t len;
+
+		snprintf(stub, sizeof(stub), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+		    "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+		    "\tljmp .irestore\n", isr_names[i], isr_names[i]);
+		snprintf(label, sizeof(label), "\n_%s:\n", isr_names[i]);
+		if (!(s = strstr(text, stub)) || !(b = strstr(text, label)))
+			continue;
+		b += strlen(label);
+		end = strstr(b, "\n.OU");
+		if (!end)
+			end = b + strlen(b);
+		used = isr_uses(b, end);
+		if (used < 0)
+			continue;
+		n = snprintf(light, sizeof(light), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n",
+		    isr_names[i]);
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0xf0\n");
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0x82\n\tpush 0x83\n");
+		for (r = 0; r < 8; r++)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpush 0x0%d\n", r);
+		n += snprintf(light + n, sizeof(light) - n, "\tlcall _%s\n", isr_names[i]);
+		for (r = 7; r >= 0; r--)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpop 0x0%d\n", r);
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0x83\n\tpop 0x82\n");
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0xf0\n");
+		n += snprintf(light + n, sizeof(light) - n, "\tpop 0xe0\n\tpop 0xd0\n\treti\n");
+		len = strlen(text) - strlen(stub) + (size_t)n + 1;
+		out = malloc(len);
+		if (!out)
+			fatal("out of memory", NULL);
+		memcpy(out, text, (size_t)(s - text));
+		memcpy(out + (s - text), light, (size_t)n);
+		strcpy(out + (s - text) + n, s + strlen(stub));
+		free(text);
+		text = out;
+	}
+	return text;
+}
+
 static void pseudo(struct e_instr* p)
 {
 	switch (p->em_opcode)
@@ -1514,6 +1875,8 @@ static void keep(struct e_instr* p)
 	*c = *p;
 	if (p->em_type == EM_DEFDNAM)
 		c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam));
+	else if (p->em_type == EM_MESARG && p->em_argtype == str_ptyp)
+		c->em_string = dup_bytes(p->em_string, p->em_size);
 	else if (p->em_type == EM_MNEM || p->em_type == EM_PSEU)
 		switch (p->em_argtype)
 		{
@@ -1539,6 +1902,8 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 	for (i = from + 1; i < to; i++)
 	{
 		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == MS_ASM)
+			return 0; /* inline assembly may call anything */
 		if (p->em_type != EM_MNEM)
 			continue;
 		switch (p->em_opcode)
@@ -2426,6 +2791,49 @@ static void idata_scan(void)
 			o[k2].refs++;
 			if (off + n > o[k2].extent)
 				o[k2].extent = off + n;
+		}
+	}
+
+	/* the variables inline assembly names by their direct address
+	 * ("mov a,_x": em_pc's asm blocks, mes 15) live in idata, as
+	 * Turbo51 keeps its variables */
+	for (i = 0; i + 1 < nbody; i++)
+	{
+		const char *t, *e;
+		if (body[i].em_type != EM_STARTMES || body[i].em_cst != MS_ASM
+		    || body[i + 1].em_type != EM_MESARG || body[i + 1].em_argtype != str_ptyp)
+			continue;
+		t = body[i + 1].em_string;
+		e = t + body[i + 1].em_size;
+		for (; t < e; t++)
+		{
+			const char* w;
+			size_t wn;
+			if (*t != '_' || (t > body[i + 1].em_string
+			    && (isalnum((unsigned char)t[-1]) || t[-1] == '_' || t[-1] == '.')))
+				continue;
+			w = ++t;
+			while (t < e && (isalnum((unsigned char)*t) || *t == '_'))
+				t++;
+			wn = (size_t)(t - w);
+			for (k = 0; k < no; k++)
+			{
+				for (j = o[k].lab; j < o[k].endlab; j++)
+					if (body[j].em_type == EM_DEFDNAM && strlen(body[j].em_dnam) == wn
+					    && !strncmp(body[j].em_dnam, w, wn))
+						break;
+				if (j == o[k].endlab)
+					continue;
+				/* (an exported one, unless its name says it
+				 * lives in idata wherever it is used) */
+				if ((o[k].bad & 2) && !idata_suffix(body[j].em_dnam))
+					fatal("a variable that inline assembly names is exported (asm can name only the program's own): ",
+					    body[j].em_dnam);
+				if (o[k].bad & (idata_suffix(body[j].em_dnam) ? ~2 : ~0))
+					fatal("a variable that inline assembly names must live in internal RAM, but its address is taken or it is not plain data: ",
+					    body[j].em_dnam);
+				o[k].explicit_ = 1;
+			}
 		}
 	}
 
@@ -3556,6 +3964,9 @@ int main(int argc, char** argv)
 		/* (kept to tell led about the data the text addresses: dgc.h) */
 		struct output_buffer out = { NULL, 0, 0 };
 		capture_output = &out;
+		file.data = asm_expand(file.data);
+		if (!getenv("I51_FULL_ISR"))
+			file.data = light_isrs(file.data);
 		emit_thunked(file.data);
 		capture_output = NULL;
 		if (out.data)
@@ -3593,6 +4004,13 @@ static void dispatch(struct e_instr* p)
 			case EM_DEFILB:
 				flush_loc();
 				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				break;
+			case EM_STARTMES:
+				if (p->em_cst == MS_ASM)
+				{
+					flush_loc();
+					asm_block(p, body + nbody);
+				}
 				break;
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */

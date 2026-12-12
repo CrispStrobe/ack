@@ -16,6 +16,7 @@
 
 #include	"LLlex.h"
 #include	"def.h"
+#include	"lookup.h"
 #include	"desig.h"
 #include	"main.h"
 /* next line DEBUG */
@@ -259,6 +260,25 @@ void CodeValue(struct desig *ds, struct type *tp)
 	arith size = ds->dsg_packed ? tp->tp_psize : tp->tp_size;
 	int algn = ds->dsg_packed ? tp->tp_palign : tp->tp_align;
 
+	if( ds->dsg_fwd )	{
+		C_cal(T51FwdName(ds->dsg_fwd, "get"));
+		C_lfr(word_size);
+		ds->dsg_fwd = 0;
+		ds->dsg_kind = DSG_LOADED;
+		return;
+	}
+	if( ds->dsg_bit && ds->dsg_kind == DSG_PLOADED )	{
+		/* a bit: (byte and mask) <> 0; in a condition em_opt drops
+		 * the tne and mach/i51 makes the test JB/JNB */
+		C_loi((arith) 1);
+		C_loc((arith) ds->dsg_bit);
+		C_and(word_size);
+		C_tne();
+		ds->dsg_bit = 0;
+		ds->dsg_kind = DSG_LOADED;
+		return;
+	}
+
 	switch( ds->dsg_kind )	{
 	case DSG_LOADED:
 		return;
@@ -343,6 +363,19 @@ void CodeValue(struct desig *ds, struct type *tp)
 	ds->dsg_kind = DSG_LOADED;
 }
 
+/* Turbo51 bit: byte := byte or mask (how 1), and not mask (0), xor mask (2) */
+void BitRMW(arith addr, arith mask, int how)
+{
+	if( pointer_size == word_size ) C_loc(addr); else C_ldc(addr);
+	C_loi((arith) 1);
+	C_loc(how == 0 ? (~mask & 0xFF) : mask);
+	if( how == 1 ) C_ior(word_size);
+	else if( how == 0 ) C_and(word_size);
+	else C_xor(word_size);
+	if( pointer_size == word_size ) C_loc(addr); else C_ldc(addr);
+	C_sti((arith) 1);
+}
+
 void CodeStore(struct desig *ds, struct type *tp)
 {
 	/*	Generate code to store the value on the stack in the designator
@@ -353,6 +386,30 @@ void CodeStore(struct desig *ds, struct type *tp)
 	int algn = ds->dsg_packed ? tp->tp_palign : tp->tp_align;
 
 	save = *ds;
+
+	if( ds->dsg_fwd )	{
+		C_cal(T51FwdName(ds->dsg_fwd, "put"));
+		C_asp(word_size);
+		ds->dsg_fwd = 0;
+		ds->dsg_kind = DSG_INIT;
+		return;
+	}
+	if( ds->dsg_bit && ds->dsg_kind == DSG_PLOADED )	{
+		/* a bit: the value (0 or 1) is under the byte's address;
+		 * set or clear the bit (SETB / CLR on an SFR) */
+		label clr = ++text_label, done = ++text_label;
+
+		C_asp(pointer_size);
+		C_zeq(clr);
+		BitRMW(ds->dsg_absaddr, (arith) ds->dsg_bit, 1);
+		C_bra(done);
+		C_df_ilb(clr);
+		BitRMW(ds->dsg_absaddr, (arith) ds->dsg_bit, 0);
+		C_df_ilb(done);
+		ds->dsg_bit = 0;
+		ds->dsg_kind = DSG_INIT;
+		return;
+	}
 	
 	switch( ds->dsg_kind )	{
 	case DSG_FIXED:
@@ -428,6 +485,13 @@ void CodeAddress(struct desig *ds)
 	/*	Generate code to load the address of the designator described
 	   	in "ds"
 	*/
+
+	if( ds->dsg_bit )
+		error("a bit variable has no address");
+	if( ds->dsg_fwd )	{
+		error("an absolute Forward variable has no address here (it can be read and assigned)");
+		ds->dsg_fwd = 0;
+	}
 
 	switch( ds->dsg_kind )	{
 	case DSG_PLOADED:
@@ -547,6 +611,36 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 
 	assert(ds->dsg_kind == DSG_INIT);
 
+	if( df->var_abs == VA_FWD )	{
+		/* Turbo51 "absolute Forward": the program says where; its
+		 * get and put routines (lookup.c, T51EmitModuleEnd) */
+		ds->dsg_kind = DSG_FIXED;
+		ds->dsg_offset = 0;
+		ds->dsg_name = 0;
+		ds->dsg_fwd = df;
+		return;
+	}
+	if( df->var_abs )	{
+		/* Turbo51 "absolute <address>": the address is a constant, so
+		 * on the i51 a byte in the SFR window becomes MOV direct. A
+		 * byte-sized ordinal is accessed as one byte.
+		 */
+		if( pointer_size == word_size )
+			C_loc(df->var_absaddr);
+		else
+			C_ldc(df->var_absaddr);
+		ds->dsg_kind = DSG_PLOADED;
+		ds->dsg_offset = 0;
+		if( df->var_abs == VA_ABSBIT )	{
+			ds->dsg_bit = 1 << df->var_bit;
+			ds->dsg_absaddr = df->var_absaddr;
+		}
+		else if( (df->df_type->tp_fund & T_ORDINAL)
+			 && df->df_type->tp_psize < df->df_type->tp_size )
+			ds->dsg_packed = 1;
+		return;
+	}
+
 	if( df->var_name )	{
 		/* this variable has been given a name, so it is global.
 		   It is directly accessible.
@@ -555,6 +649,8 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 		ds->dsg_name = df->var_name;
 		ds->dsg_offset = 0;
 		ds->dsg_kind = DSG_FIXED;
+		if( df->var_byte )
+			ds->dsg_packed = 1;	/* Turbo51: one byte (lookup.c) */
 		return;
 	}
 
@@ -578,6 +674,9 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 				C_loi(pointer_size);
 				ds->dsg_offset = 0;
 				ds->dsg_kind = DSG_PLOADED;
+				if( (df->df_flags & D_VARPAR) && T51Bytes()
+				    && df->df_type->tp_psize != df->df_type->tp_size )
+					ds->dsg_packed = 1;	/* lookup.c */
 				return;
 			}
 		}
@@ -599,6 +698,11 @@ void CodeVarDesig(struct def *df, struct desig *ds)
 
 	ds->dsg_offset = df->var_off;
 	ds->dsg_def = df;
+	/* Turbo51: what a var parameter reaches may be stored packed
+	 * (lookup.c, T51Bytes) */
+	if( (df->df_flags & D_VARPAR) && T51Bytes()
+	    && df->df_type->tp_psize != df->df_type->tp_size )
+		ds->dsg_packed = 1;
 }
 
 void CodeBoundDesig(struct def *df, struct desig *ds)
@@ -842,6 +946,27 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		}
 		CodePExpr(nd->nd_right);
 
+		if( options['R'] && !options['A'] && !IsConformantArray(tp)
+		    && nd->nd_right->nd_type->tp_size <= word_size
+		    && word_size == pointer_size )	{
+			/* Without range checks the element's address is plain
+			 * arithmetic: base + index * size - low * size; no
+			 * descriptor and no lar/sar/aar in the runtime.
+			 */
+			arith lo, hi;
+
+			getbounds(IndexType(tp), &lo, &hi);
+			if( tp->arr_elsize != 1 )	{
+				C_loc(tp->arr_elsize);
+				C_mli(word_size);
+			}
+			C_ads(word_size);
+			ds->dsg_kind = DSG_PLOADED;
+			ds->dsg_offset = - lo * tp->arr_elsize;
+			ds->dsg_packed = IsPacked(tp);
+			break;
+		}
+
 		/* Now load address of descriptor
 		*/
 		if( IsConformantArray(tp) )	{
@@ -886,7 +1011,7 @@ void CodeDesig(struct node *nd, struct desig *ds)
 			CodePExpr(nd->nd_right);
 			ds->dsg_kind = DSG_PLOADED;
 			ds->dsg_offset = 0;
-			ds->dsg_packed = 0;
+			ds->dsg_packed = T51Narrow(nd->nd_type);
 			break;
 		}
 
@@ -911,6 +1036,9 @@ void CodeDesig(struct node *nd, struct desig *ds)
 		default:
 			crash("(CodeDesig) Uoper");
 		}
+		/* Turbo51: a byte-sized type is one byte where a pointer
+		 * reaches it (lookup.c, T51Bytes) */
+		ds->dsg_packed = T51Narrow(nd->nd_type);
 		break;
 		
 	default:

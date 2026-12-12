@@ -32,3 +32,13 @@ void _wrb(int b, struct file* f)
 {
 	_wsb(5, b, f);
 }
+
+/* Turbo51 (-T on the 8051 targets, lang/pc/comp readwrite.c): TRUE and
+ * FALSE, in as many characters as they need or right-aligned in w */
+void _wsbt(int w, int b, struct file* f)
+{
+	if (b)
+		_wstrin(w, 4, "TRUE", f);
+	else
+		_wstrin(w, 5, "FALSE", f);
+}

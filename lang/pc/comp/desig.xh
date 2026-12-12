@@ -38,6 +38,9 @@ struct desig	{
 				   designator, or 0
 				*/
 	int dsg_packed;		/* designator is packed or not */
+	int dsg_bit;		/* Turbo51 bit variable: its mask, else 0 */
+	arith dsg_absaddr;	/* and the address of its byte */
+	struct def *dsg_fwd;	/* Turbo51 "absolute Forward" variable */
 };
 
 /* The next structure describes the designator in a with-statement.
@@ -76,6 +79,7 @@ void CodeValue(struct desig *ds, register struct type *tp);
 /*	Generate code to store the value on the stack in the designator
 	described in "ds" */
 void CodeStore(struct desig *ds, register struct type *tp);
+void BitRMW(arith addr, arith mask, int how);
 /*	Generate code to load the address of the designator described
 	in "ds" unto the operand stack */
 void CodeAddress(struct desig *ds);

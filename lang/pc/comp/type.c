@@ -108,6 +108,18 @@ void InitTypes(void)
 		options['C'] = 0;
 		options['U'] = 0;
 	}
+	else	{
+		extern arith sfr_base;
+
+		if( int_size < 4 && long_size >= 4 && long_size <= 2 * int_size )
+			/* Turbo Pascal / Turbo51: longint is 32 bits on 16-bit
+			 * targets too (and so are integer literals above maxint) */
+			options['d'] = 1;
+		if( sfr_base )
+			/* Turbo51 compiles with {$R-}: range checks only after
+			 * {$R+} on the 8051 targets */
+			options['R'] = 1;
+	}
 
 	/*	Initialize the predefined types
 	*/
@@ -385,6 +397,16 @@ struct type *subr_type(struct node *lb, struct node *ub)
 
 	struct type *tp = lb->nd_type, *res;
 
+	if( !options['s'] && long_type && long_size > int_size
+	    && (lb->nd_type == long_type || ub->nd_type == long_type)
+	    && (lb->nd_type == long_type || lb->nd_type == int_type)
+	    && (ub->nd_type == long_type || ub->nd_type == int_type) )	{
+		/* a subrange with a LongInt bound on a 16-bit target is one
+		 * of Integer, as before LongInt was wider; a bound beyond
+		 * MaxInt keeps its value (and an array of it is too large) */
+		lb->nd_type = ub->nd_type = tp = int_type;
+	}
+
 	if( !TstTypeEquiv(lb->nd_type, ub->nd_type) )	{
 		node_error(ub, "types of subrange bounds not equal");
 		return error_type;
@@ -452,6 +474,8 @@ void getbounds(struct type *tp, arith *plo, arith *phi)
 	}
 }
 
+int set_full;	/* (set_type: a set constructor's type) */
+
 struct type *set_type(struct type *tp, unsigned short packed)
 {
 	/*	Construct a set type with base type "tp", but first
@@ -494,7 +518,12 @@ struct type *set_type(struct type *tp, unsigned short packed)
 				return error_type;
 			}
 			lb = 0;
-			ub = max_intset;
+			/* Turbo51 (the 8051 targets): the bytes up to the upper
+			 * bound, as Turbo Pascal sizes it (Set of 0..7 is one
+			 * byte); a set constructor keeps the host type's
+			 * (set_full), and SetFit converts between the sizes */
+			if( !(T51Bytes() && !set_full) )
+				ub = max_intset;
 		}
 		else getbounds(basetype, &lb, &ub);
 	}
@@ -510,7 +539,11 @@ struct type *set_type(struct type *tp, unsigned short packed)
 	tp->tp_psize = (ub - lb + 8) >> 3;
 	tp->tp_size = WA(tp->tp_psize);
 	tp->tp_align = word_align;
-	if( !packed || word_size % tp->tp_psize != 0 )	{
+	/* Turbo51: a set of at most 8 elements is stored in one byte, as
+	 * a Byte is (lookup.c T51Narrow), not only when packed */
+	if( T51Bytes() && !set_full && tp->tp_psize == 1 )
+		tp->tp_palign = 1;
+	else if( !packed || word_size % tp->tp_psize != 0 )	{
 		tp->tp_psize = tp->tp_size;
 		tp->tp_palign = word_align;
 	}

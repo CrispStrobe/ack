@@ -423,6 +423,14 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     .isrtop. Handler frames and their callees must fit the reserved EM
     stack; .stkgap checks do not protect the interrupted main stack
     from an oversized handler.
+    A light stub replaces this one when the handler's own code touches
+    no runtime state (be.c, light_isrs: every instruction a plain 8051
+    one, no call except .dpwin, no jump out of the handler, no runtime
+    symbol): it saves PSW and A, and B, DPTR and R0..R7 only where the
+    handler names them, calls the handler and returns with RETI, so a
+    handler that updates SFRs and variables costs what it would in
+    assembly, and .isave/.irestore are not linked. I51_FULL_ISR=1 in
+    be's environment keeps the full stub everywhere.
   - Headers are generated from mach/i51/parts (registers, bits and
     vectors taken from STC's datasheets, page by page), never written by
     hand.

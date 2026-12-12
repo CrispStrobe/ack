@@ -292,6 +292,118 @@ static void SkipFalseCond(void)
 	}
 }
 
+/* {$I name} / {$INCLUDE name}: the file's text is read here, as if it were
+ * written in place of the directive. Looked for next to the source, then
+ * in the current directory; the name's case does not matter (Turbo Pascal
+ * and Turbo51 sources come from case-insensitive file systems). The file
+ * name and line number are those of the included file while it is read
+ * (input.c, AtEoIT, restores them). */
+#include <dirent.h>
+#include <strings.h>
+int PushInclude(char *name);	/* input.c */
+int IncludeRoom(void);
+
+static FILE *open_nocase(const char *dir, const char *name, char *path, size_t n)
+{
+	FILE *fp;
+	DIR *d;
+	struct dirent *e;
+
+	snprintf(path, n, "%s%s%s", dir, *dir ? "/" : "", name);
+	if ((fp = fopen(path, "rb")))
+		return fp;
+	if (strchr(name, '/') || !(d = opendir(*dir ? dir : ".")))
+		return NULL;
+	while ((e = readdir(d)))
+		if (!strcasecmp(e->d_name, name))	{
+			snprintf(path, n, "%s%s%s", dir, *dir ? "/" : "", e->d_name);
+			closedir(d);
+			return fopen(path, "rb");
+		}
+	closedir(d);
+	return NULL;
+}
+
+static void IncludeFile(const char *name)
+{
+	char dir[1024], path[1200];
+	const char *slash = FileName ? strrchr(FileName, '/') : NULL;
+	FILE *fp;
+	long sz;
+	char *text;
+
+	if (slash)	{
+		size_t l = (size_t)(slash - FileName);
+
+		if (l >= sizeof dir) l = sizeof dir - 1;
+		memcpy(dir, FileName, l);
+		dir[l] = '\0';
+	}
+	else
+		dir[0] = '\0';
+	if (!(fp = open_nocase(dir, name, path, sizeof path))
+	    && !(dir[0] && (fp = open_nocase("", name, path, sizeof path))))	{
+		lexerror("include file \"%s\" not found", name);
+		return;
+	}
+	fseek(fp, 0, SEEK_END);
+	sz = ftell(fp);
+	fseek(fp, 0, SEEK_SET);
+	if (sz < 0 || !(text = malloc((size_t)sz + 2)))	{
+		fclose(fp);
+		lexerror("include file \"%s\" cannot be read", name);
+		return;
+	}
+	sz = (long)fread(text, 1, (size_t)sz, fp);
+	fclose(fp);
+	/* a last line without its newline still ends here */
+	text[sz++] = '\n';
+	text[sz] = '\0';
+	if (!IncludeRoom())	{
+		lexerror("include files nested too deeply");
+		free(text);
+		return;
+	}
+	InsertText(text, (int)sz);
+	PushInclude(strdup(path));
+}
+
+/* The name of {$I name}, up to the comment's end, which it consumes */
+static void IncludeDirective(int ch)
+{
+	char name[512];
+	size_t n = 0;
+
+	while (ch == ' ' || ch == '\t')
+		LoadChar(ch);
+	for (;;)	{
+		if (ch == '}' || ch == EOI || class(ch) == STNL)
+			break;
+		if (ch == '*')	{
+			LoadChar(ch);
+			if (ch == ')')
+				break;
+			if (n < sizeof name - 1) name[n++] = '*';
+			continue;
+		}
+		if (n < sizeof name - 1) name[n++] = (char) ch;
+		LoadChar(ch);
+	}
+	if (ch != '}' && ch != ')')
+		FinishComment(ch);
+	while (n && (name[n - 1] == ' ' || name[n - 1] == '\t'))
+		n--;
+	if (n >= 2 && name[0] == '\'' && name[n - 1] == '\'')	{
+		memmove(name, name + 1, n - 2);
+		n -= 2;
+	}
+	name[n] = '\0';
+	if (!n)
+		lexerror("include file name expected");
+	else
+		IncludeFile(name);
+}
+
 /* Handle Turbo Pascal / FPC compiler directives when not in strict -s mode.
  * Returns 1 if the comment has already been closed, 0 if SkipComment should
  * continue reading to the closing delimiter.
@@ -306,6 +418,12 @@ static int HandleDirective(void)
 		return 0;
 	}
 	LoadChar(c2);
+	if ((c1 == 'i' || c1 == 'I') && (c2 == ' ' || c2 == '\t'))	{
+		/* {$I name}: an include file ({$I+}, {$I-} and {$i100}
+		 * are options) */
+		IncludeDirective(c2);
+		return 1;
+	}
 	if (!is_ascii_alpha(c2)) {
 		/* Single-letter ACK/Turbo option such as {$R-}, {$C+}, {$i100} */
 		int ch;
@@ -336,6 +454,10 @@ static int HandleDirective(void)
 			LoadChar(ch);
 		}
 		dir[i] = '\0';
+		if (strcmp(dir, "include") == 0) {
+			IncludeDirective(ch);
+			return 1;
+		}
 		while (ch == ' ' || ch == '\t')
 			LoadChar(ch);
 		while (is_ascii_ident(ch) && j < 31) {
@@ -532,6 +654,26 @@ static char *s_error = "illegal line directive";
 static int hashseen;	/* a '#' was read by CheckForLineDirective */
 int try_depth = 0;	/* active try..except/finally nesting depth */
 extern int oop_types_seen;
+/* An integer literal above maxint is a long constant when long is wider
+ * (Turbo Pascal longint); otherwise it is clamped to maxint with a
+ * warning. */
+static arith int_literal(arith val, int ovfl)
+{
+	extern arith max_int, max_long;
+
+	if( !ovfl && val <= max_int )	{
+		toktype = int_type;
+		return val;
+	}
+	if( !ovfl && options['d'] && long_type && val <= max_long )	{
+		toktype = long_type;
+		return val;
+	}
+	lexwarning("overflow in constant");
+	toktype = int_type;
+	return max_int;
+}
+
 int unit_kw_mode = 0;	/* >0 while parsing unit text: section words are tokens */
 int lex_stop_at_eof = 0;	/* after the final "end.": only EOF follows */
 
@@ -610,6 +752,127 @@ void CheckForLineDirective(void)
 		return;
 	}
 	LineNumber = i;
+}
+
+/* The symbol after "dot", which stays the current token: it is read and
+ * put aside, so the next LLlex() returns it. */
+int LLpeek(void)
+{
+	struct token save;
+	struct type *savetype;
+	int s;
+
+	if( ASIDE )
+		return ASIDE;
+	save = dot;
+	savetype = toktype;
+	s = LLlex();
+	aside = dot;
+	asidetype = toktype;
+	dot = save;
+	toktype = savetype;
+	return s;
+}
+
+/* Turbo51 (the 8051 targets, em_pc -Y): "asm" starts a block of 8051
+ * assembly up to the word "end", which is kept as text (lookup.c,
+ * CodeAsm); Pascal comments in it are dropped. */
+static int asm_text(struct token *tk)
+{
+	struct string *str = (struct string *) malloc(sizeof(struct string));
+	char *buf = 0;
+	size_t n = 0, cap = 0;
+	int ch, nch;
+
+#define ASM_PUT(c)	do { if( n + 2 > cap ) { cap = 2 * cap + 256; \
+			buf = realloc(buf, cap); if( !buf || !str ) fatal("out of memory"); } \
+			buf[n++] = (char) (c); } while( 0 )
+	for( ;; )	{
+		LoadChar(ch);
+		if( ch == EOI )	{
+			lexerror("end of file inside an asm block");
+			eofseen = 1;
+			break;
+		}
+		if( ch == '\n' )	{
+			LineNumber++;
+			ASM_PUT(ch);
+			continue;
+		}
+		if( ch == '{' )	{
+			do	{
+				LoadChar(ch);
+				if( ch == '\n' ) { LineNumber++; ASM_PUT(ch); }
+			} while( ch != '}' && ch != EOI );
+			ASM_PUT(' ');
+			continue;
+		}
+		if( ch == '(' )	{
+			LoadChar(nch);
+			if( nch == '*' )	{
+				int prev = 0;
+
+				for( ;; )	{
+					LoadChar(ch);
+					if( ch == EOI ) break;
+					if( ch == '\n' ) { LineNumber++; ASM_PUT(ch); }
+					if( prev == '*' && ch == ')' ) break;
+					prev = ch;
+				}
+				ASM_PUT(' ');
+				continue;
+			}
+			PushBack();
+			ASM_PUT(ch);
+			continue;
+		}
+		if( ch == '/' )	{
+			LoadChar(nch);
+			if( nch == '/' )	{
+				do LoadChar(ch); while( ch != '\n' && ch != EOI );
+				PushBack();
+				continue;
+			}
+			PushBack();
+			ASM_PUT(ch);
+			continue;
+		}
+		if( ch == '\'' )	{
+			ASM_PUT(ch);
+			do	{
+				LoadChar(ch);
+				if( ch == EOI || ch == '\n' ) break;
+				ASM_PUT(ch);
+			} while( ch != '\'' );
+			if( ch == '\n' ) PushBack();
+			continue;
+		}
+		if( in_idf(ch) && !(n > 0 && (in_idf((unsigned char) buf[n - 1])
+		    || buf[n - 1] == '@' || buf[n - 1] == '$')) )	{
+			size_t w = n;
+
+			do	{
+				ASM_PUT(ch);
+				LoadChar(ch);
+			} while( in_idf(ch) );
+			PushBack();
+			if( n - w == 3 && (buf[w] | 0x20) == 'e' && (buf[w + 1] | 0x20) == 'n'
+			    && (buf[w + 2] | 0x20) == 'd' )	{
+				n = w;
+				break;
+			}
+			continue;
+		}
+		ASM_PUT(ch);
+	}
+#undef ASM_PUT
+	if( !buf ) buf = malloc(1);
+	if( !buf || !str ) fatal("out of memory");
+	buf[n] = 0;
+	str->s_str = buf;
+	str->s_length = (arith) n;
+	tk->tk_data.tk_str = str;
+	return tk->tk_symb = ASMTEXT;
 }
 
 int LLlex(void)
@@ -692,7 +955,7 @@ again:
 				else if( base == 16 && ch >= 'a' && ch <= 'f' ) d = ch - 'a' + 10;
 				else if( base == 16 && ch >= 'A' && ch <= 'F' ) d = ch - 'A' + 10;
 				else break;
-				if( val > (max_int - d) / base ) ovfl = 1;
+				if( val > (max_long - d) / base ) ovfl = 1;
 				else val = val * base + d;
 				digits++;
 			}
@@ -709,12 +972,7 @@ again:
 			}
 			if( options['s'] )
 				lexerror("hexadecimal constant is not standard Pascal");
-			if( ovfl )	{
-				lexwarning("overflow in constant");
-				val = max_int;
-			}
-			tk->TOK_INT = val;
-			toktype = int_type;
+			tk->TOK_INT = int_literal(val, ovfl);
 			return tk->tk_symb = INTEGER;
 		}
 		if( (unsigned) ch < 0177 && ch >= ' ' )
@@ -844,6 +1102,12 @@ again:
 		tk->TOK_IDF = id = str2idf(buf, 1);
 		if( id->id_reserved )
 			return tk->tk_symb = id->id_reserved;
+		{
+			extern arith sfr_base;
+
+			if( sfr_base && !options['s'] && !strcmp(id->id_text, "asm") )
+				return asm_text(tk);
+		}
 		/* Turbo Pascal xor/shl/shr: recognize as binary operators only
 		 * immediately after a factor-ending token so ISO 7185 programs
 		 * (e.g. BSI PVS CONF005) may still use them as identifiers.
@@ -972,7 +1236,7 @@ again:
 				else if( ch >= 'A' && ch <= 'Z' ) d = ch - 'A' + 10;
 				else break;
 				if( d >= base ) break;
-				if( val > (max_int - d) / (arith) base ) ovfl = 1;
+				if( val > (max_long - d) / (arith) base ) ovfl = 1;
 				else val = val * (arith) base + d;
 				digits++;
 			}
@@ -980,12 +1244,7 @@ again:
 			else PushBack();
 			if( !digits )
 				lexerror("digit expected after # in based integer literal");
-			if( ovfl )	{
-				lexwarning("overflow in constant");
-				val = max_int;
-			}
-			tk->TOK_INT = val;
-			toktype = int_type;
+			tk->TOK_INT = int_literal(val, ovfl);
 			return tk->tk_symb = INTEGER;
 		}
 
@@ -1064,8 +1323,19 @@ again:
 				if( (tk->TOK_INT < 0) ||
 				    (strlen(np) > strlen(maxint_str)) ||
 					(strlen(np) == strlen(maxint_str) &&
-					strcmp(np, maxint_str) > 0) )
-					     lexwarning("overflow in constant");
+					strcmp(np, maxint_str) > 0) )	{
+					if( options['d'] && long_type && !options['s']
+					    && strlen(np) <= 18 && tk->TOK_INT >= 0
+					    && tk->TOK_INT <= max_long )
+						toktype = long_type;
+					else	{
+						lexwarning("overflow in constant");
+						toktype = int_type;
+					}
+				}
+				else
+					toktype = int_type;
+				return tk->tk_symb = INTEGER;
 			}
 			toktype = int_type;
 			return tk->tk_symb = INTEGER;

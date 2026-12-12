@@ -26,4 +26,18 @@ struct def *lookup(struct idf *id, struct scope *scope, long inuse);
 */
 struct def *lookfor(struct node *id, struct scopelist *vis, int give_error);
 
+/* Turbo51: the SFR window address of the 8051 direct address addr */
+arith t51_sfr_addr(arith addr);
+struct string;
+void CodeAsm(struct string *str, unsigned int lineno);
+struct def *t51_lookup(const char *name);
+int T51DriverKind(struct def *df);
+char *T51DriverName(struct def *df);
+void T51EmitDrivers(void);
+char *T51FwdName(struct def *df, const char *op);
+void T51BindForward(struct def *df, arith addr, int bit);
+struct type;
+int T51Bytes(void);
+int T51Narrow(struct type *tp);
+
 #endif /* LOOKUP_H_ */

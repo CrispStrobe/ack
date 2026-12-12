@@ -16,6 +16,13 @@
 #include	"error.h"
 #include	"typequiv.h"
 #include	"casestat.h"
+#include	<em_abs.h>
+
+/* On the 8051 targets (em_pc -Y) a case with at most CHAIN_MAX labels is
+ * a chain of compares, as Turbo51 compiles it: no table, and no csa/csb
+ * routine linked. */
+#define CHAIN_MAX	6
+extern arith sfr_base;
 
 struct case_hdr	{
 	struct case_hdr *ch_next;		/* in the free list */
@@ -262,9 +269,54 @@ static void CaseCode(
 	}
 	use_csa = expand_all || UseCsa(npoints, low, up, ch->ch_ranges);
 
+	if( sfr_base && ch->ch_nrofentries <= CHAIN_MAX )	{
+		/* the selector is on the stack: for every label, pop it and go
+		 * to the statement when it matches */
+		C_df_ilb(lbl);
+		for( ce = ch->ch_entries; ce; ce = ce->ce_next )	{
+			label next = ++text_label;
+
+			C_dup(word_size);
+			if( ce->ce_low == ce->ce_high )	{
+				C_loc(ce->ce_low);
+				C_bne(next);
+			}
+			else	{
+				label next2 = ++text_label;
+
+				C_loc(ce->ce_low);
+				C_blt(next2);
+				C_dup(word_size);
+				C_loc(ce->ce_high);
+				C_ble(next2 + 1);
+				C_df_ilb(next2);
+				C_bra(next);
+				C_df_ilb(++text_label);
+			}
+			C_asp(word_size);
+			C_bra(ce->ce_label);
+			C_df_ilb(next);
+		}
+		C_asp(word_size);
+		if( default_label )
+			C_bra(default_label);
+		else if( options['T'] )
+			/* -T: Turbo Pascal's case, where no label matching
+			 * is no error (and no trap code is linked) */
+			C_bra(exit_label);
+		else	{
+			C_loc((arith) ECASE);
+			C_trp();
+		}
+		C_df_ilb(exit_label);
+		return;
+	}
+
 	C_df_dlb(CaseDescrLab);
 	if( default_label )
 		C_rom_ilb(default_label);
+	else if( options['T'] )
+		C_rom_ilb(exit_label);	/* -T: no match is no error */
 	else
 		C_rom_icon("0", pointer_size);	/* no match: ECASE trap */
 
