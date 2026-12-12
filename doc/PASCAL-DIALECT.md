@@ -184,8 +184,10 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Interface-level `uses` dependencies are imported first. The program calls
   each unit's initialization after opening the standard files, in dependency
   order, and the finalizations in reverse order at its end (not on `Halt`).
-  Units share the program's `input`/`output`, and their names qualify
-  identifiers (`U.Name` for types, constants, variables and routines).
+  Units share the program's `input` and `output` even when the program
+  names either or both in its heading. The `stdin` and `stdout` aliases
+  refer to those same files. Other file parameters keep their order.
+  Use `U.Name` to qualify a type, constant, variable or routine.
   Not yet supported: compiled interface files (the unit source must be
   present) and `uses U in 'file'` paths.
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**

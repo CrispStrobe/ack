@@ -31,7 +31,7 @@ void set_outp(void)
 	outpflag = 1;
 }
 
-void make_extfl(void)
+void make_extfl(struct def *parameters)
 {
 	if( err_occurred ) return; 
 
@@ -64,10 +64,8 @@ void make_extfl(void)
 
 	extflc = 2;
 
-	/* Process the identifiers in the global scope (at this point only
-	 * the program parameters) in order of specification.
-	 */
-	make_extfl_args( GlobalScope->sc_def );
+	/* Only the original heading, excluding any declarations imported by uses. */
+	make_extfl_args(parameters);
 }
 
 static void make_extfl_args(struct def *df)
@@ -75,7 +73,7 @@ static void make_extfl_args(struct def *df)
 	if( !df ) return;
 	make_extfl_args(df->df_nextinscope);
 	assert(df->df_flags & D_PROGPAR);
-	if( df->var_name != input && df->var_name != output ) {
+	if( df != StdInputDef && df != StdOutputDef ) {
 		C_ina_dnam(df->var_name);
 		C_con_dnam(df->var_name, (arith) 0);
 		extflc++;
