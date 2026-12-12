@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the C driver on native and packaged wasm32 ACK at every EM44 and CP/M stage."""
+"""Compare C, Pascal and Modula-2 on native and packaged wasm32 ACK at every EM44 and CP/M stage."""
 
 import argparse
 import base64
@@ -14,19 +14,33 @@ import shutil
 import subprocess
 import tempfile
 
-from brickwright_provenance import staged_inventory
+from brickwright_provenance import inventory_hash, staged_inventory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-FIXTURE = ROOT / 'tests/ego/mul.c'
-# CP/M returns to the CCP. Its emulator reports normal termination, not main's value.
-EXPECTED = {
-    'em44': dict(exitCode=126, stdoutHex='3132360a', stderrHex=''),
-    'cpm': dict(exitCode=0, stdoutHex='3132360d0a', stderrHex=''),
+FIXTURES = {'c': 'mul.c', 'pascal': 'mul.p', 'modula2': 'mul.mod'}
+FRONTENDS = {
+    'c': ['lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi'],
+    'pascal': ['lib/ack/em_pc'],
+    'modula2': ['lib/ack/em_m2'],
 }
-TOOLS = ['bin/ack', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt', 'lib/ack/em_ass']
+TOOLS = ['bin/ack', 'lib/ack/em_opt', 'lib/ack/em_ass']
+EGO = ['lib/ack/em_ego', 'lib/ack/em_opt2'] + [
+    'lib/ack/ego/' + name for name in ('bo', 'ca', 'cf', 'cj', 'cs', 'ic', 'il', 'lv', 'ra', 'sp', 'sr', 'ud')
+]
+TARGETS = ('em44', 'cpm')
 CPM = ['lib/ack/cpm/as', 'lib/ack/cpm/ncg', 'lib/ack/cpm/top', 'lib/ack/em_led', 'bin/aslod']
 BROWSERS = ['chromium', 'firefox', 'webkit']
+
+
+def expected(language, target):
+    # Only the C fixture returns the sum. CP/M reports normal CCP termination.
+    return dict(exitCode=126 if language == 'c' and target == 'em44' else 0,
+                stdoutHex='3132360d0a' if target == 'cpm' else '3132360a', stderrHex='')
+
+
+def fixture(language):
+    return ROOT / 'tests/ego' / FIXTURES[language]
 
 
 def load_script(name):
@@ -67,13 +81,15 @@ def source_tree(revision):
     return tree
 
 
-def provenance(stage, manifest):
+def provenance(stage, manifest, language):
     source = manifest['source']
     revision = source['revision']
     if source['dirty'] or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('expected a clean, revision-bound Wasm package')
     tree = source_tree(revision)
-    if git('rev-parse', revision + ':tests/ego/mul.c') != git('hash-object', str(FIXTURE)):
+    path = fixture(language)
+    record = revision + ':' + path.relative_to(ROOT).as_posix()
+    if git('rev-parse', record) != git('hash-object', str(path)):
         raise ValueError('fixture differs from the compiler source revision')
     # Release SDKs carry SOURCE.json. The Wasm manifest identifies its
     # own Linux build by content, even in a checkout with newer tests.
@@ -88,7 +104,8 @@ def provenance(stage, manifest):
         if (inventory['sha256'] != manifest['native']['toolchainSha256']
                 or inventory['fileCount'] != manifest['native']['toolchainFileCount']):
             raise ValueError('Linux staging differs from the Wasm packager toolchain')
-        native = dict(revision=revision, sourceTree=tree, toolchainSha256=inventory['sha256'])
+        native = dict(revision=revision, sourceTree=tree, toolchainSha256=inventory['sha256'],
+                      toolchainFiles=inventory['files'])
     else:
         # The macOS and Windows jobs compile their own host programs.
         native = dict(revision=git('rev-parse', 'HEAD'), sourceTree=source_tree('HEAD'))
@@ -97,10 +114,15 @@ def provenance(stage, manifest):
     return dict(native=native, wasm=source, tree=tree)
 
 
+def native_tools(language, ego, cpm):
+    return TOOLS + FRONTENDS[language] + (CPM if cpm else []) + (EGO if ego else [])
+
+
 def prepare(stage, package, root, report):
     """Use native programs, with exactly the headers, descriptors and libraries in Wasm."""
     manifest = read(package / 'manifest.json')
-    report['source'] = provenance(stage, manifest)
+    language = report['language']
+    report['source'] = provenance(stage, manifest, language)
     report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
     # Windows Path ordering folds case, while the package is produced on Linux.
     files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
@@ -108,7 +130,7 @@ def prepare(stage, package, root, report):
         raise ValueError('Wasm package inventory differs from the manifest')
     if manifest['filesystem'] != 'filesystem.json':
         raise ValueError('unexpected package filesystem')
-    for rel in TOOLS + ([] if os.name == 'nt' else CPM):
+    for rel in native_tools(language, report['nativeEgo'], os.name != 'nt'):
         name = rel + ('.exe' if os.name == 'nt' else '')
         dst = root / name
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -121,14 +143,15 @@ def prepare(stage, package, root, report):
         rel = path.relative_to('/ack')
         if '..' in rel.parts or '\\' in str(rel) or ':' in str(rel):
             raise ValueError('unexpected package path: ' + str(rel))
-        if rel.parts[2] not in ('em', 'include', 'em44', 'cpm', 'descr'):
+        if rel.parts[2] not in ('em', 'include', 'em44', 'cpm', 'descr', 'ego'):
             continue
         data = base64.b64decode(entry['data'], validate=True)
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open('xb') as stream:
             stream.write(data)
-        if rel.name in ('c-ansi.m', 'c-ansi.o', 'boot.o', 'libem.a', 'libc.a', 'libend.a', 'libsys.a'):
+        if rel.name in ('c-ansi.m', 'c-ansi.o', 'boot.o', 'libem.a', 'libc.a', 'libend.a', 'libsys.a',
+                        'pascal.m', 'pascal.o', 'libpascal.a', 'modula2.m', 'modula2.o', 'libmodula2.a'):
             original = stage / rel
             item = report['runtime'][str(rel)] = dict(sharedSha256=sha(data))
             if original.is_file():
@@ -138,10 +161,19 @@ def prepare(stage, package, root, report):
                             nativeMatchesShared=canon == data)
 
 
+def levels(ego):
+    return range(5 if ego else 2)
+
+
 def stages(target, level):
-    if target == 'em44':
-        return ['k', 'm'] if level else ['k']
-    return ['k', 'm', 's'] + (['so'] if level else []) + ['o', 'out']
+    result = ['k']
+    if level or target == 'cpm':
+        result.append('m')
+    if level >= 2:
+        result.extend(['gk', 'g'])
+    if target == 'cpm':
+        result.extend(['s'] + (['so'] if level else []) + ['o', 'out'])
+    return result
 
 
 def host_id(system, machine):
@@ -149,13 +181,20 @@ def host_id(system, machine):
     return system.lower() + '-' + arch
 
 
-def verify_reference(root, reference, current):
+def verify_reference(root, reference, current, *, ci_manifest=None):
     """Reconstruct every original Linux comparison before importing any image."""
-    if (reference['schemaVersion'] != 1 or reference['status'] != 'passed'
+    # Earlier schema-1 C reports predate the language field.
+    language = current.get('language', 'c')
+    ego = current.get('nativeEgo', False)
+    if not isinstance(ego, bool) or reference.get('nativeEgo', False) is not ego:
+        raise ValueError('different native optimizer coverage')
+    if (language not in FIXTURES or reference.get('language', 'c') != language
+            or reference['schemaVersion'] != 1 or reference['status'] != 'passed'
             or reference['errors'] or reference['unsupported']
             or host_id(reference['host'], reference['arch']) != 'linux-x86_64'
             or reference['manifestSha256'] != current['manifestSha256']
             or reference['sourceSha256'] != current['sourceSha256']
+            or reference['sourceSha256'] != sha(fixture(language).read_bytes())
             or reference['source']['tree'] != current['source']['tree']
             or reference['source']['native']['sourceTree'] != current['source']['tree']
             or reference['source']['wasm'] != current['source']['wasm']):
@@ -163,23 +202,45 @@ def verify_reference(root, reference, current):
     browsers = reference['browsers']
     if not set(browsers) <= set(BROWSERS) or not all(browsers.values()):
         raise ValueError('invalid Linux reference browsers')
-    builds = [f'{host}-{rep}' for host in ['native', 'node', *browsers] for rep in (1, 2)]
-    pending = {(target, level) for target in EXPECTED for level in (0, 1)}
+    # A developer may replay just Node or a released SDK from an equivalent
+    # tree. The native CI jobs need the packager's own complete Linux run.
+    if ci_manifest is not None:
+        native = reference['source']['native']
+        tools = reference.get('tools', {})
+        if set(browsers) != set(BROWSERS) or not all(
+                isinstance(v, str) and v.strip() for v in browsers.values()):
+            raise ValueError('CI reference requires Chromium, Firefox and WebKit')
+        files = native.get('toolchainFiles', [])
+        package = ci_manifest['native']
+        if (not isinstance(files, list) or len(files) != package['toolchainFileCount']
+                or inventory_hash(files) != package['toolchainSha256']):
+            raise ValueError('missing or changed Linux staging inventory')
+        digests = {entry['path']: entry['sha256'] for entry in files}
+        if (reference['source']['wasm'] != ci_manifest['source']
+                or native.get('revision') != ci_manifest['source']['revision']
+                or native.get('toolchainSha256') != package['toolchainSha256']
+                or tools.get('bin/ack') != package['ackSha256']
+                or set(tools) != set(native_tools(language, ego, True))
+                or any(digests.get(path) != digest for path, digest in tools.items())):
+            raise ValueError('CI reference does not identify the packaged Linux compiler')
+    pending = {(target, level) for target in TARGETS for level in levels(ego)}
     for cell in reference['cells']:
         target, level = cell['target'], cell['optimize']
         if (target, level) not in pending:
             raise ValueError('unexpected or duplicate Linux reference cell')
         pending.remove((target, level))
         location = root / f'{target}-O{level}'
+        hosts = ['native', 'node', *browsers] if level < 2 else ['native']
+        builds = [f'{host}-{rep}' for host in hosts for rep in (1, 2)]
         dirs = [location / build for build in builds]
         names = ['mul.' + s for s in stages(target, level)]
         names.append('program.out' if target == 'em44' else 'program.com')
         if (cell['files'] != names or cell.get('untested') or cell.get('wasmFailures')
                 or cell.get('nativeFailure')
-                or cell['executions'] != {build: EXPECTED[target] for build in builds}):
+                or cell['executions'] != {build: expected(language, target) for build in builds}):
             raise ValueError(f'{location}: incomplete files or execution results')
         for directory in dirs:
-            if sha((directory / 'mul.c').read_bytes()) != current['sourceSha256']:
+            if sha((directory / FIXTURES[language]).read_bytes()) != current['sourceSha256']:
                 raise ValueError(f'{directory}: changed Linux fixture')
         rebuilt = dict(comparisons=[], firstDifference={})
         errors = compare_row(rebuilt, dirs, names)
@@ -254,20 +315,22 @@ def run_native(cmd, directory, environment, row):
 
 
 def qualify(package, sdk, out, report, args):
+    language = args.language
     plans = {host: [] for host in ['node', *args.browser]}
     images, cases = [], []
     if args.reference:
         receipt = args.reference / 'summary.json'
         reference = read(receipt)
         report['linuxReferenceSha256'] = sha(receipt.read_bytes())
-        verify_reference(args.reference, reference, report)
+        verify_reference(args.reference, reference, report,
+                         ci_manifest=read(package / 'manifest.json') if args.require_ci_reference else None)
     environment = os.environ | {'ACKDIR': sdk.as_posix()}
     ack = sdk / ('bin/ack.exe' if os.name == 'nt' else 'bin/ack')
-    for target in EXPECTED:
+    for target in TARGETS:
         if os.name == 'nt' and target == 'cpm':
             report['unsupported'][target] = 'Stock Windows omits the CP/M backend (build.py)'
             continue
-        for level in (0, 1):
+        for level in levels(args.native_ego):
             stops = stages(target, level)
             output = 'program.out' if target == 'em44' else 'program.com'
             names = ['mul.' + s for s in stops] + [output]
@@ -275,17 +338,21 @@ def qualify(package, sdk, out, report, args):
                        firstDifference={}, executions={})
             report['cells'].append(row)
             dirs = []
-            for host in ['native', *plans]:
+            # The packaged compiler supports levels 0 and 1 only. Its runners
+            # can still execute native EGO output from every compiler host.
+            hosts = ['native', *plans] if level < 2 else ['native']
+            for host in hosts:
                 for rep in (1, 2):
                     directory = out / f'{target}-O{level}' / f'{host}-{rep}'
                     directory.mkdir(parents=True)
                     dirs.append(directory)
-                    shutil.copyfile(FIXTURE, directory / 'mul.c')
+                    shutil.copyfile(fixture(language), directory / FIXTURES[language])
                     if host == 'native':
-                        cmd = [ack, '-m' + target, '-O' + str(level), '-t', 'mul.c', '-o', output]
+                        cmd = [ack, '-m' + target, '-O' + str(level), '-t', FIXTURES[language], '-o', output]
                         run_native(cmd, directory, environment, row)
                     else:
-                        plans[host].append(dict(target=target, optimize=level, directory=str(directory),
+                        plans[host].append(dict(language=language, fixture=FIXTURES[language],
+                                                target=target, optimize=level, directory=str(directory),
                                                 stops=stops, output=output))
                     images.append(dict(target=target, path=str(directory / output)))
             if args.reference:
@@ -326,21 +393,28 @@ def qualify(package, sdk, out, report, args):
         directory = Path(image['path']).parent
         row = next(r for r, dirs, _ in cases if directory in dirs)
         row['executions'][directory.name] = result
-        if result != EXPECTED[row['target']]:
+        if result != expected(language, row['target']):
             report['errors'].append(f'{directory}: unexpected execution {result}')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--language', choices=FIXTURES, default='c')
     parser.add_argument('--staging', type=Path, required=True)
     parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--native-ego', action='store_true',
+                        help='also compare native -O2 through -O4, including both EGO intermediates')
     parser.add_argument('--reference', type=Path, help='also compare the saved Linux native files')
+    parser.add_argument('--require-ci-reference', action='store_true',
+                        help='require the full three-browser reference from the Linux package build')
     parser.add_argument('--browser', action='append', default=[], choices=BROWSERS)
     parser.add_argument('--expect-host', help='require the requested OS and architecture, e.g. darwin-arm64')
     parser.add_argument('--executable', action='append', default=[], metavar='ENGINE=PATH',
                         help='override the Playwright executable for one of the selected engines')
     args = parser.parse_args()
+    if args.require_ci_reference and not args.reference:
+        parser.error('--require-ci-reference needs --reference')
     args.executables = {}
     for item in args.executable:
         key, _, value = item.partition('=')
@@ -353,7 +427,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     report = dict(schemaVersion=1, status='failed', host=platform.system(), arch=platform.machine(),
                   node=subprocess.check_output(['node', '-v'], text=True).strip(),
-                  sourceSha256=sha(FIXTURE.read_bytes()), tools={}, runtime={}, cells=[], browsers={},
+                  language=args.language, nativeEgo=args.native_ego, sourceSha256=sha(fixture(args.language).read_bytes()),
+                  tools={}, runtime={}, cells=[], browsers={},
                   unsupported={}, errors=[])
     try:
         actual = host_id(report['host'], report['arch'])
@@ -372,7 +447,7 @@ def main():
         write(out / 'summary.json', report)
     if report['errors']:
         raise SystemExit('\n'.join(report['errors']))
-    print(f"{len(report['cells'])} cells passed, two builds per host, exact bytes, output and status")
+    print(f"{args.language}: {len(report['cells'])} cells passed, two builds per supported host, exact bytes, output and status")
 
 
 if __name__ == '__main__':

@@ -11,6 +11,17 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       '.mjs': 'text/javascript', '.wasm': 'application/wasm'}
 
+    def do_GET(self):
+        # Serve an empty page directly. Playwright request interception
+        # disables the HTTP cache even for the repeated Wasm downloads.
+        if self.path == '/':
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html')
+            self.end_headers()
+            self.wfile.write(b'<!doctype html>')
+        else:
+            super().do_GET()
+
     def translate_path(self, path):
         if path == '/host-repro-stages.mjs':
             return str(Path(__file__).with_name('host-repro-stages.mjs'))
@@ -18,6 +29,23 @@ class Handler(SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def run_repeats(plan, launch):
+    # A crash must fail the matrix without suppressing later independent
+    # builds. Do not retry the broken repeat or discard its diagnostics.
+    versions, errors = set(), []
+    for row in plan:
+        try:
+            versions.add(launch(row))
+        except Exception as exc:
+            directory = Path(row['directory'])
+            errors.append(f'{directory.parent.name}/{directory.name}: {exc}')
+    if errors:
+        raise RuntimeError('\n'.join(errors))
+    if len(versions) != 1:
+        raise ValueError('expected one browser version for all builds')
+    return versions.pop()
 
 
 def build(package, browser, plan, executable=None):
@@ -30,16 +58,16 @@ def build(package, browser, plan, executable=None):
         origin = f'http://127.0.0.1:{server.server_port}/'
         try:
             with sync_playwright() as playwright:
-                engine = getattr(playwright, browser).launch(headless=True, executable_path=executable)
-                try:
-                    # Each repeat gets a separate context. Release every compiler's
-                    # Wasm memories and filesystem before loading the next case.
-                    for row in plan:
+                # Browser processes can retain heaps between contexts.
+                # Keep each replay independent, even on small CI runners.
+                def launch(row):
+                    engine = getattr(playwright, browser).launch(headless=True, executable_path=executable)
+                    try:
+                        version = engine.version
                         page = engine.new_page()
-                        page.route(origin, lambda route: route.fulfill(content_type='text/html', body='<!doctype html>'))
                         page.goto(origin)
                         directory = Path(row['directory'])
-                        source = list((directory / 'mul.c').read_bytes())
+                        source = list((directory / row['fixture']).read_bytes())
                         files, failures = page.evaluate('''async ([row, bytes]) => {
                             const {buildStages} = await import('/host-repro-stages.mjs');
                             const {artifacts, failures} = await buildStages(location.href, row, Uint8Array.from(bytes));
@@ -52,9 +80,11 @@ def build(package, browser, plan, executable=None):
                             if name in files:
                                 (directory / name).write_bytes(bytes(files[name]))
                         page.close()
-                    return engine.version
-                finally:
-                    engine.close()
+                        return version
+                    finally:
+                        engine.close()
+
+                return run_repeats(plan, launch)
         finally:
             server.shutdown()
             thread.join()
