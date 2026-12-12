@@ -234,8 +234,19 @@ along with three EGO coverage controls and two intermediate truncations.
 The separate inventory unit test used the staged SDK to exercise eight
 stricter CI controls, including a changed EGO strength-reduction helper.
 The release-style SDK lacks the original packager staging list, so the
-regular replay uses equivalent-tree mode. CI must verify the full list
-and run the actual macOS and Windows compilers.
+regular replay uses equivalent-tree mode.
+
+### Hosted comparisons on the three-language branch
+
+Both the [PR workflow](https://github.com/CrispStrobe/ack/actions/runs/48962263987)
+and the [branch workflow](https://github.com/CrispStrobe/ack/actions/runs/48962260095)
+built tree `f11891ae`. Each workflow passed all four jobs. Both macOS
+architectures matched the shared Linux files on EM44 and CP/M. Windows
+x64 matched on EM44. The [per-job counts](../HISTORY.md#2026-12-12--native-compiler-comparisons)
+include each repeated build and each imported reference. The [audit
+record](audit/2026-12-12/host-native.json) distinguishes the Git revisions
+and the archive digests. The [main workflow](https://github.com/CrispStrobe/ack/actions/runs/48976994665)
+uses the integrated sources at `3aeff763`.
 
 ### Merged Linux compiler
 

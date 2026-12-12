@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "job": 150581843219,
+    "run": 48958451540,
+    "revision": "31994b83c9912b7b5abffadd313282fe65b9ecdf",
+    "artifact": 16613457882,
+    "zipSha256": "9a654ae0f65867cc1a2a7f6d34e6f155e7cc857d97a658dd406fa2b3897f20c3",
+    "checks": "Each program exited 139. All twelve stderr files reported a segmentation fault. The updated structural test rejected all twelve import tables.",
+    "programs": [
+      {
+        "name": "argv",
+        "exit": 139,
+        "exeSha256": "6c884c86c2e2e3bb6d31b79f389fbb455284207b718ee48e38643c9196354816"
+      },
+      {
+        "name": "arrays",
+        "exit": 139,
+        "exeSha256": "9b3957073e1a868807d5f6215156b052f29ea0cd58e956cfaaf8299be782daa0"
+      },
+      {
+        "name": "echo",
+        "exit": 139,
+        "exeSha256": "a00dbdbcbca03a674df4ac696a357950d32732a04cec47f9c0493ef8f35391fa"
+      },
+      {
+        "name": "exitcode",
+        "exit": 139,
+        "exeSha256": "cfad39d973bc21f45c31d3965af60f0ac41171003e81abfb2d71715e213c395c"
+      },
+      {
+        "name": "fib",
+        "exit": 139,
+        "exeSha256": "501f6c7fc0b0564f32a72e2b250a4fa1be6585ab1d04009b5ba5c0cf0a63e7c2"
+      },
+      {
+        "name": "heap",
+        "exit": 139,
+        "exeSha256": "47e96872ad028c480c43c14cb01d9b9ff119c0b81f185ee3cba1c4e5eb19050d"
+      },
+      {
+        "name": "hello",
+        "exit": 139,
+        "exeSha256": "e9df1514cfcfabef930957b099ae9b2de7730637706d2269623d9d455c9d6008"
+      },
+      {
+        "name": "hello42",
+        "exit": 139,
+        "exeSha256": "7346c552d9e9c25fcc26ff7892c2f077f68d87db1c8a428be6aabf891e3954a2"
+      },
+      {
+        "name": "hello48",
+        "exit": 139,
+        "exeSha256": "d99df599a66c807d2c2f0a74cd38ef9d69b4b25bf67ac711e4db5bcff960f1f4"
+      },
+      {
+        "name": "hellom",
+        "exit": 139,
+        "exeSha256": "1c97704d9aa396486982ec386f5170e9cc2a3c046f6d1ba700002478d0654119"
+      },
+      {
+        "name": "printfmt",
+        "exit": 139,
+        "exeSha256": "b6471702ac99fb4da67a31a78c3d7af6e41a86960701d1aaf47f6b1f708d215b"
+      },
+      {
+        "name": "structs",
+        "exit": 139,
+        "exeSha256": "a4333247a081bd0bd043fd0850834549c9dcaa843ed564fc3915b2ae9ba01382"
+      }
+    ]
+  },
+  "initializedImports": {
+    "schemaVersion": 1,
+    "repository": "CrispStrobe/ack",
+    "pr": 311,
+    "workflow": 48969893096,
+    "job": 150618067302,
+    "head": "b19fecc85a424f85d433da777fa3777c691cb871",
+    "testedRevision": "a06ad1544633a9bde9fec356e1b8ca7422ab2e5a",
+    "artifact": 16618089037,
+    "zipSha256": "fb5c9ee0caf16de48aa422956fd2ee61a221ba6a86f4761f7790f4febfced20d",
+    "checks": "PE32 imports, stdout and stderr bytes, exit status. References checked against tests/win32/expected on the PR head.",
+    "programs": [
+      {
+        "name": "argv",
+        "exeSha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+        "outSha256": "68a9e7d80d1570b42c9743432efebec9f9213497ad5a3a14d00458b9f437d111",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 4,
+        "exit": 4,
+        "statusMatches": true
+      },
+      {
+        "name": "arrays",
+        "exeSha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+        "outSha256": "7796011f5581aee76322a8c6c1716369a149c1bc3fb173ba696a81d506ffb051",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "echo",
+        "exeSha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+        "outSha256": "70b615b35d209d6a7dc9b8d9abd02c4627b9a02c76e58f5d58015a828715b380",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "exitcode",
+        "exeSha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+        "outSha256": "6b7f22737890c36a08d30a76778c302e58718061c7f5bac0b46d0514796110cf",
+        "outMatches": true,
+        "errSha256": "a881409d713728084a49b288128f17ef3f8f3c2fc0bd30dbd8b86040e4a8ac7a",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "fib",
+        "exeSha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+        "outSha256": "45257cb736c9d199580d56ae6f213d4c634bec0306eb9e98db5ffc7e13aff310",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "heap",
+        "exeSha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+        "outSha256": "11639920a914dbadf2a793e4415fb9c2a63754f4946ab267832e7c0ca600dd55",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "hello",
+        "exeSha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+        "outSha256": "8f65c98cda52bd7cb4543d93e81a418b90dafac7e0f742722845d10c820c2457",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "hello42",
+        "exeSha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+        "outSha256": "8ddfd7c2576da91d4be1ea071e361dc474e85cca8fd688c0fb747bb034e65116",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 42,
+        "exit": 42,
+        "statusMatches": true
+      },
+      {
+        "name": "hello48",
+        "exeSha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+        "outSha256": "c499ec1459ba3800e5f93d25076ee692e68e314bc3dbdbc779bbc53856067470",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 48,
+        "exit": 48,
+        "statusMatches": true
+      },
+      {
+        "name": "hellom",
+        "exeSha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+        "outSha256": "ba99d0aed0db9107888a20cd6b8be6ffb6f962d2676469f6816a714d1677f1ba",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "printfmt",
+        "exeSha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+        "outSha256": "7d8586116058097cc8ca45060174df358b2b920ee64d15f65f7cd9eaee78ad7a",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      },
+      {
+        "name": "return42",
+        "exeSha256": "bec8d6be246a146f619b16a2dba5cc62e91363d12e93520c0021a95553fbacc5",
+        "outSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "outMatches": true,
+        "errSha256": "e84b734496976bf72ec7fc6092890dcb351e087371c29271c41a32432a8ad338",
+        "errMatches": false,
+        "expectedExit": 42,
+        "exit": 126,
+        "statusMatches": false
+      },
+      {
+        "name": "structs",
+        "exeSha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+        "outSha256": "d61ed5e0fea151309f45b328aa73b70ed01bff93ef61c54a8c4aa5405c9524d6",
+        "outMatches": true,
+        "errSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errMatches": true,
+        "expectedExit": 0,
+        "exit": 0,
+        "statusMatches": true
+      }
+    ]
+  },
+  "emptyDataCorrection": {
+    "head": "6d9c926fd4ac764c2bb50d5b1346d5c3b6c48a42",
+    "linuxSourceTree": "f49d3ee917815bf5413494c1d3cf26628fa57144",
+    "writer": "GCC 14.2 with fatal UBSan",
+    "newMatrix": 48978483021,
+    "scope": "Local Linux PE checks. Windows execution on this revision still required. The old return42 shell diagnostic reported an executable format error. The rebuilt output differs only in section count and table. The 12 remaining images were compared at equal source paths.",
+    "oldReturn42Sha256": "bec8d6be246a146f619b16a2dba5cc62e91363d12e93520c0021a95553fbacc5",
+    "newReturn42Sha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+    "sectionNames": [
+      ".text",
+      ".rdata",
+      ".bss",
+      ".idata"
+    ],
+    "unchangedBinaries": 12,
+    "invalidLayoutsRejected": 7
+  }
+}

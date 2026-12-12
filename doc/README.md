@@ -26,14 +26,20 @@ host represents file positions, pointers and labels. The
 covered Linux x86-64, macOS on both architectures, Windows x64 and wasm32.
 All five jobs produced identical bytes for the 82-byte field fixture.
 
-The [cross-host test guide](https://github.com/CrispStrobe/ack/blob/86a3fe5b1e2c13f34b1685aefdd0c00f9b00d08f/doc/HOST-REPRODUCIBILITY.md)
+The [cross-host test guide](HOST-REPRODUCIBILITY.md)
 covers a separate question. Given the same libraries, do the compilers
 produce identical EM, objects and images, and do those images run alike?
 The [Linux and Wasm replay](https://github.com/CrispStrobe/ack/blob/4ce0db0fb0eceb01fcdc155b9424649545642db2/doc/audit/2026-12-12/host-main.json)
 at `31994b83` matched 612 file comparisons and 156 program runs across
 three multiplication examples in C, Pascal and Modula-2. Linux tested
 EM44 and CP/M at levels 0–4. Node, Chromium, Firefox and WebKit compiled
-at levels 0 and 1. These counts exclude native Windows and macOS builds.
+at levels 0 and 1.
+
+The [native PR comparison](../HISTORY.md#2026-12-12--native-compiler-comparisons)
+also covered Apple Silicon and Intel Macs on both targets and Windows x64
+on EM44. Across the four jobs, 1,698 byte comparisons and 441 reruns
+passed. The [per-host results](audit/2026-12-12/host-native.json) include
+the Linux reference in those totals and identify each downloaded archive.
 
 ## Qualification and engineering records
 

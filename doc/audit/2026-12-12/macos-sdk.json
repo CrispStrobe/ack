@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 310,
+  "runId": 48968321929,
+  "jobId": 150613115757,
+  "jobConclusion": "success",
+  "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757",
+  "head": "219e6deab8049c41f58e9ec8e576c95991fbb179",
+  "prMerge": "8a27855dbf3265ed367dad8d430f189e05d8ed78",
+  "sourceTree": "eea04715843d0fdb1ca3485304b321e892f85c3a",
+  "host": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "artifacts": [
+    {
+      "id": 16617175559,
+      "name": "ack-macos-8a27855dbf3265ed367dad8d430f189e05d8ed78",
+      "sha256": "02b5e160e3f680b52d7654684502e16af714813da60da84383162484a6e0a41b",
+      "bytes": 17180971
+    },
+    {
+      "id": 16617055848,
+      "name": "ack-package-check-macos-8a27855dbf3265ed367dad8d430f189e05d8ed78",
+      "sha256": "4471272dab63947860c8735cbe03876cd5c84741b1225aec379c286ab8582fb8",
+      "bytes": 13895
+    }
+  ],
+  "archive": {
+    "filename": "ack-8a27855dbf3265ed367dad8d430f189e05d8ed78-darwin-arm64.tar.gz",
+    "bytes": 17269383,
+    "sha256": "3546881b2c35719cdd0379e1eb66691578c67a3858cbd64dd4e4098813738fd6"
+  },
+  "manifestSha256": "9632253dcf58f63a3d8b4d7345f9d14fb2a7df599ca7490739b82ba57ca62688",
+  "compilerInstallation": {
+    "fileCount": 927,
+    "sha256": "aef1f3119974802a20beb7776dbe7af8eb4d33277fe270c87ec01a2658c29f84"
+  },
+  "driver": {
+    "version": "0.1.0-rc.1",
+    "host": "darwin-arm64",
+    "sha256": "9c1f06ab82e06ef1667f5ddb52b53d3d0d543e84a13270f05625814127d1b73b",
+    "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+  },
+  "interpreterSha256": "e9a5092fa2e9e4f04930a353457871635099f08fa695b70534414f72248e4c00",
+  "architecture": "arm64 Mach-O 64-bit driver and interpreter",
+  "stagingHidden": true,
+  "stagingRestored": true,
+  "checks": {
+    "offlinePackageTests": 17,
+    "targets": [
+      "em22",
+      "em44"
+    ],
+    "languages": [
+      "C",
+      "Pascal",
+      "Modula-2",
+      "BASIC"
+    ],
+    "optimizations": [
+      "default",
+      "-O6"
+    ],
+    "links": 16,
+    "executions": 16,
+    "exitCode": 0,
+    "stdout": "ACK smoke ok\n",
+    "stderr": "",
+    "compilerWarning": {
+      "stdout": "warning, No definition for LIB",
+      "cases": [
+        "em22-c-default",
+        "em22-c-O6",
+        "em44-c-default",
+        "em44-c-O6"
+      ]
+    }
+  },
+  "scope": "Native PR snapshot. Independently checked the two ZIP digests, package inventory, extracted files, Mach-O headers, source hashes and all relocation logs. The empty-tag release rehearsal remains separate."
+}
