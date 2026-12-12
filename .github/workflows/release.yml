@@ -217,15 +217,8 @@ jobs:
           make +em-interpreter
           .obj/staging/bin/ack --version
           python3 scripts/target-matrix.py --staging .obj/staging --obj .obj             --platform em22 --platform em24 --platform em44 --platform cpm             --receipt .obj/target-matrix/receipt.json
-      - name: Package macOS compiler
-        run: |
-          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
-          python3 scripts/package-release.py --staging .obj/staging --host "$HOST" --version "$RELEASE_VERSION"
-      - name: Qualify extracted macOS compiler
-        run: |
-          manifest=".obj/release/ack-$RELEASE_VERSION-$HOST.manifest.json"
-          python3 scripts/verify-native-package.py --manifest "$manifest" --revision "$(git rev-parse HEAD)" --host "$HOST"
-          python3 scripts/check-relocated-package.py --staging .obj/staging --manifest "$manifest"
+      - name: Package and qualify the extracted macOS compiler
+        run: bash scripts/qualify-macos-package.sh "$HOST" "$RELEASE_VERSION"
       - name: Upload macOS package qualification diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

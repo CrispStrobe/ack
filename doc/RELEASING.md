@@ -9,10 +9,17 @@ The inherited rolling `dev` release workflow has been retired.
 | Trigger | Outputs | Qualification |
 | --- | --- | --- |
 | Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
-| Pull request labelled `ci:compiler` or `ci:full` | macOS build checks and Windows installer artifact | Opt-in host checks; Linux push CI still runs for same-repository PRs; macOS does not currently publish a compiler SDK archive |
-| Manual C/C++ CI dispatch | All three host builds; Linux and Windows artifacts | No release is published |
-| Manual compiler-packages dispatch | Linux and Windows packages, with the release qualification commands | No release is published, even when dispatched on a tag |
-| Push of a new version tag | Linux and Windows packages, then a GitHub release after both jobs succeed | The exact tagged source is rebuilt and tested; the commit must already be reachable from `main` |
+| Pull request labelled `ci:compiler` or `ci:full` | macOS SDK for the runner architecture, relocation report and Windows installer | Opt-in checks. Same-repository branches also get Linux push CI. |
+| Manual C/C++ CI dispatch | Linux, macOS and Windows artifacts | Tests the current checkout without publishing a release |
+| Manual compiler-packages dispatch on a branch with `tag` empty | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
+| Manual compiler-packages dispatch with an existing release tag | Selected host or Wasm assets built from that tag | Replaces matching assets and updates `SHA256SUMS` on the existing release |
+| Push of a new version tag | Versioned GitHub release after the required jobs succeed | Rebuilds the tagged source, which must already be reachable from `main` |
+
+The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
+as the release builds. Download `ack-macos-<sha>` and
+`ack-package-check-macos-<sha>` together. Check the host in the manifest
+before using the archive. Run the [release workflow](../.github/workflows/release.yml)
+on a branch with an empty tag to test both Intel and Apple Silicon.
 
 Workflow artifacts are temporary downloads subject to GitHub retention. Source
 commits remain in Git. Versioned releases are the intended durable distribution
@@ -131,7 +138,7 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
    to pass for that exact commit. Review outstanding host and guest limitations.
-2. Run the manual compiler-packages workflow as a rehearsal. Verify that the
+2. Run the manual compiler-packages workflow on `main` with `tag` empty. Verify that the
    archives are useful from a clean installation directory and that their
    manifests identify the intended commit. Preserve any failures.
 3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Set
@@ -139,18 +146,20 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
    entry to `CHANGELOG.md` on `main`; the tag workflow refuses a tag that does
    not match `ack --version`. Create and push that tag at the reviewed commit. Tag creation is a deliberate maintainer
    action; none of the workflows invents a version or updates a tag.
-4. The tag workflow checks its syntax and ancestry on `main`, rebuilds Linux and
-   Windows, runs the Linux qualification commands, verifies the package checksums
-   and source identities, and publishes the assets. A prerelease suffix marks the
+4. The tag workflow checks the version and ancestry on `main`. Publication
+   requires source validation, Linux and Windows packages and the required
+   target checks. Both macOS packages, macOS targets and Wasm are optional.
+   The release body lists missing assets. A prerelease suffix marks the
    GitHub release as a prerelease.
-5. Inspect the published assets and record the exact source, package and guest
-   qualification links in the release notes. Never replace an existing release
-   asset to repair a compiler defect; publish a new version.
+5. Check the published assets and record source, package and target results.
+   To add missing assets, dispatch from `main` with the existing release tag
+   and only the missing platforms. The upload uses `--clobber` for selected
+   names and updates the combined `SHA256SUMS`. Publish a new version for
+   compiler changes.
 
-The workflow deliberately grants `contents: write` only to the final publish job.
-Build and test jobs use read access. It does not change repository protection
-rules; maintainers should protect version tags against deletion and retargeting.
-Existing release assets are not overwritten on a rerun.
+The publish and backfill jobs can write release assets. The Wasm workflow
+also needs write permission at the caller for its separate publication path.
+The package build and verification steps use read access.
 
 ## Contents and verification
 

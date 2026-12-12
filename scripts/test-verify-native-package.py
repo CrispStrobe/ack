@@ -106,7 +106,7 @@ class PackageTests(unittest.TestCase):
         with patch.object(relocation, "ROOT", self.root), patch.object(relocation, "run") as run:
             run.return_value = ok
             self.assertEqual(probe()["sha256"], self.hash(driver))
-            self.assertEqual(run.call_args_list[0].args[0], ["lipo", "-verify_arch", "arm64", driver])
+            self.assertEqual(run.call_args_list[0].args[0], ["lipo", driver, "-verify_arch", "arm64"])
             self.assertEqual(run.call_args.args[0], [driver, "--version"])
             run.return_value = dict(ok, returncode=1)
             with self.assertRaisesRegex(RuntimeError, "architecture"):

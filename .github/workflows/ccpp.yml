@@ -712,6 +712,23 @@ jobs:
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 64 --output .obj/em-library-reproducibility/em64-parser
         python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em-library-reproducibility/em64-values
         python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em-library-reproducibility/em64-unsigned
+    - name: Package and qualify the extracted macOS compiler
+      run: |
+        gmake +em-interpreter
+        bash scripts/qualify-macos-package.sh "darwin-$(uname -m)"
+    - name: Preserve macOS package qualification diagnostics
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-package-check-macos-${{ github.sha }}
+        path: .obj/package-check/
+        if-no-files-found: warn
+    - name: Upload qualified macOS snapshot
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-macos-${{ github.sha }}
+        path: .obj/release/
+        if-no-files-found: error
     - name: Preserve optimizer binary-output regression
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

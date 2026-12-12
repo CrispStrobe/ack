@@ -121,7 +121,7 @@ def check_driver(installation, work, env, output, manifest):
     if manifest["host"].startswith("darwin-"):
         # An arm64 runner may also be able to launch an Intel-only binary.
         arch = manifest["host"].removeprefix("darwin-")
-        probe = run(["lipo", "-verify_arch", arch, driver], work, env,
+        probe = run(["lipo", driver, "-verify_arch", arch], work, env,
                     output / "driver-architecture.json", 30)
         if probe["returncode"] != 0:
             raise RuntimeError("extracted driver lacks the requested macOS architecture: " + arch)
