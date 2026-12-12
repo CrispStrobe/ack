@@ -105,6 +105,27 @@ def exercise(work, command, fmt):
     bad = bytearray(rom(base, data))
     struct.pack_into("<I", bad, 12, 0xffffffff)
     run("table-end", base, bad, error="rom.out: truncated")
+    # The three emitted bytes occupy [80, 83). Moving either end by one
+    # would copy part of a section header or symbol into the image.
+    for label, offset in (("section-header", 79), ("symbol-table", 81)):
+        bad = bytearray(rom(base, b"ACK"))
+        struct.pack_into("<I", bad, 68, offset)
+        run(label, base, bad, error="rom.out: invalid section 2 file layout")
+    # A valid text byte must not hide two bytes in a zero-size data section.
+    bad = bytearray(rom(base + 1, b"ACK"))
+    struct.pack_into("<4I", bad, 20, base, 1, 80, 1)
+    struct.pack_into("<3I", bad, 64, 0, 81, 2)
+    run("zero-size", base, bad, error="rom.out: invalid section 2 file layout")
+    # Uninitialised data has no flash placement, even at a distant endrom.
+    start = 0xfffffe00
+    text = bytearray(rom(start + 257, b"A"))
+    struct.pack_into("<4I", text, 20, start, 1, 80, 1)
+    struct.pack_into("<2I", text, 68, 81, 0)
+    run("text-only", start, text, expected=encode(start, b"A"))
+    empty = bytearray(rom(base, b""))
+    struct.pack_into("<2I", empty, 60, base, 4)
+    run("empty-rom", base, empty, error="rom.out: nothing to emit")
+    run("zero-fill", base, empty, options=(), expected=encode(base, bytes(4)))
     # A flat image also carries the uninitialised tail of a section.
     flat = bytearray(rom(base, b"ACK"))
     struct.pack_into("<II", flat, 60, 0x20000000, 256)

@@ -157,11 +157,18 @@ HEX data records stop whenever the upper 16 bits of the address change.
 Classic objects retain 32-bit addresses and the writers still refuse
 wide objects.
 
-The 39 cases cover flat images with a zero-filled tail, ROM data
-at the final page and final byte, an unaligned HEX window crossing,
-one- and two-block UF2 padding, invalid command-line values, missing
-symbols and declared file ranges. The test compares full output bytes (normalizing HEX line
-endings) or requires the diagnostic and an unchanged output file.
+Each section's file bytes must fit its memory allocation and the emitted
+area between the section headers and relocation table. A section with no
+emitted bytes contributes zeroes to a flat image and occupies no space in
+the ROM layout. This prevents an unused `endrom` address from adding
+padding or a whole extra UF2 block.
+
+The 57 cases cover flat images with a zero-filled tail, empty sections,
+ROM data at the final page and final byte, an unaligned HEX window
+crossing, one- and two-block UF2 padding, invalid command-line values,
+missing symbols and declared file ranges. The test compares full output
+bytes (normalizing HEX line endings) or requires the diagnostic and an
+unchanged output file.
 These are small synthetic objects. The check does not load an image on
 physical hardware or allocate a 4 GiB buffer.
 

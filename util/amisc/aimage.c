@@ -144,7 +144,7 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 	size_t flen;
 	unsigned long nsect, nrelo, nname, nemit, nchar;
 	unsigned long sectoff = SZ_HEAD;
-	uint64_t nameoff, charoff;
+	uint64_t emitoff, emitend, nameoff, charoff;
 	unsigned long i;
 	unsigned long endrom = 0;
 	struct place pl[MAXSECT + 1];
@@ -176,7 +176,9 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 				   outfile);
 	}
 	/* Check the complete extent before converting to a host offset. */
-	nameoff = (uint64_t)sectoff + nsect * SZ_SECT + nemit + nrelo * SZ_RELO;
+	emitoff = (uint64_t)sectoff + nsect * SZ_SECT;
+	emitend = emitoff + nemit;
+	nameoff = emitend + nrelo * SZ_RELO;
 	charoff = nameoff + nname * SZ_NAME;
 	if (charoff + nchar > flen) {
 		free(file);
@@ -222,16 +224,26 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 		unsigned long ssize = rd32(sp + 4);
 		unsigned long foff = rd32(sp + 8);
 		unsigned long sflen = rd32(sp + 12);
+		uint64_t fend = (uint64_t)foff + sflen;
 
-		if (ssize == 0)
-			continue;
-		if ((uint64_t)foff + sflen > flen || sflen > ssize) {
+		if (sflen && fend > flen) {
 			free(boot);
 			free(file);
 			return aimage_fail(err, errlen,
 					   "%s: section %lu past end of file",
 					   outfile, i);
 		}
+		/* Only emitted bytes belong to sections, never the header,
+		 * relocations, symbols or strings. */
+		if (sflen > ssize || (sflen && (foff < emitoff || fend > emitend))) {
+			free(boot);
+			free(file);
+			return aimage_fail(err, errlen,
+					   "%s: invalid section %lu file layout", outfile, i);
+		}
+		/* Uninitialised storage extends a flat image only. */
+		if (ssize == 0 || (rom_data && sflen == 0))
+			continue;
 		if (rom_data) {
 			/* The ROMable layout: 0 (.text) and 1 (.rom)
 			 * execute in place, 2 (.data) rides behind them
