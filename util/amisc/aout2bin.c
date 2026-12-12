@@ -23,18 +23,6 @@
 
 #include "aimage.h"
 
-static unsigned long number(const char* s)
-{
-	char* end;
-	unsigned long v = strtoul(s, &end, 0);
-
-	if (*s == 0 || *end != 0) {
-		fprintf(stderr, "aout2bin: bad number '%s'\n", s);
-		exit(1);
-	}
-	return v;
-}
-
 int main(int argc, char** argv)
 {
 	unsigned long base = 0;
@@ -46,12 +34,13 @@ int main(int argc, char** argv)
 	const char* outpath;
 	FILE* out;
 
+	(void)argc;
 	argv++;
 	while (*argv && **argv == '-') {
 		const char* a = *argv++;
 
 		if (strcmp(a, "-b") == 0 && *argv) {
-			base = number(*argv++);
+			base = aimage_number("aout2bin", *argv++);
 		} else if (strcmp(a, "-B") == 0 && *argv) {
 			boot2 = *argv++;
 		} else if (strcmp(a, "-r") == 0) {

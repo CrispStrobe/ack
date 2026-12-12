@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Replay each Linux reference even if a different language fails.
 set -eu
+if [ ! -s .obj/reference/host-repro/audit.json ]; then
+  echo 'Expected the Linux audit in the reference artifact' >&2
+  exit 1
+fi
 python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
 status=0
 for lang in c pascal modula2; do
