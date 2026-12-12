@@ -1,5 +1,6 @@
 #!/bin/sh
 
+# Attribute the final EM source record to this template after all C tokens.
 for i in isalnum isalpha iscntrl isdigit isgraph islower isprint \
 	ispunct isspace isupper isxdigit isascii
 do
@@ -9,5 +10,6 @@ sed "s/xxxx/$i/" > $1/$i.c << 'EOF'
 int (xxxx)(int c) {
 	return xxxx(c);
 }
+#line 13 "lang/cem/libcc.ansi/core/ctype/genfiles"
 EOF
 done

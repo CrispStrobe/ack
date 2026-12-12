@@ -168,6 +168,7 @@ jobs:
     - name: Check logical C source records and archive padding
       run: |
         make +em-interpreter
+        python3 scripts/test-ctype-reproducibility.py --staging .obj/staging
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
         python3 scripts/test-em-library-reproducibility.py --staging .obj/staging --output .obj/em-library-reproducibility/pipeline
