@@ -233,18 +233,39 @@ static void init_code(code_p code, offset tmp)
 	}
 }
 
+/* Strength reduction forms a recurrence modulo the EM word. Use unsigned
+ * arithmetic for both signs of the step, then encode the bits as a signed
+ * LOC without relying on the host width of long. */
+static offset word_increment(code_p code)
+{
+	const int64_t modulus = INT64_C(1) << (8 * ws);
+	const uint32_t step = (uint32_t)code->co_sign * (uint32_t)code->co_iv->iv_step;
+	const offset operand = off_set(code->c_o.co_loadlc);
+	uint32_t bits;
+	int64_t delta;
+
+	if (code->co_instr == op_sli || code->co_instr == op_slu)
+		bits = step << operand;
+	else
+		bits = step * (uint32_t)operand;
+	delta = bits & (modulus - 1);
+	if (delta >= modulus / 2)
+		delta -= modulus;
+	return (offset)delta;
+}
+
 static void incr_code(code_p code, offset tmp)
 {
 	/* Generate code to increment the temporary local variable.
 	 * The variable is incremented by
-	 *  1) multiply -->   step value of iv * loop constant
+	 *  1) multiply or shift --> step of iv * factor (or power of two)
 	 *  2) array    -->   step value of iv * element size
 	 * This value can be determined statically.
 	 * If the induction variable is used in a linear
 	 * expression in which its sign is negative
 	 * (such as in: "5-(6-(-iv))" ), this value is negated.
 	 * The generated code looks like:
-	 *  LOL tmp ; LOC incr ; ADI ws ; STL tmp
+	 *  LOL tmp ; LOC incr ; ADU ws ; STL tmp
 	 * For pointer-increments we generate a "ADP c", rather than
 	 * a "LOC c; ADS ws".
 	 * This code is put just after the code that increments
@@ -259,20 +280,11 @@ static void incr_code(code_p code, offset tmp)
 	{
 		case op_mli:
 		case op_mlu:
-			loc = int_line(code->co_sign * off_set(code->c_o.co_loadlc) * code->co_iv->iv_step);
-			loc->l_instr = op_loc;
-			add->l_instr = op_adi;
-			load_tmp = int_line(tmp);
-			load_tmp->l_instr = op_lol;
-			store_tmp = int_line(tmp);
-			store_tmp->l_instr = op_stl;
-			break;
 		case op_sli:
 		case op_slu:
-			loc = int_line(
-			    code->co_sign * code->co_iv->iv_step * (1 << off_set(code->c_o.co_loadlc)));
+			loc = int_line(word_increment(code));
 			loc->l_instr = op_loc;
-			add->l_instr = op_adi;
+			add->l_instr = op_adu;
 			load_tmp = int_line(tmp);
 			load_tmp->l_instr = op_lol;
 			store_tmp = int_line(tmp);
@@ -484,6 +496,37 @@ static void reduce(code_p code, lset vars)
 	}
 }
 
+/* A checked operation can trap on a later iteration. Conversely, an
+ * update after the last use can overflow when the original never would.
+ * Preserve signed operations on checked targets, including any checked
+ * subexpression inside an unsigned product or shift. */
+static bool can_reduce_word(bblock_p b, line_p op, line_p first, line_p last)
+{
+	line_p l;
+
+	if (ws != 2 && ws != 4)
+		return false;
+	if (!ovfl_harmful)
+		return true;
+	if (!IS_STRONG(b) || INSTR(op) == op_mli || INSTR(op) == op_sli)
+		return false;
+	for (l = first; ; l = l->l_next)
+	{
+		switch (INSTR(l))
+		{
+			case op_loc:
+			case op_lol:
+			case op_adu:
+			case op_sbu:
+				break;
+			default:
+				return false;
+		}
+		if (l == last)
+			return true;
+	}
+}
+
 static void try_multiply(loop_p lp, lset ivs, lset vars, bblock_p b, line_p mul)
 {
 	/* See if we can reduce the strength of the multiply
@@ -492,45 +535,35 @@ static void try_multiply(loop_p lp, lset ivs, lset vars, bblock_p b, line_p mul)
 	 * code to be reduced) and call 'reduce'.
 	 */
 
-	line_p l2, lbegin;
+	line_p l2, lbegin, lend, factor, first;
 	iv_p iv;
 	code_p c;
 	int sign;
 
 	VL(mul);
 	OUTTRACE("trying multiply instruction on line %d", linecount);
-	if (ovfl_harmful && !IS_STRONG(b))
-		return;
-	/* If b is not a strong block, optimization may
-	 * introduce an overflow error in the initializing code.
-	 */
-
-	l2 = PREV(mul); /* Instruction before the multiply */
-	if ((is_ivexpr(l2, ivs, vars, &lbegin, &iv, &sign)) && is_const(PREV(lbegin)))
+	l2 = PREV(mul);
+	if (is_ivexpr(l2, ivs, vars, &lbegin, &iv, &sign) && PREV(lbegin) && is_const(PREV(lbegin)))
 	{
-		/* recognized expression "const * iv_expr" */
-		c = newcinfo();
-		c->c_o.co_loadlc = PREV(l2);
-		c->co_endexpr = l2;
-		c->co_lfirst = PREV(lbegin);
+		/* For const * (iv + k), the factor precedes the entire expression. */
+		first = factor = PREV(lbegin);
+		lend = l2;
+	}
+	else if (l2 && is_const(l2) && is_ivexpr(PREV(l2), ivs, vars, &lbegin, &iv, &sign))
+	{
+		/* iv_expr * const */
+		first = lbegin;
+		factor = l2;
+		lend = PREV(l2);
 	}
 	else
-	{
-		if (is_const(l2) && (is_ivexpr(PREV(l2), ivs, vars, &lbegin, &iv, &sign)))
-		{
-			/* recognized "iv * const " */
-			c = newcinfo();
-			c->c_o.co_loadlc = l2;
-			c->co_endexpr = PREV(l2);
-			c->co_lfirst = lbegin;
-		}
-		else
-		{
-			OUTTRACE("failed", 0);
-			return;
-		}
-	}
-	/* common part for both patterns */
+		return;
+	if (!can_reduce_word(b, mul, lbegin, lend))
+		return;
+	c = newcinfo();
+	c->c_o.co_loadlc = factor;
+	c->co_endexpr = lend;
+	c->co_lfirst = first;
 	c->co_iv = iv;
 	c->co_loop = lp;
 	c->co_block = b;
@@ -559,15 +592,10 @@ static void try_leftshift(loop_p lp, lset ivs, lset vars, bblock_p b, line_p shf
 
 	VL(shft);
 	OUTTRACE("trying leftshift instruction on line %d", linecount);
-	if (ovfl_harmful && !IS_STRONG(b))
-		return;
-	/* If b is not a strong block, optimization may
-	 * introduce an overflow error in the initializing code.
-	 */
-
 	l2 = PREV(shft); /* Instruction before the shift */
-	if (is_const(l2) && off_set(l2) > sli_threshold
-	    && (is_ivexpr(PREV(l2), ivs, vars, &lbegin, &iv, &sign)))
+	if (l2 && is_const(l2) && off_set(l2) > sli_threshold && off_set(l2) >= 0
+	    && off_set(l2) < 8 * ws && is_ivexpr(PREV(l2), ivs, vars, &lbegin, &iv, &sign)
+	    && can_reduce_word(b, shft, lbegin, PREV(l2)))
 	{
 		/* recognized "iv << const " */
 		c = newcinfo();

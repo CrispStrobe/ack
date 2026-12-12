@@ -177,6 +177,8 @@ jobs:
         name: ack-em-library-reproducibility-linux-${{ github.sha }}
         path: .obj/em-library-reproducibility/
         if-no-files-found: warn
+    - name: Check strength reduction, word increments and signed overflow in full EM
+      run: python3 scripts/test-ego-strength-reduction.py --staging .obj/staging
     - name: Check the em_int instruction budget
       run: python3 scripts/test-em-int-budget.py --staging .obj/staging --output .obj/em-int-budget
     - name: Check the em_int source line stops

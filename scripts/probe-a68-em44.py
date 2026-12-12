@@ -67,8 +67,7 @@ def main():
         descriptor = re.sub(r"^var " + name + r"=2$", "var " + name + "=4", descriptor, flags=re.M)
     descriptor = descriptor.replace("var ARCH=em22", "var ARCH=em44").replace(
         "var PLATFORM=em22", "var PLATFORM=em44").replace(
-        "var ALIGN=-a0:2 -a1:2 -a2:2 -a3:2", "var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4").replace(
-        "var MACHOPT_F=-m8", "var MACHOPT_F=-m10")
+        "var ALIGN=-a0:2 -a1:2 -a2:2 -a3:2", "var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4")
     (descriptor_dir / "em44").write_text(descriptor)
     report["descriptor"] = descriptor
     env = os.environ | {"ACKDIR": str(staging)}
