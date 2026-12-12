@@ -50,6 +50,15 @@
     static int LateDecls; /* in a declaration part after a routine */
     static struct idf* PendingResName = 0; /* ISO 10206 function f = res: T */
 
+    /* Unit interfaces and method declarations precede Module's increment
+     * of proclevel. A body that omits its parameters reuses this scope,
+     * so give it the same level as a heading parsed with the body. */
+    static void open_heading_scope(void)
+    {
+        open_scope();
+        CurrentScope->sc_level = proclevel + 1;
+    }
+
     static int is_builtin_unit_pfx(const char* name)
     {
         return IsUnitQualifier(name);
@@ -360,7 +369,7 @@ UnitInterfaceDecls(int importing;)
     |
         LabelDeclarationSection
     |
-        { open_scope(); }
+        { open_heading_scope(); }
         ProcedureHeading(&nd, &tp)
         ';'
             {
@@ -375,7 +384,7 @@ UnitInterfaceDecls(int importing;)
                 DoDirective(str2idf(importing ? "extern" : "forward", 0), nd, tp, scl, 0);
             }
     |
-        { open_scope(); }
+        { open_heading_scope(); }
         FunctionHeading(&nd, &tp)
         ';'
             {
@@ -1925,10 +1934,7 @@ MethodDecl(struct objinfo* oi; int mk;)
     : IDENT
         {
             nd = MkLeaf(Name, &dot);
-            open_scope();
-            /* types are declared a level below the routines of the
-               same block: the method is compiled one level up */
-            CurrentScope->sc_level = proclevel + 1;
+            open_heading_scope();
         }
     [
         FormalParameterList(&fpl)
