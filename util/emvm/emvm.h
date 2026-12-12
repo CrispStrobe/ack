@@ -29,7 +29,7 @@ extern uint8_t em_image(uint16_t i);
 extern void em_putc(uint8_t c);
 extern int em_getc(void); /* -1 at end of input */
 
-/* Run the image. Returns the exit status of the program, or 256 + trap
+/* Run the image. Returns the low byte of the program status, or 256 + trap
  * number for an unhandled trap, or one of the EMVM_E* codes below. */
 extern int emvm_run(void);
 

@@ -354,8 +354,13 @@ static void monitor(void)
 	switch (call_nr)
 	{
 		case 1: /* exit */
-			result = (int16_t)pop16();
-			status = 1;
+			n = pop16();
+			if (status == 0)
+			{
+				/* Keep normal exits out of the trap and failure codes. */
+				result = (uint8_t)n;
+				status = 1;
+			}
 			return;
 
 		case 3: /* read */
@@ -959,7 +964,7 @@ int emvm_run(void)
 	{
 		if (pc == EXIT_PC)
 		{
-			result = (int16_t)(fra[0] | (fra[1] << 8));
+			result = fra[0]; /* Same exit byte as monitor call 1. */
 			status = 1;
 			break;
 		}

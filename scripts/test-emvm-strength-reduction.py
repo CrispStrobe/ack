@@ -2,6 +2,8 @@
 """Exercise compact EMVM wrapping arithmetic and the opt-in EGO profile."""
 
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -34,7 +36,7 @@ def dispatches(work):
     return int(count)
 
 
-def check(stage, emvm, work, profile):
+def check(stage, emvm, work, profile, sweep):
     env = dict(os.environ, ACKDIR=str(stage), UBSAN_OPTIONS="halt_on_error=1")
     runners = [emvm]
     if profile:
@@ -42,13 +44,17 @@ def check(stage, emvm, work, profile):
     builds = reductions = 0
 
     def probe(name, filename, source, status, stdout=b"", *, runtime=False,
-              default=0, opt_in=1, trap=False):
+              default=0, opt_in=1, trap=False, measurements=None):
         nonlocal builds, reductions
         (work / filename).write_text(source, encoding="ascii")
         steps = []
         # Runtime probes use the original instructions, without constant folding.
-        for level, opt in ([(0, False)] if runtime else
-                           [(0, False), (3, False), (3, True), (4, False), (4, True)]):
+        variants = [(0, False)]
+        if not runtime:
+            if measurements is not None:
+                variants = []
+            variants.extend([(3, False), (3, True), (4, False), (4, True)])
+        for level, opt in variants:
             flags = ["-memvm", f"-O{level}", "-Q"]
             if filename.endswith(".e") and not runtime:
                 flags.append("-.c")
@@ -75,12 +81,47 @@ def check(stage, emvm, work, profile):
                 if ((result.returncode, result.stdout) != (status, stdout) or
                         (not re.fullmatch(rb"emvm: trap 6 at pc \d+, op \d+\n", err) if trap else err)):
                     raise ValueError(f"{label}: expected exit {status}, stdout {stdout!r}, got {result}")
-            if level == 3 and profile and not filename.endswith(".e"):
+            if measurements is not None:
+                data = image.read_bytes()
+                measurements.append(dict(level=level, optIn=opt, dispatches=dispatches(work),
+                                         bytes=len(data), imageSha256=hashlib.sha256(data).hexdigest()))
+            elif level == 3 and profile and not filename.endswith(".e"):
                 steps.append(dispatches(work))
                 print(f"{name} -O3 {'emvm' if opt else 'default'}: "
                       f"{steps[-1]} dispatches, {image.stat().st_size} bytes")
         if profile and name == "affine.c" and steps[1] >= steps[0]:
             raise ValueError(f"{name}: no dispatch reduction {steps}")
+
+    if sweep:
+        rows = []
+        for src in ("tests/emvm/affine.c", "tests/ego/mul.c", "tests/ego/mul.p", "tests/ego/mul.mod"):
+            path = ROOT / src
+            affine = path.name == "affine.c"
+            c = path.suffix == ".c"
+            text = path.read_text()
+            before = "i < 50" if affine else "i < 4" if c else "i = 4"
+            if text.count(before) != 1:
+                raise ValueError(f"{src}: expected a single loop bound {before}")
+            for n in (1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 32, 50, 64):
+                source = text.replace(before, ("i < " if c else "i = ") + str(n))
+                total = sum((i + 3) * (63 if affine else 7) for i in range(n))
+                results = []
+                probe(f"{src} n={n}", path.name, source, total & 255 if c else 0,
+                      b"" if affine else f"{total}\n".encode(), measurements=results)
+                rows.append(dict(source=src, iterations=n, measurements=results))
+        sweep.parent.mkdir(parents=True, exist_ok=True)
+        sweep.write_text(json.dumps(rows, indent=2) + "\n")
+        print(f"emvm sweep: {builds} builds, {builds * len(runners)} executions, "
+              f"{reductions} confirmed strength reductions")
+        return
+
+    # Normal returns and MON 1 use the low exit byte. A value of 262 must
+    # not alias the genuine divide-by-zero trap exercised below.
+    for code in (-1, 255, 256, 262, 294, 512, 513, 514, 32767):
+        for mode, end in (("return", ""), ("exit", " loc 1\n mon\n loc 99\n")):
+            source = (f" mes 2,2,2\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n loc {code}\n"
+                      f"{end} ret 2\n end 0\n")
+            probe(f"{mode} {code}", "status.e", source, code & 255, runtime=True)
 
     # Double-word arithmetic never qualifies for word strength reduction.
     # Check the 32-bit VM operations themselves, including the C division edge.
@@ -129,6 +170,8 @@ if __name__ == "__main__":
     parser.add_argument("--staging", required=True, type=Path)
     parser.add_argument("--emvm", required=True, type=Path)
     parser.add_argument("--profile", action="store_true", help="repeat under GCC UBSan and gcov")
+    parser.add_argument("--sweep", type=Path, metavar="JSON",
+                        help="run the loop-length sweep instead of the regression, recording counts and hashes")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        check(args.staging.resolve(), args.emvm.resolve(), Path(tmp), args.profile)
+        check(args.staging.resolve(), args.emvm.resolve(), Path(tmp), args.profile or args.sweep, args.sweep)

@@ -101,12 +101,30 @@ with the new description and rebuilt runners, the level-3 results were
 | [Pascal, four iterations](../tests/ego/mul.p) | 771 | 786 | 1,177 | 1,215 |
 | [Modula-2, four iterations](../tests/ego/mul.mod) | 3,191 | 3,206 | 8,795 | 8,833 |
 
-All four examples gained one strength reduction. Initializing and
-maintaining the temporary costs more than it saves on the short loops.
-The 50-iteration example saves 633 dispatches at a cost of eight image
-bytes. This trade-off keeps the profile opt-in. These counts measure EM
-instructions including startup and I/O. Timing and 8051 cycles remain
-unmeasured.
+All four examples gained one strength reduction. The 50-iteration
+example saves 633 dispatches at a cost of eight image bytes. These
+counts measure EM instructions including startup and I/O. Timing and
+8051 cycles remain unmeasured.
+
+To vary the bound in the same fixtures, replace `--profile` with
+`--sweep .obj/emvm-loops.json`. This runs both profiles at levels 3
+and 4 and records each image's hash, size and dispatch count. On Linux
+x86-64, the tested bounds were 1–8, 10, 16, 32, 50 and 64. Both levels
+gave the same differences across 208 builds and 416 executions.
+
+- With `63 * (i + argc + 3)`, the opt-in profile added four dispatches
+  at one iteration and saved nine at two. The measured difference was
+  `17 - 13 * iterations`, with eight additional bytes at every bound.
+- With `7 * (i + 3)`, all three languages paid 15 extra dispatches and
+  38 extra bytes at **every** tested bound, including 64. Loop length
+  alone cannot predict the benefit. Keep the profile opt-in.
+
+The seven-iteration C case prints 294. Previously the host reported
+trap 38 because the full return word collided with the VM's trap codes.
+Both entry procedure return and monitor call 1 now deliver the low
+exit byte (38 in this case). The regression checks both paths at nine
+boundaries, including 262, which must exit with 6 and no diagnostic.
+An actual divide by zero still reports trap 6 and the host exits with 2.
 
 The sanitizer also exposed a negative shift in short operand decoding
 and signed host overflow in double-word arithmetic. The VM now forms
