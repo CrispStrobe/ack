@@ -12,7 +12,9 @@ From the repository root, follow the [Linux build guide](doc/WORKFLOWS.md#build-
 or [install a native SDK](doc/RELEASING.md). The examples use a POSIX
 installation with the full EM interpreter. For an extracted SDK, set
 `ACKDIR` to the absolute directory containing `bin/ack` instead of the
-staging path below.
+staging path below. For the Linux x86-64 SDK, install the runtime library
+`libconfig.so.9` to use the EGO optimizer at `-O2` and higher. The driver
+can print its version even when this library is missing.
 
 ```sh
 export ACKDIR="$PWD/.obj/staging"

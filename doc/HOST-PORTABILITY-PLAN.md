@@ -33,6 +33,9 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   [#322 and #326](../HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
   passed both padding conventions, exact output bytes and preservation
   of the original archive on five refused rewrites.
+- [ ] Check the classic image writers on the five host profiles in
+  [#334](https://github.com/CrispStrobe/ack/pull/334). An image spanning
+  the top of the 32-bit address space could previously put data at zero.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -79,8 +82,12 @@ addresses differing original libraries.
   against all six summary hashes per native consumer. The [downloaded
   PR results](audit/2026-12-12/hp7-receipts.json) include the Linux
   reference and identify the revision used in each comparison.
-- [ ] Recheck [integrated main](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
-  with `--require-audit --rerun` and retain the new hashes.
+- [x] Recheck Linux, Intel Mac and Windows at [integrated main](https://github.com/CrispStrobe/ack/actions/runs/49006738332).
+  The [archive and summary hashes](audit/2026-12-12/hp7-integrated.json)
+  cover 1,230 comparisons and 327 reruns. Linux used a local receipt.
+- [ ] Check the Apple Silicon artifact from the retry against the same
+  reference. Verify [#335](https://github.com/CrispStrobe/ack/pull/335)
+  with a Linux receipt produced in CI.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

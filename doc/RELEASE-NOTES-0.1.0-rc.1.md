@@ -16,6 +16,8 @@ downloads list any additional macOS and WebAssembly builds.
 - Compile Pascal units separately with `-c`. Units share the program's
   input and output streams and can inherit parameters from their
   interface declarations. The linker diagnoses a missing program entry.
+- Create files on DOS386 with the attributes supplied by the caller.
+  The regression tests run under DOSBox-X with CWSDPMI.
 - Use the full EM interpreter on supported POSIX hosts for 64-bit integer
   operations and source stepping. Compact EMVM users can opt into direct
   multiplication independently of wrapping loop optimization.
@@ -42,6 +44,9 @@ The version line ends with `0.1.0-rc.1`. See the [getting started guide](../READ
 for C, Pascal and Modula-2 examples.
 
 ## Limits
+
+The Linux x86-64 SDK needs `libconfig.so.9` for EGO optimization
+at `-O2` and above. Install the library before using those levels.
 
 Install the Windows SDK in a path without spaces. It omits CP/M and the
 POSIX full EM interpreter. The Windows console target's `unlink()` and
