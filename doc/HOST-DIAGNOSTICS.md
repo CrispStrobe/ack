@@ -48,3 +48,18 @@ input-buffer and loop diagnostics in the preprocessor and its shared headers.
 These remain visible in the logs for separate review. A pass here makes no
 claim about those other categories. The [HP-3 review](HOST-INITIALIZATION-REVIEW.md)
 identified no additional uninitialized reads requiring a wider file list.
+
+## ANSI C diagnostics on EM targets
+
+The Apple Silicon [package check](https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757)
+ran all 16 examples successfully, but the driver printed
+`warning, No definition for LIB` to stdout on all four C builds.
+The EM22, EM24, EM44 and EMVM descriptors assigned an unused `C_LIB`
+value when they saw `-ansi`. They already select `c-ansi.m` and `libc.a`
+directly. Removing the obsolete mapping preserves those inputs.
+
+Run `python3 scripts/test-cpp-warning.py --staging .obj/staging` after
+a Linux build. The [driver test](../scripts/test-cpp-warning.py) checks
+that the requested preprocessor warnings still appear on stderr and
+successful EM compiles leave stdout empty. It also compares the linked
+C images with and without `-ansi` at the default optimization and `-O6`.
