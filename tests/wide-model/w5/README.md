@@ -86,7 +86,7 @@ The oracle checks for `R_AARCH64_ABS64` against `_w5_target` and checks the
 entire linked slot in both images. The generated caller loads the slot,
 passes the pointer to a separately generated function, then dereferences its
 returned pointer. The control changes just that first `ldr xN` to `ldr wN`.
-The high object is at `0x100200000`, the slot is at `0x100200004`, and a distinct
+The high object is at `0x100200000`, the aligned slot is at `0x100200008`, and a distinct
 read-only value is mapped at the low alias `0x200000`. Both images preserve the
 same relocation. Real `qemu-aarch64` exits 73 for the wide path and 91 for the
 truncation control, with empty stdout and stderr in both cases. The same test
@@ -100,9 +100,10 @@ the top-level build file or the workflow itself. Both hosts check the
 generated Ninja graph for default and explicit builds.
 Linux uses ACK to generate AArch64 instructions
 and external tools to assemble, link and execute the two high-address
-cases. The macOS job requires arm64 and runs the staged console driver
-twice, once with default options and once with `-O`. Each job saves its
-own results. The Apple tools remain required.
+cases. The macOS job requires arm64. It checks the signed Mach-O pointer
+relay above 4 GiB and saves the assembly and relocation listing. It also
+runs the installed console suite, including all six ABI refusals, once
+with default options and once with `-O`. The Apple tools remain required.
 
 `osxarm64` is native-only. The Linux job also checks the existing Wasm
 target inventory and data models. Neither job publishes a package.

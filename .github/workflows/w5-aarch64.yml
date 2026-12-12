@@ -67,31 +67,42 @@ jobs:
         run: |
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = arm64
+          for tool in clang otool nm codesign; do
+            test -x "/usr/bin/$tool"
+          done
           brew install make bison flex lua libconfig pkg-config ninja
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: Stage the Apple-tool-backed driver and runtime
         run: |
           export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
-          gmake OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" plat/osxarm64/+all
+          # The direct probe compiles to compact EM using the em44 descriptor.
+          gmake OBJ=.obj/w5 PREFIX="$PWD/.obj/w5/staging" plat/osxarm64/+all plat/em44/+tools
           sh tests/wide-model/w5/check-build.sh .obj/w5/build.ninja
-      - name: Run the installed console tests with and without optimization
+      - name: Check the signed high pointer and both installed console modes
         shell: bash
         run: |
+          export ACKDIR="$PWD/.obj/w5/staging"
           status=0
+          python3 tests/wide-model/w5/run-macos.py --staging "$ACKDIR" \
+            --mcg "$ACKDIR/lib/ack/osxarm64/mcg" --work .obj/w5/high-pointer \
+            2>&1 | tee .obj/w5/high-pointer.log || status=1
           for mode in default optimized; do
             options=()
             if [[ "$mode" == optimized ]]; then
               options+=(--optimize)
             fi
             python3 tests/wide-model/w5/test-console-macos.py --installed \
-              --staging .obj/w5/staging --work ".obj/w5/$mode" "${options[@]}" \
+              --staging "$ACKDIR" --work ".obj/w5/$mode" "${options[@]}" \
               2>&1 | tee ".obj/w5/$mode.log" || status=1
           done
           exit "$status"
-      - name: Save the Apple Silicon console results
+      - name: Save the Apple Silicon probe and console results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: w5-darwin-arm64-${{ github.sha }}
-          path: .obj/w5/*.log
+          path: |
+            .obj/w5/*.log
+            .obj/w5/high-pointer/relocs.txt
+            .obj/w5/high-pointer/*.s
           if-no-files-found: warn

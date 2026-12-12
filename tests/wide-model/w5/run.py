@@ -95,7 +95,9 @@ def main():
         run([*ld, '-m', 'aarch64elf', '-T', HERE / 'high.ld', 'start.o', name + '.o',
              '-o', name + '.elf'], work)
         target, slot = symbol(readelf, name, work)
-        require(target == 0x100200000 and slot >= target,
+        # probe.c places the pointer immediately after a four-byte int.
+        # Check the padding as well as the value loaded from the slot.
+        require(target == 0x100200000 and slot == target + 8,
                 f'{name}: unexpected target {target:#x} or slot {slot:#x}')
         dump = run([*readelf, '-x', '.data', name + '.elf'], work).stdout.decode()
         raw = b''.join(bytes.fromhex(chunk) for line in dump.splitlines()
