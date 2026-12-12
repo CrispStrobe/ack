@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
@@ -23,6 +24,23 @@ parser.add_argument('--require-ci-reference', action='store_true')
 args = parser.parse_args()
 if args.require_ci_reference and not args.package:
     parser.error('--require-ci-reference needs --package')
+# The Windows jobs reached the compiler build but failed to parse
+# the brace-based tree suffix before comparing the first file.
+lookup = test['source_tree']
+commit = subprocess.check_output(['git', 'cat-file', 'commit', 'HEAD'], cwd=test['ROOT'])
+expected_tree = commit.splitlines()[0].removeprefix(b'tree ').decode('ascii')
+with patch.object(subprocess, 'check_output', wraps=subprocess.check_output) as invoke:
+    assert lookup('HEAD') == expected_tree
+    assert not any('{' in arg or '}' in arg for arg in invoke.call_args.args[0])
+for output in ('', 'not-a-tree', expected_tree + '\n' + expected_tree):
+    with patch.object(subprocess, 'check_output', return_value=output):
+        try:
+            lookup('HEAD')
+        except ValueError:
+            continue
+        raise AssertionError('accepted an ambiguous or malformed tree ID')
+
+
 source = args.root / 'cpm-O1/native-1'
 names = ['mul.' + s for s in test['stages']('cpm', 1)] + ['program.com']
 

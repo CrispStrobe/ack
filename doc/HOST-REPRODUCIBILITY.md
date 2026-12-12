@@ -73,6 +73,14 @@ checks the OS and machine type with `--expect-host`. The Python package
 check sorts file paths case-sensitively even on Windows. Git supplies
 the tree ID via `git show -s --format=%T` to avoid the earlier
 [UCRT64 revision parsing error](audit/2026-12-01/mips-reproducibility/windows-harness-failure.json).
+The Windows jobs in [#299](https://github.com/CrispStrobe/ack/actions/runs/48947882218/job/150576421522)
+and [#303](https://github.com/CrispStrobe/ack/actions/runs/48951670990/job/150576144860)
+both built ACK and then failed on `rev-parse --verify REV^{tree}` before
+compiling a fixture. The regression test compares the new lookup with
+the tree recorded inside the Git commit. It rejects brace arguments,
+empty output, a malformed ID and multiple tree IDs. The Windows runs
+must still qualify the updated branches.
+
 The workflow runs on pull requests and on pushes to `ci/hp7-*` and
 `main` when the listed harness, package, workflow or fixture paths change.
 Each language has a separate report. A failure in one leaves the other
