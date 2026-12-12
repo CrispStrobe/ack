@@ -26,13 +26,15 @@ static FILE* infile; /* The current EM input file */
 
 static int readbyte(void)
 {
-	if (libstate == ARCHIVE && bytecnt-- == 0L)
+	if (libstate == ARCHIVE)
 	{
 		/* If we're reading from an archive file, we'll
 		 * have to count the number of characters read,
 		 * to know where the current module ends.
 		 */
-		return EOF;
+		if (bytecnt == 0L)
+			return EOF;
+		bytecnt--;
 	}
 	return getc(infile);
 }
@@ -78,7 +80,10 @@ short get_int(void)
 
 char readchar(void)
 {
-	return (readbyte());
+	int c = readbyte();
+	if (c == EOF)
+		error("unexpected end of EM string");
+	return (char)c;
 }
 
 offset get_off(void)
@@ -110,9 +115,13 @@ static void inident(void)
 	int c;
 
 	n = get_int();
+	if (n < 0)
+		error("negative EM identifier length");
 	while (n--)
 	{
 		c = readbyte();
+		if (c == EOF)
+			error("unexpected end of EM identifier");
 		if (p < &string[IDL])
 			*p++ = c;
 	}
@@ -227,6 +236,10 @@ void arch_init(FILE* arch)
 	short n;
 
 	infile = arch;
+	/* An archive's magic is outside any member. In particular, do not
+	 * inherit an exhausted member's byte count (or the initial zero). */
+	libstate = NO_ARCHIVE;
+	bytecnt = 0;
 	n = readshort();
 	if (n != (short)ARMAG && n != (short)AALMAG)
 	{

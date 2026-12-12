@@ -80,6 +80,20 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check EGO compact-library headers and actual optimized programs
+      run: |
+        make +em-interpreter
+        python3 scripts/test-ego-archive.py --model lp64 --cc gcc --sanitize
+        python3 scripts/test-ego-library.py --staging .obj/staging --output .obj/ego-library
+    - name: Preserve EGO compact-library results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-ego-library-${{ github.sha }}
+        path: |
+          .obj/ego-archive.json
+          .obj/ego-library/summary.json
+        if-no-files-found: warn
     - name: Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M
       run: python3 scripts/test-cpp-warning.py --staging .obj/staging
     - name: Check ARM, AVR and Thumb branch limits and partial links

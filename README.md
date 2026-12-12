@@ -96,6 +96,8 @@ execution options.
 - **Testing and distribution:** added target runners, regression suites,
   emulator checks and release tooling. The [cross-host comparison](doc/HOST-REPRODUCIBILITY.md)
   checks C, Pascal and Modula-2 on EM44 and CP/M at `-O0` and `-O1`.
+  The [EGO library checks](doc/HOST-WIDTHS.md#ego-compact-libraries) cover
+  archive bounds and metadata plus optimized programs in all four main languages.
   The native compiler checks also cover EGO at `-O2` through `-O4`.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
