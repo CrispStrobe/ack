@@ -18,6 +18,7 @@
 static long adi(long, long, size), sbi(long, long, size), dvi(long, long, size);
 static long mli(long, long, size), rmi(long, long), ngi(long, size);
 static long sli(long, long, size);
+static long shift_distance(long, size);
 
 #define SIGN_BIT64 (UINT64_C(1) << 63)
 
@@ -140,12 +141,23 @@ void DoSLI(size l)
 
 	LOG(("@I6 DoSLI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t bits = upop64();
+		uint64_t magnitude = (bits & SIGN_BIT64) ? -bits : bits;
+		uint64_t limit = (bits & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
+		t = shift_distance(t, l);
+		/* Compare magnitudes before shifting. Unsigned bits preserve the
+		 * wrapped result without shifting a negative host integer. */
+		push_signed64(bits << t, magnitude > (limit >> t));
+		return;
+	}
 	l = arg_wi(l);
 	npush(sli(spop(l), t, l), l);
 }
 
 /* Clamp even when diagnostics are disabled: C requires an in-range count. */
-static long sri_distance(long count, size width)
+static long shift_distance(long count, size width)
 {
 	if (count < 0)
 	{
@@ -177,14 +189,14 @@ void DoSRI(size l)
 	if (l == 8)
 	{
 		uint64_t bits = upop64();
-		count = sri_distance(count, l);
+		count = shift_distance(count, l);
 		/* Complementing before and after a logical shift fills with ones. */
 		upush64((bits >> 63) ? ~(~bits >> count) : bits >> count);
 		return;
 	}
 	l = arg_wi(l);
 	value = spop(l);
-	count = sri_distance(count, l);
+	count = shift_distance(count, l);
 	/* -1 - value is nonnegative even for the most negative host long. */
 	npush(value < 0 ? -1 - ((-1 - value) >> count) : value >> count, l);
 }
