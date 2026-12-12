@@ -495,7 +495,8 @@ static void step(void)
 			n = tab[3 * b + 2];
 			break;
 		case K_SHORT:
-			n = ((int32_t)tab[3 * b + 2] << 8) + fetch();
+			/* A negative high byte is valid for backward branches. */
+			n = (int32_t)tab[3 * b + 2] * 256 + fetch();
 			if (kind & KF_W)
 				n *= 2;
 			break;
@@ -605,9 +606,11 @@ static void step(void)
 			break;
 
 		/* -- integer arithmetic ----------------------------------------- */
-		case OP_ADI: y = pops(s); x = pops(s); pushs(s, x + y); break;
-		case OP_SBI: y = pops(s); x = pops(s); pushs(s, x - y); break;
-		case OP_MLI: y = pops(s); x = pops(s); pushs(s, x * y); break;
+		/* Sign-extend on load, then wrap even when s is four bytes and
+		 * the result would overflow a signed host int32_t. */
+		case OP_ADI: v = pops(s); u = pops(s); pushs(s, u + v); break;
+		case OP_SBI: v = pops(s); u = pops(s); pushs(s, u - v); break;
+		case OP_MLI: v = pops(s); u = pops(s); pushs(s, u * v); break;
 		case OP_DVI:
 		case OP_RMI:
 			y = pops(s);
@@ -618,9 +621,14 @@ static void step(void)
 				pushs(s, 0);
 				break;
 			}
-			pushs(s, mn == OP_DVI ? x / y : x % y);
+			/* INT32_MIN / -1 and the corresponding remainder are
+			 * undefined in C. Negate in the unsigned domain instead. */
+			if (y == -1)
+				pushs(s, mn == OP_DVI ? -(uint32_t)x : 0);
+			else
+				pushs(s, mn == OP_DVI ? x / y : x % y);
 			break;
-		case OP_NGI: x = pops(s); pushs(s, -x); break;
+		case OP_NGI: u = pops(s); pushs(s, -u); break;
 		case OP_ADU: v = popu(s); u = popu(s); pushs(s, u + v); break;
 		case OP_SBU: v = popu(s); u = popu(s); pushs(s, u - v); break;
 		case OP_MLU: v = popu(s); u = popu(s); pushs(s, u * v); break;
