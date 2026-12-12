@@ -69,6 +69,10 @@ this does not expose Darwin's thread-local `errno` to ACK code.
 comparators. The tests cover nested sorts and 64-bit unsigned right shift.
 ACK's `<strings.h>` provides `strcasecmp` and `strncasecmp`; their inputs
 are converted to unsigned bytes before case folding with ACK's `tolower`.
+The staged `<string.h>` runtime includes copying, concatenation, scanning,
+tokenization and `strdup`. The tests cover bounds, high bytes, and a
+synthetic `strdup` length above 4 GiB without allocating a large buffer.
+`strcoll`, `strxfrm` and `strerror` are not staged yet.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 

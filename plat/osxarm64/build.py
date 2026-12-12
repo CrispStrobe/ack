@@ -29,7 +29,10 @@ runtime = {}
 if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
                for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp",
-                               "strcasecmp", "strncasecmp")}
+                               "strcasecmp", "strncasecmp", "memchr", "memset",
+                               "strcat", "strchr", "strcmp", "strcpy", "strcspn", "strdup",
+                               "strncat", "strncpy", "strpbrk", "strrchr", "strspn",
+                               "strstr", "strtok")}
     sources["tolower"] = "lang/cem/libcc.ansi/core/ctype/tolower.c"
     sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdlib/{routine}.c"

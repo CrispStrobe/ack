@@ -31,7 +31,12 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'___exit_atexit': 'exit.o', b'___exit_stdio': 'exit.o',
         b'_setvbuf': 'setvbuf.o', b'___register_stdio_cleanup': 'fflush.o',
         b'_qsort': 'qsort.o', b'_bsearch': 'bsearch.o', b'_tolower': 'tolower.o',
-        b'_strcasecmp': 'strcasecmp.o', b'_strncasecmp': 'strncasecmp.o'}
+        b'_strcasecmp': 'strcasecmp.o', b'_strncasecmp': 'strncasecmp.o',
+        b'_memchr': 'memchr.o', b'_memset': 'memset.o', b'_strcat': 'strcat.o',
+        b'_strchr': 'strchr.o', b'_strcmp': 'strcmp.o', b'_strcpy': 'strcpy.o',
+        b'_strcspn': 'strcspn.o', b'_strdup': 'strdup.o', b'_strncat': 'strncat.o',
+        b'_strncpy': 'strncpy.o', b'_strpbrk': 'strpbrk.o', b'_strrchr': 'strrchr.o',
+        b'_strspn': 'strspn.o', b'_strstr': 'strstr.o', b'_strtok': 'strtok.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close'}
 FILE_IMPORTS = {b'_open', b'_close'}
 HEAP_IMPORTS = {b'_malloc', b'_calloc', b'_realloc', b'_free'}

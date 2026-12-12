@@ -262,6 +262,24 @@ def check_casefold(stage, opt, work):
     print('PASS ACK strcasecmp/strncasecmp: case folds, high bytes, prefixes, and length limits')
 
 
+def check_strings(stage, opt, work):
+    ack = ['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt]
+    exe = work / 'strings-probe'
+    run([*ack, HERE / 'console-strings.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = [line.split()[:2] for line in run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()]
+    for symbol in (b'_memchr', b'_memset', b'_strcat', b'_strchr', b'_strcmp', b'_strcpy',
+                   b'_strcspn', b'_strdup', b'_strncat', b'_strncpy', b'_strpbrk',
+                   b'_strrchr', b'_strspn', b'_strstr', b'_strtok'):
+        require([symbol, b'T'] in symbols, f'missing ACK definition for {symbol!r}')
+    width = work / 'strdup-width-probe'
+    run([*ack, HERE / 'console-strdup-width.c', '-o', width], work)
+    for binary in (exe, width):
+        result = run([binary], work)
+        require(not (result.stdout or result.stderr), f'unexpected string output: {result}')
+    print('PASS ACK string/memory routines: guards, high bytes, tokenization, and wide strdup size')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -340,6 +358,7 @@ def main():
         check_buffering(stage, opt, work)
         check_sort_search(stage, opt, work)
         check_casefold(stage, opt, work)
+        check_strings(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),

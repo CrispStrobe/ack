@@ -200,7 +200,7 @@ PATTERNS
         emit "mov %dst, #$value";
 
 /* Hardware SP is always aligned and at or below the EM cursor. Update it
- * before a push's store, and after a caller discards its arguments. */
+ * before a push's store and after a pop or argument discard. */
 #define SYNC_SP \
         emit "and x16, x28, #-16" \
         emit "mov sp, x16"
@@ -213,6 +213,11 @@ PATTERNS
         emit "sub x28, x28, #8"
         SYNC_SP
         emit "str %value, [x28]";
+    dst:(long)reg = POP.L
+        emit "ldr %dst, [x28]"
+        emit "add x28, x28, #8"
+        SYNC_SP;
+
     STACKADJUST.L(delta:CONST.L)
         when constant_within_inclusive_range(%delta, 0, 4095)
         emit "add x28, x28, #$delta"
