@@ -49,9 +49,48 @@ final output byte.
 
 | Fixture | UART | Flash | Static SRAM | Peak stack |
 | --- | --- | ---: | ---: | ---: |
-| ACK EM BASIC `PRINT` | `AVR` | 318 B | 32 B | 10 B |
-| ACK Pascal external UART call | `P` | 342 B | 46 B | 14 B |
+| ACK EM BASIC `PRINT` | `AVR` | 326 B | 32 B | 10 B |
+| ACK Pascal external UART call | `P` | 350 B | 46 B | 14 B |
 
 These measurements use the small assembly runtime in
 `console-probe-runtime.s`. Its entry points implement the operations the two
 fixtures exercise, including reading a BASIC string descriptor from flash.
+
+## Wired L293D motor probe
+
+Build the two Intel HEX images using the published CrispLib GPIO provider,
+L293D driver, and named bindings for a 16 MHz Uno R3 or classic Nano.
+
+```sh
+OBJ=/path/to/ack-build CRISPLIB=/path/to/CrispLib \
+    sh plat/atmega328p/probe-l293d.sh /path/to/firmware
+```
+
+The ACK EM BASIC program calls `clbmotorbegin`, `clbmotorforward`,
+`clbmotorreverse`, `clbmotorcoast`, `clbmotorbrake`, and `clbdelayms`.
+The Pascal program uses the corresponding `ClMotor*` functions and
+`ClDelayMs`. Both use the Brickwright Uno/Nano L293D circuit with D9 for
+enable, D4 for IN1, and D5 for IN2.
+
+Run the existing Brickwright replay from a checkout with the pinned Circuit
+runtime dependencies installed. Repeat for `uno` and `nano` with
+`ack-basic.hex` and `ack-pascal.hex`.
+
+```sh
+node scripts/verify-crisplib-avr-l293d.mjs uno /path/to/firmware/ack-basic.hex
+```
+
+The replay checks two cold boots, bridge pin order, shaft direction,
+250 ms forward, 260 ms reverse, and 120 ms of braking. It stalls Timer 1
+under forward drive and requires the error path to release enable within
+10 ms. The firmware uses a small fixture runtime and links the six exercised
+CrispLib functions from the generated bindings. A general ACK AVR driver
+installation still requires compiler target registration and the BASIC and
+Pascal language runtimes.
+
+| Fixture | Flash | Static SRAM | Forward / reverse / brake | Timer fault to enable low |
+| --- | ---: | ---: | --- | ---: |
+| ACK EM BASIC | 9,953 B | 60 B | 250.286 / 260.285 / 120.285 ms | 8.223 ms |
+| ACK Pascal | 9,177 B | 54 B | 250.273 / 260.272 / 120.272 ms | 8.207 ms |
+
+Both board replays used CrispLib `25438d1` and bw-board `c35b7c38`.

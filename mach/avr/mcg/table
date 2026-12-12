@@ -468,34 +468,48 @@ PATTERNS
  * inlined just above), so only the branch is needed. */
 
     CJUMPEQ(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brne $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "breq 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 10;
 
     CJUMPEQ(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brne $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "breq 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 10;
 
     CJUMPLT(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brge $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "brlt 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 10;
 
     CJUMPLT(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brsh $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "brlo 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 10;
 
     CJUMPLE(value:cr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brgt $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "breq 1f"
+        emit "brlt 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 12;
 
     CJUMPLE(value:ucr, PAIR(true:BLOCK.I, false:BLOCK.I))
-        emit "brhi $false"
-        emit "rjmp $true"
-        cost 4;
+        emit "%value"
+        emit "breq 1f"
+        emit "brlo 1f"
+        emit "jmp $false"
+        emit "1: jmp $true"
+        cost 12;
 
 /* Calls.  Arguments are on the EM stack, so no register set-up is needed. */
 
@@ -531,61 +545,46 @@ PATTERNS
 /* ------------------------------------------------------------------ */
 
     cr = COMPARESI.I(left:(int)reg, right:(int)reg)
-        emit "cp %left.0, %right.0"
-        emit "cpc %left.1, %right.1";
+        emit "cp %left.0, %right.0; cpc %left.1, %right.1";
 
     ucr = COMPAREUI.I(left:(int)reg, right:(int)reg)
-        emit "cp %left.0, %right.0"
-        emit "cpc %left.1, %right.1";
+        emit "cp %left.0, %right.0; cpc %left.1, %right.1";
 
     cr = COMPARESI.I(left:(int)reg, right:CONST.I)
-        emit "cpi %left.0, lo8($right)"
-        emit "ldi r0, hi8($right)"
-        emit "cpc %left.1, r0";
+        emit "cpi %left.0, lo8($right); ldi r30, hi8($right); cpc %left.1, r30";
 
     ucr = COMPAREUI.I(left:(int)reg, right:CONST.I)
-        emit "cpi %left.0, lo8($right)"
-        emit "ldi r0, hi8($right)"
-        emit "cpc %left.1, r0";
+        emit "cpi %left.0, lo8($right); ldi r30, hi8($right); cpc %left.1, r30";
 
 /* Comparing a comparison with zero leaves the flags alone; the tristate value
  * of a compare is what the flags already say. */
 
     cr = COMPARESI.I(left:cr, right:CONST.I)
         when specific_constant(%right, 0)
-        emit "! compare cr with 0: the flags are unchanged";
-
-    cr = COMPARESI.I(left:ucr, right:CONST.I)
-        when specific_constant(%right, 0)
-        emit "! compare cr with 0: the flags are unchanged";
-
-    ucr = COMPAREUI.I(left:cr, right:CONST.I)
-        when specific_constant(%right, 0)
-        emit "! compare cr with 0: the flags are unchanged";
+        emit "%left";
 
     ucr = COMPAREUI.I(left:ucr, right:CONST.I)
         when specific_constant(%right, 0)
-        emit "! compare cr with 0: the flags are unchanged";
+        emit "%left";
 
-/* A long compare is a chain from the top byte down. */
+    ucr = COMPARESI.I(left:ucr, right:CONST.I)
+        when specific_constant(%right, 0)
+        emit "%left";
+
+/* Propagate borrow from the low bytes to the high byte. */
 
     cr = COMPARESL.I(left:(long)reg, right:(long)reg)
-        emit "cp %left.3, %right.3"
-        emit "cpc %left.2, %right.2"
-        emit "cpc %left.1, %right.1"
-        emit "cpc %left.0, %right.0";
+        emit "cp %left.0, %right.0; cpc %left.1, %right.1; cpc %left.2, %right.2; cpc %left.3, %right.3";
 
     ucr = COMPAREUL.I(left:(long)reg, right:(long)reg)
-        emit "cp %left.3, %right.3"
-        emit "cpc %left.2, %right.2"
-        emit "cpc %left.1, %right.1"
-        emit "cpc %left.0, %right.0";
+        emit "cp %left.0, %right.0; cpc %left.1, %right.1; cpc %left.2, %right.2; cpc %left.3, %right.3";
 
 /* ------------------------------------------------------------------ */
 /* Booleans                                                            */
 /* ------------------------------------------------------------------ */
 
     out:(int)reg = IFEQ.I(in:cr)
+        emit "%in"
         emit "brne 1f"
         emit "ldi %out.0, 1"
         emit "ldi %out.1, 0"
@@ -597,6 +596,7 @@ PATTERNS
         cost 10;
 
     out:(int)reg = IFEQ.I(in:ucr)
+        emit "%in"
         emit "brne 1f"
         emit "ldi %out.0, 1"
         emit "ldi %out.1, 0"
@@ -608,6 +608,7 @@ PATTERNS
         cost 10;
 
     out:(int)reg = IFLT.I(in:cr)
+        emit "%in"
         emit "brlt 1f"
         emit "ldi %out.0, 0"
         emit "ldi %out.1, 0"
@@ -619,6 +620,7 @@ PATTERNS
         cost 10;
 
     out:(int)reg = IFLT.I(in:ucr)
+        emit "%in"
         emit "brlo 1f"
         emit "ldi %out.0, 0"
         emit "ldi %out.1, 0"
@@ -630,8 +632,10 @@ PATTERNS
         cost 10;
 
     out:(int)reg = IFLE.I(in:cr)
+        emit "%in"
+        emit "breq 3f"
         emit "brge 1f"
-        emit "ldi %out.0, 1"
+        emit "3: ldi %out.0, 1"
         emit "ldi %out.1, 0"
         emit "rjmp 2f"
         emit "1:"
@@ -641,8 +645,10 @@ PATTERNS
         cost 10;
 
     out:(int)reg = IFLE.I(in:ucr)
+        emit "%in"
+        emit "breq 3f"
         emit "brsh 1f"
-        emit "ldi %out.0, 1"
+        emit "3: ldi %out.0, 1"
         emit "ldi %out.1, 0"
         emit "rjmp 2f"
         emit "1:"
@@ -652,13 +658,14 @@ PATTERNS
         cost 10;
 
 /* ------------------------------------------------------------------ */
-/* 16-bit arithmetic                                                   */
+/* 16-bit arithmetic. A result register may alias either operand.     */
 /* ------------------------------------------------------------------ */
 
     out:(int)reg = ADD.I(left:(int)reg, right:(int)reg)
-        emit "movw %out, %left"
-        emit "add %out.0, %right.0"
-        emit "adc %out.1, %right.1"
+        emit "movw r30, %left"
+        emit "add r30, %right.0"
+        emit "adc r31, %right.1"
+        emit "movw %out, r30"
         cost 6;
 
     out:(int)reg = ADD.I(left:(int)reg, right:CONST.I)
@@ -668,9 +675,10 @@ PATTERNS
         cost 6;
 
     out:(int)reg = SUB.I(left:(int)reg, right:(int)reg)
-        emit "movw %out, %left"
-        emit "sub %out.0, %right.0"
-        emit "sbc %out.1, %right.1"
+        emit "movw r30, %left"
+        emit "sub r30, %right.0"
+        emit "sbc r31, %right.1"
+        emit "movw %out, r30"
         cost 6;
 
     out:(int)reg = SUB.I(left:(int)reg, right:CONST.I)
@@ -684,23 +692,25 @@ PATTERNS
 
     out:(int)reg = MUL.I(left:(int)reg, right:(int)reg)
         emit "mul %left.1, %right.0"
-        emit "movw %out, r0"
+        emit "mov r30, r0"
         emit "mul %left.0, %right.1"
-        emit "add %out.1, r0"
+        emit "add r30, r0"
         emit "mul %left.0, %right.0"
-        emit "mov %out.1, r1"
-        cost 12;
+        emit "movw %out, r0"
+        emit "add %out.1, r30"
+        cost 14;
 
     out:(int)reg = MUL.I(left:(int)reg, right:CONST.I)
-        emit "ldi r0, lo8($right)"
-        emit "ldi r1, hi8($right)"
-        emit "mul %left.1, r0"
+        emit "ldi r30, lo8($right)"
+        emit "ldi r31, hi8($right)"
+        emit "mul %left.0, r31"
+        emit "mov r31, r0"
+        emit "mul %left.1, r30"
+        emit "add r31, r0"
+        emit "mul %left.0, r30"
         emit "movw %out, r0"
-        emit "mul %left.0, r1"
-        emit "add %out.1, r0"
-        emit "mul %left.0, r0"
-        emit "mov %out.1, r1"
-        cost 16;
+        emit "add %out.1, r31"
+        cost 18;
 
 /* Division, modulo and the variable shifts go to a libem helper which takes
  * its operands from the EM stack and leaves the result there. */
@@ -740,9 +750,10 @@ PATTERNS
         cost 6;
 
     out:(int)reg = AND.I(left:(int)reg, right:(int)reg)
-        emit "movw %out, %left"
-        emit "and %out.0, %right.0"
-        emit "and %out.1, %right.1"
+        emit "movw r30, %left"
+        emit "and r30, %right.0"
+        emit "and r31, %right.1"
+        emit "movw %out, r30"
         cost 6;
 
     out:(int)reg = AND.I(left:(int)reg, right:CONST.I)
@@ -752,9 +763,10 @@ PATTERNS
         cost 6;
 
     out:(int)reg = OR.I(left:(int)reg, right:(int)reg)
-        emit "movw %out, %left"
-        emit "or %out.0, %right.0"
-        emit "or %out.1, %right.1"
+        emit "movw r30, %left"
+        emit "or r30, %right.0"
+        emit "or r31, %right.1"
+        emit "movw %out, r30"
         cost 6;
 
     out:(int)reg = OR.I(left:(int)reg, right:CONST.I)
@@ -764,41 +776,46 @@ PATTERNS
         cost 6;
 
     out:(int)reg = EOR.I(left:(int)reg, right:(int)reg)
-        emit "movw %out, %left"
-        emit "eor %out.0, %right.0"
-        emit "eor %out.1, %right.1"
+        emit "movw r30, %left"
+        emit "eor r30, %right.0"
+        emit "eor r31, %right.1"
+        emit "movw %out, r30"
         cost 6;
 
     out:(int)reg = EOR.I(left:(int)reg, right:CONST.I)
         emit "movw %out, %left"
-        emit "ldi r0, lo8($right)"
-        emit "eor %out.0, r0"
-        emit "ldi r0, hi8($right)"
-        emit "eor %out.1, r0"
+        emit "ldi r30, lo8($right)"
+        emit "eor %out.0, r30"
+        emit "ldi r30, hi8($right)"
+        emit "eor %out.1, r30"
         cost 10;
 
 /* Shifts by a constant: `lsl lo / rol hi` shifts the pair left, `asr hi /
  * ror lo` shifts it right, arithmetically for ASR. */
 
     out:(int)reg = ASL.I(left:(int)reg, right:CONST.I)
+        when specific_constant(%right, 1)
         emit "movw %out, %left"
         emit "lsl %out.0"
         emit "rol %out.1"
         cost 6;
 
     out:(int)reg = LSL.I(left:(int)reg, right:CONST.I)
+        when specific_constant(%right, 1)
         emit "movw %out, %left"
         emit "lsl %out.0"
         emit "rol %out.1"
         cost 6;
 
     out:(int)reg = ASR.I(left:(int)reg, right:CONST.I)
+        when specific_constant(%right, 1)
         emit "movw %out, %left"
         emit "asr %out.1"
         emit "ror %out.0"
         cost 6;
 
     out:(int)reg = LSR.I(left:(int)reg, right:CONST.I)
+        when specific_constant(%right, 1)
         emit "movw %out, %left"
         emit "lsr %out.1"
         emit "ror %out.0"

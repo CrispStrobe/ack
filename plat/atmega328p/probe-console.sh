@@ -26,42 +26,22 @@ cat > console.bas <<'BASIC'
 10 PRINT "AVR"
 20 END
 BASIC
-cat > begin.s <<'ASSEMBLY'
+cat > init.s <<'ASSEMBLY'
 .sect .text; .sect .rom; .sect .data; .sect .bss
-.define begdata, begbss
-.sect .data
-begdata:
-.sect .bss
-begbss:
-ASSEMBLY
-cat > end.s <<'ASSEMBLY'
-.sect .text; .sect .rom; .sect .data; .sect .bss
-.define endrom, enddata, endbss
-.sect .rom
-endrom:
-.sect .data
-enddata:
-.sect .bss
-endbss:
-ASSEMBLY
-cat > pascal-entry.s <<'ASSEMBLY'
-.sect .text; .sect .rom; .sect .data; .sect .bss
-.define main
-.extern _m_a_i_n
+.define avr_probe_init
 .sect .text
-main:
-	jmp _m_a_i_n
+avr_probe_init:
+	ret
 ASSEMBLY
 
-"$as" -u -o boot.o "$platform/boot.s"
-"$as" -u -o runtime.o "$platform/console-probe-runtime.s"
-for source in begin end pascal-entry; do
-    "$as" -u -o "$source.o" "$source.s"
+for source in boot console-probe-runtime probe-begin probe-end probe-pascal-entry; do
+    "$as" -u -o "$source.o" "$platform/$source.s"
 done
+"$as" -u -o init.o init.s
 
 for source in console.p console.bas; do
     case $source in
-        *.p) set -- -Rpc-B1; entry=pascal-entry.o; expected=P ;;
+        *.p) set -- -Rpc-B1; entry=probe-pascal-entry.o; expected=P ;;
         *) set --; entry=; expected=AVR ;;
     esac
     "$ack" -mem22 -O "$@" -c "$source" -o "$source.em"
@@ -69,7 +49,7 @@ for source in console.p console.bas; do
     "$as" -u -o "$source.o" "$source.s"
     if [ -n "$entry" ]; then set -- "$entry"; fi
     "$ACKDIR/lib/ack/em_led" -a0:2 -a1:2 -a2:2 -a3:8 -b0:0 -b2:0x100 \
-        -o "$source.out" boot.o begin.o "$@" "$source.o" runtime.o end.o
+        -o "$source.out" boot.o probe-begin.o "$@" "$source.o" console-probe-runtime.o init.o probe-end.o
     "$ACKDIR/bin/aout2hex" -b 0 -r "$source.out" "$source.hex"
     end_bss=$("$ACKDIR/bin/anm" -n "$source.out" | awk '$NF == "endbss" { print $1 }')
     node "$platform/replay-startup.mjs" "$source.hex" "$avr8js" "$expected" "$end_bss"

@@ -3,10 +3,11 @@
 .sect .text; .sect .rom; .sect .data; .sect .bss
 .define _ini, _ini_trp, _setchan, _hlt, _goto_err, uartwrite, _prstr, _nl
 .define .ignmask, _errsym, _erlsym
-.extern _avr_putc
+.extern _avr_putc, avr_probe_init
 .sect .text
 _ini:
 _ini_trp:
+	jmp avr_probe_init
 _setchan:
 	ret
 _hlt:
