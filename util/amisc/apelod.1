@@ -32,7 +32,10 @@ Imported functions are taken from the symbol table: every symbol whose
 name starts with
 .B __imp_
 contributes one four-byte import address table slot, which must be
-adjacent to its neighbours and in ascending address order.
+adjacent to its neighbours in the same segment.
+Reserve a final four-byte zero after the last slot.
+The writer initializes the slots with the same hint/name RVAs as the
+lookup table and includes the final zero in the import address directory.
 They are all imported from
 .IR kernel32.dll .
 .PP

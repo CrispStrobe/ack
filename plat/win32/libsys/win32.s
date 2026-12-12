@@ -47,6 +47,7 @@ __imp_CreateFileA:
 	.space 4
 __imp_GetCurrentProcessId:
 	.space 4
+	.data4 0                      ! IAT terminator, before any other ROM data
 
 .sect .text
 
