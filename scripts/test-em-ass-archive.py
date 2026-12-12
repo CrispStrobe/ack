@@ -32,11 +32,15 @@ def run(cmd, **kwargs):
 
 def check_entry(tmp, ack, em_ass):
     """A unit is a valid input module, even when it cannot be the whole program."""
+    # Keep a repeated heading and an abbreviated one. The latter inherits
+    # its parameter scope from the interface and must address its own local.
     (tmp / "helpers.p").write_text(
-        "unit helpers; interface function twice(x: integer): integer; implementation\n"
-        "function twice(x: integer): integer; begin twice := 2*x end; end.\n")
+        "unit helpers; interface function twice(x: integer): integer;\n"
+        "function successor(x: integer): integer; implementation\n"
+        "function twice(x: integer): integer; begin twice := 2*x end;\n"
+        "function successor; var t: integer; begin t := x + 1; successor := t end; end.\n")
     (tmp / "use.p").write_text(
-        "program test; uses helpers; begin writeln(twice(21):1) end.\n")
+        "program test; uses helpers; begin writeln(twice(successor(20)):1) end.\n")
     data = "Unresolved references\n  Procedures:\n  Data:\n    _pstdin\n    _pstdout\n"
     entry = "Unresolved references\n  Procedures:\n    _m_a_i_n\n  Data:\n"
     for target in ("em22", "em24", "em44", "emvm"):
