@@ -98,6 +98,8 @@ static void show(struct outhead* headp)
 			else
 				np->on_mptr = string + np->on_foff;
 		}
+		else
+			np->on_mptr = NULL; /* A zero long need not clear the whole pointer. */
 	}
 	/*
 	 * Transfer strings from file to core.

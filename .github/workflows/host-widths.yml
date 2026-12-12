@@ -9,6 +9,10 @@ on:
       - 'tests/host/widths.c'
       - 'modules/src/object/**'
       - 'util/ego/sr/**'
+      - 'scripts/test-host-symbols.py'
+      - 'util/amisc/anm.c'
+      - 'util/amisc/ashow.c'
+      - 'util/led/finish.c'
       - 'h/arch.h'
       - 'h/out.h'
       - 'h/ranlib.h'
@@ -39,6 +43,10 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - name: Check symbol displays and archive offsets on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
       - name: Check Windows x64
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -54,10 +62,13 @@ jobs:
             .obj/emsdk/emsdk activate 4.0.23
             source .obj/emsdk/emsdk_env.sh
           fi
+          python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: ack-widths-${{ matrix.os }}-${{ matrix.model }}-${{ github.sha }}
-          path: .obj/host-widths.json
+          path: |
+            .obj/host-widths.json
+            .obj/host-symbols.json
           if-no-files-found: error

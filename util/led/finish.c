@@ -80,6 +80,8 @@ static void adjust_names(struct outname* name, struct outhead* head, char* chars
 	{
 		if (name->on_foff != (long)0)
 			name->on_mptr = chars + (ind_t)(name->on_foff - charoff);
+		else
+			name->on_mptr = NULL; /* A zero long need not clear the whole pointer. */
 		name++;
 	}
 	if (!incore)

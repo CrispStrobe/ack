@@ -25,6 +25,7 @@ int rd_arhdr(FILE* fd, struct ar_hdr *arhdr)
     if (i == 0) return 0;
     if (i != AR_TOTAL) {
         rd_fatal();
+        return 0; /* A returning callback cannot supply the missing header bytes. */
     }
     i = AR_NAME_MAX;
     while (i--) {
