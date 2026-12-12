@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,50 @@ spec = importlib.util.spec_from_file_location(
 relocation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(relocation)
 REV = "a" * 40
+
+
+class WasmSourceTests(unittest.TestCase):
+    def setUp(self):
+        repo = tempfile.TemporaryDirectory()
+        self.addCleanup(repo.cleanup)
+        self.root = Path(repo.name)
+        self.git("init", "-q")
+        self.main = self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", self.main)
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+    def commit(self):
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                 "commit", "--no-gpg-sign", "--allow-empty", "-qm", "test")
+        return self.git("rev-parse", "HEAD")
+
+    def check_source(self, kind, name, requested="", *, ok=True):
+        script = Path(__file__).resolve().with_name("check-wasm-source.sh")
+        env = dict(os.environ, GITHUB_REF_TYPE=kind, GITHUB_REF_NAME=name,
+                   REQUESTED_REVISION=requested)
+        result = subprocess.run(["bash", script], cwd=self.root, env=env,
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode == 0, ok, result.stderr)
+
+    def test_versioned_release_and_backfill(self):
+        self.check_source("tag", "v0.1.0-rc.1", self.main)
+        self.check_source("branch", "main", self.main)
+        self.check_source("tag", "v0.1.0-rc.1", self.main[:8], ok=False)
+        self.check_source("branch", "main", "main", ok=False)
+
+    def test_rehearsal_requires_exact_commit(self):
+        candidate = self.commit()
+        self.check_source("branch", "candidate", candidate)
+        self.check_source("branch", "candidate", self.main, ok=False)
+        self.check_source("tag", "brickwright-wasm-" + candidate, ok=False)
+
+    def test_standalone_wasm(self):
+        self.check_source("branch", "main")
+        self.check_source("tag", "brickwright-wasm-" + self.main)
+        self.check_source("tag", "brickwright-wasm-" + self.main[:8], ok=False)
+        self.check_source("tag", "v0.1.0-rc.1", ok=False)
 
 
 class PackageTests(unittest.TestCase):

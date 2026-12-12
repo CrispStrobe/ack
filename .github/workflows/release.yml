@@ -2,7 +2,7 @@ name: Compiler packages and versioned releases
 
 on:
   push:
-    branches: [main, default]
+    branches: [main, default, 'ci/release-rehearsal-*']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -34,6 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      packages: >-
+        ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' ||
+            startsWith(github.ref, 'refs/heads/ci/release-rehearsal-') }}
       version: ${{ steps.identity.outputs.version }}
       revision: ${{ steps.identity.outputs.revision }}
       platforms: ${{ steps.identity.outputs.platforms }}
@@ -43,7 +46,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
       - name: Validate release identity
         id: identity
         shell: bash
@@ -57,8 +60,9 @@ jobs:
           platforms=linux,windows,macos-x86_64,macos-arm64,wasm
           upload=false
           tag=
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
             tag=$GITHUB_REF_NAME
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$revision"
           elif [[ -n "$INPUT_TAG" ]]; then
             # Add assets to an existing release, built from its own tag.
             tag=$INPUT_TAG
@@ -106,7 +110,7 @@ jobs:
     # with the tag input.
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',wasm,')
     uses: ./.github/workflows/brickwright-wasm-release.yml
     # The called workflow's publish job declares contents: write, which a
@@ -119,10 +123,10 @@ jobs:
 
   build-linux:
     needs: source
-    # Branch pushes get Linux artifacts from C/C++ CI. A release/dispatch
-    # rebuilds and qualifies its exact checkout before it can publish.
+    # Ordinary branch pushes get Linux artifacts from C/C++ CI.
+    # Rehearsals, releases and backfills rebuild the selected checkout.
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',linux,')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -191,7 +195,7 @@ jobs:
     # added later with the tag input.
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       needs.source.outputs.macos != '[]'
     strategy:
       fail-fast: false
@@ -236,7 +240,7 @@ jobs:
   build-windows:
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',windows,')
     runs-on: windows-latest
     timeout-minutes: 75
@@ -291,12 +295,11 @@ jobs:
 
   stage:
     needs: [source, targets, build-linux, build-windows, build-macos, wasm]
-    # Rehearse the same read-only assembly on a manual run with no tag.
+    # Rehearsals and tag pushes use the same read-only assembly.
     # Linux, Windows and the matrix are required. Mac and Wasm are optional.
     if: >-
       always() && !cancelled() &&
-      ((github.event_name == 'push' && github.ref_type == 'tag') ||
-       (github.event_name == 'workflow_dispatch' && inputs.tag == '')) &&
+      needs.source.outputs.packages == 'true' && needs.source.outputs.upload != 'true' &&
       needs.source.result == 'success' && needs.targets.result == 'success' &&
       needs.build-linux.result == 'success' && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest

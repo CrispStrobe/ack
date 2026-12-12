@@ -11,9 +11,15 @@ The inherited rolling `dev` release workflow has been retired.
 | Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
 | Pull request labelled `ci:compiler` or `ci:full` | macOS SDK for the runner architecture, relocation report and Windows installer | Opt-in checks. Same-repository branches also get Linux push CI. |
 | Manual C/C++ CI dispatch | Linux, macOS and Windows artifacts | Tests the current checkout without publishing a release |
-| Manual compiler-packages dispatch on a branch with `tag` empty | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
+| Manual compiler-packages dispatch with `tag` empty or a push to `ci/release-rehearsal-*` | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
 | Manual compiler-packages dispatch with an existing release tag | Selected host or Wasm assets built from that tag | Replaces matching assets and updates `SHA256SUMS` on the existing release |
 | Push of a new version tag | Versioned GitHub release after the required jobs succeed | Rebuilds the tagged source, which must already be reachable from `main` |
+
+The rehearsal branch prefix opts into the full build on **every push**.
+Prefer a manual dispatch for a one-off check on `main`. Both routes stage the
+same files as a version tag and leave the release unchanged. The reusable
+Wasm job checks the exact commit selected by the caller. Only a standalone
+Wasm tag has the form `brickwright-wasm-<full commit>`.
 
 The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
 as the release builds. Download `ack-macos-<sha>` and
