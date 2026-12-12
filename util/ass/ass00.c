@@ -668,26 +668,19 @@ static void check_def(void)
 	glob_t* g;
 	int count;
 
-	/*
-	 * Check for unresolved references.
-	 * NOTE: The occurring of unresolved references is not fatal,
-	 *       although the use of the e.out file after this
-	 *       occurring must be strongly discouraged.
-	 *       Every use of the symbols concerned is undefined.
-	 */
-
+	/* -U permits an incomplete narrow image, but still report every symbol. */
 	if (unresolved)
 	{
-		printf("Unresolved references\n  Procedures:\n");
+		fprintf(stderr, "Unresolved references\n  Procedures:\n");
 		count = oursize->n_xproc;
 		for (p = xprocs; count--; p++)
 			if (p->p_name && (p->p_status & DEF) == 0)
-				printf("    %s\n", p->p_name);
-		printf("  Data:\n");
+				fprintf(stderr, "    %s\n", p->p_name);
+		fprintf(stderr, "  Data:\n");
 		count = oursize->n_glab;
 		for (g = xglobs; count--; g++)
 			if (g->g_name && (g->g_status & DEF) == 0)
-				printf("    %s\n", glostring(g));
+				fprintf(stderr, "    %s\n", glostring(g));
 		if (!Uflag)
 			nerrors++;
 	}

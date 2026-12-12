@@ -48,10 +48,20 @@ def main():
         for name in ("c", "b", "unused"):
             run([ack, "-mem22", "-O", "-LIB", "-c.m", "-o", f"{name}.m", f"{name}.c"], cwd=tmp)
         run([ack, "-mem22", "-O", "-c.m", "-o", "main.m", "main.c"], cwd=tmp)
+        # Omit the archive first. -U permits an incomplete image but the
+        # unresolved procedure still belongs on stderr, apart from listings.
+        libs = [plat / "libc.a", plat / "libsys.a", plat / "libend.a"]
+        for flags, status in (([], 1), (["-U"], 0)):
+            output = tmp / "incomplete.out"
+            result = subprocess.run([em_ass, *flags, "-o", output, plat / "c-ansi.m", "main.m", *libs],
+                                    cwd=tmp, capture_output=True, text=True, timeout=20)
+            if (result.returncode != status or output.exists() != (status == 0) or result.stdout
+                    or result.stderr != "Unresolved references\n  Procedures:\n    b\n  Data:\n"):
+                raise SystemExit(f"unexpected incomplete link: {result}, output exists: {output.exists()}")
+
         # c before b: needs a second pass.
         run([aal, "qc", "libt.a", "unused.m", "c.m", "b.m"], cwd=tmp)
-        listing = run([em_ass, "-p", "-o", "t.out", plat / "c-ansi.m", "main.m", "libt.a",
-                       plat / "libc.a", plat / "libsys.a", plat / "libend.a"], cwd=tmp)
+        listing = run([em_ass, "-p", "-o", "t.out", plat / "c-ansi.m", "main.m", "libt.a", *libs], cwd=tmp)
 
     procs = [line.split()[3] for line in listing.splitlines() if len(line.split()) >= 5]
     failures = []
