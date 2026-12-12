@@ -6,6 +6,8 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -65,6 +67,80 @@ class PackageTests(unittest.TestCase):
 
     def verify(self, revision=REV, host=None):
         return verifier.verify(self.path, revision, host or self.host)
+
+    def stage(self, *options, error=None):
+        output = self.root / "files"
+        result = subprocess.run([sys.executable, Path(__file__).with_name("stage-release-assets.py"),
+                                 "--packages", self.root, "--version", "v0.1.0", "--revision", REV,
+                                 "--output", output, *options], capture_output=True, text=True, timeout=20)
+        inventory = output / "SHA256SUMS"
+        if error:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
+            self.assertFalse(inventory.exists())
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = inventory.read_text().splitlines()
+        entries = {name: digest for digest, name in (line.split("  ") for line in lines)}
+        self.assertEqual(len(entries), len(lines))
+        for path in output.iterdir():
+            if path != inventory:
+                self.assertEqual(entries[path.name], self.hash(path))
+        return entries
+
+    def test_staged_release_includes_matrix(self):
+        self.package()
+        self.package("windows-x86_64")
+        matrix = self.root / "report.txt"
+        matrix.write_text("16 passed, 0 failed, 2 skipped\n")
+        entries = self.stage("--target-matrix", matrix, "--require", "linux-x86_64",
+                             "--require", "windows-x86_64", "--optional", "darwin-arm64")
+        self.assertEqual(len(entries), 7)
+        self.assertEqual(entries["target-matrix.txt"], self.hash(matrix))
+        self.assertIn("macOS arm64", (self.root / "missing.md").read_text())
+
+    def test_empty_matrix(self):
+        matrix = self.root / "report.txt"
+        matrix.touch()
+        self.stage("--target-matrix", matrix, error="empty target matrix")
+
+    def test_staging_requires_native_inventory(self):
+        self.package()
+        self.checksum.write_text(self.checksum.read_text().splitlines()[0] + "\n")
+        self.stage("--target-matrix", self.checksum, error="checksum inventory mismatch")
+
+    def test_staging_requires_wasm_inventory(self):
+        wasm = self.root / "wasm"
+        wasm.mkdir()
+        (wasm / "SHA256SUMS").write_text("a" * 64 + "  manifest.json\n")
+        self.stage("--wasm", wasm, "--target-matrix", wasm / "SHA256SUMS",
+                   error="omits ack-wasm.zip")
+
+    def test_backfill_keeps_old_entries(self):
+        self.package("darwin-arm64")
+        old = self.root / "existing"
+        old.write_text("a" * 64 + "  target-matrix.txt\n" + "b" * 64 + "  old.tar.gz\n" +
+                       "c" * 64 + "  " + self.payload.name + "\n")
+        entries = self.stage("--existing-sums", old)
+        self.assertEqual(len(entries), 5)
+        self.assertEqual(entries["target-matrix.txt"], "a" * 64)
+        self.assertEqual(entries["old.tar.gz"], "b" * 64)
+        self.assertEqual(entries[self.payload.name], self.hash(self.payload))
+
+    def test_backfill_requires_readable_unique_inventory(self):
+        old = self.root / "existing"
+        self.stage("--existing-sums", old, error="existing")
+        for text, reason in [("", "empty checksum"), ("truncated", "invalid"),
+                             (("a" * 64 + "  asset.zip\n") * 2, "duplicate")]:
+            with self.subTest(text=text):
+                old.write_text(text)
+                self.stage("--existing-sums", old, error=reason)
+
+    def test_stale_staging_directory(self):
+        stale = self.root / "files" / "old.zip"
+        stale.parent.mkdir()
+        stale.write_bytes(b"old")
+        self.stage("--target-matrix", stale, error="must be empty")
 
     def test_linux(self):
         self.package()

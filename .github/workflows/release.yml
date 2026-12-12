@@ -289,19 +289,20 @@ jobs:
           path: .obj/release/
           if-no-files-found: error
 
-  publish:
+  stage:
     needs: [source, targets, build-linux, build-windows, build-macos, wasm]
-    # Only a pushed v* tag publishes. Linux, Windows and the target matrix
-    # are required; macOS and Wasm are optional and listed as missing in the
-    # release notes when they did not finish.
+    # Rehearse the same read-only assembly on a manual run with no tag.
+    # Linux, Windows and the matrix are required. Mac and Wasm are optional.
     if: >-
-      always() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      always() && !cancelled() &&
+      ((github.event_name == 'push' && github.ref_type == 'tag') ||
+       (github.event_name == 'workflow_dispatch' && inputs.tag == '')) &&
       needs.source.result == 'success' && needs.targets.result == 'success' &&
       needs.build-linux.result == 'success' && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
       SOURCE_REVISION: ${{ needs.source.outputs.revision }}
@@ -321,17 +322,40 @@ jobs:
           path: .obj/wasm
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
-          pattern: ack-target-matrix-*
+          # The optional Mac subset also has a target-matrix.txt.
+          name: ack-target-matrix-linux-${{ github.sha }}
           path: .obj/receipts
-          merge-multiple: true
       - name: Verify and stage the release assets
         run: |
           python3 scripts/stage-release-assets.py --packages .obj/packages --wasm .obj/wasm \
             --version "$RELEASE_VERSION" --revision "$SOURCE_REVISION" \
             --require linux-x86_64 --require windows-x86_64 \
             --optional darwin-x86_64 --optional darwin-arm64 --optional wasm \
+            --target-matrix .obj/receipts/target-matrix.txt \
             --output .obj/assets/files
-          cp .obj/receipts/target-matrix.txt .obj/assets/files/
+          (cd .obj/assets/files && sha256sum --strict --check SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-staged-${{ github.sha }}
+          path: .obj/assets/
+          if-no-files-found: error
+
+  publish:
+    needs: [source, stage]
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      needs.source.result == 'success' && needs.stage.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ack-staged-${{ github.sha }}
+          path: .obj/assets
+      - name: Recheck the downloaded assets
+        run: cd .obj/assets/files && sha256sum --strict --check SHA256SUMS
       - name: Publish versioned compiler packages
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
@@ -378,7 +402,7 @@ jobs:
       - name: Verify, stage and upload to the existing release
         run: |
           mkdir -p .obj/packages .obj/existing
-          gh release download "$RELEASE_VERSION" --pattern SHA256SUMS --dir .obj/existing || true
+          gh release download "$RELEASE_VERSION" --pattern SHA256SUMS --dir .obj/existing
           optional=()
           for p in linux:linux-x86_64 windows:windows-x86_64 macos-x86_64:darwin-x86_64 \
                    macos-arm64:darwin-arm64 wasm:wasm; do

@@ -21,6 +21,19 @@ as the release builds. Download `ack-macos-<sha>` and
 before using the archive. Run the [release workflow](../.github/workflows/release.yml)
 on a branch with an empty tag to test both Intel and Apple Silicon.
 
+For a rehearsal, download `ack-staged-<sha>`, extract it and run
+`sha256sum --strict --check SHA256SUMS` in its `files/` directory.
+The inventory covers the packages, manifests, checksum sidecars and
+`target-matrix.txt` from the full Linux job. The optional Mac job has
+a smaller matrix under the same filename. The native Windows checks
+run separately and must also pass. See `missing.md` next to `files/`
+for optional assets absent from this build.
+
+Only a version tag push publishes the assembled files. A later upload
+requires the existing release's checksum inventory. If the download
+fails or contains malformed or duplicate entries, staging stops before
+upload. The updated inventory retains entries for untouched files.
+
 Workflow artifacts are temporary downloads subject to GitHub retention. Source
 commits remain in Git. Versioned releases are the intended durable distribution
 channel once a version has been selected and qualified.
