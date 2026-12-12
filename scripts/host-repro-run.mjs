@@ -20,14 +20,20 @@ const results = [];
 try {
   for (const {target, path} of images) {
     assert(Object.hasOwn(runners, target) && isAbsolute(path), 'expected em44 or cpm and absolute image path');
-    const result = await runners[target].run({artifact: await readFile(path)});
-    assert.equal(result.target, target, path);
-    assert(Number.isInteger(result.exitCode), `missing exit status for ${path}`);
-    results.push({
-      exitCode: result.exitCode,
-      stdoutHex: Buffer.from(result.stdout).toString('hex'),
-      stderrHex: Buffer.from(result.stderr).toString('hex'),
-    });
+    try {
+      const result = await runners[target].run({artifact: await readFile(path)});
+      assert.equal(result.target, target, path);
+      assert(Number.isInteger(result.exitCode), `missing exit status for ${path}`);
+      results.push({
+        exitCode: result.exitCode,
+        stdoutHex: Buffer.from(result.stdout).toString('hex'),
+        stderrHex: Buffer.from(result.stderr).toString('hex'),
+      });
+    } catch (error) {
+      // Python checks every result against the exact guest contract. A
+      // rejected image must fail its row without losing all other results.
+      results.push({runnerError: error.message, code: error.code ?? null});
+    }
   }
 } finally {
   for (const runner of Object.values(runners)) runner.dispose();
