@@ -103,6 +103,35 @@ value. The fixture's SHA-256 is
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
 
+## Relocations across linker blocks
+
+The classic linker can reread a section in blocks when it cannot keep the
+whole section in memory. It used to write each block before reading the
+next one. A four-byte relocation beginning at section offset 32,767 then
+changed only its first byte. Adding `0x12345678` to `0x7fffffff` produced
+`0x7fffff77` in this path and `0x92345677` in memory.
+
+The [second pass](../util/led/finish.c) now reads up to seven extra bytes,
+enough for a pair of PowerPC instructions. It applies each relocation in
+the block where it starts and carries the updated bytes into the next
+block. The last read stops at the end of the section. The classic
+[relocation arithmetic](../util/led/relocate.c) uses a 64-bit intermediate
+before writing the target field. GCC UBSan also caught signed left shifts
+in PowerPC high-half assembly and MIPS branch decoding. Both use unsigned
+operations now.
+
+The [regression](../scripts/test-host-linker.py) builds the real linker
+with a [test entry point](../tests/host/led.c) that can select the
+file-backed path without exhausting memory. Four inputs cover a small
+section, multiple blocks with more than 64 relocation records, a PowerPC
+pair and a MIPS branch. Each includes an unnamed local symbol. Python
+packs the expected bytes independently, including the symbol strings
+and any retained relocations. The two strategies and four output modes
+(default, `-s`, `-c`, `-r`) give 32 complete file comparisons. This
+exercises the two linking strategies with valid objects. Allocator
+exhaustion and overlapping relocation records are outside this test.
+Wide links still require the in-memory strategy.
+
 ## Reproduction
 
 Run the command corresponding to the host from the repository root.
@@ -116,8 +145,10 @@ python3 scripts/test-host-widths.py --model llp64 --cc gcc
 python3 scripts/test-host-widths.py --model wasm32 --cc emcc --sanitize
 ```
 
-Run `scripts/test-host-symbols.py` with the same options for the symbol
-check. Its default report is `.obj/host-symbols.json`.
+Use the same model, compiler and sanitizer options with
+`scripts/test-host-symbols.py` and `scripts/test-host-linker.py`.
+Their reports default to `.obj/host-symbols.json` and
+`.obj/host-linker.json`.
 
 The [workflow](../.github/workflows/host-widths.yml) saves
 `.obj/host-widths.json` for each host. Use `--output` to retain separate

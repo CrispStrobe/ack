@@ -12,7 +12,9 @@ on:
       - 'scripts/test-host-symbols.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
-      - 'util/led/finish.c'
+      - 'scripts/test-host-linker.py'
+      - 'tests/host/led.c'
+      - 'util/led/**'
       - 'h/arch.h'
       - 'h/out.h'
       - 'h/ranlib.h'
@@ -47,6 +49,10 @@ jobs:
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
+      - name: Compare in-memory and file-backed links on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-linker.py --model llp64 --cc gcc
       - name: Check Windows x64
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -63,6 +69,7 @@ jobs:
             source .obj/emsdk/emsdk_env.sh
           fi
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-linker.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -71,4 +78,5 @@ jobs:
           path: |
             .obj/host-widths.json
             .obj/host-symbols.json
+            .obj/host-linker.json
           if-no-files-found: error

@@ -190,7 +190,7 @@ static uint32_t get_powerpc_valu(char* addr, uint16_t type)
 		if (lo > 0x7fff)
 			hi--;
 
-		return ((hi << 16) | lo);
+		return ((uint32_t)hi << 16) | lo;
 	}
 
 	fatal(
@@ -326,7 +326,9 @@ static uint32_t get_mips_valu(char* addr)
 
 		default: /* assume everything else is a b, there are lots */
 			/* Signed 16-bit payload. */
-			value = ((int32_t)value << 16) >> 16;
+			value &= 0xffff;
+			if (value & 0x8000)
+				value |= 0xffff0000;
 			break;
 	}
 
@@ -843,7 +845,9 @@ static unsigned relocation_delta(
 void relocate(
     struct outhead* head, char* emit, struct outname names[], struct outrelo* relo, long off)
 {
-	long valu;
+	/* Add a 32-bit slot and its relocation before truncating the result.
+	 * A signed long cannot hold that sum on LLP64 or wasm32. */
+	int64_t valu;
 	int sectindex = relo->or_sect - S_MIN;
 	extern struct outhead outhead;
 	uint16_t type = relo->or_type;
@@ -880,7 +884,7 @@ void relocate(
 	 * symbol value is added, so the arithmetic below stays signed.
 	 */
 	if ((relo->or_type & RELSZ) == RELOTHUMBBL)
-		valu = (long)(int32_t)valu;
+		valu = (int32_t)valu;
 	/*
 	 * An 8051 AJMP/ACALL holds 11 bits of its target. The assembler only
 	 * allows a target in the same section and the same 2 KB page (counted
@@ -890,7 +894,7 @@ void relocate(
 		valu |= (relo->or_addr + 2) & ~0x7ffL;
 	debug(
 	    "read relocation from 0x%08lx type 0x%x value 0x%08lx symbol %u\n",
-	    (unsigned long)realaddress, relo->or_type, valu, relo->or_nami);
+	    (unsigned long)realaddress, relo->or_type, (unsigned long)valu, relo->or_nami);
 
 	/*
 	 * Or_nami is an index in the name table of the considered module.
@@ -904,7 +908,7 @@ void relocate(
 		/* First two cases. */
 		uint64_t delta;
 		relo->or_nami = relocation_delta(relo, names, &delta);
-		valu += (long)delta;
+		valu += (int64_t)delta;
 	}
 	else
 	{
@@ -922,7 +926,7 @@ void relocate(
 	 * now we subtract the origin of the referencING section.
 	 */
 	if (relo->or_type & RELPC)
-		valu -= relorig[sectindex].org_size + outsect[sectindex].os_base;
+		valu -= (int64_t)relorig[sectindex].org_size + outsect[sectindex].os_base;
 
 	/*
 	 * The AVR branch fields hold a word offset counted from the end of
@@ -937,7 +941,7 @@ void relocate(
 	{
 		int bits = (relo->or_type & RELSZ) == RELOAVR13 ? 12 : 7;
 
-		valu -= (long)realaddress + 2;
+		valu -= (int64_t)realaddress + 2;
 		if (!(flagword & RFLAG)
 		    && ((valu & 1) || valu < -(1L << bits)
 			|| valu > (1L << bits) - 2))
@@ -971,8 +975,8 @@ void relocate(
 	 */
 	debug(
 	    "written fixed up relocation to 0x%08lx type 0x%x value 0x%08lx\n",
-	    (unsigned long)realaddress, relo->or_type, valu, 0);
-	putvalu(valu, slot, type);
+	    (unsigned long)realaddress, relo->or_type, (unsigned long)valu, 0);
+	putvalu((uint32_t)valu, slot, type);
 
 	/*
 	 * We must change the offset within the section of the value to be
