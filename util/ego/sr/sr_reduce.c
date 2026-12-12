@@ -18,6 +18,7 @@
 #include <em_spec.h>
 #include "ego/share/types.h"
 #include "sr.h"
+#include "sr_word.h"
 #include "ego/share/debug.h"
 #include "ego/share/alloc.h"
 #include "ego/share/def.h"
@@ -233,27 +234,6 @@ static void init_code(code_p code, offset tmp)
 	}
 }
 
-/* Strength reduction forms a recurrence modulo the EM word. Use unsigned
- * arithmetic for both signs of the step, then encode the bits as a signed
- * LOC without relying on the host width of long. */
-static offset word_increment(code_p code)
-{
-	const int64_t modulus = INT64_C(1) << (8 * ws);
-	const uint32_t step = (uint32_t)code->co_sign * (uint32_t)code->co_iv->iv_step;
-	const offset operand = off_set(code->c_o.co_loadlc);
-	uint32_t bits;
-	int64_t delta;
-
-	if (code->co_instr == op_sli || code->co_instr == op_slu)
-		bits = step << operand;
-	else
-		bits = step * (uint32_t)operand;
-	delta = bits & (modulus - 1);
-	if (delta >= modulus / 2)
-		delta -= modulus;
-	return (offset)delta;
-}
-
 static void incr_code(code_p code, offset tmp)
 {
 	/* Generate code to increment the temporary local variable.
@@ -282,7 +262,8 @@ static void incr_code(code_p code, offset tmp)
 		case op_mlu:
 		case op_sli:
 		case op_slu:
-			loc = int_line(word_increment(code));
+			loc = int_line(sr_word_increment(ws, code->co_sign, code->co_iv->iv_step,
+			    off_set(code->c_o.co_loadlc), code->co_instr == op_sli || code->co_instr == op_slu));
 			loc->l_instr = op_loc;
 			add->l_instr = op_adu;
 			load_tmp = int_line(tmp);

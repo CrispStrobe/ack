@@ -1,0 +1,63 @@
+name: ACK host widths
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/host-widths.yml'
+      - 'scripts/test-host-widths.py'
+      - 'tests/host/widths.c'
+      - 'modules/src/object/**'
+      - 'util/ego/sr/**'
+      - 'h/arch.h'
+      - 'h/out.h'
+      - 'h/ranlib.h'
+      - 'modules/h/em_arith.h'
+      - 'modules/h/em_label.h'
+      - 'util/ego/share/types.h'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, model: lp64, cc: gcc, flags: --sanitize }
+          - { os: macos-15, model: lp64, cc: clang }
+          - { os: macos-15-intel, model: lp64, cc: clang }
+          - { os: windows-latest, model: llp64, cc: gcc }
+          - { os: ubuntu-24.04, model: wasm32, cc: emcc }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.model == 'llp64'
+        uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - name: Check Windows x64
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-widths.py --model llp64 --cc gcc --output .obj/host-widths.json
+      - name: Check native LP64 or Emscripten wasm32
+        if: matrix.model != 'llp64'
+        shell: bash
+        run: |
+          if [[ "${{ matrix.model }}" == wasm32 ]]; then
+            git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+            git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+            .obj/emsdk/emsdk install 4.0.23
+            .obj/emsdk/emsdk activate 4.0.23
+            source .obj/emsdk/emsdk_env.sh
+          fi
+          python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ack-widths-${{ matrix.os }}-${{ matrix.model }}-${{ github.sha }}
+          path: .obj/host-widths.json
+          if-no-files-found: error

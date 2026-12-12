@@ -1,0 +1,73 @@
+# Compiler host widths and ACK archive fields
+
+The [host check](../scripts/test-host-widths.py) compiles a
+[C probe](../tests/host/widths.c) with ACK's object I/O routines and the
+[arithmetic helper](../util/ego/sr/sr_word.h) used by EGO. It needs no
+generated headers or staged compiler. The host ABI is independent of the
+[target data model](TARGET-DATA-MODELS.md).
+
+## What is measured
+
+The following sizes are in bytes. The test requires eight-bit bytes.
+
+| Host model | `int` | `long`, `arith`, EGO `offset` | pointer | in-memory `ranlib` | in-memory `outname` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LP64 Linux and macOS | 4 | 8 | 8 | 16 | 16 |
+| LLP64 Windows x64 | 4 | 4 | 8 | 16 | 16 |
+| wasm32 | 4 | 4 | 4 | 8 | 12 |
+
+[EM labels](../modules/h/em_label.h) are unsigned 32-bit integers.
+[EGO label IDs](../util/ego/share/types.h) are signed 16-bit integers.
+The probe checks both types and round-trips 0, 255, 256 and 32767 through
+ACK's two-byte integer routines. This does not extend the legal compact EM
+label range. Pointers in the in-memory symbol unions do not set the size
+of a file offset.
+
+## Checks and original failure
+
+- Python independently packs 82 bytes comprising four label values, eight
+  signed offsets spanning `INT32_MIN` to `INT32_MAX`, two eight-byte
+  [archive index records](../h/ranlib.h) and one 26-byte
+  [member header](../h/arch.h). ACK writes the records and reads them
+  back. The byte comparison includes the timestamp and padding.
+- The [archive reader](../modules/src/object/rd_arhdr.c) used to shift
+  the signed high word of the timestamp and size left by 16. With the old
+  reader from [bf29dac](https://github.com/CrispStrobe/ack/commit/bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83),
+  GCC 14.2 UBSan reported left shifts of negative values `-32768` and
+  `-1` for the minimum timestamp and a deliberately invalid negative
+  size. Multiplying by 65536 and adding an unsigned low word preserves
+  both results within the range of a 32-bit signed long. The archiver's
+  existing negative-size check still applies.
+- Three synthetic wide [object headers](../modules/src/object/rd.c)
+  test the declared file extent at `INT32_MAX`, at the next byte and
+  beyond `UINT32_MAX`. The middle case must be rejected on 32-bit-long
+  hosts. The last case must be rejected everywhere. The test verifies
+  the diagnostic and callback count without creating multi-gigabyte files.
+- The [loop reducer](../util/ego/sr/sr_reduce.c) and probe share the
+  same unsigned recurrence calculation. Six controls cover distances
+  14, 15, 1 and 31, negative steps, truncation to a word and overflowing
+  32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
+  checks instruction selection and guest behavior separately.
+
+## Reproduction
+
+Run the command corresponding to the host from the repository root.
+Windows uses MinGW-w64 UCRT64. Emscripten requires its activated SDK
+and Node on the path.
+
+```sh
+python3 scripts/test-host-widths.py --model lp64 --cc gcc --sanitize
+python3 scripts/test-host-widths.py --model lp64 --cc clang
+python3 scripts/test-host-widths.py --model llp64 --cc gcc
+python3 scripts/test-host-widths.py --model wasm32 --cc emcc
+```
+
+The [workflow](../.github/workflows/host-widths.yml) saves
+`.obj/host-widths.json` for each host. Use `--output` to retain separate
+reports locally. The expected SHA-256 of the 82 raw bytes is
+`f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1`.
+The expected range diagnostics appear even on a passing run.
+
+This check covers the listed fields, arithmetic and seek limits. It leaves
+the EM44W model unchanged. It does not qualify every pointer cast, every
+object reader or the complete compiler pipeline on each host.
