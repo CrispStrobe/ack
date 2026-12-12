@@ -6,6 +6,45 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Pascal units and DOS386
+
+[#331](https://github.com/CrispStrobe/ack/pull/331) merged at `bb3c3460`.
+The [push job](https://github.com/CrispStrobe/ack/actions/runs/49007209394)
+now runs the compact images. A nested procedure reads an inherited
+parameter and writes a local variable in its parent. With that job's
+Linux SDK and a separate EMVM runner, all 16 combinations of EM22, EM24,
+EM44 and EMVM at levels 0, 1, 2 and 6 printed `42` and exited cleanly.
+The standalone unit failed to link as expected in each case. The explicit
+incomplete link and the 53 Pascal extension tests passed. The Linux
+optimizer needed `libconfig.so.9` from level 2.
+
+[#330](https://github.com/CrispStrobe/ack/pull/330) merged at `2807b4f3`.
+DOS386 now takes file attributes from the argument on the stack and
+passes them in CX. Both the [fix](https://github.com/CrispStrobe/ack/actions/runs/49007133098)
+and the [prototype branch](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
+passed 64 DOSBox-X cases apiece, including four negative controls.
+All 38 source digests in each report matched its revision. The [download
+record](doc/audit/2026-12-12/dos-pascal.json) also includes the separate
+Linux AArch64 probe. Under QEMU the wide pointer produced exit 73 and
+the truncated control produced 91. Native Apple Silicon remains separate.
+
+## 2026-12-12 — Release checksums and integrated replay
+
+[#329](https://github.com/CrispStrobe/ack/pull/329) merged at `0212fd25`.
+Its [push build](https://github.com/CrispStrobe/ack/actions/runs/49007072501)
+passed. Staging takes the Linux target matrix before calculating checksums.
+Adding packages requires a valid existing checksum inventory. All 24
+offline package tests passed on the merged tree.
+
+The [integrated compiler run](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+at `8c18cd20` provided three [verified archives](doc/audit/2026-12-12/hp7-integrated.json)
+for this checkpoint. The Linux, Intel Mac and Windows results passed
+1,230 file comparisons and 327 image reruns in Node. The two consumers
+included their CI receipts. For Linux the checker from [#335](https://github.com/CrispStrobe/ack/pull/335)
+generated a local receipt and verified it after relocation. Each build
+counts once. Windows covered EM44 only. The Apple Silicon job was
+cancelled before executing any steps and is excluded from these totals.
+
 ## 2026-12-12 — Archive indexes on five hosts
 
 [#322](https://github.com/CrispStrobe/ack/pull/322) merged at `3e55105d`

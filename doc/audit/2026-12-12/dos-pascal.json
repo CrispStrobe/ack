@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "scope": "Downloaded GitHub archives matched the reported sizes and SHA-256 digests. DOS results came from DOSBox-X with CWSDPMI for DOS386. The Linux SDK was executed locally with a separate compact runner. The AArch64 results are from the Linux job only.",
+  "dos": [
+    {
+      "pr": 330,
+      "revision": "9dc32acc5205cf608776a3a718c3623826f52647",
+      "run": 49007133098,
+      "artifact": 16631143943,
+      "zipBytes": 26430238,
+      "zipSha256": "e4d3a3bdea061a36562de1cc610c6ccff624468c9e35e76d8d009573c8b5eac2",
+      "reportSha256": "1be27e29ff284394f27ec9d62208e1b66357e38dd9b9a234e2e9460166ae80d4",
+      "sourceHashesMatched": 38,
+      "passed": 64,
+      "protocolCases": 4,
+      "negativeControls": 4
+    },
+    {
+      "pr": 312,
+      "revision": "222b912cbcbcf149b3128a23afb95e79bf5f5bb3",
+      "run": 49007268420,
+      "artifact": 16631812857,
+      "zipBytes": 26469868,
+      "zipSha256": "f83abccf8964fadab916d46e9bafe59c48640da68cd41b5140db087881b28491",
+      "reportSha256": "62887a2abaf7be59c3b23e50d1f8d09fd270d95f6cab5e8ea76f87a7b7c1ae16",
+      "sourceHashesMatched": 38,
+      "passed": 64,
+      "protocolCases": 4,
+      "negativeControls": 4
+    }
+  ],
+  "pascal": {
+    "pr": 331,
+    "revision": "4d88aa4a5ab9bf14b530e9fa7697f9160a88f093",
+    "run": 49007209394,
+    "artifact": 16632842122,
+    "zipBytes": 24258402,
+    "zipSha256": "c3661b1fdb3044248b45f65fce8e49dca04717e47a893a97b96ef85a258082e4",
+    "sdkSha256": "00993f4e5d0ba1856965568440cf3332b3127fa2434e8fd867717c4caec04f9d",
+    "driverVersion": "0.1.0-rc.1",
+    "testBlob": "4c453bb8131c8d7ac16524cf62beab8cb8c9465c",
+    "compactRunnerSha256": "5a5fd6970d42caf5909911d01f6968504587df6dac375d38bd66bfe0ef16c167",
+    "localLibconfigRevision": "f9f23d7a95608936ea7d839731dbd56f1667b7ed",
+    "levels": [
+      0,
+      1,
+      2,
+      6
+    ],
+    "models": [
+      "em22",
+      "em24",
+      "em44",
+      "emvm"
+    ],
+    "executions": 16,
+    "stdoutHex": "34320a",
+    "stderrHex": "",
+    "exitCode": 0,
+    "rejectedStandaloneUnits": 16,
+    "explicitIncompleteLink": true,
+    "extensionsPassed": 53
+  },
+  "aarch64Linux": {
+    "run": 49007273428,
+    "checkout": "ecaa483564d42bdf9385891fa84a15995a39f797",
+    "artifact": 16631949198,
+    "zipBytes": 5865,
+    "zipSha256": "fc0d6ea05280aaa341e258a6bdadd4f093c011210e32898fdc1d9ae51c7f37d6",
+    "logSha256": "1f179154fed7153a39ba18b804e4982c309b00ae50bd84c32a28e2b60622ad74",
+    "checks": [
+      "PASS ACK C -> compact EM 4/8 (pointer argument, return and dereference)",
+      "PASS wrong-model refusal",
+      "PASS wide: ABS64 0x100200008 -> 0x100200000; QEMU exit 73, empty output",
+      "PASS truncated: ABS64 0x100200008 -> 0x100200000; QEMU exit 91, empty output"
+    ]
+  }
+}

@@ -14,6 +14,10 @@ macOS x86_64 and arm64 archives. Each native package comes with
 a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 [doc/RELEASING.md](doc/RELEASING.md) for how they are built and verified.
 
+[#329](https://github.com/CrispStrobe/ack/pull/329) includes the Linux
+target matrix in `SHA256SUMS` and preserves checksums for other downloads
+when adding packages to a release.
+
 ### 8051 / STC microcontrollers (new)
 
 - New i51 code generator and runtimes, with platforms `stc12`
@@ -48,6 +52,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### Other targets
 
+- [#330](https://github.com/CrispStrobe/ack/pull/330) passes file attributes
+  to DOS386 in CX. A stale register value could cause `fopen` to fail.
 - [#311](https://github.com/CrispStrobe/ack/pull/311) fixes Windows startup
   for PE32 console programs by initializing the import addresses and
   omitting empty sections. All 13 programs passed the required
@@ -69,6 +75,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 - Pascal units [share explicit standard files](https://github.com/CrispStrobe/ack/pull/317)
   and [use the correct stack frame](https://github.com/CrispStrobe/ack/pull/325)
   for locals and parameters inherited from an interface heading.
+  [#331](https://github.com/CrispStrobe/ack/pull/331) exercises nested
+  calls on the compact runner and all three full EM profiles.
 - [#322](https://github.com/CrispStrobe/ack/pull/322) reads both padding
   conventions for odd archive indexes. [#326](https://github.com/CrispStrobe/ack/pull/326)
   checks final symbol positions before replacing the original archive.

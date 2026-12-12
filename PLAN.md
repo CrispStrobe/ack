@@ -31,15 +31,16 @@ it alone; the rest of this file is the longer-range plan.
   - **Required for publish:** source, Linux, Windows, Linux/Windows target
     jobs. **Optional:** both macOS builds, macOS targets, Wasm. Missing assets
     are listed in the release body. [#329](https://github.com/CrispStrobe/ack/pull/329)
-    addresses the missing matrix checksum and protects existing entries
-    when adding assets.
+    merged at `0212fd25`. It stages the Linux matrix before hashing and
+    preserves unrelated checksums when adding assets.
   - `workflow_dispatch` without `tag` = full dry run, publishes nothing.
     With `tag=vX` and `platforms=...` it builds those platforms from the tag
     and uploads them to the existing release (`gh release upload --clobber`),
     merging `SHA256SUMS`.
-  - Last full dry run (48717133954, pre-merge head of #280): all required
-    jobs, macOS x86_64, macOS targets and Wasm green; macOS arm64 failed
-    with a real build error (see R-3).
+  - The [earlier rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
+    passed the required jobs, Intel Mac builds, Mac targets and Wasm.
+    The Apple Silicon build failed. See R-3 for the subsequent fix and
+    [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
 - **Not yet released.** No tag has been pushed. Publishing is public: the
   owner must approve the tag push.
 
@@ -61,9 +62,12 @@ is green.
 
 **R-1. Tag and publish v0.1.0-rc.1** — *owner approval required*
 - Review the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md) with the owner.
-  Check [#329](https://github.com/CrispStrobe/ack/pull/329) and run the
-  empty-tag rehearsal before publication. Compare the release inventory
-  with the files, including `target-matrix.txt`. The local replay of
+  Check [#333](https://github.com/CrispStrobe/ack/pull/333) and its
+  [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
+  The reusable Wasm job rejected version tags even though the empty-tag
+  path passed. Rehearse the integrated revision on main before publication.
+  Compare the inventory with all files, including `target-matrix.txt`.
+  The local replay of
   [the previous rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
   checked all 15 staged assets with #329. On approval, push the tag at
   the qualified revision of main.
@@ -94,34 +98,38 @@ is green.
   both passed. Keep the native gate mandatory, including the minimal
   `return42` program. The full Windows EM interpreter remains separate.
 
-**R-5. Pascal unit programs and standard files**
+**R-5. Pascal unit programs and standard files — complete for the tested profiles**
 - [The linker checks](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability)
   and [the unit fixes](HISTORY.md#2026-12-12--pascal-unit-frames) are
-  merged. [#331](https://github.com/CrispStrobe/ack/pull/331) extends the
-  CI execution check to all 16 profile and optimization combinations.
-  Verify the compact runs in the Linux job before merging.
+  merged. [#331](https://github.com/CrispStrobe/ack/pull/331) merged
+  at `bb3c3460`. The [nested unit check](HISTORY.md#2026-12-12--pascal-units-and-dos386)
+  passed all 16 combinations including compact EMVM.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  [#312](https://github.com/CrispStrobe/ack/pull/312) now checks the
-  string, memory and locale routines at `3acaeb5b`. Verify the new
-  [two-host run](https://github.com/CrispStrobe/ack/actions/runs/49007273428)
-  separately from the [earlier results](HISTORY.md#2026-12-12--aarch64-prototype-on-two-hosts).
-  Keep [W5](doc/WIDE-MODEL-TASKS.md) separate from the SDK release.
-- Both branches exposed a DOS386 file-creation failure. [#330](https://github.com/CrispStrobe/ack/pull/330)
-  targets main independently. The local DOSBox-X matrix passed all 64
-  cases. Check its Linux CI and the [prototype build](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
-  with the same fix.
+  [#312](https://github.com/CrispStrobe/ack/pull/312) at `222b912c`
+  passed the [Linux high-pointer checks](https://github.com/CrispStrobe/ack/actions/runs/49007273428).
+  The Apple Silicon job was cancelled before running its steps and was
+  retried separately. Verify the string, memory and locale routines on
+  that runner. Keep [W5](doc/WIDE-MODEL-TASKS.md) outside the SDK release.
+- The [DOS386 fix](HISTORY.md#2026-12-12--pascal-units-and-dos386)
+  merged into main at `2807b4f3`. Both #330 and the prototype passed
+  all 64 DOS cases. A local merge of #312 into draft `80bb05d7` changed
+  only the three DOS files. Preserve the opt-in CI settings.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
 - HP-6. [Archive traversal and output](HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
-  passed on all five hosts. Continue checking conversions beyond the
-  covered object I/O, linker and EGO paths.
-- HP-7. [#320 merged](HISTORY.md#2026-12-12--saved-replay-receipts).
-  Repeat the download and `--require-audit --rerun` checks with
-  [main at 8c18cd20](https://github.com/CrispStrobe/ack/actions/runs/49006738332).
-  Retain the new summary and archive digests. Keep Windows CP/M excluded.
+  passed on all five hosts. Check [#334](https://github.com/CrispStrobe/ack/pull/334)
+  and the [image converter jobs](https://github.com/CrispStrobe/ack/actions/runs/49014559456).
+  The Windows x64 and Intel Mac reports matched all 39 local Linux
+  results. Check the remaining hosts before closing this item.
+- HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
+  at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
+  [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+  when available and check its receipt with `--require-audit --rerun`.
+  Keep Windows CP/M excluded. Verify the independent Linux receipt in
+  [#335](https://github.com/CrispStrobe/ack/pull/335).
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.
