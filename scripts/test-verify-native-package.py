@@ -31,9 +31,9 @@ class PackageTests(unittest.TestCase):
         stem = "ack-v0.1.0-" + host
         self.path = self.root / (stem + ".manifest.json")
         self.checksum = self.root / (stem + ".sha256")
-        self.payload = self.root / (stem + (".tar.gz" if host == "linux-x86_64"
-                                             else "-setup.exe"))
-        if host == "linux-x86_64":
+        self.payload = self.root / (stem + ("-setup.exe" if host == "windows-x86_64"
+                                             else ".tar.gz"))
+        if host != "windows-x86_64":
             record = dict(self.manifest, **(embedded_changes or {}))
             data = json.dumps(record).encode()
             with tarfile.open(self.payload, "w:gz") as archive:
@@ -68,6 +68,15 @@ class PackageTests(unittest.TestCase):
     def test_windows(self):
         self.package("windows-x86_64")
         self.assertEqual(self.verify()["host"], "windows-x86_64")
+
+    def test_darwin_tarballs(self):
+        for host in ("darwin-arm64", "darwin-x86_64"):
+            with self.subTest(host=host):
+                self.package(host)
+                self.assertEqual(self.verify()["host"], host)
+                self.package(host, embedded_changes={"revision": "c" * 40})
+                with self.assertRaisesRegex(ValueError, "embedded source record mismatch"):
+                    self.verify()
 
     def test_wrong_expected_source_and_host(self):
         self.package()
