@@ -184,3 +184,20 @@ holds the interpreter fixed while switching optimizer versions. The
 [archived reports and signed test images](../../doc/audit/2026-12-05/em64-signed/reports.tar.xz)
 include the native and public runner results, the Wasm stage build commands,
 and the manifest for the tested interpreter and worker adapters.
+
+## Full EM signed multiplication
+
+`MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.
+See [semantics, qualification and limits](../../doc/EM64-SIGNED-MULTIPLICATION.md).
+
+```sh
+python3 tests/wide-integers/em64-mli.py --staging .obj/staging \
+  --output .obj/em64-mli
+```
+
+`--interpreter /path/to/em_int` selects a separately built interpreter
+component while retaining the compiler and optimizer from `--staging`.
+`--baseline-interpreter` verifies that the predecessor refuses the same
+nine valid multiplication images. The output includes executable images,
+Python integer/byte expectations, tool fingerprints and a public-Wasm
+`runtimeCases` report. The public runner executes EM22/44 and refuses EM24.

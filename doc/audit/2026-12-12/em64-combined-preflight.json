@@ -1,0 +1,177 @@
+{
+  "combinedCommit": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+  "combinedTree": "6fea740d03dda5b6b43dc17a9d725ffdea7e5ef7",
+  "compilerSdkRevision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+  "componentBuild": {
+    "compiledSources": 49,
+    "fullAckBuild": false,
+    "interpreterSha256": "4f735a2aad912ee44632a795b41c1ffc2ce5aef9db4e643f0800757e51140433",
+    "reportSha256": "653afd33a1e88bed3285bafb37f29a46d356766fe15f14c1908bad4102504f3c"
+  },
+  "imageIndexSha256": "5bafb93a02b33d5402794bd63f1dc8546b71e9f4f0835ace7b39964b826ce083",
+  "inputRevisions": {
+    "main": "e156df0f521000985b1db9db0010f6caf9a1d702",
+    "signedLeftShift": "9129d17463135c1aadd15347cce5508db7a8a22e",
+    "signedMultiplication": "7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2"
+  },
+  "limitations": [
+    "Compiler and optimizer tools are from the identified retained SDK; only the full interpreter component was rebuilt.",
+    "Local seven-suite compatibility does not replace the required push C/C++ CI on either PR head.",
+    "Standalone supplementary Wasm receipts retain their separate source revisions."
+  ],
+  "mergeResolution": {
+    "history": "Preserved both independent history sections",
+    "productionC": "Merged without conflict",
+    "validation": "Three workflow YAML documents parsed; all five affected shell bodies passed bash -n; git diff --check passed",
+    "workflows": "Kept both MLI and SLI steps and artifact paths in C/C++, native long-width and Wasm workflows; retained an individual shell loop terminator for each browser loop"
+  },
+  "published": false,
+  "reports": {
+    "em64-cuu": {
+      "checks": 168,
+      "imageIndexSha256": "8c1c1ec88320396d0f74f84b85615424219cd5eb04885d19c62f4d5730330965",
+      "reportSha256": "0b93de0edd73bd6d62aaa2dfdde5006a166fd0069824b84c686c334c080f816f",
+      "runtimeImages": 168,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    },
+    "em64-mli": {
+      "checks": 156,
+      "imageIndexSha256": "4582db998ddea42314997155a7334e68d18cbf1a4847198cd805bf9c190d7f98",
+      "reportSha256": "fa295cd2139e9bfaa3af142ece0e3db019121e9751eaa4e0b9126f9ce82926ed",
+      "runtimeImages": 156,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    },
+    "em64-parser": {
+      "checks": 343,
+      "imageIndexSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "reportSha256": "08953b86c2c09d93cfb2d5f5e20f1abdba2a9bb18a7e16a853048ec472e48fc6",
+      "runtimeImages": 0,
+      "status": "passed"
+    },
+    "em64-sli": {
+      "checks": 237,
+      "imageIndexSha256": "dc7ef4eb1bcf87fabc597d27a823ed977851b234df4ef19d6a799d8e5968f123",
+      "reportSha256": "6930200b90ca5860d9429c7f9ebde86e4eb731eaf6d237b9bd21fcf8dc0563aa",
+      "runtimeImages": 237,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    },
+    "em64-sri": {
+      "checks": 137,
+      "imageIndexSha256": "5488768ac9d3052d856ba839e25f22f485a3a31953544c54d8e4c0207ac6d578",
+      "reportSha256": "96d621f01d095d399de2e73cc80abb8a192a1e92ce1ec53a5186602e20fb46ae",
+      "runtimeImages": 135,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    },
+    "em64-unsigned": {
+      "checks": 264,
+      "imageIndexSha256": "9e664016a0769270bdbf00eb4f22ff0f5dee20311023f45c6e5f6b1f241264c7",
+      "reportSha256": "b5509bed2824eb045a69c714ba13e68e6b0aaf1b1dc82a8e26a1dbf3ee4cce5e",
+      "runtimeImages": 195,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    },
+    "em64-values": {
+      "checks": 253,
+      "imageIndexSha256": "42f9d6737b47acd2af31d617ffdcd81fb53ec986f5dd4e17b0337d4a3b2e583a",
+      "reportSha256": "873cfbc1891e48579506c83d69185aea49a1899a6fb49a588d1efde7ffffee4f",
+      "runtimeImages": 237,
+      "sourceCheckout": {
+        "changedPaths": [],
+        "dirty": false,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "/tmp/ack-sli-e5036b39fc3c",
+        "revision": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+        "sha256": "21e9febaa32d4046f7f90887693660b489fe7155894b69785a56bb6b006614e7"
+      },
+      "status": "passed"
+    }
+  },
+  "schemaVersion": 1,
+  "scope": "Local compatibility preflight of current main plus signed multiplication and left shift; not hosted acceptance or a released package",
+  "sourceFilesSha256": {
+    ".github/workflows/ccpp.yml": "50a6f250b029a938428ae6e7709f6ad15de44c90ecbe4fc6ec0babfe476a7c19",
+    ".github/workflows/em64-values.yml": "6d1e071092109ce6213f7942a918cd578da9e25a750b1beb9513139420526fac",
+    ".github/workflows/wasm.yml": "26ce1bf4969c0b966e9334e5de1aec76392d96056912841a611efa408687048f",
+    "tests/wide-integers/em64-cuu.py": "1a7a18c6f4b1c9661a540d0179f4013aaef0bb12fac1134c3b2da5d1123795f7",
+    "tests/wide-integers/em64-mli.py": "991624585ab4f39676a95e1253d27e917a0f0ae5550a64b26aeeb89739b969b4",
+    "tests/wide-integers/em64-sli.py": "62441daf796ede4b620594f56f6436d97fa4ba0890c3cbc70e2324b06dbc7de6",
+    "tests/wide-integers/em64-sri.py": "bc27601039999f1fb993853461cd2e62890e16f1c80006b01f5ee3a5bc8c001e",
+    "tests/wide-integers/em64-unsigned.py": "45a86a7e39c7bfd69d0e7b0fc10c124081a8f2be0c6de5bd4c7f3ddb90ac31c8",
+    "tests/wide-integers/em64-values.py": "15e3b2dbdfafe27bc9decbccf5b9f2181e0e5e039948dc6fa5cdb3df483533c5",
+    "tests/wide-integers/em64_signed_peepholes.py": "0d6b5314fd033e52777eb9d001c8677a5c11f1cc870414a52f309980f1f4ccb4",
+    "tests/wide-integers/initializer-unit.py": "30b9d5f0fa5a425dd3089ca18900944f84d49c491074066fa1f018a85c53a449",
+    "util/int/do_intar.c": "47bc62007fca31af98b615dd0b910543397fe1e8f8eb9c7b3cd11e53f33e9f7c",
+    "util/int/stack.c": "593f1857283439d7c37ed0214bc54e389025fb7a90095f45310dee676073392c"
+  },
+  "totalChecks": 1558,
+  "totalRuntimeImages": 1128
+}

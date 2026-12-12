@@ -1,0 +1,220 @@
+{
+  "changeParent": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+  "ciFailure": {
+    "artifactBytes": 2684115,
+    "artifactId": 16639591731,
+    "artifactSha256": "709dbc6f50cd515cd97b739acb820b6f941e8bcfb07ab281e30b8fa1dec464b7",
+    "firstFailedCheck": {
+      "expectedFraWarning": null,
+      "imageSha256": "9cffd17bf86246226a089ccbdb6abc6cdef6903fde389298791dbef98bb042cc",
+      "messages": "(Warning 5, #1): Maximum line number in header was 0 at \"<unknown>\", line 0, INR = 0\n(Message): program exits with status 0 at \"<unknown>\", line 0, INR = 7\n",
+      "name": "em22 unsupported mli8",
+      "pass": false,
+      "status": 0,
+      "stderr": ""
+    },
+    "report": "em64-unsigned/qualification.json",
+    "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/49025917638"
+  },
+  "compilerSdkRevision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+  "interpreterComponentSha256": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+  "interpreterEvidence": "em64-mli.json",
+  "preFixLocal": {
+    "checks": 83,
+    "firstFailedCheck": {
+      "expectedFraWarning": null,
+      "imageSha256": "9cffd17bf86246226a089ccbdb6abc6cdef6903fde389298791dbef98bb042cc",
+      "messages": "(Warning 5, #1): Maximum line number in header was 0 at \"<unknown>\", line 0, INR = 0\n(Message): program exits with status 0 at \"<unknown>\", line 0, INR = 7\n",
+      "name": "em22 unsupported mli8",
+      "pass": false,
+      "status": 0,
+      "stderr": ""
+    },
+    "reportSha256": "3e4f1e9593e6312e090904caa7a06fed52f6bca87a636cc41fceebd95e169041",
+    "sourceCheckout": {
+      "changedPaths": [],
+      "dirty": false,
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ],
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "91ee133594f9bef3ad068a0de5ac156615ead480",
+      "sha256": "c617726ea78dcfff474242933127d69c168368ccbd9ec0bf2e929e2450f5367b"
+    },
+    "status": "failed",
+    "tree": "28a3bc62285773e0abb1b122cbcd07751e22d687",
+    "treeMatchesRemoteParent": true
+  },
+  "reports": {
+    "em64-cuu": {
+      "checks": 168,
+      "images": 168,
+      "sha256": "f482de4eb712568a60612a5ebfc036a6dcf5000d5da4873426774d1107c271b6",
+      "sourceCheckout": {
+        "changedPaths": [
+          "M tests/wide-integers/em64-unsigned.py"
+        ],
+        "dirty": true,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+        "sha256": "6bd3ac9e26ed940c7e181ab68294e21c28fd5c17108f9d05d54e6906e393b589"
+      },
+      "status": "passed",
+      "tools": {
+        "/tmp/ack-mli-8dc25a2a61d6/.obj/staging/lib/ack/em_int": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+      }
+    },
+    "em64-mli": {
+      "checks": 156,
+      "images": 156,
+      "sha256": "e1a80a42eb31621b0444292477c40233e6008105add6201a73d452e7713a8c50",
+      "sourceCheckout": {
+        "changedPaths": [
+          "M tests/wide-integers/em64-unsigned.py"
+        ],
+        "dirty": true,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+        "sha256": "6bd3ac9e26ed940c7e181ab68294e21c28fd5c17108f9d05d54e6906e393b589"
+      },
+      "status": "passed",
+      "tools": {
+        "/tmp/ack-mli-8dc25a2a61d6/.obj/staging/lib/ack/em_int": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+      }
+    },
+    "em64-parser": {
+      "checks": 343,
+      "hostLongBits": 64,
+      "images": 0,
+      "sha256": "4866d902e9c709e2fa2b1f14e4d2d5f828dff4b28230a9e23deecb88c468195f",
+      "sourceSha256": "8f1bed829204b17f75f7096ba3d0e5079b099c5676e090c047c500f5cddbd780",
+      "status": "passed"
+    },
+    "em64-sri": {
+      "checks": 137,
+      "images": 135,
+      "sha256": "d2c0a0c628aa2c3b1f532d686af1d2b4bdc29ad23030c5bc79095fd9247b8866",
+      "sourceCheckout": {
+        "changedPaths": [
+          "M tests/wide-integers/em64-unsigned.py"
+        ],
+        "dirty": true,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+        "sha256": "6bd3ac9e26ed940c7e181ab68294e21c28fd5c17108f9d05d54e6906e393b589"
+      },
+      "status": "passed",
+      "tools": {
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_int": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+      }
+    },
+    "em64-unsigned": {
+      "checks": 264,
+      "images": 195,
+      "sha256": "9449750ec40fad18db68fbf07cea19abc0ea2e2118af31d59e7b3c79c752f392",
+      "sourceCheckout": {
+        "changedPaths": [
+          "M tests/wide-integers/em64-unsigned.py"
+        ],
+        "dirty": true,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+        "sha256": "6bd3ac9e26ed940c7e181ab68294e21c28fd5c17108f9d05d54e6906e393b589"
+      },
+      "status": "passed",
+      "tools": {
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_int": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+      }
+    },
+    "em64-values": {
+      "checks": 253,
+      "images": 237,
+      "sha256": "3acecfab13d5301e7ea56fca720220e76202acdcee0722a0e5cf8c40cfb44ba4",
+      "sourceCheckout": {
+        "changedPaths": [
+          "M tests/wide-integers/em64-unsigned.py"
+        ],
+        "dirty": true,
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ],
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "a11959f3bcc874df76749ee918ae4dc4dedefb4f",
+        "sha256": "6bd3ac9e26ed940c7e181ab68294e21c28fd5c17108f9d05d54e6906e393b589"
+      },
+      "status": "passed",
+      "tools": {
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_int": "ba91ca741063d609be1465f24b1631beced5a67804e5f7e8156537d71e83c98c",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+        "/tmp/ack-mli-staging-8dc25a2a61d6/lib/ack/em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "scope": "Focused negative-fixture correction and local replay of all six exact64 CI commands; no new compiler build or hosted qualification",
+  "sourceFilesSha256": {
+    "tests/wide-integers/em64-cuu.py": "1a7a18c6f4b1c9661a540d0179f4013aaef0bb12fac1134c3b2da5d1123795f7",
+    "tests/wide-integers/em64-mli.py": "991624585ab4f39676a95e1253d27e917a0f0ae5550a64b26aeeb89739b969b4",
+    "tests/wide-integers/em64-sri.py": "bc27601039999f1fb993853461cd2e62890e16f1c80006b01f5ee3a5bc8c001e",
+    "tests/wide-integers/em64-unsigned.py": "45a86a7e39c7bfd69d0e7b0fc10c124081a8f2be0c6de5bd4c7f3ddb90ac31c8",
+    "tests/wide-integers/em64-values.py": "15e3b2dbdfafe27bc9decbccf5b9f2181e0e5e039948dc6fa5cdb3df483533c5",
+    "tests/wide-integers/initializer-unit.py": "30b9d5f0fa5a425dd3089ca18900944f84d49c491074066fa1f018a85c53a449",
+    "util/int/do_intar.c": "80b654e312358cde30b22f6f0a61597926a1dfea566c198e4eee9211cc779e87"
+  },
+  "sparseCheckoutExcludes": [
+    "doc/audit/"
+  ],
+  "totalChecks": 1321,
+  "totalRuntimeImages": 891
+}

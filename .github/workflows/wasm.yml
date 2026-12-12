@@ -310,6 +310,14 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-sri-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-sri-hosts/$browser"
           done
+      - name: Check signed64 multiplication through the public runner
+        run: |
+          python3 tests/wide-integers/em64-mli.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-mli-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-mli-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-mli-hosts/$browser"
+          done
       - name: Execute signed left shifts in Node and three browsers
         run: |
           python3 tests/wide-integers/em64-sli.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-sli-native
@@ -721,6 +729,8 @@ jobs:
             .obj/wasm/em64-cuu-hosts/
             .obj/wasm/em64-sri-native/
             .obj/wasm/em64-sri-hosts/
+            .obj/wasm/em64-mli-native/
+            .obj/wasm/em64-mli-hosts/
             .obj/wasm/em64-sli-native/
             .obj/wasm/em64-sli-hosts/
             .obj/wasm/package/

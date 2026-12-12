@@ -44,7 +44,8 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   installed optimized-program checks. The [audit](audit/2026-12-12/ego-archive.json)
   keeps the component build separate from hosted SDK qualification.
   [#345](https://github.com/CrispStrobe/ack/pull/345) is merged after its
-  full push build passed. Its five-host matrix remains partially complete.
+  full push build passed. Its [four available host receipts](audit/2026-12-12/ego-four-hosts.json)
+  passed 84 cases each. Apple Silicon acceptance remains pending.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -96,10 +97,10 @@ addresses differing original libraries.
   cover 1,230 comparisons and 327 reruns. Linux used a local receipt.
 - [x] Integrate [#335](https://github.com/CrispStrobe/ack/pull/335) with an
   independently replayable Linux receipt produced in CI. The
-  [current Linux and Windows replay](audit/2026-12-12/hp7-current-consumers.json)
-  passed 762 comparisons and 213 executions with both saved receipts present.
-- [ ] Finish the current Intel Mac run, retry the cancelled Apple Silicon
-  job, and replay both consumer artifacts against that same Linux reference.
+  [current Linux, Intel Mac and Windows replay](audit/2026-12-12/hp7-current-consumers.json)
+  passed 1,230 comparisons and 327 executions with all saved receipts present.
+- [ ] Replay the Apple Silicon retry, job `150813848429`, against that same
+  Linux reference after its native job finishes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-12T21:39:16.262173+00:00",
-  "scope": "Offline replay of current Linux reference and native Windows EM44 consumer using the original pinned Wasm package, with both CI receipts preserved",
+  "checkedAt": "2026-12-12T21:51:40.185370+00:00",
+  "scope": "Offline replay of current Linux reference, native Intel macOS EM44/CPM consumer and Windows EM44 consumer using the original pinned Wasm package, with all original CI receipts preserved",
   "workflowRunId": 49016397946,
   "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49016397946",
   "pullRequest": 335,
@@ -20,6 +20,12 @@
       "name": "ack-repro-windows-latest-01ed30f4094149763d67726f5ef0616d33aac0c6",
       "bytes": 365044,
       "sha256": "7596bcb6a589e6c1696f2d3fac47441d71987323e5640bb057ecd1af262f66a4"
+    },
+    "darwin-x86_64": {
+      "id": 16640074973,
+      "name": "ack-repro-macos-15-intel-01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "bytes": 1432655,
+      "sha256": "be82e5ac3c1691d1ee3271b282ce3ae1dc89267e3e914820dbf2fda14ab4fa50"
     }
   },
   "package": {
@@ -89,6 +95,24 @@
         "--reference",
         "LINUX_ARTIFACT/host-repro"
       ]
+    },
+    {
+      "host": "darwin-x86_64",
+      "arguments": [
+        "python3",
+        "scripts/check-host-replay.py",
+        "HOST_ARTIFACT",
+        "--host",
+        "darwin-x86_64",
+        "--revision",
+        "01ed30f4094149763d67726f5ef0616d33aac0c6",
+        "--package",
+        "LINUX_PACKAGE",
+        "--require-audit",
+        "--rerun",
+        "--reference",
+        "LINUX_ARTIFACT/host-repro"
+      ]
     }
   ],
   "replays": {
@@ -132,6 +156,28 @@
       "comparisons": 150,
       "executionRecords": 57,
       "rerun": 57
+    },
+    "darwin-x86_64": {
+      "host": "darwin-x86_64",
+      "revision": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+      "manifestSha256": "b5b95ea1065d42bc8afb9bab76a096ea6057696213f81bc834667c4207b0d405",
+      "summarySha256": {
+        "c": {
+          "linux": "d9b6937b7e8c6c1b3a0ff207dd717c051b667bda15a40897a2682c65f3418889",
+          "native": "ec17ad8c82ba481384e0f180bc23af48fb46aaaf91a053cea2d63a81e07e8f0d"
+        },
+        "pascal": {
+          "linux": "13186e7ba9e97ad0628efb55440e5c556a401fee42162054beff3270ca5ed5f0",
+          "native": "4b1f9339036cbcdbda18728e2e4e359a326ed950016c5f90a42f3d77f5a9eff2"
+        },
+        "modula2": {
+          "linux": "fec161e6b0ff8092555274a9c6140ac9239f83c3fdfdb54b10034c49d4509793",
+          "native": "e9ddf9f9ef448dca6595de0e2a87591bf7a5f9be8c16f284ec142d833c9c6fec"
+        }
+      },
+      "comparisons": 468,
+      "executionRecords": 114,
+      "rerun": 114
     }
   },
   "receipts": {
@@ -147,39 +193,77 @@
       "equalJson": true,
       "byteIdentical": false,
       "byteIdenticalAfterCrlfToLf": true
+    },
+    "darwin-x86_64": {
+      "ciSha256": "819f9a3fb1743872b5414e1ce448b496d658ab074f46a174c2957115150e0641",
+      "localSha256": "819f9a3fb1743872b5414e1ce448b496d658ab074f46a174c2957115150e0641",
+      "equalJson": true,
+      "byteIdentical": true
     }
   },
   "counts": {
-    "fileComparisons": 762,
-    "imageExecutions": 213
+    "fileComparisons": 1230,
+    "imageExecutions": 327
   },
   "limits": [
     "Replays run saved linked EM/CPM images in the reference package under Node; they do not rebuild native compilers.",
-    "Windows remains EM44-only; Linux also covers CP/M.",
-    "macOS consumer qualifications are recorded separately and are pending in this checkpoint."
+    "Windows remains EM44-only; Linux and Intel macOS also cover CP/M.",
+    "Apple Silicon acceptance remains pending; its original job was cancelled and the new attempt is queued."
   ],
   "jobsAtVerification": [
     {
       "id": 150767455712,
       "name": "reference",
+      "runAttempt": 1,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "id": 150783836821,
       "name": "other-hosts (macos-15, darwin-arm64)",
-      "status": "queued",
-      "conclusion": null
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "cancelled"
     },
     {
       "id": 150783836829,
       "name": "other-hosts (macos-15-intel, darwin-x86_64)",
-      "status": "in_progress",
-      "conclusion": null
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 150783836864,
       "name": "other-hosts (windows-latest, windows-x86_64)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150813848429,
+      "name": "other-hosts (macos-15, darwin-arm64)",
+      "runAttempt": 2,
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 150813850570,
+      "name": "other-hosts (windows-latest, windows-x86_64)",
+      "runAttempt": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150813887039,
+      "name": "reference",
+      "runAttempt": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150813899026,
+      "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+      "runAttempt": 2,
       "status": "completed",
       "conclusion": "success"
     }

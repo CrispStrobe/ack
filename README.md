@@ -79,6 +79,11 @@ See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
 
+The next exact64 candidates are [signed multiplication](https://github.com/CrispStrobe/ack/pull/344)
+and [signed left shift](https://github.com/CrispStrobe/ack/pull/346) on EM22/24/44.
+Their combined local regression passes; both await full hosted CI before
+integration. Signed division and remainder remain subsequent work.
+
 ## What this fork adds
 
 - **Backends and boards:** revived 6502/65C02 and Z80 paths, extended 68k and ARM
@@ -89,9 +94,6 @@ execution options.
   [BASIC](doc/BASIC-DIALECT.md), qualified ISO Pascal against the PVS suite,
   and integrated Algol 68 frontends.
 - **EM and interoperability:** expanded exact 64-bit integer execution in EM.
-  The [signed left-shift candidate](doc/EM64-SIGNED-LEFT-SHIFT.md) adds
-  checked and masked `SLI 8`; its native and supplementary Node checks pass,
-  while the full CI and pinned browser qualifications remain pending.
   The separate [EM44W](doc/WIDE-MODEL-DECISION.md) effort widens addresses for
   native 64-bit targets. Added [WebAssembly builds](doc/WASM.md) for browser
   and Node embedders such as Brickwright, and an [external EM path](doc/EXTERNAL-EM.md)

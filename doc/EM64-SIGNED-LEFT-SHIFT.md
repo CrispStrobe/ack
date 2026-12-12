@@ -91,3 +91,16 @@ merge with main `e156df0f`, at `16f13e8b`, preserved every interpreter
 source and regression blob and passed a fresh normal 246-check replay.
 Its 237 image hashes agree with the original checkpoint. The full push
 gate, native long32 matrix and pinned browser build remain pending.
+
+## Combined multiplication and left-shift candidate
+
+[#346](https://github.com/CrispStrobe/ack/pull/346) contains the corrected
+multiplication implementation from [#344](https://github.com/CrispStrobe/ack/pull/344)
+and depends on it. Its base remains `main`. The
+[combined native preflight](audit/2026-12-12/em64-combined-preflight.json)
+passed all seven exact64 commands, with 343 parser cases and 1,215 interpreter
+checks over 1,128 runtime-image entries. The
+[head mapping](audit/2026-12-12/em64-combined-head.json) verifies that all
+code, tests and workflow blobs match the tested combined tree. Documentation
+and receipts preserve the earlier standalone qualification separately.
+The final combined head still requires its own full push CI result.

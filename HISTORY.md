@@ -5,34 +5,59 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
-## 2026-12-12 — Signed left-shift candidate qualified locally
+## 2026-12-12 — Signed left shift and combined exact64 preflight
 
-The [SLI 8 candidate](doc/EM64-SIGNED-LEFT-SHIFT.md) executes signed eight-byte
-left shifts on classic EM22/24/44. It detects overflow before shifting,
-keeps masked and unchecked results modulo 2^64, and recovers negative or
-oversized counts consistently with `SRI`. Fatal UBSan exposed an existing
-negative signed shift in the shared word reader; its bounded signed-prefix
-accumulation now avoids that fault and long32 unsigned promotion.
+[#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic
+EM22/24/44 with checked overflow, masked wrapping and bounded shift-count
+recovery. Its negative-count tests also exposed an undefined signed shift
+in the shared word reader. The corrected decoder preserves signed arithmetic
+on both long32 and long64 hosts.
 
-At source `9129d17`, the new suite passed 246 checks over 237 images with
-both the normal and fatal-GCC-UBSan interpreter components. The same nine
-valid images failed on the retained predecessor. Its 430 Python-derived
-value/count pairs cover every shift distance, representability boundaries,
-overflow handlers, masks, stack effects and both compact optimizers.
-The unchanged values, unsigned arithmetic and conversion suites passed
-253, 264 and 168 checks; signed right shifts passed 137 checks under UBSan.
+The new suite derives 430 value/count pairs from Python integer and byte
+oracles. It passed 246 checks over 237 images normally and with fatal GCC
+UBSan, including nine genuine predecessor failures. A supplementary
+Emscripten 3.1.69/public Node run passed 159 executions, 78 required EM24
+refusals and four result/state controls. The candidate retains its full
+native and supplementary Wasm evidence, including original source identities.
 
-A supplementary Emscripten 3.1.69 component passed 159 EM22/EM44 executions,
-78 required EM24 refusals and four result/state controls through the public
-Node runner. The [combined receipt](doc/audit/2026-12-12/em64-sli.json)
-keeps this source and all tool/package hashes separate from the pinned
-Emscripten 4.0.23/browser and native long32 qualifications.
+The [combined preflight](doc/audit/2026-12-12/em64-combined-preflight.json)
+joined main `e156df0f`, corrected multiplication `7436b94c` and left-shift
+source `9129d17` at local commit `61ec60d0`. All seven exact64 CI commands
+passed: 343 parser cases and 1,215 interpreter checks, covering 1,128
+runtime-image entries. The production C merged cleanly. The three workflows
+needed both adjacent suite steps, artifact paths and separate browser loops
+preserved. Their YAML and affected shell bodies parse successfully.
 
-The clean local merge of main `e156df0f` is `16f13e8b`. Its interpreter tree
-and regression blobs match `9129d17`, and a fresh normal replay passed the
-same 246 checks with identical image hashes. Only the interpreter component
-was rebuilt locally; compiler and optimizer tools came from the verified
-SDK at `0212fd25`. Full push CI must pass before integrating this candidate.
+Only the interpreter component was rebuilt locally against the retained
+SDK at `0212fd25`. This verifies local compatibility; full push CI, native
+long32 and the pinned browser matrix remain separate gates. Merge #344
+before #346 after their required gates pass.
+
+The final #346 candidate includes synchronized #344 head `41bdf1c5` and
+current main `75e4c33f`, while
+its PR base remains `main`. The [head mapping](doc/audit/2026-12-12/em64-combined-head.json)
+verifies that all code, tests and workflows still match the tested combined
+tree. The latest host receipts and candidate wording are retained from main.
+
+## 2026-12-12 — Signed full-EM multiplication candidate
+
+At implementation checkpoint `7436b94c`, the full interpreter executes
+`MLI 8` on EM22, EM24 and EM44. Checked
+classic images raise integer overflow; masking that trap or disabling the
+TEST flag preserves the low eight product bytes. The bounded EM44W path
+keeps its existing checked behavior. Host multiplication uses unsigned bits.
+
+The [new gate](doc/EM64-SIGNED-MULTIPLICATION.md) passed 165 checks over
+156 images, including nine predecessor refusals, with both the normal
+Linux interpreter component and a fatal-UBSan build. The existing exact64
+suite passed 253 checks over 237 images. The separate EM44W startup/argv
+suite passed 48 checks. Compiler and optimizer tools came from the verified
+SDK at `0212fd2580b1c00ae605520ba2b2652a82dafafd`; only the interpreter
+component was rebuilt. The reports retain those identities. These are local
+checks; hosted builds and pinned browser-package qualification remain separate.
+A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
+executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
+keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
 
 ## 2026-12-12 — Host replay and EGO reader integrated
 
@@ -41,9 +66,9 @@ after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/4
 passed at `aaa0f4e4`. Its clean merge onto `edadeb2e` also passed all 84
 malformed-report and virtual-filesystem controls. Linux now saves its own
 replay receipt, and consumers check that receipt as well as their own.
-The [downloaded Linux and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
-passed 762 file comparisons and 213 fresh image executions using the original
-Wasm package. Both saved CI receipts agree; Windows differs only in text
+The [downloaded Linux, Intel Mac and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
+passed 1,230 file comparisons and 327 fresh image executions using the original
+Wasm package. All saved CI receipts agree; Windows differs only in text
 line endings. Windows remains EM44-only. These artifacts retain their tested
 merge checkout `01ed30f4`; they do not represent a new compiler build at `1dce14bb`.
 
@@ -54,8 +79,18 @@ passed at `9142e9f8`. The clean merge onto `1dce14bb` passed all
 with fatal GCC UBSan and reproduced the three predecessor faults. EGO now
 decodes signed archive fields explicitly, checks file extents and offsets,
 keeps member EOF stable, and parses string metadata without hanging.
-Its separate five-host matrix and the current HP-7 macOS consumers remain
-open qualifications. The integrated trees match the local merge checks.
+Its separate five-host matrix and the current HP-7 Apple Silicon consumer
+remain open qualifications. The integrated trees match the local merge checks.
+The cancelled HP-7 Apple Silicon job was retried as `150813848429` after
+the Intel Mac job finished; that retry remains pending at this checkpoint.
+
+The [four available EGO host receipts](doc/audit/2026-12-12/ego-four-hosts.json)
+passed 84 cases each on Linux LP64, wasm32, Intel macOS and Windows LLP64.
+All ZIP identities and source hashes verify. Of the 84 cases, 83 have the
+same results on all four hosts. A deliberately huge member is refused
+everywhere: LP64 reports truncated data, while long32 hosts detect the file
+offset limit first. Linux and wasm32 used sanitizers. Apple Silicon remains
+pending; these 336 results do not complete its five-host acceptance.
 
 ## 2026-12-12 — Classic image writers verified on five hosts
 
@@ -114,8 +149,9 @@ suite. All six exact64 CI commands then passed locally: 343 parser cases and
 978 interpreter checks covering 891 runtime-image entries. The
 [candidate receipt](https://github.com/CrispStrobe/ack/blob/7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2/doc/audit/2026-12-12/em64-mli-ci-regression.json)
 keeps the reused SDK/interpreter identities and failed CI artifact separate.
-The corrected [full push build](https://github.com/CrispStrobe/ack/actions/runs/49029762124)
-must pass before integration.
+The implementation and corrected regression remain at `7436b94c` after
+synchronization with current main. The synchronized PR head requires its own
+successful full push C/C++ CI run before integration.
 
 ## 2026-12-12 — Release source validation and Wasm packages
 
