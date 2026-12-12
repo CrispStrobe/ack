@@ -159,6 +159,25 @@ def check_formatted_input(stage, opt, work):
     print('PASS ACK switch/scanf: dense and sparse cases, string and stream scans, width, EOF and overflow')
 
 
+def check_environment(stage, opt, work):
+    exe = work / 'environment-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-env.c', '-o', exe], work)
+    symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+    for symbol in (b'_getenv', b'__findenv', b'_strncmp'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK environment symbol {symbol!r}')
+    imports = run(['/usr/bin/nm', '-u', str(exe)], work).stdout.splitlines()
+    require(not ({b'_environ', b'_getenv', b'_NSGetEnviron'} & set(imports)),
+            'environment resolved to host libc')
+    cases = [((), '-'), (('XY=Z',), '-'), (('XY=Z', 'X=A'), 'A'),
+             (('X=Z',), 'Z'), (('X=',), '')]
+    for env, value in cases:
+        result = run(['/usr/bin/env', '-i', *env, exe, value], work)
+        require(not (result.stdout or result.stderr), 'unexpected environment output')
+    print('PASS ACK getenv: startup environment, prefix match control, missing and empty values')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -231,9 +250,10 @@ def main():
         check_stream_positions(stage, opt, work)
         check_pushback(stage, opt, work)
         check_formatted_input(stage, opt, work)
+        check_environment(stage, opt, work)
         for name, prototype, call, diagnostic in (
-                ('getenv', 'char *getenv(const char *);', 'getenv(argv[0]) != 0',
-                 b'no ACK ABI bridge for: _getenv'),
+                ('setenv', 'int setenv(const char *, const char *, int);',
+                 'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),
                 ('read', 'long read(int, void *, unsigned long);', 'read(0, argv[0], 1)',
                  b'native read does not use the ACK ABI'),
                 ('open', 'int open(const char *, int, ...);', 'open(argv[0], 0)',

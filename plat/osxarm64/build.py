@@ -26,7 +26,8 @@ tool_deps = [".+tools", "util/ack+all", "plat/osxarm64/include+all",
 runtime = {}
 if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
-               for routine in ("strlen", "memcpy", "memmove", "memcmp")}
+               for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp")}
+    sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
                                     "fgetc", "getchar", "feof", "fgets", "fread", "fwrite",
@@ -44,6 +45,8 @@ if platform.system() == "Darwin":
     for routine, source in sources.items():
         shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
+        if routine == "getenv":
+            flags += " -Denviron=ack_environ"
         if routine in ("fopen", "fclose"):
             flags += " -Dmalloc=ack_darwin_malloc -Dfree=ack_darwin_free"
         if routine == "fopen":

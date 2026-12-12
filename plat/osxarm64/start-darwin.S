@@ -13,8 +13,15 @@ _main:
     str w0, [x28]
     stur x1, [x28, #4]
     stur x2, [x28, #12]
+    adrp x9, _ack_environ@PAGE
+    str x2, [x9, _ack_environ@PAGEOFF]
     bl _ack_main
     mov sp, x29
     ldr x28, [x29, #16]
     ldp x29, x30, [sp], #32
     ret
+
+/* libc's private environment cell; never binds to Darwin's environ. */
+.globl _ack_environ
+.private_extern _ack_environ
+.zerofill __DATA,__bss,_ack_environ,8,3

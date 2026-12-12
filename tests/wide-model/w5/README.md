@@ -28,7 +28,7 @@ work directory. This calls `ack -mosxarm64 main.c other.c -o program`
 directly. The driver delegates Mach-O assembly, linking and signing to Apple
 tools via the staged `darwin.py` (requires macOS developer tools). The
 startup shim and `w5_darwin_write` bridge are installed with the descriptor;
-unbridged host symbols such as `getenv` and direct `read`/`write` are refused. On
+unbridged host symbols such as `setenv` and direct `read`/`write` are refused. On
 macOS the build stages ACK's `strlen`, `memcpy`, `memmove` and `memcmp` as
 separate runtime objects; the driver links only those needed by the user
 objects. The installed test checks that all four are defined in the binary,
@@ -53,7 +53,9 @@ one pending byte per stream, including before the first read and after EOF.
 Tests cover 64-bit integers, widths, scansets, EOF versus mismatch, and
 stream lookahead. Numeric conversion uses ACK's own `strtol`/`strtoul`
 and `errno` cell, not Darwin's thread-local errno. Floating scanning is
-not enabled. `--driver` remains available to
+not enabled. ACK's `getenv` reads the inherited environment captured by
+startup, without importing Darwin's `getenv` or `environ`. Environment
+mutation is not supported. `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

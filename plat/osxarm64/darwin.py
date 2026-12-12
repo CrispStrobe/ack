@@ -24,10 +24,12 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'_vfscanf': 'vfscanf.o', b'_sscanf': 'sscanf.o', b'__doscan': 'doscan.o',
         b'__doscan_get': 'doscan.o', b'__doscan_unget': 'doscan.o',
         b'_strtol': 'strtol.o', b'_strtoul': 'strtol.o',
-        b'___ctype': 'ctype_tab.o', b'_errno': 'errno.o'}
+        b'___ctype': 'ctype_tab.o', b'_errno': 'errno.o',
+        b'_getenv': 'getenv.o', b'__findenv': 'getenv.o', b'_strncmp': 'strncmp.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
 FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
 PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek'}
+STARTUP_SYMBOLS = {b'_ack_environ'}
 
 
 def scan_symbols(obj, defined, undefined):
@@ -83,7 +85,7 @@ def main(mode, output, *inputs):
             if reserved := (FILE_IMPORTS | {b'_lseek'}) & (defined | undefined):
                 check_imports(reserved)
             runtime = []
-            while needed := undefined - defined - PRIVATE_BRIDGES:
+            while needed := undefined - defined - PRIVATE_BRIDGES - STARTUP_SYMBOLS:
                 check_imports(needed - LIBC.keys())
                 symbol = min(needed)
                 obj = here / 'libc' / LIBC[symbol]
