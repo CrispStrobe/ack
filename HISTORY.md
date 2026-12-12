@@ -65,11 +65,19 @@ each Mac checked 30, Windows checked 15 on EM44. For each language the
 Linux checker rejected eight compiler changes, nine runtime changes,
 two duplicate keys and seven incorrectly typed fields.
 
-The [#314 PR run](https://github.com/CrispStrobe/ack/actions/runs/48974337016)
-rejected 14 inconsistent virtual filesystems and 38 inconsistent reports.
-Both Macs and Windows obtained the same Linux reference archive and
-reported the same manifest digest. Each Mac compared 468 files and
-reran 114 images. Windows compared 150 files and reran 57 images.
+The [#313 PR run](https://github.com/CrispStrobe/ack/actions/runs/48971981167)
+and [#314 PR run](https://github.com/CrispStrobe/ack/actions/runs/48974337016)
+each rejected 38 inconsistent reports. The second also rejected 14
+inconsistent virtual filesystems. Within each run, both Macs and
+Windows obtained the same Linux reference archive and reported matching
+manifest and Linux summary digests for all three languages. Each Mac
+compared 468 files and reran 114 images. Windows compared 150 files and
+reran 57 images. The native summaries have distinct hashes on each host.
+
+[#313 merged at 544d44b7](https://github.com/CrispStrobe/ack/commit/544d44b7ca3560fbe3a7d723c7d41361e5f0cab3)
+and [#314 at f55a79b7](https://github.com/CrispStrobe/ack/commit/f55a79b7fb86cb9ab46ca9eb8a152f62ae02b354).
+The [integrated comparison](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
+uses a fresh Linux package.
 
 The [job records](doc/audit/2026-12-12/host-checks.json) include the
 tested revisions and artifact digests for these runs, the five linker

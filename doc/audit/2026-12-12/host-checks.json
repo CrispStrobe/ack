@@ -217,6 +217,113 @@
       ]
     },
     {
+      "pr": 313,
+      "head": "bb94bd8c8b50025b37646a45b6b615525b3e38e8",
+      "event": "pull_request",
+      "checkout": "af946967f49baea8e54c08887067ffaeced742be",
+      "run": 48971981167,
+      "manifestSha256": "6b4888a91048b6b1825b15bb87a7ec4d74aac1d6e24a3b4b187fc990c0fd7bda",
+      "jobs": [
+        {
+          "job": 150624647324,
+          "name": "reference",
+          "artifact": 16618218510,
+          "zipBytes": 4046171,
+          "zipSha256": "3750584cc439f1d95cb15b17907c7e5cc3641391c2c85654101798442f294b03",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "inventoryControlsPerLanguage": "Rejected eight compiler and nine runtime inventory mutations"
+        },
+        {
+          "job": 150645802662,
+          "name": "other-hosts (macos-15, darwin-arm64)",
+          "artifact": 16621292459,
+          "zipBytes": 1432636,
+          "zipSha256": "850d1fcfb09e69b9030052e91bb76583e5ef112634844cf9b01e8074bfe2bc6d",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "comparisons": 468,
+          "rerun": 114,
+          "summarySha256": {
+            "c": {
+              "linux": "67cd9ad8fc7906f644199b88465b9f82a74fb765fb33e6eecb758027d7e2cfce",
+              "native": "92f3766bae94b1119966decec994d80d0be8a84386bd57b0726a355d4ea48b6d"
+            },
+            "pascal": {
+              "linux": "6abccdb33a24ed49845231e01e1834441b3d1f83272ef93ff2a4ba204cf982b4",
+              "native": "edef1aae732a610ccb29bce0b874d1e197e268977c7451dd332a6eb2daaf856d"
+            },
+            "modula2": {
+              "linux": "a0f9320b7ed772fb194a2c3c26e2dd6316d756612a5d861f32bb769bc9820950",
+              "native": "b9f4e8638a894f7e7d92e84eb7e99f466795d17022ee431859402a219c801fe4"
+            }
+          }
+        },
+        {
+          "job": 150645802680,
+          "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+          "artifact": 16622547944,
+          "zipBytes": 1432658,
+          "zipSha256": "ee106bcf5fce3d607c01687b80cfc11696ee1cd511ce7998cdded48a9741b2ff",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "comparisons": 468,
+          "rerun": 114,
+          "summarySha256": {
+            "c": {
+              "linux": "67cd9ad8fc7906f644199b88465b9f82a74fb765fb33e6eecb758027d7e2cfce",
+              "native": "ef5a435070ff55e97d81f5730fce8d754de5db0d8d60c86bda7b29ab34a38b51"
+            },
+            "pascal": {
+              "linux": "6abccdb33a24ed49845231e01e1834441b3d1f83272ef93ff2a4ba204cf982b4",
+              "native": "91cf55796432c5302516e53ed247e4d53c53e18076ec6e22aff727c514af3a2c"
+            },
+            "modula2": {
+              "linux": "a0f9320b7ed772fb194a2c3c26e2dd6316d756612a5d861f32bb769bc9820950",
+              "native": "3bcbe5225656b4aa6723478ca4699cd0c4fe444dc67777757da4a302095745fd"
+            }
+          }
+        },
+        {
+          "job": 150645802685,
+          "name": "other-hosts (windows-latest, windows-x86_64)",
+          "artifact": 16622502455,
+          "zipBytes": 364996,
+          "zipSha256": "93ba15525c09dea4d385d40949e7a8ff326c9363b44b33cf0bf18822b834b7e6",
+          "cells": {
+            "c": 5,
+            "pascal": 5,
+            "modula2": 5
+          },
+          "comparisons": 150,
+          "rerun": 57,
+          "summarySha256": {
+            "c": {
+              "linux": "67cd9ad8fc7906f644199b88465b9f82a74fb765fb33e6eecb758027d7e2cfce",
+              "native": "ae7d6ed0be1dd8164abededfefbebd6e0e91930ac47c2963962628be410c2c21"
+            },
+            "pascal": {
+              "linux": "6abccdb33a24ed49845231e01e1834441b3d1f83272ef93ff2a4ba204cf982b4",
+              "native": "946e3f5b5371153db37390713619efa9b726335bb7974ded8f3e0aa206c3fdbd"
+            },
+            "modula2": {
+              "linux": "a0f9320b7ed772fb194a2c3c26e2dd6316d756612a5d861f32bb769bc9820950",
+              "native": "fbf4057ce414733ba76ecdef88b9bc9e9d2785e11bf37e04b86b4baaf1a1ae86"
+            }
+          }
+        }
+      ]
+    },
+    {
       "pr": 314,
       "head": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec",
       "event": "pull_request",
@@ -249,7 +356,21 @@
             "modula2": 10
           },
           "comparisons": 468,
-          "rerun": 114
+          "rerun": 114,
+          "summarySha256": {
+            "c": {
+              "linux": "4ecd624fdd63512d1047813ac0a1608babe3ca985ade956258dfe7528179de89",
+              "native": "fe0c9e25edb499e64b5e27ed1fa1bd9dde48cf41066d118fe67c5de06ec03214"
+            },
+            "pascal": {
+              "linux": "c85775f5be2c8e8e3e785cffe4922547aa2d4e1d913d44eed93a97bb78609083",
+              "native": "70c791fc4c66360956b1949072680c08223d1b03066426b452e7470adad28138"
+            },
+            "modula2": {
+              "linux": "98fc2aaeb6485254c9c8143b4a73db4d89201ad71da8f0b79119f54e655399ba",
+              "native": "ec595eafd116370b576f241cf963c87dd372f24a98d3da2a68b039e91ee6137b"
+            }
+          }
         },
         {
           "job": 150652957132,
@@ -263,7 +384,21 @@
             "modula2": 5
           },
           "comparisons": 150,
-          "rerun": 57
+          "rerun": 57,
+          "summarySha256": {
+            "c": {
+              "linux": "4ecd624fdd63512d1047813ac0a1608babe3ca985ade956258dfe7528179de89",
+              "native": "94831014b269eba849032884a368391cc5d89d46c433f6cc596cba0f28bf44e9"
+            },
+            "pascal": {
+              "linux": "c85775f5be2c8e8e3e785cffe4922547aa2d4e1d913d44eed93a97bb78609083",
+              "native": "0dbbb2d7d8996dcd5a6350ee7f74bdb91ceb530a0f54296058c194a587c379ed"
+            },
+            "modula2": {
+              "linux": "98fc2aaeb6485254c9c8143b4a73db4d89201ad71da8f0b79119f54e655399ba",
+              "native": "11ab445d80092cf6b88a1faadb45b303f9469a54b7e104296440bbc71e8dd284"
+            }
+          }
         },
         {
           "job": 150652957152,
@@ -277,7 +412,21 @@
             "modula2": 10
           },
           "comparisons": 468,
-          "rerun": 114
+          "rerun": 114,
+          "summarySha256": {
+            "c": {
+              "linux": "4ecd624fdd63512d1047813ac0a1608babe3ca985ade956258dfe7528179de89",
+              "native": "c1b4accbcafdd1296efc8039f922818063027af23db26fa18448d30b9dbefe36"
+            },
+            "pascal": {
+              "linux": "c85775f5be2c8e8e3e785cffe4922547aa2d4e1d913d44eed93a97bb78609083",
+              "native": "1aa1627d400d6d5cc4a2589c22926fe02e37e373db776a1b66c3905cd7b42c6f"
+            },
+            "modula2": {
+              "linux": "98fc2aaeb6485254c9c8143b4a73db4d89201ad71da8f0b79119f54e655399ba",
+              "native": "472f2499f081a69283484352b7dd7d01ff5afdabcebbe89448770e0ba1174ef4"
+            }
+          }
         }
       ]
     }

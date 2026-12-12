@@ -72,10 +72,13 @@ addresses differing original libraries.
   and reject duplicate JSON keys and incorrect field types. Both
   [four-job runs](../HISTORY.md#2026-12-12--runtime-inventories-and-package-checks)
   passed on the branch and PR.
-- [ ] Integrate [downloaded reports](https://github.com/CrispStrobe/ack/pull/313),
-  [decoded file contents](https://github.com/CrispStrobe/ack/pull/314)
-  and [saved receipts](https://github.com/CrispStrobe/ack/pull/320).
-  Recheck all hosts on integrated main and retain its own hashes.
+- [x] Reconstruct [downloaded reports](https://github.com/CrispStrobe/ack/pull/313)
+  and check [decoded file contents](https://github.com/CrispStrobe/ack/pull/314).
+  Each [PR run](audit/2026-12-12/host-checks.json) recorded 1,086 file
+  comparisons and 285 image reruns on the three native consumers.
+- [ ] Check [integrated main](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
+  and verify [saved receipts](https://github.com/CrispStrobe/ack/pull/320).
+  After integration, recheck all hosts and retain the new hashes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

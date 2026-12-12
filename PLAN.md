@@ -120,11 +120,12 @@ is green.
 - P2, HP-7. #299, #303 and #305 merged. Both [comparison runs](HISTORY.md#2026-12-12--native-compiler-comparisons)
   for #305 passed on both Macs and Windows as well as Linux and Wasm.
   Check the [main replay at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665).
-  [#306 merged](HISTORY.md#2026-12-12--runtime-inventories-and-package-checks).
-  Check the [merged inventory replay](https://github.com/CrispStrobe/ack/actions/runs/48988098258).
-  #313 now targets main. Integrate #313 → #314 → #320 in order, retargeting
-  each successor as its parent lands. Check the push and PR runs on each
-  head. Repeat the archive checks on integrated main. Keep Windows CP/M excluded.
+  [#306, #313 and #314 merged](HISTORY.md#2026-12-12--runtime-inventories-and-package-checks).
+  Check the [integrated replay on f55a79b7](https://github.com/CrispStrobe/ack/actions/runs/48988891792).
+  [#320](https://github.com/CrispStrobe/ack/pull/320) now targets main.
+  Verify its native jobs and compare each saved receipt with the six
+  original summaries. After integration, repeat on the new main archives.
+  Keep Windows CP/M excluded.
 - Compare the [hosted workload report](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782)
   with the [local results](HISTORY.md#2026-12-12--compact-vm-program-timings)
   for all 36 image hashes, reduction counts and dispatch counts. Keep
