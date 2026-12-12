@@ -6,6 +6,98 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Compiler host qualification
+
+This checkpoint records a **local integration test** of four candidates.
+On [bf29dac9](https://github.com/CrispStrobe/ack/commit/bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83),
+merge the heads listed below in numerical order to reproduce Git tree
+`b88a646636b206d6437f5de96526789c9f39fc87`. The JSON reports include
+the full head IDs and a local merge ID. Track remaining host runs in the
+[portability plan](doc/HOST-PORTABILITY-PLAN.md).
+
+| Change | Tested head | Local result |
+| --- | --- | --- |
+| [#296](https://github.com/CrispStrobe/ack/pull/296) | `143eaaf2` | Generated ctype members match across build paths |
+| [#297](https://github.com/CrispStrobe/ack/pull/297) | `eee121ee` | Linux and Emscripten agree on disk fields and enforce host limits |
+| [#298](https://github.com/CrispStrobe/ack/pull/298) | `b66cfd8b` | Compact runtime and optional EGO profile exercised separately |
+| [#299](https://github.com/CrispStrobe/ack/pull/299) | `62d4901c` | Native Linux and four Wasm hosts match from EM through execution |
+
+### HP-6b field and arithmetic checks
+
+The [two probe reports](doc/audit/2026-12-12/host-widths-combined.json)
+cover GCC 14.2 with UBSan on Linux x86-64 and Emscripten 4.0.23 in
+Node. Both emitted the same 82 bytes. The original reader shifted two
+negative archive high words. It also interpreted a symbol name at
+`0x80000000` as a negative position on LP64. The corrected reader
+preserves the position on LP64 and reports a range error on wasm32.
+A returning error callback now has a tested zero fallback.
+The 15 object-link tests, 18 archive padding tests and 15 CP/M member-list
+controls passed. Both CP/M programs ran in the emulator.
+
+The earlier probe cross-linked for Windows x64 and both Mac architectures.
+Native Windows LLP64, macOS x86-64 and macOS arm64 execution remain open
+for this checkpoint. The tests cover specific conversions and arithmetic,
+leaving other pointer and file-position conversions for further review.
+
+### HP-7b intermediate and image comparisons
+
+The [original hashes and results](doc/audit/2026-12-12/host-repro-combined.json)
+cover [mul.c](tests/ego/mul.c) at levels 0 and 1 on EM44 and CP/M.
+Each compiler host built each case twice with shared target inputs.
+Linux x86-64, Node 24.24.0, Chromium 158.0.8127.0, Firefox 153.0 and
+WebKit 26.5 passed 162 byte comparisons and 40 executions. No emitted
+bytes were normalized. The runners checked both output streams and
+termination. EM44 returned 126 and printed `126\n`. CP/M printed
+`126\r\n` and returned normally to the command processor (emulator
+status 0). A Linux replay of the saved-reference path passed another
+72 comparisons and 20 executions.
+
+- A modified CP/M object differed at byte 17. Truncation and removal
+  of compact EM also failed before the unchanged image. A stopped
+  native build retained its surviving EM hash and first missing stage.
+- EM44 links EM directly. CP/M also compares assembly, optimized
+  assembly when present, the object and the linked file before conversion.
+  The two native builds of EM44 `libc.a` produced 91,144 bytes apiece.
+  Their raw hashes differ. Normalizing only archive timestamp, UID, GID
+  and mode reproduces the packaged library exactly. The ctype test checks
+  13 members each on EM22, EM24, EM44 and EMVM, with execution on the
+  first three. The independent EM library pipeline passed all six cells.
+
+Compared with the [HP-2 sample](#linux-and-wasm-sample-for-hp-7),
+all CP/M files and the EM44 intermediates still match. Both EM44 load
+files first differ at byte offset 16. Each shrank by 516 bytes, to
+11,006 and 10,990 bytes respectively. To isolate the cause, keep the
+new compiler fixed and replace only its packaged EM44 `libc.a` in a
+temporary SDK. The HP-2 archive recreates both earlier images. The HP-6a
+archive already produces both new hashes. All six executions agree.
+
+Rebuilding the ten changed HP-6a members with the prior `MACHOPT_F=-m10`
+reproduced their HP-2 bytes. Substituting each separately isolated
+`doprnt.o` and `ext_comp.o`. Restoring those two together reproduced
+both original image hashes. The 13 ctype metadata changes since HP-6a
+leave these images unchanged. See `crossRevisionEm44` in the results.
+
+### Compact EMVM
+
+The new regression passed 118 builds, 236 executions with ordinary
+and UBSan runners, and 36 confirmed reductions. The hosted runner
+passed another 118 executions. A seven-iteration C loop returning 294
+had been misreported as trap 38. Both normal exit paths now return
+the low byte. A real divide by zero still traps.
+
+The [loop sweep](doc/audit/2026-12-12/emvm-loop-lengths.json) varied
+four programs over 13 bounds at levels 3 and 4. Two runs reproduced all
+208 image hashes and dispatch counts. At 50 iterations the expression
+`63 * (i + argc + 3)` dropped from 1,429 to 796 instructions for eight
+extra bytes. The three `7 * (i + 3)` programs each added 15 instructions
+and 38 bytes at every tested bound, even 64. Keep the profile opt-in.
+These are instruction counts. Hardware speed remains unmeasured.
+
+The checked EM22, EM24 and EM44 regression passed 388 builds, 373
+executions and 86 expected reductions. Additional controls passed for
+Pascal extensions (49), compact Occam (46) and Wasm preprocessing (8).
+The EM44 and EM22 target kit had 125 passes and 13 skips.
+
 ## 2026-12-12 — Inlining, C diagnostics and loop arithmetic
 
 The Linux x86-64 baseline is [a385fb53](https://github.com/CrispStrobe/ack/actions/runs/48905567488).

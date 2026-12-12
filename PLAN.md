@@ -106,11 +106,18 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. Extend the [loop arithmetic checks](doc/EGO-WORD-RECURRENCES.md)
-  to the remaining host-width cases. Measure labels, pointer sizes and
-  serialized fields on Linux, macOS, Windows and Wasm.
-- P2, HP-7. Compare emitted EM and target images across compiler hosts
-  after HP-6. See [completed diagnostics and regressions](HISTORY.md#2026-12-12--inlining-c-diagnostics-and-loop-arithmetic).
+- P1, HP-6. Verify the [field and arithmetic checks](https://github.com/CrispStrobe/ack/pull/297)
+  on native Windows x64 and both macOS architectures. Keep the 32-bit
+  file-offset range errors and the high-bit symbol regression in the gate.
+- P2, HP-7. Review [generated ctype records](https://github.com/CrispStrobe/ack/pull/296)
+  and run the [stage comparison](https://github.com/CrispStrobe/ack/pull/299)
+  on the integrated revision. Preserve the original hashes, missing-host
+  list and first difference for any failed comparison.
+- Check the [opt-in compact EMVM profile](https://github.com/CrispStrobe/ack/pull/298)
+  against other expressions and real workloads. Loop length alone cannot
+  predict whether strength reduction saves instructions.
+  [Measured results](HISTORY.md#2026-12-12--compiler-host-qualification)
+  include regressions even at 64 iterations.
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.

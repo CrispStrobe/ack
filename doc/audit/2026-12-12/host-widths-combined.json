@@ -1,0 +1,78 @@
+{
+  "integration": {
+    "base": "bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83",
+    "pullRequestHeads": {
+      "296": "143eaaf20f5df88cf7c13c46c51ba103297518e8",
+      "297": "eee121eee689467409c613da8714f2d9f294b15d",
+      "298": "b66cfd8bf44afd8ff47fce48d8652e97f49c4a7f",
+      "299": "62d4901c32cb1d18a32fac18ad8e748907555298"
+    },
+    "gitTree": "b88a646636b206d6437f5de96526789c9f39fc87",
+    "localMerge": "260a573361146ac949cbef2cf2fcba43af3a9a3a",
+    "scope": "Local integration of the four listed candidate heads in numeric order. The local merge commit is not published."
+  },
+  "measurements": [
+    {
+      "model": "lp64",
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "sanitized": true,
+      "passed": true,
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "exit": 0,
+      "diagnostics": [
+        "wide object exceeds 32-bit or host file offsets"
+      ],
+      "measured": {
+        "bits_per_byte": 8,
+        "int": 4,
+        "long": 8,
+        "pointer": 8,
+        "arith": 8,
+        "offset": 8,
+        "label": 4,
+        "label_unsigned": 1,
+        "lab_id": 2,
+        "lab_id_signed": 1,
+        "ranlib": 16,
+        "outname": 16,
+        "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+      },
+      "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+    },
+    {
+      "model": "wasm32",
+      "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "sanitized": false,
+      "passed": true,
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "exit": 0,
+      "diagnostics": [
+        "wide object exceeds 32-bit or host file offsets",
+        "wide object exceeds 32-bit or host file offsets",
+        "symbol name offset exceeds LONG_MAX",
+        "symbol name offset exceeds LONG_MAX"
+      ],
+      "measured": {
+        "bits_per_byte": 8,
+        "int": 4,
+        "long": 4,
+        "pointer": 4,
+        "arith": 4,
+        "offset": 4,
+        "label": 4,
+        "label_unsigned": 1,
+        "lab_id": 2,
+        "lab_id_signed": 1,
+        "ranlib": 8,
+        "outname": 12,
+        "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+      },
+      "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+    }
+  ],
+  "untestedNative": [
+    "Windows x86-64",
+    "macOS x86-64",
+    "macOS arm64"
+  ]
+}

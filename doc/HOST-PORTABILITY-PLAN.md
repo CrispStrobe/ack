@@ -6,38 +6,47 @@ records the revisions, commands and original failures. See the
 [compiler checks](HOST-DIAGNOSTICS.md). Follow the
 [ACK execution rules](../PLAN.md#execution-rules) for the remaining work.
 
-## P1 host widths
+## HP-6. Host widths
 
-The first [loop arithmetic regressions](EGO-WORD-RECURRENCES.md) cover
-16- and 32-bit EM words on a Linux x86-64 compiler host. The additional
-hosts and field-level checks below are still required.
+[The first loop regressions](EGO-WORD-RECURRENCES.md) cover full EM22,
+EM24 and EM44 and the i51 wrapping policy. The next step tests the
+compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 
-- [ ] **HP-6. Audit host widths.** Measure `long`, pointers and label signedness
-      on LP64 Linux/macOS, LLP64 Windows x64 and wasm32. Exercise boundary
-      constants, shifts and serialized offsets. For a fixed target, require
-      the expected values and field bytes or an explicit range error. Keep
-      [target layouts](TARGET-DATA-MODELS.md) and [EM44W](WIDE-MODEL-TASKS.md)
-      under their existing contracts.
+- [x] Reproduce the two signed archive shifts and the LP64 name-offset
+  failure at 2 GiB. Exercise the shared word arithmetic, host types,
+  82 bytes of disk fields and explicit range diagnostics on Linux and
+  wasm32. See [#297](https://github.com/CrispStrobe/ack/pull/297).
+- [ ] Run the same probe on native Windows x64, macOS arm64 and macOS
+  x86-64. Record the executed ABI, check the original field hashes and
+  review any diagnostic changes. Cross-linking proves neither execution
+  nor the file-seek behavior of a native host.
+- [ ] Keep auditing unchecked conversions between host pointers, file
+  positions and target constants outside the tested object I/O and EGO
+  paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
 
-## P2 reproducibility
+## HP-7. Emitted code on different hosts
 
-### HP-7. Compare emitted code across compiler hosts
+The [original sample](../HISTORY.md#linux-and-wasm-sample-for-hp-7)
+compared linked images. The [new comparison](https://github.com/CrispStrobe/ack/pull/299)
+starts at compact EM. It checks every applicable stage through the final
+image using one set of target files. The separate [ctype fix](https://github.com/CrispStrobe/ack/pull/296)
+addresses differing original libraries.
 
-The [Linux and Wasm sample](../HISTORY.md#linux-and-wasm-sample-for-hp-7)
-records the first four linked image comparisons and their hashes.
+- [x] Build C twice on Linux x86-64 and Wasm in Node, Chromium, Firefox
+  and WebKit for EM44 and CP/M at levels 0 and 1. Compare intermediates,
+  original images, stdout, stderr and exit status. Preserve changed-object,
+  truncated-EM, missing-EM and partial-build controls. See the
+  [combined results](audit/2026-12-12/host-repro-combined.json).
+- [ ] Compare both macOS architectures to the same saved Linux files.
+  Check Windows EM44 with the shared target data. Stock Windows omits
+  the CP/M backend. Count that route as unsupported.
+- [ ] Recheck these cells on integrated main, including the independent
+  archive controls. Record tested revisions and any untested hosts in
+  [history](../HISTORY.md#2026-12-12--compiler-host-qualification).
 
-- [ ] After HP-6, use one revision, identical source paths, target libraries
-      and flags. Start with C on EM44 and CP/M at `-O0` and `-O1` across
-      the supported native and [Wasm](WASM.md) hosts. Reuse the
-      [archive reproducibility checks](../scripts/test-em-library-reproducibility.py).
-- [ ] Build twice per host. Compare EM first, then the linked target image.
-      Save original hashes, identify the first differing stage and report
-      unsupported combinations separately.
-
-**Done when** each claimed combination has matching program output and exit
-status on the same runner, plus matching bytes after any explicitly documented
-metadata normalization. A changed instruction, relocation or data byte fails
-the comparison. Report missing hosts as untested.
+A differing instruction, relocation, data byte or image fails the gate.
+Only archive header dates, ownership and mode may be normalized when
+examining original library inputs. Preserve both hashes in that case.
 
 ## Source and license
 
