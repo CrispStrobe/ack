@@ -6,16 +6,48 @@ frontends use EM, a common intermediate language. ACK can link EM programs for
 an interpreter or compile them to machine code. Not every language has a runtime
 on every target.
 
+## Run your first program
+
+From the repository root, follow the [Linux build guide](doc/WORKFLOWS.md#build-on-linux)
+or [install a native SDK](doc/RELEASING.md). The examples use a POSIX
+installation with the full EM interpreter. For an extracted SDK, set
+`ACKDIR` to the absolute directory containing `bin/ack` instead of the
+staging path below.
+
+```sh
+export ACKDIR="$PWD/.obj/staging"
+"$ACKDIR/bin/ack" --version
+mkdir -p .obj/demo
+(
+    cd .obj/demo
+    "$ACKDIR/bin/ack" -mem44 -O1 ../../examples/brickwright/smoke.c -o smoke.out
+    "$ACKDIR/lib/ack/em_int" smoke.out
+    "$ACKDIR/bin/ack" -mem44 -O1 ../../tests/ego/mul.p -o pascal.out
+    "$ACKDIR/lib/ack/em_int" pascal.out
+    "$ACKDIR/bin/ack" -mem44 -O1 ../../tests/ego/mul.mod -o modula.out
+    "$ACKDIR/lib/ack/em_int" modula.out
+)
+```
+
+After the version line, expect `ACK smoke ok`, `126` and `126` on separate
+lines. ACK selects C, Pascal or Modula-2 from the file extension.
+`-mem44` selects a machine with four-byte words and pointers. Running in
+`.obj/demo` keeps intermediate files and interpreter logs together.
+
+For browser and Node applications, see the [Wasm compiler and worker API](doc/WASM.md)
+and the [Pascal console example](doc/WASM.md#classical-pascal-on-the-em44-console).
+The stock Windows installation omits the native `em_int` runner.
+
 ## What can I target?
 
-Select a platform with `ack -mTARGET`. These are representative targets on
-`main`, not a promise that every combination is packaged or tested on hardware.
+Select a platform with `ack -mTARGET`. The table lists representative
+targets on `main`. Availability varies by compiler package and language.
 
 | Architecture or machine | Driver targets and output |
 | --- | --- |
-| EM virtual machine | `em22`, `em24`, `em44`, `emvm`; interpreter images |
+| EM virtual machine | Full interpreter images for `em22`, `em24` and `em44`. Compact images for `emvm` and its optional [direct multiplication profile](doc/EGO-WORD-RECURRENCES.md#keeping-a-direct-multiply-on-emvm) `emvm-mul` |
 | Intel 8080 / Z80 | `cpm` COM, `z80bench` 8080-compatible binary, `z80native` Z80 binary |
-| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image, `linux386` ELF; `win32` PE is experimental and verified under Wine only |
+| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. The experimental `win32` PE target has passed under Wine and still fails on native Windows |
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
 | 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards |
@@ -48,21 +80,33 @@ execution options.
   emulator checks and release tooling. See the [changelog](CHANGELOG.md) and
   [current plan](PLAN.md) for the detail and remaining gaps.
 
-## Get started
+## Choose a runner and check the build
 
-Follow the [native build guide](doc/WORKFLOWS.md#build-on-linux) or the
-[release guide](doc/RELEASING.md). With `ACKDIR` pointing to the staged or
-installed toolchain, build the Linux/i386 smoke program:
+For Linux/i386 output, install QEMU user-mode emulation and run the same
+C program with the native SDK.
 
 ```sh
-mkdir -p .obj
-"$ACKDIR/bin/ack" -mlinux386 -ansi -o .obj/hello examples/brickwright/smoke.c
-qemu-i386 .obj/hello
+mkdir -p .obj/demo
+(
+    cd .obj/demo
+    "$ACKDIR/bin/ack" -mlinux386 -ansi -o hello ../../examples/brickwright/smoke.c
+    qemu-i386 ./hello
+)
 ```
 
-Expected output: `ACK smoke ok`. For tooling and the language manuals,
-start with the [documentation index](doc/INDEX.md). For the optional CrispLib
-SDK, see [runtime and SDK ownership](doc/WORKFLOWS.md#runtime-and-sdk-ownership).
+Expect `ACK smoke ok`. For other machines, use the
+[runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner).
+
+| Question | Where to look |
+| --- | --- |
+| How does ACK encode a target word or pointer? | [Target data models](doc/TARGET-DATA-MODELS.md) |
+| Do different compiler hosts write the same object fields? | [Host widths and reproduction commands](doc/HOST-WIDTHS.md) |
+| Which loop optimizations preserve overflow checks? | [Full EM and compact EMVM arithmetic](doc/EGO-WORD-RECURRENCES.md) |
+| How do I check the compiler itself? | [Warnings and static analysis](doc/HOST-DIAGNOSTICS.md) and [portability plan](doc/HOST-PORTABILITY-PLAN.md) |
+
+See the [documentation guide](doc/README.md) for manuals, platform limits
+and test suites. The [SDK guide](doc/WORKFLOWS.md#runtime-and-sdk-ownership)
+explains how optional CrispLib providers fit into an ACK program.
 
 ## History and license
 
