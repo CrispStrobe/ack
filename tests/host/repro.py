@@ -15,10 +15,14 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 test = runpy.run_path(str(Path(sys.path[0]) / 'test-host-repro.py'))
+from host_repro_browser import run_repeats
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('root', type=Path)
 parser.add_argument('--package', type=Path, help='also exercise the packaged runner and provenance checks')
+parser.add_argument('--require-ci-reference', action='store_true')
 args = parser.parse_args()
+if args.require_ci_reference and not args.package:
+    parser.error('--require-ci-reference needs --package')
 source = args.root / 'cpm-O1/native-1'
 names = ['mul.' + s for s in test['stages']('cpm', 1)] + ['program.com']
 
@@ -72,17 +76,21 @@ with tempfile.TemporaryDirectory() as tmp:
     # A stale "passed" flag alone used to qualify even an empty summary.
     root = args.root
     original_report = test['read'](root / 'summary.json')
+    language = original_report.get('language', 'c')
     test['verify_reference'](root, original_report, original_report)
     assert test['host_id']('Windows', 'AMD64') == 'windows-x86_64'
     assert test['host_id']('Darwin', 'arm64') == 'darwin-arm64'
 
-    def reject_reference(folder, receipt, label):
+    def reject_reference(folder, receipt, label, **kwargs):
         try:
-            test['verify_reference'](folder, receipt, original_report)
+            test['verify_reference'](folder, receipt, original_report, **kwargs)
         except ValueError:
             return
         raise AssertionError(f'accepted {label} in saved Linux reference')
 
+    wrong_language = deepcopy(original_report)
+    wrong_language['language'] = 'c' if language != 'c' else 'pascal'
+    reject_reference(root, wrong_language, 'wrong language')
     for fault in ('empty', 'duplicate', 'arch', 'error', 'hash', 'runtime', 'missing', 'untested'):
         stale = deepcopy(original_report)
         first_row = stale['cells'][0]
@@ -97,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
         elif fault == 'hash':
             first_row['comparisons'][0]['leftSha256'] = '0' * 64
         elif fault == 'runtime':
-            first_row['executions']['native-1']['exitCode'] = 0
+            first_row['executions']['native-1']['exitCode'] ^= 1
         elif fault == 'missing':
             first_row['comparisons'].pop()
         else:
@@ -124,15 +132,71 @@ with tempfile.TemporaryDirectory() as tmp:
                                for p in [valid, invalid, valid]])
         results = json.loads(subprocess.check_output(
             ['node', test['HERE'] / 'host-repro-run.mjs', args.package, inputs], timeout=30))
-        assert len(results) == 3 and results[0] == results[2] == test['EXPECTED']['em44']
+        assert len(results) == 3 and results[0] == results[2] == test['expected'](language, 'em44')
         assert results[1].get('runnerError') and 'exitCode' not in results[1]
         manifest = test['read'](args.package / 'manifest.json')
+        if args.require_ci_reference:
+            test['verify_reference'](root, original_report, original_report, ci_manifest=manifest)
+            # Prune all matching entries, leaving a valid local two-browser
+            # report. Only a consumer that requires all three can spot it.
+            reduced = deepcopy(original_report)
+            del reduced['browsers']['firefox']
+            for cell in reduced['cells']:
+                for host in ('firefox-1', 'firefox-2'):
+                    del cell['firstDifference'][host]
+                    del cell['executions'][host]
+                cell['comparisons'] = [c for c in cell['comparisons']
+                                       if not c['right'].startswith('firefox-')]
+            test['verify_reference'](root, reduced, original_report)
+            reject_reference(root, reduced, 'pruned browser', ci_manifest=manifest)
+            for fault in ('toolchain', 'revision', 'ack', 'inventory', 'digest', 'missing-files', 'changed-files'):
+                damaged = deepcopy(original_report)
+                native = damaged['source']['native']
+                if fault == 'toolchain':
+                    native['toolchainSha256'] = '0' * 64
+                elif fault == 'revision':
+                    native['revision'] = '0' * 40
+                elif fault == 'ack':
+                    damaged['tools']['bin/ack'] = '0' * 64
+                elif fault == 'inventory':
+                    del damaged['tools']['lib/ack/em_opt']
+                elif fault == 'missing-files':
+                    del native['toolchainFiles']
+                else:
+                    damaged['tools']['lib/ack/em_opt'] = '0' * 64
+                    if fault == 'changed-files':
+                        # Even a consistent change in both lists must differ
+                        # from the package's hash of the original inventory.
+                        for entry in native['toolchainFiles']:
+                            if entry['path'] == 'lib/ack/em_opt':
+                                entry['sha256'] = '0' * 64
+                reject_reference(root, damaged, fault, ci_manifest=manifest)
+            print('Rejected eight incomplete or mismatched CI references')
         try:
-            test['provenance'](partial, manifest)
+            test['provenance'](partial, manifest, language)
         except ValueError as error:
             assert 'Linux staging differs' in str(error)
         else:
             raise AssertionError('accepted staging unrelated to the package build')
+
+    # Keep the two successful builds around a browser crash, and report
+    # the failed repeat exactly once without accepting the whole run.
+    seen = []
+
+    def launch(row):
+        seen.append(row['directory'])
+        if len(seen) == 2:
+            raise RuntimeError('test crash')
+        return '1.2'
+
+    paths = ['em44-O0/firefox-1', 'em44-O0/firefox-2', 'em44-O1/firefox-1']
+    try:
+        run_repeats([dict(directory=p) for p in paths], launch)
+    except RuntimeError as error:
+        assert str(error) == 'em44-O0/firefox-2: test crash'
+        assert seen == paths
+    else:
+        raise AssertionError('ignored a crashed browser')
 
     # Exercise the same JS collector as the browser suite, including a
     # diagnostic on otherwise identical bytes. No compiled SDK is needed.
@@ -146,10 +210,14 @@ with tempfile.TemporaryDirectory() as tmp:
     """)
     (package / 'runtime.mjs').write_text("""
         export function runCompilation(base, {entrypoints, files}) {
-          const stop = ['-c.k', '-c.m', 'mul.c'].indexOf(entrypoints[0]);
-          const mode = files['mul.c'][0];
-          const stages = ['cpp.ansi', 'em_cemcom.ansi', 'em_opt', 'em_ass']
-            .slice(0, stop + 2).map(program => ({program, exitCode: 0}));
+          const name = entrypoints.at(-1);
+          const stop = ['-c.k', '-c.m', name].indexOf(entrypoints[0]);
+          const mode = files[name][0];
+          // Deliberately impersonate the other frontend with identical bytes.
+          const prefix = name === 'mul.p' ? ['em_m2'] : name === 'mul.mod' ? ['em_pc']
+            : ['cpp.ansi', 'em_cemcom.ansi'];
+          const stages = [...prefix, 'em_opt', 'em_ass']
+            .slice(0, stop + prefix.length).map(program => ({program, exitCode: 0}));
           if (mode === stop) {
             stages.at(-1).exitCode = 7;
             throw Object.assign(new Error('failed'), {exitCode: 7, stages});
@@ -163,15 +231,27 @@ with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp) / f'node-{mode}'
         directory.mkdir()
         (directory / 'mul.c').write_bytes(bytes([mode]))
-        plan.append(dict(target='em44', optimize=1, output='program.out',
+        plan.append(dict(language='c', fixture='mul.c', target='em44', optimize=1, output='program.out',
                          directory=str(directory), stops=['k', 'm']))
+    for lang in ('pascal', 'modula2'):
+        directory = Path(tmp) / lang
+        directory.mkdir()
+        name = test['FIXTURES'][lang]
+        (directory / name).write_bytes(bytes([4]))
+        plan.append(dict(plan[0], language=lang, fixture=name, directory=str(directory)))
     test['write'](package / 'plan.json', plan)
     run = subprocess.run(['node', test['HERE'] / 'host-repro-build.mjs', package, package / 'plan.json'])
     assert run.returncode == 1
     files = ['mul.k', 'mul.m', 'program.out']
     for index, name in enumerate(files):
         (partial / name).write_bytes(bytes([index]))
-    for item, missing in zip(plan, [*files, None]):
+    for item in plan[4:]:
+        directory = Path(item['directory'])
+        row = dict(comparisons=[], firstDifference={})
+        errors = test['compare_row'](row, [partial, directory], files)
+        assert len(errors) == 3 and all(c['equal'] for c in row['comparisons'])
+        assert all('Expected ' in error and 'got ' in error for error in errors)
+    for item, missing in zip(plan[:4], [*files, None]):
         directory = Path(item['directory'])
         row = dict(comparisons=[], firstDifference={})
         errors = test['compare_row'](row, [partial, directory, Path(tmp) / 'firefox-1'], files, {'node', 'firefox'})
@@ -182,4 +262,4 @@ with tempfile.TemporaryDirectory() as tmp:
         assert failure['exitCode'] == (7 if missing else 0)
         assert failure['stages'][-1]['exitCode'] == failure['exitCode']
         assert [c['name'] for c in row['comparisons'] if c['equal']] == [f for f in files if f != missing]
-print('Rejected 10 stale references, detected intermediate drift, retained partial builds and rejected a Wasm warning')
+print('Rejected 11 stale or mismatched references, detected intermediate drift, retained partial builds and rejected a Wasm warning')

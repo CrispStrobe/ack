@@ -1,10 +1,16 @@
-# Cross-host C compilation on EM44 and CP/M
+# Cross-host compilation on EM44 and CP/M
 
-The [comparison](../scripts/test-host-repro.py) builds [mul.c](../tests/ego/mul.c)
+The [comparison](../scripts/test-host-repro.py) builds one fixture per language
 twice per host, target and optimization level in separate directories. It
 uses the same logical source path, headers, descriptors, startup objects
 and archives. Native ACK uses its own host programs in a temporary SDK
 with the target files from the Wasm package. The original SDK is untouched.
+
+| Language option | Fixture | Stages through compact EM | EM44 exit |
+| --- | --- | --- | ---: |
+| `c` (default) | [mul.c](../tests/ego/mul.c) | `cpp.ansi`, `em_cemcom.ansi` | 126 |
+| `pascal` | [mul.p](../tests/ego/mul.p) | `em_pc` | 0 |
+| `modula2` | [mul.mod](../tests/ego/mul.mod) | `em_m2` | 0 |
 
 | Target | Level | Compared files in driver order |
 | --- | --- | --- |
@@ -19,8 +25,11 @@ browsers the public compiler worker produces the final image. The
 [test helper](../scripts/host-repro-stages.mjs) replays each intermediate
 with the packaged internal driver's fixed `-c.suffix` stop option. It checks
 that the stages match the corresponding prefix of the worker's actual
-trace. There is no new public compiler option. The comparison starts at
-EM and leaves out preprocessor listings with host-specific include paths.
+trace. In browsers each intermediate uses a separate packaged worker.
+This releases its Wasm heaps before the next replay. Node calls the
+same internal driver directly. The public compiler API is unchanged.
+Comparison starts at EM and leaves out preprocessor listings with
+host-specific include paths.
 
 ## Reproduce
 
@@ -30,13 +39,16 @@ The following uses the native compiler built by the packager.
 
 ```sh
 python3 scripts/build-wasm.py --targets em44 cpm
-python3 scripts/test-host-repro.py --staging .obj/wasm/native/staging \
-  --package .obj/wasm/package --output .obj/host-repro \
-  --browser chromium --browser firefox --browser webkit
-python3 tests/host/repro.py .obj/host-repro --package .obj/wasm/package
+for lang in c pascal modula2; do
+  out=".obj/host-repro/$lang"
+  python3 scripts/test-host-repro.py --language "$lang" \
+    --staging .obj/wasm/native/staging --package .obj/wasm/package \
+    --output "$out" --browser chromium --browser firefox --browser webkit
+  python3 tests/host/repro.py "$out" --package .obj/wasm/package --require-ci-reference
+done
 ```
 
-For Node alone, omit the browser arguments. To select a local binary,
+For Node alone, omit the browser arguments and `--require-ci-reference`. To select a local binary,
 add e.g. `--executable chromium=/path/to/chromium`. Use a new output
 directory for every invocation. With a released native SDK, fetch both
 source commits into this repository first. Its `SOURCE.json` and the
@@ -50,7 +62,12 @@ The [workflow](../.github/workflows/host-repro.yml) shares one Linux-built
 package across the runners. The macOS and Windows jobs build their own
 programs directly in clean checkouts at the package revision. Each job
 checks the OS and machine type with `--expect-host`. The Python package
-check sorts file paths case-sensitively even on Windows.
+check sorts file paths case-sensitively even on Windows. Git supplies
+the tree ID via `git show -s --format=%T` to avoid the earlier
+[UCRT64 revision parsing error](audit/2026-12-01/mips-reproducibility/windows-harness-failure.json).
+Changes to the workflow, harness or fixtures also run the matrix on
+`main` after integration. Each language has a separate report. A failure
+in one leaves the other two eligible to run and fails the overall job.
 
 ## Reading the results
 
@@ -69,8 +86,9 @@ check sorts file paths case-sensitively even on Windows.
   replay or the worker link fails. `wasmFailures` records the requested
   file, diagnostic and available stage statuses. A warning fails the run
   even when every byte matches. If a host stops before producing any
-  evidence for a repeat, that repeat appears under `untested`. The other
-  hosts still run and the overall qualification fails. An invalid image
+  evidence for a repeat, that repeat appears under `untested`. Each repeat uses
+  a fresh browser process. Later repeats and other hosts still run after
+  a crash. Any such failure fails the overall qualification. An invalid image
   produces a `runnerError` for that image. The runner keeps results on
   either side of the failure and the Python check rejects the run.
 - No generated output bytes are normalized. For the separate comparison
@@ -80,12 +98,14 @@ check sorts file paths case-sensitively even on Windows.
   even when the common-input compiler test passes. This test isolates
   compiler behavior from independently rebuilt libraries.
 - The [same packaged runners](../scripts/host-repro-run.mjs) execute all
-  images in Node. EM44 must emit `126\n` and exit 126. CP/M must emit
-  `126\r\n` and return normally to the command processor. Its emulator
+  images in Node. EM44 must emit `126\n` with the language-specific exit
+  above. CP/M must emit `126\r\n` and return normally to the command
+  processor. Its emulator
   reports 0, which does not expose the C return value. Stderr must be empty.
 - On macOS and Windows the job also supplies `--reference` with the
-  complete original Linux directory. Before importing any images the check
-  requires all four cells, both repeats of each host, matching guest
+  matching language directory from the original Linux job. Before
+  importing any images the check requires all four cells, both repeats
+  of each host, matching guest
   results, and an unbroken set of stage comparisons. It reconstructs
   each comparison from the saved files and checks both original hashes
   and sizes. It then executes the Linux image alongside the local builds.
@@ -94,9 +114,26 @@ check sorts file paths case-sensitively even on Windows.
   the CP/M backend. The Windows EM44 job is a shared-data experiment.
   Windows CP/M is explicitly excluded and never counted as passing.
 
-The four cells cover the public Wasm optimization levels for one C
-fixture. They do not cover global optimization at levels 3 and 4,
-other languages, all linked library members or mobile browsers.
+The CI jobs require `--require-ci-reference`. This checks the three
+browser entries, the Linux revision, the native tool inventory, the
+driver digest and the staging digest against the package build. The
+consumer rehashes the complete Linux inventory and checks every reported
+compiler program against its entry. Older references without that list
+can only be replayed locally. Local runs can use fewer browsers or an SDK
+built from the same tree. The original schema without a language field
+is accepted only for C. The controls remove all Firefox evidence together,
+change the compiler identity and attempt to substitute another language.
+Swapping the Pascal and Modula-2 frontend names in a synthetic trace
+must also fail when all three EM44 files still match byte for byte.
+
+The full Linux job covers twelve cells. For each language it compares
+18 files across nine peers of the first native build and executes ten
+images in each of four cells. That gives 486 comparisons and 120
+executions. Each macOS job adds 216 comparisons and 60 executions.
+The Windows EM44 subset adds 60 comparisons and 30 executions.
+These counts describe the expected coverage of successful runs. They
+exclude other programs and languages, higher native optimization levels,
+mobile browsers and hardware execution.
 
 ## Local replay on 12 December 2026
 
@@ -135,3 +172,41 @@ omitting a requested browser executable marked eight builds untested
 and preserved all 24 executions on Linux, Node and the remaining browser.
 These are local checks of the comparison tools on the earlier compiler
 tree. Windows and macOS require separate native results.
+
+## Three-language replay on 12 December 2026
+
+The [local results](audit/2026-12-12/host-languages.json) record all 54
+stage hashes and the expected output bytes and exit codes. The
+[Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/48951641996)
+at `330b45c7` and the [Wasm build](https://github.com/CrispStrobe/ack/actions/runs/48951670990)
+at `00039683` have identical source tree
+`0571155976e1f9a029408143e9f6648caca1a07e`. Both artifact ZIP digests and
+the SDK's tarball and manifest checksums were verified. This compiler
+tree predates #296. The independently built EM44 `libc.a` still differs
+after archive metadata normalization. All compiler comparisons use the
+same packaged library.
+
+| Language | Stage comparisons | Executions | Linux and Node reference replay |
+| --- | ---: | ---: | ---: |
+| C | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
+| Pascal | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
+| Modula-2 | 162 / 162 | 40 / 40 | 72 comparisons, 20 executions |
+
+The first pass ran both builds on Linux x86-64, Node 24.24.0,
+Chromium 156.0.8078.129, Firefox 153.0 and WebKit 26.5. Early Firefox
+process failures left some CP/M or EM44 builds untested. The report
+retains two examples separately. For the complete run the host kept
+only the active browser unpacked in memory-backed storage and used
+three CPU cores. The harness started each browser build in a new process
+and used a separate worker for each intermediate. No missing results
+were filled in from earlier attempts.
+
+The second pass used the saved reference for each language, repeated
+the native and Node builds and executed the saved Linux images as well.
+The harness hashes identify this final validation pass. All eleven
+negative reference controls passed for each language. A separate
+inventory unit test used the staged SDK to exercise the eight stricter
+CI controls. The release-style SDK lacks the original packager staging
+list, so the regular replay uses the equivalent-tree mode.
+The integrated compiler build and the native macOS and Windows comparisons
+require new CI results.

@@ -3,13 +3,18 @@ name: ACK cross-host reproducibility
 on:
   workflow_dispatch:
   pull_request:
-    paths:
+    paths: &repro-paths
       - '.github/workflows/host-repro.yml'
       - 'scripts/host-repro-*.mjs'
       - 'scripts/host_repro_browser.py'
       - 'scripts/test-host-repro.py'
       - 'tests/host/repro.py'
       - 'tests/ego/mul.c'
+      - 'tests/ego/mul.p'
+      - 'tests/ego/mul.mod'
+  push:
+    branches: [main]
+    paths: *repro-paths
 
 permissions:
   contents: read
@@ -42,10 +47,18 @@ jobs:
           python3 scripts/build-wasm.py --targets em44 cpm
       - name: Compare every stage and execute every image
         run: |
-          python3 scripts/test-host-repro.py --staging .obj/wasm/native/staging \
-            --package .obj/wasm/package --output .obj/host-repro \
-            --expect-host linux-x86_64 --browser chromium --browser firefox --browser webkit
-          python3 tests/host/repro.py .obj/host-repro --package .obj/wasm/package
+          status=0
+          for lang in c pascal modula2; do
+            out=".obj/host-repro/$lang"
+            if python3 scripts/test-host-repro.py --language "$lang" --expect-host linux-x86_64 \
+                --staging .obj/wasm/native/staging --package .obj/wasm/package --output "$out" \
+                --browser chromium --browser firefox --browser webkit; then
+              python3 tests/host/repro.py "$out" --package .obj/wasm/package --require-ci-reference || status=1
+            else
+              status=1
+            fi
+          done
+          exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -99,19 +112,18 @@ jobs:
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
           sed 's/^PLATS = all$/PLATS = em22/' Makefile > .obj/Makefile
           make -f .obj/Makefile DEFAULT_PLATFORM=em22 AB_SANDBOX=no +common util/ass/+all
-      - name: Compare macOS against Linux and Wasm
-        if: runner.os == 'macOS'
+      - name: Compare native programs against Linux and Wasm
+        shell: ${{ runner.os == 'Windows' && 'msys2 {0}' || 'bash' }}
         run: |
+          set -e
           python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
-          python3 scripts/test-host-repro.py --staging .obj/staging --package .obj/package \
-            --expect-host ${{ matrix.host }} --reference .obj/reference/host-repro --output .obj/host-repro
-      - name: Compare Windows against Linux and Wasm
-        if: runner.os == 'Windows'
-        shell: msys2 {0}
-        run: |
-          python3 -m zipfile -e .obj/reference/wasm/ack-wasm.zip .obj/package
-          python3 scripts/test-host-repro.py --staging .obj/staging --package .obj/package \
-            --expect-host ${{ matrix.host }} --reference .obj/reference/host-repro --output .obj/host-repro
+          status=0
+          for lang in c pascal modula2; do
+            python3 scripts/test-host-repro.py --language "$lang" --expect-host ${{ matrix.host }} \
+              --staging .obj/staging --package .obj/package --require-ci-reference \
+              --reference ".obj/reference/host-repro/$lang" --output ".obj/host-repro/$lang" || status=1
+          done
+          exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
