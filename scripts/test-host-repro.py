@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import tempfile
 
+from brickwright_provenance import staged_inventory
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FIXTURE = ROOT / 'tests/ego/mul.c'
@@ -24,6 +26,7 @@ EXPECTED = {
 }
 TOOLS = ['bin/ack', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt', 'lib/ack/em_ass']
 CPM = ['lib/ack/cpm/as', 'lib/ack/cpm/ncg', 'lib/ack/cpm/top', 'lib/ack/em_led', 'bin/aslod']
+BROWSERS = ['chromium', 'firefox', 'webkit']
 
 
 def load_script(name):
@@ -36,6 +39,7 @@ def load_script(name):
 # Share the archive policy and the byte-level first-difference oracle with the library suite.
 canonical_archive = load_script('build-wasm').canonical_archive
 compare = load_script('test-em-library-reproducibility').compare
+package_inventory = load_script('test-wasm').package_inventory
 
 
 def sha(data):
@@ -60,13 +64,24 @@ def provenance(stage, manifest):
     if source['dirty'] or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('expected a clean, revision-bound Wasm package')
     tree = git('rev-parse', '--verify', revision + '^{tree}')
-    # Release SDKs carry SOURCE.json. CI builds the staging tree in this checkout.
+    if git('rev-parse', revision + ':tests/ego/mul.c') != git('hash-object', str(FIXTURE)):
+        raise ValueError('fixture differs from the compiler source revision')
+    # Release SDKs carry SOURCE.json. The Wasm manifest identifies its
+    # own Linux build by content, even in a checkout with newer tests.
     if (stage / 'SOURCE.json').exists():
         native = read(stage / 'SOURCE.json')
-        if (native['repository'] != source['repository'] or native['sourceTree'] != tree
+        if (not re.fullmatch('[0-9a-f]{40}', native['revision'])
+                or native['repository'] != source['repository'] or native['sourceTree'] != tree
                 or git('rev-parse', '--verify', native['revision'] + '^{tree}') != tree):
             raise ValueError('native SDK and Wasm source trees differ')
+    elif platform.system() == 'Linux':
+        inventory = staged_inventory(stage)
+        if (inventory['sha256'] != manifest['native']['toolchainSha256']
+                or inventory['fileCount'] != manifest['native']['toolchainFileCount']):
+            raise ValueError('Linux staging differs from the Wasm packager toolchain')
+        native = dict(revision=revision, sourceTree=tree, toolchainSha256=inventory['sha256'])
     else:
+        # The macOS and Windows jobs compile their own host programs.
         native = dict(revision=git('rev-parse', 'HEAD'), sourceTree=git('rev-parse', 'HEAD^{tree}'))
         if native['revision'] != revision or git('status', '--porcelain', '--untracked-files=no'):
             raise ValueError('use fresh CI staging at the clean Wasm revision or an SDK with SOURCE.json')
@@ -78,10 +93,10 @@ def prepare(stage, package, root, report):
     manifest = read(package / 'manifest.json')
     report['source'] = provenance(stage, manifest)
     report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
-    for entry in manifest['files']:
-        name = entry['path']
-        if Path(name).name != name or sha((package / name).read_bytes()) != entry['sha256']:
-            raise ValueError('changed package file: ' + name)
+    # Windows Path ordering folds case, while the package is produced on Linux.
+    files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
+    if sorted(files, key=lambda f: f['path']) != manifest['files']:
+        raise ValueError('Wasm package inventory differs from the manifest')
     if manifest['filesystem'] != 'filesystem.json':
         raise ValueError('unexpected package filesystem')
     for rel in TOOLS + ([] if os.name == 'nt' else CPM):
@@ -120,10 +135,70 @@ def stages(target, level):
     return ['k', 'm', 's'] + (['so'] if level else []) + ['o', 'out']
 
 
-def compare_row(row, directories, names):
+def host_id(system, machine):
+    arch = {'amd64': 'x86_64', 'aarch64': 'arm64'}.get(machine.lower(), machine.lower())
+    return system.lower() + '-' + arch
+
+
+def verify_reference(root, reference, current):
+    """Reconstruct every original Linux comparison before importing any image."""
+    if (reference['schemaVersion'] != 1 or reference['status'] != 'passed'
+            or reference['errors'] or reference['unsupported']
+            or host_id(reference['host'], reference['arch']) != 'linux-x86_64'
+            or reference['manifestSha256'] != current['manifestSha256']
+            or reference['sourceSha256'] != current['sourceSha256']
+            or reference['source']['tree'] != current['source']['tree']
+            or reference['source']['native']['sourceTree'] != current['source']['tree']
+            or reference['source']['wasm'] != current['source']['wasm']):
+        raise ValueError('expected a passing Linux x86-64 reference for the same compiler and fixture')
+    browsers = reference['browsers']
+    if not set(browsers) <= set(BROWSERS) or not all(browsers.values()):
+        raise ValueError('invalid Linux reference browsers')
+    builds = [f'{host}-{rep}' for host in ['native', 'node', *browsers] for rep in (1, 2)]
+    pending = {(target, level) for target in EXPECTED for level in (0, 1)}
+    for cell in reference['cells']:
+        target, level = cell['target'], cell['optimize']
+        if (target, level) not in pending:
+            raise ValueError('unexpected or duplicate Linux reference cell')
+        pending.remove((target, level))
+        location = root / f'{target}-O{level}'
+        dirs = [location / build for build in builds]
+        names = ['mul.' + s for s in stages(target, level)]
+        names.append('program.out' if target == 'em44' else 'program.com')
+        if (cell['files'] != names or cell.get('untested') or cell.get('wasmFailures')
+                or cell.get('nativeFailure')
+                or cell['executions'] != {build: EXPECTED[target] for build in builds}):
+            raise ValueError(f'{location}: incomplete files or execution results')
+        for directory in dirs:
+            if sha((directory / 'mul.c').read_bytes()) != current['sourceSha256']:
+                raise ValueError(f'{directory}: changed Linux fixture')
+        rebuilt = dict(comparisons=[], firstDifference={})
+        errors = compare_row(rebuilt, dirs, names)
+        if errors:
+            raise ValueError('Linux reference changed: ' + errors[0])
+        if any(cell[key] != value for key, value in rebuilt.items()):
+            raise ValueError(f'{location}: Linux comparisons disagree with retained files')
+    if pending:
+        raise ValueError(f'incomplete Linux reference, missing {sorted(pending)}')
+
+
+def compare_row(row, directories, names, failed_hosts=()):
     errors = []
     baseline = directories[0]
     for directory in directories[1:]:
+        failure = directory / 'wasm-failures.json'
+        # A browser that never launched cannot establish an EM difference.
+        # Preserve comparisons for any repeats it finished before stopping.
+        if (directory.name.rpartition('-')[0] in failed_hosts and not failure.exists()
+                and not any((directory / name).is_file() for name in names)):
+            row.setdefault('untested', []).append(directory.name)
+            continue
+        if failure.is_file():
+            failures = read(failure)
+            row.setdefault('wasmFailures', {})[directory.name] = failures
+            # A diagnostic or a different stage trace can leave matching bytes.
+            for item in failures:
+                errors.append(f"{directory.parent.name}/{directory.name}: {item['file']}: {item['message']}")
         first = None
         for name in names:
             left, right = baseline / name, directory / name
@@ -175,11 +250,8 @@ def qualify(package, sdk, out, report, args):
     if args.reference:
         receipt = args.reference / 'summary.json'
         reference = read(receipt)
-        if (reference['status'] != 'passed' or reference['host'] != 'Linux'
-                or reference['manifestSha256'] != report['manifestSha256']
-                or reference['sourceSha256'] != report['sourceSha256']):
-            raise ValueError('expected a passing Linux reference for the identical package and fixture')
         report['linuxReferenceSha256'] = sha(receipt.read_bytes())
+        verify_reference(args.reference, reference, report)
     environment = os.environ | {'ACKDIR': sdk.as_posix()}
     ack = sdk / ('bin/ack.exe' if os.name == 'nt' else 'bin/ack')
     for target in EXPECTED:
@@ -221,16 +293,23 @@ def qualify(package, sdk, out, report, args):
         write(path, inputs)
         return subprocess.check_output(['node', HERE / (script + '.mjs'), package, path], timeout=240)
 
-    try:
-        node('host-repro-build', plans.pop('node'))
-        for browser, plan in plans.items():
-            from host_repro_browser import build
-            report['browsers'][browser] = build(package, browser, plan, args.executables.get(browser))
-    finally:
-        for row, dirs, names in cases:
-            report['errors'].extend(compare_row(row, dirs, names))
+    failed_hosts = set()
+    for host, plan in plans.items():
+        try:
+            if host == 'node':
+                node('host-repro-build', plan)
+            else:
+                from host_repro_browser import build
+                report['browsers'][host] = build(package, host, plan, args.executables.get(host))
+        except Exception as exc:
+            failed_hosts.add(host)
+            report['errors'].append(f'{host}: {exc}')
+    for row, dirs, names in cases:
+        report['errors'].extend(compare_row(row, dirs, names, failed_hosts))
     # Even a broken executable should leave an intact first-divergence receipt.
     write(out / 'summary.json', report)
+    # A missing image already failed compare_row. Still execute the others.
+    images = [image for image in images if Path(image['path']).is_file()]
     results = json.loads(node('host-repro-run', images))
     if len(results) != len(images):
         raise ValueError('missing execution result')
@@ -248,7 +327,8 @@ def main():
     parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path, help='also compare the saved Linux native files')
-    parser.add_argument('--browser', action='append', default=[], choices=['chromium', 'firefox', 'webkit'])
+    parser.add_argument('--browser', action='append', default=[], choices=BROWSERS)
+    parser.add_argument('--expect-host', help='require the requested OS and architecture, e.g. darwin-arm64')
     parser.add_argument('--executable', action='append', default=[], metavar='ENGINE=PATH',
                         help='override the Playwright executable for one of the selected engines')
     args = parser.parse_args()
@@ -267,6 +347,9 @@ def main():
                   sourceSha256=sha(FIXTURE.read_bytes()), tools={}, runtime={}, cells=[], browsers={},
                   unsupported={}, errors=[])
     try:
+        actual = host_id(report['host'], report['arch'])
+        if args.expect_host and args.expect_host != actual:
+            raise ValueError(f'expected {args.expect_host}, running on {actual}')
         with tempfile.TemporaryDirectory() as tmp:
             sdk = Path(tmp)
             prepare(args.staging.resolve(), args.package.resolve(), sdk, report)
