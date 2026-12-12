@@ -70,6 +70,26 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## Archive traversal
+
+A ranlib index containing the single name `ab` can store a three-byte
+string table and an external pad, or include that pad in the table.
+With the first encoding, `aal t` used to read the pad as the first byte
+of the next header. The [archiver regression](../tests/archiver/positions.py)
+places the same object at byte 48 in both archives. It checks listings,
+member selection, printing, deletion, the bytes of a rewritten archive,
+and appending. Read-only operations no longer create a temporary archive.
+
+The two archiver builds share the check for the padded end position.
+Fixtures with just the magic and a 26-byte header exercise the limit of
+the host's `long` for both an index and an ordinary file. This checks
+seek arithmetic. It does not qualify all on-disk ranlib fields for
+archives larger than 2 GiB.
+
+Run `python3 -B tests/archiver/positions.py --model lp64 --cc gcc --sanitize`
+on Linux. For other hosts use the model, compiler and sanitizer options
+listed under [Reproduction](#reproduction).
+
 ## From symbol offsets to host pointers
 
 The [symbol display check](../scripts/test-host-symbols.py) builds the real

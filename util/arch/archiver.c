@@ -128,7 +128,7 @@ void write_symdef(FILE* ar);
 void error(bool quit, char* str1, char* str2);
 FILE* open_archive(char* name, int mode);
 void catch (int param);
-MEMBER* get_member(FILE*);
+MEMBER* get_member(FILE*, long*);
 void get(int argc, char* argv[]);
 void add(char* name, FILE* ar, FILE* dst, char* mess);
 void extract(FILE* ar, MEMBER* member);
@@ -393,7 +393,8 @@ FILE* open_archive(char* name, int mode)
 
 void catch (int param)
 {
-	remove(temp_arch);
+	if (temp_arch)
+		remove(temp_arch);
 	exit(2);
 }
 
@@ -498,14 +499,6 @@ int main(int argc, char* argv[])
 		distr_time = statbuf.st_mtime;
 	}
 #endif
-	temp_arch = sys_maketempfile("aal", "dat");
-	if (!temp_arch)
-	{
-		fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
-			progname, sys_gettmpdir(), strerror(errno));
-		exit(EXIT_FAILURE);
-	}
-
 	if (app_fl + ex_fl + del_fl + rep_fl + show_fl + pr_fl != 1)
 		usage();
 
@@ -518,7 +511,13 @@ int main(int argc, char* argv[])
 #endif
 	)
 	{
-		/*fclose(mkstemp(temp_arch));*/
+		temp_arch = sys_maketempfile("aal", "dat");
+		if (!temp_arch)
+		{
+			fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
+				progname, sys_gettmpdir(), strerror(errno));
+			exit(EXIT_FAILURE);
+		}
 	}
 #ifdef AAL
 	tab = (struct ranlib*)malloc(512 * sizeof(struct ranlib));
@@ -539,21 +538,45 @@ int main(int argc, char* argv[])
 	return 0;
 }
 
-/* Read next member of in the archive file "f". */
-MEMBER* get_member(FILE* f)
+/* The member size excludes its even-byte alignment pad. Check the
+ * absolute position before adding either part on hosts with 32-bit long. */
+static long member_end(long start, long size)
+{
+	if (size < 0)
+		error(true, "archive has member with negative size\n", NULL);
+	if (start < 0 || size > LONG_MAX - start - (size & 1))
+		error(true, "archive member outside host file offsets\n", NULL);
+	return start + size + (size & 1);
+}
+
+#ifdef AAL
+/* The temporary archive starts without the final magic and symbol index. */
+static void advance_offset(long size)
+{
+	if (offset > LONG_MAX - AR_TOTAL)
+		error(true, "archive header outside host file offsets\n", NULL);
+	offset = member_end(offset + AR_TOTAL, size);
+}
+#endif
+
+static void seek_archive(FILE* f, long position)
+{
+	if (fseek(f, position, SEEK_SET) != 0)
+		error(true, "cannot seek in archive\n", NULL);
+}
+
+/* Return the member and the position of the following header. */
+MEMBER* get_member(FILE* f, long* next)
 {
 	static MEMBER member;
 
 again:
 	if (rd_arhdr(f, &member) == 0)
 		return NIL_MEM;
-	if (member.ar_size < 0)
-	{
-		error(true, "archive has member with negative size\n", NULL);
-	}
+	*next = member_end(ftell(f), member.ar_size);
 	if (equal(SYMDEF, member.ar_name))
 	{
-		fseek(f, member.ar_size, SEEK_CUR);
+		seek_archive(f, *next);
 		goto again;
 	}
 	return &member;
@@ -567,6 +590,7 @@ void get(int argc, char* argv[])
 	char buffer[FILENAME_MAX];
 	size_t read_chars;
 	FILE* temp_fd;
+	long next;
 
 	ar_f = open_archive(argv[2], (show_fl || pr_fl || ex_fl) ? READ : APPEND);
 	if (rep_fl || del_fl
@@ -575,7 +599,7 @@ void get(int argc, char* argv[])
 #endif
 	)
 		temp_fd = open_archive(temp_arch, CREATE);
-	while ((member = get_member(ar_f)) != NIL_MEM)
+	while ((member = get_member(ar_f, &next)) != NIL_MEM)
 	{
 		if (argc > 3)
 		{
@@ -612,7 +636,7 @@ void get(int argc, char* argv[])
 						argv[i] = "";
 					}
 #endif
-					fseek(ar_f, even(member->ar_size), SEEK_CUR);
+					seek_archive(ar_f, next);
 				}
 				continue;
 			}
@@ -655,7 +679,7 @@ void get(int argc, char* argv[])
 			{
 				show("d - %s\n", member->ar_name);
 			}
-			fseek(ar_f, even(member->ar_size), SEEK_CUR);
+			seek_archive(ar_f, next);
 		}
 		argv[i] = "";
 	} /* end while */
@@ -667,7 +691,7 @@ void get(int argc, char* argv[])
 			{
 #ifndef AAL
 				if (app_fl)
-					add(argv[i], ar_f, "a - %s\n");
+					add(argv[i], ar_f, ar_f, "a - %s\n");
 				else
 #endif
 				    if (rep_fl
@@ -761,8 +785,8 @@ void add(char* name, FILE* ar, FILE* dst, char* mess)
 	wr_arhdr(dst, &member);
 #ifdef AAL
 	do_object(src_fd, member.ar_size);
-	fseek(src_fd, 0L, SEEK_SET);
-	offset += AR_TOTAL + even(member.ar_size);
+	seek_archive(src_fd, 0L);
+	advance_offset(member.ar_size);
 #endif
 	while (status.st_size > 0)
 	{
@@ -843,8 +867,8 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 		long pos = ftell(from);
 
 		do_object(from, mem_size);
-		offset += AR_TOTAL + even(mem_size);
-		fseek(from, pos, SEEK_SET);
+		advance_offset(mem_size);
+		seek_archive(from, pos);
 	}
 #endif
 	do
@@ -865,7 +889,8 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 
 	if (is_odd)
 	{
-		fseek(from, 1L, SEEK_CUR);
+		if (fseek(from, 1L, SEEK_CUR) != 0)
+			error(true, "cannot skip archive padding\n", NULL);
 		if ((to != NULL) && (extracting == false))
 		{
 			/* Seeking past EOF does not write a final member's padding. */
