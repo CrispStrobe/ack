@@ -26,7 +26,7 @@ section alignment 0x1000 and file alignment 0x200.
 It contains no relocation information and must be loaded at its image
 base.
 .PP
-The file has one section per ack segment (.text, .rdata, .data and
+The file has one section per nonempty ack segment (.text, .rdata, .data and
 .bss) plus an extra .idata section holding the import directory.
 Imported functions are taken from the symbol table: every symbol whose
 name starts with

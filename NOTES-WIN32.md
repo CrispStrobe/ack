@@ -18,6 +18,23 @@ covers 48 bytes. The native target job compares the images against EM44
 and includes a standalone return-42 program. Passing the structural
 checks alone does not establish that Windows executed the images.
 
+### Native result on b19fecc8
+
+The [Windows artifact](https://github.com/CrispStrobe/ack/actions/runs/48969893096/artifacts/16618089037)
+contained matching stdout, stderr and status for the original 12 programs.
+`return42.exe` alone failed to load. The shell returned 126 and reported
+an executable format error. Its empty `.data` section had the same RVA
+as `.bss` (0x3000) and pointed at the raw data for `.idata`.
+
+The Linux SDK reproduced the failing executable byte for byte. Omitting
+the empty header changes only the section count and table. The first
+payload still starts at 0x400 and the file still has 9,728 bytes.
+Its revised SHA-256 is
+`4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a`.
+The 12 other images stayed byte-identical at fixed source paths. The
+native gate must verify all 13, including an exit status of 42 and
+empty stdout and stderr for the minimal program.
+
 ## Earlier development notes
 
 Working branch: `feat/win32-target` in `/Users/christianstrobele/code/local/ack-win32`,

@@ -13,12 +13,31 @@ def check(data):
         raise ValueError("expected PE32")
     count = struct.unpack_from("<H", data, pe + 6)[0]
     table = opt + struct.unpack_from("<H", data, pe + 20)[0]
+    section_align, file_align = struct.unpack_from("<II", data, opt + 32)
+    image_size, header_size = struct.unpack_from("<II", data, opt + 56)
+    if (section_align, file_align) != (0x1000, 0x200):
+        raise ValueError("unexpected win32 section or file alignment")
+    if not table + count * 40 <= header_size <= len(data) or header_size % file_align:
+        raise ValueError("invalid PE header extent")
+
+    def rounded(size):
+        return (size + section_align - 1) & -section_align
+
+    # return42 has no initialized data. A zero-width .data would
+    # occupy the same RVA as .bss and prevent native startup.
+    next_rva = rounded(header_size)
     sections = []
     for i in range(count):
         size, rva, rawsize, rawptr = struct.unpack_from("<IIII", data, table + 40 * i + 8)
+        if not size or rva != next_rva:
+            raise ValueError(f"section {i}: size {size:#x}, RVA {rva:#x}, expected a nonempty section at {next_rva:#x}")
+        next_rva += rounded(size)
         if rawsize and rawptr + rawsize > len(data):
             raise ValueError(f"{len(data)} bytes, but section {i} ends at {rawptr + rawsize}")
         sections.append((rva, min(size, rawsize), rawptr))
+
+    if image_size != next_rva:
+        raise ValueError("image size disagrees with section extents")
 
     def mapped(rva, length):
         for start, size, offset in sections:

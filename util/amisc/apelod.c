@@ -9,7 +9,7 @@
  *
  * The output is a PE32 (32-bit PE) image for i386 with:
  *
- *   - four sections made from the ack segments: .text, .rdata, .data and
+ *   - up to four nonempty sections from the ack segments: .text, .rdata, .data and
  *     .bss, in that order;
  *   - one extra section, .idata, holding the import directory (which the
  *     linker never sees, because only the loader reads it);
@@ -455,15 +455,12 @@ static void collect_imports(void)
  * then file offsets. */
 
 static uint32_t headersize;
+static uint16_t section_count;
 
 static void layout(void)
 {
 	uint32_t off, next;
 	int i;
-
-	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
-	        + SECTION_HEADER_SIZE * NUM_OUT_SECTIONS,
-	    FILE_ALIGNMENT);
 
 	outsection[S_TEXT].name = ".text";
 	outsection[S_TEXT].characteristics
@@ -514,7 +511,11 @@ static void layout(void)
 	outsection[S_BSS].vsize = align(outsect[BSS].os_size, SECT_ALIGNMENT);
 
 	for (i = 0; i < NUM_SEGMENTS; i++)
+	{
+		if (outsect[i].os_flen > outsection[i].vsize)
+			fatal("segment %d has more file data than its image extent.", i);
 		outsection[i].rva = rva_of(outsect[i].os_base);
+	}
 
 	/* .idata goes after everything else. */
 
@@ -544,6 +545,18 @@ static void layout(void)
 
 		dllname_rva = hint;
 	}
+
+	/* A zero-width segment shares the next segment's RVA. Keep the ACK
+	 * indices for layout and import patching, but omit empty PE sections.
+	 * Do not insert a dummy page into an already linked image. */
+	section_count = 0;
+	for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		if (outsection[i].vsize)
+			section_count++;
+
+	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
+	        + SECTION_HEADER_SIZE * section_count,
+	    FILE_ALIGNMENT);
 
 	/* File offsets. */
 
@@ -798,7 +811,7 @@ int main(int argc, char* argv[])
 	/* Image file header. */
 
 	emit16(IMAGE_FILE_MACHINE_I386);
-	emit16(NUM_OUT_SECTIONS);
+	emit16(section_count);
 	emit32(0); /* TimeDateStamp: reproducible output */
 	emit32(0); /* PointerToSymbolTable */
 	emit32(0); /* NumberOfSymbols */
@@ -867,10 +880,16 @@ int main(int argc, char* argv[])
 
 	for (i = 0; i < NUM_OUT_SECTIONS; i++)
 	{
-		char name[8];
+		char name[8] = { 0 };
+		size_t length;
 
-		memset(name, 0, sizeof(name));
-		strncpy(name, outsection[i].name, sizeof(name));
+		if (!outsection[i].vsize)
+			continue;
+
+		length = strlen(outsection[i].name);
+		if (length > sizeof(name))
+			fatal("internal error: section name too long");
+		memcpy(name, outsection[i].name, length);
 
 		writef(name, 1, sizeof(name));
 		emit32(outsection[i].vsize);
@@ -923,8 +942,12 @@ int main(int argc, char* argv[])
 	{
 		printf("        rva      size     file     name\n");
 		for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		{
+			if (!outsection[i].vsize)
+				continue;
 			printf("  %08" PRIx32 " %08" PRIx32 " %08" PRIx32 " %s\n", outsection[i].rva,
 			    outsection[i].vsize, outsection[i].rawsize, outsection[i].name);
+		}
 		printf("image  : %08" PRIx32 " headers %08" PRIx32 " entry %08" PRIx32 "\n", sizeofimage,
 		    headersize, rva_of(outsect[TEXT].os_base));
 		printf("imports: %d from %s\n", nimports, dllname);

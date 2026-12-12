@@ -13,6 +13,8 @@ and compare standard output, standard error and exit status.
 `share/ack/win32`. Without a runner the script still checks that
 the unbound address and lookup tables agree, including the final null word.
 The return42 case exercises startup and exit without using stdio.
+It also exercises a zero-sized ACK data segment. The PE table must omit
+the empty section and place .bss directly after .rdata in memory.
 
 `expected/` holds the em44 results recorded with em_int (`<name>.out`, plus
 `<name>.err` and `<name>.status` when not empty and 0). Where em_int is built,
