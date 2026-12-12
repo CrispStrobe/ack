@@ -180,6 +180,36 @@ with tempfile.TemporaryDirectory() as tmp:
         manifest = test['read'](args.package / 'manifest.json')
         if args.require_ci_reference:
             test['verify_reference'](root, original_report, original_report, ci_manifest=manifest)
+            # Leave the genuine value last, so the usual JSON decoder would
+            # silently hide the conflicting status or nested runtime record.
+            serialized = json.dumps(original_report)
+            duplicate = Path(tmp) / 'duplicate.json'
+            for key, value in [('status', '"failed"'), ('share/ack/cpm/boot.o', '{}')]:
+                field = json.dumps(key) + ':'
+                assert field in serialized
+                duplicate.write_text(serialized.replace(field, field + value + ',' + field, 1))
+                try:
+                    test['read'](duplicate)
+                except ValueError as error:
+                    assert key in str(error)
+                else:
+                    raise AssertionError(f'accepted duplicate JSON key {key}')
+
+            for key, value in [('schemaVersion', True), ('errors', None), ('unsupported', False)]:
+                reject_reference(root, original_report | {key: value}, key, ci_manifest=manifest)
+            damaged = deepcopy(original_report)
+            damaged['source']['wasm']['dirty'] = 0
+            reject_reference(root, damaged, 'numeric dirty flag', ci_manifest=manifest)
+            damaged = deepcopy(original_report)
+            cpm = next(c for c in damaged['cells'] if c['target'] == 'cpm')
+            cpm['executions']['native-1']['exitCode'] = False
+            reject_reference(root, damaged, 'boolean exit code', ci_manifest=manifest)
+            for key, convert in [('equal', int), ('leftBytes', float)]:
+                damaged = deepcopy(original_report)
+                record = damaged['cells'][0]['comparisons'][0]
+                record[key] = convert(record[key])
+                reject_reference(root, damaged, key, ci_manifest=manifest)
+            print('Rejected two duplicate keys and seven mistyped fields')
             # Prune all matching entries, leaving a valid local two-browser
             # report. Only a consumer that requires all three can spot it.
             reduced = deepcopy(original_report)
@@ -216,7 +246,39 @@ with tempfile.TemporaryDirectory() as tmp:
                             if entry['path'] == 'lib/ack/em_opt':
                                 entry['sha256'] = '0' * 64
                 reject_reference(root, damaged, fault, ci_manifest=manifest)
-            print('Rejected eight incomplete or mismatched CI references')
+            # These receipts keep every compiled byte and tool digest intact.
+            # The raw archive hash can legitimately differ from the shared one.
+            archive = 'share/ack/em44/libc.a'
+            start = 'share/ack/cpm/boot.o'
+            for fault in ('absent', 'missing', 'extra', 'sharedSha256', 'nativeSha256',
+                          'nativeCanonicalSha256', 'nativeMatchesShared', 'numeric-match'):
+                damaged = deepcopy(original_report)
+                runtime = damaged['runtime']
+                if fault == 'absent':
+                    del damaged['runtime']
+                elif fault == 'missing':
+                    del runtime[start]
+                elif fault == 'extra':
+                    runtime['share/ack/em44/extra.a'] = runtime[archive]
+                elif fault == 'numeric-match':
+                    runtime[archive]['nativeMatchesShared'] = 1
+                else:
+                    runtime[archive][fault] = False if fault == 'nativeMatchesShared' else '0' * 64
+                reject_reference(root, damaged, 'runtime ' + fault, ci_manifest=manifest)
+            # Tampering with both summaries cannot hide a disagreement
+            # with the Linux staging inventory.
+            altered = deepcopy(manifest)
+            entry = next(e for e in altered['filesystemInventory'] if e['path'] == '/ack/' + archive)
+            damaged = deepcopy(original_report)
+            entry['nativeSha256'] = damaged['runtime'][archive]['nativeSha256'] = '0' * 64
+            reject_reference(root, damaged, 'substituted raw archive', ci_manifest=altered)
+            # Windows and macOS consume Linux target inputs even if their own
+            # SDK lacks those files. Only their shared bytes must agree.
+            consumer = deepcopy(original_report)
+            consumer['runtime'] = {k: dict(sharedSha256=v['sharedSha256'])
+                                   for k, v in consumer['runtime'].items()}
+            test['verify_reference'](root, original_report, consumer, ci_manifest=manifest)
+            print('Rejected eight compiler and nine runtime inventory mutations')
         try:
             test['provenance'](partial, manifest, language)
         except ValueError as error:
