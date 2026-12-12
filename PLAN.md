@@ -135,8 +135,8 @@ is green.
 - HP-6. [Archive traversal and output](HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
   passed on all five hosts. [#334](https://github.com/CrispStrobe/ack/pull/334)
   at `5abb75ea` passed the expanded local converter checks and RP2040
-  simulations. Its new Intel Mac job also passed all 57 cases. Verify
-  the remaining current-head host jobs before merging.
+  simulations. Its new Intel Mac job also passed all 57 cases. Keep
+  this item open until the remaining current-head host jobs pass.
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
   at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
   [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
