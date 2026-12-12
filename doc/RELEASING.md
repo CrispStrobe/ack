@@ -24,10 +24,20 @@ on a branch with an empty tag to test both Intel and Apple Silicon.
 For a rehearsal, download `ack-staged-<sha>`, extract it and run
 `sha256sum --strict --check SHA256SUMS` in its `files/` directory.
 The inventory covers the packages, manifests, checksum sidecars and
-`target-matrix.txt` from the full Linux job. The optional Mac job has
+`target-matrix.txt` from the full Linux job. It also covers
+`RELEASE-NOTES.md`, rendered from the draft matching `ACK_VERSION`
+in `util/ack/version.h`. Relative document links point to that build's
+exact source revision. The draft stays unchanged in the repository.
+The optional Mac job has
 a smaller matrix under the same filename. The native Windows checks
 run separately and must also pass. See `missing.md` next to `files/`
 for optional assets absent from this build.
+
+The stage job uses `--release-notes` for both rehearsals and tag builds.
+The publish job rechecks the notes against `SHA256SUMS` and uses the same
+file as the release body, including the missing optional assets. It
+does not append automatically generated notes. Backfills keep the
+existing notes and their checksum unchanged.
 
 Only a version tag push publishes the assembled files. A later upload
 requires the existing release's checksum inventory. If the download

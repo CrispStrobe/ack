@@ -331,7 +331,7 @@ jobs:
             --version "$RELEASE_VERSION" --revision "$SOURCE_REVISION" \
             --require linux-x86_64 --require windows-x86_64 \
             --optional darwin-x86_64 --optional darwin-arm64 --optional wasm \
-            --target-matrix .obj/receipts/target-matrix.txt \
+            --target-matrix .obj/receipts/target-matrix.txt --release-notes \
             --output .obj/assets/files
           (cd .obj/assets/files && sha256sum --strict --check SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -355,18 +355,22 @@ jobs:
           name: ack-staged-${{ github.sha }}
           path: .obj/assets
       - name: Recheck the downloaded assets
-        run: cd .obj/assets/files && sha256sum --strict --check SHA256SUMS
+        run: |
+          cd .obj/assets/files
+          test -s RELEASE-NOTES.md
+          grep -Eq '^[0-9a-f]{64}  RELEASE-NOTES.md$' SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
       - name: Publish versioned compiler packages
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ needs.source.outputs.version }}
           target_commitish: ${{ needs.source.outputs.revision }}
           name: ACK ${{ needs.source.outputs.version }}
-          body_path: .obj/assets/missing.md
+          body_path: .obj/assets/files/RELEASE-NOTES.md
           files: .obj/assets/files/*
           fail_on_unmatched_files: true
           overwrite_files: false
-          generate_release_notes: true
+          generate_release_notes: false
           prerelease: ${{ contains(needs.source.outputs.version, '-') }}
 
   upload:

@@ -6,10 +6,12 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -22,6 +24,10 @@ spec = importlib.util.spec_from_file_location(
     "relocation", Path(__file__).with_name("check-relocated-package.py"))
 relocation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(relocation)
+spec = importlib.util.spec_from_file_location(
+    "staging", Path(__file__).with_name("stage-release-assets.py"))
+staging = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(staging)
 REV = "a" * 40
 
 
@@ -31,11 +37,11 @@ class PackageTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def package(self, host="linux-x86_64", embedded_changes=None, duplicate=False):
+    def package(self, host="linux-x86_64", embedded_changes=None, duplicate=False, version="v0.1.0"):
         self.host = host
         self.manifest = {"schemaVersion": 1, "revision": REV, "sourceTree": "b" * 40,
-                         "host": host, "version": "v0.1.0"}
-        stem = "ack-v0.1.0-" + host
+                         "host": host, "version": version}
+        stem = "ack-" + version + "-" + host
         self.path = self.root / (stem + ".manifest.json")
         self.checksum = self.root / (stem + ".sha256")
         self.payload = self.root / (stem + (".tar.gz" if host != "windows-x86_64"
@@ -68,10 +74,10 @@ class PackageTests(unittest.TestCase):
     def verify(self, revision=REV, host=None):
         return verifier.verify(self.path, revision, host or self.host)
 
-    def stage(self, *options, error=None):
+    def stage(self, *options, error=None, version="v0.1.0"):
         output = self.root / "files"
         result = subprocess.run([sys.executable, Path(__file__).with_name("stage-release-assets.py"),
-                                 "--packages", self.root, "--version", "v0.1.0", "--revision", REV,
+                                 "--packages", self.root, "--version", version, "--revision", REV,
                                  "--output", output, *options], capture_output=True, text=True, timeout=20)
         inventory = output / "SHA256SUMS"
         if error:
@@ -103,6 +109,113 @@ class PackageTests(unittest.TestCase):
         matrix = self.root / "report.txt"
         matrix.touch()
         self.stage("--target-matrix", matrix, error="empty target matrix")
+
+    def test_release_notes_staged_and_checksummed(self):
+        built = re.search(r'^#define ACK_VERSION "(.*)"$', (
+            staging.ROOT / "util/ack/version.h").read_text(), re.MULTILINE)[1]
+        source = staging.ROOT / "doc" / ("RELEASE-NOTES-" + built + ".md")
+        draft = source.read_text(encoding="utf-8")
+        self.package(version="v" + built)
+        matrix = self.root / "report.txt"
+        matrix.write_text("qualification summary\n")
+        entries = self.stage("--target-matrix", matrix, "--release-notes",
+                             "--optional", "darwin-arm64", version="v" + built)
+        published = self.root / "files/RELEASE-NOTES.md"
+        base = "https://github.com/CrispStrobe/ack/blob/" + REV + "/"
+        expected = (draft.replace(" — draft release notes", "", 1)
+                    .replace("(../README.md#", "(" + base + "README.md#")
+                    .replace("(../CHANGELOG.md)", "(" + base + "CHANGELOG.md)").rstrip()
+                    + "\n\n" + (self.root / "missing.md").read_text())
+        self.assertEqual(published.read_text(encoding="utf-8"), expected)
+        self.assertEqual(entries["RELEASE-NOTES.md"], self.hash(published))
+        self.assertEqual(source.read_text(encoding="utf-8"), draft)
+        published.write_text(expected + "changed\n", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "checksum mismatch"):
+            staging.check_sums(published.parent / "SHA256SUMS", {"RELEASE-NOTES.md"})
+
+    def test_release_notes_snapshot_version(self):
+        matrix = self.root / "report.txt"
+        matrix.write_text("qualification summary\n")
+        entries = self.stage("--target-matrix", matrix, "--release-notes", version=REV)
+        self.assertEqual(set(entries), {"target-matrix.txt", "RELEASE-NOTES.md"})
+        self.assertEqual((self.root / "files/RELEASE-NOTES.md").read_text(),
+                         staging.release_notes(REV, REV))
+
+    def test_notes_are_not_written_during_backfill(self):
+        old = self.root / "existing"
+        old.write_text("a" * 64 + "  RELEASE-NOTES.md\n")
+        self.assertEqual(self.stage("--existing-sums", old), {"RELEASE-NOTES.md": "a" * 64})
+        self.assertFalse((self.root / "files/RELEASE-NOTES.md").exists())
+
+    def test_notes_flag_rejects_backfill(self):
+        self.stage("--release-notes", "--existing-sums", self.root / "existing",
+                   error="--release-notes requires --target-matrix")
+
+    def test_notes_source_identity(self):
+        for version, revision in (("v9.9.9", REV), (REV, "short"), ("other", REV)):
+            with self.subTest(version=version, revision=revision):
+                with self.assertRaisesRegex(ValueError, "version or revision"):
+                    staging.release_notes(version, revision)
+
+    def test_notes_missing_source_and_invalid_links(self):
+        header = self.root / "util/ack/version.h"
+        header.parent.mkdir(parents=True)
+        header.write_text('#define ACK_VERSION "1.2.3"\n')
+        note = self.root / "doc/RELEASE-NOTES-1.2.3.md"
+        note.parent.mkdir()
+        with patch.object(staging, "ROOT", self.root):
+            with self.assertRaises(FileNotFoundError):
+                staging.release_notes("v1.2.3", REV)
+            for body, error in (("", "nonempty draft"),
+                                ("[missing](missing.md)", "link is missing"),
+                                ("[escape](../../escape.md)", "leaves the source")):
+                note.write_text("# ACK 1.2.3 — draft release notes\n\n" + body, encoding="utf-8")
+                with self.subTest(body=body), self.assertRaisesRegex(ValueError, error):
+                    staging.release_notes("v1.2.3", REV)
+            note.write_text("# ACK 1.2.4 — draft release notes\n\nwrong version", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "nonempty draft"):
+                staging.release_notes("v1.2.3", REV)
+            header.write_text('#define ACK_VERSION "invalid"\n')
+            with self.assertRaisesRegex(ValueError, "expected one ACK_VERSION"):
+                staging.release_notes("v1.2.3", REV)
+
+    def test_release_workflow_publishes_verified_notes(self):
+        workflow = (staging.ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn("--target-matrix .obj/receipts/target-matrix.txt --release-notes", workflow)
+        publish = workflow.split("\n  publish:\n")[1].split("\n  upload:\n")[0]
+        self.assertIn("body_path: .obj/assets/files/RELEASE-NOTES.md", publish)
+        self.assertIn("generate_release_notes: false", publish)
+        self.assertIn("grep -Eq '^[0-9a-f]{64}  RELEASE-NOTES.md$' SHA256SUMS", publish)
+        self.assertNotIn("--release-notes", workflow.split("\n  upload:\n")[1])
+
+    def test_publish_recheck_rejects_missing_or_changed_notes(self):
+        workflow = (staging.ROOT / ".github/workflows/release.yml").read_text()
+        publish = workflow.split("\n  publish:\n")[1].split("\n  upload:\n")[0]
+        commands = publish.split("      - name: Recheck the downloaded assets\n")[1]
+        commands = commands.split("        run: |\n", 1)[1].split("      - name:", 1)[0]
+        commands = textwrap.dedent(commands)
+        files = self.root / ".obj/assets/files"
+        files.mkdir(parents=True)
+        notes = files / "RELEASE-NOTES.md"
+        notes.write_text("Tested release notes\n")
+        sums = files / "SHA256SUMS"
+        sums.write_text(self.hash(notes) + "  RELEASE-NOTES.md\n")
+
+        def recheck(ok):
+            result = subprocess.run(["bash", "-e", "-c", commands], cwd=self.root,
+                                    text=True, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode == 0, ok, result.stderr)
+
+        recheck(True)
+        notes.write_text("Changed release notes\n")
+        recheck(False)
+        # A nonempty body still needs its own checksum inventory entry.
+        payload = files / "archive.tar.gz"
+        payload.write_bytes(b"fixture")
+        sums.write_text(self.hash(payload) + "  archive.tar.gz\n")
+        recheck(False)
+        notes.unlink()
+        recheck(False)
 
     def test_staging_requires_native_inventory(self):
         self.package()
