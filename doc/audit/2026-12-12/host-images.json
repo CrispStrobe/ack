@@ -184,5 +184,49 @@
       "wide": "rom.out: wide object not supported"
     }
   },
-  "scope": "All 57 cases match across the packaged Linux converters, focused Linux and local Wasm builds, and current Intel Mac and Windows CI reports. The native probe checkout and merged main have the same converter and test sources as the PR head. Linux, emsdk 4.0.23 and Apple Silicon jobs in the current host-width matrix are still pending. Local Wasm used Emscripten 3.1.69. Physical-board qualification and integrated release qualification remain separate."
+  "scope": "All 57 cases match across the packaged Linux converters, focused Linux and local Wasm builds, and current Intel Mac and Windows CI reports. The native probe checkout and merged main have the same converter and test sources as the PR head. Linux, emsdk 4.0.23 and Apple Silicon jobs in the current host-width matrix are still pending. Local Wasm used Emscripten 3.1.69. Physical-board qualification and integrated release qualification remain separate.",
+  "additionalPackagedCases": {
+    "seed": 33420261212,
+    "utc": "2026-12-12T20:04:20.077624+00:00",
+    "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "helpersSha256": "5d4b4d82afec7b8344a104c4193b6f46a1f85d35b7779cfb4d4e965217d4fe19",
+    "binariesSha256": {
+      "bin": "d6198f127e11e3ef270fcfc7c1fe248ec8e9bb4f3897adc074e1f1785c561c38",
+      "hex": "ca07cc16423cea0403654fcd2a8241af5bb90dd8cea0f95826b89765321fb92c",
+      "uf2": "29d23bded3202f3f0327fbf76005adc05c0691fb592a184662039603e26a2ecf"
+    },
+    "scriptSha256": "22602dbf61ab2fac6e44ccd29d0667b93d8d98a0bbb6d669d3fc492c595dd331",
+    "payloadSizes": [
+      0,
+      1,
+      255,
+      256,
+      257,
+      511,
+      512,
+      513
+    ],
+    "scope": "small classic ACK objects, packaged Linux x86_64 converters",
+    "count": 429,
+    "passed": 429,
+    "elapsedSeconds": 0.451,
+    "outcomes": {
+      "refusal": 200,
+      "converted": 229
+    },
+    "formats": {
+      "bin": 143,
+      "hex": 143,
+      "uf2": 143
+    },
+    "sourceRevision": "5abb75eaf70244733022fe78db00c68cb02aca89",
+    "receiptSha256": "2ef4e3d70d1cdc33a1e8096073f4b5c2375a805f934595bdd16ebaa9ed975260",
+    "coverage": "Payload size and leading-gap combinations at 64 KiB windows, exclusive 32-bit image ends and UF2 padded ends, plus invalid source section offsets and zero-sized sections containing bytes."
+  },
+  "comparisonRules": {
+    "bin": "raw output bytes",
+    "uf2": "raw output bytes",
+    "hex": "CRLF normalized to LF before byte comparison and hashing",
+    "refusals": "exact diagnostic lines and preservation of the preexisting output file"
+  }
 }

@@ -5,6 +5,64 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Release source validation and Wasm packages
+
+[#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`
+after the full [push build](https://github.com/CrispStrobe/ack/actions/runs/49014391964)
+and [PR quick gate](https://github.com/CrispStrobe/ack/actions/runs/49014426874)
+passed at `81b5c7ce`. The [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+passed Windows and Wasm packaging and all three target-matrix jobs.
+Its called Wasm workflow correctly skipped publication. Linux and macOS
+SDK packaging and final staging remain pending at this checkpoint.
+
+[#338](https://github.com/CrispStrobe/ack/pull/338) merged at `4b88a0ae`
+after its full [push build](https://github.com/CrispStrobe/ack/actions/runs/49017387408)
+passed. The smaller PR quick job was still queued. On the merged revision,
+the [release workflow](https://github.com/CrispStrobe/ack/actions/runs/49021738977)
+correctly skipped ordinary main-branch work, while the standalone
+[target matrix](https://github.com/CrispStrobe/ack/actions/runs/49021738956) remained scheduled.
+
+The [download verification](doc/audit/2026-12-12/release-wasm.json) passed
+all nine checksums and both package inventories.
+
+| Package | Files | Decoded virtual files | Stage paths |
+| --- | ---: | ---: | ---: |
+| Full | 166 | 607 | 71 |
+| External | 55 | 39 | 16 |
+
+The external package covers six targets. Its 30 fresh checks passed in Node,
+using QEMU for Linux i386. PC86 and DOS checks cover structure and linking.
+This local replay omitted native compiler comparison and browser checks.
+The package evidence is bound to `81b5c7ce`. The integrated revision
+`77307c1b` requires its own qualification.
+The existing standalone [Wasm publication workflow on main](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+is pending. No `v0.1.0-rc.1` tag has been pushed.
+
+The [native rehearsal audit](doc/audit/2026-12-12/release-native.json)
+verified the Windows installer bytes and source manifest, plus the retained
+results from all three target jobs.
+
+| Target job | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| Linux suites | 16 | 0 | 2 |
+| Intel macOS suites | 4 | 0 | 1 |
+| Native Windows PE32 fixtures | 13 | 0 | 0 |
+
+Linux skipped the missing `linuxarm` test script and the Wine route. The
+separate native Windows job passed its 13 fixtures. macOS skipped CP/M.
+The audit preserves source records marked dirty by generated logs and
+verifies their tracked source hashes. The Windows target ZIP associates
+its source through GitHub metadata and has no embedded source receipt.
+These checks preserve SDK installation, relocation and physical-device
+qualification as separate work.
+
+The current [#335 Linux reference](doc/audit/2026-12-12/hp7-current-linux.json)
+also passed. A fresh replay with its own packaged runners reproduced
+all 612 comparisons and executed all 156 images. The saved CI receipt
+and new local receipt are byte-identical. The checker and fixture blobs
+match PR head `aaa0f4e4`. Native consumers and the full push build remain
+queued at this checkpoint, so #335 remains open.
+
 ## 2026-12-12 — Image converters merged, host checks pending
 
 [#334](https://github.com/CrispStrobe/ack/pull/334) merged at `e98de6d3`
@@ -17,6 +75,9 @@ remain pending at this checkpoint. HP-6 remains open.
 All 57 results match across the packaged SDK, Linux and local Wasm builds,
 and the two native CI receipts. The [converter audit](doc/audit/2026-12-12/host-images.json)
 records the source identities, artifact hashes and case results.
+HEX comparisons normalize CRLF to LF. BIN and UF2 comparisons use raw bytes.
+A further property check passed 429 cases with seed `33420261212`,
+covering 229 byte comparisons and 200 exact refusal checks.
 
 The documentation from [#340](https://github.com/CrispStrobe/ack/pull/340)
 and [#341](https://github.com/CrispStrobe/ack/pull/341) is also merged.
@@ -42,12 +103,10 @@ feature branch's pending full build.
 
 ## 2026-12-12 — Local checks for pending host and release fixes
 
-The local results below were recorded before #334 merged. Checks for
-#335, #337, #338 and #339 remain queued or running on the revisions shown.
+The local results below were recorded before #334 and #338 merged.
+The full builds for #335, #337 and #339 remain queued on the revisions shown.
 These results cover focused local tests and historical CI artifacts.
-[#333](https://github.com/CrispStrobe/ack/pull/333) also awaits its ongoing
-release rehearsal. Publication requires a successful rehearsal on the
-integrated main revision.
+Publication requires a successful rehearsal on the integrated main revision.
 
 - [#334](https://github.com/CrispStrobe/ack/pull/334) at `5abb75ea`
   fixes image address overflow, section ranges and empty ROM placements.

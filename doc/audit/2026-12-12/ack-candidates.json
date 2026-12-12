@@ -365,5 +365,24 @@
     ],
     "notesSourceUnchanged": true,
     "backfillNotesUnchanged": true
+  },
+  "laterIntegrationCheck": {
+    "mainRevision": "4b88a0aeee0995a3b264e74a211f1117a7e8ee5d",
+    "pendingHeads": {
+      "335": "aaa0f4e4724a57f7a461e9f60e7937862125eb44",
+      "337": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+      "339": "12dcef136ffbeb5270b02c022c6a6ef69b4c1faa"
+    },
+    "combinedTree": "7df39cd3043edfdc9f2b7612573d5e2f19f8e70a",
+    "matchingTestedTree": "4b5b119ca7cefe66e085cd8092217b521cc98775",
+    "onlyChangedFiles": [
+      "HISTORY.md",
+      "PLAN.md",
+      "doc/audit/2026-12-12/ack-candidates.json",
+      "doc/audit/2026-12-12/host-images.json",
+      "doc/audit/2026-12-12/linux-sdk-runtime.json"
+    ],
+    "sourceAndWorkflowDifferences": [],
+    "scope": "All three pending PR heads merge cleanly onto main at 4b88a0ae. The resulting source, tests and workflows match the previously tested evidence tree. The listed differences contain only checkpoint documentation and audit data. Hosted CI and integrated release qualification remain separate."
   }
 }
