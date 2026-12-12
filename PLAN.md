@@ -41,7 +41,7 @@ it alone; the rest of this file is the longer-range plan.
     passed the required jobs, Intel Mac builds, Mac targets and Wasm.
     The Apple Silicon build failed. See R-3 for the subsequent fix and
     [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
-- **Publication is pending integrated verification.** The current fixes
+- **Publication is pending integrated verification.** The remaining open fixes
   still need their CI results and a rehearsal on integrated `main`.
 - [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e` adds
   an installed Linux runtime check. [#338](https://github.com/CrispStrobe/ack/pull/338)
@@ -134,9 +134,12 @@ is green.
 
 - HP-6. [Archive traversal and output](HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
   passed on all five hosts. [#334](https://github.com/CrispStrobe/ack/pull/334)
-  at `5abb75ea` passed the expanded local converter checks and RP2040
-  simulations. Its new Intel Mac job also passed all 57 cases. Keep
-  this item open until the remaining current-head host jobs pass.
+  merged at `e98de6d3` after the full push C/C++ CI passed. All 57
+  converter cases also passed with its packaged Linux SDK. The
+  [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+  has passed on Intel macOS and Windows. Linux, wasm32 and Apple Silicon
+  remain pending at this checkpoint, so HP-6 stays open. See the
+  [merge evidence](HISTORY.md#2026-12-12--image-converters-merged-host-checks-pending).
 - HP-7. The [integrated replay](doc/audit/2026-12-12/hp7-integrated.json)
   at `8c18cd20` covers Linux, Intel macOS and Windows. Download the
   [Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
@@ -144,7 +147,7 @@ is green.
   Keep Windows CP/M excluded. [#335](https://github.com/CrispStrobe/ack/pull/335)
   at `aaa0f4e4` also verifies the Linux receipt when replaying a consumer.
   Its 84 rejection tests and historical artifact replays passed locally.
-  Current CI remains queued or running for both #334 and #335.
+  Current CI for #335 remains queued or running.
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.
