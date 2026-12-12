@@ -76,8 +76,7 @@ static void check_name(FILE* fp, uint32_t position)
     CHECK(errors == rejected);
     CHECK(names[0].on_foff == 0 && names[0].on_type == (S_SCT | S_MIN));
     CHECK(names[1].on_type == (S_EXT | S_ABS) && names[1].on_valu == UINT32_C(0x89abcdef));
-    if (!rejected)
-        CHECK(names[1].on_foff >= 0 && (uint32_t)names[1].on_foff == position);
+    CHECK((uint64_t)names[1].on_foff == (rejected ? 0 : position));
 }
 
 int main(void)
