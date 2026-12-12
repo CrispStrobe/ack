@@ -56,6 +56,19 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### EM, interpreters and languages
 
+- [#307](https://github.com/CrispStrobe/ack/pull/307) routes unresolved
+  EM references to stderr. [#316](https://github.com/CrispStrobe/ack/pull/316)
+  rejects a normal link without a program entry even when optimization
+  removes the last unresolved data reference. Compile Pascal units with
+  `-c`. For external C modules [select the runtime explicitly](doc/EXTERNAL-EM.md#the-runtime-must-be-explicit).
+- In default Pascal mode [#319](https://github.com/CrispStrobe/ack/pull/319)
+  binds an explicit `stderr` to descriptor 2 without shifting subsequent
+  file arguments. Strict mode still treats it as an ordinary file parameter.
+- [#315](https://github.com/CrispStrobe/ack/pull/315) removes a spurious
+  `No definition for LIB` warning from `-ansi` on EM22, EM24, EM44 and EMVM.
+- [#308](https://github.com/CrispStrobe/ack/pull/308) keeps ARM, Thumb
+  and AVR branch relocations intact across linker buffer boundaries and
+  rejects out-of-range displacements.
 - The [object reader](https://github.com/CrispStrobe/ack/pull/297) preserves symbol names at offsets of 2 GiB and above
   on hosts with 64-bit `long`. Hosts with 32-bit `long` report an error for
   offsets they cannot represent. Archive high words decode without signed

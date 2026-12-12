@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "scope": "Entries come from completed GitHub Actions runs. Checkout is the revision in the job log, which can differ from the PR head. Each ZIP digest and byte count was matched between the upload log and GitHub artifact metadata. In cross-host runs each consumer also logged the Linux ZIP digest on download. This records CI evidence only, without an independent rehash of all ZIP contents.",
+  "runs": [
+    {
+      "pr": 308,
+      "head": "9eabd30822be8814c9aa1f79356085ae7c9f50e2",
+      "event": "pull_request",
+      "checkout": "8c43bb389873d03a03151fd77b4aead416985530",
+      "run": 48974883519,
+      "jobs": [
+        {
+          "job": 150633901484,
+          "name": "probe (macos-15, lp64, clang)",
+          "artifact": 16618999815,
+          "zipBytes": 3959,
+          "zipSha256": "6de1675c92ce8769d04b2f8ed666641033eac19aff5529f20660f04f21479c7d",
+          "exactLinks": 118,
+          "refusals": 12,
+          "fieldsSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+          "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c"
+        },
+        {
+          "job": 150633901641,
+          "name": "probe (windows-latest, llp64, gcc)",
+          "artifact": 16619955082,
+          "zipBytes": 4023,
+          "zipSha256": "9c2dcd3290f6cff82b946151a5805dc6a4c1f3e140714924ff2450ec31d6cdeb",
+          "exactLinks": 118,
+          "refusals": 12,
+          "fieldsSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+          "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c"
+        },
+        {
+          "job": 150633901701,
+          "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+          "artifact": 16619009561,
+          "zipBytes": 3955,
+          "zipSha256": "b5457e4587818c34391f867f549e8bc5cdb83358302008cb7803b9c649e78973",
+          "exactLinks": 118,
+          "refusals": 12,
+          "fieldsSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+          "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c"
+        },
+        {
+          "job": 150633901725,
+          "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+          "artifact": 16619569152,
+          "zipBytes": 4181,
+          "zipSha256": "10a776c15060f087322829487db93efe9b8dff48eb0f2a65bca58eadd6082e93",
+          "exactLinks": 118,
+          "refusals": 12,
+          "fieldsSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+          "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c"
+        },
+        {
+          "job": 150633901731,
+          "name": "probe (macos-15-intel, lp64, clang)",
+          "artifact": 16620380519,
+          "zipBytes": 3968,
+          "zipSha256": "9b2896888b83bf30f1200c84f3669337a34b84cbf0376594e5e8bc6d36ee5986",
+          "exactLinks": 118,
+          "refusals": 12,
+          "fieldsSha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1",
+          "symbolFixtureSha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c"
+        }
+      ]
+    },
+    {
+      "pr": 312,
+      "head": "9c707c9d6856b295310e0d142cfea81a1b763a5f",
+      "event": "pull_request",
+      "checkout": "2dae04d1230d27611c64771db0a4869c6cc8c691",
+      "run": 48976187456,
+      "jobs": [
+        {
+          "job": 150638086754,
+          "name": "apple-silicon",
+          "artifact": 16620720190,
+          "zipBytes": 3371,
+          "zipSha256": "266ed26cf4384031cfde913c43f240b735b231356a9d1412207ff8c9550a3e7b",
+          "results": [
+            "signed arm64 Mach-O: direct call; exit 73, empty output",
+            "ACK ABI refusals: setenv, read, open, lseek, malloc and write",
+            "native multi-file ACK console, stdout and startup controls"
+          ]
+        },
+        {
+          "job": 150638087296,
+          "name": "linux",
+          "artifact": 16621522127,
+          "zipBytes": 5865,
+          "zipSha256": "8f9f38c6cca94dbd99619a80f31c573ecf7ac37878ab07209a0ce0c546164f44",
+          "results": [
+            "wrong-model refusal",
+            "wide: ABS64 0x100200008 -> 0x100200000; QEMU exit 73, empty output",
+            "truncated: ABS64 0x100200008 -> 0x100200000; QEMU exit 91, empty output"
+          ]
+        }
+      ]
+    },
+    {
+      "pr": 306,
+      "head": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+      "event": "push",
+      "checkout": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+      "run": 48969949932,
+      "jobs": [
+        {
+          "job": 150618240424,
+          "name": "reference",
+          "artifact": 16617908872,
+          "zipBytes": 4046207,
+          "zipSha256": "25ff06efb95061cb495547df4e903b53500f23393106d3fa0a16a0ddc3fab1cf",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "inventoryControlsPerLanguage": "Rejected eight compiler and nine runtime inventory mutations"
+        },
+        {
+          "job": 150642852079,
+          "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+          "artifact": 16621610394,
+          "zipBytes": 1432073,
+          "zipSha256": "eba00b25dbc9376e75c78045621066175e775357cb52347234de103f48082434",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          }
+        },
+        {
+          "job": 150642852082,
+          "name": "other-hosts (macos-15, darwin-arm64)",
+          "artifact": 16620744139,
+          "zipBytes": 1432072,
+          "zipSha256": "4201729eff790f3975ec13ca14da9f75691ea375ecb33df108eb6c12c80c6d7b",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          }
+        },
+        {
+          "job": 150642852106,
+          "name": "other-hosts (windows-latest, windows-x86_64)",
+          "artifact": 16621477054,
+          "zipBytes": 364451,
+          "zipSha256": "e73c4a85854ff703044a9c53669abca4694a8a3f49b7734f7f25073b2193dee6",
+          "cells": {
+            "c": 5,
+            "pascal": 5,
+            "modula2": 5
+          }
+        }
+      ]
+    },
+    {
+      "pr": 306,
+      "head": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+      "event": "pull_request",
+      "checkout": "f785494097973a2f31b8d008b1bb0464b13f6e2d",
+      "run": 48969953879,
+      "jobs": [
+        {
+          "job": 150618252836,
+          "name": "reference",
+          "artifact": 16617304111,
+          "zipBytes": 4046177,
+          "zipSha256": "bb38a04ccf1341777e3370db87534f185c5dfd7f76191c50d32b4edebe57c3d0",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "inventoryControlsPerLanguage": "Rejected eight compiler and nine runtime inventory mutations"
+        },
+        {
+          "job": 150639197021,
+          "name": "other-hosts (windows-latest, windows-x86_64)",
+          "artifact": 16620799763,
+          "zipBytes": 364422,
+          "zipSha256": "98027e6a83ff153efab2fb8ad1f61eccdf6a7db17f8ed704ab619c1d950fae37",
+          "cells": {
+            "c": 5,
+            "pascal": 5,
+            "modula2": 5
+          }
+        },
+        {
+          "job": 150639197027,
+          "name": "other-hosts (macos-15, darwin-arm64)",
+          "artifact": 16620103750,
+          "zipBytes": 1432067,
+          "zipSha256": "2dc63a8a5c4a34c9d9114081befeefcc4d3dc9dbdece6d4a834eeebdc071e7f8",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          }
+        },
+        {
+          "job": 150639197059,
+          "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+          "artifact": 16622607083,
+          "zipBytes": 1432086,
+          "zipSha256": "8b17beff56496f7c224138be0b61a9dc8981fbd52d5df02d078f171802f5bd15",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          }
+        }
+      ]
+    },
+    {
+      "pr": 314,
+      "head": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec",
+      "event": "pull_request",
+      "checkout": "d8565772c32d0c9ab000d8b18fb7f54124189958",
+      "run": 48974337016,
+      "manifestSha256": "bd9c571d72e1047b828b751f26e011adde15dcc36962ce572ba0acd24f7d2574",
+      "jobs": [
+        {
+          "job": 150632153471,
+          "name": "reference",
+          "artifact": 16619625695,
+          "zipBytes": 4046178,
+          "zipSha256": "bd7815805b3753c512e690ab2c84568497cb7e250d7bdcff493d4b6cbd82ebba",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "inventoryControlsPerLanguage": "Rejected eight compiler, nine runtime and one header inventory mutations"
+        },
+        {
+          "job": 150652957131,
+          "name": "other-hosts (macos-15, darwin-arm64)",
+          "artifact": 16621092975,
+          "zipBytes": 1432645,
+          "zipSha256": "54f6d3b6f4da67404d53ced79f6114c3f2464d3a4b612beb6ff2cf56dee49766",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "comparisons": 468,
+          "rerun": 114
+        },
+        {
+          "job": 150652957132,
+          "name": "other-hosts (windows-latest, windows-x86_64)",
+          "artifact": 16621752401,
+          "zipBytes": 365005,
+          "zipSha256": "04cab05ec3db91a3ade6a5bfa8b05e9808889b154e8f0737754686b2a25a8522",
+          "cells": {
+            "c": 5,
+            "pascal": 5,
+            "modula2": 5
+          },
+          "comparisons": 150,
+          "rerun": 57
+        },
+        {
+          "job": 150652957152,
+          "name": "other-hosts (macos-15-intel, darwin-x86_64)",
+          "artifact": 16622073765,
+          "zipBytes": 1432638,
+          "zipSha256": "ad87883e8cc1de174c149aad236aa374e58ca09ff80ea4a07f456edd6ca8c2c8",
+          "cells": {
+            "c": 10,
+            "pascal": 10,
+            "modula2": 10
+          },
+          "comparisons": 468,
+          "rerun": 114
+        }
+      ]
+    }
+  ]
+}
