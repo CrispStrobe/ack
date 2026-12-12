@@ -346,6 +346,8 @@ jobs:
     - name: Check compact Occam host and original EMVM compatibility
       run: |
         make util/emvm/+emvm_host util/emvm/+emvm
+        python3 scripts/test-emvm-strength-reduction.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm --profile
         python3 scripts/test-occam-runtime.py --staging .obj/staging --target emvm \
           --emvm-host .obj/util/emvm/+emvm_host/emvm_host --output .obj/occam-runtime/emvm
         python3 scripts/test-emvm-host.py --staging .obj/staging \
