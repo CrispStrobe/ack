@@ -13,6 +13,7 @@
 #include "warn.h"
 #include "linfil.h"
 #include "trap.h"
+#include "wide.h"
 
 extern FILE* mess_fp; /* from io.c */
 
@@ -103,6 +104,9 @@ static int latest_warning_printed; /* set if ... */
 void do_warn(int nr, int L, const char* F)
 {
 	latest_warning_printed = 0;
+	/* No legacy message file. Fatal checks and traps still report to stderr. */
+	if (wide_shared_active)
+		return;
 	if (nr < WMSG)
 	{
 		if (!wmask_on(nr))

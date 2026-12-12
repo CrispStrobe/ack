@@ -101,13 +101,11 @@ struct outname {
                                    holds bits 15..8 of the addend (the low
                                    byte must be zero; led checks that the
                                    referenced section is 256-byte aligned) */
-#define RELO8       24          /* 8 bytes, a whole pointer slot in a wide
-                                   image; addend and result are 64-bit.
-                                   20 is the Thumb BL relocation, 21 the ARM
-                                   branch relocation. */
 #define RELOARM     23          /* ARM mode B/BL: signed 24-bit word
                                    displacement in bits 23..0, the rest of
                                    the instruction word is kept */
+#define RELO8       24          /* 8 bytes, a whole pointer slot in a wide
+                                   image; addend and result are 64-bit */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */
@@ -155,6 +153,7 @@ struct outname {
  * file access macros
  */
 #define BADMAGIC(x)	((x).oh_magic!=O_MAGIC)
+#define HAS_WIDE_MARKER(x) (((x).oh_flags & HF_WIDE) || (x).oh_stamp == O_STAMP_WIDE)
 #define OFF_SECT(x)	SZ_HEAD
 #define OFF_EMIT(x)	(OFF_SECT(x) + ((long)(x).oh_nsect * SZ_SECT))
 #define OFF_RELO(x)	(OFF_EMIT(x) + (x).oh_nemit)

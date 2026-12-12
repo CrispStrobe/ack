@@ -38,6 +38,7 @@ EM_JS(void, poll_stdout_observer, (void), {
 #include "whatever.h"
 #include "host.h"
 #include "linfil.h"
+#include "wide.h"
 
 char mess_file[64] = "int.mess"; /* name of message file */
 
@@ -206,6 +207,20 @@ int em_int_main(int argc, char* argv[])
 #endif
 
 	prog_name = argv[0];
+	if (argc > 1 && strcmp(argv[1], "--wide-shared") == 0)
+	{
+		if (argc < 3 || argv[2][0] == '-')
+			bad_option("--wide-shared (usage: em_int --wide-shared image.out [args...])");
+		return em_int_wide_shared(argc - 2, argv + 2);
+	}
+
+	/* The bounded 4/8 runner has no legacy VM options or guest arguments. */
+	if (argc > 1 && strcmp(argv[1], "--wide") == 0)
+	{
+		if (argc != 3 || argv[2][0] == '-')
+			bad_option("--wide (usage: em_int --wide image.out)");
+		return em_int_wide(argv[2]);
+	}
 
 	check_requirements(prog_name);
 

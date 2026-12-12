@@ -7,6 +7,7 @@ static char rcsid[] = "$Id$";
 #endif
 
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -23,6 +24,7 @@ static char rcsid[] = "$Id$";
 #include "ranlib.h"
 #include "object.h"
 #include "const.h"
+#include "defs.h"
 #include "memory.h"
 #include "scan.h"
 #include "debug.h"
@@ -42,6 +44,122 @@ static char* modulbase;
 static size_t modulsize(struct outhead* head);
 static void can_modul(void);
 static bool all_alloc(void);
+
+static void check_module_header(const struct outhead* head)
+{
+	if (!HAS_WIDE_MARKER(*head))
+	{
+		if (wide_objects)
+			fatal("--wide requires wide objects");
+		return;
+	}
+	if (head->oh_stamp != O_STAMP_WIDE || !(head->oh_flags & HF_WIDE)
+	    || (head->oh_flags & ~(HF_WIDE | HF_LINK)) || head->oh_nsect > MAXSECT)
+		fatal("invalid wide object header");
+	if (!wide_objects)
+		fatal("wide object requires --wide");
+}
+
+/* Check layout before allocating emitted bytes or accumulating 32-bit fields. */
+static void prepare_wide_sections(const struct outhead* head, struct outsect* sects)
+{
+	extern struct outhead outhead;
+	extern struct outsect outsect[];
+	static unsigned input_names;
+	uint64_t total = 0, emit = outhead.oh_nemit, input_emit = OFF_EMIT(*head);
+	unsigned nsect = head->oh_nsect > outhead.oh_nsect ? head->oh_nsect : outhead.oh_nsect;
+
+	for (unsigned i = 0; i < nsect; i++)
+	{
+		uint64_t size = outsect[i].os_size;
+		if (i < head->oh_nsect)
+		{
+			struct outsect* s = &sects[i];
+			uint32_t align = s->os_lign > 1 ? s->os_lign : 1;
+			if (s->os_flen > s->os_size || s->os_foff > OFF_RELO(*head)
+			    || (s->os_flen && s->os_foff != input_emit))
+				fatal("invalid wide section file layout");
+			input_emit += s->os_flen;
+			if (s->os_flen)
+				emit += (size - outsect[i].os_flen) + s->os_flen;
+			uint64_t rounded = ((uint64_t)s->os_size + align - 1) / align * align;
+			size += rounded;
+			if (size > UINT32_MAX || size > LONG_MAX)
+				fatal("wide section exceeds 32-bit size or host limit");
+			s->os_size = (uint32_t)rounded;
+		}
+		total += size;
+	}
+	if (input_emit != OFF_RELO(*head))
+		fatal("invalid wide section file layout");
+	if (total > UINT32_MAX)
+		fatal("wide image exceeds 32-bit size");
+	emit += SZ_HEAD + nsect * SZ_SECT;
+	if (emit > UINT32_MAX || emit > LONG_MAX)
+		fatal("wide object exceeds 32-bit or host file offsets");
+	input_names += head->oh_nname;
+	if (input_names + nsect > UINT16_MAX)
+		fatal("too many wide object symbols");
+}
+
+static void check_wide_names(const struct outhead* head)
+{
+	const struct outsect* sects = (struct outsect*)modulptr(IND_SECT(*head));
+	const struct outname* names = (struct outname*)modulptr(IND_NAME(*head));
+	const char* chars = modulptr(IND_CHAR(*head));
+	for (unsigned i = 0; i < head->oh_nname; i++)
+	{
+		const struct outname* name = &names[i];
+		int type = name->on_type & S_TYP;
+		int section = type - S_MIN;
+		if (type == S_CRS || (name->on_type & S_COM))
+			fatal("unsupported wide common or cross-reference symbol");
+		if ((name->on_type & S_SCT) && section < 0)
+			fatal("invalid wide section symbol");
+		if (section >= 0 && (section >= head->oh_nsect || name->on_valu > sects[section].os_size))
+			fatal("wide symbol outside its section");
+		if (name->on_foff)
+		{
+			uint32_t offset = (uint32_t)name->on_foff - OFF_CHAR(*head);
+			if (offset >= head->oh_nchar || !memchr(chars + offset, 0, head->oh_nchar - offset))
+				fatal("invalid wide symbol name offset");
+		}
+		else if (name->on_type & S_EXT)
+			fatal("missing wide external symbol name");
+	}
+}
+
+static void check_relocations(const struct outhead* head, const struct outsect* sects,
+    const struct outrelo* relo)
+{
+	for (unsigned i = 0; i < head->oh_nrelo; i++, relo++)
+	{
+		unsigned type = relo->or_type & RELSZ;
+		if (!wide_objects)
+		{
+			if (type == RELO8)
+				fatal("RELO8 requires a wide object");
+			continue;
+		}
+		unsigned width;
+		switch (type)
+		{
+			case RELO1: width = 1; break;
+			case RELO2: width = 2; break;
+			case RELO4: width = 4; break;
+			case RELO8: width = 8; break;
+			default: fatal("unsupported wide relocation type %u", type);
+		}
+		if (relo->or_type & ~(RELSZ | RELPC | RELBR | RELWR))
+			fatal("unsupported wide relocation flags");
+		int section = relo->or_sect - S_MIN;
+		if (section < 0 || section >= head->oh_nsect || relo->or_addr > sects[section].os_flen
+		    || width > sects[section].os_flen - relo->or_addr)
+			fatal("wide relocation outside emitted section");
+		if (relo->or_nami > head->oh_nname)
+			fatal("invalid wide relocation symbol index");
+	}
+}
 static bool direct_alloc(struct outhead* head);
 static bool indirect_alloc(struct outhead* head);
 static bool putemitindex(ind_t sectindex, ind_t emitoff, int allopiece);
@@ -167,6 +285,8 @@ static void scan_modul(void)
 	struct outsect* sect;
 
 	space = all_alloc();
+	if (wide_objects && !space)
+		fatal("--wide requires an in-memory link");
 	head = (struct outhead*)modulptr(IND_HEAD);
 	if (space)
 	{
@@ -175,6 +295,8 @@ static void scan_modul(void)
 	}
 	rd_name((struct outname*)modulptr(IND_NAME(*head)), head->oh_nname);
 	rd_string((char*)modulptr(IND_CHAR(*head)), head->oh_nchar);
+	if (wide_objects)
+		check_wide_names(head);
 #ifdef SYMDBUG
 	if (space)
 	{
@@ -197,11 +319,12 @@ static bool all_alloc(void)
 
 	if (hard_alloc(ALLOMODL, sizeof(struct outhead)) == BADOFF)
 		fatal("no space for module header");
-	rd_ohead((struct outhead*)modulptr(IND_HEAD));
+	rd_ohead_wide((struct outhead*)modulptr(IND_HEAD));
 	/*
 	 * Copy the header because we need it so often.
 	 */
 	head = *(struct outhead*)modulptr(IND_HEAD);
+	check_module_header(&head);
 	return direct_alloc(&head) && indirect_alloc(&head);
 }
 
@@ -226,14 +349,19 @@ static bool direct_alloc(struct outhead* head)
 	if (hard_alloc(ALLOMODL, size) == BADOFF)
 		fatal("no space for module");
 	rd_sect(sects = ((struct outsect*)modulptr(sectindex)), nsect);
-	while (nsect--)
+	if (wide_objects)
+		prepare_wide_sections(head, sects);
+	else
 	{
-		if (sects->os_lign > 1)
+		while (nsect--)
 		{
-			sects->os_size += sects->os_lign - 1;
-			sects->os_size -= sects->os_size % sects->os_lign;
+			if (sects->os_lign > 1)
+			{
+				sects->os_size += sects->os_lign - 1;
+				sects->os_size -= sects->os_size % sects->os_lign;
+			}
+			sects++;
 		}
-		sects++;
 	}
 
 	return incore && alloc(ALLOMODL, rest) != BADOFF;
@@ -374,7 +502,9 @@ static void get_indirect(struct outhead* head, struct outsect* sect)
 		sect++;
 	}
 	reloindex = (ind_t*)modulptr(IND_RELO(*head));
-	rd_relo((struct outrelo*)address(ALLORELO, *reloindex), head->oh_nrelo);
+	struct outrelo* relos = (struct outrelo*)address(ALLORELO, *reloindex);
+	rd_relo(relos, head->oh_nrelo);
+	check_relocations(head, sect - head->oh_nsect, relos);
 }
 
 /*

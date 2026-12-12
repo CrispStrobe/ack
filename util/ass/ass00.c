@@ -58,6 +58,12 @@ int main(int argc, char** argv)
 	for (cp = argv[0]; *cp;)
 		if (*cp++ == '/')
 			progname = cp;
+	if (argc > 1 && strcmp(argv[1], "--wide") == 0)
+	{
+		wide_mode = 1;
+		++argv;
+		--argc;
+	}
 	for (argno = 1; argno < argc; argno++)
 	{
 		if (argv[argno][0] == '-' && LC(argv[argno][1]) == 's')
@@ -153,6 +159,8 @@ static void argument(char* arg)
 	}
 	if (*arg == '-')
 	{
+		if (strcmp(arg, "--wide") == 0)
+			fatal("--wide must be the first argument");
 		flags(arg);
 		return;
 	}
@@ -167,6 +175,8 @@ static void argument(char* arg)
 		read_compact();
 	else if (w == ARMAG || w == AALMAG)
 	{
+		if (wide_mode)
+			fatal("EM44W does not support archives");
 		archmode = true;
 		archive();
 		archmode = false;
@@ -599,6 +609,15 @@ static void finish_up(void)
 	c_print();
 #endif
 	check_def();
+	if (wide_mode)
+	{
+		if (ptrsize != 8)
+			fatal("--wide requires 4/8 compact EM");
+		if (unresolved)
+			fatal("EM44W does not support unresolved references");
+		if (!(searchproc(MAIN, xprocs, oursize->n_xproc)->p_status & DEF))
+			fatal("EM44W requires a defined entry procedure " MAIN);
+	}
 	if (nerrors == 0)
 		copyout();
 }

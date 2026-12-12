@@ -6,6 +6,8 @@
 #ifndef __DEFS_H_INCLUDED__
 #define __DEFS_H_INCLUDED__
 
+#include <stdbool.h>
+
 /*
  * We need the S_EXT because we leave locals alone.
  */
@@ -16,5 +18,6 @@
 #define mustsavelocal(name) (!((name)->on_type & S_SCT))
 
 extern void addbase(struct outname* name);
+extern bool wide_objects;
 
 #endif /* __DEFS_H_INCLUDED__ */

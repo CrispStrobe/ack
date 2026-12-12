@@ -22,6 +22,14 @@
 static void dataprocess(FILE*, FILE*);
 static void textprocess(FILE*, FILE*);
 
+void check_wide_image_size(void)
+{
+	/* These are image sizes, not limits on the width of a pointer slot. */
+	uint64_t padded_text = ((uint64_t)textbytes + 3) & ~UINT64_C(3);
+	if (padded_text + (uint64_t)databytes > UINT32_MAX)
+		fatal("EM44W text plus initialized and uninitialized data exceeds 32-bit size limit");
+}
+
 relc_t* text_reloc(glob_t* glosym, FOFFSET off, int typ)
 {
 
@@ -84,6 +92,8 @@ void copyout(void)
 {
 	int i;
 	int remtext;
+	FILE* output;
+	FILE* image;
 
 	/*
 	 * Make the e.out file that looks as follows:
@@ -100,9 +110,9 @@ void copyout(void)
 	 *      |      NTEXT             | \
 	 *      |      NDATA             |  \
 	 *      |      NPROC             |   \
-	 *      |      ENTRY-POINT       |    | 8*(wordsize-word) header
+	 *      |      ENTRY-POINT       |    | 8*(ptrsize-byte) header
 	 *      |      NLINES            |    | for interpreter proper
-	 *      |      <UNUSED>          |   /
+	 *      |      SZDATA            |   /
 	 *      |      <UNUSED>          |  /
 	 *      |      <UNUSED>          | /
 	 *      |________________________|
@@ -126,8 +136,18 @@ void copyout(void)
 	if (remtext != 0)
 		remtext = wordsize - remtext;
 
-	if ((ifile = fopen(eout, "wb")) == 0)
+	if (wide_mode)
+	{
+		check_wide_image_size();
+		if (16 + 8 * (uint64_t)ptrsize + (uint64_t)textbytes + remtext + (uint64_t)dataoff
+		    + 2 * (uint64_t)ptrsize * procnum > UINT32_MAX)
+			fatal("EM44W serialized loadfile exceeds 32-bit size limit");
+		/* A late relocation refusal must not leave a partial output file. */
+		image = tmpfil();
+	}
+	else if (!(image = fopen(eout, "wb")))
 		fatal("can't create e.out");
+	ifile = image;
 
 	rewind_tmpfil(tfile);
 	rewind_tmpfil(dfile);
@@ -156,11 +176,34 @@ void copyout(void)
 	dataprocess(dfile, ifile);
 	for (i = 0; i < procnum; i++)
 	{
-		xputarb(ptrsize, proctab[i].pr_loc, ifile);
-		xputarb(ptrsize, proctab[i].pr_off, ifile);
+		xputa(proctab[i].pr_loc, ifile);
+		xputa(proctab[i].pr_off, ifile);
 	}
-	if (fclose(ifile) == EOF)
-		;
+	if (wide_mode)
+	{
+		unsigned char buffer[8192];
+		size_t size;
+		rewind_tmpfil(image);
+		if (!(output = fopen(eout, "wb")))
+			fatal("can't create e.out");
+		while ((size = fread(buffer, 1, sizeof buffer, image)) != 0)
+			if (fwrite(buffer, 1, size, output) != size)
+				fatal("write error");
+		if (ferror(image))
+			fatal("read error copying EM44W loadfile");
+		if (fclose(output) == EOF)
+			fatal("write error");
+	}
+	if (fclose(image) == EOF && wide_mode)
+		fatal("write error");
+}
+
+static void relocate_data_pointer(FILE* input, FILE* output, cons_t base)
+{
+	uint64_t address = xgeta(input) + (uint64_t)base;
+	if (wide_mode && address > UINT32_MAX)
+		fatal("EM44W data initializer address outside 32-bit image offsets");
+	xputa(address, output);
 }
 
 static void dataprocess(FILE* f1, FILE* outf)
@@ -178,13 +221,13 @@ static void dataprocess(FILE* f1, FILE* outf)
 			switch (datareloc.r_typ)
 			{
 				case RELADR:
-					xputa(xgeta(f1) + datareloc.r_val.rel_i, outf);
+					relocate_data_pointer(f1, outf, datareloc.r_val.rel_i);
 					i += ptrsize - 1;
 					break;
 				case RELGLO:
 					if (datareloc.r_val.rel_gp->g_status & DEF)
 					{
-						xputa(xgeta(f1) + datareloc.r_val.rel_gp->g_val.g_addr, outf);
+						relocate_data_pointer(f1, outf, datareloc.r_val.rel_gp->g_val.g_addr);
 						i += ptrsize - 1;
 						break;
 					}

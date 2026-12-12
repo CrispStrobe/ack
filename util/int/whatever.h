@@ -26,6 +26,8 @@ void call(long, int);
 
 /* init.c */
 void init(int, char**);
+size wide_startup_size(int, char**);
+void init_wide_startup(ptr, int, char**);
 
 /* m_ioctl.c */
 int do_ioctl(int, int, ptr);

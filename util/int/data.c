@@ -12,8 +12,8 @@
 #include "trap.h"
 #include "warn.h"
 #include "alloc.h"
-#include "memdirect.h"
 #include "mem.h"
+#include "ptrslot.h"
 #include "shadow.h"
 
 /** Initial heap size in bytes. */
@@ -105,39 +105,43 @@ void newHP(ptr ap)
  *									*
  ************************************************************************/
 
-/** Store data pointer "ap" at address "addr". */
-void dt_stdp(ptr addr, ptr ap)
+static void dt_store_pointer(ptr addr, ptr ap, int instruction)
 {
-	int i;
-	long p = (long)ap;
+	unsigned char bytes[8];
 
-	LOG(("@g6 dt_stdp(%lu, %lu)", addr, p));
 	ch_in_data(addr, psize);
 	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
+	/* Narrow stores keep only the low psize bytes. Stage them so each
+	 * protection check still precedes its byte write and tag update. */
+	if (!ptrslot_store(bytes, sizeof bytes, 0, psize, 1, ap))
+		trap(EMEMFLT);
+	for (size i = 0; i < psize; i++, addr++)
 	{
 		ch_dt_prot(addr);
-		data_loc(addr) = (char)(p);
-		dt_dp(addr);
-		p = p >> 8;
+		((unsigned char*)data)[addr] = bytes[i];
+		if (instruction)
+		{
+			dt_ip(addr);
+		}
+		else
+		{
+			dt_dp(addr);
+		}
 	}
 }
 
+/** Store data pointer "ap" at address "addr". */
+void dt_stdp(ptr addr, ptr ap)
+{
+	LOG(("@g6 dt_stdp(%lu, %lu)", addr, ap));
+	dt_store_pointer(addr, ap, 0);
+}
+
+/** Store code pointer "ap" at address "addr". */
 void dt_stip(ptr addr, ptr ap)
 {
-	int i;
-	long p = (long)ap;
-
-	LOG(("@g6 dt_stip(%lu, %lu)", addr, p));
-	ch_in_data(addr, psize);
-	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
-	{
-		ch_dt_prot(addr);
-		data_loc(addr) = (char)(p);
-		dt_ip(addr);
-		p = p >> 8;
-	}
+	LOG(("@g6 dt_stip(%lu, %lu)", addr, ap));
+	dt_store_pointer(addr, ap, 1);
 }
 
 /** Store "n" byte integer "al" at address "addr". */
@@ -226,6 +230,15 @@ void dt_stf(ptr addr, double f, size n)
  *									*
  ************************************************************************/
 
+/* Call only after the guest span and its shadow have been checked. */
+static ptr dt_load_pointer_bits(ptr addr)
+{
+	uint64_t bits = 0;
+	if (!ptrslot_load((const unsigned char*)data, HP, addr, psize, 1, &bits))
+		trap(EMEMFLT);
+	return i2p(bits);
+}
+
 /** Load a data segment pointer located at address "addr". */
 ptr dt_lddp(ptr addr)
 {
@@ -243,7 +256,7 @@ ptr dt_lddp(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_data(addr);
+	p = dt_load_pointer_bits(addr);
 	LOG(("@g6 dt_lddp() returns %lu", p));
 	return (p);
 }
@@ -264,7 +277,7 @@ ptr dt_ldip(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_data(addr);
+	p = dt_load_pointer_bits(addr);
 	LOG(("@g6 dt_ldip() returns %lu", p));
 	return (p);
 }

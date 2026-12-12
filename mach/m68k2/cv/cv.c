@@ -116,6 +116,8 @@ main(argc, argv)
 		fatal("Reading header failed.\n");
 	if (BADMAGIC(outhead))
 		fatal("Not an ack object file.\n");
+	if (HAS_WIDE_MARKER(outhead))
+		fatal("wide object not supported\n");
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.\n");
 	if ( outhead.oh_nsect!=LSECT && outhead.oh_nsect!=NSECT )

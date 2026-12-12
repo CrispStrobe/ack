@@ -39,6 +39,8 @@ int rd_open(const char *filename);
 int rd_fdopen(FILE* fd);
 void rd_close(void);
 void rd_ohead(struct outhead* head);
+/* Only for consumers that validate wide headers and handle RELO8. */
+void rd_ohead_wide(struct outhead* head);
 void rd_sect(struct outsect* sect, unsigned int cnt);
 void rd_outsect(int sectno);
 void rd_emit(char* emit, long cnt);

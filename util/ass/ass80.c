@@ -208,7 +208,11 @@ cons_t xgetarb(int l, FILE* f)
 		}
 		shift += 8;
 	}
-	if (c == 0377 && shift > 8 && ((shift >> 3) & 1))
+	/* Wide text relocations carry signed compact addends in a placeholder
+	 * the size of the whole instruction (at most six bytes, not four). */
+	if (wide_mode && c >= 128)
+		val -= INT64_C(1) << shift;
+	else if (c == 0377 && shift > 8 && ((shift >> 3) & 1))
 	{
 		while (shift < 8 * sizeof(cons_t))
 		{
@@ -224,6 +228,8 @@ void ext8(int b)
 	/*
 	 * Handle one byte of data.
 	 */
+	if (wide_mode && (uint64_t)dataoff >= UINT32_MAX)
+		fatal("EM44W serialized loadfile exceeds 32-bit size limit");
 	++dataoff;
 	xputc(b, dfile);
 }
@@ -254,7 +260,7 @@ void extarb(int size, long value)
 	}
 }
 
-void extadr(cons_t a)
+void extadr(uint64_t a)
 {
 	/* Assemble the pointer constant a.
 	 * NOTE: The bytes are written low to high.
@@ -262,32 +268,32 @@ void extadr(cons_t a)
 	int i;
 	for (i = ptrsize; i--;)
 	{
-		ext8(int_cast a);
+		ext8(a & 0xff);
 		a >>= 8;
 	}
 }
 
-void xputa(cons_t a, FILE* f)
+void xputa(uint64_t a, FILE* f)
 {
 
 	int i;
 	for (i = ptrsize; i--;)
 	{
-		xputc(int_cast a, f);
+		xputc(a & 0xff, f);
 		a >>= 8;
 	}
 }
 
-cons_t xgeta(FILE* f)
+uint64_t xgeta(FILE* f)
 {
 
 	int i, shift;
-	cons_t val;
+	uint64_t val;
 	val = 0;
 	shift = 0;
 	for (i = ptrsize; i--;)
 	{
-		val += ((cons_t)xgetc(f)) << shift;
+		val |= (uint64_t)xgetc(f) << shift;
 		shift += 8;
 	}
 	return val;

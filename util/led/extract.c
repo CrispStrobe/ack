@@ -125,7 +125,8 @@ static void process(struct outhead* head)
 	extern struct outhead outhead;
 	extern struct outsect outsect[];
 
-	outhead.oh_nrelo += head->oh_nrelo;
+	if (!wide_objects) /* Wide final links never emit relocation records. */
+		outhead.oh_nrelo += head->oh_nrelo;
 	outhead.oh_nemit += head->oh_nemit;
 	if (head->oh_nsect > outhead.oh_nsect)
 		outhead.oh_nsect = head->oh_nsect;

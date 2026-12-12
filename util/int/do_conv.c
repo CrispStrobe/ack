@@ -60,6 +60,13 @@ void DoCII(void)
 			return;
 		case 44:
 			return;
+		case 48:
+			if (wsize == 4 && psize == 8)
+			{
+				upush64((uint64_t)spop(4L));
+				return;
+			}
+			/* fall through */
 		default:
 			wtrap(WILLCONV, EILLINS);
 	}

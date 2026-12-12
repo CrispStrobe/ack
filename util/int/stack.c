@@ -5,6 +5,7 @@
 /* $Id$ */
 
 #include <stdio.h>
+#include <string.h>
 
 #include "em_abs.h"
 #include "logging.h"
@@ -16,10 +17,13 @@
 #include "alloc.h"
 #include "memdirect.h"
 #include "mem.h"
+#include "ptrslot.h"
 #include "shadow.h"
 #include "stack.h"
 #include "data.h"
 #include "rsb.h"
+#include "io.h"
+#include "wide.h"
 
 /** initial stack size in bytes */
 #define STACKSIZE 1000L
@@ -27,8 +31,7 @@
 extern size maxstack; /* from main.c */
 
 #ifdef LOGGING
-char* stack_sh; /* stadowbytes */
-char* stackML_sh; /* speed up access of stadowbytes */
+char* stack_sh; /* shadowbytes */
 static void st_clear_area(ptr, ptr);
 #endif /* LOGGING */
 
@@ -45,10 +48,8 @@ void init_stack(void)
 
 	SL = ML + 1 - STACKSIZE; /* initialize Stack Limit */
 	stack = Malloc(STACKSIZE, "stack space");
-	stackML = stack + ML;
 #ifdef LOGGING
 	stack_sh = Malloc(STACKSIZE, "shadowspace for stack");
-	stackML_sh = stack_sh + ML;
 	st_clear_area(ML, SL);
 #endif /* LOGGING */
 }
@@ -82,6 +83,13 @@ void newSP(ptr ap)
 	}
 	if (p < SP)
 	{
+		if (wide_shared_active)
+		{
+			/* The restricted high guest window never grows its host backing. */
+			if (p < SL)
+				fatal("EM44W shared: stack budget exhausted");
+			memset(stack + st_stack_index(SP - 1), 0, (size_t)(SP - p));
+		}
 		if (p < HP)
 		{
 			wtrap(WSPINHEAP, ESTACK);
@@ -103,10 +111,8 @@ void newSP(ptr ap)
 			stacksize = allocfrac(stacksize);
 			SL = ML + 1 - stacksize;
 			stack = Realloc(stack, (size)(stacksize), "stack space");
-			stackML = stack + ML;
 #ifdef LOGGING
 			stack_sh = Realloc(stack_sh, (size)(stacksize), "shadowspace for stack");
-			stackML_sh = stack_sh + ML;
 #endif /* LOGGING */
 		}
 
@@ -124,7 +130,7 @@ void incSP(size n)
 {
 	ptr p = SP - n;
 
-	if (p < HP || maxstack || p < SL)
+	if (p < HP || maxstack || p < SL || wide_shared_active)
 		newSP(p);
 	else
 	{
@@ -174,6 +180,13 @@ void newLB(ptr p)
 	{
 		wtrap(WLBRSB, ESTACK);
 	}
+	/* The whole Return Status Block has to be backed, not just its first
+	 * byte: argument and local bases are derived from LB + rsbsize, so a
+	 * base whose block runs past the top has no argument base at all. */
+	if (!is_in_stack(p, rsbsize))
+	{
+		wtrap(WLBOUT, ESTACK);
+	}
 	LB = p;
 	AB = LB + rsbsize;
 }
@@ -190,44 +203,43 @@ void newLB(ptr p)
  *									*
  ************************************************************************/
 
-/** Store data pointer "ap" in stack at address "addr".
- * Full validation is done on "addr" before storing into it.
- */
-void st_stdp(ptr addr, ptr ap)
+static void st_store_pointer(ptr addr, ptr ap, int instruction)
 {
-	int i;
-	long p = (long)ap;
+	unsigned char bytes[8];
 
-	LOG(("@s6 st_stdp(%lu, %lu)", addr, p));
 	ch_in_stack(addr, psize);
 	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
+	/* Narrow stores keep only the low psize bytes. Stage them so each
+	 * protection check still precedes its byte write and tag update. */
+	if (!ptrslot_store(bytes, sizeof bytes, 0, psize, 1, ap))
+		trap(EMEMFLT);
+	for (size i = 0; i < psize; i++, addr++)
 	{
 		ch_st_prot(addr);
-		stack_loc(addr) = (char)(p);
-		st_dp(addr);
-		p = p >> 8;
+		((unsigned char*)stack)[st_stack_index(addr)] = bytes[i];
+		if (instruction)
+		{
+			st_ip(addr);
+		}
+		else
+		{
+			st_dp(addr);
+		}
 	}
 }
 
-/** Store code pointer "ap" in stack address "addr".
- *  Full validation is done on "addr" before storing into it.
- */
+/** Store data pointer "ap" at address "addr". */
+void st_stdp(ptr addr, ptr ap)
+{
+	LOG(("@s6 st_stdp(%lu, %lu)", addr, ap));
+	st_store_pointer(addr, ap, 0);
+}
+
+/** Store code pointer "ap" at address "addr". */
 void st_stip(ptr addr, ptr ap)
 {
-	int i;
-	long p = (long)ap;
-
-	LOG(("@s6 st_stip(%lu, %lu)", addr, p));
-	ch_in_stack(addr, psize);
-	ch_wordaligned(addr);
-	for (i = (int)psize; i > 0; i--, addr++)
-	{
-		ch_st_prot(addr);
-		stack_loc(addr) = (char)(p);
-		st_ip(addr);
-		p = p >> 8;
-	}
+	LOG(("@s6 st_stip(%lu, %lu)", addr, ap));
+	st_store_pointer(addr, ap, 1);
 }
 
 /** Store an integer value "al" of "n" bytes in size in stack at address "addr".
@@ -327,6 +339,16 @@ void st_stf(ptr addr, double f, size n)
  *									*
  ************************************************************************/
 
+/* Call only after the guest span and its shadow have been checked. */
+static ptr st_load_pointer_bits(ptr addr)
+{
+	uint64_t bits = 0;
+	if (!ptrslot_load((const unsigned char*)stack, ML + 1 - SL,
+	                  st_stack_index(addr), psize, -1, &bits))
+		trap(EMEMFLT);
+	return i2p(bits);
+}
+
 /** Loads and returns a data pointer stored on the stack
  * at address "addr".
  */
@@ -346,7 +368,7 @@ ptr st_lddp(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_stack(addr);
+	p = st_load_pointer_bits(addr);
 	LOG(("@s6 st_lddp() returns %lu", p));
 	return (p);
 }
@@ -370,7 +392,7 @@ ptr st_ldip(ptr addr)
 	}
 #endif /* LOGGING */
 
-	p = p_in_stack(addr);
+	p = st_load_pointer_bits(addr);
 	LOG(("@s6 st_ldip() returns %lu", p));
 	return (p);
 }
@@ -460,7 +482,8 @@ long st_lds(ptr addr, size n)
 	l = btos(stack_loc(addr + 1));
 	for (i = n - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(stack_loc(addr));
+		/* Accumulate the sign-extended prefix without shifting a negative long. */
+		l = l * 256 + btou(stack_loc(addr));
 	}
 	LOG(("@s6 st_lds() returns %ld", l));
 	return (l);
@@ -931,12 +954,18 @@ static void warn_stbits(ptr addr, size n)
 
 static void st_clear_area(ptr from, ptr to)
 {
-	/* includes both *from and *to (since ML+1 is unexpressible) */
-	ptr a;
+	/* includes both *from and *to (since ML+1 is unexpressible).
+	   Guest addresses run downward, host indexes upward, so the area is
+	   cleared without any pointer arithmetic on guest values. */
+	size_t i;
 
-	for (a = from; a >= to; a--)
+	if (from < to || from > ML || to > ML)
 	{
-		st_undef(a);
+		return;
+	}
+	for (i = st_stack_index(from); i <= st_stack_index(to); i++)
+	{
+		stack_sh[i] = UNDEFINED;
 	}
 }
 

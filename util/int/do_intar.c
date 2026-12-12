@@ -76,6 +76,21 @@ void DoSBI(size l)
 /** MLI w: Multiplication (*) */
 void DoMLI(size l)
 {
+	if (l == 8 && psize == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t limit = ((left ^ right) & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
+		spoilFRA();
+		/* The checked 4/8 path traps unless SIM masks overflow. The
+		 * unsigned product gives the guest's wrapped bits in that case. */
+		if (abs_left && abs_right > limit / abs_left && !(IgnMask & BIT(EIOVFL)))
+			trap(EIOVFL);
+		upush64(left * right);
+		return;
+	}
 	long t = spop(arg_wi(l));
 
 	LOG(("@I6 DoMLI(%ld)", l));

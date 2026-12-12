@@ -102,10 +102,21 @@ jobs:
         else
           echo "wine is not installed on this runner; checked the PE headers only"
         fi
-    - name: Check the wide-model specification and slice
+    - name: Check the EM44W specification and narrow EM44 exact-64 control
       run: |
         python3 tests/wide-model/spec-check.py
         python3 tests/wide-model/run.py --staging .obj/staging --output .obj/wide-model/report.json
+    - name: Check opt-in EM44W objects, loadfiles and bounded execution
+      run: |
+        stage=.obj/staging
+        python3 tests/wide-model/object-link.py --led "$stage/lib/ack/em_led" \
+          --ashow "$stage/bin/ashow" --aout2bin "$stage/bin/aout2bin"
+        for gate in loadfile interpreter; do
+          python3 "tests/wide-model/$gate.py" --em-ass "$stage/lib/ack/em_ass" \
+            --em-int "$stage/lib/ack/em_int"
+        done
+        python3 tests/wide-model/call-tracer.py --staging "$stage" --wide-expect 255
+        python3 tests/wide-model/startup-stdout.py --staging "$stage"
     - name: Check out the pinned RP2040 simulation adapter
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -287,14 +298,20 @@ jobs:
         if-no-files-found: warn
     - name: Check MIPS decomposition, masks and instruction encodings
       run: python3 scripts/test-mips-frexp.py --staging .obj/staging --output .obj/mips-frexp
-    - name: Execute restored Fortran and Occam language runtimes
+    - name: Execute restored Fortran language runtimes
       run: |
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --target em22 --target em24 --target em44 --em-int .obj/staging/lib/ack/em_int --output .obj/fortran-em-runtime
         python3 scripts/test-fortran-storage.py --staging .obj/staging --output .obj/fortran-storage
+    - name: Execute restored Occam language runtimes
+      run: |
         for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
-          python3 scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
+          echo "::group::Occam runtime: $target"
+          python3 -u scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
+          echo '::endgroup::'
         done
+    - name: Execute i386 set-membership and frame controls
+      run: |
         python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
         python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
     - name: Reject missing and contradictory retained Occam evidence

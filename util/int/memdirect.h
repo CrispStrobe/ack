@@ -10,30 +10,18 @@
 
 /* Loading from memory */
 
-#define p_in_stack(a)                                                                              \
-	i2p((psize == 2) ? (btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8))                        \
-	                 : (btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8)                         \
-	                    | (btol(stack_loc(a + 2)) << 16) | (btol(stack_loc(a + 3)) << 24)))
-
-#define p_in_data(a)                                                                               \
-	i2p((psize == 2) ? (btol(data_loc(a)) | (btol(data_loc(a + 1)) << 8))                          \
-	                 : (btol(data_loc(a)) | (btol(data_loc(a + 1)) << 8)                           \
-	                    | (btol(data_loc(a + 2)) << 16) | (btol(data_loc(a + 3)) << 24)))
-
-#define p_in_text(a)                                                                               \
-	i2p((psize == 2) ? (btol(text_loc(a)) | (btol(text_loc(a + 1)) << 8))                          \
-	                 : (btol(text_loc(a)) | (btol(text_loc(a + 1)) << 8)                           \
-	                    | (btol(text_loc(a + 2)) << 16) | (btol(text_loc(a + 3)) << 24)))
-
-#define p_in_FRA(a)                                                                                \
-	i2p((psize == 2) ? (btol(FRA[a]) | (btol(FRA[a + 1]) << 8))                                    \
-	                 : (btol(FRA[a]) | (btol(FRA[a + 1]) << 8) | (btol(FRA[a + 2]) << 16)          \
-	                    | (btol(FRA[a + 3]) << 24)))
+/*  Pointer-sized slots are not decoded here: a two-or-four-byte macro cannot
+    read a wider slot and cannot know whether the bytes exist.  Every reader
+    of a pointer slot (execution and diagnostics alike) goes through
+    ptrslot_load() in ptrslot.h; the diagnostic views call the extent-checked
+    wrappers in diagslot.h.  The macros below keep the legacy word and line
+    number widths only.
+*/
 
 #define w_in_stack(a)                                                                              \
-	((wsize == 2) ? (btol(stack_loc(a)) | (btos(stack_loc(a + 1)) << 8))                           \
-	              : (btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8)                            \
-	                 | (btol(stack_loc(a + 2)) << 16) | (btos(stack_loc(a + 3)) << 24)))
+	((wsize == 2) ? (btol(stack_loc(a)) + btos(stack_loc(a + 1)) * 256L)                          \
+	              : ((btol(stack_loc(a)) | (btol(stack_loc(a + 1)) << 8)                            \
+	                  | (btol(stack_loc(a + 2)) << 16)) + btos(stack_loc(a + 3)) * 16777216L))
 
 #define w_in_data(a)                                                                               \
 	((wsize == 2) ? (btol(data_loc(a)) | (btos(data_loc(a + 1)) << 8))                             \

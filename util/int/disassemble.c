@@ -14,7 +14,11 @@
 static ptr TC;
 static void do_pr_instr(unsigned int);
 
-/* This text is copied and modified from text.h */
+/* This text is copied and modified from text.h.  It is deliberately separate:
+ * the disassembler reads all of [0,DB), has no active procedure to bound an
+ * operand, prints a bad opcode and continues instead of trapping, and must be
+ * able to show a truncated final instruction instead of refusing to start.
+ * The interpreter's checked fetch in textfetch.h does not apply here. */
 
 #define text_loc(a) (*(text + (p2i(a))))
 

@@ -24,12 +24,36 @@ extern int flagword;
 
 static uint16_t read2(char* addr, int type)
 {
-	unsigned short word0, word1;
-
 	if (type & RELBR)
 		return (UBYTE(addr[0]) << WIDTH) + UBYTE(addr[1]);
 	else
 		return (UBYTE(addr[1]) << WIDTH) + UBYTE(addr[0]);
+}
+
+/* RELWR orders 16-bit words, just as in RELO4; RELBR orders bytes within each word. */
+static unsigned word_shift(unsigned word, uint16_t type)
+{
+	return 16 * ((type & RELWR) ? 3 - word : word);
+}
+
+static uint64_t read8(char* addr, uint16_t type)
+{
+	uint64_t value = 0;
+	for (unsigned i = 0; i < 4; i++)
+		value |= (uint64_t)read2(addr + 2 * i, type) << word_shift(i, type);
+	return value;
+}
+
+static void write8(char* addr, uint16_t type, uint64_t value)
+{
+	unsigned char* bytes = (unsigned char*)addr;
+	for (unsigned i = 0; i < 4; i++)
+	{
+		uint16_t word = value >> word_shift(i, type);
+		unsigned high = (type & RELBR) ? 0 : 1;
+		bytes[2 * i + high] = word >> 8;
+		bytes[2 * i + 1 - high] = word;
+	}
 }
 
 static uint32_t read4(char* addr, int type)
@@ -47,9 +71,9 @@ static uint32_t read4(char* addr, int type)
 		word1 = (UBYTE(addr[3]) << WIDTH) + UBYTE(addr[2]);
 	}
 	if (type & RELWR)
-		return ((long)word0 << (2 * WIDTH)) + word1;
+		return ((uint32_t)word0 << (2 * WIDTH)) + word1;
 	else
-		return ((long)word1 << (2 * WIDTH)) + word0;
+		return ((uint32_t)word1 << (2 * WIDTH)) + word0;
 }
 
 /* VideoCore 4 fixups are complex as we need to patch the instruction in
@@ -748,14 +772,12 @@ static void check_high_byte_section(struct outrelo* relo, int sectindex)
  * Second case: we must update the value by the change
  * in position of the section of local.
  */
-static unsigned addrelo(
-    struct outrelo* relo, /* Out variable. */
-    struct outname* names,
-    long* valu_out)
+static unsigned relocation_delta(
+    struct outrelo* relo, struct outname* names, uint64_t* delta)
 {
 	struct outname* local = &names[relo->or_nami];
 	unsigned short index = NLocals;
-	long valu = *valu_out;
+	uint64_t valu = 0;
 
 	if ((local->on_type & S_SCT))
 	{
@@ -782,10 +804,12 @@ static unsigned addrelo(
 			valu += relorig[sectindex].org_size;
 			valu += outsect[sectindex].os_base;
 			index += NGlobals + sectindex;
-			*valu_out = valu;
+			*delta = valu;
 			return index;
 		}
 
+		if (wide_objects && !(local->on_type & S_EXT))
+			fatal("unsupported wide relocation symbol");
 		name = searchname(local->on_mptr, hash(local->on_mptr));
 		if (name == (struct outname*)0)
 			fatal("name %s not found in pass 2", local->on_mptr);
@@ -807,7 +831,7 @@ static unsigned addrelo(
 			}
 		}
 	}
-	*valu_out = valu;
+	*delta = valu;
 	return index;
 }
 
@@ -822,12 +846,35 @@ void relocate(
 	long valu;
 	int sectindex = relo->or_sect - S_MIN;
 	extern struct outhead outhead;
+	uint16_t type = relo->or_type;
+	if ((type & RELSZ) == RELO8 && !wide_objects)
+		fatal("RELO8 requires a wide object");
+	char* slot = emit + (relo->or_addr - off);
+
+	if (wide_objects)
+	{
+		/* Slot arithmetic is modulo the slot width, not the container width.
+		 * The stored PC-relative addend already accounts for or_addr. */
+		bool full_slot = (type & RELSZ) == RELO8;
+		uint64_t value = full_slot ? read8(slot, type) : getvalu(slot, type);
+		uint64_t delta = 0;
+		if (relo->or_nami < head->oh_nname)
+			relocation_delta(relo, names, &delta);
+		value += delta;
+		if (type & RELPC)
+			value -= (uint64_t)relorig[sectindex].org_size + outsect[sectindex].os_base;
+		if (full_slot)
+			write8(slot, type, value);
+		else
+			putvalu((uint32_t)value, slot, type);
+		return; /* Wide links don't retain relocation records yet. */
+	}
 	uint32_t realaddress = outsect[sectindex].os_base + relo->or_addr + relorig[sectindex].org_size;
 
 	/*
 	 * Pick up previous value at location to be relocated.
 	 */
-	valu = getvalu(emit + (relo->or_addr - off), relo->or_type);
+	valu = getvalu(slot, type);
 	/*
 	 * A Thumb BL holds a signed 24-bit offset; sign extend it before the
 	 * symbol value is added, so the arithmetic below stays signed.
@@ -855,7 +902,9 @@ void relocate(
 	if (relo->or_nami < head->oh_nname)
 	{
 		/* First two cases. */
-		relo->or_nami = addrelo(relo, names, &valu);
+		uint64_t delta;
+		relo->or_nami = relocation_delta(relo, names, &delta);
+		valu += (long)delta;
 	}
 	else
 	{
@@ -923,7 +972,7 @@ void relocate(
 	debug(
 	    "written fixed up relocation to 0x%08lx type 0x%x value 0x%08lx\n",
 	    (unsigned long)realaddress, relo->or_type, valu, 0);
-	putvalu(valu, emit + (relo->or_addr - off), relo->or_type);
+	putvalu(valu, slot, type);
 
 	/*
 	 * We must change the offset within the section of the value to be
