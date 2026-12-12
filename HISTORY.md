@@ -5,6 +5,22 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Signed full-EM multiplication
+
+The full interpreter now executes `MLI 8` on EM22, EM24 and EM44. Checked
+classic images raise integer overflow; masking that trap or disabling the
+TEST flag preserves the low eight product bytes. The bounded EM44W path
+keeps its existing checked behavior. Host multiplication uses unsigned bits.
+
+The [new gate](doc/EM64-SIGNED-MULTIPLICATION.md) passed 165 checks over
+156 images, including nine predecessor refusals, with both the normal
+Linux interpreter component and a fatal-UBSan build. The existing exact64
+suite passed 253 checks over 237 images. The separate EM44W startup/argv
+suite passed 48 checks. Compiler and optimizer tools came from the verified
+SDK at `0212fd2580b1c00ae605520ba2b2652a82dafafd`; only the interpreter
+component was rebuilt. The reports retain those identities. These are local
+checks; hosted builds and pinned browser-package qualification remain separate.
+
 ## 2026-12-12 — Release source validation and Wasm packages
 
 [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`

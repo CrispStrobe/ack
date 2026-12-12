@@ -323,8 +323,8 @@ example. Expose only verified operations.
       rotates (#186) and arithmetic right shift (#187). Re-run their gates
       together after reconciling the adjacent optimizer rules.
 - [ ] Implement signed left shift (`SLI 8`) with checked overflow and
-      masked recovery. Qualify signed multiply, divide, remainder and the
-      remaining conversions as separate increments.
+      masked recovery. Qualify signed divide, remainder and the remaining
+      conversions as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -341,7 +341,10 @@ native64 output stay in W64-2/W64-3. For signed shifts, extend the
 with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
-Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+`MLI 8` is implemented with checked, masked and unchecked behavior on
+EM22/24/44. The [multiplication gate](doc/EM64-SIGNED-MULTIPLICATION.md)
+records its local component checks and the remaining hosted qualification.
+Implement `DVI 8` next, followed by `RMI 8`.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.
