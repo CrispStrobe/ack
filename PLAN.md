@@ -39,18 +39,29 @@ it alone; the rest of this file is the longer-range plan.
     merging `SHA256SUMS`.
   - The [earlier rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
     passed the required jobs, Intel Mac builds, Mac targets and Wasm.
-    The Apple Silicon build failed. See R-3 for the subsequent fix and
-    [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
-- **Publication is pending integrated verification.** The remaining open fixes
+    The Apple Silicon build failed. See R-3 for the subsequent fix.
+  - [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`.
+    Its [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+    passed Windows and Wasm packaging and all three target-matrix jobs
+    at `81b5c7ce`. Linux and macOS SDK packaging and final staging remain
+    pending. The [download checks](HISTORY.md#2026-12-12--release-source-validation-and-wasm-packages)
+    retain that source revision.
+- **The SDK prerelease awaits integrated verification.** The remaining open fixes
   still need their CI results and a rehearsal on integrated `main`.
+- The existing standalone [Wasm publication run on main](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+  remains pending at this checkpoint. No `v0.1.0-rc.1` tag has been pushed.
+- [#338](https://github.com/CrispStrobe/ack/pull/338) merged at `4b88a0ae`
+  after its full [push build](https://github.com/CrispStrobe/ack/actions/runs/49017387408)
+  passed. The [release workflow on the merge](https://github.com/CrispStrobe/ack/actions/runs/49021738977)
+  correctly skipped ordinary main-branch work. The standalone
+  [target matrix](https://github.com/CrispStrobe/ack/actions/runs/49021738956) remains scheduled.
 - [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e` adds
-  an installed Linux runtime check. [#338](https://github.com/CrispStrobe/ack/pull/338)
-  at `3693205a` removes the duplicate release matrix on pushes to `main`
-  and `default` and separates push and dispatch concurrency. Both remain open with CI
-  queued or running. See the [local checkpoint](HISTORY.md#2026-12-12--local-checks-for-pending-host-and-release-fixes).
+  an installed Linux runtime check. Its full build is queued. See the
+  [local checkpoint](HISTORY.md#2026-12-12--local-checks-for-pending-host-and-release-fixes).
 - [#339](https://github.com/CrispStrobe/ack/pull/339) at `12dcef13`
   includes the reviewed release notes in the staged checksums and uses
-  that file as the publication body. Its local tests passed. CI is pending.
+  that file as the publication body. Its local tests passed. The full build
+  is queued.
 
 ### Known limitations (go in the release notes)
 
@@ -72,10 +83,11 @@ is green.
 
 - Verify [#339](https://github.com/CrispStrobe/ack/pull/339), which stages
   the [draft notes](doc/RELEASE-NOTES-0.1.0-rc.1.md).
-  Check [#333](https://github.com/CrispStrobe/ack/pull/333) and its
-  ongoing [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829).
-  The reusable Wasm job rejected version tags even though the empty-tag
-  path passed. Integrate the verified fixes, including #337, #338 and #339,
+  [#333](https://github.com/CrispStrobe/ack/pull/333) is merged. Complete its
+  [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829),
+  whose Windows and Wasm packages and three target jobs passed. Linux and
+  macOS SDK packages and final staging remain pending. #338 is merged.
+  Integrate the remaining verified fixes, including #337 and #339,
   then rehearse that revision on main before publication.
   Compare the inventory with all files, including `target-matrix.txt`
   and `RELEASE-NOTES.md`.
@@ -147,7 +159,10 @@ is green.
   Keep Windows CP/M excluded. [#335](https://github.com/CrispStrobe/ack/pull/335)
   at `aaa0f4e4` also verifies the Linux receipt when replaying a consumer.
   Its 84 rejection tests and historical artifact replays passed locally.
-  Current CI for #335 remains queued or running.
+  The current [Linux reference job](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+  passed. Its [saved receipt](doc/audit/2026-12-12/hp7-current-linux.json)
+  matched a fresh local replay of 612 comparisons and 156 image executions.
+  Consumer jobs and the full push build remain queued.
 - Both [hosted workload reports](doc/audit/2026-12-12/emvm-hosted.json)
   matched all 36 local image digests and counts. Keep direct multiplication
   and wrapping EGO independent, with no timing threshold.
