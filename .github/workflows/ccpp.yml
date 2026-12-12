@@ -261,7 +261,10 @@ jobs:
         --aslod .obj/staging/bin/aslod
         --sdas sdas8051
     - name: em_ass library selection
-      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
+      run: |
+        make util/emvm/+emvm
+        python3 scripts/test-em-ass-archive.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm
     - name: Check out emu8051-stc (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -347,7 +350,7 @@ jobs:
       run: python3 tests/occam/retained-evidence.py --output .obj/occam-runtime/em22
     - name: Check compact Occam host and original EMVM compatibility
       run: |
-        make util/emvm/+emvm_host util/emvm/+emvm
+        make util/emvm/+emvm_host
         python3 scripts/test-emvm-strength-reduction.py --staging .obj/staging \
           --emvm .obj/util/emvm/+emvm/emvm --profile
         python3 scripts/test-emvm-multiply.py --staging .obj/staging \
