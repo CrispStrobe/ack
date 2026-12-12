@@ -110,11 +110,14 @@ is green.
   and EGO paths. Include the linker's low-memory path. Preserve the
   [five-host field and symbol checks](HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration)
   and the compact pointer regression.
-- P2, HP-7. The [ctype fix](https://github.com/CrispStrobe/ack/pull/296)
-  landed. Compare macOS and Windows outputs to the [Linux reference](https://github.com/CrispStrobe/ack/pull/299)
-  with the [evidence checks](https://github.com/CrispStrobe/ack/pull/303).
-  Repeat on integrated main. Keep original file hashes and distinguish
-  untested hosts from the first differing file.
+- P2, HP-7. The [merged compiler replay](HISTORY.md#2026-12-12--merged-compiler-replay)
+  passed on Linux, Node and three browsers. Check the native macOS and
+  Windows jobs for [#299](https://github.com/CrispStrobe/ack/pull/299),
+  [#303](https://github.com/CrispStrobe/ack/pull/303) and
+  [#305](https://github.com/CrispStrobe/ack/pull/305) after the UCRT64
+  revision fix. Retarget each successor to main when its parent lands.
+  Keep Windows CP/M excluded. Recheck the integrated comparison workflow
+  on main and retain original file hashes.
 - Compare [wrapping EGO](https://github.com/CrispStrobe/ack/pull/298)
   and [direct multiplication](https://github.com/CrispStrobe/ack/pull/304)
   on additional programs. Measure timing separately from VM dispatches.

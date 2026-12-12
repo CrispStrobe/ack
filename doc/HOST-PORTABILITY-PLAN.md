@@ -49,12 +49,19 @@ addresses differing original libraries.
   including a missing browser, a damaged image and an incomplete reference.
   [Follow-up results](audit/2026-12-12/host-followup.json) record the
   source trees, raw archive hashes and measured execution results.
+- [x] Rebuild merged compiler `31994b83` for EM44 and CP/M and compare
+  C, Pascal and Modula-2 across five compiler hosts at levels 0 and 1.
+  Repeat the native Linux builds at levels 2 through 4, checking both
+  EGO intermediates. Verify all 18 target libraries against a second
+  build and the Wasm package. See the [merged replay](audit/2026-12-12/host-main.json)
+  and its [scope](../HISTORY.md#2026-12-12--merged-compiler-replay).
 - [ ] Compare both macOS architectures to the same saved Linux files.
-  Check Windows EM44 with the shared target data. Stock Windows omits
-  the CP/M backend. Count that route as unsupported.
-- [ ] Recheck these cells on integrated main, including the independent
-  archive controls. Record tested revisions and any untested hosts in
-  [history](../HISTORY.md#2026-12-12--compiler-host-qualification).
+  Test Windows EM44 with shared target data after the Git lookup fix.
+  The earlier jobs failed before the first comparison. Stock Windows
+  omits CP/M. Keep that route out of the pass counts.
+- [ ] Integrate the [three-language matrix](https://github.com/CrispStrobe/ack/pull/305)
+  after its parents, then recheck the workflow on main. Record native
+  compiler results separately from the completed ABI probes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

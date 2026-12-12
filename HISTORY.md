@@ -6,6 +6,53 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Merged compiler replay
+
+A local Linux x86-64 rebuild used [merged ACK at `31994b83`](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
+and the [comparison scripts at `a07c082a`](https://github.com/CrispStrobe/ack/blob/a07c082a0cf6a3c3a8fbd48888ff09ed4c253388/doc/HOST-REPRODUCIBILITY.md).
+The sparse compiler checkout omitted historical audit subdirectories.
+The [report](doc/audit/2026-12-12/host-main.json) records the Git trees,
+source inventory, archive sizes and hashes, tools, failed attempt and
+per-language counts. The release configuration and VM defaults are unchanged.
+
+The first native build selected CP/M, EM22, EM44 and EMVM. A second
+independent build used `python3 scripts/build-wasm.py --targets em44 cpm`
+with Emscripten 4.0.23 and a different object directory. For each of the
+18 target archives the two original hashes differed. After normalizing
+member dates, owners, groups and modes, all 18 matched each other and the
+packaged bytes. This includes the 91,144-byte EM44 C library from #296.
+The check preserved the member index, contents and offsets.
+
+| Comparison | Matching files | Successful executions |
+| --- | ---: | ---: |
+| Linux, Node, Chromium, Firefox and WebKit at levels 0 and 1 | 486 / 486 | 120 / 120 |
+| Linux native EGO at levels 2 through 4 | 126 / 126 | 36 / 36 |
+| Linux replay using the extracted ZIP and saved reference | 468 / 468 | 114 / 114 |
+
+Each language used its own multiplication fixture on EM44 and CP/M.
+The original Modula-2 run lost the second Firefox CP/M build at level 1.
+The failed report retained 51 executions. The table uses a complete
+Modula-2 rerun in a new directory on two CPU cores. Every reported stage
+matched the [180 earlier hashes](https://github.com/CrispStrobe/ack/blob/a07c082a0cf6a3c3a8fbd48888ff09ed4c253388/doc/audit/2026-12-12/host-languages.json).
+The replay extracted the new ZIP, verified the 176-file Linux inventory
+and rejected all eight incomplete or mismatched CI references per language.
+The Wasm compiler supports levels 0 and 1. Node also ran the native EGO
+images at higher levels.
+
+The separate CP/M check used `scripts/test-wasm.py --browser`. Node and
+Chromium each matched all 37 native images and their expected output
+across C, Pascal, Modula-2, ACK BASIC, Fortran and Occam. The two negative checks
+rejected the wrong output and the deliberately changed image. This
+six-language check covers final images and execution. The intermediate
+file comparison above covers the three multiplication fixtures.
+
+The original Windows jobs for [#299](https://github.com/CrispStrobe/ack/actions/runs/48947882218/job/150576421522)
+and [#303](https://github.com/CrispStrobe/ack/actions/runs/48951670990/job/150576144860)
+built the compiler and then failed to parse `REV^{tree}` in UCRT64.
+The replacement uses `git show -s --format=%T` and accepts one 40-digit
+hexadecimal tree ID. The Windows and macOS comparison jobs must still
+qualify the updated stack. Stock Windows excludes CP/M.
+
 ## 2026-12-12 — Native host widths and compact VM integration
 
 The [field matrix](https://github.com/CrispStrobe/ack/actions/runs/48948858006)
