@@ -62,10 +62,13 @@ def check(command, work, model, indexed):
         struct.pack_into("<I", data, 40, index_size - 16)
         archive.write_bytes(data)
         run("t", output=b"item.o\ntail.m\n")
+        # Reading an archive must work even without a writable staging directory.
+        env["TMPDIR"] = env["TMP"] = str(work / "absent")
         run("t", "tail.m", output=b"tail.m\n")
         run("p", "item.o", output=obj.data)
         if archive.read_bytes() != data or list(work.glob("ack.aal-*.dat")):
             raise ValueError("read-only traversal changed the input or left a temporary file")
+        env["TMPDIR"] = env["TMP"] = str(work)
         run("d", "tail.m", output=b"d - tail.m\n")
         if indexed:
             expected, headers, _ = expected_archive([obj])
