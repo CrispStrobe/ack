@@ -249,6 +249,36 @@ host toolchains, dependencies, generated paths and the target libraries must be
 controlled and compared before making that claim. Checksums establish byte
 identity; they are not an independent signature or proof of language conformance.
 
+## Linux runtime requirements
+
+After verifying and extracting a trusted Linux x86-64 SDK, run
+`"$ACKDIR/bin/ack-check-runtime"` with Python 3 on the path. It asks the
+system dynamic loader to resolve the shared libraries of each packaged
+host program. It also checks for missing tools and lost execute permissions.
+The command uses its own installation directory and works from any directory.
+It does not compile a program or run a target executable.
+
+For example, in the [Linux SDK from 4d88aa4a](https://github.com/CrispStrobe/ack/actions/runs/49007209394/artifacts/16632842122),
+all 104 ELF tools used `libc.so.6`. Ten EGO helpers also used
+`libconfig.so.9`. With that library missing, the driver printed its
+version and a C program ran at `-O1`, but compilation failed at `-O2` and
+`-O6`. Installing the matching runtime fixes those optimizer stages. Check
+the exact library name for the SDK you downloaded.
+
+New Linux archives record `linuxRuntime` in the manifest and in
+`ack/SOURCE.json`. It lists the native ELF tools under `bin` and `lib/ack`,
+the dynamic loader, direct dependencies grouped by library, static tools
+and the highest required numeric glibc symbol version. Guest programs in
+`share/ack/examples` are excluded. The symbol version is a lower bound
+for those binaries. It does not establish compatibility with every Linux
+distribution or account for libraries loaded later by an application.
+
+Packaging and relocation use GNU `readelf` from binutils. The relocation
+test rebuilds the inventory from the extracted files, compares both
+manifests and runs the installed checker with staging hidden. See
+`linux-runtime.json` in the qualification diagnostics. The separate
+offline identity verifier still accepts older SDKs and runs no package code.
+
 ## Extracted Linux and macOS packages
 
 After packaging a committed checkout, run the checker on the corresponding host.

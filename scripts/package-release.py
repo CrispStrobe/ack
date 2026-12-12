@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import tarfile
 
+import linux_runtime
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,6 +72,11 @@ def main():
         staging = args.staging.resolve()
         if not (staging / "bin" / "ack").is_file():
             parser.error("staging directory does not contain bin/ack")
+        if args.host == linux_runtime.HOST:
+            try:
+                manifest["linuxRuntime"] = linux_runtime.inventory(staging)
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                parser.error(f"cannot inspect Linux host tools: {error}")
         output = args.output / (stem + ".tar.gz")
         # Keep the archive stable for a fixed staged tree and preserve executable
         # modes, which a raw upload-artifact directory would otherwise discard.
@@ -80,12 +87,20 @@ def main():
             return info
         generated = {"ack/SOURCE.json", "ack/share/doc/ack/Copyright",
                      "ack/share/doc/ack/SOURCE.txt"}
+        if "linuxRuntime" in manifest:
+            generated.add("ack/" + linux_runtime.CHECKER)
         def staged_member(info):
             return None if info.name in generated else normalize(info)
         with output.open("wb") as raw:
             with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch) as gz:
                 with tarfile.open(fileobj=gz, mode="w") as archive:
                     archive.add(staging, arcname="ack", filter=staged_member)
+                    if "linuxRuntime" in manifest:
+                        checker = Path(linux_runtime.__file__).read_bytes()
+                        info = normalize(tarfile.TarInfo("ack/" + linux_runtime.CHECKER))
+                        info.size = len(checker)
+                        info.mode = 0o755
+                        archive.addfile(info, io.BytesIO(checker))
                     provenance = (json.dumps(manifest, indent=2) + "\n").encode()
                     info = normalize(tarfile.TarInfo("ack/SOURCE.json"))
                     info.size = len(provenance)

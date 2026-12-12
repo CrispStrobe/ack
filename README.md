@@ -12,9 +12,14 @@ From the repository root, follow the [Linux build guide](doc/WORKFLOWS.md#build-
 or [install a native SDK](doc/RELEASING.md). The examples use a POSIX
 installation with the full EM interpreter. For an extracted SDK, set
 `ACKDIR` to the absolute directory containing `bin/ack` instead of the
-staging path below. For the Linux x86-64 SDK, install the runtime library
-`libconfig.so.9` to use the EGO optimizer at `-O2` and higher. The driver
-can print its version even when this library is missing.
+staging path below.
+
+On Linux x86-64, run `"$ACKDIR/bin/ack-check-runtime"` after extracting a
+verified SDK. This Python 3 command checks the compiler stages as well as
+the driver. If an EGO stage reports a missing library, install the matching
+libconfig runtime before compiling at `-O2` or higher. Older archives
+without the checker may need `libconfig.so.9` even when `ack --version`
+works. See [Linux runtime requirements](doc/RELEASING.md#linux-runtime-requirements).
 
 ```sh
 export ACKDIR="$PWD/.obj/staging"
