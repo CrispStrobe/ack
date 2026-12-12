@@ -99,7 +99,10 @@ is green.
   on stderr and no new output image. Keep separate compilation working.
 - For valid imports, [#317](https://github.com/CrispStrobe/ack/pull/317)
   checks shared standard files with explicit Pascal program headings.
-  Keep explicit `stderr` and unit routine-local variable addressing separate.
+  Check [#319](https://github.com/CrispStrobe/ack/pull/319) with `stderr`
+  before a file argument and in strict mode. The [local trial](HISTORY.md#2026-12-12--archive-and-pascal-integration-trial)
+  passed both cases. Investigate addressing of routine-local variables in
+  imported units separately.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
@@ -113,18 +116,20 @@ is green.
   all five host profiles. The two linker paths must agree on 118 complete
   images and reject all 12 invalid displacements. Preserve the
   [five-host field and symbol checks](HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration)
-  and the compact pointer regression.
+  and the compact pointer regression. Check [#322](https://github.com/CrispStrobe/ack/pull/322)
+  on the same five hosts. The archive listing must be identical with
+  internal and external index padding. Large ranlib output positions
+  need a separate review.
 - P2, HP-7. #299, #303 and #305 merged. Both [comparison runs](HISTORY.md#2026-12-12--native-compiler-comparisons)
   for #305 passed on both Macs and Windows as well as Linux and Wasm.
   Check the [main replay at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665).
-  Integrate #306 → #313 → #314 in order, retargeting each successor as its
+  Integrate #306 → #313 → #314 → #320 in order. Retarget each successor as its
   parent lands. Check the push and PR runs on each head. Repeat the archive
   checks on integrated main. Keep Windows CP/M excluded.
-- Compare [wrapping EGO](https://github.com/CrispStrobe/ack/pull/298)
-  and [direct multiplication](https://github.com/CrispStrobe/ack/pull/304)
-  on additional programs. Measure timing separately from VM dispatches.
-  [Local results](HISTORY.md#2026-12-12--host-and-compact-vm-recheck)
-  show that expression shape affects the choice. Keep both options explicit.
+- Check the [compact VM workload job](https://github.com/CrispStrobe/ack/pull/321)
+  against the [local results](HISTORY.md#2026-12-12--compact-vm-program-timings).
+  Review the 36 image hashes, output checks and dispatch counts. Keep
+  timing separate from correctness. Retain the two opt-in choices.
 - The plan records the [license and attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
   for the two historical ACK patches. Existing black-box rules still apply
   to the other toolchains listed below.

@@ -6,6 +6,66 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Compact VM program timings
+
+The [workload comparison](https://github.com/CrispStrobe/ack/pull/321)
+used the [Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/48966553403/artifacts/16617866023),
+libconfig 1.5 and GCC 14.2 on Linux x86-64. Each of three runs built 36
+images. The image digests, dispatch counts and reduction counts agreed
+across all three runs. All four wrong-output controls failed as expected.
+The [raw batches](doc/audit/2026-12-12/emvm-workloads.json) cover the
+default at level 0 and all four combinations at levels 3 and 4.
+
+At level 3, keeping the word multiply reduced both image size and VM
+dispatches for each program. CPU time includes VM initialization, program
+execution and output checks. Each value is the median of 36 batches of
+64 calls to the uninstrumented VM, divided by 64. The gcov build that
+counted dispatches ran separately.
+
+| Program | Image bytes, default → direct | Dispatches, default → direct | Host CPU µs/run, default → direct |
+| --- | ---: | ---: | ---: |
+| C rolling hash | 2680 → 2652 | 14624 → 8992 | 173.3 → 103.1 |
+| C raster | 2688 → 2658 | 9679 → 6863 | 109.1 → 73.1 |
+| Pascal filter | 1637 → 1549 | 54586 → 38714 | 568.0 → 369.8 |
+| Modula-2 conversion | 8851 → 8831 | 9307 → 8187 | 98.5 → 87.8 |
+
+Wrapping EGO reduced one multiplication each in the raster and conversion
+programs. It left the hash and filter unchanged. Even identical images
+showed timing variation on this shared host. These results support keeping
+the two options independent. They say nothing about 8051 hardware timing.
+
+## 2026-12-12 — Archive and Pascal integration trial
+
+The [local trial](doc/audit/2026-12-12/host-archive-integration.json)
+combined 13 branch heads on `1a57abe8`. The resulting tree was `7834b015`.
+It used the Linux SDK above with rebuilt Pascal frontend, linkers, archiver,
+selected object tools and Win32 system object. GitHub still has to build
+and test the branches and integrated main independently.
+
+- A Pascal program listing `stderr` before an input file failed to link
+  with an undefined local `_pstderr`. [#319](https://github.com/CrispStrobe/ack/pull/319)
+  passed all 51 extension tests after the original SDK passed 50. The trial
+  including [#317](https://github.com/CrispStrobe/ack/pull/317) passed all 52,
+  the separate program-entry tests and 125 target-kit cases on EM22 and EM44
+  with 13 skips.
+- [#322](https://github.com/CrispStrobe/ack/pull/322) restored listing after a
+  19-byte ranlib index. Both archiver builds passed 22 commands and two
+  rewrite comparisons each under fatal UBSan. All 18 padding cases passed.
+  Direct and list-based archives with 811 members produced identical Linux
+  i386 executables. The executables were compared without running them.
+  The linker passed 118 complete byte comparisons and 12 refusals.
+- The [#320 checker](https://github.com/CrispStrobe/ack/pull/320) used the
+  [four archived jobs from #305](https://github.com/CrispStrobe/ack/actions/runs/48962263987).
+  All 1,698 comparisons and 441 image runs passed. A second replay of the
+  285 native consumer images reproduced the saved local receipts exactly.
+  The checker rejected 59 inconsistent reports and 14 altered packages.
+- Fresh Linux and Node compilations with the earlier #305 Wasm package
+  matched 468 original stage files. All 84 images reproduced the expected
+  output and status. The compact runner also reproduced all 36 image hashes
+  and dispatch counts from the workload comparison. All 13 Win32 images
+  passed structural checks and the EM44 programs matched their references.
+  Native Windows execution remains a separate gate.
+
 ## 2026-12-12 — Native compiler comparisons
 
 The C comparison in [#299](https://github.com/CrispStrobe/ack/actions/runs/48962050108)
