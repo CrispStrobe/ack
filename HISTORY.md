@@ -1,10 +1,62 @@
 # ACK delivery history
 
-Completed ACK work with source-bound evidence. [PLAN.md](PLAN.md) is the
-forward plan; this file records what has been delivered. Dates and revisions
-are the original checkpoints. Later changes do not retroactively qualify an
-earlier receipt. Full narratives and per-run data remain in the linked audit
-documents and in `git log -- PLAN.md`.
+ACK implementation and verification checkpoints. [PLAN.md](PLAN.md)
+tracks the remaining work. Dates and revisions are the original checkpoints.
+Later changes do not retroactively qualify an earlier receipt. Full narratives
+and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
+
+## 2026-12-12 — Local checks for pending host and release fixes
+
+The five PRs below remain open. Remaining checks on their current heads are
+queued or running. These results cover focused local tests and historical CI
+artifacts. [#333](https://github.com/CrispStrobe/ack/pull/333) also awaits
+its ongoing release rehearsal. Publication requires a successful rehearsal
+on the integrated main revision.
+
+- [#334](https://github.com/CrispStrobe/ack/pull/334) at `5abb75ea`
+  fixes image address overflow, section ranges and empty ROM placements.
+  All 57 converter cases passed on Linux and Wasm. Local checks also
+  compared 40 valid outputs byte for byte and passed 12 RP2040 simulations.
+  The new [Intel Mac artifact](https://github.com/CrispStrobe/ack/actions/runs/49016398807/artifacts/16635530980)
+  matched all 57 results after verifying its ZIP digest. Its prospective
+  merge checkout was `d416a2ac`.
+- [#335](https://github.com/CrispStrobe/ack/pull/335) at `aaa0f4e4`
+  saves an independent Linux receipt and verifies it when checking a Mac
+  or Windows consumer. All 84 rejection tests passed. Replaying the
+  [artifacts from three hosts at `8c18cd20`](doc/audit/2026-12-12/hp7-integrated.json)
+  passed 1,230 comparisons and 327 image runs. The earlier
+  [set from four hosts](https://github.com/CrispStrobe/ack/actions/runs/48979625913),
+  including Apple Silicon, passed 1,698 comparisons and 441 runs.
+- [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e`
+  adds `ack-check-runtime`, records Linux dependencies and tool digests,
+  and checks installed files and effective execute permission before
+  resolving libraries. All ten synthetic tests passed. The
+  [prior Linux SDK at `4d88aa4a`](https://github.com/CrispStrobe/ack/actions/runs/49007209394/artifacts/16632842122)
+  contains 104 host tools, including ten that need `libconfig.so.9`.
+  Repacking that SDK for the local fixture passed 32 links and 16 QEMU
+  executions. Separate runner checks passed 13 controls and eight runs.
+  These checks reused the prior SDK without a new local compiler build.
+- [#338](https://github.com/CrispStrobe/ack/pull/338) at `3693205a`
+  skips the release workflow's source job on pushes to `main` and `default`,
+  leaving the standalone target matrix to run once. Separate concurrency
+  groups for each event prevent pushes from replacing pending manual
+  rehearsals. Isolated workflow checks passed for tag releases, dispatches,
+  backfills and rehearsal branches after #333.
+- [#339](https://github.com/CrispStrobe/ack/pull/339) at `12dcef13`
+  stages the versioned release notes with source-addressed document links
+  and includes them in the checksum inventory. Publication uses the
+  verified notes file. All 32 package tests passed on that branch.
+  The local combination of #333, #334, #335, #337, #338 and #339 passed
+  35 package tests and ten runtime tests. The notes checks execute the
+  publication shell with valid, altered, unlisted and missing notes.
+
+The [candidate record](doc/audit/2026-12-12/ack-candidates.json) identifies
+the revisions, SDK fixture and local results. Linux GCC and Wasm32
+also passed the archive, symbol, 118-link and 12-refusal tests. Both
+produced the same 82 serialized field bytes. The local Wasm compiler
+was Emscripten 3.1.69. Hosted CI uses 4.0.23. Clang 19 warned that
+the 16-bit relocation count cannot overflow its 32-bit allocation size
+in `util/led/scan.c`. This pre-existing warning did not fail the tests.
 
 ## 2026-12-12 — Pascal units and DOS386
 
