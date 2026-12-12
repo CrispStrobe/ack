@@ -37,7 +37,10 @@ lines. ACK selects C, Pascal or Modula-2 from the file extension.
 For a [Pascal unit](doc/PASCAL-DIALECT.md#declarations--type-system),
 compile the unit with `-c` and link its object with the program that
 uses it. Keep the unit source alongside the program so ACK can read
-the interface. If you try to link a unit alone, the EM linker reports
+the interface. An implementation can inherit its parameters from the
+interface, as in [LocUnit](tests/pascal-extensions/locunit.pas). Imported
+units share the program's explicit `input` and `output` files.
+If you try to link a unit alone, the EM linker reports
 unresolved symbols on stderr. An optimized unit may report a missing
 `_m_a_i_n` instead of missing standard files.
 
@@ -54,7 +57,7 @@ targets on `main`. Availability varies by compiler package and language.
 | --- | --- |
 | EM virtual machine | Full interpreter images for `em22`, `em24` and `em44`. Compact images for `emvm` and its optional [direct multiplication profile](doc/EGO-WORD-RECURRENCES.md#keeping-a-direct-multiply-on-emvm) `emvm-mul` |
 | Intel 8080 / Z80 | `cpm` COM, `z80bench` 8080-compatible binary, `z80native` Z80 binary |
-| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. The experimental `win32` PE target has passed under Wine and still fails on native Windows |
+| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. [`win32` PE32 console programs](HISTORY.md#2026-12-12--windows-console-programs) passed 13 native Windows tests |
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
 | 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards |
@@ -89,7 +92,8 @@ execution options.
   The native compiler checks also cover EGO at `-O2` through `-O4`.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
-  include both Apple Silicon and Intel Macs.
+  include both Apple Silicon and Intel Macs. The [replay checker](doc/HOST-REPRODUCIBILITY.md)
+  can verify the downloaded summaries against each host's saved results.
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 

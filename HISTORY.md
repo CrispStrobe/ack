@@ -6,6 +6,56 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Archive indexes on five hosts
+
+[#322](https://github.com/CrispStrobe/ack/pull/322) merged at `3e55105d`
+and [#326](https://github.com/CrispStrobe/ack/pull/326) at `6f681833`.
+The [traversal](https://github.com/CrispStrobe/ack/actions/runs/48980637478)
+and [output](https://github.com/CrispStrobe/ack/actions/runs/48986891159)
+jobs ran on Linux x86-64, Windows x64, both Mac architectures and wasm32.
+On each host, `aal` and `arch` each passed 22 commands and two byte
+comparisons with 19-byte and 20-byte indexes. The second run also checked
+the serialized position `0x7ffffffe`. All five invalid cases left the
+original archive unchanged. These limits used synthetic offsets.
+
+On Linux, GCC 14.2 with fatal UBSan repeated the checks on `8c18cd20`.
+All 18 padding controls, 118 byte-exact links, 12 linker refusals, both
+symbol displays and the 82-byte field test passed. With the new archiver
+and the [Linux SDK at 123f6c39](https://github.com/CrispStrobe/ack/actions/runs/48992103181/artifacts/16625163659),
+an [811-member archive](doc/audit/2026-12-12/archiver-execution.json)
+linked to identical programs from direct arguments and a member list.
+Both printed `aal member list ok` under QEMU i386 10.0.13 and exited 0.
+
+## 2026-12-12 — Pascal unit frames
+
+[#317](https://github.com/CrispStrobe/ack/pull/317) merged at `a2b3d42f`
+and [#325](https://github.com/CrispStrobe/ack/pull/325) at `15d10134`.
+The [push](https://github.com/CrispStrobe/ack/actions/runs/48987474145)
+and [PR](https://github.com/CrispStrobe/ack/actions/runs/48987476309)
+builds passed. The [local comparison](doc/audit/2026-12-12/pascal-unit-execution.json)
+kept the Linux SDK at `123f6c39` fixed and replaced only `em_pc`.
+On EM22, EM24, EM44 and EMVM at levels 0, 1, 2 and 6, the old frontend
+failed all 16 local-variable cases. The new frontend passed all 16,
+printing `12` and `42`. Both versions passed the 16 shared I/O runs.
+The rebuilt frontend also passed all 53 extension tests. The compact
+runs used a separately built EMVM runner.
+
+## 2026-12-12 — Saved replay receipts
+
+[#320](https://github.com/CrispStrobe/ack/pull/320) merged at `8c18cd20`.
+All four ZIPs from its [PR run](https://github.com/CrispStrobe/ack/actions/runs/48979625913)
+matched GitHub's sizes and digests. The [replay results](doc/audit/2026-12-12/hp7-receipts.json)
+cover 1,698 byte comparisons and 441 image executions under Node after
+download. Each Mac and Windows receipt matched all three Linux summaries
+and its three native summaries. Windows covered EM44 only. The checks
+rejected 59 inconsistent reports and 14 altered filesystems.
+
+The earlier [main run at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665)
+passed on all four jobs. [At f55a79b7](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
+the Apple Silicon job was cancelled. The other three passed. The
+[post-merge run](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+uses a fresh Linux reference.
+
 ## 2026-12-12 — EM diagnostics and linker portability
 
 - A Pascal unit linked alone now fails on stderr without a new image.
@@ -54,6 +104,16 @@ returned 73 with empty output from the signed Mach-O. Both the default
 and optimized console suites passed, including the six ABI refusals.
 These results apply to the prototype based on `d19bffcc`. They do not
 qualify later additions to the draft or an SDK release.
+
+At [`222b912c`](https://github.com/CrispStrobe/ack/commit/222b912cbcbcf149b3128a23afb95e79bf5f5bb3),
+the same branch includes the updated Darwin runtime and the DOS386
+fix proposed in [#330](https://github.com/CrispStrobe/ack/pull/330).
+A focused Linux build of tree `692029f0` passed the high-address probe
+under QEMU 10.0.13 with LLVM 19.1.7 and GNU Binutils 2.44. Each preserved
+the relocation above, returned 73 and 91 respectively for the full and
+narrowed pointers, and refused the 4/4 model. All 64 Wasm inventory and
+data model tests passed. The [new hosted run](https://github.com/CrispStrobe/ack/actions/runs/49007273428)
+covers the native Apple Silicon console separately.
 
 ## 2026-12-12 — Runtime inventories and package checks
 
@@ -111,6 +171,14 @@ Wrapping EGO reduced one multiplication each in the raster and conversion
 programs. It left the hash and filter unchanged. Even identical images
 showed timing variation on this shared host. These results support keeping
 the two options independent. They say nothing about 8051 hardware timing.
+
+The [hosted reports](doc/audit/2026-12-12/emvm-hosted.json) from
+[`c57c90dd`](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782)
+and [`123f6c39`](https://github.com/CrispStrobe/ack/actions/runs/48992103181/artifacts/16625209495)
+matched the local image digests, byte sizes, reduction counts and dispatch
+counts for all 36 cases each. All 72 hosted medians agreed with their
+recorded batches. The downloads contained reports only, so image identity
+here rests on recorded digests. Timing stays outside the pass criteria.
 
 ## 2026-12-12 — Archive and Pascal integration trial
 
@@ -218,8 +286,14 @@ the program digests and the separate [follow-up](https://github.com/CrispStrobe/
 The Linux SDK reproduced the failing image exactly. Its empty `.data`
 section shared the address of `.bss`. Omitting that header left all
 payload bytes and all twelve other programs unchanged at fixed paths.
-The [new Windows job](https://github.com/CrispStrobe/ack/actions/runs/48978483021)
-must verify the minimal program's exit status of 42 and both empty streams.
+The [PR job](https://github.com/CrispStrobe/ack/actions/runs/48978483021/job/150645403533)
+and [merged Windows job](https://github.com/CrispStrobe/ack/actions/runs/48992103166/job/150688793602)
+both passed all 13 programs. The minimal program returned 42 with empty
+stdout and stderr. [Both downloaded archives](doc/audit/2026-12-12/win32-merged.json)
+matched the GitHub digests and contained the same 104 files byte for byte.
+The PE checks passed again and all results matched the recorded EM44
+references. Native execution is now required by the target matrix.
+This covers PE32 console output. The Windows SDK still omits `em_int`.
 
 ## 2026-12-12 — Local integration with the Linux SDK
 
