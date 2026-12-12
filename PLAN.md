@@ -78,6 +78,15 @@ it alone; the rest of this file is the longer-range plan.
   and 891 runtime-image entries. The corrected
   [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49029762124),
   native-width matrix and pinned browser qualification remain pending.
+- **P0-5 signed left-shift candidate:** `SLI 8` is implemented with checked
+  overflow, masked wrapping and bounded count recovery. Its
+  [246-check, 237-image suite](doc/EM64-SIGNED-LEFT-SHIFT.md) passed with
+  normal and fatal-UBSan interpreter components. The supplementary
+  Emscripten 3.1.69 public Node run passed 159 executions, 78 EM24 refusals
+  and four controls. A clean merge of current main passed the same native
+  suite with unchanged interpreter/test blobs. Full push CI, native long32
+  and the pinned browser package remain pending; see the
+  [source-bound receipt](doc/audit/2026-12-12/em64-sli.json).
 - **HP-6 integration:** [#345](https://github.com/CrispStrobe/ack/pull/345)
   merged at `3371f474` after its full push gate passed. The integrated
   EGO reader passed 84 LP64 checks with fatal UBSan and reproduced three
@@ -363,9 +372,11 @@ example. Expose only verified operations.
       add/subtract/negate (#185), rotates (#186) and arithmetic right shift
       (#187). The existing exact64 suites also passed in the full local
       six-command replay for the corrected signed-multiply candidate #344.
-- [ ] Implement signed left shift (`SLI 8`) with checked overflow and
-      masked recovery. Qualify signed multiply, divide, remainder and the
-      remaining conversions as separate increments.
+- [ ] Integrate the [signed left-shift candidate](doc/EM64-SIGNED-LEFT-SHIFT.md)
+      after its full push gate passes. Checked overflow, masked recovery,
+      negative-count decoding and local native/Node qualification are done.
+      Qualify signed multiply, divide, remainder and the remaining conversions
+      as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -382,7 +393,8 @@ native64 output stay in W64-2/W64-3. For signed shifts, extend the
 with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
-Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+Complete the pending `MLI 8` (#344) and `SLI 8` integrations, then implement
+`DVI 8` and `RMI 8` as separate increments.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.

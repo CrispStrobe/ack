@@ -75,3 +75,19 @@ and browser runners. Its EM22 and EM44 routes execute; EM24 must be
 rejected by that API. These are separate qualifications: local native
 success does not establish a browser or long32 result. The bounded
 EM44W admission policy is unchanged.
+
+## Local checkpoint on 12 December 2026
+
+The [combined receipt](audit/2026-12-12/em64-sli.json) retains the source
+and tool identities. Source `9129d17` passed 246 checks over 237 images
+with the normal interpreter and again under fatal GCC UBSan. The retained
+compiler and optimizer SDK is from `0212fd25`; only the interpreter
+component was rebuilt. Existing values, unsigned arithmetic, unsigned
+conversions and signed right shifts also passed their recorded suites.
+
+The supplementary Emscripten 3.1.69 component passed 159 public Node
+executions, 78 EM24 refusals and four result/state controls. The clean
+merge with main `e156df0f`, at `16f13e8b`, preserved every interpreter
+source and regression blob and passed a fresh normal 246-check replay.
+Its 237 image hashes agree with the original checkpoint. The full push
+gate, native long32 matrix and pinned browser build remain pending.

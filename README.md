@@ -89,6 +89,9 @@ execution options.
   [BASIC](doc/BASIC-DIALECT.md), qualified ISO Pascal against the PVS suite,
   and integrated Algol 68 frontends.
 - **EM and interoperability:** expanded exact 64-bit integer execution in EM.
+  The [signed left-shift candidate](doc/EM64-SIGNED-LEFT-SHIFT.md) adds
+  checked and masked `SLI 8`; its native and supplementary Node checks pass,
+  while the full CI and pinned browser qualifications remain pending.
   The separate [EM44W](doc/WIDE-MODEL-DECISION.md) effort widens addresses for
   native 64-bit targets. Added [WebAssembly builds](doc/WASM.md) for browser
   and Node embedders such as Brickwright, and an [external EM path](doc/EXTERNAL-EM.md)

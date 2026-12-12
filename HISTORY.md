@@ -5,6 +5,35 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Signed left-shift candidate qualified locally
+
+The [SLI 8 candidate](doc/EM64-SIGNED-LEFT-SHIFT.md) executes signed eight-byte
+left shifts on classic EM22/24/44. It detects overflow before shifting,
+keeps masked and unchecked results modulo 2^64, and recovers negative or
+oversized counts consistently with `SRI`. Fatal UBSan exposed an existing
+negative signed shift in the shared word reader; its bounded signed-prefix
+accumulation now avoids that fault and long32 unsigned promotion.
+
+At source `9129d17`, the new suite passed 246 checks over 237 images with
+both the normal and fatal-GCC-UBSan interpreter components. The same nine
+valid images failed on the retained predecessor. Its 430 Python-derived
+value/count pairs cover every shift distance, representability boundaries,
+overflow handlers, masks, stack effects and both compact optimizers.
+The unchanged values, unsigned arithmetic and conversion suites passed
+253, 264 and 168 checks; signed right shifts passed 137 checks under UBSan.
+
+A supplementary Emscripten 3.1.69 component passed 159 EM22/EM44 executions,
+78 required EM24 refusals and four result/state controls through the public
+Node runner. The [combined receipt](doc/audit/2026-12-12/em64-sli.json)
+keeps this source and all tool/package hashes separate from the pinned
+Emscripten 4.0.23/browser and native long32 qualifications.
+
+The clean local merge of main `e156df0f` is `16f13e8b`. Its interpreter tree
+and regression blobs match `9129d17`, and a fresh normal replay passed the
+same 246 checks with identical image hashes. Only the interpreter component
+was rebuilt locally; compiler and optimizer tools came from the verified
+SDK at `0212fd25`. Full push CI must pass before integrating this candidate.
+
 ## 2026-12-12 — Host replay and EGO reader integrated
 
 [#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
