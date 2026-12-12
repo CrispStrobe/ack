@@ -74,45 +74,52 @@ is green.
   checksum verifies; old entries are kept.
 
 **R-3. Verify the macOS arm64 release archive**
-- [#285](https://github.com/CrispStrobe/ack/pull/285) gave the 6500 and Z80
-  code generators separate output paths. The remaining check is a release
-  dry run with the tag input empty. On the arm64 runner, extract the archive
-  and run its `bin/ack --version` with `ACKDIR` pointing at that installation.
-- Keep the arm64 job result, archive digest and driver output. The version
-  must match `ACK_VERSION` in `util/ack/version.h`.
+- [#285](https://github.com/CrispStrobe/ack/pull/285) separated the 6500
+  and Z80 generator outputs. The [Apple Silicon job for #310](https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757)
+  verified an extracted SDK, its driver version and all 16 program runs.
+  Keep the [PR evidence](doc/audit/2026-12-12/macos-sdk.json) separate
+  from the release rehearsal.
+- [#310 merged at 8f389bca](https://github.com/CrispStrobe/ack/commit/8f389bcab9967e6110cc0ed00c305ebdb385f4a9).
+  Dispatch `release.yml` on main with an empty tag.
+  Verify the new arm64 archive digest and the relocated `ack --version`
+  against `util/ack/version.h`. Check the compiler output after #315.
 
-**R-4. win32 native crash**
-- Steps: reproduce the exit-139 crash of a minimal win32 `hello` on
-  `windows-latest`; compare the PE headers and startup against a known-good
-  PE; fix in `plat/win32`/linker. Notes so far are on PR #276's comments and
-  in `NOTES-WIN32.md`.
-- DoD: `windows-targets` native step passes without `continue-on-error`, and
-  that flag is removed.
+**R-4. Verify native Windows executables**
+- All 12 original cases passed on [#311](https://github.com/CrispStrobe/ack/pull/311).
+  The [minimal program failed to load](HISTORY.md#2026-12-12--windows-console-programs).
+  Verify the [new matrix](https://github.com/CrispStrobe/ack/actions/runs/48978483021)
+  on `6d9c926f` with the empty PE section omitted. Check all 13 programs
+  and keep the native gate mandatory. Recheck the merged target before
+  revising release limitations.
 
 **R-5. Pascal unresolved-reference diagnostic to stderr**
-- DoD: linking a unit as a program prints "Unresolved references" on stderr
-  with a non-zero exit; `tests/wasm/pascal-em44.mjs` gains a case for it.
+- Check [#307](https://github.com/CrispStrobe/ack/pull/307) in the worker
+  and [#316](https://github.com/CrispStrobe/ack/pull/316) at native EGO
+  levels. A unit linked alone must exit nonzero with unresolved references
+  on stderr and no new output image. Keep separate compilation working.
+- For valid imports, [#317](https://github.com/CrispStrobe/ack/pull/317)
+  checks shared standard files with explicit Pascal program headings.
+  Keep explicit `stderr` and unit routine-local variable addressing separate.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
   Its EM44W prerequisites have merged. Check the Linux and Apple Silicon
-  examples against current main and keep the scope in
+  [examples in #312](https://github.com/CrispStrobe/ack/pull/312) against current main and keep the scope in
   [W5](doc/WIDE-MODEL-TASKS.md) separate from a packaged macOS target.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. Continue the width audit outside the qualified object I/O
-  and EGO paths. Include the linker's low-memory path. Preserve the
+- P1, HP-6. Check [#308](https://github.com/CrispStrobe/ack/pull/308) on
+  all five host profiles. The two linker paths must agree on 118 complete
+  images and reject all 12 invalid displacements. Preserve the
   [five-host field and symbol checks](HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration)
   and the compact pointer regression.
-- P2, HP-7. The [merged compiler replay](HISTORY.md#2026-12-12--merged-compiler-replay)
-  passed on Linux, Node and three browsers. Check the native macOS and
-  Windows jobs for [#299](https://github.com/CrispStrobe/ack/pull/299),
-  [#303](https://github.com/CrispStrobe/ack/pull/303) and
-  [#305](https://github.com/CrispStrobe/ack/pull/305) after the UCRT64
-  revision fix. Retarget each successor to main when its parent lands.
-  Keep Windows CP/M excluded. Recheck the integrated comparison workflow
-  on main and retain original file hashes.
+- P2, HP-7. #299, #303 and #305 merged. Both [comparison runs](HISTORY.md#2026-12-12--native-compiler-comparisons)
+  for #305 passed on both Macs and Windows as well as Linux and Wasm.
+  Check the [main replay at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665).
+  Integrate #306 → #313 → #314 in order, retargeting each successor as its
+  parent lands. Check the push and PR runs on each head. Repeat the archive
+  checks on integrated main. Keep Windows CP/M excluded.
 - Compare [wrapping EGO](https://github.com/CrispStrobe/ack/pull/298)
   and [direct multiplication](https://github.com/CrispStrobe/ack/pull/304)
   on additional programs. Measure timing separately from VM dispatches.
@@ -733,7 +740,7 @@ required before any hardware claim).
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
-| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | wine (VPS), real Windows | Not started | **Migrated to `plat/win64` once EM44W lands (W7).**
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | Experimental, see R-4. The 64-bit target is a separate W7 task. |
 
 | T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
 

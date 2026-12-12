@@ -55,13 +55,15 @@ addresses differing original libraries.
   EGO intermediates. Verify all 18 target libraries against a second
   build and the Wasm package. See the [merged replay](audit/2026-12-12/host-main.json)
   and its [scope](../HISTORY.md#2026-12-12--merged-compiler-replay).
-- [ ] Compare both macOS architectures to the same saved Linux files.
-  Test Windows EM44 with shared target data after the Git lookup fix.
-  The earlier jobs failed before the first comparison. Stock Windows
-  omits CP/M. Keep that route out of the pass counts.
-- [ ] Integrate the [three-language matrix](https://github.com/CrispStrobe/ack/pull/305)
-  after its parents, then recheck the workflow on main. Record native
-  compiler results separately from the completed ABI probes.
+- [x] Compare both macOS architectures and Windows x64 with the
+  same Linux reference. The [three-language run](https://github.com/CrispStrobe/ack/actions/runs/48962263987)
+  passed on all four jobs. Each Mac covered EM44 and CP/M. Windows
+  covered EM44 with shared target data. The stock Windows build omits
+  CP/M. See the [artifact hashes](audit/2026-12-12/host-native.json).
+- [ ] Verify the [runtime inventory](https://github.com/CrispStrobe/ack/pull/306)
+  and [downloaded reports](https://github.com/CrispStrobe/ack/pull/313)
+  including [decoded file contents](https://github.com/CrispStrobe/ack/pull/314)
+  on CI. Recheck all hosts on integrated main and retain its own hashes.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

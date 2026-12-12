@@ -6,6 +6,102 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Native compiler comparisons
+
+The C comparison in [#299](https://github.com/CrispStrobe/ack/actions/runs/48962050108)
+and the reference checks in [#303](https://github.com/CrispStrobe/ack/actions/runs/48962088819)
+each passed 326 byte comparisons and 90 image reruns. Both changes merged,
+at [420ccff](https://github.com/CrispStrobe/ack/commit/420ccffbe8731b15b5fedff3c798be7efcd76108)
+and [f3210f7](https://github.com/CrispStrobe/ack/commit/f3210f7d8487ef20000a2865f46fe487165af5c6).
+
+The [three-language PR run](https://github.com/CrispStrobe/ack/actions/runs/48962263987)
+and the [push run](https://github.com/CrispStrobe/ack/actions/runs/48962260095)
+each used tree `f11891ae` on all four jobs. Both passed before #305
+merged at [3aeff763](https://github.com/CrispStrobe/ack/commit/3aeff763803ffd33017aea2cc9cf84a7a5382689).
+The table gives results per workflow. Each compared multiplication programs
+in C, Pascal and Modula-2 at native optimization levels 0–4. Node and
+the three browsers compiled at levels 0 and 1. The browser builds ran
+in the Linux job. Windows used shared EM44 target files.
+
+| Workflow job | Targets | Byte comparisons | Image reruns |
+| --- | --- | ---: | ---: |
+| Linux x86-64, Node, Chromium, Firefox, WebKit | EM44, CP/M | 612 | 156 |
+| macOS arm64 and Node | EM44, CP/M | 468 | 114 |
+| macOS x86-64 and Node | EM44, CP/M | 468 | 114 |
+| Windows x64 and Node | EM44 | 150 | 57 |
+| **Total** | | **1,698** | **441** |
+
+The [audit record](doc/audit/2026-12-12/host-native.json) identifies the
+PR heads, tested checkouts, package manifests, ZIPs and language summaries.
+After download, all 420 imported reference files matched the original Linux
+artifacts. These comparisons are included in the table. The packaged EM44
+and CP/M runners reproduced exact stdout, stderr and exit status under
+Node 24.24.0, including repeat builds and reference copies. The
+[archive checker at 6eadc758](https://github.com/CrispStrobe/ack/blob/6eadc75893ca3dd34bb8e5663e54b651cbb27eec/scripts/check-host-replay.py)
+also accepted the three native reports from each workflow with `--rerun`.
+Windows here identifies the compiler host. Native Win32 program execution
+has its own target job.
+
+Both Linux reference jobs for [#306](https://github.com/CrispStrobe/ack/pull/306)
+passed on tree `13bc93b1`. The [PR](https://github.com/CrispStrobe/ack/actions/runs/48969953879)
+and [push](https://github.com/CrispStrobe/ack/actions/runs/48969949932)
+archives each reproduced 612 file comparisons and 156 executions. The
+local checker rejected 14 altered virtual filesystems and 38 inconsistent
+synthetic native reports per reference. Each language also passed the
+strict inventory checks. The native jobs for #306 require their own evidence.
+
+## 2026-12-12 — Relocated Apple Silicon SDK
+
+[#310](https://github.com/CrispStrobe/ack/pull/310) merged at
+[8f389bca](https://github.com/CrispStrobe/ack/commit/8f389bcab9967e6110cc0ed00c305ebdb385f4a9)
+after the [Linux build](https://github.com/CrispStrobe/ack/actions/runs/48968294868)
+and all three [PR jobs](https://github.com/CrispStrobe/ack/actions/runs/48968321929) passed.
+The [macOS job](https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757)
+ran the extracted compiler with its original staging directory hidden.
+The [package record](doc/audit/2026-12-12/macos-sdk.json) covers all 927
+installed files and the arm64 Mach-O driver and interpreter. The driver
+reported `0.1.0-rc.1`. All 16 EM22 and EM44 smoke programs printed
+`ACK smoke ok` and exited 0. They covered C, Pascal, Modula-2 and BASIC
+at the default setting and `-O6`. Four C compilations warned about an
+undefined `LIB`. [#315](https://github.com/CrispStrobe/ack/pull/315)
+addresses this separately. The unsigned release rehearsal remains open.
+
+## 2026-12-12 — Windows console programs
+
+The [older Windows matrix](https://github.com/CrispStrobe/ack/actions/runs/48958451540/artifacts/16613457882)
+succeeded with an optional native step. All twelve program statuses in
+the archive were 139. With initialized import addresses on
+[`b19fecc8`](https://github.com/CrispStrobe/ack/actions/runs/48969893096/artifacts/16618089037),
+all twelve matched the EM44 stdout, stderr and exit statuses on Windows.
+The new `return42` case failed to load. The shell returned 126.
+
+The [comparison record](doc/audit/2026-12-12/win32-native.json) includes
+the program digests and the separate [follow-up](https://github.com/CrispStrobe/ack/commit/6d9c926fd4ac764c2bb50d5b1346d5c3b6c48a42).
+The Linux SDK reproduced the failing image exactly. Its empty `.data`
+section shared the address of `.bss`. Omitting that header left all
+payload bytes and all twelve other programs unchanged at fixed paths.
+The [new Windows job](https://github.com/CrispStrobe/ack/actions/runs/48978483021)
+must verify the minimal program's exit status of 42 and both empty streams.
+
+## 2026-12-12 — Local integration with the Linux SDK
+
+The [integration record](doc/audit/2026-12-12/host-integration.json)
+lists ten PR heads applied to `3aeff763` and the resulting tree
+`c8423b67`. The test used the [Linux SDK from #311](https://github.com/CrispStrobe/ack/actions/runs/48969867493/artifacts/16617172557)
+with rebuilt `em_ass`, `em_led` and `em_pc` and the revised EM descriptors.
+The AArch64 prototype stayed separate.
+
+All 50 Pascal extension tests, 24 Pascal pointer tests, 12 EM I/O tests
+and 46 Modula-2 I/O tests passed. The standalone preprocessor and seven
+driver targets each passed ten cases. With and without `-ansi`, eight
+linked image pairs matched. The 13 PE32 executables matched those from
+the original SDK when both builds used the same source paths.
+
+Fresh native builds and retained Node outputs from #305 matched all
+468 saved stage files. All 84 images gave the expected results with
+the earlier packaged runners. A full build of the integrated sources
+on GitHub is a separate check.
+
 ## 2026-12-12 — Merged compiler replay
 
 A local Linux x86-64 rebuild used [merged ACK at `31994b83`](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
