@@ -6,6 +6,43 @@ are the original checkpoints. Later changes do not retroactively qualify an
 earlier receipt. Full narratives and per-run data remain in the linked audit
 documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Native host widths and compact VM integration
+
+The [field matrix](https://github.com/CrispStrobe/ack/actions/runs/48948858006)
+and [extended matrix](https://github.com/CrispStrobe/ack/actions/runs/48951101656)
+each passed five jobs. The [reports](doc/audit/2026-12-12/host-widths-ci.json)
+include the PR head, synthetic test merge, job, artifact ID and verified
+ZIP digest. All ten field reports contain the same 82 bytes. All five
+extended jobs agree on the 124-byte object and on the output of both
+symbol tools. The fixes merged at `51560f98` and `3eae6907`.
+
+| Runner | Bytes in long / pointer | Expected range diagnostics | Fatal UBSan |
+| --- | --- | ---: | --- |
+| Linux x86-64 | 8 / 8 | 2 | yes |
+| [Windows x64 UCRT64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273458) | 4 / 8 | 8 | no |
+| [macOS arm64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273404) | 8 / 8 | 2 | no |
+| [macOS x86-64](https://github.com/CrispStrobe/ack/actions/runs/48951101656/job/150558273416) | 8 / 8 | 2 | no |
+| wasm32 in Node | 4 / 4 | 8 | yes |
+
+After a 28-byte prefix, Windows and wasm32 accept a member size of
+2,147,483,618 and reject the next odd size because its padding crosses
+the seek limit. These small headers test arithmetic and seeking. Large
+payloads and the linker's low-memory path remain outside this check.
+
+The full Linux jobs passed for [wrapping arithmetic](https://github.com/CrispStrobe/ack/actions/runs/48947882996),
+[pointer subtraction](https://github.com/CrispStrobe/ack/actions/runs/48950773910)
+and [direct multiplication](https://github.com/CrispStrobe/ack/actions/runs/48952652396).
+The merge commits are `4f747530`, `98132dae` and `31994b83`. A local
+replay used the compiler SDK from the last job at `bf9a0b33` and rebuilt
+both compact runners from [integrated main](https://github.com/CrispStrobe/ack/commit/31994b83c9912b7b5abffadd313282fe65b9ecdf)
+with fatal GCC UBSan. The pointer test passed all 210 checks. The monitor
+and capacity controls passed. The arithmetic suite passed 118 builds,
+236 executions and 36 expected reductions. The multiply sweep repeated
+420 builds and 840 executions with report SHA-256
+`8a2135ef038690c9bf8072c7979adac326f7a1715f1b0da1b103aa239fdfe663`.
+This replay checks the merged runners with an earlier compiler SDK.
+The full compiler rebuild on main has its own CI record.
+
 ## 2026-12-12 — Host and compact VM recheck
 
 The [ctype source record change](https://github.com/CrispStrobe/ack/pull/296)
@@ -14,8 +51,7 @@ The [follow-up report](doc/audit/2026-12-12/host-followup.json) records
 the subsequent **local** integration. To reproduce tree
 `f7bc08504c53bab4540a66e894811076722bed28`, merge the listed heads
 for #297 through #303 in order on that base. Use the recorded #300
-revision before this documentation update. Native Windows and both
-macOS runs remain open.
+revision before this documentation update. The native width runs above followed this checkpoint.
 
 ### Pointer and offset checks
 

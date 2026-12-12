@@ -9,7 +9,7 @@ records the revisions, commands and original failures. See the
 ## HP-6. Host widths
 
 [The first loop regressions](EGO-WORD-RECURRENCES.md) cover full EM22,
-EM24 and EM44 and the i51 wrapping policy. The next step tests the
+EM24 and EM44 and the i51 wrapping policy. The probes test the
 compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 
 - [x] Reproduce the two signed archive shifts and the LP64 name-offset
@@ -21,10 +21,11 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   UBSan on Linux and wasm32. Exercise [32-bit pointer differences](https://github.com/CrispStrobe/ack/pull/301)
   on full EM22 and the two compact runners. See the
   [follow-up results](audit/2026-12-12/host-followup.json).
-- [ ] Run the same probe on native Windows x64, macOS arm64 and macOS
-  x86-64. Record the executed ABI, check the original field hashes and
-  review any diagnostic changes. Cross-linking proves neither execution
-  nor the file-seek behavior of a native host.
+- [x] Run both probes on Windows x64 and macOS arm64 and x86-64.
+  The [native reports](audit/2026-12-12/host-widths-ci.json) confirm
+  the LLP64 and LP64 layouts. Windows and wasm32 agree on each range
+  diagnostic. All five configurations agree on the field bytes and
+  both symbol displays. See [scope and limits](../HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration).
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).

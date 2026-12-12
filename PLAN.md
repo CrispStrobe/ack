@@ -106,12 +106,10 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- P1, HP-6. Run the [field probes](https://github.com/CrispStrobe/ack/pull/297)
-  and [symbol and archive controls](https://github.com/CrispStrobe/ack/pull/302)
-  on native Windows x64 and both macOS architectures. Keep the high-bit
-  symbol, zero name and padded seek boundaries in the gate. Recheck
-  [compact pointer subtraction](https://github.com/CrispStrobe/ack/pull/301)
-  with both compact runners after integration.
+- P1, HP-6. Continue the width audit outside the qualified object I/O
+  and EGO paths. Include the linker's low-memory path. Preserve the
+  [five-host field and symbol checks](HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration)
+  and the compact pointer regression.
 - P2, HP-7. The [ctype fix](https://github.com/CrispStrobe/ack/pull/296)
   landed. Compare macOS and Windows outputs to the [Linux reference](https://github.com/CrispStrobe/ack/pull/299)
   with the [evidence checks](https://github.com/CrispStrobe/ack/pull/303).
