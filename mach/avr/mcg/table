@@ -173,14 +173,14 @@ PATTERNS
 
     out:(int)reg = FPTOAB.I(GETFP.I)
         emit "movw %out, r28"
-        emit "subi %out.0, lo8(-(4))"
-        emit "sbci %out.1, hi8(-(4))"
+        emit "subi %out.0, lo8(-4)"
+        emit "sbci %out.1, hi8(-4)"
         cost 6;
 
     out:(int)reg = FPTOAB.I(in:(int)reg)
         emit "movw %out, %in"
-        emit "subi %out.0, lo8(-(4))"
-        emit "sbci %out.1, hi8(-(4))"
+        emit "subi %out.0, lo8(-4)"
+        emit "sbci %out.1, hi8(-4)"
         cost 6;
 
     out:(int)reg = FPTOLB.I(in:(int)reg)

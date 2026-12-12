@@ -22,6 +22,13 @@ node plat/atmega328p/replay-startup.mjs "$work/probe.hex" "$AVR8JS_DIR"
 The measured D9 pulse is 9.9964 ms. This 165-byte fixture uses one
 initialized byte and one zero-initialized byte of SRAM.
 
+With the same native build, run
+`OBJ=/path/to/build sh plat/atmega328p/probe-frontends.sh` to compile
+and assemble one ACK Pascal external call and one ACK EM BASIC program
+that prints text. The check covers AVR stack adjustment and immediate
+operands emitted by both frontends. The assembler preserves references
+to the platform runtime for the link step.
+
 Native BASIC and Pascal still need the platform description and their
 EM22 runtime and file startup. Pascal's default 1024-byte file buffers
 produce 2076 bytes of static storage in a small program with output,
