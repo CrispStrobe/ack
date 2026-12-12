@@ -16,6 +16,11 @@ _main:
     adrp x9, _ack_environ@PAGE
     str x2, [x9, _ack_environ@PAGEOFF]
     bl _ack_main
+#ifdef ACK_RUN_EXIT
+    str w0, [x28]
+    bl _exit
+    brk #0
+#endif
     mov sp, x29
     ldr x28, [x29, #16]
     ldp x29, x30, [sp], #32

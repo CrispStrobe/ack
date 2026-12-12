@@ -13,5 +13,7 @@ extern long ack_darwin_lseek(int fd, long offset, int whence);
 #define open ack_darwin_open
 #define close ack_darwin_close
 #define lseek ack_darwin_lseek
+extern void ack_darwin_exit(int status);
+#define _exit ack_darwin_exit
 
 #endif

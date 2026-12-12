@@ -57,7 +57,10 @@ stream lookahead. Numeric conversion uses ACK's own `strtol`/`strtoul`
 and `errno` cell, not Darwin's thread-local errno. Floating scanning is
 not enabled. ACK's `getenv` reads the inherited environment captured by
 startup, without importing Darwin's `getenv` or `environ`. Environment
-mutation is not supported. `--driver` remains available to
+mutation is not supported. ACK's `atexit` handlers run in reverse
+registration order on both `exit` and return from `main`. This uses the
+shared ACK exit path; buffered stream cleanup is not yet qualified.
+`--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 
 `run.py` compiles `probe.c` with ACK (`-mem44 -Vl8.8p8.8 -c.k`) and feeds the

@@ -189,6 +189,24 @@ def check_environment(stage, opt, work):
     print('PASS ACK getenv: startup environment, prefix match control, missing and empty values')
 
 
+def check_exit(stage, opt, work):
+    ack = ['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt]
+    for name, flags, cases in (
+            ('exit-probe', [], [([], 23), (['explicit'], 37)]),
+            ('return-probe', ['-DACK_TEST_RETURN_ONLY'], [([], 23)])):
+        exe = work / name
+        run([*ack, *flags, HERE / 'console-exit.c', '-o', exe], work)
+        run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+        symbols = run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()
+        for symbol in (b'_exit', b'_atexit', b'_ack_darwin_exit'):
+            require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                    f'missing ACK exit symbol {symbol!r}')
+        for args, status in cases:
+            result = run([exe, *args], work, status)
+            require(result.stdout == b'BCA' and not result.stderr, f'wrong exit callback order: {result}')
+    print('PASS ACK exit/atexit: explicit exit, return from main and callbacks registered during exit')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -262,6 +280,7 @@ def main():
         check_pushback(stage, opt, work)
         check_formatted_input(stage, opt, work)
         check_environment(stage, opt, work)
+        check_exit(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),

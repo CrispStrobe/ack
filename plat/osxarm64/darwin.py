@@ -26,10 +26,13 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'__doscan_get': 'doscan.o', b'__doscan_unget': 'doscan.o',
         b'_strtol': 'strtol.o', b'_strtoul': 'strtol.o',
         b'___ctype': 'ctype_tab.o', b'_errno': 'errno.o',
-        b'_getenv': 'getenv.o', b'__findenv': 'getenv.o', b'_strncmp': 'strncmp.o'}
+        b'_getenv': 'getenv.o', b'__findenv': 'getenv.o', b'_strncmp': 'strncmp.o',
+        b'_exit': 'exit.o', b'_atexit': 'atexit.o',
+        b'___exit_atexit': 'exit.o', b'___exit_stdio': 'exit.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
 FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
-PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek'}
+PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek',
+                                 b'_ack_darwin_exit'}
 STARTUP_SYMBOLS = {b'_ack_environ'}
 
 
@@ -83,7 +86,7 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             if b'_read' in defined | undefined:
                 raise ValueError('native read does not use the ACK ABI; use ACK stdio')
-            if reserved := (FILE_IMPORTS | {b'_lseek'}) & (defined | undefined):
+            if reserved := (FILE_IMPORTS | {b'_lseek', b'__exit'}) & (defined | undefined):
                 check_imports(reserved)
             runtime = []
             while needed := undefined - defined - PRIVATE_BRIDGES - STARTUP_SYMBOLS:
@@ -105,7 +108,11 @@ def main(mode, output, *inputs):
             if b'_ack_darwin_lseek' in undefined - defined:
                 runtime.append(here / 'seek-darwin.S')
                 native_imports.add(b'_lseek')
-            subprocess.run([*clang, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
+            if b'_ack_darwin_exit' in undefined - defined:
+                runtime.append(here / 'exit-darwin.S')
+                native_imports.add(b'__exit')
+            startup_flags = ['-DACK_RUN_EXIT'] if here / 'libc/exit.o' in runtime else []
+            subprocess.run([*clang, *startup_flags, '-Wl,-no_fixup_chains', here / 'start-darwin.S',
                             here / 'write-darwin.S', *inputs, *runtime, '-o', result], check=True)
             imports = set(subprocess.check_output(['/usr/bin/nm', '-u', result]).splitlines())
             check_imports(imports - native_imports)

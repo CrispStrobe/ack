@@ -9,6 +9,7 @@ export(
         "$(PLATIND)/descr/osxarm64": "./descr",
         "$(PLATIND)/osxarm64/darwin.py": "./darwin.py",
         "$(PLATIND)/osxarm64/start-darwin.S": "./start-darwin.S",
+        "$(PLATIND)/osxarm64/exit-darwin.S": "./exit-darwin.S",
         "$(PLATIND)/osxarm64/write-darwin.S": "./write-darwin.S",
         "$(PLATIND)/osxarm64/read-darwin.S": "./read-darwin.S",
         "$(PLATIND)/osxarm64/file-darwin.S": "./file-darwin.S",
@@ -28,6 +29,8 @@ if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
                for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp")}
     sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
+    sources.update({routine: f"lang/cem/libcc.ansi/sys/exit/{routine}.c"
+                    for routine in ("exit", "atexit")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"
                     for routine in ("puts", "fputc", "fputs", "ferror", "clearerr",
                                     "fgetc", "getchar", "feof", "fgets", "fread", "fwrite",
@@ -44,7 +47,7 @@ if platform.system() == "Darwin":
     sources.update(strtol="lang/cem/libcc.ansi/core/stdlib/strtol.c",
                    ctype_tab="lang/cem/libcc.ansi+ctype_tab", errno="./errno.c")
     for routine, source in sources.items():
-        shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell")
+        shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell", "exit")
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
         if routine == "getenv":
             flags += " -Denviron=ack_environ"
@@ -58,7 +61,7 @@ if platform.system() == "Darwin":
             outs=[f"={routine}.o"],
             deps=tool_deps + (["./stdio-shim/unistd.h"] if shim else []) + (
                 ["./stdio-shim/fcntl.h", "./open-flags.h"] if routine == "fopen" else []) + (
-                ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine == "fflush" else []) + (
+                ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine in ("fflush", "exit", "atexit") else []) + (
                 ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
                 if routine in ("printf", "vfprintf", "vfputc", "doprnt", "vsnprintf") else []) + (
                 ["lang/cem/libcc.ansi/core/scanf/doscan.h"]
