@@ -207,6 +207,20 @@ def check_exit(stage, opt, work):
     print('PASS ACK exit/atexit: explicit exit, return from main and callbacks registered during exit')
 
 
+def check_heap(stage, opt, work):
+    exe = work / 'heap-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-heap.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = [line.split()[:2] for line in run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()]
+    for name in (b'_malloc', b'_calloc', b'_realloc', b'_free'):
+        require([b'_ack_darwin' + name, b'T'] in symbols and [name, b'U'] in symbols,
+                f'missing heap bridge or Darwin import for {name!r}')
+    result = run([exe], work)
+    require(not (result.stdout or result.stderr), 'unexpected heap probe output')
+    print('PASS ACK heap: indirect malloc, calloc zeroing, realloc preservation and failure, free(NULL)')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -229,6 +243,7 @@ def main():
         run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
         imports = run(['/usr/bin/nm', '-u', str(exe)], work).stdout.splitlines()
         require(b'_read' not in imports, 'output-only binary pulled in the read bridge')
+        require(b'_malloc' not in imports, 'output-only binary pulled in the heap bridge')
         libc = work / 'libc-probe'
         run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
              *opt, HERE / 'console-libc.c', '-o', libc], work)
@@ -281,6 +296,7 @@ def main():
         check_formatted_input(stage, opt, work)
         check_environment(stage, opt, work)
         check_exit(stage, opt, work)
+        check_heap(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),
@@ -290,6 +306,8 @@ def main():
                  b'no ACK ABI bridge for: _open'),
                 ('lseek', 'long lseek(int, long, int);', 'lseek(0, 0L, 0)',
                  b'no ACK ABI bridge for: _lseek'),
+                ('malloc', 'void *malloc(unsigned long);', 'malloc(1) != 0',
+                 b'no ACK ABI bridge for: _malloc'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'

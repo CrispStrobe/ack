@@ -60,6 +60,9 @@ startup, without importing Darwin's `getenv` or `environ`. Environment
 mutation is not supported. ACK's `atexit` handlers run in reverse
 registration order on both `exit` and return from `main`. This uses the
 shared ACK exit path; buffered stream cleanup is not yet qualified.
+Include `<stdlib.h>` to use `malloc`, `calloc`, `realloc` and `free`.
+The header routes them through fixed-signature bridges to Darwin's heap;
+this does not expose Darwin's thread-local `errno` to ACK code.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 

@@ -13,6 +13,7 @@ export(
         "$(PLATIND)/osxarm64/write-darwin.S": "./write-darwin.S",
         "$(PLATIND)/osxarm64/read-darwin.S": "./read-darwin.S",
         "$(PLATIND)/osxarm64/file-darwin.S": "./file-darwin.S",
+        "$(PLATIND)/osxarm64/heap-darwin.S": "./heap-darwin.S",
         "$(PLATIND)/osxarm64/seek-darwin.S": "./seek-darwin.S",
         "$(PLATIND)/osxarm64/file-host.c": "./file-host.c",
         "$(PLATIND)/osxarm64/open-flags.h": "./open-flags.h",
@@ -51,8 +52,6 @@ if platform.system() == "Darwin":
         flags = "-Iplat/osxarm64/stdio-shim" if shim else ""
         if routine == "getenv":
             flags += " -Denviron=ack_environ"
-        if routine in ("fopen", "fclose"):
-            flags += " -Dmalloc=ack_darwin_malloc -Dfree=ack_darwin_free"
         if routine == "fopen":
             flags += " -DACKCONF_WANT_POSIX_OPEN_FLAGS=1"
         simplerule(

@@ -29,9 +29,11 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'_getenv': 'getenv.o', b'__findenv': 'getenv.o', b'_strncmp': 'strncmp.o',
         b'_exit': 'exit.o', b'_atexit': 'atexit.o',
         b'___exit_atexit': 'exit.o', b'___exit_stdio': 'exit.o'}
-FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close', b'_ack_darwin_malloc', b'_ack_darwin_free'}
-FILE_IMPORTS = {b'_open', b'_close', b'_malloc', b'_free'}
-PRIVATE_BRIDGES = FILE_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek',
+FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close'}
+FILE_IMPORTS = {b'_open', b'_close'}
+HEAP_IMPORTS = {b'_malloc', b'_calloc', b'_realloc', b'_free'}
+HEAP_BRIDGES = {b'_ack_darwin' + symbol for symbol in HEAP_IMPORTS}
+PRIVATE_BRIDGES = FILE_BRIDGES | HEAP_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek',
                                  b'_ack_darwin_exit'}
 STARTUP_SYMBOLS = {b'_ack_environ'}
 
@@ -86,7 +88,7 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             if b'_read' in defined | undefined:
                 raise ValueError('native read does not use the ACK ABI; use ACK stdio')
-            if reserved := (FILE_IMPORTS | {b'_lseek', b'__exit'}) & (defined | undefined):
+            if reserved := (FILE_IMPORTS | HEAP_IMPORTS | {b'_lseek', b'__exit'}) & (defined | undefined):
                 check_imports(reserved)
             runtime = []
             while needed := undefined - defined - PRIVATE_BRIDGES - STARTUP_SYMBOLS:
@@ -105,6 +107,9 @@ def main(mode, output, *inputs):
             if FILE_BRIDGES & (undefined - defined):
                 runtime.extend([here / 'file-darwin.S', here / 'file-host.c'])
                 native_imports |= FILE_IMPORTS
+            if HEAP_BRIDGES & (undefined - defined):
+                runtime.append(here / 'heap-darwin.S')
+                native_imports |= HEAP_IMPORTS
             if b'_ack_darwin_lseek' in undefined - defined:
                 runtime.append(here / 'seek-darwin.S')
                 native_imports.add(b'_lseek')
