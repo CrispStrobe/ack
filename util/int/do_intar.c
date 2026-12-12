@@ -76,7 +76,10 @@ void DoSBI(size l)
 /** MLI w: Multiplication (*) */
 void DoMLI(size l)
 {
-	if (l == 8 && psize == 8)
+	long t;
+
+	LOG(("@I6 DoMLI(%ld)", l));
+	if (l == 8)
 	{
 		uint64_t right = upop64();
 		uint64_t left = upop64();
@@ -84,16 +87,16 @@ void DoMLI(size l)
 		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
 		uint64_t limit = ((left ^ right) & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
 		spoilFRA();
-		/* The checked 4/8 path traps unless SIM masks overflow. The
-		 * unsigned product gives the guest's wrapped bits in that case. */
-		if (abs_left && abs_right > limit / abs_left && !(IgnMask & BIT(EIOVFL)))
+		/* Classic images obey TEST/SIM just like ADI/SBI/NGI. The bounded
+		 * 4/8 tracer remains checked even without a classic TEST header.
+		 * Unsigned multiplication supplies the low bits when overflow is ignored. */
+		if (abs_left && abs_right > limit / abs_left
+		    && (must_test || psize == 8) && !(IgnMask & BIT(EIOVFL)))
 			trap(EIOVFL);
 		upush64(left * right);
 		return;
 	}
-	long t = spop(arg_wi(l));
-
-	LOG(("@I6 DoMLI(%ld)", l));
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(mli(spop(l), t, l), l);
 }
