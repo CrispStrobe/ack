@@ -131,6 +131,33 @@ def exercise_linux(reference, package, revision):
         saved = dict(report, rerun=156)
         repro.write(receipt, saved)
         assert audit(root, None, package, host, revision, require_audit=True) == report
+
+        # Windows imports only EM44 but must still verify the full Linux
+        # receipt, including the CP/M and browser records.
+        windows = Path(tmp) / 'windows'
+        for lang in repro.FIXTURES:
+            simulate(windows / lang, root / lang, lang, 'windows-x86_64')
+
+        def consumer():
+            return audit(windows, root, package, 'windows-x86_64', revision, require_audit=True)
+
+        native = audit(windows, root, package, 'windows-x86_64', revision)
+        repro.write(windows / 'audit.json', dict(native, rerun=57))
+        assert consumer() == native
+        receipt.unlink()
+        assert consumer() == native  # Older Linux ZIPs had no receipt.
+        stale = deepcopy(saved)
+        stale['summarySha256']['modula2']['linux'] = '0' * 64
+        for changed in (dict(saved, rerun=155), dict(saved, comparisons=611), stale):
+            repro.write(receipt, changed)
+            try:
+                consumer()
+            except ValueError as exc:
+                assert str(receipt) in str(exc)
+            else:
+                raise AssertionError('consumer ignored an inconsistent Linux receipt')
+        print('Consumer rejected three inconsistent Linux receipts')
+
         repro.write(receipt, dict(saved, rerun=155))
         reject()
         repro.write(receipt, saved)

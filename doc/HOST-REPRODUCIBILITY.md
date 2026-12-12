@@ -232,9 +232,12 @@ digest and the expected comparison, execution and rerun counts. It checks
 three summary digests on Linux and six on each consumer. An intact
 receipt exposes changes to metadata such as the Pascal compiler hash.
 Keep the receipt unchanged and redirect local output elsewhere.
-For older three-language archives,
-omit `--require-audit` to allow a missing receipt. A present receipt is
-always checked. The earlier C-only archives remain unsupported.
+`--require-audit` applies to the host selected with `--host`. The checker
+also verifies the Linux receipt in `--reference` whenever it is present,
+including all 156 Linux executions even for Windows. New CI jobs require
+that receipt. Offline replay still accepts older Linux references that
+lack it. For older three-language archives missing the selected host's
+receipt, omit `--require-audit`. C-only archives remain unsupported.
 
 ## Local replay on 12 December 2026
 

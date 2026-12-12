@@ -100,7 +100,18 @@ def check_language(root, reference, language, host, manifest, digest, images, re
             images.append(dict(target=target, path=str((directory / names[-1]).resolve())))
             results.append(expected)
     check(not pending, f'{root}: missing cells {sorted(pending)}')
-    return count, data
+    return count, data, linux
+
+
+def check_receipt(root, report, required=False):
+    # CI reruns every image, even if the present invocation only checks files.
+    receipt = root / 'audit.json'
+    if receipt.exists():
+        expected = dict(report, rerun=report['executionRecords'])
+        check(repro.same_json(repro.read(receipt), expected),
+              f'{receipt}: saved CI audit disagrees with the replay')
+    elif required:
+        raise ValueError(f'{receipt}: missing required CI audit')
 
 
 def audit(root, reference, package, host, revision, rerun=False, require_audit=False):
@@ -114,14 +125,20 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
     repro.package_inputs(package, manifest)
     images, results, tools, summaries = [], [], {}, {}
     count = 0
+    reference_comparisons = reference_executions = 0
     identity = None
     for language in repro.FIXTURES:
         directory = root / language
         if host == LINUX:
             n, data = check_linux(directory, language, manifest, digest, images, results)
         else:
-            n, data = check_language(directory, reference / language, language, host,
-                                     manifest, digest, images, results)
+            n, data, linux = check_language(directory, reference / language, language, host,
+                                            manifest, digest, images, results)
+            # verify_reference already reconstructed all the Linux cells,
+            # including the CP/M builds omitted from Windows.
+            for cell in linux['cells']:
+                reference_comparisons += len(cell['comparisons'])
+                reference_executions += len(cell['executions'])
         count += n
         if identity is None:
             identity = (data['source']['tree'], data['runtime'])
@@ -134,14 +151,12 @@ def audit(root, reference, package, host, revision, rerun=False, require_audit=F
                                dict(linux=data['linuxReferenceSha256'], native=summary))
     report = dict(host=host, revision=revision, manifestSha256=digest, summarySha256=summaries,
                   comparisons=count, executionRecords=len(results))
-    # CI always reruns every image. An offline check must verify that recorded
-    # count even when this invocation does not execute any images.
-    receipt = root / 'audit.json'
-    if receipt.exists():
-        check(repro.same_json(repro.read(receipt), dict(report, rerun=len(results))),
-              f'{receipt}: saved CI audit disagrees with the replay')
-    elif require_audit:
-        raise ValueError(f'{receipt}: missing required CI audit')
+    check_receipt(root, report, require_audit)
+    if reference is not None:
+        linux_summaries = {lang: dict(linux=item['linux']) for lang, item in summaries.items()}
+        check_receipt(reference, dict(report, host=LINUX, summarySha256=linux_summaries,
+                                      comparisons=reference_comparisons,
+                                      executionRecords=reference_executions))
     if rerun:
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / 'images.json'
