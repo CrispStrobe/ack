@@ -11,26 +11,36 @@ documents and in `git log -- PLAN.md`.
 This checkpoint records a **local integration test** of four candidates.
 On [bf29dac9](https://github.com/CrispStrobe/ack/commit/bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83),
 merge the heads listed below in numerical order to reproduce Git tree
-`b88a646636b206d6437f5de96526789c9f39fc87`. The JSON reports include
+`adf182c4755c753aae52821767939194006aeda6`. The JSON reports include
 the full head IDs and a local merge ID. Track remaining host runs in the
 [portability plan](doc/HOST-PORTABILITY-PLAN.md).
 
 | Change | Tested head | Local result |
 | --- | --- | --- |
 | [#296](https://github.com/CrispStrobe/ack/pull/296) | `143eaaf2` | Generated ctype members match across build paths |
-| [#297](https://github.com/CrispStrobe/ack/pull/297) | `eee121ee` | Linux and Emscripten agree on disk fields and enforce host limits |
+| [#297](https://github.com/CrispStrobe/ack/pull/297) | `48f5238e` | Linux and Emscripten agree on disk fields and enforce host limits |
 | [#298](https://github.com/CrispStrobe/ack/pull/298) | `b66cfd8b` | Compact runtime and optional EGO profile exercised separately |
 | [#299](https://github.com/CrispStrobe/ack/pull/299) | `62d4901c` | Native Linux and four Wasm hosts match from EM through execution |
 
 ### HP-6b field and arithmetic checks
 
 The [two probe reports](doc/audit/2026-12-12/host-widths-combined.json)
-cover GCC 14.2 with UBSan on Linux x86-64 and Emscripten 4.0.23 in
-Node. Both emitted the same 82 bytes. The original reader shifted two
+cover GCC 14.2 on Linux x86-64 and Emscripten 4.0.23 in Node with
+UBSan on both hosts. Both emitted the same 82 bytes. The original reader shifted two
 negative archive high words. It also interpreted a symbol name at
 `0x80000000` as a negative position on LP64. The corrected reader
 preserves the position on LP64 and reports a range error on wasm32.
 A returning error callback now has a tested zero fallback.
+
+An additional Wasm sanitizer run caught signed overflow in both
+classic object paths. Adding one relocation to a file position of
+2,147,483,647 overflowed a 32-bit `long`. The reader and writer now
+calculate the full extent in 64 bits before assigning file positions.
+The checks exercise a header ending exactly at the limit, the same
+data with a one-byte archive prefix, the original overflowing relocation
+and a wide write beyond the 32-bit format. Rejected writes leave empty
+files.
+
 The 15 object-link tests, 18 archive padding tests and 15 CP/M member-list
 controls passed. Both CP/M programs ran in the emulator.
 

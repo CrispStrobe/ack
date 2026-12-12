@@ -11,10 +11,10 @@
     "lib/ack/em_cemcom.ansi": "e269d3cf06e660069ad20c0d85c6ac7409ca23681c98a8e3cd2594d024b18754",
     "lib/ack/em_opt": "1f057c81e5f47d938c68b65d15c08b120bc2e316c7cbed2e1d76a71c4866fa36",
     "lib/ack/em_ass": "782d7f6eacbaba978a08bc675bdbdecf2f6168d302ecac4bc935305a2b20fd47",
-    "lib/ack/cpm/as": "056cbfb9986d96ef33154b947d9274a235162a7b6c1308d339b7019a7292e76c",
+    "lib/ack/cpm/as": "c35dad28872a3fef6dbc4d23dcd438619bce796647707c483d9fb9b6827b3a15",
     "lib/ack/cpm/ncg": "28d6c4f1b7c670634160b1c5d9a162b9d10b0034742c90bc23ed7bad08fd6c7b",
     "lib/ack/cpm/top": "d495f42969b3ad3f945521609240cb0e8ca4c61245c17eb4e74ea4c1648bd217",
-    "lib/ack/em_led": "afd327a6d0a5610a29141a1a74f65bf6db793bd144c772bcda083349a4473ec2",
+    "lib/ack/em_led": "048481dddac5f071ebe3cfc4031eb39c9411868e688f6dddab7732e46c0f7559",
     "bin/aslod": "84bbfad39c52fe75747c0b29d66fad5047cde85a63f1fbd9694017ed2b800d83"
   },
   "runtime": {
@@ -32,25 +32,25 @@
     },
     "share/ack/cpm/libc.a": {
       "sharedSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
-      "nativeSha256": "ce1a06ec100b9df2d02233397b589247e97980f6cea04215189ccf2264c65c07",
+      "nativeSha256": "10c6b843c862198dcc6422c3d8fca952f1d040419697ab13399d8b17cbe4aaaf",
       "nativeCanonicalSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
       "nativeMatchesShared": true
     },
     "share/ack/cpm/libem.a": {
       "sharedSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
-      "nativeSha256": "08b2cfe6d4762eac00b3b59e9b30c921c5ebdb96f9fe55a54612d33913dde02c",
+      "nativeSha256": "1afef933a9d499304aa1a36a9b171d3d448bc4511b7cd31ae4749c5c52ccf146",
       "nativeCanonicalSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
       "nativeMatchesShared": true
     },
     "share/ack/cpm/libend.a": {
       "sharedSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
-      "nativeSha256": "4fddb04732d7fdba1a493fb6cb15ccbb752b69bdd92d28d2ae2dce9c20e473a1",
+      "nativeSha256": "aef371b266f579e279064039ed81e35a6321ebaeeb3002cbb5a8b2a6b05d4b73",
       "nativeCanonicalSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
       "nativeMatchesShared": true
     },
     "share/ack/cpm/libsys.a": {
       "sharedSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
-      "nativeSha256": "2d21ef3eab0d5c96e9af8d4111e576ea55e6a9589ada7623661c800f9c63b3ad",
+      "nativeSha256": "f72c25e6b81259d1b392a42c5bac7ed1ccfdd64f7b60c0df8a352773296fe577",
       "nativeCanonicalSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
       "nativeMatchesShared": true
     },
@@ -62,19 +62,19 @@
     },
     "share/ack/em44/libc.a": {
       "sharedSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
-      "nativeSha256": "e944a4a2e398ace21767ef1e3bedbcb58d2d08806f8ceba4e71e0e23e99fc37b",
+      "nativeSha256": "236159695bca525da14125da932df1a0d2e107eac1886d4d5e9231c2407bd006",
       "nativeCanonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
       "nativeMatchesShared": true
     },
     "share/ack/em44/libend.a": {
       "sharedSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
-      "nativeSha256": "c4b929eb1b098a98fac54cb81d4770f3be4440de4b5a9fba7a35d83f88274ce7",
+      "nativeSha256": "d42ecbe62213a2ce91084e2e3fb9eb8c05ca224036455d74db02fd2158634c10",
       "nativeCanonicalSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
       "nativeMatchesShared": true
     },
     "share/ack/em44/libsys.a": {
       "sharedSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
-      "nativeSha256": "ee12b181914c22775430675fd84af7e139456b97b5cefe39a7dc13edc0242907",
+      "nativeSha256": "4ddbc2afa2bb076ab92ffd328260d338d066e52a84cac76d9d302146fd4f2c3e",
       "nativeCanonicalSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
       "nativeMatchesShared": true
     }
@@ -254,30 +254,30 @@
   "errors": [],
   "source": {
     "native": {
-      "revision": "260a573361146ac949cbef2cf2fcba43af3a9a3a",
-      "sourceTree": "b88a646636b206d6437f5de96526789c9f39fc87"
+      "revision": "345d22f6feda0cfab1e563a0151ec42bc7580821",
+      "sourceTree": "adf182c4755c753aae52821767939194006aeda6"
     },
     "wasm": {
       "changedPaths": [],
       "dirty": false,
       "repository": "https://github.com/CrispStrobe/ack",
-      "revision": "260a573361146ac949cbef2cf2fcba43af3a9a3a",
+      "revision": "345d22f6feda0cfab1e563a0151ec42bc7580821",
       "sourceFileCount": 10708,
-      "sourceTreeSha256": "02e005a413b904773d3a82fd8c6141be0c06a322f97d96bb4316947473ff269c"
+      "sourceTreeSha256": "87ac6d5e856b25815ec45fea2e14c5708d70e34760ac044dd6d82b8de713be2d"
     },
-    "tree": "b88a646636b206d6437f5de96526789c9f39fc87"
+    "tree": "adf182c4755c753aae52821767939194006aeda6"
   },
-  "manifestSha256": "e62f681019a2c84c940ac1319c9620084022c50d84c4bbf4c25ae188d60fe5ae",
+  "manifestSha256": "1660abe2ee23721a0a580569b793596a8ac790f279c583ba3e923dd0b5fad252",
   "integration": {
     "base": "bf29dac9cd505dd294e3dfd4e8b08ae9e5535e83",
     "pullRequestHeads": {
       "296": "143eaaf20f5df88cf7c13c46c51ba103297518e8",
-      "297": "eee121eee689467409c613da8714f2d9f294b15d",
+      "297": "48f5238e8cb88fdcf419ad3a10d5790b3ecd7039",
       "298": "b66cfd8bf44afd8ff47fce48d8652e97f49c4a7f",
       "299": "62d4901c32cb1d18a32fac18ad8e748907555298"
     },
-    "gitTree": "b88a646636b206d6437f5de96526789c9f39fc87",
-    "localMerge": "260a573361146ac949cbef2cf2fcba43af3a9a3a",
+    "gitTree": "adf182c4755c753aae52821767939194006aeda6",
+    "localMerge": "345d22f6feda0cfab1e563a0151ec42bc7580821",
     "scope": "Local integration of the four listed candidate heads in numeric order. The local merge commit is not published."
   },
   "comparisonCount": 162,
@@ -302,12 +302,12 @@
   "independentEm44Libc": {
     "native": {
       "bytes": 91144,
-      "sha256": "bbe60f59d538608ad9613d32603b7781721b9d8bf56b83ae939bbe6e37664f12",
+      "sha256": "77fc5846a56068bc384196baea994f93b4c3f5b2b04898302185d464b80bc1bc",
       "canonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
     },
     "wasmBuildNative": {
       "bytes": 91144,
-      "sha256": "e944a4a2e398ace21767ef1e3bedbcb58d2d08806f8ceba4e71e0e23e99fc37b",
+      "sha256": "236159695bca525da14125da932df1a0d2e107eac1886d4d5e9231c2407bd006",
       "canonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
     },
     "packaged": {
@@ -365,7 +365,7 @@
       "changedMembersRecreatedExactlyWithPreviousMACHOPT": "-m10"
     },
     "combined": {
-      "revision": "260a573361146ac949cbef2cf2fcba43af3a9a3a",
+      "revision": "345d22f6feda0cfab1e563a0151ec42bc7580821",
       "archiveBytes": 91144,
       "archiveSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
       "images": {
