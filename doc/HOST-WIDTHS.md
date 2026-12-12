@@ -140,6 +140,31 @@ value. The fixture's SHA-256 is
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
 
+## Classic load images at high addresses
+
+The [image regression](../scripts/test-host-images.py) compiles
+`aout2bin`, `aout2hex` and `aout2uf2` with their shared
+[layout code](../util/amisc/aimage.c). A 257-byte section starting
+at `0xffffff00` used to produce a second UF2 block at zero and a HEX
+record at zero on Linux x86-64. On hosts with a 32-bit `long`, the
+old symbol lookup also confused upper-half addresses with a missing
+`endrom` symbol.
+
+The writers now accept the last byte at `0xffffffff` and reject
+placements beyond it before opening the output. The file offsets,
+exclusive ends and size of the padded UF2 image use 64-bit arithmetic.
+HEX data records stop whenever the upper 16 bits of the address change.
+Classic objects retain 32-bit addresses and the writers still refuse
+wide objects.
+
+The 39 cases cover flat images with a zero-filled tail, ROM data
+at the final page and final byte, an unaligned HEX window crossing,
+one- and two-block UF2 padding, invalid command-line values, missing
+symbols and declared file ranges. The test compares full output bytes (normalizing HEX line
+endings) or requires the diagnostic and an unchanged output file.
+These are small synthetic objects. The check does not load an image on
+physical hardware or allocate a 4 GiB buffer.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
@@ -215,8 +240,9 @@ python3 scripts/test-host-widths.py --model wasm32 --cc emcc --sanitize
 ```
 
 Use the same model, compiler and sanitizer options with
-`scripts/test-host-symbols.py` and `scripts/test-host-linker.py`.
-Their reports default to `.obj/host-symbols.json` and
+`scripts/test-host-symbols.py`, `scripts/test-host-images.py` and
+`scripts/test-host-linker.py`. Their reports default to
+`.obj/host-symbols.json`, `.obj/host-images.json` and
 `.obj/host-linker.json`.
 
 The [workflow](../.github/workflows/host-widths.yml) saves

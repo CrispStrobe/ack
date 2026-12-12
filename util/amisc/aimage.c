@@ -6,7 +6,11 @@
  * host's struct padding never enters the picture (the file format's name
  * entry is 12 bytes, a host struct outname is larger).
  */
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,15 +18,31 @@
 #include "aimage.h"
 #include "out.h"
 
+unsigned long aimage_number(const char* tool, const char* s)
+{
+	char* end;
+	unsigned long long v;
+
+	while (isspace((unsigned char)*s))
+		s++;
+	errno = 0;
+	v = strtoull(s, &end, 0);
+	if (s == end || *s == '-' || *end != 0 || errno == ERANGE || v > UINT32_MAX) {
+		fprintf(stderr, "%s: bad number '%s'\n", tool, s);
+		exit(1);
+	}
+	return (unsigned long)v;
+}
+
 static unsigned long rd16(const unsigned char* p)
 {
 	return (unsigned long)p[0] | ((unsigned long)p[1] << 8);
 }
 
-static unsigned long rd32(const unsigned char* p)
+static uint32_t rd32(const unsigned char* p)
 {
-	return (unsigned long)p[0] | ((unsigned long)p[1] << 8)
-		| ((unsigned long)p[2] << 16) | ((unsigned long)p[3] << 24);
+	return (uint32_t)p[0] | ((uint32_t)p[1] << 8)
+		| ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
 int aimage_fail(char* err, size_t errlen, const char* fmt, ...)
@@ -71,10 +91,10 @@ static unsigned char* slurp(const char* path, size_t* lenp, char* err,
 	return buf;
 }
 
-/* The value of the first symbol called `name', or -1. */
-static long find_symbol(const unsigned char* file, size_t flen,
-			unsigned long nname, unsigned long nameoff,
-			unsigned long charoff, unsigned long nchar,
+/* All 32 bits of the target address are significant, even on long32. */
+static int64_t find_symbol(const unsigned char* file, size_t flen,
+			unsigned long nname, size_t nameoff,
+			size_t charoff, unsigned long nchar,
 			const char* name)
 {
 	unsigned long i;
@@ -96,7 +116,7 @@ static long find_symbol(const unsigned char* file, size_t flen,
 		if ((size_t)(file + charoff + nchar - s) <= want)
 			continue;
 		if (memcmp(s, name, want) == 0 && s[want] == 0)
-			return (long)rd32(np + 8);
+			return rd32(np + 8);
 	}
 	return -1;
 }
@@ -124,11 +144,12 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 	size_t flen;
 	unsigned long nsect, nrelo, nname, nemit, nchar;
 	unsigned long sectoff = SZ_HEAD;
-	unsigned long nameoff, charoff, i;
+	uint64_t nameoff, charoff;
+	unsigned long i;
 	unsigned long endrom = 0;
 	struct place pl[MAXSECT + 1];
 	int npl = 0;
-	unsigned long high, ilen;
+	uint64_t high, ilen;
 	unsigned char* boot = NULL;
 	size_t bootlen = 0;
 
@@ -154,15 +175,16 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 		return aimage_fail(err, errlen, "%s: too many sections",
 				   outfile);
 	}
-	nameoff = sectoff + nsect * SZ_SECT + nemit + nrelo * SZ_RELO;
+	/* Check the complete extent before converting to a host offset. */
+	nameoff = (uint64_t)sectoff + nsect * SZ_SECT + nemit + nrelo * SZ_RELO;
 	charoff = nameoff + nname * SZ_NAME;
 	if (charoff + nchar > flen) {
 		free(file);
 		return aimage_fail(err, errlen, "%s: truncated", outfile);
 	}
 	if (rom_data) {
-		long v = find_symbol(file, flen, nname, nameoff, charoff, nchar,
-				     "endrom");
+		int64_t v = find_symbol(file, flen, nname, (size_t)nameoff,
+					(size_t)charoff, nchar, "endrom");
 
 		if (v < 0) {
 			free(file);
@@ -203,7 +225,7 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 
 		if (ssize == 0)
 			continue;
-		if (foff + sflen > flen || sflen > ssize) {
+		if ((uint64_t)foff + sflen > flen || sflen > ssize) {
 			free(boot);
 			free(file);
 			return aimage_fail(err, errlen,
@@ -243,6 +265,13 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 	}
 
 	for (i = 0; i < (unsigned long)npl; i++) {
+		/* The exclusive end may be 2^32. No byte may lie there. */
+		if ((uint64_t)pl[i].dest + pl[i].len > (UINT64_C(1) << 32)) {
+			free(boot);
+			free(file);
+			return aimage_fail(err, errlen,
+					   "%s: image exceeds 32-bit addresses", outfile);
+		}
 		if (pl[i].dest < base) {
 			free(boot);
 			free(file);
@@ -253,7 +282,7 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 	}
 	qsort(pl, (size_t)npl, sizeof(pl[0]), cmp_place);
 	for (i = 1; i < (unsigned long)npl; i++) {
-		if (pl[i - 1].dest + pl[i - 1].len > pl[i].dest) {
+		if ((uint64_t)pl[i - 1].dest + pl[i - 1].len > pl[i].dest) {
 			free(boot);
 			free(file);
 			return aimage_fail(err, errlen,
@@ -261,11 +290,16 @@ int aimage_load(const char* outfile, unsigned long base, const char* boot2,
 					   outfile, pl[i].dest);
 		}
 	}
-	high = pl[npl - 1].dest + pl[npl - 1].len;
+	high = (uint64_t)pl[npl - 1].dest + pl[npl - 1].len;
 	ilen = high - base;
+	if (ilen > ULONG_MAX || ilen > SIZE_MAX) {
+		free(boot);
+		free(file);
+		return aimage_fail(err, errlen, "image too large for host");
+	}
 	img->base = base;
-	img->len = ilen;
-	img->bytes = calloc(1, ilen);
+	img->len = (unsigned long)ilen;
+	img->bytes = calloc(1, (size_t)ilen);
 	if (!img->bytes) {
 		free(boot);
 		free(file);
