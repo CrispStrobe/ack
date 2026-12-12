@@ -13,10 +13,13 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <limits.h>
 #include "out.h"
 #include "object.h"
 #include "obj.h"
 #include "ranlib.h"
+
+extern void wr_fatal(void);
 
 /*
  * Parts of the output file.
@@ -186,6 +189,13 @@ void wr_close(void)
 void
 wr_ohead(const struct outhead *head)
 {
+	uint64_t end = OBJ_EXTENT(*head);
+	if (end > LONG_MAX || (HAS_WIDE_MARKER(*head) && end > UINT32_MAX)) {
+		fputs(HAS_WIDE_MARKER(*head) ? "wide object exceeds 32-bit or host file offsets\n"
+		                             : "classic object exceeds host file offsets\n", stderr);
+		wr_fatal();
+		return;
+	}
 	{
 		long off = OFF_RELO(*head);
 

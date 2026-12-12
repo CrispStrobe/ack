@@ -18,6 +18,7 @@
 #define CHECK(expr) do { if (!(expr)) { fprintf(stderr, "failed: %s\n", #expr); exit(1); } } while (0)
 
 static int errors;
+static int write_errors;
 
 void rd_fatal(void)
 {
@@ -26,7 +27,7 @@ void rd_fatal(void)
 
 void wr_fatal(void)
 {
-    exit(1);
+    write_errors++;
 }
 
 /* Use a header alone to exercise the host seek limit. There is no large
@@ -45,6 +46,40 @@ static void check_extent(FILE* fp, uint32_t emitted, int rejected)
     rd_ohead_wide(&head);
     CHECK(errors == rejected);
     CHECK(head.oh_nemit == emitted);
+    CHECK(BADMAGIC(head) == rejected);
+}
+
+/* One relocation and one name follow the emitted bytes. Add the archive
+ * base only on input. The header itself is the only data read or written. */
+static void check_classic(FILE* fp, uint32_t emitted, long base, int rejected)
+{
+    unsigned char bytes[SZ_HEAD] = { 2, 2, 0, 0, 0, 0, 0, 0, 1, 0, 1 };
+    struct outhead head;
+    for (int i = 0; i != 4; ++i)
+        bytes[12 + i] = (unsigned char)(emitted >> (i * 8));
+    CHECK(fseek(fp, base, SEEK_SET) == 0);
+    CHECK(fwrite(bytes, 1, sizeof(bytes), fp) == sizeof(bytes));
+    CHECK(fseek(fp, base, SEEK_SET) == 0);
+    CHECK(rd_fdopen(fp));
+    errors = 0;
+    rd_ohead(&head);
+    CHECK(errors == rejected && BADMAGIC(head) == rejected);
+    CHECK(head.oh_nemit == emitted && head.oh_nrelo == 1 && head.oh_nname == 1);
+}
+
+static void check_writer(uint32_t emitted, int wide, int rejected)
+{
+    const struct outhead head = { .oh_magic = O_MAGIC, .oh_flags = wide ? HF_WIDE : 0,
+        .oh_nemit = emitted, .oh_nrelo = 1, .oh_nname = 1 };
+    CHECK(wr_open("output.o"));
+    write_errors = 0;
+    wr_ohead(&head);
+    wr_close();
+    CHECK(write_errors == rejected);
+    FILE* out = fopen("output.o", "rb");
+    CHECK(out && fseek(out, 0, SEEK_END) == 0);
+    CHECK(ftell(out) == (rejected ? 0 : SZ_HEAD));
+    CHECK(fclose(out) == 0);
 }
 
 /* Decode an unnamed symbol followed by a named symbol. Supply the name
@@ -108,6 +143,7 @@ int main(void)
     memcpy(index, entries, sizeof(entries));  /* wr_ranlib packs in place. */
     wr_ranlib(fp, index, 2);
     wr_arhdr(fp, &member);
+    CHECK(!write_errors);
 
     rewind(fp);
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i)
@@ -144,6 +180,13 @@ int main(void)
     check_extent(fp, INT32_MAX - SZ_HEAD, 0);
     check_extent(fp, (uint32_t)INT32_MAX - SZ_HEAD + 1, LONG_MAX == INT32_MAX);
     check_extent(fp, UINT32_MAX, 1);
+    const uint32_t exact = INT32_MAX - SZ_HEAD - SZ_RELO - SZ_NAME;
+    check_classic(fp, exact, 0, 0);
+    check_classic(fp, exact, 1, LONG_MAX == INT32_MAX);
+    check_classic(fp, INT32_MAX - SZ_HEAD, 0, LONG_MAX == INT32_MAX);
+    check_writer(exact, 0, 0);
+    check_writer(INT32_MAX - SZ_HEAD, 0, LONG_MAX == INT32_MAX);
+    check_writer(UINT32_MAX, 1, 1);
     check_name(fp, INT32_MAX);
     check_name(fp, UINT32_C(0x80000000));
     check_name(fp, UINT32_C(0x80010000));

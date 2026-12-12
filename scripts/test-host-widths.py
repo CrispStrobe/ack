@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # long, pointer bytes
 MODELS = {"lp64": (8, 8), "llp64": (4, 8), "wasm32": (4, 4)}
 OBJECT = ("rd", "rd_arhdr", "rd_bytes", "rd_int2", "rd_int4", "rd_ranlib",
-          "wr_arhdr", "wr_bytes", "wr_int2", "wr_int4", "wr_ranlib")
+          "wr", "wr_arhdr", "wr_bytes", "wr_int2", "wr_int4", "wr_ranlib")
 RANGE_ERROR = "wide object exceeds 32-bit or host file offsets"
 
 
@@ -35,8 +35,11 @@ def verify(model, measured, diagnostics):
     if measured != expected:
         raise ValueError(f"{model} mismatch: expected {expected}, got {measured}")
     # At 2 GiB, only long32 hosts have exhausted their seek range. Every
-    # host must refuse an extent beyond the file format's 32-bit limit.
+    # host must refuse a wide object beyond the format's 32-bit limit.
     errors = [RANGE_ERROR] * (2 if long == 4 else 1)
+    if long == 4:
+        errors += ["classic object exceeds host file offsets"] * 3
+    errors.append(RANGE_ERROR)  # wide writer
     if long == 4:
         errors += ["symbol name offset exceeds LONG_MAX"] * 2
     if diagnostics != errors:

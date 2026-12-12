@@ -82,7 +82,7 @@ int rd_fdopen(FILE* fd)
 	for (i = 0; i < NPARTS; i++) outseek[i] = 0;
 	offcnt = 0;
 	rd_base = ftell(fd);
-	if (rd_base < 0) {
+	if (rd_base < 0 || rd_base > LONG_MAX - SZ_HEAD) {
 		return 0;
 	}
 	currpos = rd_base;
@@ -122,18 +122,21 @@ read_head(struct outhead* head, bool allow_wide)
 		c -= 2; head->oh_stamp = uget2(c);
 		c -= 2; head->oh_magic = uget2(c);
 	}
-	if (!BADMAGIC(*head) && HAS_WIDE_MARKER(*head)) {
-		if (!allow_wide) {
+	if (BADMAGIC(*head))
+		return; /* Leave the magic for the caller, without computing seeks. */
+	{
+		bool wide = HAS_WIDE_MARKER(*head);
+		if (wide && !allow_wide) {
 			fputs("wide object not supported by this reader\n", stderr);
 			head->oh_magic = 0; /* Some rd_fatal callbacks return. */
 			rd_fatal();
 			return;
 		}
-		uint64_t end = (uint64_t)OFF_EMIT(*head) + head->oh_nemit
-			+ (uint64_t)head->oh_nrelo * SZ_RELO
-			+ (uint64_t)head->oh_nname * SZ_NAME + head->oh_nchar;
-		if (end > (uint64_t)(LONG_MAX - rd_base) || end > UINT32_MAX) {
-			fputs("wide object exceeds 32-bit or host file offsets\n", stderr);
+		uint64_t end = OBJ_EXTENT(*head);
+		if (end > (uint64_t)(LONG_MAX - rd_base) || (wide && end > UINT32_MAX)) {
+			fputs(wide ? "wide object exceeds 32-bit or host file offsets\n"
+			           : "classic object exceeds host file offsets\n", stderr);
+			head->oh_magic = 0;
 			rd_fatal();
 			return;
 		}

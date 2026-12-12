@@ -29,7 +29,7 @@ jobs:
           - { os: macos-15, model: lp64, cc: clang }
           - { os: macos-15-intel, model: lp64, cc: clang }
           - { os: windows-latest, model: llp64, cc: gcc }
-          - { os: ubuntu-24.04, model: wasm32, cc: emcc }
+          - { os: ubuntu-24.04, model: wasm32, cc: emcc, flags: --sanitize }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

@@ -21,6 +21,12 @@
 #define get4(c)     ((int32_t) uget4(c))
 #define put4(i, c)  (put2(i, c), put2((i)>>16, (c)+2))
 
+/* Compute the full extent before any addition in the host seek type.
+ * The header fields are at most 32 bits, but their sum can be larger. */
+#define OBJ_EXTENT(h) ((uint64_t)OFF_EMIT(h) + (h).oh_nemit \
+        + (uint64_t)(h).oh_nrelo * SZ_RELO \
+        + (uint64_t)(h).oh_nname * SZ_NAME + (h).oh_nchar)
+
 #define SECTCNT 3   /* number of sections with own output buffer */
 #if BIGMACHINE
 #define WBUFSIZ (8*BUFSIZ)

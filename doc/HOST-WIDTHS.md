@@ -48,6 +48,14 @@ of a file offset.
   beyond `UINT32_MAX`. The middle case must be rejected on 32-bit-long
   hosts. The last case must be rejected everywhere. The test verifies
   the diagnostic and callback count without creating multi-gigabyte files.
+- For classic objects, placing one ten-byte relocation at `LONG_MAX`
+  triggered signed overflow in both `rd_ohead` and `wr_ohead` on wasm32.
+  Compute the end of the emitted data, relocations, names and strings
+  in 64 bits before the first section seek. Include the archive base
+  when reading. The tests accept a classic header ending exactly at
+  `INT32_MAX`, move it one byte into an archive and exercise the original
+  relocation case. A writer refusal must leave zero output bytes. The
+  wide writer also checks the existing 32-bit file limit.
 - The shared symbol reader used to sign-extend a name offset of
   `0x80000000` to `-2147483648` even on LP64. It now decodes this
   position unsigned and rejects it when it exceeds the host's
@@ -72,7 +80,7 @@ and Node on the path.
 python3 scripts/test-host-widths.py --model lp64 --cc gcc --sanitize
 python3 scripts/test-host-widths.py --model lp64 --cc clang
 python3 scripts/test-host-widths.py --model llp64 --cc gcc
-python3 scripts/test-host-widths.py --model wasm32 --cc emcc
+python3 scripts/test-host-widths.py --model wasm32 --cc emcc --sanitize
 ```
 
 The [workflow](../.github/workflows/host-widths.yml) saves
