@@ -4,17 +4,12 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 
+#include <limits.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "obj.h"
 
-#define MININT      (1 << (sizeof(int) * 8 - 1))
-#define MAXCHUNK    (~MININT)   /* Highest count we read(2).    */
-/* Unfortunately, MAXCHUNK is too large with some  compilers. Put it in
-   an int!
-*/
-
-static int maxchunk = MAXCHUNK;
+static const int maxchunk = INT_MAX;
 
 extern void rd_fatal(void);
 

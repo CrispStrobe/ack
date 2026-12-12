@@ -227,6 +227,21 @@ rd_relo(struct outrelo* relo, unsigned int cnt)
 	}
 }
 
+/* A symbol's name is at an unsigned file offset, or zero for no name.
+ * The in-memory union uses long to match the stdio seek interface. */
+static long name_offset(const char* c)
+{
+	uint32_t pos = uget4(c);
+#if LONG_MAX < UINT32_MAX
+	if (pos > LONG_MAX) {
+		fputs("symbol name offset exceeds LONG_MAX\n", stderr);
+		rd_fatal();
+		return 0; /* Some rd_fatal callbacks return. */
+	}
+#endif
+	return (long)pos;
+}
+
 void
 rd_name(struct outname* name, unsigned int cnt)
 {
@@ -241,7 +256,7 @@ rd_name(struct outname* name, unsigned int cnt)
 			c -= 4; name->on_valu = get4(c);
 			c -= 2; name->on_desc = uget2(c);
 			c -= 2; name->on_type = uget2(c);
-			c -= 4; name->on_foff = get4(c);
+			c -= 4; name->on_foff = name_offset(c);
 		}
 	}
 }

@@ -47,6 +47,39 @@ static void check_extent(FILE* fp, uint32_t emitted, int rejected)
     CHECK(head.oh_nemit == emitted);
 }
 
+/* Decode an unnamed symbol followed by a named symbol. Supply the name
+ * records only, without allocating a string area at the declared offset.
+ * The high-bit value is a file position for on_foff and ordinary target
+ * data for on_valu. Test the in-place expansion to host-sized records. */
+static void check_name(FILE* fp, uint32_t position)
+{
+    unsigned char bytes[SZ_HEAD + 2 * SZ_NAME] = { 2, 2 };
+    struct outhead head;
+    struct outname names[2];
+    const int rejected = LONG_MAX == INT32_MAX && position > INT32_MAX;
+    bytes[10] = 2;
+    bytes[SZ_HEAD + 4] = S_MIN;
+    bytes[SZ_HEAD + 5] = S_SCT >> 8;
+    bytes[SZ_HEAD + SZ_NAME + 4] = S_EXT | S_ABS;
+    for (int i = 0; i != 4; ++i) {
+        bytes[SZ_HEAD + SZ_NAME + i] = (unsigned char)(position >> (i * 8));
+        bytes[SZ_HEAD + SZ_NAME + 8 + i] = (unsigned char)(UINT32_C(0x89abcdef) >> (i * 8));
+    }
+    rewind(fp);
+    CHECK(fwrite(bytes, 1, sizeof(bytes), fp) == sizeof(bytes));
+    rewind(fp);
+    CHECK(rd_fdopen(fp));
+    errors = 0;
+    rd_ohead(&head);
+    CHECK(!errors && head.oh_nname == 2);
+    rd_name(names, 2);
+    CHECK(errors == rejected);
+    CHECK(names[0].on_foff == 0 && names[0].on_type == (S_SCT | S_MIN));
+    CHECK(names[1].on_type == (S_EXT | S_ABS) && names[1].on_valu == UINT32_C(0x89abcdef));
+    if (!rejected)
+        CHECK(names[1].on_foff >= 0 && (uint32_t)names[1].on_foff == position);
+}
+
 int main(void)
 {
     FILE* fp = fopen("fields.bin", "w+b");
@@ -112,6 +145,9 @@ int main(void)
     check_extent(fp, INT32_MAX - SZ_HEAD, 0);
     check_extent(fp, (uint32_t)INT32_MAX - SZ_HEAD + 1, LONG_MAX == INT32_MAX);
     check_extent(fp, UINT32_MAX, 1);
+    check_name(fp, INT32_MAX);
+    check_name(fp, UINT32_C(0x80000000));
+    check_name(fp, UINT32_C(0x80010000));
     rd_close();
     puts("\"}");
     return 0;

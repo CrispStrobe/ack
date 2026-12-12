@@ -38,11 +38,24 @@ of a file offset.
   size. Multiplying by 65536 and adding an unsigned low word preserves
   both results within the range of a 32-bit signed long. The archiver's
   existing negative-size check still applies.
+- The [read](../modules/src/object/rd_bytes.c) and
+  [write](../modules/src/object/wr_bytes.c) chunk limits now use
+  `INT_MAX`. Clang 19 rejected the old signed shift into bit 31 with
+  `-Werror=shift-sign-overflow`. The probe enables this diagnostic with
+  Clang and Emscripten.
 - Three synthetic wide [object headers](../modules/src/object/rd.c)
   test the declared file extent at `INT32_MAX`, at the next byte and
   beyond `UINT32_MAX`. The middle case must be rejected on 32-bit-long
   hosts. The last case must be rejected everywhere. The test verifies
   the diagnostic and callback count without creating multi-gigabyte files.
+- The shared symbol reader used to sign-extend a name offset of
+  `0x80000000` to `-2147483648` even on LP64. It now decodes this
+  position unsigned and rejects it when it exceeds the host's
+  `LONG_MAX`. Zero still means no name. Three pairs of 12-byte name
+  records check that sentinel, `0x7fffffff`, `0x80000000` and
+  `0x80010000` together with a high-bit symbol value. These isolated
+  field checks require no large string area. The file layout, symbol
+  value and in-memory union are unchanged.
 - The [loop reducer](../util/ego/sr/sr_reduce.c) and probe share the
   same unsigned recurrence calculation. Six controls cover distances
   14, 15, 1 and 31, negative steps, truncation to a word and overflowing

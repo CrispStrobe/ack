@@ -36,7 +36,10 @@ def verify(model, measured, diagnostics):
         raise ValueError(f"{model} mismatch: expected {expected}, got {measured}")
     # At 2 GiB, only long32 hosts have exhausted their seek range. Every
     # host must refuse an extent beyond the file format's 32-bit limit.
-    if diagnostics != [RANGE_ERROR] * (2 if long == 4 else 1):
+    errors = [RANGE_ERROR] * (2 if long == 4 else 1)
+    if long == 4:
+        errors += ["symbol name offset exceeds LONG_MAX"] * 2
+    if diagnostics != errors:
         raise ValueError(f"unexpected diagnostics: {diagnostics}")
 
 
@@ -49,6 +52,8 @@ def run(args, work, report):
     if wasm:
         flags += ["-sENVIRONMENT=node", "-sEXIT_RUNTIME=1"]
     report["compiler"] = subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0]
+    if "clang" in report["compiler"].lower() or wasm:
+        flags.append("-Werror=shift-sign-overflow")
     subprocess.run([args.cc, *flags, "-I.", "-Ih", "-Imodules/h", "-Imodules/src/object",
                     "tests/host/widths.c", *(f"modules/src/object/{name}.c" for name in OBJECT),
                     "-o", str(target)], cwd=ROOT, check=True, timeout=180)
