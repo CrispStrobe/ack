@@ -59,8 +59,11 @@ at `0212fd2580b1c00ae605520ba2b2652a82dafafd`:
 | Existing EM44W startup/argv suite | 48 checks |
 | Predecessor refusing a valid eight-byte multiply | 9 cases |
 
-The normal and sanitized reports retain their original source state and tool
-hashes. The full push CI, native 32/64-bit-long workflow and public Wasm
+The [local audit](audit/2026-12-12/em64-mli.json) retains the normal and
+sanitized reports' original source state and tool hashes. A supplementary
+wasm32 build at `62704b34`, using Emscripten 3.1.69, passed 105 public Node
+EM22/EM44 executions, 51 required EM24 refusals and four result/state controls.
+This is separate from the pinned Emscripten 4.0.23 browser package. The full push CI, native 32/64-bit-long workflow and public Wasm
 Node/Chromium/Firefox/WebKit workflow run the new gate on their own builds.
 A local native pass does not qualify those builds by inheritance.
 

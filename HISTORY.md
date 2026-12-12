@@ -20,6 +20,9 @@ suite passed 48 checks. Compiler and optimizer tools came from the verified
 SDK at `0212fd2580b1c00ae605520ba2b2652a82dafafd`; only the interpreter
 component was rebuilt. The reports retain those identities. These are local
 checks; hosted builds and pinned browser-package qualification remain separate.
+A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
+executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
+keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
 
 ## 2026-12-12 — Release source validation and Wasm packages
 
