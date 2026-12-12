@@ -3,9 +3,9 @@
 ! Conventions of this backend (see mach/avr/mcg/table): the wide helpers take
 ! their two operands from the EM stack and leave their result there, so a
 ! caller pushes the right operand, then the left one, calls, and pops the
-! result.  Inside a helper [sp] is the left operand, [sp+size] the right one;
-! the helper leaves the result at [sp+size] and raises sp by one operand
-! size.
+! result. At helper entry the operands are at SP+3 and SP+3+size. The return
+! address must move up by one operand before returning, so the caller can
+! pop the result from the former right operand slot.
 !
 ! Registers a helper may clobber: r0, r1, r16-r27, Z (r30:r31) and the
 ! hardware stack.  It must leave the frame pointer (r28:r29) and the
@@ -49,21 +49,29 @@
 .aget2:
 	in r30, 0x3d
 	in r31, 0x3e
+	adiw r30, 5		! Skip both return addresses and the free stack byte.
 	ld r24, Z+
 	ld r25, Z+
 	ld r22, Z+
 	ld r23, Z
 	ret
 
-! the result (r18:r19) at [sp+2], dropping one slot
+! Replace the right operand with r18:r19 and move the return address up.
 .aput2:
 	in r30, 0x3d
 	in r31, 0x3e
-	st Z+, r18
-	st Z, r19
+	ldd r26, Z+1
+	ldd r27, Z+2
+	std Z+3, r26
+	std Z+4, r27
+	std Z+5, r18
+	std Z+6, r19
 	adiw r30, 2
-	out 0x3d, r30
+	in r0, 0x3f
+	cli
 	out 0x3e, r31
+	out 0x3d, r30
+	out 0x3f, r0
 	ret
 
 .aput2neg:
@@ -71,6 +79,12 @@
 	neg r18
 	sbci r19, 0xff
 	rjmp .aput2
+
+.anegDividend2:
+	com r25
+	neg r24
+	sbci r25, 0xff
+	ret
 
 .aneg2:
 	com r23
@@ -99,7 +113,7 @@
 	clr r0			! bit 0 of r0: the sign of the result
 	sbrs r25, 7
 	rjmp 1f
-	rcall .aneg2		! dividend = -dividend
+	rcall .anegDividend2	! dividend = -dividend
 	inc r0
 1:	sbrc r23, 7
 	rjmp 2f
@@ -118,7 +132,7 @@
 	clr r0
 	sbrs r25, 7
 	rjmp 1f
-	rcall .aneg2
+	rcall .anegDividend2
 	inc r0
 1:	sbrc r23, 7
 	rcall .aneg2
@@ -162,38 +176,29 @@
 .aget2s:
 	in r30, 0x3d
 	in r31, 0x3e
+	adiw r30, 5		! Skip both return addresses and the free stack byte.
 	ld r18, Z+
 	ld r19, Z+
 	ld r26, Z
-	ret
-
-.asput2s:
-	in r30, 0x3d
-	in r31, 0x3e
-	st Z+, r18
-	st Z, r19
-	adiw r30, 2
-	out 0x3d, r30
-	out 0x3e, r31
 	ret
 
 .define .asl2
 .asl2:
 	rcall .aget2s
 	rcall .asl2core
-	rjmp .asput2s
+	rjmp .aput2
 
 .define .lsr2
 .lsr2:
 	rcall .aget2s
 	rcall .lsr2core
-	rjmp .asput2s
+	rjmp .aput2
 
 .define .asr2
 .asr2:
 	rcall .aget2s
 	rcall .asr2core
-	rjmp .asput2s
+	rjmp .aput2
 
 ! ============================================================ 32-bit
 
@@ -201,6 +206,7 @@
 .aget4:
 	in r30, 0x3d
 	in r31, 0x3e
+	adiw r30, 5		! Skip both return addresses and the free stack byte.
 	ld r16, Z+
 	ld r17, Z+
 	ld r18, Z+
@@ -211,17 +217,24 @@
 	ld r23, Z
 	ret
 
-! r16-r19 as the result at [sp+4], dropping one 4-byte slot
+! Replace the right operand with r16-r19 and move the return address up.
 .aput4:
 	in r30, 0x3d
 	in r31, 0x3e
-	st Z+, r16
-	st Z+, r17
-	st Z+, r18
-	st Z, r19
+	ldd r26, Z+1
+	ldd r27, Z+2
+	std Z+5, r26
+	std Z+6, r27
+	std Z+7, r16
+	std Z+8, r17
+	std Z+9, r18
+	std Z+10, r19
 	adiw r30, 4
-	out 0x3d, r30
+	in r0, 0x3f
+	cli
 	out 0x3e, r31
+	out 0x3d, r30
+	out 0x3f, r0
 	ret
 
 ! 32x32 -> 32 multiply, low half.  The accumulator is r20-r23, the multiplicand
@@ -264,6 +277,7 @@
 .aget4s:
 	in r30, 0x3d
 	in r31, 0x3e
+	adiw r30, 5		! Skip both return addresses and the free stack byte.
 	ld r16, Z+
 	ld r17, Z+
 	ld r18, Z+
@@ -337,16 +351,16 @@
 .trp:
 	in r30, 0x3d
 	in r31, 0x3e
-	ld r24, Z+
-	ld r25, Z
-	rjmp __trap
+	ldd r24, Z+3
+	ldd r25, Z+4
+	jmp __trap
 
 ! .trap_ecase: falling out of a switch statement with no default.
 .define .trap_ecase
 .trap_ecase:
 	ldi r24, 9
 	ldi r25, 0
-	rjmp __trap
+	jmp __trap
 
 ! The EM set helpers (.and, .ior, .xor, .com, .cms) are not implemented:
 ! they only arise from Pascal and Modula-2 set operations, and the first

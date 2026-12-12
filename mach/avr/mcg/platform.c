@@ -18,14 +18,11 @@
  * |    saved regs        |
  * |--------------------- |    <- Y - frame, the bottom
  *
- * Y stays where the pushed frame pointer put it and only SP is carved, so a
- * local at Y-1 never collides with a push: the EM stack grows down from the
- * carved SP, below the whole frame.
+ * AVR SP points at the next free byte. Y points one byte above the hardware
+ * SP after saving the frame pointer, so a push cannot overwrite a local.
  *
- * Registers: every allocatable register is `volatile' in the table, so
- * nothing is saved across a call and saved_size stays 0; the loop is kept for
- * the day that changes.  r0 and r1 are scratch (mul writes r1:r0), X
- * (r26:r27) and Z (r30:r31) are scratch pointers, Y is the frame pointer.
+ * The prologue saves the nonvolatile registers used by each procedure.
+ * r0:r1 and Z (r30:r31) are scratch, and Y is the frame pointer.
  */
 
 static ARRAYOF(struct hreg) saved_regs;
@@ -54,13 +51,22 @@ static void emit_frame_address(struct hop* hop, int offset)
     int hi = ((-offset) >> 8) & 0xff;
 
     hop_add_insel(hop, "movw r30, r28");
-    if (lo)
+    if (offset)
+    {
         hop_add_insel(hop, "subi r30, %d", lo);
-    if (hi)
         hop_add_insel(hop, "sbci r31, %d", hi);
+    }
 }
 
 /* Store the bytes of `hreg' at Z, incrementing after each but the last. */
+/* Allocator moves are emitted before the final spill layout is known. */
+static void emit_spill_address(struct hop* hop, struct hreg* slot)
+{
+    hop_add_insel(hop, "movw r30, r28");
+    hop_add_insel(hop, "subi r30, lo8(0-%S)", slot);
+    hop_add_insel(hop, "sbci r31, hi8(0-%S)", slot);
+}
+
 static void emit_store_reg(struct hop* hop, struct hreg* hreg, int size)
 {
     int i;
@@ -122,10 +128,11 @@ struct hop* platform_prologue(void)
     /* Y marks the top of the frame: push the caller's frame pointer, load the
      * stack pointer into Y, then carve the frame out of SP (X is scratch). */
 
-    hop_add_insel(hop, "push r28");
     hop_add_insel(hop, "push r29");
+    hop_add_insel(hop, "push r28");
     hop_add_insel(hop, "in r28, 0x3d");
     hop_add_insel(hop, "in r29, 0x3e");
+    hop_add_insel(hop, "adiw r28, 1");
     if (frame)
     {
         hop_add_insel(hop, "in r30, 0x3d");
@@ -135,8 +142,8 @@ struct hop* platform_prologue(void)
         hop_add_insel(hop, "in r0, 0x3f");
         hop_add_insel(hop, "cli");
         hop_add_insel(hop, "out 0x3e, r31");
-        hop_add_insel(hop, "out 0x3f, r0");
         hop_add_insel(hop, "out 0x3d, r30");
+        hop_add_insel(hop, "out 0x3f, r0");
     }
 
     for (i = 0; i < saved_regs.count; i++)
@@ -163,15 +170,16 @@ struct hop* platform_epilogue(void)
         emit_load_reg(hop, hreg, registersize(hreg->attrs));
     }
 
-    /* SP back to Y, restore the frame pointer and return. */
-
+    /* The hardware SP points one byte below the saved frame pointer. */
     hop_add_insel(hop, "in r0, 0x3f");
     hop_add_insel(hop, "cli");
-    hop_add_insel(hop, "out 0x3e, r29");
+    hop_add_insel(hop, "movw r30, r28");
+    hop_add_insel(hop, "sbiw r30, 1");
+    hop_add_insel(hop, "out 0x3e, r31");
+    hop_add_insel(hop, "out 0x3d, r30");
     hop_add_insel(hop, "out 0x3f, r0");
-    hop_add_insel(hop, "out 0x3d, r28");
-    hop_add_insel(hop, "pop r29");
     hop_add_insel(hop, "pop r28");
+    hop_add_insel(hop, "pop r29");
     hop_add_insel(hop, "ret");
 
     return hop;
@@ -201,12 +209,12 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
     }
     else if (!src->is_stacked && dest->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + dest->offset);
+        emit_spill_address(hop, dest);
         emit_store_reg(hop, src, size);
     }
     else if (src->is_stacked && !dest->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + src->offset);
+        emit_spill_address(hop, src);
         emit_load_reg(hop, dest, size);
     }
     else
@@ -215,10 +223,10 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
 
         static const char* tmp[4] = { "r0", "r1", "r10", "r11" };
 
-        emit_frame_address(hop, current_proc->fp_to_sb + src->offset);
+        emit_spill_address(hop, src);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "ld %s, Z+", tmp[i]);
-        emit_frame_address(hop, current_proc->fp_to_sb + dest->offset);
+        emit_spill_address(hop, dest);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "st Z+, %s", tmp[i]);
     }
@@ -227,7 +235,7 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg,
 }
 
 /* A cycle in the register allocator: park both values in scratch registers
- * (r26/r27, r2-r5), none of which is allocatable, and write them back. */
+ * and write them back. */
 
 struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
     struct hreg* dest)
@@ -245,7 +253,7 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
 
     if (src->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + src->offset);
+        emit_spill_address(hop, src);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "ld %s, Z+", tmp1[i]);
     }
@@ -259,7 +267,7 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
 
     if (dest->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + dest->offset);
+        emit_spill_address(hop, dest);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "ld %s, Z+", tmp2[i]);
     }
@@ -273,7 +281,7 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
 
     if (src->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + src->offset);
+        emit_spill_address(hop, src);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "st Z+, %s", tmp2[i]);
     }
@@ -288,7 +296,7 @@ struct hop* platform_swap(struct basicblock* bb, struct hreg* src,
 
     if (dest->is_stacked)
     {
-        emit_frame_address(hop, current_proc->fp_to_sb + dest->offset);
+        emit_spill_address(hop, dest);
         for (i = 0; i < size; i++)
             hop_add_insel(hop, "st Z+, %s", tmp1[i]);
     }
