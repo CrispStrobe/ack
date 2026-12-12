@@ -224,15 +224,13 @@ static void init(void)
 	error_type = standard_type(ERRONEOUS, 0, 1, (arith)1);
 	error_type->tp_up = error_type;
 
-	/*	Pointer Arithmetic type: all arithmetics concerning
-	    pointers is supposed to be performed in the
-	    pointer arithmetic type which is equal to either
-	    int_type or long_type, depending on the pointer_size
-	*/
+	/* Use the lowest-ranked signed integer type with pointer width. */
 	if ((int)pointer_size == (int)int_size)
 		pa_type = int_type;
 	else if ((int)pointer_size == (int)long_size)
 		pa_type = long_type;
+	else if (lnglng_size > 0 && pointer_size == lnglng_size)
+		pa_type = lnglng_type;
 	else
 		fatal("pointer size incompatible with any integral size");
 

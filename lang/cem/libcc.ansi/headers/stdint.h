@@ -69,8 +69,8 @@ typedef uint32_t        uintmax_t;
 
 /* Pointers can be 2, 4 or 8 bytes. The 8-byte case (the wide-address
  * models: EM44 with a 64-bit address) needs a matching 8-byte integral
- * type, because the frontend requires pointer_size to equal int_size or
- * long_size. */
+ * type. The frontend prefers a pointer-sized int or long and can fall
+ * back to long long when that type is enabled. */
 
 #if _EM_PSIZE == 2
 typedef int16_t         intptr_t;

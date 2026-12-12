@@ -203,9 +203,9 @@ name ego
 	mapflag -s* EGO_F={EGO_F?} -s*
 	mapflag -a EGO_F={EGO_F?} -a
 	mapflag -O* EGO_F={EGO_F?} -O*
+	# Put explicit -EGO-M<description> after the platform default.
 	args \
-		{EGO_F?} -P {EM}/lib/ack/ego \
-		{EGO_PLAT_FLAGS?} <
+		{EGO_PLAT_FLAGS?} {EGO_F?} -P {EM}/lib/ack/ego <
 	optimizer 2
 	stdout
 	combiner

@@ -182,7 +182,7 @@ size_of(struct expr** expp;)
         %if (first_of_type_specifier(AHEAD) && AHEAD != IDENTIFIER)
         cast(&tp)
             {
-                *expp = intexpr(size_of_type(tp, "type"), UNSIGNED);
+                *expp = intexpr(size_of_type(tp, "type"), sizeof_fund());
                 (*expp)->ex_flags |= EX_SIZEOF;
             }
         | unary(expp)

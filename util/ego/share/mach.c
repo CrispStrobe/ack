@@ -5,6 +5,22 @@
 #include "alloc.h"
 #include "mach.h"
 
+void mach_read(config_t* config, const char* path)
+{
+	config_init(config);
+	if (!config_read_file(config, path))
+		error("%s:%d: %s", path, config_error_line(config), config_error_text(config));
+}
+
+void mach_sizes(config_t* config, int* word, int* pointer)
+{
+	config_setting_t* root = config_root_setting(config);
+	*word = mach_int(root, "word_size");
+	*pointer = mach_int(root, "pointer_size");
+	if (*word <= 0 || (*pointer != *word && (*pointer % 2 != 0 || *pointer / 2 != *word)))
+		error("illegal pointer size");
+}
+
 config_setting_t* mach_setting(config_t* config, const char* path)
 {
 	config_setting_t* setting = config_lookup(config, path);

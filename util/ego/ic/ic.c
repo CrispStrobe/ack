@@ -11,6 +11,7 @@
 #include "warnings.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <em_spec.h>
 #include <em_pseu.h>
 #include <em_flag.h>
@@ -29,6 +30,7 @@
 #include "ego/share/files.h"
 #include "ego/share/put.h"
 #include "ego/share/utils.h"
+#include "ego/share/mach.h"
 
 /* Global variables */
 
@@ -57,6 +59,7 @@ static void process_lines(FILE*);
 static int readline(short*, line_p*);
 static line_p readoperand(short instr);
 static line_p inpseudo(short);
+static int descr_ws, descr_ps;
 
 int main(int argc, char* argv[])
 {
@@ -83,6 +86,19 @@ int main(int argc, char* argv[])
 	const char* dname_out = argv[6];
 	const char* lname_out = argv[7];
 
+	/* next_file treats the first name as argv[1]. */
+	argv += 8;
+	argc -= 8;
+	if (argc > 2 && strcmp(argv[1], "-M") == 0)
+	{
+		config_t config;
+		mach_read(&config, argv[2]);
+		mach_sizes(&config, &descr_ws, &descr_ps);
+		config_destroy(&config);
+		argv += 2;
+		argc -= 2;
+	}
+
 	FILE* lfile = openfile(lname_out, "wb");
 	FILE* pdump = openfile(pdump_out, "wb");
 	FILE* ddump = openfile(ddump_out, "wb");
@@ -91,7 +107,7 @@ int main(int argc, char* argv[])
 	FILE* pfile;
 
 	hol0_db = block_of_lab((char*)0);
-	while (next_file(argc - 8, argv + 8) != NULL)
+	while (next_file(argc, argv) != NULL)
 	{
 		/* Read all EM input files, process the code
 		 * and concatenate all output.
@@ -561,9 +577,19 @@ static line_p inpseudo(short n)
 				case ms_opt:
 					error("ms_opt encountered");
 				case ms_emx:
-					ws = aoff(ARG(lnp), 1);
-					ps = aoff(ARG(lnp), 2);
+				{
+					offset module_ws = aoff(ARG(lnp), 1);
+					offset module_ps = aoff(ARG(lnp), 2);
+					if (descr_ws && (module_ws != descr_ws || module_ps != descr_ps))
+					{
+						fprintf(stderr, "%s: EM model mismatch: module %ld/%ld, descriptor %d/%d\n",
+							filename, module_ws, module_ps, descr_ws, descr_ps);
+						exit(EXIT_FAILURE);
+					}
+					ws = module_ws;
+					ps = module_ps;
 					break;
+				}
 				case ms_ext:
 				/* this message was already processed
 				 * by the lib package

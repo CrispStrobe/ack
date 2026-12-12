@@ -6,6 +6,8 @@
 
 #include <libconfig.h>
 
+void mach_read(config_t* config, const char* path);
+void mach_sizes(config_t* config, int* word, int* pointer);
 config_setting_t* mach_setting(config_t* config, const char* path);
 int mach_int(config_setting_t* setting, const char* name);
 int mach_bool(config_setting_t* setting, const char* name);

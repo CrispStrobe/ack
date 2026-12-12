@@ -239,6 +239,17 @@ static void run_phase(int phase)
 				phargs[i] = "-";
 			new_outfiles();
 			argc = nfiles;
+			if (descr_file)
+			{
+				const int first_input = 2 * NTEMPS + 1;
+				if (argc > MAXARGS - 2)
+					fatal("too many files");
+				memmove(phargs + first_input + 2, phargs + first_input,
+					(argc - first_input) * sizeof(*phargs));
+				phargs[first_input] = "-M";
+				phargs[first_input + 1] = (char*)descr_file;
+				argc += 2;
+			}
 			phargs[argc] = 0;
 			break;
 

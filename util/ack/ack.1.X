@@ -170,6 +170,11 @@ Cross jumping.
 .IP ""
 Also, the following flags may be used:
 .RS
+.IP \-EGO-M\fIfile\fP
+Use this machine description instead of the platform default for the global
+optimizer. The description's word and pointer sizes must agree with the
+input EM size declarations. This flag does not change the platform's
+front end, assembler, or libraries.
 .IP \-s<num>
 Give an indication to the inline substitution phase,
 how much bigger the program may get,

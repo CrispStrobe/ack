@@ -34,16 +34,8 @@ static void mach_init(char* machfile, void (*phase_machinit)(config_t*))
 
 	config_t config;
 
-	config_init(&config);
-	if (!config_read_file(&config, machfile))
-	{
-		/* Keep the diagnostic valid until error() terminates the process. */
-		error("%s:%d: %s", machfile, config_error_line(&config), config_error_text(&config));
-	}
-	ws = mach_int(config_root_setting(&config), "word_size");
-	ps = mach_int(config_root_setting(&config), "pointer_size");
-	if (ws <= 0 || (ws != ps && ps != 2 * ws))
-		error("illegal pointer size");
+	mach_read(&config, machfile);
+	mach_sizes(&config, &ws, &ps);
 	(*phase_machinit)(&config);
 	config_destroy(&config);
 }

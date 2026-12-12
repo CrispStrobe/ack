@@ -35,18 +35,18 @@ def build_ego_helper(name, srcs=[], deps=[]):
     exports[f"$(PLATDEP)/ego/{name}$(EXT)"] = f".+{name}"
 
 
-def build_descr(name):
+def build_descr(name, source=None, cppflags=""):
     simplerule(
         name=f"{name}_descr",
         ins=[
             "lang/cem/cpp.ansi",
-            f"./descr/{name}.descr",
+            f"./descr/{source or name}.descr",
             em_mnem,
             "./descr/schemachecker.py",
         ],
         outs=[f"={name}.descr"],
         commands=[
-            "$[ins[0]] -P -I$[dirname(filenameof(ins[2]))] $[ins[1]] > $[dir]/temp",
+            f"$[ins[0]] -P {cppflags} -I$[dirname(filenameof(ins[2]))] $[ins[1]] > $[dir]/temp",
             "$(PYTHON) $[ins[3]] $[dir]/temp $[ins[2]]",
             "cp $[dir]/temp $[outs]",
         ],
@@ -76,6 +76,7 @@ build_descr("powerpc")
 build_descr("em22")
 build_descr("em24")
 build_descr("em44")
+build_descr("em44w", source="em44", cppflags="-DEM_POINTER_SIZE=8")
 build_descr("i51")
 
 cprogram(
