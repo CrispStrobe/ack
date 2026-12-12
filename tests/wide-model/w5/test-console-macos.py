@@ -236,6 +236,19 @@ def check_buffering(stage, opt, work):
     print('PASS ACK buffering: full and line buffering, flush errors, update streams and exit cleanup')
 
 
+def check_sort_search(stage, opt, work):
+    exe = work / 'sort-probe'
+    run(['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64',
+         *opt, HERE / 'console-sort.c', '-o', exe], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', exe], work)
+    symbols = [line.split()[:2] for line in run(['/usr/bin/nm', '-P', str(exe)], work).stdout.splitlines()]
+    for symbol in (b'_qsort', b'_bsearch'):
+        require([symbol, b'T'] in symbols, f'missing ACK definition for {symbol!r}')
+    result = run([exe], work)
+    require(not (result.stdout or result.stderr), 'unexpected sort/search output')
+    print('PASS ACK qsort/bsearch: nested comparators, duplicates, exact match pointer, miss and empty input')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path, required=True)
@@ -312,6 +325,7 @@ def main():
         check_exit(stage, opt, work)
         check_heap(stage, opt, work)
         check_buffering(stage, opt, work)
+        check_sort_search(stage, opt, work)
         for name, prototype, call, diagnostic in (
                 ('setenv', 'int setenv(const char *, const char *, int);',
                  'setenv("X", argv[0], 1)', b'no ACK ABI bridge for: _setenv'),

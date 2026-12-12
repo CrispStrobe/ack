@@ -65,6 +65,8 @@ buffers, delayed writes, newline and exit flushes, and closed stdout.
 Include `<stdlib.h>` to use `malloc`, `calloc`, `realloc` and `free`.
 The header routes them through fixed-signature bridges to Darwin's heap;
 this does not expose Darwin's thread-local `errno` to ACK code.
+`qsort` and `bsearch` use ACK's implementations and call ACK-ABI
+comparators. The tests cover nested sorts and 64-bit unsigned right shift.
 `--driver` remains available to
 test only the staged compile-to-assembly path with the test linker.
 

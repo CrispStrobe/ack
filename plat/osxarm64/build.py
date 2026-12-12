@@ -30,6 +30,8 @@ if platform.system() == "Darwin":
     sources = {routine: f"lang/cem/libcc.ansi/core/string/{routine}.c"
                for routine in ("strlen", "memcpy", "memmove", "memcmp", "strncmp")}
     sources["getenv"] = "lang/cem/libcc.ansi/core/stdlib/getenv.c"
+    sources.update({routine: f"lang/cem/libcc.ansi/core/stdlib/{routine}.c"
+                    for routine in ("qsort", "bsearch")})
     sources.update({routine: f"lang/cem/libcc.ansi/sys/exit/{routine}.c"
                     for routine in ("exit", "atexit")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/stdio/{routine}.c"

@@ -5,6 +5,7 @@ OPTIONS
     REQUIRE_EM44W;
     UNIQUE_SPILL_HOMES;
     ALIGN_POINTER_DATA;
+    WORD_LSR_COUNT;
 
 REGISTERS
     w0 int volatile iret;
@@ -127,6 +128,9 @@ PATTERNS
 
     dst:(int)reg = ASL.I(left:(int)reg, right:(int)reg)
         emit "lsl %dst, %left, %right";
+
+    dst:(long)reg = LSR.L(left:(long)reg, right:(long)reg)
+        emit "lsr %dst, %left, %right";
 
     dst:(int)reg = AND.I(left:(int)reg, right:(int)reg)
         emit "and %dst, %left, %right";

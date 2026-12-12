@@ -29,7 +29,8 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'_getenv': 'getenv.o', b'__findenv': 'getenv.o', b'_strncmp': 'strncmp.o',
         b'_exit': 'exit.o', b'_atexit': 'atexit.o',
         b'___exit_atexit': 'exit.o', b'___exit_stdio': 'exit.o',
-        b'_setvbuf': 'setvbuf.o', b'___register_stdio_cleanup': 'fflush.o'}
+        b'_setvbuf': 'setvbuf.o', b'___register_stdio_cleanup': 'fflush.o',
+        b'_qsort': 'qsort.o', b'_bsearch': 'bsearch.o'}
 FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close'}
 FILE_IMPORTS = {b'_open', b'_close'}
 HEAP_IMPORTS = {b'_malloc', b'_calloc', b'_realloc', b'_free'}
