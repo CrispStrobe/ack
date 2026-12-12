@@ -187,10 +187,22 @@ python3 scripts/check-host-replay.py .obj/native \
 The other host names are `darwin-x86_64` and `windows-x86_64`. The check
 requires all three languages. It reads the saved results, rebuilds every
 comparison and compares each imported file to the original Linux bytes.
-It also checks the package inventory and verifies that shared compiler
-tools have the same recorded hash across languages on this host. The
-native executables are absent from these archives, so their hashes cannot
-be recomputed offline.
+It checks that shared compiler tools have the same recorded hash across
+languages on this host. The native executables are absent from these
+archives, so their hashes cannot be recomputed offline.
+
+Both the live comparison and the offline checker decode each entry in
+`filesystem.json`. Every path must occur once in the virtual filesystem
+and once in the manifest. The byte count and SHA-256 must match the
+decoded file. Only archives may differ from their native inputs, and
+the packaged member headers must already be canonical. The CI reference
+check also matches every original digest against the Linux staging list,
+including headers and descriptors outside the 18 runtime records.
+
+These consistency checks assume a trusted reference. Check each ZIP
+against the digest for its artifact in GitHub Actions before extraction.
+The package lacks the original archive metadata, so an offline check
+cannot reconstruct the raw archive from its normalized copy.
 
 Pass `--rerun` with a trusted package to execute the images again in Node.
 The checker rebuilds the image list from the local directories. It ignores
