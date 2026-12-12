@@ -74,6 +74,10 @@ static void make_extfl_args(struct def *df)
 {
 	if( !df ) return;
 	make_extfl_args(df->df_nextinscope);
+	/* The runtime owns stderr even when named in the heading. It has
+	 * no command-line file slot and must keep its external linkage. */
+	if (df->df_flags & D_TCINIT)
+		return;
 	assert(df->df_flags & D_PROGPAR);
 	if( df->var_name != input && df->var_name != output ) {
 		C_ina_dnam(df->var_name);

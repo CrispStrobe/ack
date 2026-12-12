@@ -293,7 +293,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `LowVideo`, `ClrEol`, `Window`, `WhereX`, `WhereY`, Crt color constants
   (`Black`..`White`, `Blink`), `LineEnding`, `MaxLongInt`, and predeclared
   `stderr` text file bound to file descriptor 2 (linked on demand from
-  `libpascal.a` with zero overhead when unused).
+  `libpascal.a` with zero overhead when unused). Listing `stderr` in a
+  program heading keeps that binding and consumes no command-line argument.
+  In strict mode (`-Rpc-s`), `stderr` is an ordinary file parameter.
 
 ### 32-bit `LongInt` on 16-bit targets
 
