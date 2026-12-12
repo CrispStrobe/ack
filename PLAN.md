@@ -87,8 +87,12 @@ it alone; the rest of this file is the longer-range plan.
   both still need their own successful full push gates.
 - **P0-5 signed conversion candidate:** [exact `CII`](doc/EM64-SIGNED-CONVERSIONS.md)
   adds eight-byte widening/narrowing and preserves subword source semantics.
-  The local suite passed 579 checks over 558 images with 1,024 independent
-  value/width oracle pairs. It also exposed and fixes invalid-width erasure,
+  The local suite passed 579 checks over 558 images normally and with fatal
+  UBSan, using 1,024 independent value/width oracle pairs. The six exact64 CI
+  commands passed 1,744 checks including nine predecessor controls, over
+  1,293 runtime images. Supplementary public Node/Wasm replay passed 364
+  executions, 194 required EM24 refusals and four controls. All 98 bounded
+  EM44W startup checks passed under UBSan. It also exposed and fixes invalid-width erasure,
   partial-store stack loss and an EM44 literal fold into unsupported `LDC`.
   This is independent of #344/#346; its full push, native long32 and pinned
   browser gates remain separate. The other integer conversions remain open.

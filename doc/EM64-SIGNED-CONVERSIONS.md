@@ -50,6 +50,27 @@ stack. Removing that conversion changes later stack accesses. The regression
 checks both the residual bytes and a lower stack sentinel, along with the
 stored result.
 
+## Observed qualification
+
+The [source-bound audit](audit/2026-12-12/em64-cii.json) and
+[retained reports and images](audit/2026-12-12/em64-cii-reports.tar.xz)
+record the following results at the same clean source tree:
+
+| Qualification | Observed result |
+| --- | --- |
+| Native Linux LP64 CII suite | 579 checks over 558 runtime images passed, including nine predecessor refusals |
+| Fatal GCC UBSan CII suite | The same 579 checks and 558 images passed |
+| Existing exact64 commands plus CII | 1,744 checks over 1,293 images passed; this includes the nine optional predecessor executions |
+| Old/current optimizer comparison | All 16 paired partial-store cases fail with the old optimizer and pass with the corrected optimizer, using the same interpreter |
+| Bounded EM44W startup | All 98 checks passed under fatal UBSan, including retained 4 → 8 behavior and other-width refusals |
+| Supplementary public Node/Wasm replay | 364 EM22/44 executions, 194 required EM24 refusals and four result/state controls passed |
+
+The Wasm replay used Emscripten 3.1.69 and Node 24.24.0. It also validated
+24 uncaught conversion-error cores against their input images. The pinned
+Emscripten 4.0.23 browser matrix, native long32 matrix and full push build
+remain separate hosted gates. This is a candidate qualification, pending
+integration into `main`.
+
 ## Qualification and reproduction
 
 The regression derives expected signed values with Python integers and

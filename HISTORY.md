@@ -14,12 +14,20 @@ reading the value, sign-extends with unsigned bits, and preserves checked
 conversion traps and masked/unchecked truncation.
 
 The regression derives 1,024 value/width oracle pairs across 32 profiles.
-Its local native run passed 579 checks over 558 images, including nine
-identical-image predecessor refusals. The new fixtures exposed two optimizer
+Its native and fatal-UBSan runs each passed 579 checks over 558 images,
+including nine identical-image predecessor refusals. The six exact64 CI
+commands passed 1,744 checks over 1,293 runtime images. All 98 bounded EM44W
+startup checks passed under UBSan. A supplementary Emscripten 3.1.69/public
+Node replay passed 364 executions, 194 EM24 refusals and four result/state
+controls, including 24 validated conversion-error cores. The new fixtures exposed two optimizer
 problems: removing a wide conversion before a smaller store discarded
 remaining stack bytes; folding EM44 `CII 4 → 8` into `LDC` produced an
 unsupported instruction. Both fixes preserve the established narrow folds.
 Illegal-width identity, roundtrip and related folds now retain their trap.
+Holding the candidate interpreter fixed, all 16 old-optimizer partial-store
+images fail with status 41 while their corrected counterparts return zero.
+The [retained archive](doc/audit/2026-12-12/em64-cii-reports.tar.xz) includes
+the original failed literal fold, complete reports and CII fixture images.
 
 The source-bound [qualification record](doc/audit/2026-12-12/em64-cii.json)
 keeps the normal, sanitizer, predecessor and existing-suite results separate.
