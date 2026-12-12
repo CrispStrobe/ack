@@ -11,6 +11,9 @@ done
 if [ "$status" -ne 0 ]; then
   exit "$status"
 fi
+receipt=.obj/host-repro/audit.json
+trap 'rm -f "$receipt.tmp"' EXIT
 python3 scripts/check-host-replay.py .obj/host-repro --host "$1" --revision "$(git rev-parse HEAD)" \
-  --reference .obj/reference/host-repro --package .obj/package --rerun > .obj/host-repro/audit.json
-cat .obj/host-repro/audit.json
+  --reference .obj/reference/host-repro --package .obj/package --rerun > "$receipt.tmp"
+mv "$receipt.tmp" "$receipt"
+cat "$receipt"

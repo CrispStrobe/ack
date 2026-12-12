@@ -181,7 +181,7 @@ the tested merge commit. Choose the host that produced the native files.
 ```sh
 python3 scripts/check-host-replay.py .obj/native \
   --host darwin-arm64 --revision "$REVISION" \
-  --reference .obj/reference/host-repro --package .obj/package
+  --reference .obj/reference/host-repro --package .obj/package --require-audit
 ```
 
 The other host names are `darwin-x86_64` and `windows-x86_64`. The check
@@ -206,10 +206,17 @@ cannot reconstruct the raw archive from its normalized copy.
 
 Pass `--rerun` with a trusted package to execute the images again in Node.
 The checker rebuilds the image list from the local directories. It ignores
-the absolute paths from the CI runner. Each successful native CI job
-saves `audit.json` with the summary digests, comparison count, execution
-records and separate count of repeated executions. The earlier C-only
-artifacts lack the information required for this check.
+the absolute paths from the CI runner. The `rerun` count in the output
+describes this invocation and is zero when the flag is absent.
+
+After rerunning every image, the native CI job saves `audit.json`. The
+checker compares this receipt with the host, revision, package manifest
+digest, all six summary digests and the expected comparison, execution
+and rerun counts. This detects changes to metadata such as the recorded
+Pascal compiler hash if the receipt is intact. Keep the receipt unchanged
+and redirect local output elsewhere. For older three-language archives,
+omit `--require-audit` to allow a missing receipt. A present receipt is
+always checked. The earlier C-only archives remain unsupported.
 
 ## Local replay on 12 December 2026
 
