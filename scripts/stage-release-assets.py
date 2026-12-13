@@ -79,7 +79,7 @@ def release_notes(version, revision):
             return match[0]
         target = (path.parent / unquote(url.path)).resolve()
         try:
-            relative = target.relative_to(ROOT)
+            relative = target.relative_to(ROOT.resolve())
         except ValueError:
             raise ValueError("release notes link leaves the source tree")
         if not target.is_file():
