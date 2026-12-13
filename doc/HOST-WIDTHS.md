@@ -482,3 +482,44 @@ The expected range diagnostics appear even on a passing run.
 This check covers the listed fields, arithmetic and seek limits. It leaves
 the EM44W model unchanged. It does not qualify every pointer cast, every
 object reader or the complete compiler pipeline on each host.
+## PE32 Windows images
+
+The `apelod` converter validates object extents and its complete PE32
+layout before opening a named destination. Section addresses, alignment,
+BSS, import-directory RVAs, file offsets and final image sizes use widened
+arithmetic followed by explicit field and host-`long` checks. On-disk symbol
+offsets remain unsigned even when the host uses LLP64. Named-import
+hint/name RVAs have a separate 31-bit bound because the high bit selects an
+ordinal in the [PE import lookup table](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#import-lookup-table).
+
+Initialized bytes come from each section's declared file offset. The
+converter checks short reads, terminated names, import-table extents and
+the reserved null terminator. Invalid input preserves a pre-existing
+destination. Same-file aliases are rejected before truncation, using file
+identity on POSIX and Windows. Standard streams use binary mode on Windows.
+Named input must be seekable. Standard input is copied to a temporary file,
+and standard output receives a sequential copy of a temporary image.
+This avoids hosted stdio implementations whose reported seeks do not
+reposition inherited descriptors; see the pinned
+[Emscripten Node filesystem](https://github.com/emscripten-core/emscripten/blob/4.0.23/src/lib/libnoderawfs.js).
+Output failures are diagnosed and a named partial result is removed.
+
+`scripts/test-apelod.py` constructs bounded ACK objects and independently
+encodes their expected PE32 bytes. It covers padding and reordered physical
+sections, empty segments, BSS rounding, exact import tables, high addresses,
+the ordinal-bit boundary, malformed extents and strings, source aliases and
+preserved outputs. Its optional predecessor probe distinguishes three
+unchanged valid images from three precise old failures: deleting an existing
+destination after a short header, copying the wrong bytes when section
+offsets include padding, and silently dropping a wrapped BSS extent.
+
+Run the component probe with `--model lp64 --cc gcc --sanitize`, or point
+`--apelod` at an installed converter. The host-width workflow covers Linux,
+Windows, both macOS architectures and wasm32. Full push CI additionally
+tests the installed converter, a write-failing stdout device and the frozen
+predecessor source. Native execution of the Windows console fixtures remains
+the target-matrix gate; synthetic PE field tests do not establish that a
+high-address image can load in a particular Windows process.
+
+This converter change is later than the fixed `31da8062` SDK rehearsal.
+Its source and runtime receipts must remain separate from that candidate.
