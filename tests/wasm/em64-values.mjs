@@ -9,6 +9,7 @@ const sha256 = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA
 const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === 'object'
     && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
 const fatalDiagnostics = new Set(['Illegal odd or zero argument', 'Illegal instruction', 'Divide by 0', 'Integer overflow', 'Conversion error']);
+const fraWarning = 'Returned function result may be garbled';
 const coreFields = ['wsize', 'psize', 'ML', 'HB', 'DB', 'NProc', 'PI', 'PC', 'HP', 'SP', 'LB', 'AB',
     'ES', 'ES_def', 'OnTrap', 'IgnMask', 'TrapPI', 'FRASize', 'FRA_def', 'HL', 'SL'];
 const expectedIgnoreMask = fixture => {
@@ -62,6 +63,16 @@ export function checkEm64CoreDump(fixture, bytes) {
         && fields.OnTrap === 2
         && fields.FRASize >= 0 && fields.FRASize <= 8)) reject('inconsistent fatal core registers');
     if (fields.IgnMask !== ignoreMask) reject('core ignore mask differs from fixture expectation');
+    if (fixture.expectFraDefined !== undefined
+        && (typeof fixture.expectFraDefined !== 'boolean' || fields.FRA_def !== Number(fixture.expectFraDefined))) {
+        reject('wrong function result validity in core');
+    }
+    if (fixture.expectFraSize !== undefined && fields.FRASize !== fixture.expectFraSize) {
+        reject('wrong function result size in core');
+    }
+    if (fixture.expectStackBytes !== undefined && fields.LB - fields.SP !== fixture.expectStackBytes) {
+        reject('wrong operand stack size in core');
+    }
     // Checked em_int includes shadow bytes for data, stack and its eight-byte FRA.
     const bodyBytes = textBytes + 2 * (fields.HL + fields.ML + 1 - fields.SL + 8);
     if (bytes.length !== offset + bodyBytes) reject('truncated or extended core body');
@@ -79,6 +90,11 @@ export function checkEm64Result(fixture, result, packageIdentity, expectedFiles 
     if (fixture.expectStderrIncludes !== undefined) {
         requireValue(new TextDecoder().decode(result.stderr).includes(fixture.expectStderrIncludes),
             fixture.name + ': wrong diagnostic');
+    }
+    if (fixture.expectFraWarning !== undefined) {
+        requireValue(result.messages instanceof Uint8Array
+            && new TextDecoder().decode(result.messages).includes(fraWarning) === fixture.expectFraWarning,
+            fixture.name + ': wrong function result warning');
     }
     requireValue(result.model === fixture.model && result.target === fixture.model,
         fixture.name + ': wrong EM data model');
@@ -179,10 +195,21 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 try { checkEm64Result(lastGood, changed, payload.package); } catch { refused = true; }
                 requireValue(refused, 'comparison oracle accepted a wrong success-shaped result');
             }
+            const warned = new TextDecoder().decode(lastGoodResult.messages).includes(fraWarning);
+            let refused = false;
+            try { checkEm64Result({...lastGood, expectFraWarning: !warned}, lastGoodResult, payload.package); }
+            catch { refused = true; }
+            requireValue(refused, 'comparison oracle accepted a wrong function result warning');
         });
         await control('oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap', async () => {
             const core = lastTrapResult.files['int.core'];
             const header = checkEm64CoreDump(lastTrap, core);
+            for (const changed of [{expectFraDefined: header.FRA_def === 0},
+                {expectFraSize: header.FRASize ^ 1}, {expectStackBytes: header.LB - header.SP + header.wsize}]) {
+                let refused = false;
+                try { checkEm64CoreDump({...lastTrap, ...changed}, core); } catch { refused = true; }
+                requireValue(refused, 'comparison oracle accepted wrong function result or stack registers');
+            }
             const wrongText = core.slice(); wrongText[header.headerBytes] ^= 1;
             const wrongModel = core.slice(); wrongModel[6] = wrongModel[6] === 50 ? 52 : 50;
             const mutations = [

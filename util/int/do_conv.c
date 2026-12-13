@@ -174,95 +174,80 @@ void DoCFI(void)
 #endif /* NOFLOAT */
 }
 
+#ifndef NOFLOAT
+/* Round the magnitude directly to the destination significand. Going via
+ * a rounded double can move an integer onto a binary32 halfway point.
+ * The scale is at most 2^40. Both factors and their product are exact in
+ * double, even when rounding UINT64_MAX up to 2^64. */
+static double rounded_magnitude(uint64_t value, unsigned precision)
+{
+	uint64_t significand = value;
+	uint64_t scale = 1;
+	uint64_t limit = UINT64_C(1) << precision;
+	uint64_t remainder;
+
+	if (value < limit)
+		return (double)value;
+	while (significand >= limit)
+	{
+		significand >>= 1;
+		scale <<= 1;
+	}
+
+	remainder = value & (scale - 1);
+	if (remainder > scale / 2 || (remainder == scale / 2 && (significand & 1)))
+		significand++;
+	return (double)significand * (double)scale;
+}
+
+static void integer_to_float(int is_signed)
+{
+	unsigned long newsize = uwpop();
+	unsigned long oldsize = uwpop();
+	uint64_t value, sign;
+	int negative;
+	double result;
+
+	spoilFRA();
+	/* Check each width before touching the operand. Decimal dispatch
+	 * used to accept malformed pairs such as 3 -> 14 as 4 -> 4. */
+	if (!(oldsize == (unsigned long)wsize || oldsize == 4 || oldsize == 8)
+	    || !(newsize == 4 || newsize == 8))
+	{
+		wtrap(WILLCONV, EILLINS);
+		return;
+	}
+
+	value = oldsize == 8 ? upop64() : upop((size)oldsize);
+	sign = UINT64_C(1) << (8 * oldsize - 1);
+	negative = is_signed && (value & sign);
+	if (negative)
+		/* Magnitude of a two's-complement negative, including INT64_MIN. */
+		value = sign - (value ^ sign);
+
+	result = rounded_magnitude(value, newsize == 4 ? 24 : 53);
+	fpush(negative ? -result : result, (size)newsize);
+}
+#endif /* NOFLOAT */
+
 void DoCIF(void)
 {
-	/* CIF -: Convert integer to floating (*) */
 #ifndef NOFLOAT
-	int newsize = swpop();
-
 	LOG(("@C6 DoCIF()"));
-	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
-	{
-		case 24:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			fpush((double)spop(2L), 4L);
-			return;
-		case 28:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			fpush((double)spop(2L), 8L);
-			return;
-		case 44:
-			fpush((double)spop(4L), 4L);
-			return;
-		case 48:
-			fpush((double)spop(4L), 8L);
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
-	}
-#else /* NOFLOAT */
+	integer_to_float(1);
+#else
 	nofloat();
-#endif /* NOFLOAT */
+#endif
 }
 
 void DoCUF(void)
 {
-	/* CUF -: Convert unsigned to floating (*) */
 #ifndef NOFLOAT
-	int newsize = swpop();
-	unsigned long u;
-
 	LOG(("@C6 DoCUF()"));
-	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
-	{
-		case 24:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			fpush((double)upop(2L), 4L);
-			return;
-		case 28:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			fpush((double)upop(2L), 8L);
-			return;
-		case 44:
-			if ((u = upop(4L)) > I_MAXS4)
-			{
-				u -= I_MAXS4;
-				u -= 1;
-				fpush(((double)u) - (double)(-I_MAXS4 - 1), 4L);
-			}
-			else
-				fpush((double)u, 4L);
-			return;
-		case 48:
-			if ((u = upop(4L)) > I_MAXS4)
-			{
-				u -= I_MAXS4;
-				u -= 1;
-				fpush(((double)u) - (double)(-I_MAXS4 - 1), 8L);
-			}
-			else
-				fpush((double)u, 8L);
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
-	}
-#else /* NOFLOAT */
+	integer_to_float(0);
+#else
 	nofloat();
-#endif /* NOFLOAT */
+#endif
 }
 
 void DoCFF(void)

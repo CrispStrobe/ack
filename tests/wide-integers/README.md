@@ -300,6 +300,32 @@ core validator requires the exact expected mask as an integer from 0 to
 a valid core when the fixture expects a different mask, alongside malformed
 expectation checks; accepting arbitrary masks would hide a trap-state defect.
 
+## Full EM integer-to-floating conversions
+
+`CIF` reads a signed integer and `CUF` reads an unsigned integer. Both
+accept whole-word sources of 2, 4 or 8 bytes on EM22/24 and 4 or 8 bytes on
+EM44. A destination of 4 or 8 bytes selects binary32 or binary64. The
+interpreter rounds once to nearest with ties to even. Loss of precision
+leaves the conversion trap handler available for later instructions.
+
+```sh
+python3 tests/wide-integers/em64-integer-float.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-increment-sdk/lib/ack/em_int \
+  --output .obj/em64-integer-float
+```
+
+Use a fresh output directory. The optional baseline runs the same images
+to check existing narrow results, eight-byte refusals and the old malformed
+width alias. The Python oracle constructs expected IEEE bytes with integers.
+The two [double-rounding examples](../../doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md#single-rounding-design-requirement)
+also run with deliberately incorrect bytes. Decoding both compact optimizers'
+output verifies that only valid zero conversions become `ZRF`.
+
+The retained images and runtime contracts drive Node, Chromium, Firefox
+and WebKit. They cover EM22/44 execution and explicit EM24 API refusal.
+Native tests execute all three models. Selected cases check the function
+result warning or the saved result and stack registers after a fatal trap.
+
 ## Full EM signed multiplication
 
 `MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.
