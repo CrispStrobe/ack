@@ -46,14 +46,22 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **SDK candidate now frozen at `a10a6085`; fresh rehearsal queued.**
+- **SDK candidate frozen at `a10a6085`; Linux and Apple Silicon archives verified.**
   The selected revision is `a10a60854d286d69be0cd4cef9a474de8de422db`,
   on `ci/release-rehearsal-rc1-a10a6085`. Its full push CI passed all 120
   Linux steps, and #351 integrated its identical tree at `1172fc86`.
-  The [new SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+  The [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
   includes the `aslod` correction below; the [candidate record](doc/audit/2026-12-13/release-candidate-a10a6085.json)
   preserves all source and gate identities. Keep this candidate fixed through
   later audit-only documentation updates.
+  The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
+  now verifies the actual Linux SDK (928 installed entries, 32 relocated
+  links / 16 executions, fresh 57-case `a65lod` and 139-case `aslod` replays),
+  the Apple Silicon SDK (927 entries / 16 native executions), and Linux
+  targets (16 passed / 0 failed / 2 documented skips). Intel Mac and Windows
+  packages, Mac/Windows targets and the complete staged inventory remain
+  pending. The Wasm package job passed; its archive audit remains pending.
+  Signed remainder #352 and the ELF32 correction #353 are post-candidate work.
   The earlier `69d985b4` branch remains immutable. Its full push build passed
   and its [actual Linux release SDK](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
   passed inventory, runtime and relocation verification plus all 57 `a65lod`
@@ -113,6 +121,13 @@ it alone; the rest of this file is the longer-range plan.
   `DVI 8` truncates toward zero and preserves checked overflow, masking,
   returning handlers and first-trap behavior. The [delivery record](HISTORY.md#2026-12-13--signed-division-and-6502-image-writer-qualification)
   retains source identities and the separate local/hosted scopes.
+- **P0-5 signed remainder integrated:** [#352](https://github.com/CrispStrobe/ack/pull/352)
+  merged at `0d778e24` after exact head `dc8c431b` passed the full push build,
+  native long32/long64 and all ten public exact64 replay steps. The
+  [integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) retains
+  345 checks and 336 image hashes per native host, source identities and the
+  separate browser-step scope. Full native EM22/24/44 supports `RMI 8`;
+  hosted execution is EM22/44. Mixed conversions and serialization remain open.
 - **HP-6 6502 writer integrated:** [#350](https://github.com/CrispStrobe/ack/pull/350)
   merged at `1e160f37` after corrected head `76f563f8` passed its full push
   build and [114 matching image cases on all five hosts](doc/audit/2026-12-13/a65lod-five-hosts.json).
@@ -132,6 +147,13 @@ it alone; the rest of this file is the longer-range plan.
 - **HP-6 reader acceptance complete:** the [five-host audit](doc/audit/2026-12-13/ego-five-hosts.json)
   verifies 84 EGO archive-reader cases each on Linux, wasm32, both Macs and
   Windows. The broader unchecked host conversion audit remains open.
+- **HP-6 ELF32 limits integrated:** [#353](https://github.com/CrispStrobe/ack/pull/353)
+  merged at `b03cb7a6` after exact head `4b2a418f` passed all 122 full
+  push CI steps. The [five-host audit](doc/audit/2026-12-13/aelflod-five-hosts.json)
+  verifies 144 matching cases per host (720 total), and the
+  [actual packaged Linux SDK](doc/audit/2026-12-13/aelflod-installed-sdk.json)
+  passes a fresh replay of all 144 cases. This closes the converter increment;
+  the broader host conversion audit and frozen SDK candidate remain separate.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
@@ -163,8 +185,11 @@ is green.
   [verified](doc/audit/2026-12-13/aslod-installed-hosted.json). The
   [new release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
   was queued at the [candidate checkpoint](doc/audit/2026-12-13/release-candidate-a10a6085.json).
-  Download and verify this source's complete release package set, then replay
-  all 57 `a65lod` and 139 `aslod` cases against its actual release Linux SDK.
+  The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
+  verifies the actual Linux and Apple Silicon archives and Linux targets.
+  All 57 `a65lod` and 139 `aslod` cases have passed fresh replay against the
+  actual release Linux SDK. Finish the Intel Mac/Windows packages, the
+  remaining target receipts, Wasm archive audit and complete staged inventory.
   The full-CI SDK and older release tarballs remain distinct artifacts.
   No SDK tag is qualified by this checkpoint.
 - The previous `69d985b4` candidate's full push build and actual Linux release
@@ -199,6 +224,8 @@ is green.
   the candidate. A release tag may name the qualified ancestor of `main`;
   recording its results does not require another rehearsal. Change the
   candidate only if a product or packaging correction changes what is released.
+  Main's later #352 and #353 are separate increments and are not included in
+  this frozen release candidate.
 - Completion requires the selected revision's Linux tarball, Windows installer,
   `SHA256SUMS`, `target-matrix.txt`, `RELEASE-NOTES.md`, and every optional
   asset that built. Verify complete inventory coverage, runtime compatibility,
@@ -256,11 +283,6 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- Qualify the prepared `aelflod` ELF32 field/segment correction. Its
-  [local preflight](doc/audit/2026-12-13/aelflod-preflight.json) passes 144
-  checks under fatal UBSan and preserves actual compiler outputs on all six
-  Linux ELF routes. Full push CI, the installed new SDK and five-host receipts
-  remain the integration gates. This work does not move the frozen SDK candidate.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the
@@ -435,8 +457,11 @@ example. Expose only verified operations.
       native long32/long64 and pinned Node/three-browser exact64 gates.
       Preserve truncation toward zero, overflow and zero-divisor policy,
       masked recovery, returning handlers and optimizer trap ordering.
-- [ ] Qualify signed remainder and the remaining conversions as separate
-      increments.
+- [x] Integrate signed remainder (#352, `0d778e24`) after the full push,
+      native long32/long64 and pinned public Node/three-browser gates.
+      Preserve dividend-sign results, zero-divisor policy and the defined
+      narrow `INT32_MIN rem -1` result on an actual long32 host.
+- [ ] Qualify the remaining conversions as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -459,13 +484,14 @@ The merged `MLI 8` and `SLI 8` implementations support checked, masked and
 unchecked behavior on EM22/24/44. The [integration record](HISTORY.md#2026-12-13--signed-multiplication-and-left-shift-integrated)
 links their full push, native-width and pinned browser gates. The
 [signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
-`59ad1349`; implement `RMI 8` next as a separate increment.
+`59ad1349`, and [signed remainder](doc/EM64-SIGNED-REMAINDER.md) in `0d778e24`.
+Continue with mixed signed/unsigned `CUI` and `CIU` conversions.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.
-For the remainder increment, include `INT32_MIN % -1` on an actual long32
-host: the current narrow `rmi` helper directly evaluates host `long`
-remainder, so that boundary also needs a defined implementation and regression.
+The remainder increment includes `INT32_MIN % -1` on an actual long32 host:
+the narrow helper now returns zero before evaluating host remainder with
+divisor minus one. Preserve that boundary in the existing regression.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 

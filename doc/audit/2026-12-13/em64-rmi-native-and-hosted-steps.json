@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T11:50:25.308801+00:00",
+  "scope": "PR 352 native RMI8 artifact audit and ten successful public Wasm exact64 steps; full push is separate",
+  "status": "native-artifacts-verified; hosted-exact64-steps-passed",
+  "pullRequest": 352,
+  "pullRequestHead": "dc8c431b7b5906f859f1f42171ae06aafc72676b",
+  "native": {
+    "schemaVersion": 1,
+    "checkedAt": "2026-12-13T11:45:57.270791+00:00",
+    "scope": "PR 352 RMI8 native long32/long64 retained artifacts; browser and full push gates separate",
+    "status": "passed",
+    "pullRequest": 352,
+    "pullRequestHead": "dc8c431b7b5906f859f1f42171ae06aafc72676b",
+    "testedCheckout": "449e3fc3bfa7e94849c3315584980704998f163e",
+    "testedSourceTree": "c02bb16b71a0bd79896034beca35e78e9a9a8ce7",
+    "headAndTestedCheckoutTreesEqual": true,
+    "sourceInventoryFileCount": 10854,
+    "sourceInventorySha256": "dce7f138eae8316512dd59aadc3651ba49d63b057c47c713925677d7c319332f",
+    "sourceInventoryIndependentlyRecomputedFromGit": true,
+    "sourceCommitsMetadataSha256": "157e159b40b0f5fb6b0f74f9ab6cb93a8e76f7bf3d09c7f2dee984478cbf370a",
+    "workflowMetadataSha256": "c8fd3415c7f88d44bf59bc7ffbba43b7876af0c3db6a9d482b73bc88ad22a861",
+    "workflowRunId": 49101590045,
+    "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49101590045",
+    "allRuntimeImagesAndOraclesEqualAcrossHostWidths": true,
+    "sharedRuntimeCasesSha256": "9967777f09e3dc2331cb162f1864b37a2c05f9098c5384ef145fad403ad738e5",
+    "sharedOraclesSha256": "e465fe28796b360a9a3cacb14e56d46ad88cd76c06f31404b84f123deebe84f3",
+    "hosts": {
+      "32": {
+        "artifactId": 16672775533,
+        "artifactName": "ack-em64-long-32-449e3fc3bfa7e94849c3315584980704998f163e",
+        "artifactBytes": 13364077,
+        "artifactSha256": "61e570428509f30f45b7fb5929be42a25d3601e3598c9a4f4ed01a13c68fe4e0",
+        "artifactDigestVerified": true,
+        "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49101590045/artifacts/16672775533",
+        "jobId": 151040712484,
+        "jobConclusion": "success",
+        "jobLogSha256": "d40fa5faec1e4a985a6dd31704e933a2c56a9a41dad2dbdc363f50cc26673911",
+        "hostLongBitsVerified": 32,
+        "rmiReportSha256": "7ce4d626e70478631b6ef2dcca023583f977f8e562f0797ec91650c885c28e36",
+        "rmiChecks": 345,
+        "rmiImages": 336,
+        "predecessorRefusals": 9,
+        "oracleGroups": 9,
+        "operandPairsPerGroup": 289,
+        "allImageHashesVerified": true,
+        "oracleMathIndependentlyVerified": true,
+        "tools": {
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "69b034fa04d4068e7d6ae623d1f86857a9553972bb5bbd79cca3eae819848c4c",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "4e8df92b593bc641a8bd34304a27e833248719ee0727472906d781effd1535af",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "82883be3004932cc0385fa156f235741d14244374d4311e8eb8252bdd8b49f2d",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_ass": "7f9eeeb0a9dc11d1d8a4fbece132f3e77e4aede98cd394ef8f8ea056b79c93b4",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int": "f98f91de2373fe4989e547623a47561d8aa22752e99d0e08a6939a40a81b41cc",
+          "/home/runner/work/ack/ack/.obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int": "ed3935f5d0113a5e90e6047b6aa308940a2ca4f82cae9ef25036472da59ea229"
+        },
+        "nativeSuites": {
+          "em64-rotate": {
+            "reportSha256": "eea3dfdbb042f6a3d5f32f55c252f521000d882a8cb676131112ce9682f66115",
+            "checkCount": 222,
+            "runtimeImageCount": 204
+          },
+          "em64-values": {
+            "reportSha256": "d1a4875d4500b9b1662dcb41358a8fee5747e43dd2b20c767f5ced0c4ff5bfad",
+            "checkCount": 304,
+            "runtimeImageCount": 237
+          },
+          "em64-unsigned": {
+            "reportSha256": "dbee1f87f604e77eaffec09e9ed46e6acebbc42452403f155f909e94c17a8f8c",
+            "checkCount": 345,
+            "runtimeImageCount": 195
+          },
+          "em64-cuu": {
+            "reportSha256": "247a63b4045b540114690b39bea888017dd1e7f8f58c1651f93bf2c147ed5285",
+            "checkCount": 234,
+            "runtimeImageCount": 168
+          },
+          "em64-cii": {
+            "reportSha256": "dbc1c4930425a8b5841b66d608c769e61495d18274e1a43a3ae9c47c1eec8291",
+            "checkCount": 579,
+            "runtimeImageCount": 558
+          },
+          "em64-sri": {
+            "reportSha256": "2158dbad9e22ea272f582570df39de7f3ff95a95592cefa2e6f6e41201b71117",
+            "checkCount": 146,
+            "runtimeImageCount": 135
+          },
+          "em64-mli": {
+            "reportSha256": "de2a7ce517959271b305eda4a6d29010085665d261e0137a79d1f2581bacbc71",
+            "checkCount": 165,
+            "runtimeImageCount": 156
+          },
+          "em64-sli": {
+            "reportSha256": "1be3539ed4c2fa54bf0b3f4026ad2d04ce2da8f578bf89f0d82738ea40ead6db",
+            "checkCount": 246,
+            "runtimeImageCount": 237
+          },
+          "em64-dvi": {
+            "reportSha256": "07220d198670d4a9f5b6bfca59e26228c48f055f4b57f91c7bbc1d696094fafc",
+            "checkCount": 363,
+            "runtimeImageCount": 354
+          },
+          "em64-rmi": {
+            "reportSha256": "7ce4d626e70478631b6ef2dcca023583f977f8e562f0797ec91650c885c28e36",
+            "checkCount": 345,
+            "runtimeImageCount": 336
+          }
+        }
+      },
+      "64": {
+        "artifactId": 16672059139,
+        "artifactName": "ack-em64-long-64-449e3fc3bfa7e94849c3315584980704998f163e",
+        "artifactBytes": 13363862,
+        "artifactSha256": "403ba3e92e27d66320f3ad2c0b0a40cb50eb1c0c3368026c8a1cfbaf28839705",
+        "artifactDigestVerified": true,
+        "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49101590045/artifacts/16672059139",
+        "jobId": 151040712284,
+        "jobConclusion": "success",
+        "jobLogSha256": "eabee76f3fb29883d156dc8f8dfa80399ffa5b62892bcd8e0b1320cf9522b5b7",
+        "hostLongBitsVerified": 64,
+        "rmiReportSha256": "6335deb74179db9a40fc716663354d0d06caf02c68edd50ec529603fa3dae381",
+        "rmiChecks": 345,
+        "rmiImages": 336,
+        "predecessorRefusals": 9,
+        "oracleGroups": 9,
+        "operandPairsPerGroup": 289,
+        "allImageHashesVerified": true,
+        "oracleMathIndependentlyVerified": true,
+        "tools": {
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "8e03558cbc7ad2c6621863a80f65424578c45d5716445f2955cfb9a208c89a17",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "f598403984774b9374e71edacef38d5870ad30206a38d8a1bf2aad754dd397fd",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+          "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int": "04cafd2ff836ef17b58dfd2d32ccb923eb9a2086de13ab057e76dc1ad7d518f5",
+          "/home/runner/work/ack/ack/.obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int": "8a9cae6945a2e3735548b57e8675a19ee2f1ce386dc50588b268153607b74a3f"
+        },
+        "nativeSuites": {
+          "em64-rotate": {
+            "reportSha256": "fdf1323549be80ec22e3a4a7716c4ee41a77318182ae94fb99485544ff96174c",
+            "checkCount": 222,
+            "runtimeImageCount": 204
+          },
+          "em64-values": {
+            "reportSha256": "9c45f67a67aebb5aa73ef896d17abeb71c7b279b439352d2d801092e828f4120",
+            "checkCount": 304,
+            "runtimeImageCount": 237
+          },
+          "em64-unsigned": {
+            "reportSha256": "3ff674549cd33af5f1a9cf44fe1806d8754ecca87c67ffb67ce409271e0e140d",
+            "checkCount": 345,
+            "runtimeImageCount": 195
+          },
+          "em64-cuu": {
+            "reportSha256": "376a5b0de36296493604688c87ef6c6d9df21bcf106c366a43096a6ba58c07eb",
+            "checkCount": 234,
+            "runtimeImageCount": 168
+          },
+          "em64-cii": {
+            "reportSha256": "5f9524af04d69043584f5524cbd0864ee5730f3a950bcdf0c685e7029207f3d2",
+            "checkCount": 579,
+            "runtimeImageCount": 558
+          },
+          "em64-sri": {
+            "reportSha256": "7d914dc86015793ad1296ddbbe0be2aad2b2fba573c9dbbbb332cd77a12a30b1",
+            "checkCount": 146,
+            "runtimeImageCount": 135
+          },
+          "em64-mli": {
+            "reportSha256": "d3f39e4ff47e8ec2ec2c1d4c0f24b717b466cb18de18382388a9487a66b65442",
+            "checkCount": 165,
+            "runtimeImageCount": 156
+          },
+          "em64-sli": {
+            "reportSha256": "49ab00af721a5fa5a8805426d026791837d46599fe8cb780478bb7b6d46458f6",
+            "checkCount": 246,
+            "runtimeImageCount": 237
+          },
+          "em64-dvi": {
+            "reportSha256": "dda0bfd3890a1a443c55d6f0c8fd81f53bdcf95fd7b61443b60e05877efcb124",
+            "checkCount": 363,
+            "runtimeImageCount": 354
+          },
+          "em64-rmi": {
+            "reportSha256": "6335deb74179db9a40fc716663354d0d06caf02c68edd50ec529603fa3dae381",
+            "checkCount": 345,
+            "runtimeImageCount": 336
+          }
+        }
+      }
+    },
+    "limits": [
+      "No claim about whole Wasm workflow or full push build; those require separate verification.",
+      "Native artifact tools are identified by their retained hashes; binaries were not included for independent rerun."
+    ]
+  },
+  "wasm": {
+    "workflowRunId": 49101589904,
+    "jobId": 151040711876,
+    "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49101589904",
+    "headSha": "dc8c431b7b5906f859f1f42171ae06aafc72676b",
+    "exact64SuccessfulSteps": 10,
+    "exact64Steps": [
+      {
+        "name": "Replay full EM rotations in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-13T11:41:51Z",
+        "completed_at": "2026-12-13T11:42:28Z"
+      },
+      {
+        "name": "Execute exact64 EM values in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-13T11:42:28Z",
+        "completed_at": "2026-12-13T11:43:11Z"
+      },
+      {
+        "name": "Execute unsigned64 arithmetic in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-13T11:43:11Z",
+        "completed_at": "2026-12-13T11:43:48Z"
+      },
+      {
+        "name": "Execute unsigned EM conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-13T11:43:48Z",
+        "completed_at": "2026-12-13T11:44:20Z"
+      },
+      {
+        "name": "Execute signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-13T11:44:20Z",
+        "completed_at": "2026-12-13T11:45:40Z"
+      },
+      {
+        "name": "Execute signed right shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-13T11:45:40Z",
+        "completed_at": "2026-12-13T11:46:08Z"
+      },
+      {
+        "name": "Check signed64 multiplication through the public runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-13T11:46:08Z",
+        "completed_at": "2026-12-13T11:46:39Z"
+      },
+      {
+        "name": "Execute signed left shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-13T11:46:39Z",
+        "completed_at": "2026-12-13T11:47:21Z"
+      },
+      {
+        "name": "Execute signed division in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-13T11:47:21Z",
+        "completed_at": "2026-12-13T11:48:16Z"
+      },
+      {
+        "name": "Execute signed remainder in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-13T11:48:16Z",
+        "completed_at": "2026-12-13T11:49:10Z"
+      }
+    ],
+    "pinnedSourceSha256": {
+      ".github/workflows/wasm.yml": "7a664af208ef5873b254b08a58c9d596754ab56e5c167bfc69fd5e412b93f0f6",
+      "scripts/test-wasm-em64.py": "fb95a64b72dfca89df36a5a305747a2531871e96d0a202ccdef9250fb040f236",
+      "tests/wasm/em64-values.mjs": "efd939570db1f70743f6461fe9d81fac99942d8eaa2b1ccddfe911576f7c352b"
+    },
+    "rmiCommand": "run: |\n          python3 tests/wide-integers/em64-rmi.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-rmi-native\n          for browser in chromium firefox webkit; do\n            node_args=()\n            if [ \"$browser\" != chromium ]; then node_args+=(--skip-node); fi\n            python3 scripts/test-wasm-em64.py \"${node_args[@]}\" --package .obj/wasm/extracted --native-report .obj/wasm/em64-rmi-native/qualification.json --browser \"$browser\" --output \".obj/wasm/em64-rmi-hosts/$browser\"\n          done",
+    "rmiStepContract": "Native RMI fixtures then Node plus Chromium, Firefox and WebKit through the pinned public replay harness",
+    "publicScope": "EM22/EM44 execute; EM24 must be refused as UNSUPPORTED_OPTION and is not public execution",
+    "widerJobStatusAtObservation": "in_progress",
+    "widerJobConclusionAtObservation": null,
+    "widerWorkflowStatusAtObservation": "in_progress",
+    "widerWorkflowConclusionAtObservation": null,
+    "artifactVerification": "pending; final artifact upload has not run and artifact list is empty",
+    "perEngineResultsVerification": "pending downloaded replay reports; current evidence is the successful pinned workflow step",
+    "metadataSha256": {
+      "wasm-jobs-passed.json": "354193223bd05c569d6f1e9e6085d7ffcf68cf734db8877a5a2553c725729591",
+      "wasm-run-current.json": "9090f4533d053ec17090c2d04d7a8e26b4a19c68f9c8dc5f829212869a1f1582",
+      "wasm-artifacts-current.json": "f7417e1fb877d3f5934f143cc38ad9e2905476e8f5ac6776507d09441efcd6f6"
+    }
+  },
+  "retainedEvidence": {
+    "path": "rmi-native-and-hosted-steps.tar.xz",
+    "bytes": 1040472,
+    "sha256": "23d33b5e16eae01b6a8466534a491c61e3c6f90c3fa49a6aad71d1fa1268b321",
+    "members": [
+      "audit-hosted-steps.py",
+      "audit-native.py",
+      "job-151040712284.log",
+      "job-151040712484.log",
+      "native32/em64-cii/qualification.json",
+      "native32/em64-cuu/qualification.json",
+      "native32/em64-dvi/qualification.json",
+      "native32/em64-mli/qualification.json",
+      "native32/em64-parser/initializer-parser.c",
+      "native32/em64-parser/qualification.json",
+      "native32/em64-rmi/qualification.json",
+      "native32/em64-rotate/qualification.json",
+      "native32/em64-sli/qualification.json",
+      "native32/em64-sri/qualification.json",
+      "native32/em64-unsigned/qualification.json",
+      "native32/em64-values/qualification.json",
+      "native64/em64-cii/qualification.json",
+      "native64/em64-cuu/qualification.json",
+      "native64/em64-dvi/qualification.json",
+      "native64/em64-mli/qualification.json",
+      "native64/em64-parser/initializer-parser.c",
+      "native64/em64-parser/qualification.json",
+      "native64/em64-rmi/qualification.json",
+      "native64/em64-rotate/qualification.json",
+      "native64/em64-sli/qualification.json",
+      "native64/em64-sri/qualification.json",
+      "native64/em64-unsigned/qualification.json",
+      "native64/em64-values/qualification.json",
+      "pinned-source/.github/workflows/wasm.yml",
+      "pinned-source/scripts/test-wasm-em64.py",
+      "pinned-source/tests/wasm/em64-values.mjs",
+      "rmi-native-audit.json",
+      "source-commits.json",
+      "source-inventory.json",
+      "wasm-artifacts-current.json",
+      "wasm-jobs-passed.json",
+      "wasm-run-current.json",
+      "workflow-metadata.json"
+    ],
+    "scope": "Original native reports, native logs, API metadata, complete Git-derived source inventory, pinned Wasm workflow/harness, and audit scripts. Native images were hashed before compaction; binaries and runtime images are not included."
+  },
+  "limits": [
+    "Full push build qualification and merge decision are separate.",
+    "No claim that the wider Wasm job/workflow completed or passed.",
+    "No claim that Wasm artifacts or per-engine reports were independently inspected while upload is pending.",
+    "Public EM24 is an explicit refusal; native EM24 execution is qualified separately."
+  ]
+}

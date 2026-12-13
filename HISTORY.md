@@ -5,6 +5,82 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Frozen release Linux and Apple Silicon archives verified
+
+The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
+keeps candidate `a10a60854d286d69be0cd4cef9a474de8de422db` fixed. Its
+[actual Linux release SDK](doc/audit/2026-12-13/release-linux-sdk-a10a6085.json)
+passes archive/manifest and all 928 installed-entry checks, retains 32
+relocated links and 16 output-checked executions, and matches the 104-tool
+runtime baseline. Fresh installed-tool replays pass all
+[57 a65lod cases](doc/audit/2026-12-13/a65lod-release-sdk-a10a6085.json) and
+[139 aslod cases](doc/audit/2026-12-13/aslod-release-sdk-a10a6085.json).
+
+The downloaded Apple Silicon archive matches all 927 installed entries,
+the arm64 driver/interpreter identities and all 16 native relocated execution
+receipts. Those programs ran on the original Mac CI runner; the archive
+identity and raw observations were independently checked from Linux.
+The downloaded Linux target receipt has 16 passes, no failures and two
+documented skips. The [checkpoint reports](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint-reports.json.gz)
+retain the original metadata and native observations.
+
+At the 12:20:27 UTC checkpoint, [rehearsal 49099645387](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+remained in progress. Windows and Intel Mac packages and both remaining
+target jobs were active. The Wasm package job had passed, but its archive
+audit and the complete staged checksum/release-note inventory were pending.
+No version tag or SDK release was published. Signed remainder #352 and
+the ELF32 correction #353 remain separate post-candidate increments.
+
+## 2026-12-13 — ELF32 converter integrated after SDK and five-host checks
+
+[#353](https://github.com/CrispStrobe/ack/pull/353) merged at
+`b03cb7a62233f66547a5094c0ec717cc0915eabc`. Exact head `4b2a418f`
+passed all 122 steps in its [full push build](https://github.com/CrispStrobe/ack/actions/runs/49105491775)
+and the [five-host source matrix](https://github.com/CrispStrobe/ack/actions/runs/49105510456).
+The [downloaded host audit](doc/audit/2026-12-13/aelflod-five-hosts.json)
+verifies the ZIP digests, measured ABIs, source identities and all 144
+matching cases on each host (720 checks total). Linux and wasm32 used
+fatal UBSan; Windows LLP64 and both macOS architectures also passed.
+
+The [actual Linux SDK audit](doc/audit/2026-12-13/aelflod-installed-sdk.json)
+binds all 928 installed entries to this source and verifies that the packaged
+converter is the staged executable. A fresh replay of the actual package
+passes all 144 cases and matches every host. The audit also retains the
+hosted 32 relocated links / 16 output-checked executions and verifies the
+104-tool runtime dependency baseline. The [host reports](doc/audit/2026-12-13/aelflod-five-hosts-reports.json.gz)
+and [SDK reports](doc/audit/2026-12-13/aelflod-installed-sdk-reports.json.gz)
+preserve the underlying evidence. The earlier preflight remains unchanged,
+including its reproduced predecessor failures and valid compiler outputs.
+This correction and signed remainder are post-candidate work; the frozen
+`a10a6085` release rehearsal remains separate.
+
+## 2026-12-13 — Signed remainder integrated after native and hosted gates
+
+[#352](https://github.com/CrispStrobe/ack/pull/352) merged at
+`0d778e24d7547862919eb4725bcda1e19d8f1e84` after exact head `dc8c431b`
+passed its [full push build](https://github.com/CrispStrobe/ack/actions/runs/49101545296),
+[native long32/long64 run](https://github.com/CrispStrobe/ack/actions/runs/49101590045)
+and all ten relevant public Node/Chromium/Firefox/WebKit steps. The
+[integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) verifies
+that the merge differs from the reviewed head only in the completed `aslod`
+documentation checkpoint. The frozen `a10a6085` SDK candidate is unchanged.
+
+The full interpreter now executes `RMI 8` with truncation-toward-zero remainder,
+the dividend's sign and an exact zero for signed minimum rem minus one.
+The narrow remainder helper also avoids host `LONG_MIN % -1` undefined behavior.
+Checked/masked/unchecked execution preserves zero-divisor policy, returning
+handlers, operand consumption, first-trap behavior and function-result invalidation.
+
+The [downloaded native audit](doc/audit/2026-12-13/em64-rmi-native-and-hosted-steps.json)
+verifies 345 checks and 336 retained image hashes per host, nine predecessor
+refusals per host and nine independently recomputed groups of 289 operand
+pairs. Both host widths agree on the images and expected bytes. Native scope
+is EM22/24/44; the public runner executes EM22/44 and refuses EM24. The
+[original reports and audit tools](doc/audit/2026-12-13/em64-rmi-native-and-hosted-steps.tar.xz)
+retain source inventories, artifact identities and successful browser-step
+observations separately from the wider Wasm job and its final per-engine
+artifact audit, which were still pending when this merge was accepted.
+
 ## 2026-12-13 — ELF32 converter bounds and output preflight
 
 The `aelflod` correction checks the actual ELF option widths and uses widened

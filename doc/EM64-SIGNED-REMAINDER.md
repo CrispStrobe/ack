@@ -1,9 +1,11 @@
 # Signed 64-bit remainder in full EM
 
-Candidate scope: classic EM22, EM24 and EM44, in the full interpreter only.
-Qualification is pending the exact candidate's full push CI, native
-long32/long64 and pinned public Wasm replay. This does not change the frozen
-SDK release candidate or the compact EMVM arithmetic profile.
+Integrated in [#352](https://github.com/CrispStrobe/ack/pull/352) at `0d778e24`.
+Classic EM22, EM24 and EM44 execute this operation in the full native
+interpreter; the public Wasm runner executes EM22/44 and explicitly refuses
+EM24. The exact head passed full push CI, native long32/long64 and all ten
+pinned public exact64 replay steps. The frozen SDK candidate and compact
+EMVM arithmetic profile remain separate.
 
 RMI 8 computes the remainder of two signed eight-byte values with quotient
 truncated toward zero. The result has the dividend's sign, or is zero:
@@ -38,4 +40,26 @@ function-result invalidation, wrong-byte and wrong-stack controls, and
 predecessor refusal. Retained images use the existing public Wasm replay
 format for Node, Chromium, Firefox and WebKit.
 
-The roadmap item remains open until all applicable gates pass.
+## Qualification
+
+The [integration record](audit/2026-12-13/em64-rmi-integration.json) retains
+head `dc8c431b`, merge `0d778e24` and the successful full push build. The
+[native and hosted-step audit](audit/2026-12-13/em64-rmi-native-and-hosted-steps.json)
+verifies both native artifact digests, all 336 image hashes and 345 checks
+per host, nine predecessor refusals per host and the independently recomputed
+remainder oracles. Native long32 and long64 agree on the images and expected
+results. The synthetic PR checkout has the exact reviewed tree; the main
+merge adds only the separately completed `aslod` documentation checkpoint.
+
+All ten relevant Node/Chromium/Firefox/WebKit steps passed before integration.
+The original [reports and audit tools](audit/2026-12-13/em64-rmi-native-and-hosted-steps.tar.xz)
+retain that observation separately from the wider Wasm job and its final
+downloaded per-engine reports, which were still pending at the merge checkpoint.
+The remaining mixed signed/unsigned conversions and serialization work stay
+in [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+
+The [follow-up checkpoint](audit/2026-12-13/em64-rmi-wasm-followup-pending.json)
+retains the later broad-job observation and the remaining downloaded
+per-engine audit. The [resume bundle](audit/2026-12-13/em64-rmi-wasm-followup-pending.tar.xz)
+contains the audit script and source-bound inputs for completing that check.
+No whole-workflow success is inferred from the ten completed exact64 steps.

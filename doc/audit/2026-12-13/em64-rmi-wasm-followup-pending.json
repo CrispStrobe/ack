@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-13T12:18:35.995641+00:00",
+  "scope": "Durable follow-up for optional downloaded per-engine verification after PR 352 merge",
+  "status": "pending-artifact-upload",
+  "workflowRunId": 49101589904,
+  "jobId": 151040711876,
+  "headSha": "dc8c431b7b5906f859f1f42171ae06aafc72676b",
+  "expectedCheckout": "449e3fc3bfa7e94849c3315584980704998f163e",
+  "expectedSourceTree": "c02bb16b71a0bd79896034beca35e78e9a9a8ce7",
+  "workflowStatus": "in_progress",
+  "workflowConclusion": null,
+  "jobStatus": "in_progress",
+  "jobConclusion": null,
+  "activeSteps": [
+    {
+      "name": "Compare every advertised language and target in Node and three browsers",
+      "status": "in_progress",
+      "conclusion": null,
+      "number": 71,
+      "started_at": "2026-12-13T11:53:33Z",
+      "completed_at": null
+    }
+  ],
+  "failedSteps": [],
+  "exact64SuccessfulSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-12-13T11:41:51Z",
+      "completed_at": "2026-12-13T11:42:28Z"
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-12-13T11:42:28Z",
+      "completed_at": "2026-12-13T11:43:11Z"
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-12-13T11:43:11Z",
+      "completed_at": "2026-12-13T11:43:48Z"
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-13T11:43:48Z",
+      "completed_at": "2026-12-13T11:44:20Z"
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-13T11:44:20Z",
+      "completed_at": "2026-12-13T11:45:40Z"
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-13T11:45:40Z",
+      "completed_at": "2026-12-13T11:46:08Z"
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-13T11:46:08Z",
+      "completed_at": "2026-12-13T11:46:39Z"
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-13T11:46:39Z",
+      "completed_at": "2026-12-13T11:47:21Z"
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "started_at": "2026-12-13T11:47:21Z",
+      "completed_at": "2026-12-13T11:48:16Z"
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24,
+      "started_at": "2026-12-13T11:48:16Z",
+      "completed_at": "2026-12-13T11:49:10Z"
+    }
+  ],
+  "availableArtifacts": [],
+  "completedEvidence": {
+    "nativeRmiChecks": 690,
+    "nativeRmiImageReceipts": 672,
+    "nativePredecessorRefusals": 18,
+    "publicReplaySteps": 10,
+    "sourceInventoryIndependentlyVerified": true
+  },
+  "remainingVerification": [
+    "Download the completed ack-wasm-targets-449e3fc3bfa7e94849c3315584980704998f163e artifact when available.",
+    "Independently verify per-engine RMI report source and package identity, image/expected bytes, explicit EM24 refusals and controls.",
+    "Record broad job conclusion separately from the already passed ten exact64 steps; inspect and preserve any unrelated failure."
+  ],
+  "resume": {
+    "baseEvidenceBundle": "rmi-native-and-hosted-steps.tar.xz",
+    "baseEvidenceBundleSha256": "23d33b5e16eae01b6a8466534a491c61e3c6f90c3fa49a6aad71d1fa1268b321",
+    "instructions": [
+      "Extract the base evidence bundle and this follow-up bundle into one audit directory.",
+      "Fetch final run/jobs/artifact metadata to wasm-run-final.json, wasm-jobs-final.json and wasm-artifacts-final.json.",
+      "Use the GitHub download_workflow_artifact tool only once the completed artifact is available; save its ZIP as ARTIFACT_ID.zip in the audit directory.",
+      "Run python3 audit-wasm-artifact.py; preserve the earlier passed-step JSON and write a separate final artifact audit."
+    ],
+    "expectedPublicResultsPerEngine": {
+      "em22Em44Executions": 225,
+      "explicitEm24Refusals": 111,
+      "freshnessAndNegativeControls": 4
+    }
+  },
+  "earlierSnapshot": {
+    "path": "rmi-native-and-hosted-steps.json",
+    "sha256": "26dd9e6defe86b1cde5b8f33be966b0563c233c17e6de5bd19125bdb5b0a0a86",
+    "retainedWithoutModification": true
+  },
+  "metadataSha256": {
+    "wasm-jobs-latest.json": "8fae41ef02025d4817551f5e67eb331de7a81f5f1dd3d8543d58d4140c2ae6a7",
+    "wasm-artifacts-latest.json": "f7417e1fb877d3f5934f143cc38ad9e2905476e8f5ac6776507d09441efcd6f6",
+    "wasm-run-latest.json": "46ca34ebc29d34b59e47b7fb8a341105217c52f9652066ed7f36e787a704fa15"
+  },
+  "limits": [
+    "No downloaded Wasm per-engine report is yet independently verified.",
+    "No success claim for the broad Wasm workflow.",
+    "No cancellation, rerun or remote mutation was performed for this follow-up."
+  ]
+}

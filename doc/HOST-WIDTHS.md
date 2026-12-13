@@ -306,8 +306,26 @@ outputs and 99 refusals. Eight predecessor failures and 19 valid predecessor
 controls are retained. The [complete reports](audit/2026-12-13/aelflod-preflight-reports.json.gz)
 also compare actual linked ACK outputs: all six Linux target routes and the
 three clean supported debugger routes remain byte-identical. These are
-conversion checks, not native execution results. Full push CI, the actual new
-SDK and the five-host source matrix still require qualification.
+conversion checks, not native execution results.
+
+[#353](https://github.com/CrispStrobe/ack/pull/353) merged at `b03cb7a6` after
+exact head `4b2a418f` passed all 122 steps in the
+[full push build](https://github.com/CrispStrobe/ack/actions/runs/49105491775).
+The [five-host audit](audit/2026-12-13/aelflod-five-hosts.json) verifies the
+downloaded ZIPs, measured ABIs and source identities on Linux LP64, Windows
+LLP64, both macOS architectures and wasm32. All five agree on all 144 cases
+(720 checks); Linux and wasm32 used fatal UBSan. The
+[original host reports](audit/2026-12-13/aelflod-five-hosts-reports.json.gz)
+retain the per-case byte and diagnostic receipts.
+
+The [actual packaged SDK audit](audit/2026-12-13/aelflod-installed-sdk.json)
+verifies all 928 installed entries and exact source/tree identity. Its
+`bin/aelflod` matches the staged executable, and a fresh 144-case replay
+matches staging and all five hosts. The
+[SDK reports](audit/2026-12-13/aelflod-installed-sdk-reports.json.gz) also
+retain the hosted 32 relocated links and 16 output-checked executions,
+separate from the fresh converter replay. These checks qualify this
+post-candidate correction; they do not change the frozen `a10a6085` release.
 
 ## Relocations across linker blocks
 

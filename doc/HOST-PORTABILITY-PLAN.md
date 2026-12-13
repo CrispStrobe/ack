@@ -77,12 +77,17 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
-- [ ] Qualify the [ELF32 converter correction](HOST-WIDTHS.md#elf32-field-and-segment-limits).
+- [x] Qualify the [ELF32 converter correction](HOST-WIDTHS.md#elf32-field-and-segment-limits).
   The [local preflight](audit/2026-12-13/aelflod-preflight.json) passes 144
   byte/diagnostic cases under fatal UBSan, reproduces eight predecessor
   failures and retains nine clean original/current conversions from actual
-  ACK compiler outputs. Complete the full push build, installed SDK replay
-  and five-host artifact audit before integration.
+  ACK compiler outputs. [#353](https://github.com/CrispStrobe/ack/pull/353)
+  merged at `b03cb7a6` after exact head `4b2a418f` passed all 122 full push
+  CI steps, the [five-host audit](audit/2026-12-13/aelflod-five-hosts.json)
+  verified 720 matching checks, and the [actual installed Linux SDK](audit/2026-12-13/aelflod-installed-sdk.json)
+  passed a fresh 144-case replay. Linux and wasm32 used fatal UBSan.
+  Preserve the checked field widths, section/segment limits and destination
+  behavior; complete object metadata validation remains outside this increment.
 
 ## HP-7. Emitted code on different hosts
 
