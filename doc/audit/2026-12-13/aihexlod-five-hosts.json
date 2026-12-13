@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T14:11:45.242544+00:00",
+  "status": "passed",
+  "scope": "Independent downloaded-artifact audit of the aihexlod component qualification on all five configured host profiles. All five jobs and their AVR checks passed; no compiler is rebuilt or guest image executed by this audit.",
+  "source": {
+    "publishedHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+    "base": "b18cf3990adf1ff98a8fce2e908a20682d1c6694",
+    "syntheticMergeCheckout": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9",
+    "reviewedLocalCommit": "4f04bb323e9ffdb441cf9ed9f676b6a851eac941",
+    "identicalCompleteTree": "70e807052229324a9f0f7911d0b0668f367e693f",
+    "sourceSha256": {
+      "scripts/test-aihexlod.py": "d2e2863267c8607b35c57dffb376aa8cd3075bb359595dbd9709e157bee99605",
+      "util/amisc/aihexlod.c": "5518488329027219b35acf04df29f52c270cb77ed5c1f339b81ae353e7c14314",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    },
+    "workflowSha256": {
+      ".github/workflows/host-widths.yml": "36128e7ac2db338b5360649e2a84449f5251d5c679a3be482686996df5020909",
+      ".github/workflows/ccpp.yml": "595116c3b831cf55577f49718d9989e5a9c2415bc74cd9620bca15a39f7a6231"
+    }
+  },
+  "workflow": {
+    "id": 49119088482,
+    "name": "ACK host widths",
+    "head_sha": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+    "head_branch": "fix/aihexlod-portable-reader-20261213",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49119088482"
+  },
+  "profiles": {
+    "linux-lp64": {
+      "jobId": 151096012907,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49119088482/job/151096012907",
+      "conclusion": "success",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "model": "lp64",
+      "fatalUbsan": true,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "db477b34f6975a853714a560f1fcb0a8581d7fec807984d61111d213bee665f6",
+      "widthReportSha256": "0b947ab8b8c9ca81084bc5175d88096fa5bcb5171f5b7fefb1b6774a6a0e6d3b",
+      "sourceHashesMatchReviewedTree": true,
+      "converterHashesReportedByCi": {
+        "aihexlod.exe": "f032423b6993c9f0b08e57b4b1893b065325c609bd62c32885a826a0528faa60"
+      },
+      "passedCases": 47,
+      "exactOutputs": 34,
+      "refusals": 13,
+      "preservedOutputs": 10,
+      "removedPartialOutputs": 3,
+      "commonCasesMatchLocalAndEveryOtherHost": true,
+      "maximumFileOffset": {
+        "input_sha256": "558474573be40d2534f22e34ae8eed7053a4613b5e4bfd4662c785c200d42e4c",
+        "input_size": 41,
+        "options": [],
+        "returncode": 1,
+        "error": "short read in input.out",
+        "output_preserved": false,
+        "output_absent": true
+      }
+    },
+    "macos-arm64": {
+      "jobId": 151096012984,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49119088482/job/151096012984",
+      "conclusion": "success",
+      "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "model": "lp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "d9012f76c9ad2244ee7e5d45479ff7270ec13f6c9ce7a79a7903672cfaf262fd",
+      "widthReportSha256": "916fa05cee711cdc3236eaa11b376a11b49b4c39dce3267b4600e2a461883f05",
+      "sourceHashesMatchReviewedTree": true,
+      "converterHashesReportedByCi": {
+        "aihexlod.exe": "8086f2e3fac334172920f9218d0b731065d00ebed80685870a1f1d639f210e0d"
+      },
+      "passedCases": 47,
+      "exactOutputs": 34,
+      "refusals": 13,
+      "preservedOutputs": 10,
+      "removedPartialOutputs": 3,
+      "commonCasesMatchLocalAndEveryOtherHost": true,
+      "maximumFileOffset": {
+        "input_sha256": "558474573be40d2534f22e34ae8eed7053a4613b5e4bfd4662c785c200d42e4c",
+        "input_size": 41,
+        "options": [],
+        "returncode": 1,
+        "error": "short read in input.out",
+        "output_preserved": false,
+        "output_absent": true
+      }
+    },
+    "macos-x86_64": {
+      "jobId": 151096012913,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49119088482/job/151096012913",
+      "conclusion": "success",
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "model": "lp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "e0cb671eaca866f834cdc2eeb82b7ad6edec43d7ff82717dba632caf8d1214d2",
+      "widthReportSha256": "67c34798a4ed7eb1b3d39dd0addd0d40f60ff9c1a1b140db37e94885f2f04ec8",
+      "sourceHashesMatchReviewedTree": true,
+      "converterHashesReportedByCi": {
+        "aihexlod.exe": "6dba7d620dcd2f6bdf97eb8a16a7958de8320ccdecf22d971b0bcbdd0d612c20"
+      },
+      "passedCases": 47,
+      "exactOutputs": 34,
+      "refusals": 13,
+      "preservedOutputs": 10,
+      "removedPartialOutputs": 3,
+      "commonCasesMatchLocalAndEveryOtherHost": true,
+      "maximumFileOffset": {
+        "input_sha256": "558474573be40d2534f22e34ae8eed7053a4613b5e4bfd4662c785c200d42e4c",
+        "input_size": 41,
+        "options": [],
+        "returncode": 1,
+        "error": "short read in input.out",
+        "output_preserved": false,
+        "output_absent": true
+      }
+    },
+    "windows-llp64": {
+      "jobId": 151096012592,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49119088482/job/151096012592",
+      "conclusion": "success",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "model": "llp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 4,
+        "pointer": 8
+      },
+      "reportSha256": "8e43a02214d5d7d8b853c2de381dcc587b77f8745dc401ed537d510f74467806",
+      "widthReportSha256": "f1697a112d9cd5df3f66a0888e3984e09a9248a30589fb61b080c8c0bf3c1a45",
+      "sourceHashesMatchReviewedTree": true,
+      "converterHashesReportedByCi": {
+        "aihexlod.exe": "4eb1ab4994fe1fbb58928f6bffba019e53007bab8314c6ded44f1cbf91b2d7c5"
+      },
+      "passedCases": 47,
+      "exactOutputs": 34,
+      "refusals": 13,
+      "preservedOutputs": 11,
+      "removedPartialOutputs": 2,
+      "commonCasesMatchLocalAndEveryOtherHost": true,
+      "maximumFileOffset": {
+        "input_sha256": "558474573be40d2534f22e34ae8eed7053a4613b5e4bfd4662c785c200d42e4c",
+        "input_size": 41,
+        "options": [],
+        "returncode": 1,
+        "error": "flash section offset does not fit host file positions",
+        "output_preserved": true,
+        "output_absent": false
+      }
+    },
+    "wasm32": {
+      "jobId": 151096012906,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49119088482/job/151096012906",
+      "conclusion": "success",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "model": "wasm32",
+      "fatalUbsan": true,
+      "measuredWidths": {
+        "int": 4,
+        "long": 4,
+        "pointer": 4
+      },
+      "reportSha256": "1d9118c57f12523a5bbc076da7c73ef68f741054f6125c88fbad9744ad5511be",
+      "widthReportSha256": "7d49ba1ba7707a39f4e62d55de04ec31ce36b9a1d92087c91f6dd0446ea7c546",
+      "sourceHashesMatchReviewedTree": true,
+      "converterHashesReportedByCi": {
+        "aihexlod.js": "fc15d5c56a797cc40bf2567afbb52cd44a204e193fb202ec2f03ac820caa3b23",
+        "aihexlod.wasm": "ec9a7b8dd5b874c926c672154f0f260adcf858c2e0e7a94c71d5239e706f69af"
+      },
+      "passedCases": 47,
+      "exactOutputs": 34,
+      "refusals": 13,
+      "preservedOutputs": 11,
+      "removedPartialOutputs": 2,
+      "commonCasesMatchLocalAndEveryOtherHost": true,
+      "maximumFileOffset": {
+        "input_sha256": "558474573be40d2534f22e34ae8eed7053a4613b5e4bfd4662c785c200d42e4c",
+        "input_size": 41,
+        "options": [],
+        "returncode": 1,
+        "error": "flash section offset does not fit host file positions",
+        "output_preserved": true,
+        "output_absent": false
+      }
+    }
+  },
+  "downloads": {
+    "linux-lp64": {
+      "id": 16678247507,
+      "name": "ack-widths-ubuntu-24.04-lp64-9751c49c65f1214b300b2f3b0281a2c2e7df9da9.zip",
+      "bytes": 21708,
+      "sha256": "c1ff03a95e0be152484cc7229e72a4f9a90bc750d8ed5441cdeb1bc8ad9b9df4",
+      "apiDigestVerified": true,
+      "workflowRunId": 49119088482,
+      "workflowHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "checkoutRevision": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9"
+    },
+    "macos-arm64": {
+      "id": 16678162694,
+      "name": "ack-widths-macos-15-lp64-9751c49c65f1214b300b2f3b0281a2c2e7df9da9.zip",
+      "bytes": 21720,
+      "sha256": "b7bf733d289ef14203c7c1205f17e41a891aa764b26435b8d525176150d28185",
+      "apiDigestVerified": true,
+      "workflowRunId": 49119088482,
+      "workflowHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "checkoutRevision": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9"
+    },
+    "macos-x86_64": {
+      "id": 16678272169,
+      "name": "ack-widths-macos-15-intel-lp64-9751c49c65f1214b300b2f3b0281a2c2e7df9da9.zip",
+      "bytes": 21741,
+      "sha256": "d9e81984eeffb73306cea06d1616de519004478d90ed69e05622450db2452798",
+      "apiDigestVerified": true,
+      "workflowRunId": 49119088482,
+      "workflowHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "checkoutRevision": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9"
+    },
+    "windows-llp64": {
+      "id": 16677349550,
+      "name": "ack-widths-windows-latest-llp64-9751c49c65f1214b300b2f3b0281a2c2e7df9da9.zip",
+      "bytes": 21879,
+      "sha256": "83c5537f1e5cd2556ad31d473c936e166a54402f45a974c14e7fc682a78a4aab",
+      "apiDigestVerified": true,
+      "workflowRunId": 49119088482,
+      "workflowHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "checkoutRevision": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9"
+    },
+    "wasm32": {
+      "id": 16678466796,
+      "name": "ack-widths-ubuntu-24.04-wasm32-9751c49c65f1214b300b2f3b0281a2c2e7df9da9.zip",
+      "bytes": 22392,
+      "sha256": "e044295e5b3b24aa4da51a24f11a8f662520fbafe8f03e05e3f2848f4ca4af67",
+      "apiDigestVerified": true,
+      "workflowRunId": 49119088482,
+      "workflowHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "checkoutRevision": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9"
+    }
+  },
+  "comparison": {
+    "profiles": 5,
+    "passedCasesEach": 47,
+    "totalPassedCases": 235,
+    "identicalCommonCaseDictionaries": 46,
+    "commonDictionarySha256": "759222f7f768ccd22ec32c2f4026899f3e0f0c78c27c4cc1a763d0d87381194e",
+    "localPreflightReportArchive": "aihexlod-preflight-reports.json.gz",
+    "localPreflightReportArchiveSha256": "9c066eb1eab01c4ef6a92a0ac1807ae6ec65f09438ed0cd42977c08b62114329",
+    "modelSpecificCase": "maximum-file-offset",
+    "long32Behavior": "Reject an unrepresentable fseek offset before replacing existing output.",
+    "lp64Behavior": "Representable seek succeeds; the deliberately absent payload causes short-read failure and partial-output removal.",
+    "allFixtureInputsIdenticalAcrossProfiles": true
+  },
+  "rawReports": {
+    "filename": "aihexlod-five-hosts-reports.json.gz",
+    "bytes": 109033,
+    "sha256": "ddee1931e739d72511e6352b2631200d9e4fb13c01302096578a29b323bfe244",
+    "uncompressedSha256": "54b7936074b487e8deaecc29ffc94a2f9ca9074be50d139f5cfb9418d07f5c07"
+  },
+  "verifier": {
+    "filename": "verify-aihexlod-five-hosts.py",
+    "sha256": "f610dcf5a0ce3abf1e2ecfb70604a43c0f46529a7a8b1ffc1a3845ddb607b415"
+  },
+  "limits": [
+    "Reports retain original CI observations; component executables are not packaged in these artifacts and are not rerun here.",
+    "HEX text comparisons normalize CRLF to LF; input-object digests are byte-exact.",
+    "The /dev/full stdout failure is a separate 48th installed-Linux CI case, not part of this 47-case cross-host matrix.",
+    "Full push C/C++ CI and actual installed SDK replay remain separate gates.",
+    "This does not qualify AVR CPU execution, initialized-SRAM copying, native64 targets or the frozen SDK candidate a10a6085."
+  ]
+}

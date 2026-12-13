@@ -88,12 +88,16 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   passed a fresh 144-case replay. Linux and wasm32 used fatal UBSan.
   Preserve the checked field widths, section/segment limits and destination
   behavior; complete object metadata validation remains outside this increment.
-- [ ] Qualify the [AVR flash converter correction](HOST-WIDTHS.md#avr-flash-conversion)
-  on Linux LP64, Windows LLP64, both Macs and wasm32. The local
-  [preflight](audit/2026-12-13/aihexlod-preflight.json) exercises 48 cases
-  with fatal GCC UBSan and reproduces the original large-symbol and
-  buffered-write failures. The new isolated 47-case host checks and
-  48-case installed Linux check are wired into CI. Preserve the existing
+- [x] Qualify the [AVR flash converter correction](HOST-WIDTHS.md#avr-flash-conversion).
+  [#355](https://github.com/CrispStrobe/ack/pull/355) merged at `457a003f`
+  after exact head `0e54f40b` passed all 124 full push CI steps. The
+  [five-host audit](audit/2026-12-13/aihexlod-five-hosts.json) verifies
+  235 checks on Linux LP64, Windows LLP64, both Macs and wasm32; 46 common
+  dictionaries agree, with one intentional file-offset difference.
+  The [actual installed Linux SDK](audit/2026-12-13/aihexlod-installed-sdk.json)
+  passes a fresh 48-case replay, matching hosted and local fatal-UBSan
+  observations. The [original preflight](audit/2026-12-13/aihexlod-preflight.json)
+  retains predecessor failures and valid-byte controls. Preserve the existing
   base-zero flash convention; this does not add AVR SRAM initialization.
 
 

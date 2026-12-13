@@ -46,25 +46,27 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **SDK rehearsal complete; `a10a6085` is ready for its immutable rc1 tag.**
-  The selected revision remains `a10a60854d286d69be0cd4cef9a474de8de422db`,
-  tree `9834a041f4f6713aec88b85035db3b198db9319f`, on
+- **Historical `a10a6085` package rehearsal complete; corrected rc1 candidate pending.**
+  The audited revision is `a10a60854d286d69be0cd4cef9a474de8de422db`,
+  tree `9834a041f4f6713aec88b85035db3b198db9319f`, on the fixed branch
   `ci/release-rehearsal-rc1-a10a6085`. Its exact-source full push CI and
   [complete rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
   passed. The [completed audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
   verifies all 19 staged checksums, four native packages, both Wasm archives,
   rendered release notes, all three target receipts and 48 original native
-  relocated executions. No optional package is missing. The existing actual
-  release Linux SDK replays retain 57 `a65lod` and 139 `aslod` passing cases.
+  relocated executions. No optional package was missing. The original release
+  Linux SDK replays retain 57 `a65lod` and 139 `aslod` passing cases.
   See the [delivery record](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
-  and [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md).
-  No version tag or SDK release has been published. The current connected
-  tools support branch publication, but not tag creation; command-line Git
-  has no authenticated push session. Publication needs a tag-capable
-  authenticated session, followed by verification of its new downloads.
-  Keep this candidate fixed through later audit-only documentation changes.
-  Signed remainder #352, the ELF32 correction #353 and the subsequent AVR
-  converter correction are post-candidate work.
+  and [historical checkpoint and follow-up](doc/audit/2026-12-13/release-publication-a10a6085.md).
+  This source predates signed remainder #352, the ELF32 correction #353 and
+  the AVR converter correction #355. It retains the old ELF32 boundary
+  defects and `aihexlod` symbol-table overflow and buffered-output failures.
+  With #355 integrated, R-1 selects and qualifies a new source containing
+  all three changes. Preserve the existing branch and its original receipts.
+  No version tag or SDK release has been published. Tag creation also needs
+  an authenticated interface that supports tags; the earlier session's
+  connector supported branch publication only, Git had no push credentials,
+  and the fallback browser was signed out.
 - The standalone [Wasm publication run](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
   passed and published [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
   No `v0.1.0-rc.1` SDK tag has been pushed.
@@ -139,13 +141,18 @@ it alone; the rest of this file is the longer-range plan.
   [actual packaged Linux SDK](doc/audit/2026-12-13/aelflod-installed-sdk.json)
   passes a fresh replay of all 144 cases. This closes the converter increment;
   the broader host conversion audit and frozen SDK candidate remain separate.
-- **HP-6 AVR converter prepared:** `aihexlod` no longer reads unused symbols
-  into a fixed section-sized array. It decodes disk fields explicitly,
-  preflights flash/seek bounds and detects output failures. The
-  [local preflight](doc/audit/2026-12-13/aihexlod-preflight.json) retains
-  48 fatal-UBSan cases and original SDK failures. The full push build,
-  five-host checks and installed SDK replay remain the merge gates.
-  This correction is outside the frozen `a10a6085` release candidate.
+- **HP-6 AVR converter integrated:** [#355](https://github.com/CrispStrobe/ack/pull/355)
+  merged at `457a003f` after exact head `0e54f40b` passed all
+  124 [full push CI steps](https://github.com/CrispStrobe/ack/actions/runs/49119055402).
+  The [five-host audit](doc/audit/2026-12-13/aihexlod-five-hosts.json) passes
+  47 cases per host (235 total), with 46 identical common case dictionaries
+  and one correct host-width difference. The [actual Linux SDK](doc/audit/2026-12-13/aihexlod-installed-sdk.json)
+  passes a fresh 48-case replay, including buffered stdout failure.
+  Unused symbol tables no longer overflow a fixed array; flash/seek limits
+  are checked before output replacement and stream errors fail. The
+  [integration receipt](doc/audit/2026-12-13/aihexlod-integration.json)
+  binds the reviewed head, CI checkout and merge to the same complete tree.
+  This correction is outside the historical `a10a6085` SDK checkpoint.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
@@ -168,28 +175,33 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *rehearsal qualified; publication pending*
+**R-1. Qualify and publish the corrected v0.1.0-rc.1 source** — *historical rehearsal complete; new candidate selection pending*
 
-- Use only revision `a10a60854d286d69be0cd4cef9a474de8de422db`
-  (tree `9834a041f4f6713aec88b85035db3b198db9319f`). It is an ancestor
-  of `main`, matches the #351 merge tree and reports version `0.1.0-rc.1`.
-  The [full push build](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
+- Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
+  (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
+  branch. Its [full push build](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
   passed all 120 Linux steps. The [completed rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
-  and [remaining native audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
-  close package, relocation, target, Wasm and staging qualification.
-- Create and push the unused immutable `v0.1.0-rc.1` tag in a tag-capable
-  authenticated session. The [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md)
-  gives exact commands and evidence. The current connector cannot create
-  tags; local Git has no push credentials and the browser is signed out.
-  This is an access limitation, not an outstanding request for maintainer approval.
+  and [native completion audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
+  remain evidence for that source and its original packages.
+- Select an explicit revision containing #352, #353 and #355. Record its full
+  commit and tree, update the release notes, and freeze it on a new rehearsal
+  branch. The [historical checkpoint and follow-up](doc/audit/2026-12-13/release-publication-a10a6085.md)
+  records why the old source is no longer the next tag target. Keep the
+  existing `ci/release-rehearsal-rc1-a10a6085` branch unchanged.
+- Require the new source's full push C/C++ CI and complete package rehearsal.
+  Verify the native packages, runtime and relocation receipts, target results,
+  Wasm inventories, rendered notes and complete staged checksums. Existing
+  receipts retain their original source and artifact identities; no corrected
+  SDK release is qualified by this documentation checkpoint.
+- After those gates pass, create the unused immutable version tag at the newly
+  qualified revision through a tag-capable authenticated interface. The
+  current connector cannot create tags; local Git has no push credentials
+  and the browser is signed out. Maintainer authorization was already given.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
   its source, Linux, Windows and target gates; download the published files,
   verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
   Rehearsal hashes cannot qualify those newly built bytes. Attach all optional
   assets that pass; list any missing ones in the release body and handle R-2.
-- Preserve the frozen branch and earlier refusal records. Audit-only updates
-  use `[skip ci]` and do not replace the candidate. Main's later #352 and #353
-  remain separate increments; do not silently include them in this tag.
 
 **R-2. Backfill missing release assets**
 - Steps: for each asset named missing in R-1, run `release.yml` via

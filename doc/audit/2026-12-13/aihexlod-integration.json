@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T14:30:13.276068+00:00",
+  "status": "integrated after all required gates passed",
+  "pullRequest": {
+    "number": 355,
+    "url": "https://github.com/CrispStrobe/ack/pull/355"
+  },
+  "source": {
+    "publishedHead": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+    "base": "b18cf3990adf1ff98a8fce2e908a20682d1c6694",
+    "mergeCommit": "457a003fb9a9f0cb7c8028524d0893ac18e82cde",
+    "syntheticMergeCheckout": "9751c49c65f1214b300b2f3b0281a2c2e7df9da9",
+    "identicalCompleteTree": "70e807052229324a9f0f7911d0b0668f367e693f",
+    "headCheckoutAndFinalMergeTreesEqual": true,
+    "sourceSha256": {
+      "scripts/test-aihexlod.py": "d2e2863267c8607b35c57dffb376aa8cd3075bb359595dbd9709e157bee99605",
+      "util/amisc/aihexlod.c": "5518488329027219b35acf04df29f52c270cb77ed5c1f339b81ae353e7c14314",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    },
+    "workflowSha256": {
+      ".github/workflows/host-widths.yml": "36128e7ac2db338b5360649e2a84449f5251d5c679a3be482686996df5020909",
+      ".github/workflows/ccpp.yml": "595116c3b831cf55577f49718d9989e5a9c2415bc74cd9620bca15a39f7a6231"
+    }
+  },
+  "fullPush": {
+    "id": 49119055402,
+    "name": "C/C++ CI",
+    "head_sha": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+    "head_branch": "fix/aihexlod-portable-reader-20261213",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49119055402",
+    "linuxJobId": 151095913062,
+    "successfulSteps": 124,
+    "allLinuxStepsPassed": true
+  },
+  "fiveHosts": {
+    "workflow": {
+      "id": 49119088482,
+      "name": "ACK host widths",
+      "head_sha": "0e54f40b04339e9912e977a8333eb3fac1834bc8",
+      "head_branch": "fix/aihexlod-portable-reader-20261213",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49119088482"
+    },
+    "profiles": 5,
+    "casesPerProfile": 47,
+    "totalCases": 235,
+    "identicalCommonCases": 46,
+    "widthSpecificCase": "maximum-file-offset",
+    "linuxAndWasm32FatalUbsan": true
+  },
+  "installedLinuxSdk": {
+    "manifestAndEmbeddedSourceVerified": true,
+    "installedEntries": 928,
+    "allInventoryBytesVerified": true,
+    "originalRelocatedLinks": 32,
+    "originalOutputCheckedExecutions": 16,
+    "runtimeTools": 104,
+    "maximumGlibc": "GLIBC_2.34",
+    "hostedConverterCases": 48,
+    "freshConverterCases": 48,
+    "matchesLocalFatalUbsanCases": true,
+    "stdoutFailureChecked": true,
+    "converterSha256": "8a023fb7f0c6001d74a90cb5583eebb7e5b6499792ff8fc8273f36dddbf20bb7"
+  },
+  "evidence": {
+    "aihexlod-five-hosts.json": {
+      "bytes": 12536,
+      "sha256": "e27d27f929003549dd7a479e43535cbae82cf93247eccf79bace5f51a11030a6"
+    },
+    "aihexlod-five-hosts-reports.json.gz": {
+      "bytes": 109033,
+      "sha256": "ddee1931e739d72511e6352b2631200d9e4fb13c01302096578a29b323bfe244"
+    },
+    "verify-aihexlod-five-hosts.py": {
+      "bytes": 11008,
+      "sha256": "f610dcf5a0ce3abf1e2ecfb70604a43c0f46529a7a8b1ffc1a3845ddb607b415"
+    },
+    "aihexlod-installed-sdk.json": {
+      "bytes": 26775,
+      "sha256": "cb95991bb256a9bb9609ad963c98aa162b2290fae2c49728b9e03f738ccf0525"
+    },
+    "aihexlod-installed-sdk-reports.json.gz": {
+      "bytes": 24660,
+      "sha256": "fe7d3613df982cedc5ff8cb652a6d271e05a05628ab24ee58ea645ad4f0d5c29"
+    },
+    "verify-aihexlod-installed-sdk.py": {
+      "bytes": 13895,
+      "sha256": "15a27c04a8cd33e39ed2e952e4f5029e7ca612b96b5669206dbee2fec9f13089"
+    }
+  },
+  "historicalPreflight": {
+    "filename": "aihexlod-preflight.json",
+    "sha256": "3db13c6f9f6710d8c419065a774f70852f73277dd56103b8b8d59f1e5c1aa5d1",
+    "rawFilename": "aihexlod-preflight-reports.json.gz",
+    "rawSha256": "9c066eb1eab01c4ef6a92a0ac1807ae6ec65f09438ed0cd42977c08b62114329",
+    "preservedUnchanged": true
+  },
+  "release": {
+    "frozenSource": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "frozenBranchUnchanged": true,
+    "frozenBranchObservation": {
+      "observedAt": "2026-12-13 14:30:04 UTC",
+      "apiUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/ci/release-rehearsal-rc1-a10a6085",
+      "ref": {
+        "ref": "refs/heads/ci/release-rehearsal-rc1-a10a6085",
+        "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLWExMGE2MDg1",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-a10a6085",
+        "object": {
+          "sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+          "type": "commit",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/a10a60854d286d69be0cd4cef9a474de8de422db"
+        }
+      }
+    },
+    "newFixIncludedInFrozenSource": false,
+    "correctedReleaseSourceSelectionAndQualificationPending": true
+  },
+  "scope": "AVR HEX conversion, host field widths and stream failures. The full push gate and actual SDK checks qualify this merged source. Original foreign-host observations are retained, not newly executed locally. This does not qualify AVR CPU execution, initialized-SRAM images, or a new release candidate."
+}
