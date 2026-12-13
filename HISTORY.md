@@ -45,6 +45,29 @@ counterexamples. It preserves current source-width admission, requires
 single rounding at the target precision and guards the invalid zero fold.
 No integer-to-float extension is implemented by this checkpoint.
 
+## 2026-12-13 — Original CUI public artifact audit completed
+
+The [broader Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49148698820)
+completed successfully after CUI's earlier merge-gate checkpoint. The
+[completed artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+verifies original artifact `16694815353` (245,643,004 bytes), its API digest,
+checkout `fc7120ec`, reviewed tree `dab5bf91`, the 10,922-file inventory and
+the actual package/runner assets. All 804 native source/compact/image sets
+and 792 expected runtime cases agree with both retained native ABI bundles.
+
+Each of Node, Chromium, Firefox and WebKit has 517 observed EM22/44
+executions, 275 explicit EM24 refusals and four passing controls: 3,168
+fixture outcomes across the four engines, with execution and admission
+refusal counted separately. The original, retention and offline verifiers
+all pass unchanged. The original audit inspects 1,116 core results before
+retention removes 2,232 embedded occurrences and omits 269 standalone cores.
+Ten safe report/package/receipt JSON files preserve original/derived hashes
+and exact omission receipts; original source fixtures are reused from the
+verified native bundle. The [publication manifest](doc/audit/2026-12-13/em64-cui-wasm-publication-manifest.json)
+records every retained file identity. The transient original ZIP was removed
+after both audits passed. This closes the original CUI artifact follow-up;
+CIU and later SDK packages keep their own qualification requirements.
+
 ## 2026-12-13 — Unsigned-to-signed conversions integrated and qualified
 
 [#361](https://github.com/CrispStrobe/ack/pull/361) merged at

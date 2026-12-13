@@ -199,7 +199,10 @@ it alone; the rest of this file is the longer-range plan.
   runtime contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-cui-installed-sdk.json)
   passes a fresh 804-check replay. The [public gate receipt](doc/audit/2026-12-13/em64-cui-wasm.json)
   records all 11 completed required steps. The [original public-artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
-  remains a follow-up after the broader workflow finishes.
+  is complete: the original ZIP, exact source/package identities and every
+  per-engine result verify. Each engine passes 517 EM22/44 executions, 275
+  explicit EM24 refusals and four controls. The broader workflow passed;
+  safe retained reports preserve original hashes and core-removal receipts.
   Preserve independent whole-word width validation, equal-width overflow,
   masked low-bit results, returning handlers and function-result invalidation.
   [CIU is next](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu): retain raw
@@ -513,11 +516,12 @@ example. Expose only verified operations.
       independent whole-word width validation, checked destination limits,
       low-bit masked results and resumable traps. See the
       [operation guide](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md).
-- [ ] Download and audit the original Node/browser artifact from Wasm run
-      `49148698820` after its broader workflow finishes. All 11 required
-      exact64 merge gates already passed. Follow the [retained handoff](doc/audit/2026-12-13/em64-cui-wasm-followup.md);
-      bind package/source/image identities and every result, omitting core
-      payloads from published copies while preserving their original hashes.
+- [x] Download and independently audit the original CUI Node/browser artifact
+      from Wasm run `49148698820`. The [completed follow-up](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+      binds original ZIP, source/package/image identities and every result;
+      each engine passes 517 executions, 275 EM24 refusals and four controls.
+      Published copies omit core payloads while retaining original hashes
+      and explicit transformation receipts.
 - [ ] Qualify the [CIU implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
       through the exact head's full push build, native long32/long64 and
       pinned public Node/browser gates. It preserves raw zero extension and

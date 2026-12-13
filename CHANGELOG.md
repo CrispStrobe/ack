@@ -35,9 +35,10 @@ The [qualification](HISTORY.md#2026-12-13--unsigned-to-signed-conversions-integr
 covers the full source build, actual long32/long64 interpreters, a fresh
 804-check replay from the downloaded Linux SDK, and pinned public Node,
 Chromium, Firefox and WebKit execution. The public runner continues to admit
-EM22/44 and refuse EM24. All 11 required exact64 public steps passed; the
-broader workflow's original per-engine artifact audit remains tracked in
-[PLAN.md](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+EM22/44 and refuse EM24. All 11 required exact64 public steps and the broader
+workflow passed. The [original public-artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+verifies 517 executions, 275 explicit EM24 refusals and four controls per
+engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
 The frozen `31da8062` archives contain neither #359 nor #361; the next SDK
 candidate must include both and receive fresh package qualification.

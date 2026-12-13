@@ -20,7 +20,10 @@ passed 891 checks, and the actual downloaded Linux SDK passed a fresh
 controls and independent source/image/oracle comparisons.
 All 11 required exact64 public Node, Chromium, Firefox and WebKit gates
 passed before the merge; see the [public gate receipt](audit/2026-12-13/em64-cui-wasm.json)
-for the completed merge gates and pending original-artifact follow-up.
+for the completed merge gates and original-artifact audit. The broader Wasm
+workflow passed; each of four engines has 517 observed EM22/44 executions,
+275 explicit EM24 refusals and four controls, bound to the reviewed package
+and both retained native fixture profiles.
 
 Preserve independently validated whole-word widths, exact unsigned range
 checks against the signed destination maximum, equal-width overflow traps,
