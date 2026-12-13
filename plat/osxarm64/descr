@@ -7,6 +7,8 @@ var s=2
 var sa=2
 var l=8
 var la=8
+var q=8
+var qa=8
 var f=4
 var fa=4
 var d=8
@@ -16,7 +18,8 @@ var xa=4
 var ARCH=aarch64
 var PLATFORM=osxarm64
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
-var CPP_F=-D__unix -Dmain=ack_main
+var CPP_F=-D__unix -Dmain=ack_main -D_EM_LLSIZE={q}
+var CC_ALIGN=-Vq{q}.{qa}
 var C_INCLUDES=-I{EM}/share/ack/osxarm64/include -I{EM}/share/ack/include/ansi
 var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/em44w.descr
 

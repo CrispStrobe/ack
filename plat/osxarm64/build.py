@@ -52,7 +52,7 @@ if platform.system() == "Darwin":
                                     "ungetc", "setvbuf")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/printf/{routine}.c"
                     for routine in ("printf", "fprintf", "vfprintf", "vfputc", "doprnt",
-                                    "snprintf", "vsnprintf")})
+                                    "snprintf", "vsnprintf", "icompute")})
     sources.update({routine: f"lang/cem/libcc.ansi/core/scanf/{routine}.c"
                     for routine in ("scanf", "fscanf", "vfscanf", "sscanf", "doscan")})
     sources.update(strtol="lang/cem/libcc.ansi/core/stdlib/strtol.c",

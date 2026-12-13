@@ -34,6 +34,17 @@ def check_formatted_output(stage, opt, work):
             and not result.stderr, f'unexpected wide formatted output: {result}')
     print('PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure')
 
+    ll = work / 'long-long-probe'
+    run([*ack, HERE / 'console-long-long.c', '-o', ll], work)
+    run(['/usr/bin/codesign', '--verify', '--strict', ll], work)
+    symbols = run(['/usr/bin/nm', '-P', ll], work).stdout.splitlines()
+    for symbol in (b'__ll_compute', b'_strtoll', b'_strtoull'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK long long symbol {symbol!r}')
+    result = run([ll], work)
+    require(not (result.stdout or result.stderr), 'unexpected long long probe output')
+    print('PASS ACK long long: LP64 types, packed varargs, scan counts, limits and overflow')
+
     bounded = work / 'snprintf-probe'
     run([*ack, HERE / 'console-snprintf.c', '-o', bounded], work)
     run(['/usr/bin/codesign', '--verify', '--strict', bounded], work)

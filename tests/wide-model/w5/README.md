@@ -40,12 +40,14 @@ objects. The installed test checks that all four are defined in the binary,
 not imported from Darwin. The shared ACK stdio runtime supplies unbuffered
 `stdout` and `stderr`, `puts`, `fputs`, `fputc`, `ferror` and `clearerr`.
 The installed tests check binary output and independent stream errors with
-stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's lean formatter;
+stdout closed. `printf`, `fprintf` and `vfprintf` use ACK's integer formatter;
 the tests check exact output and counts for integers, strings, width and
 precision, `%zu` and `%p`, and a closed-stream failure. `snprintf` and
 `vsnprintf` use the same formatter and are tested for zero-size buffers,
-truncation, embedded NUL bytes and writes within the given bounds. Floating-point and
-`long long` formats and user archives are not supported yet.
+truncation, embedded NUL bytes and writes within the given bounds. The LP64
+target also supports 64-bit `long long` and `%ll` formats, with tests at the
+signed and unsigned limits. Floating-point formats and user archives are
+not supported yet.
 Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
 use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
 and check unsigned bytes, bounded lines, partial elements, and exact binary
@@ -58,8 +60,8 @@ and read/write transitions on unbuffered update streams. `ungetc` supports
 one pending byte per stream, including before the first read and after EOF.
 `scanf`, `sscanf`, `fscanf` and `vfscanf` use ACK's integer/string scanner.
 Tests cover 64-bit integers, widths, scansets, EOF versus mismatch, and
-stream lookahead. Numeric conversion uses ACK's own `strtol`/`strtoul`
-and `errno` cell, not Darwin's thread-local errno. Floating scanning is
+stream lookahead. Numeric conversion uses ACK's own `strtol`/`strtoul`,
+`strtoll`/`strtoull` and `errno` cell, not Darwin's thread-local errno. Floating scanning is
 not enabled. ACK's `getenv` reads the inherited environment captured by
 startup, without importing Darwin's `getenv` or `environ`. Environment
 mutation is not supported. ACK's `atexit` handlers run in reverse
