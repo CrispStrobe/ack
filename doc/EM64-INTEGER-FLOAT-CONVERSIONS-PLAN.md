@@ -102,6 +102,24 @@ passed 570, 168, 804 and 693 checks respectively.
 The [test guide](../tests/wide-integers/README.md#full-em-integer-to-floating-conversions)
 gives the command and optional predecessor argument.
 
+## Native qualification
+
+[Both native jobs](https://github.com/CrispStrobe/ack/actions/runs/49177363051)
+passed 24 steps each. The [original artifact audit](audit/2026-12-14/em64-integer-float-native.json)
+verifies the 32-bit and 64-bit host widths, both ZIPs, both reports and
+the 11,019-entry source inventory. Each host passed all 1,122 checks. All
+936 linked images and runtime contracts matched the clean local replay.
+The independent verifier decoded each expected IEEE pattern to a rational
+number and checked distances to both neighbors, including ties to even.
+
+The [retained native evidence](audit/2026-12-14/em64-integer-float-native.tar.xz)
+contains the original reports, host metadata and one copy of all 2,808
+shared source, compact and image files. To recheck the results offline,
+extract it and run `python3 verify-retained.py` in the extracted directory.
+The [original ZIP verifier](audit/2026-12-14/verify-em64-integer-float-native.py)
+also checks the measured host widths and ELF classes. It needs the original
+downloads and Git objects, as described in the archive README.
+
 ## Acceptance and merge gate
 
 - Use an independent integer/IEEE-byte oracle for signed minimum/maximum,
