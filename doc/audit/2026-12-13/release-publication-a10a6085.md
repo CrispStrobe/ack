@@ -49,7 +49,13 @@ git push origin refs/tags/v0.1.0-rc.1
 ```
 
 Do not force a tag update. Do not select current `main`: signed remainder
-#352 and ELF32 correction #353 are deliberately outside the frozen candidate.
+#352, ELF32 correction #353 and the subsequent AVR converter correction
+are outside the frozen candidate. In particular, its old `aihexlod` can
+abort on more than 65 symbols and can miss buffered output errors; see the
+[post-candidate reproduction](aihexlod-preflight.json). Package qualification
+does not erase these known product limitations. Any decision to include
+later compiler changes needs a newly selected and qualified source; do not
+move the existing frozen branch.
 
 ## Required publication verification
 

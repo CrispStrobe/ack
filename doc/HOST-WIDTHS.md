@@ -327,6 +327,53 @@ retain the hosted 32 relocated links and 16 output-checked executions,
 separate from the fresh converter replay. These checks qualify this
 post-candidate correction; they do not change the frozen `a10a6085` release.
 
+## AVR flash conversion
+
+`aihexlod` formerly read every symbol entry into a fixed 65-entry array,
+although its output path never used symbol names. A normal object with
+66 distinct symbols caused the installed predecessor to abort. The same
+input now produces the independently expected Intel HEX bytes. The
+converter reads only the needed little-endian header and section fields;
+unused symbol and string tables no longer impose a conversion limit.
+
+The existing address-space convention is preserved: initialized sections
+at base zero are emitted as flash; nonzero initialized sections produce
+warnings and are omitted. Each contributing section must fit in 32 KiB.
+This change does not add SRAM initialization images, infer section names,
+or change overlapping base-zero section behavior.
+
+Header/table, flash-length and host seek-offset checks run before opening
+an existing destination. Short input or output errors fail and remove a
+partial named output. Buffered stdout errors also fail, whereas the old
+converter returned success. The manpage now describes actual address-based
+selection and these error guarantees.
+
+The [independent regression](../scripts/test-aihexlod.py) checks 47 cases,
+including exact HEX bytes and checksums, record boundaries, full flash,
+65 through 65,535 unique symbol records, unchanged warnings, preflight
+preservation and partial-output removal. Linux also checks buffered stdout
+failure, bringing its installed-tool gate to 48 cases. HEX newlines are
+normalized across Windows and POSIX; binary input hashes remain exact.
+One large file-offset refusal intentionally differs by host `long` width.
+
+```sh
+python3 scripts/test-aihexlod.py --model lp64 --cc gcc --sanitize \
+  --stdout-error-device /dev/full
+python3 scripts/test-aihexlod.py --model wasm32 --cc emcc --sanitize
+python3 scripts/test-aihexlod.py --aihexlod /path/to/ack/bin/aihexlod \
+  --stdout-error-device /dev/full
+```
+
+The [source-bound preflight](audit/2026-12-13/aihexlod-preflight.json)
+retains the original SDK failures, original-source AddressSanitizer reports,
+fixed fatal-UBSan results and 30 matching valid predecessor controls.
+Ten original/fixed observations include a real named-output write failure
+produced by a per-child file-size limit; the new converter reports failure
+and removes the partial output. The five-host and full installed-SDK CI
+checks qualify the published candidate separately. No AVR hardware or
+complete backend qualification is implied. This is post-candidate work:
+frozen release `a10a6085` retains the older converter.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
