@@ -102,6 +102,14 @@ requires explicit refusal of 4/4 input.
 
 ## Hosted checks
 
+For a local preview archive, package the explicit `osxarm64` staging tree
+with `scripts/package-release.py --host darwin-arm64 --staging <stage>`.
+Then run `scripts/check-relocated-package.py --osxarm64-preview --staging
+<stage> --manifest <manifest> --output <receipt-dir>` with Python 3.12 or
+newer. Use a dedicated, idle staging tree: the checker temporarily hides
+it, then restores it. It runs the installed console suite from the extracted
+archive in both modes. This is opt-in and does not publish a release.
+
 Run the console suite locally for ordinary changes. On a PR touching W5,
 adding `ci:aarch64` requests only the Linux prototype job. Manual dispatch
 of the [AArch64 prototype workflow](../../../.github/workflows/w5-aarch64.yml)
