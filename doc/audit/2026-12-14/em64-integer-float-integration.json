@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 365,
+  "mergedAt": "2026-12-13T23:45:16Z",
+  "commits": {
+    "reviewed": {
+      "sha": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+      "tree": "8234011b8c78cc3270e6def467912de85f922091",
+      "parents": [
+        "425f3caa5a2b1f6a249b6dffe3f01d547f1c6b90"
+      ]
+    },
+    "tested": {
+      "sha": "f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+      "tree": "8234011b8c78cc3270e6def467912de85f922091",
+      "parents": [
+        "425f3caa5a2b1f6a249b6dffe3f01d547f1c6b90",
+        "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab"
+      ]
+    },
+    "merged": {
+      "sha": "830b4c6126426f791b62197eb0a1a3218d255c3e",
+      "tree": "8234011b8c78cc3270e6def467912de85f922091",
+      "parents": [
+        "425f3caa5a2b1f6a249b6dffe3f01d547f1c6b90",
+        "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab"
+      ]
+    }
+  },
+  "sourceInventorySha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+  "fileCount": 11019,
+  "fullPush": {
+    "run": 49177342027,
+    "job": 151281803386,
+    "steps": 126
+  },
+  "nativeRun": 49177363051,
+  "publicRun": 49177363062,
+  "requiredPublicSteps": 13,
+  "scope": "Implementation and required exact64 gates. The full Wasm package archive and any future SDK release have separate receipts.",
+  "sha256": {
+    "em64-integer-float-local.json": "23734b80e7938578eab4ad040efb6a517c0769ace962cb1d83e623d9fc09dae9",
+    "em64-integer-float-native.json": "adae522e751616441ef18941102cdc72cdae4b586089fe6dc056e48145685cd7",
+    "em64-integer-float-native.tar.xz": "d27e475dd63fa6229d42e1a9098f5badec6a1b0fb8d079ee35addc8c3e180bcf",
+    "em64-integer-float-public-gates.json": "c0e38f4958f583c24b245943028558624017778bbdcc69b2116e8ffb30c3a444",
+    "em64-integer-float-public-replay.md": "9df6872004e61888c8bdab3a52e87f7b49fd5a1b551f3f21ae4c4fad29d7bf6e",
+    "em64-integer-float-sdk-metadata.json": "7bdf9b17575b27c3482d397931d4778ef6f5f0418e4bcb4a58e367e9464682ff",
+    "em64-integer-float-sdk-reports.tar.xz": "da023b93f77a3aaef2046dcceda8035dc633c16fda1647c36daccf61f04aa823",
+    "em64-integer-float-sdk.json": "9fdd5a7ab5b073de1372fcb644f23f94af0cd13463cda71fbc0f87ae445de953"
+  }
+}

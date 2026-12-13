@@ -5,6 +5,23 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Integer-to-floating conversions integrated
+
+[#365](https://github.com/CrispStrobe/ack/pull/365) merged at `830b4c61`.
+The [integration record](doc/audit/2026-12-14/em64-integer-float-integration.json)
+verifies the same complete tree for head `43dbe8b8`, test checkout
+`f1a7d074` and the merge. Full EM now converts signed and unsigned
+eight-byte inputs to binary32 or binary64 with a single nearest-even
+rounding step. Both compact optimizers preserve illegal CIF destinations.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49177342027)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em64-integer-float-native.json)
+verifies 1,122 checks per host width. The [installed SDK](doc/audit/2026-12-14/em64-integer-float-sdk.json)
+passed 936 generated images and 12 C frontend controls. All 13 required
+[Node and browser steps](doc/audit/2026-12-14/em64-integer-float-public-gates.json)
+passed before merge. The [operation guide](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+distinguishes the individual gates from a new release rehearsal.
+
 ## 2026-12-14 — CIU browser evidence verified
 
 The [post-merge audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)

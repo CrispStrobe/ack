@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "All 13 required exact64 Node and three-browser steps on the pull request. The remaining workflow and original package audit have separate completion records.",
+  "capturedUtc": "2026-12-13 23:45:08 UTC",
+  "head": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+  "checkout": "f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+  "tree": "8234011b8c78cc3270e6def467912de85f922091",
+  "sourceInventorySha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+  "run": {
+    "id": 49177363062,
+    "name": "Wasm hosted compiler",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 1341,
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49177363062/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49177363062/logs",
+    "workflow_id": 435551110
+  },
+  "jobId": 151281869419,
+  "requiredSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Execute integer-to-floating conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    }
+  ]
+}

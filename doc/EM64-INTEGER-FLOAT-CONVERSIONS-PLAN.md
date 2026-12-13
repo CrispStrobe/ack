@@ -146,6 +146,15 @@ directory as positional arguments. The verifier uses the native and
 frontend checkers next to it. The SDK is a per-commit CI build. A release
 candidate needs its own package rehearsal.
 
+## Integration and browser gates
+
+The [integration record](audit/2026-12-14/em64-integer-float-integration.json)
+verifies tree `8234011b8c78cc3270e6def467912de85f922091` for the reviewed
+head, PR test checkout and merge `830b4c61`. The [pinned Wasm job](https://github.com/CrispStrobe/ack/actions/runs/49177363062/job/151281869419)
+passed all [13 required exact64 steps](audit/2026-12-14/em64-integer-float-public-gates.json)
+before merge. The [archive verification procedure](audit/2026-12-14/em64-integer-float-public-replay.md)
+checks original per-engine reports once the broader job uploads its artifact.
+
 ## Acceptance and merge gate
 
 - Use an independent integer/IEEE-byte oracle for signed minimum/maximum,

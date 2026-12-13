@@ -40,8 +40,8 @@ workflow passed. The [original public-artifact audit](doc/audit/2026-12-13/em64-
 verifies 517 executions, 275 explicit EM24 refusals and four controls per
 engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
-The frozen `31da8062` archives contain none of #359, #361 or #363; the next
-SDK candidate must include all three and receive fresh package qualification.
+The frozen `31da8062` archives predate #359, #361, #363 and #365. The next
+SDK candidate must include all four and receive fresh package qualification.
 
 Merged [#363's signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 extends whole-word conversions to eight bytes with exact zero extension,
@@ -54,8 +54,16 @@ installed-SDK replay and all 12 required public Node/browser gates. Public
 fatal-core validation now checks each fixture's exact ignore mask and includes
 a fifth negative control. The original core-oracle failure remains retained
 separately. The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
-binds merge `fb95991a` to the qualified tree; original public-artifact audit
-status remains in the operation guide. This does not qualify a new SDK release.
+binds merge `fb95991a` to the qualified tree. The [original Wasm audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+verified all four engines and all 936 fatal cores.
+
+[#365](https://github.com/CrispStrobe/ack/pull/365) extends full EM `CIF` and
+`CUF` to eight-byte inputs on EM22/24/44. Integer values round once to the
+requested binary32 or binary64 precision, including values just above a
+halfway point. Illegal width combinations now raise the same error with or
+without either compact optimizer. The [qualification](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+covers both native host widths, the installed Linux SDK and the pinned public
+Node and browser steps. Default C `long long` admission is unchanged.
 
 ## Corrections after the historical SDK checkpoint
 
