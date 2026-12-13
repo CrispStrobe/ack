@@ -6,11 +6,12 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
-## Unreleased after the frozen SDK checkpoint
+## Corrections after the historical SDK checkpoint
 
 These changes are integrated on `main` after `a10a6085` and are absent from
-that checkpoint's archives. The corrected SDK candidate must include all
-three and pass a new complete package qualification before publication.
+that checkpoint's archives. The corrected source selected at `31da8062`
+includes all three; its completed package qualification is recorded separately
+from the historical archives.
 
 - [#352](https://github.com/CrispStrobe/ack/pull/352) adds exact signed
   `RMI 8` to full EM22/24/44, with dividend-sign remainder, exact minimum/-1
@@ -22,13 +23,18 @@ three and pass a new complete package qualification before publication.
   unused fixed-size symbol-table read, decodes object fields explicitly,
   checks flash and host seek limits before replacing output, and detects
   buffered output failures. Its existing base-zero flash convention remains.
+- [#357](https://github.com/CrispStrobe/ack/pull/357) restores Intel macOS
+  dependency installation using the exact Homebrew core revision selected
+  by the runner image. Missing tap checkouts are restored at that revision;
+  unexpected existing revisions are refused. Apple Silicon keeps the formula
+  API, and macOS packages retain their dynamic libconfig dependency.
 
 ## 0.1.0-rc.1 (unreleased)
 
-This section records the historical frozen SDK candidate at
-`a10a60854d286d69be0cd4cef9a474de8de422db`; no SDK version tag was published.
-Its branch and package receipts remain fixed while a corrected candidate is
-selected. The release workflow builds a Linux x86_64 archive and a Windows
+The corrected SDK candidate is
+`31da8062daf7d07aa9103a64e17cd454a1e29b34`; no SDK version tag was published.
+The historical `a10a6085` branch and package receipts remain fixed.
+The release workflow builds a Linux x86_64 archive and a Windows
 x86_64 installer, with optional
 macOS x86_64 and arm64 archives. Each native package comes with
 a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
@@ -46,9 +52,14 @@ an archive. The incompatible earlier rehearsal is retained as a refusal
 control. The [frozen rehearsal at `a10a6085`](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
 is verified, including #349, #350 and #351. All native and Wasm package
 checks, staging checksums and target receipts passed for that source.
-The corrected release needs a newly selected revision containing #352,
-#353 and #355, a complete package rehearsal, and verification of the
-subsequently published downloads.
+The corrected source at `31da8062` contains #352, #353 and #355. Its
+[complete rehearsal audit](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+verifies all 19 staged payloads, four native packages, both Wasm archives,
+all target receipts and 48 original relocated executions. The actual Linux
+release SDK also passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
+checks/images. Tag creation still needs an authenticated interface with that
+capability. Subsequently rebuilt, published downloads require independent
+verification; no SDK release has been published.
 
 ### 8051 / STC microcontrollers (new)
 
@@ -178,15 +189,8 @@ subsequently published downloads.
 - WebAssembly build of the compiler and EM runner, published separately as
   `brickwright-wasm-*` releases.
 
-### Known limitations of the frozen candidate
+### Known limitations of the corrected candidate
 
-- This source predates `RMI 8`; the post-candidate section above records its
-  addition to current `main`.
-- Its `aelflod` retains the ELF32 option-width and segment-boundary defects
-  corrected in #353.
-- Its `aihexlod` can abort on more than 65 symbols and can miss buffered
-  output errors, as recorded in the [original SDK reproduction](doc/audit/2026-12-13/aihexlod-preflight.json).
-  The correction is recorded separately in #355.
 - The Windows SDK requires an installation path without spaces and
   omits the POSIX `em_int` interpreter and CP/M. In the `win32` target
   C library, `unlink()` and `gettimeofday()` still return -1.

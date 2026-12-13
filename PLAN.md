@@ -46,7 +46,29 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **Historical `a10a6085` package rehearsal complete; corrected rc1 candidate pending.**
+- **Corrected rc1 rehearsal qualified at `31da8062`; tag publication blocked.**
+  [#357](https://github.com/CrispStrobe/ack/pull/357) selects revision
+  `31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+  `a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on the fixed branch
+  `ci/release-rehearsal-rc1-31da8062`. It includes #352, #353 and #355,
+  updates the release notes, and restores Intel macOS dependency installation
+  from the runner image's exact Homebrew snapshot. Its
+  [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49128190319)
+  passed all 124 Linux steps. The
+  [new rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49128376124)
+  passed all package, target and staging jobs. The
+  [complete downloaded audit](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+  verifies all 19 staged checksums, four native packages, both Wasm archives,
+  rendered notes, target receipts and 48 original relocated executions.
+  All seven original ZIP digests and 1,850 extracted files are verified.
+  The [integration record](doc/audit/2026-12-13/release-candidate-31da8062.json)
+  binds #357's merge `70bb4831` to exactly this tree. The actual release
+  Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
+  checks/images. Keep this branch fixed. No SDK tag is published: the
+  remaining [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
+  needs an authenticated interface supporting tag creation, then verification
+  of the tag workflow's newly built downloads. Authorization is already present.
+- **Historical `a10a6085` package rehearsal retained.**
   The audited revision is `a10a60854d286d69be0cd4cef9a474de8de422db`,
   tree `9834a041f4f6713aec88b85035db3b198db9319f`, on the fixed branch
   `ci/release-rehearsal-rc1-a10a6085`. Its exact-source full push CI and
@@ -61,8 +83,8 @@ it alone; the rest of this file is the longer-range plan.
   This source predates signed remainder #352, the ELF32 correction #353 and
   the AVR converter correction #355. It retains the old ELF32 boundary
   defects and `aihexlod` symbol-table overflow and buffered-output failures.
-  With #355 integrated, R-1 selects and qualifies a new source containing
-  all three changes. Preserve the existing branch and its original receipts.
+  The corrected source above contains all three changes. Preserve the
+  historical branch and its original receipts.
   No version tag or SDK release has been published. Tag creation also needs
   an authenticated interface that supports tags; the earlier session's
   connector supported branch publication only, Git had no push credentials,
@@ -175,7 +197,7 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Qualify and publish the corrected v0.1.0-rc.1 source** — *historical rehearsal complete; new candidate selection pending*
+**R-1. Qualify and publish the corrected v0.1.0-rc.1 source** — *package qualification complete; tag publication blocked*
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
@@ -183,18 +205,23 @@ is green.
   passed all 120 Linux steps. The [completed rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
   and [native completion audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
   remain evidence for that source and its original packages.
-- Select an explicit revision containing #352, #353 and #355. Record its full
-  commit and tree, update the release notes, and freeze it on a new rehearsal
-  branch. The [historical checkpoint and follow-up](doc/audit/2026-12-13/release-publication-a10a6085.md)
-  records why the old source is no longer the next tag target. Keep the
-  existing `ci/release-rehearsal-rc1-a10a6085` branch unchanged.
-- Require the new source's full push C/C++ CI and complete package rehearsal.
-  Verify the native packages, runtime and relocation receipts, target results,
-  Wasm inventories, rendered notes and complete staged checksums. Existing
-  receipts retain their original source and artifact identities; no corrected
-  SDK release is qualified by this documentation checkpoint.
-- After those gates pass, create the unused immutable version tag at the newly
-  qualified revision through a tag-capable authenticated interface. The
+- The selected revision is `31da8062daf7d07aa9103a64e17cd454a1e29b34`,
+  tree `a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on immutable branch
+  `ci/release-rehearsal-rc1-31da8062`. It contains #352, #353 and #355 and
+  updated release notes. The
+  [historical checkpoint and follow-up](doc/audit/2026-12-13/release-publication-a10a6085.md)
+  records why the old source is no longer the next tag target. Both source
+  branches and their receipts retain their original identities.
+- The source's full push CI passed all 124 steps, and the
+  [complete rehearsal audit](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+  verifies native packages, runtime/relocation receipts, target results, Wasm
+  inventories, rendered notes and all 19 staged checksums. The
+  [download provenance audit](doc/audit/2026-12-13/release-artifact-downloads-31da8062.json.gz)
+  binds the seven original API records, ZIPs and extracted trees to the exact
+  source/run. All optional packages are present. These are rehearsal bytes;
+  subsequent version-tag builds require their own download verification.
+- Create the unused immutable version tag at this qualified revision through
+  a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials
   and the browser is signed out. Maintainer authorization was already given.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
@@ -209,12 +236,13 @@ is green.
 - DoD: the asset and its line in `SHA256SUMS` are on the release; the
   checksum verifies; old entries are kept.
 
-**R-3. Verify the macOS arm64 release archive** — *complete for frozen rehearsal*
+**R-3. Verify the macOS arm64 release archive** — *complete for corrected rehearsal*
 
-The [completed rehearsal](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
-verifies both Mac archives at `a10a6085`: all 927 installed entries per
+The [completed corrected rehearsal](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+verifies both Mac archives at `31da8062`: all 927 installed entries per
 package, version `0.1.0-rc.1`, and 16 original native executions per Mac with
-staging hidden. See the [delivery record](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified).
+staging hidden. See the [delivery record](HISTORY.md#2026-12-13--corrected-rc1-rehearsal-qualified).
+The historical `a10a6085` receipts retain their own source and package scope.
 R-1 retains verification of the newly built published archives.
 
 **R-4. Native Windows console programs — complete for the 13 fixtures**

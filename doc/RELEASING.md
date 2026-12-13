@@ -179,11 +179,24 @@ The historical source `a10a60854d286d69be0cd4cef9a474de8de422db` completed
 its [rehearsal audit](audit/2026-12-13/release-rehearsal-a10a6085-complete.json),
 including all required and optional packages. It predates signed remainder
 #352 and the ELF32 and AVR converter corrections #353 and #355. Preserve
-its fixed branch and receipts. The next `0.1.0-rc.1` candidate must contain
-those changes and complete a new source-specific package qualification.
+its fixed branch and receipts. The corrected `0.1.0-rc.1` candidate is
+`31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+`a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on fixed branch
+`ci/release-rehearsal-rc1-31da8062`. It includes those changes and updated
+release notes. Its [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49128190319)
+passed all 124 steps; its [package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49128376124)
+and [complete downloaded audit](audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+passed. All 19 staged payloads, four native packages, both Wasm archives,
+three target receipts and 48 original relocated executions are verified.
+The [integration record](audit/2026-12-13/release-candidate-31da8062.json)
+confirms the exact merge tree and candidate ancestry on `main`.
 The [historical checkpoint and follow-up](audit/2026-12-13/release-publication-a10a6085.md)
-records the exact original provenance and remaining work. No version tag or
-corrected SDK release has been published or qualified by this checkpoint.
+records the exact original provenance. The
+[corrected publication handoff](audit/2026-12-13/release-publication-31da8062.md)
+records the completed rehearsal, replay instructions and remaining tag-creation
+capability blocker. Maintainer authorization is already present. No version
+tag or corrected SDK release has been published; the tag workflow's rebuilt
+downloads will need independent verification.
 
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
