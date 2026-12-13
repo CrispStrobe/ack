@@ -91,44 +91,128 @@ def arithmetic(model, mode, pairs, wrong=False, *, expected_guard=1234, expected
     return prefix(model) + "".join(declarations) + finish("".join(body), handler), oracle
 
 
-def transport(model):
+def transport(model, operation="dvi"):
+    oracle = quotient if operation == "dvi" else remainder
     declarations, body = ["scratch\n bss 8,0,0\n"], []
     for index, (left, right) in enumerate(((MINIMUM, 1), (-(1 << 32), -65537), (-((1 << 53) + 1), 3))):
-        declarations.extend((raw(f"a{index}", left), raw(f"b{index}", right), raw(f"r{index}", quotient(left, right))))
+        declarations.extend((raw(f"a{index}", left), raw(f"b{index}", right), raw(f"r{index}", oracle(left, right))))
         load = f" loc 1234\n lae a{index}\n loi 8\n lae b{index}\n loi 8\n"
-        body.append(load + " dvi 8\n lae scratch\n sti 8\n lae scratch\n loi 8\n"
+        body.append(load + f" {operation} 8\n lae scratch\n sti 8\n lae scratch\n loi 8\n"
                     + compare(f"r{index}") + guard(model))
         body.append(load + " cal $calculate\n asp 16\n lfr 8\n" + compare(f"r{index}") + guard(model))
-    helper = " pro $calculate,0\n lal 8\n loi 8\n lal 0\n loi 8\n dvi 8\n ret 8\n end 0\n"
+    helper = f" pro $calculate,0\n lal 8\n loi 8\n lal 0\n loi 8\n {operation} 8\n ret 8\n end 0\n"
     return prefix(model) + "".join(declarations) + finish("".join(body), helper)
 
 
-def narrow(model):
+def narrow(model, operation="dvi"):
+    oracle = quotient if operation == "dvi" else remainder
     declarations, body = [], []
     for width in ((2, 4) if MODELS[model][0] == 2 else (4,)):
         minimum, maximum = -(1 << (width * 8 - 1)), (1 << (width * 8 - 1)) - 1
         declarations.append(f"width{width}\n con {width}\n")
-        for index, (left, right) in enumerate(((13, -7), (-13, -7), (-13, 7), (0, minimum), (minimum, 1), (maximum, 1))):
+        pairs = ((13, -7), (-13, -7), (-13, 7), (0, minimum), (minimum, 1), (maximum, 1))
+        if operation == "rmi":
+            pairs += ((minimum, -1), (minimum + 1, -1), (maximum, minimum))
+        for index, (left, right) in enumerate(pairs):
             label = f"v{width}x{index}"
             declarations.extend((raw(label + "a", left, width), raw(label + "b", right, width),
-                                 raw(label + "r", quotient(left, right), width)))
-            for instruction in (f" dvi {width}\n", f" loe width{width}\n dvi\n"):
+                                 raw(label + "r", oracle(left, right), width)))
+            for instruction in (f" {operation} {width}\n", f" loe width{width}\n {operation}\n"):
                 body.append(f" loc 1234\n lae {label}a\n loi {width}\n lae {label}b\n loi {width}\n"
                             + instruction + compare(label + "r", width) + guard(model))
     return prefix(model) + "".join(declarations) + finish("".join(body))
 
 
-def dynamic_width(source):
+def dynamic_width(source, operation="dvi"):
     return source.replace(" pro $_m_a_i_n,0\n", "width\n con 8\n pro $_m_a_i_n,0\n").replace(
-        " dvi 8\n", " loe width\n dvi\n")
+        f" {operation} 8\n", f" loe width\n {operation}\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def remainder(left, right):
+    # Independent mathematical oracle, rather than Python's floor-modulo.
+    return left - quotient(left, right) * right
+
+
+def remainder_arithmetic(model, pairs, masked=False, wrong=False):
+    declarations = ["width\n con 8\n"]
+    body = [" loc 8\n sim\n"] if masked else []
+    oracle = []
+    for index, (left, right) in enumerate(pairs):
+        result = remainder(left, right)
+        answer = result ^ (1 << 63) if wrong else result
+        declarations.extend((raw(f"a{index}", left), raw(f"b{index}", right), raw(f"r{index}", answer)))
+        oracle.append({"left": str(left), "right": str(right), "remainder": str(result),
+                       "lowBytesHex": (result % (1 << 64)).to_bytes(8, "little").hex()})
+        for instruction in (" rmi 8\n", " loe width\n rmi\n"):
+            body.append(f" loc 1234\n lae a{index}\n loi 8\n lae b{index}\n loi 8\n"
+                        + instruction + compare(f"r{index}") + guard(model))
+    return prefix(model) + "".join(declarations) + finish("".join(body)), oracle
+
+
+def remainder_fixtures(model, fixture, report):
+    for mode in ("checked", "masked", "unchecked"):
+        source, oracle = remainder_arithmetic(model, vectors(), masked=mode == "masked")
+        report["oracles"][f"{model}-{mode}"] = oracle
+        fixture(model, "remainders-" + mode, source, checked=mode != "unchecked")
+    source, _ = remainder_arithmetic(model, [(-(1 << 53) - 1, 3)])
+    fixture(model, "new-wide-remainder", source, before=True)
+    source, _ = remainder_arithmetic(model, [(-7, 13)], wrong=True)
+    fixture(model, "wrong-high-bit", source, 41)
+    fixture(model, "transport", transport(model, "rmi"))
+    fixture(model, "narrow-controls", narrow(model, "rmi"))
+
+    # MIN % -1 is zero, not an integer-overflow trap (unlike DVI).
+    source, _ = remainder_arithmetic(model, [(MINIMUM, -1), (MINIMUM, MINIMUM)])
+    fixture(model, "minimum-remainder", source)
+    source = prefix(model) + raw("minimum", MINIMUM) + raw("zero", 0)
+    fixture(model, "zero-remainder-before-negation", source + finish(
+        " lae zero\n loi 8\n lae minimum\n loi 8\n rmi 8\n ngi 8\n" + compare("zero")))
+    fixture(model, "negation-before-zero-remainder", source + finish(
+        " lae zero\n loi 8\n lae minimum\n loi 8\n ngi 8\n rmi 8\n asp 8\n"), 1, OVERFLOW)
+    fixture(model, "overflow-before-zero-divisor", source + finish(
+        " lae minimum\n loi 8\n ngi 8\n zer 8\n rmi 8\n asp 8\n"), 1, OVERFLOW)
+    fixture(model, "zero-divisor-before-negation", source + finish(
+        " lae minimum\n loi 8\n zer 8\n rmi 8\n ngi 8\n asp 8\n"), 1, DIVZERO)
+
+    for checked in (True, False):
+        for dynamic in (False, True):
+            for mode in ("trap", "ignored", "restored"):
+                source = unsigned["zero_divisor"](model, "rmi", mode)
+                fixture(model, f"zero-{mode}-checked-{checked}-dynamic-{dynamic}",
+                        dynamic_width(source, "rmi") if dynamic else source,
+                        0 if mode == "ignored" else 1,
+                        None if mode == "ignored" else DIVZERO, checked=checked)
+            source = unsigned["handled_zero_divisor"](model, "rmi")
+            fixture(model, f"zero-handled-checked-{checked}-dynamic-{dynamic}",
+                    dynamic_width(source, "rmi") if dynamic else source, checked=checked)
+    for label, change, status in (("wrong-trap", {"expected_trap": 7}, 42),
+                                  ("wrong-stack", {"expected_guard": 1235}, 41)):
+        fixture(model, "zero-handled-" + label,
+                unsigned["handled_zero_divisor"](model, "rmi", **change), status)
+
+    word = MODELS[model][0]
+    source = prefix(model) + raw("left", -7) + raw("right", 3)
+    helper = f" pro $marker,0\n loc 7\n ret {word}\n end 0\n"
+    load = " lae left\n loi 8\n lae right\n loi 8\n"
+    fixture(model, "fra-remainder", source + finish(
+        load + f" cal $marker\n rmi 8\n lfr {word}\n asp {8 + word}\n", helper), fra=True)
+    fixture(model, "fra-positive-control", source + finish(
+        load + f" rmi 8\n cal $marker\n lfr {word}\n asp {8 + word}\n", helper), fra=False)
+    for width in (0, 1, 6, 16) + ((2,) if MODELS[model][0] == 4 else ()):
+        source = prefix(model) + f"width\n con {width}\n"
+        fixture(model, f"invalid-dynamic-width-{width}", source + finish(
+            " zer 16\n zer 16\n loe width\n rmi\n asp 32\n"), 1, ODD)
+    fixture(model, "invalid-immediate-width-16", prefix(model) + finish(
+        " zer 16\n zer 16\n rmi 16\n asp 16\n"), 1, ODD)
+
+
+def main(operation="dvi"):
+    parser = argparse.ArgumentParser(description=__doc__ if operation == "dvi" else
+                                     "Qualify signed RMI 8 using the exact EM integer oracle.")
     parser.add_argument("--staging", required=True, type=Path)
     parser.add_argument("--interpreter", type=Path)
     parser.add_argument("--baseline-interpreter", type=Path,
-                        help="prove the predecessor refuses the identical valid wide-quotient images")
+                        help="prove the predecessor refuses the identical valid wide-operation images")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     lib = args.staging.resolve() / "lib/ack"
@@ -142,7 +226,7 @@ def main():
     env = dict(os.environ, TMPDIR=str(work), TMP=str(work))
     tools = [lib / name for name in ("em_encode", "em_opt", "em_opt2", "em_ass")]
     tools += [interpreter] + ([baseline] if baseline else [])
-    report = {"schemaVersion": 1, "status": "running", "scope": "DVI8 on EM22/24/44",
+    report = {"schemaVersion": 1, "status": "running", "scope": f"{operation.upper()}8 on EM22/24/44",
               "sourceCheckout": source_identity(), "tools": {str(path): sha256(path) for path in tools},
               "checks": [], "runtimeCases": [], "oracles": {}}
 
@@ -188,6 +272,9 @@ def main():
 
     try:
         for model in MODELS:
+            if operation == "rmi":
+                remainder_fixtures(model, fixture, report)
+                continue
             for mode in ("checked", "masked", "unchecked"):
                 source, oracle = arithmetic(model, mode, vectors())
                 report["oracles"][f"{model}-{mode}"] = oracle
