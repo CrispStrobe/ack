@@ -17,8 +17,16 @@ case "$(uname -m)" in
         export HOMEBREW_NO_INSTALL_FROM_API=1
         snapshot=9e0071fca71f307d466b49e932a3a418931b1543
         core="$(brew --repository homebrew/core)"
-        revision="$(git -C "$core" rev-parse HEAD 2>/dev/null)" || {
-            echo "Missing Intel Homebrew core snapshot at $core; review the runner image." >&2
+        if [[ ! -e "$core" && ! -L "$core" ]]; then
+            # Published runner images can omit the tap used during image
+            # provisioning. Restore that exact snapshot, never current core.
+            git init --quiet "$core"
+            git -C "$core" remote add origin https://github.com/Homebrew/homebrew-core.git
+            git -C "$core" fetch --no-tags --depth=1 origin "$snapshot"
+            git -C "$core" checkout --quiet --detach "$snapshot"
+        fi
+        revision="$(git -C "$core" rev-parse HEAD)" || {
+            echo "Cannot read Intel Homebrew core snapshot at $core; review the runner image." >&2
             exit 1
         }
         if [[ "$revision" != "$snapshot" ]]; then
