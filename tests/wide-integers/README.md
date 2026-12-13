@@ -232,6 +232,26 @@ controls. The public Wasm replay uses its retained runtime images, admitting
 EM22/44 and refusing EM24. The [operation guide](../../doc/EM64-SIGNED-CONVERSIONS.md)
 explains the behavior and separate qualification gates.
 
+## Full EM unsigned-to-signed conversion
+
+`CUI` uses whole-word 2/4/8-byte sources and destinations on EM22/24 and
+4/8-byte widths on EM44. Checked conversions reject unsigned values above
+the destination's signed maximum, including equal-width conversions.
+Masked and unchecked conversions preserve the low destination bytes.
+
+```sh
+python3 tests/wide-integers/em64-cui.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-cui-sdk/lib/ack/em_int \
+  --output .obj/em64-cui
+```
+
+The baseline flag is optional. `--interpreter` permits a focused component
+preflight against an installed SDK. The independent integer/raw-byte oracle
+covers legal width pairs, signed boundaries, returning handlers, malformed
+widths, optimizer routes and stack state. The retained images also feed the
+public Node/browser gate. See the [operation guide](../../doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
+for the exact semantics, qualification gates and remaining scope.
+
 ## Full EM signed multiplication
 
 `MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.

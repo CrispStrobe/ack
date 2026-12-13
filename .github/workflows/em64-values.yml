@@ -122,6 +122,11 @@ jobs:
           python3 tests/wide-integers/em64-cii.py --staging .obj/staging
           --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
           --output .obj/em64-cii
+      - name: Check unsigned-to-signed conversions and checked signed limits
+        run: >-
+          python3 tests/wide-integers/em64-cui.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-cui
       - name: Check signed right shifts and both compact optimizers
         run: >-
           python3 tests/wide-integers/em64-sri.py --staging .obj/staging
@@ -159,6 +164,7 @@ jobs:
             .obj/em64-unsigned/
             .obj/em64-cuu/
             .obj/em64-cii/
+            .obj/em64-cui/
             .obj/em64-sri/
             .obj/em64-mli/
             .obj/em64-sli/
