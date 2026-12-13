@@ -199,7 +199,14 @@ python3 tests/wide-integers/em64-dvi.py --staging .obj/staging \
 
 The same retained images feed the Node/Chromium/Firefox/WebKit replay gate.
 The baseline is optional; when supplied it must predate `DVI 8` support.
-`RMI 8` remains an unsupported-operation control.
+`RMI 16` remains an unsupported-width control.
+
+## Full EM signed remainder
+
+Run `python3 tests/wide-integers/em64-rmi.py --staging .obj/staging --output .obj/em64-rmi`.
+The [remainder gate](../../doc/EM64-SIGNED-REMAINDER.md) uses the division
+suite's fixture harness, independently computes remainders with Python
+integers, and checks all three classic models and optimizer routes.
 
 ## Full EM signed integer conversion
 

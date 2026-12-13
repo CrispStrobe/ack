@@ -58,8 +58,9 @@ The retained `runtimeCases` use the public Wasm replay report format.
 The shared signed peephole regression now uses `INT64_MIN / -1` followed by
 negation. This must preserve the division overflow; moving the negation to
 the divisor would turn the division into `INT64_MIN / 1` and hide that trap.
-The existing value and unsigned suites retain a refusal control for `RMI 8`.
+The existing value and unsigned suites retain a refusal control for `RMI 16`.
+The separate [signed remainder candidate](EM64-SIGNED-REMAINDER.md) covers `RMI 8`.
 
-`RMI 8`, mixed signed/unsigned conversions, formatted I/O and native 64-bit
+Mixed signed/unsigned conversions, formatted I/O and native 64-bit
 machine targets remain separate tasks. This increment qualifies full-EM
 interpreter division, with no change to the compact EMVM arithmetic profile.
