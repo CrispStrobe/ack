@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T06:15:36.100317+00:00",
+  "status": "passed",
+  "scope": "Independent review of the Linux release runtime baseline using real downloaded SDKs. No full ACK build, remote mutation or release publication.",
+  "sourceFiles": {
+    "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+    "scripts/package-release.py": "8ba819885984511b703e45827499e49478253dc4ae05ca3ee6e56661f27be018",
+    "scripts/test-linux-runtime.py": "bbbfcbd8784e758f1b00a7a391b8c71bdf37b15973f7cb5b920165e3a3a510ab",
+    ".github/workflows/ccpp.yml": "a6130639d7fc0c3911aceeefcaa9850c30abe5b5d65398f3634973fcb5bcc6cf",
+    ".github/workflows/release.yml": "a0e64450491fdc8b52f64c780ace7969a3599d0b73060d097b1bbeead9f89b64"
+  },
+  "policy": {
+    "maximumRequiredGlibc": "GLIBC_2.34",
+    "allowedLibconfigSoname": "libconfig.so.9",
+    "builder": "ubuntu-24.04",
+    "optInFlag": "--linux-release-baseline"
+  },
+  "actualSdkProfiles": [
+    {
+      "name": "qualified",
+      "revision": "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+      "sourceTree": "247f1528b2c39edd0ac619e8c1d4ebc3908ac459",
+      "manifestSha256": "6a5a040f7e1f6a99efef34d3cc986093df3e668933abdd7983c42d425d786233",
+      "sdkArchive": {
+        "filename": "ack-1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a-linux-x86_64.tar.gz",
+        "bytes": 24342161,
+        "sha256": "c996876dca774da9d24431c663a9b65e568a836f368d8eb33fa6e8962ce9b9d5"
+      },
+      "actualElfInventoryMatchedManifest": true,
+      "toolCount": 104,
+      "highestGlibcSymbol": "GLIBC_2.34",
+      "sharedLibraryToolCounts": {
+        "libc.so.6": 104,
+        "libconfig.so.9": 10
+      },
+      "baselineDecision": "accepted",
+      "diagnostic": null
+    },
+    {
+      "name": "rehearsal",
+      "revision": "3371f4744a85c5b25ddd43c6e25960e1eff142f8",
+      "sourceTree": "e923e14a42c6683a9ffe6e85abe04b159513fa84",
+      "manifestSha256": "904758216320bc2ba93189ecd9351f9bb6a9bd69f048cc66d459e9aea0b58d21",
+      "sdkArchive": {
+        "filename": "ack-3371f4744a85c5b25ddd43c6e25960e1eff142f8-linux-x86_64.tar.gz",
+        "bytes": 24383249,
+        "sha256": "ddb5d8128afa19d8646fd07cbfdab079aa4c0d7ab6a6076f09134ce562dbb604"
+      },
+      "actualElfInventoryMatchedManifest": true,
+      "toolCount": 104,
+      "highestGlibcSymbol": "GLIBC_2.42",
+      "sharedLibraryToolCounts": {
+        "libc.so.6": 104,
+        "libconfig.so.11": 10
+      },
+      "baselineDecision": "rejected",
+      "diagnostic": "Linux release runtime baseline exceeded: requires GLIBC_2.42; release maximum is GLIBC_2.34; requires libconfig.so.11; release libconfig is libconfig.so.9"
+    }
+  ],
+  "cliTests": {
+    "sourceFixtureRevision": "b768d106743f00b89c3b4eac109dbc4ad714f89c",
+    "fixtureScope": "CLI behavior using genuine downloaded SDK inputs; output archive is a test fixture, not a released SDK",
+    "results": [
+      {
+        "case": "good",
+        "returncode": 0,
+        "stdout": "/workspace/scratch/f3ea8d2247f0/ack-release-fix/.obj/baseline-review/source/.obj/good/ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.tar.gz\n/workspace/scratch/f3ea8d2247f0/ack-release-fix/.obj/baseline-review/source/.obj/good/ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.manifest.json\n/workspace/scratch/f3ea8d2247f0/ack-release-fix/.obj/baseline-review/source/.obj/good/ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.sha256\n",
+        "stderr": "",
+        "outputFiles": [
+          "ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.manifest.json",
+          "ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.sha256",
+          "ack-b768d106743f00b89c3b4eac109dbc4ad714f89c-linux-x86_64.tar.gz"
+        ]
+      },
+      {
+        "case": "bad",
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "usage: package-release.py [-h] (--staging STAGING | --installer INSTALLER)\n                          --host HOST [--linux-release-baseline]\n                          [--version VERSION] [--output OUTPUT]\npackage-release.py: error: cannot inspect Linux host tools: Linux release runtime baseline exceeded: requires GLIBC_2.42; release maximum is GLIBC_2.34; requires libconfig.so.11; release libconfig is libconfig.so.9\n",
+        "outputFiles": []
+      },
+      {
+        "case": "wrong-host",
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "usage: package-release.py [-h] (--staging STAGING | --installer INSTALLER)\n                          --host HOST [--linux-release-baseline]\n                          [--version VERSION] [--output OUTPUT]\npackage-release.py: error: --linux-release-baseline requires --staging and --host linux-x86_64\n",
+        "outputFiles": []
+      },
+      {
+        "case": "installer",
+        "returncode": 2,
+        "stdout": "",
+        "stderr": "usage: package-release.py [-h] (--staging STAGING | --installer INSTALLER)\n                          --host HOST [--linux-release-baseline]\n                          [--version VERSION] [--output OUTPUT]\npackage-release.py: error: --linux-release-baseline requires --staging and --host linux-x86_64\n",
+        "outputFiles": []
+      }
+    ],
+    "negativeCasesWroteNoArchiveManifestOrChecksums": true,
+    "wrongHostAndInstallerFlagsRejectedBeforeGitInspection": true
+  },
+  "review": {
+    "blockingFindings": [],
+    "notes": [
+      "The policy checks the ELF inventory, so runner drift is rejected even if a workflow runner label is changed again.",
+      "The refusal happens before opening an archive; the failing CLI exits 2 and leaves no output payloads.",
+      "Fully static SDKs require neither glibc nor libconfig and remain admissible.",
+      "Local custom packages may omit the release-policy flag; both published Linux packaging workflows opt in."
+    ]
+  },
+  "limits": [
+    "The accepted CLI output is a packaging test fixture using already-built SDK binaries, not a new qualified compiler build.",
+    "The replacement release rehearsal and full push C/C++ CI remain required on the published fix before merge/tag."
+  ]
+}

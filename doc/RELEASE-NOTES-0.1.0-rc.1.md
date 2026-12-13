@@ -45,8 +45,10 @@ for C, Pascal and Modula-2 examples.
 
 ## Limits
 
-The Linux x86-64 SDK needs `libconfig.so.9` for EGO optimization
-at `-O2` and above. Install the library before using those levels.
+The Linux x86-64 release baseline permits glibc requirements up to 2.34
+and uses `libconfig.so.9` for EGO optimization at `-O2` and above.
+The package manifest records the actual ELF requirements. Install the
+matching runtime and run `"$ACKDIR/bin/ack-check-runtime"` before compiling.
 
 Install the Windows SDK in a path without spaces. It omits CP/M and the
 POSIX full EM interpreter. The Windows console target's `unlink()` and

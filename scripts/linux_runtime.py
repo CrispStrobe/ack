@@ -14,6 +14,10 @@ import sys
 HOST = "linux-x86_64"
 LOADER = "/lib64/ld-linux-x86-64.so.2"
 CHECKER = "bin/ack-check-runtime"
+# Keep published Linux SDKs within the qualified 0.1 runtime requirements.
+# This is a package policy, not a claim that every distribution is supported.
+RELEASE_MAX_GLIBC = "2.34"
+RELEASE_LIBCONFIG = "libconfig.so.9"
 
 
 def digest(path):
@@ -77,6 +81,25 @@ def inventory(root):
     return {"tools": names, "staticTools": static, "interpreter": LOADER if libraries else None,
             "libraries": libraries, "highestGlibcSymbol": "GLIBC_" + highest if highest else None,
             "sha256": {name: digest(root / name) for name in names}}
+
+
+def check_release_baseline(requirements):
+    """Reject a release build whose actual ELF dependencies raised the floor."""
+    failures = []
+    version = requirements["highestGlibcSymbol"]
+    if version is not None:
+        match = re.fullmatch(r"GLIBC_([0-9]+(?:\.[0-9]+)+)", version)
+        if match is None:
+            raise ValueError("invalid required glibc symbol version")
+        if tuple(map(int, match[1].split("."))) > tuple(map(int, RELEASE_MAX_GLIBC.split("."))):
+            failures.append(f"requires {version}; release maximum is GLIBC_{RELEASE_MAX_GLIBC}")
+    elif requirements["libraries"]:
+        raise ValueError("missing required glibc symbol version")
+    for library in requirements["libraries"]:
+        if library.startswith("libconfig.so") and library != RELEASE_LIBCONFIG:
+            failures.append(f"requires {library}; release libconfig is {RELEASE_LIBCONFIG}")
+    if failures:
+        raise ValueError("Linux release runtime baseline exceeded: " + "; ".join(failures))
 
 
 def check(root):

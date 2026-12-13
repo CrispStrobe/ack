@@ -40,9 +40,13 @@ def main():
     source.add_argument("--staging", type=Path, help="built compiler installation")
     source.add_argument("--installer", type=Path, help="built Windows installer")
     parser.add_argument("--host", required=True, help="host label, e.g. linux-x86_64")
+    parser.add_argument("--linux-release-baseline", action="store_true",
+                        help="require the qualified Linux release glibc and libconfig baseline")
     parser.add_argument("--version", help="release tag; defaults to the full commit ID")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj" / "release")
     args = parser.parse_args()
+    if args.linux_release_baseline and (args.host != linux_runtime.HOST or not args.staging):
+        parser.error("--linux-release-baseline requires --staging and --host linux-x86_64")
     revision = git("rev-parse", "HEAD")
     version = args.version or revision
     for label in (args.host, version):
@@ -75,6 +79,8 @@ def main():
         if args.host == linux_runtime.HOST:
             try:
                 manifest["linuxRuntime"] = linux_runtime.inventory(staging)
+                if args.linux_release_baseline:
+                    linux_runtime.check_release_baseline(manifest["linuxRuntime"])
             except (ValueError, OSError, subprocess.SubprocessError) as error:
                 parser.error(f"cannot inspect Linux host tools: {error}")
         output = args.output / (stem + ".tar.gz")

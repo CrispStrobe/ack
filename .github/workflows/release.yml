@@ -132,7 +132,9 @@ jobs:
     if: >-
       needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',linux,')
-    runs-on: ubuntu-latest
+    # Match the full C/C++ SDK builder; ubuntu-latest raised the runtime ABI
+    # in the integrated rehearsal without changing the source checkout.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
@@ -176,7 +178,7 @@ jobs:
           python3 tests/inttypes/check-printf-native.py --cflags=-m32 --require-long-bits=32
           python3 scripts/brickwright-smoke.py --ack .obj/staging/bin/ack
       - name: Package Linux compiler
-        run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --version "$RELEASE_VERSION"
+        run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --linux-release-baseline --version "$RELEASE_VERSION"
       - name: Qualify extracted Linux compiler
         run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-linux-x86_64.manifest.json"
       - name: Upload package qualification diagnostics
