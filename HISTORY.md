@@ -5,6 +5,37 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — i51 baseline refreshed from verified measurements
+
+The [source-bound refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)
+uses original artifact `16697163122` from corrected-head full push
+`49161746714`. Independent downloads match its 5,032-byte ZIP and both JSON
+inputs. Normalization covers 71 sweep cases and 62 language cells; the
+normal gate passes against the refreshed baseline with no differences.
+
+Nine recorded size fields improve relative to the tracked baseline:
+
+| Target | Pascal console bytes | Pascal integer bytes |
+| --- | ---: | ---: |
+| stc12 | 3570 → 3454 | 2310 → 2239 |
+| stc15 | 3597 → 3481 | 2337 → 2266 |
+| stc15w | 3612 → 3503 | 2294 → 2223 |
+| stc89 | 3574 → 3465 | 2256 → 2185 |
+
+The ninth field is `i51/sfr`, 723 → 714 bytes. All statuses and recorded
+cycle counts agree with the prior baseline, including SFR's 704 cycles.
+The generated [parity report](doc/I51-PARITY.md) changes only that size row.
+The existing SDCC aggregate figures remain valid: ACK passes 69/71 versus
+SDCC's 49, with aggregate ratios 0.72× bytes and 0.78× cycles.
+
+The [original-input manifest](doc/audit/2026-12-13/em64-ciu-i51-original-inputs-manifest.json),
+[reports](doc/audit/2026-12-13/em64-ciu-i51-baseline-reports.tar.xz) and
+[independent review](doc/audit/2026-12-13/em64-ciu-i51-independent-review.json)
+retain the evidence. These measurements do not identify which earlier
+change caused the size reductions. The companion baseline-data commit
+requires its own full push CI before integration; the reviewed CIU
+implementation remains frozen at `4160067e` during its public qualification.
+
 ## 2026-12-13 — CIU implementation and public mask-oracle correction
 
 [#363](https://github.com/CrispStrobe/ack/pull/363) publishes the signed-to-unsigned
@@ -69,8 +100,18 @@ The [focused oracle checks](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression
 pass 26 JavaScript observations, 13 Python schema cases and all five controls
 using native outputs. The corrected 10,946-file inventory matches canonical
 SHA256 `e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e`.
-Fresh full push, native and public qualification remains required in the
-[hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+Both [corrected native host profiles](doc/audit/2026-12-13/em64-ciu-corrected-native.json)
+passed all 23 job steps and their original-artifact audit: 768 checks each,
+693 identical images and 681 identical explicit-mask contracts, with 75
+predecessor controls. The [safe corrected bundle](doc/audit/2026-12-13/em64-ciu-corrected-native-reports.tar.xz)
+retains independent source, oracle, file and cross-revision verification.
+The [corrected full push](https://github.com/CrispStrobe/ack/actions/runs/49161746714)
+passed all 126 Linux steps. Its [actual installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+verifies all original downloads and 928 installed entries, the runtime and
+relocation receipts, 693 fresh CIU images and 12 C frontend controls. Fresh
+fixtures, oracles and all 681 explicit-mask contracts agree with both
+corrected native host artifacts. Public qualification remains pending in
+the [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
 from 75 existing-behavior observations and independent integer-only rounding

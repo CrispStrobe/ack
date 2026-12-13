@@ -1,7 +1,7 @@
 # Signed-to-unsigned conversions in full EM
 
 **Implementation [#363](https://github.com/CrispStrobe/ack/pull/363);
-corrected public mask oracle published, fresh qualification pending.**
+corrected full push, native profiles and installed SDK passed; public gates pending.**
 This increment extends `CIU` to exact eight-byte values in the full EM
 interpreter and repairs the corresponding compact-optimizer fold. It follows
 the compatibility policy and acceptance criteria in the
@@ -147,6 +147,27 @@ controls through an explicitly native-result adapter. These local checks
 do not claim browser execution. The fresh hosted runs are tracked in the
 [qualification handoff](audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
+Both corrected [native long32/long64 profiles](audit/2026-12-13/em64-ciu-corrected-native.json)
+passed all 23 job steps and the original-artifact audit. Each executes 768
+checks, 693 images and 681 explicit-mask contracts, with 75 predecessor
+controls. All source/compact/image identities and runtime contracts agree
+across the two host ABIs. The [provenance](audit/2026-12-13/em64-ciu-corrected-native-provenance.json)
+binds the synthetic checkout to the corrected source tree; the
+[safe bundle](audit/2026-12-13/em64-ciu-corrected-native-reports.tar.xz)
+retains the independent oracle, file and cross-revision checks.
+
+Corrected head `4160067e` passed all 126 steps of its
+[full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49161746714).
+The [actual corrected Linux SDK audit](audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+verifies all three original downloads, 928 installed entries, the 104-tool
+runtime baseline, 32 original relocated links and 16 output-checked executions.
+Its fresh installed-only replay passes 693 CIU images and 681 explicit-mask
+contracts, matching the hosted report and both corrected native ABI reports.
+All five execution tools match the installed binaries; all 12 actual C
+frontend positive/negative controls pass. The [byte-preserved original reports](audit/2026-12-13/em64-ciu-installed-corrected-originals.tar.xz)
+and [publication manifest](audit/2026-12-13/em64-ciu-installed-corrected-manifest.json)
+retain that qualification without duplicate CIU images or native core payloads.
+
 The regression derives expectations independently from Python integers and
 source bytes. It runs whole-word width pairs through plain assembly,
 `em_opt` and `em_opt2`, including sign-bit patterns, unsigned maxima, values
@@ -177,10 +198,9 @@ refusal remain separate results. Fatal-UBSan component checks retain their
 own build and dependency scope; the native workflow's ordinary builds do
 not establish sanitizer coverage.
 
-The original full push, native matrix and downloaded Linux package replay
-are complete. The corrected head requires its own full push, native
-long32/long64 and pinned public replay; record their separate source and
-artifact identities after the gates finish.
+The original and corrected full push, native matrix and downloaded Linux
+package replays are complete. Corrected-head pinned public replay remains
+pending; record its source and artifact identities after the gates finish.
 This increment does not qualify a new complete SDK release candidate.
 
 ## Remaining work

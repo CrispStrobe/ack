@@ -233,8 +233,13 @@ it alone; the rest of this file is the longer-range plan.
   negative control. Its [focused native regression](doc/audit/2026-12-13/em64-ciu-mask.json)
   passes all 693 unchanged images and 339 actual-core mask checks; the
   [JavaScript/Python controls](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
-  pass separately. Fresh full push, native and public results remain required;
-  follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+  pass separately. Both [corrected native profiles](doc/audit/2026-12-13/em64-ciu-corrected-native.json)
+  passed 768 checks each with identical images and explicit-mask contracts.
+  The corrected [full push](https://github.com/CrispStrobe/ack/actions/runs/49161746714)
+  passed all 126 steps; the [actual corrected SDK](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+  passes 693 images and 12 C frontend controls, matching both native artifacts.
+  Public results remain pending in the
+  [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 ### Known limitations (go in the release notes)
 
@@ -363,6 +368,10 @@ R-1 retains verification of the newly built published archives.
   main's sweep (`markdown()` in `scripts/i51-sweep.py`) and the SDCC figures in
   `CHANGELOG.md`, as a `[skip ci]` commit.
 - DoD per PR: gate green, baseline refreshed, parity doc updated.
+- The [13 December measured refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)
+  updates nine smaller size measurements from verified run `49161746714`.
+  The normal gate passes against the refreshed 71-case/62-cell baseline;
+  its companion commit receives a separate full push qualification.
 
 ### Working rules that bit us
 

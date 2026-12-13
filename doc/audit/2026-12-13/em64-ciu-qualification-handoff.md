@@ -55,9 +55,21 @@ unchanged and matches the corrected published inventory.
 
 | Required gate | Exact run | Retained result |
 | --- | --- | --- |
-| Push-event C/C++ CI | [49161746714](https://github.com/CrispStrobe/ack/actions/runs/49161746714) | Pending |
-| Native long32 and long64 | [49161755587](https://github.com/CrispStrobe/ack/actions/runs/49161755587) | Pending |
+| Push-event C/C++ CI | [49161746714](https://github.com/CrispStrobe/ack/actions/runs/49161746714) | All 126 Linux steps passed |
+| Native long32 and long64 | [49161755587](https://github.com/CrispStrobe/ack/actions/runs/49161755587) | Both 23-step jobs passed; original artifacts independently audited |
 | Pinned public Node and three browsers | [49161755702](https://github.com/CrispStrobe/ack/actions/runs/49161755702) | Pending |
+
+The [corrected native audit](em64-ciu-corrected-native.json) verifies the
+original ZIP identities, actual host ABI evidence, source inventory and every
+retained fixture. Both profiles have 768 checks, 693 identical images and
+681 identical explicit-mask contracts. The [provenance](em64-ciu-corrected-native-provenance.json)
+and [safe bundle](em64-ciu-corrected-native-reports.tar.xz) retain these results.
+
+The [corrected installed SDK audit](em64-ciu-installed-corrected-sdk.json)
+also passes: all original ZIP identities, 928 installed entries, source
+inventory, runtime and relocation receipts, a fresh 693-image/681-contract
+replay and all 12 C frontend controls. Its fixtures, oracles and contracts
+match both corrected native artifacts exactly.
 
 Keep the corrected source fixed while collecting results. Documentation-only
 receipt updates do not replace the implementation head or require another
