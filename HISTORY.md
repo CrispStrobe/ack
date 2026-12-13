@@ -5,6 +5,24 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Frozen integrated SDK candidate
+
+After #349 and #350 merged, the release-preparation commit
+`69d985b404fc510942afd07c20079e5dc437d1f6` added the intended release notes,
+current roadmap and source-bound qualification records. Its tree is
+`2f02717be7be92168010d8ec0be38deed4701506`. The immutable rehearsal branch
+`ci/release-rehearsal-rc1-69d985b4` points to that exact revision.
+
+The [09:32 UTC checkpoint](doc/audit/2026-12-13/release-candidate-69d985b4.json)
+records the queued [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738),
+[SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
+and [main target matrix](https://github.com/CrispStrobe/ack/actions/runs/49093103787).
+Its complete archive inventory, runtime compatibility, relocated execution
+receipts and installed 57-case converter replay still require verification.
+No SDK tag was created. Later audit-only documentation commits retain this
+candidate; only a correction to the released product or packaging selects
+a replacement source.
+
 ## 2026-12-13 — Corrected SDK packages verified and a release blocker isolated
 
 The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)

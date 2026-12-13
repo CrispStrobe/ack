@@ -46,7 +46,12 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **The corrected SDK rehearsal passed; publication needs the final integrated source.**
+- **SDK candidate frozen at `69d985b4`; integrated qualification queued.**
+  The selected full revision is `69d985b404fc510942afd07c20079e5dc437d1f6`,
+  on `ci/release-rehearsal-rc1-69d985b4`. Its [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
+  and [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
+  were queued at the [retained checkpoint](doc/audit/2026-12-13/release-candidate-69d985b4.json).
+  Keep this candidate fixed through later audit-only documentation updates.
   The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
   at `81a75f95` completed every native package, all three target jobs, Wasm
   and staging. Its [downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
@@ -132,8 +137,16 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *qualify the final integrated source*
+**R-1. Tag and publish v0.1.0-rc.1** — *candidate `69d985b4` frozen; qualification pending*
 
+- Qualify full revision `69d985b404fc510942afd07c20079e5dc437d1f6`
+  (tree `2f02717be7be92168010d8ec0be38deed4701506`). The
+  [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589),
+  [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
+  and [main target matrix](https://github.com/CrispStrobe/ack/actions/runs/49093103787)
+  were queued at the retained checkpoint. Download and verify this source's
+  complete package set, then replay all 57 corrected `a65lod` cases against
+  its installed Linux converter. No tag is qualified by this checkpoint.
 - The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
   at `81a75f95` passed. The [complete audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
   verifies all 19 staged entries and four native identities, both Wasm
@@ -153,10 +166,9 @@ is green.
   Earlier successful package receipts
   do not qualify the new source or repair its predecessor's invalid HEX output.
   Keep the original incompatible Linux rehearsal as refusal evidence.
-- Freeze one release-preparation commit after the source merges and intended
-  release-note changes. This deliberate qualification commit requests the
-  full push build; create one `ci/release-rehearsal-rc1-<short-sha>` branch
-  at that exact revision and keep it fixed. Record its full SHA in the audit.
+- The release-preparation commit includes both source merges and the intended
+  release-note changes. It deliberately requests full qualification; its
+  `ci/release-rehearsal-rc1-69d985b4` branch is fixed at the selected revision.
   Later result-only documentation commits use `[skip ci]` and do not replace
   the candidate. A release tag may name the qualified ancestor of `main`;
   recording its results does not require another rehearsal. Change the
