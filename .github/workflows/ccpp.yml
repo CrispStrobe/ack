@@ -104,12 +104,20 @@ jobs:
         if-no-files-found: warn
     - name: Check installed PE32 conversion and predecessor controls
       run: |
+        run_logged() {
+          local logfile="$1"
+          shift
+          local status=0
+          "$@" > "$logfile" 2>&1 || status=$?
+          cat "$logfile"
+          return "$status"
+        }
         git fetch --no-tags --depth=1 origin ccaf2df2982307aa965430d43a656c66b90bd75f
         git show ccaf2df2982307aa965430d43a656c66b90bd75f:util/amisc/apelod.c > .obj/apelod-before.c
         sha256sum .obj/apelod-before.c > .obj/apelod-before.sha256
-        gcc -std=c11 -O2 -Wall -Wextra -Werror -Ih .obj/apelod-before.c -o .obj/apelod-before
-        python3 scripts/test-apelod.py --apelod .obj/staging/bin/apelod --stdout-error-device /dev/full --output .obj/apelod-installed.json
-        python3 scripts/test-apelod.py --model lp64 --cc gcc --sanitize --predecessor-apelod .obj/apelod-before --stdout-error-device /dev/full --output .obj/apelod-sanitized.json
+        run_logged .obj/apelod-before-build.log gcc -std=c11 -O2 -Wall -Wextra -Werror -Ih .obj/apelod-before.c -o .obj/apelod-before
+        run_logged .obj/apelod-installed.log python3 scripts/test-apelod.py --apelod .obj/staging/bin/apelod --stdout-error-device /dev/full --output .obj/apelod-installed.json
+        run_logged .obj/apelod-sanitized.log python3 scripts/test-apelod.py --model lp64 --cc gcc --sanitize --predecessor-apelod .obj/apelod-before --stdout-error-device /dev/full --output .obj/apelod-sanitized.json
     - name: Preserve installed PE32 converter qualification
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -119,6 +127,9 @@ jobs:
           .obj/apelod-installed.json
           .obj/apelod-sanitized.json
           .obj/apelod-before.sha256
+          .obj/apelod-before-build.log
+          .obj/apelod-installed.log
+          .obj/apelod-sanitized.log
         if-no-files-found: warn
     - name: Check EGO compact-library headers and actual optimized programs
       run: |
