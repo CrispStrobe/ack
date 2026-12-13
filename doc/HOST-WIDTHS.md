@@ -521,5 +521,15 @@ predecessor source. Native execution of the Windows console fixtures remains
 the target-matrix gate; synthetic PE field tests do not establish that a
 high-address image can load in a particular Windows process.
 
+The [completed five-host audit](audit/2026-12-13/apelod-five-hosts.json)
+checks 73 cases on each host. The 72 common result dictionaries match;
+the remaining declared-file-extent case has the expected LP64/long32
+diagnostic difference. The [actual installed Linux SDK](audit/2026-12-13/apelod-installed-sdk.json)
+passes all 74 cases, including buffered stdout failure, and matches hosted
+installed/fatal-UBSan observations. The [native Windows audit](audit/2026-12-13/apelod-windows-target.json)
+verifies all 13 original program executions and PE structures. Source,
+artifact and merge identities are retained in the
+[integration record](audit/2026-12-13/apelod-integration.json).
+
 This converter change is later than the fixed `31da8062` SDK rehearsal.
 Its source and runtime receipts must remain separate from that candidate.

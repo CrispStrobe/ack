@@ -5,6 +5,65 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — PE32 conversion integrated and qualified
+
+[#359](https://github.com/CrispStrobe/ack/pull/359) merged at
+`f17f98d7d4f0368f03ad8fe5f8f60147555f45bc` after published head
+`720a039eedeb062d4ffa9d570bc9e973cda91be8` passed all 126 Linux steps in the
+[full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49139956660).
+The [integration record](doc/audit/2026-12-13/apelod-integration.json)
+binds the reviewed head, synthetic PR checkout and merge to complete tree
+`aaa144e84518bcb991c2d6fdb934cbe548d176fe`.
+
+The PE32 converter now validates section file extents, unsigned symbol
+offsets, alignment, import tables and widened image arithmetic before
+opening a named destination. It honors each section's physical file offset,
+rejects BSS/layout overflow and the named-import ordinal-bit boundary,
+and refuses source/output aliases. Short reads, writes, seeks and final
+flush failures are checked. Standard streams use binary mode on Windows
+and private seekable temporary files for input/output construction.
+
+The [five-host audit](doc/audit/2026-12-13/apelod-five-hosts.json) verifies
+73 cases each on Linux LP64, Windows LLP64, Intel macOS, Apple Silicon
+and wasm32: 365 checks. All 72 common dictionaries match exactly; the
+large declared-file-extent refusal preserves the expected LP64/long32
+diagnostic difference. Linux and wasm32 use fatal UBSan. All archive
+digests, source hashes and extracted contents are checked. The
+[raw reports](doc/audit/2026-12-13/apelod-five-hosts-reports.json.gz)
+retain each original host observation.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/apelod-installed-sdk.json)
+passes all 928 installed-entry checks and a fresh 74-case converter replay,
+including a failing stdout device. Its results match both the hosted
+installed suite and fatal-UBSan suite. Six historical controls preserve
+three unchanged valid images and reproduce three specific old failures:
+short input deletes an existing destination, padded section offsets copy
+incorrect bytes, and wrapped BSS is silently dropped. The
+[local preflight](doc/audit/2026-12-13/apelod-preflight.json) also retains
+the earlier Clang diagnostic, the hosted Wasm stream corruption, and the
+narrow warning allowance needed only to compile the frozen predecessor.
+
+The [native Windows receipt](doc/audit/2026-12-13/apelod-windows-target.json)
+verifies all 13 original program executions, stdout, stderr and exit codes
+against immutable expectations, and rechecks every downloaded PE image's
+structure. The separate [real-input comparison](doc/audit/2026-12-13/apelod-real-inputs.json)
+uses an unchanged older installed SDK with only the converter replaced:
+all 11 C, one Pascal and one Modula-2 executable are byte-identical.
+That local comparison does not claim Windows execution.
+
+The [broader target receipts](doc/audit/2026-12-13/apelod-target-matrix.json)
+retain Linux **16 / 0 / 2** and Intel Mac **4 / 0 / 1** pass/fail/skip rows.
+Linux skips the absent linuxarm test suite and Wine-only win32 route; native
+Windows execution is qualified separately above. Intel Mac skips CP/M under
+the matrix's Linux-only qualification policy. The original source manifests,
+archive inventories and generated-log snapshots are verified.
+
+This increment follows the fixed `31da8062` SDK rehearsal. Its original
+branches and package receipts remain unchanged; those archives do not
+contain this correction. A future SDK candidate incorporating #359 needs
+its own package qualification. The broader HP-6 conversion audit and P0-5
+mixed signed/unsigned conversions remain open.
+
 ## 2026-12-13 — Corrected rc1 rehearsal qualified
 
 [#357](https://github.com/CrispStrobe/ack/pull/357) merged at

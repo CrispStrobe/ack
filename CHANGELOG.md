@@ -6,6 +6,23 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## Changes after the corrected SDK candidate
+
+[#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
+PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened
+section/BSS/import layout arithmetic, honors declared physical section offsets,
+validates symbol strings and import slots, and refuses invalid input before
+replacing a named destination. Input/output aliases are diagnosed. Binary
+standard streams use seekable temporary files, including on hosted Wasm;
+short I/O and final buffered output failures are reported.
+
+The correction passes the full source build, five host profiles, all 13
+native Windows console programs and a fresh 74-case replay from the actual
+Linux SDK. [Qualification and retained failures](HISTORY.md#2026-12-13--pe32-conversion-integrated-and-qualified)
+remain separate from the older candidate's package receipts. Its frozen
+archives do not contain this change; incorporating it in an SDK release
+requires a new candidate and package qualification.
+
 ## Corrections after the historical SDK checkpoint
 
 These changes are integrated on `main` after `a10a6085` and are absent from

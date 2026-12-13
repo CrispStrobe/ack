@@ -1,0 +1,353 @@
+{
+  "schema": "ack.apelod.integration.v1",
+  "recordedAt": "2026-12-13T18:22:21.849231+00:00",
+  "status": "integrated after all scoped gates passed",
+  "pullRequest": {
+    "number": 359,
+    "url": "https://github.com/CrispStrobe/ack/pull/359",
+    "mergedAt": "2026-12-13T18:20:08Z"
+  },
+  "source": {
+    "publishedHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "base": "ccaf2df2982307aa965430d43a656c66b90bd75f",
+    "syntheticMergeCheckout": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+    "qualifiedTree": "aaa144e84518bcb991c2d6fdb934cbe548d176fe",
+    "mergeCommit": "f17f98d7d4f0368f03ad8fe5f8f60147555f45bc",
+    "headCheckoutAndMergeTreesEqual": true,
+    "sourceSha256": {
+      "util/amisc/apelod.c": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168",
+      "scripts/test-apelod.py": "50a7cae24afaec23b4b5b503e4bb7c09e340a08ea38c47740a36c7fcf66d3e5b"
+    },
+    "workflowSha256": {
+      ".github/workflows/ccpp.yml": "5dc754c9cef6ea3bd1e46dae61942f19170354e1d5788d76fc4305578fb371a6",
+      ".github/workflows/host-widths.yml": "7dc316e511e899baa80240c76453bd83f97db46b86d5371b9ef6efe0602361b4",
+      ".github/workflows/target-matrix.yml": "8649c6060cd21104fb3a41845c61b4916edfd3402bf02ec83385d2e00a6b0c0a"
+    }
+  },
+  "fullPush": {
+    "id": 49139956660,
+    "name": "C/C++ CI",
+    "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "head_branch": "codex/ack-apelod-limits-20261213",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139956660",
+    "linuxJobId": 151162324258,
+    "successfulSteps": 126,
+    "allLinuxStepsPassed": true
+  },
+  "fiveHosts": {
+    "workflow": {
+      "id": 49139960892,
+      "name": "ACK host widths",
+      "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "head_branch": "codex/ack-apelod-limits-20261213",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139960892"
+    },
+    "profiles": 5,
+    "passedCasesEach": 73,
+    "totalPassedCases": 365,
+    "identicalCommonCaseDictionaries": 72,
+    "commonDictionarySha256": "360973877c6ec248b5dfe40dd2b5bd17a4810cb3eb812d978549d3e9260677cf",
+    "identicalNormalizedCaseDictionaries": 73,
+    "normalizedDictionarySha256": "4b8fe2ca7fdf1e90a26a8f491046eaa1365285c3942b2a5d73b4cfcac2650ed8",
+    "allFixtureInputsIdenticalAcrossProfiles": true,
+    "modelSpecificCase": "declared-emission-outside-file",
+    "normalization": "Only the diagnosed reason for the deliberately oversized declared object extent differs. All other fields, fixture hashes and output-preservation observations match exactly.",
+    "long32Behavior": "Refuses the declared extent before narrowing it to a host file position.",
+    "lp64Behavior": "The declared extent fits long but exceeds the actual file; refuses it as truncated.",
+    "exactOutputCasesEach": 26,
+    "diagnosedPreservingRefusalsEach": 47,
+    "linuxAndWasmFatalUbsan": true
+  },
+  "installedLinuxSdk": {
+    "installedEntries": 928,
+    "archiveSha256": "a29e4c8375986c3cb52c8a7aec7ccac7d91da816e4aae6969cabda3b9ae790d4",
+    "manifestSha256": "d1341eda1bb0e733fe68597eb69ed2a4b52d6c04fd24ada4a3c9135623646712",
+    "allInventoryBytesVerified": true,
+    "originalRelocatedLinks": 32,
+    "originalOutputCheckedExecutions": 16,
+    "originalHostedLoaderTools": 104,
+    "maximumGlibc": "GLIBC_2.34",
+    "passed": 74,
+    "validOutputs": 26,
+    "refusalsPreservingNamedOutput": 47,
+    "removedPartialOutput": 0,
+    "stdoutWriteErrorDetected": true,
+    "installedSha256": "06cb47971a580d0fc7db59559c2e50eb1adc4883d50dbf83753cc2d12db39a72",
+    "hostedEqualsInstalledEqualsLocalUbsan": true,
+    "canonicalCasesSha256": "45614f66ec90480ae02cc09522e11394915d4242c174f092b1fb3f6e43d368e0",
+    "hostedFatalUbsanCases": 74,
+    "predecessorChecks": 6,
+    "predecessorChecksMatchLocal": true,
+    "hostedInstalled": {
+      "count": 74,
+      "report": "apelod-ci/apelod-installed.json",
+      "sha256": "1a751e05513b5064a57cf76f5d0ec957aced11cd35b5ed2a8420cd75532f5a6f",
+      "retainedReportKey": "hostedApelod"
+    },
+    "freshInstalled": {
+      "count": 74,
+      "report": "apelod-installed-replay.json",
+      "sha256": "83e556a67934625c9d3e28d49a8c8f02abc65a76ee2c58ed707c626479859df9",
+      "retainedReportKey": "installedApelod"
+    },
+    "localUbsan": {
+      "count": 74,
+      "sha256": "6deb17cd91c9c88e9ad663c735e92c5e24fb90e6361a2e277c1bdb80053b45f7",
+      "retainedReportKey": "localUbsan"
+    }
+  },
+  "nativeWindows": {
+    "jobId": 151162336215,
+    "programs": 13,
+    "allStdoutStderrAndExitStatusesMatch": true,
+    "allDownloadedPeStructuresVerified": true,
+    "artifact": {
+      "id": 16689435604,
+      "name": "ack-target-matrix-windows-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 141846,
+      "sha256": "b92d3cc85777b47ab64726aa57836048fd19d450edf6c9975000b51f49eb52f8"
+    }
+  },
+  "targetMatrix": {
+    "workflow": {
+      "id": 49139960811,
+      "name": "Target matrix",
+      "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139960811"
+    },
+    "allThreeJobsPassed": true,
+    "profiles": {
+      "linux-x86_64": {
+        "jobId": 151162335960,
+        "reportedCounts": {
+          "PASS": 16,
+          "FAIL": 0,
+          "SKIP": 2
+        },
+        "artifact": {
+          "id": 16687908316,
+          "name": "ack-target-matrix-linux-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "bytes": 5277208,
+          "sha256": "0a39c9ba61f35207049e98e13126f2cdb67f2ce2594d3770995dde746b2a1106",
+          "apiDigestVerified": true,
+          "safeMembersAndExtractedFilesVerified": 1154
+        },
+        "skippedPlatforms": [
+          {
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "not in this tree: mach/arm/tests/run.sh",
+            "name": "linuxarm",
+            "targets": [
+              "linuxarm"
+            ],
+            "note": "C, Pascal and Modula-2 images for 32-bit ARM under qemu-arm"
+          },
+          {
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "missing tool: wine",
+            "name": "win32",
+            "targets": [
+              "win32"
+            ],
+            "note": "PE32 console images built by ACK and run under wine"
+          }
+        ]
+      },
+      "macos-x86_64": {
+        "jobId": 151162336279,
+        "reportedCounts": {
+          "PASS": 4,
+          "FAIL": 0,
+          "SKIP": 1
+        },
+        "artifact": {
+          "id": 16689767036,
+          "name": "ack-target-matrix-macos-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "bytes": 2753409,
+          "sha256": "8645b91bd2e6b7c4a338649cc56e05fd5c32880a612da6577a2e0e02f74e60bb",
+          "apiDigestVerified": true,
+          "safeMembersAndExtractedFilesVerified": 448
+        },
+        "skippedPlatforms": [
+          {
+            "name": "cpm",
+            "targets": [
+              "cpm"
+            ],
+            "note": "8080 CP/M programs executed by ACK's own CP/M emulator",
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "qualified on linux only (this host is darwin)"
+          }
+        ]
+      }
+    }
+  },
+  "localPreflight": {
+    "cases": 74,
+    "fatalUbsan": true,
+    "predecessorControls": 6,
+    "threeUnchangedValidImages": true,
+    "threeSpecificOriginalFailures": true,
+    "hostedCasesMatchLocal": true
+  },
+  "realInputCompatibility": {
+    "programs": 13,
+    "languages": {
+      "C": 11,
+      "Pascal": 1,
+      "Modula-2": 1
+    },
+    "allPeBytesIdentical": true,
+    "unchangedParentSdkEntries": 928,
+    "scope": "Linux-hosted compilation of the 13 checked-in win32 fixtures using the same installed ACK SDK with only the PE32 converter replaced; PE output byte equality and structural checks, no PE execution."
+  },
+  "evidence": {
+    "apelod-five-hosts-reports.json.gz": {
+      "bytes": 36152,
+      "sha256": "e49bdd6ea4bca6d6a184725a0f978a97c2bc76803d4467ecb303e78a7a1f69b0"
+    },
+    "apelod-five-hosts.json": {
+      "bytes": 13042,
+      "sha256": "9cb53fbf4b0791c405cb2f4050a6c63330e5f5d91ac77921f51190781d6d961d"
+    },
+    "apelod-installed-sdk-reports.json.gz": {
+      "bytes": 40732,
+      "sha256": "7dfb79dc1fe7da5bc5cf90c2f037ae81d3f06b743e5fa7eca2d3b4d54a052d5e"
+    },
+    "apelod-installed-sdk.json": {
+      "bytes": 27205,
+      "sha256": "68c94b9549eb99d43b35daf89e83c8e58a26152355ee08768b1bd538b529507b"
+    },
+    "apelod-preflight.json": {
+      "bytes": 38534,
+      "sha256": "6deb17cd91c9c88e9ad663c735e92c5e24fb90e6361a2e277c1bdb80053b45f7"
+    },
+    "apelod-real-inputs.json": {
+      "bytes": 17834,
+      "sha256": "c0b08dc2c10c4e6f84164af5b7ffc620e6bb97e569229e96465316461de36a83"
+    },
+    "apelod-target-matrix-receipts.json.gz": {
+      "bytes": 51492,
+      "sha256": "8a5c4569cd20062e8b217a55acfec012ac3534a6fde865e2ce0181c7965e2b34"
+    },
+    "apelod-target-matrix.json": {
+      "bytes": 21425,
+      "sha256": "60dbe1bb1cd4236223f313fd7f4a0002f8656645c7d772cda1c902629921b9d0"
+    },
+    "apelod-windows-target.json": {
+      "bytes": 15752,
+      "sha256": "f50a3a21b7de77c06bd989b029fb18690e2ed775d61b588ccedf403235431985"
+    },
+    "verify-apelod-five-hosts.py": {
+      "bytes": 10717,
+      "sha256": "c16042c39dea38fe62cde6e866b5f3bb8244cfd8d4976d562f29c3ed1c42b23a"
+    },
+    "verify-apelod-installed-sdk.py": {
+      "bytes": 15899,
+      "sha256": "3c762fec9233fe3e4de850a43505e92b2556b71dbfdd34e5dff54f3ac42464f7"
+    },
+    "verify-apelod-target-matrix.py": {
+      "bytes": 13958,
+      "sha256": "1e301a14951d5c5ea2d6a638f56422bb8db6ba665e2c635e169606436a5856a7"
+    },
+    "verify-apelod-windows-target.py": {
+      "bytes": 5859,
+      "sha256": "46aa1beaa22e217af11155765e6425b24b320bf8b9b5147ff735a010df83d806"
+    }
+  },
+  "nextConversionHandoff": {
+    "filename": "doc/EM64-MIXED-CONVERSIONS-PLAN.md",
+    "sha256": "d7ba7ec28f5d96780e359a745c7efc599d5c9c93c1b1e35faf7819c6a688b800",
+    "status": "planned, no conversion implementation or new qualification"
+  },
+  "release": {
+    "frozenSource": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "frozenCandidateObservations": [
+      {
+        "observedAt": "2026-12-13 17:54:47 UTC",
+        "data": {
+          "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062",
+          "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLTMxZGE4MDYy",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-31da8062",
+          "object": {
+            "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+            "type": "commit",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/31da8062daf7d07aa9103a64e17cd454a1e29b34"
+          }
+        }
+      },
+      {
+        "observedAt": "2026-12-13 17:54:47 UTC",
+        "data": {
+          "ref": "refs/heads/ci/release-rehearsal-rc1-a10a6085",
+          "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLWExMGE2MDg1",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-a10a6085",
+          "object": {
+            "sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+            "type": "commit",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/a10a60854d286d69be0cd4cef9a474de8de422db"
+          }
+        }
+      }
+    ],
+    "versionTagObservation": {
+      "command": "git ls-remote --exit-code origin refs/tags/v0.1.0-rc.1",
+      "observedAt": "2026-12-13 17:55:07 UTC",
+      "exitCode": 2,
+      "stdout": ""
+    },
+    "fixIncludedInFrozenArchives": false,
+    "newCandidateAndCompletePackageRehearsalPending": true,
+    "tagCreationCapabilityStillRequired": true,
+    "postMergeFrozenCandidateObservations": [
+      {
+        "observedAt": "2026-12-13 18:23:54 UTC",
+        "data": {
+          "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062",
+          "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLTMxZGE4MDYy",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-31da8062",
+          "object": {
+            "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+            "type": "commit",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/31da8062daf7d07aa9103a64e17cd454a1e29b34"
+          }
+        }
+      },
+      {
+        "observedAt": "2026-12-13 18:23:54 UTC",
+        "data": {
+          "ref": "refs/heads/ci/release-rehearsal-rc1-a10a6085",
+          "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLWExMGE2MDg1",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-a10a6085",
+          "object": {
+            "sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+            "type": "commit",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/a10a60854d286d69be0cd4cef9a474de8de422db"
+          }
+        }
+      }
+    ],
+    "postMergeVersionTagObservation": {
+      "command": "git ls-remote --exit-code origin refs/tags/v0.1.0-rc.1",
+      "observedAt": "2026-12-13 18:23:54 UTC",
+      "exitCode": 2,
+      "stdout": ""
+    },
+    "bothFrozenBranchesUnchangedAfterMerge": true
+  },
+  "scope": "PE32 conversion and its source-bound host, installed-SDK and native Windows qualification. Other target receipts retain their explicit skipped rows. This does not qualify PE32+ output or a new complete SDK release; the frozen candidate archives remain separate."
+}
