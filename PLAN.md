@@ -507,10 +507,12 @@ example. Expose only verified operations.
       exact64 merge gates already passed. Follow the [retained handoff](doc/audit/2026-12-13/em64-cui-wasm-followup.md);
       bind package/source/image identities and every result, omitting core
       payloads from published copies while preserving their original hashes.
-- [ ] Implement and qualify CIU separately, preserving raw zero extension
-      and the frontend's existing CII-before-CIU signed widening. Validate
-      widths independently and restrict the CIU-to-LDC optimizer fold to
-      destinations of at most four bytes; retain raw-EM and C controls.
+- [ ] Qualify the [CIU implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+      through the exact head's full push build, native long32/long64 and
+      pinned public Node/browser gates. It preserves raw zero extension and
+      the frontend's existing CII-before-CIU signed widening, validates widths
+      independently, and restricts the CIU-to-LDC fold to destinations of at
+      most four bytes. Retain raw-EM and C controls and audit the installed SDK.
 - [ ] Qualify integer/floating conversions as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
@@ -543,9 +545,10 @@ in `19300159`. Implement and qualify `CIU` next using the
 [retained observations](doc/audit/2026-12-13/em64-ciu-followup.json). Validate
 each width independently and preserve stack effects and the distinction
 between raw CIU zero extension and the C frontend's CII-before-CIU widening.
-Both compact optimizers currently fold an EM44 literal `CIU 4 -> 8` to an
-unsupported eight-byte LDC; constrain that fold when adding the wide operation.
-This is a blocker for the new CIU width, not a regression in an admitted route.
+The [implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) now extends
+the operation and constrains both compact optimizers' CIU-to-LDC fold to
+destinations of at most four bytes. The old unsupported eight-byte LDC is
+retained as a separate refusal control; hosted qualification remains required.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. For CIU, cover negative source bit
 patterns, unsigned maxima, raw zero extension, invalid widths and the first

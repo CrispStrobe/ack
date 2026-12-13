@@ -1,6 +1,6 @@
 # Mixed signed/unsigned conversions in full EM
 
-**Status: CUI integrated and qualified; CIU remains planned.**
+**Status: CUI integrated and qualified; CIU implemented, qualification pending.**
 This handoff scopes the next
 [P0-5 increment](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
 The [CUI operation guide](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
@@ -30,6 +30,12 @@ optimizers. Its public replay retains EM22/44 execution and EM24 refusal.
 The former `cui8` refusal controls now use unsupported `cui16` widths.
 
 ## Next increment: CIU
+
+The [CIU implementation and operation guide](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+implements the policy and repairs below. The regression and native/public
+workflow gates are present; completed source-bound qualification is still
+required before this increment is recorded as delivered. The observations
+below describe the unchanged predecessor, not the corrected implementation.
 
 ### Preserve the existing raw-EM value policy
 
@@ -106,8 +112,9 @@ The retained observations identify two concrete gaps in unchanged CIU code:
 - Keep default C `long long` enablement, integer/floating conversions,
   formatting and serialization as separately scoped work.
 
-The successor observations document existing behavior and failure causes.
-They do not constitute an implemented or qualified CIU increment.
+The successor observations document predecessor behavior and failure causes.
+They do not qualify the new CIU implementation; retain its own execution and
+artifact receipts separately.
 
 ## Separate backend discrepancies
 
