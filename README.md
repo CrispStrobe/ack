@@ -79,16 +79,20 @@ See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
 
-The next exact64 candidates are [signed multiplication](https://github.com/CrispStrobe/ack/pull/344)
-and [signed left shift](https://github.com/CrispStrobe/ack/pull/346) on EM22/24/44.
-Their combined local regression passes; both await full hosted CI before
-integration. An independent [signed conversion increment](doc/EM64-SIGNED-CONVERSIONS.md)
-adds exact `CII` widening and checked narrowing, preserving byte and halfword
-sources. Its 579-check, 558-image suite passes normally and with fatal UBSan,
-including both compact optimizers. A supplementary public Node/Wasm replay
-passes 364 executions and 194 required EM24 refusals. The full hosted gate
-remains pending. Signed division,
-remainder and the other signed/unsigned conversions remain subsequent work.
+On `main`, full EM22/24/44 now execute exact eight-byte
+[signed multiplication](https://github.com/CrispStrobe/ack/pull/344) and
+[signed left shift](https://github.com/CrispStrobe/ack/pull/346), including checked
+overflow and masked recovery. Their full Linux builds, native long32/long64
+checks and pinned Wasm/browser workflows passed before integration.
+[Signed conversion](doc/EM64-SIGNED-CONVERSIONS.md) is also merged: `CII`
+sign-extends and checks narrowing, including byte and halfword sources, while
+the optimizers preserve conversion traps and residual stack bytes. Its combined
+full Linux build and native long32/long64 checks pass. Signed division,
+remainder and the remaining conversions are subsequent work.
+The SDK rehearsal at `3371f474` predates these signed-operation additions;
+its Linux runtime baseline mismatch was caught before publication. The release
+builder and ELF dependency guard are corrected in [#348](https://github.com/CrispStrobe/ack/pull/348);
+SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-tasks).
 
 ## What this fork adds
 
@@ -109,12 +113,17 @@ remainder and the other signed/unsigned conversions remain subsequent work.
   checks C, Pascal and Modula-2 on EM44 and CP/M at `-O0` and `-O1`.
   The [EGO library checks](doc/HOST-WIDTHS.md#ego-compact-libraries) cover
   archive bounds and metadata plus optimized programs in all four main languages.
+  The [five-host reader audit](doc/audit/2026-12-13/ego-five-hosts.json) verifies
+  84 cases each on Linux, wasm32, both macOS architectures and Windows.
   The native compiler checks also cover EGO at `-O2` through `-O4`.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
   include both Apple Silicon and Intel Macs. The [replay checker](doc/HOST-REPRODUCIBILITY.md)
   independently verifies the Linux reference and each consumer's saved
-  results, including the paired reference receipt. The classic BIN, HEX
+  results, including the paired reference receipt. The [completed four-native-host
+  receipt set](doc/audit/2026-12-13/hp7-four-consumers.json) covers 1,698 file
+  comparisons and 441 image executions at checkout `01ed30f4`.
+  The classic BIN, HEX
   and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.

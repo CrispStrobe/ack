@@ -18,6 +18,13 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 target matrix in `SHA256SUMS` and preserves checksums for other downloads
 when adding packages to a release.
 
+[#348](https://github.com/CrispStrobe/ack/pull/348) pins the Linux release
+builder to Ubuntu 24.04, matching the regular SDK build. Both Linux packaging
+workflows inspect actual ELF requirements and reject glibc symbols above
+2.34 or a libconfig dependency other than `libconfig.so.9` before writing
+an archive. The incompatible earlier rehearsal is retained as a refusal
+control; SDK publication still needs the replacement rehearsal.
+
 ### 8051 / STC microcontrollers (new)
 
 - New i51 code generator and runtimes, with platforms `stc12`
@@ -64,6 +71,20 @@ when adding packages to a release.
 
 ### EM, interpreters and languages
 
+- [#344](https://github.com/CrispStrobe/ack/pull/344) and
+  [#346](https://github.com/CrispStrobe/ack/pull/346) add signed eight-byte
+  multiplication and left shift to full EM22/24/44. Checked overflow,
+  masked recovery, stack effects and optimizer behavior are qualified on
+  native long32/long64 hosts and the pinned public Wasm/browser runners.
+- [#347](https://github.com/CrispStrobe/ack/pull/347) adds signed `CII`
+  widening and checked narrowing, preserving byte and halfword sources.
+  Compact optimizer folds retain residual stack bytes after a smaller store
+  and preserve literal eight-byte conversions. The combined Linux and
+  native-width qualification covers multiplication, shifts and conversions.
+- The [EGO archive reader](doc/audit/2026-12-13/ego-five-hosts.json)
+  passes 84 checks on each of five host profiles. The [four-native-host
+  replay](doc/audit/2026-12-13/hp7-four-consumers.json) verifies 1,698 file
+  comparisons and 441 saved-image executions at its recorded source revision.
 - [#307](https://github.com/CrispStrobe/ack/pull/307) routes unresolved
   EM references to stderr. [#316](https://github.com/CrispStrobe/ack/pull/316)
   rejects a normal link without a program entry even when optimization

@@ -68,8 +68,35 @@ record the following results at the same clean source tree:
 The Wasm replay used Emscripten 3.1.69 and Node 24.24.0. It also validated
 24 uncaught conversion-error cores against their input images. The pinned
 Emscripten 4.0.23 browser matrix, native long32 matrix and full push build
-remain separate hosted gates. This is a candidate qualification, pending
-integration into `main`.
+have separate hosted receipts. This historical checkpoint predates the
+combined integration recorded below.
+
+## Combined integration on 13 December 2026
+
+[#347](https://github.com/CrispStrobe/ack/pull/347) merged at `6f6384da`
+after combined head `c3b64bf9` passed the full
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49075243587),
+including all 119 Linux steps. The combined source includes the already
+qualified multiplication and left-shift increments. Both remaining-operation
+refusal controls (`DVI 8` and `CUI`) and all three operation suites survive
+the integration.
+
+The [local combined preflight](audit/2026-12-13/em64-combined-integration.json)
+passes 2,128 checks over 1,686 images. The hosted full build's exact64 reports
+match all of those images and expectations. Each profile in the
+[native long32/long64 matrix](https://github.com/CrispStrobe/ack/actions/runs/49075248273)
+passes 2,584 checks over 1,890 image entries, including rotations and optional
+predecessor controls; all image/expectation pairs agree across host widths.
+The synthetic PR merge has the same complete tree `55af9b96` as the published
+candidate and local preflight.
+The [hosted audit](audit/2026-12-13/em64-hosted-integration.json) records the
+artifact digests, clean source inventories, tool identities and comparisons.
+
+All eight exact64 steps in the [pinned Wasm/browser run](https://github.com/CrispStrobe/ack/actions/runs/49075248382)
+passed in Node, Chromium, Firefox and WebKit. At this checkpoint, the wider
+workflow is completing its separate target checks. These hosted results
+retain their own source identities; the earlier Emscripten 3.1.69 and
+fatal-UBSan receipts remain separate.
 
 ## Qualification and reproduction
 

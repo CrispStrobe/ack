@@ -46,7 +46,7 @@ sentinels, load/store and call/return transport, narrow multiplication,
 invalid widths, a deliberately wrong high bit and preservation of the first
 trap when multiplication is adjacent to negation or division.
 
-## Local checkpoint and remaining qualification
+## Local checkpoint on 12 December 2026
 
 The first Linux component check used the retained compiler/optimizer SDK
 at `0212fd2580b1c00ae605520ba2b2652a82dafafd`:
@@ -63,9 +63,9 @@ The [local audit](audit/2026-12-12/em64-mli.json) retains the normal and
 sanitized reports' original source state and tool hashes. A supplementary
 wasm32 build at `62704b34`, using Emscripten 3.1.69, passed 105 public Node
 EM22/EM44 executions, 51 required EM24 refusals and four result/state controls.
-This is separate from the pinned Emscripten 4.0.23 browser package. The full push CI, native 32/64-bit-long workflow and public Wasm
-Node/Chromium/Firefox/WebKit workflow run the new gate on their own builds.
-A local native pass does not qualify those builds by inheritance.
+This supplementary build retains its own source and toolchain identity.
+The pinned Emscripten 4.0.23 package and native 32/64-bit-long builds were
+qualified separately in the hosted runs recorded below.
 
 The first full push build exposed a stale `MLI 8` refusal fixture in
 `em64-unsigned.py`. The [follow-up receipt](audit/2026-12-12/em64-mli-ci-regression.json)
@@ -85,12 +85,30 @@ audited interpreter passed all six commands:
 The source receipt identifies the one changed test on PR head `a11959f3`.
 This replay does not replace a full push build of the corrected revision.
 
-The [signed left-shift candidate](EM64-SIGNED-LEFT-SHIFT.md) is combined
-with this implementation in #346, which depends on #344. All seven exact64
+The [signed left-shift implementation](EM64-SIGNED-LEFT-SHIFT.md) was combined
+with multiplication in #346, which depended on #344. All seven exact64
 commands passed on the [combined production code](audit/2026-12-12/em64-combined-preflight.json);
 the [head mapping](audit/2026-12-12/em64-combined-head.json) retains the
-separate local and published source identities. Full push CI on the final
-combined head remains required.
+separate local and published source identities.
+
+## Hosted qualification and integration on 13 December 2026
+
+[#344](https://github.com/CrispStrobe/ack/pull/344) merged at `4d2e813f`
+after the following workflows passed on exact PR head `41bdf1c5`:
+
+| Qualification | Successful run |
+| --- | --- |
+| Full push C/C++ build, regressions and package checks | [49031824709](https://github.com/CrispStrobe/ack/actions/runs/49031824709) |
+| Native long32 and long64 operation suites | [49031829561](https://github.com/CrispStrobe/ack/actions/runs/49031829561) |
+| Pinned Emscripten package, public Node and three-browser replay | [49031829490](https://github.com/CrispStrobe/ack/actions/runs/49031829490) |
+
+The native-width jobs executed the signed multiplication suite. The Wasm
+workflow passed the public multiplication replay alongside its Node,
+Chromium, Firefox and WebKit checks. [#346](https://github.com/CrispStrobe/ack/pull/346)
+subsequently merged at `f58cee90` after its own combined MLI/SLI gates passed;
+see the [left-shift qualification](EM64-SIGNED-LEFT-SHIFT.md#hosted-qualification-on-13-december-2026).
+The earlier local and supplementary receipts retain their original scope.
+The SDK rehearsal at `3371f474` predates these integrations.
 
 `DVI 8`, `RMI 8` and remaining signed conversions are separate increments.
 This change qualifies interpreter arithmetic; it does not add
