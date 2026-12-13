@@ -85,6 +85,13 @@ audited interpreter passed all six commands:
 The source receipt identifies the one changed test on PR head `a11959f3`.
 This replay does not replace a full push build of the corrected revision.
 
-`DVI 8`, `RMI 8`, `SLI 8` and remaining signed conversions are separate
-increments. This change qualifies interpreter arithmetic; it does not add
+The [signed left-shift candidate](EM64-SIGNED-LEFT-SHIFT.md) is combined
+with this implementation in #346, which depends on #344. All seven exact64
+commands passed on the [combined production code](audit/2026-12-12/em64-combined-preflight.json);
+the [head mapping](audit/2026-12-12/em64-combined-head.json) retains the
+separate local and published source identities. Full push CI on the final
+combined head remains required.
+
+`DVI 8`, `RMI 8` and remaining signed conversions are separate increments.
+This change qualifies interpreter arithmetic; it does not add
 native 64-bit machine targets or qualify every language frontend and runtime.

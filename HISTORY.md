@@ -33,6 +33,12 @@ SDK at `0212fd25`. This verifies local compatibility; full push CI, native
 long32 and the pinned browser matrix remain separate gates. Merge #344
 before #346 after their required gates pass.
 
+The final #346 candidate includes synchronized #344 head `41bdf1c5` and
+current main `75e4c33f`, while
+its PR base remains `main`. The [head mapping](doc/audit/2026-12-12/em64-combined-head.json)
+verifies that all code, tests and workflows still match the tested combined
+tree. The latest host receipts and candidate wording are retained from main.
+
 ## 2026-12-12 — Signed full-EM multiplication candidate
 
 At implementation checkpoint `7436b94c`, the full interpreter executes

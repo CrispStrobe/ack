@@ -149,6 +149,10 @@ qualified sources and outstanding gates.
 
 ## Full EM signed addition, subtraction and negation
 
+For `SLI 8`, see the separate [signed left-shift qualification](../../doc/EM64-SIGNED-LEFT-SHIFT.md).
+Its count is one signed target word. The result uses eight bytes, with checked
+overflow, masked wrapping and bounded recovery for invalid shift distances.
+
 `ADI 8`, `SBI 8` and `NGI 8` operate on eight-byte two's-complement integers.
 A checked image with overflow enabled dispatches trap 3 (`EIOVFL`) for a
 result outside −2⁶³ through 2⁶³−1. The instruction has consumed its operands
