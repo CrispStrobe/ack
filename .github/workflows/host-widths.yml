@@ -7,12 +7,22 @@ on:
       - '.github/workflows/host-widths.yml'
       - 'scripts/test-host-widths.py'
       - 'tests/host/widths.c'
+      - 'tests/archiver/**'
+      - 'util/arch/archiver.c'
       - 'modules/src/object/**'
       - 'util/ego/sr/**'
+      - 'util/ego/ic/**'
+      - 'scripts/test-ego-archive.py'
+      - 'tests/host/ego-archive.c'
       - 'scripts/test-host-symbols.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
-      - 'util/led/finish.c'
+      - 'scripts/test-host-images.py'
+      - 'util/amisc/aimage.*'
+      - 'util/amisc/aout2*.c'
+      - 'scripts/test-host-linker.py'
+      - 'tests/host/led.c'
+      - 'util/led/**'
       - 'h/arch.h'
       - 'h/out.h'
       - 'h/ranlib.h'
@@ -43,10 +53,26 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - name: Check compact libraries on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-ego-archive.py --model llp64 --cc gcc
+      - name: Check padded archive traversal on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 -B tests/archiver/positions.py --model llp64 --cc gcc
       - name: Check symbol displays and archive offsets on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
+      - name: Check 32-bit image addresses on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-images.py --model llp64 --cc gcc
+      - name: Compare in-memory and file-backed links on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-linker.py --model llp64 --cc gcc
       - name: Check Windows x64
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -62,7 +88,11 @@ jobs:
             .obj/emsdk/emsdk activate 4.0.23
             source .obj/emsdk/emsdk_env.sh
           fi
+          python3 scripts/test-ego-archive.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 -B tests/archiver/positions.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-images.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-linker.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -70,5 +100,8 @@ jobs:
           name: ack-widths-${{ matrix.os }}-${{ matrix.model }}-${{ github.sha }}
           path: |
             .obj/host-widths.json
+            .obj/ego-archive.json
             .obj/host-symbols.json
+            .obj/host-images.json
+            .obj/host-linker.json
           if-no-files-found: error

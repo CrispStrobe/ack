@@ -68,7 +68,7 @@ are preserved in [README](../README).
 | Develop for CP/M-80 | `cpm` | COM program for a CP/M guest |
 | Develop for DOS | `msdos86` | COM program for a DOS guest |
 | Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
-| Build a Windows x86 console program | `win32` (experimental) | PE executable; tested under Wine, not qualified for native Windows |
+| Build a Windows x86 console program | `win32` | [Native Windows console suite](../HISTORY.md#2026-12-12--windows-console-programs) with 13 PE32 executables and recorded EM44 results |
 | Develop for a Ben Eater-style 65C02 machine | `eater65c02` | ROM image; use the bw-board runner |
 | Try a Z80-specific binary | `z80native` | Z80 bench binary; `z80bench` is the separate 8080-compatible path |
 | Develop for RP2040 | `rp2040` | UF2; use the Pico runner, or copy the image to a board in BOOTSEL mode |

@@ -9,6 +9,8 @@
  */
 
 #include <stdio.h>
+#include <limits.h>
+#include <stdint.h>
 #include <em_spec.h>
 #include <em_pseu.h>
 #include <em_mes.h>
@@ -26,6 +28,8 @@ static void skip_string(offset n)
 {
 	/* Read a string of length n and void it */
 
+	if (n < 0)
+		error("negative string length in archive message");
 	while (n--)
 	{
 		readchar();
@@ -43,8 +47,8 @@ static void skip_arguments(void)
 		switch (table2())
 		{
 			case sp_scon:
-				get_off(); /* void */
-			/* fall through !!! */
+				skip_string(get_off());
+				break;
 			case sp_icon:
 			case sp_ucon:
 			case sp_fcon:
@@ -53,6 +57,8 @@ static void skip_arguments(void)
 				break;
 			case sp_cend:
 				return;
+			case EOF:
+				error("unterminated archive message");
 			default:
 				break;
 		}
@@ -183,10 +189,51 @@ static bool is_archive(char* name)
 
 	for (p = name; *p; p++)
 		;
-	return (p > name + 3) && (*--p == 'a') && (*--p == 'm') && (*--p == '.');
+	return (p - name > 3) && (*--p == 'a') && (*--p == 'm') && (*--p == '.');
 }
 
 static struct ar_hdr hdr;
+static long archive_end;
+
+static long archive_position(void)
+{
+	long pos = ftell(curfile);
+
+	if (pos < 0)
+		error("cannot determine archive position");
+	return pos;
+}
+
+static void archive_seek(long pos)
+{
+	if (fseek(curfile, pos, SEEK_SET) != 0)
+		error("cannot seek in archive");
+}
+
+static long archive_long(const char* c)
+{
+	/* Archive longs put the high 16-bit word first. Decode the signed
+	 * disk field without shifting into a signed host long's sign bit or
+	 * converting an out-of-range unsigned value to a signed type. */
+	uint32_t value = ((uint32_t)(unsigned char)c[0] << 16)
+	    | ((uint32_t)(unsigned char)c[1] << 24)
+	    | (uint32_t)(unsigned char)c[2]
+	    | ((uint32_t)(unsigned char)c[3] << 8);
+
+	return value <= INT32_MAX ? (long)value : -1L - (long)(UINT32_MAX - value);
+}
+
+static long member_end(long start)
+{
+	long end;
+
+	if (hdr.ar_size > LONG_MAX - start)
+		error("archive member exceeds host file offsets");
+	end = start + hdr.ar_size;
+	if (end > archive_end)
+		error("truncated archive member");
+	return end;
+}
 
 static bool read_hdr(void)
 {
@@ -196,10 +243,17 @@ static bool read_hdr(void)
 	char* c = buf;
 	char* p = hdr.ar_name;
 	int i;
+	size_t count;
 
-	fread(c, AR_TOTAL, 1, curfile);
-	if (feof(curfile))
-		return 0;
+	count = fread(c, 1, AR_TOTAL, curfile);
+	if (count != AR_TOTAL)
+	{
+		if (ferror(curfile))
+			error("cannot read archive header");
+		if (count != 0)
+			error("truncated archive header");
+		return false;
+	}
 	i = 14;
 	while (i--)
 	{
@@ -208,17 +262,15 @@ static bool read_hdr(void)
 
 #define get2(c) (((c)[0] & 0377) | ((unsigned)((c)[1] & 0377) << 8))
 
-	hdr.ar_date = ((long)get2(c)) << 16;
-	c += 2;
-	hdr.ar_date |= ((long)get2(c)) & 0xffff;
-	c += 2;
+	hdr.ar_date = archive_long(c);
+	c += 4;
 	hdr.ar_uid = *c++;
 	hdr.ar_gid = *c++;
 	hdr.ar_mode = get2(c);
 	c += 2;
-	hdr.ar_size = (long)get2(c) << 16;
-	c += 2;
-	hdr.ar_size |= (long)get2(c) & 0xffff;
+	hdr.ar_size = archive_long(c);
+	if (hdr.ar_size < 0)
+		error("negative archive member size");
 
 	return 1;
 }
@@ -237,7 +289,7 @@ FILE* next_file(int argc, char* argv[])
 	 * occurrence, although we have seen a used occurrence.
 	 */
 
-	long ptr;
+	long ptr, end;
 
 	for (;;)
 	{
@@ -245,17 +297,28 @@ FILE* next_file(int argc, char* argv[])
 		if (arstate == ARCHIVE)
 		{
 			/* We were reading an archive file */
-			if (ftell(curfile) & 1)
+			ptr = archive_position();
+			if (ptr == archive_end)
+			{
+				/* The final odd member may omit its padding byte. */
+				arstate = NO_ARCHIVE;
+				continue;
+			}
+			if (ptr > archive_end)
+				error("archive position exceeds file size");
+			if (ptr & 1)
 			{
 				/* modules in an archive file always
 				 * begin on a word boundary, i.e. at
 				 * an even address.
 				 */
-				fseek(curfile, 1L, 1);
+				/* ptr < archive_end <= LONG_MAX makes the pad safe. */
+				archive_seek(ptr + 1);
 			}
 			if (read_hdr())
 			{ /* read header of next module */
-				ptr = ftell(curfile); /* file position */
+				ptr = archive_position(); /* file position */
+				end = member_end(ptr);
 				file_init(curfile, ARCHIVE, hdr.ar_size);
 				/* tell i/o package that we're reading
 				 * an archive module of given length.
@@ -265,14 +328,14 @@ FILE* next_file(int argc, char* argv[])
 					/* re-initialize file, because 'useful'
 					 * has read some bytes too.
 					 */
-					fseek(curfile, ptr, 0); /* start module */
+					archive_seek(ptr); /* start module */
 					file_init(curfile, ARCHIVE, hdr.ar_size);
 					return curfile;
 				}
 				else
 				{
 					/* skip this module */
-					fseek(curfile, ptr + hdr.ar_size, 0);
+					archive_seek(end);
 				}
 			}
 			else
@@ -304,6 +367,11 @@ FILE* next_file(int argc, char* argv[])
 				/* ends on '.ma' */
 				arstate = ARCHIVE;
 				arch_init(curfile); /* read magic ar number */
+				ptr = archive_position();
+				if (fseek(curfile, 0L, SEEK_END) != 0)
+					error("cannot determine archive size");
+				archive_end = archive_position();
+				archive_seek(ptr);
 			}
 			else
 			{

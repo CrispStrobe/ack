@@ -463,10 +463,31 @@ Program
     {
         struct def* df;
         arith dummy;
+        struct def* parameters;
     }
     : ProgramHeading(&df)
+        { parameters = GlobalScope->sc_def; }
     ';'
     UsesClause?
+        {
+            if (parameters)
+            {
+                if (!options['s'])
+                {
+                    /* Separately compiled units use these link names. Bind
+                     * them before creating the stdin and stdout aliases. */
+                    if (n_seen_units)
+                    {
+                        if (StdInputDef)
+                            StdInputDef->var_name = "_pstdin";
+                        if (StdOutputDef)
+                            StdOutputDef->var_name = "_pstdout";
+                    }
+                    EnsureImplicitStdFiles();
+                }
+                make_extfl(parameters);
+            }
+        }
     Block(df)
         { stop_after_final_dot(); }
     '.'
@@ -493,7 +514,7 @@ Program
             if (!options['s'])
             {
                 EnterImplicitStdFiles();
-                make_extfl();
+                make_extfl(NULL);
             }
         }
     UsesClause?
@@ -649,7 +670,6 @@ ProgramHeading(struct def** df;)
     ]?
     [
         '(' ProgramParameters ')'
-            { make_extfl(); }
         |
         /* Turbo Pascal extension: a heading without program
          * parameters implicitly provides input and output.
@@ -658,7 +678,7 @@ ProgramHeading(struct def** df;)
                 if (!options['s'])
                 {
                     EnterImplicitStdFiles();
-                    make_extfl();
+                    make_extfl(NULL);
                 }
             }
     ]

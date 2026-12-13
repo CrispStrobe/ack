@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "scope": "Downloaded Linux SDK built by the successful exact-head push job for PR 337; no local compiler rebuild or repackage. This does not qualify the later combined main revision or publish a release.",
+  "pullRequest": "https://github.com/CrispStrobe/ack/pull/337",
+  "workflow": {
+    "id": 49017810726,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49017810726",
+    "event": "push",
+    "name": "C/C++ CI",
+    "conclusion": "success"
+  },
+  "source": {
+    "schemaVersion": 1,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+    "sourceTree": "86b34621be21e25f3b225bca4fee7819f32a83b7",
+    "sourceCommitTime": "2026-12-12T20:42:52+01:00",
+    "host": "linux-x86_64",
+    "version": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+    "sourceUrl": "https://github.com/CrispStrobe/ack/tree/e98fbc8ed5797c217f89b975b89709eb5af2e76a"
+  },
+  "artifactZip": {
+    "id": 16638877691,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49017810726/artifacts/16638877691",
+    "bytes": 24270796,
+    "sha256": "5852945fc74db15a41910de5594a53f4108a8c3cdcf5d80273fba086beb565ee"
+  },
+  "sdkArchive": {
+    "filename": "ack-e98fbc8ed5797c217f89b975b89709eb5af2e76a-linux-x86_64.tar.gz",
+    "bytes": 24336963,
+    "sha256": "4db44f7cd956072944da190244a26cce6b7160bbecf18f78b239e8414307d63f"
+  },
+  "manifest": {
+    "filename": "ack-e98fbc8ed5797c217f89b975b89709eb5af2e76a-linux-x86_64.manifest.json",
+    "sha256": "849fa237fba00b002e2d1b017c1a164e1642c9ba11e6e82275b0139e0ef658f9"
+  },
+  "identityVerification": {
+    "script": "scripts/verify-native-package.py",
+    "expectedRevision": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+    "expectedHost": "linux-x86_64",
+    "status": "passed"
+  },
+  "runtimeInventory": {
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "interpreter": "/lib64/ld-linux-x86-64.so.2"
+  },
+  "installedChecker": {
+    "path": "bin/ack-check-runtime",
+    "sha256": "f6acfbe2f31fd69f1df6a0ff17cec05a4d4ab0026414069fd3cdf75c37286837",
+    "missingLibrary": {
+      "name": "libconfig.so.9",
+      "returncode": 1,
+      "failedToolCount": 10,
+      "failedTools": [
+        "lib/ack/ego/bo",
+        "lib/ack/ego/cj",
+        "lib/ack/ego/cs",
+        "lib/ack/ego/ic",
+        "lib/ack/ego/il",
+        "lib/ack/ego/lv",
+        "lib/ack/ego/ra",
+        "lib/ack/ego/sp",
+        "lib/ack/ego/sr",
+        "lib/ack/ego/ud"
+      ]
+    },
+    "availableLibrary": {
+      "name": "available-libconfig",
+      "returncode": 0,
+      "stdout": "Linux runtime check passed for 104 SDK tools\n",
+      "stderr": ""
+    }
+  },
+  "version": {
+    "returncode": 0,
+    "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n",
+    "stderr": ""
+  },
+  "fixture": {
+    "path": "examples/brickwright/smoke.c",
+    "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+  },
+  "optimizedPrograms": [
+    {
+      "model": "em44",
+      "language": "C",
+      "optimization": "-O2",
+      "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+      "compile": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execution": {
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": ""
+      }
+    },
+    {
+      "model": "em44",
+      "language": "C",
+      "optimization": "-O6",
+      "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+      "compile": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execution": {
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "optimizedImagesIdentical": true,
+  "rawReceipt": {
+    "filename": "runtime-replay.json",
+    "bytes": 21442,
+    "sha256": "9b77bf775a494b32f1652988a72de586b447fb77ffb53e414f6528fcef793093"
+  },
+  "status": "passed"
+}

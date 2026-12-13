@@ -74,11 +74,12 @@ never reinterpreted as EM22 or the reverse, and EM24 is not qualified.
 
 ## The runtime must be explicit
 
-ACK's platform descriptors choose startup code and libraries from the
-*source-language suffix*. An external `.e` file has none, so a plain
-`ack -mem44 prog.e` links **without** the C startup: the program still runs,
-but `main`'s return value is discarded and the process exits 0. The check
-suite keeps this as a negative control.
+ACK selects startup code and libraries from the source-language suffix.
+An external `.e` file has no such suffix. For a module that exports
+`$main`, use `ack -mem44 -.c prog.e` so the C startup supplies the EM
+entry procedure `$_m_a_i_n`. Without the startup, the linker reports
+the missing entry on stderr and leaves no new image. Older versions
+could start at procedure zero and silently lose the return value.
 
 The supported runtime is **`c`**: ACK's ANSI C startup and libc, selected with
 the driver flag `-.c`. The producer then provides:

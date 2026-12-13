@@ -118,8 +118,6 @@ void EnterProgList(struct node *Idlist)
 		}
 
 	FreeNode(Idlist);
-	if (!options['s'])
-		EnsureImplicitStdFiles();
 }
 
 void EnsureImplicitStdFiles(void)

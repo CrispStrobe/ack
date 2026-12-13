@@ -514,7 +514,8 @@ long st_ldsw(ptr addr)
 	l = btos(stack_loc(addr + 1));
 	for (i = wsize - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(stack_loc(addr));
+		/* As in st_lds, keep the sign-extended prefix in range. */
+		l = l * 256 + btol(stack_loc(addr));
 	}
 	LOG(("@s6 st_ldsw() returns %ld", l));
 	return (l);

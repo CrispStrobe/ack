@@ -184,8 +184,15 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Interface-level `uses` dependencies are imported first. The program calls
   each unit's initialization after opening the standard files, in dependency
   order, and the finalizations in reverse order at its end (not on `Halt`).
-  Units share the program's `input`/`output`, and their names qualify
-  identifiers (`U.Name` for types, constants, variables and routines).
+  Units share the program's `input` and `output` even when the program
+  names either or both in its heading. The `stdin` and `stdout` aliases
+  refer to those same files. Other file parameters keep their order.
+  An implementation heading can repeat the interface parameters or
+  inherit them. After declaring `function Sum(a, b: integer): integer;`
+  in the interface, write `function Sum;` in the implementation.
+  The [LocUnit example](../tests/pascal-extensions/locunit.pas) also
+  uses a nested procedure to update an inherited `var` parameter.
+  Use `U.Name` to qualify a type, constant, variable or routine.
   Not yet supported: compiled interface files (the unit source must be
   present) and `uses U in 'file'` paths.
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
@@ -293,7 +300,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `LowVideo`, `ClrEol`, `Window`, `WhereX`, `WhereY`, Crt color constants
   (`Black`..`White`, `Blink`), `LineEnding`, `MaxLongInt`, and predeclared
   `stderr` text file bound to file descriptor 2 (linked on demand from
-  `libpascal.a` with zero overhead when unused).
+  `libpascal.a` with zero overhead when unused). Listing `stderr` in a
+  program heading keeps that binding and consumes no command-line argument.
+  In strict mode (`-Rpc-s`), `stderr` is an ordinary file parameter.
 
 ### 32-bit `LongInt` on 16-bit targets
 

@@ -31,6 +31,7 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
@@ -123,12 +124,13 @@ char* temp_arch;
 void do_object(FILE* f, long size);
 void do_names(struct outhead* headp);
 void enter_name(struct outname* namep);
-void write_symdef(FILE* ar);
+static long prepare_symdef(void);
+static void write_symdef(FILE* ar, long size);
 
 void error(bool quit, char* str1, char* str2);
 FILE* open_archive(char* name, int mode);
 void catch (int param);
-MEMBER* get_member(FILE*);
+MEMBER* get_member(FILE*, long*);
 void get(int argc, char* argv[]);
 void add(char* name, FILE* ar, FILE* dst, char* mess);
 void extract(FILE* ar, MEMBER* member);
@@ -393,7 +395,8 @@ FILE* open_archive(char* name, int mode)
 
 void catch (int param)
 {
-	remove(temp_arch);
+	if (temp_arch)
+		remove(temp_arch);
 	exit(2);
 }
 
@@ -498,14 +501,6 @@ int main(int argc, char* argv[])
 		distr_time = statbuf.st_mtime;
 	}
 #endif
-	temp_arch = sys_maketempfile("aal", "dat");
-	if (!temp_arch)
-	{
-		fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
-			progname, sys_gettmpdir(), strerror(errno));
-		exit(EXIT_FAILURE);
-	}
-
 	if (app_fl + ex_fl + del_fl + rep_fl + show_fl + pr_fl != 1)
 		usage();
 
@@ -518,7 +513,13 @@ int main(int argc, char* argv[])
 #endif
 	)
 	{
-		/*fclose(mkstemp(temp_arch));*/
+		temp_arch = sys_maketempfile("aal", "dat");
+		if (!temp_arch)
+		{
+			fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
+				progname, sys_gettmpdir(), strerror(errno));
+			exit(EXIT_FAILURE);
+		}
 	}
 #ifdef AAL
 	tab = (struct ranlib*)malloc(512 * sizeof(struct ranlib));
@@ -539,21 +540,45 @@ int main(int argc, char* argv[])
 	return 0;
 }
 
-/* Read next member of in the archive file "f". */
-MEMBER* get_member(FILE* f)
+/* The member size excludes its even-byte alignment pad. Check the
+ * absolute position before adding either part on hosts with 32-bit long. */
+static long member_end(long start, long size)
+{
+	if (size < 0)
+		error(true, "archive has member with negative size\n", NULL);
+	if (start < 0 || size > LONG_MAX - start - (size & 1))
+		error(true, "archive member outside host file offsets\n", NULL);
+	return start + size + (size & 1);
+}
+
+#ifdef AAL
+/* The temporary archive starts without the final magic and symbol index. */
+static void advance_offset(long size)
+{
+	if (offset > LONG_MAX - AR_TOTAL)
+		error(true, "archive header outside host file offsets\n", NULL);
+	offset = member_end(offset + AR_TOTAL, size);
+}
+#endif
+
+static void seek_archive(FILE* f, long position)
+{
+	if (fseek(f, position, SEEK_SET) != 0)
+		error(true, "cannot seek in archive\n", NULL);
+}
+
+/* Return the member and the position of the following header. */
+MEMBER* get_member(FILE* f, long* next)
 {
 	static MEMBER member;
 
 again:
 	if (rd_arhdr(f, &member) == 0)
 		return NIL_MEM;
-	if (member.ar_size < 0)
-	{
-		error(true, "archive has member with negative size\n", NULL);
-	}
+	*next = member_end(ftell(f), member.ar_size);
 	if (equal(SYMDEF, member.ar_name))
 	{
-		fseek(f, member.ar_size, SEEK_CUR);
+		seek_archive(f, *next);
 		goto again;
 	}
 	return &member;
@@ -567,6 +592,7 @@ void get(int argc, char* argv[])
 	char buffer[FILENAME_MAX];
 	size_t read_chars;
 	FILE* temp_fd;
+	long next;
 
 	ar_f = open_archive(argv[2], (show_fl || pr_fl || ex_fl) ? READ : APPEND);
 	if (rep_fl || del_fl
@@ -575,7 +601,7 @@ void get(int argc, char* argv[])
 #endif
 	)
 		temp_fd = open_archive(temp_arch, CREATE);
-	while ((member = get_member(ar_f)) != NIL_MEM)
+	while ((member = get_member(ar_f, &next)) != NIL_MEM)
 	{
 		if (argc > 3)
 		{
@@ -612,7 +638,7 @@ void get(int argc, char* argv[])
 						argv[i] = "";
 					}
 #endif
-					fseek(ar_f, even(member->ar_size), SEEK_CUR);
+					seek_archive(ar_f, next);
 				}
 				continue;
 			}
@@ -655,7 +681,7 @@ void get(int argc, char* argv[])
 			{
 				show("d - %s\n", member->ar_name);
 			}
-			fseek(ar_f, even(member->ar_size), SEEK_CUR);
+			seek_archive(ar_f, next);
 		}
 		argv[i] = "";
 	} /* end while */
@@ -667,7 +693,7 @@ void get(int argc, char* argv[])
 			{
 #ifndef AAL
 				if (app_fl)
-					add(argv[i], ar_f, "a - %s\n");
+					add(argv[i], ar_f, ar_f, "a - %s\n");
 				else
 #endif
 				    if (rep_fl
@@ -691,11 +717,16 @@ void get(int argc, char* argv[])
 	{
 		signal(SIGINT, SIG_IGN);
 		fclose(ar_f);
-		fclose(temp_fd);
+		if (fclose(temp_fd) != 0)
+			wr_fatal();
+#ifdef AAL
+		/* Reject an unrepresentable index before truncating the original. */
+		long index_size = prepare_symdef();
+#endif
 		ar_f = open_archive(argv[2], CREATE);
 		temp_fd = open_archive(temp_arch, APPEND);
 #ifdef AAL
-		write_symdef(ar_f);
+		write_symdef(ar_f, index_size);
 #endif
 		while ((read_chars = fread(io_buffer, 1, IO_SIZE, temp_fd)) > 0)
 			mwrite(ar_f, io_buffer, read_chars);
@@ -736,6 +767,10 @@ void add(char* name, FILE* ar, FILE* dst, char* mess)
 		copy_member(&member, ar, dst, false);
 		return;
 	}
+	else if (status.st_size < 0 || status.st_size > INT32_MAX)
+	{
+		error(true, "archive member exceeds signed 32-bit size\n", NULL);
+	}
 	else if ((src_fd = fopen(name, "rb")) == NULL)
 	{
 		error(false, "cannot open %s\n", name);
@@ -761,8 +796,8 @@ void add(char* name, FILE* ar, FILE* dst, char* mess)
 	wr_arhdr(dst, &member);
 #ifdef AAL
 	do_object(src_fd, member.ar_size);
-	fseek(src_fd, 0L, SEEK_SET);
-	offset += AR_TOTAL + even(member.ar_size);
+	seek_archive(src_fd, 0L);
+	advance_offset(member.ar_size);
 #endif
 	while (status.st_size > 0)
 	{
@@ -843,8 +878,8 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 		long pos = ftell(from);
 
 		do_object(from, mem_size);
-		offset += AR_TOTAL + even(mem_size);
-		fseek(from, pos, SEEK_SET);
+		advance_offset(mem_size);
+		seek_archive(from, pos);
 	}
 #endif
 	do
@@ -865,7 +900,8 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 
 	if (is_odd)
 	{
-		fseek(from, 1L, SEEK_CUR);
+		if (fseek(from, 1L, SEEK_CUR) != 0)
+			error(true, "cannot skip archive padding\n", NULL);
 		if ((to != NULL) && (extracting == false))
 		{
 			/* Seeking past EOF does not write a final member's padding. */
@@ -925,28 +961,56 @@ void show(char* s, char* name)
 }
 
 #ifdef AAL
+/* rd_arhdr and rd_ranlib both decode signed 32-bit fields. Offsets in
+ * the temporary member stream exclude the magic and the entire index.
+ * Include the internal string pad when relocating them, even on LP64. */
+static long prepare_symdef(void)
+{
+	uint64_t size;
+	long delta;
+	unsigned int i;
+
+	if (!tnum)
+	{
+		if (offset > LONG_MAX - 2)
+			error(true, "archive outside host file offsets\n", NULL);
+		return 0;
+	}
+	size = 8 + (uint64_t)tnum * SZ_RAN + tssiz + (tssiz & 1);
+	if (size > INT32_MAX - 2 - AR_TOTAL)
+		error(true, "archive symbol index too large\n", NULL);
+	delta = 2 + AR_TOTAL + (long)size;
+	for (i = 0; i < tnum; i++)
+	{
+		if (tab[i].ran_pos > INT32_MAX - delta)
+			error(true, "archive symbol position exceeds signed 32-bit range\n", NULL);
+		tab[i].ran_pos += delta;
+	}
+	if (offset > LONG_MAX - delta)
+		error(true, "archive outside host file offsets\n", NULL);
+	if (odd(tssiz))
+		tstrtab[tssiz++] = '\0';
+	return (long)size;
+}
+
 /*
  * Write out the ranlib table: first 4 bytes telling how many ranlib structs
  * there are, followed by the ranlib structs,
  * then 4 bytes giving the size of the string table, followed by the string
  * table itself.
  */
-void write_symdef(FILE* ar)
+static void write_symdef(FILE* ar, long size)
 {
-	struct ranlib* ran;
 	int i;
-	long delta;
 	time_t time_value;
 	MEMBER arbuf;
 
-	if (!tnum)
+	if (!size)
 		return;
-	if (odd(tssiz))
-		tstrtab[tssiz++] = '\0';
 	for (i = 0; i < sizeof(arbuf.ar_name); i++)
 		arbuf.ar_name[i] = '\0';
 	strcpy(arbuf.ar_name, SYMDEF);
-	arbuf.ar_size = 4 + 2 * 4 * (long)tnum + 4 + (long)tssiz;
+	arbuf.ar_size = size;
 	time(&time_value);
 	arbuf.ar_date = (long)time_value;
 	arbuf.ar_uid = getuid();
@@ -962,16 +1026,6 @@ void write_symdef(FILE* ar)
 #endif
 	wr_arhdr(ar, &arbuf);
 	wr_int4(ar, (long)tnum);
-	/*
-	 * Account for the space occupied by the magic number
-	 * and the ranlib table.
-	 */
-	delta = 2 + AR_TOTAL + arbuf.ar_size;
-	for (ran = tab; ran < &tab[tnum]; ran++)
-	{
-		ran->ran_pos += delta;
-	}
-
 	wr_ranlib(ar, tab, (long)tnum);
 	wr_int4(ar, (long)tssiz);
 	wr_bytes(ar, tstrtab, (long)tssiz);
@@ -1067,7 +1121,9 @@ void enter_name(struct outname* namep)
 
 	if (tnum >= tabsz)
 	{
-		tab = (struct ranlib*)realloc((char*)tab, (tabsz += 512) * sizeof(struct ranlib));
+		if (tabsz >= INT32_MAX / SZ_RAN || (uint64_t)tabsz + 512 > SIZE_MAX / sizeof(*tab))
+			error(true, "archive symbol index too large\n", NULL);
+		tab = realloc(tab, (tabsz += 512) * sizeof(*tab));
 		if (!tab)
 			error(true, "Out of core\n", NULL);
 	}
@@ -1078,6 +1134,8 @@ void enter_name(struct outname* namep)
 	{
 		if (tssiz >= strtabsz)
 		{
+			if (strtabsz >= INT32_MAX)
+				error(true, "archive symbol index too large\n", NULL);
 			tstrtab = realloc(tstrtab, (strtabsz += 4096));
 			if (!tstrtab)
 				error(true, "string table overflow\n", NULL);

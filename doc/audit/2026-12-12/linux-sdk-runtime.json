@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-12T19:50:40.570438+00:00",
+  "finishedAt": "2026-12-12T19:50:40.953987+00:00",
+  "scope": "Runtime checker fixture and source-bound EM smoke tests using the downloaded Linux SDK. No compiler rebuild.",
+  "sdk": {
+    "revision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+    "sourceTree": "e44778216ec2afcd6633a16affd05425a8aef667",
+    "host": "linux-x86_64",
+    "workflowRun": 49014002497,
+    "manifestSha256": "9fbda1919e6081aeb3d863cee47d91bdc5087306046bf2c71ac994c5501a8c51",
+    "archiveSha256": "58d9381fd12ba53e87ed9d21c96a3b30acad552fe0c17a8e190f7fd7ad11932e",
+    "sourceSha256": "e0615a257c290ce99147977f804f43ad77f5f9fa169c00b696fcfb7240c28019",
+    "driverSha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "runnerSha256": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099"
+  },
+  "checker": {
+    "sourceCommit": "e98fbc8ed5797c217f89b975b89709eb5af2e76a",
+    "sha256": "f6acfbe2f31fd69f1df6a0ff17cec05a4d4ab0026414069fd3cdf75c37286837"
+  },
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16"
+  },
+  "fixtures": {
+    "c": {
+      "path": "examples/brickwright/smoke.c",
+      "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+    },
+    "p": {
+      "path": "examples/brickwright/smoke.p",
+      "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+    },
+    "mod": {
+      "path": "examples/brickwright/smoke.mod",
+      "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+    },
+    "bas": {
+      "path": "examples/brickwright/smoke.bas",
+      "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  },
+  "counts": {
+    "attempted": 48,
+    "passed": 48
+  },
+  "success": true,
+  "libconfig": {
+    "sha256": "e12614a5a43e782978d8133b37096dd3fec10209d7b09944193b7d558d67d110",
+    "package": "Debian libconfig9 1.5-0.4 amd64",
+    "packageSha256": "3e41fa915bacbedfc3ac1550a2ccd2f1675b37e76d727faefa2b083e7ae53f54"
+  },
+  "runtime": {
+    "toolCount": 104,
+    "libraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "missingLibraryFailures": 10,
+    "missingLibraryStatus": 1,
+    "withLibraryStatus": 0
+  },
+  "checks": [
+    {
+      "model": "em22",
+      "optimization": "-O0",
+      "language": "c",
+      "success": true,
+      "imageSha256": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O0",
+      "language": "p",
+      "success": true,
+      "imageSha256": "ae4e2672f8f09ab2fc507c49051068d800795d55e17d2ad325aee91a2701ee2a"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O0",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "8a2fb5a3056de004ff83b896719e729dcbf81220eaa5c3d2be57179f49d88011"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O0",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O1",
+      "language": "c",
+      "success": true,
+      "imageSha256": "2443c870f893f5d9bc8aab2f9299bd7cb1acb952a02616f208030b2cee3b26c8"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O1",
+      "language": "p",
+      "success": true,
+      "imageSha256": "6aa92b9c3a951d2f13f14c4bac8f4880fd3100b4304b1bd1bed202558e899b11"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O1",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "9419bd31cbc5e88f7c01c276ba6dce8fc772e9d60ea79c2c778db2eb9d473a7d"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O1",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "3881c993e6c99813e54003aeb8ed0464cc56e936b6b5455ceb22650e11d90957"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O2",
+      "language": "c",
+      "success": true,
+      "imageSha256": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O2",
+      "language": "p",
+      "success": true,
+      "imageSha256": "004d0e50acfca5f9420a65e9f2695d4c1bf74f7e143ac8ac991777df3a7489ff"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O2",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "52c89a50783712ec97eb666df4eb62f595b7a784e92bea622039f952d7290dd7"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O2",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "1e041543de61aed135b6677f6e8b313209d107db1d2a3da3004df6c19461c656"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O6",
+      "language": "c",
+      "success": true,
+      "imageSha256": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O6",
+      "language": "p",
+      "success": true,
+      "imageSha256": "576c51360ced36f210e393b77b6994c37841b9ca706a500891fcf9fa4f4eb1e3"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O6",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "1a5abeac16c8fea461a5e9b3d46eeb8312083ed976d617bc92609928c0b1a8e5"
+    },
+    {
+      "model": "em22",
+      "optimization": "-O6",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O0",
+      "language": "c",
+      "success": true,
+      "imageSha256": "5faec21642fa611c518914212749de5d61e8e0af20002ba146ca830bbe4e5821"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O0",
+      "language": "p",
+      "success": true,
+      "imageSha256": "07188828e162381766b5edac7a27899933c56c33afed21b6eba9e81793fcc734"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O0",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "9a944f13c9b68243d0eb91416a268238bbc047be4af7a1c933513c329f366546"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O0",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "5fb6293a2b7b603d6743df5cba17a3774c3a2bdfc26af494806a406968c6353d"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O1",
+      "language": "c",
+      "success": true,
+      "imageSha256": "6a9708b3ae44eacc4e1a9ab2b26ae078d78e712c732709077ea8a5e13aa8d6b9"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O1",
+      "language": "p",
+      "success": true,
+      "imageSha256": "614022e9fc6e3b58573661b472911e44c2c7846005dfc01a0fa003e5c877ecbf"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O1",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "5e73b9450dd0a533f80b300ecf6a11e15c282819fc091c6ae621b8fc738d4aed"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O1",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "10a3b5c4152c7e35ad0cb408eece817696a05aa3a4b26af391ec94cd362cdcc8"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O2",
+      "language": "c",
+      "success": true,
+      "imageSha256": "0b00557a5a07afa19a6ae84697a9f6a379df8d34e720c56e8afa6af176b33914"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O2",
+      "language": "p",
+      "success": true,
+      "imageSha256": "dbfd1bc9cdb8c13cd8804d4a8112e6e18b14f94cae9e7c975eea0de9b1c58934"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O2",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "0ef72761b38736561cd96ae89d6b3be063784ca6a2e1ac3e6ad32a5d9e9a2d3b"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O2",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "6119a25aa00e8972365365d667f7caeab71c5695c271f7ca5621337d62370c1f"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O6",
+      "language": "c",
+      "success": true,
+      "imageSha256": "0b00557a5a07afa19a6ae84697a9f6a379df8d34e720c56e8afa6af176b33914"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O6",
+      "language": "p",
+      "success": true,
+      "imageSha256": "4b847933d1be306e8f4b482053de9c505ff7060dfdbcc60c076f4a7f9602e41e"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O6",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "93af873cfe62138a0d751e4187c2b4a276cdded946e87e0e021670fdbe0e6082"
+    },
+    {
+      "model": "em24",
+      "optimization": "-O6",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "a30dcd681e9a1fe383cc6eb4f903651cdb4c351f40ea2eedbfdeb505b4fa9e72"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O0",
+      "language": "c",
+      "success": true,
+      "imageSha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O0",
+      "language": "p",
+      "success": true,
+      "imageSha256": "6f19dd63c30f8ab78207dd1d7bf328d40291bb16a0264667646e08dae62e1514"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O0",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "1c734e7c5a48be67c5f3a83a15277c9822e022c6454083540fd7470b3566cc43"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O0",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O1",
+      "language": "c",
+      "success": true,
+      "imageSha256": "9376262f831e1038a2be65e65aab9bd49ebc7e97936bea93f0b58dd2c70263b0"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O1",
+      "language": "p",
+      "success": true,
+      "imageSha256": "6a9b3e89825bdcb88a51f430ebae079df365a6224302e751755e4d1fc68b428b"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O1",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "0b42ba175d47e3d662987f444589f0124dd51bd67904ea92dd932916421c0e7c"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O1",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "6b30c3e208dcb6b50de24b612a40767110aa150547856c07a1e9c4c3e9933e1c"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O2",
+      "language": "c",
+      "success": true,
+      "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O2",
+      "language": "p",
+      "success": true,
+      "imageSha256": "c971c572f26316a648cdf456bb93ee6f58631c5d6e9405338edc1a0b0275fc31"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O2",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "3364ba2bea3e5a31ff0749b50309a4c97b722850f6eee254343695cdc6a750ec"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O2",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "46764c5f2c59c645c765410fb409c2f088bff8396153d544c77f1c832c2726be"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O6",
+      "language": "c",
+      "success": true,
+      "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O6",
+      "language": "p",
+      "success": true,
+      "imageSha256": "c3417607430d287e70295ac56097e49e916984aba03c5dc347e778cf55d33683"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O6",
+      "language": "mod",
+      "success": true,
+      "imageSha256": "f9d1f59bdaccf144a579f220d92481984f445fd7474d0a4a3de78dd8086b086d"
+    },
+    {
+      "model": "em44",
+      "optimization": "-O6",
+      "language": "bas",
+      "success": true,
+      "imageSha256": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566"
+    }
+  ],
+  "expectedOutput": "ACK smoke ok\n",
+  "status": 0,
+  "stderr": "",
+  "toolHashesUnchanged": true
+}

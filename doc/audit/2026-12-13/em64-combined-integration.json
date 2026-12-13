@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "status": "passed",
+  "scope": "Combined MLI8, SLI8 and signed CII native Linux LP64 preflight; all eight exact64 CI commands; component-only interpreter build",
+  "startedAt": "2026-12-13T06:14:30.495261+00:00",
+  "sourceLocalCommit": "d36b08095779c4f989fe4be45577160b64efb62b",
+  "sourcePublishedCommit": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+  "sourceGitTree": "55af9b967e25fbd13eb179171a0c4c91df782b77",
+  "sourcePublication": "Local and published commits have the same complete Git tree and parents; receipt retains local test revision",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "d36b08095779c4f989fe4be45577160b64efb62b",
+    "dirty": true,
+    "changedPaths": [
+      "?? doc/audit/2026-12-13/ego-five-hosts.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/ego-darwin-arm64.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/hp7-darwin-arm64.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/hp7-linux-x86_64.json",
+      "?? doc/audit/2026-12-13/hp7-four-consumers.json",
+      "?? doc/audit/2026-12-13/release-rehearsal-integrated-reports.json.gz",
+      "?? doc/audit/2026-12-13/release-rehearsal-integrated.json"
+    ],
+    "sha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "sdk": {
+    "revision": "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+    "runId": 49035620177,
+    "artifactId": 16644938905,
+    "zipSha256": "47272f2d7575410d89fb19a6773215429f34c9ace86dde56a0548dc2f5868add",
+    "packageVerification": {
+      "revision": "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+      "host": "linux-x86_64",
+      "artifact": "ack-1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a-linux-x86_64.tar.gz",
+      "bytes": 24342161,
+      "sha256": "c996876dca774da9d24431c663a9b65e568a836f368d8eb33fa6e8962ce9b9d5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "originalToolSha256": {
+      "em_int": "dade4cd4d31eccadc683c567cf56410e594bd84def3308b5fce3dabea012df2a",
+      "em_opt": "8e03558cbc7ad2c6621863a80f65424578c45d5716445f2955cfb9a208c89a17",
+      "em_opt2": "f598403984774b9374e71edacef38d5870ad30206a38d8a1bf2aad754dd397fd",
+      "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8"
+    }
+  },
+  "componentBuild": {
+    "target": "+em-interpreter",
+    "objectDirectory": "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/build",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "sha256": "458812ded0410ad25aca837acaa8806f254766be0376a2c1b8b8f1440cfe004d",
+    "logSha256": "61d092b3cdec6dae1a17f75469807b14d3e64ed53034d9c76cba6530b6640037",
+    "status": "passed",
+    "completedCommand": [
+      "ninja",
+      "-j2",
+      "-f",
+      ".obj/integration-20261213/build/build.ninja",
+      "+em-interpreter"
+    ]
+  },
+  "tools": {
+    "em_int": "458812ded0410ad25aca837acaa8806f254766be0376a2c1b8b8f1440cfe004d",
+    "em_opt": "8e03558cbc7ad2c6621863a80f65424578c45d5716445f2955cfb9a208c89a17",
+    "em_opt2": "f598403984774b9374e71edacef38d5870ad30206a38d8a1bf2aad754dd397fd",
+    "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+    "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+    "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8"
+  },
+  "suites": [
+    {
+      "suite": "parser",
+      "command": [
+        "python3",
+        "tests/wide-integers/initializer-unit.py",
+        "--require-long-bits",
+        "64",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-parser"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 343,
+      "passedChecks": 343,
+      "runtimeImages": 0,
+      "report": ".obj/integration-20261213/suite-parser/qualification.json",
+      "reportSha256": "f377e7a0ebe068de1677ab6f56fd76b18e0727295bfe6e9b425eb91d96e530d0",
+      "stdout": "PASS: 343 parser cases; host long 64 bits; /workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-parser/qualification.json\n",
+      "stderr": "",
+      "hostLongBits": 64,
+      "runtimeImageDigestsVerified": 0
+    },
+    {
+      "suite": "values",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-values.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-values"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 253,
+      "passedChecks": 253,
+      "runtimeImages": 237,
+      "report": ".obj/integration-20261213/suite-values/qualification.json",
+      "reportSha256": "6496714813c8b295b2a027e833252162e3fdbbb8eff815d63089ed64b13b73dd",
+      "stdout": "passed: 253 checks; 237 runtime images; /workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-values\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 237
+    },
+    {
+      "suite": "unsigned",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-unsigned.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-unsigned"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 264,
+      "passedChecks": 264,
+      "runtimeImages": 195,
+      "report": ".obj/integration-20261213/suite-unsigned/qualification.json",
+      "reportSha256": "46c3bb6dd53f51a83edb13b69ff684521d3420fdeda9fcffa9fd0bc8250bb23c",
+      "stdout": "passed: 264 checks; 195 runtime images; /workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-unsigned\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 195
+    },
+    {
+      "suite": "cuu",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-cuu.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-cuu"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 168,
+      "passedChecks": 168,
+      "runtimeImages": 168,
+      "report": ".obj/integration-20261213/suite-cuu/qualification.json",
+      "reportSha256": "6ff9372265fe2c5436c73b34e427b750359622a4fff76a903b1f20dde9a505e5",
+      "stdout": "passed: 168 checks, 168 runtime cases\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 168
+    },
+    {
+      "suite": "cii",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-cii.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-cii"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 570,
+      "passedChecks": 570,
+      "runtimeImages": 558,
+      "report": ".obj/integration-20261213/suite-cii/qualification.json",
+      "reportSha256": "e6daaf2287b3ddb4c0ccd04bdfc1a9e352f681f0658620e9e9e6973cabcdd743",
+      "stdout": "passed: 570 checks, 558 runtime cases\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 558
+    },
+    {
+      "suite": "sri",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-sri.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-sri"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 137,
+      "passedChecks": 137,
+      "runtimeImages": 135,
+      "report": ".obj/integration-20261213/suite-sri/qualification.json",
+      "reportSha256": "31411e102188a15ba8186310617a6dbbb8c0957bd04ab93b55647026e785c728",
+      "stdout": "passed: 137 checks, 135 images\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 135
+    },
+    {
+      "suite": "mli",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-mli.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-mli"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 156,
+      "passedChecks": 156,
+      "runtimeImages": 156,
+      "report": ".obj/integration-20261213/suite-mli/qualification.json",
+      "reportSha256": "bbbd3cd549c016ad206a75aba4433b87652a7774c709ac9d9a095492cf66b9ae",
+      "stdout": "passed: 156 checks, 156 images\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 156
+    },
+    {
+      "suite": "sli",
+      "command": [
+        "python3",
+        "tests/wide-integers/em64-sli.py",
+        "--staging",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/runtime-staging",
+        "--output",
+        "/workspace/scratch/f3ea8d2247f0/ack/.obj/integration-20261213/suite-sli"
+      ],
+      "returnCode": 0,
+      "status": "passed",
+      "checks": 237,
+      "passedChecks": 237,
+      "runtimeImages": 237,
+      "report": ".obj/integration-20261213/suite-sli/qualification.json",
+      "reportSha256": "a5f5b51a730fef92104a0c4f7109222bd1c81c8e55f37bc5589e1f6d129b314c",
+      "stdout": "passed: 237 checks, 237 images\n",
+      "stderr": "",
+      "sourceStable": true,
+      "sourceSha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+      "runtimeImageDigestsVerified": 237
+    }
+  ],
+  "totalChecks": 2128,
+  "totalRuntimeImages": 1686,
+  "sourceAtEnd": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "d36b08095779c4f989fe4be45577160b64efb62b",
+    "dirty": true,
+    "changedPaths": [
+      "?? doc/audit/2026-12-13/ego-five-hosts.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/ego-darwin-arm64.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/hp7-darwin-arm64.json",
+      "?? doc/audit/2026-12-13/host-portability-receipts/hp7-linux-x86_64.json",
+      "?? doc/audit/2026-12-13/hp7-four-consumers.json",
+      "?? doc/audit/2026-12-13/release-rehearsal-integrated-reports.json.gz",
+      "?? doc/audit/2026-12-13/release-rehearsal-integrated.json"
+    ],
+    "sha256": "44663623dff9568f728c3f7bfc6a173dbb2667fe1f5fdf0d81ac20006636e82b",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "completedAt": "2026-12-13T06:15:03.382766+00:00",
+  "sourcePublicationVerified": {
+    "url": "https://github.com/CrispStrobe/ack/commit/c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+    "tree": "55af9b967e25fbd13eb179171a0c4c91df782b77",
+    "parents": [
+      "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+      "f58cee90f0ad9b5a567a786f4f3de2ae309baeed"
+    ]
+  },
+  "scopeNotes": [
+    "Only the combined interpreter and parser harness were compiled locally; em_opt/em_opt2, encoder, decoder and assembler came from the verified CII SDK.",
+    "Untracked audit receipts were present and unchanged at start/end; all tracked files matched the stated complete source tree.",
+    "This native LP64 preflight does not replace full hosted C/C++ CI, native long32 or pinned Wasm/browser acceptance.",
+    "No additional sanitizer run was necessary for conflict-only integration; the three original operation receipts retain their separate fatal-UBSan qualifications."
+  ]
+}

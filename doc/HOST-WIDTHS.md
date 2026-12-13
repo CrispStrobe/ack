@@ -70,6 +70,94 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## Archive traversal
+
+A ranlib index containing the single name `ab` can store a three-byte
+string table and an external pad, or include that pad in the table.
+With the first encoding, `aal t` used to read the pad as the first byte
+of the next header. The [archiver regression](../tests/archiver/positions.py)
+places the same object at byte 48 in both archives. It checks listings,
+member selection, printing, deletion, the bytes of a rewritten archive,
+and appending. Read-only operations no longer create a temporary archive.
+
+The two archiver builds share the check for the padded end position.
+Fixtures with just the magic and a 26-byte header exercise the limit of
+the host's `long` for both an index and an ordinary file.
+
+## EGO compact libraries
+
+EGO reads `.ma` library headers separately from the shared object reader.
+Its signed high-word shifts produced host-dependent date/size decoding.
+The reader now decodes signed 32-bit fields without signed shifts, rejects
+negative sizes and checks each member's end against both `LONG_MAX` and the
+actual file length. It distinguishes a short header or read failure from
+normal EOF and checks every archive seek and position query. Historical
+archives may still omit a final odd member's padding byte.
+
+Member EOF stays stable across repeated reads. Opening another archive resets
+the compact-reader state, including when an archive is the first input.
+Message strings use their actual length-plus-bytes format, so valid source
+metadata before the exported-name message no longer hangs the optimizer.
+Truncated strings/identifiers, negative lengths and unterminated messages
+produce diagnostics.
+
+The [isolated probe](../scripts/test-ego-archive.py) compiles both real reader
+units and runs 84 cases, including exact signed header values, raw string
+bytes, both constant formats, useful/skipped members, injected I/O failures
+and a translated file origin at `LONG_MAX`. It allocates only small files.
+
+```sh
+python3 scripts/test-ego-archive.py --model lp64 --cc gcc --sanitize
+python3 scripts/test-ego-archive.py --model wasm32 --cc emcc --sanitize
+python3 scripts/test-ego-library.py --staging .obj/staging --output .obj/ego-library
+```
+
+Use `--model llp64 --cc gcc` on native Windows. Both macOS architectures use
+`lp64` with Clang. The host-width workflow runs these profiles separately.
+Optional `--baseline-ref` on the isolated probe and `--baseline-staging` on
+the installed check preserve before/after witnesses.
+
+The [local audit](audit/2026-12-12/ego-archive.json) records 84 successful
+fatal-UBSan checks each on Linux LP64 and wasm32. The local Emscripten 3.1.69
+check is supplementary to the pinned hosted build. Replacing only the `ic`
+component of the verified SDK passed 24 C/Pascal/Modula-2/BASIC executions
+on EM22/24/44 at `-O2`/`-O6`, 24 valid-library executions, 24 malformed-library
+refusals and three archive-first checks. All 42 preserved images matched
+the original SDK byte for byte. Hosted full builds remain a separate gate.
+
+The [five-host audit completed on 13 December 2026](audit/2026-12-13/ego-five-hosts.json)
+verifies the original artifact ZIPs and 84 reader cases per host on Linux LP64,
+wasm32, Intel macOS, Apple Silicon and Windows LLP64. The reader sources match
+between these receipts and the checked repository files. All 83 host-independent
+case results agree. For the huge-member refusal, LP64 detects truncated data;
+long32 hosts first reject the file offset. The Apple Silicon receipt is
+byte-identical to Intel macOS. Linux and wasm32 used sanitizers; the other
+three profiles did not. These 420 case results complete the focused reader
+acceptance and preserve the wider host-conversion audit as separate work.
+
+## Archive output
+
+ACK reads member sizes and ranlib positions as signed 32-bit values.
+`aal` counts member positions before adding the magic, index header,
+entries and padded string data. It now checks the resulting positions
+and index size before opening the original archive for replacement.
+It also checks the final byte extent against the host seek limit.
+The signed field limit applies to each indexed member's start, not
+to the combined length of raw members on a 64-bit host.
+
+The [output probe](../tests/archiver/ranlib.c) seeds two symbol records
+and runs the ordinary rewrite on two short raw files. The 58-byte prefix
+puts the second index entry's member at `0x7ffffffe` in the accepted
+case. The test compares the serialized fields and requires an unchanged
+input for `0x80000000`, a position near `LONG_MAX`, excessive symbol
+and string counts, and a final extent beyond the host's range. These
+synthetic offsets test arithmetic without allocating a multi-gigabyte
+archive.
+
+Run `python3 -B tests/archiver/positions.py --model lp64 --cc gcc --sanitize`
+on Linux. For other hosts use the model, compiler and sanitizer options
+listed under [Reproduction](#reproduction).
+
 ## From symbol offsets to host pointers
 
 The [symbol display check](../scripts/test-host-symbols.py) builds the real
@@ -103,6 +191,99 @@ value. The fixture's SHA-256 is
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
 
+## Classic load images at high addresses
+
+The [image regression](../scripts/test-host-images.py) compiles
+`aout2bin`, `aout2hex` and `aout2uf2` with their shared
+[layout code](../util/amisc/aimage.c). A 257-byte section starting
+at `0xffffff00` used to produce a second UF2 block at zero and a HEX
+record at zero on Linux x86-64. On hosts with a 32-bit `long`, the
+old symbol lookup also confused upper-half addresses with a missing
+`endrom` symbol.
+
+The writers now accept the last byte at `0xffffffff` and reject
+placements beyond it before opening the output. The file offsets,
+exclusive ends and size of the padded UF2 image use 64-bit arithmetic.
+HEX data records stop whenever the upper 16 bits of the address change.
+Classic objects retain 32-bit addresses and the writers still refuse
+wide objects.
+
+Each section's file bytes must fit its memory allocation and the emitted
+area between the section headers and relocation table. A section with no
+emitted bytes contributes zeroes to a flat image and occupies no space in
+the ROM layout. This prevents an unused `endrom` address from adding
+padding or a whole extra UF2 block.
+
+The 57 cases cover flat images with a zero-filled tail, empty sections,
+ROM data at the final page and final byte, an unaligned HEX window
+crossing, one- and two-block UF2 padding, invalid command-line values,
+missing symbols and declared file ranges. The test compares full output
+bytes (normalizing HEX line endings) or requires the diagnostic and an
+unchanged output file.
+These are small synthetic objects. The check does not load an image on
+physical hardware or allocate a 4 GiB buffer.
+
+## Relocations across linker blocks
+
+The classic linker can reread a section in blocks when it cannot keep the
+whole section in memory. It used to write each block before reading the
+next one. A four-byte relocation beginning at section offset 32,767 then
+changed only its first byte. Adding `0x12345678` to `0x7fffffff` produced
+`0x7fffff77` in this path and `0x92345677` in memory.
+
+The [second pass](../util/led/finish.c) now reads up to seven extra bytes,
+enough for a pair of PowerPC instructions. It applies each relocation in
+the block where it starts and carries the updated bytes into the next
+block. The last read stops at the end of the section. The classic
+[relocation arithmetic](../util/led/relocate.c) uses a 64-bit intermediate
+before writing the target field. GCC UBSan also caught signed left shifts
+in PowerPC high-half assembly and MIPS branch decoding. Both use unsigned
+operations now.
+
+The [regression](../scripts/test-host-linker.py) builds the real linker
+with a [test entry point](../tests/host/led.c) that can select the
+file-backed path without exhausting memory. Ten inputs cover a small
+section, multiple blocks with more than 64 records, PowerPC pairs and
+single branches, MIPS, signed ARM, AVR and Thumb branches, and VideoCore IV
+loads and branches. Each includes an unnamed local symbol. Python
+packs the expected bytes independently, including the symbol strings
+and any retained relocations. The two strategies and four output modes
+(default, `-s`, `-c`, `-r`) give 80 complete file comparisons. Linking
+each partial object again gives another 20. Testing ARM branches at
+different final bases adds 18 complete comparisons and 12 expected
+refusals. Both strategies must agree on all 118 outputs and reject
+misaligned and out-of-range ARM branches. Allocator
+exhaustion and overlapping relocation records are outside this test.
+Wide links still require the in-memory strategy.
+
+For an AVR branch with an addend of −2 bytes and a symbol at byte 8,
+the linker must use byte 6 as the destination. Zero extension previously
+added 4 GiB and caused a false range error. VideoCore IV now extends
+signed fields without overflowing a signed shift. A PowerPC branch at the
+end of a section needs just one instruction. Only a pair needs the next
+word. The [Thumb tests](../tests/mach-thumb/run-tests.py) also check
+direct and relocated calls at +4, +8 and +12 MiB. Both encoders used
+to force J1 and J2 high, turning all three offsets into zero.
+
+### Branches through partial links
+
+`led -r` produces input for another link. It now keeps global symbols
+for signed ARM, AVR and Thumb branch relocations. A narrow field can
+hold the addend even when the final address would overflow it. AVR
+subtracts the branch address and two bytes only at the final link.
+Previously a direct link produced the AVR words `c002 f409` while a
+partial link followed by a final link produced `c001 f7f9`. The `-c`
+option still leaves records for inspection in a finished image.
+
+ARM B and BL encode a signed 24-bit word displacement. The assembler
+and linker check the aligned byte range from −33,554,432 through
+33,554,428. The first positive overflow used to become the largest
+backward jump. Thumb BL also keeps explicit addends on external symbols.
+The [native regression](../tests/host/branches.py) assembles real objects
+and compares a direct link with two consecutive partial links followed by
+a final link. It exercises both early and late symbol definitions. After
+a full Linux build, run `python3 tests/host/branches.py --obj .obj`.
+
 ## Reproduction
 
 Run the command corresponding to the host from the repository root.
@@ -116,8 +297,11 @@ python3 scripts/test-host-widths.py --model llp64 --cc gcc
 python3 scripts/test-host-widths.py --model wasm32 --cc emcc --sanitize
 ```
 
-Run `scripts/test-host-symbols.py` with the same options for the symbol
-check. Its default report is `.obj/host-symbols.json`.
+Use the same model, compiler and sanitizer options with
+`scripts/test-host-symbols.py`, `scripts/test-host-images.py` and
+`scripts/test-host-linker.py`. Their reports default to
+`.obj/host-symbols.json`, `.obj/host-images.json` and
+`.obj/host-linker.json`.
 
 The [workflow](../.github/workflows/host-widths.yml) saves
 `.obj/host-widths.json` for each host. Use `--output` to retain separate

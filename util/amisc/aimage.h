@@ -30,6 +30,9 @@ struct aimage {
 	unsigned long len;
 };
 
+/* Parse a 32-bit address or UF2 family ID, or exit with a diagnostic. */
+unsigned long aimage_number(const char* tool, const char* s);
+
 /*
  * Load `outfile` and lay it out as an image starting at `base`.
  *

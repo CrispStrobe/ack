@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "platform": "linux386",
+  "status": "passed",
+  "ackSha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+  "aalSha256": "df73ef163d6176fad12758c6b30a6695f8b1068214fda7efd77c19ea0c140559",
+  "controls": [
+    {
+      "name": "lf-811-members",
+      "status": "passed",
+      "listBytes": 92498
+    },
+    {
+      "name": "crlf-811-members",
+      "status": "passed",
+      "listBytes": 93309
+    },
+    {
+      "name": "unterminated-811-members",
+      "status": "passed",
+      "listBytes": 92497
+    },
+    {
+      "name": "64-member-batching-negative-control",
+      "status": "different-as-required",
+      "lostMembers": 2,
+      "canonicalSha256": "d2ec025679fadc9e90104976ac5967c305e4b315dcd9ea0245d0d1c24799f8a6"
+    },
+    {
+      "name": "literal-spaces-and-apostrophe",
+      "status": "passed"
+    },
+    {
+      "name": "complete-library-rebuild-replaces-old-member",
+      "status": "passed"
+    },
+    {
+      "name": "empty-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "embedded-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "nul-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "crlf-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "extra-list-operand",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-member-legacy-parity",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "name": "linked-symbol-selection",
+      "status": "passed",
+      "artifactSha256": "76c5592a57fa822f565eae032dc0747a6e855a5c54f83106e5d1d64c98bfc24f",
+      "bytes": 4279
+    }
+  ],
+  "largeArchive": {
+    "memberCount": 811,
+    "unboundedCommandCharacters": 92561,
+    "memberListCommandCharacters": 78,
+    "canonicalSha256": "66234d6cc2b77f3d083d4015577590a0df0220c34d9e3a536ecdb8bbb11dfc17",
+    "canonicalBytes": 195526,
+    "symbolIndexSha256": "e053d6bafc6c027eb26fee1075bf477381c3c1da0dc6c9fdf84b2afb6dd6ef11",
+    "duplicateNamesRetained": true,
+    "truncatedNameCollisionsRetained": true
+  },
+  "execution": {
+    "status": "passed",
+    "runnerSha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443",
+    "cells": [
+      {
+        "artifact": "direct-program",
+        "exitCode": 0,
+        "stdout": "aal member list ok\n",
+        "stderr": ""
+      },
+      {
+        "artifact": "response-program",
+        "exitCode": 0,
+        "stdout": "aal member list ok\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "archiverRevision": "8c18cd20d6db03bb222a48b22dc81eb3dc259311",
+  "sdkRevision": "123f6c396dc6b4e7a066abacadad27688699eed9",
+  "sdkArtifact": 16625163659,
+  "runner": "qemu-i386 10.0.13",
+  "scope": "Linux x86-64. GCC 14.2 and fatal UBSan built aal from the integrated tree. The Linux SDK supplied the C toolchain and linker."
+}

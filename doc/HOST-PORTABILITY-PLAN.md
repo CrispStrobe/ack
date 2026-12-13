@@ -1,5 +1,7 @@
 # Compiler diagnostics and host portability
 
+Updated 13 December 2026.
+
 HP-1 through HP-5 are complete. [Delivery history](../HISTORY.md#2026-12-12--inlining-c-diagnostics-and-loop-arithmetic)
 records the revisions, commands and original failures. See the
 [initialization review](HOST-INITIALIZATION-REVIEW.md) and
@@ -26,6 +28,28 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   the LLP64 and LP64 layouts. Windows and wasm32 agree on each range
   diagnostic. All five configurations agree on the field bytes and
   both symbol displays. See [scope and limits](../HISTORY.md#2026-12-12--native-host-widths-and-compact-vm-integration).
+- [x] Compare the in-memory and file-backed linker paths on Linux,
+  Windows, both Macs and wasm32. [#308](https://github.com/CrispStrobe/ack/actions/runs/48974883519)
+  passed 118 byte-exact links and 12 refusals on each host.
+- [x] Check archive traversal and ranlib output on the same five hosts.
+  [#322 and #326](../HISTORY.md#2026-12-12--archive-indexes-on-five-hosts)
+  passed both padding conventions, exact output bytes and preservation
+  of the original archive on five refused rewrites.
+- [x] Check the classic image writers on the five host profiles in
+  [#334](https://github.com/CrispStrobe/ack/pull/334). An image spanning
+  the top of the 32-bit address space could previously put data at zero.
+  All five verified ZIP receipts agree on 57 cases each; see the
+  [completed five-host audit](audit/2026-12-12/host-images-five-hosts.json).
+- [x] Qualify the separate [EGO compact-library reader](HOST-WIDTHS.md#ego-compact-libraries)
+  on all five host profiles. Signed header decoding, checked member extents,
+  stable EOF and message strings passed the local LP64/wasm32 probes and
+  installed optimized-program checks. The [audit](audit/2026-12-12/ego-archive.json)
+  keeps the component build separate from hosted SDK qualification.
+  [#345](https://github.com/CrispStrobe/ack/pull/345) is merged after its
+  full push build passed. The [completed five-host audit](audit/2026-12-13/ego-five-hosts.json)
+  verifies each ZIP and 84 cases per host, including Apple Silicon.
+  All 83 host-independent cases match; the large-member refusal keeps the
+  expected LP64/long32 diagnostic difference. Linux and wasm32 used sanitizers.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -60,10 +84,33 @@ addresses differing original libraries.
   passed on all four jobs. Each Mac covered EM44 and CP/M. Windows
   covered EM44 with shared target data. The stock Windows build omits
   CP/M. See the [artifact hashes](audit/2026-12-12/host-native.json).
-- [ ] Verify the [runtime inventory](https://github.com/CrispStrobe/ack/pull/306)
-  and [downloaded reports](https://github.com/CrispStrobe/ack/pull/313)
-  including [decoded file contents](https://github.com/CrispStrobe/ack/pull/314)
-  on CI. Recheck all hosts on integrated main and retain its own hashes.
+- [x] Require all 18 [runtime inputs](https://github.com/CrispStrobe/ack/pull/306)
+  and reject duplicate JSON keys and incorrect field types. Both
+  [four-job runs](../HISTORY.md#2026-12-12--runtime-inventories-and-package-checks)
+  passed on the branch and PR.
+- [x] Reconstruct [downloaded reports](https://github.com/CrispStrobe/ack/pull/313)
+  and check [decoded file contents](https://github.com/CrispStrobe/ack/pull/314).
+  Each [PR run](audit/2026-12-12/host-checks.json) recorded 1,086 file
+  comparisons and 285 image reruns on the three native consumers.
+- [x] Verify [saved receipts](../HISTORY.md#2026-12-12--saved-replay-receipts)
+  against all six summary hashes per native consumer. The [downloaded
+  PR results](audit/2026-12-12/hp7-receipts.json) include the Linux
+  reference and identify the revision used in each comparison.
+- [x] Recheck Linux, Intel Mac and Windows at [integrated main](https://github.com/CrispStrobe/ack/actions/runs/49006738332).
+  The [archive and summary hashes](audit/2026-12-12/hp7-integrated.json)
+  cover 1,230 comparisons and 327 reruns. Linux used a local receipt.
+- [x] Integrate [#335](https://github.com/CrispStrobe/ack/pull/335) with an
+  independently replayable Linux receipt produced in CI. The
+  [current Linux, Intel Mac and Windows replay](audit/2026-12-12/hp7-current-consumers.json)
+  passed 1,230 comparisons and 327 executions with all saved receipts present.
+- [x] Replay the successful Apple Silicon retry, job `150813848429`, against
+  the same Linux reference using `--require-audit --rerun`. The [completed
+  four-native-host set](audit/2026-12-13/hp7-four-consumers.json) covers 1,698
+  comparisons and 441 image executions at checkout `01ed30f4`. The fresh Linux
+  and Apple Silicon replay accounts for 1,080 comparisons and 270 executions;
+  both receipts are byte-identical to their CI originals. Intel Mac and Windows
+  retain their earlier verified receipts. This closes the scoped consumer replay,
+  without qualifying later compiler revisions or Windows CP/M.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

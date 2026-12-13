@@ -14,6 +14,13 @@ installation with the full EM interpreter. For an extracted SDK, set
 `ACKDIR` to the absolute directory containing `bin/ack` instead of the
 staging path below.
 
+On Linux x86-64, run `"$ACKDIR/bin/ack-check-runtime"` after extracting a
+verified SDK. This Python 3 command checks the compiler stages as well as
+the driver. If an EGO stage reports a missing library, install the matching
+libconfig runtime before compiling at `-O2` or higher. Older archives
+without the checker may need `libconfig.so.9` even when `ack --version`
+works. See [Linux runtime requirements](doc/RELEASING.md#linux-runtime-requirements).
+
 ```sh
 export ACKDIR="$PWD/.obj/staging"
 "$ACKDIR/bin/ack" --version
@@ -34,6 +41,16 @@ lines. ACK selects C, Pascal or Modula-2 from the file extension.
 `-mem44` selects a machine with four-byte words and pointers. Running in
 `.obj/demo` keeps intermediate files and interpreter logs together.
 
+For a [Pascal unit](doc/PASCAL-DIALECT.md#declarations--type-system),
+compile the unit with `-c` and link its object with the program that
+uses it. Keep the unit source alongside the program so ACK can read
+the interface. An implementation can inherit its parameters from the
+interface, as in [LocUnit](tests/pascal-extensions/locunit.pas). Imported
+units share the program's explicit `input` and `output` files.
+If you try to link a unit alone, the EM linker reports
+unresolved symbols on stderr. An optimized unit may report a missing
+`_m_a_i_n` instead of missing standard files.
+
 For browser and Node applications, see the [Wasm compiler and worker API](doc/WASM.md)
 and the [Pascal console example](doc/WASM.md#classical-pascal-on-the-em44-console).
 The stock Windows installation omits the native `em_int` runner.
@@ -47,7 +64,7 @@ targets on `main`. Availability varies by compiler package and language.
 | --- | --- |
 | EM virtual machine | Full interpreter images for `em22`, `em24` and `em44`. Compact images for `emvm` and its optional [direct multiplication profile](doc/EGO-WORD-RECURRENCES.md#keeping-a-direct-multiply-on-emvm) `emvm-mul` |
 | Intel 8080 / Z80 | `cpm` COM, `z80bench` 8080-compatible binary, `z80native` Z80 binary |
-| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. The experimental `win32` PE target has passed under Wine and still fails on native Windows |
+| x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. [`win32` PE32 console programs](HISTORY.md#2026-12-12--windows-console-programs) passed 13 native Windows tests |
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
 | 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards |
@@ -61,6 +78,21 @@ is in-tree, but that does not make Arduino Uno/Nano supported board targets.
 See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for
 execution options.
+
+On `main`, full EM22/24/44 now execute exact eight-byte
+[signed multiplication](https://github.com/CrispStrobe/ack/pull/344) and
+[signed left shift](https://github.com/CrispStrobe/ack/pull/346), including checked
+overflow and masked recovery. Their full Linux builds, native long32/long64
+checks and pinned Wasm/browser workflows passed before integration.
+[Signed conversion](doc/EM64-SIGNED-CONVERSIONS.md) is also merged: `CII`
+sign-extends and checks narrowing, including byte and halfword sources, while
+the optimizers preserve conversion traps and residual stack bytes. Its combined
+full Linux build and native long32/long64 checks pass. Signed division,
+remainder and the remaining conversions are subsequent work.
+The SDK rehearsal at `3371f474` predates these signed-operation additions;
+its Linux runtime baseline mismatch was caught before publication. The release
+builder and ELF dependency guard are corrected in [#348](https://github.com/CrispStrobe/ack/pull/348);
+SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-tasks).
 
 ## What this fork adds
 
@@ -79,10 +111,20 @@ execution options.
 - **Testing and distribution:** added target runners, regression suites,
   emulator checks and release tooling. The [cross-host comparison](doc/HOST-REPRODUCIBILITY.md)
   checks C, Pascal and Modula-2 on EM44 and CP/M at `-O0` and `-O1`.
+  The [EGO library checks](doc/HOST-WIDTHS.md#ego-compact-libraries) cover
+  archive bounds and metadata plus optimized programs in all four main languages.
+  The [five-host reader audit](doc/audit/2026-12-13/ego-five-hosts.json) verifies
+  84 cases each on Linux, wasm32, both macOS architectures and Windows.
   The native compiler checks also cover EGO at `-O2` through `-O4`.
   The Windows job covers EM44 only, with shared target files. The
   [native comparison results](HISTORY.md#2026-12-12--native-compiler-comparisons)
-  include both Apple Silicon and Intel Macs.
+  include both Apple Silicon and Intel Macs. The [replay checker](doc/HOST-REPRODUCIBILITY.md)
+  independently verifies the Linux reference and each consumer's saved
+  results, including the paired reference receipt. The [completed four-native-host
+  receipt set](doc/audit/2026-12-13/hp7-four-consumers.json) covers 1,698 file
+  comparisons and 441 image executions at checkout `01ed30f4`.
+  The classic BIN, HEX
+  and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 
@@ -107,6 +149,7 @@ Expect `ACK smoke ok`. For other machines, use the
 | --- | --- |
 | How does ACK encode a target word or pointer? | [Target data models](doc/TARGET-DATA-MODELS.md) |
 | Do different compiler hosts write the same object fields? | [Host widths and reproduction commands](doc/HOST-WIDTHS.md) |
+| How can I compare compact VM speed and code size? | [Whole-program timings, dispatch counts and image sizes](doc/EGO-WORD-RECURRENCES.md#comparing-whole-programs-on-the-compact-vm) |
 | Which loop optimizations preserve overflow checks? | [Full EM and compact EMVM arithmetic](doc/EGO-WORD-RECURRENCES.md) |
 | How do I check the compiler itself? | [Warnings and static analysis](doc/HOST-DIAGNOSTICS.md) and [portability plan](doc/HOST-PORTABILITY-PLAN.md) |
 

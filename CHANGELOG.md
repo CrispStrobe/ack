@@ -8,11 +8,22 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## 0.1.0-rc.1 (unreleased)
 
-The first versioned release of the fork. Packages are built from one commit on
-`main` by the "Compiler packages and versioned releases" workflow: a Linux
-x86_64 archive, a macOS arm64 archive and a Windows x86_64 installer, each with
+The first release candidate uses one commit on `main`. The release workflow
+builds a Linux x86_64 archive and a Windows x86_64 installer, with optional
+macOS x86_64 and arm64 archives. Each native package comes with
 a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 [doc/RELEASING.md](doc/RELEASING.md) for how they are built and verified.
+
+[#329](https://github.com/CrispStrobe/ack/pull/329) includes the Linux
+target matrix in `SHA256SUMS` and preserves checksums for other downloads
+when adding packages to a release.
+
+[#348](https://github.com/CrispStrobe/ack/pull/348) pins the Linux release
+builder to Ubuntu 24.04, matching the regular SDK build. Both Linux packaging
+workflows inspect actual ELF requirements and reject glibc symbols above
+2.34 or a libconfig dependency other than `libconfig.so.9` before writing
+an archive. The incompatible earlier rehearsal is retained as a refusal
+control; SDK publication still needs the replacement rehearsal.
 
 ### 8051 / STC microcontrollers (new)
 
@@ -48,14 +59,53 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### Other targets
 
-- Windows `win32` console target (PE32), **experimental: verified under wine
-  only**. The images load on real Windows but currently fault at start-up.
+- [#330](https://github.com/CrispStrobe/ack/pull/330) passes file attributes
+  to DOS386 in CX. A stale register value could cause `fopen` to fail.
+- [#311](https://github.com/CrispStrobe/ack/pull/311) fixes Windows startup
+  for PE32 console programs by initializing the import addresses and
+  omitting empty sections. All 13 programs passed the required
+  [native Windows check](HISTORY.md#2026-12-12--windows-console-programs).
 - 65C02 (`eater65c02`), Z80 back end (`z80native`), AVR code generator, and a
   qualification matrix that runs each target's own suite on its emulator
   (`scripts/target-matrix.py`).
 
 ### EM, interpreters and languages
 
+- [#344](https://github.com/CrispStrobe/ack/pull/344) and
+  [#346](https://github.com/CrispStrobe/ack/pull/346) add signed eight-byte
+  multiplication and left shift to full EM22/24/44. Checked overflow,
+  masked recovery, stack effects and optimizer behavior are qualified on
+  native long32/long64 hosts and the pinned public Wasm/browser runners.
+- [#347](https://github.com/CrispStrobe/ack/pull/347) adds signed `CII`
+  widening and checked narrowing, preserving byte and halfword sources.
+  Compact optimizer folds retain residual stack bytes after a smaller store
+  and preserve literal eight-byte conversions. The combined Linux and
+  native-width qualification covers multiplication, shifts and conversions.
+- The [EGO archive reader](doc/audit/2026-12-13/ego-five-hosts.json)
+  passes 84 checks on each of five host profiles. The [four-native-host
+  replay](doc/audit/2026-12-13/hp7-four-consumers.json) verifies 1,698 file
+  comparisons and 441 saved-image executions at its recorded source revision.
+- [#307](https://github.com/CrispStrobe/ack/pull/307) routes unresolved
+  EM references to stderr. [#316](https://github.com/CrispStrobe/ack/pull/316)
+  rejects a normal link without a program entry even when optimization
+  removes the last unresolved data reference. Compile Pascal units with
+  `-c`. For external C modules [select the runtime explicitly](doc/EXTERNAL-EM.md#the-runtime-must-be-explicit).
+- In default Pascal mode [#319](https://github.com/CrispStrobe/ack/pull/319)
+  binds an explicit `stderr` to descriptor 2 without shifting subsequent
+  file arguments. Strict mode still treats it as an ordinary file parameter.
+- Pascal units [share explicit standard files](https://github.com/CrispStrobe/ack/pull/317)
+  and [use the correct stack frame](https://github.com/CrispStrobe/ack/pull/325)
+  for locals and parameters inherited from an interface heading.
+  [#331](https://github.com/CrispStrobe/ack/pull/331) exercises nested
+  calls on the compact runner and all three full EM profiles.
+- [#322](https://github.com/CrispStrobe/ack/pull/322) reads both padding
+  conventions for odd archive indexes. [#326](https://github.com/CrispStrobe/ack/pull/326)
+  checks final symbol positions before replacing the original archive.
+- [#315](https://github.com/CrispStrobe/ack/pull/315) removes a spurious
+  `No definition for LIB` warning from `-ansi` on EM22, EM24, EM44 and EMVM.
+- [#308](https://github.com/CrispStrobe/ack/pull/308) keeps ARM, Thumb
+  and AVR branch relocations intact across linker buffer boundaries and
+  rejects out-of-range displacements.
 - The [object reader](https://github.com/CrispStrobe/ack/pull/297) preserves symbol names at offsets of 2 GiB and above
   on hosts with 64-bit `long`. Hosts with 32-bit `long` report an error for
   offsets they cannot represent. Archive high words decode without signed
@@ -91,9 +141,8 @@ a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 
 ### Known limitations
 
-- win32 output runs under wine but not yet on Windows itself; the native
-  run is reported in CI but does not gate a release.
-- The win32 C library has no `unlink` or clock yet: `unlink()` and
-  `gettimeofday()` return -1.
+- The Windows SDK requires an installation path without spaces and
+  omits the POSIX `em_int` interpreter and CP/M. In the `win32` target
+  C library, `unlink()` and `gettimeofday()` still return -1.
 - macOS and Windows packages are not code-signed or notarized.
 - `emvm`'s host runner is not installed by the packages.

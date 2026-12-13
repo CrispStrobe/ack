@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T06:34:21.130512+00:00",
+  "snapshotAt": "2026-12-13T06:35:48.405035+00:00",
+  "status": "passed for exact-head full push Linux SDK; release rehearsal pending",
+  "scope": "Exact-head full push C/C++ CI SDK at the Linux release baseline fix. This is separate from the pending release rehearsal and publishes no release.",
+  "workflow": {
+    "id": 49075834325,
+    "name": "C/C++ CI",
+    "head_sha": "81a75f95740a463768f16f2f239e0b488ba4c12c",
+    "head_branch": "fix/linux-release-runtime-baseline",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49075834325",
+    "completedAt": "2026-12-13T06:33:19Z"
+  },
+  "source": {
+    "revision": "81a75f95740a463768f16f2f239e0b488ba4c12c",
+    "tree": "f0e63df59dc2862e1e2a91cd28fc80d913ab777c",
+    "localContentRevision": "b034faf889e4f4869b558ea0c67d15c92baa6dfd",
+    "completeTreeIdentityVerified": true
+  },
+  "laterMerge": {
+    "revision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+    "tree": "6f7bd54d4ded13947592faa15b84dc0e8646fd69",
+    "parents": [
+      "6f6384da25ec4766bcb5a270143b25841da79873",
+      "81a75f95740a463768f16f2f239e0b488ba4c12c"
+    ],
+    "scope": "Later merge is recorded separately; this audit does not claim that its combined source tree was rebuilt."
+  },
+  "artifactDownloads": {
+    "package": {
+      "id": 16660254235,
+      "name": "package.zip",
+      "sha256": "6835969a66188e10bff1b2074a83a5ee0d6e10543fb3dc022881442b8ff34b64",
+      "bytes": 24276236,
+      "verified": true
+    },
+    "check": {
+      "id": 16660254227,
+      "name": "check.zip",
+      "sha256": "73154411c35386c3db21b766b49781a3f011d0576f5a4417c13e1273531d1f85",
+      "bytes": 24294,
+      "verified": true
+    }
+  },
+  "nativePackageIdentity": {
+    "revision": "81a75f95740a463768f16f2f239e0b488ba4c12c",
+    "host": "linux-x86_64",
+    "artifact": "ack-81a75f95740a463768f16f2f239e0b488ba4c12c-linux-x86_64.tar.gz",
+    "bytes": 24341601,
+    "sha256": "c006434844f5260262fe8c673ad0a1f2fd5592c26df4af054877ed61ee52fa5c",
+    "scope": "identity-only; no signature or execution check"
+  },
+  "manifestSha256": "951f7728f3ff4f170b09afb5e6b9900e2a72cfee6b651433edc85ab7b18608b0",
+  "runtimeRequirements": {
+    "passed": true,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "libraryToolCounts": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "toolCount": 104,
+    "actualElfInventoryMatchesBothManifests": true
+  },
+  "hostedRelocation": {
+    "success": true,
+    "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "driver": {
+      "version": "0.1.0-rc.1",
+      "host": "linux-x86_64",
+      "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+      "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+    },
+    "installationIdentity": {
+      "fileCount": 928,
+      "sha256": "5b02f3b048848d5b66add8839ca66d2d418c6c4541587fa904e5cf5812fe5c7e"
+    },
+    "installationIdentityRecomputed": true,
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "linkedPrograms": 32,
+    "executedPrograms": 16,
+    "summarySha256": "f1c06b9a0434df7b6c80438eb79a36aa3bf54bdf2d49cf84c868495d64b18adf",
+    "runtimeChecker": {
+      "returncode": 0,
+      "stdout": "Linux runtime check passed for 104 SDK tools\n",
+      "stderr": "",
+      "timedOut": false
+    }
+  },
+  "localReplay": {
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "version": {
+      "returncode": 0,
+      "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n",
+      "stderr": ""
+    },
+    "installedCheckerStatus": "declared libconfig.so.9 is absent locally; checker detects all ten affected EGO passes",
+    "installedCheckerReturncode": 1,
+    "missingExternalRuntime": "libconfig.so.9",
+    "affectedEgoPasses": 10,
+    "glibcVersionFailures": 0,
+    "successfulEm44Executions": 2,
+    "programs": [
+      {
+        "optimization": [],
+        "imageSha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "compileReturncode": 0,
+        "executionReturncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": ""
+      },
+      {
+        "optimization": [
+          "-O1"
+        ],
+        "imageSha256": "9376262f831e1038a2be65e65aab9bd49ebc7e97936bea93f0b58dd2c70263b0",
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "compileReturncode": 0,
+        "executionReturncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "rehearsalSnapshot": {
+    "id": 49075856193,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49075856193",
+    "head_sha": "81a75f95740a463768f16f2f239e0b488ba4c12c",
+    "head_branch": "ci/release-rehearsal-linux-baseline-81a75f95",
+    "event": "push",
+    "status": "queued",
+    "conclusion": null,
+    "qualification": "pending; observed job states and artifact metadata only",
+    "jobs": [
+      {
+        "id": 150959597374,
+        "name": "source",
+        "status": "completed",
+        "conclusion": "success",
+        "activeStep": null
+      },
+      {
+        "id": 150960603928,
+        "name": "build-macos (x86_64)",
+        "status": "in_progress",
+        "conclusion": null,
+        "activeStep": "Build and test ACK"
+      },
+      {
+        "id": 150960603972,
+        "name": "build-macos (arm64)",
+        "status": "in_progress",
+        "conclusion": null,
+        "activeStep": "Build and test ACK"
+      },
+      {
+        "id": 150960603983,
+        "name": "build-windows",
+        "status": "in_progress",
+        "conclusion": null,
+        "activeStep": "Build and package installer"
+      },
+      {
+        "id": 150960604008,
+        "name": "build-linux",
+        "status": "queued",
+        "conclusion": null,
+        "activeStep": null
+      },
+      {
+        "id": 150960604051,
+        "name": "targets / macos-targets",
+        "status": "in_progress",
+        "conclusion": null,
+        "activeStep": "Build every platform"
+      },
+      {
+        "id": 150960604084,
+        "name": "targets / linux-targets",
+        "status": "completed",
+        "conclusion": "success",
+        "activeStep": null
+      },
+      {
+        "id": 150960604138,
+        "name": "targets / windows-targets",
+        "status": "in_progress",
+        "conclusion": null,
+        "activeStep": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e"
+      },
+      {
+        "id": 150960604225,
+        "name": "wasm / package",
+        "status": "completed",
+        "conclusion": "success",
+        "activeStep": null
+      },
+      {
+        "id": 150964443276,
+        "name": "wasm / publish",
+        "status": "completed",
+        "conclusion": "skipped",
+        "activeStep": null
+      }
+    ],
+    "availableArtifacts": [
+      {
+        "id": 16661120181,
+        "name": "ack-target-matrix-linux-81a75f95740a463768f16f2f239e0b488ba4c12c",
+        "bytes": 5266439,
+        "sha256": "8a1538a0113de420c214f1e21c3e869fb55ead1e5cd99c61f4491ed34c0bd553",
+        "downloadedAndAudited": false
+      },
+      {
+        "id": 16661085345,
+        "name": "brickwright-ack-wasm",
+        "bytes": 19426151,
+        "sha256": "afa7ff3c633228d8feda61a97d33af60b3a4ce3999c3d232c0e8b94837ee770a",
+        "downloadedAndAudited": false
+      },
+      {
+        "id": 16660975698,
+        "name": "brickwright-external-em-qualification",
+        "bytes": 1810,
+        "sha256": "62f6d424b46f21bf35dd15af92ce31fc9999189f3445b0db8eab8756157fa117",
+        "downloadedAndAudited": false
+      }
+    ],
+    "R1Complete": false,
+    "publishedByThisWork": false
+  },
+  "verifier": {
+    "sha256": "9aea358f32c15453bf929ffb7d70cf6f4c669369ccd9c8b8aab8342af8ecb3f5",
+    "sourceScripts": {
+      "linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966"
+    }
+  },
+  "limits": [
+    "This proves the full CI Linux SDK profile at the named source, not a complete versioned release.",
+    "The separate release rehearsal must finish and its assets must be audited before R-1 is complete.",
+    "Hosted compiled image digests are retained observations; those images are not present in the package-check artifact.",
+    "Local optimized replay depends on availability of the declared libconfig runtime; the recorded CI loader check passed all 104 tools.",
+    "Packages remain unsigned; checksums verify byte identity, not independent signatures."
+  ]
+}

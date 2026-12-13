@@ -67,6 +67,8 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: Test offline native package verification
       run: python3 -B scripts/test-verify-native-package.py
+    - name: Check Linux SDK dependencies with and without an optimizer library
+      run: python3 -B scripts/test-linux-runtime.py
     - name: Check reproducible MIPS assembler tables
       run: python3 scripts/test-mips-table-reproducibility.py
     - name: Preserve MIPS table reproducibility controls
@@ -78,8 +80,24 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check EGO compact-library headers and actual optimized programs
+      run: |
+        make +em-interpreter
+        python3 scripts/test-ego-archive.py --model lp64 --cc gcc --sanitize
+        python3 scripts/test-ego-library.py --staging .obj/staging --output .obj/ego-library
+    - name: Preserve EGO compact-library results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-ego-library-${{ github.sha }}
+        path: |
+          .obj/ego-archive.json
+          .obj/ego-library/summary.json
+        if-no-files-found: warn
     - name: Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M
       run: python3 scripts/test-cpp-warning.py --staging .obj/staging
+    - name: Check ARM, AVR and Thumb branch limits and partial links
+      run: python3 tests/host/branches.py --obj .obj
     - name: Thumb (ARMv6-M) assembler and relocations
       # Skips (exit 77) when arm-none-eabi-as or qemu-system-arm is absent.
       run: python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
@@ -206,7 +224,10 @@ jobs:
         python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em64-values
         python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em64-unsigned
         python3 tests/wide-integers/em64-cuu.py --staging .obj/staging --output .obj/em64-cuu
+        python3 tests/wide-integers/em64-cii.py --staging .obj/staging --output .obj/em64-cii
         python3 tests/wide-integers/em64-sri.py --staging .obj/staging --output .obj/em64-sri
+        python3 tests/wide-integers/em64-mli.py --staging .obj/staging --output .obj/em64-mli
+        python3 tests/wide-integers/em64-sli.py --staging .obj/staging --output .obj/em64-sli
     - name: Preserve exact64 EM evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -217,7 +238,10 @@ jobs:
           .obj/em64-values/
           .obj/em64-unsigned/
           .obj/em64-cuu/
+          .obj/em64-cii/
           .obj/em64-sri/
+          .obj/em64-mli/
+          .obj/em64-sli/
         if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps
       run: >-
@@ -259,7 +283,10 @@ jobs:
         --aslod .obj/staging/bin/aslod
         --sdas sdas8051
     - name: em_ass library selection
-      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
+      run: |
+        make util/emvm/+emvm
+        python3 scripts/test-em-ass-archive.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm
     - name: Check out emu8051-stc (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -345,7 +372,7 @@ jobs:
       run: python3 tests/occam/retained-evidence.py --output .obj/occam-runtime/em22
     - name: Check compact Occam host and original EMVM compatibility
       run: |
-        make util/emvm/+emvm_host util/emvm/+emvm
+        make util/emvm/+emvm_host
         python3 scripts/test-emvm-strength-reduction.py --staging .obj/staging \
           --emvm .obj/util/emvm/+emvm/emvm --profile
         python3 scripts/test-emvm-multiply.py --staging .obj/staging \
@@ -356,6 +383,15 @@ jobs:
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host --output .obj/emvm-host
         python3 scripts/test-emvm-pointers.py --staging .obj/staging \
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host
+    - name: Compare multiplication profiles on compact EMVM workloads
+      run: |
+        python3 scripts/test-emvm-workloads.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm --output .obj/emvm-workloads.json
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-emvm-workloads-${{ github.sha }}
+        path: .obj/emvm-workloads.json
+        if-no-files-found: error
     - name: Execute installed Algol programs and retain explicit link-only routes
       run: >-
         python3 scripts/test-a68-runtime.py --staging .obj/staging
@@ -634,7 +670,7 @@ jobs:
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
     - name: Package the Linux compiler
-      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --linux-release-baseline
     - name: Verify the native Linux package identity offline
       run: python3 scripts/verify-native-package.py --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json --revision ${{ github.sha }} --host linux-x86_64
     - name: Qualify the extracted Linux package

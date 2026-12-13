@@ -11,15 +11,44 @@ The inherited rolling `dev` release workflow has been retired.
 | Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
 | Pull request labelled `ci:compiler` or `ci:full` | macOS SDK for the runner architecture, relocation report and Windows installer | Opt-in checks. Same-repository branches also get Linux push CI. |
 | Manual C/C++ CI dispatch | Linux, macOS and Windows artifacts | Tests the current checkout without publishing a release |
-| Manual compiler-packages dispatch on a branch with `tag` empty | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
+| Manual compiler-packages dispatch with `tag` empty or a push to `ci/release-rehearsal-*` | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
 | Manual compiler-packages dispatch with an existing release tag | Selected host or Wasm assets built from that tag | Replaces matching assets and updates `SHA256SUMS` on the existing release |
 | Push of a new version tag | Versioned GitHub release after the required jobs succeed | Rebuilds the tagged source, which must already be reachable from `main` |
+
+The rehearsal branch prefix opts into the full build on **every push**.
+Prefer a manual dispatch for a one-off check on `main`. Both routes stage the
+same files as a version tag and leave the release unchanged. The reusable
+Wasm job checks the exact commit selected by the caller. Only a standalone
+Wasm tag has the form `brickwright-wasm-<full commit>`.
 
 The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
 as the release builds. Download `ack-macos-<sha>` and
 `ack-package-check-macos-<sha>` together. Check the host in the manifest
 before using the archive. Run the [release workflow](../.github/workflows/release.yml)
 on a branch with an empty tag to test both Intel and Apple Silicon.
+
+For a rehearsal, download `ack-staged-<sha>`, extract it and run
+`sha256sum --strict --check SHA256SUMS` in its `files/` directory.
+The inventory covers the packages, manifests, checksum sidecars and
+`target-matrix.txt` from the full Linux job. It also covers
+`RELEASE-NOTES.md`, rendered from the draft matching `ACK_VERSION`
+in `util/ack/version.h`. Relative document links point to that build's
+exact source revision. The draft stays unchanged in the repository.
+The optional Mac job has
+a smaller matrix under the same filename. The native Windows checks
+run separately and must also pass. See `missing.md` next to `files/`
+for optional assets absent from this build.
+
+The stage job uses `--release-notes` for both rehearsals and tag builds.
+The publish job rechecks the notes against `SHA256SUMS` and uses the same
+file as the release body, including the missing optional assets. It
+does not append automatically generated notes. Backfills keep the
+existing notes and their checksum unchanged.
+
+Only a version tag push publishes the assembled files. A later upload
+requires the existing release's checksum inventory. If the download
+fails or contains malformed or duplicate entries, staging stops before
+upload. The updated inventory retains entries for untouched files.
 
 Workflow artifacts are temporary downloads subject to GitHub retention. Source
 commits remain in Git. Versioned releases are the intended durable distribution
@@ -235,6 +264,53 @@ tree is repeatable. This is **not yet a claim of reproducible compiler builds**:
 host toolchains, dependencies, generated paths and the target libraries must be
 controlled and compared before making that claim. Checksums establish byte
 identity; they are not an independent signature or proof of language conformance.
+
+## Linux runtime requirements
+
+The Linux release builder and the full C/C++ SDK builder both use
+`ubuntu-24.04`. Their packaging command passes `--linux-release-baseline`,
+which rejects actual ELF requirements above `GLIBC_2.34` or a libconfig
+SONAME other than `libconfig.so.9`. This preserves the requirements measured
+in the qualified Linux SDKs; it does not promise that every system with
+those libraries can run every compiler target. Custom packages can omit
+the policy flag and retain their actual requirements in the manifest.
+
+The integrated rehearsal at `3371f474` used `ubuntu-latest` for its release
+builder. Although its workflow and checksums passed, that Linux SDK needs
+`libconfig.so.11` and its full EM runners need `GLIBC_2.42`. Its notes still
+named `libconfig.so.9`. That rehearsal cannot qualify the 0.1 release
+baseline; repeat it with the corrected builder before tagging.
+
+After verifying and extracting a trusted Linux x86-64 SDK, run
+`"$ACKDIR/bin/ack-check-runtime"` with Python 3 on the path. It asks the
+system dynamic loader to resolve the shared libraries of each packaged
+host program. It also checks for missing tools and lost execute permissions.
+Each tool's bytes must match its recorded SHA-256, including static tools
+that have no shared libraries to resolve.
+The command uses its own installation directory and works from any directory.
+It does not compile a program or run a target executable.
+
+For example, in the [Linux SDK from 4d88aa4a](https://github.com/CrispStrobe/ack/actions/runs/49007209394/artifacts/16632842122),
+all 104 ELF tools used `libc.so.6`. Ten EGO helpers also used
+`libconfig.so.9`. With that library missing, the driver printed its
+version and a C program ran at `-O1`, but compilation failed at `-O2` and
+`-O6`. Installing the matching runtime fixes those optimizer stages. Check
+the exact library name for the SDK you downloaded.
+
+New Linux archives record `linuxRuntime` in the manifest and in
+`ack/SOURCE.json`. It lists the native ELF tools and their SHA-256 digests
+under `bin` and `lib/ack`,
+the dynamic loader, direct dependencies grouped by library, static tools
+and the highest required numeric glibc symbol version. Guest programs in
+`share/ack/examples` are excluded. The symbol version is a lower bound
+for those binaries. It does not establish compatibility with every Linux
+distribution or account for libraries loaded later by an application.
+
+Packaging and relocation use GNU `readelf` from binutils. The relocation
+test rebuilds the inventory from the extracted files, compares both
+manifests and runs the installed checker with staging hidden. See
+`linux-runtime.json` in the qualification diagnostics. The separate
+offline identity verifier still accepts older SDKs and runs no package code.
 
 ## Extracted Linux and macOS packages
 

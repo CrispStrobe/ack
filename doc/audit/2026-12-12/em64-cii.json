@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "scope": "Exact signed CII conversions in classic EM22/24/44; native LP64, fatal GCC UBSan and supplementary public Node/Wasm replay",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "9c395cc74340240eda57461cc0038bc2212493d2",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "9cb8115ed425cc3c0f2447afa9e8cf1f3666ab88eb876eccaa2453080bd9d06f",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "sourceCommit": "9c395cc74340240eda57461cc0038bc2212493d2",
+  "sourceGitTree": "592c0d40104b60535a7fd3924b5a42996785432c",
+  "sourceFiles": {
+    ".github/workflows/ccpp.yml": "4e24b4478a8da3286133d61b68674161a07f68d574912852c69996a66e31c777",
+    ".github/workflows/em64-values.yml": "b1e82efaaed46203d132b5252f3e586c5946240a3e99049c1338f6bd51987779",
+    ".github/workflows/wasm.yml": "02471f2795e08eaac4ced71295d645b426accbbfa27686351ba31e8d6a69e539",
+    "HISTORY.md": "d1d84be7e4e464485436dd25d13bfae7595ca33da8c7dbb06b998ce2aebf89d4",
+    "PLAN.md": "92c5901ba48dc9e96530a729180c136b55d0e52a0b608fe1517004d505df4b12",
+    "README.md": "4533dcab8babade88206285615307ba3e50699978495f2d0c9a638cf0411ac9d",
+    "doc/EM64-SIGNED-CONVERSIONS.md": "b290a26fdb92a01d7e096a5e7a558977c9d9cee35630652a0082b85ce9cc6864",
+    "scripts/test-wasm-em64.py": "fb95a64b72dfca89df36a5a305747a2531871e96d0a202ccdef9250fb040f236",
+    "tests/wasm/em64-values.mjs": "efd939570db1f70743f6461fe9d81fac99942d8eaa2b1ccddfe911576f7c352b",
+    "tests/wide-integers/README.md": "be643cf427ce93a335d18b325a3f0224471eb46f66d4805bf06e14381965ab4b",
+    "tests/wide-integers/em64-cii.py": "90967fd9a2d1804eb8e506364d9e4a5f3ec8f773d4c96abe7d0b461750cbb89f",
+    "tests/wide-integers/em64-unsigned.py": "63a2dded2460bc5a93b01232985c52e3fa06a706aa022a02eae6c3092ff88f15",
+    "tests/wide-integers/em64-values.py": "d4f669479c750d8ee2a573430d3e6d5f8b8cd979d261f7d057d5ba72df0da2da",
+    "util/int/do_conv.c": "13def02f72152d42e418abc6bbc2ef84c0ab3d48e3dbe126ab034bc8e468f9ce",
+    "util/opt/patterns": "2e32ab62f845e8579466cce14fc627bba82d40a4475b7875a2101032aeae0e38"
+  },
+  "sourcePublication": {
+    "qualifiedLocalCommit": "9c395cc74340240eda57461cc0038bc2212493d2",
+    "publishedCommit": "e0f4e1f2f286adf3a2320bf6fe658d3e45044705",
+    "identicalTree": "592c0d40104b60535a7fd3924b5a42996785432c",
+    "method": "Git data preserves complete tree; receipts retain original local revision"
+  },
+  "sdk": {
+    "revision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+    "archiveSha256": "58d9381fd12ba53e87ed9d21c96a3b30acad552fe0c17a8e190f7fd7ad11932e",
+    "manifestSha256": "9fbda1919e6081aeb3d863cee47d91bdc5087306046bf2c71ac994c5501a8c51",
+    "retainedToolsComparedToArchive": {
+      "em_int": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099",
+      "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+      "em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0"
+    },
+    "use": "Encoder/assembler and predecessor interpreter/optimizers; changed interpreter and optimizers rebuilt locally"
+  },
+  "native": {
+    "status": "passed",
+    "checks": 579,
+    "runtimeImages": 558,
+    "independentOraclePairs": 1024,
+    "modelWidthProfiles": 32,
+    "predecessorRefusals": 9,
+    "tools": {
+      "/home/agent/ack-work-3a40c12bae5f/ack/.obj/staging/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "/home/agent/ack-work-3a40c12bae5f/ack/.obj/staging/lib/ack/em_opt": "1d6d3fcb09f3d6b675ead29de69472ff61e9dc6330cc1e65df56ebc7b6fb8b3e",
+      "/home/agent/ack-work-3a40c12bae5f/ack/.obj/staging/lib/ack/em_opt2": "acaf969587998cec8eee5c153dc25d42c94aa645d96116922b5f9a7a937e8455",
+      "/home/agent/ack-work-3a40c12bae5f/ack/.obj/staging/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "/home/agent/ack-work-3a40c12bae5f/ack/.obj/staging/lib/ack/em_int": "d0c38c0454e24a5f74d246ab3ef97e0590827cc3592c36a30a62621d92b4c545",
+      "/workspace/scratch/f1b502ce6066/sdk-main/ack/lib/ack/em_int": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099"
+    },
+    "reportSha256": "801b329ea636a3c4287425ea93b76e606b270b843131c27de814da8a9f9d7249"
+  },
+  "fatalUbsan": {
+    "status": "pass",
+    "interpreter": {
+      "path": "/home/agent/ack-work-3a40c12bae5f/ack/.obj/sanitize/staging/lib/ack/em_int",
+      "sha256": "0a85a3ab0ef1e447ef5aae0b394c96341e60ec77d6e22a01fd8c65d6c21f7c23"
+    },
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "qualification": {
+      "path": "/home/agent/ack-work-3a40c12bae5f/ack/.obj/final-cii-sanitize/qualification.json",
+      "sha256": "c837dfb8cb10990b201d731ad57e7121c3ab6ab062a0845db1836a753067e865",
+      "status": "passed",
+      "checks": 579,
+      "passedChecks": 579,
+      "runtimeCases": 558
+    },
+    "startupChecks": {
+      "exit": 36,
+      "argv": 14,
+      "cArgv": {
+        "passed": 48,
+        "total": 48
+      }
+    },
+    "reportSha256": "c837dfb8cb10990b201d731ad57e7121c3ab6ab062a0845db1836a753067e865",
+    "summarySha256": "a17c9aafbba4137e8d6fd0346f4bf7c33c57d2e1170afd24751f10a30aac6849"
+  },
+  "existingExact64Preflight": {
+    "schemaVersion": 1,
+    "scope": "Exact commands in C/C++ CI exact64 step, plus CII predecessor refusals",
+    "suites": [
+      {
+        "suite": "parser",
+        "status": "passed",
+        "checks": 343,
+        "images": 0,
+        "reportSha256": "c33f1a7a0f9f4581ff0d3fcb869a7ef5cf2935434e6cc92edb8ef46f7410bd51",
+        "reportBytes": 98776
+      },
+      {
+        "suite": "values",
+        "status": "passed",
+        "checks": 253,
+        "images": 237,
+        "reportSha256": "452094964dde17f0efe6346e3e50f7f4909b56c84060a537d40b8c7a2b26d004",
+        "reportBytes": 3983097,
+        "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceStable": true
+      },
+      {
+        "suite": "unsigned",
+        "status": "passed",
+        "checks": 264,
+        "images": 195,
+        "reportSha256": "e91994ea7f9a57ff3ea38630e2156065d450552582e3dc3b004ee9984408a899",
+        "reportBytes": 8244673,
+        "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceStable": true
+      },
+      {
+        "suite": "cuu",
+        "status": "passed",
+        "checks": 168,
+        "images": 168,
+        "reportSha256": "17abf531cfd0924a1eaeb50bcdee78566d5e750d381230347c53b1c35f587e03",
+        "reportBytes": 134975,
+        "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceStable": true
+      },
+      {
+        "suite": "sri",
+        "status": "passed",
+        "checks": 137,
+        "images": 135,
+        "reportSha256": "ec6e06ab4a8da6bcdbeeaf21b54e9139bf299f0a95868d051a4abaac31be1ddc",
+        "reportBytes": 102215,
+        "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceStable": true
+      },
+      {
+        "suite": "cii",
+        "status": "passed",
+        "checks": 579,
+        "images": 558,
+        "reportSha256": "801b329ea636a3c4287425ea93b76e606b270b843131c27de814da8a9f9d7249",
+        "reportBytes": 1348102,
+        "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceStable": true
+      }
+    ],
+    "totalChecks": 1744,
+    "totalRuntimeImages": 1293,
+    "optimizerPredecessorReportSha256": "59e24a21e474062c65ba09c4a56f56db36bd584da4a682c1d7a5322f063f0b36",
+    "status": "passed",
+    "sourceRevision": "9c395cc74340240eda57461cc0038bc2212493d2",
+    "sourceClean": true,
+    "baselineInterpreterExecutions": 9,
+    "ciChecksWithoutOptionalBaseline": 1735,
+    "optimizerPredecessorPairedCases": 16,
+    "optimizerPredecessorExecutions": 32,
+    "commands": [
+      [
+        "python3",
+        "tests/wide-integers/initializer-unit.py",
+        "--require-long-bits",
+        "64",
+        "--output",
+        ".obj/final-cii/parser"
+      ],
+      [
+        "python3",
+        "tests/wide-integers/em64-values.py",
+        "--staging",
+        ".obj/staging",
+        "--output",
+        ".obj/final-cii/values"
+      ],
+      [
+        "python3",
+        "tests/wide-integers/em64-unsigned.py",
+        "--staging",
+        ".obj/staging",
+        "--output",
+        ".obj/final-cii/unsigned"
+      ],
+      [
+        "python3",
+        "tests/wide-integers/em64-cuu.py",
+        "--staging",
+        ".obj/staging",
+        "--output",
+        ".obj/final-cii/cuu"
+      ],
+      [
+        "python3",
+        "tests/wide-integers/em64-cii.py",
+        "--staging",
+        ".obj/staging",
+        "--output",
+        ".obj/final-cii/cii",
+        "--baseline-interpreter",
+        "/workspace/scratch/f1b502ce6066/sdk-main/ack/lib/ack/em_int"
+      ],
+      [
+        "python3",
+        "tests/wide-integers/em64-sri.py",
+        "--staging",
+        ".obj/staging",
+        "--output",
+        ".obj/final-cii/sri"
+      ]
+    ]
+  },
+  "optimizerPredecessor": {
+    "status": "passed",
+    "pairedCases": 16,
+    "executions": 32,
+    "currentStatus": 0,
+    "oldStatus": 41,
+    "scope": "Same candidate interpreter with old and current compact optimizers; existing EM22/24 CII2-to-4 plus STI2 on all four addressing forms",
+    "reportSha256": "59e24a21e474062c65ba09c4a56f56db36bd584da4a682c1d7a5322f063f0b36"
+  },
+  "supplementaryWasm": {
+    "status": "passed",
+    "toolchain": {
+      "emscripten": "3.1.69",
+      "llvm": "19",
+      "node": "24.24.0"
+    },
+    "summary": {
+      "executedCases": 364,
+      "refusedEm24Cases": 194,
+      "controls": 4
+    },
+    "validatedConversionErrorCores": 24,
+    "package": {
+      "manifestSha256": "7b7aaf5b0d59cb891777b0537b69a87dbff0a0b588a08f75fbd85555d6428da1",
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "9c395cc74340240eda57461cc0038bc2212493d2",
+        "sourceTreeSha256": "9cb8115ed425cc3c0f2447afa9e8cf1f3666ab88eb876eccaa2453080bd9d06f",
+        "dirty": false,
+        "changedPaths": [],
+        "sourceFileCount": 10790
+      },
+      "runner": {
+        "moduleSha256": "c824357cbfeb4b0c7cebfbc10a7e3b2a1269e9a0ec8288e582970d6e82f3e679",
+        "wasmSha256": "59bbd6fcbc736434ad1650647face22feff5541b6cf95479af3a68a23ba53ff2"
+      }
+    },
+    "buildCommands": 54,
+    "buildReceiptSha256": "d65887727009205f0aa77c7cd8b9c70d1ba31968c615fd8897519f4559e03729",
+    "reportSha256": "15ae40be5a134627ed8f9d72573e0070d0324d08f18399496163bc212e4aee40",
+    "releaseQualified": false
+  },
+  "workflowValidation": {
+    "status": "passed",
+    "checks": [
+      {
+        "workflow": ".github/workflows/ccpp.yml",
+        "yamlParsed": true,
+        "bashBodiesParsed": 99
+      },
+      {
+        "workflow": ".github/workflows/em64-values.yml",
+        "yamlParsed": true,
+        "bashBodiesParsed": 8
+      },
+      {
+        "workflow": ".github/workflows/wasm.yml",
+        "yamlParsed": true,
+        "bashBodiesParsed": 75
+      }
+    ],
+    "pythonFiles": 4,
+    "javascriptFiles": 1
+  },
+  "preservedFailure": {
+    "case": "em44-literal-values-em_opt",
+    "reason": "Old literal CII fold generated unsupported LDC8; fixed fold retains CII4-to-8",
+    "reportSha256": "8753676d348a1d7c83841c3a83fbc9238f02e5f31c72e17218f5d7bb67fab437",
+    "archivePath": "failure/literal-fold-qualification.json"
+  },
+  "evidenceArchive": {
+    "path": "em64-cii-reports.tar.xz",
+    "bytes": 353164,
+    "sha256": "6b7876e06b518b6bdef45557ce17e2924a07d82a5f854e9dec96be92c3793c15",
+    "members": 2108
+  },
+  "remainingGates": [
+    "Successful full push C/C++ CI on the final PR head before merge",
+    "Native long32 matrix",
+    "Pinned Emscripten 4.0.23 and Chromium/Firefox/WebKit qualification"
+  ],
+  "excludedClaims": [
+    "No CUI or CIU extension",
+    "No signed divide/remainder implementation",
+    "No native target or physical-device qualification",
+    "No wider EM44W admission",
+    "No SDK prerelease publication"
+  ]
+}

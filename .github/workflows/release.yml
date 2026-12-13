@@ -2,7 +2,7 @@ name: Compiler packages and versioned releases
 
 on:
   push:
-    branches: [main, default]
+    branches: [main, default, 'ci/release-rehearsal-*']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -26,14 +26,21 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 concurrency:
-  group: ack-release-${{ github.ref }}-${{ inputs.tag }}
+  # An ordinary push must not displace a pending manual rehearsal on main.
+  group: ack-release-${{ github.event_name }}-${{ github.ref }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   source:
+    # target-matrix.yml already runs all three jobs on these branch pushes.
+    # Keep manual rehearsals, version tags and opt-in rehearsal branches.
+    if: github.event_name != 'push' || (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/default')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      packages: >-
+        ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' ||
+            startsWith(github.ref, 'refs/heads/ci/release-rehearsal-') }}
       version: ${{ steps.identity.outputs.version }}
       revision: ${{ steps.identity.outputs.revision }}
       platforms: ${{ steps.identity.outputs.platforms }}
@@ -43,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
       - name: Validate release identity
         id: identity
         shell: bash
@@ -57,8 +64,9 @@ jobs:
           platforms=linux,windows,macos-x86_64,macos-arm64,wasm
           upload=false
           tag=
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
             tag=$GITHUB_REF_NAME
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$revision"
           elif [[ -n "$INPUT_TAG" ]]; then
             # Add assets to an existing release, built from its own tag.
             tag=$INPUT_TAG
@@ -95,7 +103,7 @@ jobs:
     # qualification record that a release attaches, not a per-commit check.
     # Adding assets to an existing release reuses its qualification record.
     needs: source
-    if: needs.source.outputs.upload != 'true'
+    if: needs.source.outputs.upload == 'false'
     uses: ./.github/workflows/target-matrix.yml
     with:
       # macOS assets are optional, so its target suites are too.
@@ -106,7 +114,7 @@ jobs:
     # with the tag input.
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',wasm,')
     uses: ./.github/workflows/brickwright-wasm-release.yml
     # The called workflow's publish job declares contents: write, which a
@@ -119,12 +127,14 @@ jobs:
 
   build-linux:
     needs: source
-    # Branch pushes get Linux artifacts from C/C++ CI. A release/dispatch
-    # rebuilds and qualifies its exact checkout before it can publish.
+    # Ordinary branch pushes get Linux artifacts from C/C++ CI.
+    # Rehearsals, releases and backfills rebuild the selected checkout.
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',linux,')
-    runs-on: ubuntu-latest
+    # Match the full C/C++ SDK builder; ubuntu-latest raised the runtime ABI
+    # in the integrated rehearsal without changing the source checkout.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
@@ -168,7 +178,7 @@ jobs:
           python3 tests/inttypes/check-printf-native.py --cflags=-m32 --require-long-bits=32
           python3 scripts/brickwright-smoke.py --ack .obj/staging/bin/ack
       - name: Package Linux compiler
-        run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --version "$RELEASE_VERSION"
+        run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --linux-release-baseline --version "$RELEASE_VERSION"
       - name: Qualify extracted Linux compiler
         run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest ".obj/release/ack-$RELEASE_VERSION-linux-x86_64.manifest.json"
       - name: Upload package qualification diagnostics
@@ -191,7 +201,7 @@ jobs:
     # added later with the tag input.
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       needs.source.outputs.macos != '[]'
     strategy:
       fail-fast: false
@@ -236,7 +246,7 @@ jobs:
   build-windows:
     needs: source
     if: >-
-      (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') &&
+      needs.source.outputs.packages == 'true' &&
       contains(needs.source.outputs.platforms, ',windows,')
     runs-on: windows-latest
     timeout-minutes: 75
@@ -289,19 +299,19 @@ jobs:
           path: .obj/release/
           if-no-files-found: error
 
-  publish:
+  stage:
     needs: [source, targets, build-linux, build-windows, build-macos, wasm]
-    # Only a pushed v* tag publishes. Linux, Windows and the target matrix
-    # are required; macOS and Wasm are optional and listed as missing in the
-    # release notes when they did not finish.
+    # Rehearsals and tag pushes use the same read-only assembly.
+    # Linux, Windows and the matrix are required. Mac and Wasm are optional.
     if: >-
-      always() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      always() && !cancelled() &&
+      needs.source.outputs.packages == 'true' && needs.source.outputs.upload != 'true' &&
       needs.source.result == 'success' && needs.targets.result == 'success' &&
       needs.build-linux.result == 'success' && needs.build-windows.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     env:
       RELEASE_VERSION: ${{ needs.source.outputs.version }}
       SOURCE_REVISION: ${{ needs.source.outputs.revision }}
@@ -321,28 +331,55 @@ jobs:
           path: .obj/wasm
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
-          pattern: ack-target-matrix-*
+          # The optional Mac subset also has a target-matrix.txt.
+          name: ack-target-matrix-linux-${{ github.sha }}
           path: .obj/receipts
-          merge-multiple: true
       - name: Verify and stage the release assets
         run: |
           python3 scripts/stage-release-assets.py --packages .obj/packages --wasm .obj/wasm \
             --version "$RELEASE_VERSION" --revision "$SOURCE_REVISION" \
             --require linux-x86_64 --require windows-x86_64 \
             --optional darwin-x86_64 --optional darwin-arm64 --optional wasm \
+            --target-matrix .obj/receipts/target-matrix.txt --release-notes \
             --output .obj/assets/files
-          cp .obj/receipts/target-matrix.txt .obj/assets/files/
+          (cd .obj/assets/files && sha256sum --strict --check SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-staged-${{ github.sha }}
+          path: .obj/assets/
+          if-no-files-found: error
+
+  publish:
+    needs: [source, stage]
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      needs.source.result == 'success' && needs.stage.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ack-staged-${{ github.sha }}
+          path: .obj/assets
+      - name: Recheck the downloaded assets
+        run: |
+          cd .obj/assets/files
+          test -s RELEASE-NOTES.md
+          grep -Eq '^[0-9a-f]{64}  RELEASE-NOTES.md$' SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
       - name: Publish versioned compiler packages
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: ${{ needs.source.outputs.version }}
           target_commitish: ${{ needs.source.outputs.revision }}
           name: ACK ${{ needs.source.outputs.version }}
-          body_path: .obj/assets/missing.md
+          body_path: .obj/assets/files/RELEASE-NOTES.md
           files: .obj/assets/files/*
           fail_on_unmatched_files: true
           overwrite_files: false
-          generate_release_notes: true
+          generate_release_notes: false
           prerelease: ${{ contains(needs.source.outputs.version, '-') }}
 
   upload:
@@ -378,7 +415,7 @@ jobs:
       - name: Verify, stage and upload to the existing release
         run: |
           mkdir -p .obj/packages .obj/existing
-          gh release download "$RELEASE_VERSION" --pattern SHA256SUMS --dir .obj/existing || true
+          gh release download "$RELEASE_VERSION" --pattern SHA256SUMS --dir .obj/existing
           optional=()
           for p in linux:linux-x86_64 windows:windows-x86_64 macos-x86_64:darwin-x86_64 \
                    macos-arm64:darwin-arm64 wasm:wasm; do
