@@ -5,6 +5,17 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — CIU browser evidence verified
+
+The [post-merge audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+of [#363](https://github.com/CrispStrobe/ack/pull/363) verifies the original
+artifact from [run 49161755702](https://github.com/CrispStrobe/ack/actions/runs/49161755702).
+All 165 package entries and 693 fixtures matched. Each engine passed 448
+EM22/44 executions, 233 EM24 refusals and five controls. The verifier checked
+936 fatal cores against image text and register expectations. The retained
+reports omit core bodies and preserve their hashes. This completes the audit
+of the corrected CIU implementation at `4160067e`.
+
 ## 2026-12-13 — i51 baseline refreshed from verified measurements
 
 The [source-bound refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)

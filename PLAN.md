@@ -1,11 +1,11 @@
 # ACK development plan
 
-Updated 13 December 2026. This is the forward plan. Delivered work, revisions
+Updated 14 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
 
-## Checkpoint — 13 December 2026 (read this first)
+## Checkpoint — 14 December 2026 (read this first)
 
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
@@ -224,8 +224,9 @@ it alone; the rest of this file is the longer-range plan.
   contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
   passes a fresh 693-image replay and 12 C frontend controls. The
   [public gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json)
-  records all 12 successful required steps; the broader workflow and original
-  public-artifact audit remain a separate follow-up. The
+  records all 12 successful required steps. The [completed public audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+  verifies the original package, all 693 native fixtures and 681 contracts
+  per engine, including exact masks in every fatal core. The
   [operation guide](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) retains the
   raw widening policy, optimizer repair, original failed core oracle and
   corrected per-fixture mask checks. Next: [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
@@ -543,11 +544,10 @@ example. Expose only verified operations.
       independently, and restricts the CIU-to-LDC fold to destinations of at
       most four bytes. Raw-EM/C controls, actual SDK replay and exact public
       core-mask validation pass; the original oracle failure remains retained.
-- [ ] Audit the original corrected CIU public artifact from run `49161755702`
-      after the broader workflow uploads it. Required steps passed before
-      merge; original ZIP/package/per-engine verification remains separate.
-      Use the [reproduction instructions](doc/audit/2026-12-13/em64-ciu-public-reproduction.md)
-      and record the result alongside the [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+- [x] Audit the [original corrected CIU artifact](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+      from run `49161755702`. Node and all three browsers each passed 448
+      executions, 233 EM24 refusals and five controls. All 936 fatal cores
+      were checked, including 72 with the conversion mask set.
 - [ ] Implement and qualify [CIF/CUF integer-to-float conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
       as the next separate increment after CIU. Preserve whole-word source
       admission, validate both widths, avoid double rounding and guard the
