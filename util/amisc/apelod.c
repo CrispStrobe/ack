@@ -388,7 +388,7 @@ static void validate_input(void)
 {
 	uint64_t emit = SZ_HEAD + (uint64_t)outhead.oh_nsect * SZ_SECT;
 	uint64_t end;
-	long length;
+	long length = -1;
 	int i;
 
 	ack_off_name = emit + outhead.oh_nemit + (uint64_t)outhead.oh_nrelo * SZ_RELO;
