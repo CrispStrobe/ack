@@ -630,7 +630,8 @@ lal loi lal sti $2==$4 && $2>8 && ( $3<=$1-$2 || $3>=$1+$2 ) :
 	lal $1 lal $3 blm $2
 lae loi lae sti $2==$4 && $2>8 && ( !defined($1==$3) || $3<=$1-$2 || $3>=$1+$2 ) :
 	lae $1 lae $3 blm $2
-loc loc loc cif $1==0 && $2==w :	zrf $3
+/* Keep illegal CIF destinations observable as EILLINS. */
+loc loc loc cif $1==0 && $2==w && ($3==4 || $3==8) :	zrf $3
 /* The full EM interpreter still rejects an eight-byte LDC on word4. */
 loc loc loc ciu $1>=0 && sfit($1,8*w) && $2==w && $3==2*w && $3<=4 :	ldc $1
 loc loc loc cii $2==w && $3==2*w && $3<=4 && sfit($1,8*w) :	ldc $1
