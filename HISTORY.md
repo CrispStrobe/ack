@@ -5,6 +5,84 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Flat/i51 limits integrated and replacement SDK candidate frozen
+
+[#351](https://github.com/CrispStrobe/ack/pull/351) merged at
+`1172fc86729af4e40c9c444c9942474e66be47b5`. Its complete tree,
+`9834a041f4f6713aec88b85035db3b198db9319f`, is identical to tested head
+`a10a60854d286d69be0cd4cef9a474de8de422db` and the synthetic PR checkout.
+The exact head's [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
+passed all 120 Linux steps. The [downloaded SDK audit](doc/audit/2026-12-13/aslod-installed-hosted.json)
+verifies the actual archive, manifest, all 928 installed entries, 32 relocated
+links and 16 output-checked executions. Its 104-tool runtime scan retains
+the `GLIBC_2.34` maximum and ten EGO passes requiring `libconfig.so.9`.
+
+All 139 `aslod` cases pass against the installed SDK: 51 exact valid outputs,
+87 refusals preserving an existing destination, and one truncated-input
+failure that removes its partial output. The same SDK passes all 45 i51
+RAM-boundary cases and five platform contracts. The [retained SDK reports](doc/audit/2026-12-13/aslod-installed-hosted-reports.json.gz)
+bind these checks to the distributed executable and source hashes.
+
+The [five-profile acceptance](doc/audit/2026-12-13/aslod-profile-acceptance.json)
+compares complete case dictionaries from the actual Linux SDK, local Linux
+fatal UBSan, Windows LLP64, Intel macOS, Apple Silicon macOS and Emscripten
+wasm32 with fatal UBSan. All 139 results match. The [hosted source-matrix audit](doc/audit/2026-12-13/aslod-five-hosts.json)
+verifies four downloaded host ZIPs and 556 checks; its separate Linux
+sanitizer job was still queued at the final observation. That additional
+matrix repetition is recorded as pending, rather than describing the whole
+workflow as complete. The [four full reports](doc/audit/2026-12-13/aslod-five-hosts-reports.json.gz)
+and the source-bound preflight below preserve the independent acceptance scopes.
+
+The immutable branch `ci/release-rehearsal-rc1-a10a6085` selects the tested
+head, an ancestor of main with the identical integrated tree. A [fresh release
+rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387) now
+includes the converter correction. The [candidate record](doc/audit/2026-12-13/release-candidate-a10a6085.json)
+keeps full-CI acceptance separate from release-package qualification. The
+new staged inventory, native receipts and actual release SDK replays of
+57 `a65lod` and 139 `aslod` cases remain required before the version tag.
+The previous `69d985b4` branch and receipts remain unchanged. No SDK version
+tag was created, and later audit-only documentation does not move this candidate.
+
+## 2026-12-13 — Superseded AArch64 source PR closed; native qualification retained
+
+[#312](https://github.com/CrispStrobe/ack/pull/312) is closed as superseded,
+without merging its stale branch. The [13-file source audit](doc/audit/2026-12-13/r6-supersession.json)
+compares its original `222b912c` head with prototype `b439cc11`: nine files
+are identical and four retain the original changes with later additions.
+Catalog/build-isolation changes were adopted through `20e73d52`; `80bb05d7`
+retains the opt-in workflow policy. The three DOS386 files are already on
+both main and the prototype through #330 at `2807b4f3`.
+
+This closes the redundant source PR, not the native execution milestone.
+The original head passed [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
+and the [Linux high-pointer check](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942).
+Both Apple Silicon attempts were cancelled without any executed step. The
+earlier native success at `9c707c9d` predates the newer runtime. R-6 now points
+to a manual `runner=apple-silicon` dispatch on the selected current prototype;
+the `ci:aarch64` label requests Linux only. No prototype is promoted to the SDK.
+
+## 2026-12-13 — Frozen candidate Linux release archive independently verified
+
+The [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
+at frozen revision `69d985b4` passed all 119 Linux steps. The separate
+[release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
+also completed its Linux packaging job. The [actual release SDK audit](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
+verifies both downloaded ZIP digests, the tarball and manifest, source/tree
+identity, version `0.1.0-rc.1` and all 928 installed entries against the
+relocation receipt. It retains 32 successful links and 16 output-checked
+executions with original staging hidden. A fresh scan of all 104 ELF tools
+matches the manifest, with maximum `GLIBC_2.34` and ten EGO passes requiring
+`libconfig.so.9`; the hosted loader check passed.
+
+The [installed release converter replay](doc/audit/2026-12-13/a65lod-release-sdk-69d985b4.json)
+passes all 57 `a65lod` cases: 18 exact outputs and 39 refusals preserving
+existing output. The [package reports](doc/audit/2026-12-13/release-linux-sdk-69d985b4-reports.json.gz)
+and [converter reports](doc/audit/2026-12-13/a65lod-release-sdk-69d985b4-reports.json.gz)
+retain their original identities. This is the actual release tarball, separate
+from the earlier full-CI SDK and from the newer `aslod` implementation. It
+does not qualify later source or the full multi-host staged release inventory.
+No SDK version tag was created by this checkpoint.
+
 ## 2026-12-13 — Flat and i51 converter limit correction
 
 `aslod` now parses `-l`, `-m` and `-i` as complete unsigned 32-bit target
@@ -28,8 +106,9 @@ description contracts using the component-overlay SDK. A buffered stdout
 write failure is also detected. The [complete reports](doc/audit/2026-12-13/aslod-reports.json.gz)
 retain source, executable, fixture and output hashes and the original failures.
 
-Only the converter component was rebuilt locally. The full push CI, five-host
-acceptance and actual new installed SDK replay remain the integration gates.
+Only the converter component was rebuilt locally. At this preflight checkpoint,
+full push CI, five-host acceptance and the actual new installed SDK replay
+were still required; their completed integration is recorded above.
 The [operation notes](doc/HOST-WIDTHS.md#flat-and-i51-image-limits) keep this
 width/limit increment separate from complete object-file metadata validation.
 

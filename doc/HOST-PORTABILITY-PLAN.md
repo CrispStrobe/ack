@@ -59,15 +59,24 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   libc difference, corrected by explicit digit validation. Preserve the
   16-bit window limits, strict numeric parsing and refusal before replacing
   an existing output file. The broader unchecked-conversion audit stays open.
-- [ ] Keep auditing unchecked conversions between host pointers, file
-  positions and target constants outside the tested object I/O and EGO
-  paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
-- [ ] Qualify the `aslod` flat/i51 limit correction on all five host profiles
-  and the full Linux SDK. The [focused regression](../scripts/test-aslod.py)
+- [x] Qualify the `aslod` flat/i51 limit correction on all five host profiles
+  and the full Linux SDK. [#351](https://github.com/CrispStrobe/ack/pull/351)
+  merged at `1172fc86` after the exact head passed all 120 full push CI steps.
+  The [profile acceptance](audit/2026-12-13/aslod-profile-acceptance.json)
+  verifies identical 139-case results across the actual Linux SDK, local
+  Linux fatal UBSan, Windows LLP64, both Macs and wasm32. The
+  [downloaded SDK audit](audit/2026-12-13/aslod-installed-hosted.json) also
+  passes all 45 i51 RAM-boundary cases and five platform contracts.
+  The [hosted matrix snapshot](audit/2026-12-13/aslod-five-hosts.json) retains
+  four completed component profiles; its additional Linux sanitizer job was
+  still queued at the final observation. The [focused regression](../scripts/test-aslod.py)
   covers strict numeric limits, unsigned disk decoding, widened section and
   image arithmetic, alignment padding and preserved valid binary/HEX bytes.
   Preserve the [documented scope](HOST-WIDTHS.md#flat-and-i51-image-limits),
   the independent valid-layout comparison and the predecessor failures.
+- [ ] Keep auditing unchecked conversions between host pointers, file
+  positions and target constants outside the tested object I/O and EGO
+  paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
 
 ## HP-7. Emitted code on different hosts
 

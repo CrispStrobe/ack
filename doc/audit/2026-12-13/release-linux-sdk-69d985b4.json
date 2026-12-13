@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T10:08:39.624981+00:00",
+  "status": "passed; full release rehearsal still pending",
+  "source": {
+    "revision": "69d985b404fc510942afd07c20079e5dc437d1f6",
+    "tree": "2f02717be7be92168010d8ec0be38deed4701506"
+  },
+  "workflow": {
+    "id": 49093104589,
+    "name": "Compiler packages and versioned releases",
+    "head": "69d985b404fc510942afd07c20079e5dc437d1f6",
+    "branch": "ci/release-rehearsal-rc1-69d985b4",
+    "event": "push",
+    "status": "queued",
+    "conclusion": null,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49093104589"
+  },
+  "releaseLinuxSuccessfulSteps": 10,
+  "sdkArtifact": {
+    "id": 16669081032,
+    "sha256": "f965fc7d0b70d3359e1208d2f50fe3dea02a5a1a293a050931ae6087f98189e6"
+  },
+  "qualificationArtifact": {
+    "id": 16668274649,
+    "sha256": "f02560a3f2b8c357af2a8309319c55daa20c97f137da4b4379ec9243baf83a2a"
+  },
+  "archiveSha256": "82153b9007c1eed243a23097a93ca82f7922046963ca86ddca0e4b4a7f08cbd3",
+  "manifestSha256": "41e0aac376743b6b7d4c09d1d4691b00f8f4b9e6772e0fc9aa3c19873f8b82b3",
+  "installationIdentity": {
+    "fileCount": 928,
+    "sha256": "c619b690b34bd01ac30379d54ce39a82ae1b363c339922a963a94fd043440f35"
+  },
+  "driver": {
+    "version": "0.1.0-rc.1",
+    "host": "linux-x86_64",
+    "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+  },
+  "relocatedLinks": 32,
+  "outputCheckedExecutions": 16,
+  "runtime": {
+    "actualElfInventoryMatchesManifest": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "requiredSharedLibraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "releaseBaselinePassed": true,
+    "hostedLoaderCheckPassed": true
+  },
+  "a65lodReplay": {
+    "receipt": "a65lod-release-sdk-69d985b4.json",
+    "sha256": "7eb8e03e1c38921a3bfe204f5a572ea2ba3954c07ec75b54c5d71f83ddc59b09",
+    "passed": 57,
+    "valid": 18,
+    "refusalsPreservingOutput": 39
+  },
+  "scope": "Actual downloaded Linux SDK from frozen-candidate release rehearsal only. No publication accepted; parent is reconciling a separate product correction. Complete release rehearsal assets, other native hosts, Wasm and staging remain separately required.",
+  "verifierSha256": "2e63489844fb6ef86e24e8775cbd87a2f28d023692ea0c7f1262b38365443f32"
+}

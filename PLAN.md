@@ -46,12 +46,19 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **SDK candidate frozen at `69d985b4`; integrated qualification queued.**
-  The selected full revision is `69d985b404fc510942afd07c20079e5dc437d1f6`,
-  on `ci/release-rehearsal-rc1-69d985b4`. Its [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
-  and [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
-  were queued at the [retained checkpoint](doc/audit/2026-12-13/release-candidate-69d985b4.json).
-  Keep this candidate fixed through later audit-only documentation updates.
+- **SDK candidate now frozen at `a10a6085`; fresh rehearsal queued.**
+  The selected revision is `a10a60854d286d69be0cd4cef9a474de8de422db`,
+  on `ci/release-rehearsal-rc1-a10a6085`. Its full push CI passed all 120
+  Linux steps, and #351 integrated its identical tree at `1172fc86`.
+  The [new SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+  includes the `aslod` correction below; the [candidate record](doc/audit/2026-12-13/release-candidate-a10a6085.json)
+  preserves all source and gate identities. Keep this candidate fixed through
+  later audit-only documentation updates.
+  The earlier `69d985b4` branch remains immutable. Its full push build passed
+  and its [actual Linux release SDK](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
+  passed inventory, runtime and relocation verification plus all 57 `a65lod`
+  cases. Its multi-host staging remains separate and cannot qualify the
+  new source.
   The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
   at `81a75f95` completed every native package, all three target jobs, Wasm
   and staging. Its [downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
@@ -112,6 +119,16 @@ it alone; the rest of this file is the longer-range plan.
   `a65lod` now checks numeric inputs and 16-bit window limits before creating
   output, and writes valid Intel HEX checksums at nonzero bases. All 57
   converter cases also pass against the [actual installed Linux SDK](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8.json).
+- **HP-6 flat/i51 limits integrated:** [#351](https://github.com/CrispStrobe/ack/pull/351)
+  merged at `1172fc86`, with exactly the qualified `a10a6085` tree.
+  The [profile acceptance](doc/audit/2026-12-13/aslod-profile-acceptance.json)
+  compares all 139 case results across the actual Linux SDK, local Linux
+  fatal UBSan, Windows LLP64, both Macs and wasm32. The
+  [downloaded SDK audit](doc/audit/2026-12-13/aslod-installed-hosted.json)
+  also verifies all 45 i51 boundary cases and five platform contracts.
+  The standalone Linux sanitizer matrix repetition was queued at merge;
+  the [source-matrix snapshot](doc/audit/2026-12-13/aslod-five-hosts.json)
+  retains that separate status and four completed hosted component profiles.
 - **HP-6 reader acceptance complete:** the [five-host audit](doc/audit/2026-12-13/ego-five-hosts.json)
   verifies 84 EGO archive-reader cases each on Linux, wasm32, both Macs and
   Windows. The broader unchecked host conversion audit remains open.
@@ -137,16 +154,24 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *candidate `69d985b4` frozen; qualification pending*
+**R-1. Tag and publish v0.1.0-rc.1** — *candidate `a10a6085` frozen; rehearsal pending*
 
-- Qualify full revision `69d985b404fc510942afd07c20079e5dc437d1f6`
-  (tree `2f02717be7be92168010d8ec0be38deed4701506`). The
-  [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589),
-  [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
-  and [main target matrix](https://github.com/CrispStrobe/ack/actions/runs/49093103787)
-  were queued at the retained checkpoint. Download and verify this source's
-  complete package set, then replay all 57 corrected `a65lod` cases against
-  its installed Linux converter. No tag is qualified by this checkpoint.
+- Qualify full revision `a10a60854d286d69be0cd4cef9a474de8de422db`
+  (tree `9834a041f4f6713aec88b85035db3b198db9319f`). Its
+  [full push build](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
+  passed all 120 Linux steps, and its actual full-CI SDK is independently
+  [verified](doc/audit/2026-12-13/aslod-installed-hosted.json). The
+  [new release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+  was queued at the [candidate checkpoint](doc/audit/2026-12-13/release-candidate-a10a6085.json).
+  Download and verify this source's complete release package set, then replay
+  all 57 `a65lod` and 139 `aslod` cases against its actual release Linux SDK.
+  The full-CI SDK and older release tarballs remain distinct artifacts.
+  No SDK tag is qualified by this checkpoint.
+- The previous `69d985b4` candidate's full push build and actual Linux release
+  archive passed. Its [retained audit](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
+  verifies all 928 installed entries, 32 relocated links / 16 executions,
+  the 104-tool runtime baseline and the 57-case `a65lod` replay. It predates
+  #351 and cannot qualify the new converter. Keep its original branch fixed.
 - The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
   at `81a75f95` passed. The [complete audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
   verifies all 19 staged entries and four native identities, both Wasm
@@ -162,13 +187,14 @@ is green.
   separately; this source is not the final publication candidate.
 - Signed division [#349](https://github.com/CrispStrobe/ack/pull/349) and
   the corrected 6502 writer [#350](https://github.com/CrispStrobe/ack/pull/350)
-  are integrated at `1e160f37`. Qualify the combined release candidate.
+  are integrated at `1e160f37`; #351's flat/i51 correction is integrated at
+  `1172fc86`. Qualify the selected candidate containing all three.
   Earlier successful package receipts
   do not qualify the new source or repair its predecessor's invalid HEX output.
   Keep the original incompatible Linux rehearsal as refusal evidence.
-- The release-preparation commit includes both source merges and the intended
-  release-note changes. It deliberately requests full qualification; its
-  `ci/release-rehearsal-rc1-69d985b4` branch is fixed at the selected revision.
+- The selected `a10a6085` source is an ancestor of main and has exactly the
+  same tree as the #351 merge. Its
+  `ci/release-rehearsal-rc1-a10a6085` branch is fixed at the selected revision.
   Later result-only documentation commits use `[skip ci]` and do not replace
   the candidate. A release tag may name the qualified ancestor of `main`;
   recording its results does not require another rehearsal. Change the
@@ -213,23 +239,23 @@ is green.
 
 **R-6. Review the AArch64 prototype**
 - [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  [#312](https://github.com/CrispStrobe/ack/pull/312) at `222b912c`
-  passed the [Linux high-pointer checks](https://github.com/CrispStrobe/ack/actions/runs/49007273428).
-  The Apple Silicon job was cancelled before running its steps and was
-  retried separately. Verify the string, memory and locale routines on
-  that runner. Keep [W5](doc/WIDE-MODEL-TASKS.md) outside the SDK release.
-- The [DOS386 fix](HISTORY.md#2026-12-12--pascal-units-and-dos386)
-  merged into main at `2807b4f3`. Both #330 and the prototype passed
-  all 64 DOS cases. A local merge of #312 into draft `80bb05d7` changed
-  only the three DOS files. Preserve the opt-in CI settings.
+  [#312](https://github.com/CrispStrobe/ack/pull/312) is closed as superseded:
+  its 13 files are already adopted in prototype `b439cc11`. Nine match
+  byte-for-byte; four preserve the changes with later additions. The DOS386
+  correction is also on main through #330 at `2807b4f3`. The
+  [source audit](doc/audit/2026-12-13/r6-supersession.json) retains all comparisons.
+- Native execution remains open. Head `222b912c` passed its full push build
+  and [Linux high-pointer job](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942),
+  but both Apple Silicon attempts were cancelled without a runner or steps.
+  The earlier native success at `9c707c9d` predates the newer runtime.
+- Qualify the selected current prototype with `w5-aarch64.yml`,
+  `workflow_dispatch`, `runner=apple-silicon`. Check the signed high pointer
+  and both installed console modes, including string, memory and locale
+  routines. `ci:aarch64` requests Linux only. Preserve the opt-in policy and
+  keep [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
-- Qualify the `aslod` flat/i51 follow-up: strict 32-bit limits, unsigned
-  header decoding, checked section endpoints and alignment-aware image size.
-  Run the [component regression](scripts/test-aslod.py) on all five host
-  profiles and against the installed Linux SDK. Preserve the existing
-  i51 RAM-boundary checks and the exact valid-image comparison.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the

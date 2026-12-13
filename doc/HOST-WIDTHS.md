@@ -256,6 +256,25 @@ five-host width workflow runs the component check; full Linux CI repeats it
 against the installed SDK alongside the existing five-platform i51 boundary
 checks. Both host acceptance and SDK identity retain their own receipts.
 
+[#351](https://github.com/CrispStrobe/ack/pull/351) integrates the exact
+qualified tree at `1172fc86`, after head `a10a6085` passed all 120 steps of
+the full push CI. The [installed SDK audit](audit/2026-12-13/aslod-installed-hosted.json)
+verifies 139 converter cases, all 45 i51 RAM-boundary cases and five platform
+contracts against the actual downloaded SDK. The converter cases comprise
+51 exact outputs, 87 refusals preserving the destination and one truncated
+payload failure that removes partial output.
+
+The [profile acceptance](audit/2026-12-13/aslod-profile-acceptance.json)
+checks identical complete case dictionaries across this Linux SDK, a local
+Linux component under fatal UBSan, Windows LLP64, both Mac architectures and
+wasm32 under fatal UBSan. The [hosted source-matrix audit](audit/2026-12-13/aslod-five-hosts.json)
+records four verified host ZIPs separately: its additional Linux sanitizer
+job was still queued at the final observation. The five host profiles have
+matching execution evidence; the standalone source workflow is not recorded
+as complete. The [original preflight](audit/2026-12-13/aslod.json) retains
+five predecessor failures, 23 valid predecessor controls and the independent
+120-layout byte comparison of original/current components with a Python oracle.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
