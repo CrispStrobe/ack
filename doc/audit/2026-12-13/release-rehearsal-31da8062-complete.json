@@ -1,0 +1,3361 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T16:23:01.921272+00:00",
+  "status": "package-checks-passed; publication-blocked",
+  "scope": "Rehearsal at the named immutable source, including staged package identity, all three hosted relocation reports and actual ELF runtime requirements. No tag or release is published by this read-only audit.",
+  "workflow": {
+    "id": 49128376124,
+    "name": "Compiler packages and versioned releases",
+    "node_id": "WFR_kwLOV_6Ntc8AAAALcEeHPA",
+    "head_branch": "ci/release-rehearsal-rc1-31da8062",
+    "head_sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "path": ".github/workflows/release.yml",
+    "display_title": "fix(ci): restore the pinned core checkout when runner cleanup removes it",
+    "run_number": 351,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 434522380,
+    "check_suite_id": 132813278423,
+    "check_suite_node_id": "CS_kwDOV_6Ntc8AAAAe7EnM1w",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49128376124",
+    "pull_requests": [],
+    "created_at": "2026-12-13T15:32:59Z",
+    "updated_at": "2026-12-13T16:21:29Z",
+    "actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [
+      {
+        "path": "CrispStrobe/ack/.github/workflows/brickwright-wasm-release.yml@31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062"
+      },
+      {
+        "path": "CrispStrobe/ack/.github/workflows/target-matrix.yml@31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062"
+      }
+    ],
+    "run_started_at": "2026-12-13T15:32:59Z",
+    "triggering_actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124/logs",
+    "check_suite_url": "https://api.github.com/repos/CrispStrobe/ack/check-suites/132813278423",
+    "artifacts_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124/artifacts",
+    "cancel_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124/cancel",
+    "rerun_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128376124/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/CrispStrobe/ack/actions/workflows/434522380",
+    "head_commit": {
+      "id": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "tree_id": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+      "message": "fix(ci): restore the pinned core checkout when runner cleanup removes it\n\nThe first hosted rehearsal found that the published Intel image does not retain the tap from its provisioning recipe. Fetch that exact immutable snapshot only when the tap path is absent, and continue rejecting unexpected existing checkouts.",
+      "timestamp": "2026-12-13T15:31:10Z",
+      "author": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      },
+      "committer": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      }
+    },
+    "repository": {
+      "id": 1476300213,
+      "node_id": "R_kgDOV_6NtQ",
+      "name": "ack",
+      "full_name": "CrispStrobe/ack",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/ack",
+      "description": "(Fork of) The Amsterdam Compiler Kit",
+      "fork": true,
+      "url": "https://api.github.com/repos/CrispStrobe/ack",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+    },
+    "head_repository": {
+      "id": 1476300213,
+      "node_id": "R_kgDOV_6NtQ",
+      "name": "ack",
+      "full_name": "CrispStrobe/ack",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/ack",
+      "description": "(Fork of) The Amsterdam Compiler Kit",
+      "fork": true,
+      "url": "https://api.github.com/repos/CrispStrobe/ack",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+    }
+  },
+  "source": {
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "tree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+    "driverVersion": "0.1.0-rc.1",
+    "localContentRevision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "completeTreeIdentityVerified": true
+  },
+  "sourcePushCI": [
+    {
+      "id": 49128190319,
+      "name": "C/C++ CI",
+      "node_id": "WFR_kwLOV_6Ntc8AAAALcESxbw",
+      "head_branch": "ci/release-rehearsal-rc1-corrected-20261213",
+      "head_sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "path": ".github/workflows/ccpp.yml",
+      "display_title": "fix(ci): restore the pinned core checkout when runner cleanup removes it",
+      "run_number": 2394,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 434357052,
+      "check_suite_id": 132812778219,
+      "check_suite_node_id": "CS_kwDOV_6Ntc8AAAAe7EIq6w",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49128190319",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/357",
+          "id": 5806382666,
+          "number": 357,
+          "head": {
+            "ref": "ci/release-rehearsal-rc1-corrected-20261213",
+            "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+            "repo": {
+              "id": 1476300213,
+              "url": "https://api.github.com/repos/CrispStrobe/ack",
+              "name": "ack"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "9314c7160650612a94a2ef047fa7de18faf96174",
+            "repo": {
+              "id": 1476300213,
+              "url": "https://api.github.com/repos/CrispStrobe/ack",
+              "name": "ack"
+            }
+          }
+        }
+      ],
+      "created_at": "2026-12-13T15:31:13Z",
+      "updated_at": "2026-12-13T15:57:41Z",
+      "actor": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-13T15:31:13Z",
+      "triggering_actor": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/logs",
+      "check_suite_url": "https://api.github.com/repos/CrispStrobe/ack/check-suites/132812778219",
+      "artifacts_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/artifacts",
+      "cancel_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/cancel",
+      "rerun_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/CrispStrobe/ack/actions/workflows/434357052",
+      "head_commit": {
+        "id": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "tree_id": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+        "message": "fix(ci): restore the pinned core checkout when runner cleanup removes it\n\nThe first hosted rehearsal found that the published Intel image does not retain the tap from its provisioning recipe. Fetch that exact immutable snapshot only when the tap path is absent, and continue rejecting unexpected existing checkouts.",
+        "timestamp": "2026-12-13T15:31:10Z",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com"
+        },
+        "committer": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com"
+        }
+      },
+      "repository": {
+        "id": 1476300213,
+        "node_id": "R_kgDOV_6NtQ",
+        "name": "ack",
+        "full_name": "CrispStrobe/ack",
+        "private": false,
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/CrispStrobe/ack",
+        "description": "(Fork of) The Amsterdam Compiler Kit",
+        "fork": true,
+        "url": "https://api.github.com/repos/CrispStrobe/ack",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+      },
+      "head_repository": {
+        "id": 1476300213,
+        "node_id": "R_kgDOV_6NtQ",
+        "name": "ack",
+        "full_name": "CrispStrobe/ack",
+        "private": false,
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/CrispStrobe/ack",
+        "description": "(Fork of) The Amsterdam Compiler Kit",
+        "fork": true,
+        "url": "https://api.github.com/repos/CrispStrobe/ack",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+      }
+    }
+  ],
+  "jobsAtVerification": [
+    {
+      "id": 151125391401,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Validate release identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        }
+      ]
+    },
+    {
+      "id": 151126905562,
+      "name": "build-macos (x86_64)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build and test ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Package and qualify the extracted macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Upload macOS package qualification diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Upload macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    },
+    {
+      "id": 151126905650,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build and package installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Upload Windows installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 151126905656,
+      "name": "build-macos (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build and test ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Package and qualify the extracted macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Upload macOS package qualification diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Upload macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    },
+    {
+      "id": 151126905663,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build and test ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Package Linux compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Qualify extracted Linux compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Upload package qualification diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Upload Linux compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        }
+      ]
+    },
+    {
+      "id": 151126905684,
+      "name": "targets / macos-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Install GNU make and the build libraries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build every platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run the targets this host can execute",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Preserve the target matrix receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 151126905702,
+      "name": "targets / windows-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build every platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Check PE32 imports and run the win32 images natively",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Preserve the target matrix receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 151126905721,
+      "name": "targets / linux-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Install build tools and every target emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install the pinned AVR emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Fetch the DOS test environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check out the pinned bw-board emulators",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Install the pinned RP2040 emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build every platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Build the platform emulators the matrix runs on",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run every target suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Preserve the target matrix receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Check out the pinned bw-board emulators",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    },
+    {
+      "id": 151126905912,
+      "name": "wasm / package",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Check release source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify runtime archive ordering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Install build dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Install pinned Emscripten",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check out the pinned 8051 emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Build the 8051 test runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Build and verify the archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Check out the CRC qualification source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Qualify Pascal and C89 providers from source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Qualify external EM on the packaged compiler and execution targets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Build and qualify the external-EM-only release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Generate release checksums",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Check out the CRC qualification source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        }
+      ]
+    },
+    {
+      "id": 151137696969,
+      "name": "wasm / publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 151140132878,
+      "name": "upload",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": null
+    },
+    {
+      "id": 151141071924,
+      "name": "stage",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify and stage the release assets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    },
+    {
+      "id": 151141864214,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 49128376124,
+      "logs_url": null,
+      "steps": null
+    }
+  ],
+  "artifactDownloads": {
+    "staged": {
+      "id": 16684541215,
+      "name": "staged.zip",
+      "upstreamName": "ack-staged-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "bytes": 84113545,
+      "sha256": "b1222eb3980dda61fb32281da4923d252587679ceaf6e32c924501d4de5af7aa",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "stem": "staged",
+      "workflowRunId": 49128376124,
+      "verified": true
+    },
+    "linux-check": {
+      "id": 16682394298,
+      "name": "linux-check.zip",
+      "upstreamName": "ack-package-check-release-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "bytes": 24355,
+      "sha256": "244611b6ec56486f9ecc4db8bb251daa1eb53aaf060f007bd0918daa662c8a5a",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "stem": "linux-check",
+      "workflowRunId": 49128376124,
+      "verified": true
+    },
+    "arm64-check": {
+      "id": 16683469953,
+      "name": "arm64-check.zip",
+      "upstreamName": "ack-package-check-darwin-arm64-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "bytes": 13805,
+      "sha256": "12827926611ab1e243cdeba713c48a7a37e26abdf1b1f6ec2d1dd5a18b3b993d",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "stem": "arm64-check",
+      "workflowRunId": 49128376124,
+      "verified": true
+    },
+    "x86_64-check": {
+      "id": 16684066195,
+      "name": "x86_64-check.zip",
+      "upstreamName": "ack-package-check-darwin-x86_64-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "bytes": 13769,
+      "sha256": "4a9816956f3bf6b74762f331edbb0a586f39da7bd72110c16f4d20c53c43ca36",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "stem": "x86_64-check",
+      "workflowRunId": 49128376124,
+      "verified": true
+    }
+  },
+  "staged": {
+    "payloadCount": 19,
+    "checksumInventoryExact": true,
+    "sha256sumStatus": "passed",
+    "checksumFileSha256": "736cb11c09d7e1cba05f015d17003ab3d16cb4cc2fba5204d9cb928ec149bc91",
+    "missingOptionalAssets": [],
+    "releaseNotesMatchSourceRendering": true,
+    "files": {
+      "RELEASE-NOTES.md": {
+        "bytes": 3907,
+        "sha256": "e9d84154481de0c18f641f675cfad3b05f1dc5d1665451e6fcffc088cb29b3a0"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-arm64.manifest.json": {
+        "bytes": 755,
+        "sha256": "67faf17b0a09da7e4805f44effbdae4e17b62af56dd765252bc0e3c27770fdc1"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-arm64.sha256": {
+        "bytes": 269,
+        "sha256": "88a2ce037e94edd5c94727860ac81cf0867268f6bdf0d6322529fee91a70db0b"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-arm64.tar.gz": {
+        "bytes": 17265892,
+        "sha256": "03d21ffc3439c0a7f2dfb3e77ae226600d57d87caed695e22a5c0ecc60cd9194"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-x86_64.manifest.json": {
+        "bytes": 757,
+        "sha256": "bf055291c1c8d135b610afd0bcf62a77a3f831a52e2de361260d9ebc41b9aba2"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-x86_64.sha256": {
+        "bytes": 271,
+        "sha256": "e53235eb7b4bd929d8110a35ff205c4cc046b42c52c655b722d34c22ce1c78cf"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-x86_64.tar.gz": {
+        "bytes": 17219009,
+        "sha256": "de44d0c42e32bc633060ebd08b1c6ab4ffb10adfcca0f6e1707b09d65e720d49"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-external-em-wasm.manifest.json": {
+        "bytes": 33553,
+        "sha256": "ab0ec0751ba38463cd7130b53452c83c7f7f6d32e2c701ddf4f5fcfde6e25daf"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-external-em-wasm.zip": {
+        "bytes": 1440413,
+        "sha256": "d7be8856bc14569c0292b3240f82fd88a76350e35e675bbd3f1438eb792ac4df"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-linux-x86_64.manifest.json": {
+        "bytes": 16666,
+        "sha256": "9edf4758fafe04a84bef84b4e5c47ab1b215116aa1e85afacd69dd130c698399"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-linux-x86_64.sha256": {
+        "bytes": 269,
+        "sha256": "3d5b2fe024b45f85b0b46b9140a266f4900d92ff3ee2f9a631960479f2d87c34"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-linux-x86_64.tar.gz": {
+        "bytes": 24346042,
+        "sha256": "67f6e54a105c4c35d9c21e0855ebea0bf1e6c8556e5c489ba0007cc9696639c5"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-wasm.build-receipt.json": {
+        "bytes": 1120217,
+        "sha256": "d7060e56bb4ffc13cb44967242e66315d74ed110ed73650b24c4669b2192975d"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-wasm.manifest.json": {
+        "bytes": 265425,
+        "sha256": "8c690bcadf4f3d66e7f5456c80de3e3b3abc79947c67049efde91aeb1c6c3ea0"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-wasm.zip": {
+        "bytes": 17969020,
+        "sha256": "98a20a5b0b1e46dca923b414ee21a0b288b0dd9ae922200d899887b168269823"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-windows-x86_64-setup.exe": {
+        "bytes": 6143073,
+        "sha256": "ef0342b1e50cc84d5696871be397f9ba73d29c739e97583b1117b84f00ab36c2"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-windows-x86_64.manifest.json": {
+        "bytes": 777,
+        "sha256": "90db4c0f1472218e37cf7d6f8c66bbd29a8914b9c32b1bb45e15d730dfe7400b"
+      },
+      "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-windows-x86_64.sha256": {
+        "bytes": 278,
+        "sha256": "b2c317221be1c855e4134804839f77d7c0116b9a7b575060c0877d29058e860a"
+      },
+      "target-matrix.txt": {
+        "bytes": 3268,
+        "sha256": "ab62f307ce2eccc2833e4d2bf209491a9b647ecde234603ac8fd3cd72f691903"
+      }
+    }
+  },
+  "targetMatrix": {
+    "linux": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 2,
+      "skips": {
+        "linuxarm": "mach/arm/tests/run.sh is absent",
+        "win32": "wine is absent from Linux runner"
+      }
+    },
+    "nativeWindowsJob": 151126905702,
+    "nativeMacOSJob": 151126905684,
+    "scope": "Windows and macOS have independent successful native jobs; the attached text is the Linux subset."
+  },
+  "downloadedTargetReceipts": {
+    "linux": {
+      "artifact": {
+        "id": 16682942730,
+        "name": "targets-linux.zip",
+        "upstreamName": "ack-target-matrix-linux-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 5276397,
+        "sha256": "0917c9a169a2ccacf848aff9f94d7430627d9db6473edbe38d25716ef60e0d27",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "targets-linux",
+        "workflowRunId": 49128376124
+      },
+      "jobId": 151126905721,
+      "verified": true,
+      "receipt": {
+        "schema": "ack-target-matrix/1",
+        "staging": "/home/runner/work/ack/ack/.obj/staging",
+        "obj": "/home/runner/work/ack/ack/.obj",
+        "counts": {
+          "PASS": 16,
+          "FAIL": 0,
+          "SKIP": 2
+        },
+        "platforms": [
+          {
+            "status": "PASS",
+            "seconds": 3.5,
+            "name": "em22",
+            "targets": [
+              "em22"
+            ],
+            "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+          },
+          {
+            "status": "PASS",
+            "seconds": 7.4,
+            "name": "em24",
+            "targets": [
+              "em24"
+            ],
+            "note": "Algol 68 runtime on the 24-bit EM model"
+          },
+          {
+            "status": "PASS",
+            "seconds": 1.2,
+            "name": "em44",
+            "targets": [
+              "em44"
+            ],
+            "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+          },
+          {
+            "status": "PASS",
+            "seconds": 1.3,
+            "name": "linux386",
+            "targets": [
+              "linux386"
+            ],
+            "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-i386"
+          },
+          {
+            "status": "PASS",
+            "seconds": 1.2,
+            "name": "linux68k",
+            "targets": [
+              "linux68k"
+            ],
+            "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-m68k"
+          },
+          {
+            "status": "PASS",
+            "seconds": 0.1,
+            "name": "linuxmips",
+            "targets": [
+              "linuxmips"
+            ],
+            "note": "data layout and instruction encodings executed under qemu-mipsel"
+          },
+          {
+            "status": "PASS",
+            "seconds": 3.4,
+            "name": "linuxppc",
+            "targets": [
+              "linuxppc"
+            ],
+            "note": "Occam runtime on PowerPC, run under qemu-ppc"
+          },
+          {
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "not in this tree: mach/arm/tests/run.sh",
+            "name": "linuxarm",
+            "targets": [
+              "linuxarm"
+            ],
+            "note": "C, Pascal and Modula-2 images for 32-bit ARM under qemu-arm"
+          },
+          {
+            "status": "PASS",
+            "seconds": 1.3,
+            "name": "linux68000",
+            "targets": [
+              "linux68000"
+            ],
+            "note": "plain 68000 images under qemu-m68k -cpu m68000"
+          },
+          {
+            "status": "PASS",
+            "seconds": 7.1,
+            "name": "cpm",
+            "targets": [
+              "cpm"
+            ],
+            "note": "8080 CP/M programs executed by ACK's own CP/M emulator"
+          },
+          {
+            "status": "PASS",
+            "seconds": 4.3,
+            "name": "pc86-z80bench",
+            "targets": [
+              "pc86",
+              "z80bench"
+            ],
+            "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+          },
+          {
+            "status": "PASS",
+            "seconds": 24.9,
+            "name": "msdos86",
+            "targets": [
+              "msdos86"
+            ],
+            "note": "DOS images under DOSBox-X (deps fetched by scripts/fetch-dos-test-deps.py)"
+          },
+          {
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "missing tool: wine",
+            "name": "win32",
+            "targets": [
+              "win32"
+            ],
+            "note": "PE32 console images built by ACK and run under wine"
+          },
+          {
+            "status": "PASS",
+            "seconds": 0.7,
+            "name": "eater65c02",
+            "targets": [
+              "eater65c02",
+              "6500"
+            ],
+            "note": "65C02 ROM images in the bw-board 65C02 emulator"
+          },
+          {
+            "status": "PASS",
+            "seconds": 0.8,
+            "name": "z80native",
+            "targets": [
+              "z80native",
+              "z80"
+            ],
+            "note": "Z80-backend images on a real Z80 core, compared with the 8080 route"
+          },
+          {
+            "status": "PASS",
+            "seconds": 0.7,
+            "name": "mps2-an385",
+            "targets": [
+              "mps2-an385",
+              "thumb"
+            ],
+            "note": "ARMv6-M Thumb images on qemu-system-arm -M mps2-an385"
+          },
+          {
+            "status": "PASS",
+            "seconds": 0.1,
+            "name": "atmega328p",
+            "targets": [
+              "atmega328p",
+              "avr"
+            ],
+            "note": "AVR images in avr8js"
+          },
+          {
+            "status": "PASS",
+            "seconds": 1.9,
+            "name": "rp2040",
+            "targets": [
+              "rp2040"
+            ],
+            "note": "RP2040 UF2 images in rp2040js"
+          }
+        ]
+      },
+      "receiptSha256": "a36b3a1034e46cbd1359cc4ed4078c7635b07277bde55ba7865d8da9a2d29ffd",
+      "matrixTextSha256": "ab62f307ce2eccc2833e4d2bf209491a9b647ecde234603ac8fd3cd72f691903",
+      "scope": "Downloaded source-bound matrix receipt and text; individual target programs were run by CI, not replayed here."
+    },
+    "macos": {
+      "artifact": {
+        "id": 16684116501,
+        "name": "targets-macos.zip",
+        "upstreamName": "ack-target-matrix-macos-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 2752527,
+        "sha256": "7f31253bcd1fd333b3c5631dda18ee3034508bef6c20e74c91c64c24413648c8",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "targets-macos",
+        "workflowRunId": 49128376124
+      },
+      "jobId": 151126905684,
+      "verified": true,
+      "receipt": {
+        "schema": "ack-target-matrix/1",
+        "staging": "/Users/runner/work/ack/ack/.obj/staging",
+        "obj": "/Users/runner/work/ack/ack/.obj",
+        "counts": {
+          "PASS": 4,
+          "FAIL": 0,
+          "SKIP": 1
+        },
+        "platforms": [
+          {
+            "status": "PASS",
+            "seconds": 14.6,
+            "name": "em22",
+            "targets": [
+              "em22"
+            ],
+            "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+          },
+          {
+            "status": "PASS",
+            "seconds": 17.6,
+            "name": "em24",
+            "targets": [
+              "em24"
+            ],
+            "note": "Algol 68 runtime on the 24-bit EM model"
+          },
+          {
+            "status": "PASS",
+            "seconds": 7.7,
+            "name": "em44",
+            "targets": [
+              "em44"
+            ],
+            "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+          },
+          {
+            "name": "cpm",
+            "targets": [
+              "cpm"
+            ],
+            "note": "8080 CP/M programs executed by ACK's own CP/M emulator",
+            "status": "SKIP",
+            "seconds": 0.0,
+            "detail": "qualified on linux only (this host is darwin)"
+          },
+          {
+            "status": "PASS",
+            "seconds": 20.0,
+            "name": "pc86-z80bench",
+            "targets": [
+              "pc86",
+              "z80bench"
+            ],
+            "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+          }
+        ]
+      },
+      "receiptSha256": "ad02accae1be8f58f74e31bbf04015ffaa798913c15b8daee48b244a07cfb6ed",
+      "matrixTextSha256": "59bad446799210565dda8f5d2f927c5be4bc7ea418f35ba0d8fe7737a97101c9",
+      "scope": "Downloaded source-bound matrix receipt and text; individual target programs were run by CI, not replayed here."
+    },
+    "windows": {
+      "artifact": {
+        "id": 16684490938,
+        "name": "targets-windows.zip",
+        "upstreamName": "ack-target-matrix-windows-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 141846,
+        "sha256": "ba483b87d6d588b4c0039e9019a3a7b8361c8d7fd53382ca31f3380e52ed5a1d",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "targets-windows",
+        "workflowRunId": 49128376124
+      },
+      "jobId": 151126905702,
+      "verified": true,
+      "cases": [
+        {
+          "name": "argv",
+          "sourceSha256": "4816c4008926ba084fedb89e0783935d7e519bcddc3a5089ebdaa541f2dbd818",
+          "binarySha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+          "out": "argc=4\narg[1]=alpha\narg[2]=beta gamma\narg[3]=3\n",
+          "err": "",
+          "status": "4\n"
+        },
+        {
+          "name": "arrays",
+          "sourceSha256": "24b31ce434e4c1af5b30de1e33681dd04df56266f846cd6e5521b9d4cfbc09de",
+          "binarySha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+          "out": "a[0]=1 a[9]=82 sum=295\nm[0][0]=0 m[1][2]=12 m[2][3]=23\ns=hello array len=11\ns reversed=yarra oll\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "echo",
+          "sourceSha256": "dedb1d83b07dfb152e2312b557f1b2060a4b47ee57513f00be20ee029c5915d4",
+          "binarySha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+          "out": "echo: 0 bytes\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "exitcode",
+          "sourceSha256": "847023131065b84bd8098cac4f21a01211b2386c7573e3760cde3603e40b4172",
+          "binarySha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+          "out": "exiting with 0 from main\n",
+          "err": "a line on the standard error\n",
+          "status": "0\n"
+        },
+        {
+          "name": "fib",
+          "sourceSha256": "8a57d01613270ac3b5a70398486be9201e4e2e92b2ada18914f7114094598423",
+          "binarySha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+          "out": "fib(0)=0\nfib(1)=1\nfib(2)=1\nfib(3)=2\nfib(4)=3\nfib(5)=5\nfib(6)=8\nfib(7)=13\nfib(8)=21\nfib(9)=34\nfib(10)=55\nfib(11)=89\nfib(12)=144\nfib(13)=233\nfib(14)=377\nfib(15)=610\nfib(16)=987\nfib(17)=1597\nfib(18)=2584\nfib(19)=4181\nfib(20)=6765\nrfib(20)=6765\nfib(0)+fib(1)=1\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "heap",
+          "sourceSha256": "d1867e5ae9e73848ee94c97813e5fcaad9aadb01ad38f8efcf3ffe169e169276",
+          "binarySha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+          "out": "smallest=0 largest=100 middle=50\nsum=10009\nbig[0]=x big[99999]=x\nrealloc kept v[0]=0 v[399]=4242\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "hello",
+          "sourceSha256": "80518f059947a63a68b7c395c842d581215b62cbe50dcf4fa2b94aad487451a9",
+          "binarySha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+          "out": "Hello from Pascal on win32\nsum 1..10 = 55\nstring = pascal00\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "hello42",
+          "sourceSha256": "cf2f0cce0411c107583f0b9b097380270570c3474122fb08a4487e26751b42a9",
+          "binarySha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+          "out": "Hello from C on win32.\n",
+          "err": "",
+          "status": "42\n"
+        },
+        {
+          "name": "hello48",
+          "sourceSha256": "dac464a1395aaa4677d50a9a4489ebda030c631f04a77371724ef8da14a15831",
+          "binarySha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+          "out": "Hello from C on win32, 48.\n",
+          "err": "",
+          "status": "48\n"
+        },
+        {
+          "name": "hellom",
+          "sourceSha256": "2fd0a77be7ecb820eb019df3fb9d6e93de330ae543e83c102f29830a38a0ab60",
+          "binarySha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+          "out": "Hello from Modula-2 on win32\nsum 1..10 = 55\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "printfmt",
+          "sourceSha256": "c8d2de2f1a87f9aabc96f6aa861052cc77a8301efa6882f96b9e998da4b31f9b",
+          "binarySha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+          "out": "-1234 4294967295 123456789 305419896\nff FF 10 A str\n[   42][42   ][00042][   ab][ab   ]\n[abc][     abc]\ncounted\nthat line had 8 characters\nbuf=0123456789\n",
+          "err": "",
+          "status": "0\n"
+        },
+        {
+          "name": "return42",
+          "sourceSha256": "82be23da92d37035d2f225d9e0e297b18fddbdd9748f856a271fbf982b70dabf",
+          "binarySha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+          "out": "",
+          "err": "",
+          "status": "42\n"
+        },
+        {
+          "name": "structs",
+          "sourceSha256": "fa48cf8857c1e9648bb506c36506b96deb796d183349a52828773999284b48f6",
+          "binarySha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+          "out": "p=(3,4)\nrect box area=50\nrs[0] area=2 rs[1] area=6\n",
+          "err": "",
+          "status": "0\n"
+        }
+      ],
+      "count": 13,
+      "peCheck": {
+        "checkerSha256": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b",
+        "stdout": "",
+        "stderr": ""
+      },
+      "scope": "Native Windows observations compared with immutable source expected stdout, stderr and status; 13 PE32 binaries retained and rechecked structurally, not executed on this Linux audit host."
+    }
+  },
+  "observedFailuresOutsidePackageGates": [],
+  "nativePackageIdentities": {
+    "linux-x86_64": {
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "host": "linux-x86_64",
+      "artifact": "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-linux-x86_64.tar.gz",
+      "bytes": 24346042,
+      "sha256": "67f6e54a105c4c35d9c21e0855ebea0bf1e6c8556e5c489ba0007cc9696639c5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "darwin-arm64": {
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "host": "darwin-arm64",
+      "artifact": "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-arm64.tar.gz",
+      "bytes": 17265892,
+      "sha256": "03d21ffc3439c0a7f2dfb3e77ae226600d57d87caed695e22a5c0ecc60cd9194",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "darwin-x86_64": {
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "host": "darwin-x86_64",
+      "artifact": "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-darwin-x86_64.tar.gz",
+      "bytes": 17219009,
+      "sha256": "de44d0c42e32bc633060ebd08b1c6ab4ffb10adfcca0f6e1707b09d65e720d49",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "windows-x86_64": {
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "host": "windows-x86_64",
+      "artifact": "ack-31da8062daf7d07aa9103a64e17cd454a1e29b34-windows-x86_64-setup.exe",
+      "bytes": 6143073,
+      "sha256": "ef0342b1e50cc84d5696871be397f9ba73d29c739e97583b1117b84f00ab36c2",
+      "scope": "identity-only; no signature or execution check"
+    }
+  },
+  "relocatedPackageReports": {
+    "linux-x86_64": {
+      "artifact": {
+        "id": 16682394298,
+        "name": "linux-check.zip",
+        "upstreamName": "ack-package-check-release-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 24355,
+        "sha256": "244611b6ec56486f9ecc4db8bb251daa1eb53aaf060f007bd0918daa662c8a5a",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "linux-check",
+        "workflowRunId": 49128376124,
+        "verified": true
+      },
+      "summarySha256": "de4f1a936de5129f5984ba93c1f24486b788f1c0718cdfdae79e5a628095a005",
+      "archiveSha256": "67f6e54a105c4c35d9c21e0855ebea0bf1e6c8556e5c489ba0007cc9696639c5",
+      "manifestSha256": "9edf4758fafe04a84bef84b4e5c47ab1b215116aa1e85afacd69dd130c698399",
+      "sourceTree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+      "nativeRunner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "linux-x86_64",
+        "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "installationIdentity": {
+        "fileCount": 928,
+        "sha256": "05b131df6e9b70c622f301db6d103514800f424d4fef590a30b0a9ee10b5a704"
+      },
+      "installationIdentityRecomputedFromArchive": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "fixturesMatchSource": true,
+      "linkedPrograms": 32,
+      "executedPrograms": 16,
+      "checks": [
+        {
+          "platform": "linux386",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "f6a1a9f0b2f12572292b7e422621a2d6c85efd1126d6159a836d1d63619b4cc0",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "91debd63cf4d8fd918f172a487893f5a960771ffb466fd90a111785293f92018",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "de6ea460e66fe6cf38c9aa8271d70e0ede829b369bc50e7b7b499ef2436ed9be",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "6bc86f594a3e7cfc9b7e00ef4508c5ef0a044adac5598b4f1bd3b3263c4eca92",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "6be8d9c435a7610916e37e8de5110d174ae46620fb4cd3f0a41ca0c3c4440952",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "2dcc5863d640c4ccb93729bcba0a7960be1cb1d4b957d151927bc4674d9038dc",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "72677276a3cc6e3d7471bf63cd6d1415a413ed96b1d2d3f8a644193ff7e731f4",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux386",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "13a5e2949a2cc354caff5bb78eb42c45d3240ce2b01f630fb95855b58dc3b85b",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux386-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ca41e3802804470b021c6503e1dbae178e1f7c28b761f1152b49eb0b0098666d",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "85ed24a80cb8bcf7c0ad00d7a9ea1e32ed22da59ec5d47ce127ea360b0c0f2e8",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "eae03c546f0ffba4c5c07f974beacdfd46b610588b8ab4b41cac3995e4ebe0c8",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "45e7f3abc2c06099425ef894f7e15d4efa7015cb2f9f72283b8021eec6719449",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "1913dc7aec5bc3f76a3fcd7eac8801db7cf553c661e8fa043856b727e114c272",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "46ad382c497f8f3e36b2db981bd854b6227dfe3839dbe02be66e4f66659f1fb8",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "7b20ec6d156909806798c275bfc92c2fc8b6c943a6bfc5223c25f7ec4eb7ce9f",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "linux68k",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "719c42584b8d6dabc1a54c309a45bb61225b37b488546d06c464b40d3862c9d7",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/linux68k-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "6ff4aa1c3a10ad52194c419652e99839f61e2f30036476442c8bdba9595bed3d",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-c-default"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ab9c4d2a00dac5b6aa2a66e6b598c0702c194f39dbfa9c2c3a76d4a2dc44e85a",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-p-default"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "d8cbeac63f84ee609855980a0f06d2735d3384136939f3e5f85f045aeea0717f",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-mod-default"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "22dde942f2b2476828df2bfcfcb8fa3a0001a7e6fca05a441ab64fb4976ffb97",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-bas-default"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "3f2f5b81a71bc49905fddc9923ba2b9b0615a3f334fcefaa89962d7ed537fd01",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-c-O6"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "9b7c5136b07cfe0c1c3d841ef9eba47a4b4036a9c802b763aaedf4590c61f2c2",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-p-O6"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "0025adb9db311e8676ffecad20d881b4ed724c8321e1fa12873e4734e466e1de",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-mod-O6"
+        },
+        {
+          "platform": "msdos86",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "d6c02b6856e2094fae90379b1b4b2da950269623cb7d29712e72b2523bc2e35a",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/msdos86-bas-O6"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "93429a952ac997f4ae8761b110dc6f12bdbd38699f1ab8facd41fa41ba6d57b2",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-c-default"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "16a50b642246afd96e9d824c226c92d79fff04ec79a89ceeabad70d5444590eb",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-p-default"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "c93edd2a46313a09aa1a31205e0c6f164f5c994e1625a99d0d345abab9506796",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-mod-default"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "152e715545fac227977b062b3ae91dfe541427be86f7b13348b1cc8a0fde01ef",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-bas-default"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "cbcf925a8a202812f7c0f56a3c6a12c67fb2874025cb2b256dc93ca9ee876d43",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-c-O6"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ae12f65deb7daf2cf79f889bb3a77e5276a2d2c09e88fcb857c269d726265580",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-p-O6"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "06dd84d72e3d1be2446a69838f69ac9be68b1dec4b3f897de6595391e25892bc",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-mod-O6"
+        },
+        {
+          "platform": "cpm",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "linked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "fff4d14f8d88076b986e477da1c2d7667efa1baeed25d6f89c0657112d846209",
+          "binaryPath": "/tmp/ack-relocation-h4rkosyh/work/cpm-bas-O6"
+        }
+      ],
+      "nativeLogSha256": {
+        "cpm-bas-O6-compile.json": "6cc74f6af927abc2678af71295d7e99143d60865c58f0f12807f932b51fb4bae",
+        "cpm-bas-default-compile.json": "d20f44804e883bf5513c17494a4c9f3a9d5e41f6c0058fe593c38013ffa14d2c",
+        "cpm-c-O6-compile.json": "75e20d20b383241cd1cd7a8784bb206c6411fe6f2e5f3ac6768722b6841977a5",
+        "cpm-c-default-compile.json": "65f2cb48243bd1aa2868aed47ac550b3890bbf7b79044d8effeffc195c80548a",
+        "cpm-mod-O6-compile.json": "3da4be7a26a97349a430b9c8077fe24a530fa03ae93843347436750198693616",
+        "cpm-mod-default-compile.json": "731d958a80a4d6b896757789ac70d9cd01a68b39a33461bdee526396aee17264",
+        "cpm-p-O6-compile.json": "551672c7590e1554a5d58cb0e558c44b561b8a6c6d60b301876d49de192b8b33",
+        "cpm-p-default-compile.json": "b3c0d39fb02e209c9f5f4bf28550feb80ac6d256630fa356e69b52d3f9866d2f",
+        "driver-version.json": "923e358349cce3e838e2878c9c8316db5e529c3033eeef7ecef99553ca84f701",
+        "linux-runtime.json": "8f4bf7ff460bacad8d1430d03bf7b1e005cbd66a15953ea00d2ee1412bad277b",
+        "linux386-bas-O6-compile.json": "44de610f7171a79671952f2f5f26370381a8737b2281bceb294d4d92ce80a2a3",
+        "linux386-bas-O6-execute.json": "9e81dea1efb25d5eb7e913c03caf58b2274fe5a38fbd6a1365400aa514efb85a",
+        "linux386-bas-default-compile.json": "6e2f90cfc90e4e56855bcc7947106e3f711ff667a5f4585a90a1b2188f0d4059",
+        "linux386-bas-default-execute.json": "49861bbe2e6db7d65cb7b54120790925aeecb7589d0dfbb107d7a4fdbecf24c7",
+        "linux386-c-O6-compile.json": "57ea6585977e0fde039f7e985541878d7ab307cae77e5db92ea50e56e12fffbc",
+        "linux386-c-O6-execute.json": "b77924559d06db553760506ab9d35c5e4fde60c3e883f9ed42541f690642c298",
+        "linux386-c-default-compile.json": "f76c3f440d9a78f6021ba118b9defca33bdce9761af2721065b26e32b492dd58",
+        "linux386-c-default-execute.json": "8a7ea07571f767c957f0c2c30f8cf56db5ed1e27fc5d3aef6027247517c05ff8",
+        "linux386-mod-O6-compile.json": "d5307b416c41a700ca8f28755e6d3248bdc41095c341b55c08d743da3936aa75",
+        "linux386-mod-O6-execute.json": "f3372df0156399149143840c85314962599e79748d8745af1ee712cde9d34327",
+        "linux386-mod-default-compile.json": "11833793a1e0583b1c63bf09d62ec79ed71f3988960715d8f6f3be0ac0ea422d",
+        "linux386-mod-default-execute.json": "6694f192da57753904c01429e4d76c2a1b3d76fa63da357fb12db8d77f60149c",
+        "linux386-p-O6-compile.json": "11b1e493254ade97c395041bdc6855bb8a50ed3e218243ba1dee6bd833f3dc94",
+        "linux386-p-O6-execute.json": "51df023691898c48ed06a935b8283b828b964ba05b6738547048865a5513755f",
+        "linux386-p-default-compile.json": "d622b34657e6795070927dda9a1b5a119d19de3dcdce41c001cfa2c44308050e",
+        "linux386-p-default-execute.json": "0636d884c0358153259e3cefa9c8b1256e7fb2239b4bcba37d8acccab69dc9c2",
+        "linux386-version.json": "42edea0a648afc2971fb31c5819cdbc404f97776ff73c7f98d0070a43c9a7e31",
+        "linux68k-bas-O6-compile.json": "ff29def572d70797b656510f38b6583643b266ada8a8d80e3033b045d8c52938",
+        "linux68k-bas-O6-execute.json": "38818db9dd655c8015e78529d42987c6aa9dacf3ea403372bddd1ae409ae3c09",
+        "linux68k-bas-default-compile.json": "34ba44cec9f2808d06f45889246b21b1a9db364f07da08da32d9dcb532effbb4",
+        "linux68k-bas-default-execute.json": "6e1c378ed5e2b2414eb7cc031746b1a220ad271ac0bd65afa657c3944d89cc96",
+        "linux68k-c-O6-compile.json": "d7ec6b97465f2d1a49a9bc6ce929b6b57def74dfa3597e63970bafbd3eaa098f",
+        "linux68k-c-O6-execute.json": "5421ac8525cc0520d4d6acfe4e161ef2a0180fa6888ff2e6743f926b1f8ce3af",
+        "linux68k-c-default-compile.json": "5c56babcaf9f2c9721298f4aae912391532a579a19ed8f43a61ceca513279689",
+        "linux68k-c-default-execute.json": "15a022aba63dc58af164eaada57de1a30f1891b9f6811104a386ec0d4fb03591",
+        "linux68k-mod-O6-compile.json": "a0d764755137781b62628107cd2078207aac69969dd5879686c697f8cf25ddc4",
+        "linux68k-mod-O6-execute.json": "86769770eeb373cf15ba09e9f38e3136065c5600f06ed1276e61910bc84e7eba",
+        "linux68k-mod-default-compile.json": "cfb185e00f2963529cb2f73ba83c8827b559c09d428f9635521b9017996050b4",
+        "linux68k-mod-default-execute.json": "acbee051ce733f05506a4d4dfa8cd6f8eb5e181c461ab6d85c8ab74832110e46",
+        "linux68k-p-O6-compile.json": "168431fd9e6566577dd4e0cc18d3d89fe23b5e4318eef472e27a65498e8efcd0",
+        "linux68k-p-O6-execute.json": "6e9101c16edd39052ce9003c39ea7865da20b3fa078404eda542b86192d8a32a",
+        "linux68k-p-default-compile.json": "1cf72de1e45d67c9e08494f0ec0c3398788ab80a42010d13bfc28a8ec9152062",
+        "linux68k-p-default-execute.json": "3309764e0d8f0ef24cea2e2f62f40c74825616008c22ef39ab969df1f45266aa",
+        "linux68k-version.json": "665b9accbf9255f71417ec5157ff135513f21926fc71d1d97f165fb9ffbdf170",
+        "msdos86-bas-O6-compile.json": "cff34b5abf35cf14826accd6bd166c74f8efd93f7c0d78606eb5b688e5562db2",
+        "msdos86-bas-default-compile.json": "10492eaf91401d983647e32a0c2f9e644d8b5021add55e604133afe9931ca36d",
+        "msdos86-c-O6-compile.json": "8084858112e6af1035a280c9b0fdd0ec9e030982fbff800d1b36d124b4a51d15",
+        "msdos86-c-default-compile.json": "a2d05a173c2fe50b913ea46a30c20dbef3ee80e4fed1241d22ba8eb3b5915aae",
+        "msdos86-mod-O6-compile.json": "99e6ae913aa47e50dd00afab74fb2e0b4dc7ec4dd0ef7747bd03cccdcc04249a",
+        "msdos86-mod-default-compile.json": "d9f798f8c6c846c925ad7a2453807bd95b1aa4290ae3d6a1a33530f2931ece99",
+        "msdos86-p-O6-compile.json": "7498352cecca8cd31d4240e11e842c44a29feefbbd9651dc64a8e0fb87bd9b34",
+        "msdos86-p-default-compile.json": "feb4badac6159cb8b5580b077f2450a0da561d2e09cc7109348a415c074b8319",
+        "summary.json": "de4f1a936de5129f5984ba93c1f24486b788f1c0718cdfdae79e5a628095a005"
+      }
+    },
+    "darwin-arm64": {
+      "artifact": {
+        "id": 16683469953,
+        "name": "arm64-check.zip",
+        "upstreamName": "ack-package-check-darwin-arm64-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 13805,
+        "sha256": "12827926611ab1e243cdeba713c48a7a37e26abdf1b1f6ec2d1dd5a18b3b993d",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "arm64-check",
+        "workflowRunId": 49128376124,
+        "verified": true
+      },
+      "summarySha256": "3ceac9a442a40cb948cacd0e422502766c0fb6f479be562d11f6c56ae6b74dc5",
+      "archiveSha256": "03d21ffc3439c0a7f2dfb3e77ae226600d57d87caed695e22a5c0ecc60cd9194",
+      "manifestSha256": "67faf17b0a09da7e4805f44effbdae4e17b62af56dd765252bc0e3c27770fdc1",
+      "sourceTree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+      "nativeRunner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-arm64",
+        "sha256": "a5fc0853cdc67c47395b06cd0264d301026454a13a7eef7cb0ef44baa869dbb3",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "installationIdentity": {
+        "fileCount": 927,
+        "sha256": "069a8e4d054499f8b7bc4b1cc3e24547460a10b4946ad41f56f570d6e7a9ae67"
+      },
+      "installationIdentityRecomputedFromArchive": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "fixturesMatchSource": true,
+      "linkedPrograms": 16,
+      "executedPrograms": 16,
+      "checks": [
+        {
+          "platform": "em22",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "91c01398eee72fda526625e2ca52b24e16a6e53bdd3e1942c9235afdc8c2be0d",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ad6f95be868f95668b42aea0c1724979288f61949913bbe2a731f673bccb0646",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "5ed9d79a99466f37c8e7de17db259700d35ac07e705186c3c36f0aa11ccad0af",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "b1fbc86505eb41923db2cee3fcf23f0dc2cc1ee0d597bac3ad6aa2984ef070ed",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em22-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "d0ce7b716d9491d1009155cdf242505ac96227ccd0150705b9fbd529deb87170",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "2a98f6d4ec3a1aa315ad9e978422f4e49d119bf206baf1a773c0f3a4758ec382",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "fd9601a084bca02e61ab93828265302516ae9f9b4e32010e9f9aabeb8dd12a0b",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "14f825e822f02294fb3fa9b0e9c5e1720deae2a7bf5c02d71fa60e18451548a0",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566",
+          "binaryPath": "/private/var/folders/h1/3fttc54x7z3g2knkcdc1ckch0000gn/T/ack-relocation-38fxdhwz/work/em44-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        }
+      ],
+      "nativeLogSha256": {
+        "driver-architecture.json": "f152954f58e44ecdb8cb14da34f88b8adb9a46f1c75c35ca57101a3b1c2715aa",
+        "driver-version.json": "caa850a6f460cece593383d4cfef574d71bc15ae5173a19c3f25647acce9f58f",
+        "em22-bas-O6-compile.json": "f0d8155818ce3cd9a1094982986f5c81b035a46237f6726349377c1c2776579e",
+        "em22-bas-O6-execute.json": "985c7a8097147e99e9b8580dd7ac28fdd31c2709df1912d5d0ab4b476e618a36",
+        "em22-bas-default-compile.json": "0ef9513abb9a7b436ab16b40e3e2be55609b0f05a62dfec159cec6ec312ca0df",
+        "em22-bas-default-execute.json": "6cbc741765b83e590504a2ab72ede563c8272650f9c1057f13492251bc11878b",
+        "em22-c-O6-compile.json": "216f09a8f884820d83dead075ddded90abc4063066def2c925e117d3c3c63491",
+        "em22-c-O6-execute.json": "85e8c5127e27304644c4b8e2f101d4011f7c733e1ceb7ff5bb94bfe98743b81c",
+        "em22-c-default-compile.json": "7a6740cb4f807c31b27c1792af8558544b1ac2b600a570f23adc9d5d58212a38",
+        "em22-c-default-execute.json": "c110cfe7ac9de34e6e46fa76036511fd2eccbec947c41e295c500e3de8732aa7",
+        "em22-mod-O6-compile.json": "f80da935296eaa27d698b28860257e28aef0fa2a66f9a34820b61a5a3bcab6ca",
+        "em22-mod-O6-execute.json": "354371f08f991241bc995c630d1f89b0621273fb142615487b027bff95b49195",
+        "em22-mod-default-compile.json": "f14f901b1274ac14a89c2d46f4115f098b130fb240a9065f8d96b661553e0009",
+        "em22-mod-default-execute.json": "9130c7c7dc42bfbe17fe478bdf2fe085d5068dbec4f38ad4747bb1f5abd9cc0e",
+        "em22-p-O6-compile.json": "572ad1c7787ad8ce237ed8eb700164551be4f8cc1fc9699e28122a430dbbb069",
+        "em22-p-O6-execute.json": "8579b5837521aebaa6e20c17361974433ccefc757d5f2c603cd38bfa087f2003",
+        "em22-p-default-compile.json": "6e765842cf8318dc91770838f7c77b6d922abcd39c2bc68890ae3a255e3068e1",
+        "em22-p-default-execute.json": "3a816e00d25bbde48ab0dc848ca81ba8943b2c5d0609ba9ac99553caadfaca69",
+        "em44-bas-O6-compile.json": "62467d0ddaabcb8c6406afc81c1a27818e3c9fc3d6083d46af654be32fc8d491",
+        "em44-bas-O6-execute.json": "163b558f72d8c28f8c9fd62dc789770abfcdae86af266f154474d77ed232e9a7",
+        "em44-bas-default-compile.json": "1348a0aa6a3ba893df3c8540977377a9c543ccc39774e2ac9ae903b94a0dc340",
+        "em44-bas-default-execute.json": "8d312b22ac991d0e1db4c2c48bea3a2601977c9141ff86524125f20b371b0781",
+        "em44-c-O6-compile.json": "b90d239383e2f1452889a9c332e4018a2569d70eb0c2d47978596bd2b79fbd7e",
+        "em44-c-O6-execute.json": "d7b6527ee474bf829080cf76ccbcc412b741030636430d3da327b5d4b04e6e79",
+        "em44-c-default-compile.json": "8f6190342aa95cca693004f677370d8175777e80ea4960cd5171eeb909366285",
+        "em44-c-default-execute.json": "f65993c3d039ee38844e405323ea7377910a84093c78271982190c60e5d86825",
+        "em44-mod-O6-compile.json": "a027acdf92147e7cfcfca97ebfaf74d2b72cf0db9518d02893cbcedce3b2bd5f",
+        "em44-mod-O6-execute.json": "4616549fc8ac5c717d115332df8fbdfaa8dcc3cef08047e0af24de61ce7a23fc",
+        "em44-mod-default-compile.json": "46bee8efec4bff648df0152a25813e64b9be2e65841448cd62d088e899e98784",
+        "em44-mod-default-execute.json": "6ddb77e4d4ffaccae9dca8dcbdbd775c47eee8f534e4c4cc821658a9992c0385",
+        "em44-p-O6-compile.json": "f0893a91f9f88cddd2725402cbc2458b1b9923efe180e4888ad3bf71a40cff5c",
+        "em44-p-O6-execute.json": "f700941c16351fc052aac32b9badaf62f8a287bc7c3850289a29810c131e213d",
+        "em44-p-default-compile.json": "21b37f9e98a8e531d39fd3a6d78ef0d8c453f6308eec734f6c7720fb90adc599",
+        "em44-p-default-execute.json": "b565800db874b1cf6874ca835eb5506f768ae1056e68d27a3a10f093500ca8eb",
+        "summary.json": "3ceac9a442a40cb948cacd0e422502766c0fb6f479be562d11f6c56ae6b74dc5"
+      }
+    },
+    "darwin-x86_64": {
+      "artifact": {
+        "id": 16684066195,
+        "name": "x86_64-check.zip",
+        "upstreamName": "ack-package-check-darwin-x86_64-31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "bytes": 13769,
+        "sha256": "4a9816956f3bf6b74762f331edbb0a586f39da7bd72110c16f4d20c53c43ca36",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "stem": "x86_64-check",
+        "workflowRunId": 49128376124,
+        "verified": true
+      },
+      "summarySha256": "27ef79e9ade0598359a793df9225883d80cbe61cbac8d08085167404058819cf",
+      "archiveSha256": "de44d0c42e32bc633060ebd08b1c6ab4ffb10adfcca0f6e1707b09d65e720d49",
+      "manifestSha256": "bf055291c1c8d135b610afd0bcf62a77a3f831a52e2de361260d9ebc41b9aba2",
+      "sourceTree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+      "nativeRunner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-x86_64",
+        "sha256": "ffc308b40baff3f02d3af9d3a522e7fe242b70052672d31ed7c779ad8395ff08",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "installationIdentity": {
+        "fileCount": 927,
+        "sha256": "62a026bed2e9072e37410830da2a4511ce4c9daa83f64f45411101703de08eaf"
+      },
+      "installationIdentityRecomputedFromArchive": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "fixturesMatchSource": true,
+      "linkedPrograms": 16,
+      "executedPrograms": 16,
+      "checks": [
+        {
+          "platform": "em22",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "66e6be512105a62874ba7e602c2edfbb9e52c9095a6c2228271079f18995f370",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "4125deea3bc603c208452d68fe7eb5396118f19298ff1e4ad9b5551bfd589d62",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8fe9e7a6c216ee25cc17bbacb38d9c51ccc41578c060b2afce22ac30a42994d9",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "919ceeab068bd38f14194bfc63c26f0fe62bf4ff2fabb1ae1d1ca69c0df4b205",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em22",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em22-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "c",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-c-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "p",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "8d5c8ac7ea4e4a425d4caab852965744796dbd04f509c274a3ce0c139f90ee22",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-p-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "mod",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "521e26e3066ad62b193d6d6559e6843c9f01d7e5c7c4b168715f397ecfae4c9e",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-mod-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "bas",
+          "optimization": [],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-bas-default",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "c",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-c-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "p",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "379e540d9dffbbf33216d3e648101457eb42d7e129040e5b386f60cfdce1423d",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-p-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "mod",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "6b65e1929232db4c60eb29be3869c288df540c3d5b67853022c352b2e3052f1e",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-mod-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        },
+        {
+          "platform": "em44",
+          "languageSuffix": "bas",
+          "optimization": [
+            "-O6"
+          ],
+          "stage": "executed-output-checked",
+          "compileReturncode": 0,
+          "success": true,
+          "binarySha256": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566",
+          "binaryPath": "/private/var/folders/kv/x00mssp103lc4kl5y1j8gn_h0000gn/T/ack-relocation-4amknm6o/work/em44-bas-O6",
+          "executionReturncode": 0,
+          "expectedStdout": "ACK smoke ok\n",
+          "actualStdout": "ACK smoke ok\n",
+          "actualStderr": ""
+        }
+      ],
+      "nativeLogSha256": {
+        "driver-architecture.json": "00b334756db7084c3baec8725e0d9b31251e96cbd3fa98f5f531469c110725ac",
+        "driver-version.json": "572165dd412787ff3c9c28625c60b83dc26b6e4a424240be58cae33f131c3a94",
+        "em22-bas-O6-compile.json": "62539b83c2b45cf22e81fc850ba5ffddd5e5b5949a98e4b2bfb9556c217288b5",
+        "em22-bas-O6-execute.json": "16503096033cb3904f1fcd3f20f71492f433fc6c9da3c57a7b8e3c86307e5776",
+        "em22-bas-default-compile.json": "b0d60e1518b54aa76f7579a8e4193106f3bc6907a3de4dc3099adbe9a713d300",
+        "em22-bas-default-execute.json": "e51d8f6bb87d25434a9b3123e034b76be7ac5b647826f33127ab4b3640bdc604",
+        "em22-c-O6-compile.json": "1d879cdc8effd3eedbebb8379de29cbffeda258aa327fc89ddd2a9e43fd83c9b",
+        "em22-c-O6-execute.json": "34743e987f5a36ac682e299996de39c75cade79514b57d310ee475d968e39a57",
+        "em22-c-default-compile.json": "cbe5ef040736c75ff7537a82bb04444b0cc024d48e409047d969381cc756f729",
+        "em22-c-default-execute.json": "d0d83b0465c025e9906c30c4df9883198d802ac7a65b918b9863609a5410086c",
+        "em22-mod-O6-compile.json": "7091e3e5c7e113c3fed4d27398497419a90a56f7bccee136270699478384039f",
+        "em22-mod-O6-execute.json": "d838d649af80b65402c26ce0ff0c6b240b6f6cee4965efe13ffe31cb83d0975a",
+        "em22-mod-default-compile.json": "f534207fe0aeb723c8d4a3549772ce94f2e8533250df92d34a143066a49de230",
+        "em22-mod-default-execute.json": "f2da36dcf8f6614b43cc4b227de8609279b0a0b927d829eb0e46b3ca029163ca",
+        "em22-p-O6-compile.json": "fe2925123f93058030030721808d6ecc2388e1fa174298fbe74146014dd3ba28",
+        "em22-p-O6-execute.json": "8a59a07a4e5d8ebbce620de2f35ccd394bc2cc537f841338a2b54f984009ce5f",
+        "em22-p-default-compile.json": "d6f92b2ee982d9908cc14d687c2ad40e316e725f505f6db4a743d367656603e2",
+        "em22-p-default-execute.json": "a820024e94366239e8d3ff4a7cc4c53bce3d9f9f7ce2f1e6b1a07d67d03dc59b",
+        "em44-bas-O6-compile.json": "459802c487e6c714c1f1287da99ef0602b8d67241c8109deadbfd5a409acc08d",
+        "em44-bas-O6-execute.json": "d73a6e684305faa1bada1a102532bc7cd8d9b1531775ce793ba901e626499850",
+        "em44-bas-default-compile.json": "a8f81b28200a799dda42cc02989b58dcef97a7bb3703cf0bfb0bde05345354ed",
+        "em44-bas-default-execute.json": "2ca468fd8613c9959892a8848e90f0f8291ec16626d43e216a633af175419a9e",
+        "em44-c-O6-compile.json": "40225b820af2bec59a9a3e82accdf1ebcb476d3ca7a2ee9feb414a7a8a083de4",
+        "em44-c-O6-execute.json": "0109f122b51c5f60e543a89f030196c2ee95d539642c43fb9876313b9d9bb774",
+        "em44-c-default-compile.json": "dddb68f923b9170b20f7ee5f5eabaae25dd6fb25a9aef70802ed54713449f9cc",
+        "em44-c-default-execute.json": "8519b1640659e4062f705e7e93ecc496346465949e081c6df89553ace606e734",
+        "em44-mod-O6-compile.json": "02f7919342e9a8188a21ffc75111d0c782a9860e4a7c55d1555b6c765392770f",
+        "em44-mod-O6-execute.json": "b2b39a6dc3f3ac53e8af77511f2a70d0b9959f93d067d1dd2e7f2af6e774d9af",
+        "em44-mod-default-compile.json": "c986f3cf20940ef86a71fd1c9eeaa919cee4033a5ab2b43dc52226742b8169f4",
+        "em44-mod-default-execute.json": "7c24d1d00ff13d3499e839fb2f928ac851d1797c14303c040e5f5013aa716fd9",
+        "em44-p-O6-compile.json": "1cd9a893747703238165e9e031f6353eadb57b8b610f656655a8be75d5257495",
+        "em44-p-O6-execute.json": "0c8ef282e1158c0a3817d4802582e9ba29ca95943c4399f334b7f586a6aa77d7",
+        "em44-p-default-compile.json": "8cd6e9e0138202304ec90e5fdf04359895d742e6aac841e826e68fd509d4d503",
+        "em44-p-default-execute.json": "b7564eafe020fedca9ae9ed2dc4ad9d976e87a98bad35dde1b58c8d77855192d",
+        "summary.json": "27ef79e9ade0598359a793df9225883d80cbe61cbac8d08085167404058819cf"
+      }
+    }
+  },
+  "wasmIdentities": {
+    "wasm": {
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "sourceFileCount": 10895,
+        "sourceTreeSha256": "af9a2b2e38b9568e427c8b443bc8133d34c009b4c393c566b0bdeb19aed660c0"
+      },
+      "manifestSha256": "8c690bcadf4f3d66e7f5456c80de3e3b3abc79947c67049efde91aeb1c6c3ea0",
+      "archiveSha256": "98a20a5b0b1e46dca923b414ee21a0b288b0dd9ae922200d899887b168269823",
+      "verifiedPayloadFiles": 165
+    },
+    "external-em-wasm": {
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "sourceFileCount": 10895,
+        "sourceTreeSha256": "af9a2b2e38b9568e427c8b443bc8133d34c009b4c393c566b0bdeb19aed660c0"
+      },
+      "manifestSha256": "ab0ec0751ba38463cd7130b53452c83c7f7f6d32e2c701ddf4f5fcfde6e25daf",
+      "archiveSha256": "d7be8856bc14569c0292b3240f82fd88a76350e35e675bbd3f1438eb792ac4df",
+      "verifiedPayloadFiles": 54
+    }
+  },
+  "localLinuxReplay": {
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "sourceRevision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "driverVersion": {
+      "command": [
+        "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/bin/ack",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n",
+      "stderr": ""
+    },
+    "runtimeInventoryRecomputed": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "requiredSharedLibraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "releaseBaselinePassed": true,
+    "installedRuntimeChecker": {
+      "sha256": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "status": "declared external libconfig.so.9 absent locally; installed checker detects all ten affected EGO passes",
+      "result": {
+        "command": [
+          "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/bin/ack-check-runtime"
+        ],
+        "returncode": 1,
+        "stdout": "",
+        "stderr": "ACK runtime check failed: 10 of 104 tools failed the loader check\nlib/ack/ego/bo: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/bo: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/cj: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/cj: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/cs: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/cs: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/ic: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/ic: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/il: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/il: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/lv: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/lv: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/ra: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/ra: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/sp: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/sp: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/sr: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/sr: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\nlib/ack/ego/ud: /dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/ego/ud: error while loading shared libraries: libconfig.so.9: cannot open shared object file: No such file or directory\n"
+      }
+    },
+    "programs": [
+      {
+        "model": "em44",
+        "optimization": [],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+        "compile": {
+          "command": [
+            "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/bin/ack",
+            "-mem44",
+            "-ansi",
+            "-o",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke-0.out",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "execution": {
+          "command": [
+            "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/em_int",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke-0.out"
+          ],
+          "returncode": 0,
+          "stdout": "ACK smoke ok\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "optimization": [
+          "-O1"
+        ],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "9376262f831e1038a2be65e65aab9bd49ebc7e97936bea93f0b58dd2c70263b0",
+        "compile": {
+          "command": [
+            "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/bin/ack",
+            "-mem44",
+            "-ansi",
+            "-O1",
+            "-o",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke-1.out",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "execution": {
+          "command": [
+            "/dev/shm/ack-rc1-31da8062/linux-sdk/ack/lib/ack/em_int",
+            "/dev/shm/ack-rc1-31da8062/local-replay/smoke-1.out"
+          ],
+          "returncode": 0,
+          "stdout": "ACK smoke ok\n",
+          "stderr": ""
+        }
+      }
+    ],
+    "compiledLocally": "guest smoke images only; SDK binaries were downloaded, not rebuilt"
+  },
+  "qualificationReportArchive": {
+    "filename": "release-rehearsal-31da8062-complete-reports.json.gz",
+    "bytes": 21113,
+    "sha256": "588aa0644f9c9550e2cd0a5c334583003078b1379170e2d5156229ce747317f2",
+    "uncompressedSha256": "9a2b2d7e8e512a6af800651b586ba34ee3d3634132ea719e492f5ad1a93ae5d4"
+  },
+  "verifier": {
+    "sha256": "e782d77248c3ac890ae0bbfa947c80a1758a79f06a8f0d16d6c95ece5d944077",
+    "sourceScripts": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/stage-release-assets.py": "6063f51c0d57d86270d4d6b44c125bf0c1ad740b6ad48156f741f89f7e000ee7",
+      "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "scripts/check-relocated-package.py": "2d3c4efde5e2927441d8905ff0d669e2a6134a5e548b99cfb0d6097bb6c5a63d",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2",
+      "doc/RELEASE-NOTES-0.1.0-rc.1.md": "05d873a68e49502047a84d7197724ba1ed51da40a02a43249262423fdacc1cb5",
+      "README.md": "a1546b7366d44c429af10760435b33392fae3b677d0016fb12089589ab37ea77",
+      "CHANGELOG.md": "2127a154fd5ff15c5c0033f135458a9e6f5fcb3d9c64125160f81cae180c957d",
+      "examples/brickwright/smoke.c": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+      "examples/brickwright/smoke.p": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+      "examples/brickwright/smoke.mod": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+      "examples/brickwright/smoke.bas": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  },
+  "tagEligibility": {
+    "auditedRevision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "rehearsalPrerequisitesComplete": true,
+    "sourceReachableFromMain": true,
+    "fullPushCcppCIPassed": {
+      "id": 49128190319,
+      "name": "C/C++ CI",
+      "node_id": "WFR_kwLOV_6Ntc8AAAALcESxbw",
+      "head_branch": "ci/release-rehearsal-rc1-corrected-20261213",
+      "head_sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "path": ".github/workflows/ccpp.yml",
+      "display_title": "fix(ci): restore the pinned core checkout when runner cleanup removes it",
+      "run_number": 2394,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 434357052,
+      "check_suite_id": 132812778219,
+      "check_suite_node_id": "CS_kwDOV_6Ntc8AAAAe7EIq6w",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49128190319",
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/357",
+          "id": 5806382666,
+          "number": 357,
+          "head": {
+            "ref": "ci/release-rehearsal-rc1-corrected-20261213",
+            "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+            "repo": {
+              "id": 1476300213,
+              "url": "https://api.github.com/repos/CrispStrobe/ack",
+              "name": "ack"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "9314c7160650612a94a2ef047fa7de18faf96174",
+            "repo": {
+              "id": 1476300213,
+              "url": "https://api.github.com/repos/CrispStrobe/ack",
+              "name": "ack"
+            }
+          }
+        }
+      ],
+      "created_at": "2026-12-13T15:31:13Z",
+      "updated_at": "2026-12-13T15:57:41Z",
+      "actor": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-13T15:31:13Z",
+      "triggering_actor": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/logs",
+      "check_suite_url": "https://api.github.com/repos/CrispStrobe/ack/check-suites/132812778219",
+      "artifacts_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/artifacts",
+      "cancel_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/cancel",
+      "rerun_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49128190319/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/CrispStrobe/ack/actions/workflows/434357052",
+      "head_commit": {
+        "id": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "tree_id": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+        "message": "fix(ci): restore the pinned core checkout when runner cleanup removes it\n\nThe first hosted rehearsal found that the published Intel image does not retain the tap from its provisioning recipe. Fetch that exact immutable snapshot only when the tap path is absent, and continue rejecting unexpected existing checkouts.",
+        "timestamp": "2026-12-13T15:31:10Z",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com"
+        },
+        "committer": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com"
+        }
+      },
+      "repository": {
+        "id": 1476300213,
+        "node_id": "R_kgDOV_6NtQ",
+        "name": "ack",
+        "full_name": "CrispStrobe/ack",
+        "private": false,
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/CrispStrobe/ack",
+        "description": "(Fork of) The Amsterdam Compiler Kit",
+        "fork": true,
+        "url": "https://api.github.com/repos/CrispStrobe/ack",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+      },
+      "head_repository": {
+        "id": 1476300213,
+        "node_id": "R_kgDOV_6NtQ",
+        "name": "ack",
+        "full_name": "CrispStrobe/ack",
+        "private": false,
+        "owner": {
+          "login": "CrispStrobe",
+          "id": 154636388,
+          "node_id": "U_kgDOCTeQZA",
+          "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/CrispStrobe",
+          "html_url": "https://github.com/CrispStrobe",
+          "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+          "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+          "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+          "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+          "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+          "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/CrispStrobe/ack",
+        "description": "(Fork of) The Amsterdam Compiler Kit",
+        "fork": true,
+        "url": "https://api.github.com/repos/CrispStrobe/ack",
+        "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+        "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+        "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+        "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+        "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+        "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+        "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+        "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+        "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+        "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+        "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+        "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+        "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+        "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+      }
+    },
+    "publishedTagOrReleaseByThisAudit": false,
+    "blockers": [
+      "The connected GitHub actions do not expose tag creation, Git has no push credentials, and the fallback browser is signed out. Maintainer authorization is already present."
+    ],
+    "packageVerificationOnly": true,
+    "remainingPublicationChecks": [
+      "Tag-triggered build and publication must succeed.",
+      "Download published assets, verify SHA256SUMS, and execute Linux ack --version."
+    ]
+  },
+  "limits": [
+    "Mac binaries were executed on their original native CI runners, not in this Linux audit.",
+    "CI smoke-image digests are retained observations; those images are not retained in the package-check artifacts.",
+    "Local smoke replay uses the packaged full EM interpreter. Native Linux/qemu and full positive loader checks are established by the original CI reports. Any missing local libconfig runtime is recorded separately.",
+    "Package identity and checksums are verified; packages and installer remain unsigned.",
+    "This audit qualifies only the named source tree, not subsequent main revisions."
+  ]
+}

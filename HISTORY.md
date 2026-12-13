@@ -5,6 +5,76 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Corrected rc1 rehearsal qualified
+
+[#357](https://github.com/CrispStrobe/ack/pull/357) merged at
+`70bb48319eb8c0c7491e8eb5d2adab25c71d2dc2`, with exactly the tree of corrected source
+`31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+`a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on fixed branch
+`ci/release-rehearsal-rc1-31da8062`. Its
+[full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49128190319)
+passed all 124 Linux steps. This candidate includes signed remainder #352,
+ELF32 bounds #353 and AVR conversion #355, with updated release notes.
+The historical `a10a6085` branch and receipts remain unchanged.
+
+The [preceding main macOS target job](https://github.com/CrispStrobe/ack/actions/runs/49121759860/job/151104457864)
+failed before compiling ACK: current Homebrew API formulae selected Intel
+source builds whose GNU dependency downloads timed out. The new shared
+macOS setup helper uses the exact core snapshot selected by the official
+`macos-15/20261207.0896` runner image,
+`9e0071fca71f307d466b49e932a3a418931b1543`, with API installation and
+automatic updates disabled on Intel. The first repair attempt detected an
+absent core checkout and refused installation; the corrected helper restores
+that exact revision when absent and refuses an unexpected existing revision.
+Apple Silicon retains the formula API. Existing formula lists and dynamic
+libconfig packaging are unchanged across all four affected workflows.
+
+The [corrected package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49128376124)
+passed every package, target and staging job. The
+[complete downloaded audit](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+verifies all 19 staged checksums, four native package identities, both Wasm
+inventories (165 and 54 payload files), source-rendered release notes and
+48 original native executions after relocation. No optional package is
+missing. Each Mac archive's 927 installed entries match its original native
+receipt. The Linux target matrix records 16 passes and two documented skips;
+the macOS subset records four passes and its Linux-only CP/M skip. All 13
+native Windows PE32 observations match immutable expected output/status.
+
+The [download provenance report](doc/audit/2026-12-13/release-artifact-downloads-31da8062.json.gz)
+binds all seven original API artifact records to their actual ZIP digests
+and 1,850 extracted files, with exact workflow/source/job relationships.
+The supplemental [verifier](doc/audit/2026-12-13/verify-sdk-artifact-downloads.py)
+passed a complete fixture and 30 negative controls before use on the real
+downloads. The [integration record](doc/audit/2026-12-13/release-candidate-31da8062.json)
+and [raw integration reports](doc/audit/2026-12-13/release-candidate-31da8062-reports.json.gz)
+retain the original dependency failures, official image-source provenance,
+the full push gate, exact merge tree and unchanged rehearsal branches.
+The [actual Linux SDK replay](doc/audit/2026-12-13/linux-sdk-31da8062.json)
+verifies original API identities and ZIP digests, the source/tree/version,
+all 928 installed entries, 144 `aelflod` cases and 48 `aihexlod` cases,
+including buffered stdout failure. The fresh installed `RMI 8` replay passes
+336 checks and 336 images across native EM22/24/44 and plain/`em_opt`/`em_opt2`
+routes; all nine groups of 289 remainder pairs were independently recomputed.
+No predecessor interpreter was supplied, so the earlier nine predecessor
+refusal checks are outside this replay's count.
+
+The [raw Linux reports](doc/audit/2026-12-13/linux-sdk-31da8062-reports.json.gz)
+retain the original CI's 32 links, 16 executions with staging hidden and
+104-tool loader success. On the local audit host, the installed runtime
+checker correctly identifies the ten EGO tools requiring the absent
+`libconfig.so.9`; this does not establish a local positive loader result.
+The complete audit also runs two fresh local smoke programs and recomputes
+the 104-tool runtime inventory, including maximum requirement `GLIBC_2.34`.
+The SDK binaries were downloaded and replayed, not rebuilt locally.
+The [complete raw package reports](doc/audit/2026-12-13/release-rehearsal-31da8062-complete-reports.json.gz)
+retain the hosted observations and local replay separately.
+
+No SDK version tag or release was published. The
+[publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
+records the remaining authenticated tag-creation capability blocker;
+maintainer authorization is already present. The tag workflow will rebuild
+its downloads, which must be audited independently of these rehearsal bytes.
+
 ## 2026-12-13 — AVR flash converter integrated and installed SDK verified
 
 [#355](https://github.com/CrispStrobe/ack/pull/355) merged at
