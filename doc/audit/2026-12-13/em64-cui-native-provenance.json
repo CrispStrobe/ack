@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "head": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+  "checkout": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+  "identicalTree": "dab5bf9163e23246453c7ca1dd099812a7f1a867",
+  "runId": 49148698848,
+  "event": "pull_request",
+  "hosts": {
+    "32": {
+      "jobId": 151190328787,
+      "artifactId": 16691287647,
+      "artifactName": "ack-em64-long-32-fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+      "zipBytes": 14660308,
+      "zipSha256": "4d2e6aacf729094943d0815119fa36077058aaa56b9b711ddece1e0dae6b70eb",
+      "logSha256": "00dd7eb6cbe9d8e8e18cc8f6155ea3eea48a4d810a2175667d521de4cd750a8a",
+      "zipMembers": 13517,
+      "extractedFiles": 13517,
+      "extractedInventorySha256": "fc17ae3c99f485108b0f4d96f043abee4ccc2f85a90f38cca49df483739e7ac5",
+      "actualHostLongBits": 32,
+      "elfClass": 1,
+      "abiEvidence": "Successful source-bound workflow step asserts ELF magic/class for current and both predecessor em_ass/em_int binaries, plus independent initializer parser sizeof(long) execution."
+    },
+    "64": {
+      "jobId": 151190328622,
+      "artifactId": 16690459415,
+      "artifactName": "ack-em64-long-64-fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+      "zipBytes": 14659813,
+      "zipSha256": "bca9dfb912fb02b16cd6f4541551a1226f1e53563f2f68926a0b327227525944",
+      "logSha256": "da00975ea673daa73ec4dd678b57329da712258af15f4c33617556781fe72b9a",
+      "zipMembers": 13517,
+      "extractedFiles": 13517,
+      "extractedInventorySha256": "0890edaf2371338d0c42d0669bce2f12298db7abf4e4e92df06ec2d83959f129",
+      "actualHostLongBits": 64,
+      "elfClass": 2,
+      "abiEvidence": "Successful source-bound workflow step asserts ELF magic/class for current and both predecessor em_ass/em_int binaries, plus independent initializer parser sizeof(long) execution."
+    }
+  },
+  "files": {
+    "run-final.json": "6e306870150b777ddcdb66d6455a02eb621d5a91c1f8910cb33357f3ea6ceee2",
+    "jobs-final.json": "72b85d2a41367743eecaecd44bd8cba20652369d18ce7a676e5b52f107425e63",
+    "artifacts-final.json": "50422a1ae3c8ceb0d3eb742ca00f203981d7a39f848248757e2ddfec08c65206",
+    "checkout-commit.json": "c1548e3b289823c186d9126069a64fbeb210e3bfa55e317ba080eadf4173e074",
+    "source-tree-inventory.json": "f43b13314e626e3c071dce138a96e432aeb3d50f6cbb8b8c8a60384e52e95835",
+    "native-comparison-audit.json": "accab46af8cd6e8c00198dfbd42c7554055d407ef8ef3dc1a3e58d88b58c2668",
+    "verify_native.py": "5702333adb84f8bac3abe25f4dd81e80d5409d9bf0d6e7c02f2f242ee94cab11",
+    "verify_provenance.py": "517f93b3264eaa77ed86b235565587dd33b21a27956dd4a07915430f820e9f52",
+    "source_tree_inventory.py": "e693b4d080a937a0038e71d8e27bae51b12f9bff4250e20c24dac93d4eb39e18"
+  }
+}

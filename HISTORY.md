@@ -5,6 +5,86 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Unsigned-to-signed conversions integrated and qualified
+
+[#361](https://github.com/CrispStrobe/ack/pull/361) merged at
+`1930015978b2eefc1604996658505b2b3efb3d32` after reviewed head
+`cac7ad18f6b1cb816b8e531e287c58339168e862` passed all 126 Linux steps in the
+[full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49148665672).
+The [integration record](doc/audit/2026-12-13/em64-cui-integration.json)
+binds that head, synthetic PR checkout `fc7120ec0c6ca8edbd2b626070f8a9e80c736dec`
+and merge to complete tree `dab5bf9163e23246453c7ca1dd099812a7f1a867`.
+
+The full interpreter now supports exact `CUI` for whole-word widths 2/4/8
+on EM22/24 and 4/8 on EM44. It checks each unsigned width word before reading
+the source, rejecting the old malformed `3 -> 14` alias of `4 -> 4` and
+negative or oversized encodings. Checked conversions compare the unsigned
+source with the signed destination maximum even at equal widths. Masked
+or unchecked conversions retain low destination bits. Source consumption,
+returning trap handlers and function-result invalidation remain explicit.
+No CUI optimizer changes were needed; lossy roundtrips and partial stores
+are retained controls.
+
+The [actual long32/long64 gate](https://github.com/CrispStrobe/ack/actions/runs/49148698848)
+passes 891 checks per host: 804 candidate images and 87 predecessor
+observations. The latter reproduce nine old wide refusals, nine malformed
+width acceptances and 69 unchanged narrow controls. The
+[native audit](doc/audit/2026-12-13/em64-cui-native.json) independently
+recomputes 1,347 recorded oracle rows per host and verifies exact agreement
+of all 804 source/compact/image dictionaries and 792 runtime contracts.
+The [provenance audit](doc/audit/2026-12-13/em64-cui-native-provenance.json)
+verifies the original artifact ZIPs and 27,034 extracted files, actual host
+long widths and complete source identity. The selected
+[offline bundle](doc/audit/2026-12-13/em64-cui-native-reports.tar.xz) retains
+both hosts' CUI source, compact inputs and images; its semantic verifier
+was replayed after extraction and reproduced the original audit exactly.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/em64-cui-installed-sdk.json)
+passes all 928 installed-entry checks and a fresh 804-check CUI replay,
+including 792 runtime cases and 12 FRA diagnostic checks. Every generated
+source, compact input and image matches the hosted suite, and all five
+execution-tool hashes match the package. Original receipts verify 32
+relocated links, 16 output-checked executions and 104 Linux runtime tools
+with the GLIBC_2.34 baseline. All three original artifact ZIP identities
+are verified; this is the downloaded package, with no local ACK rebuild.
+
+The [public Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49148698820)
+passes all 11 relevant exact64 steps on pinned Emscripten 4.0.23, including
+the CUI step invoking Node, Chromium, Firefox and WebKit. The
+[public gate receipt](doc/audit/2026-12-13/em64-cui-wasm.json) retains the
+completed step observations and reviewed source binding. The public runner's
+admission remains EM22/44; native EM24 execution is covered separately above.
+The broader workflow is still running at this checkpoint, so original
+per-engine artifact, package and case-by-case download verification remain
+an explicit [follow-up](doc/audit/2026-12-13/em64-cui-wasm-followup.md).
+The expected 792-case public contract is recorded separately from these
+observed step statuses; no completed download audit is claimed.
+
+The [local component preflight](doc/audit/2026-12-13/em64-cui-local.json)
+retains fatal-UBSan interpreter checks, 253 existing value checks and 264
+existing unsigned checks. All 44 interpreter translation units were rebuilt;
+retained source-identical dependency archives were not sanitizer rebuilt.
+Sparse local source inventories remain distinct from the full hosted tree.
+Explicit C `-Vq8` controls pass at `-O0` on all three corrected models and
+fail on the predecessor. Default EM C descriptors still refuse `long long`;
+local `-O6` probes retain a missing-libconfig diagnostic and do not qualify
+that route.
+
+The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu)
+has [retained observations](doc/audit/2026-12-13/em64-ciu-followup.json): 63
+raw-EM executions, six supported C executions and three decoded frontend
+outputs. Raw `CIU 2 -> 4` zero-extends `-1`, while the C frontend first sign
+extends with CII. Both compact optimizers fold a literal EM44 `CIU 4 -> 8`
+to unsupported `LDC 8`; restrict that fold to at most four bytes when adding
+wide CIU. The unchanged interpreter also accepts CIU's malformed `3 -> 14`
+alias. These are concrete next-task controls, not changes shipped by #361.
+
+This increment and PE32 #359 follow the fixed `31da8062` SDK rehearsal.
+Its original branches and packages remain unchanged. A new complete SDK
+candidate must include both changes and receive its own package qualification.
+Integer/floating conversions, serialization, default C long-long admission,
+EM44W and compact-runner admission retain their separate scopes.
+
 ## 2026-12-13 — PE32 conversion integrated and qualified
 
 [#359](https://github.com/CrispStrobe/ack/pull/359) merged at

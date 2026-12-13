@@ -64,8 +64,9 @@ it alone; the rest of this file is the longer-range plan.
   The [integration record](doc/audit/2026-12-13/release-candidate-31da8062.json)
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
-  checks/images. Keep this branch fixed. The later PE32 correction #359 needs
-  a new candidate and package rehearsal before SDK publication. No SDK tag
+  checks/images. Keep this branch fixed. The later PE32 correction #359 and
+  unsigned-to-signed conversion increment #361 need a new candidate and
+  package rehearsal before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
   of the tag workflow's newly built downloads. Authorization is already present.
@@ -137,7 +138,8 @@ it alone; the rest of this file is the longer-range plan.
   [integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) retains
   345 checks and 336 image hashes per native host, source identities and the
   separate browser-step scope. Full native EM22/24/44 supports `RMI 8`;
-  hosted execution is EM22/44. Mixed conversions and serialization remain open.
+  hosted execution is EM22/44. CIU, integer/floating conversions and exact
+  serialization remain open.
 - **HP-6 6502 writer integrated:** [#350](https://github.com/CrispStrobe/ack/pull/350)
   merged at `1e160f37` after corrected head `76f563f8` passed its full push
   build and [114 matching image cases on all five hosts](doc/audit/2026-12-13/a65lod-five-hosts.json).
@@ -189,6 +191,21 @@ it alone; the rest of this file is the longer-range plan.
   limits, declared section offsets, destination protection and seekable
   temporary files for standard streams. This is later than the frozen
   `31da8062` rehearsal and is absent from its archives.
+- **P0-5 unsigned-to-signed conversion integrated:** [#361](https://github.com/CrispStrobe/ack/pull/361)
+  merged at `19300159` after the reviewed head passed all 126 full
+  push steps, both native long-width profiles and all 11 pinned public
+  Node/three-browser exact64 gates. The [native audit](doc/audit/2026-12-13/em64-cui-native.json)
+  verifies 891 checks per host, 804 identical candidate images and 792
+  runtime contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-cui-installed-sdk.json)
+  passes a fresh 804-check replay. The [public gate receipt](doc/audit/2026-12-13/em64-cui-wasm.json)
+  records all 11 completed required steps. The [original public-artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+  remains a follow-up after the broader workflow finishes.
+  Preserve independent whole-word width validation, equal-width overflow,
+  masked low-bit results, returning handlers and function-result invalidation.
+  [CIU is next](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu): retain raw
+  zero extension and the frontend's CII-before-CIU widening, reject malformed
+  widths, and restrict the CIU-to-LDC optimizer fold to destinations of at
+  most four bytes. Default C long-long admission remains separate.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
@@ -211,7 +228,7 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Qualify and publish v0.1.0-rc.1 with the PE32 correction** —
+**R-1. Qualify and publish v0.1.0-rc.1 with the PE32 and CUI changes** —
 *31da8062 rehearsal retained; new candidate/package rehearsal pending; tag publication blocked*
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
@@ -238,11 +255,13 @@ is green.
 - [#359](https://github.com/CrispStrobe/ack/pull/359) adds a later PE32
   converter correction. Its full push, five-host, installed Linux SDK and
   native Windows receipts qualify that increment, not a new complete SDK
-  release. Select a new immutable candidate from main containing this fix
-  and updated release notes, then run and audit a complete package rehearsal.
-  Keep both older candidate branches fixed. The next version tag must use
-  the newly qualified source; do not treat the `31da8062` archives as evidence
-  for source containing #359.
+  release. [#361](https://github.com/CrispStrobe/ack/pull/361) also adds exact
+  unsigned-to-signed conversions after this rehearsal. Its native, public
+  Wasm and actual Linux SDK gates qualify that increment. Select a new
+  immutable candidate from main containing both #359 and #361 and updated
+  release notes, then run and audit a complete package rehearsal. Keep both
+  older candidate branches fixed. The next version tag must use the newly
+  qualified source; the `31da8062` archives contain neither later increment.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials,
@@ -478,11 +497,20 @@ example. Expose only verified operations.
       native long32/long64 and pinned public Node/three-browser gates.
       Preserve dividend-sign results, zero-divisor policy and the defined
       narrow `INT32_MIN rem -1` result on an actual long32 host.
-- [ ] Qualify the implemented unsigned-to-signed CUI increment with full
-      push, native long32/long64 and pinned public Node/browser gates. See the
+- [x] Integrate unsigned-to-signed CUI (#361, `19300159`) after full
+      push, native long32/long64 and pinned public Node/browser gates. Preserve
+      independent whole-word width validation, checked destination limits,
+      low-bit masked results and resumable traps. See the
       [operation guide](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md).
+- [ ] Download and audit the original Node/browser artifact from Wasm run
+      `49148698820` after its broader workflow finishes. All 11 required
+      exact64 merge gates already passed. Follow the [retained handoff](doc/audit/2026-12-13/em64-cui-wasm-followup.md);
+      bind package/source/image identities and every result, omitting core
+      payloads from published copies while preserving their original hashes.
 - [ ] Implement and qualify CIU separately, preserving raw zero extension
-      and the frontend's existing CII-before-CIU signed widening.
+      and the frontend's existing CII-before-CIU signed widening. Validate
+      widths independently and restrict the CIU-to-LDC optimizer fold to
+      destinations of at most four bytes; retain raw-EM and C controls.
 - [ ] Qualify integer/floating conversions as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
@@ -492,8 +520,10 @@ example. Expose only verified operations.
 The unsigned-to-unsigned `CUU` cases have a [byte-level regression](doc/EM64-UNSIGNED-CONVERSIONS.md).
 The [signed `CII` implementation](doc/EM64-SIGNED-CONVERSIONS.md) is merged
 with the checked, masked and optimizer behavior qualified on the combined
-source. Qualify `CUI` and `CIU` with signed boundaries and the specified
-conversion-trap behavior. Track integer/floating conversions separately.
+source. [Unsigned-to-signed `CUI`](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
+is qualified with signed boundaries, equal-width overflow and conversion
+traps. `CIU` is the next integer-conversion increment; track integer/floating
+conversions separately.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
@@ -507,17 +537,22 @@ unchecked behavior on EM22/24/44. The [integration record](HISTORY.md#2026-12-13
 links their full push, native-width and pinned browser gates. The
 [signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
 `59ad1349`, and [signed remainder](doc/EM64-SIGNED-REMAINDER.md) in `0d778e24`.
-Complete qualification of `CUI`, then implement and qualify `CIU` separately.
-The [source-based handoff](doc/EM64-MIXED-CONVERSIONS-PLAN.md) sequences
-CUI first, then a separate CIU qualification. Validate each width independently,
-preserve conversion traps and stack effects, and retain the distinction
+The [CUI increment](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) is integrated
+in `19300159`. Implement and qualify `CIU` next using the
+[source-based handoff](doc/EM64-MIXED-CONVERSIONS-PLAN.md) and its
+[retained observations](doc/audit/2026-12-13/em64-ciu-followup.json). Validate
+each width independently and preserve stack effects and the distinction
 between raw CIU zero extension and the C frontend's CII-before-CIU widening.
+Both compact optimizers currently fold an EM44 literal `CIU 4 -> 8` to an
+unsupported eight-byte LDC; constrain that fold when adding the wide operation.
+This is a blocker for the new CIU width, not a regression in an admitted route.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
-as the byte and trap oracle pattern. Cover negative operands, signed minimum
-divided by minus one, a zero divisor, and the first trap after optimization.
-The remainder increment includes `INT32_MIN % -1` on an actual long32 host:
-the narrow helper now returns zero before evaluating host remainder with
-divisor minus one. Preserve that boundary in the existing regression.
+as the byte and trap oracle pattern. For CIU, cover negative source bit
+patterns, unsigned maxima, raw zero extension, invalid widths and the first
+observable trap after optimization. Preserve the existing signed-arithmetic
+controls separately: signed minimum divided by minus one, zero divisors and
+`INT32_MIN % -1` on an actual long32 host. The remainder helper returns zero
+before evaluating host remainder with divisor minus one.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
