@@ -225,6 +225,11 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
+- Qualify the `aslod` flat/i51 follow-up: strict 32-bit limits, unsigned
+  header decoding, checked section endpoints and alignment-aware image size.
+  Run the [component regression](scripts/test-aslod.py) on all five host
+  profiles and against the installed Linux SDK. Preserve the existing
+  i51 RAM-boundary checks and the exact valid-image comparison.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the

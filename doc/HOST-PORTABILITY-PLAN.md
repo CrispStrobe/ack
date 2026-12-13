@@ -62,6 +62,12 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
+- [ ] Qualify the `aslod` flat/i51 limit correction on all five host profiles
+  and the full Linux SDK. The [focused regression](../scripts/test-aslod.py)
+  covers strict numeric limits, unsigned disk decoding, widened section and
+  image arithmetic, alignment padding and preserved valid binary/HEX bytes.
+  Preserve the [documented scope](HOST-WIDTHS.md#flat-and-i51-image-limits),
+  the independent valid-layout comparison and the predecessor failures.
 
 ## HP-7. Emitted code on different hosts
 

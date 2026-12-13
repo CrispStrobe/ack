@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "scope": "HP-6 aslod flat/i51 option and image-limit correction; local component preflight before hosted acceptance",
+  "baseRevision": "53310295894a972771236f6d4b8d0d6bead26f90",
+  "sourceSha256": {
+    "scripts/test-aslod.py": "ce6baf222a573789d839e6cbceeb6eb8d6a415b332447ef38e2b4832d8080405",
+    "util/amisc/aslod.c": "3972e5cbe4f317869e4d6ea276736d3ee462041488b4c123f572879fb06f884c",
+    "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+  },
+  "sdk": {
+    "revision": "69d985b404fc510942afd07c20079e5dc437d1f6",
+    "workflow": "https://github.com/CrispStrobe/ack/actions/runs/49093103738",
+    "artifactId": 16668462533,
+    "artifactZipSha256": "73f6bb1f87b926c34f1ec78bf2fe32e37c6d0533a9869b2482a64a5e0cc02057",
+    "scope": "Downloaded full-CI Linux SDK; only aslod replaced in a separate component-overlay copy"
+  },
+  "results": {
+    "nativeFatalUbsan": 139,
+    "componentOverlay": 139,
+    "matchingCaseReceipts": true,
+    "predecessorValidCases": 23,
+    "independentValidLayouts": 120,
+    "independentOriginalAndCorrectedFatalUbsan": true,
+    "i51BoundaryCases": 45,
+    "i51DescriptorContracts": 5,
+    "bufferedStdoutError": true
+  },
+  "predecessorFailures": [
+    "numeric-limit-wrap",
+    "aligned-limit-undercount",
+    "ram-end-wrap",
+    "zero-alignment",
+    "text-file-data-exceeds-size"
+  ],
+  "review": {
+    "blockingFindings": 0,
+    "reviewedSourceSha256": "3972e5cbe4f317869e4d6ea276736d3ee462041488b4c123f572879fb06f884c"
+  },
+  "reports": {
+    "file": "aslod-reports.json.gz",
+    "sha256": "f6ad429c1f4c44c87016384f85625cfa2576c3dbb6b9c57a935fabbc4322d091",
+    "originalJsonSha256": {
+      "native_ubsan": "d55a8b5c3be2fe29bfca03a136fdd5236f9d8ce18bf52a667500195f09590313",
+      "installed_component_overlay": "c7e815ec4abeb8d12fb6e10f4d15b915c27cd932e72aa77cd663771d3082f02c",
+      "predecessor_valid": "b6114ee7d1bd389ad6cf4cc9a9054b282081cc99edd501e84a044f7ebf9f7149",
+      "predecessor_failures": "f959827caab8f776daddd14add6e081b664ace0eb19e9bb7025889fd8d7bfdb6",
+      "independent_valid_layouts": "9c0c660018301bf3e1c294a57ab954cde256d1ca542f42e7fba1563b3d679ca3",
+      "i51_boundaries": "2d8e565e235db2f5de26236448e83ed897bd41a0163bcf872b2caba9f1a9d2ac",
+      "stdout_error": "f65287aecf30dfa974f77adb68b3e96595179d7b0353761575a2f6224d463040",
+      "base_sdk": "3bf0a7ec47eda3a46cb77ff809091642d230e8fef00738d7d52d29bf7e0ffd30"
+    }
+  },
+  "pending": [
+    "Full push C/C++ CI on published head",
+    "Five-host component acceptance",
+    "Actual installed SDK replay from new full-CI build"
+  ],
+  "limits": [
+    "No full ACK build was run locally",
+    "No physical-board qualification",
+    "Existing sequential section input convention is retained; not complete os_foff/oh_nemit validation",
+    "The component-overlay SDK is distinct from the original hosted artifact",
+    "Original predecessor-failure receipt retains the earlier test-script hash"
+  ]
+}

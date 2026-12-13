@@ -5,6 +5,34 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Flat and i51 converter limit correction
+
+`aslod` now parses `-l`, `-m` and `-i` as complete unsigned 32-bit target
+constants, decodes disk fields without signed host shifts, and widens section
+endpoints and image-size arithmetic before adding. The flat image limit counts
+alignment padding before DATA. ROM images preserve the packed DATA/IDATA
+copies, and zero still disables an individual limit. Invalid options, headers,
+section sizes, alignments and limits preserve an existing destination; stream
+errors are reported and partial named output is removed.
+
+The [source-bound preflight](doc/audit/2026-12-13/aslod.json) retains five
+actual predecessor failures: a wrapped limit, an aligned image-size undercount,
+a wrapped RAM endpoint, a zero-alignment fault and excessive initialized TEXT
+bytes. The updated component passes 139 cases under fatal GCC UBSan and all
+139 cases in a separate copy of the downloaded `69d985b4` SDK with only the
+converter replaced. The installed predecessor passes 23 valid-output controls;
+an independent 120-layout byte comparison agrees between original/current
+components and a Python oracle. Both comparison components use fatal UBSan.
+The existing i51 suite passes all 45 RAM-boundary cases and five platform
+description contracts using the component-overlay SDK. A buffered stdout
+write failure is also detected. The [complete reports](doc/audit/2026-12-13/aslod-reports.json.gz)
+retain source, executable, fixture and output hashes and the original failures.
+
+Only the converter component was rebuilt locally. The full push CI, five-host
+acceptance and actual new installed SDK replay remain the integration gates.
+The [operation notes](doc/HOST-WIDTHS.md#flat-and-i51-image-limits) keep this
+width/limit increment separate from complete object-file metadata validation.
+
 ## 2026-12-13 — Frozen integrated SDK candidate
 
 After #349 and #350 merged, the release-preparation commit

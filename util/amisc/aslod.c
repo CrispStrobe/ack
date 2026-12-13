@@ -20,6 +20,8 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdbool.h>
+#include <ctype.h>
+#include <errno.h>
 #include <string.h>
 #include <inttypes.h>
 #include <unistd.h>
@@ -47,31 +49,36 @@ char* program; /* Name of current program: argv[0] */
 
 FILE* input; /* Input stream */
 FILE* output; /* Output stream */
+FILE* prefix;
+bool output_created = false;
 
-#define readf(a, b, c) fread((a), (b), (int)(c), input)
 bool hexout = false;      /* -x: Intel HEX instead of a binary image */
 unsigned char* hexbuf;    /* the image, collected for -x */
 size_t hexlen, hexcap;
 
-static void writef(const void* data, size_t size, size_t count)
+void fatal(const char* s, ...);
+
+static void writef(const void* data, size_t n)
 {
-	size_t n = size * count;
 	if (!hexout)
 	{
-		fwrite(data, size, count, output);
+		if (fwrite(data, 1, n, output) != n)
+			fatal("output write error");
 		return;
 	}
+	if (n > 0x10000 - hexlen)
+		fatal("image is larger than 64 KB; Intel HEX here is 16-bit.");
 	if (hexlen + n > hexcap)
 	{
 		hexcap = (hexlen + n) * 2 + 4096;
+		if (hexcap > 0x10000)
+			hexcap = 0x10000;
 		hexbuf = realloc(hexbuf, hexcap);
 		if (!hexbuf)
-		{
-			fprintf(stderr, "aslod: out of memory\n");
-			exit(1);
-		}
+			fatal("out of memory");
 	}
-	memcpy(hexbuf + hexlen, data, n);
+	if (n)
+		memcpy(hexbuf + hexlen, data, n);
 	hexlen += n;
 }
 
@@ -139,14 +146,42 @@ void fatal(const char* s, ...)
 
 	fprintf(stderr, "\n");
 
-	if (outputfile)
+	if (output_created)
+	{
+		if (output)
+			fclose(output);
 		unlink(outputfile);
+	}
 	exit(1);
+}
+
+/* Limits are target constants, not host unsigned longs. */
+
+static uint32_t number(const char* text)
+{
+	const char* start = text;
+	const char* digits;
+	char* end;
+	unsigned long value;
+
+	while (isspace((unsigned char)*start))
+		start++;
+	digits = *start == '+' ? start + 1 : start;
+	/* Some host libraries consume a bare hexadecimal prefix as zero. */
+	if (digits[0] == '0' && (digits[1] == 'x' || digits[1] == 'X')
+	    && !isxdigit((unsigned char)digits[2]))
+		fatal("bad number '%s'", text);
+	errno = 0;
+	value = strtoul(text, &end, 0);
+	if (text == end || *start == '-' || *end != '\0'
+	    || errno == ERANGE || value > UINT32_MAX)
+		fatal("bad number '%s'", text);
+	return (uint32_t)value;
 }
 
 /* Calculate the result of a aligned to b (rounding up if necessary). */
 
-long align(long a, long b)
+uint64_t align(uint64_t a, uint32_t b)
 {
 	a += b - 1;
 	return a - a % b;
@@ -156,7 +191,7 @@ int follows(struct outsect* pa, struct outsect* pb)
 {
 	/* return 1 if pa follows pb */
 
-	return (pa->os_base == align(pb->os_base + pb->os_size, pa->os_lign));
+	return (pa->os_base == align((uint64_t)pb->os_base + pb->os_size, pa->os_lign));
 }
 
 /* Copies the contents of a section from the input stream
@@ -166,17 +201,18 @@ int follows(struct outsect* pa, struct outsect* pb)
 void emits(struct outsect* section, struct outsect* nextsect)
 {
 	char buffer[BUFSIZ];
-	uint32_t real_size;
+	uint64_t real_size;
 
 	/* Copy the actual data. */
 
 	{
-		long n = section->os_flen;
+		uint32_t n = section->os_flen;
 		while (n > 0)
 		{
-			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			readf(buffer, 1, blocksize);
-			writef(buffer, 1, blocksize);
+			size_t blocksize = (n > BUFSIZ) ? BUFSIZ : n;
+			if (fread(buffer, 1, blocksize, input) != blocksize)
+				fatal("failed to read section data.");
+			writef(buffer, blocksize);
 			n -= blocksize;
 		}
 	}
@@ -185,19 +221,19 @@ void emits(struct outsect* section, struct outsect* nextsect)
 	 * layout.  Take into account the next section's alignment, if any.  */
 	real_size = section->os_size;
 	if (nextsect)
-		real_size = align(section->os_base + real_size, nextsect->os_lign) - section->os_base;
+		real_size = align((uint64_t)section->os_base + real_size, nextsect->os_lign) - section->os_base;
 
 	/* Zero fill any remaining space. */
 
 	if (section->os_flen != real_size)
 	{
-		uint32_t n = real_size - section->os_flen;
+		uint64_t n = real_size - section->os_flen;
 		memset(buffer, 0, BUFSIZ);
 
 		while (n > 0)
 		{
-			int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-			writef(buffer, 1, blocksize);
+			size_t blocksize = (n > BUFSIZ) ? BUFSIZ : (size_t)n;
+			writef(buffer, blocksize);
 			n -= blocksize;
 		}
 	}
@@ -205,22 +241,20 @@ void emits(struct outsect* section, struct outsect* nextsect)
 
 void emitprefixfile(void)
 {
-	FILE* fp = fopen(prefixfile, "rb");
+	char buffer[BUFSIZ];
+	size_t blocksize;
 
-	while (!feof(fp))
-	{
-		char buffer[BUFSIZ];
-		size_t blocksize = fread(buffer, 1, BUFSIZ, fp);
-		writef(buffer, 1, blocksize);
-	}
-
-	fclose(fp);
+	while ((blocksize = fread(buffer, 1, BUFSIZ, prefix)) != 0)
+		writef(buffer, blocksize);
+	if (ferror(prefix))
+		fatal("failed to read prefix file.");
+	fclose(prefix);
 }
 
 /* Macros from modules/src/object/obj.h */
 #define Xchar(ch) ((ch)&0377)
 #define uget2(c) (Xchar((c)[0]) | ((unsigned)Xchar((c)[1]) << 8))
-#define get4(c) (uget2(c) | ((long)uget2((c) + 2) << 16))
+#define get4(c) ((uint32_t)uget2(c) | ((uint32_t)uget2((c) + 2) << 16))
 
 /* Read the ack.out file header. */
 
@@ -274,6 +308,8 @@ int rsect(FILE* f, struct outsect* sect)
 
 int main(int argc, char* argv[])
 {
+	uint64_t image;
+
 	/* General housecleaning and setup. */
 
 	input = stdin;
@@ -307,7 +343,7 @@ int main(int argc, char* argv[])
 				argc--;
 				if (argc < 2)
 					goto syntaxerror;
-				romlimit = strtoul(argv[1], NULL, 0);
+				romlimit = number(argv[1]);
 				break;
 
 			case 'm':
@@ -315,7 +351,7 @@ int main(int argc, char* argv[])
 				argc--;
 				if (argc < 2)
 					goto syntaxerror;
-				ramlimit = strtoul(argv[1], NULL, 0);
+				ramlimit = number(argv[1]);
 				break;
 
 			case 'i':
@@ -323,12 +359,14 @@ int main(int argc, char* argv[])
 				argc--;
 				if (argc < 2)
 					goto syntaxerror;
-				idatalimit = strtoul(argv[1], NULL, 0);
+				idatalimit = number(argv[1]);
 				break;
 
 			case 'p':
 				argv++;
 				argc--;
+				if (argc < 2)
+					goto syntaxerror;
 				prefixfile = argv[1];
 				break;
 
@@ -349,9 +387,6 @@ int main(int argc, char* argv[])
 			break;
 
 		case 3: /* Both input and output files specified. */
-			output = fopen(argv[2], "wb");
-			if (!output)
-				fatal("unable to open output file.");
 			outputfile = argv[2];
 			/* fall through */
 
@@ -372,12 +407,13 @@ int main(int argc, char* argv[])
 	if (BADMAGIC(outhead))
 		fatal("this isn't an ack object file.");
 	if (HAS_WIDE_MARKER(outhead))
-		fatal("wide object not supported\n");
+		fatal("wide object not supported");
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.");
 	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))
 		|| (outhead.oh_nsect == NUM_I51_SEGMENTS)))
-		fatal("the input file must have %d sections, not %ld.", NUM_SEGMENTS, outhead.oh_nsect);
+		fatal("the input file must have %d sections, not %u.", NUM_SEGMENTS,
+			(unsigned)outhead.oh_nsect);
 
 	/* Read in the section headers. */
 
@@ -387,6 +423,12 @@ int main(int argc, char* argv[])
 		{
 			if (!rsect(input, &outsect[i]))
 				fatal("failed to read section header %d.", i);
+			if (outsect[i].os_lign == 0)
+				fatal("section %d has zero alignment.", i);
+			if (outsect[i].os_flen > outsect[i].os_size)
+				fatal("section %d has more file data than its size.", i);
+			if ((uint64_t)outsect[i].os_base + outsect[i].os_size > (UINT64_C(1) << 32))
+				fatal("section %d exceeds 32-bit addresses.", i);
 		}
 	}
 
@@ -414,24 +456,26 @@ int main(int argc, char* argv[])
 			fatal("the ibss segment must follow the idata segment.");
 	}
 
-	if (romlimit)
-	{
-		uint32_t image = outsect[ROM].os_base + outsect[ROM].os_size
-			+ outsect[DATA].os_size - outsect[TEXT].os_base;
-		if (outhead.oh_nsect == NUM_I51_SEGMENTS)
-			image += outsect[IDATA].os_size;
-		if (image > romlimit)
-			fatal("image is %" PRIu32 " bytes; the limit is %" PRIu32 ".",
-				image, romlimit);
-	}
+	/* Count the bytes actually emitted, including inter-segment alignment.
+	 * In ROM mode the RAM copies are packed immediately after ROM. */
+	image = (uint64_t)outsect[ROM].os_base + outsect[ROM].os_size;
+	if (!romimage)
+		image = align(image, outsect[DATA].os_lign);
+	image = image - outsect[TEXT].os_base + outsect[DATA].os_size;
+	if (outhead.oh_nsect == NUM_I51_SEGMENTS)
+		image += outsect[IDATA].os_size;
+	if (romlimit && image > romlimit)
+		fatal("image is %" PRIu64 " bytes; the limit is %" PRIu32 ".", image, romlimit);
+	if (hexout && image > 0x10000)
+		fatal("image is larger than 64 KB; Intel HEX here is 16-bit.");
 
 	/* Data and BSS must end at or below ramlimit (on i51: the EM stack
 	 * top less the stack a program needs at reset, the startup check). */
 	if (ramlimit)
 	{
-		uint32_t end = outsect[BSS].os_base + outsect[BSS].os_size;
+		uint64_t end = (uint64_t)outsect[BSS].os_base + outsect[BSS].os_size;
 		if (end > ramlimit)
-			fatal("data and bss end at 0x%" PRIx32 "; the limit is 0x%" PRIx32
+			fatal("data and bss end at 0x%" PRIx64 "; the limit is 0x%" PRIx32
 				" (RAM below the stack).", end, ramlimit);
 	}
 
@@ -439,9 +483,9 @@ int main(int argc, char* argv[])
 	 * room (on i51: they end at or below idatalimit). */
 	if (idatalimit && outhead.oh_nsect == NUM_I51_SEGMENTS)
 	{
-		uint32_t end = outsect[IBSS].os_base + outsect[IBSS].os_size;
+		uint64_t end = (uint64_t)outsect[IBSS].os_base + outsect[IBSS].os_size;
 		if (end > idatalimit)
-			fatal("idata variables end at 0x%" PRIx32 "; the limit is 0x%" PRIx32
+			fatal("idata variables end at 0x%" PRIx64 "; the limit is 0x%" PRIx32
 				" (RAM below the hardware stack).", end, idatalimit);
 	}
 
@@ -459,6 +503,26 @@ int main(int argc, char* argv[])
 	/* And go! */
 
 	if (prefixfile)
+	{
+		prefix = fopen(prefixfile, "rb");
+		if (!prefix)
+			fatal("unable to open prefix file.");
+		if (hexout)
+		{
+			emitprefixfile();
+			if (image > 0x10000 - hexlen)
+				fatal("image is larger than 64 KB; Intel HEX here is 16-bit.");
+		}
+	}
+	/* Do not replace an existing destination for invalid options or layout. */
+	if (outputfile)
+	{
+		output = fopen(outputfile, "wb");
+		if (!output)
+			fatal("unable to open output file.");
+		output_created = true;
+	}
+	if (prefixfile && !hexout)
 		emitprefixfile();
 	emits(&outsect[TEXT], &outsect[ROM]);
 	emits(&outsect[ROM], romimage ? NULL : &outsect[DATA]);
@@ -468,14 +532,16 @@ int main(int argc, char* argv[])
 
 	if (hexout)
 	{
-		if (hexlen > 0x10000)
-			fatal("image is larger than 64 KB; Intel HEX here is 16-bit.");
 		writehex();
 	}
-	if (ferror(output))
+	if (ferror(output) || fflush(output) != 0)
 		fatal("output write error");
 	if (outputfile)
 	{
+		int result = fclose(output);
+		output = NULL;
+		if (result != 0)
+			fatal("output write error");
 		/* mode = 0755 in standard UNIX */
 		chmod(outputfile, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
 	}
@@ -483,7 +549,7 @@ int main(int argc, char* argv[])
 
 	if (verbose)
 	{
-		uint32_t ss = 0;
+		uint64_t ss = 0;
 		printf(" base : %08" PRIx32 "\n", outsect[TEXT].os_base);
 		printf(" text = %08" PRIx32 "\n", outsect[TEXT].os_size);
 		printf(" rom  = %08" PRIx32 "\n", outsect[ROM].os_size);
@@ -493,7 +559,7 @@ int main(int argc, char* argv[])
 		ss += outsect[ROM].os_size;
 		ss += outsect[DATA].os_size;
 		ss += outsect[BSS].os_size;
-		printf("TOTAL = %08" PRIx32 "\n", ss);
+		printf("TOTAL = %08" PRIx64 "\n", ss);
 	}
 
 	return 0;

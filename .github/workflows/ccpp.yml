@@ -519,6 +519,10 @@ jobs:
       run: >-
         python3 scripts/test-i51-memory-limits.py --staging .obj/staging
         --output .obj/i51-memory-limits
+    - name: Installed flat and i51 converter preserves exact bytes and limits
+      run: >-
+        python3 scripts/test-aslod.py --aslod .obj/staging/bin/aslod
+        --output .obj/aslod-installed.json
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest,floatio.c --output .obj/i51-suite-stc12
@@ -542,6 +546,7 @@ jobs:
           .obj/i51-suite-stc15w/
           .obj/i51-suite-mcs51/
           .obj/i51-memory-limits/
+          .obj/aslod-installed.json
         if-no-files-found: error
     - name: C and Modula-2 exit callbacks on three 8051 boards
       run: >-
