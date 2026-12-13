@@ -219,7 +219,7 @@ jobs:
         with:
           ref: ${{ needs.source.outputs.revision }}
       - name: Dependencies
-        run: brew install make bison flex lua libconfig pkg-config
+        run: bash scripts/setup-macos-build.sh make bison flex lua libconfig pkg-config
       - name: Build and test ACK
         run: |
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"

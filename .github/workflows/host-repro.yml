@@ -132,7 +132,7 @@ jobs:
       - name: Build macOS compiler programs
         if: runner.os == 'macOS'
         run: |
-          brew install make bison flex lua libconfig pkg-config ninja
+          bash scripts/setup-macos-build.sh make bison flex lua libconfig pkg-config ninja
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
           sed 's/^PLATS = all$/PLATS = cpm em44/' Makefile > .obj/Makefile
           gmake -f .obj/Makefile DEFAULT_PLATFORM=cpm +common util/ass/+all plat/cpm/+tools
