@@ -211,6 +211,17 @@ it alone; the rest of this file is the longer-range plan.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
   Intel Mac and Windows retain their earlier verified receipts. Windows is
   EM44-only; Linux and both Macs include CP/M.
+- **P0-5 signed-to-unsigned implementation published; hosted gates pending:**
+  [#363](https://github.com/CrispStrobe/ack/pull/363) contains reviewed head
+  `4954b6e9e75c926e0171bda1f62464191952b622`. The
+  [local preflight](doc/audit/2026-12-13/em64-ciu-local.json) passes 768 CIU
+  checks, with 693 images and 75 predecessor controls. Both optimizers are
+  rebuilt; all 44 interpreter units use fatal UBSan, with retained unsanitized
+  dependency archives. CII/CUI/CUU compatibility and the isolated old/new
+  optimizer differential pass. The [operation guide](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+  retains precise source and test scope. The full push, native long32/long64,
+  public replay and actual installed SDK still require their own completed
+  receipts; follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 ### Known limitations (go in the release notes)
 
@@ -513,7 +524,11 @@ example. Expose only verified operations.
       the frontend's existing CII-before-CIU signed widening, validates widths
       independently, and restricts the CIU-to-LDC fold to destinations of at
       most four bytes. Retain raw-EM and C controls and audit the installed SDK.
-- [ ] Qualify integer/floating conversions as separate increments.
+- [ ] Implement and qualify [CIF/CUF integer-to-float conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+      as the next separate increment after CIU. Preserve whole-word source
+      admission, validate both widths, avoid double rounding and guard the
+      CIF zero fold. Keep CFI/CFU NaN/range policy and CFF width/optimizer
+      repairs as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.

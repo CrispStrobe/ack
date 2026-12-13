@@ -1,6 +1,7 @@
 # Signed-to-unsigned conversions in full EM
 
-**Implementation increment; hosted qualification pending.**
+**Implementation [#363](https://github.com/CrispStrobe/ack/pull/363);
+local qualification passed, hosted qualification pending.**
 This increment extends `CIU` to exact eight-byte values in the full EM
 interpreter and repairs the corresponding compact-optimizer fold. It follows
 the compatibility policy and acceptance criteria in the
@@ -66,6 +67,33 @@ separate literal-width and runtime-width controls distinguish that existing
 limit from the CIU implementation and optimizer behavior.
 
 ## Qualification and reproduction
+
+The [source-bound local preflight](audit/2026-12-13/em64-ciu-local.json)
+passes 768 checks: 693 candidate images, including 681 public replay
+contracts and 12 native FRA controls, plus 75 predecessor controls. An
+[independent verifier](audit/2026-12-13/verify-em64-ciu.py) recomputes 1,990
+integer/raw-byte oracle rows and 70 frontend sign-extension rows, and checks
+all 2,079 source/compact/image hashes. The local runs correctly retain their
+dirty checkout status; every one of the 10,946 source inventory entries is
+bound to published revision `4954b6e9e75c926e0171bda1f62464191952b622`, tree
+`633ebf88ef589fd9399ad318b33b05b7d7647320`.
+
+All 44 interpreter units use fatal UBSan. Both optimizers are rebuilt with a
+fresh generated pattern table; retained interpreter dependency archives and
+the optimizers themselves are not sanitizer builds. The existing CII, CUI
+and CUU compatibility suites pass 570, 804 and 168 checks respectively.
+Six fresh C programs and six deliberately incorrect expectations pass their
+contracts across EM22/24/44 at `-O0`/`-O1`; six original C images replay
+unchanged. Those C compilations use the retained installed frontend, and do
+not establish a new SDK package qualification.
+
+An eight-observation optimizer differential holds the candidate interpreter
+and assembler fixed. The two old optimizers each emit four unsupported
+eight-byte LDCs for the literal-width EM44 fixture and fail; the corrected
+optimizers emit none and succeed. Runtime-width controls succeed with both
+old and corrected optimizers. The [complete local bundle](audit/2026-12-13/em64-ciu-local.tar.xz)
+and [file manifest](audit/2026-12-13/em64-ciu-local-manifest.json) retain the
+original reports, fixtures, component build scope and byte identities.
 
 The regression derives expectations independently from Python integers and
 source bytes. It runs whole-word width pairs through plain assembly,

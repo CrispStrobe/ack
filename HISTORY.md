@@ -5,6 +5,46 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — CIU implementation and retained preflight
+
+[#363](https://github.com/CrispStrobe/ack/pull/363) publishes the signed-to-unsigned
+implementation at `4954b6e9e75c926e0171bda1f62464191952b622`, tree
+`633ebf88ef589fd9399ad318b33b05b7d7647320`. It implements exact eight-byte
+whole-word CIU, independently validates both widths before source access,
+and restricts the shared CIU-to-LDC fold to destinations of at most four
+bytes. Raw widening retains zero extension; the C frontend retains its
+separate CII-before-CIU signed widening. Hosted qualification and integration
+remain pending at this checkpoint.
+
+The [source-bound local receipt](doc/audit/2026-12-13/em64-ciu-local.json)
+passes 768 checks: 693 candidate images, 681 public replay contracts, 12 FRA
+controls and 75 predecessor observations. Independent verification recomputes
+1,990 raw byte/integer oracle rows and 70 frontend sign-extension rows,
+verifies all 2,079 source/compact/image hashes, and binds all 10,946 local
+source entries to the published tree. The original reports retain their
+dirty checkout status; their exact source inventory matches that revision.
+
+All 44 interpreter units are rebuilt with fatal UBSan. Both optimizers use
+fresh generated pattern tables; retained dependency archives and the
+optimizers are unsanitized. CII/CUI/CUU compatibility passes 570/804/168
+checks. Six fresh C positive controls, six wrong-expectation controls and
+six original C image replays pass. An isolated eight-observation comparison
+holds the interpreter and assembler fixed: old literal-width optimizers emit
+unsupported LDCs and fail, corrected optimizers succeed, and runtime-width
+controls succeed with both. The [complete local bundle](doc/audit/2026-12-13/em64-ciu-local.tar.xz)
+retains original reports and fixtures with the
+[file manifest](doc/audit/2026-12-13/em64-ciu-local-manifest.json).
+
+The [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md)
+identifies the exact full-push, native and public runs. No hosted, installed
+SDK or SDK release pass is inherited from local component execution.
+
+The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
+from 75 existing-behavior observations and independent integer-only rounding
+counterexamples. It preserves current source-width admission, requires
+single rounding at the target precision and guards the invalid zero fold.
+No integer-to-float extension is implemented by this checkpoint.
+
 ## 2026-12-13 — Unsigned-to-signed conversions integrated and qualified
 
 [#361](https://github.com/CrispStrobe/ack/pull/361) merged at
