@@ -77,6 +77,12 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
+- [ ] Qualify the [ELF32 converter correction](HOST-WIDTHS.md#elf32-field-and-segment-limits).
+  The [local preflight](audit/2026-12-13/aelflod-preflight.json) passes 144
+  byte/diagnostic cases under fatal UBSan, reproduces eight predecessor
+  failures and retains nine clean original/current conversions from actual
+  ACK compiler outputs. Complete the full push build, installed SDK replay
+  and five-host artifact audit before integration.
 
 ## HP-7. Emitted code on different hosts
 

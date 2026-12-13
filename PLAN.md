@@ -256,6 +256,11 @@ is green.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
+- Qualify the prepared `aelflod` ELF32 field/segment correction. Its
+  [local preflight](doc/audit/2026-12-13/aelflod-preflight.json) passes 144
+  checks under fatal UBSan and preserves actual compiler outputs on all six
+  Linux ELF routes. Full push CI, the installed new SDK and five-host receipts
+  remain the integration gates. This work does not move the frozen SDK candidate.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the
