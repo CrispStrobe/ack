@@ -5,6 +5,99 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Integrated rehearsal exposed Linux runtime drift
+
+The [integrated SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+completed at `3371f474`, including native packages, Wasm, target jobs and staging.
+The [downloaded audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
+verifies all 19 staged checksum entries, complete inventory coverage and native
+package identities. Independently checking the actual Linux binaries exposed
+`libconfig.so.11` and an interpreter
+requirement for `GLIBC_2.42`; the staged release notes specify `libconfig.so.9`.
+The runtime compatibility check therefore blocks publication despite the
+successful workflow and structural inventory checks.
+
+The release workflow's `ubuntu-latest` builder drifted from the full C/C++
+workflow's `ubuntu-24.04` baseline. [#348](https://github.com/CrispStrobe/ack/pull/348)
+pins that builder and adds `--linux-release-baseline` to both Linux package
+commands. The gate rejects actual ELF requirements above `GLIBC_2.34` or a
+libconfig SONAME other than `libconfig.so.9` before opening the archive.
+All 14 runtime tests, 35 package tests and four independent real-SDK CLI
+checks passed. The original incompatible artifact is refused for both
+dependency mismatches without producing payloads; the earlier SDK is accepted.
+The [new rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+at `81a75f95` and full push gate remain required before integration/publication.
+No SDK tag was pushed. This rehearsal includes #335 and #345 and predates
+the signed multiplication, left shift and conversion work.
+
+## 2026-12-13 — Signed multiplication and left shift integrated
+
+[#344](https://github.com/CrispStrobe/ack/pull/344) merged at `4d2e813f`, then
+[#346](https://github.com/CrispStrobe/ack/pull/346) at `f58cee90`. Full EM22/24/44
+now execute `MLI 8` and `SLI 8`, preserving checked overflow, masked and
+unchecked wrapping, and the signed shift-count recovery policy. The shared
+negative-word decoder correction is included. The bounded EM44W admission
+policy remains separate.
+
+| PR head qualified before merge | Full push C/C++ CI | Native long32/long64 | Pinned Wasm/browser |
+| --- | --- | --- | --- |
+| #344 `41bdf1c5` | [49031824709](https://github.com/CrispStrobe/ack/actions/runs/49031824709) | [49031829561](https://github.com/CrispStrobe/ack/actions/runs/49031829561) | [49031829490](https://github.com/CrispStrobe/ack/actions/runs/49031829490) |
+| #346 `25688890` | [49032037657](https://github.com/CrispStrobe/ack/actions/runs/49032037657) | [49032041532](https://github.com/CrispStrobe/ack/actions/runs/49032041532) | [49032041600](https://github.com/CrispStrobe/ack/actions/runs/49032041600) |
+
+Every linked workflow passed. The native-width jobs executed the new operation
+suites, and the pinned Wasm workflows passed their Node and three-browser
+steps. The full push builds also passed package and standalone-runner
+qualification. These results qualify the stated PR heads; the earlier local
+and supplementary Emscripten 3.1.69 receipts retain their original scope.
+
+The SDK rehearsal at `3371f474` predates both signed operations. No SDK tag
+was created by these merges. Signed divide and remainder remain separate
+increments. [#347](https://github.com/CrispStrobe/ack/pull/347) is the next
+signed-conversion candidate: its synchronized head `c3b64bf9` requires its own
+[full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075243587).
+The earlier `1457c22d` head passed its own full push, native-width and pinned
+browser workflows before synchronization.
+
+The combined [local preflight](doc/audit/2026-12-13/em64-combined-integration.json)
+passed all eight exact64 commands: 2,128 checks and 1,686 executable images.
+Only the combined interpreter was rebuilt; encoder, assembler and corrected
+optimizers came from the verified `1457c22d` SDK. All tracked source files
+matched tree `55af9b96`, every image digest verified, and the seven untracked
+audit files remained unchanged throughout. Local `d36b0809` and published
+`c3b64bf9` have the same complete tree and parents. The [full reports and
+images](doc/audit/2026-12-13/em64-combined-integration-reports.tar.xz) preserve
+the original source state. The new [native long32/long64 gate](https://github.com/CrispStrobe/ack/actions/runs/49075248273)
+also passed; the full push and pinned browser gates remain separate.
+
+## 2026-12-13 — EGO reader and host replay acceptance completed
+
+The [EGO reader's five-host workflow](https://github.com/CrispStrobe/ack/actions/runs/49026333440)
+completed, including Apple Silicon job `150799607071`. The [final audit](doc/audit/2026-12-13/ego-five-hosts.json)
+verifies the size and SHA-256 of every downloaded ZIP, all reader source hashes,
+and 84 successful cases per host: 420 results on Linux, wasm32, both Macs and
+Windows. The 83 host-independent cases agree exactly. The huge-member case
+correctly reports truncated data on LP64 and the earlier host-offset refusal
+on LLP64/wasm32. Apple Silicon and Intel macOS receipts are byte-identical.
+Linux and wasm32 used sanitizers. This closes the focused EGO reader acceptance;
+other unchecked host-pointer and file-position conversions remain open.
+
+The [current HP-7 run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+also completed. Its Apple Silicon retry `150813848429` was downloaded together
+with the original Linux reference. ZIP, package and manifest hashes verify.
+Fresh `--require-audit --rerun` execution passed 612 comparisons and 156 images
+for Linux, plus 468 comparisons and 114 images for Apple Silicon. Both fresh
+receipts are byte-identical to their CI originals, and the checker dependency
+blobs match the earlier qualified checker.
+
+The [complete four-native-host set](doc/audit/2026-12-13/hp7-four-consumers.json)
+combines those 1,080 fresh comparisons and 270 executions with the previously
+verified Intel Mac and Windows consumers, totaling 1,698 comparisons and
+441 executions. Windows remains EM44-only; Linux and both Macs cover CP/M.
+The tested checkout is `01ed30f4`, with the exact reference package retained.
+This replays saved native outputs in Node and does not rebuild or qualify
+later compiler revisions. The original audits and new compact receipts are
+preserved separately.
+
 ## 2026-12-12 — Signed left shift and combined exact64 preflight
 
 [#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic

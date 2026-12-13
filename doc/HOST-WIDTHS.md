@@ -125,6 +125,16 @@ on EM22/24/44 at `-O2`/`-O6`, 24 valid-library executions, 24 malformed-library
 refusals and three archive-first checks. All 42 preserved images matched
 the original SDK byte for byte. Hosted full builds remain a separate gate.
 
+The [five-host audit completed on 13 December 2026](audit/2026-12-13/ego-five-hosts.json)
+verifies the original artifact ZIPs and 84 reader cases per host on Linux LP64,
+wasm32, Intel macOS, Apple Silicon and Windows LLP64. The reader sources match
+between these receipts and the checked repository files. All 83 host-independent
+case results agree. For the huge-member refusal, LP64 detects truncated data;
+long32 hosts first reject the file offset. The Apple Silicon receipt is
+byte-identical to Intel macOS. Linux and wasm32 used sanitizers; the other
+three profiles did not. These 420 case results complete the focused reader
+acceptance and preserve the wider host-conversion audit as separate work.
+
 ## Archive output
 
 ACK reads member sizes and ranlib positions as signed 32-bit values.

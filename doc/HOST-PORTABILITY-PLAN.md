@@ -1,5 +1,7 @@
 # Compiler diagnostics and host portability
 
+Updated 13 December 2026.
+
 HP-1 through HP-5 are complete. [Delivery history](../HISTORY.md#2026-12-12--inlining-c-diagnostics-and-loop-arithmetic)
 records the revisions, commands and original failures. See the
 [initialization review](HOST-INITIALIZATION-REVIEW.md) and
@@ -38,14 +40,16 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   the top of the 32-bit address space could previously put data at zero.
   All five verified ZIP receipts agree on 57 cases each; see the
   [completed five-host audit](audit/2026-12-12/host-images-five-hosts.json).
-- [ ] Qualify the separate [EGO compact-library reader](HOST-WIDTHS.md#ego-compact-libraries)
+- [x] Qualify the separate [EGO compact-library reader](HOST-WIDTHS.md#ego-compact-libraries)
   on all five host profiles. Signed header decoding, checked member extents,
   stable EOF and message strings passed the local LP64/wasm32 probes and
   installed optimized-program checks. The [audit](audit/2026-12-12/ego-archive.json)
   keeps the component build separate from hosted SDK qualification.
   [#345](https://github.com/CrispStrobe/ack/pull/345) is merged after its
-  full push build passed. Its [four available host receipts](audit/2026-12-12/ego-four-hosts.json)
-  passed 84 cases each. Apple Silicon acceptance remains pending.
+  full push build passed. The [completed five-host audit](audit/2026-12-13/ego-five-hosts.json)
+  verifies each ZIP and 84 cases per host, including Apple Silicon.
+  All 83 host-independent cases match; the large-member refusal keeps the
+  expected LP64/long32 diagnostic difference. Linux and wasm32 used sanitizers.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
@@ -99,8 +103,14 @@ addresses differing original libraries.
   independently replayable Linux receipt produced in CI. The
   [current Linux, Intel Mac and Windows replay](audit/2026-12-12/hp7-current-consumers.json)
   passed 1,230 comparisons and 327 executions with all saved receipts present.
-- [ ] Replay the Apple Silicon retry, job `150813848429`, against that same
-  Linux reference after its native job finishes.
+- [x] Replay the successful Apple Silicon retry, job `150813848429`, against
+  the same Linux reference using `--require-audit --rerun`. The [completed
+  four-native-host set](audit/2026-12-13/hp7-four-consumers.json) covers 1,698
+  comparisons and 441 image executions at checkout `01ed30f4`. The fresh Linux
+  and Apple Silicon replay accounts for 1,080 comparisons and 270 executions;
+  both receipts are byte-identical to their CI originals. Intel Mac and Windows
+  retain their earlier verified receipts. This closes the scoped consumer replay,
+  without qualifying later compiler revisions or Windows CP/M.
 
 A differing instruction, relocation, data byte or image fails the gate.
 Only archive header dates, ownership and mode may be normalized when

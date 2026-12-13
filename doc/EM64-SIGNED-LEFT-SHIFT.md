@@ -89,18 +89,41 @@ The supplementary Emscripten 3.1.69 component passed 159 public Node
 executions, 78 EM24 refusals and four result/state controls. The clean
 merge with main `e156df0f`, at `16f13e8b`, preserved every interpreter
 source and regression blob and passed a fresh normal 246-check replay.
-Its 237 image hashes agree with the original checkpoint. The full push
-gate, native long32 matrix and pinned browser build remain pending.
+Its 237 image hashes agree with the original checkpoint. The full push,
+native long32/long64 and pinned browser results are recorded below with
+their separate source identities.
 
-## Combined multiplication and left-shift candidate
+## Combined multiplication and left-shift integration
 
-[#346](https://github.com/CrispStrobe/ack/pull/346) contains the corrected
+[#346](https://github.com/CrispStrobe/ack/pull/346) incorporated the corrected
 multiplication implementation from [#344](https://github.com/CrispStrobe/ack/pull/344)
-and depends on it. Its base remains `main`. The
+and targeted `main`, with #344 as its prerequisite. The
 [combined native preflight](audit/2026-12-12/em64-combined-preflight.json)
 passed all seven exact64 commands, with 343 parser cases and 1,215 interpreter
 checks over 1,128 runtime-image entries. The
 [head mapping](audit/2026-12-12/em64-combined-head.json) verifies that all
 code, tests and workflow blobs match the tested combined tree. Documentation
 and receipts preserve the earlier standalone qualification separately.
-The final combined head still requires its own full push CI result.
+#344 merged at `4d2e813f`, followed by #346 at `f58cee90` after the combined
+head's required qualification passed.
+
+## Hosted qualification on 13 December 2026
+
+All three workflows passed on the final combined PR head `25688890`:
+
+| Qualification | Successful run |
+| --- | --- |
+| Full push C/C++ build, regressions and package checks | [49032037657](https://github.com/CrispStrobe/ack/actions/runs/49032037657) |
+| Native long32 and long64 MLI/SLI suites | [49032041532](https://github.com/CrispStrobe/ack/actions/runs/49032041532) |
+| Pinned Emscripten package, public Node and three-browser replay | [49032041600](https://github.com/CrispStrobe/ack/actions/runs/49032041600) |
+
+Both native-width jobs passed the signed multiplication and left-shift steps.
+The pinned Emscripten 4.0.23 workflow passed public Node, Chromium, Firefox
+and WebKit replay; EM22/EM44 execute and the public API's EM24 refusal remains
+required. The full push build also passed package and standalone-runner
+qualification. These results belong to the stated PR head; the local
+Emscripten 3.1.69 receipts above remain separate.
+
+`SLI 8` is now integrated on `main`. Signed divide, remainder and remaining
+conversion work stay separate. The SDK rehearsal at `3371f474` predates
+this integration, and the bounded EM44W admission policy is unchanged.

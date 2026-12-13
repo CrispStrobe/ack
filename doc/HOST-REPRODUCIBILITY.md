@@ -239,6 +239,24 @@ that receipt. Offline replay still accepts older Linux references that
 lack it. For older three-language archives missing the selected host's
 receipt, omit `--require-audit`. C-only archives remain unsupported.
 
+## Completed native receipt set on 13 December 2026
+
+The [four-native-host audit](audit/2026-12-13/hp7-four-consumers.json) completes
+[run 49016397946](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+at checkout `01ed30f4094149763d67726f5ef0616d33aac0c6`. The Apple Silicon
+retry passed, and its original artifact was downloaded with the same Linux
+reference. Both ZIP digests, the packaged runner ZIP and its manifest verify.
+
+Fresh `--require-audit --rerun` checks reconstructed 612 Linux comparisons
+and 468 Apple Silicon comparisons, then executed their 156 and 114 images.
+Both output receipts match the original CI receipts byte for byte. Together
+with the previously verified Intel Mac and Windows consumers, this completes
+1,698 comparisons and 441 image executions across the four native hosts.
+Windows covers EM44; Linux and both Macs include CP/M. The audit identifies
+which consumers were replayed on each date and retains the original package
+and checker identities. It reruns saved output images in Node; it does not
+rebuild the native compilers or qualify later compiler revisions.
+
 ## Local replay on 12 December 2026
 
 The [stage hashes and exact results](audit/2026-12-12/host-repro.json)

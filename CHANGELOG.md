@@ -64,6 +64,15 @@ when adding packages to a release.
 
 ### EM, interpreters and languages
 
+- [#344](https://github.com/CrispStrobe/ack/pull/344) and
+  [#346](https://github.com/CrispStrobe/ack/pull/346) add signed eight-byte
+  multiplication and left shift to full EM22/24/44. Checked overflow,
+  masked recovery, stack effects and optimizer behavior are qualified on
+  native long32/long64 hosts and the pinned public Wasm/browser runners.
+- The [EGO archive reader](doc/audit/2026-12-13/ego-five-hosts.json)
+  passes 84 checks on each of five host profiles. The [four-native-host
+  replay](doc/audit/2026-12-13/hp7-four-consumers.json) verifies 1,698 file
+  comparisons and 441 saved-image executions at its recorded source revision.
 - [#307](https://github.com/CrispStrobe/ack/pull/307) routes unresolved
   EM references to stderr. [#316](https://github.com/CrispStrobe/ack/pull/316)
   rejects a normal link without a program entry even when optimization
