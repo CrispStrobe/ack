@@ -1,7 +1,7 @@
 # Signed-to-unsigned conversions in full EM
 
-**Implementation [#363](https://github.com/CrispStrobe/ack/pull/363);
-corrected full push, native profiles and installed SDK passed; public gates pending.**
+**Merged [#363](https://github.com/CrispStrobe/ack/pull/363) at `fb95991a`;
+all required implementation gates passed.**
 This increment extends `CIU` to exact eight-byte values in the full EM
 interpreter and repairs the corresponding compact-optimizer fold. It follows
 the compatibility policy and acceptance criteria in the
@@ -68,6 +68,26 @@ limit from the CIU implementation and optimizer behavior.
 
 ## Qualification and reproduction
 
+The [integration record](audit/2026-12-13/em64-ciu-integration.json) binds
+reviewed head `4160067e1ef91a4ac9ec4321be9442f726d28228`, the synthetic CI
+checkout and merge `fb95991ad29a27a04963dd05387fed8553d78a9a` to complete
+tree `77f1ebda503fad758524517b3ae6d1dc62be57f1`.
+
+| Corrected-source qualification | Result |
+| --- | --- |
+| Full push C/C++ CI | All 126 Linux steps passed |
+| Native long32 and long64 | 768 checks each; original artifacts independently audited |
+| Downloaded Linux SDK | 693 CIU images and 12 actual C frontend controls passed |
+| Pinned Node, Chromium, Firefox and WebKit | All 12 required exact64 steps passed before merge |
+
+The [public gate receipt](audit/2026-12-13/em64-ciu-corrected-public-gates.json)
+preserves the first successful required-step checkpoint. At merge, the
+broader workflow was still running and its original artifact was not yet
+uploaded. The [reproduction instructions](audit/2026-12-13/em64-ciu-public-reproduction.md)
+track the separate independent package/per-engine audit after upload.
+
+### Initial component qualification
+
 The original [source-bound local preflight](audit/2026-12-13/em64-ciu-local.json)
 passes 768 checks: 693 candidate images, including 681 public replay
 contracts and 12 native FRA controls, plus 75 predecessor controls. An
@@ -95,8 +115,9 @@ old and corrected optimizers. The [complete local bundle](audit/2026-12-13/em64-
 and [file manifest](audit/2026-12-13/em64-ciu-local-manifest.json) retain the
 original reports, fixtures, component build scope and byte identities.
 
-Original head `4954b6e9` passed its [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
-passed all 126 Linux steps. The [actual installed SDK audit](audit/2026-12-13/em64-ciu-installed-sdk.json)
+Original head `4954b6e9` passed all 126 Linux steps of its
+[full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49155928194).
+The [actual installed SDK audit](audit/2026-12-13/em64-ciu-installed-sdk.json)
 verifies three original artifact ZIPs, all 928 installed entries, the source
 inventory, 32 original relocated links, 16 output-checked executions and the
 104-tool Linux runtime baseline. Its fresh replay uses the downloaded tools
@@ -199,8 +220,9 @@ own build and dependency scope; the native workflow's ordinary builds do
 not establish sanitizer coverage.
 
 The original and corrected full push, native matrix and downloaded Linux
-package replays are complete. Corrected-head pinned public replay remains
-pending; record its source and artifact identities after the gates finish.
+package replays are complete. Corrected-head required public replay also
+passed before merge. The broader workflow and original public package/per-engine
+artifact audit retain their separate scope in the qualification record.
 This increment does not qualify a new complete SDK release candidate.
 
 ## Remaining work

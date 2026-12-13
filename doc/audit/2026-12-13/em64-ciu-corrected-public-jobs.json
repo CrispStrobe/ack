@@ -1,0 +1,1008 @@
+{
+  "scope": "Later independent GitHub API job snapshot. The 12 required step records match the historical 21:28:57 UTC receipt byte for byte. The original compressed raw API capture is unavailable; its identities remain in the unmodified first-success receipt.",
+  "workflow": {
+    "id": 49161755702,
+    "name": "Wasm hosted compiler",
+    "node_id": "WFR_kwLOV_6Ntc8AAAALckTcNg",
+    "head_branch": "fix/em64-signed-unsigned-conversion",
+    "head_sha": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "path": ".github/workflows/wasm.yml",
+    "display_title": "Support exact signed-to-unsigned conversions in full EM",
+    "run_number": 1337,
+    "event": "pull_request",
+    "status": "in_progress",
+    "conclusion": null,
+    "workflow_id": 435551110,
+    "check_suite_id": 132902730919,
+    "check_suite_node_id": "CS_kwDOV_6Ntc8AAAAe8Z68pw",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49161755702",
+    "pull_requests": [],
+    "created_at": "2026-12-13T20:46:44Z",
+    "updated_at": "2026-12-13T21:02:16Z",
+    "actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-13T20:46:44Z",
+    "triggering_actor": {
+      "login": "CrispStrobe",
+      "id": 154636388,
+      "node_id": "U_kgDOCTeQZA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/CrispStrobe",
+      "html_url": "https://github.com/CrispStrobe",
+      "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+      "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+      "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+      "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+      "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+      "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702/logs",
+    "check_suite_url": "https://api.github.com/repos/CrispStrobe/ack/check-suites/132902730919",
+    "artifacts_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702/artifacts",
+    "cancel_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702/cancel",
+    "rerun_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/CrispStrobe/ack/actions/workflows/435551110",
+    "head_commit": {
+      "id": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+      "tree_id": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+      "message": "test: validate exact ignore masks in public EM64 core replay",
+      "timestamp": "2026-12-13T20:46:35Z",
+      "author": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      },
+      "committer": {
+        "name": "CrispStrobe",
+        "email": "154636388+CrispStrobe@users.noreply.github.com"
+      }
+    },
+    "repository": {
+      "id": 1476300213,
+      "node_id": "R_kgDOV_6NtQ",
+      "name": "ack",
+      "full_name": "CrispStrobe/ack",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/ack",
+      "description": "(Fork of) The Amsterdam Compiler Kit",
+      "fork": true,
+      "url": "https://api.github.com/repos/CrispStrobe/ack",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+    },
+    "head_repository": {
+      "id": 1476300213,
+      "node_id": "R_kgDOV_6NtQ",
+      "name": "ack",
+      "full_name": "CrispStrobe/ack",
+      "private": false,
+      "owner": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/CrispStrobe/ack",
+      "description": "(Fork of) The Amsterdam Compiler Kit",
+      "fork": true,
+      "url": "https://api.github.com/repos/CrispStrobe/ack",
+      "forks_url": "https://api.github.com/repos/CrispStrobe/ack/forks",
+      "keys_url": "https://api.github.com/repos/CrispStrobe/ack/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/CrispStrobe/ack/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/CrispStrobe/ack/teams",
+      "hooks_url": "https://api.github.com/repos/CrispStrobe/ack/hooks",
+      "issue_events_url": "https://api.github.com/repos/CrispStrobe/ack/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/CrispStrobe/ack/events",
+      "assignees_url": "https://api.github.com/repos/CrispStrobe/ack/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/CrispStrobe/ack/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/CrispStrobe/ack/tags",
+      "blobs_url": "https://api.github.com/repos/CrispStrobe/ack/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/CrispStrobe/ack/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/CrispStrobe/ack/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/CrispStrobe/ack/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/CrispStrobe/ack/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/CrispStrobe/ack/languages",
+      "stargazers_url": "https://api.github.com/repos/CrispStrobe/ack/stargazers",
+      "contributors_url": "https://api.github.com/repos/CrispStrobe/ack/contributors",
+      "subscribers_url": "https://api.github.com/repos/CrispStrobe/ack/subscribers",
+      "subscription_url": "https://api.github.com/repos/CrispStrobe/ack/subscription",
+      "commits_url": "https://api.github.com/repos/CrispStrobe/ack/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/CrispStrobe/ack/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/CrispStrobe/ack/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/CrispStrobe/ack/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/CrispStrobe/ack/merges",
+      "archive_url": "https://api.github.com/repos/CrispStrobe/ack/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/CrispStrobe/ack/downloads",
+      "issues_url": "https://api.github.com/repos/CrispStrobe/ack/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/CrispStrobe/ack/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/CrispStrobe/ack/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/CrispStrobe/ack/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/CrispStrobe/ack/labels{/name}",
+      "releases_url": "https://api.github.com/repos/CrispStrobe/ack/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/CrispStrobe/ack/deployments"
+    }
+  },
+  "jobs": {
+    "total_count": 1,
+    "jobs": [
+      {
+        "id": 151232050630,
+        "run_id": 49161755702,
+        "workflow_name": "Wasm hosted compiler",
+        "head_branch": "fix/em64-signed-unsigned-conversion",
+        "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49161755702",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOV_6Ntc8AAAAjNiH1xg",
+        "head_sha": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/151232050630",
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49161755702/job/151232050630",
+        "status": "in_progress",
+        "conclusion": null,
+        "created_at": "2026-12-13T20:46:45Z",
+        "started_at": "2026-12-13T21:02:16Z",
+        "completed_at": null,
+        "name": "multi-language-cpm",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-13T21:02:16Z",
+            "completed_at": "2026-12-13T21:02:17Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-13T21:02:17Z",
+            "completed_at": "2026-12-13T21:02:23Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-13T21:02:23Z",
+            "completed_at": "2026-12-13T21:02:27Z"
+          },
+          {
+            "name": "Check SDK parsing and JavaScript API contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-13T21:02:27Z",
+            "completed_at": "2026-12-13T21:02:44Z"
+          },
+          {
+            "name": "Install native and browser dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-13T21:02:44Z",
+            "completed_at": "2026-12-13T21:03:45Z"
+          },
+          {
+            "name": "Install the pinned Z80 ROM execution runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-13T21:03:45Z",
+            "completed_at": "2026-12-13T21:03:46Z"
+          },
+          {
+            "name": "Check reproducible MIPS assembler tables",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-13T21:03:46Z",
+            "completed_at": "2026-12-13T21:03:46Z"
+          },
+          {
+            "name": "Install the pinned Emscripten SDK",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-13T21:03:46Z",
+            "completed_at": "2026-12-13T21:04:13Z"
+          },
+          {
+            "name": "Build the native oracle, hosted compiler and CP/M runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-13T21:04:13Z",
+            "completed_at": "2026-12-13T21:12:24Z"
+          },
+          {
+            "name": "Build and qualify the separate external-EM distribution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-13T21:12:24Z",
+            "completed_at": "2026-12-13T21:13:58Z"
+          },
+          {
+            "name": "Extract the distributable compiler package",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-13T21:13:58Z",
+            "completed_at": "2026-12-13T21:13:58Z"
+          },
+          {
+            "name": "Check C preprocessor diagnostics through the packaged EM44 compiler",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-13T21:13:58Z",
+            "completed_at": "2026-12-13T21:14:02Z"
+          },
+          {
+            "name": "Qualify standalone native and Wasm full EM runners on common linked images",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-13T21:14:02Z",
+            "completed_at": "2026-12-13T21:14:38Z"
+          },
+          {
+            "name": "Verify source-bound declared data models in the extracted package",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-13T21:14:38Z",
+            "completed_at": "2026-12-13T21:15:25Z"
+          },
+          {
+            "name": "Replay full EM rotations in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-13T21:15:25Z",
+            "completed_at": "2026-12-13T21:16:11Z"
+          },
+          {
+            "name": "Execute exact64 EM values in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-13T21:16:11Z",
+            "completed_at": "2026-12-13T21:17:05Z"
+          },
+          {
+            "name": "Execute unsigned64 arithmetic in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-13T21:17:05Z",
+            "completed_at": "2026-12-13T21:17:51Z"
+          },
+          {
+            "name": "Execute unsigned EM conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-13T21:17:51Z",
+            "completed_at": "2026-12-13T21:18:30Z"
+          },
+          {
+            "name": "Execute signed conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-13T21:18:30Z",
+            "completed_at": "2026-12-13T21:20:10Z"
+          },
+          {
+            "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-12-13T21:20:10Z",
+            "completed_at": "2026-12-13T21:22:26Z"
+          },
+          {
+            "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-13T21:22:26Z",
+            "completed_at": "2026-12-13T21:24:26Z"
+          },
+          {
+            "name": "Execute signed right shifts in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-13T21:24:26Z",
+            "completed_at": "2026-12-13T21:25:00Z"
+          },
+          {
+            "name": "Check signed64 multiplication through the public runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-13T21:25:00Z",
+            "completed_at": "2026-12-13T21:25:39Z"
+          },
+          {
+            "name": "Execute signed left shifts in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24,
+            "started_at": "2026-12-13T21:25:39Z",
+            "completed_at": "2026-12-13T21:26:31Z"
+          },
+          {
+            "name": "Execute signed division in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25,
+            "started_at": "2026-12-13T21:26:31Z",
+            "completed_at": "2026-12-13T21:27:41Z"
+          },
+          {
+            "name": "Execute signed remainder in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26,
+            "started_at": "2026-12-13T21:27:41Z",
+            "completed_at": "2026-12-13T21:28:48Z"
+          },
+          {
+            "name": "Check logical source records and archive padding in the rebuilt toolchain",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27,
+            "started_at": "2026-12-13T21:28:48Z",
+            "completed_at": "2026-12-13T21:28:55Z"
+          },
+          {
+            "name": "Check out the pinned STC CPU emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28,
+            "started_at": "2026-12-13T21:28:55Z",
+            "completed_at": "2026-12-13T21:28:56Z"
+          },
+          {
+            "name": "Check out the pinned Eater 65C02 board",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29,
+            "started_at": "2026-12-13T21:28:56Z",
+            "completed_at": "2026-12-13T21:29:00Z"
+          },
+          {
+            "name": "Build the bounded STC CPU runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30,
+            "started_at": "2026-12-13T21:29:00Z",
+            "completed_at": "2026-12-13T21:29:02Z"
+          },
+          {
+            "name": "Check the release package before integration",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31,
+            "started_at": "2026-12-13T21:29:02Z",
+            "completed_at": "2026-12-13T21:29:12Z"
+          },
+          {
+            "name": "Qualify edited EM44 Pascal with the public compiler and full interpreter",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 32,
+            "started_at": "2026-12-13T21:29:12Z",
+            "completed_at": "2026-12-13T21:29:14Z"
+          },
+          {
+            "name": "Check out the CRC qualification source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33,
+            "started_at": "2026-12-13T21:29:14Z",
+            "completed_at": "2026-12-13T21:29:15Z"
+          },
+          {
+            "name": "Qualify the standalone and C89-backed Pascal CRC programs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 34,
+            "started_at": "2026-12-13T21:29:15Z",
+            "completed_at": "2026-12-13T21:29:20Z"
+          },
+          {
+            "name": "Replay the Pascal provider images in Chromium",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35,
+            "started_at": "2026-12-13T21:29:20Z",
+            "completed_at": "2026-12-13T21:29:24Z"
+          },
+          {
+            "name": "Check i51 binary32 arithmetic and subnormal comparisons",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 36,
+            "started_at": "2026-12-13T21:29:24Z",
+            "completed_at": "2026-12-13T21:29:28Z"
+          },
+          {
+            "name": "Check actual 8080 range checks and resumable traps",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 37,
+            "started_at": "2026-12-13T21:29:28Z",
+            "completed_at": "2026-12-13T21:29:29Z"
+          },
+          {
+            "name": "Check compact diagnostics and unchanged exit callback semantics",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 38,
+            "started_at": "2026-12-13T21:29:29Z",
+            "completed_at": "2026-12-13T21:29:31Z"
+          },
+          {
+            "name": "Execute all five compact Occam profiles and retained i51 arguments",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 39,
+            "started_at": "2026-12-13T21:29:31Z",
+            "completed_at": "2026-12-13T21:29:41Z"
+          },
+          {
+            "name": "Check link-time RAM boundaries against actual startup layout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 40,
+            "started_at": "2026-12-13T21:29:41Z",
+            "completed_at": "2026-12-13T21:29:44Z"
+          },
+          {
+            "name": "Check interrupted main-stack preservation on all five i51 platforms",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 41,
+            "started_at": "2026-12-13T21:29:44Z",
+            "completed_at": "2026-12-13T21:29:45Z"
+          },
+          {
+            "name": "Execute constrained language profiles and Pascal buffer controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 42,
+            "started_at": "2026-12-13T21:29:45Z",
+            "completed_at": "2026-12-13T21:29:47Z"
+          },
+          {
+            "name": "Check floating conversion classes against independent IEEE values",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 43,
+            "started_at": "2026-12-13T21:29:47Z",
+            "completed_at": "2026-12-13T21:29:48Z"
+          },
+          {
+            "name": "Check MCG aggregate memory and scoped HOL initialization",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 44,
+            "started_at": "2026-12-13T21:29:48Z",
+            "completed_at": "2026-12-13T21:29:49Z"
+          },
+          {
+            "name": "Check Pascal division through all checked target models",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 45,
+            "started_at": "2026-12-13T21:29:49Z",
+            "completed_at": "2026-12-13T21:29:52Z"
+          },
+          {
+            "name": "Check MIPS decomposition, masks and instruction encodings",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 46,
+            "started_at": "2026-12-13T21:29:52Z",
+            "completed_at": "2026-12-13T21:29:52Z"
+          },
+          {
+            "name": "Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 47,
+            "started_at": "2026-12-13T21:29:52Z",
+            "completed_at": "2026-12-13T21:30:08Z"
+          },
+          {
+            "name": "Check Fortran format growth, all unit IDs and allocation failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 48,
+            "started_at": "2026-12-13T21:30:08Z",
+            "completed_at": "2026-12-13T21:30:09Z"
+          },
+          {
+            "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 49,
+            "started_at": "2026-12-13T21:30:09Z",
+            "completed_at": "2026-12-13T21:30:25Z"
+          },
+          {
+            "name": "Reject missing and contradictory retained Occam evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 50,
+            "started_at": "2026-12-13T21:30:25Z",
+            "completed_at": "2026-12-13T21:30:26Z"
+          },
+          {
+            "name": "Execute real CP/M Occam channels, files and readiness controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 51,
+            "started_at": "2026-12-13T21:30:26Z",
+            "completed_at": "2026-12-13T21:30:33Z"
+          },
+          {
+            "name": "Check VideoCore Occam UART byte traces and false expectations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 52,
+            "started_at": "2026-12-13T21:30:33Z",
+            "completed_at": "2026-12-13T21:30:34Z"
+          },
+          {
+            "name": "Check i386 set membership before variable shifts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 53,
+            "started_at": "2026-12-13T21:30:34Z",
+            "completed_at": "2026-12-13T21:30:35Z"
+          },
+          {
+            "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 54,
+            "started_at": "2026-12-13T21:30:35Z",
+            "completed_at": "2026-12-13T21:30:40Z"
+          },
+          {
+            "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 55,
+            "started_at": "2026-12-13T21:30:40Z",
+            "completed_at": "2026-12-13T21:31:29Z"
+          },
+          {
+            "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 56,
+            "started_at": "2026-12-13T21:31:29Z",
+            "completed_at": "2026-12-13T21:31:32Z"
+          },
+          {
+            "name": "Check full EM C I/O and Pascal pointer widths",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 57,
+            "started_at": "2026-12-13T21:31:32Z",
+            "completed_at": "2026-12-13T21:31:33Z"
+          },
+          {
+            "name": "Check direct and buffered Modula-2 I/O on every EM data model",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 58,
+            "started_at": "2026-12-13T21:31:33Z",
+            "completed_at": "2026-12-13T21:31:36Z"
+          },
+          {
+            "name": "Preserve cached local-frame values across i386 STR 0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 59,
+            "started_at": "2026-12-13T21:31:36Z",
+            "completed_at": "2026-12-13T21:31:36Z"
+          },
+          {
+            "name": "Execute VideoCore IV helper bytes and check language links",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 60,
+            "started_at": "2026-12-13T21:31:37Z",
+            "completed_at": "2026-12-13T21:31:42Z"
+          },
+          {
+            "name": "Compare native and Wasm Fortran frontend output and diagnostics",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 61,
+            "started_at": "2026-12-13T21:31:42Z",
+            "completed_at": "2026-12-13T21:31:43Z"
+          },
+          {
+            "name": "Compare native and Wasm Occam frontend bytes and diagnostics",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 62,
+            "started_at": "2026-12-13T21:31:43Z",
+            "completed_at": "2026-12-13T21:31:44Z"
+          },
+          {
+            "name": "Compare full checked EM execution on native and Wasm hosts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 63,
+            "started_at": "2026-12-13T21:31:44Z",
+            "completed_at": "2026-12-13T21:32:00Z"
+          },
+          {
+            "name": "Compile external EM in Wasm and run it in the public EM runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 64,
+            "started_at": "2026-12-13T21:32:00Z",
+            "completed_at": "2026-12-13T21:32:27Z"
+          },
+          {
+            "name": "Compare full Occam runtime execution on native and Wasm EM hosts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 65,
+            "started_at": "2026-12-13T21:32:27Z",
+            "completed_at": "2026-12-13T21:32:34Z"
+          },
+          {
+            "name": "Execute the compact EM host and preserve the original UART profile",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 66,
+            "started_at": "2026-12-13T21:32:34Z",
+            "completed_at": "2026-12-13T21:32:43Z"
+          },
+          {
+            "name": "Compare both real Algol compiler models and source failures on native and Wasm hosts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 67,
+            "started_at": "2026-12-13T21:32:43Z",
+            "completed_at": "2026-12-13T21:32:49Z"
+          },
+          {
+            "name": "Execute installed Algol programs and retain explicit link-only routes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 68,
+            "started_at": "2026-12-13T21:32:49Z",
+            "completed_at": "2026-12-13T21:33:43Z"
+          },
+          {
+            "name": "Preserve empty EM initializers and malformed-label rejection",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 69,
+            "started_at": "2026-12-13T21:33:43Z",
+            "completed_at": "2026-12-13T21:33:44Z"
+          },
+          {
+            "name": "Check EM console seek refusal and monitor stack effects",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 70,
+            "started_at": "2026-12-13T21:33:44Z",
+            "completed_at": "2026-12-13T21:33:44Z"
+          },
+          {
+            "name": "Check Pascal file records against target data models",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 71,
+            "started_at": "2026-12-13T21:33:44Z",
+            "completed_at": "2026-12-13T21:33:44Z"
+          },
+          {
+            "name": "Check MINIX header and relocation bytes in native and Wasm",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 72,
+            "started_at": "2026-12-13T21:33:44Z",
+            "completed_at": "2026-12-13T21:33:45Z"
+          },
+          {
+            "name": "Compare every advertised language and target in Node and three browsers",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 73,
+            "started_at": "2026-12-13T21:33:45Z",
+            "completed_at": null
+          },
+          {
+            "name": "Qualify target selection and real editor downloads in three browsers",
+            "status": "pending",
+            "conclusion": null,
+            "number": 74,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+            "status": "pending",
+            "conclusion": null,
+            "number": 75,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Preserve i51 assembly across native and Wasm output buffering",
+            "status": "pending",
+            "conclusion": null,
+            "number": 76,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Check Pascal range failures through the public compiler and CP/M worker APIs",
+            "status": "pending",
+            "conclusion": null,
+            "number": 77,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Check Pascal bounds and diagnostics in the actual Wasm frontend",
+            "status": "pending",
+            "conclusion": null,
+            "number": 78,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Check CP/M console closure and failed file operations",
+            "status": "pending",
+            "conclusion": null,
+            "number": 79,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Check native optimizer binary library output",
+            "status": "pending",
+            "conclusion": null,
+            "number": 80,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+            "status": "pending",
+            "conclusion": null,
+            "number": 81,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Execute qualified CP/M programs and bounded runner controls in Node and three browsers",
+            "status": "pending",
+            "conclusion": null,
+            "number": 82,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Qualify application embedding and artifact downloads in three browser engines",
+            "status": "pending",
+            "conclusion": null,
+            "number": 83,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Qualify disconnected startup, compilation and CP/M execution in three browser engines",
+            "status": "pending",
+            "conclusion": null,
+            "number": 84,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Rebuild every packaged EM library and verify exact payloads",
+            "status": "pending",
+            "conclusion": null,
+            "number": 85,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Qualify a fresh single-target MIPS package",
+            "status": "pending",
+            "conclusion": null,
+            "number": 86,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Summarize source-bound Wasm qualification",
+            "status": "pending",
+            "conclusion": null,
+            "number": 87,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Preserve the package and qualification receipts",
+            "status": "pending",
+            "conclusion": null,
+            "number": 88,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Check out the CRC qualification source",
+            "status": "pending",
+            "conclusion": null,
+            "number": 172,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Check out the pinned Eater 65C02 board",
+            "status": "pending",
+            "conclusion": null,
+            "number": 173,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Check out the pinned STC CPU emulator",
+            "status": "pending",
+            "conclusion": null,
+            "number": 174,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "pending",
+            "conclusion": null,
+            "number": 175,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "pending",
+            "conclusion": null,
+            "number": 176,
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/151232050630",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000590375,
+        "runner_name": "GitHub Actions 1000590375",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "artifacts": {
+    "total_count": 0,
+    "artifacts": []
+  }
+}

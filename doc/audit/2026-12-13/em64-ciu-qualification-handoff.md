@@ -1,11 +1,15 @@
-# CIU hosted qualification handoff
+# CIU hosted qualification and integration
 
-The implementation is published as [PR #363](https://github.com/CrispStrobe/ack/pull/363).
+The implementation merged as [PR #363](https://github.com/CrispStrobe/ack/pull/363)
+at `fb95991ad29a27a04963dd05387fed8553d78a9a` on 13 December 2026.
 Corrected reviewed head: `4160067e1ef91a4ac9ec4321be9442f726d28228`.
 Complete tree: `77f1ebda503fad758524517b3ae6d1dc62be57f1`.
 Base: `580c12f6fc27245fa4393e144a564e10ad2806f0`.
 The PR's synthetic checkout `fb7a5f94f86976a68714fc38e190a2bc10a9cb09`
 has exactly the reviewed tree and those two parents.
+The [integration receipt](em64-ciu-integration.json) independently verifies
+the actual merge's identical tree and expected parents. The companion
+documentation PR was retargeted to `main` before the implementation merged.
 
 The [corrected source inventory](em64-ciu-corrected-source-inventory.json.gz)
 has 10,946 files and canonical SHA256
@@ -51,13 +55,13 @@ The [focused oracle regression](em64-ciu-mask-oracle-regression.json) passes
 using explicitly native outputs. The dirty local source metadata is retained
 unchanged and matches the corrected published inventory.
 
-## Fresh hosted gates
+## Completed corrected-source qualification
 
 | Required gate | Exact run | Retained result |
 | --- | --- | --- |
 | Push-event C/C++ CI | [49161746714](https://github.com/CrispStrobe/ack/actions/runs/49161746714) | All 126 Linux steps passed |
 | Native long32 and long64 | [49161755587](https://github.com/CrispStrobe/ack/actions/runs/49161755587) | Both 23-step jobs passed; original artifacts independently audited |
-| Pinned public Node and three browsers | [49161755702](https://github.com/CrispStrobe/ack/actions/runs/49161755702) | Pending |
+| Pinned public Node and three browsers | [49161755702](https://github.com/CrispStrobe/ack/actions/runs/49161755702) | All 12 required exact64 steps passed before merge |
 
 The [corrected native audit](em64-ciu-corrected-native.json) verifies the
 original ZIP identities, actual host ABI evidence, source inventory and every
@@ -71,29 +75,51 @@ inventory, runtime and relocation receipts, a fresh 693-image/681-contract
 replay and all 12 C frontend controls. Its fixtures, oracles and contracts
 match both corrected native artifacts exactly.
 
-Keep the corrected source fixed while collecting results. Documentation-only
-receipt updates do not replace the implementation head or require another
-product build. Before merging, require the full push run and both native
-profiles to pass, and all twelve public exact64 steps to complete successfully:
-rotations, values, unsigned arithmetic, CUU, CII, CUI, CIU, signed right shift,
-signed multiplication, signed left shift, division and remainder.
+The [public gate receipt](em64-ciu-corrected-public-gates.json) freezes the
+first successful required-step checkpoint at 21:28:57 UTC, before the merge
+at 21:29:46 UTC. It covers rotations, values, unsigned arithmetic, CUU, CII,
+CUI, CIU, signed right shift, signed multiplication, signed left shift,
+division and remainder. The broader workflow was still running and its
+original public artifact had not been uploaded at that checkpoint.
 
-Download original native and Linux SDK artifacts; verify ZIP size/digest,
-actual checkout, source inventory and tool identities. The fresh native
-reports must retain all explicit mask contracts and agree across both host
-ABIs. The installed package needs its own fresh replay and C frontend controls.
-Keep public EM22/44 execution separate from EM24 refusal: the expected CIU
-contract is 448 executions and 233 refusals per engine, with five controls.
+The historical receipt is byte-identical to its staged Git blob
+`432c484f4f5fcf7ff20b72bc3684cc5d38c2ee16`. Its original compressed API
+snapshot was lost when the workspace disconnected. The filename and hashes
+in that receipt describe the historical capture. A later independent
+[GitHub job snapshot](em64-ciu-corrected-public-jobs.json) reproduces all
+12 step records including timestamps. The [checkout metadata](em64-ciu-corrected-public-checkout.json)
+binds the synthetic checkout and reviewed head to the same tree.
 
-Required step success and a complete public artifact audit remain distinct
-evidence. If the broader Wasm job is still running, retain its state and carry
-forward the original per-engine/package audit. Verify source, package, images
-and every per-engine result before recording artifact-level success.
+## Public artifact follow-up
+
+Audit the original corrected public ZIP after upload, checking its source,
+package, all 693 fixture sets and every per-engine result. Keep EM22/44
+execution separate from explicit EM24 refusal: the expected CIU contract is
+448 executions and 233 refusals per engine, with five controls. The
+[reproduction instructions](em64-ciu-public-reproduction.md) specify the
+retained inputs and [verifier](verify-em64-ciu-corrected-public.py).
+The hosted steps alone do not establish an independent artifact audit.
+
+## Companion baseline qualification
+
+The measured [i51 baseline refresh](em64-ciu-i51-refresh.json) is in companion
+[#364](https://github.com/CrispStrobe/ack/pull/364). Its data-bearing commit
+`1a9231a2e9c0bbc95e698d4b4d1e68de7ea50e1f` passed all 126 Linux steps of
+[full push 49165769980](https://github.com/CrispStrobe/ack/actions/runs/49165769980)
+and the [independent original i51 audit](em64-ciu-i51-integration.json).
+Artifact `16698772103` reproduces all 71 sweep cases and 62 normalized
+language measurements against the implementation run and the refreshed
+baseline. The sweep bytes match; only the language report's source revision
+differs. All 82 language cells, including 20 negative controls, match. The
+normal gate reports no differences and parity regeneration is byte-identical.
+
+The [original API metadata](em64-ciu-i51-integration-github.json) remains
+available. The second extracted inputs were lost after verification; the
+audit explains how to reproduce both recorded digests from the retained
+first-run inputs. Documentation-only receipt updates do not replace either
+qualified source head or require another product build.
 
 Preserve original reports, but omit all native and embedded core/environment
 payloads from published copies, with hashes and transformation receipts when
 redaction is necessary. Do not publish temporary signed download URLs.
-Retarget the stacked documentation PR to main before merging the implementation.
-Merge with the expected reviewed head, verify the integration tree, then update
-PLAN, HISTORY, the operation guide and shared roadmap with observed results.
 The later CIF/CUF task and a new SDK release candidate remain separate.

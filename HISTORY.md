@@ -32,21 +32,41 @@ The [original-input manifest](doc/audit/2026-12-13/em64-ciu-i51-original-inputs-
 [reports](doc/audit/2026-12-13/em64-ciu-i51-baseline-reports.tar.xz) and
 [independent review](doc/audit/2026-12-13/em64-ciu-i51-independent-review.json)
 retain the evidence. These measurements do not identify which earlier
-change caused the size reductions. The companion baseline-data commit
-requires its own full push CI before integration; the reviewed CIU
-implementation remains frozen at `4160067e` during its public qualification.
+change caused the size reductions.
 
-## 2026-12-13 — CIU implementation and public mask-oracle correction
+The data-bearing commit `1a9231a2` in [#364](https://github.com/CrispStrobe/ack/pull/364)
+passed all 126 Linux steps of its own
+[full push](https://github.com/CrispStrobe/ack/actions/runs/49165769980).
+The [independent integration audit](doc/audit/2026-12-13/em64-ciu-i51-integration.json)
+verifies original artifact `16698772103` against GitHub's size and digest.
+All 71 sweep cases and 62 normalized language cells agree with both
+`4160067e` and the tracked refreshed baseline. The raw sweep is byte-identical;
+the language report differs only in source revision. All 82 language cells,
+including the 20 negative controls outside baseline normalization, agree.
+The normal gate reports no change and regenerated parity matches the document
+byte-for-byte. The [workflow and artifact metadata](doc/audit/2026-12-13/em64-ciu-i51-integration-github.json)
+and input digests support replay from the original implementation reports.
+Later receipt edits are documentation-only.
 
-[#363](https://github.com/CrispStrobe/ack/pull/363) publishes the signed-to-unsigned
-implementation at `4954b6e9e75c926e0171bda1f62464191952b622`, tree
-`633ebf88ef589fd9399ad318b33b05b7d7647320`. It implements exact eight-byte
+## 2026-12-13 — Signed-to-unsigned conversions integrated and qualified
+
+[#363](https://github.com/CrispStrobe/ack/pull/363) merged at
+`fb95991ad29a27a04963dd05387fed8553d78a9a` after reviewed head
+`4160067e1ef91a4ac9ec4321be9442f726d28228` passed the 126-step full push,
+both native host profiles, actual installed-SDK replay and all 12 required
+public exact64 gates. The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
+verifies that the merge has exactly qualified tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1` and the expected base/head parents.
+
+The original candidate `4954b6e9e75c926e0171bda1f62464191952b622`, tree
+`633ebf88ef589fd9399ad318b33b05b7d7647320`, implements exact eight-byte
 whole-word CIU, independently validates both widths before source access,
 and restricts the shared CIU-to-LDC fold to destinations of at most four
 bytes. Raw widening retains zero extension; the C frontend retains its
 separate CII-before-CIU signed widening. The original source passed full
 push, native and installed-SDK qualification; public replay exposed the
-mask-oracle defect described below. Integration remains pending.
+mask-oracle defect described below. That failure and its correction retain
+their original source and evidence identities.
 
 The [source-bound local receipt](doc/audit/2026-12-13/em64-ciu-local.json)
 passes 768 checks: 693 candidate images, 681 public replay contracts, 12 FRA
@@ -110,12 +130,15 @@ passed all 126 Linux steps. Its [actual installed SDK audit](doc/audit/2026-12-1
 verifies all original downloads and 928 installed entries, the runtime and
 relocation receipts, 693 fresh CIU images and 12 C frontend controls. Fresh
 fixtures, oracles and all 681 explicit-mask contracts agree with both
-corrected native host artifacts. Public qualification remains pending in
-the [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+corrected native host artifacts. All 12 required public steps passed before
+merge, as recorded by the [immutable gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json).
+At that checkpoint the broader workflow remained in progress and its original
+artifact was unavailable. The [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md)
+tracks the separate package/per-engine artifact audit.
 
 The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
 from 75 existing-behavior observations and independent integer-only rounding
-counterexamples. It preserves current source-width admission, requires
+counterexamples. It preserves the whole-word source policy, requires
 single rounding at the target precision and guards the invalid zero fold.
 No integer-to-float extension is implemented by this checkpoint.
 
@@ -207,7 +230,7 @@ fail on the predecessor. Default EM C descriptors still refuse `long long`;
 local `-O6` probes retain a missing-libconfig diagnostic and do not qualify
 that route.
 
-The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu)
+The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
 has [retained observations](doc/audit/2026-12-13/em64-ciu-followup.json): 63
 raw-EM executions, six supported C executions and three decoded frontend
 outputs. Raw `CIU 2 -> 4` zero-extends `-1`, while the C frontend first sign

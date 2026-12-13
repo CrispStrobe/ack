@@ -1,0 +1,39 @@
+{
+  "reviewedCommit": {
+    "sha": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "commit": {
+      "tree": {
+        "sha": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/77f1ebda503fad758524517b3ae6d1dc62be57f1"
+      }
+    },
+    "parents": [
+      {
+        "sha": "4954b6e9e75c926e0171bda1f62464191952b622",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/commits/4954b6e9e75c926e0171bda1f62464191952b622",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/4954b6e9e75c926e0171bda1f62464191952b622"
+      }
+    ]
+  },
+  "expectedCheckoutCommit": {
+    "sha": "fb7a5f94f86976a68714fc38e190a2bc10a9cb09",
+    "commit": {
+      "tree": {
+        "sha": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/77f1ebda503fad758524517b3ae6d1dc62be57f1"
+      }
+    },
+    "parents": [
+      {
+        "sha": "580c12f6fc27245fa4393e144a564e10ad2806f0",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/commits/580c12f6fc27245fa4393e144a564e10ad2806f0",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/580c12f6fc27245fa4393e144a564e10ad2806f0"
+      },
+      {
+        "sha": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/commits/4160067e1ef91a4ac9ec4321be9442f726d28228",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/4160067e1ef91a4ac9ec4321be9442f726d28228"
+      }
+    ]
+  }
+}

@@ -111,13 +111,21 @@ Wasm replay report format.
 
 ## Remaining work
 
-Raw signed-to-unsigned `CIU` is the next separate increment in the
-[mixed-conversion handoff](EM64-MIXED-CONVERSIONS-PLAN.md). Its existing
-zero-extension policy differs from the C frontend's signed widening sequence.
-The [successor observations](audit/2026-12-13/em64-ciu-followup.json) also
-retain an unsafe EM44 `CIU 4 -> 8` to `LDC` fold and the still-accepted
-`3 -> 14` width alias. These are CIU follow-up findings, not corrections
-included in #361.
+Signed-to-unsigned `CIU` was delivered separately in
+[#363](https://github.com/CrispStrobe/ack/pull/363); its
+[operation guide](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) and
+[mixed-conversion checkpoint](EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
+retain that implementation's qualification and integration. Raw CIU keeps
+source-width zero extension, while the C frontend performs signed widening
+with CII before equal-width CIU. The
+[predecessor observations](audit/2026-12-13/em64-ciu-followup.json) preserve
+the earlier EM44 `CIU 4 -> 8` to `LDC` fold and accepted `3 -> 14` width alias.
+The CIU increment guards the fold and rejects invalid width pairs; these
+repairs were not part of #361.
+
+The next interpreter conversion increment is
+[`CIF`/`CUF` integer-to-floating conversion](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
+Reverse floating-to-integer conversion keeps its own range and trap policy.
 
 These full-interpreter results do not enable C `long long` in the default
 EM descriptors. The local preflight records an explicitly enabled eight-byte
