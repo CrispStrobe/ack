@@ -45,6 +45,22 @@ def check_formatted_output(stage, opt, work):
     require(not (result.stdout or result.stderr), 'unexpected long long probe output')
     print('PASS ACK long long: LP64 types, packed varargs, scan counts, limits and overflow')
 
+    floating = work / 'float-probe'
+    link = run([*ack, HERE / 'console-float.c', '-o', floating], work)
+    require(b'pointer not aligned' not in link.stderr, 'unused switch descriptor reached the linker')
+    run(['/usr/bin/codesign', '--verify', '--strict', floating], work)
+    symbols = run(['/usr/bin/nm', '-P', floating], work).stdout.splitlines()
+    for symbol in (b'__f_print', b'_strtod', b'__doscan', b'_snprintf'):
+        require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
+                f'missing ACK ABI symbol {symbol!r}')
+    result = run([floating], work)
+    require(not (result.stdout or result.stderr), 'unexpected float probe output')
+    result = subprocess.run([floating, 'stream'], cwd=work, input=b'2.75!',
+                            capture_output=True, timeout=20)
+    require((result.returncode, result.stdout, result.stderr) == (0, b'+2.75', b'2.8e+00'),
+            f'unexpected float stream behavior: {result}')
+    print('PASS ACK floating point: arithmetic, casts, calls, decimal stdio and strtod range')
+
     bounded = work / 'snprintf-probe'
     run([*ack, HERE / 'console-snprintf.c', '-o', bounded], work)
     run(['/usr/bin/codesign', '--verify', '--strict', bounded], work)
@@ -164,7 +180,8 @@ def check_pushback(stage, opt, work):
 def check_formatted_input(stage, opt, work):
     ack = ['/usr/bin/env', f'ACKDIR={stage}', stage / 'bin/ack', '-mosxarm64', *opt]
     switches = work / 'switch-probe'
-    run([*ack, HERE / 'console-switch.c', '-o', switches], work)
+    link = run([*ack, HERE / 'console-switch.c', '-o', switches], work)
+    require(b'pointer not aligned' not in link.stderr, 'switch descriptor reached the linker')
     result = run([switches], work)
     require(not (result.stdout or result.stderr), 'unexpected switch output')
     scanner = work / 'scanf-probe'
@@ -396,6 +413,11 @@ def main():
                  b'no ACK ABI bridge for: _lseek'),
                 ('malloc', 'void *malloc(unsigned long);', 'malloc(1) != 0',
                  b'no ACK ABI bridge for: _malloc'),
+                ('strtod_l', 'double strtod_l(const char *, char **, void *);',
+                 'strtod_l(argv[0], 0, 0) != 0.0', b'no ACK ABI bridge for: _strtod_l'),
+                ('ack_darwin_strtod', 'double ack_darwin_strtod(const char *, char **, int *);',
+                 'ack_darwin_strtod(argv[0], 0, 0) != 0.0',
+                 b'no ACK ABI bridge for: _ack_darwin_strtod'),
                 ('write', 'long write(int, const void *, unsigned long);',
                  'write(1, argv[0], 1)', b'use w5_darwin_write, not native write')):
             source = work / f'refuse-{name}.c'
@@ -406,7 +428,7 @@ def main():
                                     capture_output=True, timeout=120)
             require(result.returncode != 0 and diagnostic in result.stderr and not output.exists(),
                     f'expected refusal for {name}: {result}')
-        print('PASS ACK ABI refusals: setenv, read, open, lseek, malloc and write')
+        print('PASS ACK ABI refusals: native syscalls, heap, locale and private float adapter')
     else:
         run([sys.executable, HERE / 'build-macos.py', '--staging', stage,
              '--work', work / 'build',

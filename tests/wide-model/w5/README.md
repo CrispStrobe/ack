@@ -46,8 +46,11 @@ precision, `%zu` and `%p`, and a closed-stream failure. `snprintf` and
 `vsnprintf` use the same formatter and are tested for zero-size buffers,
 truncation, embedded NUL bytes and writes within the given bounds. The LP64
 target also supports 64-bit `long long` and `%ll` formats, with tests at the
-signed and unsigned limits. Floating-point formats and user archives are
-not supported yet.
+signed and unsigned limits. Apple Silicon supports `float` and binary64
+`double`/`long double` in the packed ACK ABI, including arithmetic, casts,
+and decimal `%f`, `%e`/`%E`, and `%g`/`%G` I/O. Decimal conversion uses
+fixed-signature Darwin adapters in the C numeric locale; ACK still owns
+format parsing, varargs, and stream I/O. User archives are not supported yet.
 Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
 use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
 and check unsigned bytes, bounded lines, partial elements, and exact binary
@@ -58,11 +61,18 @@ creation permissions, and high descriptor numbers. `fseek`, `ftell`,
 Darwin seek bridge. Tests cover offsets beyond 4 GiB, failure on a pipe,
 and read/write transitions on unbuffered update streams. `ungetc` supports
 one pending byte per stream, including before the first read and after EOF.
-`scanf`, `sscanf`, `fscanf` and `vfscanf` use ACK's integer/string scanner.
+`scanf`, `sscanf`, `fscanf` and `vfscanf` use ACK's scanner.
 Tests cover 64-bit integers, widths, scansets, EOF versus mismatch, and
 stream lookahead. Numeric conversion uses ACK's own `strtol`/`strtoul`,
-`strtoll`/`strtoull` and `errno` cell, not Darwin's thread-local errno. Floating scanning is
-not enabled. ACK's `getenv` reads the inherited environment captured by
+`strtoll`/`strtoull` and `errno` cell. Decimal floating scans accept `%f`,
+`%lf`, and `%Lf` destinations; ACK's scanner still uses its legacy decimal
+token grammar (not C99 hexadecimal or special-value tokens). Direct `strtod`
+uses the Darwin converter and reports range errors in ACK's `errno`.
+The Mach-O adapter drops unused switch descriptors after lowering them to
+branches. If a descriptor is still referenced, its original packed layout
+is retained. The installed suites check dense and sparse switches without
+the previous linker warnings in both optimization modes.
+ACK's `getenv` reads the inherited environment captured by
 startup, without importing Darwin's `getenv` or `environ`. Environment
 mutation is not supported. ACK's `atexit` handlers run in reverse
 registration order on both `exit` and return from `main`. This uses the

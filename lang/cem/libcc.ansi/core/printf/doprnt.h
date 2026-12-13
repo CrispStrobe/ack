@@ -3,6 +3,9 @@
 
 #include <stdio.h>
 
+#define ACK_DOPRNT_MAXPREC 128
+#define ACK_DOPRNT_FLOAT_BUFSIZE (LDBL_MAX_10_EXP + 4 + ACK_DOPRNT_MAXPREC)
+
 #define	FL_LJUST	0x0001		/* left-justify field */
 #define	FL_SIGN		0x0002		/* sign in signed conversions */
 #define	FL_SPACE	0x0004		/* space in signed conversions */

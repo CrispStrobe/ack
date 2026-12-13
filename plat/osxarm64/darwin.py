@@ -1,4 +1,5 @@
 """Assembly syntax adapter for the experimental ACK Darwin tooling."""
+from collections import Counter
 from pathlib import Path
 import platform
 import re
@@ -15,6 +16,7 @@ LIBC = {b'_strlen': 'strlen.o', b'_memcpy': 'memcpy.o',
         b'_snprintf': 'snprintf.o', b'_vsnprintf': 'vsnprintf.o',
         b'__doprnt_put': 'doprnt.o', b'__vfprintf': 'doprnt.o',
         b'__i_compute': 'icompute.o', b'__ll_compute': 'icompute.o',
+        b'__f_print': 'float_format.o', b'_strtod': 'float_scan.o',
         b'__vfprintf_putc': 'vfputc.o', b'__vfprintf_stream': 'vfputc.o',
         b'_fgetc': 'fgetc.o', b'_getchar': 'getchar.o', b'_feof': 'feof.o',
         b'___stdin': 'stdin.o', b'___fillbuf': 'fillbuf.o',
@@ -47,7 +49,10 @@ FILE_BRIDGES = {b'_ack_darwin_open', b'_ack_darwin_close'}
 FILE_IMPORTS = {b'_open', b'_close'}
 HEAP_IMPORTS = {b'_malloc', b'_calloc', b'_realloc', b'_free'}
 HEAP_BRIDGES = {b'_ack_darwin' + symbol for symbol in HEAP_IMPORTS}
-PRIVATE_BRIDGES = FILE_BRIDGES | HEAP_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek',
+FLOAT_BRIDGES = {b'_ack_darwin_format_float', b'_ack_darwin_strtod'}
+FLOAT_IMPORTS = {b'_snprintf_l', b'_strtod_l', b'_newlocale', b'_freelocale', b'___error',
+                 b'___stack_chk_fail', b'___stack_chk_guard'}
+PRIVATE_BRIDGES = FILE_BRIDGES | HEAP_BRIDGES | FLOAT_BRIDGES | {b'_w5_darwin_write', b'_ack_darwin_read', b'_ack_darwin_lseek',
                                  b'_ack_darwin_exit'}
 STARTUP_SYMBOLS = {b'_ack_environ'}
 
@@ -61,7 +66,23 @@ def scan_symbols(obj, defined, undefined):
 
 
 def macho_syntax(text, *, require_page_pairs=True):
-    # EM ROM can contain pointers (including switch tables). dyld may
+    # MCG lowers switches to branches. Omit a descriptor only if it is an
+    # isolated private ROM fragment with no remaining symbolic references.
+    # Never repad the entries: EM sparse descriptors pack word/pointer pairs.
+    marker = r'^// ACK lowered switch: (\.D\d+)\n'
+    lowered = set(re.findall(marker, text, flags=re.M))
+    text = re.sub(marker, '', text, flags=re.M)
+    if lowered:
+        fragment = (r'^\.sect \.rom\n[\t ]+\.align [48]\n(\.D\d+):\n'
+                    r'(?:[\t ]+\.(?:align [48]|data[48] -?0x[0-9a-f]+|'
+                    r'data8 \.[\w.]+_I\d+\+0)\n)+'
+                    r'(?=(?:\n|\.extern [\w.$]+\n)*\.sect )')
+        # Count exact tokens (so .D1 does not match .D10). A declaration,
+        # address-taking expression or alias keeps the original bytes.
+        uses = Counter(re.findall(r'(?<![\w.$])\.D\d+(?![\w.$])', text))
+        text = re.sub(fragment, lambda m: '' if m[1] in lowered and uses[m[1]] == 1
+                      else m[0], text, flags=re.M)
+    # Other EM ROM can contain pointers. dyld may
     # rebase these constants, so don't place them in executable __TEXT.
     sections = {'.text': '.text', '.rom': '.section __DATA_CONST,__const',
                 '.data': '.data', '.bss': '.section __DATA,__bss'}
@@ -69,6 +90,9 @@ def macho_syntax(text, *, require_page_pairs=True):
     text = re.sub(r'^\.sect (\S+)$', lambda m: sections[m[1]], text, flags=re.M)
     text = re.sub(r'^\.extern\b', '.globl', text, flags=re.M)
     text = re.sub(r'^([\t ]*)\.data([1248])\b', lambda m: m[1] + '.' + data[m[2]],
+                  text, flags=re.M)
+    text = re.sub(r'^([\t ]*)\.dataf([48]) "([^"\n]+)"$',
+                  lambda m: m[1] + ('.float ' if m[2] == '4' else '.double ') + m[3],
                   text, flags=re.M)
     text = re.sub(r'^([\t ]*)\.align\b', r'\1.balign', text, flags=re.M)
     symbol = r'([_.]\w+)'
@@ -102,7 +126,8 @@ def main(mode, output, *inputs):
                 raise ValueError('use w5_darwin_write, not native write, with the ACK ABI')
             if b'_read' in defined | undefined:
                 raise ValueError('native read does not use the ACK ABI; use ACK stdio')
-            if reserved := (FILE_IMPORTS | HEAP_IMPORTS | {b'_lseek', b'__exit'}) & (defined | undefined):
+            if reserved := (FILE_IMPORTS | HEAP_IMPORTS | FLOAT_IMPORTS | FLOAT_BRIDGES |
+                            {b'_lseek', b'__exit', b'_ack_host_format_float', b'_ack_host_strtod'}) & (defined | undefined):
                 check_imports(reserved)
             runtime = []
             while needed := undefined - defined - PRIVATE_BRIDGES - STARTUP_SYMBOLS:
@@ -124,6 +149,9 @@ def main(mode, output, *inputs):
             if HEAP_BRIDGES & (undefined - defined):
                 runtime.append(here / 'heap-darwin.S')
                 native_imports |= HEAP_IMPORTS
+            if FLOAT_BRIDGES & (undefined - defined):
+                runtime.extend([here / 'float-darwin.S', here / 'float-host.c'])
+                native_imports |= FLOAT_IMPORTS
             if b'_ack_darwin_lseek' in undefined - defined:
                 runtime.append(here / 'seek-darwin.S')
                 native_imports.add(b'_lseek')

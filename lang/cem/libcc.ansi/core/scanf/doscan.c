@@ -197,7 +197,7 @@ static char* f_collect(int c, int width)
 	{
 		if (width && c != EOF)
 			_doscan_unget(c);
-		return inp_buf - 1;
+		return NULL;
 	}
 	else
 		digit_seen = 0;
@@ -224,7 +224,7 @@ static char* f_collect(int c, int width)
 		{
 			if (width && c != EOF)
 				_doscan_unget(c);
-			return inp_buf - 1;
+			return NULL;
 		}
 	}
 
@@ -596,10 +596,7 @@ int _doscan(const char* format, va_list ap)
 					return done;
 				str = f_collect(ic, width);
 
-				if (str < inp_buf
-				    || (str == inp_buf
-				           && (*str == '-'
-				                  || *str == '+')))
+				if (!str)
 					return done;
 
 				/*

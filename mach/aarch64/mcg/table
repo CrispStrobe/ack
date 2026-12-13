@@ -6,6 +6,7 @@ OPTIONS
     UNIQUE_SPILL_HOMES;
     ALIGN_POINTER_DATA;
     WORD_LSR_COUNT;
+    MARK_SWITCH_DESCRIPTORS;
 
 REGISTERS
     w0 int volatile iret;
@@ -20,6 +21,88 @@ REGISTERS
 DECLARATIONS
 
 PATTERNS
+    /* Floating values travel as raw bits in the packed EM ABI. Only
+     * individual instruction selections use scratch SIMD registers. */
+    dst:(int)reg = COPYF.I(value:(int)reg) with %dst == %value;
+    dst:(int)reg = COPYI.F(value:(int)reg) with %dst == %value;
+    dst:(long)reg = COPYD.L(value:(long)reg) with %dst == %value;
+    dst:(long)reg = COPYL.D(value:(long)reg) with %dst == %value;
+    dst:(int)reg = LOAD.F(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    dst:(long)reg = LOAD.D(addr:(long)reg)
+        emit "ldr %dst, [%addr]";
+    STORE.F(addr:(long)reg, value:(int)reg)
+        emit "str %value, [%addr]";
+    STORE.D(addr:(long)reg, value:(long)reg)
+        emit "str %value, [%addr]";
+
+#define FP_BINARY(op, instr, cls, a, b) \
+    dst:(cls)reg = op(left:(cls)reg, right:(cls)reg) \
+        emit "fmov " a ", %left" \
+        emit "fmov " b ", %right" \
+        emit instr " " a ", " a ", " b \
+        emit "fmov %dst, " a;
+    FP_BINARY(ADDF.F, "fadd", int, "s16", "s17")
+    FP_BINARY(ADDF.D, "fadd", long, "d16", "d17")
+    FP_BINARY(SUBF.F, "fsub", int, "s16", "s17")
+    FP_BINARY(SUBF.D, "fsub", long, "d16", "d17")
+    FP_BINARY(MULF.F, "fmul", int, "s16", "s17")
+    FP_BINARY(MULF.D, "fmul", long, "d16", "d17")
+    FP_BINARY(DIVF.F, "fdiv", int, "s16", "s17")
+    FP_BINARY(DIVF.D, "fdiv", long, "d16", "d17")
+
+    dst:(int)reg = NEGF.F(value:(int)reg)
+        emit "eor %dst, %value, #0x80000000";
+    dst:(long)reg = NEGF.D(value:(long)reg)
+        emit "eor %dst, %value, #0x8000000000000000";
+    dst:(long)reg = FROMSF.D(value:(int)reg)
+        emit "fmov s16, %value"
+        emit "fcvt d16, s16"
+        emit "fmov %dst, d16";
+    dst:(int)reg = FROMSD.F(value:(long)reg)
+        emit "fmov d16, %value"
+        emit "fcvt s16, d16"
+        emit "fmov %dst, s16";
+    dst:(int)reg = FROMSF.F(value:(int)reg) with %dst == %value;
+    dst:(long)reg = FROMSD.D(value:(long)reg) with %dst == %value;
+
+#define TO_FP(op, instr, out, in, f) \
+    dst:(out)reg = op(value:(in)reg) \
+        emit instr " " f ", %value" \
+        emit "fmov %dst, " f;
+    TO_FP(FROMSI.F, "scvtf", int, int, "s16")
+    TO_FP(FROMSI.D, "scvtf", long, int, "d16")
+    TO_FP(FROMSL.F, "scvtf", int, long, "s16")
+    TO_FP(FROMSL.D, "scvtf", long, long, "d16")
+    TO_FP(FROMUI.F, "ucvtf", int, int, "s16")
+    TO_FP(FROMUI.D, "ucvtf", long, int, "d16")
+    TO_FP(FROMUL.F, "ucvtf", int, long, "s16")
+    TO_FP(FROMUL.D, "ucvtf", long, long, "d16")
+
+#define FROM_FP(op, instr, out, in, f) \
+    dst:(out)reg = op(value:(in)reg) \
+        emit "fmov " f ", %value" \
+        emit instr " %dst, " f;
+    FROM_FP(FROMSF.I, "fcvtzs", int, int, "s16")
+    FROM_FP(FROMSF.L, "fcvtzs", long, int, "s16")
+    FROM_FP(FROMSD.I, "fcvtzs", int, long, "d16")
+    FROM_FP(FROMSD.L, "fcvtzs", long, long, "d16")
+    FROM_FP(FROMUF.I, "fcvtzu", int, int, "s16")
+    FROM_FP(FROMUF.L, "fcvtzu", long, int, "s16")
+    FROM_FP(FROMUD.I, "fcvtzu", int, long, "d16")
+    FROM_FP(FROMUD.L, "fcvtzu", long, long, "d16")
+
+    /* Match EM's three-way comparison, including zero for unordered. */
+#define FP_COMPARE(op, cls, a, b) \
+    dst:(int)reg = op(left:(cls)reg, right:(cls)reg) \
+        emit "fmov " a ", %left" \
+        emit "fmov " b ", %right" \
+        emit "fcmp " a ", " b \
+        emit "cset %dst, gt" \
+        emit "csinv %dst, %dst, wzr, pl";
+    FP_COMPARE(COMPAREF.I, int, "s16", "s17")
+    FP_COMPARE(COMPARED.I, long, "d16", "d17")
+
     PAIR(BLOCK.L, BLOCK.L);
     JUMP(dest:BLOCK.L) emit "b $dest";
     RET emit "ret";
@@ -213,6 +296,22 @@ PATTERNS
         emit "sub x28, x28, #8"
         SYNC_SP
         emit "str %value, [x28]";
+    PUSH.F(value:(int)reg)
+        emit "sub x28, x28, #4"
+        SYNC_SP
+        emit "str %value, [x28]";
+    PUSH.D(value:(long)reg)
+        emit "sub x28, x28, #8"
+        SYNC_SP
+        emit "str %value, [x28]";
+    dst:(int)reg = POP.F
+        emit "ldr %dst, [x28]"
+        emit "add x28, x28, #4"
+        SYNC_SP;
+    dst:(long)reg = POP.D
+        emit "ldr %dst, [x28]"
+        emit "add x28, x28, #8"
+        SYNC_SP;
     dst:(long)reg = POP.L
         emit "ldr %dst, [x28]"
         emit "add x28, x28, #8"
@@ -245,3 +344,17 @@ PATTERNS
 
     SETRET.I(value:(iret)reg);
     SETRET.L(value:(lret)reg);
+    SETRET.F(value:(iret)reg);
+    SETRET.D(value:(lret)reg);
+    out:(iret)reg = CALL.F(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(lret)reg = CALL.D(dest:LABEL.L)
+        with corrupted(volatile)
+        emit "bl $dest";
+    out:(iret)reg = CALL.F(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";
+    out:(lret)reg = CALL.D(dest:(long)reg)
+        with corrupted(volatile)
+        emit "blr %dest";

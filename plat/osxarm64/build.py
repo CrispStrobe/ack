@@ -17,6 +17,9 @@ export(
         "$(PLATIND)/osxarm64/seek-darwin.S": "./seek-darwin.S",
         "$(PLATIND)/osxarm64/file-host.c": "./file-host.c",
         "$(PLATIND)/osxarm64/open-flags.h": "./open-flags.h",
+        "$(PLATIND)/osxarm64/float-darwin.S": "./float-darwin.S",
+        "$(PLATIND)/osxarm64/float-host.c": "./float-host.c",
+        "$(PLATIND)/osxarm64/doprnt.h": "lang/cem/libcc.ansi/core/printf/doprnt.h",
     },
 )
 
@@ -56,6 +59,7 @@ if platform.system() == "Darwin":
     sources.update({routine: f"lang/cem/libcc.ansi/core/scanf/{routine}.c"
                     for routine in ("scanf", "fscanf", "vfscanf", "sscanf", "doscan")})
     sources.update(strtol="lang/cem/libcc.ansi/core/stdlib/strtol.c",
+                   float_format="./float-format.c", float_scan="./float-scan.c",
                    ctype_tab="lang/cem/libcc.ansi+ctype_tab", errno="./errno.c")
     for routine, source in sources.items():
         shim = routine in ("flushbuf", "fillbuf", "fopen", "fclose", "fflush", "fseek", "ftell", "exit")
@@ -64,6 +68,8 @@ if platform.system() == "Darwin":
             flags += " -Denviron=ack_environ"
         if routine == "fopen":
             flags += " -DACKCONF_WANT_POSIX_OPEN_FLAGS=1"
+        if routine == "float_format":
+            flags += " -Ilang/cem/libcc.ansi/core/printf"
         simplerule(
             name=routine,
             ins=[source],
@@ -72,7 +78,7 @@ if platform.system() == "Darwin":
                 ["./stdio-shim/fcntl.h", "./open-flags.h"] if routine == "fopen" else []) + (
                 ["lang/cem/libcc.ansi/sys/exit/atexits.h"] if routine in ("fflush", "exit", "atexit") else []) + (
                 ["lang/cem/libcc.ansi/core/printf/doprnt.h"]
-                if routine in ("printf", "vfprintf", "vfputc", "doprnt", "vsnprintf") else []) + (
+                if routine in ("printf", "vfprintf", "vfputc", "doprnt", "vsnprintf", "float_format") else []) + (
                 ["lang/cem/libcc.ansi/core/scanf/doscan.h"]
                 if routine in ("sscanf", "vfscanf", "doscan") else []),
             commands=[f"ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -mosxarm64 {flags} -c.o -o $[outs[0]] $[ins[0]]"],

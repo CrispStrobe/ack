@@ -1343,6 +1343,9 @@ static void insn_ivalue(int opcode, arith value)
             if (descriptor->opcode != IR_LABEL)
                 fatal("csa is only supported if it refers "
                     "directly to a descriptor block");
+#ifdef MCGG_OPTION_MARK_SWITCH_DESCRIPTORS
+            fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
+#endif
 
 			parse_csa(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);
@@ -1360,6 +1363,9 @@ static void insn_ivalue(int opcode, arith value)
             if (descriptor->opcode != IR_LABEL)
                 fatal("csb is only supported if it refers "
                     "directly to a descriptor block");
+#ifdef MCGG_OPTION_MARK_SWITCH_DESCRIPTORS
+            fprintf(outputfile, "// ACK lowered switch: %s\n", platform_label(descriptor->u.lvalue));
+#endif
 
 			parse_csb(bb_get(descriptor->u.lvalue), &jumptable);
 			emit_jumptable(targetvalue, &jumptable);

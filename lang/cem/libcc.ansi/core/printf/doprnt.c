@@ -28,10 +28,9 @@
  * without floats the longest item is %b of the widest integer (a digit
  * per bit) after a sign, or "0x"/the octal '0' and a digit per 3 bits.
  */
-#define MAXPREC 128
 #if ACKCONF_WANT_STDIO_FLOAT
 #include <float.h>
-#define BUFSIZE (LDBL_MAX_10_EXP + 4 + MAXPREC)
+#define BUFSIZE ACK_DOPRNT_FLOAT_BUFSIZE
 #elif _EM_LLSIZE == 8
 #define BUFSIZE (64 + 2)
 #else
@@ -439,11 +438,13 @@ int _vfprintf(const char* fmt, va_list ap)
 				if (!(flags & FL_PRECSPEC))
 					precision = 6;
 
-				if (precision > MAXPREC)
-					precision = MAXPREC;
+				if (precision > ACK_DOPRNT_MAXPREC)
+					precision = ACK_DOPRNT_MAXPREC;
 
 				flags |= FL_SIGNEDCONV;
 				s = _f_print(&ap, flags, s, c, precision);
+				if (!s)
+					return -1;
 				break;
 #endif
 			case 'r':
