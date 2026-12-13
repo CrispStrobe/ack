@@ -252,6 +252,54 @@ widths, optimizer routes and stack state. The retained images also feed the
 public Node/browser gate. See the [operation guide](../../doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
 for the exact semantics, qualification gates and remaining scope.
 
+## Full EM signed-to-unsigned conversion
+
+Raw `CIU` accepts whole-word 2/4/8-byte widths on EM22/24 and 4/8-byte
+widths on EM44. Widening zero-extends the source bits, equal widths preserve
+bits, and narrowing keeps the low destination bytes. This unchecked value
+conversion never raises `ECONV`. C's negative signed widening is provided
+by the frontend's `CII` before an equal-width `CIU`.
+
+```sh
+python3 tests/wide-integers/em64-ciu.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-ciu-sdk/lib/ack/em_int \
+  --output .obj/em64-ciu
+```
+
+The optional baseline proves eight-byte refusal, legacy narrow results and
+the old malformed-width `3 -> 14` alias on identical linked images.
+`--interpreter` selects a component interpreter while retaining the staged
+assembler and both optimizers. The independent Python integer and raw-byte
+oracles cover signed source representations, unsigned maxima and exact
+values beyond 2^53. The suite checks all legal width pairs, runtime/literal
+widths, unchecked and masked execution, stack sentinels, narrowing round
+trips, partial stores, calls/results, returning handlers, first-trap order
+and FRA invalidation. Wrong-byte, wrong-stack and wrong-handler controls
+must fail.
+
+Malformed widths must refuse even with TEST clear or `ECONV` masked. The
+positive EM44 literal `4 -> 8` cases must run through both compact
+optimizers while their direct eight-byte `LDC` control remains unsupported.
+The valid two-byte-word `LDC` fold and the frontend signed-byte mask fold
+have separate controls. Raw zero extension and the frontend's signed
+widening sequence have independent byte expectations; the suite does not
+enable C `long long` in the default descriptors.
+
+The report retains generated sources, optimized compact files, image/tool
+hashes and the public replay contracts. Native core files are omitted;
+status and diagnostics remain. Public Node/browser replay uses the same
+images, executing EM22/44 and preserving EM24 refusal. See the
+[operation guide](../../doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) for
+qualification gates and limitations.
+
+Each CIU replay contract records `expectIgnoreMask`. Masked fixtures retain
+the `ECONV` bit (1024), including malformed-width fixtures whose `EILLINS`
+remains unmaskable; handler-preservation fixtures restore zero. The public
+core validator requires the exact expected mask as an integer from 0 to
+65535. Older suites default to zero. A separate negative control must reject
+a valid core when the fixture expects a different mask, alongside malformed
+expectation checks; accepting arbitrary masks would hide a trap-state defect.
+
 ## Full EM signed multiplication
 
 `MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.

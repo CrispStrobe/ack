@@ -42,6 +42,12 @@ def expected_core_dump(item):
     return expected
 
 
+def expected_ignore_mask(item):
+    mask = item.get("expectIgnoreMask", 0)
+    require(type(mask) is int and 0 <= mask <= 0xffff, "invalid expected ignore mask")
+    return mask
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -115,6 +121,7 @@ def read_inputs(args):
             require(isinstance(item["expectStderrIncludes"], str) and item["expectStderrIncludes"], "invalid expected diagnostic")
             case["expectStderrIncludes"] = item["expectStderrIncludes"]
         case["expectCoreDump"] = expected_core_dump(item)
+        case["expectIgnoreMask"] = expected_ignore_mask(item)
         case.update(artifactSha256=sha256(data), artifactBase64=base64.b64encode(data).decode("ascii"))
         cases.append(case)
     read(HARNESS)
@@ -249,8 +256,9 @@ def verify_result(result, payload):
     controls = result.get("controls", [])
     require({row["name"] for row in controls} == {"oracle-rejects-wrong-status-and-bytes",
             "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
+            "oracle-rejects-wrong-ignore-mask",
             "fresh-state-after-interpreter-refusal", "fresh-files-and-repeat-on-one-runner"}
-            and len(controls) == 4 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
+            and len(controls) == 5 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
 
 
 def main():

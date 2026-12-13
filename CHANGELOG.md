@@ -38,9 +38,17 @@ Chromium, Firefox and WebKit execution. The public runner continues to admit
 EM22/44 and refuse EM24. All 11 required exact64 public steps passed; the
 broader workflow's original per-engine artifact audit remains tracked in
 [PLAN.md](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
-CIU and default C long-long admission remain separate.
+Default C long-long admission remains separate.
 The frozen `31da8062` archives contain neither #359 nor #361; the next SDK
 candidate must include both and receive fresh package qualification.
+
+The [signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+extends whole-word conversions to eight bytes with exact zero extension,
+low-bit narrowing and unchanged unchecked value semantics. Independent width
+checks reject malformed aliases before source access. Both compact optimizers
+keep the executable EM44 widening sequence instead of replacing it with an
+unsupported eight-byte `LDC`. Native and public-runner qualification is pending;
+this implementation checkpoint does not qualify a new SDK release.
 
 ## Corrections after the historical SDK checkpoint
 

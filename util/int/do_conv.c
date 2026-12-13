@@ -295,39 +295,38 @@ void DoCFF(void)
 
 void DoCIU(void)
 {
-	/* CIU -: Convert integer to unsigned */
-	int newsize = swpop();
-	long u;
+	/* CIU -: Convert integer to unsigned. Raw EM preserves the unsigned
+	 * source bits when widening; the C frontend performs any required
+	 * signed widening with CII first. Value conversion is unchecked. */
+	unsigned long newsize = uwpop();
+	unsigned long oldsize = uwpop();
+	uint64_t value;
 
 	LOG(("@C6 DoCIU()"));
 	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
+	/* Validate whole-word widths independently before reading the value.
+	 * Decimal pair dispatch would accept aliases such as 3 -> 14, and
+	 * unsigned width loads avoid signed host arithmetic for malformed words. */
+	if (!(oldsize == (unsigned long)wsize || oldsize == 4 || oldsize == 8)
+	    || !(newsize == (unsigned long)wsize || newsize == 4 || newsize == 8))
 	{
-		case 22:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			return;
-		case 24:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			npush((long)upop(2L), 4L);
-			return;
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			u = upop(4L);
-			npush(u, 2L);
-			return;
-		case 44:
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
+		wtrap(WILLCONV, EILLINS);
+		return;
+	}
+	if (oldsize == newsize)
+		return;
+
+	value = oldsize == 8 ? upop64() : upop((size)oldsize);
+	if (newsize == 8)
+		upush64(value);
+	else
+	{
+		/* Keep the low destination bits without narrowing an out-of-range
+		 * unsigned value to signed long on long32 hosts. */
+		long low = (long)(value & UINT64_C(0x7fffffff));
+		if (value & UINT64_C(0x80000000))
+			low += I_MINS4;
+		npush(low, (size)newsize);
 	}
 }
 
