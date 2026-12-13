@@ -71,58 +71,43 @@ void DoCII(void)
 
 void DoCUI(void)
 {
-	/* CUI -: Convert unsigned to integer (*) */
-	int newsize = swpop();
-	unsigned long u;
+	/* CUI -: Convert unsigned to integer (*). Both widths contain whole
+	 * EM words. Keep the source unsigned until the destination range is
+	 * checked, including equal-width conversions. */
+	unsigned long newsize = uwpop();
+	unsigned long oldsize = uwpop();
+	uint64_t value;
 
 	LOG(("@C6 DoCUI()"));
 	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
+	/* Check widths separately: the old decimal pair key accepted invalid
+	 * aliases such as 3 -> 14 as 4 -> 4. Unsigned size words also avoid
+	 * signed host overflow for malformed negative encodings. */
+	if (!(oldsize == (unsigned long)wsize || oldsize == 4 || oldsize == 8)
+	    || !(newsize == (unsigned long)wsize || newsize == 4 || newsize == 8))
 	{
-		case 22:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			u = upop(2L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (u > I_MAXS2)
-					trap(ECONV);
-			}
-			npush((long)u, 2L);
-			return;
-		case 24:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			npush((long)upop(2L), 4L);
-			return;
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			u = upop(4L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (u > I_MAXS2)
-					trap(ECONV);
-			}
-			npush((long)u, 2L);
-			return;
-		case 44:
-			u = upop(4L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (u > I_MAXS4)
-					trap(ECONV);
-			}
-			npush((long)u, 4L);
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
+		wtrap(WILLCONV, EILLINS);
+		return;
+	}
+
+	value = oldsize == 8 ? upop64() : upop((size)oldsize);
+	if (must_test && !(IgnMask & BIT(ECONV)))
+	{
+		uint64_t maximum = (UINT64_C(1) << (8 * newsize - 1)) - 1;
+		if (value > maximum)
+			trap(ECONV);
+	}
+
+	if (newsize == 8)
+		upush64(value);
+	else
+	{
+		/* Preserve low destination bits without converting an out-of-range
+		 * unsigned value to signed long on long32 hosts. */
+		long low = (long)(value & UINT64_C(0x7fffffff));
+		if (value & UINT64_C(0x80000000))
+			low += I_MINS4;
+		npush(low, (size)newsize);
 	}
 }
 

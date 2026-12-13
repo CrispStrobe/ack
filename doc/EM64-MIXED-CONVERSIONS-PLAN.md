@@ -1,21 +1,24 @@
-# Planned mixed signed/unsigned conversions in full EM
+# Mixed signed/unsigned conversions in full EM
 
-**Status: planned and unimplemented at source
-`720a039eedeb062d4ffa9d570bc9e973cda91be8`.** This handoff scopes the next
+**Status: CUI implemented, qualification pending; CIU remains planned.**
+The original source analysis used
+`720a039eedeb062d4ffa9d570bc9e973cda91be8`. This handoff scopes the
 [P0-5 increments](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
-It records source analysis, not new implementation or qualification results.
+The [CUI operation guide](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) records the
+implementation and acceptance requirements; it does not yet claim hosted
+qualification.
 
 ## First increment: CUI
 
-Implement unsigned-to-signed `CUI` first. The current
-[`DoCUI` and `DoCIU`](../util/int/do_conv.c) support only two- and four-byte
-cases and dispatch through `10 * oldsize + newsize`. Validate each width
-independently before touching the value: malformed `3 -> 14` aliases valid
-`4 -> 4` in that encoding. Read unsigned model-word widths to reject negative
-encodings without overflowing signed host arithmetic; return after an invalid
-width trap so a returning handler cannot reach a conversion case.
+Unsigned-to-signed [`DoCUI`](../util/int/do_conv.c) now validates each width
+independently before touching the value. The predecessor supported only two-
+and four-byte cases and dispatched through `10 * oldsize + newsize`, where
+malformed `3 -> 14` aliases valid `4 -> 4`. Unsigned model-word widths reject
+negative encodings without overflowing signed host arithmetic; invalid
+widths raise nonreturnable `EILLINS` before reading the source. `DoCIU` still needs its separate
+width-validation and eight-byte implementation.
 
-Preserve the mixed conversions' whole-word policy while extending to eight
+Preserve the mixed conversions' whole-word policy when extending to eight
 bytes: source and destination widths `2, 4, 8` on EM22/EM24 and `4, 8` on
 EM44, matching the existing [CUU policy](EM64-UNSIGNED-CONVERSIONS.md).
 Do not silently import CII's additional subword-source policy. The

@@ -478,7 +478,12 @@ example. Expose only verified operations.
       native long32/long64 and pinned public Node/three-browser gates.
       Preserve dividend-sign results, zero-divisor policy and the defined
       narrow `INT32_MIN rem -1` result on an actual long32 host.
-- [ ] Qualify the remaining conversions as separate increments.
+- [ ] Qualify the implemented unsigned-to-signed CUI increment with full
+      push, native long32/long64 and pinned public Node/browser gates. See the
+      [operation guide](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md).
+- [ ] Implement and qualify CIU separately, preserving raw zero extension
+      and the frontend's existing CII-before-CIU signed widening.
+- [ ] Qualify integer/floating conversions as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -502,7 +507,7 @@ unchecked behavior on EM22/24/44. The [integration record](HISTORY.md#2026-12-13
 links their full push, native-width and pinned browser gates. The
 [signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
 `59ad1349`, and [signed remainder](doc/EM64-SIGNED-REMAINDER.md) in `0d778e24`.
-Continue with mixed signed/unsigned `CUI` and `CIU` conversions.
+Complete qualification of `CUI`, then implement and qualify `CIU` separately.
 The [source-based handoff](doc/EM64-MIXED-CONVERSIONS-PLAN.md) sequences
 CUI first, then a separate CIU qualification. Validate each width independently,
 preserve conversion traps and stack effects, and retain the distinction

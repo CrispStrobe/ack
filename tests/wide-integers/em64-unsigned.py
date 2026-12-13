@@ -411,7 +411,7 @@ def main():
             for suffix, code, message in (
                 ("adi16", " zer 16\n zer 16\n adi 16\n asp 16\n", ODD),
                 ("rmi16", " zer 16\n zer 16\n rmi 16\n asp 16\n", ODD),
-                ("cui8", " loc 1\n loc %d\n loc 8\n cui\n asp 8\n" % MODELS[model][0], "Illegal instruction"),
+                ("cui16", " loc 1\n loc %d\n loc 16\n cui\n asp 16\n" % MODELS[model][0], "Illegal instruction"),
                 ("adu16", " zer 16\n zer 16\n adu 16\n asp 16\n", ODD)):
                 image = build(model + "-unsupported-" + suffix, prefix(model) + finish(code))
                 execute(model + " unsupported " + suffix, model, image, 1, message)
