@@ -21,6 +21,18 @@
 #include <unistd.h>
 #include "pc.h"
 
+int _pargc;
+char** _pargv;
+char** _penvp;
+
+char* _m_lb; /* LB of _m_a_i_n */
+struct file* _curfil; /* points to file struct in case of errors */
+
+int _extflc;
+struct file** _extfl;
+
+/* (set by _ini, ini.c, or by the program itself: em_pc -T) */
+
 #if ACKCONF_PC_EXIT_FLUSH
 /* Completes and flushes the files; set by _outcpt, so a program that writes
  * nothing links no file output. */

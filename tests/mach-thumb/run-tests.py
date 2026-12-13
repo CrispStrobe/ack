@@ -276,6 +276,31 @@ def test_link(tools):
              % (r.returncode, r.stdout.decode()[-300:]))
 
 
+def test_bl_high_bits(tools):
+    """J1 and J2 vary independently in the second BL halfword."""
+    with tempfile.TemporaryDirectory() as tmp:
+        a = ack_assemble(tools, os.path.join(BASEDIR, "far-a.s"), os.path.join(tmp, "a.o"))
+        b = ack_assemble(tools, os.path.join(BASEDIR, "far-b.s"), os.path.join(tmp, "b.o"))
+        for mib, hw2 in [(4, 0xf000), (8, 0xd800), (12, 0xd000)]:
+            target = (mib << 20) + 4  # PC is 4 at the first instruction.
+            expected = struct.pack("<HH", 0xf000, hw2)
+            src = os.path.join(tmp, "direct.s")
+            with open(src, "w") as f:
+                f.write(".sect .text\n\tbl 0x%x\n" % target)
+            direct = ack_assemble(tools, src, os.path.join(tmp, "direct.o"))
+            out = os.path.join(tmp, "ab.out")
+            r = ack_link(tools, [a, b], out, ["-b1:0x%x" % target])
+            if r.returncode:
+                raise RuntimeError(r.stdout.decode())
+            for stage, path in [("assembler", direct), ("linker", out)]:
+                actual = aout_text(path)[:4]
+                if actual != expected:
+                    fail("bl-high", "%s +%d MiB gave %s, expected %s" %
+                         (stage, mib, actual.hex(), expected.hex()))
+                    return
+    ok("bl-high", "direct and relocated BL at +4, +8 and +12 MiB")
+
+
 def test_bl_range(tools):
     a_src = os.path.join(BASEDIR, "far-a.s")
     b_src = os.path.join(BASEDIR, "far-b.s")
@@ -720,7 +745,7 @@ def main(argv):
     if missing:
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
-    for t in (test_instructions, test_link, test_bl_range, test_thumbfunc,
+    for t in (test_instructions, test_link, test_bl_range, test_bl_high_bits, test_thumbfunc,
               test_large, test_plat, test_plat_printf, test_m3):
         try:
             t(tools)

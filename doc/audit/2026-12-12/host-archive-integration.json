@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "base": "1a57abe8d4e733d98cc054c24c4f4d25db24bdb8",
+  "headsInOrder": [
+    {
+      "pr": 306,
+      "sha": "1456ac9eee08c160f8e60a9919b2b9446fab14ee"
+    },
+    {
+      "pr": 313,
+      "sha": "bb94bd8c8b50025b37646a45b6b615525b3e38e8"
+    },
+    {
+      "pr": 314,
+      "sha": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec"
+    },
+    {
+      "pr": 307,
+      "sha": "0f015b785a9986a2da3267deecb0bed859cf3e29"
+    },
+    {
+      "pr": 316,
+      "sha": "ec9b67c6a6a63755f53ee0f0b6273aae77479ec9"
+    },
+    {
+      "pr": 308,
+      "sha": "9eabd30822be8814c9aa1f79356085ae7c9f50e2"
+    },
+    {
+      "pr": 311,
+      "sha": "6d9c926fd4ac764c2bb50d5b1346d5c3b6c48a42"
+    },
+    {
+      "pr": 315,
+      "sha": "034bf7fb602c5f839dcac417d61ceeb602cee518"
+    },
+    {
+      "pr": 317,
+      "sha": "29f8ac314b11cc1adbc5cc8ca70c33d45c083e46"
+    },
+    {
+      "pr": 319,
+      "sha": "4705b69a4e06e7d7ce6f46b205e0d21feabfe37e"
+    },
+    {
+      "pr": 320,
+      "sha": "bf02fb421f2145efcac14b50cd08446991d357b1"
+    },
+    {
+      "pr": 321,
+      "sha": "c57c90ddf757cbcab77b661ff40a28e3618beb28"
+    },
+    {
+      "pr": 322,
+      "sha": "3116c7fcd117e2bda3e725795d91f042f60949e8"
+    }
+  ],
+  "localCombinedTree": "7834b015bb0d17fef333b3aad950547a9b2da47f",
+  "scope": "Local integration on Linux x86-64. Only selected tools rebuilt. GitHub needs to qualify each current head and the integrated main branch separately.",
+  "sdk": {
+    "revision": "0f015b785a9986a2da3267deecb0bed859cf3e29",
+    "run": 48966553403,
+    "artifact": 16617866023,
+    "zipSha256": "5ae8e9d8cabdc864460a98aa28b5373899fad8245f37f6d28a0ea4bf45729333",
+    "replacedFiles": {
+      "bin/aal": "509f342002e8a527719e10a627c6c45df7c67b7a20986360023880a57ec538d8",
+      "bin/apelod": "dada2b0809793235e7790482d815951d1fb7b7b32d33068893b7802aa7dd057d",
+      "bin/anm": "d746aeecb683ee129becfc2bf024cd2a069c94aed33839f4f789dcaa3bf7687e",
+      "bin/ashow": "0525f8c14e27defb73430c3b6f4795078a877ea7beda172de46710c959f26db0",
+      "lib/ack/em_pc": "a43902486387de6d924daeffd509a19d91eba7900379877561acbc6b68d5c590",
+      "lib/ack/em_ass": "88b71723edf25af2cfd3c3d939aa4091d9fa86efa2bf1405b5afe800168b3aef",
+      "lib/ack/em_led": "a33f3f6f62eeb52b45a7adb1c85d9e1bb7b93467cc26e0f523d057f1499521bd",
+      "share/ack/win32/libsys.a": "c747439158d6d2d0461076ad20a1491794322b63c1895bd7cbac608e9c0fe635",
+      "share/ack/descr/em22": "c8f18afc18d98d9161ed4435a2fc53b5205c919a550bd4b8551b7f757bea804c",
+      "share/ack/descr/em24": "a16e76c5a3ecafcae6abb0ed9433a461ef8871dd699a48973fb486bb5ae0df92",
+      "share/ack/descr/em44": "31d095a34bb0f6e61cb4463a128e92fb2500fc49fc55b8907831803d32628c48",
+      "share/ack/descr/emvm": "3804508202c72ce59d423cbe1e468f8b2519d9dfb1364fbc566111592a3eec4e",
+      "share/ack/descr/emvm-mul": "8367a60f2c675ce8d67718d76fc456c0c3f227faed51a0ae9878225958577f45"
+    }
+  },
+  "replay": {
+    "referenceWorkflow": 48962263987,
+    "linuxArtifact": 16614645017,
+    "node": "24.24.0",
+    "targets": [
+      "em44",
+      "cpm"
+    ],
+    "languages": [
+      "c",
+      "pascal",
+      "modula2"
+    ],
+    "nativeLevels": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "nodeLevels": [
+      0,
+      1
+    ],
+    "archivedWasm": "Unchanged compiler package and runners from #305",
+    "perCellBuildsPerHost": 2,
+    "stageFilesComparedWithLinux": 468,
+    "exactExecutions": 84,
+    "stageHashInventory": "ac12421c29a4ec02cacb2870d2db16dee291bf45462b5e683c6cfd349bb7719d",
+    "inventoryEncoding": "SHA-256 over a JSON map from language/cell/host-repeat/filename to SHA-256, sorted by key with two-space indentation and final LF."
+  },
+  "guestResults": {
+    "pascalExtensions": 52,
+    "em44": {
+      "passed": 63,
+      "skipped": 6
+    },
+    "em22": {
+      "passed": 62,
+      "skipped": 7
+    },
+    "compactVmImagesMatchingWorkloads": 36,
+    "win32Structures": 13,
+    "win32Em44References": 13,
+    "win32Native": "not run"
+  },
+  "archive": {
+    "archiverCommands": 44,
+    "rewritesCompared": 4,
+    "paddingChecks": 18,
+    "memberList": {
+      "memberCount": 811,
+      "unboundedCommandCharacters": 92545,
+      "memberListCommandCharacters": 62,
+      "canonicalSha256": "66234d6cc2b77f3d083d4015577590a0df0220c34d9e3a536ecdb8bbb11dfc17",
+      "canonicalBytes": 195526,
+      "symbolIndexSha256": "e053d6bafc6c027eb26fee1075bf477381c3c1da0dc6c9fdf84b2afb6dd6ef11",
+      "duplicateNamesRetained": true,
+      "truncatedNameCollisionsRetained": true
+    },
+    "linkedLinux386": {
+      "name": "linked-symbol-selection",
+      "status": "passed",
+      "artifactSha256": "76c5592a57fa822f565eae032dc0747a6e855a5c54f83106e5d1d64c98bfc24f",
+      "bytes": 4279
+    },
+    "linux386Execution": "not run"
+  },
+  "linker": {
+    "byteComparisons": 118,
+    "refusals": 12
+  }
+}

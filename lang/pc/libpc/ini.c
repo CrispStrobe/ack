@@ -20,15 +20,8 @@
 
 #include "pc.h"
 
-int _pargc;
-char** _pargv;
-char** _penvp;
-
-char* _m_lb; /* LB of _m_a_i_n */
-struct file* _curfil; /* points to file struct in case of errors */
-
-int _extflc;
-struct file** _extfl;
+/* _pargc, _pargv, _penvp, _m_lb, _curfil, _extflc, _extfl: hlt.c, which
+ * a program compiled with em_pc -T links without this file */
 
 int _fp_hook = 1; /* This is for Minix, but does not harm others */
 

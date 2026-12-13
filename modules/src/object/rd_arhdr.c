@@ -25,17 +25,18 @@ int rd_arhdr(FILE* fd, struct ar_hdr *arhdr)
     if (i == 0) return 0;
     if (i != AR_TOTAL) {
         rd_fatal();
+        return 0; /* A returning callback cannot supply the missing header bytes. */
     }
     i = AR_NAME_MAX;
     while (i--) {
         *p++ = *c++;
     }
-    arhdr->ar_date = ((long) get2(c)) << 16; c += 2;
-    arhdr->ar_date |= ((long) get2(c)) & 0xffff; c += 2;
+    /* Archive longs have a signed high word first. Multiplication keeps
+     * INT32_MIN representable without shifting a negative value. */
+    arhdr->ar_date = get2(c) * 65536L + (long)uget2(c + 2); c += 4;
     arhdr->ar_uid = *c++;
     arhdr->ar_gid = *c++;
     arhdr->ar_mode = get2(c); c += 2;
-    arhdr->ar_size = (long) get2(c) << 16; c += 2;
-    arhdr->ar_size |= (long) get2(c) & 0xffff;
+    arhdr->ar_size = get2(c) * 65536L + (long)uget2(c + 2);
     return 1;
 }

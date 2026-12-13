@@ -7,6 +7,7 @@
 #include	"debug.h"
 #include	<assert.h>
 #include	<em.h>
+#include	<em_mes.h>
 #include	<em_reg.h>
 #include	<em_abs.h>
 
@@ -407,7 +408,24 @@ static void CodeStrAssignOld(struct node *left, struct node *right)
 	FreePtr(dtmp);
 }
 
-extern void call_ini(void);
+extern void call_ini(int nonlocal);
+extern arith sfr_base;
+
+/* The routine that ends the program. With -T on the 8051 targets
+ * (Turbo51), _exit: their files are written a character at a time
+ * (standard output, Assign drivers), so nothing waits to be flushed, and
+ * Turbo Pascal adds no newline after an unfinished last line; _hlt would
+ * link the close of every file. */
+int t51_no_xfl;
+int t51_real_files;	/* a reset or rewrite was compiled */
+
+static int T51ConstSet(struct node *el, arith sz);
+
+static char *HaltName(void)
+{
+	return options['T'] && sfr_base ? "_exit" : "_hlt";
+}
+
 
 
 
@@ -507,7 +525,7 @@ void BssVarUntil(struct def *stop)
 			if (df->df_flags & D_EXPORTED)
 				C_exa_dnam(df->var_name);
 			C_df_dnam(df->var_name);
-			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+			C_bss_cst(df->var_byte ? (arith) 1 : df->df_type->tp_size, (arith) 0, 0);
 		}
 		df = df->df_nextinscope;
 	}
@@ -527,7 +545,7 @@ void BssVar(void)
 			C_df_dnam(df->var_name);
 
 			/* ??? undefined value ??? */
-			C_bss_cst(df->df_type->tp_size, (arith) 0, 0);
+			C_bss_cst(df->var_byte ? (arith) 1 : df->df_type->tp_size, (arith) 0, 0);
 		}
 		df = df->df_nextinscope;
 	}
@@ -1196,14 +1214,19 @@ static void CodeInitVars(struct scope *sc)
 		}
 		if (tp->tp_fund & T_ORDINAL)
 		{
-			C_loc(init->nd_INT);
-			if (BaseType(tp) == long_type)
-				Int2Long();
+			if (BaseType(tp) == long_type && long_type->tp_size > word_size)
+				C_ldc(init->nd_INT);
+			else
+			{
+				C_loc(init->nd_INT);
+				if (BaseType(tp) == long_type)
+					Int2Long();
+			}
 			if (d->var_name)
 				C_lae_dnam(d->var_name, (arith) 0);
 			else
 				C_lal(d->var_off);
-			C_sti(tp->tp_size);
+			C_sti(d->var_byte ? (arith) 1 : tp->tp_size);	/* lookup.c */
 		}
 		else if (tp == real_type)
 		{
@@ -1267,10 +1290,13 @@ static void CodeInitVars(struct scope *sc)
 }
 
 int compiling_unit = 0;	/* the source file is a "unit", not a program */
+int unit_private = 0;	/* in its implementation: a new procedure is the
+			 * unit's own, as in Turbo Pascal (no other file
+			 * can name it) */
 
 #define MAX_IMPORTED_UNITS 64
 static char *imported_units[MAX_IMPORTED_UNITS];
-static int n_imported_units = 0;
+int n_imported_units = 0;	/* (also lookup.c) */
 
 static char *own_unit_name;
 
@@ -1363,11 +1389,17 @@ arith CodeBeginBlock(struct def *df)
 		CodeFil();
 
 		/* initialize external files */
-		call_ini();
-		/* ignore floating point underflow */C_lim();
-		C_loc((arith)(1 << EFUNFL));
-		C_ior(int_size);
-		C_sim();
+		call_ini(offset != 0);
+		/* ignore floating point underflow (the 8051 targets' float
+		 * routines raise no EFUNFL: with -T there is no trap code to
+		 * tell, and none is linked for it) */
+		if (!(options['T'] && sfr_base))
+		{
+			C_lim();
+			C_loc((arith)(1 << EFUNFL));
+			C_ior(int_size);
+			C_sim();
+		}
 		std_files_branch();
 		/* call initialization blocks of imported user units (after
 		 * INPUT/OUTPUT are set up: the units share them) */
@@ -1512,7 +1544,10 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 			use_std_files();
 		std_files_setup();
 		C_loc((arith) 0);
-		C_cal("_hlt");
+		C_cal(HaltName());
+		/* (no end-of-program file close to link: lookup.c) */
+		if (options['T'] && sfr_base)
+			t51_no_xfl = 1;
 	}
 	else if (df->df_kind & (D_PROCEDURE | D_FUNCTION))
 	{
@@ -1534,7 +1569,24 @@ void CodeEndBlock(struct def *df, arith StackAdjustment)
 			C_cal("procexit");
 			C_asp(pointer_size);
 		}
-		if ( (tp = ResultType(df->df_type)) )
+		if ( (tp = ResultType(df->df_type)) && df->prc_asm )
+		{
+			/* Turbo51 Assembler function: its code left the result
+			 * at Result (.fra), where the caller's lfr finds it; a
+			 * Byte or Char result in A, as Turbo51 returns it */
+			if (sfr_base && tp->tp_size == word_size
+			    && (tp == char_type || (tp->tp_fund == T_SUBRANGE
+				&& tp->sub_lb >= 0 && tp->sub_ub <= 255)))
+			{
+				static char t[] = "\tmov .fra,a\n\tmov .fra+1,#0\n";
+
+				C_mes_begin(ms_asm);
+				C_scon(t, (arith) strlen(t));
+				C_mes_end();
+			}
+			C_ret((arith) 0);
+		}
+		else if ( (tp = ResultType(df->df_type)) )
 		{
 			if (!options['R'])
 			{
@@ -1632,7 +1684,10 @@ void CodeExpr(struct node *nd, struct desig *ds,
 		switch (nd->nd_symb)
 		{
 		case INTEGER:
-			C_loc(nd->nd_INT);
+			if (tp->tp_size > word_size)
+				C_ldc(nd->nd_INT);	/* a long constant */
+			else
+				C_loc(nd->nd_INT);
 			break;
 		case REAL:
 			RomReal(nd);
@@ -1773,6 +1828,24 @@ void CodeExpr(struct node *nd, struct desig *ds,
 	{
 		struct node *right = nd->nd_right;
 
+		if (nd->nd_symb == 'Z')
+		{
+			/* a set of another size (chk_expr.c SetFit): through a
+			 * temporary, the high words zero or dropped (the low
+			 * word is on top) */
+			arith from = right->nd_type->tp_size, to = nd->nd_type->tp_size;
+			arith tmp = TmpSpace(from, word_align);
+
+			CodePExpr(right);
+			C_lal(tmp);
+			C_sti(from);
+			if (to > from)
+				C_zer(to - from);
+			C_lal(tmp);
+			C_loi(to < from ? to : from);
+			ds->dsg_kind = DSG_LOADED;
+			break;
+		}
 		if (nd->nd_symb == 'P')
 		{
 			/* implicit string -> PChar (PcharConvert) */
@@ -2235,8 +2308,22 @@ label true_label) /* label to jump to in logical exprs */
 		 instruction expects the bit number on top of the stack
 		 */
 		CodePExpr(rightop);
-		CodePExpr(leftop);
-		if (rightop->nd_type == emptyset_type)
+		if (rightop->nd_type != emptyset_type
+		    && T51ConstSet(leftop, rightop->nd_type->tp_size))
+		{
+			/* a constant element of a small set: its bit */
+			arith sz = rightop->nd_type->tp_size;
+
+			C_and(sz);
+			if (sz != word_size)
+			{
+				C_zer(sz);
+				C_cms(sz);
+			}
+			C_tne();
+		}
+		/* (otherwise the element, then one of the forms below) */
+		else if ((CodePExpr(leftop), rightop->nd_type == emptyset_type))
 			C_and(rightop->nd_type->tp_size);
 		else if (InNeedsGuard(leftop, rightop->nd_type))
 		{
@@ -2280,6 +2367,30 @@ label true_label) /* label to jump to in logical exprs */
 			label skip = ++text_label;
 			label done = ++text_label;
 
+			if (true_label != NO_LABEL)
+			{
+				/* a condition: jumping code, no Boolean value
+				 * (true_label is where to go when it is false) */
+				struct desig d1, d2;
+
+				d1 = InitDesig;
+				d2 = InitDesig;
+				if (expr->nd_symb == AND)
+				{
+					CodeExpr(leftop, &d1, true_label);
+					CodeExpr(rightop, &d2, true_label);
+				}
+				else
+				{
+					/* left false: try the right one; true: done */
+					CodeExpr(leftop, &d1, skip);
+					C_bra(done);
+					C_df_ilb(skip);
+					CodeExpr(rightop, &d2, true_label);
+					C_df_ilb(done);
+				}
+				break;
+			}
 			CodePExpr(leftop);
 			if (expr->nd_symb == AND)
 				C_zeq(skip);
@@ -2336,6 +2447,35 @@ static void CodeSet(struct node *nd)
 	}
 }
 
+/* Turbo51's small sets (at most two words, type.c set_type): the set
+ * {k} of a constant element k pushed as constants, in place of "loc k;
+ * set n" (a runtime call on the 8051 targets) */
+static arith T51SetWord(arith k, arith w)
+{
+	arith bits = word_size * 8, v;
+
+	if( k / bits != w )
+		return 0;
+	v = (arith) 1 << (k % bits);
+	if( word_size == 2 && v >= 32768 )
+		v -= 65536;
+	return v;
+}
+
+static int T51ConstSet(struct node *el, arith sz)
+{
+	arith k, w;
+
+	if( !T51Bytes() || sz > 2 * word_size || el->nd_class != Value )
+		return 0;
+	k = el->nd_INT;
+	if( k < 0 || k >= sz * 8 )
+		return 0;
+	for( w = sz / word_size - 1; w >= 0; w-- )
+		C_loc(T51SetWord(k, w));
+	return 1;
+}
+
 static void CodeEl(struct node *nd, struct type *tp)
 {
 	if (nd->nd_class == Link && nd->nd_symb == UPTO)
@@ -2347,8 +2487,10 @@ static void CodeEl(struct node *nd, struct type *tp)
 	}
 	else
 	{
-		CodePExpr(nd);
-		C_set(tp->tp_size);
+		if( !T51ConstSet(nd, tp->tp_size) )	{
+			CodePExpr(nd);
+			C_set(tp->tp_size);
+		}
 		C_ior(tp->tp_size);
 	}
 }
@@ -3123,6 +3265,7 @@ static void CodeStd(struct node *nd)
 		else
 			C_loc(tp->next->tp_psize);
 		/* ??? elements of packed size ??? */
+		t51_real_files = 1;	/* (lookup.c: _flush) */
 		if (req == R_REWRITE)
 			C_cal("_cre");
 		else
@@ -3296,7 +3439,18 @@ static void CodeStd(struct node *nd)
 	{
 		/* Turbo Pascal assign(f, name): _pasn(f, name, length) */
 		struct node* snd = arg->nd_right->nd_left;
-		arith tmp = NewPtr(0);
+		arith tmp;
+
+		if (snd->nd_class == Def && (snd->nd_def->df_kind & D_PROCEDURE))
+		{
+			/* Turbo51 Assign(f, WriteProc): _asgdrv(f, routine) */
+			C_lpi(T51DriverName(snd->nd_def));
+			CodeDAddress(left);
+			C_cal("_asgdrv");
+			C_asp(2 * pointer_size);
+			break;
+		}
+		tmp = NewPtr(0);
 
 		SaveStringOperand(snd, tmp);
 		PushStringArg(snd, tmp);
@@ -3783,6 +3937,7 @@ static void CodeStd(struct node *nd)
 
 	case R_INCLUDE:
 	case R_EXCLUDE:
+	case R_CHANGE:
 	{
 		struct node *snd = arg->nd_left;
 		struct node *end = arg->nd_right->nd_left;
@@ -3802,10 +3957,14 @@ static void CodeStd(struct node *nd)
 		}
 		val = ds;
 		CodeValue(&val, snd->nd_type);
-		CodePExpr(end);
-		C_set(stp->tp_size);
+		if( !T51ConstSet(end, stp->tp_size) )	{
+			CodePExpr(end);
+			C_set(stp->tp_size);
+		}
 		if (req == R_INCLUDE)
 			C_ior(stp->tp_size);
+		else if (req == R_CHANGE)
+			C_xor(stp->tp_size);
 		else
 		{
 			C_com(stp->tp_size);
@@ -4463,26 +4622,48 @@ static void CodeStd(struct node *nd)
 		struct node *cnd = arg->nd_right->nd_right ? arg->nd_right->nd_right->nd_left : NULLNODE;
 		arith stmp = NewPtr(0);
 		arith dtmp = 0;
+		/* Turbo51: a variable kept in one byte gets the runtime's
+		 * word through a temporary (lookup.c, T51Narrow) */
+		arith vtmp = T51Narrow(vnd->nd_type) ? TmpSpace(int_size, int_align) : 0;
+		arith ctmp = cnd && T51Narrow(cnd->nd_type) ? TmpSpace(int_size, int_align) : 0;
 
 		SaveStringOperand(snd, stmp);
-		if (cnd)
+		if (ctmp)
+			C_lal(ctmp);
+		else if (cnd)
 			CodeDAddress(cnd);
 		else
 		{
 			dtmp = TmpSpace(int_size, int_align);
 			C_lal(dtmp);
 		}
-		CodeDAddress(vnd);
+		if (vtmp)
+			C_lal(vtmp);
+		else
+			CodeDAddress(vnd);
 		PushStringArg(snd, stmp);
 		if (BaseType(vnd->nd_type) == real_type)
 		{
 			fp_used = 1;
 			C_cal("_valr");
 		}
+		else if (long_type && long_size > int_size
+			 && BaseType(vnd->nd_type) == long_type)
+			C_cal("_tvall");
 		else
 			C_cal("_tvali");
 		C_asp(3 * pointer_size + int_size);
 		FreePtr(stmp);
+		if (vtmp)
+		{
+			C_lol(vtmp);
+			CodeDStore(vnd);
+		}
+		if (ctmp)
+		{
+			C_lol(ctmp);
+			CodeDStore(cnd);
+		}
 		break;
 	}
 
@@ -5174,6 +5355,17 @@ static void CodeStd(struct node *nd)
 			Long2Int();
 		C_loc((arith) 255);
 		C_and(int_size);
+		break;
+
+	case R_BCD:
+		/* 10q + r to 16q + r: x + 6 (x div 10) */
+		CodePExpr(left);
+		C_dup(int_size);
+		C_loc((arith) 10);
+		C_dvu(int_size);
+		C_loc((arith) 6);
+		C_mlu(int_size);
+		C_adu(int_size);
 		break;
 
 	case R_IFTHEN:
@@ -6280,7 +6472,7 @@ static void CodeStd(struct node *nd)
 			CodePExpr(left);
 		else
 			C_zer(int_size);
-		C_cal("_hlt"); /* can't return */
+		C_cal(HaltName()); /* can't return */
 		C_asp(int_size); /* help the optimizer(s) */
 		break;
 
@@ -6843,6 +7035,16 @@ void CodeTryBegin(struct trystate *ts)
 		C_lor((arith) 1);
 		CodeAddrToTmp(ts->ts_spoff);
 		C_lae_dlb(ts->ts_descr, (arith) 0);
+		if (proclevel == 0 && options['T'])
+		{
+			/* -T: the main program's LB for _gto, stored where it
+			 * is first needed (progs.c, call_ini) */
+			C_lxl((arith) 0);
+			if (pointer_size == word_size)
+				C_ste_dnam("_m_lb", (arith) 0);
+			else
+				C_sde_dnam("_m_lb", (arith) 0);
+		}
 		if (proclevel == 0)
 			C_zer(pointer_size);
 		else

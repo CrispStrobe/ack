@@ -23,6 +23,9 @@
 #include <unistd.h>
 #include "pc.h"
 
+#if !ACKCONF_PC_DRIVERS
+/* with drivers, in a module of its own (flush.c): a program that assigns
+ * one defines _flush itself (drv.c) */
 void _flush(struct file* f)
 {
 	int i, n;
@@ -37,10 +40,14 @@ void _flush(struct file* f)
 	if (i != n)
 		_trp(EWRITE);
 }
+#endif
 
 #if ACKCONF_PC_EXIT_FLUSH
-/* Here rather than in cls.c: a program that writes links it with _outcpt,
- * and _hlt calls it only through _pc_exitfl. */
+/* (xfl.c: a module of its own, so that a program can replace it) */
+extern void _pcxfl(void);
+
+/* Here rather than in cls.c: a program that writes links it with _outcpt
+ * (and opn.c for a reset or rewrite of an open file) */
 void _xcls(struct file* f)
 {
 	if ((f->flags & WRBIT) == 0)
@@ -57,25 +64,12 @@ void _xcls(struct file* f)
 	_flush(f);
 }
 
-/* _hlt, through _pc_exitfl: as _cls on every program file, without close */
-static void exitfl(void)
-{
-	int i;
-	struct file* f;
-
-	for (i = 0; i < _extflc; i++)
-		if ((f = _extfl[i]) != (struct file*)0 && (f->flags & 0377) == MAGIC)
-		{
-			_curfil = f;
-			_xcls(f);
-		}
-}
 #endif
 
 void _outcpt(struct file* f)
 {
 #if ACKCONF_PC_EXIT_FLUSH
-	_pc_exitfl = exitfl;
+	_pc_exitfl = _pcxfl;
 #endif
 
 	f->flags &= ~ELNBIT;

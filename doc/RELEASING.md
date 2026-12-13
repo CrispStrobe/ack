@@ -9,10 +9,46 @@ The inherited rolling `dev` release workflow has been retired.
 | Trigger | Outputs | Qualification |
 | --- | --- | --- |
 | Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
-| Pull request labelled `ci:compiler` or `ci:full` | macOS build checks and Windows installer artifact | Opt-in host checks; Linux push CI still runs for same-repository PRs; macOS does not currently publish a compiler SDK archive |
-| Manual C/C++ CI dispatch | All three host builds; Linux and Windows artifacts | No release is published |
-| Manual compiler-packages dispatch | Linux and Windows packages, with the release qualification commands | No release is published, even when dispatched on a tag |
-| Push of a new version tag | Linux and Windows packages, then a GitHub release after both jobs succeed | The exact tagged source is rebuilt and tested; the commit must already be reachable from `main` |
+| Pull request labelled `ci:compiler` or `ci:full` | macOS SDK for the runner architecture, relocation report and Windows installer | Opt-in checks. Same-repository branches also get Linux push CI. |
+| Manual C/C++ CI dispatch | Linux, macOS and Windows artifacts | Tests the current checkout without publishing a release |
+| Manual compiler-packages dispatch with `tag` empty or a push to `ci/release-rehearsal-*` | Full rehearsal including both macOS architectures, Wasm and the target matrix | No release is published |
+| Manual compiler-packages dispatch with an existing release tag | Selected host or Wasm assets built from that tag | Replaces matching assets and updates `SHA256SUMS` on the existing release |
+| Push of a new version tag | Versioned GitHub release after the required jobs succeed | Rebuilds the tagged source, which must already be reachable from `main` |
+
+The rehearsal branch prefix opts into the full build on **every push**.
+Prefer a manual dispatch for a one-off check on `main`. Both routes stage the
+same files as a version tag and leave the release unchanged. The reusable
+Wasm job checks the exact commit selected by the caller. Only a standalone
+Wasm tag has the form `brickwright-wasm-<full commit>`.
+
+The opt-in macOS job runs the [same archive and relocation checks](../scripts/qualify-macos-package.sh)
+as the release builds. Download `ack-macos-<sha>` and
+`ack-package-check-macos-<sha>` together. Check the host in the manifest
+before using the archive. Run the [release workflow](../.github/workflows/release.yml)
+on a branch with an empty tag to test both Intel and Apple Silicon.
+
+For a rehearsal, download `ack-staged-<sha>`, extract it and run
+`sha256sum --strict --check SHA256SUMS` in its `files/` directory.
+The inventory covers the packages, manifests, checksum sidecars and
+`target-matrix.txt` from the full Linux job. It also covers
+`RELEASE-NOTES.md`, rendered from the draft matching `ACK_VERSION`
+in `util/ack/version.h`. Relative document links point to that build's
+exact source revision. The draft stays unchanged in the repository.
+The optional Mac job has
+a smaller matrix under the same filename. The native Windows checks
+run separately and must also pass. See `missing.md` next to `files/`
+for optional assets absent from this build.
+
+The stage job uses `--release-notes` for both rehearsals and tag builds.
+The publish job rechecks the notes against `SHA256SUMS` and uses the same
+file as the release body, including the missing optional assets. It
+does not append automatically generated notes. Backfills keep the
+existing notes and their checksum unchanged.
+
+Only a version tag push publishes the assembled files. A later upload
+requires the existing release's checksum inventory. If the download
+fails or contains malformed or duplicate entries, staging stops before
+upload. The updated inventory retains entries for untouched files.
 
 Workflow artifacts are temporary downloads subject to GitHub retention. Source
 commits remain in Git. Versioned releases are the intended durable distribution
@@ -131,7 +167,7 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
    to pass for that exact commit. Review outstanding host and guest limitations.
-2. Run the manual compiler-packages workflow as a rehearsal. Verify that the
+2. Run the manual compiler-packages workflow on `main` with `tag` empty. Verify that the
    archives are useful from a clean installation directory and that their
    manifests identify the intended commit. Preserve any failures.
 3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Set
@@ -139,27 +175,29 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
    entry to `CHANGELOG.md` on `main`; the tag workflow refuses a tag that does
    not match `ack --version`. Create and push that tag at the reviewed commit. Tag creation is a deliberate maintainer
    action; none of the workflows invents a version or updates a tag.
-4. The tag workflow checks its syntax and ancestry on `main`, rebuilds Linux and
-   Windows, runs the Linux qualification commands, verifies the package checksums
-   and source identities, and publishes the assets. A prerelease suffix marks the
+4. The tag workflow checks the version and ancestry on `main`. Publication
+   requires source validation, Linux and Windows packages and the required
+   target checks. Both macOS packages, macOS targets and Wasm are optional.
+   The release body lists missing assets. A prerelease suffix marks the
    GitHub release as a prerelease.
-5. Inspect the published assets and record the exact source, package and guest
-   qualification links in the release notes. Never replace an existing release
-   asset to repair a compiler defect; publish a new version.
+5. Check the published assets and record source, package and target results.
+   To add missing assets, dispatch from `main` with the existing release tag
+   and only the missing platforms. The upload uses `--clobber` for selected
+   names and updates the combined `SHA256SUMS`. Publish a new version for
+   compiler changes.
 
-The workflow deliberately grants `contents: write` only to the final publish job.
-Build and test jobs use read access. It does not change repository protection
-rules; maintainers should protect version tags against deletion and retargeting.
-Existing release assets are not overwritten on a rerun.
+The publish and backfill jobs can write release assets. The Wasm workflow
+also needs write permission at the caller for its separate publication path.
+The package build and verification steps use read access.
 
 ## Contents and verification
 
 `scripts/package-release.py` writes a compiler archive or installer plus a JSON
 manifest and a `.sha256` file. The manifest records the full Git commit, Git tree,
 source commit time, host label, version, artifact size and artifact SHA-256. It
-refuses tracked modifications and unknown untracked source files. The Linux tar archive preserves executable
-modes and embeds `ack/SOURCE.json`; the external manifest also hashes the archive.
-The Linux archive also includes the upstream `Copyright` and a `SOURCE.txt`
+refuses tracked modifications and unknown untracked source files. Linux and macOS archives preserve executable
+modes and embed `ack/SOURCE.json`. The external manifest hashes the archive.
+Each archive includes the upstream `Copyright` and a `SOURCE.txt`
 pointer to the exact revision under `share/doc/ack`. Existing generated notice
 paths are replaced during packaging so the archive has one authoritative copy.
 The packaging command rechecks clean source identity before writing its manifest.
@@ -175,7 +213,7 @@ export TMPDIR="$PWD/ack-tmp"
 "$ACKDIR/bin/ack" -mlinux386 -ansi -o hello hello.c
 ```
 
-For either native package, the offline verifier checks the three downloaded
+For each native package, the offline verifier checks the three downloaded
 files against an explicitly selected source revision and host. Obtain the
 expected full Git commit from the trusted release record, and use the actual
 manifest filename (the version can be a tag or a commit).
@@ -185,14 +223,23 @@ python3 scripts/verify-native-package.py --manifest ack-VERSION-linux-x86_64.man
     --revision FULL_GIT_COMMIT --host linux-x86_64
 ```
 
-On Windows, use the same command with `python`, the Windows manifest filename
-and `--host windows-x86_64`. The checker verifies the exact two-entry checksum
-inventory, artifact filename, size and digest, source revision and host; on
-Linux it also compares the embedded `ack/SOURCE.json` without extracting the
-archive. It exits nonzero for missing or inconsistent files. Keep the manifest
-and checksums alongside the installer. This is a byte-identity check, not an
-independent signature, safe-extraction check or evidence that the compiler runs.
-Only use packages and expected source identities from a trusted distribution.
+Use the manifest and host label for your package. Both macOS archives
+use the same verification procedure as Linux. You can verify a downloaded
+archive on another operating system before copying it to the target host.
+
+| Package | Host label | Payload |
+| --- | --- | --- |
+| Linux x86-64 | `linux-x86_64` | `.tar.gz` |
+| Intel macOS | `darwin-x86_64` | `.tar.gz` |
+| Apple Silicon macOS | `darwin-arm64` | `.tar.gz` |
+| Windows x64 | `windows-x86_64` | `-setup.exe` |
+
+The checker verifies the two-entry checksum inventory, filename, size,
+digest, Git revision and host. For tar archives it also reads the embedded
+`ack/SOURCE.json` without extracting the archive. A missing, duplicate or
+inconsistent source record fails the check. Keep the manifest and checksums
+alongside the package. The checks establish byte identity. Signature
+verification and execution on the intended host require separate evidence.
 
 Synthetic positive and negative controls run without building the compiler:
 `python3 -B scripts/test-verify-native-package.py`. Native CI additionally
@@ -218,9 +265,56 @@ host toolchains, dependencies, generated paths and the target libraries must be
 controlled and compared before making that claim. Checksums establish byte
 identity; they are not an independent signature or proof of language conformance.
 
-## Extracted Linux package gate
+## Linux runtime requirements
 
-After packaging a committed checkout, run:
+The Linux release builder and the full C/C++ SDK builder both use
+`ubuntu-24.04`. Their packaging command passes `--linux-release-baseline`,
+which rejects actual ELF requirements above `GLIBC_2.34` or a libconfig
+SONAME other than `libconfig.so.9`. This preserves the requirements measured
+in the qualified Linux SDKs; it does not promise that every system with
+those libraries can run every compiler target. Custom packages can omit
+the policy flag and retain their actual requirements in the manifest.
+
+The integrated rehearsal at `3371f474` used `ubuntu-latest` for its release
+builder. Although its workflow and checksums passed, that Linux SDK needs
+`libconfig.so.11` and its full EM runners need `GLIBC_2.42`. Its notes still
+named `libconfig.so.9`. That rehearsal cannot qualify the 0.1 release
+baseline; repeat it with the corrected builder before tagging.
+
+After verifying and extracting a trusted Linux x86-64 SDK, run
+`"$ACKDIR/bin/ack-check-runtime"` with Python 3 on the path. It asks the
+system dynamic loader to resolve the shared libraries of each packaged
+host program. It also checks for missing tools and lost execute permissions.
+Each tool's bytes must match its recorded SHA-256, including static tools
+that have no shared libraries to resolve.
+The command uses its own installation directory and works from any directory.
+It does not compile a program or run a target executable.
+
+For example, in the [Linux SDK from 4d88aa4a](https://github.com/CrispStrobe/ack/actions/runs/49007209394/artifacts/16632842122),
+all 104 ELF tools used `libc.so.6`. Ten EGO helpers also used
+`libconfig.so.9`. With that library missing, the driver printed its
+version and a C program ran at `-O1`, but compilation failed at `-O2` and
+`-O6`. Installing the matching runtime fixes those optimizer stages. Check
+the exact library name for the SDK you downloaded.
+
+New Linux archives record `linuxRuntime` in the manifest and in
+`ack/SOURCE.json`. It lists the native ELF tools and their SHA-256 digests
+under `bin` and `lib/ack`,
+the dynamic loader, direct dependencies grouped by library, static tools
+and the highest required numeric glibc symbol version. Guest programs in
+`share/ack/examples` are excluded. The symbol version is a lower bound
+for those binaries. It does not establish compatibility with every Linux
+distribution or account for libraries loaded later by an application.
+
+Packaging and relocation use GNU `readelf` from binutils. The relocation
+test rebuilds the inventory from the extracted files, compares both
+manifests and runs the installed checker with staging hidden. See
+`linux-runtime.json` in the qualification diagnostics. The separate
+offline identity verifier still accepts older SDKs and runs no package code.
+
+## Extracted Linux and macOS packages
+
+After packaging a committed checkout, run the checker on the corresponding host.
 
 ```sh
 python3 scripts/check-relocated-package.py --staging .obj/staging \
@@ -228,16 +322,27 @@ python3 scripts/check-relocated-package.py --staging .obj/staging \
 ```
 
 Replace `REVISION` with the full package commit ID, or the selected version tag
-when packaging with `--version`. This gate requires Python 3.12 or a Python
-version with tar extraction filters, plus `qemu-i386` and `qemu-m68k`.
+when packaging with `--version`. For macOS use the corresponding host label
+in the manifest filename. The checker requires Python with tar extraction
+filters. Linux also needs `qemu-i386` and `qemu-m68k`. macOS uses `lipo`
+from the developer tools and the interpreter inside the archive.
 
-The checker verifies archive identity, extracts outside the source checkout,
-copies the four language smoke sources, sets `ACKDIR` and a private `TMPDIR`,
-and temporarily hides the original staging directory. At default optimization
-and `-O6` it links 32 programs: C, Pascal, Modula-2, and BASIC on linux386,
-linux68k, msdos86, and cpm. The 16 Linux programs must execute with exact expected
-output; DOS/CP/M results remain link checks. Compiler and emulator processes are
-bounded, including the compiler's descendant process group.
+The checker matches the host OS and architecture to the manifest, verifies
+the archive, extracts it outside the checkout and hides the original staging
+directory. With `ACKDIR` pointing at the extracted installation and a private
+`TMPDIR`, it runs `bin/ack --version` and compares stdout with
+[`ACK_VERSION`](../util/ack/version.h). A release tag must also match that
+version. A snapshot's filename can contain its commit ID instead. On macOS,
+`lipo -verify_arch` checks that the driver contains the requested architecture.
+
+The checker compiles C, Pascal, Modula-2 and BASIC at the default optimization
+level and at `-O6`. Executions must return zero and print `ACK smoke ok` with a
+trailing newline and empty stderr.
+
+| Host | Links | Output-checked executions |
+| --- | ---: | --- |
+| Linux x86-64 | 32 | 16 under QEMU on linux386 and linux68k. DOS and CP/M are link checks only. |
+| Each macOS architecture | 16 | 16 with the packaged EM22 and EM44 interpreter |
 
 Before a successful receipt is written, the checker revalidates source identity,
 package bytes, fixtures, runner executables, the extracted compiler installation,
@@ -247,9 +352,11 @@ can still interrupt cleanup. Failure logs and the extracted workspace are kept;
 successful diagnostics and the machine-readable receipt are under
 `.obj/package-check/` and are uploaded by CI.
 
-This gate qualifies the named Linux-host route. It does not install the Windows
-installer, qualify macOS relocation, or establish bit-for-bit reproducible
-compiler builds. Those remain B3 follow-ups even when host build jobs pass.
+The receipt records the driver's SHA-256 digest, version and host. On macOS
+the release workflow uploads the diagnostics per architecture, separately
+from the distributable assets. A skipped or failed macOS job leaves that
+architecture unqualified. Windows installation and reproducible compiler
+builds require separate checks.
 
 ## Qualification boundaries
 

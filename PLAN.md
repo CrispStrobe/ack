@@ -1,9 +1,232 @@
 # ACK development plan
 
-Updated 6 December 2026. This is the forward plan. Delivered work, revisions
+Updated 13 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
+
+## Checkpoint — 13 December 2026 (read this first)
+
+This section is the hand-off point. A fresh agent should be able to act from
+it alone; the rest of this file is the longer-range plan.
+
+### Where we stand
+
+- **i51/STC backend vs SDCC 4.2.0** (`-mmcs51 --model-large`, stc12, emulator):
+  ACK passes 69 of 71 parity tests, SDCC 49. Over the 49 both pass, ACK images
+  are 0.72x SDCC's size and take 0.78x its machine cycles
+  ([doc/I51-PARITY.md](doc/I51-PARITY.md), regenerated from main at
+  `0d461b4b0`). ACK is at or below SDCC's size on every test both pass.
+- **Language floors on stc12** (`scripts/test-i51-languages.py`, `FLOOR_LIMIT`):
+  Pascal ~1.86 KB, BASIC ~1.86 KB, Modula-2 ~1.54 KB, Occam ~0.93 KB.
+- **CI gate:** `tests/i51/baseline.json` + `scripts/i51-baseline.py` fail a PR on
+  >8 B growth per test, >0.5 % and >64-cycle slowdown, a lost pass, ACK larger
+  than SDCC, or language image growth. Main is green with the baseline from
+  `0d461b4b0` (after #273 ROM data in code memory and #282 shared `__writec`).
+- **Release pipeline** (`.github/workflows/release.yml`, merged in #280):
+  - A `v*` tag matching `util/ack/version.h` (now `0.1.0-rc.1`) builds Linux
+    x86_64, a Windows x86_64 installer, macOS x86_64 (`macos-15-intel`) and
+    macOS arm64 (`macos-15`), the Wasm compiler bundles, and runs
+    `target-matrix.yml`.
+  - **Required for publish:** source, Linux, Windows, Linux/Windows target
+    jobs. **Optional:** both macOS builds, macOS targets, Wasm. Missing assets
+    are listed in the release body. [#329](https://github.com/CrispStrobe/ack/pull/329)
+    merged at `0212fd25`. It stages the Linux matrix before hashing and
+    preserves unrelated checksums when adding assets.
+  - `workflow_dispatch` without `tag` = full dry run, publishes nothing.
+    With `tag=vX` and `platforms=...` it builds those platforms from the tag
+    and uploads them to the existing release (`gh release upload --clobber`),
+    merging `SHA256SUMS`.
+  - The [earlier rehearsal](https://github.com/CrispStrobe/ack/actions/runs/48717133954)
+    passed the required jobs, Intel Mac builds, Mac targets and Wasm.
+    The Apple Silicon build failed. See R-3 for the subsequent fix.
+  - [#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`.
+    Its [candidate rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+    completed all native and Wasm packages, all three target jobs and staging
+    at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
+    are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
+    That revision predates the installed Linux checker and release-note staging.
+- **SDK publication awaits the corrected rehearsal.** The
+  [integrated workflow](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+  completed at `3371f474`; the [downloaded audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
+  verifies all 19 staged entries and package identities.
+  Its Linux package requires `libconfig.so.11` and the interpreter requires
+  `GLIBC_2.42`, contradicting the staged `libconfig.so.9` baseline. The release
+  builder used `ubuntu-latest`. [#348](https://github.com/CrispStrobe/ack/pull/348)
+  merged at `67e828da` after its full push gate passed. It pins the full CI's
+  `ubuntu-24.04` baseline and checks actual ELF requirements before packaging.
+  Its [new rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+  is running. Do not tag the old
+  rehearsal. It includes #335 and #345 but predates #344, #346 and #347.
+- The standalone [Wasm publication run](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+  passed and published [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
+  No `v0.1.0-rc.1` SDK tag has been pushed.
+- [#338](https://github.com/CrispStrobe/ack/pull/338) merged at `4b88a0ae`
+  after its full [push build](https://github.com/CrispStrobe/ack/actions/runs/49017387408)
+  passed. The [release workflow on the merge](https://github.com/CrispStrobe/ack/actions/runs/49021738977)
+  correctly skipped ordinary main-branch work. The standalone
+  [target matrix](https://github.com/CrispStrobe/ack/actions/runs/49021738956)
+  passed Linux, Intel macOS and Windows.
+- [#337](https://github.com/CrispStrobe/ack/pull/337) merged at `eaa444ef`
+  after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49017810726)
+  passed at `e98fbc8e`. The actual SDK's installed runtime checker detected
+  all ten missing-libconfig failures and passed all 104 tools with the
+  library available. Its two optimized EM44 smoke runs passed. See the
+  [downloaded SDK evidence](HISTORY.md#2026-12-12--release-tooling-merged-and-compiler-candidates-pending).
+- [#339](https://github.com/CrispStrobe/ack/pull/339) merged at `ceb0b716`
+  after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49018078293)
+  passed at `12dcef13`. Staging includes the reviewed release notes in
+  the checksum inventory, and publication uses the verified notes file.
+- **P0-5 integrated:** [#344](https://github.com/CrispStrobe/ack/pull/344)
+  merged at `4d2e813f`, then [#346](https://github.com/CrispStrobe/ack/pull/346)
+  at `f58cee90`. Full EM22/24/44 now execute `MLI 8` and `SLI 8`.
+  Their exact PR heads passed full push C/C++ CI, native long32/long64
+  and pinned Wasm/browser qualification. See the [integration record](HISTORY.md#2026-12-13--signed-multiplication-and-left-shift-integrated).
+- **P0-5 signed conversion integrated:** [#347](https://github.com/CrispStrobe/ack/pull/347)
+  merged at `6f6384da` after the combined head `c3b64bf9` passed its
+  [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075243587).
+  `CII` preserves subword sources, signed bounds, conversion traps and
+  optimizer stack effects. The earlier standalone receipts remain separate.
+  The combined [local preflight](doc/audit/2026-12-13/em64-combined-integration.json)
+  passes 2,128 checks over 1,686 images, and the new
+  [native long32/long64 run](https://github.com/CrispStrobe/ack/actions/runs/49075248273) passed.
+  The [hosted audit](doc/audit/2026-12-13/em64-hosted-integration.json) verifies
+  the exact source trees, image identities and all eight successful public
+  Node/three-browser exact64 steps separately from the wider Wasm workflow.
+- **HP-6 reader acceptance complete:** the [five-host audit](doc/audit/2026-12-13/ego-five-hosts.json)
+  verifies 84 EGO archive-reader cases each on Linux, wasm32, both Macs and
+  Windows. The broader unchecked host conversion audit remains open.
+- **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
+  covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
+  The Apple Silicon consumer and original Linux reference passed fresh replay;
+  Intel Mac and Windows retain their earlier verified receipts. Windows is
+  EM44-only; Linux and both Macs include CP/M.
+
+### Known limitations (go in the release notes)
+
+- The [Windows console tests](HISTORY.md#2026-12-12--windows-console-programs)
+  cover 13 PE32 programs. Native 64-bit Windows output remains separate.
+- Packages and installer are unsigned. The Windows install path must not
+  contain spaces. `em_int` is not built on Windows.
+- STC programs are verified in the emulator only, not on hardware.
+- win32 libc `unlink`/`gettimeofday` are stubs.
+
+### Executable tasks
+
+Each task is one PR unless noted. Verify through GitHub CI (download the
+`ack-linux-<sha>` artifact, use `ACKDIR=… AB_SANDBOX=no`); do not run full ACK
+builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
+is green.
+
+**R-1. Tag and publish v0.1.0-rc.1** — *replacement rehearsal pending*
+
+- The [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+  completed at `3371f474`. The [artifact audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
+  verifies all 19 staging checksums and package identities, but the Linux
+  binaries require `libconfig.so.11` and `GLIBC_2.42`.
+  The staged notes specify `libconfig.so.9`; this package fails the intended
+  older Linux baseline. Preserve that failed compatibility evidence separately
+  from the successful structural checks. No SDK tag has been pushed.
+- [#348](https://github.com/CrispStrobe/ack/pull/348) merged at `67e828da` after
+  its [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075834325)
+  passed on `81a75f95`. It pins `release.yml`'s Linux
+  builder to `ubuntu-24.04`, matching full C/C++ CI, and rejects ELF requirements
+  above `GLIBC_2.34` or a libconfig SONAME other than `libconfig.so.9`.
+  The original incompatible artifact is refused; the qualified SDK is accepted.
+  All 49 runtime/package tests and four real-SDK CLI checks pass locally.
+  The [downloaded fixed SDK audit](doc/audit/2026-12-13/linux-release-baseline-hosted.json)
+  verifies all 104 tools, `GLIBC_2.34` and `libconfig.so.9`, plus the hosted
+  loader check, 32 relocated links and 16 output-checked executions.
+  Complete the [fresh integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+  at `81a75f95` before tagging. This candidate includes MLI/SLI but predates
+  the CII merge. Its receipt qualifies only that source; a release from later
+  combined main requires its own rehearsal.
+  At the retained checkpoint, source validation, the Linux target matrix
+  and Wasm packaging passed; the Linux release package was queued and the
+  Mac/Windows jobs were running. No complete release inventory is available yet.
+- Completion requires the selected revision's Linux tarball, Windows installer,
+  `SHA256SUMS`, `target-matrix.txt`, `RELEASE-NOTES.md`, and every optional
+  asset that built. Verify complete inventory coverage, runtime compatibility,
+  driver version `0.1.0-rc.1` and retained relocation/execution receipts.
+  Push the immutable tag only at the qualified revision and verify the
+  published downloads. List any missing optional assets in the release body.
+
+**R-2. Backfill missing release assets**
+- Steps: for each asset named missing in R-1, run `release.yml` via
+  `workflow_dispatch` with `tag=v0.1.0-rc.1` and `platforms=<missing>`.
+- DoD: the asset and its line in `SHA256SUMS` are on the release; the
+  checksum verifies; old entries are kept.
+
+**R-3. Verify the macOS arm64 release archive** — *earlier rehearsal verified*
+- [#285](https://github.com/CrispStrobe/ack/pull/285) separated the 6500
+  and Z80 generator outputs. The [Apple Silicon job for #310](https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757)
+  verified an extracted SDK, its driver version and all 16 program runs.
+  Keep the [PR evidence](doc/audit/2026-12-12/macos-sdk.json) separate
+  from the release rehearsal.
+- The completed [rehearsal audit](doc/audit/2026-12-12/release-rehearsal-complete.json)
+  verifies both Mac archives at `81b5c7ce`, all 927 installed-file identities
+  per package, driver version `0.1.0-rc.1`, and 16 native executions per Mac.
+  Original staging was hidden during the native checks. These relocation
+  checks do not establish cross-host byte identity. Repeat this verification
+  for the selected integrated release revision under R-1.
+
+**R-4. Native Windows console programs — complete for the 13 fixtures**
+- The [PR and merged jobs](HISTORY.md#2026-12-12--windows-console-programs)
+  both passed. Keep the native gate mandatory, including the minimal
+  `return42` program. The full Windows EM interpreter remains separate.
+
+**R-5. Pascal unit programs and standard files — complete for the tested profiles**
+- [The linker checks](HISTORY.md#2026-12-12--em-diagnostics-and-linker-portability)
+  and [the unit fixes](HISTORY.md#2026-12-12--pascal-unit-frames) are
+  merged. [#331](https://github.com/CrispStrobe/ack/pull/331) merged
+  at `bb3c3460`. The [nested unit check](HISTORY.md#2026-12-12--pascal-units-and-dos386)
+  passed all 16 combinations including compact EMVM.
+
+**R-6. Review the AArch64 prototype**
+- [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
+  [#312](https://github.com/CrispStrobe/ack/pull/312) at `222b912c`
+  passed the [Linux high-pointer checks](https://github.com/CrispStrobe/ack/actions/runs/49007273428).
+  The Apple Silicon job was cancelled before running its steps and was
+  retried separately. Verify the string, memory and locale routines on
+  that runner. Keep [W5](doc/WIDE-MODEL-TASKS.md) outside the SDK release.
+- The [DOS386 fix](HISTORY.md#2026-12-12--pascal-units-and-dos386)
+  merged into main at `2807b4f3`. Both #330 and the prototype passed
+  all 64 DOS cases. A local merge of #312 into draft `80bb05d7` changed
+  only the three DOS files. Preserve the opt-in CI settings.
+
+**Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
+
+- Continue HP-6's unchecked host-pointer, file-position and target-constant
+  conversion audit outside the completed object I/O and EGO reader paths.
+  The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the
+  last pending reader profile; the [four-native-host HP-7 receipt set](doc/audit/2026-12-13/hp7-four-consumers.json)
+  closes the Apple Silicon replay. Preserve their exact source and package
+  identities when extending coverage. [Delivery history](HISTORY.md#2026-12-13--ego-reader-and-host-replay-acceptance-completed)
+  retains the completed comparisons, sanitizer scope and earlier receipts.
+- Preserve the direct-multiply and wrapping-EGO workload results independently,
+  without a timing threshold. Retain the [historical patch attribution](doc/HOST-PORTABILITY-PLAN.md#source-and-license)
+  and the existing black-box rules for other toolchains.
+
+**O-1. Keep shrinking/speeding the i51 runtime** (ongoing)
+- Targets with the most headroom are the float/printf tests and the language
+  floors. Every PR must pass the gate and refresh `tests/i51/baseline.json`
+  from its run's `ack-i51-baseline-<sha>` artifact:
+  `python3 scripts/i51-baseline.py --sweep <dir>/i51-sweep.json --languages <dir>/i51-languages/qualification.json --update`.
+- After a merge that moves the numbers, regenerate `doc/I51-PARITY.md` from
+  main's sweep (`markdown()` in `scripts/i51-sweep.py`) and the SDCC figures in
+  `CHANGELOG.md`, as a `[skip ci]` commit.
+- DoD per PR: gate green, baseline refreshed, parity doc updated.
+
+### Working rules that bit us
+
+- The i51 gate only runs if the PR branch contains it: rebase old PRs onto
+  main before trusting a green result (#273 merged green and broke main).
+- Stacked PRs close when their base branch is deleted on merge; retarget to
+  `main` first.
+- The CI queue is shared: push rarely, use `[skip ci]` for doc-only commits,
+  cancel superseded runs.
+- Clean-room: SDCC, Keil, sdas and ASEM-51 are black-box only; never read or
+  redistribute their sources.
 
 ## Goal and boundaries
 
@@ -132,20 +355,28 @@ example. Expose only verified operations.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
-- [ ] Integrate the existing full-EM candidates for logical shifts (#181),
-      unsigned conversions (#182), signed add/subtract/negate (#185),
-      rotates (#186) and arithmetic right shift (#187). Re-run their gates
-      together after reconciling the adjacent optimizer rules.
-- [ ] Implement signed left shift (`SLI 8`) with checked overflow and
-      masked recovery. Qualify signed multiply, divide, remainder and the
-      remaining conversions as separate increments.
+- [x] Integrate logical shifts (#181), unsigned conversions (#182), signed
+      add/subtract/negate (#185), rotates (#186) and arithmetic right shift
+      (#187). The existing exact64 suites also passed in the full local
+      six-command replay for the corrected signed-multiply candidate #344.
+- [x] Integrate signed multiplication (#344, `4d2e813f`) and signed left
+      shift (#346, `f58cee90`) after full push, native long32/long64 and pinned
+      browser qualification. Preserve checked overflow, masked recovery and
+      negative-count decoding.
+- [x] Integrate signed conversion (#347, `6f6384da`) after the combined
+      full push and native-width gates. Preserve narrowing traps, subword
+      sources and optimizer stack effects.
+- [ ] Qualify signed divide, remainder and the remaining conversions as
+      separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
 - [ ] Use independent Python integer/raw-byte oracles and negative controls.
 
 The unsigned-to-unsigned `CUU` cases have a [byte-level regression](doc/EM64-UNSIGNED-CONVERSIONS.md).
-Next, qualify `CII`, `CUI` and `CIU` with signed boundaries and the specified
+The [signed `CII` implementation](doc/EM64-SIGNED-CONVERSIONS.md) is merged
+with the checked, masked and optimizer behavior qualified on the combined
+source. Qualify `CUI` and `CIU` with signed boundaries and the specified
 conversion-trap behavior. Track integer/floating conversions separately.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
@@ -155,7 +386,10 @@ native64 output stay in W64-2/W64-3. For signed shifts, extend the
 with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
-Implement `MLI 8` next, followed by `DVI 8` and `RMI 8`.
+The merged `MLI 8` and `SLI 8` implementations support checked, masked and
+unchecked behavior on EM22/24/44. The [integration record](HISTORY.md#2026-12-13--signed-multiplication-and-left-shift-integrated)
+links their full push, native-width and pinned browser gates. Implement
+`DVI 8` and `RMI 8` as separate increments.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.
@@ -325,6 +559,101 @@ and one retro or newly qualified route; unsupported calls fail predictably.
 **Gate:** original minimized failures pass on supported targets at both
 optimization settings; exact-reference and malformed-input tests pass.
 
+### P1-10. Turbo51 dialect on the 8051 targets (T51), handoff 11 December 2026
+
+**State.** [Turbo51 merged](HISTORY.md#2026-12-12--turbo51-and-wide-em-integration) on 12 December.
+`-Rpc-T` on stc12, stc15, stc89, stc15w and mcs51 compiles Turbo51 sources:
+units, `{$I}`, `asm`, SFR/`absolute`, interrupts, Assign drivers, and
+Turbo-sized sets.
+User documentation is `doc/PASCAL-DIALECT.md`, section "Turbo51 dialect on
+the 8051 targets". The regression programs are in `tests/turbo51/`, run by
+`scripts/test-turbo51.py`.
+
+**Gate** (no regressions allowed: the expected numbers below must hold):
+- Tools are local to the Mac, in `~/code/local/ack-t51/`; see its README.
+- Rebuild first:
+  `ninja -f .obj/build.ninja $(cat ~/code/local/ack-t51/{i51,be,i51-all}-targets.txt)`.
+  `i51-all-targets.txt` lists every staged file for the five 8051 platforms.
+  After a merge from `main`, rebuilding only `be` and `libpascal` leaves
+  `libem`/`libc` stale. Every C program then fails to link (for example
+  "undefined `.R6___writec`").
+  After adding a libpc source file, first run
+  `PYTHONPATH=$PWD/.obj/python-deps gmake .obj/build.ninja`.
+- Then run `~/code/local/ack-t51/gate.sh`. Expected results:
+  - CONFORM 221/221, DEVIANCE 266/266, EXTEND 9/9
+  - 49/49 Pascal extensions
+  - 73 frontend checks on linux386 and on linux68k
+  - Turbo51 12/12 on all five parts
+  - i51 suites: stc12 93/93, mcs51 96/96
+- The sweep reports one known "regression", core/structcopy. It comes
+  from the local SDCC version, not from ACK. It also lists the Pascal
+  image sizes below `tests/i51/baseline.json` (for example
+  stc12-pascal-console -116); smaller images are expected, not failures.
+- Example sizes: `t51build.sh` as in the README. Units come before the main
+  program: `2 I2C SAA7129 Example2`, `5 I2C PCF8583 Example5`.
+- CI on public `CrispStrobe/ack` is fine. Keep CI use minimal on private
+  repos.
+
+**Code bytes on stc12, ACK vs Turbo51:**
+
+| Example | ACK | Turbo51 |
+|---|---|---|
+| 1 | 1157 | 126 |
+| 2 | 1868 | 589 |
+| 4 | 1714 | 490 |
+| 5 | 5335 | 1834 |
+| 6 | 828 | 384 |
+
+Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
+
+- [ ] **T51-2. Drop the EM trap path under `-T`** (about 60 bytes per program).
+  - `.trap` and `.trapu` (`mach/i51/libem/trap.s`) are still linked through:
+    - `ljmp/lcall .trap` in `mach/i51/libem/sets.s`: ESET at line 171,
+      EARRAY in `.aelem` at 218, ERANGE at 314;
+    - `arith2.s` line 107.
+  - Turbo51 has no run-time checks. Route these to `_exit`, the way
+    `lookup.c` `T51EmitDrivers` already overrides `_trp`, `_pcxfl` and
+    `_flush` with stubs emitted into the program.
+  - **DoD:** an Example 4 link map without `.trap`; the gate unchanged;
+    sizes updated in `doc/PASCAL-DIALECT.md` and here.
+- [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
+  - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
+    `_wstrin`/`_wsi` and the start-up (133 bytes).
+  - Candidate: under `-T`, when `t51_real_files == 0`, emit direct driver
+    calls for `Write` of strings and chars on an Assign file, bypassing the
+    file buffer.
+  - **DoD:** HelloWorld under 600 bytes; `tests/turbo51/driver.p` and
+    `hello.p` unchanged in output; the gate unchanged.
+- [ ] **T51-4. Examples 3 and 7: Turbo51's memory model.**
+  Their `asm` relies on four things ACK does not do:
+  - Booleans as bits (`MOV C, Carry`);
+  - global arrays in idata (`MOV R0,#EncryptedCode`);
+  - static parameters written by the caller
+    (`MOV Send_I2C_Byte.Data2Send, DPH`);
+  - `MemIDATA`/`MemXDATA` and `absolute $24`.
+
+  This is a storage-mode redesign across em_pc, `mach/i51/be` and the linker.
+  **Needs the user's go-ahead before starting.**
+  **DoD:** both examples build unchanged and run in emu8051, each with a
+  `tests/turbo51/` regression; existing i51 programs byte-identical without
+  `-T`.
+- [ ] **T51-5 (optional). Records packed to bytes under `-T`.**
+  A record of three Bytes has SizeOf 4 (word rounding); Turbo51 gives 3.
+  **DoD:** SizeOf matches Turbo51 for byte records; variant overlays and
+  `tests/turbo51/sets.p` (`record 4 ...` becomes 3) updated; the gate
+  unchanged.
+
+How the set sizing works:
+- `type.c` `set_type` sizes the sets.
+- `chk_expr.c` `SetFit`, `SetConstSize` and `SetConstShrink` convert
+  between sizes and shrink constructors.
+- `code.c` Cast `'Z'` does the size conversion, and `T51ConstSet` emits
+  constant bits.
+
+stc89 and stc15w give the EM stack only 48 bytes. Any change that
+materialises a 32-byte set on those parts breaks `sets.p` there. This is
+intended: the test catches that regression.
+
 ## P2 — conditional expansion
 
 Do not start these before the named feasibility gate. No new target is
@@ -492,6 +821,7 @@ required before any hardware claim).
 | ID | Target | Backend | Platform and output | Runner | State |
 | --- | --- | --- | --- | --- | --- |
 | T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | bw-board M6502Machine | Backend + eater65c02 in PR #193; next: soft float, KIM-1/CP/M-65, CI smoke |
+| T-NES | NES / Ricoh 2A03 | Audit `mach/6500` for the NMOS instruction subset | Proposed `plat/nes`, iNES mapper 0 (NROM) | NES emulator with a RAM signature | Conditional feasibility study only |
 | T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | `linux68000` test ELF; later bare-metal vectors/ROM | qemu-m68k (VPS) | Revival in progress |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
@@ -499,7 +829,7 @@ required before any hardware claim).
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
-| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | wine (VPS), real Windows | Not started | **Migrated to `plat/win64` once EM44W lands (W7).**
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
 
 | T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
 
@@ -511,6 +841,20 @@ Existing and kept: i80/i86/i386/m68020/mips/powerpc/pdp/vc4/i51 platforms,
 CP/M and the EM/EMVM interpreters. Dormant backends with low demand
 (`z8000`, `ns`, `vax4`, `sparc`, `m68k2`) and assembler-only directories
 (`6800`, `6805`, `6809`, `s2650`) are revived only on request.
+
+### T-NES feasibility
+
+Start only with a concrete consumer and an emulator that can check an
+original test program. Build on the [6502 work](NOTES-6500.md). The
+[historical NES library](https://github.com/Godzil/ack/blob/ffe13a45830bf3fd310a1db9feff879031ed9b5c/plat/nes/libsys/pmfile)
+selects a single placeholder. It supplies no verified runtime.
+
+- [ ] Check opcode and decimal-mode assumptions, RAM and stack budgets,
+      reset/NMI/IRQ vectors and the cartridge layout separately from Eater.
+- [ ] Decide whether to proceed. A pilot must produce a reproducible NROM
+      image, pass independent header and vector checks, then change its
+      emulator RAM result from 42 to 48 after a source edit. Keep hardware
+      qualification and Brickwright export separate.
 
 ### Order of work
 
@@ -555,7 +899,8 @@ date-promise M4–M8 before their feasibility steps.
   [external EM](doc/EXTERNAL-EM.md), [release guide](doc/RELEASING.md).
 - [Target data models](doc/TARGET-DATA-MODELS.md) and
   [EM64 qualification](doc/EM64-QUALIFICATION-2026-12-04.md).
-- Active scoped plans: [Brickwright](doc/BRICKWRIGHT-PLAN.md),
+- Active scoped plans: [compiler diagnostics and host portability](doc/HOST-PORTABILITY-PLAN.md),
+  [Brickwright](doc/BRICKWRIGHT-PLAN.md),
   [i51/STC](doc/I51-PLAN.md), [DOS86](doc/WASM-DOS-MATRIX-PLAN.md),
   [DOS386](doc/WASM-DOS386-MATRIX-PLAN.md),
   [remaining execution](doc/WASM-REMAINING-EXECUTION-PLAN.md).

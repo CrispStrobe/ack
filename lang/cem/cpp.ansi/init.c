@@ -1,5 +1,6 @@
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
+ * #warning support adapted from Godzil/ack b31c94cf32c0, (c) 2013 Manoel Trapier.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /* $Id$ */
@@ -33,6 +34,7 @@ struct mkey	{
 	{"line",	K_LINE},
 	{"pragma",	K_PRAGMA},
 	{"undef",	K_UNDEF},
+	{"warning",	K_WARNING},
 	{0,		K_UNKNOWN}
 };
 

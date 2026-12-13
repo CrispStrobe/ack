@@ -26,6 +26,7 @@ long mach_long_sign;	/* sign bit of the machine long */
 long full_mask[MAXSIZE+1];/* full_mask[1] == 0xFF, full_mask[2] == 0xFFFF, .. */
 arith max_int;		/* maximum integer on the target machine */
 arith min_int;		/* mimimum integer on the target machin */
+arith max_long, min_long;	/* the same for long (Turbo Pascal longint) */
 char *maxint_str;	/* string representation of maximum integer */
 arith wrd_bits;		/* number of bits in a word */
 arith max_intset;	/* largest value of set of integer */
@@ -77,6 +78,7 @@ void cstbin(struct node *expp)
 		expressions below it, and the result restored in expp.
 	*/
 	arith o1, o2;
+	arith mx = max_int, mn = min_int;
 	char *s1, *s2;
 	int str = expp->nd_left->nd_type->tp_fund & T_STRINGCONST;
 
@@ -95,40 +97,51 @@ void cstbin(struct node *expp)
 	assert(expp->nd_left->nd_class == Value);
 	assert(expp->nd_right->nd_class == Value);
 
+	/* a long operation folds within the long range; so does an integer
+	 * one where longint is wider (Turbo Pascal evaluates constant
+	 * expressions as longint: 1000 * 1000 is a longint constant) */
+	if (long_type && (expp->nd_type == long_type
+	    || (expp->nd_type == int_type && options['d'] && !options['s']
+		&& (expp->nd_symb == '+' || expp->nd_symb == '-'
+		    || expp->nd_symb == '*')))) {
+		mx = max_long;
+		mn = min_long;
+	}
+
 	switch( expp->nd_symb )	{
 		case '+':
 			if (o1 > 0 && o2 > 0) {
-				if (max_int - o1 < o2) overflow(expp);
+				if (mx - o1 < o2) overflow(expp);
 			}
 			else if (o1 < 0 && o2 < 0) {
-				if (min_int - o1 > o2) overflow(expp);
+				if (mn - o1 > o2) overflow(expp);
 			}
 			o1 += o2;
 			break;
 
 		case '-':
 			if ( o1 >= 0 && o2 < 0) {
-				if (max_int + o2 < o1) overflow(expp);
+				if (mx + o2 < o1) overflow(expp);
 			}
 			else if (o1 < 0 && o2 >= 0) {
-				if (min_int + o2 > o1) overflow(expp);
+				if (mn + o2 > o1) overflow(expp);
 			}
 			o1 -= o2;
 			break;
 
 		case '*':
 			if (o1 > 0 && o2 > 0) {
-				if (max_int / o1 < o2) overflow(expp);
+				if (mx / o1 < o2) overflow(expp);
 			}
 			else if (o1 < 0 && o2 < 0) {
-				if (o1 == min_int || o2 == min_int ||
-				    max_int / (-o1) < (-o2)) overflow(expp);
+				if (o1 == mn || o2 == mn ||
+				    mx / (-o1) < (-o2)) overflow(expp);
 			}
 			else if (o1 > 0) {
-				if (min_int / o1 > o2) overflow(expp);
+				if (mn / o1 > o2) overflow(expp);
 			}
 			else if (o2 > 0) {
-				if (min_int / o2 > o1) overflow(expp);
+				if (mn / o2 > o1) overflow(expp);
 			}
 			o1 *= o2;
 			break;
@@ -235,6 +248,9 @@ void cstbin(struct node *expp)
 
 	}
 
+	if (mx != max_int && expp->nd_type == int_type
+	    && (o1 > max_int || o1 < min_int))
+		expp->nd_type = long_type;	/* the constant became a longint */
 	expp->nd_class = Value;
 	expp->nd_token = expp->nd_right->nd_token;
 	/* STRING compare has a bool_type as result */
@@ -920,6 +936,14 @@ void InitCst(void)
 
 	max_int = full_mask[int_size] & ~(1L << (int_size * 8 - 1));
 	min_int = - max_int;
+	if( long_size <= (arith) sizeof(long) )	{
+		max_long = full_mask[long_size] & ~(1L << (long_size * 8 - 1));
+		min_long = - max_long;
+	}
+	else	{
+		max_long = max_int;
+		min_long = min_int;
+	}
 	maxint_str = long2str(max_int, 10);
 	maxint_str = strdup(maxint_str);
 	wrd_bits = 8 * (int) word_size;

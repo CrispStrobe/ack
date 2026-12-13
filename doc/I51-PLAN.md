@@ -6,6 +6,11 @@ predates this fork's 8051 target. This plan records the implemented native
 route, its qualification boundaries, and the remaining integration with the
 SDCC routes in [`stc-compiler`](https://github.com/CrispStrobe/stc-compiler).
 
+
+> **Status 11 December 2026:** see the checkpoint at the top of
+> [PLAN.md](../PLAN.md) for current SDCC parity, the release state and the
+> next executable tasks (R-1..R-6, O-1).
+
 ## Shared-toolchain continuation — 3 December 2026
 
 The [canonical shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) extends this plan

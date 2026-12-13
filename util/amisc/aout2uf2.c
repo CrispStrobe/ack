@@ -24,6 +24,7 @@
  *
  *   aout2uf2 [-b base] [-B boot2] [-r] [-f family] <file.out> <file.uf2>
  */
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,18 +37,6 @@ static void put32(unsigned char* p, unsigned long v)
 	p[1] = (unsigned char)(v >> 8);
 	p[2] = (unsigned char)(v >> 16);
 	p[3] = (unsigned char)(v >> 24);
-}
-
-static unsigned long number(const char* s)
-{
-	char* end;
-	unsigned long v = strtoul(s, &end, 0);
-
-	if (*s == 0 || *end != 0) {
-		fprintf(stderr, "aout2uf2: bad number '%s'\n", s);
-		exit(1);
-	}
-	return v;
 }
 
 int main(int argc, char** argv)
@@ -64,18 +53,19 @@ int main(int argc, char** argv)
 	unsigned long blocks, b;
 	unsigned char block[512];
 
+	(void)argc;
 	argv++;
 	while (*argv && **argv == '-') {
 		const char* a = *argv++;
 
 		if (strcmp(a, "-b") == 0 && *argv) {
-			base = number(*argv++);
+			base = aimage_number("aout2uf2", *argv++);
 		} else if (strcmp(a, "-B") == 0 && *argv) {
 			boot2 = *argv++;
 		} else if (strcmp(a, "-r") == 0) {
 			rom_data = 1;
 		} else if (strcmp(a, "-f") == 0 && *argv) {
-			family = number(*argv++);
+			family = aimage_number("aout2uf2", *argv++);
 		} else {
 			fprintf(stderr, "use: %s [-b base] [-B boot2] [-r] "
 				"[-f family] <file.out> <file.uf2>\n", argv[-1]);
@@ -116,7 +106,13 @@ int main(int argc, char** argv)
 		}
 	}
 
-	blocks = (img.len + 255) / 256;
+	blocks = img.len / 256 + (img.len % 256 != 0);
+	/* Each UF2 block writes the padding as well as the image bytes. */
+	if (img.base + (uint64_t)blocks * 256 > (UINT64_C(1) << 32)) {
+		fprintf(stderr, "aout2uf2: padded image exceeds 32-bit addresses\n");
+		free(img.bytes);
+		return 1;
+	}
 	if (blocks == 0) {
 		fprintf(stderr, "aout2uf2: empty image\n");
 		free(img.bytes);

@@ -9,7 +9,10 @@ cpp.ansi \- ANSI C Pre-Processor
 .I Cpp.ansi
 reads a file, expands macros and include
 files, and writes an input file for the C compiler.
-All output is to standard output.
+Preprocessed text goes to standard output and diagnostics to standard error.
+An active #warning directive reports its file, line and message and lets
+preprocessing continue successfully. A #warning in a skipped conditional
+branch is silent. An active #error causes a nonzero exit status.
 .br
 The following options are supported.
 .IP -\fBI\fIdirectory\fR

@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T06:09:52.567327+00:00",
+  "scope": "Verified retained EGO compact-library reader receipts on all five hosted ABI profiles, including the completed Apple Silicon job",
+  "pullRequest": 345,
+  "pullRequestHead": "9142e9f87b96b0f66de4a4a7bb37c302f8411088",
+  "mergedRevision": "3371f4744a85c5b25ddd43c6e25960e1eff142f8",
+  "testedCheckout": "a46f88ab0f273c5c709b5b8f962b22221a59656b",
+  "workflowRunId": 49026333440,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49026333440",
+  "sourceSha256": {
+    "util/ego/ic/ic_lib.c": "27ef1b8dbaa32c490436708e18d0c51c7fa6f78f9d9874bc2c1a10742888ce8d",
+    "util/ego/ic/ic_io.c": "d1f5aff907ffe79ccbb8d5b81c67db7644dd4a90b101b94f87989cf5213a826b",
+    "tests/host/ego-archive.c": "a2a97effeaf39bb5c096b973d68d3f8f88b01bef89a411e695b69e1041503755",
+    "scripts/test-ego-archive.py": "20d9ba14406e8b7d8294e269cbd55800627a96f8400089fe134b649454549f92",
+    "h/em_table": "6902cd838afb7d7444758960f68c148955962feb67e7855f17b302d40206c2e2"
+  },
+  "hosts": {
+    "linux-x86_64": {
+      "artifactId": 16640356854,
+      "artifactName": "ack-widths-ubuntu-24.04-lp64-a46f88ab0f273c5c709b5b8f962b22221a59656b",
+      "artifactBytes": 6809,
+      "artifactSha256": "e267613d861bef1cf2b4ba5496aa5e0957db5e25e78c4301ef118c24a558d4aa",
+      "artifactDigestMatchesGitHub": true,
+      "receiptSha256": "0d045ef272d6ac76b8a2201d22ba6c02614fa2306cf37a0d54335c9353d796a6",
+      "model": "lp64",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "sanitized": true,
+      "checks": 84,
+      "allPassed": true
+    },
+    "darwin-x86_64": {
+      "artifactId": 16640037393,
+      "artifactName": "ack-widths-macos-15-intel-lp64-a46f88ab0f273c5c709b5b8f962b22221a59656b",
+      "artifactBytes": 6831,
+      "artifactSha256": "48f1fd00008333ca4cd5948652cd74a34255c113268d0aeeccd7ecaf6c8764ca",
+      "artifactDigestMatchesGitHub": true,
+      "receiptSha256": "aacb7d634c487631552a2f592bba8e198f4432a634cc91f2e94c0fedfba02e49",
+      "model": "lp64",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "checks": 84,
+      "allPassed": true
+    },
+    "windows-x86_64": {
+      "artifactId": 16639715127,
+      "artifactName": "ack-widths-windows-latest-llp64-a46f88ab0f273c5c709b5b8f962b22221a59656b",
+      "artifactBytes": 6900,
+      "artifactSha256": "7d14928fa805475f7253ec8724a46372c0cf42e9f4b490d97e7eb880343dd44b",
+      "artifactDigestMatchesGitHub": true,
+      "receiptSha256": "72896abe763e3de34c4834bfdeeab5a8cb0cdbee024950bc3dd685515005a3f7",
+      "model": "llp64",
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "sanitized": false,
+      "checks": 84,
+      "allPassed": true
+    },
+    "wasm32": {
+      "artifactId": 16639149802,
+      "artifactName": "ack-widths-ubuntu-24.04-wasm32-a46f88ab0f273c5c709b5b8f962b22221a59656b",
+      "artifactBytes": 7147,
+      "artifactSha256": "eed622ea1c806ef59e956deb84cc9b759bcddd053a4b6757833f839293fc1dc7",
+      "artifactDigestMatchesGitHub": true,
+      "receiptSha256": "74629914a7b04678fcc1f74d44fdf0bf0b8c8469eea1eba1fbb808f206fe890a",
+      "model": "wasm32",
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "sanitized": true,
+      "checks": 84,
+      "allPassed": true
+    },
+    "darwin-arm64": {
+      "artifactId": 16643401589,
+      "artifactName": "ack-widths-macos-15-lp64-a46f88ab0f273c5c709b5b8f962b22221a59656b",
+      "artifactBytes": 6821,
+      "artifactSha256": "bd181428f7e4c23ae07d784d9165c412d95cb6c7e8d01b920cfb9e987abe9247",
+      "artifactDigestMatchesGitHub": true,
+      "receiptSha256": "aacb7d634c487631552a2f592bba8e198f4432a634cc91f2e94c0fedfba02e49",
+      "model": "lp64",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "checks": 84,
+      "allPassed": true
+    }
+  },
+  "comparisons": {
+    "checksPerHost": 84,
+    "hostedCaseResults": 420,
+    "identicalCaseResultsPerHost": 83,
+    "identicalCasesSha256": "cb7158a9f56ad7f1c470095d354dfd230025cb93602a163018715859cd6f40c3",
+    "appleSiliconReceiptByteIdenticalToIntelMac": true
+  },
+  "expectedHostOffsetDifference": {
+    "linux-x86_64": {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive member\n"
+    },
+    "darwin-x86_64": {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive member\n"
+    },
+    "windows-x86_64": {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: archive member exceeds host file offsets\n"
+    },
+    "wasm32": {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: archive member exceeds host file offsets\n"
+    },
+    "darwin-arm64": {
+      "name": "member-size-2147483647",
+      "passed": true,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "EGO archive: truncated archive member\n"
+    }
+  },
+  "remainingHosts": [],
+  "jobsAtVerification": [
+    {
+      "id": 150799606703,
+      "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150799606916,
+      "name": "probe (macos-15-intel, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150799606976,
+      "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150799606989,
+      "name": "probe (windows-latest, llp64, gcc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150799607071,
+      "name": "probe (macos-15, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limits": [
+    "Focused actual-source archive-reader probes; this does not establish a full native compiler execution matrix.",
+    "Linux and wasm32 were sanitized; both native macOS architectures and Windows ran without sanitizers.",
+    "The final member-size case correctly refuses on every host; LP64 reports truncated data while LLP64 and wasm32 first detect the host file-offset limit.",
+    "Broader unchecked host-pointer, file-position and target-constant conversion auditing remains open."
+  ],
+  "checkedRepositoryRevision": "d36b08095779c4f989fe4be45577160b64efb62b",
+  "sourceHashesMatchCheckedRepository": true,
+  "artifactZipDigestsVerified": true,
+  "previousAudit": {
+    "path": "doc/audit/2026-12-12/ego-four-hosts.json",
+    "sha256": "a529ac171baeb900b8e8f26389d2494d30849453595b7a1a16c865fb96830959"
+  },
+  "workflow": {
+    "id": 49026333440,
+    "event": "pull_request",
+    "path": ".github/workflows/host-widths.yml",
+    "head_sha": "9142e9f87b96b0f66de4a4a7bb37c302f8411088",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-12T21:06:58Z",
+    "updated_at": "2026-12-12T22:46:42Z",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49026333440"
+  },
+  "retainedAppleSiliconReceipt": "doc/audit/2026-12-13/host-portability-receipts/ego-darwin-arm64.json"
+}

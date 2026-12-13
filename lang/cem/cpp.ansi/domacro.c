@@ -1,5 +1,6 @@
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
+ * #warning support adapted from Godzil/ack b31c94cf32c0, (c) 2013 Manoel Trapier.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /* $Id$ */
@@ -54,7 +55,7 @@ static int getparams(char*[], char[]);
 static int ifexpr(void);
 static int macroeq(char*, char*);
 static void skip_block(int);
-static void do_error(void);
+static void do_diagnostic(int directive);
 
 /* External dependencies to C files with no include files */
 extern void If_expr(void);
@@ -146,8 +147,9 @@ void domacro(void)
 					else
 						do_line((unsigned int)tk.tk_val);
 					break;
-				case K_ERROR: /* "error"	*/
-					do_error();
+				case K_ERROR:
+				case K_WARNING:
+					do_diagnostic(id->id_resmac);
 					break;
 				case K_PRAGMA: /* "pragma"	*/
 					do_pragma();
@@ -252,6 +254,7 @@ static void skip_block(int to_endif)
 		{
 			case K_DEFINE:
 			case K_ERROR:
+			case K_WARNING:
 			case K_INCLUDE:
 			case K_LINE:
 			case K_PRAGMA:
@@ -563,14 +566,23 @@ void do_undef(char* argstr)
 		error("illegal #undef construction");
 }
 
-static void do_error(void)
+static void do_diagnostic(int directive)
 {
 	int len;
+	unsigned int line = LineNumber;
 	char* bp = get_text((char**)0, &len);
+	unsigned int next_line = LineNumber + 1;
 
-	error("user error: %s", bp);
+	if (directive == K_WARNING)
+	{
+		/* A continuation can move LineNumber past the directive. */
+		LineNumber = line;
+		warning("%s", *bp == ' ' ? bp + 1 : bp);
+	}
+	else
+		error("user error: %s", bp);
 	free(bp);
-	LineNumber++;
+	LineNumber = next_line;
 }
 
 static int getparams(char* buf[], char parbuf[])

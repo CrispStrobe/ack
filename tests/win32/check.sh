@@ -149,7 +149,7 @@ for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
 	fi
 done
 
-# Every image must hold all the bytes its section table promises.
+# Check section extents and unbound imports even on hosts without Wine.
 python3 "$HERE/pe-extent.py" "$WORK"/win32/*.exe || fail=1
 
 cd "$WORK"

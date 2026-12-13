@@ -65,8 +65,7 @@ def main():
     descriptor = source("plat/em22/descr").decode()
     descriptor = descriptor.replace("var p=2", "var p=4").replace(
         "var ARCH=em22", "var ARCH=em24").replace(
-        "var PLATFORM=em22", "var PLATFORM=em24").replace(
-        "var MACHOPT_F=-m8", "var MACHOPT_F=-ml10")
+        "var PLATFORM=em22", "var PLATFORM=em24")
     (descriptor_dir / "em24").write_text(descriptor)
     report["descriptor"] = descriptor
     env = os.environ | {"ACKDIR": str(staging)}

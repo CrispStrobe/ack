@@ -21,6 +21,7 @@ struct tokenname tkspec[] =	{	/* the names of the special tokens */
 	{STRING, "string"},
 	{INTEGER, "integer"},
 	{REAL, "real"},
+	{ASMTEXT, "asm block"},
 	{0, ""}
 };
 

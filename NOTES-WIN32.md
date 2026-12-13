@@ -1,5 +1,42 @@
 # Windows x86 console target (PLAN P3, T-WIN32)
 
+## R-4 on 12 December 2026
+
+All 12 [Windows fixtures](https://github.com/CrispStrobe/ack/actions/runs/48717133954/artifacts/16492128609)
+exited 139. Each had 11 valid lookup entries but an empty import address
+table. In `hello42.exe`, startup reaches the indirect `GetCommandLineA`
+call at RVA `0x41f3` through a zero at `0x524c`. The lookup entry is
+`0x909e`. The next word after the 11 slots is `0x00404277`, part of
+another object. Appending a zero in the writer alone would corrupt it.
+
+The [PE format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#import-address-table)
+requires matching unbound tables. Both independent PE32 console launchers
+checked here (distlib `t32.exe` and setuptools `cli-32.exe`) have this layout.
+The updated assembly reserves a terminator. `apelod` checks that it is
+available and writes both tables from the same list. Directory 12 now
+covers 48 bytes. The native target job compares the images against EM44
+and includes a standalone return-42 program. Passing the structural
+checks alone does not establish that Windows executed the images.
+
+### Native result on b19fecc8
+
+The [Windows artifact](https://github.com/CrispStrobe/ack/actions/runs/48969893096/artifacts/16618089037)
+contained matching stdout, stderr and status for the original 12 programs.
+`return42.exe` alone failed to load. The shell returned 126 and reported
+an executable format error. Its empty `.data` section had the same RVA
+as `.bss` (0x3000) and pointed at the raw data for `.idata`.
+
+The Linux SDK reproduced the failing executable byte for byte. Omitting
+the empty header changes only the section count and table. The first
+payload still starts at 0x400 and the file still has 9,728 bytes.
+Its revised SHA-256 is
+`4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a`.
+The 12 other images stayed byte-identical at fixed source paths. The
+native gate must verify all 13, including an exit status of 42 and
+empty stdout and stderr for the minimal program.
+
+## Earlier development notes
+
 Working branch: `feat/win32-target` in `/Users/christianstrobele/code/local/ack-win32`,
 from `origin/main` of CrispStrobe/ack. Backend: the existing i386 ncg, as used
 by `plat/linux386` and `plat/msdos386`; no new backend.
@@ -92,6 +129,7 @@ begtext:
 	.align 4
 __imp_ExitProcess:
 	.space 4
+	.data4 0     ! Required by the current writer (see R-4)
 .sect .data
 	.align 4
 begdata:

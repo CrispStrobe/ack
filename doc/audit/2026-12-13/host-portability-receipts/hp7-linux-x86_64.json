@@ -1,0 +1,19 @@
+{
+  "host": "linux-x86_64",
+  "revision": "01ed30f4094149763d67726f5ef0616d33aac0c6",
+  "manifestSha256": "b5b95ea1065d42bc8afb9bab76a096ea6057696213f81bc834667c4207b0d405",
+  "summarySha256": {
+    "c": {
+      "linux": "d9b6937b7e8c6c1b3a0ff207dd717c051b667bda15a40897a2682c65f3418889"
+    },
+    "pascal": {
+      "linux": "13186e7ba9e97ad0628efb55440e5c556a401fee42162054beff3270ca5ed5f0"
+    },
+    "modula2": {
+      "linux": "fec161e6b0ff8092555274a9c6140ac9239f83c3fdfdb54b10034c49d4509793"
+    }
+  },
+  "comparisons": 612,
+  "executionRecords": 156,
+  "rerun": 156
+}

@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/brickwright-wasm-release.yml'
       - 'scripts/build-wasm.py'
+      - 'scripts/check-wasm-source.sh'
       - 'wasm/**'
       - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
@@ -22,6 +23,14 @@ on:
       - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
+  # release.yml builds the bundle for a versioned release; that caller
+  # publishes it, so the publish job below does not run.
+  workflow_call:
+    inputs:
+      ref:
+        description: ACK source revision to build
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -32,21 +41,23 @@ concurrency:
 
 jobs:
   package:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/brickwright-wasm-')
+    if: >-
+      inputs.ref != '' || github.ref == 'refs/heads/main' ||
+      startsWith(github.ref, 'refs/tags/brickwright-wasm-')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ inputs.ref || github.sha }}
       - name: Check release source
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "brickwright-wasm-$(git rev-parse HEAD)" ]]; then
-            echo 'The Wasm release tag must include the complete ACK source revision.' >&2
-            exit 1
-          fi
+        env:
+          REQUESTED_REVISION: ${{ inputs.ref }}
+        run: bash scripts/check-wasm-source.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
@@ -157,6 +168,7 @@ jobs:
 
   publish:
     needs: package
+    if: inputs.ref == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

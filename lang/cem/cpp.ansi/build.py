@@ -86,9 +86,11 @@ cprogram(
 
 export(name="all", items={"$(PLATDEP)/cpp.ansi$(EXT)": ".+cpp.ansi"})
 
-# Line directives and __FILE__ with file names longer than any buffer.
 test(
     name="test",
-    ins=["./longpath.sh", ".+cpp.ansi"],
-    commands=["sh $[ins[0]] $[ins[1]]"],
+    ins=["./longpath.sh", ".+cpp.ansi", "scripts/test-cpp-warning.py"],
+    commands=[
+        "sh $[ins[0]] $[ins[1]]",
+        "$(PYTHON) $[ins[2]] --cpp $[ins[1]]",
+    ],
 )

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "pr": 321,
+  "scope": "Each hosted run matched the original local report for all 36 images. The downloaded reports contain image digests and measurements. They do not include raw image files.",
+  "checks": "Both ZIP sizes and SHA-256 digests matched GitHub. Each source hash matched tests/emvm/workloads and each expected result matched expected_outputs() in scripts/test-emvm-workloads.py. At -O0 only the default profile ran. At -O3 and -O4 each program used default, direct, wrapping and both. Image SHA-256, byte size, reduction count and dispatch count matched the local report for every case.",
+  "timing": "Recomputed each median from batch process CPU time divided by 64. Hosted reports contain 12 batches per profile, the local report combines 36. Timings are observations with no threshold.",
+  "reference": {
+    "path": "doc/audit/2026-12-12/emvm-workloads.json",
+    "sha256": "4c13c2d8114ffd612164c8dde7eaed5dda97666bade4543bbee9fce31c4bc10e",
+    "revision": "c57c90ddf757cbcab77b661ff40a28e3618beb28"
+  },
+  "workloadsTree": "03fabf9045e2f9c4e079cd5d8b2458176b9b0953",
+  "expected": {
+    "hash.c": 256,
+    "raster.c": 32522,
+    "filter.p": 9080,
+    "temps.mod": 27952
+  },
+  "hosted": {
+    "os": "Linux",
+    "machine": "x86_64",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "timerSha256": "a6d1586bc1ae174c15ff9fb26a24f5b6e807616a4b21da8a4e9a7ad2ea772a3a",
+    "runnerSha256": "4198bf2a4d754ad3ac6ab6ffae008b726f100df14bd18fadacbd3e9393be7858",
+    "rounds": 12,
+    "batchSize": 64
+  },
+  "runs": [
+    {
+      "event": "push",
+      "run": 48979775992,
+      "job": 150649652801,
+      "head": "c57c90ddf757cbcab77b661ff40a28e3618beb28",
+      "checkout": "c57c90ddf757cbcab77b661ff40a28e3618beb28",
+      "artifact": 16621966782,
+      "zipBytes": 4214,
+      "zipSha256": "c6bba62dd75b8fe90427e75d5c34339eda8797f497b419b7f137b50065131c36",
+      "reportSha256": "bcc04bff7062e3cc1ba4c04e6da8f9adfb67da2c5e6ae68fb231d114fa2f1d51"
+    },
+    {
+      "event": "push",
+      "run": 48992103181,
+      "job": 150688793823,
+      "head": "123f6c396dc6b4e7a066abacadad27688699eed9",
+      "checkout": "123f6c396dc6b4e7a066abacadad27688699eed9",
+      "artifact": 16625209495,
+      "zipBytes": 4213,
+      "zipSha256": "2fcd188957f89961402043327b86223669657ab1d064125457970e3698af34da",
+      "reportSha256": "c810a1e0a0f164282dc56ad066bb8dda51cefa099d9e9553a015ecf5bccda35b"
+    }
+  ],
+  "matchedPerRun": {
+    "images": 36,
+    "byteSizes": 36,
+    "reductionFields": 36,
+    "dispatchCounts": 36,
+    "mediansRecomputed": 36
+  }
+}

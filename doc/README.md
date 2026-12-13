@@ -9,12 +9,37 @@ interfaces, but do not establish current runtime qualification.
 
 | I want to | Read |
 | --- | --- |
+| Run C, Pascal and Modula-2 with the same EM44 interpreter | [First programs](../README.md#run-your-first-program) |
+| Compare full EM overflow checks with compact EMVM arithmetic | [Loop optimization and multiplication profiles](EGO-WORD-RECURRENCES.md) |
 | Find any document, with its status | [Documentation index](INDEX.md) |
 | Understand the pipeline and where each stage lives | [Architecture](ARCHITECTURE.md) |
 | Build ACK and compile a first program | [Native and browser workflows](WORKFLOWS.md) |
 | Use the browser compiler or run an artifact in a worker | [WebAssembly package and APIs](WASM.md) |
 | Link EM produced by another frontend | [External EM](EXTERNAL-EM.md) |
 | Install or publish an ACK release | [Package and release workflows](RELEASING.md) |
+
+## Compare compiler hosts
+
+The [field and archive checks](HOST-WIDTHS.md) isolate how the compiler
+host represents file positions, pointers and labels. The
+[extended CI run](https://github.com/CrispStrobe/ack/actions/runs/48951101656)
+covered Linux x86-64, macOS on both architectures, Windows x64 and wasm32.
+All five jobs produced identical bytes for the 82-byte field fixture.
+
+The [cross-host test guide](HOST-REPRODUCIBILITY.md)
+covers a separate question. Given the same libraries, do the compilers
+produce identical EM, objects and images, and do those images run alike?
+The [Linux and Wasm replay](https://github.com/CrispStrobe/ack/blob/4ce0db0fb0eceb01fcdc155b9424649545642db2/doc/audit/2026-12-12/host-main.json)
+at `31994b83` matched 612 file comparisons and 156 program runs across
+three multiplication examples in C, Pascal and Modula-2. Linux tested
+EM44 and CP/M at levels 0–4. Node, Chromium, Firefox and WebKit compiled
+at levels 0 and 1.
+
+The [native PR comparison](../HISTORY.md#2026-12-12--native-compiler-comparisons)
+also covered Apple Silicon and Intel Macs on both targets and Windows x64
+on EM44. Across the four jobs, 1,698 byte comparisons and 441 reruns
+passed. The [per-host results](audit/2026-12-12/host-native.json) include
+the Linux reference in those totals and identify each downloaded archive.
 
 ## Qualification and engineering records
 
@@ -55,6 +80,9 @@ interfaces, but do not establish current runtime qualification.
 | [Packages and releases](RELEASING.md) | Actual Wasm releases versus temporary native CI artifacts; planned SDK/runner/application releases, six host cells, installation/relocation, signing and verification gates |
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
+| [Compiler diagnostics](HOST-DIAGNOSTICS.md) | GCC and Clang warning checks, static analysis and the missing-initializer regression |
+| [Compiler host widths](HOST-WIDTHS.md) | Reproduce the label, object field, archive offset and symbol display checks on LP64, LLP64 and wasm32 |
+| [Portability plan](HOST-PORTABILITY-PLAN.md) | Track field-level checks separately from comparisons of generated code and program results |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
 | [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native/Wasm compilation to PC86 boot images with execution qualification using the native emulator, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
@@ -67,14 +95,15 @@ interfaces, but do not establish current runtime qualification.
 The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) is the canonical cross-project
 scope; [PLAN.md](../PLAN.md) maps it into ACK's current tasks, and
 [HISTORY.md](../HISTORY.md) records completed work and evidence. The
-specialized active plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
+specialized active plans are [compiler diagnostics and host portability](HOST-PORTABILITY-PLAN.md),
+[Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
 [DOS86](WASM-DOS-MATRIX-PLAN.md), [DOS386](WASM-DOS386-MATRIX-PLAN.md) and
 [remaining target execution](WASM-REMAINING-EXECUTION-PLAN.md). Their current
 addenda preserve earlier receipts and unfinished work. Historical audit and
 completion files remain source-bound evidence, not parallel current roadmaps.
 
 
-The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--4-december-2026)
+The [4 December checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--4-december-2026)
 records merged external EM22/EM44 routes and the reconciled SC01/W64 candidates,
 including exact64 constants/comparisons, unsigned arithmetic and the i51
 volatile/setjmp repair preserved with newer main #152/#153. The

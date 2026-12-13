@@ -10,6 +10,7 @@ static char rcsid[] = "$Id$";
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 #include "out.h"
 #include "arch.h"
 #include "const.h"
@@ -80,6 +81,8 @@ static void adjust_names(struct outname* name, struct outhead* head, char* chars
 	{
 		if (name->on_foff != (long)0)
 			name->on_mptr = chars + (ind_t)(name->on_foff - charoff);
+		else
+			name->on_mptr = NULL; /* A zero long need not clear the whole pointer. */
 		name++;
 	}
 	if (!incore)
@@ -181,14 +184,17 @@ static void handle_relos(struct outhead* head, struct outsect* sects, struct out
 				{
 					long sz = sects[sectindex].os_flen;
 					long sf = 0;
-					long blksz;
+					long blksz, kept = 0;
 
 					emit = getblk(sz, &blksz, sectindex);
 					while (sz)
 					{
 						long sz2 = sz > blksz ? blksz : sz;
 
-						rd_emit(emit, sz2);
+						/* Relocate every slot starting in this block once.
+						 * Keep its updated tail for the next write. */
+						long ahead = sz - sz2 < RELO_LOOKAHEAD ? sz - sz2 : RELO_LOOKAHEAD;
+						rd_emit(emit + kept, sz2 + ahead - kept);
 						nrelo = head->oh_nrelo;
 						startrelo(head);
 						while (nrelo--)
@@ -207,6 +213,8 @@ static void handle_relos(struct outhead* head, struct outsect* sects, struct out
 							}
 						}
 						wrt_emit(emit, sectindex, sz2);
+						memmove(emit, emit + sz2, ahead);
+						kept = ahead;
 						sz -= sz2;
 						sf += sz2;
 					}

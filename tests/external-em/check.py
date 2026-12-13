@@ -387,12 +387,13 @@ def live(args, report):
     headless.write_bytes(FIXTURE.read_bytes().split(b"\n", 1)[1])
     result = run([ack, "-mem44", "-.c", headless, "-o", work / "headless.out"])
     expect("ack-refuses-missing-header", result.returncode != 0 and b"mes 2" in result.stderr)
-    # The hazard: without a runtime, ACK links anyway and the status is lost.
+    # A C main without its startup is not an EM program.
     bare = work / "no-runtime.out"
-    run([ack, "-mem44", FIXTURE, "-o", bare])
-    result = run([interpreter, bare])
-    expect("runtime-less-link-loses-status", result.returncode != EXPECTED_EXIT,
-           "observed exit %d" % result.returncode)
+    bare.unlink(missing_ok=True)
+    result = run([ack, "-mem44", FIXTURE, "-o", bare])
+    expect("runtime-less-link-refused", result.returncode == 1 and not bare.exists()
+           and not result.stdout and result.stderr == b"Unresolved references\n  Procedures:\n    _m_a_i_n\n  Data:\n",
+           "exit %d, stderr %r" % (result.returncode, result.stderr))
     with_driver = run([sys.executable, ROOT / "scripts/external-em.py", "--ack", ack, "--model", "em44",
                        "--runtime", "c", "-o", work / "driver.out", FIXTURE])
     expect("driver-cli-builds", with_driver.returncode == 0 and run([interpreter, work / "driver.out"]).returncode

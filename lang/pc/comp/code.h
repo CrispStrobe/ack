@@ -47,6 +47,7 @@ void CodeEndBlock(struct def *df, arith StackAdjustment);
 void RegisterImportedUnit(const char *name);
 void CodeBeginUnitProc(struct def *df, const char *prefix, const char *unitname);
 extern int compiling_unit;
+extern int unit_private;
 int IsUnitQualifier(const char *name);
 void SetOwnUnitName(const char *name);
 void CodeEndUnitInit(struct def *df);

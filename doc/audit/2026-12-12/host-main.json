@@ -1,0 +1,572 @@
+{
+  "scope": "Local Linux x86-64 run of merged ACK. Native macOS and Windows compiler comparisons require separate CI runs.",
+  "date": "2026-12-12",
+  "compiler": {
+    "revision": "31994b83c9912b7b5abffadd313282fe65b9ecdf",
+    "tree": "61d9603755159e608daf0900fdc9149da068b478"
+  },
+  "harness": {
+    "revision": "a07c082a0cf6a3c3a8fbd48888ff09ed4c253388",
+    "tree": "9ca953e69769077039b55e54e13e0215559afbf7"
+  },
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "31994b83c9912b7b5abffadd313282fe65b9ecdf",
+    "sourceFileCount": 10702,
+    "sourceTreeSha256": "9068dff0e394884048fb054c0d02fec5c2b8cf12ad04fcffcdcc987986aad429"
+  },
+  "checkout": "Sparse checkout omits historical doc/audit subdirectories. The manifest records the source inventory for that checkout.",
+  "tools": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  },
+  "native": {
+    "ackSha256": "0c9a877b90d716f16aab074e60834b32018503dedae93a017b4e75d51e105e9b",
+    "emuSha256": "33c6316ef39ae8696c4c977d263e5fd983c0b9f42c1b1a6e1cb2f06d90bf2a6d",
+    "toolchainFileCount": 176,
+    "toolchainSha256": "f99dd755b424da1f663d8a7c25328b4b49b2c95da6180175016728f4e1386dcf"
+  },
+  "package": {
+    "manifestSha256": "e8748585bc73f8e8d969b06e299b3be9f6f9767ce530bbca4b743ef6909d3101",
+    "zipSha256": "1f19510ef49adcf7b582e4a16b4c3b9146af36a0e0e6c78bfb9ef5b39d49306e",
+    "zipBytes": 2082635,
+    "targets": [
+      "cpm",
+      "em44"
+    ]
+  },
+  "archiveControl": {
+    "method": "member timestamp/uid/gid=0; mode=0644; contents and offsets preserved",
+    "inputs": "Independent native builds with different OBJ paths and target lists. Compared to filesystem.json from the Wasm package.",
+    "archives": {
+      "share/ack/em44/liba68s.a": {
+        "bytes": 96490,
+        "scopedNative": "8363f8f2200b3a124509bd346e5ac48da6115ecc0133cead3568c8fefdeecdd8",
+        "packagerNative": "01d412c0b73a8fe9d8f19153a98922246aa4f3a96f012f96e47698d7f6ada621",
+        "scopedCanonical": "00b3f1c9c808a29c1119492d31b90c4b55424de72908138b7ffd3a691943db5b",
+        "packagerCanonical": "00b3f1c9c808a29c1119492d31b90c4b55424de72908138b7ffd3a691943db5b",
+        "wasm": "00b3f1c9c808a29c1119492d31b90c4b55424de72908138b7ffd3a691943db5b"
+      },
+      "share/ack/em44/libbasic.a": {
+        "bytes": 22164,
+        "scopedNative": "5ace3a038741c9f93f2758b62e407f01c8c44562655d1cde7c6f556ace7a1d82",
+        "packagerNative": "6d8a63fee3d3eb645cd0861b1bcebc250d143a9633d7cb26f3015cffb9e94f99",
+        "scopedCanonical": "cf14caf67b4a76a6410385d3d6cec446e3205526db2f7b6701ec9ad93f55f98a",
+        "packagerCanonical": "cf14caf67b4a76a6410385d3d6cec446e3205526db2f7b6701ec9ad93f55f98a",
+        "wasm": "cf14caf67b4a76a6410385d3d6cec446e3205526db2f7b6701ec9ad93f55f98a"
+      },
+      "share/ack/em44/libc.a": {
+        "bytes": 91144,
+        "scopedNative": "6f96ff30eccc7f5760ff37485fc66003417225b449f9745f43e7dec86ec27c4f",
+        "packagerNative": "d9270fe95155d843a9e36920a36ecfa2ab86353407f90bfd2aad4d2ad7564bfc",
+        "scopedCanonical": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
+        "packagerCanonical": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
+        "wasm": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
+      },
+      "share/ack/em44/libend.a": {
+        "bytes": 246,
+        "scopedNative": "85e0c153509bf96670d862b7b28a073afdee9be355145f2c2562794fc50cc3d2",
+        "packagerNative": "0e1a8562525a8410e64a71d7a32174a8b26e85c7193dd25c653f6d1fcd1887a8",
+        "scopedCanonical": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+        "packagerCanonical": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+        "wasm": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff"
+      },
+      "share/ack/em44/libfortran.a": {
+        "bytes": 84126,
+        "scopedNative": "dc60a2f6dac0697eb6a5e3fe3fd284f7d0fc893e0cff9655b5b2d0c2b192c879",
+        "packagerNative": "354af806d024176a230e2ef0ef6bed30bd204d9bf753a31de6b7bd97c9215891",
+        "scopedCanonical": "81f4882c5a3cde198814f1a9ce834e595cc6b278fa37ea5161fb492454f4c4b1",
+        "packagerCanonical": "81f4882c5a3cde198814f1a9ce834e595cc6b278fa37ea5161fb492454f4c4b1",
+        "wasm": "81f4882c5a3cde198814f1a9ce834e595cc6b278fa37ea5161fb492454f4c4b1"
+      },
+      "share/ack/em44/libmodula2.a": {
+        "bytes": 72962,
+        "scopedNative": "8a14e1bc49fab68a8b55ad6010346859c6c94f0aa83eb474c25d032c9adc3995",
+        "packagerNative": "cf0681e4d17d42ee130c969fb72e23238e0c2714b3b240b92b9aab27fdc8d4fe",
+        "scopedCanonical": "35bca10e7bd2d5840dc84b3ed75d565db6cb77e552cf70dcd1dfbe237237883c",
+        "packagerCanonical": "35bca10e7bd2d5840dc84b3ed75d565db6cb77e552cf70dcd1dfbe237237883c",
+        "wasm": "35bca10e7bd2d5840dc84b3ed75d565db6cb77e552cf70dcd1dfbe237237883c"
+      },
+      "share/ack/em44/liboccam.a": {
+        "bytes": 8030,
+        "scopedNative": "a1883c3ed6b38f54fe11d4fa637d6a5af4be9bf9f1d8e14c8757253ef6f52658",
+        "packagerNative": "9d6067fe5ad8c1f37b90b07e796dc11483e367f793b20b61f0928a96a4ffb50b",
+        "scopedCanonical": "1dfd41990702218382821af75d445e6866f584516f4258dc1bb7b699724c0a47",
+        "packagerCanonical": "1dfd41990702218382821af75d445e6866f584516f4258dc1bb7b699724c0a47",
+        "wasm": "1dfd41990702218382821af75d445e6866f584516f4258dc1bb7b699724c0a47"
+      },
+      "share/ack/em44/libpascal.a": {
+        "bytes": 104232,
+        "scopedNative": "50f28132a2b6e3cdc9b4335467022a8d84ee67227034072160eed021e7ca8879",
+        "packagerNative": "8c93452138cfca774a57636e6e789d2bd3050e73543b26bbbec0b168710542c2",
+        "scopedCanonical": "10b8a12a76aa8fe1e2473a72163c3b16314da202d360fe216788764a3edab70f",
+        "packagerCanonical": "10b8a12a76aa8fe1e2473a72163c3b16314da202d360fe216788764a3edab70f",
+        "wasm": "10b8a12a76aa8fe1e2473a72163c3b16314da202d360fe216788764a3edab70f"
+      },
+      "share/ack/em44/libsys.a": {
+        "bytes": 7254,
+        "scopedNative": "431d64880de46b813ad5de70dbef879e999fd675ad34b38776f1dd4522937caf",
+        "packagerNative": "4c5e4e44a464a6f2759357d52a5cfc304ae81185df507ef5be9e9b5ad531aaea",
+        "scopedCanonical": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+        "packagerCanonical": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+        "wasm": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5"
+      },
+      "share/ack/cpm/libbasic.a": {
+        "bytes": 54942,
+        "scopedNative": "7e561e641452e54a2a226ca7eecc6bba7afe96baaae4763f68db29e36321fe19",
+        "packagerNative": "1c95ef0bd8d5989e61c2602e2da5a844040aaab7483359b387ceb3035a31322e",
+        "scopedCanonical": "cccbb423808bbb572588de9682220830cdcbaebef7f0b297e98b4b3b6878d9fc",
+        "packagerCanonical": "cccbb423808bbb572588de9682220830cdcbaebef7f0b297e98b4b3b6878d9fc",
+        "wasm": "cccbb423808bbb572588de9682220830cdcbaebef7f0b297e98b4b3b6878d9fc"
+      },
+      "share/ack/cpm/libc.a": {
+        "bytes": 247266,
+        "scopedNative": "025f78e22d295de93f311896de3785095f9bda45b19c99a3c9f3f94b229da8ae",
+        "packagerNative": "4b8e969ca37c5c3109f1d3a0671380062d0caf45db8492c7934b066dc80990f7",
+        "scopedCanonical": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+        "packagerCanonical": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+        "wasm": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c"
+      },
+      "share/ack/cpm/libem.a": {
+        "bytes": 205734,
+        "scopedNative": "4dd0e14a913323d00be5bee03ddc13fd2de6da8e939e29fde82dc10dfb8a748e",
+        "packagerNative": "4499f1456467590fd35e165898c7391b1857186deed69426ed6c033e4e0247db",
+        "scopedCanonical": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+        "packagerCanonical": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+        "wasm": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de"
+      },
+      "share/ack/cpm/libend.a": {
+        "bytes": 1168,
+        "scopedNative": "6422436e41549859f42a5be8f3c563950e7c98b38668ea9040a46fdfe5d206fe",
+        "packagerNative": "693aa802feda203acdaa194e1898cce10d5ea7fdeab740192d5079fe3d4df926",
+        "scopedCanonical": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+        "packagerCanonical": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+        "wasm": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb"
+      },
+      "share/ack/cpm/libfortran.a": {
+        "bytes": 261136,
+        "scopedNative": "c06f08be032ab141ba1cf19a768d75dc4e8273a422b1d04c8e71a6fafa076c06",
+        "packagerNative": "29c3c266e7bb4cf0a42b3a1c335c6275430d79de0f744ba5cbb96930fe80cbe0",
+        "scopedCanonical": "cb858ac11f772d2135b585ac5f8babb3bb5025c4268fa083bd16e17914a4d56f",
+        "packagerCanonical": "cb858ac11f772d2135b585ac5f8babb3bb5025c4268fa083bd16e17914a4d56f",
+        "wasm": "cb858ac11f772d2135b585ac5f8babb3bb5025c4268fa083bd16e17914a4d56f"
+      },
+      "share/ack/cpm/libmodula2.a": {
+        "bytes": 211162,
+        "scopedNative": "0f37d0a4144cd41d9ddaf43e8c63413298551c7afa828d655b36b233d05a34d2",
+        "packagerNative": "9effbcffca6f3311ed8c7c78ef506afc7e76439113dd2a59b7752dd13d56033c",
+        "scopedCanonical": "5ef536917175f5acf0170b62aa1b4d5b6c3edb60a9ca0f540522f383d6c51ca8",
+        "packagerCanonical": "5ef536917175f5acf0170b62aa1b4d5b6c3edb60a9ca0f540522f383d6c51ca8",
+        "wasm": "5ef536917175f5acf0170b62aa1b4d5b6c3edb60a9ca0f540522f383d6c51ca8"
+      },
+      "share/ack/cpm/liboccam.a": {
+        "bytes": 19112,
+        "scopedNative": "8514b12c8af1b8f73d64711f6462d7dd4b38684cf631e15ddd46c127e81bcaa0",
+        "packagerNative": "346f54b09c3f9a12b22c7451981b8808deb9215a915cd31c4a8e222fdaa8a9d9",
+        "scopedCanonical": "039240d3a0252499742e7bec38554cd57df6a20606d97d1d891474efaa06c88f",
+        "packagerCanonical": "039240d3a0252499742e7bec38554cd57df6a20606d97d1d891474efaa06c88f",
+        "wasm": "039240d3a0252499742e7bec38554cd57df6a20606d97d1d891474efaa06c88f"
+      },
+      "share/ack/cpm/libpascal.a": {
+        "bytes": 277530,
+        "scopedNative": "b435348274377869c4903b12cd6b6c1783f5043d5b06bfe8c77a93bde970695b",
+        "packagerNative": "e8937789a8c1e9e989528707d0c746e31950378a888eb886a1cfc6ac1e652a4b",
+        "scopedCanonical": "83f0b62d7b7a51c6793bae54b56c48ba2b312fe48b7cb208d85fceadb4f3264e",
+        "packagerCanonical": "83f0b62d7b7a51c6793bae54b56c48ba2b312fe48b7cb208d85fceadb4f3264e",
+        "wasm": "83f0b62d7b7a51c6793bae54b56c48ba2b312fe48b7cb208d85fceadb4f3264e"
+      },
+      "share/ack/cpm/libsys.a": {
+        "bytes": 40094,
+        "scopedNative": "b0f0e75720ab103a8b984f3390a4066f4317794e3efc7844b3b0bcd13c870981",
+        "packagerNative": "1147a2529285f35596dd658df525fffa019ca006fed9a957e2b5dd2a1f82d731",
+        "scopedCanonical": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+        "packagerCanonical": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+        "wasm": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2"
+      }
+    }
+  },
+  "previousStageHashes": {
+    "revision": "a07c082a0cf6a3c3a8fbd48888ff09ed4c253388",
+    "path": "doc/audit/2026-12-12/host-languages.json",
+    "sha256": "a8292d0830eb6f8a10c223535db2233e8baa0b7ae5533542188c55773f3a3679"
+  },
+  "languages": {
+    "c": {
+      "fixtureSha256": "6cb2b0a5e103866c03980b8f56c718098d7e2a78e6a071437d64747a8cd2d7a4",
+      "referenceSha256": "d18c4489af9a757b8c4c1c747105a4f42430d052dc89e752bce2b4561e0b58c6",
+      "strictReplaySha256": "2e12e1d97b815d4ca5115b6d7823ba5d17e4cfede02e08491aa62ed5b3df2a20",
+      "cells": [
+        {
+          "target": "em44",
+          "level": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "replayComparisons": 8,
+          "replayExecutions": 5,
+          "stageHashesMatched": 2
+        },
+        {
+          "target": "em44",
+          "level": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "replayComparisons": 12,
+          "replayExecutions": 5,
+          "stageHashesMatched": 3
+        },
+        {
+          "target": "em44",
+          "level": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "cpm",
+          "level": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "replayComparisons": 24,
+          "replayExecutions": 5,
+          "stageHashesMatched": 6
+        },
+        {
+          "target": "cpm",
+          "level": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "replayComparisons": 28,
+          "replayExecutions": 5,
+          "stageHashesMatched": 7
+        },
+        {
+          "target": "cpm",
+          "level": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        }
+      ]
+    },
+    "pascal": {
+      "fixtureSha256": "944a56118a985fba0b318b2fc4f6dd8f9c48763ca8b0d6741cdb5543e335cf76",
+      "referenceSha256": "e6d7bd8a9696732453fd25ca2bd29b53f83992a528d006c571f35d5eaf906137",
+      "strictReplaySha256": "b44e9067b5bd13635d76cabe744ec221df0c36f27306e17743bf457d9783d815",
+      "cells": [
+        {
+          "target": "em44",
+          "level": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "replayComparisons": 8,
+          "replayExecutions": 5,
+          "stageHashesMatched": 2
+        },
+        {
+          "target": "em44",
+          "level": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "replayComparisons": 12,
+          "replayExecutions": 5,
+          "stageHashesMatched": 3
+        },
+        {
+          "target": "em44",
+          "level": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "cpm",
+          "level": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "replayComparisons": 24,
+          "replayExecutions": 5,
+          "stageHashesMatched": 6
+        },
+        {
+          "target": "cpm",
+          "level": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "replayComparisons": 28,
+          "replayExecutions": 5,
+          "stageHashesMatched": 7
+        },
+        {
+          "target": "cpm",
+          "level": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        }
+      ]
+    },
+    "modula2": {
+      "fixtureSha256": "3991ee2ab494037fef17bd60712a4eded088d325d0ffe44a62c22e66908fbb94",
+      "referenceSha256": "ba91fd65d76b4b9c32c269df43725a469acbb81faa6137c1b32c41bb9ed0c4f9",
+      "strictReplaySha256": "f2175fc812fb3756edf5d300c41afb454b08479d9099a98a5f021e5901b78c32",
+      "cells": [
+        {
+          "target": "em44",
+          "level": 0,
+          "comparisons": 18,
+          "executions": 10,
+          "replayComparisons": 8,
+          "replayExecutions": 5,
+          "stageHashesMatched": 2
+        },
+        {
+          "target": "em44",
+          "level": 1,
+          "comparisons": 27,
+          "executions": 10,
+          "replayComparisons": 12,
+          "replayExecutions": 5,
+          "stageHashesMatched": 3
+        },
+        {
+          "target": "em44",
+          "level": 2,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 3,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "em44",
+          "level": 4,
+          "comparisons": 5,
+          "executions": 2,
+          "replayComparisons": 10,
+          "replayExecutions": 3,
+          "stageHashesMatched": 5
+        },
+        {
+          "target": "cpm",
+          "level": 0,
+          "comparisons": 54,
+          "executions": 10,
+          "replayComparisons": 24,
+          "replayExecutions": 5,
+          "stageHashesMatched": 6
+        },
+        {
+          "target": "cpm",
+          "level": 1,
+          "comparisons": 63,
+          "executions": 10,
+          "replayComparisons": 28,
+          "replayExecutions": 5,
+          "stageHashesMatched": 7
+        },
+        {
+          "target": "cpm",
+          "level": 2,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 3,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        },
+        {
+          "target": "cpm",
+          "level": 4,
+          "comparisons": 9,
+          "executions": 2,
+          "replayComparisons": 18,
+          "replayExecutions": 3,
+          "stageHashesMatched": 9
+        }
+      ]
+    }
+  },
+  "browsers": {
+    "firefox": "153.0",
+    "chromium": "156.0.8078.129",
+    "webkit": "26.5"
+  },
+  "node": "v24.24.0",
+  "totals": {
+    "comparisons": 612,
+    "executions": 156,
+    "replayComparisons": 468,
+    "replayExecutions": 114,
+    "stageHashesMatched": 180
+  },
+  "incompleteAttempt": {
+    "language": "modula2",
+    "summarySha256": "9ff848b73eb8d9f5566d3fbdc1fb12e99e6247afdd5be3087d77f20d2a6a1516",
+    "status": "failed",
+    "errors": [
+      "firefox: cpm-O1/firefox-2: Page.evaluate: Target crashed "
+    ],
+    "untested": {
+      "cpm-O1": [
+        "firefox-2"
+      ]
+    },
+    "executions": 51,
+    "action": "Reran all ten Modula-2 cells in a fresh directory with two CPU cores. Only the complete run contributes to totals."
+  },
+  "additionalCpmSuite": {
+    "qualificationSha256": "930709d3745d55e05dd5a01c670c21868cdff3af10365428333431b3fcfe327e",
+    "status": "passed",
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic",
+      "fortran",
+      "occam"
+    ],
+    "levels": [
+      0,
+      1
+    ],
+    "nativeCases": 37,
+    "negativeOracles": [
+      "incorrect-expected-output",
+      "modified-artifact"
+    ],
+    "engines": {
+      "node": {
+        "engine": {
+          "name": "node",
+          "version": "v24.24.0",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "matches": 37,
+        "controls": 82
+      },
+      "chromium": {
+        "engine": {
+          "name": "chromium",
+          "version": "156.0.8078.129",
+          "playwrightVersion": "1.62.0"
+        },
+        "matches": 37,
+        "controls": 82
+      }
+    }
+  },
+  "windowsBeforeCorrection": {
+    "jobs": [
+      150576421522,
+      150576144860
+    ],
+    "error": "Git rev-parse --verify REV^{tree} returned status 128 in UCRT64. The builds succeeded but no compiler comparison ran.",
+    "replacementHeads": [
+      "2718fa5d62019edb2cd831b70707d22c9ce9230b",
+      "b69a63504eddc7baccf096122d0fd0c0922feb0a",
+      "86a3fe5b1e2c13f34b1685aefdd0c00f9b00d08f"
+    ]
+  }
+}

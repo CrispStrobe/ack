@@ -6,6 +6,7 @@
 %
 %	The _P contains ",-.", which means from "," to ".". These are the
 %	three characters ",-."
+%	Attribute the final EM source record to this template after all C tokens.
 %
 %S256
 %C
@@ -24,3 +25,4 @@ _L:g-z
 %T0,
 %p
 %T};
+%T#line 28 "lang/cem/libcc.ansi/core/ctype/char.tab"

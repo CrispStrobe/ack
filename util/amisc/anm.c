@@ -10,6 +10,7 @@
 **	anm [-gopruns] [name ...]
 */
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,15 +31,13 @@ int arch_flg;
 int prep_flg;
 int read_error;
 struct outhead hbuf;
-struct outsect sbuf;
-long off;
-long s_base[S_MAX]; /* for specially encoded bases */
 char* filename;
 int narg;
 
 static void process(FILE*);
 static void do_file(FILE*);
 static int compare(const void* p1, const void* p2);
+void rd_fatal(void);
 
 int main(int argc, char** argv)
 {
@@ -109,7 +108,6 @@ int main(int argc, char** argv)
 static void process(FILE* fd)
 {
 	unsigned int magic;
-	long nextpos;
 	struct ar_hdr archive_header;
 	static char buf[sizeof(archive_header.ar_name) + 1];
 
@@ -127,9 +125,15 @@ static void process(FILE* fd)
 		case AALMAG:
 			while (rd_arhdr(fd, &archive_header))
 			{
-				nextpos = ftell(fd) + archive_header.ar_size;
-				if (nextpos & 1)
-					nextpos++;
+				/* The padding byte also has to fit in the host seek range. */
+				long start = ftell(fd);
+				long size = archive_header.ar_size;
+				if (start < 0 || size < 0 || size > LONG_MAX - start - (size & 1))
+				{
+					fprintf(stderr, "anm: archive member outside host file offsets\n");
+					exit(EXIT_FAILURE);
+				}
+				long nextpos = start + size + (size & 1);
 				strncpy(buf, archive_header.ar_name, sizeof(archive_header.ar_name));
 				filename = buf;
 				if (strcmp(filename, SYMDEF))
@@ -137,7 +141,11 @@ static void process(FILE* fd)
 					printf("\n%s:\n", filename);
 					do_file(fd);
 				}
-				fseek(fd, nextpos, SEEK_SET);
+				if (fseek(fd, nextpos, SEEK_SET) != 0)
+				{
+					fprintf(stderr, "anm: cannot seek to next archive member\n");
+					exit(EXIT_FAILURE);
+				}
 			}
 			break;
 		default:
@@ -151,13 +159,18 @@ static void do_file(FILE* fd)
 	struct outname* nbufp = NULL;
 	struct outname nbuf;
 	char* cbufp;
-	long fi_to_co;
+	long charoff;
+	uint32_t s_base[MAXSECT];
 	long n;
 	unsigned readcount;
 	int i, j;
 
 	read_error = 0;
-	rd_fdopen(fd);
+	if (!rd_fdopen(fd))
+	{
+		rd_fatal();
+		return;
+	}
 
 	rd_ohead(&hbuf);
 	if (read_error)
@@ -187,17 +200,21 @@ static void do_file(FILE* fd)
 		exit(2);
 	}
 
-	/* store special section bases ??? */
+	/* Each 8086 section has its own encoded base. */
 	if (hbuf.oh_flags & HF_8086)
 	{
-		rd_sect(&sbuf, hbuf.oh_nsect);
-		if (read_error)
+		if (hbuf.oh_nsect > MAXSECT)
 		{
+			fprintf(stderr, "anm: too many sections in %s\n", filename);
 			return;
 		}
 		for (i = 0; i < hbuf.oh_nsect; i++)
 		{
-			s_base[i + S_MIN] = (sbuf.os_base >> 12) & 03777760;
+			struct outsect section;
+			rd_sect(&section, 1);
+			if (read_error)
+				return;
+			s_base[i] = (section.os_base >> 12) & 03777760;
 		}
 	}
 
@@ -213,7 +230,7 @@ static void do_file(FILE* fd)
 		return;
 	}
 
-	fi_to_co = (long)(cbufp - OFF_CHAR(hbuf));
+	charoff = OFF_CHAR(hbuf);
 	i = 0;
 	while (--n >= 0)
 	{
@@ -232,15 +249,26 @@ static void do_file(FILE* fd)
 		if (nbuf.on_foff == 0)
 			nbuf.on_mptr = 0;
 		else
-			nbuf.on_mptr = (char*)(nbuf.on_foff + fi_to_co);
+		{
+			/* Subtract file offsets before adding to the string pointer.
+			 * On LLP64 a long cannot hold that pointer. */
+			long offset = nbuf.on_foff - charoff;
+			if (offset < 0 || (unsigned long)offset >= readcount
+			    || !memchr(cbufp + offset, 0, readcount - offset))
+			{
+				fprintf(stderr, "anm: invalid symbol name in %s\n", filename);
+				break;
+			}
+			nbuf.on_mptr = cbufp + offset;
+		}
 
 		/* adjust value for specially encoded bases */
 		if (hbuf.oh_flags & HF_8086)
 		{
 			if (((nbuf.on_type & S_ETC) == 0) || ((nbuf.on_type & S_ETC) == S_SCT))
 			{
-				j = nbuf.on_type & S_TYP;
-				if ((j >= S_MIN) && (j <= S_MAX))
+				j = (nbuf.on_type & S_TYP) - S_MIN;
+				if (j >= 0 && j < hbuf.oh_nsect)
 					nbuf.on_valu += s_base[j];
 			}
 		}

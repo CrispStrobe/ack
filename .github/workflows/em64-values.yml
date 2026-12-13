@@ -117,11 +117,26 @@ jobs:
           python3 tests/wide-integers/em64-cuu.py --staging .obj/staging
           --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
           --output .obj/em64-cuu
+      - name: Check signed conversions and narrowing traps against byte oracles
+        run: >-
+          python3 tests/wide-integers/em64-cii.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-cii
       - name: Check signed right shifts and both compact optimizers
         run: >-
           python3 tests/wide-integers/em64-sri.py --staging .obj/staging
           --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
           --output .obj/em64-sri
+      - name: Check signed multiplication, overflow and both compact optimizers
+        run: >-
+          python3 tests/wide-integers/em64-mli.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-mli
+      - name: Check signed left shifts, overflow masks and predecessor refusals
+        run: >-
+          python3 tests/wide-integers/em64-sli.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em64-sli
       - name: Retain parser, source, image and runtime evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -133,5 +148,8 @@ jobs:
             .obj/em64-values/
             .obj/em64-unsigned/
             .obj/em64-cuu/
+            .obj/em64-cii/
             .obj/em64-sri/
+            .obj/em64-mli/
+            .obj/em64-sli/
           if-no-files-found: error

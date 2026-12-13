@@ -19,6 +19,8 @@
  * numeric data labels are .D<n>, instruction labels .I<proc>_<n>.
  */
 
+#include <em_mes.h>
+#define MS_ASM ms_asm /* inline assembly (asm_block) */
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -175,9 +177,69 @@ static const char* idata_addr(struct e_instr* p, int i)
 	return buf[j];
 }
 
+/*
+ * Read-only data in code memory (every platform; rodata_scan). A data
+ * object no other file can name, whose every reference this file makes
+ * is a load be emits as MOVC -- loe, lde, "lae; loi 1/2/4" (rewritten to
+ * loe/lde), an indexed loi, the source of a blm or the buffer of write --
+ * goes into .rom at its plain code address: nothing can write it or hold
+ * its address, so its `con` or `rom` values need no copy in xdata.
+ */
+#define BLMCODE ((arith)1 << 29) /* in a blm's em_cst: the source is rodata */
+#define ROLOAD ((arith)0x7ec0de01) /* in a loi's em_off: of rodata, indexed */
+static unsigned char* rodlb;    /* per numeric label: 1 it is rodata */
+static long nrodlb;
+static char** ronames;          /* the named labels that are rodata */
+static size_t nronames;
+static int pending_rodata;      /* the pending labels are rodata */
+
+static int rodata_name(const char* s)
+{
+	size_t i;
+	for (i = 0; i < nronames; i++)
+		if (!strcmp(ronames[i], s))
+			return 1;
+	return 0;
+}
+
+/* Whether the data label of p is rodata (read with MOVC). */
+static int is_rodata(struct e_instr* p)
+{
+	if (p->em_argtype == nof_ptyp)
+		return p->em_dlb >= 0 && p->em_dlb < nrodlb && rodlb[p->em_dlb];
+	if (p->em_argtype == sof_ptyp)
+		return nronames && rodata_name(p->em_dnam);
+	return 0;
+}
+
+/* Whether the data label p defines (EM_DEFDLB, EM_DEFDNAM) is rodata. */
+static int rodata_def(struct e_instr* p)
+{
+	if (p->em_type == EM_DEFDLB)
+		return p->em_dlb >= 0 && p->em_dlb < nrodlb && rodlb[p->em_dlb];
+	return p->em_type == EM_DEFDNAM && nronames && rodata_name(p->em_dnam);
+}
+
 static int idata_byte(struct e_instr* p)
 {
 	return (p->em_off & IDBYTE) != 0;
+}
+
+/* Whether p is a loi of 1 or 2 bytes at an indexed rodata address. */
+static int ro_loi(struct e_instr* p)
+{
+	return p->em_type == EM_MNEM && p->em_opcode == op_loi && p->em_argtype == cst_ptyp
+	    && p->em_off == ROLOAD;
+}
+
+/* A word (or a marked byte) of rodata into the registers lo, hi: MOVC. */
+static void ro_load16(struct e_instr* p, const char* lo, const char* hi)
+{
+	emitf("\tmov dptr,#%s\n\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", idata_addr(p, 0), lo);
+	if (idata_byte(p))
+		emitf("\tmov %s,#0\n", hi);
+	else
+		emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", hi);
 }
 
 static int skiplab; /* local labels .S<n> */
@@ -212,8 +274,8 @@ static void place(int s)
 		incode = strstr(pending, "__code:\n") != NULL;
 		/* (a case descriptor read with MOVC, case.h: in .rom, which
 		 * follows the code in flash on every platform) */
-		inrom = !pending_named && (is_rom_dlb(pending_dlb)
-		    || (pending_dlb >= 0 && case_incode(pending_dlb)));
+		inrom = pending_rodata || (!pending_named && (is_rom_dlb(pending_dlb)
+		    || (pending_dlb >= 0 && case_incode(pending_dlb))));
 		inidata = pending_idata;
 		inidata_space = -1;
 		if (inidata)
@@ -226,6 +288,7 @@ static void place(int s)
 		pending_dlb = -1;
 		pending_named = 0;
 		pending_idata = 0;
+		pending_rodata = 0;
 		pending_lab = (size_t)-1;
 	}
 	if (incode)
@@ -556,7 +619,9 @@ static int consumer(struct e_instr* p)
 static void load_held(struct e_instr* p)
 {
 	push_down();
-	if (p->em_opcode == op_loe && is_idata(p))
+	if (p->em_opcode == op_loe && is_rodata(p))
+		ro_load16(p, "r6", "r7");
+	else if (p->em_opcode == op_loe && is_idata(p))
 		emitf("\tmov r6,%s\n\tmov r7,%s\n", idata_addr(p, 0),
 		    idata_byte(p) ? "#0" : idata_addr(p, 1));
 	else if (p->em_opcode == op_loc)
@@ -653,6 +718,8 @@ static int held_op(struct e_instr* p)
 		case op_inc: case op_dec: case op_loi:
 			if (!two && p->em_opcode != op_inc && p->em_opcode != op_dec)
 				return 0;
+			if (ro_loi(p))
+				return 0; /* (mnem1: MOVC) */
 			if (p->em_opcode == op_inc || p->em_opcode == op_dec || p->em_opcode == op_loi)
 				spill2(); /* one operand */
 			set_hbits(held, held2, 1); /* held2: two operands, both held */
@@ -917,6 +984,18 @@ static void mnem1(struct e_instr* p)
 		p->em_argtype = ilb_ptyp;
 	}
 
+	if ((op == op_loe || op == op_lde) && is_rodata(p))
+	{
+		/* read-only data in code memory (rodata_scan): MOVC */
+		if (op == op_lde)
+			emitf("\tmov dptr,#%s\n\tlcall .cpush32\n", idata_addr(p, 0));
+		else
+		{
+			ro_load16(p, "r6", "r7");
+			call(".push16");
+		}
+		return;
+	}
 	if (is_idata(p))
 		switch (op)
 		{
@@ -966,7 +1045,21 @@ static void mnem1(struct e_instr* p)
 		case op_lpi: dptr_arg(p); call(".pushd"); break;
 		case op_lof: dptr_cst(n); call(".lof"); break;
 		case op_ldf: dptr_cst(n); call(".ldf"); break;
-		case op_loi: sized(p, "loi"); break;
+		case op_loi:
+			if (ro_loi(p))
+			{
+				/* indexed rodata (rodata_scan): MOVC */
+				call(".popdptr");
+				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov r6,a\n");
+				if (n == 1)
+					emitf("\tmov r7,#0\n");
+				else
+					emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov r7,a\n");
+				call(".push16");
+				break;
+			}
+			sized(p, "loi");
+			break;
 		case op_los: count(p); call(".loin"); break;
 		case op_lxl: dptr_cst(n); call(".lxl"); break;
 		case op_lxa: dptr_cst(n); call(".lxa"); break;
@@ -1066,7 +1159,17 @@ static void mnem1(struct e_instr* p)
 		case op_dup: sized(p, "dup"); break;
 		case op_dus: count(p); call(".dupn"); break;
 		case op_exg: sized(p, "exg"); break;
-		case op_blm: dptr_cst(n); call(blm_forward(p) ? ".blmf" : ".blm"); break;
+		case op_blm:
+			if (n & BLMCODE)
+			{
+				/* from read-only data in code memory (rodata_scan) */
+				dptr_cst(n & ~BLMCODE);
+				call(".blmc");
+				break;
+			}
+			dptr_cst(n);
+			call(blm_forward(p) ? ".blmf" : ".blm");
+			break;
 		case op_bls: count(p); call(".blm"); break;
 
 		/* arrays, checks, traps, system */
@@ -1199,6 +1302,365 @@ static void isr_stub(const char* name)
 			       "\tljmp .irestore\n", name, name, name);
 			return;
 		}
+}
+
+
+/*
+ * Light interrupt stubs. isr_stub's stub saves everything the runtime
+ * might be using (.isave: B, R0..R7, the EM registers, scratch and leaf
+ * locals), because a handler may call anything. When the handler's own
+ * code is known to touch no runtime state - every instruction a plain
+ * 8051 one, no call, no jump out of it, no runtime symbol, as in a
+ * Turbo51-style handler that updates SFRs and globals - the stub
+ * saves PSW and ACC, and B, DPTR and R0..R7 only as far as the handler
+ * names them. Anything not understood keeps the full stub.
+ */
+static const char* const mnem51[] = {
+	"acall", "add", "addc", "ajmp", "anl", "cjne", "clr", "cpl", "da", "dec",
+	"div", "djnz", "inc", "jb", "jbc", "jc", "jmp", "jnb", "jnc", "jnz", "jz",
+	"lcall", "ljmp", "mov", "movc", "movx", "mul", "nop", "orl", "pop", "push",
+	"ret", "reti", "rl", "rlc", "rr", "rrc", "setb", "sjmp", "subb", "swap",
+	"xch", "xchd", "xrl", NULL
+};
+
+#define ISR_B 0x100
+#define ISR_DPTR 0x200
+
+static int isr_word(const char* w, size_t n, const char* const* list)
+{
+	int i;
+	for (i = 0; list[i]; i++)
+		if (strlen(list[i]) == n && !strncmp(list[i], w, n))
+			return 1;
+	return 0;
+}
+
+/* Whether the region [from, to) defines the label w (n bytes). */
+static int isr_has_label(const char* from, const char* to, const char* w, size_t n)
+{
+	const char* p = from;
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		if (!e)
+			e = to;
+		if ((size_t)(e - p) == n + 1 && !strncmp(p, w, n) && p[n] == ':')
+			return 1;
+		p = e + 1;
+	}
+	return 0;
+}
+
+/* What the handler's code in [from, to) uses: R0..R7 as bits 0..7, ISR_B,
+ * ISR_DPTR; or -1 when it needs the full stub. */
+static int isr_uses(const char* from, const char* to)
+{
+	int used = 0, text = 1;
+	const char* p = from;
+
+	while (p < to)
+	{
+		const char* e = memchr(p, '\n', (size_t)(to - p));
+		const char *q, *m;
+		size_t mn;
+		int target;
+
+		if (!e)
+			e = to;
+		q = p;
+		p = e + 1;
+		if (!strncmp(q, ".sect ", 6))
+		{
+			text = !strncmp(q, ".sect .text", 11);
+			continue;
+		}
+		if (!text || *q != '\t')
+			continue; /* labels, data and directives */
+		while (q < e && isspace((unsigned char)*q))
+			q++;
+		if (q == e || *q == '!')
+			continue;
+		if (*q == '.')
+			return -1; /* a directive inside the code */
+		m = q;
+		while (q < e && isalpha((unsigned char)*q))
+			q++;
+		mn = (size_t)(q - m);
+		if (!isr_word(m, mn, mnem51))
+			return -1;
+		/* .dpwin (libem stack.s), the SFR window check before a
+		 * computed MOVX, uses only A and PSW unless it traps, and a
+		 * memory fault in a handler does not return */
+		if (mn == 5 && !strncmp(m, "lcall", 5))
+		{
+			const char* t = q;
+			while (t < e && isspace((unsigned char)*t))
+				t++;
+			if ((size_t)(e - t) == 6 && !strncmp(t, ".dpwin", 6))
+				continue;
+		}
+		if ((mn == 5 && (!strncmp(m, "lcall", 5) || !strncmp(m, "acall", 5)))
+		    || (mn == 4 && !strncmp(m, "reti", 4))
+		    || (mn == 3 && !strncmp(m, "jmp", 3)))
+			return -1;
+		/* a jump's target (its last operand) must be a label here */
+		target = (m[0] == 'j' && strncmp(m, "jmp", 3)) || !strncmp(m, "ljmp", 4)
+		    || !strncmp(m, "ajmp", 4) || !strncmp(m, "sjmp", 4)
+		    || !strncmp(m, "cjne", 4) || !strncmp(m, "djnz", 4);
+		if (target)
+		{
+			const char* t = e;
+			while (t > q && t[-1] != ',' && !isspace((unsigned char)t[-1]))
+				t--;
+			if (!isr_has_label(from, to, t, (size_t)(e - t)))
+				return -1;
+		}
+		/* the operands */
+		while (q < e)
+		{
+			const char *op = q, *oe, *w;
+			int imm = 0, ident = 0;
+
+			while (q < e && *q != ',')
+				q++;
+			oe = q;
+			if (q < e)
+				q++;
+			while (op < oe && isspace((unsigned char)*op))
+				op++;
+			if (op < oe && *op == '#')
+				imm = 1;
+			/* identifiers */
+			for (w = op; w < oe;)
+			{
+				const char* ws;
+				size_t wn;
+
+				if (*w == '0' && w + 1 < oe && (w[1] == 'x' || w[1] == 'X'))
+				{
+					/* a number: an address unless immediate or an offset */
+					long v = strtol(w, NULL, 16);
+					int offset = w > op && w[-1] == '+';
+					ws = w + 2;
+					while (ws < oe && isxdigit((unsigned char)*ws))
+						ws++;
+					if (!imm && !offset)
+					{
+						if (v >= 0 && v <= 7)
+							used |= 1 << v;
+						else if (v == 0xf0)
+							used |= ISR_B;
+						else if (v == 0x82 || v == 0x83)
+							used |= ISR_DPTR;
+					}
+					w = ws;
+					continue;
+				}
+				if (isdigit((unsigned char)*w))
+				{
+					long v = strtol(w, NULL, 10);
+					int offset = w > op && w[-1] == '+';
+					while (w < oe && isalnum((unsigned char)*w))
+						w++;
+					if (!imm && !offset && v >= 0 && v <= 7 && !ident)
+						used |= 1 << v;
+					continue;
+				}
+				if (!(isalpha((unsigned char)*w) || *w == '_' || *w == '.'))
+				{
+					w++;
+					continue;
+				}
+				ws = w;
+				while (w < oe && (isalnum((unsigned char)*w) || *w == '_' || *w == '.'))
+					w++;
+				wn = (size_t)(w - ws);
+				ident = 1;
+				if ((wn == 1 && *ws == 'a') || (wn == 3 && !strncmp(ws, "acc", 3))
+				    || (wn == 1 && *ws == 'c'))
+					continue; /* saved anyway, or PSW */
+				if (wn == 2 && !strncmp(ws, "ab", 2))
+					used |= ISR_B;
+				else if (wn == 1 && *ws == 'b')
+					used |= ISR_B;
+				else if ((wn == 4 && !strncmp(ws, "dptr", 4))
+				    || (wn == 3 && (!strncmp(ws, "dpl", 3) || !strncmp(ws, "dph", 3))))
+					used |= ISR_DPTR;
+				else if (wn == 2 && ws[0] == 'r' && ws[1] >= '0' && ws[1] <= '7')
+					used |= 1 << (ws[1] - '0');
+				else if (wn == 3 && ws[0] == 'a' && ws[1] == 'r' && ws[2] >= '0' && ws[2] <= '7')
+					used |= 1 << (ws[2] - '0');
+				else if (*ws == '_')
+					; /* a variable or routine of the program */
+				else if (wn > 2 && ws[0] == '.' && ws[1] == 'D' && isdigit((unsigned char)ws[2]))
+					; /* a data label */
+				else if (!isr_has_label(from, to, ws, wn))
+					return -1; /* runtime state */
+			}
+		}
+	}
+	return used;
+}
+
+/*
+ * Inline assembly (em_pc: Turbo51's asm ... end and Assembler procedures):
+ * "mes 15, <text>" in a procedure, its text already in this assembler's
+ * syntax. It is emitted as a placeholder line, "\t.asm <n>", which every
+ * peephole scan stops at (a directive), and put in at the end (asm_expand).
+ * The front end also puts "mes 11" in the procedure: no register pool, not
+ * light or bare (ra.h), and not a leaf (is_leaf).
+ */
+static char* dup_bytes(const char* s, size_t n);
+static char** asm_texts;
+static int nasm;
+
+static void asm_block(struct e_instr* p, struct e_instr* end)
+{
+	struct e_instr* a = p + 1;
+
+	if (a >= end || a->em_type != EM_MESARG || a->em_argtype != str_ptyp)
+		fatal("mes 15 without its text", NULL);
+	asm_texts = realloc(asm_texts, (size_t)(nasm + 1) * sizeof(*asm_texts));
+	if (!asm_texts)
+		fatal("out of memory", NULL);
+	asm_texts[nasm] = dup_bytes(a->em_string, a->em_size);
+	{
+		/* Result (em_pc: ".fra"): the function return area, and the
+		 * EM stack pointer (".spl", ".sph": an argument on the EM
+		 * stack, em_pc's driver thunks), which libem addresses by
+		 * number (libem/i51.h) */
+		static const struct { const char* name; int addr; } rt[] = {
+			{ ".fra", FRA }, { ".spl", 0x08 }, { ".sph", 0x09 },
+		};
+		char* r;
+		size_t k;
+		for (k = 0; k < sizeof rt / sizeof rt[0]; k++)
+			while ((r = strstr(asm_texts[nasm], rt[k].name)) != NULL
+			    && !(isalnum((unsigned char)r[4]) || r[4] == '_'))
+			{
+				char f[8];
+				snprintf(f, sizeof f, "0x%02x", rt[k].addr);
+				memcpy(r, f, 4); /* (as long as the name) */
+			}
+	}
+	{
+		/* ".Ipl<n>" (em_pc): the procedure's EM label n, a Pascal
+		 * label the block jumps to (put_ilb) */
+		char *t = asm_texts[nasm], *r, *o;
+		size_t n = 0;
+		for (r = t; (r = strstr(r, ".Ipl")) != NULL; r += 4)
+			n++;
+		if (n)
+		{
+			char* out = malloc(strlen(t) + n * 16 + 1);
+			if (!out)
+				fatal("out of memory", NULL);
+			for (o = out, r = t; *r;)
+				if (!strncmp(r, ".Ipl", 4))
+				{
+					o += sprintf(o, ".I%d_", procno);
+					r += 4;
+				}
+				else
+					*o++ = *r++;
+			*o = 0;
+			free(t);
+			asm_texts[nasm] = out;
+		}
+	}
+	section(0);
+	emitf("\t.asm %d\n", nasm++);
+}
+
+static char* asm_expand(char* text)
+{
+	size_t len = 0, n;
+	char *p, *out, *o;
+	int i;
+
+	if (!nasm)
+		return text;
+	for (i = 0; i < nasm; i++)
+		len += strlen(asm_texts[i]);
+	out = malloc(strlen(text) + len + 1);
+	if (!out)
+		fatal("out of memory", NULL);
+	o = out;
+	p = text;
+	while (*p)
+	{
+		char* e = strchr(p, '\n');
+		n = e ? (size_t)(e - p + 1) : strlen(p);
+		if (!strncmp(p, "\t.asm ", 6) && (i = atoi(p + 6)) >= 0 && i < nasm)
+		{
+			strcpy(o, asm_texts[i]);
+			o += strlen(o);
+		}
+		else
+		{
+			memcpy(o, p, n);
+			o += n;
+		}
+		p += n;
+	}
+	*o = 0;
+	free(text);
+	return out;
+}
+
+static char* light_isrs(char* text)
+{
+	int i;
+
+	for (i = 0; isr_names[i]; i++)
+	{
+		char stub[256], label[64], light[512];
+		char *s, *b, *end, *out;
+		int used, r, n;
+		size_t len;
+
+		snprintf(stub, sizeof(stub), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+		    "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+		    "\tljmp .irestore\n", isr_names[i], isr_names[i]);
+		snprintf(label, sizeof(label), "\n_%s:\n", isr_names[i]);
+		if (!(s = strstr(text, stub)) || !(b = strstr(text, label)))
+			continue;
+		b += strlen(label);
+		end = strstr(b, "\n.OU");
+		if (!end)
+			end = b + strlen(b);
+		used = isr_uses(b, end);
+		if (used < 0)
+			continue;
+		n = snprintf(light, sizeof(light), ".vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n",
+		    isr_names[i]);
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0xf0\n");
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpush 0x82\n\tpush 0x83\n");
+		for (r = 0; r < 8; r++)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpush 0x0%d\n", r);
+		n += snprintf(light + n, sizeof(light) - n, "\tlcall _%s\n", isr_names[i]);
+		for (r = 7; r >= 0; r--)
+			if (used & (1 << r))
+				n += snprintf(light + n, sizeof(light) - n, "\tpop 0x0%d\n", r);
+		if (used & ISR_DPTR)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0x83\n\tpop 0x82\n");
+		if (used & ISR_B)
+			n += snprintf(light + n, sizeof(light) - n, "\tpop 0xf0\n");
+		n += snprintf(light + n, sizeof(light) - n, "\tpop 0xe0\n\tpop 0xd0\n\treti\n");
+		len = strlen(text) - strlen(stub) + (size_t)n + 1;
+		out = malloc(len);
+		if (!out)
+			fatal("out of memory", NULL);
+		memcpy(out, text, (size_t)(s - text));
+		memcpy(out + (s - text), light, (size_t)n);
+		strcpy(out + (s - text) + n, s + strlen(stub));
+		free(text);
+		text = out;
+	}
+	return text;
 }
 
 static void pseudo(struct e_instr* p)
@@ -1413,6 +1875,8 @@ static void keep(struct e_instr* p)
 	*c = *p;
 	if (p->em_type == EM_DEFDNAM)
 		c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam));
+	else if (p->em_type == EM_MESARG && p->em_argtype == str_ptyp)
+		c->em_string = dup_bytes(p->em_string, p->em_size);
 	else if (p->em_type == EM_MNEM || p->em_type == EM_PSEU)
 		switch (p->em_argtype)
 		{
@@ -1438,6 +1902,8 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 	for (i = from + 1; i < to; i++)
 	{
 		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == MS_ASM)
+			return 0; /* inline assembly may call anything */
 		if (p->em_type != EM_MNEM)
 			continue;
 		switch (p->em_opcode)
@@ -1715,7 +2181,8 @@ static void rom_scan(void)
 		}
 		for (; i < j; i++)
 			if (body[i].em_type == EM_DEFDLB)
-				rom_set(body[i].em_dlb, !named && !banned && all_rom && items ? 1 : 2);
+				rom_set(body[i].em_dlb, !named && !banned && all_rom && items
+				    && !(body[i].em_dlb < nrodlb && rodlb[body[i].em_dlb]) ? 1 : 2);
 	}
 }
 
@@ -1768,6 +2235,399 @@ static arith item_size(struct e_instr* q)
 		default:
 			return 2;
 	}
+}
+
+/* The instruction after body[i] that makes code, skipping ina and exa;
+ * -1 if there is none. */
+static long ro_next(size_t i)
+{
+	for (i++; i < nbody; i++)
+	{
+		if (body[i].em_type == EM_MNEM)
+			return (long)i;
+		if (body[i].em_type != EM_PSEU
+		    || (body[i].em_opcode != ps_ina && body[i].em_opcode != ps_exa))
+			return -1;
+	}
+	return -1;
+}
+
+/* For "lae X" at body[i]: the index of the blm n whose source it is
+ * ("lae X; <destination>; blm n", the destination one instruction that
+ * pushes an address), else -1. */
+static long ro_blm(size_t i)
+{
+	long d = ro_next(i), b;
+	if (d < 0)
+		return -1;
+	switch (body[d].em_opcode)
+	{
+		case op_lae: case op_lal: case op_lol: case op_loe: case op_lil:
+			break;
+		default:
+			return -1;
+	}
+	b = ro_next((size_t)d);
+	if (b < 0 || body[b].em_opcode != op_blm || body[b].em_argtype != cst_ptyp
+	    || body[b].em_cst < 1 || body[b].em_cst >= BLMCODE)
+		return -1;
+	return b;
+}
+
+/* For "lae X" at body[i]: the index of the ads 2 of "lae X; <index>;
+ * ads 2", else -1. The index is a short sequence of plain word
+ * operations that leaves one word on top of X and never reaches below
+ * it. */
+static long ro_ads(size_t i)
+{
+	size_t j;
+	int depth = 0, steps = 0;
+	for (j = i + 1; j < nbody && steps < 12; j++, steps++)
+	{
+		struct e_instr* q = &body[j];
+		int two;
+		if (q->em_type != EM_MNEM)
+			return -1;
+		two = q->em_argtype == cst_ptyp && q->em_cst == 2;
+		switch (q->em_opcode)
+		{
+			case op_lin: case op_lni: case op_nop:
+				continue;
+			case op_loc: case op_lol: case op_lil:
+				if (q->em_argtype != cst_ptyp)
+					return -1;
+				depth += 2;
+				break;
+			case op_loe:
+				if (q->em_argtype != nof_ptyp && q->em_argtype != sof_ptyp)
+					return -1;
+				depth += 2;
+				break;
+			case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+			case op_and: case op_ior: case op_xor:
+			case op_sli: case op_slu: case op_sri: case op_sru:
+				if (!two || depth < 4)
+					return -1;
+				depth -= 2;
+				break;
+			case op_ngi: case op_com:
+				if (!two || depth < 2)
+					return -1;
+				break;
+			case op_inc: case op_dec: case op_adp:
+				if (depth < 2)
+					return -1;
+				break;
+			case op_ads:
+				if (!two || depth != 2)
+					return -1;
+				return (long)j;
+			default:
+				return -1;
+		}
+	}
+	return -1;
+}
+
+/* For "lae X" at body[i]: the index of the loi 1 or 2 of an indexed
+ * load "lae X; <index>; ads 2; loi n" (ro_ads), else -1. */
+static long ro_index(size_t i)
+{
+	long j = ro_ads(i);
+	if (j >= 0 && (size_t)j + 1 < nbody && body[j + 1].em_type == EM_MNEM
+	    && body[j + 1].em_opcode == op_loi && body[j + 1].em_argtype == cst_ptyp
+	    && (body[j + 1].em_cst == 1 || body[j + 1].em_cst == 2))
+		return j + 1;
+	return -1;
+}
+
+/* For "lae X" at body[i]: the index of the cal of "loc n; lae X; <fd>;
+ * cal $write" (the console's write, mach/i51/libem/mon.s, only reads
+ * its buffer), the byte count n in *n; else -1. The buffer may be
+ * indexed, "lae X; <index>; ads 2" (ro_ads): within the object (C), *n
+ * then 0 (tests/plat/lib/test.c's writehex writes its digits so). */
+static int ro_own_write; /* this file defines write: leave it alone */
+static long ro_write(size_t i, arith* n)
+{
+	long d, c;
+	if (ro_own_write || i == 0 || body[i - 1].em_type != EM_MNEM
+	    || body[i - 1].em_opcode != op_loc || body[i - 1].em_argtype != cst_ptyp
+	    || body[i - 1].em_cst < 0)
+		return -1;
+	*n = body[i - 1].em_cst;
+	if ((d = ro_ads(i)) >= 0)
+		*n = 0;
+	else
+		d = (long)i;
+	if ((d = ro_next((size_t)d)) < 0 || body[d].em_argtype != cst_ptyp)
+		return -1;
+	switch (body[d].em_opcode)
+	{
+		case op_loc: case op_lol: case op_lil:
+			break;
+		default:
+			return -1;
+	}
+	c = ro_next((size_t)d);
+	if (c < 0 || body[c].em_opcode != op_cal || body[c].em_argtype != pro_ptyp
+	    || strcmp(body[c].em_pnam, "write") != 0)
+		return -1;
+	return c;
+}
+
+/*
+ * Read-only data in code memory (see is_rodata). An object -- labels and
+ * data up to the next label, as in idata_scan -- qualifies when
+ *  - its labels are numeric, or names this file defines and does not
+ *    export (other files cannot name it), none "__code" or "__idata";
+ *  - its data is con or rom of plain constants (integers, floating
+ *    constants, strings): no bss or hol, no labels or names as items
+ *    (case descriptors, pointer tables);
+ *  - every reference in this file is loe, lde, "lae; loi 1, 2 or 4",
+ *    the source of "lae; <destination>; blm n", an indexed load
+ *    "lae; <index>; ads 2; loi 1 or 2" (ro_index), the buffer of a
+ *    write (ro_write), or fil (no code), within the object; no data
+ *    item holds its address.
+ * Nothing then can store into it, take its address beyond those loads,
+ * or reach it from another file, so it can live in code memory at its
+ * plain address. The loads are rewritten: "lae X; loi n" to loe X (a
+ * marked 1-byte loe, IDBYTE) or lde X, a blm from it is marked BLMCODE
+ * and an indexed loi ROLOAD, a write becomes __writec (libem/rodata.s);
+ * both code paths read it with MOVC. -x (no automatic placement) keeps
+ * everything in xdata.
+ */
+static void rodata_scan(void)
+{
+	struct idobj* o = NULL;
+	size_t no = 0, i, j, k;
+	long* lut = NULL;
+	long nlut = 0;
+	unsigned char* tie; /* tie[k]: objects k and k + 1 go together */
+
+	if (no_auto_idata)
+		return;
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_pro
+		    && !strcmp(body[i].em_pnam, "write"))
+			ro_own_write = 1;
+	for (i = 0; i < nbody; i = k)
+	{
+		struct idobj* b;
+		if (body[i].em_type != EM_DEFDLB && body[i].em_type != EM_DEFDNAM)
+		{
+			k = i + 1;
+			continue;
+		}
+		for (j = i; j < nbody && (body[j].em_type == EM_DEFDLB || body[j].em_type == EM_DEFDNAM); j++)
+			;
+		for (k = j; k < nbody && body[k].em_type != EM_DEFDLB && body[k].em_type != EM_DEFDNAM; k++)
+			;
+		o = realloc(o, (no + 1) * sizeof(*o));
+		if (!o)
+			fatal("out of memory", NULL);
+		b = &o[no++];
+		memset(b, 0, sizeof(*b));
+		b->lab = i;
+		b->endlab = j;
+		b->end = k;
+		for (; j < k; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type != EM_PSEU)
+				continue;
+			switch (q->em_opcode)
+			{
+				case ps_rom: case ps_con:
+					switch (q->em_argtype)
+					{
+						case cst_ptyp: case ico_ptyp: case uco_ptyp: case fco_ptyp:
+						case str_ptyp:
+							b->size += item_size(q);
+							break;
+						default:
+							b->bad = 1; /* an address */
+					}
+					break;
+				case ps_bss: case ps_hol:
+					b->bad = 1;
+					break;
+			}
+		}
+		if (b->size == 0)
+			b->bad = 1;
+		for (j = b->lab; j < b->endlab; j++)
+		{
+			if (body[j].em_type == EM_DEFDLB)
+			{
+				if (body[j].em_dlb >= nlut)
+				{
+					long n = nlut ? nlut : 256;
+					while (n <= body[j].em_dlb)
+						n *= 2;
+					lut = realloc(lut, n * sizeof(*lut));
+					if (!lut)
+						fatal("out of memory", NULL);
+					while (nlut < n)
+						lut[nlut++] = -1;
+				}
+				lut[body[j].em_dlb] = (long)(no - 1);
+				if (body[j].em_dlb < niddlb && iddlb[body[j].em_dlb])
+					b->bad = 1; /* in idata already (idata_scan) */
+			}
+			else if (idata_suffix(body[j].em_dnam) || idata_name(body[j].em_dnam)
+			    || strstr(body[j].em_dnam, "__code"))
+				b->bad = 1;
+		}
+	}
+
+	tie = calloc(no + 1, 1);
+	if (!tie)
+		fatal("out of memory", NULL);
+
+	/* the references */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		long k2;
+		arith n, off, cnt;
+		if (p->em_argtype != nof_ptyp && p->em_argtype != sof_ptyp)
+			continue;
+		if (p->em_type != EM_MNEM && p->em_type != EM_PSEU)
+			continue;
+		if (p->em_argtype == nof_ptyp)
+			k2 = p->em_dlb >= 0 && p->em_dlb < nlut ? lut[p->em_dlb] : -1;
+		else
+			k2 = id_find(o, no, p);
+		if (k2 < 0)
+			continue;
+		off = p->em_off;
+		n = -1;
+		if (p->em_type == EM_PSEU)
+		{
+			if (p->em_opcode == ps_ina)
+				continue;
+			/* exa: other files may name it; else an address in data */
+		}
+		else
+			switch (p->em_opcode)
+			{
+				case op_fil:
+					continue;
+				case op_loe:
+					n = 2;
+					break;
+				case op_lde:
+					n = 4;
+					break;
+				case op_lae:
+				{
+					long b;
+					if (i + 1 < nbody && body[i + 1].em_type == EM_MNEM
+					    && body[i + 1].em_opcode == op_loi
+					    && body[i + 1].em_argtype == cst_ptyp
+					    && (body[i + 1].em_cst == 1 || body[i + 1].em_cst == 2
+					        || body[i + 1].em_cst == 4))
+						n = body[i + 1].em_cst;
+					else if ((b = ro_blm(i)) >= 0)
+						n = body[b].em_cst;
+					else if (ro_index(i) >= 0 && off < o[k2].size)
+						n = 0; /* indexed: within the object (C) */
+					else if (ro_write(i, &cnt) >= 0 && (cnt > 0 || off < o[k2].size))
+						n = cnt; /* indexed (cnt 0): as ro_index */
+					break;
+				}
+			}
+		if (n >= 0 && off >= 0 && off + n > o[k2].size)
+		{
+			/* em_opt merges loads of adjacent constants ("lae .5;
+			 * lae x; blm 16" over four labels): the objects that
+			 * follow without a gap go along, all or none */
+			size_t e = (size_t)k2;
+			arith reach = o[k2].size;
+			while (reach < off + n && e + 1 < no && o[e].end == o[e + 1].lab)
+				reach += o[++e].size;
+			if (reach < off + n)
+				n = -1;
+			else
+				for (; e > (size_t)k2; e--)
+				{
+					tie[e - 1] = 1;
+					o[e].refs++;
+				}
+		}
+		if (n < 0 || off < 0)
+			o[k2].bad = 1;
+		else
+			o[k2].refs++;
+	}
+	/* tied objects: one bad, all bad */
+	for (k = 1; k < no; k++)
+		if (tie[k - 1] && (o[k - 1].bad || o[k].bad))
+			o[k - 1].bad = o[k].bad = 1;
+	for (k = no; k-- > 1;)
+		if (tie[k - 1] && (o[k - 1].bad || o[k].bad))
+			o[k - 1].bad = o[k].bad = 1;
+
+	/* mark the labels */
+	for (k = 0; k < no; k++)
+	{
+		if (o[k].bad || !o[k].refs)
+			continue;
+		for (j = o[k].lab; j < o[k].endlab; j++)
+			if (body[j].em_type == EM_DEFDLB)
+			{
+				long d = body[j].em_dlb;
+				if (d >= nrodlb)
+				{
+					long n = nrodlb ? nrodlb : 256;
+					while (n <= d)
+						n *= 2;
+					rodlb = realloc(rodlb, n);
+					if (!rodlb)
+						fatal("out of memory", NULL);
+					memset(rodlb + nrodlb, 0, n - nrodlb);
+					nrodlb = n;
+				}
+				rodlb[d] = 1;
+			}
+			else
+			{
+				ronames = realloc(ronames, (nronames + 1) * sizeof(*ronames));
+				if (!ronames)
+					fatal("out of memory", NULL);
+				ronames[nronames++] = body[j].em_dnam;
+			}
+	}
+	/* rewrite the references */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr *p = &body[i], *q;
+		long b;
+		arith cnt;
+		if (p->em_type != EM_MNEM || p->em_opcode != op_lae || !is_rodata(p))
+			continue;
+		q = i + 1 < nbody ? &body[i + 1] : NULL;
+		if (q && q->em_type == EM_MNEM && q->em_opcode == op_loi && q->em_argtype == cst_ptyp
+		    && (q->em_cst == 1 || q->em_cst == 2 || q->em_cst == 4))
+		{
+			p->em_opcode = q->em_cst == 4 ? op_lde : op_loe;
+			if (q->em_cst == 1)
+				p->em_off |= IDBYTE;
+			q->em_opcode = op_nop;
+			q->em_argtype = 0;
+		}
+		else if ((b = ro_blm(i)) >= 0)
+			body[b].em_cst |= BLMCODE;
+		else if ((b = ro_index(i)) >= 0)
+			body[b].em_off = ROLOAD;
+		else if ((b = ro_write(i, &cnt)) >= 0)
+			body[b].em_pnam = "__writec"; /* (libem/rodata.s) */
+		else
+			fatal("rodata: an unexpected reference", NULL);
+	}
+	free(tie);
+	free(o);
+	free(lut);
 }
 
 static void idata_scan(void)
@@ -1853,6 +2713,7 @@ static void idata_scan(void)
 			}
 			if (idata_suffix(body[j].em_dnam))
 				b->explicit_ = 1;
+
 			else if (strstr(body[j].em_dnam, "__code") != NULL)
 				b->bad = 1; /* code memory (<i51code.h>) */
 		}
@@ -1930,6 +2791,49 @@ static void idata_scan(void)
 			o[k2].refs++;
 			if (off + n > o[k2].extent)
 				o[k2].extent = off + n;
+		}
+	}
+
+	/* the variables inline assembly names by their direct address
+	 * ("mov a,_x": em_pc's asm blocks, mes 15) live in idata, as
+	 * Turbo51 keeps its variables */
+	for (i = 0; i + 1 < nbody; i++)
+	{
+		const char *t, *e;
+		if (body[i].em_type != EM_STARTMES || body[i].em_cst != MS_ASM
+		    || body[i + 1].em_type != EM_MESARG || body[i + 1].em_argtype != str_ptyp)
+			continue;
+		t = body[i + 1].em_string;
+		e = t + body[i + 1].em_size;
+		for (; t < e; t++)
+		{
+			const char* w;
+			size_t wn;
+			if (*t != '_' || (t > body[i + 1].em_string
+			    && (isalnum((unsigned char)t[-1]) || t[-1] == '_' || t[-1] == '.')))
+				continue;
+			w = ++t;
+			while (t < e && (isalnum((unsigned char)*t) || *t == '_'))
+				t++;
+			wn = (size_t)(t - w);
+			for (k = 0; k < no; k++)
+			{
+				for (j = o[k].lab; j < o[k].endlab; j++)
+					if (body[j].em_type == EM_DEFDNAM && strlen(body[j].em_dnam) == wn
+					    && !strncmp(body[j].em_dnam, w, wn))
+						break;
+				if (j == o[k].endlab)
+					continue;
+				/* (an exported one, unless its name says it
+				 * lives in idata wherever it is used) */
+				if ((o[k].bad & 2) && !idata_suffix(body[j].em_dnam))
+					fatal("a variable that inline assembly names is exported (asm can name only the program's own): ",
+					    body[j].em_dnam);
+				if (o[k].bad & (idata_suffix(body[j].em_dnam) ? ~2 : ~0))
+					fatal("a variable that inline assembly names must live in internal RAM, but its address is taken or it is not plain data: ",
+					    body[j].em_dnam);
+				o[k].explicit_ = 1;
+			}
 		}
 	}
 
@@ -2060,6 +2964,31 @@ static int same_place(struct e_instr* a, struct e_instr* b, arith n)
 	return 0;
 }
 
+/* "lae S; lal D; blm n; lae S+n; loi 1; lal D+n; sti 1" (an array of
+ * odd size initialised from a string): one blm n+1. Before the scans
+ * that rewrite loads (idata_scan, rodata_scan). */
+static void merge_odd_copies(void)
+{
+	size_t i;
+	for (i = 0; i + 6 < nbody; i++)
+	{
+		struct e_instr* q = &body[i];
+		int k;
+		for (k = 0; k < 7 && q[k].em_type == EM_MNEM; k++)
+			;
+		if (k < 7 || q[0].em_opcode != op_lae || q[2].em_opcode != op_blm
+		    || q[2].em_argtype != cst_ptyp || q[3].em_opcode != op_lae
+		    || q[4].em_opcode != op_loi || q[4].em_argtype != cst_ptyp || q[4].em_cst != 1
+		    || q[6].em_opcode != op_sti || q[6].em_argtype != cst_ptyp || q[6].em_cst != 1
+		    || q[1].em_opcode != q[5].em_opcode
+		    || !same_place(&q[0], &q[3], q[2].em_cst) || !same_place(&q[1], &q[5], q[2].em_cst))
+			continue;
+		q[2].em_cst++;
+		for (k = 3; k < 7; k++)
+			q[k].em_opcode = op_nop, q[k].em_argtype = 0;
+	}
+}
+
 static void analyse(void)
 {
 	size_t i, j;
@@ -2133,25 +3062,6 @@ static void analyse(void)
 				banned[nbanned++] = p->em_pnam;
 			}
 		}
-	}
-	/* "lae S; lal D; blm n; lae S+n; loi 1; lal D+n; sti 1" (an array
-	 * of odd size initialised from a string): one blm n+1 */
-	for (i = 0; i + 6 < nbody; i++)
-	{
-		struct e_instr* q = &body[i];
-		int k;
-		for (k = 0; k < 7 && q[k].em_type == EM_MNEM; k++)
-			;
-		if (k < 7 || q[0].em_opcode != op_lae || q[2].em_opcode != op_blm
-		    || q[2].em_argtype != cst_ptyp || q[3].em_opcode != op_lae
-		    || q[4].em_opcode != op_loi || q[4].em_argtype != cst_ptyp || q[4].em_cst != 1
-		    || q[6].em_opcode != op_sti || q[6].em_argtype != cst_ptyp || q[6].em_cst != 1
-		    || q[1].em_opcode != q[5].em_opcode
-		    || !same_place(&q[0], &q[3], q[2].em_cst) || !same_place(&q[1], &q[5], q[2].em_cst))
-			continue;
-		q[2].em_cst++;
-		for (k = 3; k < 7; k++)
-			q[k].em_opcode = op_nop, q[k].em_argtype = 0;
 	}
 	/* long compares against a nonzero constant before a branch: ra.h
 	 * inlines them while they cost less than linking .cms4 */
@@ -3039,9 +3949,11 @@ int main(int argc, char** argv)
 	data_extents(); /* (dgc.h) */
 	note_volatile();
 	fold_all();
+	merge_odd_copies();
+	idata_scan();
+	rodata_scan();
 	if (codewin)
 		rom_scan();
-	idata_scan();
 	analyse();
 	emit_all();
 	flush_loc();
@@ -3052,6 +3964,9 @@ int main(int argc, char** argv)
 		/* (kept to tell led about the data the text addresses: dgc.h) */
 		struct output_buffer out = { NULL, 0, 0 };
 		capture_output = &out;
+		file.data = asm_expand(file.data);
+		if (!getenv("I51_FULL_ISR"))
+			file.data = light_isrs(file.data);
 		emit_thunked(file.data);
 		capture_output = NULL;
 		if (out.data)
@@ -3090,6 +4005,13 @@ static void dispatch(struct e_instr* p)
 				flush_loc();
 				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
 				break;
+			case EM_STARTMES:
+				if (p->em_cst == MS_ASM)
+				{
+					flush_loc();
+					asm_block(p, body + nbody);
+				}
+				break;
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */
 				if (!pending[0])
@@ -3097,6 +4019,7 @@ static void dispatch(struct e_instr* p)
 					pending_dlb = p->em_dlb;
 					pending_lab = (size_t)(p - body);
 					pending_idata = p->em_dlb < niddlb && iddlb[p->em_dlb];
+					pending_rodata = rodata_def(p);
 				}
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
 				    ".D%ld:\n", (long)p->em_dlb);
@@ -3106,6 +4029,7 @@ static void dispatch(struct e_instr* p)
 				{
 					pending_lab = (size_t)(p - body);
 					pending_idata = idata_suffix(p->em_dnam) || idata_name(p->em_dnam);
+					pending_rodata = rodata_def(p);
 				}
 				pending_named = 1;
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),

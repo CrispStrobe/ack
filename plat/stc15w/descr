@@ -17,7 +17,7 @@ var xa=2
 var ARCH=i51
 var PLATFORM=stc15w
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
-var PC_PLAT_F=-B1 -b
+var PC_PLAT_F=-B1 -b -Y65280
 # UART-only Occam profile: three channels; no runtime source metadata.
 var OCM_PLAT_F=-L -F3
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}

@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "host": "Linux",
+  "arch": "x86_64",
+  "node": "v24.24.0",
+  "sourceSha256": "6cb2b0a5e103866c03980b8f56c718098d7e2a78e6a071437d64747a8cd2d7a4",
+  "tools": {
+    "bin/ack": "a57f2e6296a92f8190bbbac8ec505419a039f844fee1a1887d7a8facfd536a5c",
+    "lib/ack/cpp.ansi": "43078792b9b63f5b93363d595d07f74ce3f55f379a02b7f0a7213a2c3b8be4b9",
+    "lib/ack/em_cemcom.ansi": "362a1a56ba72b77ff8be24a3e52655d4cab0671195d135f92888111063ab0c13",
+    "lib/ack/em_opt": "2f560f052f48d791f5c12a2ff235ce354dc30f4f8415467efbbd04813f287308",
+    "lib/ack/em_ass": "303fb60e5707618c6d220d8301054fe8dbe9fe6535c024cb9718a9484be0cdac",
+    "lib/ack/cpm/as": "68f0bd0e96371d8aada0f006bcbb6b145fe169e61ca34f863fdcfba048fd5397",
+    "lib/ack/cpm/ncg": "11414fda89a20eaba34e46037ac254948f69359a08588b86655dbb9e17484618",
+    "lib/ack/cpm/top": "695bdf592d9e70f89bbb2099cb5004f8361befbe515d76cbafad67148a01bf7a",
+    "lib/ack/em_led": "53fa853ce84772fa5b3de8baa84341b63dea7a80f7aa4950fd4069b47733ea00",
+    "bin/aslod": "bc56feb3c57387ab7e8a8d9f9a6f34ed0c562b52c7f2cece372602e5f1f13251"
+  },
+  "runtime": {
+    "share/ack/cpm/boot.o": {
+      "sharedSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeCanonicalSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/c-ansi.o": {
+      "sharedSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeCanonicalSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libc.a": {
+      "sharedSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeSha256": "666cbbfb43499ed8a2a75cadd18090f5b267fefbd537a390c10668837d966f41",
+      "nativeCanonicalSha256": "c1e9965bd0ff75d84fe9f149451b0cd9767e6aeb239615edba8ff9cd32fa5b7c",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libem.a": {
+      "sharedSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeSha256": "3dde2ba3b694590ac26d1e6bd3a9e82462a49e61386d51d8f677296380c3ce8b",
+      "nativeCanonicalSha256": "b8a55cb2119d008d847a87ca7f6386afc343bd4d135929e2113867979b5687de",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libend.a": {
+      "sharedSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeSha256": "8f583a508a9eaad4aea90ca4cccf52774ddfe0fd549b983526250f47cc299178",
+      "nativeCanonicalSha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "nativeMatchesShared": true
+    },
+    "share/ack/cpm/libsys.a": {
+      "sharedSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeSha256": "3550483c830552249230ba7bf3ac027b37bec32b975d42e5b84981b940a79bb8",
+      "nativeCanonicalSha256": "84613a902f9f80a827c585e34ce18b881f3448abb338f53900a78fd1ae3d96e2",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/c-ansi.m": {
+      "sharedSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeCanonicalSha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libc.a": {
+      "sharedSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
+      "nativeSha256": "70ddc47e72d35e77fcf31d7f53fc911592aa844ed824ac65d3464354475d4e51",
+      "nativeCanonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libend.a": {
+      "sharedSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeSha256": "c4d2fd1a74bd8541c1f92a4921e0370c03acde769fc2554c68aa095d546d85eb",
+      "nativeCanonicalSha256": "94e1ddad93f7887effbd2203ccb5d7309f71ec5700714471069c93ae439fd4ff",
+      "nativeMatchesShared": true
+    },
+    "share/ack/em44/libsys.a": {
+      "sharedSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeSha256": "3183ac29413af8b88df9fcb967c903472106fa6b854ffc98b1068d2680f5f6f2",
+      "nativeCanonicalSha256": "1f877cfaae86c47745f01c7e24c5ce3e0b4e90eea4beea1306c335a4eb44e3f5",
+      "nativeMatchesShared": true
+    }
+  },
+  "cells": [
+    {
+      "target": "em44",
+      "optimize": 0,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "chromium-1",
+        "chromium-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 126,
+        "stdoutHex": "3132360a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e",
+          "bytes": 154
+        },
+        "program.out": {
+          "sha256": "2f7d89184c35b9d553187bfc7f6d094d55fe0595d308d8fa5fff8e0ed2229ef6",
+          "bytes": 11006
+        }
+      }
+    },
+    {
+      "target": "em44",
+      "optimize": 1,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "chromium-1",
+        "chromium-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 126,
+        "stdoutHex": "3132360a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "14593f826cefb67a1f5ec12e6ce27653b30c0d9f9e73d50bea9e0f80772bf43e",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "18bf91cfe264623253f1c6b77380b1db1aa45c7eb2e0eb79ae98fd3c5ccfdf82",
+          "bytes": 119
+        },
+        "program.out": {
+          "sha256": "541fe50ad340d7d0ed32ad4239e18e6206768ca73a6c0ec791b4a95ac56d2382",
+          "bytes": 10990
+        }
+      }
+    },
+    {
+      "target": "cpm",
+      "optimize": 0,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "chromium-1",
+        "chromium-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 0,
+        "stdoutHex": "3132360d0a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c",
+          "bytes": 119
+        },
+        "mul.s": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.o": {
+          "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774",
+          "bytes": 485
+        },
+        "mul.out": {
+          "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3",
+          "bytes": 12001
+        },
+        "program.com": {
+          "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21",
+          "bytes": 8073
+        }
+      }
+    },
+    {
+      "target": "cpm",
+      "optimize": 1,
+      "matched": [
+        "native-1",
+        "native-2",
+        "node-1",
+        "node-2",
+        "chromium-1",
+        "chromium-2",
+        "firefox-1",
+        "firefox-2",
+        "webkit-1",
+        "webkit-2"
+      ],
+      "expectedAndObserved": {
+        "exitCode": 0,
+        "stdoutHex": "3132360d0a",
+        "stderrHex": ""
+      },
+      "identicalBytes": {
+        "mul.k": {
+          "sha256": "fcd368c8d49a9935c6a7c3c2d240a468f54cc004091e7c35b8acfe71fb524edd",
+          "bytes": 154
+        },
+        "mul.m": {
+          "sha256": "f85dde1cdf2dfbffba3617dfa7648cfb6b498e88a46b5f28f0a5f0e6d7cac71c",
+          "bytes": 119
+        },
+        "mul.s": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.so": {
+          "sha256": "816b4c42884b721ef4f809fc629b47f5b8c168166eb48a0bef0c679faafdb08e",
+          "bytes": 491
+        },
+        "mul.o": {
+          "sha256": "5468c4b945a28dee24fec39480cbdc4be9dc688deb2ce8459e9d4cc80f0a7774",
+          "bytes": 485
+        },
+        "mul.out": {
+          "sha256": "d624caeadc85ee11c8642ae5561eb042b8219e65482bce85d7fbd7aa5ab93bb3",
+          "bytes": 12001
+        },
+        "program.com": {
+          "sha256": "d24080996f2130c6d3607315822198a30b16df0fd618ce375f98e60169703f21",
+          "bytes": 8073
+        }
+      }
+    }
+  ],
+  "browsers": {
+    "chromium": "158.0.8127.0",
+    "firefox": "153.0",
+    "webkit": "26.5"
+  },
+  "unsupported": {},
+  "errors": [],
+  "source": {
+    "native": {
+      "revision": "c11d6a037b43853d856a9ec032b1fbc81c98671d",
+      "sourceTree": "f7bc08504c53bab4540a66e894811076722bed28",
+      "toolchainSha256": "70eeebf4e6669921720fd2e7905d9cb72ee57367aefae9fbde704e2b4cc3257d"
+    },
+    "wasm": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "c11d6a037b43853d856a9ec032b1fbc81c98671d",
+      "sourceFileCount": 10713,
+      "sourceTreeSha256": "7a32d910215425593cf338b386a53efa66c3c9964a8df99273cbc6e02f8b7858"
+    },
+    "tree": "f7bc08504c53bab4540a66e894811076722bed28"
+  },
+  "manifestSha256": "71439171e258b2007da5c1edff92036e992486918cea4958766bdeed011455d3",
+  "integration": {
+    "base": "80e4c9e2ac69f097f478a87bb1dd655529fda916",
+    "pullRequestHeads": {
+      "297": "48f5238e8cb88fdcf419ad3a10d5790b3ecd7039",
+      "298": "b66cfd8bf44afd8ff47fce48d8652e97f49c4a7f",
+      "299": "62d4901c32cb1d18a32fac18ad8e748907555298",
+      "300": "16aed5ad4820188f3045a522f9841084256997af",
+      "301": "ffb840b302d08185059404e4c30cdfed3f7b86b4",
+      "302": "d328068311769fd255db1e7978cec00741dfff1f",
+      "303": "330b45c7e055db05aded8822bd37d159f2add63d"
+    },
+    "gitTree": "f7bc08504c53bab4540a66e894811076722bed28",
+    "localMerge": "c11d6a037b43853d856a9ec032b1fbc81c98671d",
+    "scope": "Linux integration after #296, adding the listed heads in numeric order. Both merge commits used for these measurements are local."
+  },
+  "comparisonCount": 162,
+  "executionCount": 40,
+  "linuxReferenceReplay": {
+    "status": "passed",
+    "linuxReferenceSha256": "1d6e12f033e51270eda2171fd44405d8cd34902fb05f87baaf0596535aebeb4e",
+    "comparisonCount": 72,
+    "executionCount": 20,
+    "matched": [
+      "native-1",
+      "native-2",
+      "node-1",
+      "node-2",
+      "linux-reference"
+    ]
+  },
+  "untestedNative": [
+    "Windows x86-64",
+    "macOS x86-64",
+    "macOS arm64"
+  ],
+  "unchangedStageHashes": {
+    "count": 18,
+    "againstTree": "adf182c4755c753aae52821767939194006aeda6"
+  },
+  "independentEm44Libc": {
+    "native": {
+      "bytes": 91144,
+      "sha256": "f246d4379de7fb889fbcc77f2229231044e730c454f5e7b400fe96ac8a85c8b6",
+      "canonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
+    },
+    "wasmBuildNative": {
+      "bytes": 91144,
+      "sha256": "70ddc47e72d35e77fcf31d7f53fc911592aa844ed824ac65d3464354475d4e51",
+      "canonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
+    },
+    "packaged": {
+      "bytes": 91144,
+      "sha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed",
+      "canonicalSha256": "d8f6bff5fc90bc850f82fb4be3e6f470b23e513ba7413ea6855d19cc809664ed"
+    }
+  },
+  "probes": {
+    "widths": [
+      {
+        "model": "lp64",
+        "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "sanitized": true,
+        "passed": true,
+        "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+        "exit": 0,
+        "diagnostics": [
+          "wide object exceeds 32-bit or host file offsets",
+          "wide object exceeds 32-bit or host file offsets"
+        ],
+        "measured": {
+          "bits_per_byte": 8,
+          "int": 4,
+          "long": 8,
+          "pointer": 8,
+          "arith": 8,
+          "offset": 8,
+          "label": 4,
+          "label_unsigned": 1,
+          "lab_id": 2,
+          "lab_id_signed": 1,
+          "ranlib": 16,
+          "outname": 16,
+          "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+        },
+        "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+      },
+      {
+        "model": "wasm32",
+        "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "sanitized": true,
+        "passed": true,
+        "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+        "exit": 0,
+        "diagnostics": [
+          "wide object exceeds 32-bit or host file offsets",
+          "wide object exceeds 32-bit or host file offsets",
+          "classic object exceeds host file offsets",
+          "classic object exceeds host file offsets",
+          "classic object exceeds host file offsets",
+          "wide object exceeds 32-bit or host file offsets",
+          "symbol name offset exceeds LONG_MAX",
+          "symbol name offset exceeds LONG_MAX"
+        ],
+        "measured": {
+          "bits_per_byte": 8,
+          "int": 4,
+          "long": 4,
+          "pointer": 4,
+          "arith": 4,
+          "offset": 4,
+          "label": 4,
+          "label_unsigned": 1,
+          "lab_id": 2,
+          "lab_id_signed": 1,
+          "ranlib": 8,
+          "outname": 12,
+          "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+        },
+        "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+      }
+    ],
+    "symbols": [
+      {
+        "model": "lp64",
+        "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "sanitized": true,
+        "passed": true,
+        "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+        "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+        "anm": {
+          "exit": 0,
+          "output": [
+            "   12340  0  S (NULL)",
+            "   56784  1  E alpha",
+            "89abcdef  A  E beta",
+            "   12343  0  E zeta"
+          ],
+          "diagnostics": []
+        },
+        "archive": [
+          {
+            "size": -1,
+            "exit": 1,
+            "diagnostics": [
+              "anm: archive member outside host file offsets"
+            ]
+          },
+          {
+            "size": 2147483619,
+            "exit": 0,
+            "diagnostics": []
+          },
+          {
+            "size": 2147483647,
+            "exit": 0,
+            "diagnostics": []
+          },
+          {
+            "size": 2147483618,
+            "exit": 0,
+            "diagnostics": []
+          }
+        ],
+        "ashow": {
+          "exit": 0,
+          "output": [
+            "symbols.o:",
+            "Version 0",
+            "Section 0:",
+            "\tstartaddress in machine\t0x12340000",
+            "\tsection size in machine\t0x8",
+            "\tstartaddress in file\t0x3C",
+            "\tsection size in file\t0x0",
+            "\tsection alignment\t1",
+            "Section 1:",
+            "\tstartaddress in machine\t0x56780000",
+            "\tsection size in machine\t0x8",
+            "\tstartaddress in file\t0x3C",
+            "\tsection size in file\t0x0",
+            "\tsection alignment\t1",
+            "Name 0:",
+            "\tno name",
+            "\tin section 0",
+            "\tsection name",
+            "\tvalue 0x0",
+            "Name 1:",
+            "\tzeta",
+            "\tin section 0",
+            "\texternal",
+            "\tvalue 0x3",
+            "Name 2:",
+            "\talpha",
+            "\tin section 1",
+            "\texternal",
+            "\tvalue 0x4",
+            "Name 3:",
+            "\tbeta",
+            "\tabsolute",
+            "\texternal",
+            "\tvalue 0x89ABCDEF"
+          ],
+          "diagnostics": []
+        }
+      },
+      {
+        "model": "wasm32",
+        "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "sanitized": true,
+        "passed": true,
+        "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+        "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+        "anm": {
+          "exit": 0,
+          "output": [
+            "   12340  0  S (NULL)",
+            "   56784  1  E alpha",
+            "89abcdef  A  E beta",
+            "   12343  0  E zeta"
+          ],
+          "diagnostics": []
+        },
+        "archive": [
+          {
+            "size": -1,
+            "exit": 1,
+            "diagnostics": [
+              "anm: archive member outside host file offsets"
+            ]
+          },
+          {
+            "size": 2147483619,
+            "exit": 1,
+            "diagnostics": [
+              "anm: archive member outside host file offsets"
+            ]
+          },
+          {
+            "size": 2147483647,
+            "exit": 1,
+            "diagnostics": [
+              "anm: archive member outside host file offsets"
+            ]
+          },
+          {
+            "size": 2147483618,
+            "exit": 0,
+            "diagnostics": []
+          }
+        ],
+        "ashow": {
+          "exit": 0,
+          "output": [
+            "symbols.o:",
+            "Version 0",
+            "Section 0:",
+            "\tstartaddress in machine\t0x12340000",
+            "\tsection size in machine\t0x8",
+            "\tstartaddress in file\t0x3C",
+            "\tsection size in file\t0x0",
+            "\tsection alignment\t1",
+            "Section 1:",
+            "\tstartaddress in machine\t0x56780000",
+            "\tsection size in machine\t0x8",
+            "\tstartaddress in file\t0x3C",
+            "\tsection size in file\t0x0",
+            "\tsection alignment\t1",
+            "Name 0:",
+            "\tno name",
+            "\tin section 0",
+            "\tsection name",
+            "\tvalue 0x0",
+            "Name 1:",
+            "\tzeta",
+            "\tin section 0",
+            "\texternal",
+            "\tvalue 0x3",
+            "Name 2:",
+            "\talpha",
+            "\tin section 1",
+            "\texternal",
+            "\tvalue 0x4",
+            "Name 3:",
+            "\tbeta",
+            "\tabsolute",
+            "\texternal",
+            "\tvalue 0x89ABCDEF"
+          ],
+          "diagnostics": []
+        }
+      }
+    ]
+  },
+  "selectedRegressionResults": {
+    "generatedCtypeMembers": 52,
+    "libraryPipelineCells": 6,
+    "objectLinkTests": 15,
+    "archivePaddingControls": 18,
+    "sbsChecksPerImage": 14,
+    "sbsImages": 5,
+    "sbsRunners": 3,
+    "checkedEM": {
+      "builds": 388,
+      "executions": 373,
+      "reductions": 86
+    },
+    "compactEM": {
+      "builds": 118,
+      "executions": 236,
+      "reductions": 36,
+      "additionalHostedExecutions": 118
+    }
+  },
+  "additionalCompactSweep": {
+    "addToTree": "f7bc08504c53bab4540a66e894811076722bed28",
+    "pullRequest": 304,
+    "head": "bf9a0b33e4751b110a21efb6ac582284c93f8ca8",
+    "gitTree": "2d6b1d3c0ca76227dda3bf30a930dc30a913e8c2",
+    "scope": "EMVM profile and runners only. The host comparison above predates this addition.",
+    "command": "python3 scripts/test-emvm-multiply.py --staging .obj/staging --emvm .obj/util/emvm/+emvm/emvm --sweep .obj/emvm-multiply.json",
+    "sweepSha256": "8a2135ef038690c9bf8072c7979adac326f7a1715f1b0da1b103aa239fdfe663",
+    "sweepRows": 140,
+    "builds": 420,
+    "executions": 840,
+    "smallerAndFewerDispatches": 100,
+    "byteIdentical": 40,
+    "pairedOverflowControls": 5,
+    "operandOrderControls": 2,
+    "examples": [
+      {
+        "index": "i + 3",
+        "factor": 7,
+        "iterations": 50,
+        "level": 3,
+        "expectedExit": 153,
+        "default": {
+          "dispatches": 1329,
+          "bytes": 181,
+          "sha256": "a0cf06c1f8cecb88b9c3e7f847b74dde3826fbdc66c0bbc6bd138018034b2284"
+        },
+        "direct": {
+          "dispatches": 779,
+          "bytes": 149,
+          "sha256": "f878d51a7e79de3fee1ec7b5f6d4dbb4cb1a5a6f66e38519b2930d2eb00010e8"
+        },
+        "wrapping": {
+          "dispatches": 781,
+          "bytes": 155,
+          "sha256": "3e3b522a3f95b04b5640df0901aa624d168fa50469f50db29d35b00e791d0c9a"
+        }
+      },
+      {
+        "index": "i + 3",
+        "factor": 63,
+        "iterations": 50,
+        "level": 3,
+        "expectedExit": 97,
+        "default": {
+          "dispatches": 1329,
+          "bytes": 181,
+          "sha256": "e6787b59fc41393d288166c7f429ee1bc4b4016991f047f3b05aceb63457bdf2"
+        },
+        "direct": {
+          "dispatches": 779,
+          "bytes": 151,
+          "sha256": "a77ff1a8999bed302bd8c063f953682ceacb2fd19b518ceb40948e7295db5fce"
+        },
+        "wrapping": {
+          "dispatches": 781,
+          "bytes": 157,
+          "sha256": "b7069afdb123dc76929ce2a23af1e64c3555a4d23ce7171d86af97ccd6941d7a"
+        }
+      },
+      {
+        "index": "i + argc + 3",
+        "factor": 7,
+        "iterations": 50,
+        "level": 3,
+        "expectedExit": 153,
+        "default": {
+          "dispatches": 1429,
+          "bytes": 183,
+          "sha256": "b1cc62ea01efecc9ad6e4ca8201fdc523537eeb309d65a282c285c542a476075"
+        },
+        "direct": {
+          "dispatches": 879,
+          "bytes": 151,
+          "sha256": "fa82a21b9abeab0580176aac274c5d667f32501c7d751baaaa9234f6fb0da46e"
+        },
+        "wrapping": {
+          "dispatches": 796,
+          "bytes": 189,
+          "sha256": "18308bdcb332c0e4b82792aba126ad0fb9bb41fc77ed9f7a8a2faae5a5231551"
+        }
+      },
+      {
+        "index": "i + argc + 3",
+        "factor": 63,
+        "iterations": 50,
+        "level": 3,
+        "expectedExit": 97,
+        "default": {
+          "dispatches": 1429,
+          "bytes": 183,
+          "sha256": "601e913c3aae8c02b905e63d17af9cd039a955685007d94363c4eb325f8d67bd"
+        },
+        "direct": {
+          "dispatches": 879,
+          "bytes": 153,
+          "sha256": "433285fab071ab6ac4848a4f30e84dcf1d7aa2f0596bc3c1edfcf056ddfb5dc5"
+        },
+        "wrapping": {
+          "dispatches": 796,
+          "bytes": 191,
+          "sha256": "3af15591c667490a496675cbcf9e8f2c3d054fa5f9e40de80ca7183e7b8386c2"
+        }
+      }
+    ]
+  }
+}

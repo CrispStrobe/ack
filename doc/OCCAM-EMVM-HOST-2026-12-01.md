@@ -27,6 +27,27 @@ The native host profile currently requires POSIX services and is not built
 on native Windows. The ordinary `util/emvm/+emvm` target, its Windows build,
 and the SDCC/STC UART build retain their separate dependency closure.
 
+## Pointer differences in compact EM
+
+[EM pointer subtraction](papers/em.md) takes its result width from the
+instruction. Two addresses in one object can be 32,768 bytes apart even
+though each pointer fits in two bytes. Both compact runners now subtract
+in 32 bits. `SBS 4` preserves the full difference and `SBS 2` keeps the
+low word. Pointer storage and the VM memory budget are unchanged.
+
+The [regression](../scripts/test-emvm-pointers.py) checks seven distances
+in a single 32,770-byte object at each width. It masks integer overflow
+for the low-word cases and compares explicit values on the full EM22
+interpreter and both compact runners at levels 0 through 4. The old
+compact code returned −32,768 for +32,768 and +32,767 for −32,769 with
+`SBS 4`. Run after building the compiler, full interpreter and both
+compact runners.
+
+```sh
+python3 scripts/test-emvm-pointers.py --staging .obj/staging \
+  --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host
+```
+
 ## Real monitor behavior
 
 The host profile implements MON3/4 read/write, MON5 legacy open, MON6 close,

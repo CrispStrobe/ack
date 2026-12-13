@@ -54,5 +54,8 @@
  * no file output. INPUT and OUTPUT are set up by one helper. */
 #define ACKCONF_PC_EXIT_FLUSH 1
 #define ACKCONF_PC_SMALL_INI 1
+#define ACKCONF_PC_DRIVERS 1
+/* write() to the console (mon.s) always writes it all */
+#define ACKCONF_PC_WRITE_OK 1
 
 #endif

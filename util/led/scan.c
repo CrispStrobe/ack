@@ -701,7 +701,7 @@ char* getblk(long totalsz, long* pblksz, int sectindex)
 		sz >>= 1;
 	while (sz)
 	{
-		ret = core_alloc(ALLOMODL, sz);
+		ret = core_alloc(ALLOMODL, sz + RELO_LOOKAHEAD);
 		if (ret != (char*)0)
 		{
 			rd_outsect(sectindex);

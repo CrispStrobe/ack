@@ -1,0 +1,800 @@
+[
+  {
+    "pr": 297,
+    "run": "https://github.com/CrispStrobe/ack/actions/runs/48948858006",
+    "head": "48f5238e8cb88fdcf419ad3a10d5790b3ecd7039",
+    "jobs": [
+      {
+        "job": 150551034532,
+        "name": "probe (macos-15-intel, lp64, clang)",
+        "artifact": 16606559635,
+        "zip_digest": "sha256:c0047753a5be4435acf6ffbf8b01497918ee9bf9e0ddff7652968cb08763e951",
+        "widths": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        }
+      },
+      {
+        "job": 150551034825,
+        "name": "probe (windows-latest, llp64, gcc)",
+        "artifact": 16608810638,
+        "zip_digest": "sha256:3e5cba4c1fc38fcef89003a8b28ed4af641eb9d43122966b0213d17f71de7f2c",
+        "widths": {
+          "model": "llp64",
+          "runner": "Windows-2025Server-10.0.26100-SP0",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "symbol name offset exceeds LONG_MAX",
+            "symbol name offset exceeds LONG_MAX"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 4,
+            "pointer": 8,
+            "arith": 4,
+            "offset": 4,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        }
+      },
+      {
+        "job": 150551034831,
+        "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+        "artifact": 16607809909,
+        "zip_digest": "sha256:0b1d4e04c9b1790e61281bf50dac0462bb40c04a8951bfdfeb482ff98ab61b54",
+        "widths": {
+          "model": "wasm32",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "symbol name offset exceeds LONG_MAX",
+            "symbol name offset exceeds LONG_MAX"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 4,
+            "pointer": 4,
+            "arith": 4,
+            "offset": 4,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 8,
+            "outname": 12,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        }
+      },
+      {
+        "job": 150551034848,
+        "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+        "artifact": 16608852612,
+        "zip_digest": "sha256:6046276793d96cccc234b81d31af52116bc2b5cdb5b947ae600c1dc0b1a1f0cf",
+        "widths": {
+          "model": "lp64",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        }
+      },
+      {
+        "job": 150551034877,
+        "name": "probe (macos-15, lp64, clang)",
+        "artifact": 16607568695,
+        "zip_digest": "sha256:21e1a96551db4aaf96c1afc4183282c858bb94cdac5e8e27c6a082ca2f6852c6",
+        "widths": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        }
+      }
+    ],
+    "testMerge": "42a7353c07c3ca67ada0e5dd48e31e03f00f3cfa"
+  },
+  {
+    "pr": 302,
+    "run": "https://github.com/CrispStrobe/ack/actions/runs/48951101656",
+    "head": "d328068311769fd255db1e7978cec00741dfff1f",
+    "jobs": [
+      {
+        "job": 150558273211,
+        "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+        "artifact": 16609400409,
+        "zip_digest": "sha256:cb19fee8413960cb12fd7679c01bc130599224d84b712f9fd73e5289d2e0ba5a",
+        "widths": {
+          "model": "lp64",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        },
+        "symbols": {
+          "model": "lp64",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+          "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+          "anm": {
+            "exit": 0,
+            "output": [
+              "   12340  0  S (NULL)",
+              "   56784  1  E alpha",
+              "89abcdef  A  E beta",
+              "   12343  0  E zeta"
+            ],
+            "diagnostics": []
+          },
+          "archive": [
+            {
+              "size": -1,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483619,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483647,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483618,
+              "exit": 0,
+              "diagnostics": []
+            }
+          ],
+          "ashow": {
+            "exit": 0,
+            "output": [
+              "symbols.o:",
+              "Version 0",
+              "Section 0:",
+              "\tstartaddress in machine\t0x12340000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Section 1:",
+              "\tstartaddress in machine\t0x56780000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Name 0:",
+              "\tno name",
+              "\tin section 0",
+              "\tsection name",
+              "\tvalue 0x0",
+              "Name 1:",
+              "\tzeta",
+              "\tin section 0",
+              "\texternal",
+              "\tvalue 0x3",
+              "Name 2:",
+              "\talpha",
+              "\tin section 1",
+              "\texternal",
+              "\tvalue 0x4",
+              "Name 3:",
+              "\tbeta",
+              "\tabsolute",
+              "\texternal",
+              "\tvalue 0x89ABCDEF"
+            ],
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "job": 150558273400,
+        "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+        "artifact": 16609735737,
+        "zip_digest": "sha256:bd36d84014c7ef1704f58039c35ba07e5492d3eaa2bf6614c7c66fad04fc4147",
+        "widths": {
+          "model": "wasm32",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "symbol name offset exceeds LONG_MAX",
+            "symbol name offset exceeds LONG_MAX"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 4,
+            "pointer": 4,
+            "arith": 4,
+            "offset": 4,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 8,
+            "outname": 12,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        },
+        "symbols": {
+          "model": "wasm32",
+          "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "sanitized": true,
+          "passed": true,
+          "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+          "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+          "anm": {
+            "exit": 0,
+            "output": [
+              "   12340  0  S (NULL)",
+              "   56784  1  E alpha",
+              "89abcdef  A  E beta",
+              "   12343  0  E zeta"
+            ],
+            "diagnostics": []
+          },
+          "archive": [
+            {
+              "size": -1,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483619,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483647,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483618,
+              "exit": 0,
+              "diagnostics": []
+            }
+          ],
+          "ashow": {
+            "exit": 0,
+            "output": [
+              "symbols.o:",
+              "Version 0",
+              "Section 0:",
+              "\tstartaddress in machine\t0x12340000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Section 1:",
+              "\tstartaddress in machine\t0x56780000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Name 0:",
+              "\tno name",
+              "\tin section 0",
+              "\tsection name",
+              "\tvalue 0x0",
+              "Name 1:",
+              "\tzeta",
+              "\tin section 0",
+              "\texternal",
+              "\tvalue 0x3",
+              "Name 2:",
+              "\talpha",
+              "\tin section 1",
+              "\texternal",
+              "\tvalue 0x4",
+              "Name 3:",
+              "\tbeta",
+              "\tabsolute",
+              "\texternal",
+              "\tvalue 0x89ABCDEF"
+            ],
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "job": 150558273404,
+        "name": "probe (macos-15, lp64, clang)",
+        "artifact": 16608342080,
+        "zip_digest": "sha256:1f133e403c0a14daefb9c6d734fb000677df7c6786e65636fd1d744561d2e00c",
+        "widths": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        },
+        "symbols": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+          "anm": {
+            "exit": 0,
+            "output": [
+              "   12340  0  S (NULL)",
+              "   56784  1  E alpha",
+              "89abcdef  A  E beta",
+              "   12343  0  E zeta"
+            ],
+            "diagnostics": []
+          },
+          "archive": [
+            {
+              "size": -1,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483619,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483647,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483618,
+              "exit": 0,
+              "diagnostics": []
+            }
+          ],
+          "ashow": {
+            "exit": 0,
+            "output": [
+              "symbols.o:",
+              "Version 0",
+              "Section 0:",
+              "\tstartaddress in machine\t0x12340000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Section 1:",
+              "\tstartaddress in machine\t0x56780000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Name 0:",
+              "\tno name",
+              "\tin section 0",
+              "\tsection name",
+              "\tvalue 0x0",
+              "Name 1:",
+              "\tzeta",
+              "\tin section 0",
+              "\texternal",
+              "\tvalue 0x3",
+              "Name 2:",
+              "\talpha",
+              "\tin section 1",
+              "\texternal",
+              "\tvalue 0x4",
+              "Name 3:",
+              "\tbeta",
+              "\tabsolute",
+              "\texternal",
+              "\tvalue 0x89ABCDEF"
+            ],
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "job": 150558273416,
+        "name": "probe (macos-15-intel, lp64, clang)",
+        "artifact": 16608032599,
+        "zip_digest": "sha256:1a72bf3b4544e38fda1a021bd7eda4d444046ad101f2acf41e20a88fe2bf361e",
+        "widths": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 8,
+            "pointer": 8,
+            "arith": 8,
+            "offset": 8,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        },
+        "symbols": {
+          "model": "lp64",
+          "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+          "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+          "anm": {
+            "exit": 0,
+            "output": [
+              "   12340  0  S (NULL)",
+              "   56784  1  E alpha",
+              "89abcdef  A  E beta",
+              "   12343  0  E zeta"
+            ],
+            "diagnostics": []
+          },
+          "archive": [
+            {
+              "size": -1,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483619,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483647,
+              "exit": 0,
+              "diagnostics": []
+            },
+            {
+              "size": 2147483618,
+              "exit": 0,
+              "diagnostics": []
+            }
+          ],
+          "ashow": {
+            "exit": 0,
+            "output": [
+              "symbols.o:",
+              "Version 0",
+              "Section 0:",
+              "\tstartaddress in machine\t0x12340000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Section 1:",
+              "\tstartaddress in machine\t0x56780000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Name 0:",
+              "\tno name",
+              "\tin section 0",
+              "\tsection name",
+              "\tvalue 0x0",
+              "Name 1:",
+              "\tzeta",
+              "\tin section 0",
+              "\texternal",
+              "\tvalue 0x3",
+              "Name 2:",
+              "\talpha",
+              "\tin section 1",
+              "\texternal",
+              "\tvalue 0x4",
+              "Name 3:",
+              "\tbeta",
+              "\tabsolute",
+              "\texternal",
+              "\tvalue 0x89ABCDEF"
+            ],
+            "diagnostics": []
+          }
+        }
+      },
+      {
+        "job": 150558273458,
+        "name": "probe (windows-latest, llp64, gcc)",
+        "artifact": 16609785724,
+        "zip_digest": "sha256:e0132ac721af1ca24e47cb3c52497d063ebe4f842ade9ec944cbb09c1a881cac",
+        "widths": {
+          "model": "llp64",
+          "runner": "Windows-2025Server-10.0.26100-SP0",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+          "exit": 0,
+          "diagnostics": [
+            "wide object exceeds 32-bit or host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "classic object exceeds host file offsets",
+            "wide object exceeds 32-bit or host file offsets",
+            "symbol name offset exceeds LONG_MAX",
+            "symbol name offset exceeds LONG_MAX"
+          ],
+          "measured": {
+            "bits_per_byte": 8,
+            "int": 4,
+            "long": 4,
+            "pointer": 8,
+            "arith": 4,
+            "offset": 4,
+            "label": 4,
+            "label_unsigned": 1,
+            "lab_id": 2,
+            "lab_id_signed": 1,
+            "ranlib": 16,
+            "outname": 16,
+            "bytes": "0000ff000001ff7f00000080fffffeffff7fffffffffffff000000000080000001000100ffffff7f000000000100010000800000ffffff7f61000000000000000000000000000080000000000000ff7fffff"
+          },
+          "sha256": "f53d37ff8155bdc9c075417c77967d156f601ee1b7c60a9cbf54f2bc2cc1cae1"
+        },
+        "symbols": {
+          "model": "llp64",
+          "runner": "Windows-2025Server-10.0.26100-SP0",
+          "sanitized": false,
+          "passed": true,
+          "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+          "sha256": "4eba9fe2b3575d54909c1a18d4be3d40c5c8305e1af8158cac0c524b5250a25c",
+          "anm": {
+            "exit": 0,
+            "output": [
+              "   12340  0  S (NULL)",
+              "   56784  1  E alpha",
+              "89abcdef  A  E beta",
+              "   12343  0  E zeta"
+            ],
+            "diagnostics": []
+          },
+          "archive": [
+            {
+              "size": -1,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483619,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483647,
+              "exit": 1,
+              "diagnostics": [
+                "anm: archive member outside host file offsets"
+              ]
+            },
+            {
+              "size": 2147483618,
+              "exit": 0,
+              "diagnostics": []
+            }
+          ],
+          "ashow": {
+            "exit": 0,
+            "output": [
+              "symbols.o:",
+              "Version 0",
+              "Section 0:",
+              "\tstartaddress in machine\t0x12340000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Section 1:",
+              "\tstartaddress in machine\t0x56780000",
+              "\tsection size in machine\t0x8",
+              "\tstartaddress in file\t0x3C",
+              "\tsection size in file\t0x0",
+              "\tsection alignment\t1",
+              "Name 0:",
+              "\tno name",
+              "\tin section 0",
+              "\tsection name",
+              "\tvalue 0x0",
+              "Name 1:",
+              "\tzeta",
+              "\tin section 0",
+              "\texternal",
+              "\tvalue 0x3",
+              "Name 2:",
+              "\talpha",
+              "\tin section 1",
+              "\texternal",
+              "\tvalue 0x4",
+              "Name 3:",
+              "\tbeta",
+              "\tabsolute",
+              "\texternal",
+              "\tvalue 0x89ABCDEF"
+            ],
+            "diagnostics": []
+          }
+        }
+      }
+    ],
+    "testMerge": "b594ca9d09427a23a7185e7507ecb9e3eed7a3f0"
+  }
+]

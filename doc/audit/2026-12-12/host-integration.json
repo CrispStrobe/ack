@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local targeted integration. The experimental AArch64 draft was kept separate. This used an existing Linux SDK plus individual rebuilt tools and descriptors. A fresh combined CI build and a main-branch replay remain independent requirements.",
+  "base": "3aeff763803ffd33017aea2cc9cf84a7a5382689",
+  "includedHeads": {
+    "306": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+    "313": "bb94bd8c8b50025b37646a45b6b615525b3e38e8",
+    "314": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec",
+    "307": "0f015b785a9986a2da3267deecb0bed859cf3e29",
+    "316": "ec9b67c6a6a63755f53ee0f0b6273aae77479ec9",
+    "308": "9eabd30822be8814c9aa1f79356085ae7c9f50e2",
+    "310": "219e6deab8049c41f58e9ec8e576c95991fbb179",
+    "311": "b19fecc85a424f85d433da777fa3777c691cb871",
+    "315": "034bf7fb602c5f839dcac417d61ceeb602cee518",
+    "317": "29f8ac314b11cc1adbc5cc8ca70c33d45c083e46"
+  },
+  "combinedTree": "c8423b67079c87bbb92a7c747bd67734ea6a6f68",
+  "linuxSdk": {
+    "run": 48969867493,
+    "artifact": 16617172557,
+    "zipSha256": "f0ba440306ec818572f51266cbd2bad2c099e7a3c25da644566a5a50a232e143",
+    "tarSha256": "48c278111e98913739dbee14a28a93da11c21826cc0f7459bf3b03c5037f0886",
+    "revision": "b19fecc85a424f85d433da777fa3777c691cb871",
+    "replacements": {
+      "lib/ack/em_ass": "765eed32319feaa47376c68315e7ae763b5ac922a5524370dfe972ba3c214a73",
+      "lib/ack/em_pc": "375f885e042689a17b86abce23f8ddbdabe491cbdb4fdc288d8c6e2665694661",
+      "lib/ack/em_led": "8350a8c31c1dca1b67df678322ae5b8d17eb72b7307ae67adfb86f2d2e30d4d3",
+      "share/ack/descr/em22": "c8f18afc18d98d9161ed4435a2fc53b5205c919a550bd4b8551b7f757bea804c",
+      "share/ack/descr/em24": "a16e76c5a3ecafcae6abb0ed9433a461ef8871dd699a48973fb486bb5ae0df92",
+      "share/ack/descr/em44": "31d095a34bb0f6e61cb4463a128e92fb2500fc49fc55b8907831803d32628c48",
+      "share/ack/descr/emvm": "3804508202c72ce59d423cbe1e468f8b2519d9dfb1364fbc566111592a3eec4e",
+      "share/ack/descr/emvm-mul": "8367a60f2c675ce8d67718d76fc456c0c3f227faed51a0ae9878225958577f45"
+    }
+  },
+  "stages": {
+    "linuxReferenceRun": 48962260095,
+    "artifact": 16614420544,
+    "languages": [
+      "C",
+      "Pascal",
+      "Modula-2"
+    ],
+    "targets": [
+      "em44",
+      "cpm"
+    ],
+    "levels": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "repetitions": 2,
+    "scope": "Fresh native compilations and retained Node builds at levels 0 and 1 compared to the first native Linux build. Images replayed with the earlier EM44 and CP/M runners.",
+    "filesCompared": 468,
+    "imagesExecuted": 84,
+    "hashListSha256": "ac12421c29a4ec02cacb2870d2db16dee291bf45462b5e683c6cfd349bb7719d",
+    "hashFormat": "JSON map from language/target-Olevel/build/filename to lowercase SHA-256, sorted keys, indent 2, LF and final newline. Language directories are c, pascal and modula2."
+  },
+  "regressions": {
+    "em-io": 12,
+    "pascal-pointer": 24,
+    "m2-io": 46,
+    "pascalExtensions": 50,
+    "standaloneCpp": 10,
+    "driverCases": 70,
+    "ansiImagePairs": 8,
+    "generatedCtypeMembers": 52
+  },
+  "pe32": {
+    "scope": "Linux build only. The original #311 SDK and the SDK with the listed changes produced identical images at matching source paths. The Pascal and Modula-2 fixtures include the absolute source name.",
+    "sourceRoot": "/tmp/ack-target-311/tests/win32/programs",
+    "imagesSha256": {
+      "argv.exe": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+      "arrays.exe": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+      "echo.exe": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+      "exitcode.exe": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+      "fib.exe": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+      "heap.exe": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+      "hello.exe": "8ab9559f9758f95eab5ef463d552b48d30fe251bd8491ef36b628eab4ac68a53",
+      "hello42.exe": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+      "hello48.exe": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+      "hellom.exe": "42793bc840c8112fb5788d8119da7e701730c150d6ca029c8357bb43f2ced24c",
+      "printfmt.exe": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+      "return42.exe": "bec8d6be246a146f619b16a2dba5cc62e91363d12e93520c0021a95553fbacc5",
+      "structs.exe": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044"
+    }
+  }
+}

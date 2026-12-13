@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "scope": "PR and branch workflows. Each checkout is the revision tested by the workflow. The head identifies the source branch. Integrated main requires its own run.",
+  "fixtures": {
+    "299": [
+      "C"
+    ],
+    "303": [
+      "C"
+    ],
+    "305": [
+      "C",
+      "Pascal",
+      "Modula-2"
+    ]
+  },
+  "targets": {
+    "linux-x86_64": [
+      "em44",
+      "cpm"
+    ],
+    "darwin-arm64": [
+      "em44",
+      "cpm"
+    ],
+    "darwin-x86_64": [
+      "em44",
+      "cpm"
+    ],
+    "windows-x86_64": [
+      "em44"
+    ]
+  },
+  "audit": {
+    "node": "24.24.0",
+    "runner": "scripts/host-repro-run.mjs",
+    "nativeReplayCheckerFor305": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec",
+    "inputs": "Downloaded ZIP digests, package inventory, decoded virtual files, source records, fixture hashes and original Linux files.",
+    "comparisons": "File pairs against the first native build in each cell, including imported Linux references. Compared unmodified bytes.",
+    "importedFiles": "Files in the Linux reference copies compared directly with the original Linux artifacts. Already included in comparisons.",
+    "exactReruns": "Archived images replayed with the packaged EM44 and CP/M runners. Includes repeated builds and imported references. Checked stdout, stderr and exit code."
+  },
+  "runs": [
+    {
+      "pr": 299,
+      "head": "2718fa5d62019edb2cd831b70707d22c9ce9230b",
+      "run": 48962050108,
+      "checkout": "127b057fb30867f909737fdb36917d2ea49a4dcd",
+      "manifestSha256": "e3c6039e080af749827e3504cb1e3b30b4d3992ddd3cd2ec67e42ef3c3d7295b",
+      "hosts": {
+        "windows-x86_64": {
+          "artifact": 16616581532,
+          "zipSha256": "d1919c6f1da88d8381c31373550971c0b36fc0c800ebaa8a1fc6e74d5b4a80c8",
+          "summarySha256": {
+            "c": "15d421e905c4a80c39f149ff024a5d795cee1b760d5caa6b903d08d536a2bbcd"
+          },
+          "comparisons": 20,
+          "importedFiles": 5,
+          "exactReruns": 10
+        },
+        "darwin-x86_64": {
+          "artifact": 16615987976,
+          "zipSha256": "5acda5ae494e3baa916779fdbcbaf3cc7c9af98ea5c991f77530e6fb574cc6dd",
+          "summarySha256": {
+            "c": "1647e826cae43355e3128a354a6cb495a52b9da692bb61ff49ecbcba87947778"
+          },
+          "comparisons": 72,
+          "importedFiles": 18,
+          "exactReruns": 20
+        },
+        "darwin-arm64": {
+          "artifact": 16615740754,
+          "zipSha256": "a378221494582ad8e951093f819e5b9eaa97892c88bba525c75163d091fe3ee0",
+          "summarySha256": {
+            "c": "709c1b51b5d6f817f04314556bf204ea42b0fe1501bee75d2af36f6081eb4371"
+          },
+          "comparisons": 72,
+          "importedFiles": 18,
+          "exactReruns": 20
+        },
+        "linux-x86_64": {
+          "artifact": 16613263417,
+          "zipSha256": "e3c9727846892ec72d7ccd395b420080833b08612ae0011e87d3c19ec94384e6",
+          "summarySha256": {
+            "c": "efe18e629e93ccba41ddaff917456cad8f8b6e17a5fb4dd5c9481112014a6857"
+          },
+          "comparisons": 162,
+          "importedFiles": 0,
+          "exactReruns": 40
+        }
+      },
+      "tree": "55f43e5548117e79d96da6913166fcb541cd7a6f",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/48962050108",
+      "totals": {
+        "comparisons": 326,
+        "importedFiles": 41,
+        "exactReruns": 90
+      }
+    },
+    {
+      "pr": 303,
+      "head": "b69a63504eddc7baccf096122d0fd0c0922feb0a",
+      "run": 48962088819,
+      "checkout": "35c86120e1b3eefacf5dee71f26bcccce100de99",
+      "manifestSha256": "0575907f5688e2054f8eb3ab5bda48d2cf9e6e27750ab892d3c4be5d122d787e",
+      "hosts": {
+        "darwin-x86_64": {
+          "artifact": 16616242243,
+          "zipSha256": "07b5ac97942b420b9fb56cce377cb1021398e62742d87c5e03ffb897faf2d725",
+          "summarySha256": {
+            "c": "b18092866db77f315d6912d0b57a5f8704612d0867c333d17a8196de5d2e6382"
+          },
+          "comparisons": 72,
+          "importedFiles": 18,
+          "exactReruns": 20
+        },
+        "windows-x86_64": {
+          "artifact": 16615927126,
+          "zipSha256": "ca395b9a5f15198076fd134e45658bc2e5b9e2d507733166b3b59a35eccad8da",
+          "summarySha256": {
+            "c": "7fdc930f5a4e83527d2d9ad74c05cf9d23a107f2995a3db5bcb68e23dbc3cd9c"
+          },
+          "comparisons": 20,
+          "importedFiles": 5,
+          "exactReruns": 10
+        },
+        "darwin-arm64": {
+          "artifact": 16615304683,
+          "zipSha256": "6bc99c8dcaa2b0c4b1489c09bbb71e1bf5ad1052c2247bdfe6d05a9d745df006",
+          "summarySha256": {
+            "c": "7245555698a34cb4dfc635e232dea45de5d9441da8d9af5ebd8399feb81d2f7a"
+          },
+          "comparisons": 72,
+          "importedFiles": 18,
+          "exactReruns": 20
+        },
+        "linux-x86_64": {
+          "artifact": 16612693832,
+          "zipSha256": "68e96fe8bd8bb1f974941a833328cfd10840657295165cb38fbf7772fe60babb",
+          "summarySha256": {
+            "c": "5a70569036a30727097bbb42c7d50164b27b84bebbed4fb7076219c3ee330cc8"
+          },
+          "comparisons": 162,
+          "importedFiles": 0,
+          "exactReruns": 40
+        }
+      },
+      "tree": "7750833d851779755e02c4d37a4651d575c0491f",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/48962088819",
+      "totals": {
+        "comparisons": 326,
+        "importedFiles": 41,
+        "exactReruns": 90
+      }
+    },
+    {
+      "pr": 305,
+      "head": "86a3fe5b1e2c13f34b1685aefdd0c00f9b00d08f",
+      "run": 48962263987,
+      "checkout": "85d59a64e92f0b9548f7af816bbd271e99461de4",
+      "manifestSha256": "1d933d5ce09a87c55a5b029608ac997c424b2cc217a8383b5eb5e2eee0886ba8",
+      "hosts": {
+        "windows-x86_64": {
+          "artifact": 16616573761,
+          "zipSha256": "dce5dba64f6d1b0e2632f40a8f162a545306e57b2776f3dcc73a7c9588e14c0c",
+          "summarySha256": {
+            "c": "6110f703fa145c3c4032b5b2c4235e7410da2dff36ff320dde7427421a6c4de8",
+            "pascal": "b65e2f995b80478cc6b3457e173e4614258e64f1210f3df852be59bee779d4e6",
+            "modula2": "0ebc918852a8ee9d5a1be929a41a4d6acb03672120257e6ad08666183ef6573c"
+          },
+          "comparisons": 150,
+          "importedFiles": 60,
+          "exactReruns": 57
+        },
+        "darwin-x86_64": {
+          "artifact": 16616492596,
+          "zipSha256": "96ecf8fcd33bd3ef6a1caf4807ca9d73cec617d59e71a50231c46a78b658941e",
+          "summarySha256": {
+            "c": "7d42b03149bd25396f02fb36401deb81a94d0b8521dbe593acf2b7ba9023992c",
+            "pascal": "a7561bfbdfce845be6c50f936a9402ccdfe097052307c50f5ea57b3cc431a780",
+            "modula2": "d0bd3761fd39aaeeed0d8b442b13c588fe4edaa4704388978226bfe4a7ba790b"
+          },
+          "comparisons": 468,
+          "importedFiles": 180,
+          "exactReruns": 114
+        },
+        "darwin-arm64": {
+          "artifact": 16616422099,
+          "zipSha256": "d5bb25d097106209ecc8a5c1c96c36f93f23a9a5d0cb7291469cb12c769c4424",
+          "summarySha256": {
+            "c": "c6ea3f3e555781f270669e868426b207ee111bbc9f694009fec9ef818e43a53c",
+            "pascal": "b700e7d020fb6af84450f800a28e1dbc0287b0c6c50d10d75eff356f8e2a1307",
+            "modula2": "0f560c6c15d4d284345341bcf1eb34e2bec9def504307ff915582130a3b76a53"
+          },
+          "comparisons": 468,
+          "importedFiles": 180,
+          "exactReruns": 114
+        },
+        "linux-x86_64": {
+          "artifact": 16614645017,
+          "zipSha256": "aad6c69d70183810705595bbd3b13c4891c1b607c36df98fd9f258bad5b62d21",
+          "summarySha256": {
+            "c": "80dc80ef8506d9c286f2eb74ca2adfd8495713b5134e74e940ac4ad07467fe92",
+            "pascal": "965c6a711563930668788e08df090b33d7f1e81384cb76a30129d50798f32458",
+            "modula2": "71aaea41a77ce37b63d8c81fcc91c4def14864a5a129c151d82f3591f451a6c5"
+          },
+          "comparisons": 612,
+          "importedFiles": 0,
+          "exactReruns": 156
+        }
+      },
+      "tree": "f11891ae9eb9dc2d3f96a6fe3a567dafcb60bffc",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/48962263987",
+      "totals": {
+        "comparisons": 1698,
+        "importedFiles": 420,
+        "exactReruns": 441
+      }
+    },
+    {
+      "pr": 305,
+      "head": "86a3fe5b1e2c13f34b1685aefdd0c00f9b00d08f",
+      "run": 48962260095,
+      "checkout": "86a3fe5b1e2c13f34b1685aefdd0c00f9b00d08f",
+      "manifestSha256": "576035fa09e298f67b70c3d1388990e1885322e4d91f89c8c6f2fe7a8c2cfe18",
+      "hosts": {
+        "darwin-x86_64": {
+          "artifact": 16618200418,
+          "zipSha256": "4d1a3dd74914dc989dd8f062a11ebf3c4f541fa6c707be86cf320b6fc49d479e",
+          "summarySha256": {
+            "c": "0f9e615b06b7b3409db3eb1e6ebe81547d3cbb580389827e116829d7c69a324e",
+            "pascal": "ca19fe3df46250619c097c647149742ddac1c8ec2900f874108ae99306d186ee",
+            "modula2": "6898f73bdd7ac35e417b986c2a5ab1366adfcd432d8fd890d96260716e7b90fb"
+          },
+          "comparisons": 468,
+          "importedFiles": 180,
+          "exactReruns": 114
+        },
+        "darwin-arm64": {
+          "artifact": 16616770876,
+          "zipSha256": "96d95fe6f05a968e060b5c331a58a970e1135de58d153ffafd7576a3f6c3f748",
+          "summarySha256": {
+            "c": "e05a87a9971efd2b62c074e6883cf01dd2b55607800b41165e559ac05c8bcf6f",
+            "pascal": "267d26ecf3e381340d8c45e7d87134e83f80575b96bd39f1f79395cbb15bde4f",
+            "modula2": "bf46a8d89c5e5634b80b29aeba2ccd40a9a36535f20ef9428e3512b2d9266600"
+          },
+          "comparisons": 468,
+          "importedFiles": 180,
+          "exactReruns": 114
+        },
+        "windows-x86_64": {
+          "artifact": 16615724090,
+          "zipSha256": "1dfaa49782aa6857fc8a6d08505e90849df01a096fd42cde25bb073c0f8d458d",
+          "summarySha256": {
+            "c": "40860252b65c9eb27e827eb84e3e4b051598bfde0e7af07c7606a787ab171373",
+            "pascal": "f0f9fbe5fa07e7b519784051de121d8a1cce22d328091cd5d74922e6c5d59f90",
+            "modula2": "636d598a74c8382277221f69f8e27d52c1b99a59761113385bda734ea672116f"
+          },
+          "comparisons": 150,
+          "importedFiles": 60,
+          "exactReruns": 57
+        },
+        "linux-x86_64": {
+          "artifact": 16614420544,
+          "zipSha256": "778567da730b477b8ef779dcdbd244691609c11ed130796199411ee42b93c9d1",
+          "summarySha256": {
+            "c": "1dcdf30a6922ca6adbda3faf4aa5ba3213b82fcc43399d596270cbb6c8420c3c",
+            "pascal": "bbf800d8ca381e6ad141cabc6354cbc8c9f6e141a5410c710f4406ccf9684a33",
+            "modula2": "60f008502d170ec632ef394d88ffe858b116d4133fc8bf92416cfdba697782ed"
+          },
+          "comparisons": 612,
+          "importedFiles": 0,
+          "exactReruns": 156
+        }
+      },
+      "tree": "f11891ae9eb9dc2d3f96a6fe3a567dafcb60bffc",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/48962260095",
+      "totals": {
+        "comparisons": 1698,
+        "importedFiles": 420,
+        "exactReruns": 441
+      }
+    }
+  ],
+  "linuxReferences306": {
+    "scope": "Linux reference job only. Native jobs and their downloaded reports are separate checks. Counts below are per reference.",
+    "checker": "6eadc75893ca3dd34bb8e5663e54b651cbb27eec",
+    "alteredFilesystemsRejected": 14,
+    "alteredReportsRejected": 38,
+    "strictLanguageSuites": [
+      "c",
+      "pascal",
+      "modula2"
+    ],
+    "runs": [
+      {
+        "pr": 306,
+        "head": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+        "run": 48969953879,
+        "checkout": "f785494097973a2f31b8d008b1bb0464b13f6e2d",
+        "manifestSha256": "4b01d859cbeb6913519fab259b51345e7237890f463510bb59dec6845c329267",
+        "hosts": {
+          "linux-x86_64": {
+            "artifact": 16617304111,
+            "zipSha256": "bb38a04ccf1341777e3370db87534f185c5dfd7f76191c50d32b4edebe57c3d0",
+            "summarySha256": {
+              "c": "a32d0697d908d33d7abe1254f4e8a26c6f74909e2ce1606a760b75e1333af148",
+              "pascal": "7a1e324662e5407af02be5b07748a54f376cd593318a287711a0fedd91ceb4df",
+              "modula2": "e97069d2d78e13de991260ee898bd40611603e777af077f0bf7b07d0f410ed63"
+            },
+            "comparisons": 612,
+            "importedFiles": 0,
+            "exactReruns": 156
+          }
+        },
+        "tree": "13bc93b1b27f53f1b77deacd49ef16fa3729e5b7"
+      },
+      {
+        "pr": 306,
+        "head": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+        "run": 48969949932,
+        "checkout": "1456ac9eee08c160f8e60a9919b2b9446fab14ee",
+        "manifestSha256": "e2c1b8da05eda63dce2cd99e69c03a7a626add00d2f166be971f039c38b288f5",
+        "hosts": {
+          "linux-x86_64": {
+            "artifact": 16617908872,
+            "zipSha256": "25ff06efb95061cb495547df4e903b53500f23393106d3fa0a16a0ddc3fab1cf",
+            "summarySha256": {
+              "c": "69fde624c099eab9bebad292c35b9706f9ef0ba6002c0be97f016191c6da840b",
+              "pascal": "bdf6cae932b1013ce26c05d93094ecc8e81d5f58bc1a6e827cbd6cfe856ea1b1",
+              "modula2": "862ef452d8db30f7c9a76b7eceb59e5b25e668db26ae69ede394fc630a7d6ab5"
+            },
+            "comparisons": 612,
+            "importedFiles": 0,
+            "exactReruns": 156
+          }
+        },
+        "tree": "13bc93b1b27f53f1b77deacd49ef16fa3729e5b7"
+      }
+    ]
+  }
+}

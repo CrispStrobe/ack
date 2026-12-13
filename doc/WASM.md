@@ -94,8 +94,10 @@ Run the following command with an extracted offline compiler and an installed
 native ACK SDK from the same source revision. Both compile `main.p` from identical
 text at optimization level one. It compares the images byte for byte and runs
 both the native and Wasm full interpreters. The edit from 7 to 9 must change
-the exact output from `42\n` to `54\n`. A type mismatch on line four and a
-Turbo-style unit on line one must both produce filename and line diagnostics.
+the exact output from `42\n` to `54\n`. A type mismatch on line four and the
+unsupported `library` declaration on line one must both produce filename and
+line diagnostics. A Pascal `unit` is valid source. Linking that unit alone
+as a program leaves the startup code without the program's file symbols.
 
 ```sh
 node tests/wasm/pascal-em44.mjs "$ACK_WASM_DIR" "$ACKDIR" pascal-em44.json

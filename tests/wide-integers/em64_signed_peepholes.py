@@ -19,12 +19,13 @@ def peephole_cases(model, prefix, finish, raw):
         yield ("neg-then-" + following, source + finish(
             body + f" ngi 8\n {following} 8\n asp 8\n"), 1, overflow)
 
-    # Moving NGI to the other side of a multiply or divide changes which trap
-    # is first: the interpreter still refuses the eight-byte MLI/DVI width.
+    # Moving NGI to the other side changes which instruction traps first.
+    # MLI now executes and overflows; DVI still refuses the wide operand.
     for operation in ("mli", "dvi"):
         source = prefix(model) + raw("left", 17) + raw("minimum", minimum)
         body = lhs_load + min_load + f" {operation} 8\n ngi 8\n asp 8\n"
-        yield operation + "-then-neg", source + finish(body), 1, "Illegal odd or zero argument"
+        diagnostic = overflow if operation == "mli" else "Illegal odd or zero argument"
+        yield operation + "-then-neg", source + finish(body), 1, diagnostic
 
     if model != "em44":
         return

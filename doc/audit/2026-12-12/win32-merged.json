@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "pr": 311,
+  "scope": "Both Windows jobs ran the win32 console programs natively. The downloaded ZIPs matched GitHub sizes and SHA-256 digests. All 104 files matched byte for byte across the two archives, including all 13 executables. The ZIP order and timestamps differ.",
+  "checks": "After download, tests/win32/pe-extent.py accepted every executable in both ZIPs. The stdout, stderr and exit status files matched the archived references and tests/win32/expected, with missing stderr defaulting to empty and missing status to zero as in check.sh.",
+  "expectedTree": "ee0efcf8a35a9516b2678ab4b19bb35f8631de76",
+  "programsTree": "2c210b3d6dc1387c18775b1a9ac3fb968ecf2b6b",
+  "peCheckSha256": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b",
+  "runs": [
+    {
+      "event": "pull_request",
+      "run": 48978483021,
+      "job": 150645403533,
+      "head": "6d9c926fd4ac764c2bb50d5b1346d5c3b6c48a42",
+      "checkout": "2204227a587e4205933f6034cd5f8534ec7019e6",
+      "artifact": 16622923308,
+      "zipBytes": 141846,
+      "zipSha256": "0980e957c0c115d33160ca1a62e52dd5d65ad0d6bc7d254a6134e32a148315d3"
+    },
+    {
+      "event": "push",
+      "run": 48992103166,
+      "job": 150688793602,
+      "head": "123f6c396dc6b4e7a066abacadad27688699eed9",
+      "checkout": "123f6c396dc6b4e7a066abacadad27688699eed9",
+      "artifact": 16628668459,
+      "zipBytes": 141846,
+      "zipSha256": "ffc82a9635560e7868fa779d69329febfd23ce624bf22cbd85e794e22a915381"
+    }
+  ],
+  "programs": [
+    {
+      "name": "argv",
+      "exit": 4,
+      "exeSha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401"
+    },
+    {
+      "name": "arrays",
+      "exit": 0,
+      "exeSha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449"
+    },
+    {
+      "name": "echo",
+      "exit": 0,
+      "exeSha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a"
+    },
+    {
+      "name": "exitcode",
+      "exit": 0,
+      "exeSha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1"
+    },
+    {
+      "name": "fib",
+      "exit": 0,
+      "exeSha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374"
+    },
+    {
+      "name": "heap",
+      "exit": 0,
+      "exeSha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3"
+    },
+    {
+      "name": "hello",
+      "exit": 0,
+      "exeSha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324"
+    },
+    {
+      "name": "hello42",
+      "exit": 42,
+      "exeSha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc"
+    },
+    {
+      "name": "hello48",
+      "exit": 48,
+      "exeSha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8"
+    },
+    {
+      "name": "hellom",
+      "exit": 0,
+      "exeSha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc"
+    },
+    {
+      "name": "printfmt",
+      "exit": 0,
+      "exeSha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd"
+    },
+    {
+      "name": "return42",
+      "exit": 42,
+      "exeSha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a"
+    },
+    {
+      "name": "structs",
+      "exit": 0,
+      "exeSha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044"
+    }
+  ]
+}

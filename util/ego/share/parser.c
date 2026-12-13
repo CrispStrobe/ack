@@ -191,7 +191,11 @@ static void attrib(line_p l, offset* expect_out, offset* srcb_out, offset* resb_
 	 */
 
 	int src_class, res_class;
-	offset arg1, arg2;
+	/* (set: an instruction without a size argument leaves them alone,
+	 * and passing an unset value to nrbytes is undefined -- clang -Os
+	 * then dropped the whole "expected" branch, so lv removed no dead
+	 * store on macOS) */
+	offset arg1 = 0, arg2 = 0;
 
 	if (l == (line_p)0 || !classes(INSTR(l), &src_class, &res_class)
 	    || !check_args(l, src_class, res_class, &arg1, &arg2))

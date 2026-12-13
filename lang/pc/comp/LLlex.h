@@ -57,6 +57,7 @@ extern int lex_stop_at_eof;
 
 extern void CheckForLineDirective(void);
 extern int LLlex(void);
+extern int LLpeek(void);
 extern char* symbol2str(int tok);
 
 #endif

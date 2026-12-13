@@ -3,7 +3,9 @@
 extensions (tests/pascal-extensions).
 
 Every NAME.p with a NAME.out must compile for em44 and print exactly NAME.out
-(with NAME.in as standard input, if present) under the EM interpreter.
+under the EM interpreter. NAME.in supplies standard input, NAME.arg is
+passed as the first file argument and NAME.err specifies expected standard
+error. By default all three are absent and standard error must be empty.
 Programs listed in SILENT are compiled with the given options and must exit
 with status 0 without output.  Programs listed in TRAPS must compile and then stop with a run-time error
 whose message contains the given text.  Programs listed in REJECTS must fail
@@ -30,10 +32,11 @@ TRAPS = {
     'trap_name': 'trap_name.p',
 }
 
-# Programs run with extra compiler options that must exit with status 0
-# and print nothing.
-SILENT = {
+SILENT = {'gotomain'}
+
+OPTIONS = {
     'gotomain': ['-Rpc-s'],
+    'strict_stderr': ['-Rpc-s'],
 }
 
 REJECTS = {
@@ -129,7 +132,7 @@ def main():
                     print('ok  %-18s rejected: %s' % (name, '; '.join(messages)))
                 count += 1
                 continue
-            result, image = compile_(name, SILENT.get(name, ()))
+            result, image = compile_(name, OPTIONS.get(name, ()))
             if result.returncode != 0:
                 failures.append('%s: compile failed:\n%s'
                                 % (name, (result.stdout + result.stderr).decode(errors='replace')))
@@ -137,7 +140,12 @@ def main():
                 continue
             stdin_path = source.with_suffix('.in')
             stdin = stdin_path.read_bytes() if stdin_path.exists() else b''
-            executed = run([em_int, image], env, stdin=stdin, cwd=tmp)
+            cmd = [em_int, image]
+            file_arg = source.with_suffix('.arg')
+            if file_arg.exists():
+                (tmp / file_arg.name).write_bytes(file_arg.read_bytes())
+                cmd.append(file_arg.name)
+            executed = run(cmd, env, stdin=stdin, cwd=tmp)
             output = executed.stdout.decode(errors='replace')
             diagnostics = executed.stderr.decode(errors='replace')
             if name in SILENT:
@@ -157,9 +165,11 @@ def main():
                     print('ok  %-18s traps: %s' % (name, diagnostics.strip().splitlines()[-1:]))
             elif expected.exists():
                 want = expected.read_text()
-                if executed.returncode != 0 or output != want:
-                    failures.append('%s: exit %d\nexpected:\n%s\ngot:\n%s\nstderr: %s'
-                                    % (name, executed.returncode, want, output, diagnostics))
+                err_file = source.with_suffix('.err')
+                want_err = err_file.read_text() if err_file.exists() else ''
+                if executed.returncode != 0 or output != want or diagnostics != want_err:
+                    failures.append('%s: exit %d\nstdout expected %r, got %r\nstderr expected %r, got %r'
+                                    % (name, executed.returncode, want, output, want_err, diagnostics))
                 else:
                     print('ok  %-18s output matches' % name)
             else:

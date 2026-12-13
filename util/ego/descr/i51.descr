@@ -63,7 +63,9 @@ constant_propagation = {
 };
 
 strength_reduction = {
-    overflow_harmful = true;
+    /* The backend uses the same wrapping word operations for signed
+     * and unsigned add, multiply and left shift (be.c and ra.h). */
+    overflow_harmful = false;
     array_bounds_harmful = true;
     shift_threshold = 0;
 };

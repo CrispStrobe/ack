@@ -668,26 +668,30 @@ static void check_def(void)
 	glob_t* g;
 	int count;
 
-	/*
-	 * Check for unresolved references.
-	 * NOTE: The occurring of unresolved references is not fatal,
-	 *       although the use of the e.out file after this
-	 *       occurring must be strongly discouraged.
-	 *       Every use of the symbols concerned is undefined.
-	 */
+	/* A module can have no unresolved symbols and still lack a program
+	 * entry. In particular, EGO can remove every unused import of a
+	 * Pascal unit. Do not let copyout use procedure zero by accident.
+	 * Keep existing symbol diagnostics and the separate wide checks. */
+	bool missing_entry = !wide_mode && !nerrors && !unresolved
+	    && !(searchproc(MAIN, xprocs, oursize->n_xproc)->p_status & DEF);
+	if (missing_entry)
+		++unresolved;
 
+	/* -U permits an incomplete narrow image, but still report every symbol. */
 	if (unresolved)
 	{
-		printf("Unresolved references\n  Procedures:\n");
+		fprintf(stderr, "Unresolved references\n  Procedures:\n");
+		if (missing_entry)
+			fprintf(stderr, "    " MAIN "\n");
 		count = oursize->n_xproc;
 		for (p = xprocs; count--; p++)
 			if (p->p_name && (p->p_status & DEF) == 0)
-				printf("    %s\n", p->p_name);
-		printf("  Data:\n");
+				fprintf(stderr, "    %s\n", p->p_name);
+		fprintf(stderr, "  Data:\n");
 		count = oursize->n_glab;
 		for (g = xglobs; count--; g++)
 			if (g->g_name && (g->g_status & DEF) == 0)
-				printf("    %s\n", glostring(g));
+				fprintf(stderr, "    %s\n", glostring(g));
 		if (!Uflag)
 			nerrors++;
 	}

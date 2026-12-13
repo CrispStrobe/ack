@@ -21,8 +21,34 @@ int AtEoIF(void)
 	return 1;
 }
 
+/* {$I name} (LLlex.c): how deeply includes nest. The input package
+ * saves file_info (INP_VAR) with each buffer it stacks and restores it
+ * when that buffer ends, so returning from an include needs nothing. */
+#define MAXINCL 16
+static int nincl;
+
+int PushInclude(char *name)
+{
+	/* (called after InsertText: the including file's place is saved) */
+	if (nincl >= MAXINCL)
+		return 0;
+	nincl++;
+	FileName = name;
+	LineNumber = 1;
+	return 1;
+}
+
+int IncludeRoom(void)
+{
+	return nincl < MAXINCL;
+}
+
 int
 AtEoIT(void)
 {
+	/* the end of an included file (unit interfaces are inserted
+	 * texts too, but none is pushed while an include is open) */
+	if (nincl > 0)
+		nincl--;
 	return 0;
 }

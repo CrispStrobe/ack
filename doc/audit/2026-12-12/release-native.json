@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-12T20:16:16.738674+00:00",
+  "workflowRunId": 49014391829,
+  "expectedRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+  "scope": "Offline Windows installer identity verification and retained Linux, Intel macOS and Windows target-matrix evidence.",
+  "windows": {
+    "artifactId": 16636272289,
+    "zipFilename": "ack-rehearsal-windows.zip",
+    "zipBytes": 6069795,
+    "zipSha256": "f35ee055167853a0fd90388918cd7b309b11ac5dd9dcb901454b99a971a6e1fa",
+    "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "sourceTree": "e19162aa8a39d5dce2ffa9eccbd6e698d9fc5659",
+    "manifestSha256": "aea09e5fbb6c2c1dd809d396b280e88deacc8e2ff0b2630d16b40ccae82698aa",
+    "installer": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "host": "windows-x86_64",
+      "artifact": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-windows-x86_64-setup.exe",
+      "bytes": 6139065,
+      "sha256": "064e5579762450778c8ab1b2f1f3c2b4804fd3f67013dbedde31edac1b4c41ab",
+      "scope": "Artifact identity verified offline"
+    },
+    "checksumEntryCount": 2,
+    "verifierSha256": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+    "verificationReturncode": 0
+  },
+  "macosTargets": {
+    "artifactId": 16636397150,
+    "zipFilename": "ack-rehearsal-macos-targets.zip",
+    "zipBytes": 2739419,
+    "zipSha256": "bf17e6f2e74ca691baad7a7e66e85a9ea2ad32417f241e4c1b4a07f9952e14a0",
+    "zipFileCount": 448,
+    "receiptSha256": "59b62b8d54176c0f1c7229d745c9f6486741bd28ab412fcd749f4a8ccd707548",
+    "matrixTextSha256": "525e0ba5f9b3fa27e0b96986563c8dbba0da961a7367e531c4ecf11a1002c5c1",
+    "counts": {
+      "PASS": 4,
+      "FAIL": 0,
+      "SKIP": 1
+    },
+    "platforms": [
+      {
+        "status": "PASS",
+        "seconds": 18.3,
+        "name": "em22",
+        "targets": [
+          "em22"
+        ],
+        "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.1,
+        "name": "em24",
+        "targets": [
+          "em24"
+        ],
+        "note": "Algol 68 runtime on the 24-bit EM model"
+      },
+      {
+        "status": "PASS",
+        "seconds": 6.3,
+        "name": "em44",
+        "targets": [
+          "em44"
+        ],
+        "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+      },
+      {
+        "name": "cpm",
+        "targets": [
+          "cpm"
+        ],
+        "note": "8080 CP/M programs executed by ACK's own CP/M emulator",
+        "status": "SKIP",
+        "seconds": 0.0,
+        "detail": "qualified on linux only (this host is darwin)"
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.2,
+        "name": "pc86-z80bench",
+        "targets": [
+          "pc86",
+          "z80bench"
+        ],
+        "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+      }
+    ],
+    "sourceBinding": "Detailed qualification receipts all identify the expected Git revision. All 10,766 tracked source paths in the full inventories and every scoped source hash match that revision.",
+    "sourceNote": "Fortran and Algol68 mark the worktree dirty because target-matrix.txt is untracked. Its recorded bytes match the corresponding prefix of the final matrix log. Occam retains worktree_dirty=true and its 77 recorded source hashes match Git.",
+    "recordedCaseCount": 144,
+    "suites": {
+      "em22-fortran": {
+        "receiptSha256": "0280b12e65176c00b5a21d27dd502db0b6999c57057567f0ace87c129ce361e7",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "caseCount": 18,
+        "scope": "Selected Fortran fixture execution on the EM22 interpreter",
+        "kinds": {
+          "case": 18
+        },
+        "sourceDirty": true,
+        "recordedChangedPaths": [
+          "?? target-matrix.txt"
+        ],
+        "checkedGitSourcePaths": 10766,
+        "generatedLogPrefixVerified": true,
+        "recordedSourceInventorySha256": "2137e17fe5d2cbb6671fe125a2578ce25e220e5a8de0886c662d5e0341e15fb8",
+        "negativeControlCount": 4
+      },
+      "em24-a68": {
+        "receiptSha256": "de6385f715f819737755e9f9b8dbabeff953bed277402d365e8e4786342927ec",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "caseCount": 20,
+        "scope": "Installed ACK Algol 68S compile/link, actual selected target execution, and independent wrong-oracle/source-rejection controls. Link-only targets are explicitly not runtime-qualified.",
+        "kinds": {
+          "source-program": 12,
+          "wrong-oracle": 4,
+          "source-rejection": 4
+        },
+        "sourceDirty": true,
+        "recordedChangedPaths": [
+          "?? target-matrix.txt"
+        ],
+        "checkedGitSourcePaths": 10766,
+        "generatedLogPrefixVerified": true,
+        "recordedSourceInventorySha256": "67a41d442e91744b9860c19cb9975d4a282dd616c428234892e0946a481306f1",
+        "recordedSummary": {
+          "cells": 20,
+          "passed": 20,
+          "executionsPassed": 16,
+          "executionsNotRun": 0
+        }
+      },
+      "em44-occam": {
+        "receiptSha256": "c21e7f698e73f54ff2e20a0c232cbc335da7d9f5fb2e37375fa7a69d079c0d63",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "caseCount": 44,
+        "scope": "native ACK Occam compile/link and full checked EM interpreter execution for em44",
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "sourceDirty": true,
+        "checkedGitSourcePaths": 77,
+        "independentRetainedAudit": {
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "bare-platforms": {
+        "receiptSha256": "4240ddb4a70ae68b46d99bbc40b0b5825e7d50ace31be9569eeb68cb2c117c70",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "caseCount": 62,
+        "scope": "Real native pc86 BIOS and z80bench CPU/port executions. No physical board, file storage, advancing clock or complete language claim.",
+        "kinds": {
+          "case": 62
+        },
+        "sourceDirty": false,
+        "checkedGitSourcePaths": 37,
+        "targets": {
+          "pc86": 36,
+          "z80bench": 26
+        }
+      }
+    },
+    "nonOccamImageHashesChecked": 96,
+    "occamEvidenceVerifierSha256": "5629ffb14877f44dfcc30890b4fc7cc29dc9e62b8c097b04f28e2046a803f5a3"
+  },
+  "limitations": [
+    "The Windows installer was verified without installation or execution on Windows.",
+    "The installer matched the recorded checksums. Authenticode verification remains unperformed.",
+    "The macOS evidence covers selected target programs run from the CI staging tree on Intel macOS.",
+    "macOS SDK archive, relocation, signing and notarization checks remain separate qualification tasks.",
+    "CP/M is explicitly skipped on the macOS matrix because the suite is qualified on Linux.",
+    "Recorded macOS execution results were checked offline against retained files and source. Native execution was performed by CI.",
+    "Some receipts record an untracked target-matrix.txt generated during the run. Raw dirty flags are preserved.",
+    "The Linux target matrix skips linuxarm because mach/arm/tests/run.sh is absent and skips its Win32 Wine route because Wine is unavailable.",
+    "The separate native Windows job retains matching observations for all 13 PE32 fixtures.",
+    "The Windows target artifact has no embedded source manifest. Its source association comes from the GitHub Actions artifact metadata.",
+    "Linux SDK and macOS SDK archive packaging require their own completed qualification jobs."
+  ],
+  "success": true,
+  "expectedSourceTree": "e19162aa8a39d5dce2ffa9eccbd6e698d9fc5659",
+  "finishedAt": "2026-12-12T20:24:00.928188+00:00",
+  "linuxTargets": {
+    "artifactId": 16636727707,
+    "zipFilename": "ack-rehearsal-linux-targets.zip",
+    "zipBytes": 5263236,
+    "zipSha256": "4159f1bead0e3e67e5a4670fcf5b8eb5c8ad96b2b9191e49992fa1a7946b9cee",
+    "workflowRunId": 49014391829,
+    "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "artifactName": "ack-target-matrix-linux-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "digestMatchedGithubArtifactMetadata": true,
+    "zipFileCount": 1154,
+    "receiptSha256": "57674b0a4171cd46a6112f3a1b0c13462cff7d5fdc9303b38f08789b95a35b83",
+    "matrixTextSha256": "99b327193b7efa538e96c547238fa6516efa82fc985ebe233169c057ae77cdf4",
+    "counts": {
+      "PASS": 16,
+      "FAIL": 0,
+      "SKIP": 2
+    },
+    "platforms": [
+      {
+        "status": "PASS",
+        "seconds": 3.4,
+        "name": "em22",
+        "targets": [
+          "em22"
+        ],
+        "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+      },
+      {
+        "status": "PASS",
+        "seconds": 7.4,
+        "name": "em24",
+        "targets": [
+          "em24"
+        ],
+        "note": "Algol 68 runtime on the 24-bit EM model"
+      },
+      {
+        "status": "PASS",
+        "seconds": 1.2,
+        "name": "em44",
+        "targets": [
+          "em44"
+        ],
+        "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+      },
+      {
+        "status": "PASS",
+        "seconds": 1.2,
+        "name": "linux386",
+        "targets": [
+          "linux386"
+        ],
+        "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-i386"
+      },
+      {
+        "status": "PASS",
+        "seconds": 1.2,
+        "name": "linux68k",
+        "targets": [
+          "linux68k"
+        ],
+        "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-m68k"
+      },
+      {
+        "status": "PASS",
+        "seconds": 0.1,
+        "name": "linuxmips",
+        "targets": [
+          "linuxmips"
+        ],
+        "note": "data layout and instruction encodings executed under qemu-mipsel"
+      },
+      {
+        "status": "PASS",
+        "seconds": 3.4,
+        "name": "linuxppc",
+        "targets": [
+          "linuxppc"
+        ],
+        "note": "Occam runtime on PowerPC, run under qemu-ppc"
+      },
+      {
+        "status": "SKIP",
+        "seconds": 0.0,
+        "detail": "not in this tree: mach/arm/tests/run.sh",
+        "name": "linuxarm",
+        "targets": [
+          "linuxarm"
+        ],
+        "note": "C, Pascal and Modula-2 images for 32-bit ARM under qemu-arm"
+      },
+      {
+        "status": "PASS",
+        "seconds": 1.3,
+        "name": "linux68000",
+        "targets": [
+          "linux68000"
+        ],
+        "note": "plain 68000 images under qemu-m68k -cpu m68000"
+      },
+      {
+        "status": "PASS",
+        "seconds": 7.1,
+        "name": "cpm",
+        "targets": [
+          "cpm"
+        ],
+        "note": "8080 CP/M programs executed by ACK's own CP/M emulator"
+      },
+      {
+        "status": "PASS",
+        "seconds": 4.3,
+        "name": "pc86-z80bench",
+        "targets": [
+          "pc86",
+          "z80bench"
+        ],
+        "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+      },
+      {
+        "status": "PASS",
+        "seconds": 24.7,
+        "name": "msdos86",
+        "targets": [
+          "msdos86"
+        ],
+        "note": "DOS images under DOSBox-X (deps fetched by scripts/fetch-dos-test-deps.py)"
+      },
+      {
+        "status": "SKIP",
+        "seconds": 0.0,
+        "detail": "missing tool: wine",
+        "name": "win32",
+        "targets": [
+          "win32"
+        ],
+        "note": "PE32 console images built by ACK and run under wine"
+      },
+      {
+        "status": "PASS",
+        "seconds": 0.7,
+        "name": "eater65c02",
+        "targets": [
+          "eater65c02",
+          "6500"
+        ],
+        "note": "65C02 ROM images in the bw-board 65C02 emulator"
+      },
+      {
+        "status": "PASS",
+        "seconds": 0.8,
+        "name": "z80native",
+        "targets": [
+          "z80native",
+          "z80"
+        ],
+        "note": "Z80-backend images on a real Z80 core, compared with the 8080 route"
+      },
+      {
+        "status": "PASS",
+        "seconds": 0.7,
+        "name": "mps2-an385",
+        "targets": [
+          "mps2-an385",
+          "thumb"
+        ],
+        "note": "ARMv6-M Thumb images on qemu-system-arm -M mps2-an385"
+      },
+      {
+        "status": "PASS",
+        "seconds": 0.1,
+        "name": "atmega328p",
+        "targets": [
+          "atmega328p",
+          "avr"
+        ],
+        "note": "AVR images in avr8js"
+      },
+      {
+        "status": "PASS",
+        "seconds": 1.8,
+        "name": "rp2040",
+        "targets": [
+          "rp2040"
+        ],
+        "note": "RP2040 UF2 images in rp2040js"
+      }
+    ],
+    "detailedReceiptsInspected": 7,
+    "recordedCasesInThoseReceipts": 294,
+    "suites": {
+      "bare-platforms": {
+        "receiptSha256": "e60233cc56d1f2dac5d6eec684b669a8d06273633bdbde31112b65524c433090",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 62,
+        "sourceDirty": false,
+        "kinds": {
+          "case": 62
+        }
+      },
+      "cpm-occam": {
+        "receiptSha256": "1b03b42cf33725fb3788fe21bacb1fb3f566070e5ee3d4a3f0f613a8757e5532",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 38,
+        "sourceDirty": false,
+        "kinds": {
+          "case": 38
+        }
+      },
+      "dos": {
+        "receiptSha256": "ad3e506874465106a709d7f9662f35b931bde188fd276423006c2f3968fcc0de",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 64,
+        "sourceDirty": null,
+        "kinds": {
+          "case": 64
+        },
+        "runnerVersion": {
+          "command": [
+            "/home/runner/work/ack/ack/.obj/dos-test-deps/root/usr/bin/dosbox-x",
+            "-version"
+          ],
+          "exitCode": 1,
+          "timedOut": false,
+          "stdoutHex": "",
+          "stderrHex": "0a444f53426f782d582076657273696f6e20323032352e30322e30312053444c322c20636f7079726967687420323031312d323032352054686520444f53426f782d58205465616d2e0a444f53426f782d582070726f6a656374206d61696e7461696e65723a206a6f6e63616d7062656c6c313233202854686520477265617420436f6465686f6c696f290a0a444f53426f782d5820636f6d65732077697468204142534f4c5554454c59204e4f2057415252414e54592e202054686973206973206672656520736f6674776172652c0a616e6420796f75206172652077656c636f6d6520746f2072656469737472696275746520697420756e646572206365727461696e20636f6e646974696f6e733b0a706c6561736520726561642074686520434f5059494e472066696c652074686f726f7567686c79206265666f726520646f696e6720736f2e0a0a"
+        },
+        "targets": {
+          "msdos86": 32,
+          "msdos386": 32
+        }
+      },
+      "em22-fortran": {
+        "receiptSha256": "e665b8271609f19b6a4822ba01a00f013206ea53d46992ac42d253190bf53499",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 18,
+        "sourceDirty": true,
+        "kinds": {
+          "case": 18
+        },
+        "recordedChangedPaths": [
+          "?? target-matrix.txt"
+        ],
+        "generatedLogPrefixVerified": true,
+        "recordedSourceInventorySha256": "384a2cc502b96304a1cd234fec609b6f17df538effc01675e827f172d1d9416a",
+        "recordedSourcePathCount": 10767
+      },
+      "em24-a68": {
+        "receiptSha256": "576634f88a5d64c3f6caffb7e5faa1d44b3b74f4e24b6321eb5c48e5c6139757",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 20,
+        "sourceDirty": true,
+        "kinds": {
+          "source-program": 12,
+          "wrong-oracle": 4,
+          "source-rejection": 4
+        },
+        "recordedChangedPaths": [
+          "?? target-matrix.txt"
+        ],
+        "generatedLogPrefixVerified": true,
+        "recordedSourceInventorySha256": "73f66f99a9c7e6669f2753b254929c543dfca9422076a1aabd438d932e3262a9",
+        "recordedSourcePathCount": 10767,
+        "recordedSummary": {
+          "cells": 20,
+          "passed": 20,
+          "executionsPassed": 16,
+          "executionsNotRun": 0
+        }
+      },
+      "em44-occam": {
+        "receiptSha256": "885a31d48077a2afa0e0f7b22a729869c0782c13c645c3b71eec4240e6a38058",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 44,
+        "sourceDirty": true,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        }
+      },
+      "linuxppc-occam": {
+        "receiptSha256": "93a8c01b095b3687809622b9ba3b79c3a77c7bbccd829b5725310f0960301cd7",
+        "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "recordedCaseCount": 48,
+        "sourceDirty": true,
+        "kinds": {
+          "narrow-store": 4,
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        }
+      }
+    },
+    "sourceNote": "All seven inspected suite receipts identify the expected revision. Fortran and Algol68 record an untracked target-matrix.txt whose bytes match the corresponding prefix of the final log. Occam retains worktree_dirty=true.",
+    "auditScope": "Matrix totals, suite summaries and source records inspected from the ZIP. Detailed tests were executed by CI."
+  },
+  "windowsTargets": {
+    "artifactId": 16636578698,
+    "zipFilename": "ack-rehearsal-windows-targets.zip",
+    "zipBytes": 141846,
+    "zipSha256": "c04d7699712b392ff6a88da24cce83e8befa5e863be3c134d9667c169000a17e",
+    "workflowRunId": 49014391829,
+    "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "artifactName": "ack-target-matrix-windows-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "digestMatchedGithubArtifactMetadata": true,
+    "zipFileCount": 104,
+    "caseCount": 13,
+    "referenceMatchedCaseCount": 13,
+    "matchedStreamsAndStatuses": 39,
+    "cases": [
+      {
+        "name": "argv",
+        "exitStatus": 4,
+        "stdoutSha256": "68a9e7d80d1570b42c9743432efebec9f9213497ad5a3a14d00458b9f437d111",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+        "referenceMatched": true
+      },
+      {
+        "name": "arrays",
+        "exitStatus": 0,
+        "stdoutSha256": "7796011f5581aee76322a8c6c1716369a149c1bc3fb173ba696a81d506ffb051",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+        "referenceMatched": true
+      },
+      {
+        "name": "echo",
+        "exitStatus": 0,
+        "stdoutSha256": "70b615b35d209d6a7dc9b8d9abd02c4627b9a02c76e58f5d58015a828715b380",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+        "referenceMatched": true
+      },
+      {
+        "name": "exitcode",
+        "exitStatus": 0,
+        "stdoutSha256": "6b7f22737890c36a08d30a76778c302e58718061c7f5bac0b46d0514796110cf",
+        "stderrSha256": "a881409d713728084a49b288128f17ef3f8f3c2fc0bd30dbd8b86040e4a8ac7a",
+        "imageSha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+        "referenceMatched": true
+      },
+      {
+        "name": "fib",
+        "exitStatus": 0,
+        "stdoutSha256": "45257cb736c9d199580d56ae6f213d4c634bec0306eb9e98db5ffc7e13aff310",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+        "referenceMatched": true
+      },
+      {
+        "name": "heap",
+        "exitStatus": 0,
+        "stdoutSha256": "11639920a914dbadf2a793e4415fb9c2a63754f4946ab267832e7c0ca600dd55",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+        "referenceMatched": true
+      },
+      {
+        "name": "hello",
+        "exitStatus": 0,
+        "stdoutSha256": "8f65c98cda52bd7cb4543d93e81a418b90dafac7e0f742722845d10c820c2457",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+        "referenceMatched": true
+      },
+      {
+        "name": "hello42",
+        "exitStatus": 42,
+        "stdoutSha256": "8ddfd7c2576da91d4be1ea071e361dc474e85cca8fd688c0fb747bb034e65116",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+        "referenceMatched": true
+      },
+      {
+        "name": "hello48",
+        "exitStatus": 48,
+        "stdoutSha256": "c499ec1459ba3800e5f93d25076ee692e68e314bc3dbdbc779bbc53856067470",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+        "referenceMatched": true
+      },
+      {
+        "name": "hellom",
+        "exitStatus": 0,
+        "stdoutSha256": "ba99d0aed0db9107888a20cd6b8be6ffb6f962d2676469f6816a714d1677f1ba",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+        "referenceMatched": true
+      },
+      {
+        "name": "printfmt",
+        "exitStatus": 0,
+        "stdoutSha256": "7d8586116058097cc8ca45060174df358b2b920ee64d15f65f7cd9eaee78ad7a",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+        "referenceMatched": true
+      },
+      {
+        "name": "return42",
+        "exitStatus": 42,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+        "referenceMatched": true
+      },
+      {
+        "name": "structs",
+        "exitStatus": 0,
+        "stdoutSha256": "d61ed5e0fea151309f45b328aa73b70ed01bff93ef61c54a8c4aa5405c9524d6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "imageSha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+        "referenceMatched": true
+      }
+    ],
+    "embeddedSourceReceiptPresent": false,
+    "sourceBinding": "The GitHub Actions artifact metadata associates this ZIP with the stated source revision and workflow run.",
+    "auditScope": "All retained native Windows stdout, stderr and exit statuses match their retained references. The artifact includes 13 PE32 images. No executable was launched during this audit."
+  },
+  "targetMatrixJobs": {
+    "linux": "passed",
+    "macos": "passed",
+    "windows": "passed",
+    "scope": "The target-matrix jobs for this rehearsal source passed with the recorded skips."
+  }
+}

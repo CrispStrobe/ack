@@ -26,6 +26,7 @@ def main():
         'm2-diagnostic.c':'lang/m2/libm2/catch.c',
         'basic-diagnostic.c':'lang/basic/lib/error.c',
         'basic-trap.c':'lang/basic/lib/trap.c',
+        'basic-trpset.c':'lang/basic/lib/trpset.c',
         'lib.h':'lang/basic/lib/lib.h',
         'm2_traps.h':'lang/m2/include/m2_traps.h',
         'pc_err.h':'lang/pc/include/pc_err.h',

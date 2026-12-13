@@ -104,6 +104,14 @@ static int sign(line_p lnp)
 	UNREACHABLE_CODE;
 }
 
+/* The step patterns below read SHORT. A LOC may instead store an
+ * OPOFFSET, in which case reading the short union member truncates the
+ * step and even selects different bits on big-endian hosts. */
+static bool short_step(line_p l)
+{
+	return l && is_const(l) && TYPE(l) == OPSHORT;
+}
+
 static void try_patterns(line_p lnp)
 {
 	/* lnp is a STL x; try to recognize
@@ -131,7 +139,7 @@ static void try_patterns(line_p lnp)
 	}
 	if (is_add(lnp))
 	{
-		if (is_same(l2, lnp) && is_const(PREV(l2)))
+		if (is_same(l2, lnp) && short_step(PREV(l2)))
 		{
 			ivar(lnp, SHORT(PREV(l2)));
 			return;
@@ -139,7 +147,7 @@ static void try_patterns(line_p lnp)
 	}
 	if (plus_or_min(l))
 	{
-		if (is_const(l2) && is_same(PREV(l2), lnp))
+		if (short_step(l2) && is_same(PREV(l2), lnp))
 		{
 			ivar(lnp, sign(l) * SHORT(l2));
 		}

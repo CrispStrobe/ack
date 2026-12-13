@@ -1545,7 +1545,9 @@ static void merge_plan(struct proc* f)
 	{
 		struct e_instr* p = &body[i];
 		long ref = -1;
-		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == ilb_ptyp)
+		/* (a mes argument: a label an asm block jumps to, em_pc) */
+		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU || p->em_type == EM_MESARG)
+		    && p->em_argtype == ilb_ptyp)
 			ref = p->em_ilb;
 		if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp
 		    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
@@ -2132,7 +2134,9 @@ static int ra_quad(struct e_instr* p)
 				return 1;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
-			if (op == op_lde && is_idata(p))
+			if (op == op_lde && is_rodata(p))
+				emitf("\tmov dptr,#%s\n\tlcall .cld32%s\n", idata_addr(p, 0), qsuf[q]);
+			else if (op == op_lde && is_idata(p))
 			{
 				int i; /* in idata: MOV direct */
 				for (i = 0; i < 4; i++)
@@ -2856,6 +2860,16 @@ static int ra_mnem(struct e_instr* p)
 				ra_lab_const(case_inline(p)); /* (case.h) */
 				return 1;
 			}
+			if (is_rodata(p))
+			{
+				/* read-only data in code memory (rodata_scan): MOVC */
+				r = alloc_pair();
+				ro_load16(p, rn(r, 0), rn(r, 1));
+				push_vr(r);
+				if (idata_byte(p))
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			if (is_idata(p))
 			{
 				/* a variable in idata (idata_scan): read lazily */
@@ -2976,6 +2990,19 @@ static int ra_mnem(struct e_instr* p)
 			/* a short forward copy from a data label (to a local or
 			 * another label): DPTR the source, R2:R3 the destination,
 			 * R1 the count (.bcopy, not .blmf with its pops) */
+			if (p->em_argtype == cst_ptyp && (n & BLMCODE) && (n & ~BLMCODE) <= 255 && nv >= 2
+			    && vs[nv - 2].k == VS && !vs[nv - 2].rom
+			    && (vs[nv - 1].k == VS || vs[nv - 1].k == VF) && !vs[nv - 1].rom)
+			{
+				/* from read-only data in code memory (rodata_scan) */
+				flush_below(2);
+				set_dptr(nv - 1);
+				emitf("\tmov r2,0x82\n\tmov r3,0x83\n");
+				set_dptr(nv - 2);
+				emitf("\tmov r1,#%d\n\tlcall .bcopyc\n", (int)(n & ~BLMCODE));
+				pop_n(2);
+				return 1;
+			}
 			if (p->em_argtype != cst_ptyp || n < 1 || n > 255 || nv < 2
 			    || vs[nv - 2].k != VS || vs[nv - 2].rom
 			    || (vs[nv - 1].k != VS && vs[nv - 1].k != VF) || vs[nv - 1].rom
@@ -3351,6 +3378,21 @@ static int ra_mnem(struct e_instr* p)
 					vs[nv - 1].hi = 0x100;
 				return 1;
 			}
+			if (ro_loi(p))
+			{
+				/* indexed rodata (rodata_scan): MOVC, no window */
+				set_dptr(nv - 1);
+				pop_n(1);
+				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
+				if (bytes == 1)
+					emitf("\tmov %s,#0\n", rn(r, 1));
+				else
+					emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 1));
+				push_vr(r);
+				if (bytes == 1)
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			set_dptr(nv - 1);
 			if (op == op_sti ? bytes == 1 || (vs[nv - 1].k == VS && vs[nv - 1].rom) : 1)
 				window_check(nv - 1, op == op_loi);
@@ -3689,7 +3731,22 @@ static int bare_ok(struct proc* f)
 	{
 		struct e_instr* p = &body[i];
 		if (p->em_type == EM_STARTMES && p->em_cst == 11)
+		{
+			/* the front end marks an asm block so (it turns the
+			 * register pool off, which a bare procedure has not
+			 * got; em_opt moves the mark to the top). A real goto
+			 * target stores LB and SP for its goto (lor, lxa:
+			 * refused below), so with an asm block the mark is no
+			 * goto: a Turbo51 Assembler procedure is bare, and A
+			 * reaches its code intact */
+			size_t j;
+			for (j = f->from; j < f->to; j++)
+				if (body[j].em_type == EM_STARTMES && body[j].em_cst == MS_ASM)
+					break;
+			if (j < f->to)
+				continue;
 			return 0;
+		}
 		if (p->em_type != EM_MNEM)
 			continue;
 		switch (p->em_opcode)
@@ -4240,6 +4297,93 @@ static int fold_sfr_test(char** ln, size_t i)
 			ln[k][0] = 0;
 		ln[at[5]] = t;
 	}
+	return 1;
+}
+
+/*
+ * The short form of the test above, where other folds got to it first:
+ *	mov a,0xD; anl a,#<one bit>; jz L (or jnz L)
+ * for a bit-addressable SFR is "jnb bit,L" (jb): 3 bytes for 6. L must be
+ * an EM label (nothing lives in A there) and A dead on the other path.
+ */
+static int acc_dead_after(char** ln, size_t i, size_t n, int want);
+static int fold_sfr_bit(char** ln, size_t i, size_t n)
+{
+	char lab[64];
+	size_t k1, k2;
+	int jnz, dir, b, bit = -1;
+	long m;
+	char* end;
+	char* t;
+
+	if (sscanf(ln[i], "\tjz %63s", lab) == 1)
+		jnz = 0;
+	else if (sscanf(ln[i], "\tjnz %63s", lab) == 1)
+		jnz = 1;
+	else
+		return 0;
+	if (strncmp(lab, ".I", 2))
+		return 0;
+	for (k1 = i; k1-- > 0 && !ln[k1][0];)
+		;
+	if (k1 == (size_t)-1 || strncmp(ln[k1], "\tanl a,#", 8))
+		return 0;
+	m = strtol(ln[k1] + 8, &end, 0);
+	if (*end || m <= 0 || m > 0x80)
+		return 0;
+	for (k2 = k1; k2-- > 0 && !ln[k2][0];)
+		;
+	if (k2 == (size_t)-1 || sscanf(ln[k2], "\tmov a,0x%x", &dir) != 1 || strchr(ln[k2], '!')
+	    || dir < 0x80 || dir > 0xff || dir % 8 || dir == 0xe0 || dir == 0xd0)
+		return 0;
+	for (b = 0; b < 8; b++)
+		if (m == 1L << b)
+			bit = b;
+	if (bit < 0 || !acc_dead_after(ln, i, n, 'a'))
+		return 0;
+	t = malloc(96); /* a few per program; not freed */
+	if (!t)
+		fatal("out of memory", NULL);
+	snprintf(t, 96, "\t%s 0x%02x,%s", jnz ? "jb" : "jnb", dir + bit, lab);
+	ln[k2][0] = ln[k1][0] = 0;
+	ln[i] = t;
+	return 1;
+}
+
+/*
+ * The high bytes of a compare that are the same constant (a byte, or the
+ * sign-flipped high byte of a byte, against a byte):
+ *	mov a,#K; subb a,#K; jc/jnc L
+ * K - K - C borrows exactly when C is set: the carry is what it was, so
+ * the pair goes when A is dead after the jump, on both paths (Turbo51's byte types,
+ * lang/pc/comp/lookup.c).
+ */
+static int fold_hi_cmp(char** ln, size_t i, size_t n)
+{
+	char lab[64];
+	size_t k1, k2;
+	long a, b;
+	char* end;
+
+	if (sscanf(ln[i], "\tjnc %63s", lab) != 1 && sscanf(ln[i], "\tjc %63s", lab) != 1)
+		return 0;
+	if (strncmp(lab, ".I", 2))
+		return 0; /* (an EM label: nothing lives in A there) */
+	for (k1 = i; k1-- > 0 && !ln[k1][0];)
+		;
+	if (k1 == (size_t)-1 || strncmp(ln[k1], "\tsubb a,#", 9))
+		return 0;
+	b = strtol(ln[k1] + 9, &end, 0);
+	if (*end)
+		return 0;
+	for (k2 = k1; k2-- > 0 && !ln[k2][0];)
+		;
+	if (k2 == (size_t)-1 || strncmp(ln[k2], "\tmov a,#", 8))
+		return 0;
+	a = strtol(ln[k2] + 8, &end, 0);
+	if (*end || a != b || !acc_dead_after(ln, i, n, 'a'))
+		return 0;
+	ln[k2][0] = ln[k1][0] = 0;
 	return 1;
 }
 
@@ -5359,12 +5503,19 @@ static int fold_dead_label(char** ln, size_t i, size_t n)
 	for (q = 0; q < n; q++)
 	{
 		const char* c;
+		const char* t;
+		int an;
 		if (q == i || !ln[q][0])
 			continue;
-		for (c = strstr(ln[q], name); c; c = strstr(c + 1, name))
+		t = ln[q];
+		/* an asm block (be.c asm_block): its text, a Pascal label's
+		 * jump (".Ipl" there) */
+		if (sscanf(ln[q], "\t.asm %d", &an) == 1 && an >= 0 && an < nasm)
+			t = asm_texts[an];
+		for (c = strstr(t, name); c; c = strstr(c + 1, name))
 		{
 			/* the name as a whole word (the colon not counted) */
-			char a = c == ln[q] ? ' ' : c[-1], z = c[ll];
+			char a = c == t ? ' ' : c[-1], z = c[ll];
 			if (!(isalnum((unsigned char)a) || a == '_' || a == '.')
 			    && !(isalnum((unsigned char)z) || z == '_'))
 				return 0;
@@ -5832,7 +5983,8 @@ static void peephole(char* text)
 			size_t j = i + 1;
 			if (!ln[i][0] && 0)
 				continue;
-			if (fold_sfr_test(ln, i) || fold_sfr_rmw(ln, i) || fold_idata_rmw(ln, i, n))
+			if (fold_sfr_test(ln, i) || fold_sfr_bit(ln, i, n) || fold_hi_cmp(ln, i, n)
+			    || fold_sfr_rmw(ln, i) || fold_idata_rmw(ln, i, n))
 			{
 				changed = 1;
 				continue;
@@ -6175,6 +6327,18 @@ static void ra_emit_body(size_t k)
 				ra_flush();
 				section(0);
 				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				break;
+			case EM_STARTMES:
+				if (p->em_cst == MS_ASM)
+				{
+					/* (code of its own: also where the model
+					 * thinks the path dead) */
+					if (!ra_dead)
+						ra_flush();
+					flush_loc();
+					asm_block(p, &body[f->to]);
+					ra_dead = 0;
+				}
 				break;
 			case EM_PSEU:
 				if (p->em_opcode == ps_end)

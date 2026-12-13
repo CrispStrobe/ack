@@ -31,6 +31,8 @@ void EndForStat(struct node *nd);
 arith CodeInitFor(struct node *nd, int priority);
 void CodeFor(struct node *nd, int stepsize, label l1, label l2);
 void CodeEndFor(struct node *nd, int stepsize, label l1, label l2, arith tmp2);
+arith CodeForStart(struct node *nd, int stepsize, label l1, label l2);
+void FreeForTmp(struct node *nd, arith tmp);
 
 /* With statement */
 void WithStat(struct node *nd);

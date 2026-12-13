@@ -60,7 +60,12 @@ constant_propagation = {
 };
 
 strength_reduction = {
+#ifdef EMVM_WRAPPING_WORDS
+    /* Opt-in compact VM profile. Only the word arithmetic wraps. */
+    overflow_harmful = false;
+#else
     overflow_harmful = true;
+#endif
     array_bounds_harmful = true;
     shift_threshold = 0;
 };
