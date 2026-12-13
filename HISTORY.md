@@ -5,6 +5,30 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — ELF32 converter bounds and output preflight
+
+The `aelflod` correction checks the actual ELF option widths and uses widened
+section, alignment, symbol-offset and segment arithmetic before narrowing.
+It also writes header padding for empty images, checks payload reads and
+buffered writes, and preserves an existing destination until layout validation
+has succeeded. The [scope and reproduction commands](doc/HOST-WIDTHS.md#elf32-field-and-segment-limits)
+keep this increment separate from complete object metadata validation.
+
+The [source-bound preflight](doc/audit/2026-12-13/aelflod-preflight.json)
+passes 144 cases under fatal GCC UBSan. The actual predecessor SDK reproduces
+eight failures: two overflowing memory spans, three truncated numeric fields,
+an accepted option suffix, missing empty-image padding and an undetected short
+payload. Nineteen valid predecessor controls pass the independent byte oracle.
+Actual ACK outputs for six Linux ELF targets and three supported debugger
+routes are byte-identical between original and corrected components; the
+existing MIPS debugger warning is retained separately. The [full reports](doc/audit/2026-12-13/aelflod-preflight-reports.json.gz)
+also retain a detected buffered stdout failure.
+
+Only the converter component was rebuilt locally. The actual new SDK, full
+push build and all five host profiles still require qualification before
+integration. These conversion checks do not claim native execution, and the
+frozen SDK candidate is unchanged.
+
 ## 2026-12-13 — All five hosted flat/i51 converter profiles verified
 
 The remaining Linux fatal-UBSan job in the [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49096430382)

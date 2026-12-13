@@ -24,6 +24,8 @@
 #include <stdbool.h>
 #include <string.h>
 #include <inttypes.h>
+#include <errno.h>
+#include <limits.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include "out.h"
@@ -58,9 +60,21 @@ char* program; /* Name of current program: argv[0] */
 
 FILE* input; /* Input stream */
 FILE* output; /* Output stream */
+bool output_created = false;
 
-#define readf(a, b, c) fread((a), (b), (int)(c), input)
-#define writef(a, b, c) fwrite((a), (b), (int)(c), output)
+void fatal(const char* s, ...);
+
+static void readf(void* data, size_t size, size_t count)
+{
+	if (fread(data, size, count, input) != count)
+		fatal("failed to read section data.");
+}
+
+static void writef(const void* data, size_t size, size_t count)
+{
+	if (size && count && fwrite(data, size, count, output) != count)
+		fatal("output write error");
+}
 
 /* Contents of an ELF object file. */
 
@@ -77,6 +91,7 @@ uint32_t symtab_offset; /* ELF symbol table */
 uint32_t strtab_offset; /* String table */
 uint32_t shstrtab_offset; /* Section header string table */
 uint32_t sh_offset; /* ELF section headers */
+uint32_t memory_size; /* Complete PT_LOAD memory span, including the header. */
 
 int sh_count = 0; /* Number of ELF sections */
 int shstrtab_nr = 0; /* Section number of .shstrtab */
@@ -138,25 +153,58 @@ void fatal(const char* s, ...)
 
 	fprintf(stderr, "\n");
 
-	if (outputfile)
+	if (output_created)
+	{
+		if (output)
+			fclose(output);
 		unlink(outputfile);
+	}
 	exit(1);
 }
 
 /* Calculate the result of a aligned to b (rounding up if necessary).
  * b must be a power of two. */
 
-long align(long a, long b)
+uint64_t align(uint64_t a, uint32_t b)
 {
 	a += b - 1;
-	return a & ~(b - 1);
+	return a & ~((uint64_t)b - 1);
 }
 
 int follows(struct outsect* pa, struct outsect* pb)
 {
 	/* return 1 if pa follows pb */
 
-	return (pa->os_base >= align(pb->os_base + pb->os_size, pa->os_lign));
+	return (pa->os_base >= align((uint64_t)pb->os_base + pb->os_size, pa->os_lign));
+}
+
+/* Options describe fixed-width ELF fields, not host unsigned longs. */
+static uint32_t option_value(const char* text, char option, unsigned bits)
+{
+	char* end;
+	unsigned long long value;
+	uint64_t maximum = (UINT64_C(1) << bits) - 1;
+
+	if (text[0] < '0' || text[0] > '9')
+		goto invalid;
+	if (text[0] == '0' && (text[1] == 'x' || text[1] == 'X') && !text[2])
+		goto invalid;
+	errno = 0;
+	value = strtoull(text, &end, 0);
+	if (errno == ERANGE || *end || value > maximum)
+		goto invalid;
+	return (uint32_t)value;
+
+invalid:
+	fatal("invalid value for -%c: expected an unsigned %u-bit integer.", option, bits);
+	return 0;
+}
+
+static uint32_t file_offset(uint64_t value)
+{
+	if (value > UINT32_MAX)
+		fatal("ELF file size exceeds 32 bits.");
+	return (uint32_t)value;
 }
 
 /* Convert a symbol's name index from ack.out to ELF. */
@@ -265,7 +313,7 @@ void emit16(unsigned short value)
 	writef(buffer, 1, sizeof(buffer));
 }
 
-void emit32(unsigned long value)
+void emit32(uint32_t value)
 {
 	unsigned char buffer[4];
 
@@ -293,7 +341,7 @@ void emit32(unsigned long value)
 void emits(struct outsect* section)
 {
 	char buffer[BUFSIZ];
-	long n = section->os_flen;
+	uint32_t n = section->os_flen;
 	while (n > 0)
 	{
 		int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
@@ -306,7 +354,7 @@ void emits(struct outsect* section)
 
 	if (section->os_flen != section->os_size)
 	{
-		long n = section->os_size - section->os_flen;
+		uint32_t n = section->os_size - section->os_flen;
 		memset(buffer, 0, BUFSIZ);
 
 		while (n > 0)
@@ -558,7 +606,7 @@ void emit_sh(int i)
 /* Macros from modules/src/object/obj.h */
 #define Xchar(ch) ((ch)&0377)
 #define uget2(c) (Xchar((c)[0]) | ((unsigned)Xchar((c)[1]) << 8))
-#define get4(c) (uget2(c) | ((long)uget2((c) + 2) << 16))
+#define get4(c) ((uint32_t)uget2(c) | ((uint32_t)uget2((c) + 2) << 16))
 
 /* Read the ack.out file header. */
 
@@ -617,6 +665,7 @@ int rsect(FILE* f, struct outsect* sect)
 int rnames(FILE* f)
 {
 	long told;
+	uint64_t name_offset, char_offset, char_end;
 	int i;
 
 	/* If no symbols, then do nothing successfully. */
@@ -627,8 +676,16 @@ int rnames(FILE* f)
 	told = ftell(f);
 	if (told == -1)
 		return 0;
-	ack_off_char = OFF_CHAR(outhead); /* for cvname() */
-	if (fseek(f, OFF_NAME(outhead), SEEK_SET))
+	name_offset = SZ_HEAD + (uint64_t)outhead.oh_nsect * SZ_SECT
+	    + outhead.oh_nemit + (uint64_t)outhead.oh_nrelo * SZ_RELO;
+	char_offset = name_offset + (uint64_t)outhead.oh_nname * SZ_NAME;
+	char_end = char_offset + outhead.oh_nchar;
+	if (char_offset > UINT32_MAX || char_end > UINT64_C(0x100000000))
+		fatal("ACK symbol table exceeds 32-bit file offsets.");
+	if (name_offset > LONG_MAX)
+		fatal("symbol table exceeds host seek range.");
+	ack_off_char = (uint32_t)char_offset; /* for cvname() */
+	if (fseek(f, (long)name_offset, SEEK_SET))
 		return 0;
 
 	/* Using calloc(a, b) to check if a * b would overflow. */
@@ -641,7 +698,16 @@ int rnames(FILE* f)
 		if (fread(buf, SZ_NAME, 1, f) != 1)
 			return 0;
 		c = buf;
-		outname[i].on_foff = get4(c);
+		{
+			uint32_t offset = get4(c);
+			if (offset && (offset < char_offset || offset >= char_end))
+				fatal("symbol name is outside the string table.");
+			#if LONG_MAX < UINT32_MAX
+			if (offset > (uint32_t)LONG_MAX)
+				fatal("symbol name exceeds host offset range.");
+			#endif
+			outname[i].on_foff = (long)offset;
+		}
 		c += 4;
 		outname[i].on_type = uget2(c);
 		c += 2;
@@ -660,10 +726,10 @@ int rnames(FILE* f)
 		}
 	}
 
-	stringarea = malloc(outhead.oh_nchar);
+	stringarea = malloc(outhead.oh_nchar ? outhead.oh_nchar : 1);
 	if (stringarea == NULL)
 		fatal("out of memory.");
-	if (fread(stringarea, outhead.oh_nchar, 1, f) != 1)
+	if (outhead.oh_nchar && fread(stringarea, outhead.oh_nchar, 1, f) != 1)
 		return 0;
 
 	if (fseek(f, told, SEEK_SET))
@@ -686,7 +752,7 @@ int main(int argc, char* argv[])
 		switch (argv[1][1])
 		{
 			case 'a':
-				elfabi = strtoul(&argv[1][2], NULL, 0);
+				elfabi = option_value(&argv[1][2], 'a', 8);
 				break;
 
 			case 'b':
@@ -696,7 +762,7 @@ int main(int argc, char* argv[])
 			case 'h':
 				fprintf(
 				    stderr,
-				    "%s: Syntax: aelflod [-a<number>] [-b] [-h] [-l]\n\t[-m<number>] [-v] "
+				    "%s: Syntax: aelflod [-a<number>] [-b] [-h] [-l]\n\t[-m<number>] [-f<number>] [-v] "
 				    "<inputfile> <outputfile>\n",
 				    program);
 				exit(0);
@@ -706,11 +772,11 @@ int main(int argc, char* argv[])
 				break;
 
 			case 'm':
-				elfmachine = strtoul(&argv[1][2], NULL, 0);
+				elfmachine = option_value(&argv[1][2], 'm', 16);
 				break;
 
 			case 'f':
-				elfflags = strtoul(&argv[1][2], NULL, 0);
+				elfflags = option_value(&argv[1][2], 'f', 32);
 				break;
 
 			case 'v':
@@ -734,9 +800,6 @@ int main(int argc, char* argv[])
 			break;
 
 		case 3: /* Both input and output files specified. */
-			output = fopen(argv[2], "wb");
-			if (!output)
-				fatal("unable to open output file.");
 			outputfile = argv[2];
 			/* fall through */
 
@@ -761,7 +824,7 @@ int main(int argc, char* argv[])
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.");
 	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))))
-		fatal("the input file must have %d sections, not %ld.", NUM_SEGMENTS, outhead.oh_nsect);
+		fatal("the input file must have %d sections, not %u.", NUM_SEGMENTS, outhead.oh_nsect);
 
 	/* Read in the section headers. */
 
@@ -771,13 +834,14 @@ int main(int argc, char* argv[])
 		{
 			if (!rsect(input, &outsect[i]))
 				fatal("failed to read section header %d.", i);
+			if (!outsect[i].os_lign || (outsect[i].os_lign & (outsect[i].os_lign - 1)))
+				fatal("section %d has invalid alignment.", i);
+			if ((uint64_t)outsect[i].os_base + outsect[i].os_size > UINT64_C(0x100000000))
+				fatal("section %d exceeds the 32-bit address space.", i);
+			if (outsect[i].os_flen > outsect[i].os_size)
+				fatal("section %d has more file data than memory.", i);
 		}
 	}
-
-	/* Read the symbol table, then seek back to the section data. */
-
-	if (!rnames(input))
-		fatal("failed to read symbol table.");
 
 	/* A few checks */
 
@@ -815,10 +879,22 @@ int main(int argc, char* argv[])
 	outsect[TEXT].os_size = outsect[ROM].os_base - outsect[TEXT].os_base;
 	outsect[ROM].os_size = outsect[DATA].os_base - outsect[ROM].os_base;
 	outsect[DATA].os_size = outsect[BSS].os_base - outsect[DATA].os_base;
-	outsect[BSS].os_size = align(outsect[BSS].os_size, outsect[BSS].os_lign);
+	{
+		uint64_t bss_size = align(outsect[BSS].os_size, outsect[BSS].os_lign);
+		uint64_t file_size = (uint64_t)code_offset + outsect[TEXT].os_size
+		    + outsect[ROM].os_size + outsect[DATA].os_size;
+		if ((uint64_t)outsect[BSS].os_base + bss_size > UINT64_C(0x100000000))
+			fatal("aligned bss exceeds the 32-bit address space.");
+		stab_offset = file_offset(file_size);
+		if (file_size + bss_size > UINT32_MAX)
+			fatal("ELF segment memory size exceeds 32 bits.");
+		memory_size = (uint32_t)(file_size + bss_size);
+		outsect[BSS].os_size = (uint32_t)bss_size;
+	}
 
-	stab_offset
-	    = code_offset + outsect[TEXT].os_size + outsect[ROM].os_size + outsect[DATA].os_size;
+	/* Read the symbol table, then seek back to the section data. */
+	if (!rnames(input))
+		fatal("failed to read symbol table.");
 
 	/* If we have symbols, then calculate some offsets. */
 
@@ -835,11 +911,21 @@ int main(int argc, char* argv[])
 			shstrtab_size -= (sh_name[N_SYMTAB] - sh_name[N_STAB]);
 		}
 
-		symtab_offset = stab_offset + STAB_SYMBOL_SIZE * nstab;
-		strtab_offset = symtab_offset + ELF_SYMBOL_SIZE * nsym;
+		symtab_offset = file_offset((uint64_t)stab_offset + STAB_SYMBOL_SIZE * nstab);
+		strtab_offset = file_offset((uint64_t)symtab_offset + ELF_SYMBOL_SIZE * nsym);
 		/* the + 1 because we prepend a '\0' */
-		shstrtab_offset = strtab_offset + 1 + outhead.oh_nchar;
-		sh_offset = shstrtab_offset + shstrtab_size;
+		shstrtab_offset = file_offset((uint64_t)strtab_offset + 1 + outhead.oh_nchar);
+		sh_offset = file_offset((uint64_t)shstrtab_offset + shstrtab_size);
+		file_offset((uint64_t)sh_offset + (uint64_t)sh_count * SECTION_HEADER_SIZE);
+	}
+
+	/* Keep an existing destination intact until all layout checks pass. */
+	if (outputfile)
+	{
+		output = fopen(outputfile, "wb");
+		if (!output)
+			fatal("unable to open output file.");
+		output_created = true;
 	}
 
 	/* Write out the ELF file header. */
@@ -872,15 +958,16 @@ int main(int argc, char* argv[])
 
 	{
 		uint32_t filelength = stab_offset;
-		uint32_t memlength = filelength + outsect[BSS].os_size;
-
-		emitphdr(outsect[TEXT].os_base & ~0x1FFF, filelength, memlength, 0, 4 | 2 | 1);
+		emitphdr(outsect[TEXT].os_base & ~0x1FFF, filelength, memory_size, 0, 4 | 2 | 1);
 	}
 
 	/* Write padding until the code start. */
 
-	if (fseek(output, code_offset, SEEK_SET))
-		fatal("output seek error");
+	{
+		static const unsigned char padding[0x2000] = { 0 };
+		writef(padding, 1, code_offset - ELF_HEADER_SIZE
+		    - PROGRAM_HEADER_SIZE * PROGRAM_HEADER_COUNT);
+	}
 
 	/* Write out the actual data. */
 
@@ -902,10 +989,14 @@ int main(int argc, char* argv[])
 			emit_sh(i);
 	}
 
-	if (ferror(output))
+	if (fflush(output) || ferror(output))
 		fatal("output write error");
 	if (outputfile)
 	{
+		int result = fclose(output);
+		output = NULL;
+		if (result)
+			fatal("output write error");
 		/* mode = 0755 in standard UNIX */
 		chmod(outputfile, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
 	}

@@ -274,6 +274,41 @@ The [original preflight](audit/2026-12-13/aslod.json) retains
 five predecessor failures, 23 valid predecessor controls and the independent
 120-layout byte comparison of original/current components with a Python oracle.
 
+## ELF32 field and segment limits
+
+`aelflod` writes ELF32 executables for the six Linux targets. Its `-a`, `-m`
+and `-f` options now accept complete unsigned 8-, 16- and 32-bit values,
+respectively, in decimal, octal or hexadecimal. Signs, whitespace, missing
+digits, trailing text and values outside the field's range are errors.
+
+Section endpoints, alignment rounding and the complete load-segment span
+are checked with 64-bit arithmetic before narrowing to ELF fields. An exclusive
+virtual endpoint of `0x100000000` is allowed, but a `p_memsz` of that size
+cannot be encoded in ELF32 and is rejected. Zero and non-power-of-two section
+alignments, initialized bytes exceeding a section's memory size, wrapped
+BSS rounding and overflowing ELF table offsets are refused. ACK symbol-table
+offsets are checked before seeking or converting to host `long`; a long32
+host reports an explicit limit when the required seek or name offset cannot
+be represented. This is separate from complete ACK metadata validation.
+
+The converter validates headers, layouts and symbol metadata before opening
+a named destination. Those refusals preserve an existing file. A truncated
+section payload or output failure removes the partial named output. Header
+padding is written even when every initialized section is empty, so the file
+contains the bytes advertised by `p_filesz`. Buffered output errors are checked
+when flushing and closing the stream.
+
+Run `python3 scripts/test-aelflod.py --model lp64 --cc gcc --sanitize` for the
+component regression, or `--aelflod /path/to/sdk/bin/aelflod` for an installed
+converter. The [local preflight](audit/2026-12-13/aelflod-preflight.json)
+passes 144 independent byte/diagnostic cases under fatal GCC UBSan: 45 exact
+outputs and 99 refusals. Eight predecessor failures and 19 valid predecessor
+controls are retained. The [complete reports](audit/2026-12-13/aelflod-preflight-reports.json.gz)
+also compare actual linked ACK outputs: all six Linux target routes and the
+three clean supported debugger routes remain byte-identical. These are
+conversion checks, not native execution results. Full push CI, the actual new
+SDK and the five-host source matrix still require qualification.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
