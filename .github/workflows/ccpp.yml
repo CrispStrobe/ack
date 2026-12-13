@@ -743,8 +743,8 @@ jobs:
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - name: brew
-      run: brew install python lua@5.4 coreutils make libconfig pkg-config
+    - name: Install macOS build dependencies
+      run: bash scripts/setup-macos-build.sh python lua@5.4 coreutils make libconfig pkg-config
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Check reproducible MIPS assembler tables

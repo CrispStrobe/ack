@@ -21,12 +21,20 @@ downloads list any additional macOS and WebAssembly builds.
 - Use the full EM interpreter on supported POSIX hosts for 64-bit integer
   operations and source stepping. Compact EMVM users can opt into direct
   multiplication independently of wrapping loop optimization.
-- Execute exact signed eight-byte division on full EM22/24/44, with
-  quotients truncated toward zero and checked overflow or masked recovery.
-  Signed remainder remains a separate increment.
+- Execute exact signed eight-byte division and remainder on native full
+  EM22/24/44 and the WebAssembly EM22/44 runner. Quotients truncate toward
+  zero; nonzero remainders keep the dividend's sign. Division retains
+  checked overflow and masked recovery.
 - Write valid 6502 Intel HEX checksums at nonzero ROM bases. Invalid numeric
   options and windows outside the 16-bit address space are rejected before
   replacing an output file.
+- Convert linked ACK images to ELF32 with checked field widths and section
+  and segment bounds. Invalid headers and layouts are rejected before
+  replacing an output file; truncated input and output failures are reported.
+- Convert AVR flash images with `aihexlod` without crashing on objects with
+  more than 65 symbols. Flash and host seek limits are checked before
+  replacing output, and truncated input or failed writes return an error.
+  The existing base-zero flash selection remains unchanged.
 - Read archives with either padding convention for an odd symbol index.
   The archiver checks final symbol positions before replacing a file.
 

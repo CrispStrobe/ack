@@ -27,6 +27,16 @@ as the release builds. Download `ack-macos-<sha>` and
 before using the archive. Run the [release workflow](../.github/workflows/release.yml)
 on a branch with an empty tag to test both Intel and Apple Silicon.
 
+The macOS build jobs install their dependencies through
+[`setup-macos-build.sh`](../scripts/setup-macos-build.sh). Intel runners use
+the Homebrew core snapshot already supplied by GitHub's runner image, with
+API installation and automatic updates disabled. This keeps the compatible
+Intel bottles available instead of fetching newer formulae that require
+source builds. The helper checks the snapshot revision before installation;
+an unexpected image fails with a diagnostic so its dependencies can be
+reviewed. Apple Silicon keeps Homebrew's formula API. The package lists and
+the existing dynamic libconfig dependency are unchanged.
+
 For a rehearsal, download `ack-staged-<sha>`, extract it and run
 `sha256sum --strict --check SHA256SUMS` in its `files/` directory.
 The inventory covers the packages, manifests, checksum sidecars and
