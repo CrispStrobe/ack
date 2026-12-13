@@ -164,6 +164,14 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 
 ## Selecting a release
 
+The selected `0.1.0-rc.1` source is
+`a10a60854d286d69be0cd4cef9a474de8de422db`. Its
+[complete rehearsal audit](audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+passes all required and optional package gates. No version tag is published.
+The [publication handoff](audit/2026-12-13/release-publication-a10a6085.md)
+gives the exact frozen revision, tag commands and remaining verification.
+Main's subsequent compiler fixes are outside this candidate.
+
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
    to pass for that exact commit. Review outstanding host and guest limitations.

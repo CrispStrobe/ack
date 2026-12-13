@@ -23,8 +23,10 @@ builder to Ubuntu 24.04, matching the regular SDK build. Both Linux packaging
 workflows inspect actual ELF requirements and reject glibc symbols above
 2.34 or a libconfig dependency other than `libconfig.so.9` before writing
 an archive. The incompatible earlier rehearsal is retained as a refusal
-control. The replacement rehearsal at `81a75f95` is verified; SDK publication
-requires qualification of the final integrated source, including #349 and #350.
+control. The [frozen rehearsal at `a10a6085`](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
+is now verified, including #349, #350 and #351. All native and Wasm packages,
+staging checksums and target receipts pass. Version-tag publication and
+verification of the newly built release downloads remain pending.
 
 ### 8051 / STC microcontrollers (new)
 

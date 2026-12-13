@@ -46,40 +46,24 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **SDK candidate frozen at `a10a6085`; Linux and Apple Silicon archives verified.**
-  The selected revision is `a10a60854d286d69be0cd4cef9a474de8de422db`,
-  on `ci/release-rehearsal-rc1-a10a6085`. Its full push CI passed all 120
-  Linux steps, and #351 integrated its identical tree at `1172fc86`.
-  The [SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
-  includes the `aslod` correction below; the [candidate record](doc/audit/2026-12-13/release-candidate-a10a6085.json)
-  preserves all source and gate identities. Keep this candidate fixed through
-  later audit-only documentation updates.
-  The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
-  now verifies the actual Linux SDK (928 installed entries, 32 relocated
-  links / 16 executions, fresh 57-case `a65lod` and 139-case `aslod` replays),
-  the Apple Silicon SDK (927 entries / 16 native executions), and Linux
-  targets (16 passed / 0 failed / 2 documented skips). Intel Mac and Windows
-  packages, Mac/Windows targets and the complete staged inventory remain
-  pending. The Wasm package job passed; its archive audit remains pending.
+- **SDK rehearsal complete; `a10a6085` is ready for its immutable rc1 tag.**
+  The selected revision remains `a10a60854d286d69be0cd4cef9a474de8de422db`,
+  tree `9834a041f4f6713aec88b85035db3b198db9319f`, on
+  `ci/release-rehearsal-rc1-a10a6085`. Its exact-source full push CI and
+  [complete rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+  passed. The [completed audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+  verifies all 19 staged checksums, four native packages, both Wasm archives,
+  rendered release notes, all three target receipts and 48 original native
+  relocated executions. No optional package is missing. The existing actual
+  release Linux SDK replays retain 57 `a65lod` and 139 `aslod` passing cases.
+  See the [delivery record](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
+  and [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md).
+  No version tag or SDK release has been published. The current connected
+  tools support branch publication, but not tag creation; command-line Git
+  has no authenticated push session. Publication needs a tag-capable
+  authenticated session, followed by verification of its new downloads.
+  Keep this candidate fixed through later audit-only documentation changes.
   Signed remainder #352 and the ELF32 correction #353 are post-candidate work.
-  The earlier `69d985b4` branch remains immutable. Its full push build passed
-  and its [actual Linux release SDK](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
-  passed inventory, runtime and relocation verification plus all 57 `a65lod`
-  cases. Its multi-host staging remains separate and cannot qualify the
-  new source.
-  The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
-  at `81a75f95` completed every native package, all three target jobs, Wasm
-  and staging. Its [downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
-  verifies 19 staged checksums, package identities, actual `GLIBC_2.34` and
-  `libconfig.so.9` requirements, and the relocated native execution receipts.
-  The earlier [runtime-drift failure](doc/audit/2026-12-13/release-rehearsal-integrated.json)
-  at `3371f474` remains a separate refusal record.
-  The [combined CII/baseline rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
-  at `67e828da` has a [retained partial checkpoint](doc/audit/2026-12-13/release-rehearsal-67-checkpoint.json).
-  It predates the new signed division and `a65lod`
-  corrections below. In particular, its 6502 Intel HEX writer still has the
-  reproduced nonzero-base checksum defect. Qualify the final integrated
-  source before creating the SDK tag.
 - The standalone [Wasm publication run](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
   passed and published [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
   No `v0.1.0-rc.1` SDK tag has been pushed.
@@ -176,62 +160,28 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *candidate `a10a6085` frozen; rehearsal pending*
+**R-1. Tag and publish v0.1.0-rc.1** — *rehearsal qualified; publication pending*
 
-- Qualify full revision `a10a60854d286d69be0cd4cef9a474de8de422db`
-  (tree `9834a041f4f6713aec88b85035db3b198db9319f`). Its
-  [full push build](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
-  passed all 120 Linux steps, and its actual full-CI SDK is independently
-  [verified](doc/audit/2026-12-13/aslod-installed-hosted.json). The
-  [new release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
-  was queued at the [candidate checkpoint](doc/audit/2026-12-13/release-candidate-a10a6085.json).
-  The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
-  verifies the actual Linux and Apple Silicon archives and Linux targets.
-  All 57 `a65lod` and 139 `aslod` cases have passed fresh replay against the
-  actual release Linux SDK. Finish the Intel Mac/Windows packages, the
-  remaining target receipts, Wasm archive audit and complete staged inventory.
-  The full-CI SDK and older release tarballs remain distinct artifacts.
-  No SDK tag is qualified by this checkpoint.
-- The previous `69d985b4` candidate's full push build and actual Linux release
-  archive passed. Its [retained audit](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
-  verifies all 928 installed entries, 32 relocated links / 16 executions,
-  the 104-tool runtime baseline and the 57-case `a65lod` replay. It predates
-  #351 and cannot qualify the new converter. Keep its original branch fixed.
-- The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
-  at `81a75f95` passed. The [complete audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
-  verifies all 19 staged entries and four native identities, both Wasm
-  archives, all 104 Linux tool dependencies, and the Linux/Mac relocation
-  and native Windows receipts. It predates the signed CII merge.
-- The [combined rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
-  at `67e828da` includes CII and the corrected Linux baseline. Its exact
-  source passed the [main push build](https://github.com/CrispStrobe/ack/actions/runs/49077313658),
-  [target matrix](https://github.com/CrispStrobe/ack/actions/runs/49077313678)
-  and [Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49077313668).
-  Its downloaded Linux SDK reproduces the nonzero-base `a65lod` HEX checksum
-  defect. Retain the successful package checks and this product refusal
-  separately; this source is not the final publication candidate.
-- Signed division [#349](https://github.com/CrispStrobe/ack/pull/349) and
-  the corrected 6502 writer [#350](https://github.com/CrispStrobe/ack/pull/350)
-  are integrated at `1e160f37`; #351's flat/i51 correction is integrated at
-  `1172fc86`. Qualify the selected candidate containing all three.
-  Earlier successful package receipts
-  do not qualify the new source or repair its predecessor's invalid HEX output.
-  Keep the original incompatible Linux rehearsal as refusal evidence.
-- The selected `a10a6085` source is an ancestor of main and has exactly the
-  same tree as the #351 merge. Its
-  `ci/release-rehearsal-rc1-a10a6085` branch is fixed at the selected revision.
-  Later result-only documentation commits use `[skip ci]` and do not replace
-  the candidate. A release tag may name the qualified ancestor of `main`;
-  recording its results does not require another rehearsal. Change the
-  candidate only if a product or packaging correction changes what is released.
-  Main's later #352 and #353 are separate increments and are not included in
-  this frozen release candidate.
-- Completion requires the selected revision's Linux tarball, Windows installer,
-  `SHA256SUMS`, `target-matrix.txt`, `RELEASE-NOTES.md`, and every optional
-  asset that built. Verify complete inventory coverage, runtime compatibility,
-  driver version `0.1.0-rc.1` and retained relocation/execution receipts.
-  Push the immutable tag only at the qualified revision and verify the
-  published downloads. List any missing optional assets in the release body.
+- Use only revision `a10a60854d286d69be0cd4cef9a474de8de422db`
+  (tree `9834a041f4f6713aec88b85035db3b198db9319f`). It is an ancestor
+  of `main`, matches the #351 merge tree and reports version `0.1.0-rc.1`.
+  The [full push build](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
+  passed all 120 Linux steps. The [completed rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+  and [remaining native audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
+  close package, relocation, target, Wasm and staging qualification.
+- Create and push the unused immutable `v0.1.0-rc.1` tag in a tag-capable
+  authenticated session. The [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md)
+  gives exact commands and evidence. The current connector cannot create
+  tags; local Git has no push credentials and the browser is signed out.
+  This is an access limitation, not an outstanding request for maintainer approval.
+- The tag workflow rebuilds all packages under tag-based filenames. Require
+  its source, Linux, Windows and target gates; download the published files,
+  verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
+  Rehearsal hashes cannot qualify those newly built bytes. Attach all optional
+  assets that pass; list any missing ones in the release body and handle R-2.
+- Preserve the frozen branch and earlier refusal records. Audit-only updates
+  use `[skip ci]` and do not replace the candidate. Main's later #352 and #353
+  remain separate increments; do not silently include them in this tag.
 
 **R-2. Backfill missing release assets**
 - Steps: for each asset named missing in R-1, run `release.yml` via
@@ -239,18 +189,13 @@ is green.
 - DoD: the asset and its line in `SHA256SUMS` are on the release; the
   checksum verifies; old entries are kept.
 
-**R-3. Verify the macOS arm64 release archive** — *earlier rehearsal verified*
-- [#285](https://github.com/CrispStrobe/ack/pull/285) separated the 6500
-  and Z80 generator outputs. The [Apple Silicon job for #310](https://github.com/CrispStrobe/ack/actions/runs/48968321929/job/150613115757)
-  verified an extracted SDK, its driver version and all 16 program runs.
-  Keep the [PR evidence](doc/audit/2026-12-12/macos-sdk.json) separate
-  from the release rehearsal.
-- The completed [rehearsal audit](doc/audit/2026-12-12/release-rehearsal-complete.json)
-  verifies both Mac archives at `81b5c7ce`, all 927 installed-file identities
-  per package, driver version `0.1.0-rc.1`, and 16 native executions per Mac.
-  Original staging was hidden during the native checks. These relocation
-  checks do not establish cross-host byte identity. Repeat this verification
-  for the selected integrated release revision under R-1.
+**R-3. Verify the macOS arm64 release archive** — *complete for frozen rehearsal*
+
+The [completed rehearsal](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+verifies both Mac archives at `a10a6085`: all 927 installed entries per
+package, version `0.1.0-rc.1`, and 16 original native executions per Mac with
+staging hidden. See the [delivery record](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified).
+R-1 retains verification of the newly built published archives.
 
 **R-4. Native Windows console programs — complete for the 13 fixtures**
 - The [PR and merged jobs](HISTORY.md#2026-12-12--windows-console-programs)

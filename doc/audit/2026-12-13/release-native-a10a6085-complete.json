@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T13:46:50.944020+00:00",
+  "status": "passed",
+  "source": {
+    "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "tree": "9834a041f4f6713aec88b85035db3b198db9319f",
+    "driverVersion": "0.1.0-rc.1"
+  },
+  "workflow": {
+    "id": 49099645387,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387"
+  },
+  "scope": "Completes native artifact and target receipt audit for the frozen rc1 rehearsal, supplementing the earlier Linux/Apple Silicon audit. No tag or release is published.",
+  "artifactDownloads": {
+    "x86_64-release": {
+      "id": 16674835174,
+      "stem": "x86_64-release",
+      "name": "x86_64-release.zip",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 17164021,
+      "sha256": "6ffd0c6a2b25b6e95430ffefb8f764a6369e0b810b1d47726370e344a171a3b4",
+      "apiDigestVerified": true,
+      "extractedFilesVerified": true
+    },
+    "x86_64-check": {
+      "id": 16674232563,
+      "stem": "x86_64-check",
+      "name": "x86_64-check.zip",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 13818,
+      "sha256": "6661371f6cc70c3cc6a5789f678bcc8121d4e8f0ac779fc06af88ab3c670a66e",
+      "apiDigestVerified": true,
+      "extractedFilesVerified": true
+    },
+    "windows-release": {
+      "id": 16674172271,
+      "stem": "windows-release",
+      "name": "windows-release.zip",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 6075752,
+      "sha256": "ad668c7f14c80809ffffc4b94e638e726a330843285f323567a00794d4d8c277",
+      "apiDigestVerified": true,
+      "extractedFilesVerified": true
+    },
+    "targets-windows": {
+      "id": 16674072063,
+      "stem": "targets-windows",
+      "name": "targets-windows.zip",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 141846,
+      "sha256": "68ccfc77869bde9dbdffdc493dedeb99923d7701e7a2fb31be88d7d65afdba7d",
+      "apiDigestVerified": true,
+      "extractedFilesVerified": true
+    },
+    "targets-macos": {
+      "id": 16675190228,
+      "stem": "targets-macos",
+      "name": "targets-macos.zip",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 2746795,
+      "sha256": "4f04cbf5412c61cd887b2857f2ae23852ef9c36b1be291aaf2dba4b2b01bea56",
+      "apiDigestVerified": true,
+      "extractedFilesVerified": true
+    }
+  },
+  "nativePackages": {
+    "darwin-x86_64": {
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "host": "darwin-x86_64",
+      "artifact": "ack-a10a60854d286d69be0cd4cef9a474de8de422db-darwin-x86_64.tar.gz",
+      "bytes": 17218081,
+      "sha256": "62e2198012555b9bfdc6a6194bac6389d2ce67b1fc127745e076c84c903c903b",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "windows-x86_64": {
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "host": "windows-x86_64",
+      "artifact": "ack-a10a60854d286d69be0cd4cef9a474de8de422db-windows-x86_64-setup.exe",
+      "bytes": 6145004,
+      "sha256": "cd14ff12e247ebefe94d8766025c121ce58337ef3e8216845812c4164bdef9cc",
+      "scope": "identity-only; no signature or execution check"
+    }
+  },
+  "intelMacRelocation": {
+    "jobId": 151050049919,
+    "summarySha256": "209423c64ef551abb1d509a2ce8cd3294e61b99155a0b402788b90f814e0672e",
+    "driver": {
+      "version": "0.1.0-rc.1",
+      "host": "darwin-x86_64",
+      "sha256": "e53ef86824b6d3d571e47cb747c2b94fa60d48b725634ad94144d1911407da1d",
+      "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+    },
+    "installation": {
+      "fileCount": 927,
+      "sha256": "65cd85ccd80cdd2385fc3faac1e9cf68e1db527bcee360f8c20a9367e600f0aa"
+    },
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "outputCheckedExecutions": 16,
+    "cells": [
+      [
+        "em22",
+        "bas",
+        "O6"
+      ],
+      [
+        "em22",
+        "bas",
+        "default"
+      ],
+      [
+        "em22",
+        "c",
+        "O6"
+      ],
+      [
+        "em22",
+        "c",
+        "default"
+      ],
+      [
+        "em22",
+        "mod",
+        "O6"
+      ],
+      [
+        "em22",
+        "mod",
+        "default"
+      ],
+      [
+        "em22",
+        "p",
+        "O6"
+      ],
+      [
+        "em22",
+        "p",
+        "default"
+      ],
+      [
+        "em44",
+        "bas",
+        "O6"
+      ],
+      [
+        "em44",
+        "bas",
+        "default"
+      ],
+      [
+        "em44",
+        "c",
+        "O6"
+      ],
+      [
+        "em44",
+        "c",
+        "default"
+      ],
+      [
+        "em44",
+        "mod",
+        "O6"
+      ],
+      [
+        "em44",
+        "mod",
+        "default"
+      ],
+      [
+        "em44",
+        "p",
+        "O6"
+      ],
+      [
+        "em44",
+        "p",
+        "default"
+      ]
+    ],
+    "rawLogSha256": {
+      "driver-architecture.json": "0b2d8fd5e01b23a673a543ae977363beabaca7a10704e9ebc5b872176c267c6b",
+      "driver-version.json": "95d092729c5564b393a039b322cf25df24884c07ac000d0d598745d0d44e3973",
+      "em22-bas-O6-compile.json": "9066cec45fed890af54297ae3b58544c76a35f940622029292e3abe87f0747f4",
+      "em22-bas-O6-execute.json": "77d98e359f97d9a2f2b5e6db933587fdbb974c03104517970c9fda4c8caa2ccb",
+      "em22-bas-default-compile.json": "9b6be36389156f30c81c0cdd5af6bc6d0c98e0f75cfcb1ffd42892adb74aa91b",
+      "em22-bas-default-execute.json": "704840d63845836ddf9a4e0040dcdf127488d4fc7f6c3cdc4226df1a730ed752",
+      "em22-c-O6-compile.json": "3d6e0db1258b32618cd9197051ecd3acc211653648e7443cb243b75cafb8ce4c",
+      "em22-c-O6-execute.json": "75c5ed04d612d742a5bd035d9c914e45c91eb593184a56b9d54b3ccb4ed2553a",
+      "em22-c-default-compile.json": "9f4f2c52ff6657fa126b5ed2d787a2f618b1df58e2c7d9ea400b3af983efa006",
+      "em22-c-default-execute.json": "1bfa4bd1880f91d38a6858f6ce840cd08ba78fab53233d74b6f0195b553eb1c1",
+      "em22-mod-O6-compile.json": "c11823af42eaed03c15d93e1f017bec2cd4377c2bdcee67024da862d734123ff",
+      "em22-mod-O6-execute.json": "3abdd45a164ddf3eb71bbb58881bd0373f64931c35fb532d4fd4d79924eefae2",
+      "em22-mod-default-compile.json": "5d683a439644efcad096bcb4392bfa6060ac86a2fba5912b307ddbb54ff93a1a",
+      "em22-mod-default-execute.json": "a52b0d0bf5b9ad93d697b344155e44e71e3e13f1ac306d173137bc627ed9ef6e",
+      "em22-p-O6-compile.json": "c2d7c47ea16f2954fbae9c9c86e5c6e9fb12eabd11bc7bd707d8f69313c69688",
+      "em22-p-O6-execute.json": "3d861f59178e93c8b6b284386c8b8a21d6d41fe58d8374805735677dccf219e0",
+      "em22-p-default-compile.json": "fc1793d78191072c53186f1c76107550c7ad7665f485dda3af5d3c6d0c942c11",
+      "em22-p-default-execute.json": "1b3826ba7b8739a5cda09550eac2af8239815f3cde2490b5b592fd80fe09223f",
+      "em44-bas-O6-compile.json": "ed5e2cec0f49693b46190392e4effa68ad5ea7fbf7bdcbb59adb901b225394b7",
+      "em44-bas-O6-execute.json": "a89be57fc0b95bf26e22ac2960ece748c4bc795ab677b27b088404dd5219183d",
+      "em44-bas-default-compile.json": "94903bb9b51db141f9ea40478d573ee16a6e2773f573502124d31385b9e9a77e",
+      "em44-bas-default-execute.json": "8dc20f487a412008ebc5e8e32aab265b94476196f72e0fca57ce700d813e0baf",
+      "em44-c-O6-compile.json": "d8cde810cb246d420347112b380c36e5e725e0cd96975b17d1056833cc2faa48",
+      "em44-c-O6-execute.json": "828ef227603bd7837a933e8f92c4d1a1c3fbd737aaae6971b77141535560b9f7",
+      "em44-c-default-compile.json": "d536c66dd99ce9f50357192668b9a4da6b4c59e9ffe3597d8da96d745d3a26c4",
+      "em44-c-default-execute.json": "10f04575fd77efad900a00fefd8af030abeee1a792a60768af7f7d009efe4c3b",
+      "em44-mod-O6-compile.json": "056b21cc67d5127640b16531f17961f364f30449a4885e2f8c090ec86ece7039",
+      "em44-mod-O6-execute.json": "2d9cdb5876855963c94bc202c0c1587a01ec789debe1a56a2c6d4294353ea141",
+      "em44-mod-default-compile.json": "db11a38d87da97e9b95b24925f09b576f4f4aa2f72d5d9b2c7ba20ddde045699",
+      "em44-mod-default-execute.json": "3fca3d351f972f0a4d58e170625059e27b0cb2d2ece28710aa863a8b116c323f",
+      "em44-p-O6-compile.json": "02bb6cfb15a2b5afc5ef1f3f75bea9bc9051a91ecfff8f848c788fe9b51e647b",
+      "em44-p-O6-execute.json": "49aea1a8f6eacc44c03124d2da085686dfd2e168348b8fd5a69da7930b505d52",
+      "em44-p-default-compile.json": "8153782629ad8d1ce543504ed60a07c70b628e6b689b94a312b70f7fb8da4c63",
+      "em44-p-default-execute.json": "56a47a4b359c41cc34c63c1df44b8e98876387a725a8f4557d9b328040431944",
+      "summary.json": "209423c64ef551abb1d509a2ce8cd3294e61b99155a0b402788b90f814e0672e"
+    }
+  },
+  "macosTargets": {
+    "jobId": 151050050066,
+    "counts": {
+      "PASS": 4,
+      "FAIL": 0,
+      "SKIP": 1
+    },
+    "receiptSha256": "b05f8c095735ffe690c2edb38d9a7feb5b81381c37f844e586fdac3442e89998",
+    "matrixTextSha256": "16ee1aad15ad95036e5aea340f3edd01340ba789d0d270a56adddf0729a32692",
+    "passed": [
+      "em22",
+      "em24",
+      "em44",
+      "pc86-z80bench"
+    ],
+    "skipped": {
+      "cpm": "qualified on linux only (this host is darwin)"
+    }
+  },
+  "windowsTargets": {
+    "jobId": 151050050082,
+    "programCount": 13,
+    "sourceExpectedOutputsMatch": true,
+    "pe32StructureChecksPassed": true,
+    "cases": [
+      {
+        "name": "argv",
+        "sourceSha256": "4816c4008926ba084fedb89e0783935d7e519bcddc3a5089ebdaa541f2dbd818",
+        "binarySha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+        "out": "argc=4\narg[1]=alpha\narg[2]=beta gamma\narg[3]=3\n",
+        "err": "",
+        "status": "4\n"
+      },
+      {
+        "name": "arrays",
+        "sourceSha256": "24b31ce434e4c1af5b30de1e33681dd04df56266f846cd6e5521b9d4cfbc09de",
+        "binarySha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+        "out": "a[0]=1 a[9]=82 sum=295\nm[0][0]=0 m[1][2]=12 m[2][3]=23\ns=hello array len=11\ns reversed=yarra oll\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "echo",
+        "sourceSha256": "dedb1d83b07dfb152e2312b557f1b2060a4b47ee57513f00be20ee029c5915d4",
+        "binarySha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+        "out": "echo: 0 bytes\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "exitcode",
+        "sourceSha256": "847023131065b84bd8098cac4f21a01211b2386c7573e3760cde3603e40b4172",
+        "binarySha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+        "out": "exiting with 0 from main\n",
+        "err": "a line on the standard error\n",
+        "status": "0\n"
+      },
+      {
+        "name": "fib",
+        "sourceSha256": "8a57d01613270ac3b5a70398486be9201e4e2e92b2ada18914f7114094598423",
+        "binarySha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+        "out": "fib(0)=0\nfib(1)=1\nfib(2)=1\nfib(3)=2\nfib(4)=3\nfib(5)=5\nfib(6)=8\nfib(7)=13\nfib(8)=21\nfib(9)=34\nfib(10)=55\nfib(11)=89\nfib(12)=144\nfib(13)=233\nfib(14)=377\nfib(15)=610\nfib(16)=987\nfib(17)=1597\nfib(18)=2584\nfib(19)=4181\nfib(20)=6765\nrfib(20)=6765\nfib(0)+fib(1)=1\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "heap",
+        "sourceSha256": "d1867e5ae9e73848ee94c97813e5fcaad9aadb01ad38f8efcf3ffe169e169276",
+        "binarySha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+        "out": "smallest=0 largest=100 middle=50\nsum=10009\nbig[0]=x big[99999]=x\nrealloc kept v[0]=0 v[399]=4242\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "hello",
+        "sourceSha256": "80518f059947a63a68b7c395c842d581215b62cbe50dcf4fa2b94aad487451a9",
+        "binarySha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+        "out": "Hello from Pascal on win32\nsum 1..10 = 55\nstring = pascal00\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "hello42",
+        "sourceSha256": "cf2f0cce0411c107583f0b9b097380270570c3474122fb08a4487e26751b42a9",
+        "binarySha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+        "out": "Hello from C on win32.\n",
+        "err": "",
+        "status": "42\n"
+      },
+      {
+        "name": "hello48",
+        "sourceSha256": "dac464a1395aaa4677d50a9a4489ebda030c631f04a77371724ef8da14a15831",
+        "binarySha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+        "out": "Hello from C on win32, 48.\n",
+        "err": "",
+        "status": "48\n"
+      },
+      {
+        "name": "hellom",
+        "sourceSha256": "2fd0a77be7ecb820eb019df3fb9d6e93de330ae543e83c102f29830a38a0ab60",
+        "binarySha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+        "out": "Hello from Modula-2 on win32\nsum 1..10 = 55\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "printfmt",
+        "sourceSha256": "c8d2de2f1a87f9aabc96f6aa861052cc77a8301efa6882f96b9e998da4b31f9b",
+        "binarySha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+        "out": "-1234 4294967295 123456789 305419896\nff FF 10 A str\n[   42][42   ][00042][   ab][ab   ]\n[abc][     abc]\ncounted\nthat line had 8 characters\nbuf=0123456789\n",
+        "err": "",
+        "status": "0\n"
+      },
+      {
+        "name": "return42",
+        "sourceSha256": "82be23da92d37035d2f225d9e0e297b18fddbdd9748f856a271fbf982b70dabf",
+        "binarySha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+        "out": "",
+        "err": "",
+        "status": "42\n"
+      },
+      {
+        "name": "structs",
+        "sourceSha256": "fa48cf8857c1e9648bb506c36506b96deb796d183349a52828773999284b48f6",
+        "binarySha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+        "out": "p=(3,4)\nrect box area=50\nrs[0] area=2 rs[1] area=6\n",
+        "err": "",
+        "status": "0\n"
+      }
+    ],
+    "checkerSha256": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b",
+    "artifactFilesSha256": {
+      "argv.o": "6aa8f79d5b6e9e490f89e55c2f462f29f8029e0b616ba934bee81036cd591caf",
+      "arrays.o": "c2bbe9c4c28c396ef99f4ada49e042dd48bdc384cc661481b5f64ad0b58faa60",
+      "echo.o": "dac8165da2411e349c2bafc76b6eba838562731126e8117013a4bdbfde497a62",
+      "exitcode.o": "05b2c282182c3c5b49259dc170ee147109993cbd4570fcd9f83f63d96e0f7040",
+      "fib.o": "792133138ef1a8c3403a3ecb9c5fd6bbb315bef7a4eedd460e3e1ffe6eb0ace8",
+      "heap.o": "967bbab474fa499f5667d40ca1c69e0f329713597a76c90a165ae21d01d1c008",
+      "hello.o": "dc38a33281c0e3abd8339889485fa73552d2013c3d4a7dd3359a67f5e494f67e",
+      "hello42.o": "65e181b694334876ddfbd3e33e14cefc77163a6461e74d45034aec9613cd43a6",
+      "hello48.o": "a57575b68b5990048824ab58be31c49847f1bbe34d3dd2c71fb4d41d3512cc93",
+      "hellom.o": "9962f9ebd9d40727532fa7ce22e1df8c7c79e239bf0c6c5a5ad7ee3d78ec26e3",
+      "printfmt.o": "8bb65ec1610fd53c8f8875c0e6eae4d13ecfd323558d78eba8fd8570963afa17",
+      "reference/argv.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/argv.out": "68a9e7d80d1570b42c9743432efebec9f9213497ad5a3a14d00458b9f437d111",
+      "reference/argv.status": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+      "reference/arrays.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/arrays.out": "7796011f5581aee76322a8c6c1716369a149c1bc3fb173ba696a81d506ffb051",
+      "reference/arrays.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/echo.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/echo.out": "70b615b35d209d6a7dc9b8d9abd02c4627b9a02c76e58f5d58015a828715b380",
+      "reference/echo.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/exitcode.err": "a881409d713728084a49b288128f17ef3f8f3c2fc0bd30dbd8b86040e4a8ac7a",
+      "reference/exitcode.out": "6b7f22737890c36a08d30a76778c302e58718061c7f5bac0b46d0514796110cf",
+      "reference/exitcode.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/fib.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/fib.out": "45257cb736c9d199580d56ae6f213d4c634bec0306eb9e98db5ffc7e13aff310",
+      "reference/fib.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/heap.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/heap.out": "11639920a914dbadf2a793e4415fb9c2a63754f4946ab267832e7c0ca600dd55",
+      "reference/heap.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/hello.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/hello.out": "8f65c98cda52bd7cb4543d93e81a418b90dafac7e0f742722845d10c820c2457",
+      "reference/hello.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/hello42.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/hello42.out": "8ddfd7c2576da91d4be1ea071e361dc474e85cca8fd688c0fb747bb034e65116",
+      "reference/hello42.status": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "reference/hello48.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/hello48.out": "c499ec1459ba3800e5f93d25076ee692e68e314bc3dbdbc779bbc53856067470",
+      "reference/hello48.status": "654ee9da442fa353f59f11beb688fc7f76c8de62a6c18b2a181fdde2a27cc3ef",
+      "reference/hellom.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/hellom.out": "ba99d0aed0db9107888a20cd6b8be6ffb6f962d2676469f6816a714d1677f1ba",
+      "reference/hellom.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/printfmt.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/printfmt.out": "7d8586116058097cc8ca45060174df358b2b920ee64d15f65f7cd9eaee78ad7a",
+      "reference/printfmt.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "reference/return42.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/return42.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/return42.status": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "reference/structs.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reference/structs.out": "d61ed5e0fea151309f45b328aa73b70ed01bff93ef61c54a8c4aa5405c9524d6",
+      "reference/structs.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "return42.o": "f98a973754b20f69cbcad9ade7b9d80b81d3c2a0b223d1a74135b3079277c386",
+      "structs.o": "572cd8d5634a7fcf574dca441bb310860c9a99d105c99e0566bb5598fc72015c",
+      "win32/argv.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/argv.exe": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+      "win32/argv.out": "68a9e7d80d1570b42c9743432efebec9f9213497ad5a3a14d00458b9f437d111",
+      "win32/argv.status": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+      "win32/arrays.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/arrays.exe": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+      "win32/arrays.out": "7796011f5581aee76322a8c6c1716369a149c1bc3fb173ba696a81d506ffb051",
+      "win32/arrays.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/echo.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/echo.exe": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+      "win32/echo.out": "70b615b35d209d6a7dc9b8d9abd02c4627b9a02c76e58f5d58015a828715b380",
+      "win32/echo.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/exitcode.err": "a881409d713728084a49b288128f17ef3f8f3c2fc0bd30dbd8b86040e4a8ac7a",
+      "win32/exitcode.exe": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+      "win32/exitcode.out": "6b7f22737890c36a08d30a76778c302e58718061c7f5bac0b46d0514796110cf",
+      "win32/exitcode.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/fib.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/fib.exe": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+      "win32/fib.out": "45257cb736c9d199580d56ae6f213d4c634bec0306eb9e98db5ffc7e13aff310",
+      "win32/fib.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/heap.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/heap.exe": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+      "win32/heap.out": "11639920a914dbadf2a793e4415fb9c2a63754f4946ab267832e7c0ca600dd55",
+      "win32/heap.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/hello.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/hello.exe": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+      "win32/hello.out": "8f65c98cda52bd7cb4543d93e81a418b90dafac7e0f742722845d10c820c2457",
+      "win32/hello.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/hello42.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/hello42.exe": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+      "win32/hello42.out": "8ddfd7c2576da91d4be1ea071e361dc474e85cca8fd688c0fb747bb034e65116",
+      "win32/hello42.status": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "win32/hello48.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/hello48.exe": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+      "win32/hello48.out": "c499ec1459ba3800e5f93d25076ee692e68e314bc3dbdbc779bbc53856067470",
+      "win32/hello48.status": "654ee9da442fa353f59f11beb688fc7f76c8de62a6c18b2a181fdde2a27cc3ef",
+      "win32/hellom.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/hellom.exe": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+      "win32/hellom.out": "ba99d0aed0db9107888a20cd6b8be6ffb6f962d2676469f6816a714d1677f1ba",
+      "win32/hellom.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/printfmt.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/printfmt.exe": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+      "win32/printfmt.out": "7d8586116058097cc8ca45060174df358b2b920ee64d15f65f7cd9eaee78ad7a",
+      "win32/printfmt.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "win32/return42.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/return42.exe": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+      "win32/return42.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/return42.status": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "win32/structs.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "win32/structs.exe": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+      "win32/structs.out": "d61ed5e0fea151309f45b328aa73b70ed01bff93ef61c54a8c4aa5405c9524d6",
+      "win32/structs.status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    }
+  },
+  "reusedPriorQualification": {
+    "receipt": "release-rehearsal-a10a6085-checkpoint.json",
+    "sha256": "69761400757578ea5d01fbe61210790d55ba871920fb0dfed5d161cb424d4e17",
+    "downloadedZipDigestsRechecked": true,
+    "linux": {
+      "receipt": "release-linux-sdk-a10a6085.json",
+      "receiptSha256": "bb8ec89e3aeeb8b87e8df28191f144b98791ac01729a8045d8de9679c757f238",
+      "installedEntries": 928,
+      "relocatedLinks": 32,
+      "outputCheckedExecutions": 16,
+      "runtimeTools": 104,
+      "highestGlibcSymbol": "GLIBC_2.34",
+      "a65lodCases": 57,
+      "aslodCases": 139
+    },
+    "appleSilicon": {
+      "package": {
+        "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+        "host": "darwin-arm64",
+        "artifact": "ack-a10a60854d286d69be0cd4cef9a474de8de422db-darwin-arm64.tar.gz",
+        "bytes": 17264744,
+        "sha256": "2357270081290098ba59a3ec59de0cfa38f13225e5997529312a69292d2ce05c",
+        "scope": "identity-only; no signature or execution check"
+      },
+      "manifestSha256": "fbd26940850980b5281e5fa5035e03741477a4bc74b1e752c3e7adcc8426bf4f",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-arm64",
+        "sha256": "9315dc128cc5128d2dd5b709bfb1d6b518cd5a6fe3fcc21288e0aec40c086cf5",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "installation": {
+        "fileCount": 927,
+        "sha256": "9c15a5732dd3facc23d3556e9b8a607be99a65ed0b3379eed15000f7f58910e3"
+      },
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "outputCheckedExecutions": 16,
+      "nativeExecutionScope": "Executed on the original Apple Silicon CI host; archive/file identities and all raw native observations independently checked on Linux."
+    },
+    "linuxTargets": {
+      "counts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "SKIP": 2
+      },
+      "receiptSha256": "f09c9d8888b32feb69dda0d324359f82d56274e97c10ea5434c645b8b404e766",
+      "textSha256": "1d78fdc0e2a9b9b73b8ee0cbdfcd3cad1eca217ccf7429d1b37b3422b80c5bdb",
+      "executionScope": "Downloaded source-bound original CI receipt; no guest programs were re-executed by this audit."
+    }
+  },
+  "limits": [
+    "No Mac or Windows executables were run by this Linux audit; original native CI observations were checked against archive and source identities.",
+    "Windows installer identity, size and digest are verified. No installed-Windows-SDK inventory or post-install relocation claim is made.",
+    "The 13 Windows PE32 executions come from the separate target-matrix build of the same source, not from an installation of the setup.exe payload.",
+    "Mac smoke-image hashes are retained CI observations; those images are not included in the relocation-check artifact and were not reconstructed here.",
+    "Linux and Apple Silicon qualification is reused from the identical previously audited artifact bytes; it was not rerun by this audit.",
+    "Packages remain unsigned; frozen candidate a10a6085 excludes later main changes #352 and #353."
+  ],
+  "verifier": {
+    "filename": "verify-release-native-a10a6085.py",
+    "sha256": "6b41956e932ae475e2017e4a5e7c3e02a051e746321261384cb7e8a88a9177ee",
+    "sourceScripts": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "tests/win32/pe-extent.py": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b"
+    }
+  },
+  "rawReports": {
+    "filename": "release-native-a10a6085-complete-reports.json.gz",
+    "bytes": 10353,
+    "sha256": "96e583170e5c566881d3da992b49eba799fc61bfa855288d7f2878d9fff10cdb",
+    "uncompressedSha256": "54d72f94dafdce5978093a179df161afce3530f9319a870ae0ba363a163fce75"
+  }
+}
