@@ -668,7 +668,7 @@ jobs:
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
     - name: Package the Linux compiler
-      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --linux-release-baseline
     - name: Verify the native Linux package identity offline
       run: python3 scripts/verify-native-package.py --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json --revision ${{ github.sha }} --host linux-x86_64
     - name: Qualify the extracted Linux package

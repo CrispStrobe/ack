@@ -267,6 +267,20 @@ identity; they are not an independent signature or proof of language conformance
 
 ## Linux runtime requirements
 
+The Linux release builder and the full C/C++ SDK builder both use
+`ubuntu-24.04`. Their packaging command passes `--linux-release-baseline`,
+which rejects actual ELF requirements above `GLIBC_2.34` or a libconfig
+SONAME other than `libconfig.so.9`. This preserves the requirements measured
+in the qualified Linux SDKs; it does not promise that every system with
+those libraries can run every compiler target. Custom packages can omit
+the policy flag and retain their actual requirements in the manifest.
+
+The integrated rehearsal at `3371f474` used `ubuntu-latest` for its release
+builder. Although its workflow and checksums passed, that Linux SDK needs
+`libconfig.so.11` and its full EM runners need `GLIBC_2.42`. Its notes still
+named `libconfig.so.9`. That rehearsal cannot qualify the 0.1 release
+baseline; repeat it with the corrected builder before tagging.
+
 After verifying and extracting a trusted Linux x86-64 SDK, run
 `"$ACKDIR/bin/ack-check-runtime"` with Python 3 on the path. It asks the
 system dynamic loader to resolve the shared libraries of each packaged

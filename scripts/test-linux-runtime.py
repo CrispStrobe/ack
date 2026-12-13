@@ -2,6 +2,7 @@
 """Check the installed Linux SDK probe with small dynamic and static tools."""
 
 import json
+import copy
 import os
 from pathlib import Path
 import platform
@@ -18,6 +19,47 @@ DRIVER = "bin/ack"
 HELPER = "lib/ack/ego/ic"
 PRIVATE = "liback-runtime-fixture.so.987"
 CHECKER = "bin/ack-check-runtime"
+
+
+class ReleaseBaselineTests(unittest.TestCase):
+    def setUp(self):
+        # Dependencies observed in the qualified Ubuntu 24.04 SDK. The failed
+        # ubuntu-latest rehearsal raised both requirements on identical source.
+        self.runtime = {"highestGlibcSymbol": "GLIBC_2.34",
+                        "libraries": {"libc.so.6": [DRIVER, HELPER],
+                                      "libconfig.so.9": [HELPER]}}
+
+    def test_qualified_and_older_glibc_requirements(self):
+        for version in ("GLIBC_2.34", "GLIBC_2.17", "GLIBC_2.9"):
+            with self.subTest(version=version):
+                self.runtime["highestGlibcSymbol"] = version
+                linux_runtime.check_release_baseline(self.runtime)
+
+    def test_rehearsal_dependency_drift(self):
+        # Either dependency change alone must block publication too.
+        for glibc, soname in (("GLIBC_2.42", "libconfig.so.9"),
+                              ("GLIBC_2.34", "libconfig.so.11"),
+                              ("GLIBC_2.42", "libconfig.so.11")):
+            with self.subTest(glibc=glibc, soname=soname):
+                runtime = copy.deepcopy(self.runtime)
+                runtime["highestGlibcSymbol"] = glibc
+                runtime["libraries"] = {"libc.so.6": [DRIVER, HELPER], soname: [HELPER]}
+                with self.assertRaisesRegex(ValueError, "Linux release runtime baseline exceeded") as caught:
+                    linux_runtime.check_release_baseline(runtime)
+                if glibc == "GLIBC_2.42":
+                    self.assertIn(glibc, str(caught.exception))
+                if soname == "libconfig.so.11":
+                    self.assertIn(soname, str(caught.exception))
+
+    def test_static_tools_need_no_runtime(self):
+        linux_runtime.check_release_baseline({"highestGlibcSymbol": None, "libraries": {}})
+
+    def test_unresolved_glibc_requirement(self):
+        for version in (None, "GLIBC_PRIVATE", "2.34"):
+            with self.subTest(version=version):
+                self.runtime["highestGlibcSymbol"] = version
+                with self.assertRaisesRegex(ValueError, "glibc symbol version"):
+                    linux_runtime.check_release_baseline(self.runtime)
 
 
 def compile_c(output, source, *options):
