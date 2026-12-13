@@ -185,6 +185,22 @@ holds the interpreter fixed while switching optimizer versions. The
 include the native and public runner results, the Wasm stage build commands,
 and the manifest for the tested interpreter and worker adapters.
 
+## Full EM signed division
+
+`DVI 8` is covered separately by the [signed division gate](../../doc/EM64-SIGNED-DIVISION.md).
+The Python integer oracle checks truncation toward zero, checked overflow,
+SIM recovery, returning handlers and stack effects on EM22/24/44. Run it with:
+
+```sh
+python3 tests/wide-integers/em64-dvi.py --staging .obj/staging \
+  --baseline-interpreter /path/to/previous-sdk/lib/ack/em_int \
+  --output .obj/em64-dvi
+```
+
+The same retained images feed the Node/Chromium/Firefox/WebKit replay gate.
+The baseline is optional; when supplied it must predate `DVI 8` support.
+`RMI 8` remains an unsupported-operation control.
+
 ## Full EM signed integer conversion
 
 `CII` accepts 1/2/4/8-byte signed sources and model-word or larger
