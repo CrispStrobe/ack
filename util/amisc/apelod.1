@@ -28,9 +28,11 @@ Address arithmetic and alignment must fit the PE32 image and field
 limits. A named import's hint/name address must fit 31 bits; bit 31
 is reserved for imports by ordinal.
 .PP
-Input and output must be seekable files. When a filename is omitted,
-the corresponding standard stream must be redirected to a regular file;
-standard streams use binary mode on Windows.
+Named input must be a seekable file. When its filename is omitted,
+the writer copies standard input to a temporary file before validation.
+If the output filename is omitted, the writer prepares the image in a
+temporary file and copies it sequentially to standard output.
+Standard streams may be pipes and use binary mode on Windows.
 An existing named output is left unchanged when input or layout validation
 fails. Input and output must not name the same file, including hard links.
 Read, write, seek, flush and close errors cause a nonzero exit; a named

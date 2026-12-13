@@ -214,7 +214,7 @@ def exercise(work, command, checks, *, selected=(), stdout_error_device=None):
     requested, seen = set(selected), set()
 
     def run(label, *, sections=None, imports=(), symbols=None, data=None, expected=None,
-            error=False, missing=False, stream=False, stdin=False, options=()):
+            error=False, missing=False, stream=False, stdin=False, pipes=False, options=()):
         seen.add(label)
         if requested and label not in requested:
             return
@@ -234,8 +234,20 @@ def exercise(work, command, checks, *, selected=(), stdout_error_device=None):
             arguments.append("missing.out" if missing else "input.out")
         if not stream:
             arguments.append("image.exe")
-        status, stdout, stderr = execute(arguments, work, destination,
-                                         stdin_path=source if stdin else None)
+        if pipes:
+            # This fixed, tiny valid image also checks standard streams whose
+            # descriptors cannot seek. Its source/layout contain no large span.
+            if not (stream and stdin) or len(data) > 1024:
+                raise ValueError("pipe control requires a bounded stdio fixture")
+            result = subprocess.run(arguments, cwd=work, input=data,
+                                    capture_output=True, timeout=30)
+            status, stdout = result.returncode, result.stdout
+            stderr = result.stderr.decode("utf-8", errors="replace")
+            if max(len(stdout), len(result.stderr)) > MAX_OUTPUT:
+                raise ValueError("pipe control exceeded the output size bound")
+        else:
+            status, stdout, stderr = execute(arguments, work, destination,
+                                             stdin_path=source if stdin else None)
         stderr = stderr.replace("\r\n", "\n")
         diagnostic = "\n".join(line if line.startswith("Warning: ") else line.split(": ", 1)[-1]
                                for line in stderr.splitlines())
@@ -265,6 +277,7 @@ def exercise(work, command, checks, *, selected=(), stdout_error_device=None):
     run("minimal")
     run("stdout-file", stream=True)
     run("stdin-stdout-files", stream=True, stdin=True)
+    run("stdin-stdout-pipes", stream=True, stdin=True, pipes=True)
     run("all-sections", sections=segments())
     run("end-section", sections=segments(end=True))
     run("bss-rounding", sections=segments(bss=4097))

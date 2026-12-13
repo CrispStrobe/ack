@@ -840,6 +840,42 @@ static void validate_destination(const char* path)
 #endif
 }
 
+/* Hosted standard streams can accept seeks without repositioning their
+ * underlying descriptor. Private temporary files give both input re-reads
+ * and output patching real seekable storage, including when using pipes. */
+
+static void spool_stdin(void)
+{
+	unsigned char buffer[BUFSIZ];
+	size_t count;
+	FILE* temporary = tmpfile();
+	if (!temporary)
+		fatal("unable to create a temporary input file.");
+	while ((count = fread(buffer, 1, sizeof(buffer), stdin)) != 0)
+		if (fwrite(buffer, 1, count, temporary) != count)
+			fatal("temporary input write error.");
+	if (ferror(stdin))
+		fatal("input read error.");
+	if (fflush(temporary) != 0)
+		fatal("temporary input write error.");
+	input = temporary;
+	seek_file(input, 0, "input");
+}
+
+static void copy_to_stdout(void)
+{
+	unsigned char buffer[BUFSIZ];
+	size_t count;
+	seek_file(output, 0, "temporary image");
+	while ((count = fread(buffer, 1, sizeof(buffer), output)) != 0)
+		if (fwrite(buffer, 1, count, stdout) != count)
+			fatal("output write error");
+	if (ferror(output))
+		fatal("temporary image read error.");
+	if (fflush(stdout) != 0)
+		fatal("output write error");
+}
+
 int main(int argc, char* argv[])
 {
 	uint32_t sizeofimage, sizeofcode, sizeofdata, sizeofbss;
@@ -897,6 +933,8 @@ int main(int argc, char* argv[])
 		fatal("cannot set binary output mode.");
 #endif
 
+	if (input == stdin)
+		spool_stdin();
 	if (!rhead(input, &outhead))
 		fatal("failed to read file header.");
 	if (BADMAGIC(outhead))
@@ -965,6 +1003,12 @@ int main(int argc, char* argv[])
 		if (!output)
 			fatal("unable to open output file.");
 		outputfile = (char*)destination;
+	}
+	else
+	{
+		output = tmpfile();
+		if (!output)
+			fatal("unable to create a temporary image file.");
 	}
 
 	emit_dos_header();
@@ -1101,7 +1145,9 @@ int main(int argc, char* argv[])
 		fatal("output write error");
 	if (fflush(output) != 0)
 		fatal("output write error");
-	if (output != stdout && fclose(output) != 0)
+	if (!destination)
+		copy_to_stdout();
+	if (fclose(output) != 0)
 		fatal("output write error");
 
 	if (verbose)

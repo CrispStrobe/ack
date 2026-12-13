@@ -496,9 +496,13 @@ Initialized bytes come from each section's declared file offset. The
 converter checks short reads, terminated names, import-table extents and
 the reserved null terminator. Invalid input preserves a pre-existing
 destination. Same-file aliases are rejected before truncation, using file
-identity on POSIX and Windows. Standard streams use binary mode on Windows;
-both input and output still need seekable files. Output failures are
-diagnosed and a named partial result is removed.
+identity on POSIX and Windows. Standard streams use binary mode on Windows.
+Named input must be seekable. Standard input is copied to a temporary file,
+and standard output receives a sequential copy of a temporary image.
+This avoids hosted stdio implementations whose reported seeks do not
+reposition inherited descriptors; see the pinned
+[Emscripten Node filesystem](https://github.com/emscripten-core/emscripten/blob/4.0.23/src/lib/libnoderawfs.js).
+Output failures are diagnosed and a named partial result is removed.
 
 `scripts/test-apelod.py` constructs bounded ACK objects and independently
 encodes their expected PE32 bytes. It covers padding and reordered physical
