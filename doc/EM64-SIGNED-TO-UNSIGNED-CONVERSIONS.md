@@ -1,7 +1,7 @@
 # Signed-to-unsigned conversions in full EM
 
 **Implementation [#363](https://github.com/CrispStrobe/ack/pull/363);
-local qualification passed, hosted qualification pending.**
+full push and installed Linux SDK passed, native/public gates pending.**
 This increment extends `CIU` to exact eight-byte values in the full EM
 interpreter and repairs the corresponding compact-optimizer fold. It follows
 the compatibility policy and acceptance criteria in the
@@ -95,6 +95,18 @@ old and corrected optimizers. The [complete local bundle](audit/2026-12-13/em64-
 and [file manifest](audit/2026-12-13/em64-ciu-local-manifest.json) retain the
 original reports, fixtures, component build scope and byte identities.
 
+The exact head's [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+passed all 126 Linux steps. The [actual installed SDK audit](audit/2026-12-13/em64-ciu-installed-sdk.json)
+verifies three original artifact ZIPs, all 928 installed entries, the source
+inventory, 32 original relocated links, 16 output-checked executions and the
+104-tool Linux runtime baseline. Its fresh replay uses the downloaded tools
+without rebuilding: all 693 CIU checks/images and 681 public contracts match
+the hosted report, including all source/compact/image hashes and five tool
+fingerprints. All 12 actual C frontend controls pass across EM22/24/44 at
+`-O0`/`-O1`. The [retained original reports](audit/2026-12-13/em64-ciu-installed-sdk-reports.json.gz)
+and [verifier](audit/2026-12-13/verify-em64-ciu-installed-sdk.py) preserve that
+scope separately from native long32/long64, public replay and an SDK release.
+
 The regression derives expectations independently from Python integers and
 source bytes. It runs whole-word width pairs through plain assembly,
 `em_opt` and `em_opt2`, including sign-bit patterns, unsigned maxima, values
@@ -125,9 +137,10 @@ refusal remain separate results. Fatal-UBSan component checks retain their
 own build and dependency scope; the native workflow's ordinary builds do
 not establish sanitizer coverage.
 
-No completed hosted run, downloaded package replay or release qualification
-is claimed by this implementation checkpoint. Record those results with
-their exact source and artifact identities after the gates finish.
+The full push and downloaded Linux package replay are complete. Native
+long32/long64 and pinned public replay remain pending at this checkpoint;
+record their own source and artifact identities after the gates finish.
+This increment does not qualify a new complete SDK release candidate.
 
 ## Remaining work
 

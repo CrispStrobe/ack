@@ -222,9 +222,12 @@ it alone; the rest of this file is the longer-range plan.
   rebuilt; all 44 interpreter units use fatal UBSan, with retained unsanitized
   dependency archives. CII/CUI/CUU compatibility and the isolated old/new
   optimizer differential pass. The [operation guide](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
-  retains precise source and test scope. The full push, native long32/long64,
-  public replay and actual installed SDK still require their own completed
-  receipts; follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+  retains precise source and test scope. The [full push run](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+  passed all 126 steps, and the [actual installed Linux SDK](doc/audit/2026-12-13/em64-ciu-installed-sdk.json)
+  passed a fresh 693-image replay plus 12 C frontend controls. All 928
+  installed entries, source identity and original relocation/runtime receipts
+  verify. Native long32/long64 and public replay still require their own
+  completed receipts; follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 ### Known limitations (go in the release notes)
 

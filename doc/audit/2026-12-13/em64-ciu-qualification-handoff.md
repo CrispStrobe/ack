@@ -11,13 +11,15 @@ The [reviewed source inventory](em64-ciu-source-inventory.json.gz) has
 10,946 files and canonical SHA256
 `877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d`.
 Local verification is complete in [the retained receipt](em64-ciu-local.json).
-Hosted jobs were queued at publication; their results are not yet qualified.
+Hosted jobs were queued at publication. The full push and actual installed
+Linux SDK have since passed; native long32/long64 and public gates remain
+pending at this checkpoint.
 
-| Required gate | Exact run |
-| --- | --- |
-| Push-event C/C++ CI | [49155928194](https://github.com/CrispStrobe/ack/actions/runs/49155928194) |
-| Native long32 and long64 | [49155949773](https://github.com/CrispStrobe/ack/actions/runs/49155949773) |
-| Pinned public Node and three browsers | [49155949691](https://github.com/CrispStrobe/ack/actions/runs/49155949691) |
+| Required gate | Exact run | Retained result |
+| --- | --- | --- |
+| Push-event C/C++ CI | [49155928194](https://github.com/CrispStrobe/ack/actions/runs/49155928194) | All 126 Linux steps passed |
+| Native long32 and long64 | [49155949773](https://github.com/CrispStrobe/ack/actions/runs/49155949773) | Pending |
+| Pinned public Node and three browsers | [49155949691](https://github.com/CrispStrobe/ack/actions/runs/49155949691) | Pending |
 
 Keep the reviewed source fixed while collecting results. Documentation-only
 receipt updates do not replace the implementation head or require another
@@ -33,11 +35,11 @@ contract dictionaries. Each native ABI is expected to execute 768 checks over
 693 candidate images, with 681 public contracts and 75 predecessor controls.
 These are harness expectations until the actual hosted reports are audited.
 
-Download the exact head's actual Linux SDK and original EM64/relocation/runtime
-receipts. Verify the package manifest and extracted bytes, then run a fresh
-693-check CIU replay using installed tools only. Compare its fixtures with the
-hosted full-build report and retain actual C frontend controls. No local full
-ACK rebuild can substitute for this package check.
+The [actual Linux SDK audit](em64-ciu-installed-sdk.json) is complete. All three
+original artifacts and 928 installed entries verify, along with source and
+original relocation/runtime receipts. The fresh installed-only replay passes
+693 CIU checks/images and 12 C frontend controls, matching the hosted fixtures
+and tool binaries without a local ACK rebuild.
 
 For public replay, keep native EM24 execution separate from the public EM24
 refusal. The expected contract is 448 executed EM22/44 cases and 233 EM24

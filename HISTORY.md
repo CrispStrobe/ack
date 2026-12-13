@@ -35,9 +35,17 @@ controls succeed with both. The [complete local bundle](doc/audit/2026-12-13/em6
 retains original reports and fixtures with the
 [file manifest](doc/audit/2026-12-13/em64-ciu-local-manifest.json).
 
-The [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md)
-identifies the exact full-push, native and public runs. No hosted, installed
-SDK or SDK release pass is inherited from local component execution.
+The exact head's [full push run](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+passed all 126 Linux steps. The [installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-sdk.json)
+verifies all three original downloads, the exact source inventory and 928
+installed entries, 32 original relocated links, 16 output-checked executions
+and the 104-tool runtime receipt. A fresh installed replay passes all 693
+CIU images and 681 runtime contracts, with every hosted source/compact/image
+hash and five execution-tool fingerprints matching. Twelve fresh C frontend
+positive/negative controls pass. Native long32/long64 and public replay remain
+pending in the [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+The actual downloaded package is verified independently of local components;
+neither result qualifies a new complete SDK release candidate.
 
 The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
 from 75 existing-behavior observations and independent integer-only rounding
