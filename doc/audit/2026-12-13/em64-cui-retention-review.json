@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "archives": {
+    "em64-cui-local-reports.tar.xz": {
+      "files": 5165,
+      "bytes": 506252,
+      "sha256": "4d609cd6008ae3cf69e4b12dcd27f7db1285e85301290485048821ac9bf31ab0",
+      "omittedCoreDumps": 152
+    },
+    "em64-cui-native-reports.tar.xz": {
+      "files": 4846,
+      "bytes": 1646232,
+      "sha256": "046010f2cea2986028989a5596f77bdeffb05496604a6a3fafdd120b84441f64"
+    },
+    "em64-ciu-followup-reports.tar.xz": {
+      "files": 1015,
+      "bytes": 28432,
+      "sha256": "d1bf0370189754a408e7397c8e19d086b7f2df88e20377233e6b3d45f037a005",
+      "omittedCoreDumps": 15
+    }
+  },
+  "localInventory": {
+    "file": "em64-cui-local-files.json.gz",
+    "bytes": 126317,
+    "sha256": "a9b0e155eb726cef5f9e8ddbb2f3542e7728ee249bcf4966554c4571303588d7",
+    "uncompressedSha256": "e1848100a3cea702be0a151e0b3c2cfc4f7d228f39cfa73618a2b2dd0d19238f",
+    "entries": 5165
+  },
+  "allUnomittedBytesPreserved": true,
+  "nativeArchiveUnchanged": true,
+  "receiptCountsAndHashesVerified": true,
+  "signedUrlsTransientReferencesAndCredentialFindings": [],
+  "requiredPublicationCompanion": "em64-cui-local-files.json.gz",
+  "privateOriginalsExcludedFromPublication": "private-before-core-exclusion/"
+}

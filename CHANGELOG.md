@@ -23,6 +23,25 @@ remain separate from the older candidate's package receipts. Its frozen
 archives do not contain this change; incorporating it in an SDK release
 requires a new candidate and package qualification.
 
+[#361](https://github.com/CrispStrobe/ack/pull/361) adds exact unsigned-to-signed
+`CUI` conversions with whole-word widths of 2/4/8 bytes on EM22/24 and 4/8
+bytes on EM44. Width operands are validated independently, including malformed
+pairs previously accepted by decimal dispatch. Checked conversions enforce
+the signed destination maximum at every width; masked and unchecked results
+preserve low destination bits. Returning trap handlers and stack/function-result
+semantics are covered by independent byte oracles and predecessor controls.
+
+The [qualification](HISTORY.md#2026-12-13--unsigned-to-signed-conversions-integrated-and-qualified)
+covers the full source build, actual long32/long64 interpreters, a fresh
+804-check replay from the downloaded Linux SDK, and pinned public Node,
+Chromium, Firefox and WebKit execution. The public runner continues to admit
+EM22/44 and refuse EM24. All 11 required exact64 public steps passed; the
+broader workflow's original per-engine artifact audit remains tracked in
+[PLAN.md](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+CIU and default C long-long admission remain separate.
+The frozen `31da8062` archives contain neither #359 nor #361; the next SDK
+candidate must include both and receive fresh package qualification.
+
 ## Corrections after the historical SDK checkpoint
 
 These changes are integrated on `main` after `a10a6085` and are absent from

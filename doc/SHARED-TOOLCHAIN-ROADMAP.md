@@ -33,7 +33,7 @@ their own revisions and measurements.
 | Work | Delivered increment | Next acceptance boundary |
 | --- | --- | --- |
 | EM01/EM05 | Native and public Wasm EM22/EM44 ingress, C/EM linking in Wasm, CP/M/PC86/MS-DOS output, full-EM editor in three browsers | Integrate the mixed CLI, level-zero driver, versioned standalone runners and first consumer pilots in #168. Downstream pins, public EM24 and source debugging remain open. |
-| W64-1 | Exact I8/U8 constants, CMI8/CMU8 and ADU8/SBU8/MLU8/DVU8/RMU8 in full EM, with native i386/m68020 C repairs | Integrate the installed DVU8/RMU8 handler gate from #168, then cover signed arithmetic, shifts and conversions. Wide addresses, native64 output and consumer adoption have their own tasks. |
+| W64-1 | Qualified full-EM constants, comparisons, unsigned/signed arithmetic, shifts and CUU/CII/CUI increments, with native i386/m68020 C repairs | Implement CIU with independent width validation and its optimizer guard, then qualify integer/floating conversions and exact serialization. [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1) links the current gates. Wide addresses, native64 output and consumer adoption have their own tasks. |
 | SC01 | Source-bound word, pointer and storage declarations with descriptor and layout checks | Resource, semantics and stage-specific consumer evidence. |
 | SC02/SC06 | Instruction budget, executed count and next EM PC on exhaustion, and worker cancellation | Bounded host operations, trap diagnostics, source stepping and value access. |
 | i51 | Volatile argument preservation across longjmp (#150) | Round six passed five-board emulator qualification on the batch parent. Track integration in #168. |
@@ -709,11 +709,13 @@ The delivery table in [PLAN.md](../PLAN.md) links the final hosted runs. Earlier
 source and package receipts remain in the increment reports. The earlier
 [EM inventory](W64-EM-TRANSPORT-2026-12-03.md) retains its original transport,
 refusal and language-mapping observations. Later full-EM increments include
-signed add/subtract/negate, multiplication, shifts, `CII`, `DVI 8` and
-[`RMI 8`](EM64-SIGNED-REMAINDER.md); their
+signed add/subtract/negate, multiplication, shifts, `CII`, `DVI 8`,
+[`RMI 8`](EM64-SIGNED-REMAINDER.md) and
+[unsigned-to-signed `CUI`](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md); their
 current gates are linked from [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
-The complete matrix, remaining operations/conversions, small-target helpers
-and exact serialization below remain open.
+The [next CIU increment](EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu),
+complete matrix, integer/floating conversions, small-target helpers and
+exact serialization below remain open.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and
@@ -761,10 +763,12 @@ and reinstallation on the plain and two optimized EM paths.
 The [logical shift qualification](audit/2026-12-05/w64-logical-shifts/README.md)
 covers `SLU 8` and `SRU 8` with word-sized counts 0–63. Signed full-EM
 [multiplication](EM64-SIGNED-MULTIPLICATION.md), [left shift](EM64-SIGNED-LEFT-SHIFT.md),
-[conversion](EM64-SIGNED-CONVERSIONS.md) and [division](EM64-SIGNED-DIVISION.md)
-have their own operation reports. The next interpreter increments are signed
-remainder and mixed signed/unsigned conversions; formatted I/O and native64
-targets keep their separate acceptance work.
+[conversion](EM64-SIGNED-CONVERSIONS.md), [division](EM64-SIGNED-DIVISION.md),
+[remainder](EM64-SIGNED-REMAINDER.md) and
+[unsigned-to-signed conversion](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
+have their own operation reports. The next interpreter conversion increment
+is [CIU](EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu); integer/floating
+conversions, formatted I/O and native64 targets keep separate acceptance work.
 
 ### W64-2
 

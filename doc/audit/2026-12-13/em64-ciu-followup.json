@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only successor-task observations; CIU implementation remains unchanged Native core dumps that capture the host environment are excluded from publication; original reports, generated inputs/images and runtime diagnostics are preserved unchanged.",
+  "sourceRevision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+  "rawExecutions": 63,
+  "archive": {
+    "file": "em64-ciu-followup-reports.tar.xz",
+    "bytes": 28432,
+    "sha256": "d1bf0370189754a408e7397c8e19d086b7f2df88e20377233e6b3d45f037a005",
+    "files": 1015
+  },
+  "notes": [
+    "Raw CIU 2 -> 4 applied to minus one zero-extends to 65535 on EM22/24.",
+    "CII 2 -> 4 followed by CIU 4 -> 4 produces 4294967295.",
+    "Both compact optimizers fold EM44 literal CIU 4 -> 8 to unsupported LDC 8.",
+    "Malformed 3 -> 14 widths alias 4 -> 4 in the unchanged CIU dispatch.",
+    "Default C EM descriptors do not enable long long."
+  ],
+  "observationStatus": "observed",
+  "frontendExecutions": 6,
+  "decodedFrontendOutputs": 3,
+  "publicationOmissions": {
+    "reason": "Native core dumps contain copied host environment data and are unnecessary for the retained execution/status/oracle evidence.",
+    "coreDumps": 15,
+    "paths": [
+      "em44/c-signed-widening/em_opt/int.core",
+      "em44/c-signed-widening/em_opt2/int.core",
+      "em44/c-signed-widening/plain/int.core",
+      "em44/direct-ldc/em_opt/int.core",
+      "em44/direct-ldc/em_opt2/int.core",
+      "em44/direct-ldc/plain/int.core",
+      "em44/literal-negative/em_opt/int.core",
+      "em44/literal-negative/em_opt2/int.core",
+      "em44/literal-negative/plain/int.core",
+      "em44/literal-positive/em_opt/int.core",
+      "em44/literal-positive/em_opt2/int.core",
+      "em44/literal-positive/plain/int.core",
+      "em44/runtime-positive/em_opt/int.core",
+      "em44/runtime-positive/em_opt2/int.core",
+      "em44/runtime-positive/plain/int.core"
+    ]
+  }
+}
