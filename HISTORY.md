@@ -33,6 +33,26 @@ SDK at `0212fd25`. This verifies local compatibility; full push CI, native
 long32 and the pinned browser matrix remain separate gates. Merge #344
 before #346 after their required gates pass.
 
+## 2026-12-12 — Signed full-EM multiplication candidate
+
+At implementation checkpoint `7436b94c`, the full interpreter executes
+`MLI 8` on EM22, EM24 and EM44. Checked
+classic images raise integer overflow; masking that trap or disabling the
+TEST flag preserves the low eight product bytes. The bounded EM44W path
+keeps its existing checked behavior. Host multiplication uses unsigned bits.
+
+The [new gate](doc/EM64-SIGNED-MULTIPLICATION.md) passed 165 checks over
+156 images, including nine predecessor refusals, with both the normal
+Linux interpreter component and a fatal-UBSan build. The existing exact64
+suite passed 253 checks over 237 images. The separate EM44W startup/argv
+suite passed 48 checks. Compiler and optimizer tools came from the verified
+SDK at `0212fd2580b1c00ae605520ba2b2652a82dafafd`; only the interpreter
+component was rebuilt. The reports retain those identities. These are local
+checks; hosted builds and pinned browser-package qualification remain separate.
+A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
+executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
+keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
+
 ## 2026-12-12 — Host replay and EGO reader integrated
 
 [#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
@@ -123,8 +143,9 @@ suite. All six exact64 CI commands then passed locally: 343 parser cases and
 978 interpreter checks covering 891 runtime-image entries. The
 [candidate receipt](https://github.com/CrispStrobe/ack/blob/7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2/doc/audit/2026-12-12/em64-mli-ci-regression.json)
 keeps the reused SDK/interpreter identities and failed CI artifact separate.
-The corrected [full push build](https://github.com/CrispStrobe/ack/actions/runs/49029762124)
-must pass before integration.
+The implementation and corrected regression remain at `7436b94c` after
+synchronization with current main. The synchronized PR head requires its own
+successful full push C/C++ CI run before integration.
 
 ## 2026-12-12 — Release source validation and Wasm packages
 

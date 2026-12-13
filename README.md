@@ -93,7 +93,9 @@ integration. Signed division and remainder remain subsequent work.
 - **Languages:** extended [Pascal](doc/PASCAL-DIALECT.md) and
   [BASIC](doc/BASIC-DIALECT.md), qualified ISO Pascal against the PVS suite,
   and integrated Algol 68 frontends.
-- **EM and interoperability:** expanded exact 64-bit integer execution in EM.
+- **EM and interoperability:** expanded exact 64-bit integer execution in EM,
+  including [signed multiplication](doc/EM64-SIGNED-MULTIPLICATION.md) with
+  overflow handling on the full EM22, EM24 and EM44 interpreter.
   The separate [EM44W](doc/WIDE-MODEL-DECISION.md) effort widens addresses for
   native 64-bit targets. Added [WebAssembly builds](doc/WASM.md) for browser
   and Node embedders such as Brickwright, and an [external EM path](doc/EXTERNAL-EM.md)
