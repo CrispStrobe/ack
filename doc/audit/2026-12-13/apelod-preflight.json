@@ -1,0 +1,828 @@
+{
+  "schema": "ack.apelod.preflight.v1",
+  "source_commit": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+  "source_tree": "aaa144e84518bcb991c2d6fdb934cbe548d176fe",
+  "baseline_commit": "ccaf2df2982307aa965430d43a656c66b90bd75f",
+  "baseline_source_sha256": "8406ab8bcf4f5fd93da74bcb2571998fc7020a2792796d91ef47734b00aadb29",
+  "command": [
+    "python3",
+    "scripts/test-apelod.py",
+    "--model",
+    "lp64",
+    "--cc",
+    "gcc",
+    "--sanitize",
+    "--predecessor-apelod",
+    "/tmp/apelod-before-3f5a827829aa",
+    "--stdout-error-device",
+    "/dev/full"
+  ],
+  "scope": "Standalone LP64 component under fatal UBSan; no full local ACK build. Native Windows and other hosts require their separate CI receipts.",
+  "original_report_sha256": "8c49fa9e5313891b154ac2942155e0a468a7a5b3e8b1732373444a0a8c31590f",
+  "report": {
+    "model": "lp64",
+    "runner": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "sanitized": true,
+    "source_sha256": {
+      "scripts/test-apelod.py": "50a7cae24afaec23b4b5b503e4bb7c09e340a08ea38c47740a36c7fcf66d3e5b",
+      "util/amisc/apelod.c": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    },
+    "mode": "component",
+    "status": "passed",
+    "checks": {
+      "minimal": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b"
+      },
+      "stdout-file": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b"
+      },
+      "stdin-stdout-files": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b"
+      },
+      "stdin-stdout-pipes": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b"
+      },
+      "all-sections": {
+        "input_sha256": "904763011c3891fa1fa5e7bbda780e3227e613ec4d1609b02318cff1097bb92e",
+        "input_size": 110,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604",
+        "output_size": 13824,
+        "expected_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604"
+      },
+      "end-section": {
+        "input_sha256": "569dae5eb046b218d23b786f74c5c2c63c9501b9d1893216bfa48fd779fcaf01",
+        "input_size": 130,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604",
+        "output_size": 13824,
+        "expected_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604"
+      },
+      "bss-rounding": {
+        "input_sha256": "fd96194e032ec1a55e721db4f65702102416a86888695040845a9d60f5bd3924",
+        "input_size": 110,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "8aff356032b0d5c7d74aea7b22d60b50473863b541b0831103b13605ed4d615f",
+        "output_size": 13824,
+        "expected_sha256": "8aff356032b0d5c7d74aea7b22d60b50473863b541b0831103b13605ed4d615f"
+      },
+      "high-address-valid": {
+        "input_sha256": "99961ff02e5992fd647a7a8dbfd09337d654ca8540db5803a37aacb608e813a8",
+        "input_size": 110,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "8d5d882a0a9e6a92ff0e9a1a0f15622474772fe20045397a49adcf1c3f48157d",
+        "output_size": 13824,
+        "expected_sha256": "8d5d882a0a9e6a92ff0e9a1a0f15622474772fe20045397a49adcf1c3f48157d"
+      },
+      "text-length-1": {
+        "input_sha256": "3c70b4238c2320eb5cd0c979528d90fd3222e26c9a43600f0dbc38347bbbab30",
+        "input_size": 108,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "4dc7678f449dec31ab6775343364dae1c99e5f9c39a76bb2ce847006bbda7f14",
+        "output_size": 13824,
+        "expected_sha256": "4dc7678f449dec31ab6775343364dae1c99e5f9c39a76bb2ce847006bbda7f14"
+      },
+      "text-length-511": {
+        "input_sha256": "87195134afd9e94eaf1b43609b70775388fde7127165079ddcc8843e6fd7329f",
+        "input_size": 618,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "041633a86e6ff078bd9bf3d9c26fc9cbb2e12ad735eac6567d660087aa8e09cc",
+        "output_size": 13824,
+        "expected_sha256": "041633a86e6ff078bd9bf3d9c26fc9cbb2e12ad735eac6567d660087aa8e09cc"
+      },
+      "text-length-512": {
+        "input_sha256": "198c7d73d933717fc9a99b7dde7fe74e87826434e1878fa0fd3958eea8f44ce0",
+        "input_size": 619,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "857d621bebe14e7387e3ba6b9f233f38b1e3497e9e45b8aa6c7455525d1b9985",
+        "output_size": 13824,
+        "expected_sha256": "857d621bebe14e7387e3ba6b9f233f38b1e3497e9e45b8aa6c7455525d1b9985"
+      },
+      "text-length-513": {
+        "input_sha256": "42f5eff8c4807a7694c4dacfe5fb1c1d9cc413078b30573b5a76c088130ef479",
+        "input_size": 620,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "37ab66df1b771e31fe1488290a8733f3f66c6b6dbd7e37fa8f56a0b70b3211fb",
+        "output_size": 13824,
+        "expected_sha256": "37ab66df1b771e31fe1488290a8733f3f66c6b6dbd7e37fa8f56a0b70b3211fb"
+      },
+      "text-length-4096": {
+        "input_sha256": "07d293c7891ed8080baf5420f4a3fe736392d4feb13f9050d6b8945b26f1aedf",
+        "input_size": 4203,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "54b54faff4ce40c81b13ffc88ef2128ef56e5ea718bdb6368fbaacdae75bd89d",
+        "output_size": 13824,
+        "expected_sha256": "54b54faff4ce40c81b13ffc88ef2128ef56e5ea718bdb6368fbaacdae75bd89d"
+      },
+      "offset-padding": {
+        "input_sha256": "2783e7d02038689bcc746a719f8d5d2868b65d30d7977459b7dc3d40c18ce064",
+        "input_size": 129,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604",
+        "output_size": 13824,
+        "expected_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604"
+      },
+      "offset-reordered": {
+        "input_sha256": "a151a652de1344f88e7df771ee0bae540a3da45e24667409b49cd33be8fb65d5",
+        "input_size": 110,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604",
+        "output_size": 13824,
+        "expected_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604"
+      },
+      "imports-section-0": {
+        "input_sha256": "de2b9cb8b433122731c8b63caebec7d1e1816dc6b0ae59b64d8c3978d6d8cde9",
+        "input_size": 195,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "da72fcbbab20fb1e203d3800295b2965cd11328c471013acbaff84c04a6bebf8",
+        "output_size": 13824,
+        "expected_sha256": "da72fcbbab20fb1e203d3800295b2965cd11328c471013acbaff84c04a6bebf8"
+      },
+      "imports-section-1": {
+        "input_sha256": "eae2a6091f7c9d275666a99527a07beeae275c02139f95e3850cf1897d93d862",
+        "input_size": 195,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "21e3934aef29da3d23645d7af21b6c30785be25bd53bf5543630ee2ba3d1f8f9",
+        "output_size": 13824,
+        "expected_sha256": "21e3934aef29da3d23645d7af21b6c30785be25bd53bf5543630ee2ba3d1f8f9"
+      },
+      "single-import": {
+        "input_sha256": "ba8838f76c89a239949e5b78f6a83dcc80695d9feabbe45f92388ede2b3343d4",
+        "input_size": 149,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "import-name-rva-below-ordinal-bit": {
+        "input_sha256": "21c3ecb804e2c2505dc61417006a9ad5294fcc04e71ef550edfbbbec40070cce",
+        "input_size": 145,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "c2b7319ea8337760b2531a5d93a509976bf26911e6e4f5adf959661264294360",
+        "output_size": 13824,
+        "expected_sha256": "c2b7319ea8337760b2531a5d93a509976bf26911e6e4f5adf959661264294360"
+      },
+      "import-name-rva-sets-ordinal-bit": {
+        "input_sha256": "d88d7bfe5b9551e54b4a96ab09bfe8769667e8151458d5f8f64a0f0e933db428",
+        "input_size": 145,
+        "returncode": 1,
+        "diagnostic": "import hint/name RVA exceeds the 31-bit PE32 limit.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-offset-padding": {
+        "input_sha256": "d494d3d1978a909689f0151898aeab890fe170a3953b57240566a7b5d435c63e",
+        "input_size": 163,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "import-offset-reordered": {
+        "input_sha256": "a007e67f65da2bcc9c3d93c2a41e013f274c67a9d23514cd2369af366a746f84",
+        "input_size": 149,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "zero-filled-terminator-4": {
+        "input_sha256": "ee99cf16d0f406d093e98ff0412167db1748b22dc410643783678d7568e44df1",
+        "input_size": 141,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "zero-filled-terminator-5": {
+        "input_sha256": "8349314b3359c94a6739f566a926b14d69bb3250a6e78e0a0f2217ab63a7b336",
+        "input_size": 142,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "zero-filled-terminator-6": {
+        "input_sha256": "35fa3e3a6ddddfb06180e77e3ed3ed860d7497fe3e5f43858b9fe3c534c78815",
+        "input_size": 143,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "zero-filled-terminator-7": {
+        "input_sha256": "6224c3b052d934335168686a5c01de25e0d6da93001a7f2c8e5d6376a3146b2c",
+        "input_size": 144,
+        "returncode": 0,
+        "diagnostic": "",
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1"
+      },
+      "unrelated-symbol": {
+        "input_sha256": "94bf2cd12e5b9453f4220bb25d93d06da468c331497bf356e01a59d90e4c8096",
+        "input_size": 121,
+        "returncode": 0,
+        "diagnostic": "Warning: no __imp_ symbols: the image imports nothing.",
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b"
+      },
+      "bad-magic": {
+        "input_sha256": "843cb63d2b1fbbe42d8264891489efd6be714a8ed3a3bb04e851cc283f773639",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "this isn't an ack object file.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "wide-stamp": {
+        "input_sha256": "177f0bfe2877a13bbbe5f7432dae8a5fb87a2dd92ea39b771f81594ae871d657",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "wide object not supported\n",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "wide-flag": {
+        "input_sha256": "e4d797e2d4a2903470118d23bd555747035ab98fb0399ea4f08498140b5da99e",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "wide object not supported\n",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "relocations": {
+        "input_sha256": "1a35bd4e29b1520043b376b7911aa0a9eeb982233676676f0334f0809936cb2e",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the input file still has relocation information.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-count-zero": {
+        "input_sha256": "28fb5e148eeb979a82f480b1f48b54f4600b2d03be3e44e0721924259d1a21d3",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the input file must have 4 sections, not 0.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-count-three": {
+        "input_sha256": "e24053d3578469c5a2beed22715a97069b5442c7200a09cb10231f1dc67b5513",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the input file must have 4 sections, not 3.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-count-six": {
+        "input_sha256": "8b342630a699c4c9ef90b143b1d909ac900238309a940d9d37685d1ed9ec0b94",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the input file must have 4 sections, not 6.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-below-image": {
+        "input_sha256": "6a9236ba84c6a569a47dd447cc37860a7d701f8e2c5aed0300c55f45842b3d65",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 at 0x3ff000 is below the image base 0x400000.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-overlaps-headers": {
+        "input_sha256": "c87474a79e4538fc81a745ada70f48e3d22239c70b734d0ebfbfe55a6e5e11d2",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the text segment overlaps the PE headers.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-unaligned": {
+        "input_sha256": "4898b1a246610407166fe142bd46cecf3b447253dd577af730af837d1ab13054",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 at 0x401001 is not on a 0x1000-byte boundary relative to the image base.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-overlap": {
+        "input_sha256": "31664ba7221b70c07a5b38c404eeae544d74cfd5108e82355b61626b21642e0d",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "the rom segment must follow the text segment.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "data-size-wrap": {
+        "input_sha256": "81e34c893ffa459c732179b345de6da839f850047841f92d479a1443d31ae80a",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 2 exceeds the 32-bit address space.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "bss-size-wrap": {
+        "input_sha256": "658ee39aedf729e6317248e82b6e8ae4fbb525b03d8207b1129e0b9eb8f0cdb7",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 3 exceeds the 32-bit address space.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-file-exceeds-memory": {
+        "input_sha256": "3e6b7edd46ee5b78cb6c39589af1cbc055ee2981a0d751f37090b21023b0693f",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 has more file data than its memory size.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-offset-outside-file": {
+        "input_sha256": "5770b1a4a0e597cdd7730f10686ff59944609c0cab3003e12794d2f13e9d3ae1",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 has file data outside the emitted area.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-length-outside-file": {
+        "input_sha256": "30c072cae8143d3c18a1cfdfa3c215521e06e9d0d0cbafa953380a429dcee81e",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 has more file data than its memory size.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-alignment-three": {
+        "input_sha256": "c7425efde6621fa4eab8e9dff2c2e2831b79b170381ff27512f928af4fe4207a",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 has invalid alignment.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "text-alignment-zero": {
+        "input_sha256": "f255b901711a1a3aee5c73ebc45cc0ed81928d1883733e198febdbef3b0a6fe0",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "segment 0 has invalid alignment.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "declared-emission-outside-file": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "short-header": {
+        "input_sha256": "28a93c8e1adfe7fca433c97cabc502b7c11140cf5e7b985b362b3b1f040ff459",
+        "input_size": 19,
+        "returncode": 1,
+        "diagnostic": "failed to read file header.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "short-section-table": {
+        "input_sha256": "becb55ccd64094505a7b919b37ce42dd47585e8efb643f4a41577247570dc9fd",
+        "input_size": 99,
+        "returncode": 1,
+        "diagnostic": "failed to read section header 3.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "short-text": {
+        "input_sha256": "b9c498d821b5cc913921fd9d6353e4e07e78ee929767e69d6f87c2dd9fc669a1",
+        "input_size": 102,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "missing-input": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "unable to open input file.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "unknown-option": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "syntax error --- try -h for help",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "bss-initialized": {
+        "input_sha256": "5abecfde4c009942e7d48c893dc99fb05ae1cc08e64b38a4252e77cc878b4781",
+        "input_size": 111,
+        "returncode": 1,
+        "diagnostic": "the bss space contains initialized data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "section-order-reversed": {
+        "input_sha256": "51a168a12459101bbf41934990ab8af76331ad04a6a6aa3a111ee2148ca321fd",
+        "input_size": 110,
+        "returncode": 1,
+        "diagnostic": "the rom segment must follow the text segment.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "end-nonempty": {
+        "input_sha256": "5abbf90e6fc51cd43646040ead9162f1a19176a1e1901b395998c03ada438bc9",
+        "input_size": 130,
+        "returncode": 1,
+        "diagnostic": "end segment must be empty",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "bss-address-overflow": {
+        "input_sha256": "9c42541429326c3d263bfa9efe5511cb16d1fc7e35ce0f4d48513f97fbc73435",
+        "input_size": 110,
+        "returncode": 1,
+        "diagnostic": "segment 3 exceeds the 32-bit address space.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "idata-address-overflow": {
+        "input_sha256": "d437c338308c8dd5c3ee00401b7f11767092f79c3c4070126e11ef332bbae2b5",
+        "input_size": 110,
+        "returncode": 1,
+        "diagnostic": "the image exceeds the PE32 address space.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "unterminated-import-name": {
+        "input_sha256": "54c01783660acd5c18d69fbc6c972922d2207027f87568710c8188735a907f95",
+        "input_size": 148,
+        "returncode": 1,
+        "diagnostic": "unterminated symbol name.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "unterminated-unrelated-name": {
+        "input_sha256": "849ca4c01b5f7f170af341b244ea51148ec5d8df7f8310a03ae109230e4a659a",
+        "input_size": 120,
+        "returncode": 1,
+        "diagnostic": "unterminated symbol name.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "symbol-before-strings": {
+        "input_sha256": "42b58635c58465959b6b17209d32653a0e65d102a65d1b5868723fa9be8c3f6e",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "symbol name offset is outside the string table.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "symbol-after-strings": {
+        "input_sha256": "66a184bf204fa866d692ad9cdbd143ad92c98d74aee4ce7855c9f92cc8799900",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "symbol name offset is outside the string table.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "symbol-without-string-area": {
+        "input_sha256": "367e0e38046829fa27f885ba047b7c4213f609bb29301e6f5fa951f77dd7a0ba",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "symbol name offset is outside the string table.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "short-symbol-table": {
+        "input_sha256": "7a7d2117a30bd6d94e69aa809ffbaa94eac1fbe8ed3e9cd43eb640bbef019df4",
+        "input_size": 130,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "short-string-area": {
+        "input_sha256": "c8b660669918faceb8cd804c8d28b27562bbd7a72b8a7e32f339b169977b28c2",
+        "input_size": 148,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-unaligned": {
+        "input_sha256": "76b6c579924ce6bd699eb2f1df4d572ba3e23ad3abe5fc6df8ee42d103d59077",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "__imp_ExitProcess: the import slot is not word aligned.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-before-section": {
+        "input_sha256": "eadca7417f27d814fae3a76f46c8b7557dafe9a99e648e66e02b392a0533b5ee",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "no space for the import address table and its terminator.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-in-data": {
+        "input_sha256": "99f6b18a04cd93107937ad5aacdaa6bf85e2f0cfb4bc163036cc575556a3cfd1",
+        "input_size": 149,
+        "returncode": 1,
+        "diagnostic": "__imp_ExitProcess: the import slot is not in .text or .rdata.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "imports-mixed-sections": {
+        "input_sha256": "a28c029311e2e87894a014073756240a67fd4d7f8d800d7c25feae4818dfed40",
+        "input_size": 177,
+        "returncode": 1,
+        "diagnostic": "import slots must all be in one segment.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "imports-not-adjacent": {
+        "input_sha256": "0fcd361fd2f4adc84e5b2587c9ecbde639d3feb33d4059e24c5d096bb2f27a31",
+        "input_size": 177,
+        "returncode": 1,
+        "diagnostic": "the import slots for ExitProcess and WriteFile are not adjacent.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "imports-same-slot": {
+        "input_sha256": "d760eca2edd3ac8175c55645e21a7861aa5ac01d6f375f149a8953720a36cd1b",
+        "input_size": 177,
+        "returncode": 1,
+        "diagnostic": "the import slots for ExitProcess and WriteFile are not adjacent.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-terminator-nonzero": {
+        "input_sha256": "818c2c61d87cd65021d262fc4b30f4a096dcbdaa83e839ddde56d1d04cacd3ae",
+        "input_size": 145,
+        "returncode": 1,
+        "diagnostic": "missing import address table terminator; rebuild win32 libsys.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "import-terminator-no-space": {
+        "input_sha256": "f9f254f4deb875ae0108ec307b7fd3b52f1e98eb7eeaa69f06cb97ac93d8cd9e",
+        "input_size": 141,
+        "returncode": 1,
+        "diagnostic": "no space for the import address table and its terminator.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      },
+      "same-input-output": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 1,
+        "input_preserved": true,
+        "output_preserved": true,
+        "diagnostic": "no __imp_ symbols: the image imports nothing.\ninput and output refer to the same file."
+      },
+      "hardlinked-input-output": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 1,
+        "input_preserved": true,
+        "output_preserved": true,
+        "diagnostic": "no __imp_ symbols: the image imports nothing.\ninput and output refer to the same file."
+      },
+      "buffered-stdout-error": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 1,
+        "output_preserved": true,
+        "write_error": true
+      }
+    },
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "converter_sha256": {
+      "apelod.exe": "9410bdcc842f3cbbde76c7554234eacd1537f8f67fd9b8bb3010e685306cc36a"
+    },
+    "predecessor_sha256": {
+      "apelod-before-3f5a827829aa": "345f945ed5403120a7bc5641b70067b5e5c53526b8ad6b2f3b004ce03115c19c"
+    },
+    "predecessor_checks": {
+      "minimal-unchanged": {
+        "input_sha256": "2bf4146353185be9fa0ef2cc2da4c79276a03cb373eb9d05400326682ea55f40",
+        "input_size": 103,
+        "returncode": 0,
+        "output_absent": false,
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_observation": true
+      },
+      "all-sections-unchanged": {
+        "input_sha256": "904763011c3891fa1fa5e7bbda780e3227e613ec4d1609b02318cff1097bb92e",
+        "input_size": 110,
+        "returncode": 0,
+        "output_absent": false,
+        "output_preserved": false,
+        "output_sha256": "b8b41f52857ce01fea1014028aae43c08052abb9110e3309b0cd0697d3561604",
+        "output_size": 13824,
+        "expected_observation": true
+      },
+      "import-image-unchanged": {
+        "input_sha256": "ba8838f76c89a239949e5b78f6a83dcc80695d9feabbe45f92388ede2b3343d4",
+        "input_size": 149,
+        "returncode": 0,
+        "output_absent": false,
+        "output_preserved": false,
+        "output_sha256": "cb2cc719cb78c95f28a2aa7d5f4d12f5e77ba4f555cc807ce2bce39d3796bce1",
+        "output_size": 13824,
+        "expected_observation": true
+      },
+      "short-header-destroys-destination": {
+        "input_sha256": "28a93c8e1adfe7fca433c97cabc502b7c11140cf5e7b985b362b3b1f040ff459",
+        "input_size": 19,
+        "returncode": 1,
+        "output_absent": true,
+        "output_preserved": false,
+        "diagnostic": "failed to read file header.",
+        "expected_observation": true
+      },
+      "offset-padding-copies-wrong-bytes": {
+        "input_sha256": "2783e7d02038689bcc746a719f8d5d2868b65d30d7977459b7dc3d40c18ce064",
+        "input_size": 129,
+        "returncode": 0,
+        "output_absent": false,
+        "output_preserved": false,
+        "output_sha256": "8de9e9393215edd3e41fd9765505c8582306797ff11820e30991e7b15bdc5126",
+        "output_size": 13824,
+        "expected_observation": true
+      },
+      "bss-wrap-accepted-as-empty": {
+        "input_sha256": "658ee39aedf729e6317248e82b6e8ae4fbb525b03d8207b1129e0b9eb8f0cdb7",
+        "input_size": 103,
+        "returncode": 0,
+        "output_absent": false,
+        "output_preserved": false,
+        "output_sha256": "3d9ad9a1772dd463d731fb314f2bcede8de0ab35fe719dd53aaecd0b428fb55b",
+        "output_size": 5120,
+        "expected_observation": true
+      }
+    },
+    "source_unchanged": true,
+    "converter_unchanged": true,
+    "count": 74,
+    "predecessor_count": 6
+  },
+  "retained_corrections": [
+    {
+      "prior_head": "e1d32b551d7a61b1492f333b3b7fc1325a4fb62f",
+      "job_id": 151151143956,
+      "run_id": 49136428023,
+      "diagnostic": "Clang -Wsometimes-uninitialized: length may appear unassigned after the fatal seek-error path. Initialize the sentinel to -1.",
+      "effect": "No successful host qualification inherited from the earlier head."
+    },
+    {
+      "prior_head": "8e0eea7e9079fae5f2b99757d7d95f545fb1a91c",
+      "run_id": 49136695232,
+      "job_id": 151151980486,
+      "artifact_id": 16686645719,
+      "artifact_sha256": "54f504690211412db76638dc6bb54dbe04aca58d1db47caa34160a01d018a3da",
+      "observation": "Wasm minimal named image passed; redirected stdout exited 0 with 9848 instead of 5120 bytes. Pinned Node FS makes inherited stdin/stdout nonseekable while reporting position-only seeks. Current source spools both standard streams and adds a pipe oracle."
+    },
+    {
+      "prior_head": "3b716a9c55ccb06fb0f076ae9503d020300e6ce1",
+      "run_id": 49138127141,
+      "job_id": 151158341026,
+      "artifact_id": 16686922431,
+      "artifact_sha256": "91f5dc6a30432afe88156c956621e54e6274b16687ecf336ea5b6ffc46c99fcf",
+      "observation": "The frozen predecessor failed GCC -Werror=unused-result before the installed suite. Permit only that warning for the historical executable while retaining strict current-source checks and the diagnostic log."
+    },
+    {
+      "prior_head": "3b716a9c55ccb06fb0f076ae9503d020300e6ce1",
+      "run_id": 49138127141,
+      "job_id": 151156537324,
+      "observation": "Initial attempt stopped before compilation: Microsoft preinstalled apt repository returned 403. A job retry passed apt. This is separate infrastructure evidence."
+    }
+  ],
+  "historical_build_diagnostic": ".obj/apelod-before.c: In function \u2018emits\u2019:\n.obj/apelod-before.c:107:24: error: ignoring return value of \u2018fread\u2019 declared with attribute \u2018warn_unused_result\u2019 [-Werror=unused-result]\n  107 | #define readf(a, b, c) fread((a), (b), (int)(c), input)\n      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n.obj/apelod-before.c:269:17: note: in expansion of macro \u2018readf\u2019\n  269 |                 readf(buffer, 1, blocksize);\n      |                 ^~~~~\ncc1: all warnings being treated as errors\n"
+}

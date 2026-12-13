@@ -1,6 +1,6 @@
 # Corrected rc1 source at 31da8062
 
-The selected source is `31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+The completed rehearsal source is `31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
 `a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on fixed branch
 `ci/release-rehearsal-rc1-31da8062`. It defines `ACK_VERSION` as `0.1.0-rc.1`.
 It includes signed remainder #352, ELF32 converter bounds #353 and AVR
@@ -13,6 +13,22 @@ the candidate tree. The candidate is now an ancestor of `main`.
 The historical `a10a6085` branch and receipts remain unchanged. Its complete
 audit qualifies those original bytes; the following evidence belongs to the
 corrected source.
+
+## Later PE32 correction
+
+[#359](https://github.com/CrispStrobe/ack/pull/359) subsequently corrects
+PE32 conversion, including layout overflow, section offsets, preserved
+destinations and hosted standard streams. The
+[PE32 integration record](apelod-integration.json) qualifies that later
+source through its full push build, five host profiles, actual Linux SDK
+and native Windows execution. These results do not replace a complete
+native/Wasm package rehearsal.
+
+The [current R-1 plan](../../../PLAN.md#executable-tasks) now calls for a new
+immutable candidate containing that correction and updated release notes.
+Complete and audit its package rehearsal before selecting the next version
+tag. Preserve this branch and all original `31da8062` receipts as historical
+evidence; its archives do not contain #359.
 
 ## Qualification
 
@@ -73,13 +89,16 @@ Later documentation commits do not replace the frozen compiler source.
 Maintainer authorization was already given. This work session can publish
 branches and merge pull requests through the GitHub connector, but no tag
 creation action is exposed. Git's noninteractive push preflight has no
-credentials, and the fallback browser is signed out. No SDK version tag or
-release has been created. Package qualification is complete. Publication
+credentials, and the earlier fallback browser was signed out. No SDK version
+tag or release has been created. Package qualification for this frozen source
+is complete; current R-1 requires a new candidate containing #359. Publication
 needs a tag-capable authenticated interface; it does not need another
 maintainer approval of the already authorized work.
 
-Verify that `v0.1.0-rc.1` is still unused and create it at the exact selected
-revision through that authenticated interface. Keep both rehearsal branches fixed.
+Follow the current R-1 candidate-selection and rehearsal requirements first.
+Once the new candidate is qualified, verify that `v0.1.0-rc.1` is still unused
+and create it at that exact qualified revision through the authenticated
+interface. Keep both older rehearsal branches fixed.
 Do not move an existing version tag. The tag workflow rebuilds all packages
 under tag-based filenames; it does not promote the rehearsal archives.
 

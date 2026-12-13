@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T17:23:03.982576+00:00",
+  "status": "passed",
+  "scope": "Linux-hosted compilation of the 13 checked-in win32 fixtures using the same installed ACK SDK with only the PE32 converter replaced; PE output byte equality and structural checks, no PE execution.",
+  "workDirectory": "/tmp/apelod-real-inputs-3u4uhlxg",
+  "sourceRevision": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+  "sourceSha256": {
+    "util/amisc/apelod.c": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f",
+    "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168",
+    "tests/win32/pe-extent.py": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b"
+  },
+  "parentSdk": {
+    "path": "/workspace/scratch/41b9de4befcd/release-audit-67/linux-sdk/ack",
+    "manifestSha256": "f27c6a408cb3202c7cfb35ce56c7ef69af10263a58db86cf09165a39b2fc1e10",
+    "revision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+    "tree": "6f7bd54d4ded13947592faa15b84dc0e8646fd69",
+    "host": "linux-x86_64",
+    "driverSha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "oldConverterSha256": "948f92fb66ef32f9211515aa8488dca4e320b5f770bb5535e8bcb45156c252da",
+    "filesCheckedBefore": 928,
+    "filesCheckedAfter": 928,
+    "unchanged": true
+  },
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "cases": [
+    {
+      "fixture": "tests/win32/programs/argv.c",
+      "sourceSha256": "4816c4008926ba084fedb89e0783935d7e519bcddc3a5089ebdaa541f2dbd818",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/argv.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/argv.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/argv.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/argv.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/arrays.c",
+      "sourceSha256": "24b31ce434e4c1af5b30de1e33681dd04df56266f846cd6e5521b9d4cfbc09de",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/arrays.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/arrays.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/arrays.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/arrays.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/echo.c",
+      "sourceSha256": "dedb1d83b07dfb152e2312b557f1b2060a4b47ee57513f00be20ee029c5915d4",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/echo.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/echo.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/echo.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/echo.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/exitcode.c",
+      "sourceSha256": "847023131065b84bd8098cac4f21a01211b2386c7573e3760cde3603e40b4172",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/exitcode.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/exitcode.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/exitcode.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/exitcode.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/fib.c",
+      "sourceSha256": "8a57d01613270ac3b5a70398486be9201e4e2e92b2ada18914f7114094598423",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/fib.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/fib.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/fib.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/fib.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/heap.c",
+      "sourceSha256": "d1867e5ae9e73848ee94c97813e5fcaad9aadb01ad38f8efcf3ffe169e169276",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/heap.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/heap.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/heap.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/heap.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/hello.p",
+      "sourceSha256": "80518f059947a63a68b7c395c842d581215b62cbe50dcf4fa2b94aad487451a9",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello.p",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/hello.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "\"/tmp/ack-3f5a827829aa/tests/win32/programs/hello.p\", line 17: (warning) \"input\" unused in \"hello\"\n",
+          "bytes": 42496,
+          "sha256": "f47ad4ac627d6465ab11ea17fe06a7329ba16cda21dc4c125f65a578f9af08e4"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello.p",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/hello.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "\"/tmp/ack-3f5a827829aa/tests/win32/programs/hello.p\", line 17: (warning) \"input\" unused in \"hello\"\n",
+          "bytes": 42496,
+          "sha256": "f47ad4ac627d6465ab11ea17fe06a7329ba16cda21dc4c125f65a578f9af08e4"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/hello42.c",
+      "sourceSha256": "cf2f0cce0411c107583f0b9b097380270570c3474122fb08a4487e26751b42a9",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello42.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/hello42.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello42.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/hello42.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/hello48.c",
+      "sourceSha256": "dac464a1395aaa4677d50a9a4489ebda030c631f04a77371724ef8da14a15831",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello48.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/hello48.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hello48.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/hello48.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/hellom.mod",
+      "sourceSha256": "2fd0a77be7ecb820eb019df3fb9d6e93de330ae543e83c102f29830a38a0ab60",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hellom.mod",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/hellom.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 30208,
+          "sha256": "85523c1dabe78cf3601eecc55d48afa99d85925fb82cd891fd08322fb1d5b00d"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/hellom.mod",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/hellom.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 30208,
+          "sha256": "85523c1dabe78cf3601eecc55d48afa99d85925fb82cd891fd08322fb1d5b00d"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/printfmt.c",
+      "sourceSha256": "c8d2de2f1a87f9aabc96f6aa861052cc77a8301efa6882f96b9e998da4b31f9b",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/printfmt.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/printfmt.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/printfmt.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/printfmt.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/return42.c",
+      "sourceSha256": "82be23da92d37035d2f225d9e0e297b18fddbdd9748f856a271fbf982b70dabf",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/return42.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/return42.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 9728,
+          "sha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/return42.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/return42.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 9728,
+          "sha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    },
+    {
+      "fixture": "tests/win32/programs/structs.c",
+      "sourceSha256": "fa48cf8857c1e9648bb506c36506b96deb796d183349a52828773999284b48f6",
+      "builds": {
+        "old": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/old-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/structs.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/old/structs.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044"
+        },
+        "new": {
+          "command": [
+            "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/ack",
+            "-mwin32",
+            "/tmp/ack-3f5a827829aa/tests/win32/programs/structs.c",
+            "-o",
+            "/tmp/apelod-real-inputs-3u4uhlxg/new/structs.exe"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "bytes": 26112,
+          "sha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044"
+        }
+      },
+      "byteIdentical": true,
+      "peExtentPassed": true
+    }
+  ],
+  "converterBuild": {
+    "command": [
+      "gcc",
+      "-std=c11",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I/tmp/ack-3f5a827829aa/h",
+      "/tmp/ack-3f5a827829aa/util/amisc/apelod.c",
+      "-o",
+      "/tmp/apelod-real-inputs-3u4uhlxg/new-sdk/bin/apelod"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "newConverterSha256": "00e6a6922f18d6fa28630f81e745e1b09999e7cf578a24091d5c171aac340fd6",
+  "sourceUnchanged": true,
+  "count": 13,
+  "passedCases": 13
+}

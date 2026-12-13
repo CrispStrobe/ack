@@ -100,6 +100,22 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   retains predecessor failures and valid-byte controls. Preserve the existing
   base-zero flash convention; this does not add AVR SRAM initialization.
 
+- [x] Qualify the [PE32 converter correction](HOST-WIDTHS.md#pe32-windows-images).
+  [#359](https://github.com/CrispStrobe/ack/pull/359) merged at `f17f98d7`
+  after final head `720a039e` passed all 126 full push Linux steps.
+  The [five-host audit](audit/2026-12-13/apelod-five-hosts.json) verifies 73
+  cases per host (365 total), with one expected LP64/long32 extent diagnostic
+  difference. Linux and wasm32 use fatal UBSan. The [actual installed Linux SDK](audit/2026-12-13/apelod-installed-sdk.json)
+  passes 74 cases, matching hosted installed and sanitizer observations;
+  six predecessor controls retain old failures and unchanged valid bytes.
+  All [13 native Windows programs](audit/2026-12-13/apelod-windows-target.json)
+  match immutable output/status expectations. Preserve checked layout limits,
+  section file offsets, output protection, alias refusal and seekable temporary
+  files for standard streams. The [local real-input comparison](audit/2026-12-13/apelod-real-inputs.json)
+  retains 13 byte-identical old/current PE images without claiming local
+  Windows execution. This increment is outside the frozen `31da8062` SDK.
+
+
 
 ## HP-7. Emitted code on different hosts
 

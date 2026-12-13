@@ -64,8 +64,9 @@ it alone; the rest of this file is the longer-range plan.
   The [integration record](doc/audit/2026-12-13/release-candidate-31da8062.json)
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
-  checks/images. Keep this branch fixed. No SDK tag is published: the
-  remaining [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
+  checks/images. Keep this branch fixed. The later PE32 correction #359 needs
+  a new candidate and package rehearsal before SDK publication. No SDK tag
+  is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
   of the tag workflow's newly built downloads. Authorization is already present.
 - **Historical `a10a6085` package rehearsal retained.**
@@ -175,6 +176,19 @@ it alone; the rest of this file is the longer-range plan.
   [integration receipt](doc/audit/2026-12-13/aihexlod-integration.json)
   binds the reviewed head, CI checkout and merge to the same complete tree.
   This correction is outside the historical `a10a6085` SDK checkpoint.
+- **HP-6 PE32 converter integrated:** [#359](https://github.com/CrispStrobe/ack/pull/359)
+  merged at `f17f98d7` after final head `720a039e` passed the full
+  push build, all five host profiles and native Windows execution.
+  The [five-host audit](doc/audit/2026-12-13/apelod-five-hosts.json) verifies
+  73 cases per host (365 total), with one expected file-position diagnostic
+  difference. The [actual Linux SDK](doc/audit/2026-12-13/apelod-installed-sdk.json)
+  passes 74 converter cases, matching hosted installed and fatal-UBSan
+  reports; six historical controls retain the original failures and valid
+  output bytes. All [13 native Windows programs](doc/audit/2026-12-13/apelod-windows-target.json)
+  match their recorded output and exit status. Preserve checked layout
+  limits, declared section offsets, destination protection and seekable
+  temporary files for standard streams. This is later than the frozen
+  `31da8062` rehearsal and is absent from its archives.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
@@ -197,7 +211,8 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Qualify and publish the corrected v0.1.0-rc.1 source** — *package qualification complete; tag publication blocked*
+**R-1. Qualify and publish v0.1.0-rc.1 with the PE32 correction** —
+*31da8062 rehearsal retained; new candidate/package rehearsal pending; tag publication blocked*
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
@@ -205,7 +220,7 @@ is green.
   passed all 120 Linux steps. The [completed rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
   and [native completion audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
   remain evidence for that source and its original packages.
-- The selected revision is `31da8062daf7d07aa9103a64e17cd454a1e29b34`,
+- The last complete rehearsal revision is `31da8062daf7d07aa9103a64e17cd454a1e29b34`,
   tree `a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on immutable branch
   `ci/release-rehearsal-rc1-31da8062`. It contains #352, #353 and #355 and
   updated release notes. The
@@ -220,10 +235,19 @@ is green.
   binds the seven original API records, ZIPs and extracted trees to the exact
   source/run. All optional packages are present. These are rehearsal bytes;
   subsequent version-tag builds require their own download verification.
-- Create the unused immutable version tag at this qualified revision through
-  a tag-capable authenticated interface. The
-  current connector cannot create tags; local Git has no push credentials
-  and the browser is signed out. Maintainer authorization was already given.
+- [#359](https://github.com/CrispStrobe/ack/pull/359) adds a later PE32
+  converter correction. Its full push, five-host, installed Linux SDK and
+  native Windows receipts qualify that increment, not a new complete SDK
+  release. Select a new immutable candidate from main containing this fix
+  and updated release notes, then run and audit a complete package rehearsal.
+  Keep both older candidate branches fixed. The next version tag must use
+  the newly qualified source; do not treat the `31da8062` archives as evidence
+  for source containing #359.
+- After the new candidate is qualified, create the unused immutable version
+  tag at its exact revision through a tag-capable authenticated interface. The
+  current connector cannot create tags; local Git has no push credentials,
+  and the earlier browser fallback was signed out. Maintainer authorization
+  was already given.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
   its source, Linux, Windows and target gates; download the published files,
   verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
@@ -479,6 +503,10 @@ links their full push, native-width and pinned browser gates. The
 [signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
 `59ad1349`, and [signed remainder](doc/EM64-SIGNED-REMAINDER.md) in `0d778e24`.
 Continue with mixed signed/unsigned `CUI` and `CIU` conversions.
+The [source-based handoff](doc/EM64-MIXED-CONVERSIONS-PLAN.md) sequences
+CUI first, then a separate CIU qualification. Validate each width independently,
+preserve conversion traps and stack effects, and retain the distinction
+between raw CIU zero extension and the C frontend's CII-before-CIU widening.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.
