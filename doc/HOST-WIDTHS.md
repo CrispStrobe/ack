@@ -267,11 +267,10 @@ payload failure that removes partial output.
 The [profile acceptance](audit/2026-12-13/aslod-profile-acceptance.json)
 checks identical complete case dictionaries across this Linux SDK, a local
 Linux component under fatal UBSan, Windows LLP64, both Mac architectures and
-wasm32 under fatal UBSan. The [hosted source-matrix audit](audit/2026-12-13/aslod-five-hosts.json)
-records four verified host ZIPs separately: its additional Linux sanitizer
-job was still queued at the final observation. The five host profiles have
-matching execution evidence; the standalone source workflow is not recorded
-as complete. The [original preflight](audit/2026-12-13/aslod.json) retains
+wasm32 under fatal UBSan. The [completed hosted source-matrix audit](audit/2026-12-13/aslod-five-hosts-complete.json)
+now verifies all five ZIP digests and 695 matching checks, including the final
+Linux fatal-UBSan job. The original four-host checkpoint remains unchanged.
+The [original preflight](audit/2026-12-13/aslod.json) retains
 five predecessor failures, 23 valid predecessor controls and the independent
 120-layout byte comparison of original/current components with a Python oracle.
 

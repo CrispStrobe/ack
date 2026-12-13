@@ -67,9 +67,9 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   Linux fatal UBSan, Windows LLP64, both Macs and wasm32. The
   [downloaded SDK audit](audit/2026-12-13/aslod-installed-hosted.json) also
   passes all 45 i51 RAM-boundary cases and five platform contracts.
-  The [hosted matrix snapshot](audit/2026-12-13/aslod-five-hosts.json) retains
-  four completed component profiles; its additional Linux sanitizer job was
-  still queued at the final observation. The [focused regression](../scripts/test-aslod.py)
+  The [completed hosted matrix](audit/2026-12-13/aslod-five-hosts-complete.json)
+  verifies all five ZIP digests and 695 matching checks, including the final
+  Linux fatal-UBSan job. The [focused regression](../scripts/test-aslod.py)
   covers strict numeric limits, unsigned disk decoding, widened section and
   image arithmetic, alignment padding and preserved valid binary/HEX bytes.
   Preserve the [documented scope](HOST-WIDTHS.md#flat-and-i51-image-limits),

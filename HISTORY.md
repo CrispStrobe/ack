@@ -5,6 +5,23 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — All five hosted flat/i51 converter profiles verified
+
+The remaining Linux fatal-UBSan job in the [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49096430382)
+passed. The [completed downloaded audit](doc/audit/2026-12-13/aslod-five-hosts-complete.json)
+verifies all five artifact ZIP digests, the exact source hashes and identical
+139-case dictionaries on Linux LP64, Windows LLP64, both macOS architectures
+and Emscripten wasm32: 695 checks in total. Linux and wasm32 use fatal UBSan.
+The [complete reports](doc/audit/2026-12-13/aslod-five-hosts-complete-reports.json.gz)
+retain 51 exact outputs, 87 destination-preserving refusals and one removed
+partial output per host. The synthetic PR checkout has the same complete
+tree as reviewed head `a10a6085` and integrated merge `1172fc86`.
+
+This closes the separately pending hosted component matrix. The earlier
+four-host checkpoint below and its original files remain unchanged. The
+actual installed SDK acceptance and frozen release-package qualification
+remain separate; this audit does not move the release candidate.
+
 ## 2026-12-13 — Flat/i51 limits integrated and replacement SDK candidate frozen
 
 [#351](https://github.com/CrispStrobe/ack/pull/351) merged at

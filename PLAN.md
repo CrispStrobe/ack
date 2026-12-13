@@ -126,9 +126,9 @@ it alone; the rest of this file is the longer-range plan.
   fatal UBSan, Windows LLP64, both Macs and wasm32. The
   [downloaded SDK audit](doc/audit/2026-12-13/aslod-installed-hosted.json)
   also verifies all 45 i51 boundary cases and five platform contracts.
-  The standalone Linux sanitizer matrix repetition was queued at merge;
-  the [source-matrix snapshot](doc/audit/2026-12-13/aslod-five-hosts.json)
-  retains that separate status and four completed hosted component profiles.
+  The [completed hosted source matrix](doc/audit/2026-12-13/aslod-five-hosts-complete.json)
+  now verifies all five artifact digests and 695 matching checks, including
+  the final Linux fatal-UBSan job. The original four-host checkpoint is retained.
 - **HP-6 reader acceptance complete:** the [five-host audit](doc/audit/2026-12-13/ego-five-hosts.json)
   verifies 84 EGO archive-reader cases each on Linux, wasm32, both Macs and
   Windows. The broader unchecked host conversion audit remains open.
