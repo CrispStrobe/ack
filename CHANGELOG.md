@@ -23,7 +23,8 @@ builder to Ubuntu 24.04, matching the regular SDK build. Both Linux packaging
 workflows inspect actual ELF requirements and reject glibc symbols above
 2.34 or a libconfig dependency other than `libconfig.so.9` before writing
 an archive. The incompatible earlier rehearsal is retained as a refusal
-control; SDK publication still needs the replacement rehearsal.
+control. The replacement rehearsal at `81a75f95` is verified; SDK publication
+requires qualification of the final integrated source, including #349 and #350.
 
 ### 8051 / STC microcontrollers (new)
 
@@ -53,9 +54,23 @@ control; SDK publication still needs the replacement rehearsal.
 
 ### Image writers (new)
 
+- [#350](https://github.com/CrispStrobe/ack/pull/350) corrects `a65lod` Intel
+  HEX checksums at nonzero bases and rejects malformed or overflowing ROM
+  window options before output creation. The 6502 window must fit in the
+  16-bit address space. Explicit hexadecimal-prefix validation also avoids
+  a Wasm host-library difference. The shared five-host image gate adds 57 writer cases.
 - `aout2hex`, `aout2bin` and `aout2uf2` convert ACK a.out files to Intel HEX,
   raw binary and UF2, sharing one section reader and the same `-b`/`-B`/`-r`
   options. Man pages are installed.
+
+### Full EM signed division
+
+- [#349](https://github.com/CrispStrobe/ack/pull/349) adds exact `DVI 8` on
+  EM22/24/44. Quotients truncate toward zero; checked overflow, SIM masking,
+  divide-by-zero and returning trap handlers follow the existing interpreter
+  policy. Signed remainder and mixed signed/unsigned conversions remain
+  separate. The native-width and public-runner gates retain exact image and
+  source identities.
 
 ### Other targets
 

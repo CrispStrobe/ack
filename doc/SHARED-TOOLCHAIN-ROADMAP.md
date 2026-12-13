@@ -708,9 +708,11 @@ in the [4 December qualification continuation](EM64-QUALIFICATION-2026-12-04.md)
 The delivery table in [PLAN.md](../PLAN.md) links the final hosted runs. Earlier
 source and package receipts remain in the increment reports. The earlier
 [EM inventory](W64-EM-TRANSPORT-2026-12-03.md) retains its original transport,
-refusal and language-mapping observations. The complete matrix, signed
-full-EM arithmetic/conversions, small-target helpers and browser serialization
-below remain open.
+refusal and language-mapping observations. Later full-EM increments include
+signed add/subtract/negate, multiplication, shifts, `CII` and `DVI 8`; their
+current gates are linked from [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+The complete matrix, remaining operations/conversions, small-target helpers
+and exact serialization below remain open.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and
@@ -756,8 +758,12 @@ It checks masked and handled execution, trap 6, stack recovery, one-shot reset
 and reinstallation on the plain and two optimized EM paths.
 
 The [logical shift qualification](audit/2026-12-05/w64-logical-shifts/README.md)
-covers `SLU 8` and `SRU 8` with word-sized counts 0–63. The next W64-1
-interpreter work covers signed arithmetic, signed shifts and conversions.
+covers `SLU 8` and `SRU 8` with word-sized counts 0–63. Signed full-EM
+[multiplication](EM64-SIGNED-MULTIPLICATION.md), [left shift](EM64-SIGNED-LEFT-SHIFT.md),
+[conversion](EM64-SIGNED-CONVERSIONS.md) and [division](EM64-SIGNED-DIVISION.md)
+have their own operation reports. The next interpreter increments are signed
+remainder and mixed signed/unsigned conversions; formatted I/O and native64
+targets keep their separate acceptance work.
 
 ### W64-2
 

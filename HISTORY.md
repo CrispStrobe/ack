@@ -5,6 +5,139 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Corrected SDK packages verified and a release blocker isolated
+
+The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+at `81a75f95` completed every native builder, all three target jobs, Wasm
+and staging. The [complete downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
+verifies all 19 staged checksums, four native identities, both Wasm packages,
+rendered release notes and complete inventory coverage. Linux's 104 actual
+ELF tools require at most `GLIBC_2.34` and use `libconfig.so.9` for the ten
+EGO passes. The Linux and two macOS relocation receipts bind all installed
+files to their archives and preserve 64 compile checks and 48 output-checked
+executions with original staging hidden. The downloaded target receipts
+also retain Linux 16 pass/0 fail/2 skips, macOS 4 pass/0 fail/1 skip, and
+all 13 output-checked native Windows programs with validated PE32 images.
+The [compressed source-bound reports](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete-reports.json.gz)
+and [replay script](doc/audit/2026-12-13/verify-sdk-rehearsal.py) retain the
+independent audit. Local smoke executions pass; the local loader check
+correctly reports the absent external libconfig runtime. The hosted
+104-tool loader check passes with that runtime installed.
+
+The later [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
+at `67e828da` includes signed CII and the baseline correction. Its
+[08:24 UTC checkpoint](doc/audit/2026-12-13/release-rehearsal-67-checkpoint.json)
+verifies the downloaded Linux archive and all 32 compile/16 execution
+receipts. The Apple Silicon job passed, but this checkpoint records job,
+step and artifact provenance only, without re-auditing those Mac archive
+bytes. Other jobs were pending or running; no complete staged inventory
+was available. [Raw retained reports](doc/audit/2026-12-13/release-rehearsal-67-checkpoint-reports.json.gz)
+preserve that exact scope.
+
+The downloaded Linux SDK also reproduces the nonzero-base `a65lod` checksum
+bug: `:01800000EA15` has a nonzero byte sum, whereas the required record is
+`:01800000EA95`. This is a product failure despite successful package and
+runtime checks. Both earlier sources are withheld from final publication;
+the corrected writer is now merged in #350. Qualify the final integrated source
+instead. No SDK tag or
+versioned release was created by these audits.
+
+## 2026-12-13 — Signed division and 6502 image-writer qualification
+
+[Signed division #349](https://github.com/CrispStrobe/ack/pull/349) merged at
+`59ad1349` after qualification of head `9b237080`. The merge has the exact
+qualified source tree `ad8cf86b`. It adds full-EM `DVI 8` on EM22/24/44. Division uses unsigned
+magnitudes, truncates toward zero and preserves checked overflow, SIM recovery,
+returning trap handlers and function-result invalidation. `RMI 8` remains
+separate. The [local audit](doc/audit/2026-12-13/em64-dvi-local.json)
+records 2,695 checks over 2,244 runtime images, including the eight earlier
+arithmetic suites and initializer-parser controls. A separate fatal-UBSan interpreter passed all 363 DVI checks
+and 354 images. Nine identical images are refused by the pre-DVI interpreter.
+The [original reports](doc/audit/2026-12-13/em64-dvi-local-reports.tar.xz)
+preserve the component build, generated-header and SDK provenance. This archive
+contains reports rather than all generated images; each image was hashed
+before the reports were retained.
+
+The exact-head [full push build](https://github.com/CrispStrobe/ack/actions/runs/49085407270)
+passed all 119 steps. Both [native-width jobs](https://github.com/CrispStrobe/ack/actions/runs/49085429802)
+passed 2,947 checks and 2,244 runtime images each, including 363 DVI checks
+and nine predecessor refusals. The downloaded images and expected results
+match across long32, long64 and the local preflight. All nine exact64
+replay steps in the [public Wasm job](https://github.com/CrispStrobe/ack/actions/runs/49085429890)
+passed through Node, Chromium, Firefox and WebKit before merge. Native EM24
+is covered; public EM24 remains an explicit refusal. The broader Wasm job
+and its later artifact audit are separate from that completed operation scope.
+The [hosted receipt](doc/audit/2026-12-13/em64-dvi-hosted.json) and
+[retained reports](doc/audit/2026-12-13/em64-dvi-hosted-reports.tar.xz)
+verify the downloaded full-push/native images and preserve the successful
+public-step metadata. At this checkpoint the wider Wasm job is still running
+its language/target matrix; its final artifact has not been uploaded for
+independent package/image comparison.
+
+The host-width audit reproduced two `a65lod` defects in the SDK from
+`81a75f95`. At the normal 0x8000 base, `-x` emitted `:01800000EA15` for a
+single EA byte; the correct checksum is 95. Both `-b 0x100008000` and
+`-l 0x100008000` silently narrowed to 0x8000 on LP64, while junk suffixes
+were also accepted. The initial [#350](https://github.com/CrispStrobe/ack/pull/350)
+candidate at `f9dd14ae` adds numeric endpoint/range checks and a nonempty 16-bit window
+before creating output, and calculates checksums from the emitted absolute
+address. Its five-host image suite adds 45 cases to the existing 57; all
+102 passed locally under fatal UBSan, and the same new regression rejects
+the installed predecessor's invalid checksum. Native and wasm32 acceptance
+remain tied to the hosted receipts.
+
+The [installed SDK replay](doc/audit/2026-12-13/a65lod-installed-sdk-f9dd14ae.json)
+verifies the actual Linux archive from the successful [full push build](https://github.com/CrispStrobe/ack/actions/runs/49085700810)
+at `f9dd14ae`. Its packaged `bin/a65lod` passes all 45 new cases: 16 valid
+images and 29 refused inputs that preserve the existing output. The default
+HEX record is now `:01800000EA95`. This uses the distributed binary without
+rebuilding it; [retained reports](doc/audit/2026-12-13/a65lod-installed-sdk-f9dd14ae-reports.json.gz)
+bind the ZIP, archive, tool, source-pinned harness and observed outputs.
+The [historical audit script](doc/audit/2026-12-13/verify-a65lod-sdk-f9dd14ae.py)
+is retained unchanged for hash attribution; its paths describe the original
+audit environment rather than a portable command-line interface.
+
+The initial [wasm32 host job](https://github.com/CrispStrobe/ack/actions/runs/49085718867/job/150990569445)
+then exposed a libc difference: its `strtoul` consumes bare `0x` as zero.
+The first parser consequently reached a section-window refusal instead of
+rejecting the malformed number. The [superseded host audit](doc/audit/2026-12-13/a65lod-f9dd14ae-wasm-failure.json)
+and [original reports](doc/audit/2026-12-13/a65lod-f9dd14ae-reports.json.gz)
+retain that failed Wasm path alongside the three successful native profiles.
+The revised candidate `76f563f8` explicitly
+requires a hex digit after the prefix, accounting for an optional plus sign
+and leading whitespace. Its 114-case local fatal-UBSan run includes 57
+`a65lod` cases: 18 valid outputs and 39 refusals preserving existing output.
+The earlier 45-case installed-SDK receipt remains evidence for `f9dd14ae`
+on Linux; it does not qualify the revised source or the failed Wasm path.
+
+The revised head's [full push build](https://github.com/CrispStrobe/ack/actions/runs/49089656811)
+passed all 119 steps. Its separate [installed SDK replay](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8.json)
+passes all 57 source-pinned converter cases against the distributed Linux
+binary, including every bare-prefix variant. The [original reports](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8-reports.json.gz)
+bind the ZIP, archive, embedded source tree, converter hash and all captured
+calls. The [portable helper](doc/audit/2026-12-13/verify-a65lod-sdk.py) and
+[invocation notes](doc/audit/2026-12-13/a65lod-sdk-replay.md) support replay
+with explicit repository, artifact-directory and immutable-source arguments.
+
+[#350](https://github.com/CrispStrobe/ack/pull/350) merged at `1e160f37`
+after the corrected [five-host gate](https://github.com/CrispStrobe/ack/actions/runs/49089662492)
+passed. The [downloaded audit](doc/audit/2026-12-13/a65lod-five-hosts.json)
+verifies all five ZIP digests and 114 matching case results per host: Linux,
+wasm32, Apple Silicon, Intel Mac and Windows. Linux and wasm32 used fatal
+UBSan. The original 57 BIN/HEX/UF2 cases remain unchanged; the 57 converter
+cases also match the installed Linux SDK replay. HEX line endings are
+normalized; binary and UF2 receipts hash raw bytes. The [retained reports](doc/audit/2026-12-13/a65lod-five-hosts-reports.json.gz)
+include the original ZIPs, metadata, logs and case results.
+
+Both increments received independent source/test review. Their remote Git
+trees match the local candidates exactly. They modify disjoint paths, and
+the combined merge tree `116386c1` matches the independently computed clean
+merge. The [integration receipt](doc/audit/2026-12-13/source-integration-gates.json)
+binds both full push gates, scoped host checks and actual merge parents/trees.
+The package rehearsal
+at `67e828da` predates these fixes; its successful checks do not qualify them
+or the broken predecessor HEX route for publication.
+
 ## 2026-12-13 — Integrated rehearsal exposed Linux runtime drift
 
 The [integrated SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)

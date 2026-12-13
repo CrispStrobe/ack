@@ -87,12 +87,15 @@ checks and pinned Wasm/browser workflows passed before integration.
 [Signed conversion](doc/EM64-SIGNED-CONVERSIONS.md) is also merged: `CII`
 sign-extends and checks narrowing, including byte and halfword sources, while
 the optimizers preserve conversion traps and residual stack bytes. Its combined
-full Linux build and native long32/long64 checks pass. Signed division,
-remainder and the remaining conversions are subsequent work.
-The SDK rehearsal at `3371f474` predates these signed-operation additions;
-its Linux runtime baseline mismatch was caught before publication. The release
-builder and ELF dependency guard are corrected in [#348](https://github.com/CrispStrobe/ack/pull/348);
-SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-tasks).
+full Linux build and native long32/long64 checks pass.
+[Signed division](doc/EM64-SIGNED-DIVISION.md) adds `DVI 8` with truncation
+toward zero, checked overflow, SIM recovery and returning trap handlers.
+Signed remainder and mixed signed/unsigned conversions are subsequent work.
+The Linux release baseline is corrected and the replacement rehearsal at
+`81a75f95` is verified. Later package testing reproduced a 6502 Intel HEX
+checksum defect, corrected by [#350](https://github.com/CrispStrobe/ack/pull/350).
+SDK publication requires a rehearsal of the final integrated source.
+See [R-1](PLAN.md#executable-tasks).
 
 ## What this fork adds
 
@@ -124,7 +127,8 @@ SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-t
   receipt set](doc/audit/2026-12-13/hp7-four-consumers.json) covers 1,698 file
   comparisons and 441 image executions at checkout `01ed30f4`.
   The classic BIN, HEX
-  and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
+  and UF2 writers, together with the 6502 ROM writer, have
+  [114 matching checks on all five host profiles](doc/audit/2026-12-13/a65lod-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 

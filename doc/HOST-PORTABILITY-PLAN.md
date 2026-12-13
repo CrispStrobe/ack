@@ -50,6 +50,15 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   verifies each ZIP and 84 cases per host, including Apple Silicon.
   All 83 host-independent cases match; the large-member refusal keeps the
   expected LP64/long32 diagnostic difference. Linux and wasm32 used sanitizers.
+- [x] Qualify the 6502 `a65lod` option and HEX corrections in
+  [#350](https://github.com/CrispStrobe/ack/pull/350), merged at `1e160f37`.
+  The [five-host audit](audit/2026-12-13/a65lod-five-hosts.json) verifies
+  114 matching image cases per host, including 57 converter cases. Linux
+  and wasm32 used fatal UBSan; the actual installed Linux SDK also passes
+  the 57 converter cases. The first Wasm probe exposed a bare-hex-prefix
+  libc difference, corrected by explicit digit validation. Preserve the
+  16-bit window limits, strict numeric parsing and refusal before replacing
+  an existing output file. The broader unchecked-conversion audit stays open.
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).

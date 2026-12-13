@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T09:25:40.199337+00:00",
+  "scope": "PR 350: downloaded and compared 114 image-writer cases on five compiler hosts; no physical target claim",
+  "workflowRunId": 49089662492,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492",
+  "pullRequest": 350,
+  "pullRequestHead": "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a",
+  "testedCheckout": "6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+  "testedSourceTree": "b3a3794131b4448b4a575a9dc5a94d2d790ad2ba",
+  "sourceBlobs": {
+    ".github/workflows/host-widths.yml": "1fe751f7aa4b42b7b62f3e6a65aa9ee728bdd71d",
+    "scripts/test-host-images.py": "3d5f68a5dcd0fcfd5427e1f4fd39261694f41763",
+    "util/amisc/a65lod.c": "73d917658bc9ed0ee8ff49cd0d85480fa2109788",
+    "util/amisc/aimage.c": "1fa7cfa9b97f22562a26e521096a944cebe9b959",
+    "util/amisc/aimage.h": "1c6e453c939834165a617e4f9443df2ffcb20fe7",
+    "util/amisc/aout2bin.c": "4964a191889da8e5751ef2edaadd88612d361b08",
+    "util/amisc/aout2hex.c": "6c52c122facfe0e7105ece8854acee05287be934",
+    "util/amisc/aout2uf2.c": "9266e6db94f44757cdf8c9b644b50972350a287b",
+    "modules/src/object/rd.c": "6be169613d49f4525a6242c331eb656d61ff9faf",
+    "modules/src/object/rd_bytes.c": "60ddd37e48172407a249d2f6a834fa692594735e",
+    "modules/src/object/obj.h": "cc2432449b9fb02b8466754efe6298c35a222cb1",
+    "modules/src/object/object.h": "e47760c38b910b71bf05b9def7451e05ddedb110",
+    "h/out.h": "07bdc317ad275de3360198bcb46dee5985ab1242"
+  },
+  "localVerifiedRevision": "348a8c6effca8fcdaeb0d68fd33cfd32bee18133",
+  "allSourceTreesEqual": true,
+  "metadataSha256": "50519181876cffda8335409a9c7611a42874e710805ae0d19c95ffa8e0b34fbc",
+  "hosts": {
+    "wasm32": {
+      "artifactId": 16667345141,
+      "artifactName": "ack-widths-ubuntu-24.04-wasm32-6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+      "artifactBytes": 7940,
+      "artifactSha256": "e852637d044a2965b993b64c45771a1ca9e0576e91f4887a041398fb3cd6fc52",
+      "artifactDigestVerified": true,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492/artifacts/16667345141",
+      "hostModel": "wasm32",
+      "runner": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "sanitized": true,
+      "reportSha256": {
+        "host-symbols.json": "5e586c72153655c1a95db9e0ddefdd08034924d6a84eff5886d3b24db4c199c7",
+        "ego-archive.json": "74629914a7b04678fcc1f74d44fdf0bf0b8c8469eea1eba1fbb808f206fe890a",
+        "host-images.json": "078428bc6105eb9553c1d2971424244219cfa691652a1d101dfefacd8a6ba721",
+        "host-widths.json": "385530fb4cf7e30dbd1dc4302bd84c1c944ba4a4228561d44d483e9d99399777",
+        "host-linker.json": "05b52c710332618a0f9d05378dfb1323931b17f63d552b3ac43c8f4abc33d3b1"
+      },
+      "imageCounts": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22,
+        "6500": 57
+      }
+    },
+    "darwin-x86_64": {
+      "artifactId": 16667175504,
+      "artifactName": "ack-widths-macos-15-intel-lp64-6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+      "artifactBytes": 7630,
+      "artifactSha256": "86a607ecffd33d7b8c5d14db046b9a94a9ce3a6586e9f7b02cc7b86f501db6be",
+      "artifactDigestVerified": true,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492/artifacts/16667175504",
+      "hostModel": "lp64",
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "reportSha256": {
+        "host-widths.json": "67c34798a4ed7eb1b3d39dd0addd0d40f60ff9c1a1b140db37e94885f2f04ec8",
+        "ego-archive.json": "aacb7d634c487631552a2f592bba8e198f4432a634cc91f2e94c0fedfba02e49",
+        "host-symbols.json": "57a9640974e9a8069d2751af066dcd450b0147b5f3fd4c3b51d6664eccf42184",
+        "host-images.json": "be2eb31e2b5d0e28fa2d5abaf8be52e0a1216a3bc43f03d495f38901838d6121",
+        "host-linker.json": "15f828ee39fb3b4792a22f51ddd724ec5a64dea64ce926e8b3eb5a396ed36d3c"
+      },
+      "imageCounts": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22,
+        "6500": 57
+      }
+    },
+    "darwin-arm64": {
+      "artifactId": 16666830523,
+      "artifactName": "ack-widths-macos-15-lp64-6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+      "artifactBytes": 7618,
+      "artifactSha256": "f7cae06fd7091f784b816ea8b6c89bf311fcc514d0e817cc3a08b690230c5935",
+      "artifactDigestVerified": true,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492/artifacts/16666830523",
+      "hostModel": "lp64",
+      "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "reportSha256": {
+        "ego-archive.json": "aacb7d634c487631552a2f592bba8e198f4432a634cc91f2e94c0fedfba02e49",
+        "host-symbols.json": "1ff35cd6a1a7e341799bd8f3c8d11f039802776054f2b2259a39eb368196bce7",
+        "host-images.json": "036d930ee213fe1387dccc8ca39dcc35bd341275bdeb7f08ffa73a730b00fecb",
+        "host-widths.json": "916fa05cee711cdc3236eaa11b376a11b49b4c39dce3267b4600e2a461883f05",
+        "host-linker.json": "23920f8ea8a72a14eb03b6c6f4af7eac48150266570b31d6667caba6d72e51e4"
+      },
+      "imageCounts": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22,
+        "6500": 57
+      }
+    },
+    "windows-x86_64": {
+      "artifactId": 16666658120,
+      "artifactName": "ack-widths-windows-latest-llp64-6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+      "artifactBytes": 7699,
+      "artifactSha256": "5a93739fb3c84442d8b73d15cf3c3e75e70775aef0f6932cd8dba943679754f5",
+      "artifactDigestVerified": true,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492/artifacts/16666658120",
+      "hostModel": "llp64",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "sanitized": false,
+      "reportSha256": {
+        "host-widths.json": "f1697a112d9cd5df3f66a0888e3984e09a9248a30589fb61b080c8c0bf3c1a45",
+        "ego-archive.json": "72896abe763e3de34c4834bfdeeab5a8cb0cdbee024950bc3dd685515005a3f7",
+        "host-symbols.json": "cadad788dc6646415b04777f818d004ee3ec7acbdfe523af9ab6ec86b8d616b6",
+        "host-images.json": "cbaa1d68a7ac594071215049b83c7c245ce5f2afa71c9d39762e396bb645475c",
+        "host-linker.json": "d6429ff948c9d1a90e9b1a17d6945d8720d66410d16c3513bf3c638781306627"
+      },
+      "imageCounts": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22,
+        "6500": 57
+      }
+    },
+    "linux-x86_64": {
+      "artifactId": 16666523089,
+      "artifactName": "ack-widths-ubuntu-24.04-lp64-6a7a59f76d36e0170b6231e1a76e96a727ca6adb",
+      "artifactBytes": 7607,
+      "artifactSha256": "fbfc53b08a597524228cc761765f45e605adeba52d928c803c08151708f3f3cf",
+      "artifactDigestVerified": true,
+      "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/49089662492/artifacts/16666523089",
+      "hostModel": "lp64",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "sanitized": true,
+      "reportSha256": {
+        "host-widths.json": "0b947ab8b8c9ca81084bc5175d88096fa5bcb5171f5b7fefb1b6774a6a0e6d3b",
+        "ego-archive.json": "0d045ef272d6ac76b8a2201d22ba6c02614fa2306cf37a0d54335c9353d796a6",
+        "host-symbols.json": "788c47fce682577dd0b028e1a7bdb4ef20370bfdd84ae9ec7364fa1ae6f23d90",
+        "host-images.json": "d8eadcb2d375f52ac57132b1432352eaaf5edf22fe3aa0ff001604d0b158d109",
+        "host-linker.json": "4e10df21e8de0d1b52bb51752628f9609cbb21d3171af730d4394c2f59ba83de"
+      },
+      "imageCounts": {
+        "bin": 17,
+        "hex": 18,
+        "uf2": 22,
+        "6500": 57
+      }
+    }
+  },
+  "comparison": {
+    "imageCounts": {
+      "bin": 17,
+      "hex": 18,
+      "uf2": 22,
+      "6500": 57
+    },
+    "imageCasesPerHost": 114,
+    "imageCasesAcrossFiveHosts": 570,
+    "allImageCaseResultsEqual": true,
+    "allMatchLocalSanitizedReceipt": true,
+    "previous57CaseResultsUnchanged": true,
+    "sharedImageResultsSha256": "62714d94088f348f71910d4a9d68b144d77fce4bccf431be4c3cf574ac1c8227",
+    "normalization": "HEX receipts normalize CRLF to LF; binary and UF2 hash raw bytes. Diagnostic paths are omitted."
+  },
+  "sharedImageResults": {
+    "bin": {
+      "last-page": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "bc0c317fa5b0313e544eafbf29fc55d6739ea2c48c29affe05b3c038ccb04b53",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "flat": "bfcbfcc89fa19effd01958e9ea35b23846d3c0d31abc50321a54414c25511dae",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    },
+    "hex": {
+      "last-page": "ef3af576fcb274f662c611831da8c6036e3346aed4de6628812945f9748d829e",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "904870a0852e5972d0abd9d80c6da5793fc087f06632e4f28311398e1e723166",
+      "window": "80485ab75cc0718e58e43395e921b631ab27e00db5bc54b0f576ee747da3e554",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "56c28de57f82ca10d7e03382825f7af64294598966546e282b39a224817b1268",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "d92f578012283be81653b7575222474ca28bb20cba77d57e2d7b77e2d205eb90",
+      "flat": "15353d5d0b115f678c1a4796c8cca1ac10d9c422a502a55f29efbada8d106adb",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    },
+    "uf2": {
+      "last-page": "ca4b08af9be3df91e3de6a6ea75afa6b414b5f28d781a6d0d83959e8f9e6a0ed",
+      "overflow": "rom.out: image exceeds 32-bit addresses",
+      "negative-base": "bad number '-0x1'",
+      "large-base": "bad number '0x100000000'",
+      "missing-symbol": "rom.out: no endrom symbol (is libend linked?)",
+      "last-address": "8550799343d9eefb8fc563f373a8200403f63b498024992600c73aab2a06a9b7",
+      "two-blocks": "cb96b2b0fb06751db4fe3cc57b6abaf28dac25cc88a913e4e6ff7b4e069d600c",
+      "two-blocks-overflow": "padded image exceeds 32-bit addresses",
+      "negative-family": "bad number '-1'",
+      "padding": "padded image exceeds 32-bit addresses",
+      "large-family": "bad number '0x100000000'",
+      "section-end": "rom.out: section 2 past end of file",
+      "table-end": "rom.out: truncated",
+      "section-header": "rom.out: invalid section 2 file layout",
+      "symbol-table": "rom.out: invalid section 2 file layout",
+      "zero-size": "rom.out: invalid section 2 file layout",
+      "text-only": "bd455f69326ecfb033cdd70cb978a929494bb1a12cc4f5fe0848e0534f50ab9d",
+      "empty-rom": "rom.out: nothing to emit",
+      "zero-fill": "454ab9a6277293e7063fbb97b5bcc36713778c554f1fbed7a53a7a244d0ca95d",
+      "flat": "2f01b287a09a28271de0a0f47d6a84b8114c65fc47280db9ed3c93acd43c9e71",
+      "flat-tail": "rom.out: image exceeds 32-bit addresses",
+      "wide": "rom.out: wide object not supported"
+    },
+    "6500": {
+      "default-binary": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "default-hex": "c0151c8d8497c419612b3b84e32827688a93a7304aff7fdd88f4ce55744816fb",
+      "decimal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "octal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "hexadecimal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "positive-sign": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "positive-hex": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "leading-space-hex": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "unaligned-binary": "d1fe638391d3ea81f192505cef1b81ec87821b255c6ec8896e399a7a4cc8413e",
+      "unaligned-hex": "07573c00e64c22da04a59b3e2d02e313095bef941173c95afdc751344abf8da2",
+      "page-crossing-binary": "d1fe638391d3ea81f192505cef1b81ec87821b255c6ec8896e399a7a4cc8413e",
+      "page-crossing-hex": "42c93edb4ca4a5b888e80b83d44a897f4830127e31152761d9e15f844df49a56",
+      "full-address-space": "d8bea9aa76e777a64e2e99b221ff9430cef92540c7dc6ec4fd4b7949206ac338",
+      "full-address-space-hex": "2bd1b86f78e8d6bbade69c279cbe9751ba28d36b3e45815ea95711fc0a3bf130",
+      "last-address": "3ad4e44a4306fb62b2df0ab7069c67b9a0f8c8eff9f1cba8e7f851199df720c9",
+      "last-address-hex": "2bd1b86f78e8d6bbade69c279cbe9751ba28d36b3e45815ea95711fc0a3bf130",
+      "data-copy-and-vectors": "c42ee6dea53609c3973bb53eada4b76f0b35684ec2203c772c4dfc021901c3ee",
+      "data-copy-and-vectors-hex": "9ec24b57309d3bd656ac4f8699a7a29ef628410a11d9b6f3767b23eb8491069b",
+      "b-bad-number-0": "bad number '0x100008000'",
+      "b-bad-number-1": "bad number '0x100000000'",
+      "b-bad-number-2": "bad number '18446744073709551616'",
+      "b-bad-number-3": "bad number '-1'",
+      "b-bad-number-4": "bad number ' -1'",
+      "b-bad-number-5": "bad number '-18446744073709551615'",
+      "b-bad-number-6": "bad number '0x8000junk'",
+      "b-bad-number-7": "bad number '0x8000 '",
+      "b-bad-number-8": "bad number ''",
+      "b-bad-number-9": "bad number 'nonsense'",
+      "b-bad-number-10": "bad number '0x'",
+      "b-bad-number-11": "bad number '08'",
+      "b-bad-number-12": "bad number '0X'",
+      "b-bad-number-13": "bad number '+0x'",
+      "b-bad-number-14": "bad number '+0X'",
+      "b-bad-number-15": "bad number ' 0x'",
+      "b-bad-number-16": "bad number ' \t+0X'",
+      "l-bad-number-0": "bad number '0x100008000'",
+      "l-bad-number-1": "bad number '0x100000000'",
+      "l-bad-number-2": "bad number '18446744073709551616'",
+      "l-bad-number-3": "bad number '-1'",
+      "l-bad-number-4": "bad number ' -1'",
+      "l-bad-number-5": "bad number '-18446744073709551615'",
+      "l-bad-number-6": "bad number '0x8000junk'",
+      "l-bad-number-7": "bad number '0x8000 '",
+      "l-bad-number-8": "bad number ''",
+      "l-bad-number-9": "bad number 'nonsense'",
+      "l-bad-number-10": "bad number '0x'",
+      "l-bad-number-11": "bad number '08'",
+      "l-bad-number-12": "bad number '0X'",
+      "l-bad-number-13": "bad number '+0x'",
+      "l-bad-number-14": "bad number '+0X'",
+      "l-bad-number-15": "bad number ' 0x'",
+      "l-bad-number-16": "bad number ' \t+0X'",
+      "base-outside-6500": "bad number '65536'",
+      "size-outside-6500": "bad number '65537'",
+      "empty-window": "image window must fit in the 16-bit address space",
+      "window-overflow": "image window must fit in the 16-bit address space",
+      "default-base-full-size": "image window must fit in the 16-bit address space"
+    }
+  },
+  "jobsAtVerification": [
+    {
+      "id": 151003066986,
+      "name": "probe (macos-15-intel, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success",
+      "logSha256": "a97bf25f4bc1b53d8d21a88bf61de0c98b9c971537382f03ab2f465aa05b7515"
+    },
+    {
+      "id": 151003067142,
+      "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "logSha256": "b23ba0f7095c1fa4273f95e06ce6c9e0eae74dcd7054c71f9b032b474b6079bd"
+    },
+    {
+      "id": 151003067164,
+      "name": "probe (windows-latest, llp64, gcc)",
+      "status": "completed",
+      "conclusion": "success",
+      "logSha256": "40ca260a3cee2ea03655b7eb38082f482247643858284f63363975f9824c1847"
+    },
+    {
+      "id": 151003067188,
+      "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "logSha256": "eefe829f7f818154fd37eb26862b0c5f62d2e18e9c650cc232b6bfdd18b88c3d"
+    },
+    {
+      "id": 151003067226,
+      "name": "probe (macos-15, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success",
+      "logSha256": "9243a285ba33ddef47cc31dda89806dc1874364e5ecaa9b2477b2747e6935e52"
+    }
+  ],
+  "localReceiptSha256": "f989d269a38b273994fc2fdeafcc97e7eb777ee451d053945e98b1b76fcf0470",
+  "predecessorEvidenceSha256": "bef37329b9f49f8bea23283ff3476cd69e26b7d50dc9bd6755b741f74a20d50c",
+  "relatedInstalledSdkEvidence": {
+    "filename": "a65lod-installed-sdk-76f563f8.json",
+    "sha256": "4e043bb91971d058a9125aea609779548deae93c9687484bc47ce52aec2e28b6",
+    "same57CaseResults": true,
+    "scope": "Separate replay against the actual installed Linux SDK from the same head"
+  },
+  "supersededFailureEvidence": {
+    "filename": "a65lod-f9dd14ae-wasm-failure.json",
+    "sha256": "b937b954c06c507766ac431bffd283319a94630b6eb05e1b7efc2a521d25515b",
+    "scope": "Earlier head failed the Emscripten bare-hex-prefix case; three native profiles had passed"
+  },
+  "retainedReports": {
+    "filename": "a65lod-five-hosts-reports.json.gz",
+    "bytes": 105072,
+    "sha256": "9df256eb7a1af25bbc2a49c05ad661934ad1022ab9430750f2e58041738aad75",
+    "uncompressedSha256": "2f19d99dd2fccea262e508de43d86a877d03c9700c467961f0fbabbc96fc9a41"
+  },
+  "limits": [
+    "Artifacts contain exact-output hashes and diagnostic receipts, not converter executables.",
+    "Scope is the 114 image-writer cases; the wider HP-6 audit remains open."
+  ]
+}

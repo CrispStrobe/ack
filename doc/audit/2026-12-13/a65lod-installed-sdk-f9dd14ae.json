@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T08:39:56.729653+00:00",
+  "status": "passed",
+  "scope": "All 45 source-pinned a65lod cases replayed against the actual installed Linux SDK converter. No compiler or converter was rebuilt locally.",
+  "source": {
+    "revision": "f9dd14aefc30d648dfbe2afb8724a32e5199aec6",
+    "tree": "cefe98c0d1175ec9de0f79ca14159382d98b8f24",
+    "files": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/test-host-images.py": "e556e2d9c7a4238772596b75cd9a35b99d84eff9ae58d073918618ff9cf0291e",
+      "util/amisc/a65lod.c": "880cadd69ca6e728b5d3c6863543823df2f401ee4197f799933b7096bcb8d2de",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2"
+    }
+  },
+  "workflow": {
+    "id": 49085700810,
+    "name": "C/C++ CI",
+    "event": "push",
+    "revision": "f9dd14aefc30d648dfbe2afb8724a32e5199aec6",
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49085700810"
+  },
+  "fullPushGate": {
+    "jobId": 150990513026,
+    "conclusion": "success",
+    "passedSteps": 119
+  },
+  "download": {
+    "artifactId": 16665028749,
+    "name": "ack-linux-f9dd14aefc30d648dfbe2afb8724a32e5199aec6",
+    "bytes": 24276890,
+    "sha256": "d3689db6708d09684cd4f6722ce38cf37df5d4333fdbb1f46417afe384f35175",
+    "verified": true
+  },
+  "package": {
+    "revision": "f9dd14aefc30d648dfbe2afb8724a32e5199aec6",
+    "host": "linux-x86_64",
+    "artifact": "ack-f9dd14aefc30d648dfbe2afb8724a32e5199aec6-linux-x86_64.tar.gz",
+    "bytes": 24342678,
+    "sha256": "de6f8ac773e6744e4411a860f0eb7dacccb5b50d0512591822e4f690c879f09b",
+    "scope": "identity-only; no signature or execution check",
+    "manifestSha256": "2143aee6cf11429edc2fd0cf952fbf9daac79b7ceb8da99bdb772fafedb1fdee",
+    "embeddedSourceMatchesManifest": true
+  },
+  "installedConverter": {
+    "path": "bin/a65lod",
+    "sha256": "da0e05742b4ecdf1adce0328035f39c0b0010a99a5d717f568825204796cb4f1",
+    "matchesManifestRuntimeInventory": true
+  },
+  "replay": {
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "harnessEntry": "exercise6500",
+    "passed": 45,
+    "validImages": 16,
+    "rejectionsPreservingExistingOutput": 29,
+    "defaultBaseHex": ":01800000EA95\n:00000001FF\n",
+    "cases": {
+      "default-binary": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "default-hex": "c0151c8d8497c419612b3b84e32827688a93a7304aff7fdd88f4ce55744816fb",
+      "decimal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "octal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "hexadecimal": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "positive-sign": "a6b2adaf3dc560c2444c2d27608c0c9d7eb918764116b3d93fc954c377ff0221",
+      "unaligned-binary": "d1fe638391d3ea81f192505cef1b81ec87821b255c6ec8896e399a7a4cc8413e",
+      "unaligned-hex": "07573c00e64c22da04a59b3e2d02e313095bef941173c95afdc751344abf8da2",
+      "page-crossing-binary": "d1fe638391d3ea81f192505cef1b81ec87821b255c6ec8896e399a7a4cc8413e",
+      "page-crossing-hex": "42c93edb4ca4a5b888e80b83d44a897f4830127e31152761d9e15f844df49a56",
+      "full-address-space": "d8bea9aa76e777a64e2e99b221ff9430cef92540c7dc6ec4fd4b7949206ac338",
+      "full-address-space-hex": "2bd1b86f78e8d6bbade69c279cbe9751ba28d36b3e45815ea95711fc0a3bf130",
+      "last-address": "3ad4e44a4306fb62b2df0ab7069c67b9a0f8c8eff9f1cba8e7f851199df720c9",
+      "last-address-hex": "2bd1b86f78e8d6bbade69c279cbe9751ba28d36b3e45815ea95711fc0a3bf130",
+      "data-copy-and-vectors": "c42ee6dea53609c3973bb53eada4b76f0b35684ec2203c772c4dfc021901c3ee",
+      "data-copy-and-vectors-hex": "9ec24b57309d3bd656ac4f8699a7a29ef628410a11d9b6f3767b23eb8491069b",
+      "b-bad-number-0": "bad number '0x100008000'",
+      "b-bad-number-1": "bad number '0x100000000'",
+      "b-bad-number-2": "bad number '18446744073709551616'",
+      "b-bad-number-3": "bad number '-1'",
+      "b-bad-number-4": "bad number ' -1'",
+      "b-bad-number-5": "bad number '-18446744073709551615'",
+      "b-bad-number-6": "bad number '0x8000junk'",
+      "b-bad-number-7": "bad number '0x8000 '",
+      "b-bad-number-8": "bad number ''",
+      "b-bad-number-9": "bad number 'nonsense'",
+      "b-bad-number-10": "bad number '0x'",
+      "b-bad-number-11": "bad number '08'",
+      "l-bad-number-0": "bad number '0x100008000'",
+      "l-bad-number-1": "bad number '0x100000000'",
+      "l-bad-number-2": "bad number '18446744073709551616'",
+      "l-bad-number-3": "bad number '-1'",
+      "l-bad-number-4": "bad number ' -1'",
+      "l-bad-number-5": "bad number '-18446744073709551615'",
+      "l-bad-number-6": "bad number '0x8000junk'",
+      "l-bad-number-7": "bad number '0x8000 '",
+      "l-bad-number-8": "bad number ''",
+      "l-bad-number-9": "bad number 'nonsense'",
+      "l-bad-number-10": "bad number '0x'",
+      "l-bad-number-11": "bad number '08'",
+      "base-outside-6500": "bad number '65536'",
+      "size-outside-6500": "bad number '65537'",
+      "empty-window": "image window must fit in the 16-bit address space",
+      "window-overflow": "image window must fit in the 16-bit address space",
+      "default-base-full-size": "image window must fit in the 16-bit address space"
+    }
+  },
+  "retainedReports": {
+    "filename": "a65lod-installed-sdk-f9dd14ae-reports.json.gz",
+    "bytes": 11698,
+    "sha256": "8cfffe7ff30252d845622960c59ac660561d7b5f7b114ede02f8fbc6d7d25ad6",
+    "uncompressedSha256": "c107caeb38e185e20c80a867ae16ec817b1a9866331b4ac1109e91b42b24ef4a"
+  },
+  "replayVerifierSha256": "b9311a0b8df65fb77c2a6c8aeb8089deda940eb4f4268d6cc700e361edf2783a",
+  "limits": [
+    "This is the actual Linux SDK from the named PR head, not a versioned SDK release.",
+    "Other compiler hosts and the unchanged image writers retain their separate five-host gate.",
+    "A later integrated revision requires its own package and release qualification."
+  ]
+}

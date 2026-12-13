@@ -21,6 +21,12 @@ downloads list any additional macOS and WebAssembly builds.
 - Use the full EM interpreter on supported POSIX hosts for 64-bit integer
   operations and source stepping. Compact EMVM users can opt into direct
   multiplication independently of wrapping loop optimization.
+- Execute exact signed eight-byte division on full EM22/24/44, with
+  quotients truncated toward zero and checked overflow or masked recovery.
+  Signed remainder remains a separate increment.
+- Write valid 6502 Intel HEX checksums at nonzero ROM bases. Invalid numeric
+  options and windows outside the 16-bit address space are rejected before
+  replacing an output file.
 - Read archives with either padding convention for an odd symbol index.
   The archiver checks final symbol positions before replacing a file.
 

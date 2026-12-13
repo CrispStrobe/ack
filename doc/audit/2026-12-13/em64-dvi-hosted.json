@@ -1,0 +1,558 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "scope": "DVI8 full push and native long32/long64 qualification; public Wasm exact64 scope is reported separately from the wider workflow.",
+  "status": "native-and-push-verified; exact64-steps-passed",
+  "source": {
+    "candidateCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+    "completeGitTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+    "sourceFileInventorySha256": "894d7eb2a03f15a60d659a9c87abfea3935a91df53ad08e3f823ef23a630391e",
+    "sourceFileCount": 10814,
+    "checkoutCommit": "ca9c594840bfa13ab1c8cb73674cd0f2b9bba871",
+    "gitTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+    "parents": [
+      "d1cf5bfe9c213403b129826f11af155d59c4cff3",
+      "9b2370804df03e99d144cc0a13d1af056b16ba53"
+    ],
+    "matchesPublishedHeadTree": true,
+    "mergeIdentity": "Recorded separately in the integration receipt."
+  },
+  "fullPush": {
+    "runId": 49085407270,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49085407270",
+    "event": "push",
+    "headCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+    "status": "completed",
+    "conclusion": "success",
+    "linuxJobId": 150989587971,
+    "successfulLinuxSteps": 119,
+    "totalLinuxSteps": 119,
+    "artifact": {
+      "id": 16665470385,
+      "name": "ack-em64-linux-9b2370804df03e99d144cc0a13d1af056b16ba53",
+      "size_in_bytes": 10632563,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16665470385",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16665470385/zip",
+      "expired": false,
+      "created_at": "2026-12-13T08:35:19Z",
+      "expires_at": "2027-03-13T08:07:55Z",
+      "updated_at": "2026-12-13T08:35:19Z",
+      "digest": "sha256:134e3e9bf75659d7de63a21dfea15bc8dbe35b9d042f613c04e8b6ceb56c0261",
+      "workflow_run": {
+        "id": 49085407270,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/em64-signed-division",
+        "head_sha": "9b2370804df03e99d144cc0a13d1af056b16ba53"
+      }
+    },
+    "artifactZipDigestVerified": true,
+    "checkoutCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+    "checks": 2482,
+    "runtimeImages": 2040,
+    "suites": [
+      {
+        "suite": "parser",
+        "status": "passed",
+        "checks": 343,
+        "runtimeImages": 0,
+        "reportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "values",
+        "status": "passed",
+        "checks": 253,
+        "runtimeImages": 237,
+        "reportSha256": "950b6aa2a5984ef0a5fcaad21be3760e07708d26ddd72ef6c8ef6bae3f45d4c5",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "unsigned",
+        "status": "passed",
+        "checks": 264,
+        "runtimeImages": 195,
+        "reportSha256": "7a2a8c4c8aa88435e05f34bad7ae93402b97d7fbb94883373613f536d50c0c89",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "cuu",
+        "status": "passed",
+        "checks": 168,
+        "runtimeImages": 168,
+        "reportSha256": "4a003c8f602bdf58deb7c49e0b497747c8a92e91ea72a8b3690e3f6bfa775f53",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "cii",
+        "status": "passed",
+        "checks": 570,
+        "runtimeImages": 558,
+        "reportSha256": "dce21d494b1f85e3d547de1526591072346d6026a2622e518f59c6b5704935fb",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "sri",
+        "status": "passed",
+        "checks": 137,
+        "runtimeImages": 135,
+        "reportSha256": "cc34b0b06a0058b78ebccc03b75de21876034c16a709d11f630a13d8e47c8d04",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "mli",
+        "status": "passed",
+        "checks": 156,
+        "runtimeImages": 156,
+        "reportSha256": "1da914db068c2000691925fda0e09951ee4c5be567ce2c22758fc35154c8e1ad",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "sli",
+        "status": "passed",
+        "checks": 237,
+        "runtimeImages": 237,
+        "reportSha256": "f4ecbf4f01dcf23b54f3c042c9238b484680da07a93317e7944da0c97829816d",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      },
+      {
+        "suite": "dvi",
+        "status": "passed",
+        "checks": 354,
+        "runtimeImages": 354,
+        "reportSha256": "1f398c58e84fc61855b75bc860aa7f32ad6965789d21edfc5b0632a0618305d5",
+        "sourceInventoryMatchesPublishedHead": true,
+        "allRuntimeImageHashesVerified": true,
+        "imagesAndExpectationsMatchLocalPreflight": true
+      }
+    ],
+    "sourceInventorySha256": "894d7eb2a03f15a60d659a9c87abfea3935a91df53ad08e3f823ef23a630391e"
+  },
+  "nativeWidths": {
+    "runId": 49085429802,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49085429802",
+    "status": "completed",
+    "conclusion": "success",
+    "profiles": [
+      {
+        "host": "Linux GCC -m32",
+        "hostLongBits": 32,
+        "jobId": 150989657981,
+        "jobConclusion": "success",
+        "artifact": {
+          "id": 16666236171,
+          "name": "ack-em64-long-32-ca9c594840bfa13ab1c8cb73674cd0f2b9bba871",
+          "size_in_bytes": 11918927,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16666236171",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16666236171/zip",
+          "expired": false,
+          "created_at": "2026-12-13T08:54:41Z",
+          "expires_at": "2027-03-13T08:08:10Z",
+          "updated_at": "2026-12-13T08:54:41Z",
+          "digest": "sha256:5f1efd42dbac9856707e6a7dab7c8aa9b13c06f970bfc2abd2a11c03a6c70d12",
+          "workflow_run": {
+            "id": 49085429802,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "fix/em64-signed-division",
+            "head_sha": "9b2370804df03e99d144cc0a13d1af056b16ba53"
+          }
+        },
+        "artifactZipDigestVerified": true,
+        "status": "passed",
+        "longBits": 32,
+        "headCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+        "headTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+        "sourceInventorySha256": "894d7eb2a03f15a60d659a9c87abfea3935a91df53ad08e3f823ef23a630391e",
+        "checkoutCommit": "ca9c594840bfa13ab1c8cb73674cd0f2b9bba871",
+        "suites": [
+          {
+            "suite": "parser",
+            "status": "passed",
+            "checks": 343,
+            "runtimeImages": 0,
+            "reportSha256": "2adc3800f75bab72e281c52b81e15e8c2f592a661b700f143ea5469cbaf0e2bd",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "values",
+            "status": "passed",
+            "checks": 304,
+            "runtimeImages": 237,
+            "reportSha256": "a5770072d20433e3762d3c8a28ac5a11d0b6b924e857db1a224061863cbf1269",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "unsigned",
+            "status": "passed",
+            "checks": 345,
+            "runtimeImages": 195,
+            "reportSha256": "acad678f17e9b57d83859473cd269ee6489ebbf80e4412ed8c8c13c9f5ab84b7",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "cuu",
+            "status": "passed",
+            "checks": 234,
+            "runtimeImages": 168,
+            "reportSha256": "7fcb56195d0d2d9a30b78cabcceaa5f115b3b541e8d6f20f516bcea612c5b7f7",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "cii",
+            "status": "passed",
+            "checks": 579,
+            "runtimeImages": 558,
+            "reportSha256": "f2b8c8a97b828c8dde0f1d48d74e215c947f398600a9098628852a51f52d745f",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "sri",
+            "status": "passed",
+            "checks": 146,
+            "runtimeImages": 135,
+            "reportSha256": "a8a9537617764acd05f10bc2c08f8c4f1e1fa5a9b7dba00e5754d0946225149d",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "mli",
+            "status": "passed",
+            "checks": 165,
+            "runtimeImages": 156,
+            "reportSha256": "411f6c4cf8c87116649e62367200b644250a273748f054c2025274168bb2d604",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "sli",
+            "status": "passed",
+            "checks": 246,
+            "runtimeImages": 237,
+            "reportSha256": "e0cdd79a0ed897741ea874733c47f7caec2d534a30e9f3dcbb3dbcd455564248",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "rotate",
+            "status": "passed",
+            "checks": 222,
+            "runtimeImages": 204,
+            "reportSha256": "a49041cb54a1fbe0daa2bf152bac26ff23397da9395b0758849fe21694a0a1e9",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "dvi",
+            "status": "passed",
+            "checks": 363,
+            "runtimeImages": 354,
+            "reportSha256": "15f4b7784f87264fb57645658b813b90c52884f6289dafce7d3a74754ae46a1e",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          }
+        ],
+        "checks": 2947,
+        "runtimeImages": 2244
+      },
+      {
+        "host": "Linux GCC LP64",
+        "hostLongBits": 64,
+        "jobId": 150989657722,
+        "jobConclusion": "success",
+        "artifact": {
+          "id": 16665766201,
+          "name": "ack-em64-long-64-ca9c594840bfa13ab1c8cb73674cd0f2b9bba871",
+          "size_in_bytes": 11922792,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16665766201",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16665766201/zip",
+          "expired": false,
+          "created_at": "2026-12-13T08:45:34Z",
+          "expires_at": "2027-03-13T08:08:10Z",
+          "updated_at": "2026-12-13T08:45:34Z",
+          "digest": "sha256:7ab6bcdee419a214ee4a9cb75fa0ea29c8a5e39c752f8f578adfcaaa03d2ca61",
+          "workflow_run": {
+            "id": 49085429802,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "fix/em64-signed-division",
+            "head_sha": "9b2370804df03e99d144cc0a13d1af056b16ba53"
+          }
+        },
+        "artifactZipDigestVerified": true,
+        "status": "passed",
+        "longBits": 64,
+        "headCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+        "headTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+        "sourceInventorySha256": "894d7eb2a03f15a60d659a9c87abfea3935a91df53ad08e3f823ef23a630391e",
+        "checkoutCommit": "ca9c594840bfa13ab1c8cb73674cd0f2b9bba871",
+        "suites": [
+          {
+            "suite": "parser",
+            "status": "passed",
+            "checks": 343,
+            "runtimeImages": 0,
+            "reportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "values",
+            "status": "passed",
+            "checks": 304,
+            "runtimeImages": 237,
+            "reportSha256": "97e32ec6445ee91d9fba8822a850c72e0e251c1f7e1657b14eec16a50676e4ca",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "unsigned",
+            "status": "passed",
+            "checks": 345,
+            "runtimeImages": 195,
+            "reportSha256": "eef68c00e9c4bcef24382d7b0bb305f5d94475de53937c58c489dfe6154183bb",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "cuu",
+            "status": "passed",
+            "checks": 234,
+            "runtimeImages": 168,
+            "reportSha256": "cd0939355976e41ae8fb3f00e7ae237aee8811cb124451a5529366b6e8198f48",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "cii",
+            "status": "passed",
+            "checks": 579,
+            "runtimeImages": 558,
+            "reportSha256": "b120751e65debe9953c5f29d3d82f6c3dd41b1e47d456e080c26a52f3109da00",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "sri",
+            "status": "passed",
+            "checks": 146,
+            "runtimeImages": 135,
+            "reportSha256": "1e20a17a4df5a911dd30e0cf0d4963a6e99afc3ec7426cf4091c3aad567f47b2",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "mli",
+            "status": "passed",
+            "checks": 165,
+            "runtimeImages": 156,
+            "reportSha256": "6e4ee443916f1945bc765e6f07caf2465c606a7c8fe1470fded30be528da329c",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "sli",
+            "status": "passed",
+            "checks": 246,
+            "runtimeImages": 237,
+            "reportSha256": "a93a3aadfdec1cf89c59d68be5d4ef47c87898245b29b577dbd1b6f2deb2deff",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "rotate",
+            "status": "passed",
+            "checks": 222,
+            "runtimeImages": 204,
+            "reportSha256": "a521f8492f4ef9edbc882d8c6b03edb94ccb1748da897d2892bdb3601d3d274b",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          },
+          {
+            "suite": "dvi",
+            "status": "passed",
+            "checks": 363,
+            "runtimeImages": 354,
+            "reportSha256": "cf0d480cfd924e1052ce717eb8da1f009eedb03415ae5f446ca9864cbe58be54",
+            "sourceInventoryMatchesPublishedHead": true,
+            "allRuntimeImageHashesVerified": true,
+            "imagesAndExpectationsMatchLocalPreflight": true
+          }
+        ],
+        "checks": 2947,
+        "runtimeImages": 2244
+      }
+    ],
+    "totalChecks": 5894,
+    "totalRuntimeImages": 4488
+  },
+  "wasm": {
+    "runId": 49085429890,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49085429890",
+    "jobId": 150989657952,
+    "emscriptenVersion": "4.0.23",
+    "emsdkCommit": "7e1b0f258bba6269d03a505fb448f9eb91aa31ab",
+    "status": "exact64-steps-passed",
+    "artifactVerification": "pending; full artifact upload is at the end of the wider job",
+    "publicScope": "EM22/EM44 execute in the public Node/browser worker; EM24 must be refused as UNSUPPORTED_OPTION and is not counted as public execution.",
+    "exact64Steps": [
+      {
+        "name": "Replay full EM rotations in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Execute exact64 EM values in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Execute unsigned64 arithmetic in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Execute unsigned EM conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Execute signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Execute signed right shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Check signed64 multiplication through the public runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Execute signed left shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Execute signed division in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      }
+    ],
+    "exact64SuccessfulSteps": 9,
+    "widerJobStatusAtObservation": "in_progress",
+    "widerJobConclusionAtObservation": null
+  },
+  "retainedReports": {
+    "path": "em64-dvi-hosted-reports.tar.xz",
+    "sha256": "cf8b65cb3a7fce00125cc0f5253576743a1d79ee46846420e62a78cd2fcc08b3",
+    "bytes": 272268,
+    "members": [
+      "ccpp-artifact.json",
+      "ccpp-run.json",
+      "ccpp-jobs.json",
+      "ccpp-audit.json",
+      "pr-checkout-binding.json",
+      "native-run.json",
+      "native32-artifact.json",
+      "native32-job.json",
+      "native32-audit.json",
+      "native64-artifact.json",
+      "native64-job.json",
+      "native64-audit.json",
+      "ccpp/em64-cii/qualification.json",
+      "ccpp/em64-cuu/qualification.json",
+      "ccpp/em64-dvi/qualification.json",
+      "ccpp/em64-mli/qualification.json",
+      "ccpp/em64-parser/qualification.json",
+      "ccpp/em64-sli/qualification.json",
+      "ccpp/em64-sri/qualification.json",
+      "ccpp/em64-unsigned/qualification.json",
+      "ccpp/em64-values/qualification.json",
+      "ccpp/em64-parser/initializer-parser.c",
+      "native32/em64-cii/qualification.json",
+      "native32/em64-cuu/qualification.json",
+      "native32/em64-dvi/qualification.json",
+      "native32/em64-mli/qualification.json",
+      "native32/em64-parser/qualification.json",
+      "native32/em64-rotate/qualification.json",
+      "native32/em64-sli/qualification.json",
+      "native32/em64-sri/qualification.json",
+      "native32/em64-unsigned/qualification.json",
+      "native32/em64-values/qualification.json",
+      "native32/em64-parser/initializer-parser.c",
+      "native64/em64-cii/qualification.json",
+      "native64/em64-cuu/qualification.json",
+      "native64/em64-dvi/qualification.json",
+      "native64/em64-mli/qualification.json",
+      "native64/em64-parser/qualification.json",
+      "native64/em64-rotate/qualification.json",
+      "native64/em64-sli/qualification.json",
+      "native64/em64-sri/qualification.json",
+      "native64/em64-unsigned/qualification.json",
+      "native64/em64-values/qualification.json",
+      "native64/em64-parser/initializer-parser.c",
+      "audit_native.py",
+      "hosted-target.json",
+      "wasm-job-exact64.json"
+    ],
+    "scope": "Original reports, API job/artifact metadata, source binding and replay audit code. Images were independently hashed before compaction; native binaries and runtime images are not included."
+  },
+  "qualificationLimits": [
+    "Only full-EM DVI8 is newly implemented. RMI8 and mixed signed/unsigned conversions remain separate.",
+    "Public EM24 is an explicit refusal; native EM24 execution is qualified separately.",
+    "Wider Wasm job/workflow completion is separate from the nine public exact64 steps."
+  ]
+}

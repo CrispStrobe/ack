@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T08:55:12.122914+00:00",
+  "status": "failed",
+  "scope": "Superseded PR 350 head: preserve three successful 102-case host profiles separately from Emscripten malformed-hex refusal failure.",
+  "pullRequest": 350,
+  "head": "f9dd14aefc30d648dfbe2afb8724a32e5199aec6",
+  "sourceTree": "cefe98c0d1175ec9de0f79ca14159382d98b8f24",
+  "testedCheckout": "fc8ea4bacfcc8f4ddf71d59f6d3ae13408271217",
+  "workflowRunId": 49085718867,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49085718867",
+  "hosts": {
+    "wasm32": {
+      "artifactId": 16665786986,
+      "artifactName": "ack-widths-ubuntu-24.04-wasm32-fc8ea4bacfcc8f4ddf71d59f6d3ae13408271217",
+      "artifactBytes": 2372,
+      "artifactSha256": "8c54fc6b8f61905d49b89d385851120bf6a7c65e2374834fe6361185b4d0c169",
+      "artifactDigestVerified": true,
+      "reportSha256": {
+        "ego-archive.json": "74629914a7b04678fcc1f74d44fdf0bf0b8c8469eea1eba1fbb808f206fe890a",
+        "host-symbols.json": "fdc2d61b0cf04e0158f41d204952dcf41726a29b76848ed687130faadd4bcf65"
+      },
+      "status": "failed",
+      "imageReportProduced": false
+    },
+    "linux-x86_64": {
+      "artifactId": 16665053975,
+      "artifactName": "ack-widths-ubuntu-24.04-lp64-fc8ea4bacfcc8f4ddf71d59f6d3ae13408271217",
+      "artifactBytes": 7538,
+      "artifactSha256": "42e0a4e41c30b53d6bd003d0744bcdf308932d8a9faf8935ef03f68def7c16e0",
+      "artifactDigestVerified": true,
+      "reportSha256": {
+        "host-widths.json": "0b947ab8b8c9ca81084bc5175d88096fa5bcb5171f5b7fefb1b6774a6a0e6d3b",
+        "ego-archive.json": "0d045ef272d6ac76b8a2201d22ba6c02614fa2306cf37a0d54335c9353d796a6",
+        "host-symbols.json": "788c47fce682577dd0b028e1a7bdb4ef20370bfdd84ae9ec7364fa1ae6f23d90",
+        "host-images.json": "be236f30447dad86d2b0e5995d573bcf013a05033d19afc6a1455d08b173dc31",
+        "host-linker.json": "4e10df21e8de0d1b52bb51752628f9609cbb21d3171af730d4394c2f59ba83de"
+      },
+      "status": "passed",
+      "imageCases": 102,
+      "hostModel": "lp64",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "sanitized": true,
+      "matchesLocalReceipt": true
+    },
+    "darwin-arm64": {
+      "artifactId": 16665030064,
+      "artifactName": "ack-widths-macos-15-lp64-fc8ea4bacfcc8f4ddf71d59f6d3ae13408271217",
+      "artifactBytes": 7551,
+      "artifactSha256": "49d8061c98a74470cd847f934e0758d15fa641fc177a7f742643caf9ede8ec9a",
+      "artifactDigestVerified": true,
+      "reportSha256": {
+        "host-widths.json": "916fa05cee711cdc3236eaa11b376a11b49b4c39dce3267b4600e2a461883f05",
+        "host-symbols.json": "1ff35cd6a1a7e341799bd8f3c8d11f039802776054f2b2259a39eb368196bce7",
+        "host-images.json": "c15d8d55153e91e155eb6ec7a4149c12798dcd117e21f2abc0605e72397fbf53",
+        "ego-archive.json": "aacb7d634c487631552a2f592bba8e198f4432a634cc91f2e94c0fedfba02e49",
+        "host-linker.json": "23920f8ea8a72a14eb03b6c6f4af7eac48150266570b31d6667caba6d72e51e4"
+      },
+      "status": "passed",
+      "imageCases": 102,
+      "hostModel": "lp64",
+      "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "sanitized": false,
+      "matchesLocalReceipt": true
+    },
+    "windows-x86_64": {
+      "artifactId": 16664709598,
+      "artifactName": "ack-widths-windows-latest-llp64-fc8ea4bacfcc8f4ddf71d59f6d3ae13408271217",
+      "artifactBytes": 7632,
+      "artifactSha256": "7a6ae959643b7ab2e8142543b504200c90de52753dc49a2e84f0fd8c70833521",
+      "artifactDigestVerified": true,
+      "reportSha256": {
+        "ego-archive.json": "72896abe763e3de34c4834bfdeeab5a8cb0cdbee024950bc3dd685515005a3f7",
+        "host-widths.json": "f1697a112d9cd5df3f66a0888e3984e09a9248a30589fb61b080c8c0bf3c1a45",
+        "host-symbols.json": "cadad788dc6646415b04777f818d004ee3ec7acbdfe523af9ab6ec86b8d616b6",
+        "host-images.json": "ad15b21f1b9dde0c5c62e9845a5234ac4c52de0db2401ada0f026a7fee5de089",
+        "host-linker.json": "d6429ff948c9d1a90e9b1a17d6945d8720d66410d16c3513bf3c638781306627"
+      },
+      "status": "passed",
+      "imageCases": 102,
+      "hostModel": "llp64",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "sanitized": false,
+      "matchesLocalReceipt": true
+    }
+  },
+  "failure": {
+    "host": "wasm32",
+    "jobId": 150990569445,
+    "case": "b-bad-number-10",
+    "arguments": [
+      "-b",
+      "0x",
+      "6500.out",
+      "image6500"
+    ],
+    "expectedDiagnostic": "bad number '0x'",
+    "observedDiagnostic": ".text (0x8000..0x8001) is outside the 0x0..0x8000 image",
+    "explanation": "The wasm32 host strtoul consumed the bare hexadecimal prefix as zero. The converter reached its section-window check instead of refusing the malformed numeric option.",
+    "original57ImageCasesPassed": true,
+    "logSha256": "2c16e1c137ed241938070c60a849c3d179601464cfc86a10c80f5bcdf88327c1"
+  },
+  "pendingProfile": "Intel macOS",
+  "jobsAtSnapshot": [
+    {
+      "id": 150990569220,
+      "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150990569411,
+      "name": "probe (macos-15, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150990569445,
+      "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 150990569480,
+      "name": "probe (windows-latest, llp64, gcc)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150990569539,
+      "name": "probe (macos-15-intel, lp64, clang)",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "retainedReports": {
+    "filename": "a65lod-f9dd14ae-reports.json.gz",
+    "bytes": 40389,
+    "sha256": "2e58921186678ce61f22730a9354a0e58f169cce9161a00c26341b54654ed3eb",
+    "uncompressedSha256": "1a9624b724280eae3daf72c14926897eb210e77c939b51d43b90e936c7dedf87"
+  },
+  "limits": [
+    "This head is superseded and did not pass the five-host gate.",
+    "Only the three listed completed native profiles have successful image receipts.",
+    "The corrected candidate needs its own full push gate and five-host verification."
+  ]
+}

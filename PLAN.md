@@ -46,18 +46,20 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **SDK publication awaits the corrected rehearsal.** The
-  [integrated workflow](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
-  completed at `3371f474`; the [downloaded audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
-  verifies all 19 staged entries and package identities.
-  Its Linux package requires `libconfig.so.11` and the interpreter requires
-  `GLIBC_2.42`, contradicting the staged `libconfig.so.9` baseline. The release
-  builder used `ubuntu-latest`. [#348](https://github.com/CrispStrobe/ack/pull/348)
-  merged at `67e828da` after its full push gate passed. It pins the full CI's
-  `ubuntu-24.04` baseline and checks actual ELF requirements before packaging.
-  Its [new rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
-  is running. Do not tag the old
-  rehearsal. It includes #335 and #345 but predates #344, #346 and #347.
+- **The corrected SDK rehearsal passed; publication needs the final integrated source.**
+  The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+  at `81a75f95` completed every native package, all three target jobs, Wasm
+  and staging. Its [downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
+  verifies 19 staged checksums, package identities, actual `GLIBC_2.34` and
+  `libconfig.so.9` requirements, and the relocated native execution receipts.
+  The earlier [runtime-drift failure](doc/audit/2026-12-13/release-rehearsal-integrated.json)
+  at `3371f474` remains a separate refusal record.
+  The [combined CII/baseline rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
+  at `67e828da` has a [retained partial checkpoint](doc/audit/2026-12-13/release-rehearsal-67-checkpoint.json).
+  It predates the new signed division and `a65lod`
+  corrections below. In particular, its 6502 Intel HEX writer still has the
+  reproduced nonzero-base checksum defect. Qualify the final integrated
+  source before creating the SDK tag.
 - The standalone [Wasm publication run](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
   passed and published [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
   No `v0.1.0-rc.1` SDK tag has been pushed.
@@ -93,6 +95,18 @@ it alone; the rest of this file is the longer-range plan.
   The [hosted audit](doc/audit/2026-12-13/em64-hosted-integration.json) verifies
   the exact source trees, image identities and all eight successful public
   Node/three-browser exact64 steps separately from the wider Wasm workflow.
+- **P0-5 signed division integrated:** [#349](https://github.com/CrispStrobe/ack/pull/349)
+  merged at `59ad1349` after head `9b237080` passed the full push build,
+  native long32/long64 checks and all nine public exact64 replay steps.
+  `DVI 8` truncates toward zero and preserves checked overflow, masking,
+  returning handlers and first-trap behavior. The [delivery record](HISTORY.md#2026-12-13--signed-division-and-6502-image-writer-qualification)
+  retains source identities and the separate local/hosted scopes.
+- **HP-6 6502 writer integrated:** [#350](https://github.com/CrispStrobe/ack/pull/350)
+  merged at `1e160f37` after corrected head `76f563f8` passed its full push
+  build and [114 matching image cases on all five hosts](doc/audit/2026-12-13/a65lod-five-hosts.json).
+  `a65lod` now checks numeric inputs and 16-bit window limits before creating
+  output, and writes valid Intel HEX checksums at nonzero bases. All 57
+  converter cases also pass against the [actual installed Linux SDK](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8.json).
 - **HP-6 reader acceptance complete:** the [five-host audit](doc/audit/2026-12-13/ego-five-hosts.json)
   verifies 84 EGO archive-reader cases each on Linux, wasm32, both Macs and
   Windows. The broader unchecked host conversion audit remains open.
@@ -118,32 +132,35 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Tag and publish v0.1.0-rc.1** — *replacement rehearsal pending*
+**R-1. Tag and publish v0.1.0-rc.1** — *qualify the final integrated source*
 
-- The [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
-  completed at `3371f474`. The [artifact audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
-  verifies all 19 staging checksums and package identities, but the Linux
-  binaries require `libconfig.so.11` and `GLIBC_2.42`.
-  The staged notes specify `libconfig.so.9`; this package fails the intended
-  older Linux baseline. Preserve that failed compatibility evidence separately
-  from the successful structural checks. No SDK tag has been pushed.
-- [#348](https://github.com/CrispStrobe/ack/pull/348) merged at `67e828da` after
-  its [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075834325)
-  passed on `81a75f95`. It pins `release.yml`'s Linux
-  builder to `ubuntu-24.04`, matching full C/C++ CI, and rejects ELF requirements
-  above `GLIBC_2.34` or a libconfig SONAME other than `libconfig.so.9`.
-  The original incompatible artifact is refused; the qualified SDK is accepted.
-  All 49 runtime/package tests and four real-SDK CLI checks pass locally.
-  The [downloaded fixed SDK audit](doc/audit/2026-12-13/linux-release-baseline-hosted.json)
-  verifies all 104 tools, `GLIBC_2.34` and `libconfig.so.9`, plus the hosted
-  loader check, 32 relocated links and 16 output-checked executions.
-  Complete the [fresh integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
-  at `81a75f95` before tagging. This candidate includes MLI/SLI but predates
-  the CII merge. Its receipt qualifies only that source; a release from later
-  combined main requires its own rehearsal.
-  At the retained checkpoint, source validation, the Linux target matrix
-  and Wasm packaging passed; the Linux release package was queued and the
-  Mac/Windows jobs were running. No complete release inventory is available yet.
+- The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+  at `81a75f95` passed. The [complete audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
+  verifies all 19 staged entries and four native identities, both Wasm
+  archives, all 104 Linux tool dependencies, and the Linux/Mac relocation
+  and native Windows receipts. It predates the signed CII merge.
+- The [combined rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
+  at `67e828da` includes CII and the corrected Linux baseline. Its exact
+  source passed the [main push build](https://github.com/CrispStrobe/ack/actions/runs/49077313658),
+  [target matrix](https://github.com/CrispStrobe/ack/actions/runs/49077313678)
+  and [Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49077313668).
+  Its downloaded Linux SDK reproduces the nonzero-base `a65lod` HEX checksum
+  defect. Retain the successful package checks and this product refusal
+  separately; this source is not the final publication candidate.
+- Signed division [#349](https://github.com/CrispStrobe/ack/pull/349) and
+  the corrected 6502 writer [#350](https://github.com/CrispStrobe/ack/pull/350)
+  are integrated at `1e160f37`. Qualify the combined release candidate.
+  Earlier successful package receipts
+  do not qualify the new source or repair its predecessor's invalid HEX output.
+  Keep the original incompatible Linux rehearsal as refusal evidence.
+- Freeze one release-preparation commit after the source merges and intended
+  release-note changes. This deliberate qualification commit requests the
+  full push build; create one `ci/release-rehearsal-rc1-<short-sha>` branch
+  at that exact revision and keep it fixed. Record its full SHA in the audit.
+  Later result-only documentation commits use `[skip ci]` and do not replace
+  the candidate. A release tag may name the qualified ancestor of `main`;
+  recording its results does not require another rehearsal. Change the
+  candidate only if a product or packaging correction changes what is released.
 - Completion requires the selected revision's Linux tarball, Windows installer,
   `SHA256SUMS`, `target-matrix.txt`, `RELEASE-NOTES.md`, and every optional
   asset that built. Verify complete inventory coverage, runtime compatibility,
@@ -366,8 +383,12 @@ example. Expose only verified operations.
 - [x] Integrate signed conversion (#347, `6f6384da`) after the combined
       full push and native-width gates. Preserve narrowing traps, subword
       sources and optimizer stack effects.
-- [ ] Qualify signed divide, remainder and the remaining conversions as
-      separate increments.
+- [x] Integrate signed division (#349, `59ad1349`) after the full push,
+      native long32/long64 and pinned Node/three-browser exact64 gates.
+      Preserve truncation toward zero, overflow and zero-divisor policy,
+      masked recovery, returning handlers and optimizer trap ordering.
+- [ ] Qualify signed remainder and the remaining conversions as separate
+      increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -388,11 +409,15 @@ with sign propagation and checked left-shift overflow. See the
 
 The merged `MLI 8` and `SLI 8` implementations support checked, masked and
 unchecked behavior on EM22/24/44. The [integration record](HISTORY.md#2026-12-13--signed-multiplication-and-left-shift-integrated)
-links their full push, native-width and pinned browser gates. Implement
-`DVI 8` and `RMI 8` as separate increments.
+links their full push, native-width and pinned browser gates. The
+[signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
+`59ad1349`; implement `RMI 8` next as a separate increment.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.
+For the remainder increment, include `INT32_MIN % -1` on an actual long32
+host: the current narrow `rmi` helper directly evaluates host `long`
+remainder, so that boundary also needs a defined implementation and regression.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
