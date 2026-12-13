@@ -1,7 +1,7 @@
 # Signed-to-unsigned conversions in full EM
 
 **Implementation [#363](https://github.com/CrispStrobe/ack/pull/363);
-full push and installed Linux SDK passed, native/public gates pending.**
+corrected public mask oracle published, fresh qualification pending.**
 This increment extends `CIU` to exact eight-byte values in the full EM
 interpreter and repairs the corresponding compact-optimizer fold. It follows
 the compatibility policy and acceptance criteria in the
@@ -68,7 +68,7 @@ limit from the CIU implementation and optimizer behavior.
 
 ## Qualification and reproduction
 
-The [source-bound local preflight](audit/2026-12-13/em64-ciu-local.json)
+The original [source-bound local preflight](audit/2026-12-13/em64-ciu-local.json)
 passes 768 checks: 693 candidate images, including 681 public replay
 contracts and 12 native FRA controls, plus 75 predecessor controls. An
 [independent verifier](audit/2026-12-13/verify-em64-ciu.py) recomputes 1,990
@@ -95,7 +95,7 @@ old and corrected optimizers. The [complete local bundle](audit/2026-12-13/em64-
 and [file manifest](audit/2026-12-13/em64-ciu-local-manifest.json) retain the
 original reports, fixtures, component build scope and byte identities.
 
-The exact head's [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+Original head `4954b6e9` passed its [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
 passed all 126 Linux steps. The [actual installed SDK audit](audit/2026-12-13/em64-ciu-installed-sdk.json)
 verifies three original artifact ZIPs, all 928 installed entries, the source
 inventory, 32 original relocated links, 16 output-checked executions and the
@@ -106,6 +106,46 @@ fingerprints. All 12 actual C frontend controls pass across EM22/24/44 at
 `-O0`/`-O1`. The [retained original reports](audit/2026-12-13/em64-ciu-installed-sdk-reports.json.gz)
 and [verifier](audit/2026-12-13/verify-em64-ciu-installed-sdk.py) preserve that
 scope separately from native long32/long64, public replay and an SDK release.
+
+Both original [native host profiles](audit/2026-12-13/em64-ciu-initial-native.json)
+also passed: 768 checks, 693 images, 681 runtime contracts and 75 predecessor
+controls per host, with identical fixtures and independently established
+32-bit/64-bit host `long`. The [safe native bundle](audit/2026-12-13/em64-ciu-native-reports.tar.xz)
+retains the original reports and provenance. These results remain bound to
+the original head.
+
+### Public core-mask correction
+
+The [original public run](audit/2026-12-13/em64-ciu-original-public-failure.json)
+passed six exact64 gates, then exposed a shared test-oracle assumption:
+the fatal-core validator required `IgnMask=0`. CIU's masked malformed-width
+fixtures deliberately retain the `ECONV` mask (1024) while the unmaskable
+`EILLINS` still fires. Node passed 430 cases, refused EM24 in 233 cases and
+rejected exactly 18 such masked cores. Browser replay had not started.
+The original ZIP, package and all 693 native image sets were independently
+audited. All 234 actual public-model cores satisfy the corrected expectations;
+opposite mask expectations reject all 234. This diagnoses the original
+failure and does not qualify the corrected head's public package.
+
+Corrected head `4160067e1ef91a4ac9ec4321be9442f726d28228`, tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1`, adds an explicit `expectIgnoreMask`
+contract to every CIU case. The shared Python and JavaScript runners accept
+only integer masks from 0 to 65535, preserve an omitted field's default zero,
+and compare the core mask exactly. A fifth public control rejects a core
+with the wrong mask. The [corrected source inventory](audit/2026-12-13/em64-ciu-corrected-source-inventory.json.gz)
+contains 10,946 files and canonical SHA256
+`e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e`.
+
+The [focused native replay](audit/2026-12-13/em64-ciu-mask.json) passes all
+693 images and verifies their identities against three original reports.
+All 681 mask contracts are explicit: 627 zero and 54 with mask 1024.
+Transient checks inspect all 339 native fatal cores, including 27 with mask
+1024; all 339 deliberately wrong expectations reject. Handler fixtures
+restore zero. The [JavaScript/Python oracle regression](audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
+checks 26 JavaScript observations, 13 Python schema cases and all five shared
+controls through an explicitly native-result adapter. These local checks
+do not claim browser execution. The fresh hosted runs are tracked in the
+[qualification handoff](audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 The regression derives expectations independently from Python integers and
 source bytes. It runs whole-word width pairs through plain assembly,
@@ -137,9 +177,10 @@ refusal remain separate results. Fatal-UBSan component checks retain their
 own build and dependency scope; the native workflow's ordinary builds do
 not establish sanitizer coverage.
 
-The full push and downloaded Linux package replay are complete. Native
-long32/long64 and pinned public replay remain pending at this checkpoint;
-record their own source and artifact identities after the gates finish.
+The original full push, native matrix and downloaded Linux package replay
+are complete. The corrected head requires its own full push, native
+long32/long64 and pinned public replay; record their separate source and
+artifact identities after the gates finish.
 This increment does not qualify a new complete SDK release candidate.
 
 ## Remaining work

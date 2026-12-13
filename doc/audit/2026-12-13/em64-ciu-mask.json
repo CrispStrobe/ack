@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Local metadata/harness-correction preflight using the existing installed native SDK. The corrected published head still requires its own native and public Wasm gates.",
+  "source": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "dirty": true,
+    "changedPaths": [
+      "M scripts/test-wasm-em64.py",
+      " M tests/wasm/em64-values.mjs",
+      " M tests/wide-integers/README.md",
+      " M tests/wide-integers/em64-ciu.py"
+    ],
+    "sha256": "e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "sourceAtEnd": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "dirty": true,
+    "changedPaths": [
+      "M scripts/test-wasm-em64.py",
+      " M tests/wasm/em64-values.mjs",
+      " M tests/wide-integers/README.md",
+      " M tests/wide-integers/em64-ciu.py"
+    ],
+    "sha256": "e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "publishedTreeBinding": "Recorded separately by the publishing root; original dirty-source metadata is preserved.",
+  "candidateChecks": 693,
+  "candidateFixtures": 693,
+  "runtimeContracts": 681,
+  "fraControls": 12,
+  "predecessorChecksRerun": 0,
+  "rawOracleRows": 1990,
+  "frontendOracleRows": 70,
+  "contractMaskCounts": {
+    "0": 627,
+    "1024": 54
+  },
+  "maskedSuccessfulCases": 27,
+  "maskedFatalCases": 27,
+  "restoredHandlerContracts": 12,
+  "nativeFatalCoreMaskChecks": {
+    "0": 312,
+    "1024": 27
+  },
+  "independentWrongMaskRejections": 339,
+  "retainedNativeCoreFiles": 0,
+  "existingInstalledInterpreter": {
+    "path": "/tmp/ack-604bb2ca1be0-evidence/installed/installed/ack/lib/ack/em_int",
+    "sha256": "35487811e95e55d2a430691809aa9334efb559ca94cfdccd9a20c5197f1402bd"
+  },
+  "fixtureComparisons": [
+    {
+      "report": "/tmp/ack-604bb2ca1be0-preflight/ciu-all-routes-v1/qualification.json",
+      "sha256": "d55fc9206c42eea2593e2bb79111ef0b01a4727fd65f11c7ebe6f4035cd5c9ee",
+      "matchedFixtures": 693,
+      "matchedRuntimeContracts": 681,
+      "matchedSourceCompactImageHashes": 2079,
+      "onlyAddedContractField": "expectIgnoreMask"
+    },
+    {
+      "report": "/tmp/ack-604bb2ca1be0-evidence/installed/installed-replay/qualification.json",
+      "sha256": "64a743e3f193022fbb81ec21b64477e45b8d34639454cc2edf9c888a784202a9",
+      "matchedFixtures": 693,
+      "matchedRuntimeContracts": 681,
+      "matchedSourceCompactImageHashes": 2079,
+      "onlyAddedContractField": "expectIgnoreMask"
+    },
+    {
+      "report": "/tmp/ack-604bb2ca1be0-evidence/installed/em64-ci/em64-ciu/qualification.json",
+      "sha256": "4cfe80df12f156aa019adf712d02623bbee52073505a4d1a02773570f4737245",
+      "matchedFixtures": 693,
+      "matchedRuntimeContracts": 681,
+      "matchedSourceCompactImageHashes": 2079,
+      "onlyAddedContractField": "expectIgnoreMask"
+    }
+  ],
+  "omittedDuplicateFixtures": "All 693 generated sources, compact streams and images exactly match each reference report, with all 2,079 file hashes independently recomputed per reference.",
+  "existingFixtureBundle": {
+    "repositoryPath": "doc/audit/2026-12-13/em64-ciu-local.tar.xz",
+    "file": "em64-ciu-local.tar.xz",
+    "bytes": 899944,
+    "sha256": "3ea3df00b364dd22d35d2df73e047e373a14b5c3675c52409447dfaa08752566"
+  },
+  "historicalIndependentVerifier": {
+    "repositoryPath": "doc/audit/2026-12-13/verify-em64-ciu.py",
+    "file": "verify-em64-ciu.py",
+    "bytes": 8926,
+    "sha256": "2fc9a793760ea0dc3cb1357f0a7ff26d034b697f4e3861aad9ab29dcfa68661a"
+  },
+  "nativeCoreRetention": "Only numeric ignore masks, diagnostic names, core byte lengths and SHA256 hashes were retained. Every transient core was deleted in a finally block; no core memory or host environment bytes are included.",
+  "verification": "The new verifier reads unchanged fixture sources to check explicit SIM assignments, independently replays every fatal image and reads only the bounded numeric core header, checks exact expected/observed masks and deliberately wrong expectations, and verifies source/compact/image byte identity against the historical reports. Public harness controls are separate.",
+  "reports": [
+    {
+      "file": "em64-ciu-mask-audit.json",
+      "bytes": 356707,
+      "sha256": "0395b6d114553f4756655cc0e1cfa7cc1fca6ac115786e99fcd9f1f68037d42b",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/mask-audit/mask-contract-audit.json",
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "em64-ciu-mask-independent.json",
+      "bytes": 78880,
+      "sha256": "6a860fd46973a957481ea3df835d7d3dd946166920ae30961f9529c3de3166f7",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/independent-native-audit.json",
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "em64-ciu-mask-native.json",
+      "bytes": 1479620,
+      "sha256": "1e50d661f412a6cdaa850fd75902ba6c44bc9a19c9c590777a2fa085e272defd",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/native/qualification.json",
+      "originalBytesPreserved": true
+    }
+  ]
+}

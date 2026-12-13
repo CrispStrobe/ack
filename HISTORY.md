@@ -5,7 +5,7 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
-## 2026-12-13 — CIU implementation and retained preflight
+## 2026-12-13 — CIU implementation and public mask-oracle correction
 
 [#363](https://github.com/CrispStrobe/ack/pull/363) publishes the signed-to-unsigned
 implementation at `4954b6e9e75c926e0171bda1f62464191952b622`, tree
@@ -13,8 +13,9 @@ implementation at `4954b6e9e75c926e0171bda1f62464191952b622`, tree
 whole-word CIU, independently validates both widths before source access,
 and restricts the shared CIU-to-LDC fold to destinations of at most four
 bytes. Raw widening retains zero extension; the C frontend retains its
-separate CII-before-CIU signed widening. Hosted qualification and integration
-remain pending at this checkpoint.
+separate CII-before-CIU signed widening. The original source passed full
+push, native and installed-SDK qualification; public replay exposed the
+mask-oracle defect described below. Integration remains pending.
 
 The [source-bound local receipt](doc/audit/2026-12-13/em64-ciu-local.json)
 passes 768 checks: 693 candidate images, 681 public replay contracts, 12 FRA
@@ -42,10 +43,34 @@ installed entries, 32 original relocated links, 16 output-checked executions
 and the 104-tool runtime receipt. A fresh installed replay passes all 693
 CIU images and 681 runtime contracts, with every hosted source/compact/image
 hash and five execution-tool fingerprints matching. Twelve fresh C frontend
-positive/negative controls pass. Native long32/long64 and public replay remain
-pending in the [hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+positive/negative controls pass. Both [original native host profiles](doc/audit/2026-12-13/em64-ciu-initial-native.json)
+pass 768 checks, 693 images and 681 contracts with actual long32/long64
+evidence. The [safe bundle](doc/audit/2026-12-13/em64-ciu-native-reports.tar.xz)
+retains their original reports and provenance.
 The actual downloaded package is verified independently of local components;
 neither result qualifies a new complete SDK release candidate.
+
+The [original public failure audit](doc/audit/2026-12-13/em64-ciu-original-public-failure.json)
+confirms six successful exact64 steps and a CIU core-oracle failure. Node
+passed 430 cases, refused 233 EM24 images and rejected 18 deliberately
+masked malformed-width cores; browsers had not started. The interpreter
+retained the expected mask 1024 while the oracle incorrectly required zero.
+All 234 actual Node cores pass the corrected exact-mask validator, and all
+234 opposite-mask expectations reject. Original ZIP/package/report identities
+and hashes of 468 removed embedded core occurrences remain retained.
+
+Correction `4160067e1ef91a4ac9ec4321be9442f726d28228`, tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1`, adds explicit fixture masks, strict
+16-bit integer validation and a fifth public negative control. Its
+[native mask regression](doc/audit/2026-12-13/em64-ciu-mask.json) passes all
+693 unchanged images and verifies 681 explicit contracts. All 339 native
+fatal cores have the expected masks; all 339 wrong expectations reject.
+The [focused oracle checks](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
+pass 26 JavaScript observations, 13 Python schema cases and all five controls
+using native outputs. The corrected 10,946-file inventory matches canonical
+SHA256 `e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e`.
+Fresh full push, native and public qualification remains required in the
+[hosted handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
 from 75 existing-behavior observations and independent integer-only rounding

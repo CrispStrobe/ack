@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "scope": "Safe local CIU mask-correction publication files; manifest itself is excluded from its file list.",
+  "files": [
+    {
+      "file": "em64-ciu-mask-reports.tar.xz",
+      "bytes": 83188,
+      "sha256": "7760740082020cf013babb39186081cff2dd3c9a20f9c9e14f8d935e49b2d4d5"
+    },
+    {
+      "file": "em64-ciu-mask-verifier.py",
+      "bytes": 9905,
+      "sha256": "0627454196fbc4315aa277d94777efe7b1a44052809b51f20e1ecc378dfda9e2"
+    },
+    {
+      "file": "em64-ciu-mask.json",
+      "bytes": 5408,
+      "sha256": "91dcd562a7948efdaadbf196083f3322c4c0cd236fd0cef9b3973d2862d8b1da"
+    }
+  ],
+  "archiveMembers": [
+    {
+      "file": "em64-ciu-mask-audit.json",
+      "bytes": 356707,
+      "sha256": "0395b6d114553f4756655cc0e1cfa7cc1fca6ac115786e99fcd9f1f68037d42b",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/mask-audit/mask-contract-audit.json",
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "em64-ciu-mask-independent.json",
+      "bytes": 78880,
+      "sha256": "6a860fd46973a957481ea3df835d7d3dd946166920ae30961f9529c3de3166f7",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/independent-native-audit.json",
+      "originalBytesPreserved": true
+    },
+    {
+      "file": "em64-ciu-mask-native.json",
+      "bytes": 1479620,
+      "sha256": "1e50d661f412a6cdaa850fd75902ba6c44bc9a19c9c590777a2fa085e272defd",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/ciu-mask-fix/native/qualification.json",
+      "originalBytesPreserved": true
+    }
+  ],
+  "retainedNativeCoreFiles": 0,
+  "retainedDuplicateImages": 0,
+  "originalReportBytesPreserved": true
+}

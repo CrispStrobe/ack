@@ -214,9 +214,9 @@ it alone; the rest of this file is the longer-range plan.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
   Intel Mac and Windows retain their earlier verified receipts. Windows is
   EM44-only; Linux and both Macs include CP/M.
-- **P0-5 signed-to-unsigned implementation published; hosted gates pending:**
-  [#363](https://github.com/CrispStrobe/ack/pull/363) contains reviewed head
-  `4954b6e9e75c926e0171bda1f62464191952b622`. The
+- **P0-5 signed-to-unsigned implementation and public mask correction published:**
+  [#363](https://github.com/CrispStrobe/ack/pull/363) now contains reviewed head
+  `4160067e1ef91a4ac9ec4321be9442f726d28228`. The original
   [local preflight](doc/audit/2026-12-13/em64-ciu-local.json) passes 768 CIU
   checks, with 693 images and 75 predecessor controls. Both optimizers are
   rebuilt; all 44 interpreter units use fatal UBSan, with retained unsanitized
@@ -226,8 +226,15 @@ it alone; the rest of this file is the longer-range plan.
   passed all 126 steps, and the [actual installed Linux SDK](doc/audit/2026-12-13/em64-ciu-installed-sdk.json)
   passed a fresh 693-image replay plus 12 C frontend controls. All 928
   installed entries, source identity and original relocation/runtime receipts
-  verify. Native long32/long64 and public replay still require their own
-  completed receipts; follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+  verify. Both [original native profiles](doc/audit/2026-12-13/em64-ciu-initial-native.json)
+  passed 768 checks per host. The [public artifact audit](doc/audit/2026-12-13/em64-ciu-original-public-failure.json)
+  identifies 18 correct masked cores rejected by the old hardcoded-zero
+  oracle. The corrected head records exact fixture masks and adds a fifth
+  negative control. Its [focused native regression](doc/audit/2026-12-13/em64-ciu-mask.json)
+  passes all 693 unchanged images and 339 actual-core mask checks; the
+  [JavaScript/Python controls](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
+  pass separately. Fresh full push, native and public results remain required;
+  follow the [qualification handoff](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
 
 ### Known limitations (go in the release notes)
 

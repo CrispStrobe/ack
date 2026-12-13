@@ -351,7 +351,10 @@ def main():
                     f"{stderr!r}, messages {observed!r}")
 
     def fixture(model, label, source, *, routes=ROUTES, checked=True, status=0,
-                diagnostic=None, baseline_expect=None, fra_warning=None, publish=True):
+                diagnostic=None, baseline_expect=None, fra_warning=None, publish=True,
+                ignore_mask=0):
+        require(type(ignore_mask) is int and 0 <= ignore_mask <= 0xffff,
+                "invalid expected ignore mask")
         for route in routes:
             name = f"{model}-{label}-{route}"
             image = build(name, source, route, checked)
@@ -359,7 +362,8 @@ def main():
             if publish:
                 case = {"name": name, "model": model, "image": image.name,
                         "imageSha256": sha256(image), "expectStatus": status,
-                        "expectStdoutHex": "", "expectStderrEmpty": diagnostic is None}
+                        "expectStdoutHex": "", "expectStderrEmpty": diagnostic is None,
+                        "expectIgnoreMask": ignore_mask}
                 if diagnostic:
                     case["expectStderrIncludes"] = diagnostic
                 report["runtimeCases"].append(case)
@@ -382,7 +386,8 @@ def main():
                     old_expect = ((1, ILLEGAL) if (src, dst, mode) == (4, 8, "checked")
                                   else (0, None) if max(src, dst) < 8 else None)
                     fixture(model, label, source, checked=mode != "unchecked",
-                            baseline_expect=old_expect)
+                            baseline_expect=old_expect,
+                            ignore_mask=1024 if mode == "masked" else 0)
 
             for src, dst, value, bit in ((4, 8, -1, 63), (8, word, (1 << 53) + 1, 0)):
                 source, _ = conversion_program(model, src, dst, operands=[value], wrong_bit=bit)
@@ -415,7 +420,8 @@ def main():
             for pair, mode in product(((3, 14), (8, 1), (-sign, -sign)), ("masked", "unchecked")):
                 label = "invalid-" + "-to-".join(map(str, pair)) + "-" + mode
                 fixture(model, label, invalid_program(model, pair, mode=mode),
-                        checked=mode != "unchecked", status=1, diagnostic=ILLEGAL)
+                        checked=mode != "unchecked", status=1, diagnostic=ILLEGAL,
+                        ignore_mask=1024 if mode == "masked" else 0)
             fixture(model, "invalid-before-operand", invalid_program(model, (3, 14), operand=False),
                     status=1, diagnostic=ILLEGAL)
 
