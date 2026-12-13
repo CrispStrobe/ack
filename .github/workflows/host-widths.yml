@@ -21,11 +21,13 @@ on:
       - 'scripts/test-aslod.py'
       - 'scripts/test-aelflod.py'
       - 'scripts/test-aihexlod.py'
+      - 'scripts/test-apelod.py'
       - 'util/amisc/aimage.*'
       - 'util/amisc/a65lod.c'
       - 'util/amisc/aslod.c'
       - 'util/amisc/aelflod.c'
       - 'util/amisc/aihexlod.c'
+      - 'util/amisc/apelod.c'
       - 'util/amisc/aout2*.c'
       - 'scripts/test-host-linker.py'
       - 'tests/host/led.c'
@@ -88,6 +90,10 @@ jobs:
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-aihexlod.py --model llp64 --cc gcc
+      - name: Check PE32 layouts and input extents on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-apelod.py --model llp64 --cc gcc
       - name: Compare in-memory and file-backed links on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -114,6 +120,7 @@ jobs:
           python3 scripts/test-aslod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-aelflod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-aihexlod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-apelod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-linker.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -128,5 +135,6 @@ jobs:
             .obj/aslod.json
             .obj/aelflod.json
             .obj/aihexlod.json
+            .obj/apelod.json
             .obj/host-linker.json
           if-no-files-found: error

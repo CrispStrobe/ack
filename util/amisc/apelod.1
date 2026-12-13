@@ -1,4 +1,4 @@
-.TH APELOD 1 2026-12-06
+.TH APELOD 1 2026-12-13
 .SH NAME
 apelod \- ACK PE32 loader (Windows console executables)
 .SH SYNOPSIS
@@ -13,13 +13,28 @@ It is the output writer of the
 .I win32
 platform.
 .PP
-The input file must contain exactly four segments: TEXT, ROM, DATA and
-BSS, in that order, all occupying contiguous memory.
+The input file must contain four segments: TEXT, ROM, DATA and
+BSS, in that order, with an optional empty fifth end segment.
 The file must have all references resolved and be linked to a fixed
 address.
 The TEXT, ROM, DATA and BSS segments must all lie inside the image
 (that address must be 0x400000 or above) and, relative to the image base,
 on 0x1000-byte boundaries.
+.PP
+The writer checks declared section and symbol extents against the input
+file, reads initialized bytes from each section's declared file offset,
+and requires valid terminated symbol names.
+Address arithmetic and alignment must fit the PE32 image and field
+limits. A named import's hint/name address must fit 31 bits; bit 31
+is reserved for imports by ordinal.
+.PP
+Input and output must be seekable files. When a filename is omitted,
+the corresponding standard stream must be redirected to a regular file;
+standard streams use binary mode on Windows.
+An existing named output is left unchanged when input or layout validation
+fails. Input and output must not name the same file, including hard links.
+Read, write, seek, flush and close errors cause a nonzero exit; a named
+partial output is removed after an emission failure.
 .PP
 The created executable has image base 0x400000, subsystem 3 (console),
 section alignment 0x1000 and file alignment 0x200.
