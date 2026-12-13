@@ -91,6 +91,17 @@ jobs:
         name: ack-aelflod-${{ github.sha }}
         path: .obj/aelflod-installed.json
         if-no-files-found: warn
+    - name: Check installed AVR flash conversion
+      run: >-
+        python3 scripts/test-aihexlod.py --aihexlod .obj/staging/bin/aihexlod
+        --stdout-error-device /dev/full --output .obj/aihexlod-installed.json
+    - name: Preserve installed AVR converter qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-aihexlod-${{ github.sha }}
+        path: .obj/aihexlod-installed.json
+        if-no-files-found: warn
     - name: Check EGO compact-library headers and actual optimized programs
       run: |
         make +em-interpreter

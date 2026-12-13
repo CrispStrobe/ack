@@ -88,6 +88,14 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
   passed a fresh 144-case replay. Linux and wasm32 used fatal UBSan.
   Preserve the checked field widths, section/segment limits and destination
   behavior; complete object metadata validation remains outside this increment.
+- [ ] Qualify the [AVR flash converter correction](HOST-WIDTHS.md#avr-flash-conversion)
+  on Linux LP64, Windows LLP64, both Macs and wasm32. The local
+  [preflight](audit/2026-12-13/aihexlod-preflight.json) exercises 48 cases
+  with fatal GCC UBSan and reproduces the original large-symbol and
+  buffered-write failures. The new isolated 47-case host checks and
+  48-case installed Linux check are wired into CI. Preserve the existing
+  base-zero flash convention; this does not add AVR SRAM initialization.
+
 
 ## HP-7. Emitted code on different hosts
 

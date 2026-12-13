@@ -63,7 +63,8 @@ it alone; the rest of this file is the longer-range plan.
   has no authenticated push session. Publication needs a tag-capable
   authenticated session, followed by verification of its new downloads.
   Keep this candidate fixed through later audit-only documentation changes.
-  Signed remainder #352 and the ELF32 correction #353 are post-candidate work.
+  Signed remainder #352, the ELF32 correction #353 and the subsequent AVR
+  converter correction are post-candidate work.
 - The standalone [Wasm publication run](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
   passed and published [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
   No `v0.1.0-rc.1` SDK tag has been pushed.
@@ -138,6 +139,13 @@ it alone; the rest of this file is the longer-range plan.
   [actual packaged Linux SDK](doc/audit/2026-12-13/aelflod-installed-sdk.json)
   passes a fresh replay of all 144 cases. This closes the converter increment;
   the broader host conversion audit and frozen SDK candidate remain separate.
+- **HP-6 AVR converter prepared:** `aihexlod` no longer reads unused symbols
+  into a fixed section-sized array. It decodes disk fields explicitly,
+  preflights flash/seek bounds and detects output failures. The
+  [local preflight](doc/audit/2026-12-13/aihexlod-preflight.json) retains
+  48 fatal-UBSan cases and original SDK failures. The full push build,
+  five-host checks and installed SDK replay remain the merge gates.
+  This correction is outside the frozen `a10a6085` release candidate.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;

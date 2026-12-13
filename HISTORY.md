@@ -5,6 +5,32 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — AVR flash converter preflight
+
+The [aihexlod correction](doc/HOST-WIDTHS.md#avr-flash-conversion) removes
+unused symbol-table reads and decodes fixed disk fields explicitly. The
+actual predecessor SDK aborts on valid objects with 66 and 65,535 distinct
+symbols; both now produce the independently computed HEX bytes. Flash and
+seek limits are checked before replacing a destination, and stream errors
+fail and remove partial named output. Section-selection behavior is preserved.
+
+The [local preflight](doc/audit/2026-12-13/aihexlod-preflight.json) passes
+48 cases under fatal GCC UBSan and warning-as-error compilation, including
+34 exact outputs and 14 refusals. All 30 original valid controls match.
+Ten original/fixed observations retain the symbol-table failures, preflight
+preservation, truncated-input cleanup, buffered stdout failure and a real
+named-output write failure under a per-child file-size limit. The
+[raw reports](doc/audit/2026-12-13/aihexlod-preflight-reports.json.gz) bind
+input, source and binary hashes. Independent source/oracle review passed.
+
+The generic 47-case regression is wired into Linux, Windows, both Macs and
+wasm32; installed Linux CI adds the buffered stdout case. One high offset
+has intentionally different LP64 and long32 refusals. Full push CI and the
+hosted package/profile audits remain pending for the published candidate.
+Only the converter component was built locally. The frozen `a10a6085` SDK
+retains its predecessor; release package qualification is separate from
+this subsequently reproduced product limitation.
+
 ## 2026-12-13 — Complete frozen rc1 rehearsal qualified
 
 [Rehearsal 49099645387](https://github.com/CrispStrobe/ack/actions/runs/49099645387)

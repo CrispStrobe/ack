@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T14:02:14.510860+00:00",
+  "status": "local preflight passed; hosted gates pending",
+  "scope": "AVR aihexlod conversion only; isolated component build and actual predecessor SDK, not a local full ACK build or AVR backend/hardware qualification",
+  "source": {
+    "testedLocalSourceCommit": "e344b2dba45063f4bcd1b21a7e8f36789cfbe791",
+    "integratedLocalSourceCommit": "3fa91e46fb85a0d5e910f15c2dade397c56eab11",
+    "parentMain": "b18cf3990adf1ff98a8fce2e908a20682d1c6694",
+    "sourceSha256": {
+      "scripts/test-aihexlod.py": "d2e2863267c8607b35c57dffb376aa8cd3075bb359595dbd9709e157bee99605",
+      "util/amisc/aihexlod.c": "5518488329027219b35acf04df29f52c270cb77ed5c1f339b81ae353e7c14314",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    }
+  },
+  "local": {
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "model": "lp64",
+    "cases": 48,
+    "exactOutputs": 34,
+    "refusals": 14,
+    "fatalUndefinedBehaviorSanitizer": true,
+    "warningsAsErrors": true,
+    "sourceUnchanged": true,
+    "converterUnchanged": true,
+    "converterSha256": {
+      "aihexlod.exe": "a5422f56e7a4b0e957ff1229272e5674536c6f0bf325b9e9e8bc4f31464a25a2"
+    }
+  },
+  "predecessor": {
+    "sdkRevision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "sdkReceipt": "release-linux-sdk-a10a6085.json",
+    "sourceUnchangedThrough": "8c6877fa9f18d45a00254d51efcd2d051f195ddc",
+    "binarySha256": "dd0a9c399d616f59bce92cbd25add81c16855fd958163a98df59f67490b5bcc6",
+    "matchingValidCases": 30,
+    "reproducedObservations": 10,
+    "symbolCounts": [
+      66,
+      65535
+    ],
+    "symbolNamesAndOffsetsIndependentlyValidated": true,
+    "failures": [
+      "Actual installed SDK aborts on both valid symbol-table inputs",
+      "Original-source AddressSanitizer identifies the fixed symbol-array limit",
+      "Preflight failures replace existing output in the predecessor",
+      "Truncated input leaves partial output in the predecessor",
+      "Buffered stdout and named-output errors report success in the predecessor"
+    ]
+  },
+  "hostGate": {
+    "profiles": [
+      "Linux LP64",
+      "Windows LLP64",
+      "Intel macOS LP64",
+      "Apple Silicon LP64",
+      "wasm32"
+    ],
+    "genericCasesPerHost": 47,
+    "commonCases": 46,
+    "widthDependentCase": "maximum-file-offset",
+    "expectedLong32": "unrepresentable file offset refused before output replacement",
+    "expectedLong64": "representable file offset reaches EOF; short input refused and partial output removed",
+    "installedLinuxCases": 48,
+    "pending": [
+      "exact published-head full push C/C++ CI",
+      "five-host source/report audit",
+      "actual full-CI Linux SDK replay"
+    ]
+  },
+  "review": {
+    "independentCAndOracleReview": "no remaining blocker",
+    "stdoutFailureCoverage": "review finding resolved by buffered-stdout-error case and installed Linux CI",
+    "namedOutputFailure": "per-child RLIMIT_FSIZE with SIGXFSZ ignored produces EFBIG; fixed tool removes output"
+  },
+  "reports": {
+    "filename": "aihexlod-preflight-reports.json.gz",
+    "sha256": "9c066eb1eab01c4ef6a92a0ac1807ae6ec65f09438ed0cd42977c08b62114329",
+    "uncompressedSha256": "bbd860e1edcdffdbb22891984229c7863f7e29496ee0c3d517b2b3370d3b836a",
+    "bytes": 6301
+  },
+  "predecessorVerifier": {
+    "filename": "verify-aihexlod-predecessor.py",
+    "sha256": "557391f2a98a530d8a6f84ef81cd706bcabad277812287d3132d8fc41f2c2cb0",
+    "scope": "retained original local reproduction; paths identify the original audit worktree and installed SDK"
+  },
+  "releaseCandidateChanged": false,
+  "limits": [
+    "Source, file offsets and stream behavior only; unused symbol metadata is not validated",
+    "Existing base-zero/nonzero section convention is unchanged; no SRAM initialization-image support",
+    "No foreign-host or AVR hardware execution was performed locally",
+    "Frozen release a10a6085 retains the predecessor converter"
+  ]
+}
