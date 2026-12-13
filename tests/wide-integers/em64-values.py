@@ -348,7 +348,7 @@ def main():
             image = build(model + "-wrong-oracle", wrong)
             execute(model + " rejects wrong oracle", model, image, 41)
             for suffix, code, message in (
-                ("mli8", " zer 8\n zer 8\n mli 8\n asp 8\n", ODD),
+                ("dvi8", " zer 8\n zer 8\n dvi 8\n asp 8\n", ODD),
                 ("cui8", " loc 1\n loc %d\n loc 8\n cui\n asp 8\n" % MODELS[model][0], "Illegal instruction"),
                 ("cmi16", " zer 16\n zer 16\n cmi 16\n", ODD)):
                 image = build(model + "-unsupported-" + suffix, prefix(model) + finish(code))

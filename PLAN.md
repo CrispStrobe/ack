@@ -75,9 +75,10 @@ it alone; the rest of this file is the longer-range plan.
   156-image suite passed with normal and fatal-UBSan interpreter components.
   The first full build exposed an obsolete unsigned-suite refusal for `MLI 8`.
   Its correction passed all six exact64 CI commands locally: 1,321 checks
-  and 891 runtime-image entries. The corrected
-  [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49029762124),
-  native-width matrix and pinned browser qualification remain pending.
+  and 891 runtime-image entries. The implementation and corrected regression
+  remain at `7436b94c`. The synchronized PR head requires its own successful
+  full push C/C++ CI run before integration; native-width and pinned browser
+  qualification remain separate gates.
 - **P0-5 signed left-shift candidate:** [#346](https://github.com/CrispStrobe/ack/pull/346)
   implements `SLI 8` and fixes negative signed-word decoding. Its 246 checks
   over 237 images passed normally and with fatal UBSan. Supplementary
@@ -406,8 +407,12 @@ native64 output stay in W64-2/W64-3. For signed shifts, extend the
 with sign propagation and checked left-shift overflow. See the
 [W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
-Complete the pending `MLI 8` (#344) and `SLI 8` (#346) integrations, then
-implement `DVI 8` and `RMI 8` as separate increments.
+The `MLI 8` implementation at `7436b94c` supports checked, masked and
+unchecked behavior on EM22/24/44. The [multiplication gate](doc/EM64-SIGNED-MULTIPLICATION.md)
+retains its local component checks and the remaining hosted qualification.
+Complete the pending `MLI 8` (#344) and `SLI 8` (#346) integrations after
+successful full push builds on their current heads, then implement `DVI 8`
+and `RMI 8` as separate increments.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Cover negative operands, signed minimum
 divided by minus one, a zero divisor, and the first trap after optimization.

@@ -18,6 +18,7 @@
 static long adi(long, long, size), sbi(long, long, size), dvi(long, long, size);
 static long mli(long, long, size), rmi(long, long), ngi(long, size);
 static long sli(long, long, size);
+static long shift_distance(long, size);
 
 #define SIGN_BIT64 (UINT64_C(1) << 63)
 
@@ -76,7 +77,10 @@ void DoSBI(size l)
 /** MLI w: Multiplication (*) */
 void DoMLI(size l)
 {
-	if (l == 8 && psize == 8)
+	long t;
+
+	LOG(("@I6 DoMLI(%ld)", l));
+	if (l == 8)
 	{
 		uint64_t right = upop64();
 		uint64_t left = upop64();
@@ -84,16 +88,16 @@ void DoMLI(size l)
 		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
 		uint64_t limit = ((left ^ right) & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
 		spoilFRA();
-		/* The checked 4/8 path traps unless SIM masks overflow. The
-		 * unsigned product gives the guest's wrapped bits in that case. */
-		if (abs_left && abs_right > limit / abs_left && !(IgnMask & BIT(EIOVFL)))
+		/* Classic images obey TEST/SIM just like ADI/SBI/NGI. The bounded
+		 * 4/8 tracer remains checked even without a classic TEST header.
+		 * Unsigned multiplication supplies the low bits when overflow is ignored. */
+		if (abs_left && abs_right > limit / abs_left
+		    && (must_test || psize == 8) && !(IgnMask & BIT(EIOVFL)))
 			trap(EIOVFL);
 		upush64(left * right);
 		return;
 	}
-	long t = spop(arg_wi(l));
-
-	LOG(("@I6 DoMLI(%ld)", l));
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(mli(spop(l), t, l), l);
 }
@@ -140,12 +144,23 @@ void DoSLI(size l)
 
 	LOG(("@I6 DoSLI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t bits = upop64();
+		uint64_t magnitude = (bits & SIGN_BIT64) ? -bits : bits;
+		uint64_t limit = (bits & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
+		t = shift_distance(t, l);
+		/* Compare magnitudes before shifting. Unsigned bits preserve the
+		 * wrapped result without shifting a negative host integer. */
+		push_signed64(bits << t, magnitude > (limit >> t));
+		return;
+	}
 	l = arg_wi(l);
 	npush(sli(spop(l), t, l), l);
 }
 
 /* Clamp even when diagnostics are disabled: C requires an in-range count. */
-static long sri_distance(long count, size width)
+static long shift_distance(long count, size width)
 {
 	if (count < 0)
 	{
@@ -177,14 +192,14 @@ void DoSRI(size l)
 	if (l == 8)
 	{
 		uint64_t bits = upop64();
-		count = sri_distance(count, l);
+		count = shift_distance(count, l);
 		/* Complementing before and after a logical shift fills with ones. */
 		upush64((bits >> 63) ? ~(~bits >> count) : bits >> count);
 		return;
 	}
 	l = arg_wi(l);
 	value = spop(l);
-	count = sri_distance(count, l);
+	count = shift_distance(count, l);
 	/* -1 - value is nonnegative even for the most negative host long. */
 	npush(value < 0 ? -1 - ((-1 - value) >> count) : value >> count, l);
 }

@@ -149,6 +149,10 @@ qualified sources and outstanding gates.
 
 ## Full EM signed addition, subtraction and negation
 
+For `SLI 8`, see the separate [signed left-shift qualification](../../doc/EM64-SIGNED-LEFT-SHIFT.md).
+Its count is one signed target word. The result uses eight bytes, with checked
+overflow, masked wrapping and bounded recovery for invalid shift distances.
+
 `ADI 8`, `SBI 8` and `NGI 8` operate on eight-byte two's-complement integers.
 A checked image with overflow enabled dispatches trap 3 (`EIOVFL`) for a
 result outside −2⁶³ through 2⁶³−1. The instruction has consumed its operands
@@ -204,3 +208,20 @@ call/result transport, FRA invalidation, malformed widths and wrong-result
 controls. The public Wasm replay uses its retained runtime images, admitting
 EM22/44 and refusing EM24. The [operation guide](../../doc/EM64-SIGNED-CONVERSIONS.md)
 explains the behavior and separate qualification gates.
+
+## Full EM signed multiplication
+
+`MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.
+See [semantics, qualification and limits](../../doc/EM64-SIGNED-MULTIPLICATION.md).
+
+```sh
+python3 tests/wide-integers/em64-mli.py --staging .obj/staging \
+  --output .obj/em64-mli
+```
+
+`--interpreter /path/to/em_int` selects a separately built interpreter
+component while retaining the compiler and optimizer from `--staging`.
+`--baseline-interpreter` verifies that the predecessor refuses the same
+nine valid multiplication images. The output includes executable images,
+Python integer/byte expectations, tool fingerprints and a public-Wasm
+`runtimeCases` report. The public runner executes EM22/44 and refuses EM24.
