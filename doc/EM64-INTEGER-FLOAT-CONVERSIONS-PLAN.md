@@ -120,6 +120,32 @@ The [original ZIP verifier](audit/2026-12-14/verify-em64-integer-float-native.py
 also checks the measured host widths and ELF classes. It needs the original
 downloads and Git objects, as described in the archive README.
 
+## Installed Linux SDK
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49177342027)
+passed all 126 Linux steps at `43dbe8b8`. The [SDK audit](audit/2026-12-14/em64-integer-float-sdk.json)
+verifies the three original downloads, all 928 installation entries, the
+104-tool runtime inventory and the relocation results for 32 links and
+16 output-checked executions. A new run using only the extracted SDK passed
+936 conversions and 12 C frontend checks. The source, compact and image
+hashes and all runtime expectations matched both native profiles. The C
+checks cover promoted bytes, signed and unsigned values and precision loss
+at `-O0` and `-O1`. Six deliberately changed expected bytes gave the intended
+nonzero exits.
+
+The [retained reports](audit/2026-12-14/em64-integer-float-sdk-reports.tar.xz)
+contain the hosted and installed conversion results, relocation logs,
+package metadata and C source/image pairs. To repeat the original ZIP audit,
+use the [artifact IDs](audit/2026-12-14/em64-integer-float-sdk-metadata.json)
+and copy that metadata file into a separate directory alongside `sdk.zip`,
+`package-check.zip` and `em64-ci.zip`. From a clean checkout of
+`43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab`, run the
+[SDK verifier](audit/2026-12-14/verify-em64-integer-float-sdk.py) from the
+documentation checkout. Pass the download directory and a fresh output
+directory as positional arguments. The verifier uses the native and
+frontend checkers next to it. The SDK is a per-commit CI build. A release
+candidate needs its own package rehearsal.
+
 ## Acceptance and merge gate
 
 - Use an independent integer/IEEE-byte oracle for signed minimum/maximum,

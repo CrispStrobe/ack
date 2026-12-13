@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "revision": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+  "tree": "8234011b8c78cc3270e6def467912de85f922091",
+  "run": 49177342027,
+  "job": 151281803386,
+  "steps": 126,
+  "sourceInventorySha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+  "sourceFiles": 11019,
+  "artifacts": {
+    "sdk": {
+      "id": 16703562584,
+      "name": "ack-linux-43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+      "size_in_bytes": 24289856,
+      "digest": "sha256:b00598c2d927b2f361ecfa93724e2bcad8bac5774e964810ac8a6fe5638292c2"
+    },
+    "package-check": {
+      "id": 16703721942,
+      "name": "ack-package-check-43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+      "size_in_bytes": 24356,
+      "digest": "sha256:9969317bb185f0d6e37e45dd3008679abfb0b535631272f9820b9caa2196a8d3"
+    },
+    "em64-ci": {
+      "id": 16703650458,
+      "name": "ack-em64-linux-43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+      "size_in_bytes": 16556332,
+      "digest": "sha256:3412ece4cc458c550e27af8f49e9487b4c9bf7b1b1573868f97b21fb92432c1f"
+    }
+  },
+  "package": {
+    "revision": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+    "host": "linux-x86_64",
+    "artifact": "ack-43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab-linux-x86_64.tar.gz",
+    "bytes": 24355822,
+    "sha256": "7269236731cd3b7cc43cbd0ee6d6b4838930dc94542cfab13f7e70c5dd545d0b",
+    "scope": "identity-only; no signature or execution check"
+  },
+  "installation": {
+    "fileCount": 928,
+    "sha256": "fda7636b73b92717fd9735b727b8b6fa3215f842da417e461488d13f0024b276"
+  },
+  "tools": 104,
+  "originalLinked": 32,
+  "originalExecuted": 16,
+  "frontend": {
+    "status": "passed",
+    "checks": [
+      {
+        "name": "em22-O0",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "26e01aa20ea2e1b3c9f5cce0e8fc2fac597ef5b8c63bbb893853c7ef19967f66",
+        "exit": 0
+      },
+      {
+        "name": "em22-O0-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "1577fa890e30be06e3acf9f8249741a53f0201b25b8e02a9870726825bd06a9b",
+        "exit": 17
+      },
+      {
+        "name": "em22-O1",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "b003d67028bc0224640eb6d2f04b62cd45be8148ba7b1ba89b6bdb8d51f7318e",
+        "exit": 0
+      },
+      {
+        "name": "em22-O1-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "6950a2d8008f0f9139608dbda8e54707c2339b0fb233ff85868c0e9e9b3b7e28",
+        "exit": 17
+      },
+      {
+        "name": "em24-O0",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "5a0b12264bddad32816aa8044a52aeea4ab252aaa3a4ef0a0fb8566ee3dfe416",
+        "exit": 0
+      },
+      {
+        "name": "em24-O0-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "eaabc5ddd643c58525f50abfe44e638a1b10f2feef5a82f2b4f833aa164563be",
+        "exit": 17
+      },
+      {
+        "name": "em24-O1",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "2b9064d7f8fcf56cac3e85c12a2b932cf4c7477acdacdf67e868f752824b24e3",
+        "exit": 0
+      },
+      {
+        "name": "em24-O1-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "a334d6cce159e5d6da71a07344a317a24b40738c6f2eb19d365e4d0888884e7e",
+        "exit": 17
+      },
+      {
+        "name": "em44-O0",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "48311a41973573b83e8a3304461b90ae495f6bdaab3c315d2ffa9b9e805d252d",
+        "exit": 0
+      },
+      {
+        "name": "em44-O0-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "528fcfadbb8e6cc2dcf251fd9a6593571c29b316300fd8b1d54235aadf072ce6",
+        "exit": 17
+      },
+      {
+        "name": "em44-O1",
+        "sourceSha256": "ca0b6c03c7aaa868275c3e27b8c4bf40baa27bc4a3cead100ee1d31a57757f69",
+        "imageSha256": "83a2b7e0735e25b1291744a7c386e92133028ea4023d9362dd82bc2b0c1361f9",
+        "exit": 0
+      },
+      {
+        "name": "em44-O1-wrong-byte",
+        "sourceSha256": "43dbe466633c2f16cc7a9fb8ca82d3803d07b9eafb2959175983f21a46b37fc8",
+        "imageSha256": "ed673324a6c59f4c316b063aa1c732a48f46163cb8a31054f0336631d6658750",
+        "exit": 17
+      }
+    ],
+    "revision": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+    "interpreterSha256": "738a3bba7fd846a099f1fac7131508437ec6b2dde59d9c2daae3c180eb731b6e"
+  },
+  "hostedReportSha256": "3316577fcbef196e75b22f2a61c45a5b7a8597243c8c3e80c8ac8db8829070e5",
+  "verifiedInstalledTools": {
+    "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+    "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+    "em_opt": "5b812657a62dd7ff3229dd6229266dabdb955eda0e45e0f303a8c09f2ec58103",
+    "em_opt2": "50116e8c372cdfc10cb9f7e3da48d71d912f20d93c343a2163f7ca1b509fbba4",
+    "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+    "em_int": "738a3bba7fd846a099f1fac7131508437ec6b2dde59d9c2daae3c180eb731b6e"
+  },
+  "runtimeContractsSha256": "e864e7101373bf9611034e6fb115ee01493069e8c55d30ce7be0aca2e0195eb2",
+  "fixturesSha256": "a060a2141487900428875c8d733f56dadbc8b2fb2a417592d8e80411a234d81c",
+  "identicalHostedAndInstalled": true,
+  "conversion": {
+    "checks": 936,
+    "fixtures": 936,
+    "runtimeContracts": 936,
+    "predecessorChecks": 0,
+    "predecessorKinds": {},
+    "oracleProfiles": 56,
+    "oracleRows": 3365,
+    "verifiedFixtureFiles": 2808,
+    "fixtureRoutes": {
+      "plain": 330,
+      "em_opt": 303,
+      "em_opt2": 303
+    },
+    "fixtureModels": {
+      "em22": 312,
+      "em24": 312,
+      "em44": 312
+    },
+    "explicitIgnoreMaskContracts": {
+      "0": 864,
+      "1024": 72
+    },
+    "fatalIgnoreMaskContracts": {
+      "0": 597,
+      "1024": 36
+    },
+    "fraWarningsChecked": 15,
+    "fraTrapRegistersChecked": 18,
+    "trapStackSizesChecked": 552,
+    "decodedZeroInstructions": {
+      "zrf": 12,
+      "cif": 18
+    }
+  }
+}
