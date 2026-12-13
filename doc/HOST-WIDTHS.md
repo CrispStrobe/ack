@@ -223,6 +223,39 @@ unchanged output file.
 These are small synthetic objects. The check does not load an image on
 physical hardware or allocate a 4 GiB buffer.
 
+## Flat and i51 image limits
+
+`aslod` converts classic four/five-section flat objects and seven-section
+i51 objects. Its `-l`, `-m` and `-i` limits are now checked as complete
+unsigned 32-bit target constants. Previously, a value such as `0x100000000`
+could narrow to zero on LP64, disabling the limit. Bare hexadecimal prefixes,
+negative values, trailing characters and host-library range errors are refused.
+Zero explicitly retains its documented limit-disabled meaning.
+
+The converter decodes disk words with unsigned shifts and calculates section
+endpoints, alignment, RAM limits and the packed ROM size in 64 bits. Sections
+must have nonzero alignment and no more initial file bytes than their memory
+size. The last target byte at `0xffffffff` is valid; the exclusive endpoint
+at `0x100000000` remains representable while checking limits. Flat image size
+includes the padding before DATA. ROM images append DATA and i51 IDATA copies
+without their RAM address gaps. Prefix bytes do not count toward `-l`, but
+do count toward the 65536-byte, zero-based Intel HEX limit.
+
+Header, layout, numeric and limit errors are detected before opening a named
+destination. Missing prefix files and an oversized HEX prefix are also refused
+before replacing it. The converter checks actual stream reads and writes;
+an I/O failure removes a partial named output. This is a focused width and
+image-limit check, not a complete validation of all ACK file-offset metadata.
+
+Run `python3 scripts/test-aslod.py --model lp64 --cc gcc --sanitize` for the
+actual-source regression, or use `--aslod /path/to/sdk/bin/aslod` to check an
+installed tool without rebuilding it. The independent Python fixtures compare
+complete binary and HEX bytes, padding and i51 copies, check exact limit
+diagnostics, and require existing output to survive preflight failures. The
+five-host width workflow runs the component check; full Linux CI repeats it
+against the installed SDK alongside the existing five-platform i51 boundary
+checks. Both host acceptance and SDK identity retain their own receipts.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
