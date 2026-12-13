@@ -108,11 +108,17 @@ static void usage(void)
 static uint32_t number(const char* text, uint32_t maximum)
 {
 	const char* start = text;
+	const char* digits;
 	char* end;
 	unsigned long value;
 
 	while (isspace((unsigned char)*start))
 		start++;
+	digits = *start == '+' ? start + 1 : start;
+	/* Some host libraries consume a bare hexadecimal prefix as zero. */
+	if (digits[0] == '0' && (digits[1] == 'x' || digits[1] == 'X')
+	    && !isxdigit((unsigned char)digits[2]))
+		fatal("bad number '%s'", text);
 	errno = 0;
 	value = strtoul(text, &end, 0);
 	if (text == end || *start == '-' || *end != '\0'

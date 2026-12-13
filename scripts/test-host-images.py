@@ -194,7 +194,8 @@ def exercise6500(work, command):
     run("default-binary", (), expected=b"\xea" + bytes(0x7fff))
     run("default-hex", ("-x",), expected=b":01800000EA95\n:00000001FF\n")
     for name, value in (("decimal", "32768"), ("octal", "0100000"),
-                        ("hexadecimal", "0x8000"), ("positive-sign", "+32768")):
+                        ("hexadecimal", "0x8000"), ("positive-sign", "+32768"),
+                        ("positive-hex", "+0x8000"), ("leading-space-hex", " \t+0X8000")):
         run(name, ("-b", value, "-l", value), expected=b"\xea" + bytes(0x7fff))
     payload = bytes(range(33))
     for label, base in (("unaligned", 0x8123), ("page-crossing", 0x80f8)):
@@ -224,7 +225,8 @@ def exercise6500(work, command):
     for option in ("-b", "-l"):
         for index, value in enumerate(("0x100008000", "0x100000000", "18446744073709551616",
                                        "-1", " -1", "-18446744073709551615",
-                                       "0x8000junk", "0x8000 ", "", "nonsense", "0x", "08")):
+                                       "0x8000junk", "0x8000 ", "", "nonsense", "0x", "08",
+                                       "0X", "+0x", "+0X", " 0x", " \t+0X")):
             run(f"{option[1]}-bad-number-{index}", (option, value), error=f"bad number '{value}'")
     run("base-outside-6500", ("-b", "65536"), error="bad number '65536'")
     run("size-outside-6500", ("-l", "65537"), error="bad number '65537'")
