@@ -45,6 +45,8 @@ zero-filled where no section supplies bytes.
 By default the window is
 .B 0x8000..0xFFFF
 (32 KiB), the ROM of the eater65c02 board.
+The window must be nonempty and fit entirely within the 6500's
+16-bit address space, from 0 through 65535.
 .PP
 With
 .BR \-x ,
@@ -53,9 +55,13 @@ the image is written as Intel HEX records instead of a raw binary.
 .TP
 .B \-b base
 First address of the image window (default 0x8000).
+The address must be between 0 and 65535.
 .TP
 .B \-l size
 Size of the image window in bytes (default 0x8000).
+The size must be between 1 and 65536, and the window must not extend
+past address 65535. Numbers may be decimal, octal with a leading 0,
+or hexadecimal with a leading 0x; trailing characters are rejected.
 .TP
 .B \-v
 Print the section map, the number of bytes used and the CRC-32 of the

@@ -19,6 +19,7 @@ on:
       - 'util/amisc/ashow.c'
       - 'scripts/test-host-images.py'
       - 'util/amisc/aimage.*'
+      - 'util/amisc/a65lod.c'
       - 'util/amisc/aout2*.c'
       - 'scripts/test-host-linker.py'
       - 'tests/host/led.c'

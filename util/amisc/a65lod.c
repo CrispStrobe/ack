@@ -23,6 +23,7 @@
  * Anything outside that shape is refused rather than silently dropped.
  */
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -104,6 +105,22 @@ static void usage(void)
 	exit(0);
 }
 
+static uint32_t number(const char* text, uint32_t maximum)
+{
+	const char* start = text;
+	char* end;
+	unsigned long value;
+
+	while (isspace((unsigned char)*start))
+		start++;
+	errno = 0;
+	value = strtoul(text, &end, 0);
+	if (text == end || *start == '-' || *end != '\0'
+	    || errno == ERANGE || value > maximum)
+		fatal("bad number '%s'", text);
+	return (uint32_t)value;
+}
+
 int main(int argc, char** argv)
 {
 	struct outhead head;
@@ -140,14 +157,14 @@ int main(int argc, char** argv)
 			case 'b':
 				if (argc < 2)
 					fatal("-b needs an address");
-				base = (uint32_t)strtoul(argv[1], NULL, 0);
+				base = number(argv[1], 0xffff);
 				argv++;
 				argc--;
 				break;
 			case 'l':
 				if (argc < 2)
 					fatal("-l needs a size");
-				size = (uint32_t)strtoul(argv[1], NULL, 0);
+				size = number(argv[1], 0x10000);
 				argv++;
 				argc--;
 				break;
@@ -161,6 +178,9 @@ int main(int argc, char** argv)
 		usage();
 	infile = argv[0];
 	outfile = argc > 1 ? argv[1] : NULL;
+
+	if (size == 0 || size > 0x10000 - base)
+		fatal("image window must fit in the 16-bit address space");
 
 	if (!rd_open(infile))
 		fatal("cannot open %s: %s", infile, strerror(errno));
@@ -280,7 +300,7 @@ int main(int argc, char** argv)
 
 	if (hexout)
 	{
-		/* Intel HEX, 16 bytes per record, addresses relative to base. */
+		/* Intel HEX, 16 bytes per record, with absolute 16-bit addresses. */
 		uint32_t at = 0;
 
 		while (at < size)
@@ -295,12 +315,13 @@ int main(int argc, char** argv)
 			}
 			{
 				uint32_t n = 0;
+				uint32_t address = base + at;
 
 				while (at + n < size && used[at + n] && n < 16)
 					n++;
-				sum = (unsigned)(n + ((at >> 8) & 0xff) + (at & 0xff));
+				sum = (unsigned)(n + ((address >> 8) & 0xff) + (address & 0xff));
 				fprintf(out, ":%02X%04X00", (unsigned)n,
-				    (unsigned)((base + at) & 0xffff));
+				    (unsigned)address);
 				for (j = 0; j < n; j++)
 				{
 					fprintf(out, "%02X", image[at + j]);
