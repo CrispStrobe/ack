@@ -5,6 +5,55 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — Complete frozen rc1 rehearsal qualified
+
+[Rehearsal 49099645387](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+completed successfully at 12:43 UTC. The selected source remains
+`a10a60854d286d69be0cd4cef9a474de8de422db`, tree
+`9834a041f4f6713aec88b85035db3b198db9319f`. Its full push CI is green,
+it is an ancestor of main, and its tree matches the #351 integration.
+The [completed audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+and [native completion audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
+close the former partial checkpoint without changing the candidate.
+
+- All **19** staged payload checksums verify; the inventory has no missing
+  or additional payload, the release notes match the frozen source rendering,
+  and all four native packages plus both Wasm archives are present.
+- Linux has **928** installed entries; each Mac has **927**. All archive,
+  driver, interpreter and original native relocation observations match.
+  Linux retains 32 links / 16 output-checked executions; each Mac retains
+  16 links / 16 executions, for **48 original native executions** in total.
+- The Linux target receipt has **16 passed / 0 failed / 2 skipped**. The
+  Mac receipt has **4 / 0 / 1**. The **13** original native Windows PE32
+  outputs, diagnostics and statuses match the source expectations, and
+  their PE structures pass a fresh check. Windows installer identity and
+  the separate target runs do not establish installed-SDK relocation.
+- The two Wasm manifests enumerate **165** compiler-package and **54**
+  external-runner payload files. Every file's size and digest, exact ZIP
+  inventory, clean source revision and build-receipt/archive identity match.
+  The recorded Wasm source inventory digest is not independently rebuilt here.
+- Actual Linux ELF requirements match the 104-tool runtime inventory and
+  release baseline (`GLIBC_2.34`, `libconfig.so.9`). The local installed
+  checker correctly detects the ten tools needing the absent external
+  library. Two default/`-O1` EM44 smoke programs compile and execute locally;
+  the original hosted checker and optimized relocation executions passed.
+  The prior same-package **57 a65lod / 139 aslod** replays remain unchanged.
+
+The [complete raw reports](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete-reports.json.gz),
+[native raw reports](doc/audit/2026-12-13/release-native-a10a6085-complete-reports.json.gz)
+and [native verifier](doc/audit/2026-12-13/verify-release-native-a10a6085.py)
+retain source, artifact and observation identities. Foreign binaries were
+executed on their original CI hosts; this Linux audit independently checked
+the bytes and observations. No full ACK build was run locally.
+
+The `v0.1.0-rc.1` tag remains unpublished. The connected tools can publish
+branches and merge PRs, but expose no tag-creation action. Command-line Git
+has no authenticated push session, and the fallback browser is signed out.
+The [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md)
+records the exact next action and subsequent download verification. The tag
+workflow rebuilds the packages; its new files still require their own audit.
+Signed remainder #352 and ELF32 correction #353 remain post-candidate work.
+
 ## 2026-12-13 — Frozen release Linux and Apple Silicon archives verified
 
 The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
