@@ -1,0 +1,93 @@
+{
+  "archive": {
+    "bytes": 899944,
+    "deterministicMetadata": {
+      "gid": 0,
+      "mode": "0644",
+      "mtime": 0,
+      "uid": 0
+    },
+    "file": "em64-ciu-local.tar.xz",
+    "files": 2653,
+    "sha256": "3ea3df00b364dd22d35d2df73e047e373a14b5c3675c52409447dfaa08752566"
+  },
+  "ciu": {
+    "candidateImages": 693,
+    "nativeFraControls": 12,
+    "oracleProfiles": 60,
+    "oracleRows": 1990,
+    "predecessorChecks": 75,
+    "publicRuntimeContracts": 681,
+    "totalChecks": 768
+  },
+  "compatibility": {
+    "cii": {
+      "checks": 570,
+      "runtimeContracts": 558,
+      "scope": "Original qualification report only; compatibility fixture files are not retained in this bundle."
+    },
+    "cui": {
+      "checks": 804,
+      "runtimeContracts": 792,
+      "scope": "Original qualification report only; compatibility fixture files are not retained in this bundle."
+    },
+    "cuu": {
+      "checks": 168,
+      "runtimeContracts": 168,
+      "scope": "Original qualification report only; compatibility fixture files are not retained in this bundle."
+    }
+  },
+  "components": {
+    "assemblerAndEncoder": "Retained installed SDK tools",
+    "interpreterHostLongBytes": 8,
+    "interpreterSanitizer": "undefined; fno-sanitize-recover=all",
+    "interpreterUnitsCompiled": 44,
+    "optimizerSanitized": false,
+    "optimizersFreshlyRebuilt": [
+      "em_opt",
+      "em_opt2"
+    ],
+    "retainedDependencyArchivesSanitized": false
+  },
+  "frontend": {
+    "deliberatelyWrongExpectations": 6,
+    "freshPositive": 6,
+    "originalImageReplays": 6
+  },
+  "manifest": {
+    "file": "em64-ciu-local-manifest.json",
+    "payloadBytes": 11855135,
+    "payloadFiles": 2652,
+    "sha256": "181bc036a085a17983e05e391c79bca82baae75c309b34ade6c25880516c7860"
+  },
+  "optimizerDifferential": {
+    "checks": 8,
+    "newOptimizerLiteralPasses": 2,
+    "oldAndNewRuntimeWidthPasses": 4,
+    "oldOptimizerLiteralRefusals": 2
+  },
+  "retention": {
+    "excluded": [
+      "native executables",
+      "object files",
+      "dependency archives",
+      "native int.core dumps",
+      "host environment files",
+      "signed download URLs"
+    ],
+    "guestImages": "Retained .out files are EM load images (magic ad0e), not native host executables.",
+    "originalIndependentReport": "The original independent report also records the earlier plain-only run. Its original qualification JSON is included for identity; only the full all-route suite retains complete generated fixtures here.",
+    "originalReportsUnchanged": true
+  },
+  "schemaVersion": 1,
+  "scope": "Local source-bound CIU component preflight; native long32, hosted full-source builds, public Node/browser runners and installed SDK qualification remain separate.",
+  "source": {
+    "originalBaseRevision": "580c12f6fc27245fa4393e144a564e10ad2806f0",
+    "originalDirty": true,
+    "publishedRevision": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "publishedTree": "633ebf88ef589fd9399ad318b33b05b7d7647320",
+    "sourceTreeSha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d",
+    "verifiedGitSourceEntries": 10946
+  },
+  "status": "passed"
+}

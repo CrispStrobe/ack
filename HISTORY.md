@@ -5,6 +5,166 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — i51 baseline refreshed from verified measurements
+
+The [source-bound refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)
+uses original artifact `16697163122` from corrected-head full push
+`49161746714`. Independent downloads match its 5,032-byte ZIP and both JSON
+inputs. Normalization covers 71 sweep cases and 62 language cells; the
+normal gate passes against the refreshed baseline with no differences.
+
+Nine recorded size fields improve relative to the tracked baseline:
+
+| Target | Pascal console bytes | Pascal integer bytes |
+| --- | ---: | ---: |
+| stc12 | 3570 → 3454 | 2310 → 2239 |
+| stc15 | 3597 → 3481 | 2337 → 2266 |
+| stc15w | 3612 → 3503 | 2294 → 2223 |
+| stc89 | 3574 → 3465 | 2256 → 2185 |
+
+The ninth field is `i51/sfr`, 723 → 714 bytes. All statuses and recorded
+cycle counts agree with the prior baseline, including SFR's 704 cycles.
+The generated [parity report](doc/I51-PARITY.md) changes only that size row.
+The existing SDCC aggregate figures remain valid: ACK passes 69/71 versus
+SDCC's 49, with aggregate ratios 0.72× bytes and 0.78× cycles.
+
+The [original-input manifest](doc/audit/2026-12-13/em64-ciu-i51-original-inputs-manifest.json),
+[reports](doc/audit/2026-12-13/em64-ciu-i51-baseline-reports.tar.xz) and
+[independent review](doc/audit/2026-12-13/em64-ciu-i51-independent-review.json)
+retain the evidence. These measurements do not identify which earlier
+change caused the size reductions.
+
+The data-bearing commit `1a9231a2` in [#364](https://github.com/CrispStrobe/ack/pull/364)
+passed all 126 Linux steps of its own
+[full push](https://github.com/CrispStrobe/ack/actions/runs/49165769980).
+The [independent integration audit](doc/audit/2026-12-13/em64-ciu-i51-integration.json)
+verifies original artifact `16698772103` against GitHub's size and digest.
+All 71 sweep cases and 62 normalized language cells agree with both
+`4160067e` and the tracked refreshed baseline. The raw sweep is byte-identical;
+the language report differs only in source revision. All 82 language cells,
+including the 20 negative controls outside baseline normalization, agree.
+The normal gate reports no change and regenerated parity matches the document
+byte-for-byte. The [workflow and artifact metadata](doc/audit/2026-12-13/em64-ciu-i51-integration-github.json)
+and input digests support replay from the original implementation reports.
+Later receipt edits are documentation-only.
+
+## 2026-12-13 — Signed-to-unsigned conversions integrated and qualified
+
+[#363](https://github.com/CrispStrobe/ack/pull/363) merged at
+`fb95991ad29a27a04963dd05387fed8553d78a9a` after reviewed head
+`4160067e1ef91a4ac9ec4321be9442f726d28228` passed the 126-step full push,
+both native host profiles, actual installed-SDK replay and all 12 required
+public exact64 gates. The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
+verifies that the merge has exactly qualified tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1` and the expected base/head parents.
+
+The original candidate `4954b6e9e75c926e0171bda1f62464191952b622`, tree
+`633ebf88ef589fd9399ad318b33b05b7d7647320`, implements exact eight-byte
+whole-word CIU, independently validates both widths before source access,
+and restricts the shared CIU-to-LDC fold to destinations of at most four
+bytes. Raw widening retains zero extension; the C frontend retains its
+separate CII-before-CIU signed widening. The original source passed full
+push, native and installed-SDK qualification; public replay exposed the
+mask-oracle defect described below. That failure and its correction retain
+their original source and evidence identities.
+
+The [source-bound local receipt](doc/audit/2026-12-13/em64-ciu-local.json)
+passes 768 checks: 693 candidate images, 681 public replay contracts, 12 FRA
+controls and 75 predecessor observations. Independent verification recomputes
+1,990 raw byte/integer oracle rows and 70 frontend sign-extension rows,
+verifies all 2,079 source/compact/image hashes, and binds all 10,946 local
+source entries to the published tree. The original reports retain their
+dirty checkout status; their exact source inventory matches that revision.
+
+All 44 interpreter units are rebuilt with fatal UBSan. Both optimizers use
+fresh generated pattern tables; retained dependency archives and the
+optimizers are unsanitized. CII/CUI/CUU compatibility passes 570/804/168
+checks. Six fresh C positive controls, six wrong-expectation controls and
+six original C image replays pass. An isolated eight-observation comparison
+holds the interpreter and assembler fixed: old literal-width optimizers emit
+unsupported LDCs and fail, corrected optimizers succeed, and runtime-width
+controls succeed with both. The [complete local bundle](doc/audit/2026-12-13/em64-ciu-local.tar.xz)
+retains original reports and fixtures with the
+[file manifest](doc/audit/2026-12-13/em64-ciu-local-manifest.json).
+
+The exact head's [full push run](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+passed all 126 Linux steps. The [installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-sdk.json)
+verifies all three original downloads, the exact source inventory and 928
+installed entries, 32 original relocated links, 16 output-checked executions
+and the 104-tool runtime receipt. A fresh installed replay passes all 693
+CIU images and 681 runtime contracts, with every hosted source/compact/image
+hash and five execution-tool fingerprints matching. Twelve fresh C frontend
+positive/negative controls pass. Both [original native host profiles](doc/audit/2026-12-13/em64-ciu-initial-native.json)
+pass 768 checks, 693 images and 681 contracts with actual long32/long64
+evidence. The [safe bundle](doc/audit/2026-12-13/em64-ciu-native-reports.tar.xz)
+retains their original reports and provenance.
+The actual downloaded package is verified independently of local components;
+neither result qualifies a new complete SDK release candidate.
+
+The [original public failure audit](doc/audit/2026-12-13/em64-ciu-original-public-failure.json)
+confirms six successful exact64 steps and a CIU core-oracle failure. Node
+passed 430 cases, refused 233 EM24 images and rejected 18 deliberately
+masked malformed-width cores; browsers had not started. The interpreter
+retained the expected mask 1024 while the oracle incorrectly required zero.
+All 234 actual Node cores pass the corrected exact-mask validator, and all
+234 opposite-mask expectations reject. Original ZIP/package/report identities
+and hashes of 468 removed embedded core occurrences remain retained.
+
+Correction `4160067e1ef91a4ac9ec4321be9442f726d28228`, tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1`, adds explicit fixture masks, strict
+16-bit integer validation and a fifth public negative control. Its
+[native mask regression](doc/audit/2026-12-13/em64-ciu-mask.json) passes all
+693 unchanged images and verifies 681 explicit contracts. All 339 native
+fatal cores have the expected masks; all 339 wrong expectations reject.
+The [focused oracle checks](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
+pass 26 JavaScript observations, 13 Python schema cases and all five controls
+using native outputs. The corrected 10,946-file inventory matches canonical
+SHA256 `e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e`.
+Both [corrected native host profiles](doc/audit/2026-12-13/em64-ciu-corrected-native.json)
+passed all 23 job steps and their original-artifact audit: 768 checks each,
+693 identical images and 681 identical explicit-mask contracts, with 75
+predecessor controls. The [safe corrected bundle](doc/audit/2026-12-13/em64-ciu-corrected-native-reports.tar.xz)
+retains independent source, oracle, file and cross-revision verification.
+The [corrected full push](https://github.com/CrispStrobe/ack/actions/runs/49161746714)
+passed all 126 Linux steps. Its [actual installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+verifies all original downloads and 928 installed entries, the runtime and
+relocation receipts, 693 fresh CIU images and 12 C frontend controls. Fresh
+fixtures, oracles and all 681 explicit-mask contracts agree with both
+corrected native host artifacts. All 12 required public steps passed before
+merge, as recorded by the [immutable gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json).
+At that checkpoint the broader workflow remained in progress and its original
+artifact was unavailable. The [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md)
+tracks the separate package/per-engine artifact audit.
+
+The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
+from 75 existing-behavior observations and independent integer-only rounding
+counterexamples. It preserves the whole-word source policy, requires
+single rounding at the target precision and guards the invalid zero fold.
+No integer-to-float extension is implemented by this checkpoint.
+
+## 2026-12-13 — Original CUI public artifact audit completed
+
+The [broader Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49148698820)
+completed successfully after CUI's earlier merge-gate checkpoint. The
+[completed artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+verifies original artifact `16694815353` (245,643,004 bytes), its API digest,
+checkout `fc7120ec`, reviewed tree `dab5bf91`, the 10,922-file inventory and
+the actual package/runner assets. All 804 native source/compact/image sets
+and 792 expected runtime cases agree with both retained native ABI bundles.
+
+Each of Node, Chromium, Firefox and WebKit has 517 observed EM22/44
+executions, 275 explicit EM24 refusals and four passing controls: 3,168
+fixture outcomes across the four engines, with execution and admission
+refusal counted separately. The original, retention and offline verifiers
+all pass unchanged. The original audit inspects 1,116 core results before
+retention removes 2,232 embedded occurrences and omits 269 standalone cores.
+Ten safe report/package/receipt JSON files preserve original/derived hashes
+and exact omission receipts; original source fixtures are reused from the
+verified native bundle. The [publication manifest](doc/audit/2026-12-13/em64-cui-wasm-publication-manifest.json)
+records every retained file identity. The transient original ZIP was removed
+after both audits passed. This closes the original CUI artifact follow-up;
+CIU and later SDK packages keep their own qualification requirements.
+
 ## 2026-12-13 — Unsigned-to-signed conversions integrated and qualified
 
 [#361](https://github.com/CrispStrobe/ack/pull/361) merged at
@@ -70,7 +230,7 @@ fail on the predecessor. Default EM C descriptors still refuse `long long`;
 local `-O6` probes retain a missing-libconfig diagnostic and do not qualify
 that route.
 
-The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu)
+The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
 has [retained observations](doc/audit/2026-12-13/em64-ciu-followup.json): 63
 raw-EM executions, six supported C executions and three decoded frontend
 outputs. Raw `CIU 2 -> 4` zero-extends `-1`, while the C frontend first sign

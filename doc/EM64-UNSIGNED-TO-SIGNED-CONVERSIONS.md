@@ -47,7 +47,7 @@ execution scopes and source identities:
 | Local fatal-UBSan interpreter component | 804 candidate checks under fatal UBSan plus 87 unsanitized predecessor observations; all 44 current interpreter translation units were rebuilt, while retained dependency archives were not rebuilt under the sanitizer |
 | Native long32 and long64 | 891 checks, 804 images and 792 runtime cases per host; the 804 image identities and all runtime expectations agree across host widths |
 | Actual downloaded Linux SDK | A fresh installed-tool replay passes 804 CUI checks over the same 804 images; the 792 runtime cases and 12 FRA checks match the hosted full-build report |
-| Pinned public Node and browser replay | All 11 required exact64 steps passed, including CUI in Node, Chromium, Firefox and WebKit; original per-engine artifact audit pending |
+| Pinned public Node and browser replay | All 11 required exact64 steps and the broader workflow passed; original artifact audit verifies 517 EM22/44 executions, 275 explicit EM24 refusals and four controls per engine |
 
 The [local preflight](audit/2026-12-13/em64-cui-local.json) preserves its
 sparse, dirty pre-publication checkout and exact component inputs. It does
@@ -77,13 +77,16 @@ This package evidence does not qualify a new complete SDK release candidate.
 The [public-runner receipt](audit/2026-12-13/em64-cui-wasm.json) records the
 pinned [Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49148698820).
 All 11 required exact64 steps passed before the merge. The CUI step invokes
-Node, Chromium, Firefox and WebKit, with a 792-case expected contract per
-engine: 517 EM22/44 executions and 275 EM24 admission refusals. These counts
-are the retained suite's expected contract. The original per-engine result
-files and package identities await a separate download audit when the broader
-workflow uploads its artifact. The [follow-up](audit/2026-12-13/em64-cui-wasm-followup.md)
-retains the exact run/source and prepared verifier inputs. No complete Wasm
-workflow or independent public-artifact audit is claimed at this checkpoint.
+Node, Chromium, Firefox and WebKit. The [completed original-artifact audit](audit/2026-12-13/em64-cui-wasm-followup.md)
+now independently verifies the observed 792 cases per engine: 517 EM22/44
+executions and 275 EM24 admission refusals, plus four controls. The original
+245,643,004-byte ZIP verifies against its API digest, its main package and
+runner assets match the reviewed source inventory, and all 804 native
+source/compact/image sets and 792 expectations match both native ABI bundles.
+All three prepared verification/retention helpers pass unchanged. The retained
+reports omit core payloads with original hashes and transformation receipts;
+the offline verifier checks every retained engine result. The broader workflow
+completed successfully, recorded separately from the earlier merge gates.
 
 ## Reproduction
 
@@ -108,13 +111,21 @@ Wasm replay report format.
 
 ## Remaining work
 
-Raw signed-to-unsigned `CIU` is the next separate increment in the
-[mixed-conversion handoff](EM64-MIXED-CONVERSIONS-PLAN.md). Its existing
-zero-extension policy differs from the C frontend's signed widening sequence.
-The [successor observations](audit/2026-12-13/em64-ciu-followup.json) also
-retain an unsafe EM44 `CIU 4 -> 8` to `LDC` fold and the still-accepted
-`3 -> 14` width alias. These are CIU follow-up findings, not corrections
-included in #361.
+Signed-to-unsigned `CIU` was delivered separately in
+[#363](https://github.com/CrispStrobe/ack/pull/363); its
+[operation guide](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) and
+[mixed-conversion checkpoint](EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
+retain that implementation's qualification and integration. Raw CIU keeps
+source-width zero extension, while the C frontend performs signed widening
+with CII before equal-width CIU. The
+[predecessor observations](audit/2026-12-13/em64-ciu-followup.json) preserve
+the earlier EM44 `CIU 4 -> 8` to `LDC` fold and accepted `3 -> 14` width alias.
+The CIU increment guards the fold and rejects invalid width pairs; these
+repairs were not part of #361.
+
+The next interpreter conversion increment is
+[`CIF`/`CUF` integer-to-floating conversion](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
+Reverse floating-to-integer conversion keeps its own range and trap policy.
 
 These full-interpreter results do not enable C `long long` in the default
 EM descriptors. The local preflight records an explicitly enabled eight-byte

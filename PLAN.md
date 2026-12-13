@@ -65,7 +65,7 @@ it alone; the rest of this file is the longer-range plan.
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
   checks/images. Keep this branch fixed. The later PE32 correction #359 and
-  unsigned-to-signed conversion increment #361 need a new candidate and
+  conversion increments #361 and #363 need a new candidate and
   package rehearsal before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
@@ -138,7 +138,7 @@ it alone; the rest of this file is the longer-range plan.
   [integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) retains
   345 checks and 336 image hashes per native host, source identities and the
   separate browser-step scope. Full native EM22/24/44 supports `RMI 8`;
-  hosted execution is EM22/44. CIU, integer/floating conversions and exact
+  hosted execution is EM22/44. Integer/floating conversions and exact
   serialization remain open.
 - **HP-6 6502 writer integrated:** [#350](https://github.com/CrispStrobe/ack/pull/350)
   merged at `1e160f37` after corrected head `76f563f8` passed its full push
@@ -199,18 +199,36 @@ it alone; the rest of this file is the longer-range plan.
   runtime contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-cui-installed-sdk.json)
   passes a fresh 804-check replay. The [public gate receipt](doc/audit/2026-12-13/em64-cui-wasm.json)
   records all 11 completed required steps. The [original public-artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
-  remains a follow-up after the broader workflow finishes.
+  is complete: the original ZIP, exact source/package identities and every
+  per-engine result verify. Each engine passes 517 EM22/44 executions, 275
+  explicit EM24 refusals and four controls. The broader workflow passed;
+  safe retained reports preserve original hashes and core-removal receipts.
   Preserve independent whole-word width validation, equal-width overflow,
   masked low-bit results, returning handlers and function-result invalidation.
-  [CIU is next](doc/EM64-MIXED-CONVERSIONS-PLAN.md#next-increment-ciu): retain raw
-  zero extension and the frontend's CII-before-CIU widening, reject malformed
-  widths, and restrict the CIU-to-LDC optimizer fold to destinations of at
-  most four bytes. Default C long-long admission remains separate.
+  The [CIU follow-up](doc/EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint) is
+  now integrated separately with raw zero extension, the frontend's
+  CII-before-CIU widening, independent width checks and the optimizer guard.
+  Default C long-long admission remains separate.
 - **HP-7 receipt set complete:** the [four-native-host audit](doc/audit/2026-12-13/hp7-four-consumers.json)
   covers 1,698 comparisons and 441 image executions at checkout `01ed30f4`.
   The Apple Silicon consumer and original Linux reference passed fresh replay;
   Intel Mac and Windows retain their earlier verified receipts. Windows is
   EM44-only; Linux and both Macs include CP/M.
+- **P0-5 signed-to-unsigned conversion integrated:**
+  [#363](https://github.com/CrispStrobe/ack/pull/363) merged at `fb95991a`
+  after reviewed head `4160067e` passed all 126 full push steps, both
+  native long32/long64 profiles and all 12 pinned public exact64 gates.
+  The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
+  verifies the exact qualified tree. The [native audit](doc/audit/2026-12-13/em64-ciu-corrected-native.json)
+  covers 768 checks per host, 693 identical images and 681 explicit-mask
+  contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+  passes a fresh 693-image replay and 12 C frontend controls. The
+  [public gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json)
+  records all 12 successful required steps; the broader workflow and original
+  public-artifact audit remain a separate follow-up. The
+  [operation guide](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) retains the
+  raw widening policy, optimizer repair, original failed core oracle and
+  corrected per-fixture mask checks. Next: [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
 
 ### Known limitations (go in the release notes)
 
@@ -257,11 +275,13 @@ is green.
   native Windows receipts qualify that increment, not a new complete SDK
   release. [#361](https://github.com/CrispStrobe/ack/pull/361) also adds exact
   unsigned-to-signed conversions after this rehearsal. Its native, public
-  Wasm and actual Linux SDK gates qualify that increment. Select a new
-  immutable candidate from main containing both #359 and #361 and updated
-  release notes, then run and audit a complete package rehearsal. Keep both
+  Wasm and actual Linux SDK gates qualify that increment. The later
+  [CIU increment #363](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) likewise
+  has its own full push, native, public and installed-SDK qualification.
+  Select a new immutable candidate from main containing #359, #361 and #363
+  and updated release notes, then run and audit a complete package rehearsal. Keep both
   older candidate branches fixed. The next version tag must use the newly
-  qualified source; the `31da8062` archives contain neither later increment.
+  qualified source; the `31da8062` archives contain none of those three increments.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials,
@@ -339,6 +359,14 @@ R-1 retains verification of the newly built published archives.
   main's sweep (`markdown()` in `scripts/i51-sweep.py`) and the SDCC figures in
   `CHANGELOG.md`, as a `[skip ci]` commit.
 - DoD per PR: gate green, baseline refreshed, parity doc updated.
+- The [13 December measured refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)
+  updates nine smaller size measurements from verified run `49161746714`.
+  Companion data head `1a9231a2` passed all 126 Linux steps of
+  [full push 49165769980](https://github.com/CrispStrobe/ack/actions/runs/49165769980).
+  The [original-artifact audit](doc/audit/2026-12-13/em64-ciu-i51-integration.json)
+  confirms the 71-case/62-cell baseline and all 82 language cells including
+  20 negative controls. The normal gate reports no change; regenerated
+  parity matches the tracked document exactly.
 
 ### Working rules that bit us
 
@@ -502,18 +530,29 @@ example. Expose only verified operations.
       independent whole-word width validation, checked destination limits,
       low-bit masked results and resumable traps. See the
       [operation guide](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md).
-- [ ] Download and audit the original Node/browser artifact from Wasm run
-      `49148698820` after its broader workflow finishes. All 11 required
-      exact64 merge gates already passed. Follow the [retained handoff](doc/audit/2026-12-13/em64-cui-wasm-followup.md);
-      bind package/source/image identities and every result, omitting core
-      payloads from published copies while preserving their original hashes.
-- [ ] Qualify the [CIU implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
-      through the exact head's full push build, native long32/long64 and
-      pinned public Node/browser gates. It preserves raw zero extension and
-      the frontend's existing CII-before-CIU signed widening, validates widths
+- [x] Download and independently audit the original CUI Node/browser artifact
+      from Wasm run `49148698820`. The [completed follow-up](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+      binds original ZIP, source/package/image identities and every result;
+      each engine passes 517 executions, 275 EM24 refusals and four controls.
+      Published copies omit core payloads while retaining original hashes
+      and explicit transformation receipts.
+- [x] Integrate the [CIU implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+      (#363, `fb95991a`) after the exact head's full push build, native
+      long32/long64 and all 12 pinned public gates. It preserves raw zero
+      extension and the frontend's existing CII-before-CIU signed widening, validates widths
       independently, and restricts the CIU-to-LDC fold to destinations of at
-      most four bytes. Retain raw-EM and C controls and audit the installed SDK.
-- [ ] Qualify integer/floating conversions as separate increments.
+      most four bytes. Raw-EM/C controls, actual SDK replay and exact public
+      core-mask validation pass; the original oracle failure remains retained.
+- [ ] Audit the original corrected CIU public artifact from run `49161755702`
+      after the broader workflow uploads it. Required steps passed before
+      merge; original ZIP/package/per-engine verification remains separate.
+      Use the [reproduction instructions](doc/audit/2026-12-13/em64-ciu-public-reproduction.md)
+      and record the result alongside the [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
+- [ ] Implement and qualify [CIF/CUF integer-to-float conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+      as the next separate increment after CIU. Preserve whole-word source
+      admission, validate both widths, avoid double rounding and guard the
+      CIF zero fold. Keep CFI/CFU NaN/range policy and CFF width/optimizer
+      repairs as separate increments.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -524,8 +563,10 @@ The [signed `CII` implementation](doc/EM64-SIGNED-CONVERSIONS.md) is merged
 with the checked, masked and optimizer behavior qualified on the combined
 source. [Unsigned-to-signed `CUI`](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
 is qualified with signed boundaries, equal-width overflow and conversion
-traps. `CIU` is the next integer-conversion increment; track integer/floating
-conversions separately.
+traps. [Signed-to-unsigned `CIU`](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+is qualified with raw zero extension, low-bit narrowing, width refusals and
+the compact-optimizer guard. [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+is the next separately scoped increment.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
@@ -540,17 +581,15 @@ links their full push, native-width and pinned browser gates. The
 [signed division increment](doc/EM64-SIGNED-DIVISION.md) is integrated in
 `59ad1349`, and [signed remainder](doc/EM64-SIGNED-REMAINDER.md) in `0d778e24`.
 The [CUI increment](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) is integrated
-in `19300159`. Implement and qualify `CIU` next using the
-[source-based handoff](doc/EM64-MIXED-CONVERSIONS-PLAN.md) and its
-[retained observations](doc/audit/2026-12-13/em64-ciu-followup.json). Validate
-each width independently and preserve stack effects and the distinction
-between raw CIU zero extension and the C frontend's CII-before-CIU widening.
-The [implementation](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) now extends
-the operation and constrains both compact optimizers' CIU-to-LDC fold to
-destinations of at most four bytes. The old unsupported eight-byte LDC is
-retained as a separate refusal control; hosted qualification remains required.
+in `19300159`, and [CIU](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) in
+`fb95991a`. The [mixed-conversion checkpoint](doc/EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
+preserves the independent width checks, stack effects and distinction between
+raw CIU zero extension and the frontend's CII-before-CIU widening. Both
+compact optimizers retain executable wide CIU instead of unsupported LDC;
+the direct eight-byte LDC remains a separate refusal control. Continue with
+the [CIF/CUF plan](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
-as the byte and trap oracle pattern. For CIU, cover negative source bit
+as the byte and trap oracle pattern. Preserve CIU's coverage of negative source bit
 patterns, unsigned maxima, raw zero extension, invalid widths and the first
 observable trap after optimization. Preserve the existing signed-arithmetic
 controls separately: signed minimum divided by minus one, zero divisors and

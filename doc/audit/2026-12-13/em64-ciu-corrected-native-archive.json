@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "archive": "em64-ciu-corrected-native-reports.tar.xz",
+  "bytes": 1443572,
+  "sha256": "eaf4e460c653eb33c1439dd0d3fd9288af705eb416f2b464e71f07e020429e95",
+  "files": 5086,
+  "head": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+  "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+  "checkout": "fb7a5f94f86976a68714fc38e190a2bc10a9cb09",
+  "runId": 49161755587,
+  "scope": "Safe corrected-head native CIU reports, generated sources/inputs/images and provenance. Original ZIP/core bytes are excluded."
+}

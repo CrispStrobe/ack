@@ -1,0 +1,596 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "canonicalInventorySha256": "e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e",
+    "sourceSha256": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "tests/wide-integers/em64-ciu.py": "73342e38badd71b249eb5ce7e0a49275a75a34290bee04338c149e21e4fdcdb0",
+      "tests/wide-integers/em64-values.py": "dbd180a089efdcdaa1dda11a3092612789a5508a4cee71ed9944879f1ccfa06c",
+      "tests/wide-integers/em64_signed_peepholes.py": "39493e1f6401a5b8bf7ce30b4f95cc810fbb1a51fe0f8b6b96929032c496cd32",
+      "scripts/brickwright_provenance.py": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f",
+      "util/int/do_conv.c": "3a8d7f72195da684930f4e64f542626e2e405a491ab609fe654ee9cc9a2d9c8f",
+      "util/opt/patterns": "6794d2cf70710b81b8f1e12c324239cc9ad79860059feff88b9daf08d7731d80",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2",
+      "scripts/test-wasm-em64.py": "64b07d32316f3e189fd8a12c12af7f747a77e0d60cbfadbbd767e017fdcb76c9",
+      "tests/wasm/em64-values.mjs": "623f9c43728809a3f9515fc79f878f6dbcf381a2692e2d30aa6ed7e4fc096f96",
+      "tests/wide-integers/README.md": "a01a75f13411d8ae35d2bbb387bbe9183085235cd3f1ecfea4fcfcbbfadeae11",
+      "examples/brickwright/smoke.c": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+      "examples/brickwright/smoke.p": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+      "examples/brickwright/smoke.mod": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+      "examples/brickwright/smoke.bas": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    },
+    "inventoryFiles": 10946,
+    "inventoryGzipSha256": "6dc43f2a25592775aa2308757ac1755eabefc5149a81c11f5239478d3b317489"
+  },
+  "scope": "Safe corrected-head installed SDK verification, original receipts, fresh CIU replay and actual C frontend controls. The i51 baseline refresh is retained separately.",
+  "files": [
+    {
+      "file": "em64-ciu-installed-corrected-originals.tar.xz",
+      "bytes": 96148,
+      "sha256": "66fe4c8ae709e31d746e50fad613a4e1e844e18e82374df2a25945601eabf049"
+    },
+    {
+      "file": "em64-ciu-installed-corrected-sdk-reports.json.gz",
+      "bytes": 317275,
+      "sha256": "56e18205293a14c8c600457641eab8d95e15b9d9580829df9c972114fcd1886c"
+    },
+    {
+      "file": "em64-ciu-installed-corrected-sdk.json",
+      "bytes": 7891,
+      "sha256": "fb9c12a3ab59cf26d8253e878e0b56645cb1707c779829bb7e1c987a864a94b2"
+    },
+    {
+      "file": "verify-em64-ciu-installed-corrected-frontend.py",
+      "bytes": 2994,
+      "sha256": "fe98092b17724d644e05d70dadd85c136a53032b2b41e36cb4012708fa199031"
+    },
+    {
+      "file": "verify-em64-ciu-installed-corrected-oracles.py",
+      "bytes": 9378,
+      "sha256": "bba689525e936e02db4311abde4b695f020340506103def5fcd7c2c56894010d"
+    },
+    {
+      "file": "verify-em64-ciu-installed-corrected-sdk.py",
+      "bytes": 20344,
+      "sha256": "bade1e644d84bdefd8d606b5a4017c2fb4c45aab7ffff8748c59f7275fb91e87"
+    }
+  ],
+  "archiveMembers": [
+    {
+      "file": "em64-ci-extraction.json",
+      "bytes": 314115,
+      "sha256": "80110c6082f4cb8a9d7a2f0d407d815904804fa6992fb3912b40c17da92d8594",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/em64-ci-extraction.json"
+    },
+    {
+      "file": "fresh/qualification.json",
+      "bytes": 1494256,
+      "sha256": "b5a6e9838858cceb2a44cd101d10f08de769d172def5f36523f140f141fcc0d5",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/installed-replay/qualification.json"
+    },
+    {
+      "file": "frontend-replay-process.json",
+      "bytes": 86,
+      "sha256": "63b7086872433d99d6b2ae560e84bfee62a4f2e64a3f94d1737055d0644d3b8a",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay-process.json"
+    },
+    {
+      "file": "frontend/em22-O0-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O0-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em22-O0-wrong-expectation.out",
+      "bytes": 225,
+      "sha256": "c46932c045c99a0e8c4331f5a30d7e9786ce9a6aa35e3ae0f9331ab5c752cad5",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O0-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em22-O0.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O0.c"
+    },
+    {
+      "file": "frontend/em22-O0.out",
+      "bytes": 225,
+      "sha256": "6e4b8e61f5d91591f23eb9834371ecf4acf35334940955496bc05cb265208ca1",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O0.out"
+    },
+    {
+      "file": "frontend/em22-O1-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O1-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em22-O1-wrong-expectation.out",
+      "bytes": 179,
+      "sha256": "51b75f9e56e43c0a912df328094bca2421140d733b4538dface8f3db4d0cee4d",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O1-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em22-O1.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O1.c"
+    },
+    {
+      "file": "frontend/em22-O1.out",
+      "bytes": 179,
+      "sha256": "81a53127db59cd6222a745a15df4c8104bae6b73b400bd077de3143330ea927a",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em22-O1.out"
+    },
+    {
+      "file": "frontend/em24-O0-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O0-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em24-O0-wrong-expectation.out",
+      "bytes": 334,
+      "sha256": "8b05771ce7f6d3f7870707a7d0f4c638dc903debb906d539d6e8c56ba9b03876",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O0-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em24-O0.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O0.c"
+    },
+    {
+      "file": "frontend/em24-O0.out",
+      "bytes": 334,
+      "sha256": "2be3c941bc1a12293eb4259a571608bf2fc5e5e474891553368057609b525d7c",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O0.out"
+    },
+    {
+      "file": "frontend/em24-O1-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O1-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em24-O1-wrong-expectation.out",
+      "bytes": 268,
+      "sha256": "62236faed154164ff59d72a72f59b743d54314d939bd545addc19f2aae187d84",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O1-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em24-O1.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O1.c"
+    },
+    {
+      "file": "frontend/em24-O1.out",
+      "bytes": 268,
+      "sha256": "bfb29936d73c738278edc2f7c8eb7932e86024ab31b5ac1025c03aebbce78e04",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em24-O1.out"
+    },
+    {
+      "file": "frontend/em44-O0-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O0-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em44-O0-wrong-expectation.out",
+      "bytes": 285,
+      "sha256": "a374a35feeaeb181e57991597945e3691559c77e6c6bafdcf6b32eb9197899a1",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O0-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em44-O0.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O0.c"
+    },
+    {
+      "file": "frontend/em44-O0.out",
+      "bytes": 285,
+      "sha256": "3225cf945f3f5c95dc4b43b3fae7f7cf8ca66aa298cc0e4c540680911402329d",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O0.out"
+    },
+    {
+      "file": "frontend/em44-O1-wrong-expectation.c",
+      "bytes": 263,
+      "sha256": "4ca79e01989e9c1af6d0d8b25e0ab348c150f63dfe2845c9c6056599764b3349",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O1-wrong-expectation.c"
+    },
+    {
+      "file": "frontend/em44-O1-wrong-expectation.out",
+      "bytes": 241,
+      "sha256": "f23f362ba8287fd93b767444096977b0dde2f85fd74093f05fc58eb40d332bca",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O1-wrong-expectation.out"
+    },
+    {
+      "file": "frontend/em44-O1.c",
+      "bytes": 263,
+      "sha256": "40367237739896fbcb275f462b8a3c43f807127c937588ad94a56855e99c353e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O1.c"
+    },
+    {
+      "file": "frontend/em44-O1.out",
+      "bytes": 241,
+      "sha256": "f38b77ad247fd4c6dfcc1d7df0ab32ef52866226f0ee6700ea6a973ac68b5a63",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/em44-O1.out"
+    },
+    {
+      "file": "frontend/qualification.json",
+      "bytes": 30238,
+      "sha256": "5327ee94f311557600dabb389b39989228e2c044835584b689eebb7fe26dd172",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/frontend-replay/qualification.json"
+    },
+    {
+      "file": "github-metadata.json",
+      "bytes": 56849,
+      "sha256": "ea202dfaa660917d0a9ccbc50dd93122bdb1261640a44b743e2c6997f1bac65f",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/github-metadata.json"
+    },
+    {
+      "file": "hosted/qualification.json",
+      "bytes": 1466328,
+      "sha256": "4e71b490cbac7e710f89d3ee78bdf496006c3ebc1b8734c5296ff5e891312f9d",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/em64-ci/em64-ciu/qualification.json"
+    },
+    {
+      "file": "installed-replay-process.json",
+      "bytes": 93,
+      "sha256": "0eee96f72f0cfce3fe051461ad113002eac0089f8e59993cf76dccfd51d37ddd",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/installed-replay-process.json"
+    },
+    {
+      "file": "package-check-extraction.json",
+      "bytes": 6714,
+      "sha256": "3107cf1357eb90b99608485efe2445ffa2ae2506233c247b5a42150972e41686",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check-extraction.json"
+    },
+    {
+      "file": "package-check/cpm-bas-O6-compile.json",
+      "bytes": 303,
+      "sha256": "a4be87ab878b5e2785cde4cc996be5578abd9916a74122904c6067ea0bf4e19d",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-bas-O6-compile.json"
+    },
+    {
+      "file": "package-check/cpm-bas-default-compile.json",
+      "bytes": 297,
+      "sha256": "deb822be255c9e3951ddb64d7197a4118c48552c58a0d3c9e97246e5bbb19b9c",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-bas-default-compile.json"
+    },
+    {
+      "file": "package-check/cpm-c-O6-compile.json",
+      "bytes": 312,
+      "sha256": "264fc61dfdf90fe6a34ff680831ed2f9217c6519c5368fad357dbb317c2aabec",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-c-O6-compile.json"
+    },
+    {
+      "file": "package-check/cpm-c-default-compile.json",
+      "bytes": 306,
+      "sha256": "36c63edd46cef41541fe96bf5773ba2a876c6a56bf13ae383e053575a8a693bc",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-c-default-compile.json"
+    },
+    {
+      "file": "package-check/cpm-mod-O6-compile.json",
+      "bytes": 303,
+      "sha256": "4dc71db66269eca0554083cad0f672c3163cdf31a3154883cf0a2026d8c01a62",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-mod-O6-compile.json"
+    },
+    {
+      "file": "package-check/cpm-mod-default-compile.json",
+      "bytes": 297,
+      "sha256": "ab974ab714019ce73e4ff52fa26f02154e5ffd29515b28279c6037c7d3c38fc6",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-mod-default-compile.json"
+    },
+    {
+      "file": "package-check/cpm-p-O6-compile.json",
+      "bytes": 299,
+      "sha256": "4bff577ecd15913e24f1983a502bb48162a3aa2eb956235699860f5446dc91c0",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-p-O6-compile.json"
+    },
+    {
+      "file": "package-check/cpm-p-default-compile.json",
+      "bytes": 293,
+      "sha256": "5af65e657728ebbc1b53d3a7446209b9be7bccf1cae11c94e4620bca49d04c3a",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/cpm-p-default-compile.json"
+    },
+    {
+      "file": "package-check/driver-version.json",
+      "bytes": 242,
+      "sha256": "88f52b1edea157bb96dfd992309bb2b16833ed7aa1cd5a66c273923a7c5cb245",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/driver-version.json"
+    },
+    {
+      "file": "package-check/linux-runtime.json",
+      "bytes": 226,
+      "sha256": "a828b35d40f52cbd1b613b0b45909398b767490d1c87bc70af64ac41a8cc6f82",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux-runtime.json"
+    },
+    {
+      "file": "package-check/linux386-bas-O6-compile.json",
+      "bytes": 313,
+      "sha256": "c4286b0837b5d0167da2e72c1a2fe48732a982a0d7eea21610e3c6fc379806b1",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-bas-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux386-bas-O6-execute.json",
+      "bytes": 215,
+      "sha256": "fbecb65b869a08d5f870a7fe640d2759e1af46e2950bec68ee4fb99e33644586",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-bas-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux386-bas-default-compile.json",
+      "bytes": 307,
+      "sha256": "2f39a4fca82674f4c9a02549dbace97f7af87a6cb8083c6d095c09a78b439748",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-bas-default-compile.json"
+    },
+    {
+      "file": "package-check/linux386-bas-default-execute.json",
+      "bytes": 220,
+      "sha256": "73280a2e331fe838efe09fef977cf37b042534176707bb6c85ca5878f87d94ad",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-bas-default-execute.json"
+    },
+    {
+      "file": "package-check/linux386-c-O6-compile.json",
+      "bytes": 322,
+      "sha256": "40abc1224bb0aeb5b1e665e21a4dffc65fe9844fc0d7f34e5ae29c1c799e9414",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-c-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux386-c-O6-execute.json",
+      "bytes": 213,
+      "sha256": "2e29f11a0a956e1a4184a7e51454c8f463a4b70b2189d06ae277a0987bf7a234",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-c-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux386-c-default-compile.json",
+      "bytes": 316,
+      "sha256": "6847ee994c248ea82ce1f35cd035a32ec1f08725a6e8c0455b7b1d822b85f782",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-c-default-compile.json"
+    },
+    {
+      "file": "package-check/linux386-c-default-execute.json",
+      "bytes": 218,
+      "sha256": "230324b1e8820c26f709b871972624e990234247e90a33624c5efb75290d1ebf",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-c-default-execute.json"
+    },
+    {
+      "file": "package-check/linux386-mod-O6-compile.json",
+      "bytes": 313,
+      "sha256": "f989c16c8c59fbfaecd27a33a86545abba84b2029aa5a96a05e26bb6d47eb6ba",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-mod-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux386-mod-O6-execute.json",
+      "bytes": 215,
+      "sha256": "2ea0143b03389c73699f99f40668f52e55a5f1c7c80294c81c6b1f9b052a85be",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-mod-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux386-mod-default-compile.json",
+      "bytes": 307,
+      "sha256": "af87857d11a4a47d69f1ad6caebb96ec88dba4d2932f3cfad8614544004b5f6b",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-mod-default-compile.json"
+    },
+    {
+      "file": "package-check/linux386-mod-default-execute.json",
+      "bytes": 220,
+      "sha256": "f543ebcc73e3a3a06ae03f62c0c790949dd0787f63bea34b337758a2649a09cc",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-mod-default-execute.json"
+    },
+    {
+      "file": "package-check/linux386-p-O6-compile.json",
+      "bytes": 309,
+      "sha256": "b321f8c999642fb8c7adf113b421601d12f23933d203f341cedb91bf7497ca49",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-p-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux386-p-O6-execute.json",
+      "bytes": 213,
+      "sha256": "3c573aab4290d0e69d8fe524719fc87a96a2a18a4d2a7b53eb658fee08a96fa5",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-p-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux386-p-default-compile.json",
+      "bytes": 303,
+      "sha256": "4be0409ce2fa0f0e2a3efbcb0740d58b8a21ad8d093d8a2efb20f4a6bf7ea7ac",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-p-default-compile.json"
+    },
+    {
+      "file": "package-check/linux386-p-default-execute.json",
+      "bytes": 218,
+      "sha256": "8b472c836c02725d3e91ce1075746981e0365c9d75d4c26cd18442f4af06a6b0",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-p-default-execute.json"
+    },
+    {
+      "file": "package-check/linux386-version.json",
+      "bytes": 291,
+      "sha256": "42edea0a648afc2971fb31c5819cdbc404f97776ff73c7f98d0070a43c9a7e31",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux386-version.json"
+    },
+    {
+      "file": "package-check/linux68k-bas-O6-compile.json",
+      "bytes": 313,
+      "sha256": "6e724401c1472ae4109b2e512c7b1d3d558a3bab49d5c51a12b5f2c41783d0dc",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-bas-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-bas-O6-execute.json",
+      "bytes": 215,
+      "sha256": "7960bcc72e1ec1988dfc403c394ed669688975c2aab943e9b50379fc6a849568",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-bas-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-bas-default-compile.json",
+      "bytes": 307,
+      "sha256": "263f3f8160816161d42358ac62547aabb40f669618a5eeaef0f8d83f1be51ca0",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-bas-default-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-bas-default-execute.json",
+      "bytes": 220,
+      "sha256": "7124eeac620e6b053d458a02b954622e537f10a4c19154f652140649e099f77c",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-bas-default-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-c-O6-compile.json",
+      "bytes": 322,
+      "sha256": "fde39fec5d827dba317918ea0690cfec29f437b2ade2f6cd0ff325e619a56968",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-c-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-c-O6-execute.json",
+      "bytes": 213,
+      "sha256": "43094d30c5f88541bd0cc7b00515bfd4aaa207980a66b5dedb3d6bf9f835c02b",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-c-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-c-default-compile.json",
+      "bytes": 316,
+      "sha256": "5b3dcd0c0ab204403f3fe7f5641ab2475b6865087500aecf467db219e5a667f6",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-c-default-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-c-default-execute.json",
+      "bytes": 218,
+      "sha256": "5c0edd5850944698174a6cf4921bc26c53611e384c3b5b1441ff57ee43f3afd6",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-c-default-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-mod-O6-compile.json",
+      "bytes": 313,
+      "sha256": "76ee973c7855e563377da303d1fe1c6660f631bde2bee275bcab10dab293ebd1",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-mod-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-mod-O6-execute.json",
+      "bytes": 215,
+      "sha256": "3a30322940433307b907e4137ce80b47d512b30f1e1de44285a9e7e2e08a15dd",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-mod-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-mod-default-compile.json",
+      "bytes": 307,
+      "sha256": "2e1d9bbe0b3630fb8afa1795d2b26253329e45516f481775ce1cdedcb6a86998",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-mod-default-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-mod-default-execute.json",
+      "bytes": 220,
+      "sha256": "bc6c820c2b40e2fb3fd430991e6663119692a56e9fc2e12db8b6a93d324df073",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-mod-default-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-p-O6-compile.json",
+      "bytes": 309,
+      "sha256": "7865b73f2499b96b6b416a45af0526781285287d9d0ec46a96dbd4951ef65032",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-p-O6-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-p-O6-execute.json",
+      "bytes": 213,
+      "sha256": "0d2a1c80e43310e82f4000f8ced538a7015cf87507573a503afa9bb8c9ed05d2",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-p-O6-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-p-default-compile.json",
+      "bytes": 303,
+      "sha256": "70e8115349d725423c7cc509b4108cfb57436941306e09bcc33aaf773e439f1f",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-p-default-compile.json"
+    },
+    {
+      "file": "package-check/linux68k-p-default-execute.json",
+      "bytes": 218,
+      "sha256": "86dd22e447b702ce1dd78a6bb5a3247029cf6782d594c46abb1b4fb15f494b5d",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-p-default-execute.json"
+    },
+    {
+      "file": "package-check/linux68k-version.json",
+      "bytes": 291,
+      "sha256": "665b9accbf9255f71417ec5157ff135513f21926fc71d1d97f165fb9ffbdf170",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/linux68k-version.json"
+    },
+    {
+      "file": "package-check/msdos86-bas-O6-compile.json",
+      "bytes": 311,
+      "sha256": "b92ced6addba049a43e21f9b6ab593d2252ee4d227e7aa2f18955fe7661f7c72",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-bas-O6-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-bas-default-compile.json",
+      "bytes": 305,
+      "sha256": "cf0ec64a82e7146e5af63bd0b9d7bd72dea2c749d8ef4ed3089fc52fab7bfb22",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-bas-default-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-c-O6-compile.json",
+      "bytes": 320,
+      "sha256": "d5cfca25e86e038954076a7675af59fdd7d85064e1ce7cd3d92795673843e428",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-c-O6-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-c-default-compile.json",
+      "bytes": 314,
+      "sha256": "b71190e9fe00bbd090e560b3e4b8b369ac2ab84a14220e1c9d20f58afffd611c",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-c-default-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-mod-O6-compile.json",
+      "bytes": 311,
+      "sha256": "6faee3c87210819f200596cff227de91bac661a6b9973c30d86a639bef48a12f",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-mod-O6-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-mod-default-compile.json",
+      "bytes": 305,
+      "sha256": "dda1ff5b5737e4293c9db0d2e35fdddcdfc77a6d4e66e7283755aed8ca99d11e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-mod-default-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-p-O6-compile.json",
+      "bytes": 307,
+      "sha256": "59180497c010ba25c22be113ecc7a523d64b7017f5595850b829d7fb6e6760c9",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-p-O6-compile.json"
+    },
+    {
+      "file": "package-check/msdos86-p-default-compile.json",
+      "bytes": 301,
+      "sha256": "c8edbad0b70d0e9902d7549f49662c5ab2ef8a9e8ae90163f0c01089eaa08da6",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/msdos86-p-default-compile.json"
+    },
+    {
+      "file": "package-check/summary.json",
+      "bytes": 31706,
+      "sha256": "7517cd22d0a8e35b68ac142833f5918993042da33bc6d2c240ccc374357f1253",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/package-check/summary.json"
+    },
+    {
+      "file": "sdk-extraction.json",
+      "bytes": 1552,
+      "sha256": "6cab58b675456b63fa84cbb9d7c3fd1de17a6d47125a960acae2e486ea3ddef4",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/sdk-extraction.json"
+    },
+    {
+      "file": "sdk/ack-4160067e1ef91a4ac9ec4321be9442f726d28228-linux-x86_64.manifest.json",
+      "bytes": 16666,
+      "sha256": "e3a67f9591c2ec95ab23ee6e78b88965319a9b9b2235a63c5e78c8785c7e764e",
+      "original": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/sdk/ack-4160067e1ef91a4ac9ec4321be9442f726d28228-linux-x86_64.manifest.json"
+    }
+  ],
+  "originalReportBytesPreserved": true,
+  "retainedNativeCoreFiles": 0,
+  "retainedHostExecutables": 0,
+  "frontendEmImages": 12,
+  "duplicateCiuImagesOmitted": 693,
+  "correctedNativeFixtureArchive": {
+    "file": "em64-ciu-corrected-native-reports.tar.xz",
+    "sha256": "eaf4e460c653eb33c1439dd0d3fd9288af705eb416f2b464e71f07e020429e95"
+  },
+  "originalZipCleanup": "All three SDK/CI ZIPs and the separately audited i51 ZIP were deleted after original API digest and safe extracted-byte verification; receipt hashes and original artifact identities remain."
+}

@@ -35,20 +35,27 @@ The [qualification](HISTORY.md#2026-12-13--unsigned-to-signed-conversions-integr
 covers the full source build, actual long32/long64 interpreters, a fresh
 804-check replay from the downloaded Linux SDK, and pinned public Node,
 Chromium, Firefox and WebKit execution. The public runner continues to admit
-EM22/44 and refuse EM24. All 11 required exact64 public steps passed; the
-broader workflow's original per-engine artifact audit remains tracked in
-[PLAN.md](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+EM22/44 and refuse EM24. All 11 required exact64 public steps and the broader
+workflow passed. The [original public-artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+verifies 517 executions, 275 explicit EM24 refusals and four controls per
+engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
-The frozen `31da8062` archives contain neither #359 nor #361; the next SDK
-candidate must include both and receive fresh package qualification.
+The frozen `31da8062` archives contain none of #359, #361 or #363; the next
+SDK candidate must include all three and receive fresh package qualification.
 
-The [signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+Merged [#363's signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 extends whole-word conversions to eight bytes with exact zero extension,
 low-bit narrowing and unchanged unchecked value semantics. Independent width
 checks reject malformed aliases before source access. Both compact optimizers
 keep the executable EM44 widening sequence instead of replacing it with an
-unsupported eight-byte `LDC`. Native and public-runner qualification is pending;
-this implementation checkpoint does not qualify a new SDK release.
+unsupported eight-byte `LDC`. The exact source passes all 126 full push
+steps, both native host profiles with 768 checks each, a fresh 693-image
+installed-SDK replay and all 12 required public Node/browser gates. Public
+fatal-core validation now checks each fixture's exact ignore mask and includes
+a fifth negative control. The original core-oracle failure remains retained
+separately. The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
+binds merge `fb95991a` to the qualified tree; original public-artifact audit
+status remains in the operation guide. This does not qualify a new SDK release.
 
 ## Corrections after the historical SDK checkpoint
 
