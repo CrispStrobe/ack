@@ -292,6 +292,14 @@ images, executing EM22/44 and preserving EM24 refusal. See the
 [operation guide](../../doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) for
 qualification gates and limitations.
 
+Each CIU replay contract records `expectIgnoreMask`. Masked fixtures retain
+the `ECONV` bit (1024), including malformed-width fixtures whose `EILLINS`
+remains unmaskable; handler-preservation fixtures restore zero. The public
+core validator requires the exact expected mask as an integer from 0 to
+65535. Older suites default to zero. A separate negative control must reject
+a valid core when the fixture expects a different mask, alongside malformed
+expectation checks; accepting arbitrary masks would hide a trap-state defect.
+
 ## Full EM signed multiplication
 
 `MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.
