@@ -137,6 +137,106 @@ def exercise(work, command, fmt):
     return checks
 
 
+def rom6500(sections):
+    """Use the declared 6500 section order, including a separate data copy."""
+    offset = 20 + 20 * len(sections)
+    header = struct.pack("<6H2I", 0x202, 0, 0, len(sections), 0, 0,
+                         sum(len(data) for _, data in sections), 0)
+    table, contents = [], []
+    for address, data in sections:
+        table.append(struct.pack("<5I", address, len(data), offset, len(data), 1))
+        contents.append(data)
+        offset += len(data)
+    return header + b"".join(table + contents)
+
+
+def hex6500(parts):
+    records = []
+    for address, data in parts:
+        for offset in range(0, len(data), 16):
+            chunk = data[offset:offset + 16]
+            record = struct.pack(">BHB", len(chunk), address + offset, 0) + chunk
+            records.append(b":" + record.hex().upper().encode()
+                           + b"%02X\n" % (-sum(record) & 255))
+    return b"".join(records) + b":00000001FF\n"
+
+
+def exercise6500(work, command):
+    checks = {}
+
+    def run(label, options, *, data=None, expected=None, error=None):
+        if data is None:
+            data = rom6500([(0x8000, b"\xea")] + [(0, b"")] * 4)
+        (work / "6500.out").write_bytes(data)
+        dest = work / "image6500"
+        dest.write_bytes(b"unchanged")
+        result = subprocess.run([*command, *options, "6500.out", "image6500"],
+                                cwd=work, timeout=30, capture_output=True, text=True)
+        output = dest.read_bytes()
+        if error:
+            lines = result.stderr.splitlines()
+            if (result.returncode != 1 or len(lines) != 1
+                    or not lines[0].endswith(": " + error)
+                    or result.stdout or output != b"unchanged"):
+                raise ValueError(f"{label}: expected refusal before writing, got {result}")
+            checks[label] = error
+        else:
+            if "-x" in options:
+                output = output.replace(b"\r\n", b"\n")
+                for line in output.splitlines():
+                    record = bytes.fromhex(line[1:].decode("ascii"))
+                    if not line.startswith(b":") or len(record) != record[0] + 5 or sum(record) & 255:
+                        raise ValueError(f"{label}: invalid Intel HEX record {line!r}")
+            if result.returncode or result.stdout or result.stderr or output != expected:
+                raise ValueError(f"{label}: incorrect 6500 output {output[:64]!r}, {result}")
+            checks[label] = hashlib.sha256(output).hexdigest()
+
+    run("default-binary", (), expected=b"\xea" + bytes(0x7fff))
+    run("default-hex", ("-x",), expected=b":01800000EA95\n:00000001FF\n")
+    for name, value in (("decimal", "32768"), ("octal", "0100000"),
+                        ("hexadecimal", "0x8000"), ("positive-sign", "+32768"),
+                        ("positive-hex", "+0x8000"), ("leading-space-hex", " \t+0X8000")):
+        run(name, ("-b", value, "-l", value), expected=b"\xea" + bytes(0x7fff))
+    payload = bytes(range(33))
+    for label, base in (("unaligned", 0x8123), ("page-crossing", 0x80f8)):
+        data = rom6500([(base, payload)] + [(0, b"")] * 4)
+        options = ("-b", hex(base), "-l", "64")
+        run(label + "-binary", options, data=data, expected=payload + bytes(31))
+        run(label + "-hex", (*options, "-x"), data=data, expected=hex6500([(base, payload)]))
+    last = rom6500([(0xffff, b"\xea")] + [(0, b"")] * 4)
+    run("full-address-space", ("-b", "0", "-l", "65536"), data=last,
+        expected=bytes(65535) + b"\xea")
+    run("full-address-space-hex", ("-b", "0", "-l", "65536", "-x"), data=last,
+        expected=hex6500([(0xffff, b"\xea")]))
+    run("last-address", ("-b", "65535", "-l", "1"), data=last, expected=b"\xea")
+    run("last-address-hex", ("-b", "65535", "-l", "1", "-x"), data=last,
+        expected=hex6500([(0xffff, b"\xea")]))
+    # .data's RAM address is deliberately outside ROM. The empty .datacopy
+    # section gives its ROM destination; gaps and reset vectors remain distinct.
+    parts = [(0x8000, b"\xea"), (0x8003, b"ACK"), (0x8081, b"data"),
+             (0xfffa, b"\x00\x80\x00\x80\x00\x80")]
+    image = bytearray(0x8000)
+    for address, data in parts:
+        image[address - 0x8000:address - 0x8000 + len(data)] = data
+    sections = [parts[0], parts[1], (0x0200, b"data"), (0, b""), (0, b""),
+                (0, b""), parts[3], (0x8081, b"")]
+    run("data-copy-and-vectors", (), data=rom6500(sections), expected=bytes(image))
+    run("data-copy-and-vectors-hex", ("-x",), data=rom6500(sections), expected=hex6500(parts))
+    for option in ("-b", "-l"):
+        for index, value in enumerate(("0x100008000", "0x100000000", "18446744073709551616",
+                                       "-1", " -1", "-18446744073709551615",
+                                       "0x8000junk", "0x8000 ", "", "nonsense", "0x", "08",
+                                       "0X", "+0x", "+0X", " 0x", " \t+0X")):
+            run(f"{option[1]}-bad-number-{index}", (option, value), error=f"bad number '{value}'")
+    run("base-outside-6500", ("-b", "65536"), error="bad number '65536'")
+    run("size-outside-6500", ("-l", "65537"), error="bad number '65537'")
+    for label, options in (("empty-window", ("-l", "0")),
+                           ("window-overflow", ("-b", "65535", "-l", "2")),
+                           ("default-base-full-size", ("-l", "65536"))):
+        run(label, options, error="image window must fit in the 16-bit address space")
+    return checks
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, choices=MODELS)
@@ -164,6 +264,12 @@ def main():
                             "-o", str(target)], cwd=ROOT, check=True, timeout=180)
             report[fmt] = exercise(work, ["node", str(target)] if wasm else [str(target)], fmt)
             print(f"{args.model}: aout2{fmt} passed {len(report[fmt])} cases")
+        target = work / ("a65lod" + (".js" if wasm else ".exe"))
+        subprocess.run([args.cc, *flags, "-Imodules/src/object", "util/amisc/a65lod.c",
+                        "modules/src/object/rd.c", "modules/src/object/rd_bytes.c",
+                        "-o", str(target)], cwd=ROOT, check=True, timeout=180)
+        report["6500"] = exercise6500(work, ["node", str(target)] if wasm else [str(target)])
+        print(f"{args.model}: a65lod passed {len(report['6500'])} cases")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
