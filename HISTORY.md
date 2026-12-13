@@ -5,6 +5,37 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-12 — Signed conversion and optimizer stack effects
+
+The independent [P0-5 `CII` increment](doc/EM64-SIGNED-CONVERSIONS.md)
+adds exact eight-byte signed widening and narrowing to EM22/24/44 while
+preserving byte and halfword source semantics. It checks each width before
+reading the value, sign-extends with unsigned bits, and preserves checked
+conversion traps and masked/unchecked truncation.
+
+The regression derives 1,024 value/width oracle pairs across 32 profiles.
+Its native and fatal-UBSan runs each passed 579 checks over 558 images,
+including nine identical-image predecessor refusals. The six exact64 CI
+commands passed 1,744 checks over 1,293 runtime images. All 98 bounded EM44W
+startup checks passed under UBSan. A supplementary Emscripten 3.1.69/public
+Node replay passed 364 executions, 194 EM24 refusals and four result/state
+controls, including 24 validated conversion-error cores. The new fixtures exposed two optimizer
+problems: removing a wide conversion before a smaller store discarded
+remaining stack bytes; folding EM44 `CII 4 → 8` into `LDC` produced an
+unsupported instruction. Both fixes preserve the established narrow folds.
+Illegal-width identity, roundtrip and related folds now retain their trap.
+Holding the candidate interpreter fixed, all 16 old-optimizer partial-store
+images fail with status 41 while their corrected counterparts return zero.
+The [retained archive](doc/audit/2026-12-12/em64-cii-reports.tar.xz) includes
+the original failed literal fold, complete reports and CII fixture images.
+
+The source-bound [qualification record](doc/audit/2026-12-12/em64-cii.json)
+keeps the normal, sanitizer, predecessor and existing-suite results separate.
+Only interpreter and compact-optimizer components are rebuilt locally;
+the encoder and assembler come from the verified `0212fd25` SDK. Full push
+CI, native long32 and the pinned browser matrix remain integration gates.
+The candidate does not enlarge EM44W admission or implement `CUI`/`CIU`.
+
 ## 2026-12-12 — Signed left shift and combined exact64 preflight
 
 [#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic

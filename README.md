@@ -82,7 +82,13 @@ execution options.
 The next exact64 candidates are [signed multiplication](https://github.com/CrispStrobe/ack/pull/344)
 and [signed left shift](https://github.com/CrispStrobe/ack/pull/346) on EM22/24/44.
 Their combined local regression passes; both await full hosted CI before
-integration. Signed division and remainder remain subsequent work.
+integration. An independent [signed conversion increment](doc/EM64-SIGNED-CONVERSIONS.md)
+adds exact `CII` widening and checked narrowing, preserving byte and halfword
+sources. Its 579-check, 558-image suite passes normally and with fatal UBSan,
+including both compact optimizers. A supplementary public Node/Wasm replay
+passes 364 executions and 194 required EM24 refusals. The full hosted gate
+remains pending. Signed division,
+remainder and the other signed/unsigned conversions remain subsequent work.
 
 ## What this fork adds
 
