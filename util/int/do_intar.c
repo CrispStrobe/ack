@@ -105,9 +105,33 @@ void DoMLI(size l)
 /** DVI w: Division (*) */
 void DoDVI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoDVI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t quotient;
+		spoilFRA();
+		if (right == 0)
+		{
+			if (!(IgnMask & BIT(EIDIVZ)))
+				trap(EIDIVZ); /* Also leaves this instruction for a handled trap. */
+			upush64(UINT64_C(0));
+			return;
+		}
+		/* Divide unsigned magnitudes, then restore the sign. This truncates
+		 * toward zero without evaluating signed host INT64_MIN / -1. */
+		quotient = abs_left / abs_right;
+		if ((left ^ right) & SIGN_BIT64)
+			quotient = -quotient;
+		push_signed64(quotient, left == SIGN_BIT64 && right == UINT64_MAX);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(dvi(spop(l), t, l), l);
 }

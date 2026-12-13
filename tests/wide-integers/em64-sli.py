@@ -196,7 +196,7 @@ def main():
                 fixture(model, label, source + finish(f" lae value\n loi 8\n loc {count}\n sli 8\n asp 8\n"),
                         1, OVERFLOW)
             source = prefix(model) + raw("minimum", MINIMUM)
-            fixture(model, "overflow-before-illegal-division", source + finish(
+            fixture(model, "overflow-before-division-by-zero", source + finish(
                 " lae minimum\n loi 8\n loc 1\n sli 8\n zer 8\n dvi 8\n asp 8\n"), 1, OVERFLOW)
             fixture(model, "negation-before-zero-shift", source + finish(
                 " lae minimum\n loi 8\n ngi 8\n loc 0\n sli 8\n asp 8\n"), 1, OVERFLOW)

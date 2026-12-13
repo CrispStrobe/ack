@@ -193,9 +193,9 @@ def main():
             # Erasing a multiply by zero must still evaluate an overflowing NGI.
             fixture(model, "negation-before-zero-product", source + finish(
                 " lae zero\n loi 8\n lae minimum\n loi 8\n ngi 8\n mli 8\n asp 8\n"), 1, OVERFLOW)
-            # The multiply must trap before the still-unsupported DVI width.
+            # The multiply must trap before the following division by zero.
             source = prefix(model) + raw("minimum", MINIMUM) + raw("minusone", -1)
-            fixture(model, "overflow-before-illegal-division", source + finish(
+            fixture(model, "overflow-before-division-by-zero", source + finish(
                 " lae minimum\n loi 8\n lae minusone\n loi 8\n mli 8\n zer 8\n dvi 8\n asp 8\n"),
                 1, OVERFLOW)
             for width in (0, 1, 6, 16) + ((2,) if MODELS[model][0] == 4 else ()):
