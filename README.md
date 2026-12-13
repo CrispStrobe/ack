@@ -94,12 +94,14 @@ toward zero, checked overflow, SIM recovery and returning trap handlers.
 same checked, masked and returning-handler behavior. Mixed signed/unsigned
 conversions remain subsequent work.
 
-The frozen `0.1.0-rc.1` SDK candidate at `a10a6085` has a
-[completed package rehearsal](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
-covering Linux x86-64, both Mac architectures, Windows and Wasm. Its archives,
-checksums and native execution receipts are verified; version-tag publication
-is still pending. The frozen SDK predates main's signed remainder and ELF32
-converter corrections. See [R-1](PLAN.md#executable-tasks).
+The historical SDK checkpoint at `a10a6085` completed its
+[package rehearsal](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
+for Linux x86-64, both Mac architectures, Windows and Wasm. Its archived files
+and original qualification receipts are verified. That source predates signed
+remainder and the ELF32 and AVR converter corrections now integrated on `main`.
+The next SDK release requires a newly selected source containing those changes
+and a complete package qualification. Version-tag publication remains pending.
+See [R-1](PLAN.md#executable-tasks).
 
 ## What this fork adds
 

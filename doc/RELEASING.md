@@ -164,20 +164,24 @@ separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 
 ## Selecting a release
 
-The selected `0.1.0-rc.1` source is
-`a10a60854d286d69be0cd4cef9a474de8de422db`. Its
-[complete rehearsal audit](audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
-passes all required and optional package gates. No version tag is published.
-The [publication handoff](audit/2026-12-13/release-publication-a10a6085.md)
-gives the exact frozen revision, tag commands and remaining verification.
-Main's subsequent compiler fixes are outside this candidate.
+The historical source `a10a60854d286d69be0cd4cef9a474de8de422db` completed
+its [rehearsal audit](audit/2026-12-13/release-rehearsal-a10a6085-complete.json),
+including all required and optional packages. It predates signed remainder
+#352 and the ELF32 and AVR converter corrections #353 and #355. Preserve
+its fixed branch and receipts. The next `0.1.0-rc.1` candidate must contain
+those changes and complete a new source-specific package qualification.
+The [historical checkpoint and follow-up](audit/2026-12-13/release-publication-a10a6085.md)
+records the exact original provenance and remaining work. No version tag or
+corrected SDK release has been published or qualified by this checkpoint.
 
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
    to pass for that exact commit. Review outstanding host and guest limitations.
-2. Run the manual compiler-packages workflow on `main` with `tag` empty. Verify that the
-   archives are useful from a clean installation directory and that their
-   manifests identify the intended commit. Preserve any failures.
+2. Run the compiler-packages workflow at the selected revision, using a fixed
+   `ci/release-rehearsal-*` branch or an explicitly selected manual-dispatch ref
+   with `tag` empty. Verify that the archives are useful from a clean installation
+   directory and that their manifests identify the intended commit. Preserve any
+   failures and keep the selected branch fixed while auditing its packages.
 3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Set
    `ACK_VERSION` in `util/ack/version.h` to it (without the `v`) and add its
    entry to `CHANGELOG.md` on `main`; the tag workflow refuses a tag that does

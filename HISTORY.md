@@ -5,6 +5,39 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-13 — AVR flash converter integrated and installed SDK verified
+
+[#355](https://github.com/CrispStrobe/ack/pull/355) merged at
+`457a003fb9a9f0cb7c8028524d0893ac18e82cde` after exact published head
+`0e54f40b04339e9912e977a8333eb3fac1834bc8` passed all 124 Linux steps
+in the [full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49119055402).
+The [integration receipt](doc/audit/2026-12-13/aihexlod-integration.json)
+verifies that the reviewed head, synthetic PR checkout and final merge
+share complete tree `70e807052229324a9f0f7911d0b0668f367e693f`.
+
+The [five-host audit](doc/audit/2026-12-13/aihexlod-five-hosts.json) passes
+47 cases each on Linux LP64, Windows LLP64, Intel macOS, Apple Silicon
+and wasm32: 235 checks total. All 46 common case dictionaries agree.
+The single high-offset case correctly preserves existing output on long32
+hosts and removes partial output after a short read on LP64. Linux and
+wasm32 use fatal UBSan. All downloaded report ZIP digests and source hashes
+match; the [raw host observations](doc/audit/2026-12-13/aihexlod-five-hosts-reports.json.gz)
+remain distinct from local execution.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/aihexlod-installed-sdk.json)
+passes package/source identity and all 928 installed-entry checks. A fresh
+48-case replay against its converter exactly matches the hosted installed
+gate and local fatal-UBSan observations, including the buffered stdout
+failure. The [raw SDK reports](doc/audit/2026-12-13/aihexlod-installed-sdk-reports.json.gz)
+also retain 32 relocated links, 16 original output-checked executions and
+the 104-tool runtime baseline (`GLIBC_2.34`, `libconfig.so.9`).
+
+The [original preflight](doc/audit/2026-12-13/aihexlod-preflight.json)
+and predecessor witnesses below remain unchanged. No full local ACK build
+or AVR hardware execution was performed. The historical `a10a6085` SDK
+contains the old converter; R-1 now calls for a newly selected and qualified
+release source containing #352, #353 and #355. Its frozen branch is preserved.
+
 ## 2026-12-13 — AVR flash converter preflight
 
 The [aihexlod correction](doc/HOST-WIDTHS.md#avr-flash-conversion) removes

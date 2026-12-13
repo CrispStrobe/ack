@@ -6,10 +6,30 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## Unreleased after the frozen SDK checkpoint
+
+These changes are integrated on `main` after `a10a6085` and are absent from
+that checkpoint's archives. The corrected SDK candidate must include all
+three and pass a new complete package qualification before publication.
+
+- [#352](https://github.com/CrispStrobe/ack/pull/352) adds exact signed
+  `RMI 8` to full EM22/24/44, with dividend-sign remainder, exact minimum/-1
+  handling, divide-by-zero policy and returning trap-handler semantics.
+- [#353](https://github.com/CrispStrobe/ack/pull/353) validates `aelflod`
+  option widths, ELF32 section and segment bounds, padding and stream errors
+  before accepting a converted image.
+- [#355](https://github.com/CrispStrobe/ack/pull/355) removes `aihexlod`'s
+  unused fixed-size symbol-table read, decodes object fields explicitly,
+  checks flash and host seek limits before replacing output, and detects
+  buffered output failures. Its existing base-zero flash convention remains.
+
 ## 0.1.0-rc.1 (unreleased)
 
-The first release candidate uses one commit on `main`. The release workflow
-builds a Linux x86_64 archive and a Windows x86_64 installer, with optional
+This section records the historical frozen SDK candidate at
+`a10a60854d286d69be0cd4cef9a474de8de422db`; no SDK version tag was published.
+Its branch and package receipts remain fixed while a corrected candidate is
+selected. The release workflow builds a Linux x86_64 archive and a Windows
+x86_64 installer, with optional
 macOS x86_64 and arm64 archives. Each native package comes with
 a JSON manifest (commit, tree, size, SHA-256) and a `.sha256` file. See
 [doc/RELEASING.md](doc/RELEASING.md) for how they are built and verified.
@@ -24,9 +44,11 @@ workflows inspect actual ELF requirements and reject glibc symbols above
 2.34 or a libconfig dependency other than `libconfig.so.9` before writing
 an archive. The incompatible earlier rehearsal is retained as a refusal
 control. The [frozen rehearsal at `a10a6085`](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
-is now verified, including #349, #350 and #351. All native and Wasm packages,
-staging checksums and target receipts pass. Version-tag publication and
-verification of the newly built release downloads remain pending.
+is verified, including #349, #350 and #351. All native and Wasm package
+checks, staging checksums and target receipts passed for that source.
+The corrected release needs a newly selected revision containing #352,
+#353 and #355, a complete package rehearsal, and verification of the
+subsequently published downloads.
 
 ### 8051 / STC microcontrollers (new)
 
@@ -156,8 +178,15 @@ verification of the newly built release downloads remain pending.
 - WebAssembly build of the compiler and EM runner, published separately as
   `brickwright-wasm-*` releases.
 
-### Known limitations
+### Known limitations of the frozen candidate
 
+- This source predates `RMI 8`; the post-candidate section above records its
+  addition to current `main`.
+- Its `aelflod` retains the ELF32 option-width and segment-boundary defects
+  corrected in #353.
+- Its `aihexlod` can abort on more than 65 symbols and can miss buffered
+  output errors, as recorded in the [original SDK reproduction](doc/audit/2026-12-13/aihexlod-preflight.json).
+  The correction is recorded separately in #355.
 - The Windows SDK requires an installation path without spaces and
   omits the POSIX `em_int` interpreter and CP/M. In the `win32` target
   C library, `unlink()` and `gettimeofday()` still return -1.

@@ -374,6 +374,25 @@ checks qualify the published candidate separately. No AVR hardware or
 complete backend qualification is implied. This is post-candidate work:
 frozen release `a10a6085` retains the older converter.
 
+The [completed five-host audit](audit/2026-12-13/aihexlod-five-hosts.json)
+verifies all 235 checks from the [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49119088482).
+All 46 host-independent case dictionaries agree with the local preflight.
+For `maximum-file-offset`, long32 profiles reject the seek before replacing
+output; LP64 profiles can seek and then remove partial output after the
+deliberately missing payload is detected. Linux and wasm32 use fatal UBSan.
+The [raw host reports](audit/2026-12-13/aihexlod-five-hosts-reports.json.gz)
+retain the original CI observations; foreign executables were not rerun here.
+
+The [actual full-CI Linux SDK audit](audit/2026-12-13/aihexlod-installed-sdk.json)
+verifies the package, embedded source and all 928 installed entries. Its
+fresh 48-case converter replay exactly matches the hosted installed check
+and local fatal-UBSan cases. The separate [SDK reports](audit/2026-12-13/aihexlod-installed-sdk-reports.json.gz)
+retain the original 32 relocated links, 16 output-checked executions and
+104-tool runtime scan. All 124 full push CI steps passed at `0e54f40b`.
+The [integration receipt](audit/2026-12-13/aihexlod-integration.json)
+binds that head, the synthetic CI checkout and merge `457a003f`
+to the same complete tree. The historical `a10a6085` SDK remains unchanged.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
