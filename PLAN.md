@@ -599,8 +599,11 @@ example. Expose only verified operations.
       ledgers preserve hashes and omission inventories. The wider workflow
       passed; the original run's empty PR association is independently bound
       through the complete PR response and exact Git parent/tree checks.
-- [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),
-      including masked conversions, truncation boundaries and nonfinite inputs.
+- [ ] Qualify the implemented [CFI and CFU range and exception policy](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
+      on the exact candidate's full push, both native host widths, installed
+      Linux SDK and public Node/three-browser gates. Preserve truncation before
+      signed range checks, finite low-bit recovery, nonfinite zero recovery,
+      CFU's unchecked semantics and returning-handler consumption without a result.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.

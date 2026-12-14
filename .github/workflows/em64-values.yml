@@ -143,6 +143,11 @@ jobs:
           --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
           --baseline-staging .obj/em64-arithmetic-baseline-source/.obj/staging
           --output .obj/em-float-convert
+      - name: Check CFI and CFU truncation, range policy and exact integer bytes
+        run: >-
+          python3 tests/wide-integers/em-float-int.py --staging .obj/staging
+          --baseline-interpreter .obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int
+          --output .obj/em-float-int
       - name: Check signed right shifts and both compact optimizers
         run: >-
           python3 tests/wide-integers/em64-sri.py --staging .obj/staging
@@ -184,6 +189,7 @@ jobs:
             .obj/em64-ciu/
             .obj/em64-integer-float/
             .obj/em-float-convert/
+            .obj/em-float-int/
             .obj/em64-sri/
             .obj/em64-mli/
             .obj/em64-sli/

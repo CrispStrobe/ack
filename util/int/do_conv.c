@@ -111,64 +111,79 @@ void DoCUI(void)
 	}
 }
 
+#ifndef NOFLOAT
+/* Truncate the IEEE magnitude using only integer operations. A host cast
+ * cannot define NaNs, infinities, values outside the host integer range,
+ * or eight-byte results on long32 hosts. For finite unchecked results,
+ * unsigned shifts and negation retain the low destination bits. */
+static void float_to_integer(int is_signed)
+{
+	unsigned long newsize = uwpop();
+	unsigned long oldsize = uwpop();
+	uint64_t value, magnitude = 0;
+	unsigned fraction_bits, exponent_mask, exponent;
+	int negative, binary_exponent, shift, overflow;
+
+	spoilFRA();
+	if (!(oldsize == 4 || oldsize == 8)
+	    || !(newsize == (unsigned long)wsize || newsize == 4 || newsize == 8))
+	{
+		wtrap(WILLCONV, EILLINS);
+		return;
+	}
+
+	value = fpop_bits((size)oldsize);
+	fraction_bits = oldsize == 4 ? 23 : 52;
+	exponent_mask = oldsize == 4 ? 255 : 2047;
+	exponent = (unsigned)(value >> fraction_bits) & exponent_mask;
+	negative = (int)(value >> (8 * oldsize - 1));
+	binary_exponent = (int)exponent - (int)(exponent_mask / 2);
+	overflow = exponent == exponent_mask;
+	if (!overflow && binary_exponent >= 0)
+	{
+		uint64_t significand = (value & ((UINT64_C(1) << fraction_bits) - 1))
+		    | (UINT64_C(1) << fraction_bits);
+		shift = binary_exponent - (int)fraction_bits;
+		if (shift < 0)
+			magnitude = significand >> -shift;
+		else if (shift < 64)
+			magnitude = significand << shift;
+		/* Larger shifts are multiples of 2^64, so all result bits are zero.
+		 * The exponent still records overflow before modulo reduction. */
+	}
+
+	if (is_signed && must_test && !(IgnMask & BIT(ECONV)))
+	{
+		uint64_t limit = (UINT64_C(1) << (8 * newsize - 1)) - (negative ? 0 : 1);
+		/* Check the truncated magnitude, not the original fraction. This
+		 * admits both 32767.5 and -32768.5 for a two-byte destination. */
+		if (overflow || binary_exponent >= 64 || magnitude > limit)
+			trap(ECONV);
+	}
+
+	/* CFU is an unchecked EM instruction. Both it and masked/unchecked CFI
+	 * map nonfinite operands to zero, and finite integers modulo 2^N.
+	 * A checked CFI trap does not return here: RTT resumes after CFI with
+	 * both sizes and the source consumed, and no fabricated result. */
+	value = negative ? UINT64_C(0) - magnitude : magnitude;
+	if (newsize == 8)
+		upush64(value);
+	else
+	{
+		long low = (long)(value & UINT64_C(0x7fffffff));
+		if (value & UINT64_C(0x80000000))
+			low += I_MINS4;
+		npush(low, (size)newsize);
+	}
+}
+#endif /* NOFLOAT */
+
 void DoCFI(void)
 {
 	/* CFI -: Convert floating to integer (*) */
 #ifndef NOFLOAT
-	int newsize = swpop();
-	double f;
-
 	LOG(("@C6 DoCFI()"));
-	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
-	{
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			f = fpop(4L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (f <= (FL_MINS2 - 1.0) || f > FL_MAXS2)
-					trap(ECONV);
-			}
-			npush((long)f, 2L);
-			return;
-		case 44:
-			f = fpop(4L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (f <= (FL_MINS4 - 1.0) || f > FL_MAXS4)
-					trap(ECONV);
-			}
-			npush((long)f, 4L);
-			return;
-		case 82:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			f = fpop(8L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (f <= (FL_MINS2 - 1.0) || f > FL_MAXS2)
-					trap(ECONV);
-			}
-			npush((long)f, 2L);
-			return;
-		case 84:
-			f = fpop(8L);
-			if (must_test && !(IgnMask & BIT(ECONV)))
-			{
-				if (f <= (FL_MINS4 - 1.0) || f > FL_MAXS4)
-					trap(ECONV);
-			}
-			npush((long)f, 4L);
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
-	}
+	float_to_integer(1);
 #else /* NOFLOAT */
 	nofloat();
 #endif /* NOFLOAT */
@@ -430,40 +445,8 @@ void DoCFU(void)
 {
 	/* CFU -: Convert floating to unsigned */
 #ifndef NOFLOAT
-	int newsize = swpop();
-	double f;
-
 	LOG(("@C6 DoCFU()"));
-	spoilFRA();
-	switch ((int)(10 * swpop() + newsize))
-	{
-		case 42:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			f = fpop(4L);
-			npush((unsigned long)f, 2L);
-			return;
-		case 44:
-			f = fpop(4L);
-			npush((unsigned long)f, 4L);
-			return;
-		case 82:
-			if (wsize == 4)
-			{
-				wtrap(WILLCONV, EILLINS);
-			}
-			f = fpop(8L);
-			npush((unsigned long)f, 2L);
-			return;
-		case 84:
-			f = fpop(8L);
-			npush((unsigned long)f, 4L);
-			return;
-		default:
-			wtrap(WILLCONV, EILLINS);
-	}
+	float_to_integer(0);
 #else /* NOFLOAT */
 	nofloat();
 #endif /* NOFLOAT */

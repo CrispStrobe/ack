@@ -2,7 +2,8 @@
 
 [Integer-to-floating conversions](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
 have a separate qualification. CFF is now qualified on the classic EM22,
-EM24 and EM44 models; CFI/CFU range and exception policy remains open.
+EM24 and EM44 models. The [CFI/CFU implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md)
+defines the next increment; its hosted qualification remains pending.
 Neither task changes the C descriptors.
 
 ## CFF width checks and optimizer agreement
@@ -66,11 +67,19 @@ python3 doc/audit/2026-12-14/probe-em64-cff.py \
 
 ## CFI and CFU range and exception policy
 
+The [implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md) now defines
+truncation before signed range checks, finite low-bit recovery, nonfinite
+results, independent width validation and returning-handler stack effects.
+CFU retains its nontrapping value policy. `tests/wide-integers/em-float-int.py`
+is wired into the full push, both native host-width and public-worker gates.
+Keep the observations and acceptance criteria below as the motivation and
+qualification checklist until those exact-source receipts are complete.
+
 The [instruction table](em/assem.nr) specifies the stack order. The
 [historical interpreter](em/em.i) truncates signed input before checking
 the word result. Its unsigned path uses a different expression and covers
-fewer destinations. The [current implementation](../util/int/do_conv.c)
-uses a signed upper-bound check before truncation and unchecked unsigned
+fewer destinations. The [pre-increment implementation](https://github.com/CrispStrobe/ack/blob/022249aa17c9691fcf70540f465122c5e3ad2e1b/util/int/do_conv.c)
+used a signed upper-bound check before truncation and unchecked unsigned
 casts. The two sources do not settle the policy for NaN or infinity.
 
 1. Record existing in-range behavior before extending destinations to
