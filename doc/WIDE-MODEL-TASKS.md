@@ -1,8 +1,10 @@
-# The wide model as work items (PLAN P2-3 / P3 wave D)
+# The wide model as work items (PLAN P2-3 / parallel native64 desktop lane)
 
 Owner decision, 6 December 2026: **adopt EM44W (`w=4`, `p=8`)** and start it
-after the stack that is in flight lands, gated on the spike in W1. The
-reasoning is in `doc/WIDE-MODEL-DECISION.md`; this file is the work.
+after the original stack, gated on the W1 feasibility spike. This is the
+*historical* start condition, not a dependency on unrelated retro/MCU waves
+finishing now. The adopted profile is EM44W (`w=4`, `p=8`), not ILP64; see
+`doc/WIDE-MODEL-DECISION.md`. This file owns W1–W9 and their bounded slices.
 
 Nothing here is a delivery date. Each item names what it produces, what must
 be true before it starts, and the check that proves it is done. An item is
@@ -16,10 +18,109 @@ is written.
 | W3 | Optimizer | `util/ego`'s pointer paths exercised by 8-byte pointers (the two-word path exists for `w=2, p=4`; it has never seen 4/8) | W2 | The egg file and the emitted code agree for a program with pointer arithmetic, pointer parameters and pointer arrays |
 | W4 | C data models and headers | LP64 and LLP64 selected by the platform descriptor; `size_t`, `intptr_t`, `ptrdiff_t`, `INT_MAX`, `LONG_MAX`, `printf("%zu"/"%p")` correct per model | W2 | A probe program prints the same widths as the host `cc` on Linux (LP64) and, in the Windows job, as `mingw` (LLP64); a wrong `long` size fails a test rather than a program |
 | W5 | AArch64 backend and `plat/linuxarm64` | `mcg` AArch64 backend, ELF64 writer, SysV AArch64 platform: UART/console first, then the C library | W3, W4 | The target kit runs on `qemu-aarch64` with exact output; sizes, stack and cycles recorded; one matrix entry |
-| W6 | x86-64 backend and `plat/linuxamd64` | `mcg` x86-64 backend (with the W64-2/W64-3 wide models), ELF64 platform | W5 (the second backend is cheaper than the first) | As W5, under `qemu-x86_64` and on this Mac's Rosetta-free host where possible |
-| W7 | Windows x64 | PE32+ writer (extend `apelod`), LLP64 descriptor, `plat/win64` console platform | W6 | The Windows job builds the images and runs them natively, the way `plat/win32` already does |
-| W8 | macOS arm64 and x86-64 | Mach-O 64 writer with an ad-hoc code signature, `plat/osxarm64` | W5 (AArch64 code selection) | The macOS job builds a console program, `codesign -v` accepts it, and it runs on the runner |
-| W9 | Qualification | target-matrix entries and runners for every new platform, receipts attached to the release | each of W5–W8 | `scripts/target-matrix.py` reports PASS (not SKIP) for each, and the release carries the receipt |
+| W6 | x86-64 backend and `plat/linuxamd64` | x86-64 `mcg`, SysV ABI, Linux ELF64 console | W2–W4 and a reviewed native ISA feasibility result; not full W5 release | W6a–d: real executable, exact native output/ABI negatives, runtime and relocation |
+| W7 | Windows x64 | `plat/win64`, Microsoft x64 ABI, LLP64 and PE32+ console | W4, W6 machine code and ABI proof | W7a–d: native Windows x64 console execution and package; current PE32 `win32` does not count |
+| W8a | macOS Apple Silicon | `plat/osxarm64` AArch64/LP64 Darwin ABI, runtime and Mach-O64 | AArch64 codegen proof and W4; full Linux AArch64 release not required | W8a.1–2: native current-source Apple Silicon execution, ad-hoc sign and relocation |
+| W8b | macOS Intel x86-64 | Separate Darwin x86-64 ABI/platform, Mach-O64, runtime | W6 x86-64 codegen and W4 LP64 | W8b.1–2: actual Intel execution; legacy `osx386` or Rosetta does not count |
+| W8 | macOS native64 parent | W8a and W8b as independent architecture cells, optional universal `.app` afterwards | W8a and W8b may progress in parallel once their ISA proof exists | Both native CPUs pass; universal/signing/notarization each have separate receipts |
+| W9 | Per-platform qualification and publication | source-bound matrix entries and package receipts **per advertised** new platform | selected W5–W8 cell | Never count SKIP/cancelled as PASS; a smaller explicitly named passing platform subset may ship first |
+
+## Native64 desktop implementation slices (open unless cited as qualified)
+
+**Product distinction:** a compiler *hosted on* macOS/Windows, a packaged full
+EM interpreter, an ACK-generated native64 **console executable**, and a
+compiled **graphical application** are different deliverables. SC04/SC05/SC07/
+SC08 SDK or interpreter success does not complete W6–W8. Modern compiled
+graphical applications use the independent
+[CrispBASIC CBAPP C99/Clang route](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILED-APP-ROADMAP.md)
+and [Brickwright NA](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md);
+ACK native64 is not their prerequisite. Each target receipt records language,
+ISA, OS/CPU, model, ABI and separate emission/link/execution/package outcomes.
+
+**W5, AArch64/Linux foundation.** Close instruction selection, register
+pressure/spills, control flow, scalar/aggregate calls and wide-pointer cases
+against independent references (W5a). Link a genuine multi-unit Linux AArch64
+console program through a pinned external assembler/linker initially, or a
+separately qualified owned ELF64 route (W5b). Add startup, stdio, heap/files,
+optimized execution, negative cases and installed-package relocation (W5c);
+then qualify each advertised non-C language separately. The
+[Apple Silicon W5 spike](https://github.com/CrispStrobe/ack/pull/265) is
+**draft evidence**, not a merged Linux AArch64 release. A bounded backend
+proof may unblock W8a without waiting for W5c.
+
+**W6, x86-64 backend and first Linux executable.**
+
+- [ ] **W6a — instruction selection/registers:** 4/8 addressing, arithmetic,
+  branches, float, spills and saved registers; independent disassembly and
+  output controls, including unsupported EM shapes and register pressure.
+- [ ] **W6b — SysV ABI:** stack alignment, integer/floating/pointer/aggregate
+  args/results, varargs, indirect calls/callbacks, recursion and frame policy;
+  compare with independent Clang-generated ABI fixtures and reject mismatches.
+- [ ] **W6c — ELF64 toolchain:** installed descriptor, startup, versioned object
+  interface and relocations; choose/pin external assembler+linker first or
+  prove owned output. Inspect real ELF64 and overflow/wrong-machine refusals.
+- [ ] **W6d — executed C console/runtime:** two ACK translation units,
+  argv/environment, stdout/status, heap/files and `-O`, natively on x86-64
+  with independently recorded emulator comparison as useful; relocate a clean
+  console package. Old 32-bit images must remain unchanged.
+
+**W7, Windows x64 and LLP64.**
+
+- [ ] **W7a — Microsoft x64 ABI:** four-byte `long`, eight-byte pointers,
+  shadow space, alignment/register saves, integer/FP/aggregate calls and
+  returns, varargs, callbacks, stack probes and documented unwind policy;
+  compare against an independent Win64 compiler with bad-signature negatives.
+- [ ] **W7b — PE32+ link path:** use pinned external tools initially or extend
+  `apelod` with its own tests; inspect actual PE32+ machine/subsystem,
+  imports, sections, relocations and loader refusals. PE32 is not PE32+.
+- [ ] **W7c — Windows runtime:** startup/termination, wide paths, environment,
+  console/file/heap/time/error services, explicit CRT/OS bridge, supported
+  headers, imports and dependency licenses; no hidden POSIX stubs.
+- [ ] **W7d — native Windows x64 proof:** install selected SDK, build/link/run
+  multi-unit C with/without optimizer on real Windows x64, compare output/
+  status/files and negative ABI cases; relocate portable console ZIP. Native
+  ARM64, GUI subsystem, installer and Authenticode are distinct later gates.
+
+**W8a Apple Silicon and W8b Intel macOS.**
+
+- [ ] **W8a.1 — AArch64 source/ABI:** continue the
+  [opt-in draft #265](https://github.com/CrispStrobe/ack/pull/265);
+  make spilling/call limitations explicit, qualify C runtime/archive and
+  fixed-signature Darwin bridges. The packed ACK ABI is not automatically
+  AAPCS64 or an arbitrary Apple framework ABI.
+- [ ] **W8a.2 — installed ARM64 console:** with Apple tools as a valid first
+  link route, run current-source `-mosxarm64` in normal/`-O` modes on a real
+  Apple Silicon host, check Mach-O64, argv/files/status, ad-hoc signature and
+  package relocation. Owned Mach-O64 is an independent later gate.
+- [ ] **W8b.1 — Intel platform:** reuse W6's x86-64 backend but add the Darwin
+  x86-64 calling convention, startup, runtime/headers, Mach-O64 link path and
+  selected OS-library bridge; name and version its descriptor.
+- [ ] **W8b.2 — native Intel execution:** optimized and unoptimized multi-unit
+  C on real Intel macOS, with signed/relocated Mach-O64, imports, file/heap/
+  status checks and pinned minimum macOS/SDK. Rosetta is narrower evidence.
+- [ ] **W8 distribution:** build a universal archive only after both native
+  slices pass. Developer ID signing, notarization/stapling and downloaded
+  signed assets have independent gates, not blockers for local ad-hoc runs.
+
+**W64-3/EM06 native application-library boundary.** ACK's own libc suffices
+for console pilots. SDL/GUI/OS-framework services require a *selected* C ABI
+and foreign-library strategy, not just W4 headers: fixed-signature shims or a
+separately qualified foreign-object path, alignment/structs, strings/owned
+buffers, pointers, callbacks in both directions, lifetime/error propagation
+and loader/import behavior. Execute a minimal external C library call and
+callback for each claimed OS/CPU with deliberately mismatched ABI, missing
+library and wrong-architecture negatives. Do not equate ACK objects with
+arbitrary GCC/Clang objects. Graphical host/presentation/asset tests remain
+owned by the corresponding CBAPP/NA product.
+
+**W9 qualification and scheduling.** Preserve source/SDK/OS/CPU, ABI, expected
+output, binary hashes and download/relocation records for *each* passing cell.
+An unassigned or cancelled runner supplies no native execution evidence.
+Runner-capacity shortages do **not** prevent independent implementation, CI
+on available hosts, reproducible cross-compilation, review or integration;
+record the specific native cell as pending until executed on a matching host.
+Run W6 in parallel with W5/W8a where their shared model contracts are ready;
+unrelated MCU/retro wave completion is not a dependency.
 
 ## W2: object/linker, loadfile-emission and bounded execution increments
 
@@ -110,9 +211,10 @@ CI step and does not supply a native platform, Windows ABI or full libc.
   distributions, and no Windows equivalent.
 * **Replacing EM with another IR.** Out of scope: the value of EM44W is that
   it is the model this toolchain already half-understands.
-* **Interop with the host libc.** Every ACK program is statically linked
-  against ACK's own libc, so no struct layout has to match a system library.
-  That is what keeps W4 to headers and `printf` rather than an ABI project.
+* **Interop with arbitrary host libc/foreign objects in W4.** W4 intentionally
+  checks headers and owned C runtime only. The optional W64-3/EM06 application-
+  library bridge above is independently scoped; a fixed-signature OS shim is
+  not arbitrary GCC/Clang object compatibility.
 
 ## Parallel work that this does not block
 
