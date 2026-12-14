@@ -1,5 +1,9 @@
 # Shared ACK, Cowgol and CrispBASIC toolchain roadmap
 
+## NES and Amiga coordination — 14 December 2026
+
+[Scoped ACK tasks](../PLAN.md#nes-and-amiga-native-compilation--14-december-2026) implement existing T-NES/T-68K direction and the [cross-project roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md). Reuse revived mach/6500/Eater, mach/m68k4 Linux68000 and vendored Musashi; distinct NROM, bare 68000 and genuine HUNK/OS platform contracts. SC01 data models, SC05 dependency closure and SC06 source mapping/session gates apply; compact BASIC/Logo C89 and CrispLib adapters qualify individually, not inferred from EM or other CPU execution. This does not change integrated EM44 or modern native64 work, nor does it gate native SDL apps. Firmware and physical/media acceptance separate.
+
 Status: scoped on 3 December 2026; **the work items below are planned** unless
 an independently linked implementation receipt says otherwise. This document
 records the agreed program, ownership, dependencies and acceptance gates. A
