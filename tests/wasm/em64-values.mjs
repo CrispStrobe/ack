@@ -10,6 +10,7 @@ const canonical = value => JSON.stringify(value, (key, item) => item && typeof i
     && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
 const fatalDiagnostics = new Set(['Illegal odd or zero argument', 'Illegal instruction', 'Divide by 0', 'Integer overflow', 'Conversion error']);
 const fraWarning = 'Returned function result may be garbled';
+const floatWarning = 'Local float expected';
 const coreFields = ['wsize', 'psize', 'ML', 'HB', 'DB', 'NProc', 'PI', 'PC', 'HP', 'SP', 'LB', 'AB',
     'ES', 'ES_def', 'OnTrap', 'IgnMask', 'TrapPI', 'FRASize', 'FRA_def', 'HL', 'SL'];
 const expectedIgnoreMask = fixture => {
@@ -95,6 +96,11 @@ export function checkEm64Result(fixture, result, packageIdentity, expectedFiles 
         requireValue(result.messages instanceof Uint8Array
             && new TextDecoder().decode(result.messages).includes(fraWarning) === fixture.expectFraWarning,
             fixture.name + ': wrong function result warning');
+    }
+    if (fixture.expectFloatWarning !== undefined) {
+        requireValue(result.messages instanceof Uint8Array
+            && new TextDecoder().decode(result.messages).includes(floatWarning) === fixture.expectFloatWarning,
+            fixture.name + ': wrong floating type warning');
     }
     requireValue(result.model === fixture.model && result.target === fixture.model,
         fixture.name + ': wrong EM data model');
@@ -200,6 +206,11 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
             try { checkEm64Result({...lastGood, expectFraWarning: !warned}, lastGoodResult, payload.package); }
             catch { refused = true; }
             requireValue(refused, 'comparison oracle accepted a wrong function result warning');
+            const floatWarned = new TextDecoder().decode(lastGoodResult.messages).includes(floatWarning);
+            refused = false;
+            try { checkEm64Result({...lastGood, expectFloatWarning: !floatWarned}, lastGoodResult, payload.package); }
+            catch { refused = true; }
+            requireValue(refused, 'comparison oracle accepted a wrong floating type warning');
         });
         await control('oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap', async () => {
             const core = lastTrapResult.files['int.core'];

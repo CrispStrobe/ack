@@ -326,6 +326,52 @@ and WebKit. They cover EM22/44 execution and explicit EM24 API refusal.
 Native tests execute all three models. Selected cases check the function
 result warning or the saved result and stack registers after a fatal trap.
 
+## Full EM floating-width conversions
+
+`CFF` accepts binary32 and binary64 sources and destinations on EM22/24/44.
+Equal widths preserve every byte, including signalling NaNs. An actual
+format change rounds finite values to nearest with ties to even, retains
+gradual underflow and signed zero, and maps finite overflow to signed
+infinity. NaNs retain their sign and most significant payload bits and
+become quiet only when the width changes.
+
+```sh
+python3 tests/wide-integers/em-float-convert.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-cff-sdk/lib/ack/em_int \
+  --baseline-staging /path/to/pre-cff-sdk \
+  --output .obj/em-float-convert
+```
+
+Both baseline arguments are optional; `--baseline-staging` also selects its
+interpreter unless explicitly overridden. `--interpreter` can select a focused
+component build. The interpreter baseline proves unchanged finite cases
+and the former malformed-width alias. The optimizer baseline processes the
+same source with each old optimizer and runs it in the current interpreter,
+isolating erased invalid-width diagnostics and the signalling-NaN round-trip
+error. These historical images are retained separately from public replay
+contracts.
+
+The independent oracle decodes IEEE fields into exact Python fractions,
+rounds to the destination grid, and checks 22 literal representation
+anchors. Numeric images each batch both literal/runtime sizes and include
+both signs of zero, subnormal limits, finite endpoints, midpoint neighbors,
+infinities and signalling/quiet NaN payloads. Wrong-byte, wrong-stack and
+wrong-handler controls must fail. Decoded optimizer output confirms legal
+identity folding and retained widening round trips; malformed widths refuse
+before operand access even with TEST clear or `ECONV` masked.
+
+Typed floating initializers also check that conversion results keep their
+floating shadow type through store/reload and subsequent floating reads; a
+raw-integer input supplies the positive warning control. The suite also checks
+call/result transport, preservation of installed handlers through nonfinite/overflow/underflow cases, first-trap
+order, and function-result invalidation. Every fatal case records an exact
+ignore-mask expectation, with selected cases checking saved FRA and stack
+registers. Native core payloads are removed after reading those registers.
+The retained images and runtime contracts drive public Node, Chromium,
+Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
+Native tests execute all three models. Floating-to-integer conversions and
+C frontend type admission remain separate work.
+
 ## Full EM signed multiplication
 
 `MLI 8` executes on EM22/24/44 and retains the existing EM44W behavior.

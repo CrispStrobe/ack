@@ -573,7 +573,11 @@ example. Expose only verified operations.
       the conversion mask set, are verified. Safe ledgers retain original
       hashes and omit core bodies; the wider workflow passed.
 - [ ] Repair [CFF width checks and optimizer agreement](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement).
-      Preserve illegal-width traps and resolve signalling-NaN round trips.
+      The [candidate implementation](doc/EM-FLOAT-CONVERSIONS.md) preserves
+      illegal-width traps, defines IEEE rounding and NaN behavior, and
+      retains signalling-NaN round trips. Qualify its byte-level regression
+      through the exact head's full push, both native host widths, installed
+      SDK and public Node/three-browser replay before marking delivery.
 - [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),
       including masked conversions, truncation boundaries and nonfinite inputs.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity

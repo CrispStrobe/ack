@@ -339,10 +339,11 @@ loc loc cii $1==$2 && CII_SOURCE_WIDTH($1) && CII_DEST_WIDTH($2):
 /* Keep unsupported CUU widths observable as illegal conversions. */
 #define CUU_WIDTH(n) ((n)==w || (n)==4 || (n)==8)
 loc loc cuu $1==$2 && CUU_WIDTH($1):
-loc loc cff $1==$2:
+/* Preserve illegal CFF widths and their first diagnostic. */
+loc loc cff $1==$2 && ($1==4 || $1==8):
 loc loc cii loc loc cii $1==$5 && $2==$4 && $1<$2 && CII_DEST_WIDTH($1) && CII_DEST_WIDTH($2):
 loc loc cuu loc loc cuu $1==$5 && $2==$4 && $1<$2 && CUU_WIDTH($1) && CUU_WIDTH($2):
-loc loc cff loc loc cff $1==$5 && $2==$4 && $1<$2:
+/* Do not fold a floating widening round trip: it quiets signalling NaNs. */
 loc and !defined($2):   and $1
 loc ior !defined($2):   ior $1
 loc xor !defined($2):   xor $1

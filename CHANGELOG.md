@@ -8,6 +8,17 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Changes after the corrected SDK candidate
 
+Full EM `CFF` now validates its source and destination widths independently
+and converts IEEE binary32/binary64 representations with deterministic
+nearest-even rounding, gradual underflow, signed infinity on overflow and
+explicit NaN sign/payload quieting. Equal valid widths preserve all bytes.
+Both compact optimizers preserve invalid-width diagnostics and retain
+widening round trips, whose effect on signalling NaNs is observable.
+The [operation contract](doc/EM-FLOAT-CONVERSIONS.md) and byte-level regression
+cover EM22/24/44. Exact-source full, native, installed-SDK and public-worker
+qualification is required before promotion; reverse floating-to-integer
+conversions and a complete SDK release remain separate.
+
 [#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
 PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened
 section/BSS/import layout arithmetic, honors declared physical section offsets,

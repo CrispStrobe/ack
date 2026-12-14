@@ -41,6 +41,7 @@ void popw_dt(ptr d);
 void pop_st(ptr s, size n);
 void popw_st(ptr s);
 double fpop(size n);
+uint64_t fpop_bits(size n);
 long wpop(void);
 void dppush(ptr p);
 void wpush(long l);
@@ -51,5 +52,6 @@ void pushw_dt(ptr d);
 void push_st(ptr s, size n);
 void pushw_st(ptr s);
 void fpush(double f, size n);
+void fpush_bits(uint64_t value, size n);
 
 #endif /* STACK_H_ */
