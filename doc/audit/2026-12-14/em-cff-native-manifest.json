@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "scope": "Selected original CFF fixtures/reports and ABI probes only; no raw core payloads",
+  "head": "58095793a2a3d509ef2c5ce62856271aee976450",
+  "nativeRun": 49211987110,
+  "files": [
+    {
+      "path": "em-cff-native.json",
+      "bytes": 8825,
+      "sha256": "e0c2e8edd6935f28e9168a0d2d8ad39c1dd2f10eee17c0c96ae178ec2a5f0ddb"
+    },
+    {
+      "path": "em-cff-native.tar.xz",
+      "bytes": 497452,
+      "sha256": "59dce7ff7726ca8d464d72e36e88cd0f499afaa6fc324793cecb5c9b2eeeac4c"
+    },
+    {
+      "path": "metadata.json",
+      "bytes": 26797,
+      "sha256": "cca4667e0e053042d1964adbe47980b1484d0191c7aac77088562a424b020a73"
+    },
+    {
+      "path": "verifier-controls.json",
+      "bytes": 604,
+      "sha256": "cc63ced3ff1cfcba4924ae284645de25c3901397c5a2080456256246a7fe6a4e"
+    },
+    {
+      "path": "native-full-push-comparison.json",
+      "bytes": 576,
+      "sha256": "973716f0fae791118bd982b3681c6fba9aec8933dc55eaa01d57b1fe596a109b"
+    }
+  ],
+  "verifier": {
+    "path": "doc/audit/2026-12-14/verify-em-cff-native.py",
+    "bytes": 34151,
+    "sha256": "307c4bb90850f684c2ca5dda9c52de040082f0c2320f1073598ffe3df9a22bb0"
+  }
+}

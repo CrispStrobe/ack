@@ -2,10 +2,12 @@
 
 `CFF` converts between four-byte IEEE binary32 and eight-byte IEEE binary64
 values on the classic EM22, EM24 and EM44 models. This document describes the
-implementation and regression contract. The exact-source full build, both
-native host widths, installed SDK and public browser gates must pass before
-the [roadmap task](EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement)
-is marked qualified.
+implementation and regression contract delivered by
+[#368](https://github.com/CrispStrobe/ack/pull/368). The
+[qualification](audit/2026-12-14/em-cff-qualification.md) binds the reviewed
+source to the full build, both native host widths, installed SDK and public
+Node/browser evidence. The [roadmap](EM64-FLOAT-CONVERSIONS-PLAN.md)
+keeps floating-to-integer policy separate.
 
 ## Width and stack contract
 
@@ -28,8 +30,10 @@ stack bounds, alignment, protection and shadow-type checks. Float storage
 keeps the interpreter's existing native object byte order; this is not an
 image-format or serialization change.
 The representation helpers assume IEEE binary32/binary64 with matching
-floating and integer byte order, as on the qualified x86, x86-64, arm64 and
-wasm32 hosts. Mixed-endian and non-IEEE hosts are not qualified by this work.
+floating and integer byte order. This increment's host checks cover native
+x86 and x86-64 and wasm32 workers. Mixed-endian and non-IEEE hosts are not
+qualified by this work; other host architectures need their own execution
+evidence.
 
 ## Numeric policy
 

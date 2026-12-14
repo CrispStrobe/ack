@@ -5,6 +5,29 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Floating-width conversions qualified
+
+[#368](https://github.com/CrispStrobe/ack/pull/368), merged at `da9a666d`, repairs
+CFF width validation, IEEE conversion and optimizer agreement. The
+[qualification](doc/audit/2026-12-14/em-cff-qualification.md) binds reviewed
+head `58095793a`, CI checkout `228d70af2` and the merged implementation to
+the same complete tree. Actual width changes use exact widening and a single
+nearest-even narrowing step, preserve signed zeros and infinities, and
+define NaN sign, payload and quieting. Legal identities retain all bytes;
+invalid widths keep their diagnostics through both compact optimizers.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49211953805)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em-cff-native.json)
+verifies 927 checks on each actual host width, including 111 predecessor
+observations. Its 816 current fixtures match the
+[fresh installed-SDK replay](doc/audit/2026-12-14/em-cff-installed-sdk.json),
+with all 928 installed entries and original relocation/runtime receipts
+verified. The [public gate receipt](doc/audit/2026-12-14/em-cff-public-gates.json)
+records all 14 successful required steps. The wider Wasm job was still
+running at integration; its original-artifact audit is
+[explicitly pending](doc/audit/2026-12-14/em-cff-public-replay.md).
+CFI/CFU policy and a new complete SDK release remain separate tasks.
+
 ## 2026-12-14 — Original CIF/CUF public evidence verified
 
 The [post-merge audit](doc/audit/2026-12-14/em64-integer-float-public-followup.md)

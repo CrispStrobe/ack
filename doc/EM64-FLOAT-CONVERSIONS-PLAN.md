@@ -1,16 +1,20 @@
 # Full EM floating-source conversions
 
 [Integer-to-floating conversions](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
-have a separate qualification. Two tasks remain for floating sources on
-the classic EM22, EM24 and EM44 models. Neither changes the C descriptors.
+have a separate qualification. CFF is now qualified on the classic EM22,
+EM24 and EM44 models; CFI/CFU range and exception policy remains open.
+Neither task changes the C descriptors.
 
 ## CFF width checks and optimizer agreement
 
-The [implementation contract](EM-FLOAT-CONVERSIONS.md) and
-`tests/wide-integers/em-float-convert.py` now cover the scoped repair.
-Qualification remains pending until the candidate's full push, native
-long32/long64, installed SDK and public Node/browser results are verified.
-The observations below describe the unchanged predecessor.
+**Delivered in [#368](https://github.com/CrispStrobe/ack/pull/368).** The
+[implementation contract](EM-FLOAT-CONVERSIONS.md),
+`tests/wide-integers/em-float-convert.py` and
+[qualification record](audit/2026-12-14/em-cff-qualification.md) cover the
+scoped repair. The exact head passed all 126 full push steps, 927 checks on
+each native host width, a fresh 816-case installed-SDK replay and all 14
+required public Node/browser gates. The observations below describe the
+unchanged predecessor and are retained as the motivation for the repair.
 
 The [probe](audit/2026-12-14/probe-em64-cff.py) ran against the component
 build of `43dbe8b8` on Linux x86-64. The [72 observations](audit/2026-12-14/em64-cff-preflight.json)
