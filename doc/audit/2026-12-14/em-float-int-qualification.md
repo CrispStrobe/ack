@@ -32,8 +32,8 @@ semantics. No new compact instruction or peephole fold is required.
 | Installed Linux SDK | Fresh 1,191-case replay, all 928 installed entries verified, 104-tool runtime receipt and original relocation checks | [Installed SDK receipt](em-float-int-installed-sdk.json) |
 | Fresh installed C frontend | 126 actual compiles/executions: 96 ordinary, six wrong-byte controls exiting 41, 24 unmasked | [Frontend receipt](em-float-int-installed-sdk-retained.json) |
 | Required public Node/Chromium/Firefox/WebKit gates | 15 required steps: success | [Run 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325), [step receipt](em-float-int-public-gates.json) |
-| Original public artifact audit | pending | See public evidence below |
-| Broader Wasm workflow | In progress with no conclusion at integration | Same original public run |
+| Original public artifact audit | Passed: original package, 3,108 EM22/44 executions, 1,656 EM24 refusals and 1,392 cores verified | [Full audit receipt](em-float-int-public.json) |
+| Broader Wasm workflow | Success at 07:51:44 UTC; was still in progress at integration | [Final original metadata](em-float-int-public-metadata.json.gz) |
 
 The duplicate native run `49227404926` also succeeded. The downloaded native
 audit selects `49227404352` and does not substitute artifact bytes between
@@ -94,9 +94,24 @@ must be checked against the same candidate images. Passing the 15 required
 steps and auditing the original retained artifacts are recorded separately.
 
 All 15 required public steps passed by 07:00:10 UTC on 14 December 2026.
-The original public-artifact audit remains pending. The broader Wasm job
-was still in progress at integration, with no conclusion. The retained
-API snapshot records that status separately from the required-step gate.
+The broader Wasm job and workflow completed successfully at 07:51:44 UTC.
+All 15 earlier step objects agree exactly with the final job metadata;
+the original in-progress snapshot and required-step receipt remain unchanged.
+
+The [completed original-artifact audit](em-float-int-public-followup.md)
+verified artifact `16728137328` against its 267,074,277-byte size and original
+SHA-256, all 11,085 source entries, all 165 packaged payloads and 1,191 native
+fixtures. Every engine's 777 executions, 414 refusals and five controls pass.
+The 1,392 original returned cores satisfy their image, register, mask and
+trap contracts, including 1,368 explicit stack depths and 72 FRA states.
+All 120 FRA-warning and 192 floating-shadow-warning expectations agree.
+
+The [safe ledger](em-float-int-public-ledger.json.gz) and
+[retained verification](em-float-int-public-retained.json) omit core bodies
+and raw diagnostic bytes. The [control replay](em-float-int-public-controls.json)
+checks the actual retained evidence and rejects 22 deliberate provenance,
+required-step, result and schema mutations. These checks audit the original
+recorded executions; later sources and SDK packages have separate identities.
 
 ## Remaining work
 
@@ -106,7 +121,10 @@ long-long admission, wide pointers, native target ABI changes and consumer
 adoption retain their separate roadmap tasks.
 
 The immutable `31da8062` SDK rehearsal predates six increments: #359, #361,
-#363, #365, #368 and #371. R-1 requires a new complete candidate/package
-rehearsal and download audit including all six and updated release notes.
-The old rehearsal branches remain fixed. A versioned SDK release and its
-complete set of platform packages still require that new qualification.
+#363, #365, #368 and #371. The [current R-1 candidate](release-publication-891e676b.md)
+is fixed at `891e676b` and includes all six with updated release notes. Its
+source CI, fresh Linux SDK replay and fresh release-package Node replay
+have passed. Its complete platform package rehearsal and download audit
+remain open. All rehearsal branches remain fixed. A versioned SDK release
+still requires the complete package qualification and a separate audit of
+the newly built tag-based downloads.

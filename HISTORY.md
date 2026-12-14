@@ -5,6 +5,52 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Current rc1 source integrated and release runtimes replayed
+
+[#373](https://github.com/CrispStrobe/ack/pull/373) integrated fixed candidate
+`891e676b8a97a133aae49a0d0fa030cb2c0bb7a4` at `463584f6`, with complete tree
+`06c3fa36e86f3a44ef155035c48090ca208c4cd8` unchanged. The candidate includes
+PE32 #359 and all five conversion increments #361, #363, #365, #368 and #371.
+Its [exact source gate](doc/audit/2026-12-14/release-candidate-891e676b.json)
+passed all 126 full push steps before integration. README and release notes
+now describe that candidate's capabilities and remaining scope.
+
+The [actual release Linux SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
+passed 4,440 conversion checks, 74 PE32 cases, and 126 fresh C compilations
+and executions, using downloaded binaries and a clean, fixed source tree.
+The [actual release Wasm package](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
+passed 2,910 fresh Node EM22/44 executions, 1,506 explicit unexecuted EM24
+refusals, 25 controls and 1,569 independent core-bearing fixture checks.
+Original package, tool, source and fixture hashes bind these observations;
+retained report derivatives explicitly identify omitted core bodies.
+The fresh Node version is v24.24.0. No fresh browser result is inferred.
+
+The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+was still running at this evidence checkpoint. Its Apple Silicon package
+job was cancelled before assignment to a runner; retry must wait for the
+containing workflow to finish. The [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+keeps that open gate separate from successful source and runtime checks.
+No version tag or published SDK release is established by this checkpoint.
+
+## 2026-12-14 — Original CFI/CFU public evidence verified
+
+The [completed original-artifact audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+closes #371's follow-up after the broader
+[Wasm workflow 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
+succeeded. Original artifact `16728137328` has 267,074,277 bytes. Its ZIP
+digest, complete 11,085-entry source inventory, 165 packaged payloads,
+1,191 native fixtures and every engine's input hashes verify independently.
+The final job retains all 15 earlier required-step objects unchanged.
+
+Node, Chromium, Firefox and WebKit each passed 777 EM22/44 executions,
+414 explicit EM24 refusals and five controls. All 1,392 returned cores,
+1,368 stack depths, 72 FRA register states, 120 FRA warnings and 192
+floating-shadow warnings satisfy the exact contracts. The safe ledger
+omits core bodies and raw diagnostics. Its separate merged-PR binding
+preserves the final run's empty PR association, and 22 deliberately
+altered provenance/result controls are rejected. This audits the original
+recorded executions at `5438a910`, not the later `891e676b` SDK candidate.
+
 ## 2026-12-14 — Floating-to-integer conversions integrated
 
 [#371](https://github.com/CrispStrobe/ack/pull/371) merged at `2efed95d`.
@@ -35,8 +81,10 @@ All 15 required [public exact64 steps](doc/audit/2026-12-14/em-float-int-public-
 from [run 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
 have result `success` before integration. Native execution
 includes EM24; the public contract executes EM22/44 and refuses EM24 before
-execution. Original public-artifact audit status:
-**pending**. All 15 required public steps passed by 07:00:10 UTC on 14 December 2026. The original public-artifact audit remains pending. The broader Wasm job was still in progress at integration; its successful required-step result does not establish a completed original-artifact audit or a completed broader workflow.
+execution. All 15 required public steps passed by 07:00:10 UTC on
+14 December 2026. The broader Wasm job and original-artifact audit were
+still pending at integration; the [subsequent completed audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+retains their later success separately from that original gate snapshot.
 
 The [qualification record](doc/audit/2026-12-14/em-float-int-qualification.md)
 keeps component, native-width, installed-SDK and public-worker evidence

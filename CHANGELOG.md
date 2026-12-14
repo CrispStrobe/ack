@@ -6,7 +6,18 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
-## Changes after the corrected SDK candidate
+## Current SDK candidate
+
+Candidate `891e676b` includes the six increments below and is integrated
+through [#373](https://github.com/CrispStrobe/ack/pull/373). Its full source
+CI passed all 126 steps. The [actual release Linux SDK](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
+passes 4,440 conversion checks, 74 PE32 cases and 126 fresh C compilations
+and executions. The [fresh release Wasm Node replay](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
+passes 2,910 EM22/44 executions, 1,506 explicit EM24 refusals and 25 controls.
+The complete platform package rehearsal and version-tag publication remain
+open in the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
+
+## Changes after the historical corrected SDK candidate
 
 Full EM `CFI` and `CFU` now have a deterministic
 [floating-to-integer contract](doc/EM-FLOAT-INTEGER-CONVERSIONS.md) with
@@ -22,9 +33,10 @@ is integrated at `2efed95d`. Its
 all 126 full push steps, 1,320 checks on each native host width, a fresh
 1,191-case installed-SDK replay and 126 fresh installed C controls. All 15
 required public exact64 steps from run `49227404325` have result
-`success`. The original public-artifact audit is
-**pending** and is recorded separately from the
-broader workflow. Native EM24 execution and public EM24 refusal remain
+`success`. The [completed original public-artifact audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+verifies all four engines, 3,108 executions, 1,656 explicit EM24 refusals
+and all 1,392 returned cores; the broader workflow passed. The earlier
+required-step receipt remains unchanged. Native EM24 execution and public EM24 refusal remain
 distinct. Formatted I/O, exact serialization and small-target capacity
 refusals remain in [P0-5](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1);
 default C long-long admission and native target ABIs have separate gates.
@@ -43,7 +55,8 @@ The wider Wasm job passed, and the
 [independent original public-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
 verifies all four engines, every runtime contract and all 1,128 returned
 cores. The later CFI/CFU increment above has its own source-bound receipts.
-A new complete SDK release still requires a candidate and package rehearsal.
+These changes are included in current candidate `891e676b`; complete package
+qualification remains pending.
 
 [#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
 PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened
@@ -58,7 +71,7 @@ native Windows console programs and a fresh 74-case replay from the actual
 Linux SDK. [Qualification and retained failures](HISTORY.md#2026-12-13--pe32-conversion-integrated-and-qualified)
 remain separate from the older candidate's package receipts. Its frozen
 archives do not contain this change; incorporating it in an SDK release
-requires a new candidate and package qualification.
+requires the current candidate's complete package qualification.
 
 [#361](https://github.com/CrispStrobe/ack/pull/361) adds exact unsigned-to-signed
 `CUI` conversions with whole-word widths of 2/4/8 bytes on EM22/24 and 4/8
@@ -78,7 +91,7 @@ verifies 517 executions, 275 explicit EM24 refusals and four controls per
 engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
 The frozen `31da8062` archives predate #359, #361, #363, #365, #368 and #371.
-The next SDK candidate must include all six and receive a new complete
+The current `891e676b` candidate includes all six and requires a complete
 package rehearsal and download audit before version-tag publication.
 
 Merged [#363's signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)

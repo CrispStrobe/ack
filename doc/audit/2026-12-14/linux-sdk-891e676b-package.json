@@ -1,0 +1,49 @@
+{
+  "schema": "ack-early-release-linux-sdk/1",
+  "status": "passed",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "workflowRunId": 49237808513,
+  "originalArtifact": {
+    "id": 16727213918,
+    "node_id": "MDg6QXJ0aWZhY3QxNjcyNzIxMzkxOA==",
+    "name": "ack-release-linux-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "size_in_bytes": 24304279,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727213918",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727213918/zip",
+    "expired": false,
+    "digest": "sha256:68d1389a6e2b826e66a7f6cfe8dab2122a4dba3920cdbd3ad11022aaa86c4733",
+    "created_at": "2026-12-14T07:50:22Z",
+    "updated_at": "2026-12-14T07:50:22Z",
+    "expires_at": "2027-03-14T07:44:37Z",
+    "workflow_run": {
+      "id": 49237808513,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "ci/release-rehearsal-rc1-891e676b",
+      "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+    }
+  },
+  "package": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "host": "linux-x86_64",
+    "artifact": "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+    "bytes": 24371236,
+    "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+    "scope": "identity-only; no signature or execution check"
+  },
+  "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+  "installation": {
+    "fileCount": 928,
+    "sha256": "5ebad6155c4efab2853bdf48d90147287ab3a6569ba1a40639dd6dc1a2935504"
+  },
+  "everyExtractedEntryMatchesOriginalArchive": true,
+  "originalHostedRelocation": {
+    "summarySha256": "a01adcf4e917958ff076a94e437b85c3ab4f03fd92f04bd8dbb706d4d60a2500",
+    "success": true,
+    "installationMatches": true
+  },
+  "sdk": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+  "verifierSha256": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+  "collectorSha256": "df4c329d1bcee3f3fb7441cc6d53afb577a9bd26af5eb4fa2f8e6b4208f57f28"
+}

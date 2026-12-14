@@ -1,0 +1,57 @@
+{
+  "schema": "ack-publication-interface/1",
+  "recordedAt": "2026-12-14T07:46:50.425229+00:00",
+  "scope": "Exact observed command results transcribed from this session before the candidate branch was published through the GitHub connector. Commands were read-only and did not publish a ref. The timestamps of the individual executions were not retained.",
+  "authorization": "Maintainer explicitly authorized remote pushes and merges; no additional permission is required.",
+  "localInterfaces": [
+    {
+      "command": [
+        "gh",
+        "auth",
+        "status"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "You are not logged into any GitHub hosts. To log in, run: gh auth login\n"
+    },
+    {
+      "command": [
+        "git",
+        "push",
+        "--dry-run",
+        "origin",
+        "HEAD:refs/heads/work/ack-next"
+      ],
+      "environmentOverrides": {
+        "GIT_TERMINAL_PROMPT": "0"
+      },
+      "returncode": 128,
+      "stdout": "",
+      "stderr": "fatal: could not read Username for 'https://github.com': terminal prompts disabled\n",
+      "headRevisionAtObservation": "ded5cee1386c0050aee13d9735fba2d78e3b8487"
+    }
+  ],
+  "connectorCapabilities": {
+    "branchCreation": true,
+    "commitCreation": true,
+    "pullRequestCreation": true,
+    "pullRequestMerge": true,
+    "tagCreation": false,
+    "releaseCreation": false
+  },
+  "blocker": "No authenticated tag-capable CLI or connector interface is available. The earlier browser fallback was signed out; any new browser check belongs to a separately recorded live observation.",
+  "candidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "tagReadObservation": {
+    "command": [
+      "git",
+      "ls-remote",
+      "--exit-code",
+      "origin",
+      "refs/tags/v0.1.0-rc.1"
+    ],
+    "returncode": 2,
+    "stdout": "",
+    "stderr": "",
+    "meaning": "No matching remote version-tag ref at observation; not a reservation."
+  }
+}

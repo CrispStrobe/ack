@@ -727,11 +727,19 @@ range checks, finite modulo results, nonfinite recovery and independent
 width validation. Its [qualification](audit/2026-12-14/em-float-int-qualification.md)
 retains the full push, actual native host widths, fresh installed SDK and
 all 15 public exact64 steps from run `49227404325`
-(`success`). Original public-artifact audit status is
-**pending**. The complete language/target matrix,
+(`success`). The [completed original public-artifact audit](audit/2026-12-14/em-float-int-public-followup.md)
+verifies all four engines, 3,108 executions, 1,656 EM24 refusals and 1,392
+returned cores; the broader workflow passed. The complete language/target matrix,
 formatted I/O, exact serialization, small-target helpers and explicit
 capacity refusals below remain open. Default C long-long admission and
 native target ABI work are not delivered by these full-interpreter increments.
+
+The [current complete SDK candidate](audit/2026-12-14/release-publication-891e676b.md)
+includes all five conversion increments and the PE32 correction at fixed
+source `891e676b`. Its full source CI, fresh installed-Linux SDK replay and
+fresh release-package Node replay passed. Complete platform package
+qualification and version-tag publication remain open; historical browser
+results retain their original implementation-source identities.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and

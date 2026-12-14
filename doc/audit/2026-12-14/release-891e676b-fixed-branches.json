@@ -1,0 +1,36 @@
+{
+  "schema": "ack-release-branch-observations/1",
+  "scope": "Read-only original GitHub ref records for fixed rehearsal branches; tag eligibility is checked separately.",
+  "refs": {
+    "a10a6085": {
+      "ref": "refs/heads/ci/release-rehearsal-rc1-a10a6085",
+      "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLWExMGE2MDg1",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-a10a6085",
+      "object": {
+        "sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/a10a60854d286d69be0cd4cef9a474de8de422db"
+      }
+    },
+    "31da8062": {
+      "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062",
+      "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLTMxZGE4MDYy",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-31da8062",
+      "object": {
+        "sha": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/31da8062daf7d07aa9103a64e17cd454a1e29b34"
+      }
+    },
+    "891e676b": {
+      "ref": "refs/heads/ci/release-rehearsal-rc1-891e676b",
+      "node_id": "REF_kwDOV_6NtdoALHJlZnMvaGVhZHMvY2kvcmVsZWFzZS1yZWhlYXJzYWwtcmMxLTg5MWU2NzZi",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/ci/release-rehearsal-rc1-891e676b",
+      "object": {
+        "sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "type": "commit",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+      }
+    }
+  }
+}

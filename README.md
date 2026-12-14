@@ -110,7 +110,7 @@ The last complete SDK rehearsal at `31da8062` qualified Linux x86-64,
 both Mac architectures, Windows and Wasm, with verified archived files and
 [original receipts](HISTORY.md#2026-12-13--corrected-rc1-rehearsal-qualified).
 It predates the PE32 converter correction and the five later conversion
-increments described above. The next SDK candidate includes those changes
+increments described above. Current SDK candidate `891e676b` includes those changes
 and the [updated release notes](doc/RELEASE-NOTES-0.1.0-rc.1.md); its complete
 package rehearsal must pass before version-tag publication.
 See [R-1](PLAN.md#executable-tasks) for the current candidate and qualification.

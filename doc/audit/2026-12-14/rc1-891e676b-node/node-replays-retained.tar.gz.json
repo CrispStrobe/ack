@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "archive": {
+    "path": "/tmp/ack-rc1-891e676b-wasm/node-replays-retained.tar.gz",
+    "bytes": 3532802,
+    "sha256": "343315c5a5e708a84cb62348838eaa2e1264528461383766ad7b271f71a0172e"
+  },
+  "memberCount": 66,
+  "manifestSha256": "20bf4da9807f7da39622476fc2fde88bf2801dabe6a0073ad40434e73e3b82d0",
+  "summary": {
+    "executedCases": 2910,
+    "refusedEm24Cases": 1506,
+    "controls": 25,
+    "verifiedCoreCases": 1569
+  },
+  "scope": "Exact fresh Node replay receipts and explicitly labelled derivatives. No raw core bodies, original artifact ZIP, package ZIP or extracted package bytes are copied into this evidence bundle."
+}

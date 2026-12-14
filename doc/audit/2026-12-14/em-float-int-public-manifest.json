@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "pullRequest": 371,
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "checkout": "11b85a9e9ca101764b24e9c26758e5431453287d",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "runId": 49227404325,
+  "artifactId": 16728137328,
+  "originalArchiveBytes": 267074277,
+  "originalArchiveSha256": "0ed7bf643e09dbbabc016df58714f559e8d2255c026a9762014282c88df1266d",
+  "localOriginalZipRemoved": true,
+  "corePayloadsRetained": false,
+  "auditedInputMembers": 4541,
+  "distinctCoreResultsChecked": 1392,
+  "duplicatedCoreOccurrencesOmitted": 2784,
+  "standaloneCoreFilesOmitted": 269,
+  "originalGateStepObjectsMatching": 15,
+  "negativeControls": 22,
+  "publicVerifierUnchangedFromCommit": "ded5cee1386c0050aee13d9735fba2d78e3b8487",
+  "files": {
+    "em-float-int-public.json": {
+      "bytes": 7269,
+      "sha256": "8a6ffd62b8da178f6b94267d28ea3556d1f97d292e40bfd88849a856960f4007"
+    },
+    "em-float-int-public-ledger.json.gz": {
+      "bytes": 347571,
+      "sha256": "58c6909a11d5d5dab94450d8603c0bb67fc52f5c7999bcb01216f9f8b9fcf338"
+    },
+    "em-float-int-public-metadata.json.gz": {
+      "bytes": 8271,
+      "sha256": "03fc284acc4b4757438bcc2626bf85b2dafffa208ac95416852c759baf2341c2"
+    },
+    "em-float-int-public-retained.json": {
+      "bytes": 1587,
+      "sha256": "8e33f6cb2c402ae908bf0c4a1f49a01fc045f3fb6a17f47a5af22adeac55e599"
+    },
+    "em-float-int-public-controls.json": {
+      "bytes": 4406,
+      "sha256": "f06da3d8270bd03661f5b0677ecf9c48f547854e6e8c9fe9f22891afc22ef37e"
+    },
+    "verify-em-float-int-public.py": {
+      "bytes": 28724,
+      "sha256": "ff90855585f107c627d5662c248f369d0817f9638d601fe38b69ea606446253b"
+    },
+    "verify-em-float-int-public-controls.py": {
+      "bytes": 6947,
+      "sha256": "a59a19d3db62a96577317b054fca115ea4151e0e7c3b12024da7ca4993997593"
+    },
+    "em-float-int-public-followup.md": {
+      "bytes": 6491,
+      "sha256": "4058c5a1ac47c01cc508d9e253ee60fc4814c9010ceb5c43edf763e4686b5001"
+    },
+    "em-float-int-public-replay.md": {
+      "bytes": 7345,
+      "sha256": "d34661bb6bf4b1ebecbf53407adce89cf53df27cce0c0c8b304110d03b95584d"
+    }
+  },
+  "scope": "Retained original CFI/CFU public artifact audit for #371. The original native, installed SDK and pre-merge gate evidence remains unchanged. Core bodies and raw diagnostics are omitted. Later sources and complete SDK candidates retain separate qualification."
+}

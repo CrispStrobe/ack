@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "schema": "ack-release-linux-increment-replay/1",
+  "status": "passed",
+  "startedAt": "2026-12-14T07:52:37.064147+00:00",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "host": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "helperSha256": "16f7367161d63d1a811114f51874eb41b8d0c5ab0abfb20b8a015a917239d835",
+  "suites": {
+    "apelod": {
+      "checks": 74,
+      "reportSha256": "83e556a67934625c9d3e28d49a8c8f02abc65a76ee2c58ed707c626479859df9",
+      "independentOracle": "Existing Python PE byte/layout oracle in the unchanged regression; no predecessor supplied."
+    },
+    "em64-cui": {
+      "checks": 804,
+      "images": 804,
+      "runtimeContracts": 792,
+      "reportSha256": "17d046db3e703a5208770109261e7b953f4ed734332fcb5db08ecc25e90370c0",
+      "independentVerifierSha256": "16f7367161d63d1a811114f51874eb41b8d0c5ab0abfb20b8a015a917239d835",
+      "independentReceiptSha256": "4e37902be2c169c3380e240620e0b931da59722687e2417e3cec020af9c1571e",
+      "semanticDigests": {
+        "fixtures": "90b7bf65f6ac1541b423902665677c2c6f827d141db8cfafda420f329772cb85",
+        "runtimeCases": "47e69999493741b6b9354f0a2b6a0c174e2119a0e89587c336b6a43441f71462",
+        "oracles": "0545ff34d7e4d0e8779d10f30486c5893a9af4c48846c08575a4b583c142461c"
+      }
+    },
+    "em64-ciu": {
+      "checks": 693,
+      "images": 693,
+      "runtimeContracts": 681,
+      "reportSha256": "668b68fe2158e85c3c9ce18eb3232b627a3a24e8f21a1086481672262b5857be",
+      "independentVerifierSha256": "bba689525e936e02db4311abde4b695f020340506103def5fcd7c2c56894010d",
+      "independentReceiptSha256": "680dfe59eb66c0b99fd42b3bd6cd462f4096a4f37c6ef4c86173b5611a03f697",
+      "semanticDigests": {
+        "fixtures": "68b01620c4f11ffaa1b5be36e26c6909bd4793396d7f8e73d78f0f1a6c3f263d",
+        "runtimeCases": "dad6e2ef6b40a82bb2beaa995fcf6883e116c2d3da6d0501fc6124a79d84addf",
+        "oracles": "cc5a8aa2557c81536c9371a4faf1230a58ad6519c3f34f726b6f2c1a51fbe0bd"
+      }
+    },
+    "em64-integer-float": {
+      "checks": 936,
+      "images": 936,
+      "runtimeContracts": 936,
+      "reportSha256": "3ec56cc426ce71b9da2f5c795459927bdb0ab5356205af9c8eca995b75c0265d",
+      "independentVerifierSha256": "b3fc0cb98e202112a845d99805c805606e5acb6caa1308f0f285a876fa9cfe9e",
+      "independentReceiptSha256": "1f376fe13f79af69b8c437d6753147715c761cdd5488158b32a89faf7576bebd",
+      "semanticDigests": {
+        "fixtures": "a060a2141487900428875c8d733f56dadbc8b2fb2a417592d8e80411a234d81c",
+        "runtimeCases": "e864e7101373bf9611034e6fb115ee01493069e8c55d30ce7be0aca2e0195eb2",
+        "oracles": "d2e0c6a2344906b16ae133bbc18432cf87b3f2594a7bae12390ee85c67e5d875"
+      }
+    },
+    "em-float-convert": {
+      "checks": 816,
+      "images": 816,
+      "runtimeContracts": 816,
+      "reportSha256": "5719d15999d2bd23a77194ddcdd637e2e34ec2a5ff5fcfb099940d44c8768e66",
+      "independentVerifierSha256": "307c4bb90850f684c2ca5dda9c52de040082f0c2320f1073598ffe3df9a22bb0",
+      "independentReceiptSha256": "554eb6c8f79568b9df8e408aa0efc9aabc2dec7c9dbbc1ecf193eaa1c4efa136",
+      "semanticDigests": {
+        "fixtures": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603c01aaf1708",
+        "runtimeCases": "e36ab850097fa25cc6ab41ebddc0e2683f42d375b75c00d6f3862fc59f58489b",
+        "oracles": "5b55d0451ed4a6837e64fb002268b78e8ed821f299928a6f3e997bce191efa99",
+        "oracleAnchors": "92263fa3a26d5349e92d6f2abf82377b4b6a5235cc29eba33baf8440dab95472"
+      }
+    },
+    "em-float-int": {
+      "checks": 1191,
+      "images": 1191,
+      "runtimeContracts": 1191,
+      "reportSha256": "ab777fe0ba56ba1a9b8e0ea313e3cd4d463f2d8e51945eb554c48b9ed90f4474",
+      "independentVerifierSha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94",
+      "independentReceiptSha256": "3cfccfaeaefa0e2fb47cf68133876e386f50e7621446fa18c7cd3dffa6c85cc3",
+      "semanticDigests": {
+        "fixtures": "5c8a62251f6d9b19f9b7413d745d00ffe427b6fc8cd0cc057a4dea4985b1ed47",
+        "runtimeCases": "3302cb72219566e172321f4b48c076e6afbc5e4e9e6a62011dcdd5a059816d44",
+        "oracles": "c0ff1af262e59772699b4f0756e92c6abda2e228b7d391a4b0c83b2ac153a0e6",
+        "oracleAnchors": "d8a9d6a5d0fd7e7606c056bd3f9293022eb7b94f85a0be064f8294430397e53b"
+      }
+    }
+  },
+  "commands": {
+    "apelod": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/scripts/test-apelod.py",
+        "--apelod",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack/bin/apelod",
+        "--stdout-error-device",
+        "/dev/full",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/apelod.json"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:52:44.116368+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:52:45.087171+00:00",
+      "stdout": {
+        "path": "commands/apelod.stdout.bin",
+        "bytes": 41,
+        "sha256": "d3080a05e1c7baae94679bd674e8fc85a589e660d6169782e47a61fbde9b5486"
+      },
+      "stderr": {
+        "path": "commands/apelod.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": []
+    },
+    "em64-cui": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/tests/wide-integers/em64-cui.py",
+        "--staging",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/em64-cui"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:52:45.088538+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:52:51.913043+00:00",
+      "stdout": {
+        "path": "commands/em64-cui.stdout.bin",
+        "bytes": 38,
+        "sha256": "a0d59b321cd8ef6d26875022656c91218960f4f0a1a2d1b1c1ebe80487188e90"
+      },
+      "stderr": {
+        "path": "commands/em64-cui.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": [
+        {
+          "path": "em64-cui/run/int.core",
+          "bytes": 16752,
+          "sha256": "7d81ec3a864855524cf251adc595b7d06bbb4040e6d252fe8f230ee523ba206a"
+        }
+      ]
+    },
+    "em64-ciu": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/tests/wide-integers/em64-ciu.py",
+        "--staging",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/em64-ciu"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:52:52.023326+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:52:59.957647+00:00",
+      "stdout": {
+        "path": "commands/em64-ciu.stdout.bin",
+        "bytes": 38,
+        "sha256": "00a898ed90618f67ac610bb554a88e7f87474a67e38574a333a63f1949669100"
+      },
+      "stderr": {
+        "path": "commands/em64-ciu.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": []
+    },
+    "em64-integer-float": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/tests/wide-integers/em64-integer-float.py",
+        "--staging",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/em64-integer-float"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:53:00.173270+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:53:08.589230+00:00",
+      "stdout": {
+        "path": "commands/em64-integer-float.stdout.bin",
+        "bytes": 38,
+        "sha256": "11cb5315477d5b13fcdeaafa337ded093c77d4ac84212e96ea0d5a3a2895e069"
+      },
+      "stderr": {
+        "path": "commands/em64-integer-float.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": []
+    },
+    "em-float-convert": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/tests/wide-integers/em-float-convert.py",
+        "--staging",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/em-float-convert"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:53:08.944303+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:53:16.531899+00:00",
+      "stdout": {
+        "path": "commands/em-float-convert.stdout.bin",
+        "bytes": 38,
+        "sha256": "2df71fc3c859c6cde5776d6201dbadbebc6a980aca464dd98ff54af377fcd7ed"
+      },
+      "stderr": {
+        "path": "commands/em-float-convert.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": []
+    },
+    "em-float-int": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "/workspace/scratch/eb75d2912d4a/ack/tests/wide-integers/em-float-int.py",
+        "--staging",
+        "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "--output",
+        "/tmp/ack-rc1-891e676b-replays/em-float-int"
+      ],
+      "cwd": "/workspace/scratch/eb75d2912d4a/ack",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-sdk/ack",
+        "AB_SANDBOX": "no",
+        "TMPDIR": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "TMP": "/tmp/ack-rc1-891e676b-replays/tmp",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LC_ALL": "C"
+      },
+      "startedAt": "2026-12-14T07:53:17.883950+00:00",
+      "status": "completed",
+      "timeoutSeconds": 600,
+      "timedOut": false,
+      "returncode": 0,
+      "completedAt": "2026-12-14T07:53:29.924236+00:00",
+      "stdout": {
+        "path": "commands/em-float-int.stdout.bin",
+        "bytes": 40,
+        "sha256": "4a27d8aeaec8b4bcaf3644c07d6647a1b5ae427b62592a838bcffa24b5685a79"
+      },
+      "stderr": {
+        "path": "commands/em-float-int.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "coreOmissions": []
+    }
+  },
+  "rawCoreBodiesRetained": false,
+  "scope": "Fresh installed Linux SDK replay only; no build, predecessor execution, CI/package authenticity assertion, tag or publication.",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "f809a1b0eb4ade610bb0e5efb5f06285996cb15edcf853f7e8647391c2e5729e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "package": {
+    "identity": {
+      "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "host": "linux-x86_64",
+      "artifact": "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+      "bytes": 24371236,
+      "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+    "embeddedSourceSha256": "3baed61108a65d36909948bdf12827fc0bcfe276ea56de51c962843db5439936",
+    "installation": {
+      "fileCount": 928,
+      "sha256": "5ebad6155c4efab2853bdf48d90147287ab3a6569ba1a40639dd6dc1a2935504"
+    }
+  },
+  "packagedToolSha256": {
+    "bin/ack": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "bin/apelod": "06cb47971a580d0fc7db59559c2e50eb1adc4883d50dbf83753cc2d12db39a72",
+    "lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+    "lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+    "lib/ack/em_opt": "c5e013b10ab2c783198088f8d4e04630bcbec0657d63a0771839c324abd4182e",
+    "lib/ack/em_opt2": "de60c5db5dd4a4608ac7affc9b35079343659a03935a065367d9cbb1930e445b",
+    "lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+    "lib/ack/em_int": "56138185c44c9d05b1b020f4d5e6451b88f227c2d75d3b237fffa01f63445133",
+    "lib/ack/em_cemcom.ansi": "72c90104f170745140230496a68b8b323e108046b7368da6d81922cddb294cb8",
+    "lib/ack/cpp.ansi": "98a53f7fc7fd1460c3f8b824d4b53f067f3e490ab7000bff190afe5a7d718e06"
+  },
+  "sourceAtEnd": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "f809a1b0eb4ade610bb0e5efb5f06285996cb15edcf853f7e8647391c2e5729e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "finalCoreOmissions": [],
+  "completedAt": "2026-12-14T07:53:36.886591+00:00"
+}
