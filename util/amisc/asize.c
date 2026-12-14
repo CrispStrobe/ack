@@ -6,6 +6,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <inttypes.h>
 #include "object.h"
 #include "out.h"
 
@@ -19,7 +20,8 @@ int main(int argc, char** argv)
 	struct outhead buf;
 	struct outsect sbuf;
 	unsigned short nrsect;
-	long sum;
+	/* A sum of unsigned 32-bit section sizes must not depend on host long. */
+	uint64_t sum;
 	int gorp;
 
 	if (--argc == 0)
@@ -62,7 +64,7 @@ int main(int argc, char** argv)
 			if (nrsect > 0)
 				putchar('+');
 		}
-		printf(" = %ld = 0x%lx\n", sum, sum);
+		printf(" = %" PRIu64 " = 0x%" PRIx64 "\n", sum, sum);
 		rd_close();
 	}
 	exit(EXIT_SUCCESS);

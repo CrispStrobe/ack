@@ -70,6 +70,39 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## Object-size totals
+
+`asize` reports the sum of classic object section sizes, including
+uninitialized target storage. Each `os_size` field is unsigned 32-bit;
+the total is now an unsigned 64-bit value and uses the matching decimal
+and hexadecimal formats. This preserves totals independently of the
+compiler host's `long` width. It does not change object fields, target
+addresses, reader limits or the command's existing argument/error behavior.
+
+The previous signed-`long` accumulator could produce negative decimal
+totals on Windows LLP64 and wasm32 at `2^31`, then wrap at `2^32`.
+The [regression](../scripts/test-asize.py) encodes valid relocatable objects
+with uninitialized sections, so large storage sizes need only small files.
+Python integer sums provide an independent oracle for 13 exact output
+checks: individual 32-bit boundaries, sums above 32 bits, all 64 supported
+sections, the default `a.out` input and multiple inputs with independent
+totals. The largest fixture is 1,300 bytes; it declares no emitted data.
+
+```sh
+python3 scripts/test-asize.py --model lp64 --cc gcc --sanitize
+python3 scripts/test-asize.py --model ilp32 --cc gcc --sanitize \
+  --baseline-ref 1057486a2f5492ca6e1821f1b41387612fef87f2
+python3 scripts/test-asize.py --asize "$ACKDIR/bin/asize"
+```
+
+The ILP32 command needs GCC multilib and the named Git revision. The full
+push gate checks both the actual installed tool and this real 32-bit build,
+including the original tool's eight incorrect outputs. The separate host
+matrix runs the same candidate cases on Linux, both Macs, Windows and
+wasm32. Each receipt records source or installed-tool identity, fixture
+hashes, full outputs and the measured host-model build constraint. A
+successful LP64 comparison alone cannot establish the long32 correction.
+
 ## Archive traversal
 
 A ranlib index containing the single name `ab` can store a three-byte
