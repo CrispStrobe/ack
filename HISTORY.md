@@ -5,6 +5,49 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Object-size totals and retry-aware artifact verification integrated
+
+[#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`
+after reviewed source `d0ab24ad` passed all 128 full push C/C++ CI steps.
+`asize` now sums unsigned 32-bit section sizes in an unsigned 64-bit value.
+On an actual ILP32 host, the original tool printed a `2147483648`-byte
+section's total as negative and reduced a 4 GiB sum to zero. The corrected
+tool passes 13 complete-output checks; all eight expected original failures
+were reproduced and independently checked against their exact old strings.
+
+The [source-bound qualification](doc/audit/2026-12-14/asize-qualification/README.md)
+retains the original source and host API records, five original small report
+ZIPs, independent fixture/byte checks and successful Linux, Intel Mac,
+Windows LLP64 and wasm32 observations. The reviewed source, PR host checkout
+and merge have the same complete tree. A fresh replay of the actual downloaded
+Linux SDK tool passes all 13 checks and matches the CI-installed binary hash
+before and after execution. Apple Silicon remained unassigned and was later
+cancelled without executing any step; it contributes no host execution claim. The frozen `891e676b`
+release candidate contains the original implementation and remains fixed.
+
+[#377](https://github.com/CrispStrobe/ack/pull/377) then merged at `1848702f`
+after reviewed source `56666d47` passed all 127 full push steps. The new
+[SDK provenance verifier](doc/SDK-ARTIFACT-PROVENANCE.md) selects all seven
+downloads by artifact ID, original producing job and upload step. It retains
+complete original artifact/job/attempt listings and distinguishes carried
+executions from new jobs. The actual retry's empty runner-group `0`/`null`
+difference is handled explicitly; changed positive IDs and invalid types
+remain refused.
+
+All 28 regressions pass locally and the new required CI step passed. The
+[integration record](doc/audit/2026-12-14/sdk-retry-artifact-integration/integration.json)
+binds those checks to the reviewed source and clean merge atop #376. The
+implementation and historical verifier bytes are preserved in the combined
+tree; its local 28-case regression passes and both new CI steps are present.
+The full push gate belongs to the reviewed PR head; the merge's main run is
+separate follow-up evidence.
+
+This closes the duplicate-name tooling gap recorded below. The actual two
+failed release attempts and their 16-payload stages still fail complete
+qualification. Ten successful required jobs, seven downloads, all 19 staged
+payloads, an empty missing-assets notice and the unchanged semantic audit
+remain required. No new release rehearsal or version tag was created.
+
 ## 2026-12-14 — rc1 platform rehearsal blocked by hosted arm64 capacity
 
 Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)

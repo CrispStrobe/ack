@@ -103,6 +103,14 @@ wasm32. Each receipt records source or installed-tool identity, fixture
 hashes, full outputs and the measured host-model build constraint. A
 successful LP64 comparison alone cannot establish the long32 correction.
 
+[PR #376](https://github.com/CrispStrobe/ack/pull/376) is integrated at
+`fa73ddde` after the full 128-step source gate. The
+[retained qualification](audit/2026-12-14/asize-qualification/README.md)
+verifies the actual ILP32 before/after outputs, Linux/Intel Mac/Windows/wasm32
+reports and a fresh 13-case replay of the downloaded Linux SDK tool. Apple
+Silicon was cancelled without an assigned runner or executed steps. The older frozen
+release candidate retains its original source and qualification scope.
+
 ## Archive traversal
 
 A ranlib index containing the single name `ab` can store a three-byte

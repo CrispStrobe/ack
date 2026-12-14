@@ -102,10 +102,12 @@ meet their prerequisites. Both attempts failed, arm64 is absent, only 16 of
 legitimate duplicate upstream staged names produced by the retry.
 
 After hosted arm64 capacity recovers, preserve the fixed source and complete
-that platform and final staging. Resolve duplicate-artifact provenance
-explicitly: either add separately reviewed retry-aware verification that
-retains the complete original artifact array and selects exact IDs, or run
-a new clean rehearsal at this same source and qualify its actual new bytes.
+that platform and final staging. [PR #377](https://github.com/CrispStrobe/ack/pull/377)
+now supplies [qualified retry-aware verification](../../SDK-ARTIFACT-PROVENANCE.md)
+that retains the complete original artifact/job/attempt records and selects
+exact IDs with original producing jobs and upload steps. Prepare its additional
+selection/history inputs before running the commands below. A new clean
+rehearsal at this same source is also possible and needs its actual new bytes.
 Do not silently remove, rename or rewrite original API objects to make the
 historical verifier accept the retry. Its unchanged package checks remain
 the required acceptance floor.
@@ -118,7 +120,7 @@ Run ordinary Python without optimization; the semantic verifier uses
 assertions. The selected candidate must be reachable from `origin/main`.
 
 ```sh
-python3 doc/audit/2026-12-13/verify-sdk-artifact-downloads.py \
+python3 scripts/verify-sdk-artifact-downloads.py \
   --work /path/to/891e676b-rehearsal \
   --revision 891e676b8a97a133aae49a0d0fa030cb2c0bb7a4 \
   --run-id QUALIFIED_REHEARSAL_RUN_ID
@@ -131,6 +133,11 @@ python3 doc/audit/2026-12-13/verify-sdk-rehearsal.py \
 ```
 
 ## Version-tag publication
+
+The later `asize` correction [#376](https://github.com/CrispStrobe/ack/pull/376)
+is on main and is absent from this frozen candidate. Keep this branch and
+its original receipts fixed. A versioned SDK intended to include that fix
+needs a new explicitly selected candidate and qualification of its packages.
 
 Maintainer authorization is already present. This session can publish
 branches and merge PRs through the GitHub connector, but that connector

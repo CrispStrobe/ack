@@ -117,3 +117,11 @@ to check duplicate selection and refusal boundaries. These fixture tests
 qualify the verifier's behavior; they do not supply a successful current
 SDK rehearsal. The full push C/C++ CI workflow runs the regression before
 building the compiler.
+
+[PR #377](https://github.com/CrispStrobe/ack/pull/377) is integrated at
+`1848702f` after all 127 full push steps on reviewed source `56666d47`.
+The [28-case preflight](audit/2026-12-14/sdk-retry-artifact-regression.json)
+and [integration record](audit/2026-12-14/sdk-retry-artifact-integration/integration.json)
+retain source identities, successful gates, original-record selections and
+refusals. The combined merge preserves the reviewed implementation and
+historical verifier bytes, and its local 28-case regression also passes.

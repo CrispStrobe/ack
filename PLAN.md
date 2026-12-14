@@ -12,6 +12,25 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Where we stand
 
+- **HP-6 object-size totals integrated.**
+  [#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`
+  after reviewed head `d0ab24ad` passed all 128 full push steps. `asize`
+  now preserves unsigned section totals independently of host `long`.
+  The [qualification](doc/audit/2026-12-14/asize-qualification/README.md)
+  retains 13 exact outputs per tested profile, eight original long32
+  failures, Linux/Intel Mac/Windows/wasm32 receipts and a fresh replay of
+  the downloaded Linux SDK tool. Apple Silicon was cancelled without an
+  assigned runner or executed steps. The frozen `891e676b` SDK predates this fix.
+- **Retry-aware SDK artifact verification integrated.**
+  [#377](https://github.com/CrispStrobe/ack/pull/377) merged at `1848702f`
+  after reviewed head `56666d47` passed all 127 full push steps. The
+  [integration record](doc/audit/2026-12-14/sdk-retry-artifact-integration/integration.json)
+  retains 28 regression checks and unchanged implementation bytes in the
+  combined merge. The [verifier guide](doc/SDK-ARTIFACT-PROVENANCE.md)
+  closes R-1's duplicate-name tooling gap using explicit original artifact,
+  producer-job and upload-step identities. It continues to refuse both
+  actual failed rc1 attempts and partial stages; complete packages and
+  version-tag publication remain open.
 - **i51/STC backend vs SDCC 4.2.0** (`-mmcs51 --model-large`, stc12, emulator):
   ACK passes 69 of 71 parity tests, SDCC 49. Over the 49 both pass, ACK images
   are 0.72x SDCC's size and take 0.78x its machine cycles
@@ -340,11 +359,17 @@ is green.
   original artifact/job/attempt listings and requires explicit artifact IDs
   tied to original successful upload steps and canonical latest executions.
   Its successful result still requires all seven downloads, the complete
-  19-payload stage and the unchanged semantic package audit. Qualify this
-  verifier before using it for the future complete audit, or perform a new
+  19-payload stage and the unchanged semantic package audit. The verifier
+  is qualified by [#377's source-bound checks](doc/audit/2026-12-14/sdk-retry-artifact-integration/integration.json).
+  Use it after the actual complete package set exists, or perform a new
   clean rehearsal at the same frozen source. Never silently filter or rename
   original records to obtain a passing result. See the
   [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
+
+- The later `asize` reporting correction #376 is on main and is absent
+  from the frozen `891e676b` candidate. Keep that branch and its receipts
+  fixed. An SDK intended to include this correction needs a new explicitly
+  selected source and qualification of its actual package bytes.
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal

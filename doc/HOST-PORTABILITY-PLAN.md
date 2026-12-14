@@ -77,13 +77,15 @@ compiler host ABI independently of the [target layouts](TARGET-DATA-MODELS.md).
 - [ ] Keep auditing unchecked conversions between host pointers, file
   positions and target constants outside the tested object I/O and EGO
   paths. Preserve the existing [EM44W contract](WIDE-MODEL-TASKS.md).
-- [ ] Qualify [exact object-size totals](HOST-WIDTHS.md#object-size-totals).
-  `asize` must accumulate unsigned 32-bit section sizes independently of
-  host `long`. The focused regression compares 13 complete outputs,
-  including large uninitialized sections, totals above `2^32`, and
-  independent totals for multiple inputs. Require the full push installed
-  Linux check and real ILP32 predecessor controls; retain each available
-  host-matrix observation separately from unassigned runners.
+- [x] Correct and qualify [exact object-size totals](HOST-WIDTHS.md#object-size-totals)
+  on the available profiles. [#376](https://github.com/CrispStrobe/ack/pull/376)
+  merged at `fa73ddde` after all 128 full push steps. The
+  [qualification](audit/2026-12-14/asize-qualification/README.md) retains 13
+  exact outputs per profile, eight reproduced original ILP32 failures, four
+  successful host profiles and a fresh downloaded Linux SDK tool replay.
+  The Apple Silicon job was cancelled without an assigned runner or executed
+  steps; that host observation is still pending. This is a reporting correction, outside
+  the fixed `891e676b` release candidate and the remaining conversion audit.
 - [x] Qualify the [ELF32 converter correction](HOST-WIDTHS.md#elf32-field-and-segment-limits).
   The [local preflight](audit/2026-12-13/aelflod-preflight.json) passes 144
   byte/diagnostic cases under fatal UBSan, reproduces eight predecessor
