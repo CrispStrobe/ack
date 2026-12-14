@@ -22,6 +22,25 @@ their Linux and main Wasm bytes match the packages replayed above. Complete
 qualification and version-tag publication remain open in the
 [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
 
+## Changes after the current SDK candidate
+
+`asize` now reports exact section-size totals on hosts with 32-bit `long`,
+including sums above `2^32`. [#376](https://github.com/CrispStrobe/ack/pull/376)
+is integrated at `fa73ddde`. Its [qualification](doc/audit/2026-12-14/asize-qualification/README.md)
+covers the full 128-step source gate, 13 exact outputs per tested profile,
+eight original ILP32 failures, four completed host profiles and a fresh replay
+of the downloaded Linux SDK tool. Apple Silicon has no execution observation
+in the retained snapshot. This correction is absent from the frozen
+`891e676b` packages.
+
+The [retry-aware artifact verifier](doc/SDK-ARTIFACT-PROVENANCE.md), integrated
+in [#377](https://github.com/CrispStrobe/ack/pull/377), accepts duplicate upstream
+names only through explicit artifact IDs bound to their original uploads and
+canonical latest execution. All 28 regressions and its full 127-step source
+gate pass. Historical byte/package checks remain in force, and partial or
+failed rehearsals remain refused. This improves the release audit procedure;
+complete current SDK package qualification and publication remain open.
+
 ## Changes after the historical corrected SDK candidate
 
 Full EM `CFI` and `CFU` now have a deterministic
