@@ -1150,53 +1150,39 @@ Do not block useful EM44 releases on this work.
 **Gate:** a named owner and useful consumer program justify each port; resource,
 ABI, runtime and dependency gates are reviewable before coding.
 
-### P2-5. MOS 6502/65C02 platform from `mach/6500` (G1 pilot candidate)
+### P2-5. MOS 6502/65C02 platform from `mach/6500` (G1 pilot)
 
-Why: Brickwright's 6502 Breadboard (bw-board's Eater-style 65C02) and the
-KIM-1 now run only resident guest compilers. On the shared 35-program Pascal
-feature probe, the G-Pascal v4.07 ROM passes 5 (integer/char only, no records,
-sets, reals, var or typed parameters); ACK em_pc passes all 30 ISO probes on
-EM44. ACK's 6502 backend would give these boards ISO Pascal, C, Modula-2 and
-BASIC with one toolchain, keeping G-Pascal and Pascal-M as authentic guest
-experiences.
+**Reconciled 14 December 2026.** The original revival has landed; preserve
+[NOTES-6500.md](NOTES-6500.md) and [the WASM catalog](doc/WASM.md) as the
+implementation and support evidence. The earlier G-Pascal probe (5 of 35
+features; ACK EM44 passes 30 ISO probes) motivates further language coverage,
+not a reason to repeat the backend bring-up. G-Pascal and Pascal-M remain
+authentic resident experiences. ACK's Eater C/Pascal route is separate.
 
-What exists: `mach/6500` has an assembler (`as/mach0-5.c`), an old-style `cg`
-table for the 16-bit EM22 model (`em_bsize 2`, zero-page pseudo registers at
-`BASE 240`), 88 `libem` helpers (2- and 4-byte integer arithmetic, sets,
-`csa`/`csb`, `lar`/`sar`, `gto`; floating point is the `dum_float.s` stub),
-`libend`, a `libmon` console and a `dl` downloader. Nothing has a `build.py`,
-and there is no platform, `descr` or test. `as/READ_ME` records the main
-design gap: `.h`/`.l` (high/low byte) operands of an external symbol cannot be
-relocated, so multi-module links are wrong. Upstream revived `mach/mc6800` the
-same way (b1b8543fa: `cg/build.py` over `mach/proto/cg`); follow that pattern.
+- [x] Wire `mach/6500` assembler, cg and runtime helpers into the build; the
+      revived backend and Eater target are recorded in NOTES-6500 and #193.
+- [x] Implement byte-half relocations and the linked ROM writer; preserve
+      existing multi-module and host-width regression tests.
+- [x] Implement `plat/eater65c02` with its actual GPASCAL memory map (32 KiB ROM,
+      RAM `$0000-$3FFF`, VIA at `$7FF0`), startup, vectors and bit-banged
+      serial. KIM-1 and CP/M-65 are separate later platforms.
+- [x] Deliver initial Eater C and Pascal integer profiles; retain their
+      exact supported subset, output and image receipts.
+- [ ] Extend the language matrix (Modula-2, BASIC and soft-float only with
+      independent tests) and maintain explicit diagnostics for unsupported
+      operations; no inferred full Pascal or real-number support.
+- [ ] Complete the broader two-core execution matrix: 42 -> 48 edit, shared
+      Pascal probes, CrispLib CRC vectors, Stop/reset, ROM/RAM bytes, cycles,
+      maximum stack depth and comparison with G-Pascal where appropriate.
+- [ ] Confirm the current installed Brickwright ACK Code Eater route against
+      an immutable supplier; this gate is separate from the already installed
+      CrispLLVM MOS Eater route.
+- [ ] Advance distinct KIM-1/CP/M-65 platforms and the new [T-NES pilot](#t-nes-feasibility)
+      (NES-06), rather than changing the Eater memory map.
 
-- [ ] Wire `mach/6500/{as,cg,libem,libend}` into the build like `mach/mc6800`;
-      regenerate the `cg` tables with current `cgg`; inventory unsupported EM
-      instructions and compiler warnings.
-- [ ] Add byte-half relocations (low/high byte of a symbol plus offset) to the
-      object format, `as`, `led` and the image converter, with a two-module
-      link test; refuse rather than silently mis-link anything still unsupported.
-- [ ] Platform `plat/eater65c02` (name to settle with bw-board): memory map
-      from bw-board's GPASCAL preset (32 KiB ROM at `$8000`, RAM `$0000-$3FFF`,
-      VIA at `$7FF0`), zero-page and software-stack placement, reset/IRQ
-      vectors, BSS clear, `libsys` console over the VIA (bit-banged 4800 8N1,
-      the ROM's own convention) and a raw 32 KiB ROM image output. KIM-1
-      (paper tape / RAM load) and CP/M-65 `.COM` are separate later platforms.
-- [ ] Languages on EM22 in order: C, then Pascal (resolve the EM22 library
-      symbol collisions that made upstream disable Pascal examples), Modula-2,
-      BASIC. No floating point at first: refuse `real` with a clear diagnostic
-      until a soft-float runtime is qualified.
-- [ ] Qualify on bw-board's `M6502Machine` (the same core Brickwright runs)
-      and one independent 6502 core: 42 -> 48 edit, the shared Pascal probes,
-      CrispLib CRC vectors, Stop/reset. Record ROM/RAM bytes, cycles and
-      maximum stack depth beside G-Pascal on the same programs.
-- [ ] Hand off to Brickwright as a Code route (compile in the Wasm package,
-      flash the image into the board's ROM, Controller via the VIA serial).
-
-**Gate:** a reproducible ROM image with checksum built from source; a correct
-multi-module link; execution on both 6502 cores with exact output; sizes,
-cycles, stack bounds and language restrictions documented; no board claim
-before a physical run.
+**Gate:** reproducible source-to-ROM and correct multi-module link, actual
+guest execution with exact output, size/cycle/stack/language receipts and
+current supplier/consumer pins. Physical hardware separately qualified.
 
 ## P3 — Target matrix: every CPU, OS and board we aim to support
 
@@ -1246,9 +1232,9 @@ required before any hardware claim).
 | ID | Target | Backend | Platform and output | Runner | State |
 | --- | --- | --- | --- | --- | --- |
 | T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | bw-board M6502Machine | Backend + eater65c02 in PR #193; next: soft float, KIM-1/CP/M-65, CI smoke |
-| T-NES | NES / Ricoh 2A03 | Audit `mach/6500` for the NMOS instruction subset | Proposed `plat/nes`, iNES mapper 0 (NROM) | NES emulator with a RAM signature | Conditional feasibility study only |
+| T-NES | NES / Ricoh 2A03 | Audit revived `mach/6500` for NMOS and decimal restrictions | Proposed `plat/nes`, iNES mapper 0 (NROM) | NES emulator with a RAM signature | Planned NES-06a/b, C first; other languages separately qualified |
 | T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
-| T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | `linux68000` test ELF; later bare-metal vectors/ROM | qemu-m68k (VPS) | Revival in progress |
+| T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
 | T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `stm32f030`/`stm32f103`/`stm32f411`, `microbit1` (nRF51), `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | Not started; feasibility first |
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
@@ -1269,14 +1255,13 @@ CP/M and the EM/EMVM interpreters. Dormant backends with low demand
 
 ### T-NES feasibility
 
-Start only with a concrete consumer and an emulator that can check an
-original test program. Build on the [6502 work](NOTES-6500.md). The
+Owner-requested NES-06 scope is now recorded [above](#nes-and-amiga-native-compilation--14-december-2026); the concrete consumer is Brickwright. Start the pilot with an emulator that can check an original test program (NES-02). Build on the [6502 work](NOTES-6500.md). The
 [historical NES library](https://github.com/Godzil/ack/blob/ffe13a45830bf3fd310a1db9feff879031ed9b5c/plat/nes/libsys/pmfile)
 selects a single placeholder. It supplies no verified runtime.
 
 - [ ] Check opcode and decimal-mode assumptions, RAM and stack budgets,
       reset/NMI/IRQ vectors and the cartridge layout separately from Eater.
-- [ ] Decide whether to proceed. A pilot must produce a reproducible NROM
+- [ ] Implement the bounded C pilot after feasibility passes. It must produce a reproducible NROM
       image, pass independent header and vector checks, then change its
       emulator RAM result from 42 to 48 after a source edit. Keep hardware
       qualification and Brickwright export separate.
