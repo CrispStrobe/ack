@@ -101,6 +101,7 @@ workflow replays the same images through public Node, Chromium, Firefox and
 WebKit workers. EM22/44 execute publicly; EM24 must be explicitly refused by
 that API and is qualified natively.
 
-`CFI` and `CFU` remain [separate range and exception work](EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy).
+`CFI` and `CFU` have a [separate implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md)
+and [qualification task](EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy).
 Default C `long long`, formatting, exact serialization, wide addresses and
 native target ABIs retain their own acceptance gates.

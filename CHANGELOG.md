@@ -8,6 +8,17 @@ recorded in `util/ack/version.h`, and a release tag must match it.
 
 ## Changes after the corrected SDK candidate
 
+Full EM `CFI` and `CFU` now have a deterministic
+[floating-to-integer contract](doc/EM-FLOAT-INTEGER-CONVERSIONS.md) with
+four/eight-byte floating sources and whole-word integer results through
+eight bytes. CFI truncates before checking signed bounds; masked/unchecked
+CFI and CFU retain the low finite-result bits, and use zero for nonfinite
+recovery. Checked nonfinite CFI traps. CFU retains its nontrapping value
+policy. Independent width validation rejects malformed decimal aliases
+before reading the operand. Integer IEEE decoding avoids out-of-range
+host casts on long32 and long64. Exact-source hosted qualification is the
+remaining gate in [P0-5](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+
 Full EM `CFF` now validates its source and destination widths independently
 and converts IEEE binary32/binary64 representations with deterministic
 nearest-even rounding, gradual underflow, signed infinity on overflow and

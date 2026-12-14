@@ -369,8 +369,58 @@ ignore-mask expectation, with selected cases checking saved FRA and stack
 registers. Native core payloads are removed after reading those registers.
 The retained images and runtime contracts drive public Node, Chromium,
 Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
-Native tests execute all three models. Floating-to-integer conversions and
-C frontend type admission remain separate work.
+Native tests execute all three models. Floating-to-integer conversions have
+the separate contract below; C frontend type admission remains separate work.
+
+## Full EM floating-to-integer conversions
+
+`CFI` and `CFU` accept four-byte binary32 or eight-byte binary64 sources.
+Destinations contain whole EM words: 2, 4 or 8 bytes on EM22/24, and 4 or
+8 bytes on EM44. Both operations truncate finite values toward zero. Checked
+`CFI` tests the truncated integer against the signed destination range, so
+both `32767.5` and `-32768.5` fit a two-byte result. An out-of-range or
+nonfinite operand raises `ECONV` after consuming the source and both widths;
+a returning handler resumes with no conversion result.
+
+Masked or unchecked `CFI` retains the low destination bits of finite
+truncations and maps nonfinite inputs to zero. `CFU` preserves its unchecked
+instruction contract: it uses the same modulo/zero results regardless of
+TEST, the conversion mask or an installed handler. See the
+[operation guide](../../doc/EM-FLOAT-INTEGER-CONVERSIONS.md) for the numerical,
+trap and storage limits of this increment.
+
+```sh
+python3 tests/wide-integers/em-float-int.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-float-integer-sdk/lib/ack/em_int \
+  --output .obj/em-float-int
+```
+
+Use a fresh output directory. The optional baseline checks only defined old
+casts: ordinary in-range results, rejected eight-byte destinations, the
+positive fractional-endpoint defect, and a zero-input malformed-width alias.
+It does not qualify the predecessor's undefined out-of-range host casts.
+`--interpreter` can select a focused interpreter component while retaining
+the staged encoder, assembler and both compact optimizers.
+
+The independent Python oracle decodes IEEE fields into exact fractions,
+divides integers to truncate toward zero, and reduces modulo the destination
+width. Its 52 fixed byte anchors include signed limits, adjacent binary64
+values around `2^63` and `2^64`, subnormals, both zero signs, infinities and
+quiet/signalling NaNs. Batched images exercise each legal width pair with
+literal and runtime sizes, checked/masked/unchecked execution and all three
+optimization routes. Wrong-byte, wrong-stack and wrong-handler controls
+must fail.
+
+Additional images check returning handlers and their consumption, mask
+restoration, first-trap order, call/store/reload transport, float shadow
+warnings and function-result invalidation. Invalid widths fail before
+operand access even with TEST clear or `ECONV` masked. Every fatal case
+specifies its ignore mask; selected cases also specify exact FRA and stack
+registers. Native core bodies are deleted after reading those fields.
+The same retained images and runtime contracts drive public Node, Chromium,
+Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
+Native tests execute all three models. C type admission, formatted I/O and
+serialization retain separate gates.
 
 ## Full EM signed multiplication
 

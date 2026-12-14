@@ -282,6 +282,7 @@ jobs:
         python3 tests/wide-integers/em64-ciu.py --staging .obj/staging --output .obj/em64-ciu
         python3 tests/wide-integers/em64-integer-float.py --staging .obj/staging --output .obj/em64-integer-float
         python3 tests/wide-integers/em-float-convert.py --staging .obj/staging --output .obj/em-float-convert
+        python3 tests/wide-integers/em-float-int.py --staging .obj/staging --output .obj/em-float-int
         python3 tests/wide-integers/em64-sri.py --staging .obj/staging --output .obj/em64-sri
         python3 tests/wide-integers/em64-mli.py --staging .obj/staging --output .obj/em64-mli
         python3 tests/wide-integers/em64-sli.py --staging .obj/staging --output .obj/em64-sli
@@ -302,6 +303,7 @@ jobs:
           .obj/em64-ciu/
           .obj/em64-integer-float/
           .obj/em-float-convert/
+          .obj/em-float-int/
           .obj/em64-sri/
           .obj/em64-mli/
           .obj/em64-sli/

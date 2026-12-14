@@ -782,8 +782,8 @@ double fpop(size n)
 
 /** Pop the IEEE representation of a validated four- or eight-byte float.
  * Use the native object byte order, as st_ldf does, without evaluating the
- * floating value. This preserves signalling NaNs until CFF applies its
- * explicit conversion policy. Keep floating shadow diagnostics intact.
+ * floating value. This preserves signalling NaNs until the conversion
+ * applies its explicit policy. Keep floating shadow diagnostics intact.
  */
 uint64_t fpop_bits(size n)
 {
