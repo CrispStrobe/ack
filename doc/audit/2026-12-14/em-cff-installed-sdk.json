@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "verifiedAt": "2026-12-14T05:06:30.725020+00:00",
+  "source": {
+    "revision": "58095793a2a3d509ef2c5ce62856271aee976450",
+    "tree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+    "canonicalInventorySha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+    "inventoryFiles": 11054,
+    "inventoryGzipSha256": "03b640b8aadb79aa69233e859f4fd0b2cc86a542d6ef67d48f817be1f29bef0b"
+  },
+  "workflow": {
+    "id": 49211953805,
+    "name": "C/C++ CI",
+    "head_sha": "58095793a2a3d509ef2c5ce62856271aee976450",
+    "head_branch": "fix/em-cff-conversions",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49211953805"
+  },
+  "fullPushGate": {
+    "jobId": 151393482235,
+    "totalSteps": 126,
+    "successfulSteps": 126
+  },
+  "artifactDownloads": {
+    "sdk": {
+      "id": 16716989944,
+      "name": "ack-linux-58095793a2a3d509ef2c5ce62856271aee976450",
+      "bytes": 24302655,
+      "sha256": "ad5d8105709bd364388f82ff64ffd136ea64fff766bac3f16f0ba13fad6697f5"
+    },
+    "package-check": {
+      "id": 16717917960,
+      "name": "ack-package-check-58095793a2a3d509ef2c5ce62856271aee976450",
+      "bytes": 24300,
+      "sha256": "b9a50cb672b69bf9fd847ff9eea6041d382b4750ad91f691e191f96b493d060d"
+    },
+    "em64-ci": {
+      "id": 16718160302,
+      "name": "ack-em64-linux-58095793a2a3d509ef2c5ce62856271aee976450",
+      "bytes": 19355504,
+      "sha256": "c0ad0011e0d4d7e43d42d5a739deea9435f5b00fa8b7e0b5ca2d398f9c2b0b5b"
+    }
+  },
+  "originalArtifactDigestsAndExtractedBytesVerified": true,
+  "package": {
+    "revision": "58095793a2a3d509ef2c5ce62856271aee976450",
+    "host": "linux-x86_64",
+    "artifact": "ack-58095793a2a3d509ef2c5ce62856271aee976450-linux-x86_64.tar.gz",
+    "bytes": 24370193,
+    "sha256": "e32a9929bd4455c9996dcdcba9792211565f5a87a4ff8fb69231d4cddc0fe378",
+    "scope": "identity-only; no signature or execution check",
+    "manifestSha256": "6622185880540433be6974e93dcd88391eb7f51b38ab4bb3ebcd5983366f5af2",
+    "installationIdentity": {
+      "fileCount": 928,
+      "sha256": "4a47fc17f7336668977c7b5e0c83265b98d5cfad975e836035739a58ca2e3f6d"
+    },
+    "actualInventoryMatches": true,
+    "embeddedSourceMatches": true
+  },
+  "runtime": {
+    "actualInventoryMatchesManifest": true,
+    "releaseBaselinePassed": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "originalHostedLoaderCheckPassed": true
+  },
+  "relocation": {
+    "linkedPrograms": 32,
+    "outputCheckedExecutions": 16,
+    "stagingHidden": true,
+    "stagingRestored": true
+  },
+  "cff": {
+    "status": "passed",
+    "checks": 816,
+    "fixtures": 816,
+    "runtimeContracts": 816,
+    "candidateFixtures": 816,
+    "predecessorChecks": 0,
+    "predecessorInterpreterChecks": 0,
+    "predecessorOptimizerChecks": 0,
+    "verifiedFixtureFiles": 2988,
+    "candidateEncodedInputsSha256": "1fa6692cb72fdc35a729e45a53d4805454e90d81cf1358ab4f4b0816c19016ad",
+    "oracleProfiles": 48,
+    "oracleRows": 7332,
+    "oracleAnchors": 22,
+    "uniqueBinary32Operands": 106,
+    "uniqueBinary64Operands": 298,
+    "fixtureModels": {
+      "em22": 272,
+      "em24": 272,
+      "em44": 272
+    },
+    "fixtureRoutes": {
+      "plain": 276,
+      "em_opt": 270,
+      "em_opt2": 270
+    },
+    "explicitIgnoreMaskContracts": {
+      "0": 744,
+      "1024": 72
+    },
+    "fatalIgnoreMaskContracts": {
+      "0": 387,
+      "1024": 36
+    },
+    "fatalCoreRegisterObservations": 423,
+    "fraWarningsChecked": 45,
+    "floatWarningsChecked": 36,
+    "fraTrapRegistersChecked": 36,
+    "trapStackSizesChecked": 396,
+    "candidateFixturesSha256": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603c01aaf1708",
+    "runtimeContractsSha256": "e36ab850097fa25cc6ab41ebddc0e2683f42d375b75c00d6f3862fc59f58489b",
+    "oraclesSha256": "5b55d0451ed4a6837e64fb002268b78e8ed821f299928a6f3e997bce191efa99",
+    "oracleAnchorsSha256": "92263fa3a26d5349e92d6f2abf82377b4b6a5235cc29eba33baf8440dab95472",
+    "allHostedSourceCompactAndImageHashesMatchFreshInstalled": true,
+    "hostedOraclesAndExpectedRuntimeResultsMatchFreshInstalled": true,
+    "allSixHostedToolsMatchActualInstalledSdk": true,
+    "localSource": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "58095793a2a3d509ef2c5ce62856271aee976450",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "canonicalFixturesSha256": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603c01aaf1708",
+    "canonicalOraclesSha256": "5b55d0451ed4a6837e64fb002268b78e8ed821f299928a6f3e997bce191efa99",
+    "canonicalRuntimeContractsSha256": "e36ab850097fa25cc6ab41ebddc0e2683f42d375b75c00d6f3862fc59f58489b",
+    "normalizedOutcomesSha256": "3b8bcc64c88e590f34f7698b60b943851e75219a44c079dad08ec429096af0b5",
+    "outcomeNormalization": "Only the recorded interpreter path and fixture-directory prefix in diagnostics are replaced.",
+    "hostedReportSha256": "1ba32cafe1c249864adf51e71aa234f62f9e8e00d1c02ec7eb4fd60b20b4c414",
+    "freshInstalledReportSha256": "b94540467ce4b59c4b24fac19e7b37c53c2ffee396b90d4272e0850cff9f3976",
+    "independentVerifierSha256": "307c4bb90850f684c2ca5dda9c52de040082f0c2320f1073598ffe3df9a22bb0",
+    "nativeComparisons": {
+      "/workspace/scratch/bee1b2a9345b/ack-evidence/cff-sdk/native-long32/qualification.json": {
+        "reportSha256": "f4e93402f46504eb56f086ee4cf7e4766e6cec4c66874311790d94f57219e23b",
+        "fixtures": 816,
+        "runtimeCases": 816,
+        "fixtureOracleAndContractIdentitiesMatch": true
+      },
+      "/workspace/scratch/bee1b2a9345b/ack-evidence/cff-sdk/native-long64/qualification.json": {
+        "reportSha256": "db594db1ea5248832d180e9b5d3e5217295c76274a821aabfdbab526c3dea36d",
+        "fixtures": 816,
+        "runtimeCases": 816,
+        "fixtureOracleAndContractIdentitiesMatch": true
+      }
+    }
+  },
+  "retainedReports": {
+    "filename": "em-cff-installed-sdk-reports.json.gz",
+    "bytes": 682674,
+    "sha256": "63e8237eb7892c78a22e48a73b81e2112eab793d558dcc6009cf068ddad987df",
+    "uncompressedSha256": "8a9dd93adb94df6e2f348826046ec97e78a5bc9bc9b16410d0e45f3a2cb07798"
+  },
+  "verifierSha256": "4b1fb561fcdf90a9cddb23ae7fc7924058665c69a2e9069721a1a9909d6563c3",
+  "scope": "Original downloaded full-push Linux SDK, all installed file bytes/modes, original relocation/runtime receipts, and fresh installed CFF replay without rebuilding. Native long32/long64 and public Node/browser audits are separate. No foreign-host execution, hardware execution, or SDK version-tag publication is established here."
+}

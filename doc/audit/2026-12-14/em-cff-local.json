@@ -1,0 +1,93 @@
+{
+  "status": "passed",
+  "scope": "Clean local component preflight. All interpreter and em_data/em_hostio units instrumented; optimizers uninstrumented; installed encoder/decoder/assembler inputs independently verified. This is not full-build or installed-SDK qualification.",
+  "source": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "b23878c1737a098a11788ccfa205c1f71e837e62",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "localTree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+  "remoteHead": "58095793a2a3d509ef2c5ce62856271aee976450",
+  "identicalCompleteTree": true,
+  "checks": 927,
+  "candidateRuntimeCases": 816,
+  "predecessorObservations": 111,
+  "fixtures": 882,
+  "oracleRows": 7332,
+  "oracleAnchors": 22,
+  "modelRuntimeCases": {
+    "em22": 272,
+    "em24": 272,
+    "em44": 272
+  },
+  "floatWarningContracts": 36,
+  "fatalContracts": 423,
+  "compatibility": {
+    "checks": 936,
+    "runtimeCases": 936,
+    "source": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "baf119d8f118fc1cb1555ce70443e150e79b5feb",
+      "dirty": true,
+      "changedPaths": [
+        "M .github/workflows/ccpp.yml",
+        " M .github/workflows/em64-values.yml",
+        " M .github/workflows/wasm.yml",
+        " M doc/EM64-FLOAT-CONVERSIONS-PLAN.md",
+        "?? doc/EM-FLOAT-CONVERSIONS.md"
+      ],
+      "sha256": "714b3d1768b52c122cb43a68ddc9f3bb357bd380634d654a17afe0e17607efb6",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "scope": "Earlier component compatibility probe before final documentation/runner changes; exact tool hashes retained in report."
+  },
+  "toolSha256": {
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_opt": "4d142d64ad6016b53510521583e9e42636d2dc02f5627a73885e0a573380cd91",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_opt2": "f16d6acbf3fcc188e3b1b271f9ad10e620ce32758cc5335c5eec7775b8a33fd5",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/components/staging/lib/ack/em_int": "ca48a4205ab5c37e2144c039add7f4d9945d709cf5001bb4f0d4cd5616eaf1d3",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/baseline-sdk/extracted/ack/lib/ack/em_int": "738a3bba7fd846a099f1fac7131508437ec6b2dde59d9c2daae3c180eb731b6e",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/baseline-sdk/extracted/ack/lib/ack/em_opt": "5b812657a62dd7ff3229dd6229266dabdb955eda0e45e0f303a8c09f2ec58103",
+    "/workspace/scratch/bee1b2a9345b/ack-evidence/baseline-sdk/extracted/ack/lib/ack/em_opt2": "50116e8c372cdfc10cb9f7e3da48d71d912f20d93c343a2163f7ca1b509fbba4"
+  },
+  "baselineSdk": {
+    "status": "passed",
+    "package": {
+      "revision": "4300668600f625ae028dd9e49b91ee7f1aef03e3",
+      "host": "linux-x86_64",
+      "artifact": "ack-4300668600f625ae028dd9e49b91ee7f1aef03e3-linux-x86_64.tar.gz",
+      "bytes": 24357853,
+      "sha256": "88fd63f74587395823e1fdf812a339f6bd7086a8fc975a6e1178dbc41cbf0a51",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "installation": {
+      "fileCount": 928,
+      "sha256": "96bce4ff26e15eae8cf534dce78f217d6ead2e24baff99c05fea5de89da243ca"
+    },
+    "source": "4300668600f625ae028dd9e49b91ee7f1aef03e3",
+    "tree": "e4a0a1416480fc3464cfd93e18bff116f1b18efe"
+  },
+  "archive": {
+    "path": "em-cff-local.tar.xz",
+    "bytes": 266884,
+    "sha256": "e5df8fb37f4a5d8bc37a1dd8a58d813392e086accfbeb873ddea41c4d7a34c58",
+    "members": 2658,
+    "memberInventorySha256": "f53b067f2d630ee0ae27e8dbb491102f7de1b4ffbabce86330d3a5975156b44c"
+  },
+  "note": "Every retained fixture file is checked against the source/compact/image hashes in the archived qualification report. Archive hash binds all other retained inputs."
+}

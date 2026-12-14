@@ -65,7 +65,7 @@ it alone; the rest of this file is the longer-range plan.
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
   checks/images. Keep this branch fixed. The later PE32 correction #359 and
-  conversion increments #361, #363 and #365 need a new candidate and
+  conversion increments #361, #363, #365 and #368 need a new candidate and
   package rehearsal before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
@@ -242,7 +242,17 @@ it alone; the rest of this file is the longer-range plan.
   verifies all four engines, 2,496 EM22/44 executions, 1,248 EM24 refusals
   and 1,704 fatal cores against the same source and native fixtures.
   The wider Wasm workflow also passed. The [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md)
-  records reproducible CFF differences and separate CFI/CFU policy work.
+  retains the original CFF differences and separate CFI/CFU policy work.
+- **P0-5 floating-width conversion integrated.**
+  [#368](https://github.com/CrispStrobe/ack/pull/368), merged at `da9a666d`,
+  validates CFF widths independently, defines binary32/binary64 rounding and NaN behavior, and
+  preserves invalid-width errors and signalling-NaN round trips through both
+  compact optimizers. The [qualification](doc/audit/2026-12-14/em-cff-qualification.md)
+  binds the reviewed tree to all 126 full push steps, 927 checks on each native
+  host width, a fresh 816-case installed-SDK replay and 14 required public
+  exact64 steps. Native EM24 execution and public EM24 refusal remain distinct.
+  The broader Wasm job and its original public-artifact audit remain an
+  explicit follow-up below; their completion is not inferred from these gates.
 
 ### Known limitations (go in the release notes)
 
@@ -292,11 +302,12 @@ is green.
   Wasm and actual Linux SDK gates qualify that increment. The later
   [CIU increment #363](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) likewise
   has its own full push, native, public and installed-SDK qualification.
-  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) as well.
-  Select a new immutable candidate from main containing all four increments
+  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) and
+  [#368](doc/EM-FLOAT-CONVERSIONS.md) as well.
+  Select a new immutable candidate from main containing all five increments
   and updated release notes, then run and audit a complete package rehearsal. Keep both
   older candidate branches fixed. The next version tag must use the newly
-  qualified source; the `31da8062` archives contain none of those four increments.
+  qualified source; the `31da8062` archives contain none of those five increments.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials,
@@ -572,12 +583,20 @@ example. Expose only verified operations.
       refusals and five controls. All 1,704 fatal cores, including 96 with
       the conversion mask set, are verified. Safe ledgers retain original
       hashes and omit core bodies; the wider workflow passed.
-- [ ] Repair [CFF width checks and optimizer agreement](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement).
-      The [candidate implementation](doc/EM-FLOAT-CONVERSIONS.md) preserves
+- [x] Repair [CFF width checks and optimizer agreement](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement)
+      in #368. The [implementation](doc/EM-FLOAT-CONVERSIONS.md) preserves
       illegal-width traps, defines IEEE rounding and NaN behavior, and
-      retains signalling-NaN round trips. Qualify its byte-level regression
-      through the exact head's full push, both native host widths, installed
-      SDK and public Node/three-browser replay before marking delivery.
+      retains signalling-NaN round trips. The [qualification](doc/audit/2026-12-14/em-cff-qualification.md)
+      verifies the exact head's full push, both native host widths, actual
+      installed SDK and all 14 public Node/three-browser gates.
+- [ ] Download and independently audit the original CFF public artifact from
+      [Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159)
+      after its upload. The [required gate receipt](doc/audit/2026-12-14/em-cff-public-gates.json)
+      already passes all 14 steps. Follow the
+      [original-artifact procedure](doc/audit/2026-12-14/em-cff-public-replay.md)
+      to verify the original ZIP/source/package identities, all four engine
+      reports, exact masks/FRA/stack/float-warning contracts and every returned
+      core. Retain safe ledgers and record the wider workflow's actual outcome.
 - [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),
       including masked conversions, truncation boundaries and nonfinite inputs.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity

@@ -15,9 +15,13 @@ explicit NaN sign/payload quieting. Equal valid widths preserve all bytes.
 Both compact optimizers preserve invalid-width diagnostics and retain
 widening round trips, whose effect on signalling NaNs is observable.
 The [operation contract](doc/EM-FLOAT-CONVERSIONS.md) and byte-level regression
-cover EM22/24/44. Exact-source full, native, installed-SDK and public-worker
-qualification is required before promotion; reverse floating-to-integer
-conversions and a complete SDK release remain separate.
+cover EM22/24/44. [PR #368's qualification](doc/audit/2026-12-14/em-cff-qualification.md)
+covers all 126 full push steps, both native host widths with 927 checks each,
+a fresh 816-case installed-SDK replay and all 14 public exact64 gates.
+The wider Wasm job and independent original public-artifact audit are
+[tracked separately](doc/audit/2026-12-14/em-cff-public-replay.md).
+Reverse floating-to-integer conversions and a complete SDK release remain
+separate.
 
 [#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
 PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened
@@ -51,8 +55,8 @@ workflow passed. The [original public-artifact audit](doc/audit/2026-12-13/em64-
 verifies 517 executions, 275 explicit EM24 refusals and four controls per
 engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
-The frozen `31da8062` archives predate #359, #361, #363 and #365. The next
-SDK candidate must include all four and receive fresh package qualification.
+The frozen `31da8062` archives predate #359, #361, #363, #365 and #368. The
+next SDK candidate must include all five and receive fresh package qualification.
 
 Merged [#363's signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 extends whole-word conversions to eight bytes with exact zero extension,
