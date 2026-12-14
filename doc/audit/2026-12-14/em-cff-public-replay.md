@@ -2,20 +2,21 @@
 
 ## Current status and source identity
 
-**The original public artifact audit is pending.** The
-[required-gate receipt](em-cff-public-gates.json) records all 14 exact64
-steps passing, including CFF in Node, Chromium, Firefox and WebKit. It does
-not establish an independently verified original ZIP, package inventory,
-or per-engine result ledger. No `em-cff-public.json` or public retained
-ledger is supplied by this pending procedure.
+**The original public artifact audit is complete.** The
+[completion record](em-cff-public-followup.md) and [full receipt](em-cff-public.json)
+verify the original ZIP, package inventory and all four engine ledgers.
+The unchanged [required-gate receipt](em-cff-public-gates.json) records all
+14 exact64 steps at their earlier completion. The broader workflow has now
+also completed successfully; its final original API objects are retained in
+[the metadata](em-cff-public-metadata.json.gz).
 
-The earlier [Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159)
+The audited [Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159)
 and [job 151393589952](https://github.com/CrispStrobe/ack/actions/runs/49211987159/job/151393589952)
-are the intended artifact source. The duplicate
+are the original artifact source. The duplicate
 [run 49211987370](https://github.com/CrispStrobe/ack/actions/runs/49211987370)
-has the same reviewed head. Prefer the earlier run when its original
-artifact is available. Use a separate directory and its own complete
-metadata if auditing the duplicate. The wider workflow conclusion is
+has the same reviewed head but is not substituted in this audit. Use a
+separate directory and its own complete metadata if auditing the duplicate.
+The wider workflow conclusion is
 recorded independently from the 14 required steps.
 
 | Identity | Exact value |
@@ -23,7 +24,8 @@ recorded independently from the 14 required steps.
 | Repository and pull request | `CrispStrobe/ack`, [#368](https://github.com/CrispStrobe/ack/pull/368) |
 | Reviewed head | `58095793a2a3d509ef2c5ce62856271aee976450` |
 | Synthetic PR checkout recorded by CI | `228d70af2ee8cc24499c3f3de49a5ab047d9ecf2` |
-| Complete Git tree of both revisions | `7ccc7d10409f4d266a79a97a4eada37df435f236` |
+| Complete Git tree of both revisions and the merge | `7ccc7d10409f4d266a79a97a4eada37df435f236` |
+| Merged revision used to verify the separate PR metadata | `da9a666d4a81dc868d4f1dfc570b9dd976a41554` |
 | Canonical source-inventory SHA-256 | `1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb` |
 | Source files | 11,054 |
 
@@ -35,7 +37,7 @@ trees and that the reviewed head is a parent of the synthetic checkout.
 ## Capture the original inputs
 
 Use Python 3.11 or newer from the repository root of an ACK checkout
-containing both Git revisions above. The adjacent
+containing all three Git revisions above. The adjacent
 [native verifier](verify-em-cff-native.py) and the historical
 [core verifier](../2026-12-13/verify-em64-ciu-corrected-public.py) are required.
 The latter must match its blob in the reviewed head. This audit reads
@@ -44,8 +46,9 @@ evidence and Git objects; it performs no compiler build or fixture execution.
 Set `work` to a fresh directory outside the checkout. Save the exact original
 Actions artifact named
 `ack-wasm-targets-228d70af2ee8cc24499c3f3de49a5ab047d9ecf2` as
-`$work/public.zip`. Its artifact ID, byte length and SHA-256 are to be taken
-from the completed run's artifact metadata; they are not yet recorded here.
+`$work/public.zip`. Its original metadata records artifact ID **16721120220**,
+byte length **256,326,680** and SHA-256
+`1ac2e1175ef2aaacc6acb6b4724ec5fe6087304e0a8596a040db9326a591f00b`.
 Do not substitute a locally repackaged ZIP. The original contains interpreter
 core bodies; the verifier reads it directly without extracting them.
 
@@ -56,6 +59,7 @@ GET /repos/CrispStrobe/ack/actions/runs/49211987159
 GET /repos/CrispStrobe/ack/actions/runs/49211987159/jobs
 GET /repos/CrispStrobe/ack/actions/runs/49211987159/artifacts
 GET /repos/CrispStrobe/ack/actions/artifacts/{artifact_id}/zip
+GET /repos/CrispStrobe/ack/pulls/368
 ```
 
 Save `metadata.json` in `$work` with the following schema. Preserve the
@@ -71,11 +75,19 @@ required-gate receipt is not a substitute for those complete objects.
 | `run` | Complete workflow-run object, including `id`, `head_sha`, `head_commit`, `event`, `path`, `repository`, `head_repository`, `pull_requests`, `run_attempt` and `conclusion` |
 | `job` | Complete `multi-language-cpm` item from `jobs[]`, including `id`, `run_id`, `conclusion` and every `steps[]` entry |
 | `artifact` | Complete matching item from `artifacts[]`, including `id`, `name`, `digest`, `size_in_bytes` and `workflow_run` |
+| `pullRequest` | Complete separately fetched PR object, required when the original run has an empty `pull_requests` list |
 
 Do not combine the job from one run with the identically named artifact
 from the other. If the captured metadata has missing source or PR binding,
 resolve it from original GitHub evidence before proceeding; do not fill in
-fields with inferred values.
+fields with inferred values. The final API run object actually has
+`pull_requests: []`; it is preserved exactly. The verifier accepts a separate
+original PR object only for that empty association, checking its number, URL,
+head, branch, both repositories and merge state, plus the exact parent sets
+of both the synthetic checkout and the merged Git revision. A nonempty
+association that does not identify #368 is rejected. The [provenance replay](verify-em-cff-public-provenance.py)
+reproduces the original verifier's refusal and rejects 12 independent
+metadata mutations. It uses original verifier revision `022249aa17c9691fcf70540f465122c5e3ad2e1b`.
 
 ## Audit the original ZIP
 
@@ -114,10 +126,9 @@ The original audit checks:
   executed EM22/EM44 cases; and original returned core headers, lengths,
   text/image identity, ignore masks, stack depth and FRA registers.
 
-The following are **expected acceptance counts derived from the fixtures**,
-not completed independent observations of the pending artifact:
+The completed original audit independently verifies these acceptance counts:
 
-| Per-engine contract | Expected count |
+| Per-engine contract | Verified count |
 | --- | ---: |
 | Executed EM22/EM44 cases | 544 |
 | Explicit EM24 refusals | 272 |
@@ -158,8 +169,17 @@ python3 -B "$audit/verify-em-cff-public.py" "$work" --verify-retained
 The second command writes `em-cff-public-retained.json`. Run it after
 removal so its receipt digest includes `localOriginalZipRemoved: true`.
 Retain the original `metadata.json`, the two audit outputs and this retained
-verification receipt. Commit only these safe evidence files and a digest
-manifest; never commit the original ZIP or core bodies.
+verification receipt. The committed copy compresses the metadata as
+`em-cff-public-metadata.json.gz`. Commit only these safe evidence files and
+a digest manifest; never commit the original ZIP or core bodies.
+
+The committed safe ledger can be checked directly from the repository root:
+
+```sh
+python3 -B doc/audit/2026-12-14/verify-em-cff-public.py \
+  doc/audit/2026-12-14 --verify-retained
+python3 -B doc/audit/2026-12-14/verify-em-cff-public-provenance.py
+```
 
 Retained verification enforces the exact top-level ledger and omission
 schemas, exact per-engine row fields, source/metadata identities, runtime

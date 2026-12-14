@@ -37,6 +37,7 @@ canonical SHA-256
 | [Native long32 and long64](https://github.com/CrispStrobe/ack/actions/runs/49211987110) | 927 checks per host: 816 current cases and 111 predecessor observations |
 | [Actual installed SDK](em-cff-installed-sdk.json) | Fresh execution of all 816 CFF cases; hosted and installed tools, fixtures, oracles and outcomes agree |
 | [Required public gates](em-cff-public-gates.json) | All 14 exact64 steps passed, including CFF in Node, Chromium, Firefox and WebKit |
+| [Original public artifact](em-cff-public-followup.md) | All 165 package entries, 2,176 EM22/44 executions, 1,088 EM24 refusals and 1,128 returned cores independently verified |
 | [Sanitized local component](em-cff-local.json) | 927 checks passed; complete source tree matches the reviewed head |
 
 The native byte-level corpus has 272 current cases per model, 7,332 exact
@@ -66,10 +67,10 @@ the local compatibility run is explicitly identified as earlier evidence.
 
 The [public gate receipt](em-cff-public-gates.json) records the required
 steps at the time they passed. The broader Wasm job was still running at
-integration, so the independent audit of its original package, worker and
-browser artifact remains **pending**. The
-[prepared reproduction procedure](em-cff-public-replay.md) tracks this
-follow-up without claiming that the original archive has been inspected.
+integration. It subsequently completed successfully, and the
+[original-artifact audit](em-cff-public-followup.md) now verifies its exact
+package, worker and browser records. The [reproduction procedure](em-cff-public-replay.md)
+distinguishes checking the original ZIP from replaying the retained safe ledger.
 Native EM24 execution and public EM24 refusal remain distinct contracts.
 
 ## Remaining scope

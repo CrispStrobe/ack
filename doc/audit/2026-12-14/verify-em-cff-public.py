@@ -42,6 +42,36 @@ REFERENCE = {"fixtures": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603
              "oracleAnchors": "92263fa3a26d5349e92d6f2abf82377b4b6a5235cc29eba33baf8440dab95472"}
 
 
+def verify_pull_request_binding(meta):
+    """Keep the original run intact when GitHub omits its merged PR association."""
+    workflow_run, checkout = meta["run"], meta["checkout"]
+    associations = workflow_run["pull_requests"]
+    if any(p["number"] == 368 and p["head"]["sha"] == HEAD for p in associations):
+        return dict(kind="workflow-run-pull-requests")
+    # Do not replace a conflicting association or synthesize missing API fields.
+    # A complete, independently fetched PR object and both Git parent sets bind
+    # the exact reviewed source to this run's already-checked head and checkout.
+    require(associations == [], "conflicting workflow PR association")
+    pr = meta.get("pullRequest")
+    require(isinstance(pr, dict) and pr["number"] == 368 and
+            pr["url"] == "https://api.github.com/repos/CrispStrobe/ack/pulls/368" and
+            pr["head"]["sha"] == HEAD and pr["head"]["ref"] == workflow_run["head_branch"] and
+            all(pr[side]["repo"]["id"] == 1476300213 and
+                pr[side]["repo"]["full_name"] == "CrispStrobe/ack" for side in ("head", "base")) and
+            pr["base"]["ref"] == "main" and pr["state"] == "closed" and pr["merged"] is True,
+            "separate PR source binding")
+    expected_parents = [pr["base"]["sha"], HEAD]
+    merge = pr["merge_commit_sha"]
+    require(re.fullmatch(r"[0-9a-f]{40}", merge) and native["tree"](merge) == TREE,
+            "merged PR tree")
+    for revision in (checkout, merge):
+        parents = [line[7:] for line in git("cat-file", "commit", revision).decode().splitlines()
+                   if line.startswith("parent ")]
+        require(parents == expected_parents, "PR checkout or merge parents")
+    return dict(kind="separate-merged-pull-request", url=pr["url"],
+                pullRequestMetadataSha256=digest(pr), merge=merge, base=pr["base"]["sha"])
+
+
 def verify_origin_metadata(meta):
     job, artifact, run = meta["job"], meta["artifact"], meta["runId"]
     checkout, workflow_run = meta["checkout"], meta["run"]
@@ -56,9 +86,9 @@ def verify_origin_metadata(meta):
             source["head_sha"] == HEAD and artifact["name"] == "ack-wasm-targets-" + checkout,
             "Wasm workflow or artifact identity")
     require(workflow_run["repository"]["id"] == workflow_run["head_repository"]["id"] == 1476300213
-            and workflow_run["head_commit"]["tree_id"] == TREE and
-            any(p["number"] == 368 and p["head"]["sha"] == HEAD
-                for p in workflow_run["pull_requests"]), "repository or PR source binding")
+            and workflow_run["head_commit"]["id"] == HEAD
+            and workflow_run["head_commit"]["tree_id"] == TREE, "repository or source binding")
+    pr_binding = verify_pull_request_binding(meta)
     require(native["tree"](HEAD) == native["tree"](checkout) == TREE and
             "parent " + HEAD in git("cat-file", "commit", checkout).decode().splitlines(),
             "reviewed and tested Git revisions")
@@ -71,7 +101,8 @@ def verify_origin_metadata(meta):
     return dict(runId=run, jobId=job["id"], widerJobConclusion=job.get("conclusion"),
                 widerWorkflowConclusion=workflow_run.get("conclusion"),
                 workflowAttempt=workflow_run.get("run_attempt"),
-                verifiedSteps=gates, artifactId=artifact["id"], artifactName=artifact["name"])
+                verifiedSteps=gates, artifactId=artifact["id"], artifactName=artifact["name"],
+                pullRequestBinding=pr_binding)
 
 
 def verify_origin(meta, archive):

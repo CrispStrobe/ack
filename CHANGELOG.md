@@ -18,10 +18,11 @@ The [operation contract](doc/EM-FLOAT-CONVERSIONS.md) and byte-level regression
 cover EM22/24/44. [PR #368's qualification](doc/audit/2026-12-14/em-cff-qualification.md)
 covers all 126 full push steps, both native host widths with 927 checks each,
 a fresh 816-case installed-SDK replay and all 14 public exact64 gates.
-The wider Wasm job and independent original public-artifact audit are
-[tracked separately](doc/audit/2026-12-14/em-cff-public-replay.md).
-Reverse floating-to-integer conversions and a complete SDK release remain
-separate.
+The wider Wasm job passed, and the
+[independent original public-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
+verifies all four engines, every runtime contract and all 1,128 returned
+cores. The later CFI/CFU increment and a complete SDK release retain their
+own qualification gates.
 
 [#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
 PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened

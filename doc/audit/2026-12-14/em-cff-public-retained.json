@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "head": "58095793a2a3d509ef2c5ce62856271aee976450",
+  "checkout": "228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+  "artifactId": 16721120220,
+  "receiptSha256": "42a3de65f9b054d98b71d19dd0029a780cb3b51c804358cf0359c10c5c4e4964",
+  "ledgerSha256": "6c494538d4bc9b930cc9dc358fef8f38723449c614a01e6c8e9e14e972ea4883",
+  "engines": {
+    "chromium": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "coreExpectationsRetained": 282
+    },
+    "firefox": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "coreExpectationsRetained": 282
+    },
+    "node": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "coreExpectationsRetained": 282
+    },
+    "webkit": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "coreExpectationsRetained": 282
+    }
+  },
+  "corePayloadsRetained": false,
+  "scope": "Safe ledger and checked-result expectations replayed. Original ZIP, core text/body, raw diagnostics and complete package inventory were verified only by the original audit."
+}

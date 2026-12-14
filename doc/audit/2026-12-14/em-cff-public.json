@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 368,
+  "head": "58095793a2a3d509ef2c5ce62856271aee976450",
+  "checkout": "228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+  "tree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+  "runId": 49211987159,
+  "jobId": 151393589952,
+  "widerJobConclusion": "success",
+  "widerWorkflowConclusion": "success",
+  "workflowAttempt": 1,
+  "verifiedSteps": [
+    "Replay full EM rotations in Node and three browsers",
+    "Execute exact64 EM values in Node and three browsers",
+    "Execute unsigned64 arithmetic in Node and three browsers",
+    "Execute unsigned EM conversions in Node and three browsers",
+    "Execute signed conversions in Node and three browsers",
+    "Execute unsigned-to-signed conversions in Node and three browsers",
+    "Execute signed-to-unsigned conversions in Node and three browsers",
+    "Execute integer-to-floating conversions in Node and three browsers",
+    "Execute CFF rounding and width diagnostics in Node and three browsers",
+    "Execute signed right shifts in Node and three browsers",
+    "Check signed64 multiplication through the public runner",
+    "Execute signed left shifts in Node and three browsers",
+    "Execute signed division in Node and three browsers",
+    "Execute signed remainder in Node and three browsers"
+  ],
+  "artifactId": 16721120220,
+  "artifactName": "ack-wasm-targets-228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+  "pullRequestBinding": {
+    "kind": "separate-merged-pull-request",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/368",
+    "pullRequestMetadataSha256": "35abff373bfa3026b1feb27c61b264946c08d704f07b4f6de122765af058f541",
+    "merge": "da9a666d4a81dc868d4f1dfc570b9dd976a41554",
+    "base": "c73ba36bf4efda826bf78dbc8fb554c60da22e3d"
+  },
+  "archiveBytes": 256326680,
+  "archiveSha256": "1ac2e1175ef2aaacc6acb6b4724ec5fe6087304e0a8596a040db9326a591f00b",
+  "sourceInventorySha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+  "sourceFiles": 11054,
+  "package": {
+    "manifestSha256": "9e25e0d0da2b4b79ece97b6e0cbd13654763b3b02b2c530572f7620bf6aa8bab",
+    "source": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+      "dirty": false,
+      "changedPaths": [],
+      "sourceTreeSha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+      "sourceFileCount": 11054
+    },
+    "runner": {
+      "moduleSha256": "1f46c8712cfa6cfa8060d0e7bae67e105b65600e6d57a46b4c6758f43f72a3e1",
+      "wasmSha256": "c4f8ca85dbdabe14996cbcd33a0de998c3a127d7a51c9be4be1d03c2b69594d2"
+    }
+  },
+  "packageEntries": 165,
+  "packageZipSha256": "9b07e97830c55733141cd3f2741733146b4da70e4cb93124aab5ba73c7adb95a",
+  "harness": {
+    "tests/wasm/em64-values.mjs": "664a28b4ad20759b6807cc93caf00c53959ac70318513c32db34707be19cb7e1",
+    "scripts/test-wasm-em64.py": "fdd1ca75c1598acaa7ae6ae5446d07fbc6f2d458a1a3b4d0c4014c42109a367b"
+  },
+  "inputsPerBrowser": 826,
+  "native": {
+    "status": "passed",
+    "checks": 816,
+    "fixtures": 816,
+    "runtimeContracts": 816,
+    "candidateFixtures": 816,
+    "predecessorChecks": 0,
+    "predecessorInterpreterChecks": 0,
+    "predecessorOptimizerChecks": 0,
+    "verifiedFixtureFiles": 2988,
+    "candidateEncodedInputsSha256": "1fa6692cb72fdc35a729e45a53d4805454e90d81cf1358ab4f4b0816c19016ad",
+    "oracleProfiles": 48,
+    "oracleRows": 7332,
+    "oracleAnchors": 22,
+    "uniqueBinary32Operands": 106,
+    "uniqueBinary64Operands": 298,
+    "fixtureModels": {
+      "em22": 272,
+      "em24": 272,
+      "em44": 272
+    },
+    "fixtureRoutes": {
+      "plain": 276,
+      "em_opt": 270,
+      "em_opt2": 270
+    },
+    "explicitIgnoreMaskContracts": {
+      "0": 744,
+      "1024": 72
+    },
+    "fatalIgnoreMaskContracts": {
+      "0": 387,
+      "1024": 36
+    },
+    "fatalCoreRegisterObservations": 423,
+    "fraWarningsChecked": 45,
+    "floatWarningsChecked": 36,
+    "fraTrapRegistersChecked": 36,
+    "trapStackSizesChecked": 396,
+    "candidateFixturesSha256": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603c01aaf1708",
+    "runtimeContractsSha256": "e36ab850097fa25cc6ab41ebddc0e2683f42d375b75c00d6f3862fc59f58489b",
+    "oraclesSha256": "5b55d0451ed4a6837e64fb002268b78e8ed821f299928a6f3e997bce191efa99",
+    "oracleAnchorsSha256": "92263fa3a26d5349e92d6f2abf82377b4b6a5235cc29eba33baf8440dab95472"
+  },
+  "engines": {
+    "node": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "controls": 5,
+      "verifiedCoreDumps": 282,
+      "ignoreMaskCounts": {
+        "0": 258,
+        "1024": 24
+      },
+      "version": "22.16.0"
+    },
+    "chromium": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "controls": 5,
+      "verifiedCoreDumps": 282,
+      "ignoreMaskCounts": {
+        "0": 258,
+        "1024": 24
+      },
+      "version": "151.0.7922.34"
+    },
+    "firefox": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "controls": 5,
+      "verifiedCoreDumps": 282,
+      "ignoreMaskCounts": {
+        "0": 258,
+        "1024": 24
+      },
+      "version": "153.0"
+    },
+    "webkit": {
+      "executedCases": 544,
+      "fraWarningsChecked": 30,
+      "floatWarningsChecked": 24,
+      "stackDepthsChecked": 264,
+      "fraRegistersChecked": 24,
+      "refusedEm24Cases": 272,
+      "controls": 5,
+      "verifiedCoreDumps": 282,
+      "ignoreMaskCounts": {
+        "0": 258,
+        "1024": 24
+      },
+      "version": "26.5"
+    }
+  },
+  "referenceDigests": {
+    "fixtures": "ad9661b063057d7c56e816d0eabf7b1b45f7afd658716ef1d76603c01aaf1708",
+    "runtimeCases": "e36ab850097fa25cc6ab41ebddc0e2683f42d375b75c00d6f3862fc59f58489b",
+    "oracles": "5b55d0451ed4a6837e64fb002268b78e8ed821f299928a6f3e997bce191efa99",
+    "oracleAnchors": "92263fa3a26d5349e92d6f2abf82377b4b6a5235cc29eba33baf8440dab95472"
+  },
+  "nativeReceiptSha256": "e0c2e8edd6935f28e9168a0d2d8ad39c1dd2f10eee17c0c96ae178ec2a5f0ddb",
+  "verifierSha256": {
+    "verify-em-cff-public.py": "760271f4c57761d13f97a08694fa18e17b170e11c6f2b7d6e5fd38bdbf110b9b",
+    "verify-em64-ciu-corrected-public.py": "ef432ab08ae5825edab2f44f35afa3f1f32d33ce5fd6fe41b652d66ce921c7b5",
+    "verify-em-cff-native.py": "307c4bb90850f684c2ca5dda9c52de040082f0c2320f1073598ffe3df9a22bb0"
+  },
+  "ledger": "em-cff-public-ledger.json.gz",
+  "ledgerSha256": "6c494538d4bc9b930cc9dc358fef8f38723449c614a01e6c8e9e14e972ea4883",
+  "corePayloadsRetained": false,
+  "standaloneCoreFilesOmitted": 269,
+  "distinctCoreResultsChecked": 1128,
+  "scope": "CFF public EM22 and EM44 execution, EM24 API refusal and 14 exact64 step outcomes. The wider Wasm job has a separate conclusion.",
+  "localOriginalZipRemoved": true
+}

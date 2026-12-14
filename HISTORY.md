@@ -5,6 +5,26 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Original CFF public evidence verified
+
+The [completed original-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
+verifies artifact `16721120220` from successful
+[Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159).
+Its 256,326,680-byte ZIP, reviewed/tested/merged source trees, 165 package
+entries, 816 native fixtures and every engine's 826 input hashes agree.
+All 14 required exact64 steps and the broader workflow passed.
+
+Node, Chromium, Firefox and WebKit each passed 544 EM22/44 executions,
+272 explicit EM24 refusals and five controls. All 1,128 returned cores,
+1,056 stack-depth contracts, 96 function-result register contracts,
+120 function-result warnings and 96 floating-shadow warnings were checked.
+Safe ledgers retain original hashes while omitting core bodies and raw
+diagnostic bytes. The completed run's empty PR association was preserved;
+the independently fetched complete PR object and exact Git parent/tree
+checks restore its source binding, with 12 negative provenance controls.
+This verifies the original recorded execution, not a new browser run or
+qualification of later compiler/package revisions.
+
 ## 2026-12-14 — Floating-width conversions qualified
 
 [#368](https://github.com/CrispStrobe/ack/pull/368), merged at `da9a666d`, repairs
@@ -25,7 +45,7 @@ with all 928 installed entries and original relocation/runtime receipts
 verified. The [public gate receipt](doc/audit/2026-12-14/em-cff-public-gates.json)
 records all 14 successful required steps. The wider Wasm job was still
 running at integration; its original-artifact audit is
-[explicitly pending](doc/audit/2026-12-14/em-cff-public-replay.md).
+[completed in the subsequent record](doc/audit/2026-12-14/em-cff-public-followup.md).
 CFI/CFU policy and a new complete SDK release remain separate tasks.
 
 ## 2026-12-14 — Original CIF/CUF public evidence verified
