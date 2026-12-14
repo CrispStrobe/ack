@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "status": "integrated",
+  "verifiedAt": "2026-12-14T07:08:15Z",
+  "pullRequest": 371,
+  "repository": "https://github.com/CrispStrobe/ack",
+  "reviewedHead": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "reviewedTree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "base": "55ffff4382fd360ffcb7671588a6c13824911fa1",
+  "testCheckout": "11b85a9e9ca101764b24e9c26758e5431453287d",
+  "sourceInventory": {
+    "files": 11085,
+    "sha256": "4aadb5bae52691a97d5da90e771ce40d42c32ef83e1cb7c83973fdc933fb9a03"
+  },
+  "merge": {
+    "status": "merged",
+    "revision": "2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4",
+    "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+    "reviewedAndMergedTreesMatch": true,
+    "provenanceReceipt": "em-float-int-integration-metadata.json.gz",
+    "mergedAt": "2026-12-14T07:00:35Z",
+    "reviewedTestedAndMergedTreesMatch": true
+  },
+  "fullPush": {
+    "runId": 49227376835,
+    "jobId": 151442909111,
+    "event": "push",
+    "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+    "status": "completed",
+    "conclusion": "success",
+    "successfulSteps": 126,
+    "totalSteps": 126,
+    "receipt": "em-float-int-installed-sdk.json"
+  },
+  "native": {
+    "status": "passed",
+    "selectedRunId": 49227404352,
+    "unselectedDuplicateRunId": 49227404926,
+    "jobs": {
+      "long32": 151442999870,
+      "long64": 151443000318
+    },
+    "checksPerHost": 1320,
+    "candidateFixturesPerHost": 1191,
+    "candidateRuntimeContractsPerHost": 1191,
+    "predecessorChecksPerHost": 129,
+    "predecessorRevision": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+    "receipt": "em-float-int-native.json",
+    "receiptSha256": "c624c39d2f044a9f36b178b7302fbc44cce8121c49f6a69c6527c5537441865b",
+    "abiEvidence": "Retained initializer-parser ELF bytes and actual long-width reports; source-bound successful workflow ELF assertions for absent em_ass/em_int tools."
+  },
+  "installedSdk": {
+    "status": "passed",
+    "revision": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+    "checks": 1191,
+    "installedEntries": 928,
+    "receipt": "em-float-int-installed-sdk.json",
+    "freshFrontend": {
+      "status": "passed",
+      "compilesAndExecutions": 126,
+      "ordinaryCases": 96,
+      "negativeByteOracleControls": 6,
+      "negativeControlExitStatus": 41,
+      "unmaskedCases": 24,
+      "receipt": "em-float-int-installed-sdk-retained.json",
+      "historicalComponentFrontendEvidenceUsedForThisClaim": false
+    }
+  },
+  "public": {
+    "runId": 49227404325,
+    "jobId": 151442999438,
+    "requiredSteps": 15,
+    "requiredStepStatus": "success",
+    "requiredStepReceipt": "em-float-int-public-gates.json",
+    "originalArtifactAuditStatus": "pending",
+    "originalArtifactAuditReceipt": null,
+    "workflowStatus": "in_progress",
+    "workflowConclusion": null,
+    "expectedContractPerEngine": {
+      "executionsEM22AndEM44": 777,
+      "refusalsEM24": 414,
+      "fatalCoreRegisters": 348,
+      "fatalMasks": {
+        "0": 318,
+        "1024": 30
+      },
+      "fraWarnings": 30,
+      "floatingShadowWarnings": 48,
+      "trapStackContracts": 342,
+      "fraTrapRegisters": 18
+    },
+    "contractCountsAreExpectationsUntilOriginalArtifactAuditPasses": true,
+    "gateSnapshotCapturedUtc": "2026-12-14 07:03:33 UTC",
+    "gatesCompletedBeforeMerge": true,
+    "originalArtifactAuditProcedure": "em-float-int-public-replay.md"
+  },
+  "canonicalCandidate": {
+    "fixturesSha256": "5c8a62251f6d9b19f9b7413d745d00ffe427b6fc8cd0cc057a4dea4985b1ed47",
+    "runtimeContractsSha256": "3302cb72219566e172321f4b48c076e6afbc5e4e9e6a62011dcdd5a059816d44",
+    "oraclesSha256": "c0ff1af262e59772699b4f0756e92c6abda2e228b7d391a4b0c83b2ac153a0e6",
+    "literalAnchorsSha256": "d8a9d6a5d0fd7e7606c056bd3f9293022eb7b94f85a0be064f8294430397e53b",
+    "encodedInputsSha256": "ca074a40438c8b6f7ff38eb47f4af51c05c2c3c9928e1ba8a548a5322cc9e831",
+    "oracleProfiles": 133,
+    "oracleRows": 18693,
+    "literalAnchors": 52
+  },
+  "release": {
+    "frozenRehearsalRevision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "laterIncrementsAbsentFromFrozenArchives": [
+      359,
+      361,
+      363,
+      365,
+      368,
+      371
+    ],
+    "newCompleteCandidateAndPackageRehearsal": "pending",
+    "sdkVersionTagPublicationEstablishedByThisReceipt": false
+  },
+  "remainingScope": [
+    "Formatted I/O",
+    "Exact serialization",
+    "Small-target helpers and explicit capacity refusals",
+    "Complete language/target operation matrix",
+    "Default C long-long admission",
+    "Wide pointers and native target ABI work",
+    "Consumer adoption"
+  ],
+  "rawCoreBodiesRetained": false,
+  "commits": {
+    "reviewed": {
+      "sha": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+      "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+      "parents": [
+        "55ffff4382fd360ffcb7671588a6c13824911fa1"
+      ]
+    },
+    "tested": {
+      "sha": "11b85a9e9ca101764b24e9c26758e5431453287d",
+      "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+      "parents": [
+        "55ffff4382fd360ffcb7671588a6c13824911fa1",
+        "5438a910a1ca77b0804aff93deb82351a95cc7e6"
+      ]
+    },
+    "merged": {
+      "sha": "2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4",
+      "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+      "parents": [
+        "55ffff4382fd360ffcb7671588a6c13824911fa1",
+        "5438a910a1ca77b0804aff93deb82351a95cc7e6"
+      ]
+    }
+  },
+  "scope": "Merged implementation and required full-push, native, actual installed-SDK and public exact64 gates. The original public artifact audit and a complete new SDK release remain separate pending tasks.",
+  "sha256": {
+    "em-float-int-installed-sdk-manifest.json": "9525f3562f6e429505a4b8644e3216f8746b743f774f971af23f7155da5546f6",
+    "em-float-int-installed-sdk-replay.md": "6c24aa3bb0fdc8569977c77263e83adf1764dc2d4c68eeda1e61828e3ceae7f4",
+    "em-float-int-installed-sdk-reports.json.gz": "c23913e4468d7f5ff4b29e005285d038e301f774091c1649aad333a585d8bb68",
+    "em-float-int-installed-sdk-retained.json": "32af2b04c2a178107d5dff5d584083f8ffb99ca62dcece75a60215848692e34a",
+    "em-float-int-installed-sdk-retained.tar.xz": "459a17672925da87ea48c694963a3cd3ef828209236a8936e5a7e9f8dc3b9a8a",
+    "em-float-int-installed-sdk.json": "7e501526cb80bcfabf29b9e2179ebe19e9bb44335b21127a4e5ede44fd616af1",
+    "em-float-int-integration-metadata.json.gz": "92fedc8c16ef7217f4d5e2cb6106b049d19b3f6417e70d4c9cbe1eae059734bf",
+    "em-float-int-local-manifest.json": "9de05f371160a5d6db496db967b57d332e8914908a377bf5d49d0249fdd18dd7",
+    "em-float-int-local-replay.md": "1f7a1a82bded1aadc8ba689c58b769677238122989f8153d91cf0e95ce7daa18",
+    "em-float-int-local.json": "834fef3ea3064d21acc922b2306064cb91add02356f15ec617a341d4b52459d8",
+    "em-float-int-local.tar.xz": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f",
+    "em-float-int-native-bundle.json": "32bd664a3e33bd91fab28bb587f3c4f39d25f592d8bcdb77ad4d5495e2f5f5e1",
+    "em-float-int-native-replay.md": "95aca730dba01622c424f4da572925e69f1f3c5c42130fff2bf8358410acc37a",
+    "em-float-int-native-reports.tar.xz": "b998d929fd40c6233c4b430e875b865d3be800351a913be8c137587350ad2818",
+    "em-float-int-native.json": "c624c39d2f044a9f36b178b7302fbc44cce8121c49f6a69c6527c5537441865b",
+    "em-float-int-public-gate-manifest.json": "f3af65aefb884f6a2f61dcc284002c60d72f9926344cfa025de7669a76949ad4",
+    "em-float-int-public-gate-metadata.json.gz": "9ea2099b7f7aa9088c2a6af9857e8aa597a78b3fa5a9f538f509fe16c8861b9b",
+    "em-float-int-public-gates.json": "4ef3e99b962ec5abdde491ae077c279e3a80b7bf37eaa621cc021249f187736b",
+    "em-float-int-public-initial-gates.json": "9d6af19d0a975c92fd81b3d83ec8523bc83621a464d2715c7eb0b564d6f536f6",
+    "em-float-int-public-initial-snapshot.json.gz": "e21036d136182303375041d8538e64d3a9af3ccbc06dec13fc0f5aa8db2b0c00",
+    "em-float-int-public-replay.md": "4a1cc21b7f7c9a9b29883d4f2c38e549c018222f07f88888a306c060760e31d0",
+    "em-float-int-qualification.md": "8896de157fc102a90cbdd01112baea98ecc63452f8d8978e7830980ec3825157",
+    "em-float-int-source-tree-inventory.json.gz": "624efc904ab2955c86fb50acabad28cc12e5ce95abce35294bc52ed473b84167",
+    "em64-float-integer-baseline.json": "facba3cc21ce76d37e30e1edf459eac712496d25c93d848cfefed895b458e23a",
+    "em64-float-integer-baseline.tar.xz": "330705dfc095882a5ea9b5a01ebfd52a114805d65bced4139828c1f406347ab8",
+    "em64-integer-float-integration.json": "f5769b4085bdebe68d849de0aa27b29acf6a0f670d4b21464d2cdc175c07fb20",
+    "prepare-em-float-int-frontend.py": "464edcaa02f85f6d62ddc7cc24508063fedb2e1d73d1bad5f16f1fc8973dcec3",
+    "probe-em64-float-integer-baseline.py": "4bcdf8ff15ac5d7b5f007b86de03819afff8752dab83ae8aa9960ae45d5cc69b",
+    "replay-installed-float-int-frontend.py": "19a00c4e6096960b1e52ed5a96e70ce93cf8cf16e027e1d3ebd680eeaa081f5a",
+    "verify-em-float-int-installed-sdk-retained.py": "a50f53d62e2cf4bc2fdad3afd86894bdbe1a3fe19de3993004b4935c0705b062",
+    "verify-em-float-int-installed-sdk.py": "301fcd23866d6044a427ff0b206287ac6e1b44445a92d0771d5feb40fab3ed86",
+    "verify-em-float-int-local.py": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33",
+    "verify-em-float-int-native.py": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94",
+    "verify-em-float-int-public-gates.py": "890ed4e8953744b5a6236441d73ec3268f76befa405b034b8d05170498071461",
+    "verify-em-float-int-public.py": "ff90855585f107c627d5662c248f369d0817f9638d601fe38b69ea606446253b"
+  }
+}

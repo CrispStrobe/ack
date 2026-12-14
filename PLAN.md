@@ -65,7 +65,7 @@ it alone; the rest of this file is the longer-range plan.
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
   checks/images. Keep this branch fixed. The later PE32 correction #359 and
-  conversion increments #361, #363, #365 and #368 need a new candidate and
+  conversion increments #361, #363, #365, #368 and #371 need a new candidate and
   package rehearsal before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
@@ -138,8 +138,8 @@ it alone; the rest of this file is the longer-range plan.
   [integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) retains
   345 checks and 336 image hashes per native host, source identities and the
   separate browser-step scope. Full native EM22/24/44 supports `RMI 8`;
-  hosted execution is EM22/44. Integer/floating conversions and exact
-  serialization remain open.
+  hosted execution is EM22/44. Later conversion increments are recorded
+  below; exact serialization remains open.
 - **HP-6 6502 writer integrated:** [#350](https://github.com/CrispStrobe/ack/pull/350)
   merged at `1e160f37` after corrected head `76f563f8` passed its full push
   build and [114 matching image cases on all five hosts](doc/audit/2026-12-13/a65lod-five-hosts.json).
@@ -242,7 +242,8 @@ it alone; the rest of this file is the longer-range plan.
   verifies all four engines, 2,496 EM22/44 executions, 1,248 EM24 refusals
   and 1,704 fatal cores against the same source and native fixtures.
   The wider Wasm workflow also passed. The [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md)
-  retains the original CFF differences and separate CFI/CFU policy work.
+  retains the original observations and the separately qualified CFF and
+  CFI/CFU contracts.
 - **P0-5 floating-width conversion integrated.**
   [#368](https://github.com/CrispStrobe/ack/pull/368), merged at `da9a666d`,
   validates CFF widths independently, defines binary32/binary64 rounding and NaN behavior, and
@@ -256,6 +257,25 @@ it alone; the rest of this file is the longer-range plan.
   and 1,128 returned cores. The broader Wasm workflow also passed. Safe
   ledgers retain original hashes, exact mask/FRA/stack/warning contracts
   and the independently checked post-merge PR provenance.
+
+- **P0-5 floating-to-integer conversions integrated.**
+  [#371](https://github.com/CrispStrobe/ack/pull/371) merged at `2efed95d`
+  after reviewed head `5438a910` passed all 126 full push steps, both native
+  host-width gates and all 15 required public exact64 steps from
+  [run 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
+  (required-step result: `success`). The
+  [qualification](doc/audit/2026-12-14/em-float-int-qualification.md) binds
+  the reviewed and merged trees, 1,320 checks per native host, 1,191 matching
+  candidate images and a fresh 1,191-case installed-SDK replay. The actual
+  installed SDK also passes [126 fresh C controls](doc/audit/2026-12-14/em-float-int-installed-sdk-retained.json):
+  96 ordinary executions, six deliberately wrong expectations and 24
+  executions with conversion errors unmasked. `CFI` truncates before signed
+  range checks; masked/unchecked CFI and CFU produce finite low-bit results
+  or nonfinite zero. Invalid widths refuse before operand access, and a
+  returning conversion handler resumes without a result. Public EM22/44
+  execution and EM24 refusal retain separate contracts. Original public
+  artifact-audit status: **pending**; see the
+  qualification record for its evidence and the broader workflow status.
 
 ### Known limitations (go in the release notes)
 
@@ -305,12 +325,14 @@ is green.
   Wasm and actual Linux SDK gates qualify that increment. The later
   [CIU increment #363](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) likewise
   has its own full push, native, public and installed-SDK qualification.
-  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) and
-  [#368](doc/EM-FLOAT-CONVERSIONS.md) as well.
-  Select a new immutable candidate from main containing all five increments
-  and updated release notes, then run and audit a complete package rehearsal. Keep both
-  older candidate branches fixed. The next version tag must use the newly
-  qualified source; the `31da8062` archives contain none of those five increments.
+  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md),
+  [#368](doc/EM-FLOAT-CONVERSIONS.md) and
+  [#371](doc/EM-FLOAT-INTEGER-CONVERSIONS.md) as well.
+  Select a new immutable candidate from main containing all six increments
+  (#359, #361, #363, #365, #368 and #371) and updated release notes, then run
+  and audit a complete package rehearsal. Keep both older candidate branches
+  fixed. The next version tag must use the newly qualified source; the
+  `31da8062` archives contain none of those six increments.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials,
@@ -599,11 +621,17 @@ example. Expose only verified operations.
       ledgers preserve hashes and omission inventories. The wider workflow
       passed; the original run's empty PR association is independently bound
       through the complete PR response and exact Git parent/tree checks.
-- [ ] Qualify the implemented [CFI and CFU range and exception policy](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
-      on the exact candidate's full push, both native host widths, installed
-      Linux SDK and public Node/three-browser gates. Preserve truncation before
-      signed range checks, finite low-bit recovery, nonfinite zero recovery,
-      CFU's unchecked semantics and returning-handler consumption without a result.
+- [x] Integrate the [CFI/CFU contract](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
+      (#371, `2efed95d`) after the reviewed head's full push, both
+      native host widths, fresh installed-SDK replay and all 15 public gates
+      from run `49227404325` (`success`). The
+      [qualification](doc/audit/2026-12-14/em-float-int-qualification.md)
+      retains 1,320 checks per native host, 1,191 shared candidate images
+      and 126 fresh installed C controls. Preserve truncation before signed
+      range checks, finite low-bit recovery, nonfinite zero recovery, CFU's
+      unchecked semantics and returning-handler consumption without a result.
+- [ ] Audit the original CFI/CFU public artifact from run `49227404325`.
+      Pending original ZIP, exact source/package/image, per-engine result and core-register audit. Preserve the required-step receipt separately and retain no raw core bodies in the published evidence.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -617,7 +645,11 @@ is qualified with signed boundaries, equal-width overflow and conversion
 traps. [Signed-to-unsigned `CIU`](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 is qualified with raw zero extension, low-bit narrowing, width refusals and
 the compact-optimizer guard. [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
-now accepts eight-byte inputs and avoids double rounding.
+now accepts eight-byte inputs and avoids double rounding. [CFF](doc/EM-FLOAT-CONVERSIONS.md)
+qualifies floating-width changes; [CFI/CFU](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
+qualifies truncation to whole-word integers through eight bytes. The
+remaining gates cover formatted I/O, exact serialization and small-target
+capacity refusals. Default C long-long admission and target ABIs are separate.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
@@ -637,8 +669,9 @@ in `19300159`, and [CIU](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) in
 preserves the independent width checks, stack effects and distinction between
 raw CIU zero extension and the frontend's CII-before-CIU widening. Both
 compact optimizers retain executable wide CIU instead of unsupported LDC;
-the direct eight-byte LDC remains a separate refusal control. Continue with
-the [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md).
+the direct eight-byte LDC remains a separate refusal control. The
+[floating-source record](doc/EM64-FLOAT-CONVERSIONS-PLAN.md) retains the
+qualified CFF and CFI/CFU policies and their predecessor observations.
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Preserve CIU's coverage of negative source bit
 patterns, unsigned maxima, raw zero extension, invalid widths and the first

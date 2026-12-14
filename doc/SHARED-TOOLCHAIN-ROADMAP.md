@@ -22,7 +22,7 @@ and qualification changes.
 
 <a id="current-implementation-checkpoint--4-december-2026"></a>
 
-## Current implementation checkpoint — 13 December 2026
+## Current implementation checkpoint — 14 December 2026
 
 [PR #151](https://github.com/CrispStrobe/ack/pull/151) merged the full EM editor,
 load-image validation, storage declarations, exact integer values/comparisons
@@ -35,7 +35,7 @@ their own revisions and measurements.
 | Work | Delivered increment | Next acceptance boundary |
 | --- | --- | --- |
 | EM01/EM05 | Native and public Wasm EM22/EM44 ingress, C/EM linking in Wasm, CP/M/PC86/MS-DOS output, full-EM editor in three browsers | Integrate the mixed CLI, level-zero driver, versioned standalone runners and first consumer pilots in #168. Downstream pins, public EM24 and source debugging remain open. |
-| W64-1 | Qualified full-EM constants, comparisons, unsigned/signed arithmetic, shifts and CUU/CII/CUI/CIU/CIF/CUF/CFF increments, with native i386/m68020 C repairs | Qualify the implemented [CFI/CFU conversions](EM-FLOAT-INTEGER-CONVERSIONS.md) and exact serialization. [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1) links the current gates. Wide addresses, native64 output and consumer adoption have their own tasks. |
+| W64-1 | Qualified full-EM constants, comparisons, unsigned/signed arithmetic, shifts and CUU/CII/CUI/CIU/CIF/CUF/CFF/CFI/CFU increments, with native i386/m68020 C repairs; CFI/CFU is integrated in #371 at `2efed95d` | Complete the language/target matrix, formatted I/O, exact serialization and small-target helpers/capacity refusals. [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1) links the current gates. Default C long-long admission, wide addresses, native64 output and consumer adoption have their own tasks. |
 | SC01 | Source-bound word, pointer and storage declarations with descriptor and layout checks | Resource, semantics and stage-specific consumer evidence. |
 | SC02/SC06 | Instruction budget, executed count and next EM PC on exhaustion, and worker cancellation | Bounded host operations, trap diagnostics, source stepping and value access. |
 | i51 | Volatile argument preservation across longjmp (#150) | Round six passed five-board emulator qualification on the batch parent. Track integration in #168. |
@@ -695,9 +695,10 @@ Type and operation coverage across languages and targets remains partial:
 Linux i386's descriptor declares an 8-byte `long long`, while the full
 EM22/24/44 C descriptors do not. The bounded full-interpreter increments
 below qualify exact I8/U8 initializers, comparisons, unsigned/signed
-arithmetic, shifts and integer-to-integer conversions. Integer/floating
-conversions and small-target helpers retain separate requirements;
-eight-byte result storage and binary64 support do not qualify them. Audit
+arithmetic, shifts and integer/floating conversions in the full interpreter.
+Frontend type admission, native-target conversions and small-target helpers
+retain separate requirements; eight-byte result storage and binary64
+support alone do not qualify them. Audit
 [Linux i386's descriptor](../plat/linux386/descr),
 [EM44's descriptor](../plat/em44/descr), [integer dispatch](../util/int/text.h),
 [integer arithmetic](../util/int/do_intar.c),
@@ -720,11 +721,17 @@ signed add/subtract/negate, multiplication, shifts, `CII`, `DVI 8`,
 current gates are linked from [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
 [`CIF`/`CUF` integer-to-floating conversion](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
 is integrated in #365, and [CFF](EM-FLOAT-CONVERSIONS.md) in #368 with
-its original public-artifact audit now complete. The [CFI/CFU implementation](EM-FLOAT-INTEGER-CONVERSIONS.md)
-defines truncation, range, nonfinite recovery and independent width checks;
-its exact-source hosted qualification remains pending.
-The complete matrix, remaining conversion qualification, small-target helpers
-and exact serialization below remain open.
+its original public-artifact audit now complete. [CFI/CFU](EM-FLOAT-INTEGER-CONVERSIONS.md)
+is integrated in #371 at `2efed95d`. It defines truncation, signed
+range checks, finite modulo results, nonfinite recovery and independent
+width validation. Its [qualification](audit/2026-12-14/em-float-int-qualification.md)
+retains the full push, actual native host widths, fresh installed SDK and
+all 15 public exact64 steps from run `49227404325`
+(`success`). Original public-artifact audit status is
+**pending**. The complete language/target matrix,
+formatted I/O, exact serialization, small-target helpers and explicit
+capacity refusals below remain open. Default C long-long admission and
+native target ABI work are not delivered by these full-interpreter increments.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and

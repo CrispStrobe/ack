@@ -5,6 +5,47 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Floating-to-integer conversions integrated
+
+[#371](https://github.com/CrispStrobe/ack/pull/371) merged at `2efed95d`.
+The [integration record](doc/audit/2026-12-14/em-float-int-integration.json)
+binds reviewed head `5438a910a1ca77b0804aff93deb82351a95cc7e6`, tested PR
+checkout `11b85a9e9ca101764b24e9c26758e5431453287d` and the merge to complete
+tree `0b593fd567e4838c912b55fb74fe3bb1d698533d`. Full EM CFI/CFU now accepts
+binary32/binary64 inputs and whole-word integer results through eight bytes
+on EM22/24/44. CFI truncates before checking signed bounds. Masked/unchecked
+CFI and CFU retain the low finite-result bits and use zero for nonfinite
+inputs; checked nonfinite CFI raises ECONV. CFU retains its nontrapping
+value policy. Invalid widths refuse before reading the operand. Returning
+conversion handlers resume after consuming the source with no result.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49227376835)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em-float-int-native.json)
+verifies 1,320 checks per actual host long width, including 129 predecessor
+observations, and 1,191 identical candidate images and runtime contracts.
+The [installed SDK](doc/audit/2026-12-14/em-float-int-installed-sdk.json)
+passes a fresh 1,191-case replay with all 928 installed entries and original
+runtime/relocation receipts verified. Its
+[fresh C controls](doc/audit/2026-12-14/em-float-int-installed-sdk-retained.json) record
+126 actual compiles and executions: 96 ordinary cases, six deliberately
+wrong byte expectations that exit 41, and 24 cases with conversion errors
+unmasked. These results remain distinct from the earlier component controls.
+
+All 15 required [public exact64 steps](doc/audit/2026-12-14/em-float-int-public-gates.json)
+from [run 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
+have result `success` before integration. Native execution
+includes EM24; the public contract executes EM22/44 and refuses EM24 before
+execution. Original public-artifact audit status:
+**pending**. All 15 required public steps passed by 07:00:10 UTC on 14 December 2026. The original public-artifact audit remains pending. The broader Wasm job was still in progress at integration; its successful required-step result does not establish a completed original-artifact audit or a completed broader workflow.
+
+The [qualification record](doc/audit/2026-12-14/em-float-int-qualification.md)
+keeps component, native-width, installed-SDK and public-worker evidence
+separate. This is the sixth increment after the frozen `31da8062` rehearsal:
+#359, #361, #363, #365, #368 and #371 all require inclusion in a new complete
+SDK candidate/package rehearsal. No SDK version tag is established here.
+Formatted I/O, exact serialization, small-target capacity refusals, default
+C long-long admission and native target ABI work remain separate.
+
 ## 2026-12-14 — Original CFF public evidence verified
 
 The [completed original-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)

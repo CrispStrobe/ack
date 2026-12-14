@@ -1,11 +1,13 @@
 # Full EM floating-to-integer conversions
 
 `CFI` and `CFU` accept IEEE binary32 and binary64 sources and whole-word
-integer destinations through eight bytes on EM22, EM24 and EM44. This is
-the implementation contract for the next [P0-5 increment](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
-Native, installed-SDK and public-worker qualification must identify their
-own source and packages; a local component check does not establish those
-outcomes.
+integer destinations through eight bytes on EM22, EM24 and EM44.
+[#371](https://github.com/CrispStrobe/ack/pull/371), integrated at
+`2efed95d`, delivers this [P0-5 increment](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+The [qualification record](audit/2026-12-14/em-float-int-qualification.md)
+binds each native, installed-SDK and public-worker result to its own source
+and package; local component evidence has a separate scope. All 15 required
+public steps from run `49227404325` have result `success`.
 
 ## Widths and stack effects
 
@@ -111,6 +113,37 @@ The Wasm workflow replays the generated images through the public Node,
 Chromium, Firefox and WebKit workers. EM22/44 execute publicly; EM24 must
 be explicitly refused by that API and is checked natively. These workflow
 definitions describe the gates; their run receipts determine qualification.
+
+### Qualified source and retained evidence
+
+Reviewed head `5438a910a1ca77b0804aff93deb82351a95cc7e6`, PR test checkout
+`11b85a9e9ca101764b24e9c26758e5431453287d` and merge `2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4`
+share complete tree `0b593fd567e4838c912b55fb74fe3bb1d698533d`. The
+[integration receipt](audit/2026-12-14/em-float-int-integration.json) retains
+the Git/API binding and the individual gates.
+
+| Scope | Qualified result | Evidence |
+| --- | --- | --- |
+| Exact-head full push | All 126 Linux steps passed in run 49227376835 | [Installed SDK and source gate](audit/2026-12-14/em-float-int-installed-sdk.json) |
+| Actual native long32 and long64 | 1,320 checks each, including 129 predecessor observations; 1,191 candidate images/contracts agree | [Original native artifacts](audit/2026-12-14/em-float-int-native.json) |
+| Downloaded installed Linux SDK | Fresh 1,191-case replay; all 928 installed entries verified | [Installed replay](audit/2026-12-14/em-float-int-installed-sdk.json) |
+| Fresh installed C frontend controls | 126 compiles/executions: 96 ordinary, six wrong-byte controls and 24 unmasked | [Frontend receipt](audit/2026-12-14/em-float-int-installed-sdk-retained.json) |
+| Pinned public Node and three browsers | All 15 required steps in run 49227404325: success | [Required-step receipt](audit/2026-12-14/em-float-int-public-gates.json) |
+
+The native artifact verifier independently checks 18,693 oracle rows across
+133 profiles, 52 literal anchors and every source/compact/image hash. It
+decodes IEEE values through `struct`/`as_integer_ratio` and unbounded integers,
+independently of the generator's Fraction construction. The original native
+baseline is `55b684ba37ca87bd9177c588c2a19c7ab48295f1`; its 129 observations
+per host are distinct from the 1,512 original SDK probe observations above
+and from local component predecessor checks against the later CFF SDK.
+
+Public replay requires 777 EM22/44 executions and 414 explicit EM24 refusals
+per engine. Original public-artifact audit status:
+**pending**. The qualification record retains the
+completed or pending original-artifact scope and the broader workflow status.
+Published native evidence retains numeric trap-header fields and hashes of
+the selected fixtures and reports. Raw core bodies are not retained.
 
 C language long-long admission, formatted I/O, exact serialization, wide
 pointers, native target ABI changes and SDK version-tag publication remain

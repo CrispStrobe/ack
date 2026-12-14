@@ -419,8 +419,31 @@ specifies its ignore mask; selected cases also specify exact FRA and stack
 registers. Native core bodies are deleted after reading those fields.
 The same retained images and runtime contracts drive public Node, Chromium,
 Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
-Native tests execute all three models. C type admission, formatted I/O and
-serialization retain separate gates.
+Native tests execute all three models. C type admission, formatted I/O,
+serialization and small-target capacity refusals retain separate gates.
+
+The [#371 qualification](../../doc/audit/2026-12-14/em-float-int-qualification.md)
+binds reviewed head `5438a910` and merge `2efed95d` to the same complete
+source tree. A run without a baseline has 1,191 candidate checks/images and
+1,191 public runtime contracts: 414 EM22, 414 EM24 and 363 EM44. Supplying
+the qualified native predecessor adds 129 observations, giving 1,320 checks
+on each actual long32/long64 host. Those predecessor observations do not add
+candidate images. The independent retained-artifact verifier checks 18,693
+oracle rows across 133 profiles and all 52 literal anchors.
+
+A fresh replay from the downloaded Linux SDK passes the same 1,191 cases.
+Its separate [126 fresh C controls](../../doc/audit/2026-12-14/em-float-int-installed-sdk-retained.json)
+comprise 96 ordinary compiles/executions, six wrong-byte controls that must
+exit 41, and 24 unmasked conversions. Standard C startup masks conversion
+errors; the unmasked controls establish the checked behavior explicitly.
+These are ordinary supported C conversions and do not admit default C
+`long long` or extend a target ABI.
+
+All 15 required public steps from run `49227404325` have result
+`success`. The replay contract requires 777 EM22/44 executions
+and 414 EM24 refusals per engine. The original public-artifact audit is
+**pending**; the qualification record keeps that audit
+and the broader workflow outcome separate from the required-step gate.
 
 ## Full EM signed multiplication
 

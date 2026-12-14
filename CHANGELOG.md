@@ -16,8 +16,18 @@ CFI and CFU retain the low finite-result bits, and use zero for nonfinite
 recovery. Checked nonfinite CFI traps. CFU retains its nontrapping value
 policy. Independent width validation rejects malformed decimal aliases
 before reading the operand. Integer IEEE decoding avoids out-of-range
-host casts on long32 and long64. Exact-source hosted qualification is the
-remaining gate in [P0-5](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+host casts on long32 and long64. [#371](https://github.com/CrispStrobe/ack/pull/371)
+is integrated at `2efed95d`. Its
+[qualification](doc/audit/2026-12-14/em-float-int-qualification.md) covers
+all 126 full push steps, 1,320 checks on each native host width, a fresh
+1,191-case installed-SDK replay and 126 fresh installed C controls. All 15
+required public exact64 steps from run `49227404325` have result
+`success`. The original public-artifact audit is
+**pending** and is recorded separately from the
+broader workflow. Native EM24 execution and public EM24 refusal remain
+distinct. Formatted I/O, exact serialization and small-target capacity
+refusals remain in [P0-5](PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1);
+default C long-long admission and native target ABIs have separate gates.
 
 Full EM `CFF` now validates its source and destination widths independently
 and converts IEEE binary32/binary64 representations with deterministic
@@ -32,8 +42,8 @@ a fresh 816-case installed-SDK replay and all 14 public exact64 gates.
 The wider Wasm job passed, and the
 [independent original public-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
 verifies all four engines, every runtime contract and all 1,128 returned
-cores. The later CFI/CFU increment and a complete SDK release retain their
-own qualification gates.
+cores. The later CFI/CFU increment above has its own source-bound receipts.
+A new complete SDK release still requires a candidate and package rehearsal.
 
 [#359](https://github.com/CrispStrobe/ack/pull/359) corrects the `apelod`
 PE32 converter after the frozen `31da8062` SDK rehearsal. It checks widened
@@ -67,8 +77,9 @@ workflow passed. The [original public-artifact audit](doc/audit/2026-12-13/em64-
 verifies 517 executions, 275 explicit EM24 refusals and four controls per
 engine, with exact source/package/image identities and safe retained reports.
 Default C long-long admission remains separate.
-The frozen `31da8062` archives predate #359, #361, #363, #365 and #368. The
-next SDK candidate must include all five and receive fresh package qualification.
+The frozen `31da8062` archives predate #359, #361, #363, #365, #368 and #371.
+The next SDK candidate must include all six and receive a new complete
+package rehearsal and download audit before version-tag publication.
 
 Merged [#363's signed-to-unsigned CIU increment](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 extends whole-word conversions to eight bytes with exact zero extension,
