@@ -113,6 +113,11 @@ It predates the PE32 converter correction and the five later conversion
 increments described above. Current SDK candidate `891e676b` includes those changes
 and the [updated release notes](doc/RELEASE-NOTES-0.1.0-rc.1.md); its complete
 package rehearsal must pass before version-tag publication.
+The current rehearsal is blocked by two GitHub macOS arm64 runner-acquisition
+failures. Source CI, fresh Linux/Node runtime checks and the other platform
+jobs passed; both staged sets explicitly omit arm64. The
+[qualification handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+retains the successful evidence and exact remaining gates.
 See [R-1](PLAN.md#executable-tasks) for the current candidate and qualification.
 
 ## What this fork adds

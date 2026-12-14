@@ -1,0 +1,20 @@
+{
+  "id": 16730772349,
+  "node_id": "MDg6QXJ0aWZhY3QxNjczMDc3MjM0OQ==",
+  "name": "ack-staged-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "size_in_bytes": 66978698,
+  "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349/zip",
+  "expired": false,
+  "digest": "sha256:4d7ecc34b32972edb2a8ced2ce5d920d40ae2b69b8098a186753497bdd8dbda7",
+  "created_at": "2026-12-14T08:27:32Z",
+  "updated_at": "2026-12-14T08:27:32Z",
+  "expires_at": "2027-03-14T07:44:37Z",
+  "workflow_run": {
+    "id": 49237808513,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "ci/release-rehearsal-rc1-891e676b",
+    "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+  }
+}

@@ -5,6 +5,37 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — rc1 platform rehearsal blocked by hosted arm64 capacity
+
+Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+ended with macOS arm64 cancelled before runner assignment or any build step.
+The [original](doc/audit/2026-12-14/release-891e676b-arm64-ui-observation.json)
+and [retry](doc/audit/2026-12-14/release-891e676b-arm64-retry-ui-observation.json)
+public GitHub annotations report hosted-runner acquisition failures, internal
+service errors and arm64 capacity constraints. The frozen candidate remains
+`891e676b`; no third retry was started.
+
+Linux, Windows and Intel Mac package jobs, Wasm, all three target jobs and
+both partial staging jobs passed. The [blocked closeout](doc/audit/2026-12-14/rc1-891e676b-packages/reports/blocked-closeout.json)
+preserves both full attempt records, 26 original job objects, 13 canonical
+latest objects and the eight successful executions carried forward by
+GitHub with new effective IDs. Those executions were not repeated.
+
+Original staged artifacts `16730772349` and `16732261024` have distinct ZIP
+digests; their 18 extracted files match byte for byte. All 16 payload checksums
+pass, and both stages explicitly omit arm64. The [partial-stage binding](doc/audit/2026-12-14/rc1-891e676b-packages/reports/partial-stage-replay-binding.json)
+connects the tested Linux and main Wasm packages to both partial sets and
+also verifies external-EM package byte identity. This adds no fresh execution.
+
+Complete SDK qualification remains open: it requires the arm64 package and
+check receipt, a successful complete workflow and all 19 staged payloads.
+The original unfiltered artifact array retains both same-named staged records;
+its duplicate-name handling also needs an explicit reviewed solution or a
+clean rehearsal. The historical full verifiers remain unchanged and no
+filtered or fabricated final inputs were used. The [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+records these gates separately from the already integrated source/runtime
+evidence. No version tag was created by this work.
+
 ## 2026-12-14 — Current rc1 source integrated and release runtimes replayed
 
 [#373](https://github.com/CrispStrobe/ack/pull/373) integrated fixed candidate

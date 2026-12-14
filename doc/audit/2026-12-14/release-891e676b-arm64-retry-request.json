@@ -1,0 +1,24 @@
+{
+  "schema": "ack-release-job-retry/1",
+  "recordedAt": "2026-12-14 08:28:24 UTC",
+  "repository": "CrispStrobe/ack",
+  "workflowRunId": 49237808513,
+  "sourceRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "originalRunAttempt": 1,
+  "originalRunStatus": "completed",
+  "originalRunConclusion": "failure",
+  "retriedJobId": 151477056684,
+  "scope": "Retry the original unassigned cancelled Apple Silicon package job at the immutable candidate; dependent staging must be observed separately.",
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "success": true
+    },
+    "isError": false
+  }
+}
