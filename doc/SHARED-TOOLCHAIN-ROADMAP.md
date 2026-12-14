@@ -163,7 +163,8 @@ profiles, supplier revision and expected evidence before changing code.
 Existing correctness defects, remaining target execution and external debug
 integration continue in [PLAN.md](../PLAN.md); the new program does not declare
 them solved or make unrelated hardware work a prerequisite for the first EM
-pilots. Independent schema, dependency, packaging and documentation work can
+pilots **or W64-3 desktop output**. W5–W9 desktop slices may progress in
+parallel with unrelated MCU/retro work as their specific model/ABI gates pass. Independent schema, dependency, packaging and documentation work can
 proceed in parallel. Each staged gate can produce a useful release.
 
 ## Shared engineering work
@@ -672,6 +673,9 @@ Dependencies: EM01–EM04 as applicable, SC03/SC07; W64 tracks for wide profiles
 - [ ] Verify native backend coverage for every emitted operation or helper;
   keep unsupported capabilities explicit. ACK objects remain distinct from
   arbitrary GCC/Clang/SDCC objects; any foreign object/ABI bridge is separate.
+  A selected fixed-signature C ABI/OS service shim can be qualified first;
+  inspect calls and callbacks both ways, alignment, buffer ownership and
+  missing-library/ABI negatives. A console pass does not qualify SDL/GUI.
 
 **Done when:** independently compiled consumer and ACK-language modules link
 and execute in both call directions for the named ABI, with exact artifacts
@@ -683,7 +687,17 @@ capacity evidence, even when the EM compiler path already works.
 The four tracks below deliberately distinguish **64-bit integer values**,
 **64-bit machine words/pointers/addresses**, **native 64-bit ISA output**, and
 **consumer adoption**. A compiler hosted on a 64-bit OS proves none of the last
-three. Binary64 floating point is also a separate numeric type.
+three. Binary64 floating point is also a separate numeric type. The adopted
+EM44W desktop profile uses **four-byte words/eight-byte pointers**, LP64 on
+Linux/macOS and LLP64 on Windows; it is not an all-eight-byte-word ABI.
+
+[W5–W9 desktop-native implementation slices](WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+are the detailed DoDs for this track. Modern graphical applications instead
+use [CrispBASIC CBAPP C99/Clang](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILED-APP-ROADMAP.md)
+and [Brickwright NA](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md);
+ACK native64 is **not** their prerequisite. Compiler SDK, full EM runner,
+ACK-generated console executable, GUI application and signed distribution
+remain independent output/qualification states.
 
 ### W64-1
 
@@ -842,23 +856,28 @@ separately. Their order follows a backend/ABI feasibility review.
 - [ ] Build/link/run C first, then qualify every advertised language/runtime
   profile, mixed-language boundary and consumer route. Add emulator and actual
   compatible-host gates with independent expected output and failure controls.
-- [ ] After the Linux pilots, prioritize **macOS ARM64 (Apple Silicon)** as
-  the next native-output OS/ABI port; retain **macOS x86_64** as an explicit
-  separate goal. Qualify Mach-O/relocations, the selected system-library ABI,
-  startup, calling convention, runtime, debug information and signed application
-  execution on each actual architecture. Legacy `osx386`/`osxppc` output does
-  not satisfy these modern Darwin ports.
-- [ ] Stage **Windows x64**, then **Windows ARM64**, separately: PE/COFF or
-  the selected conversion path, calling conventions, runtime/CRT/system APIs,
-  exception/unwind policy, loader, debugging and signed application packaging.
+- [ ] Progress **macOS ARM64 (W8a)** as a separately qualified AArch64/LP64
+  OS/ABI port once the AArch64 code-generation proof passes; complete Linux
+  AArch64 release qualification is not required first. **macOS x86_64 (W8b)**
+  depends on W6 and its *own* Darwin x86-64 ABI/platform. Qualify Mach-O64,
+  startup, runtime, selected library bridges, debugging, real native CPU
+  execution and optional signed/notarized distribution per architecture.
+  Legacy `osx386`/`osxppc` and Rosetta are not native64 Intel evidence.
+- [ ] Stage **Windows x64 (W7)** after W6 codegen and W4 LLP64, independent
+  of Intel macOS; **Windows ARM64** is a later separate cell, not a prerequisite.
+  Qualify the Microsoft x64 ABI, PE32+ or pinned external linking, runtime/
+  CRT/system APIs, exception/unwind, loader, native x64 console execution
+  and debugging before calling signed GUI application packaging complete.
   A Windows-hosted compiler or EM runner is useful before either native-output
   backend exists and does not qualify it by implication.
 - [ ] Consider Linux RV64 and FreeBSD only through the gated platform
   selection below. They do not delay the initial Linux/macOS/Windows program;
   no new target is advertised on the strength of an ISA name or cross-build.
 
-**Done when:** each announced target has reproducible native artifacts, correct
-64-bit data/pointer behavior, working runtime/ABI fixtures and package receipts.
+**Done per advertised OS/CPU and product cell:** ACK-generated native console
+artifacts have reproducible source-to-code/link/run evidence, correct 64-bit
+data/pointer behavior, working runtime/ABI fixtures and package receipts.
+An application-library bridge and GUI host have distinct acceptance gates;
 Stack/register corruption, relocation overflow, ABI mismatches and unsupported
 OS services have negative controls. Old 32-bit targets remain regression-clean;
 unimplemented OS/ISA combinations remain planned in the catalog.
