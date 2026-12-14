@@ -9,7 +9,8 @@ contains the full evidence layout described below: `commands/`, `replays/`,
 and package manifest/build receipts. Extract it into a new directory to read
 those files. Its own original `README.md` is preserved unchanged; this section
 and the original-package location clarification below describe the published
-copy. The original runtime archives and extracted package are not in Git.
+copy, including a clarification of the per-suite retention failure boundary.
+The original runtime archives and extracted package are not in Git.
 
 ## Replay outcome
 
@@ -122,8 +123,9 @@ the table counts retained fixture rows only.
 
 The omitted original report and core bytes cannot be reconstructed or fully
 reverified from these derivatives. Their identities and the recorded original
-validation are preserved. A failed command or post-validation would leave its
-original output intact; no such failure occurred in this run.
+validation are preserved. A failed suite command or that suite's pre-retention
+validation leaves its original output intact. Final source/package/tool checks
+run after successful suites have been retained; no failure occurred in this run.
 
 ## Retained bundle and reproduction
 

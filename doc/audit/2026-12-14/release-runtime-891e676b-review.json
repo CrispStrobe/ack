@@ -1,0 +1,64 @@
+{
+  "schema": "ack-runtime-evidence-review/1",
+  "candidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "tree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "scope": "Read-only independent review of completed fresh Linux and Node execution evidence. Review did not rerun compilation, Node or any test suite.",
+  "status": "passed",
+  "linux": {
+    "guide": "linux-sdk-891e676b-replay.md",
+    "archive": "release-linux-891e676b-replays.tar.xz",
+    "archiveSha256": "cd092fc9745ddb0f56eebb3162518d0e27cb66f95438aabd6b5d39a1e5e58b41",
+    "payloadFiles": 17856,
+    "installedEntries": 928,
+    "sourceEntries": 11117,
+    "conversionChecks": 4440,
+    "publicRuntimeContracts": 4416,
+    "nativeOnlyFraChecks": 24,
+    "pe32Cases": 74,
+    "freshCCompilations": 126,
+    "freshCExecutions": 126,
+    "checks": [
+      "Original artifact API record, ZIP, tarball and manifest identities",
+      "Installed bytes, directories, modes and symlinks compared with original tarball",
+      "Complete source inventory and clean candidate identity",
+      "Every retained payload member compared with original fresh output",
+      "Independent conversion semantic verifiers and frontend contracts",
+      "Historical input provenance separated from fresh execution records"
+    ]
+  },
+  "node": {
+    "guide": "rc1-891e676b-node/README.md",
+    "archive": "rc1-891e676b-node/node-replays-retained.tar.gz",
+    "archiveSha256": "343315c5a5e708a84cb62348838eaa2e1264528461383766ad7b271f71a0172e",
+    "archiveMembers": 66,
+    "runtimePayloads": 165,
+    "resultRows": 4416,
+    "executions": 2910,
+    "em24Refusals": 1506,
+    "controls": 25,
+    "coreRows": 1569,
+    "coreBodyOccurrencesOmitted": 3138,
+    "maskCounts": {
+      "0": 1473,
+      "1024": 96
+    },
+    "checks": [
+      "Every archive member, original artifact/package identity and runtime file mode",
+      "Complete source, helper, harness, verifier, Node and Python identities",
+      "Every fixture image and expected contract reconstructed from fresh native reports",
+      "Every retained result row, command receipt and log hash",
+      "Retained core header, registers, bounds, masks and applicable FRA/stack contracts",
+      "Clearly labelled core-free derivatives and original/derivative hash receipts"
+    ]
+  },
+  "reviewFindingsResolved": [
+    "Copied unchanged native helper README required by the retention utility",
+    "Clarified which Node evidence lives in the archive and where transient original packages remained",
+    "Clarified that failure preservation applies before each suite commits its retained derivatives"
+  ],
+  "limitations": [
+    "Omitted Node core bodies and original raw report bytes cannot be reread or hash-verified from retained derivatives; their original validation is preserved in the execution record and unchanged verifier code.",
+    "Fresh Node observations do not qualify new browser execution.",
+    "No complete platform-package or version-tag publication result is inferred."
+  ]
+}

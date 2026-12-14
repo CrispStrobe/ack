@@ -35,6 +35,12 @@ retained bundle labels its core-free report derivatives and preserves the
 original report identities. These are Node-only observations; no fresh
 Chromium, Firefox or WebKit qualification is inferred.
 
+A separate [read-only evidence review](release-runtime-891e676b-review.json)
+checked the retained native and Node bundles, original packages, complete
+source/tool identities and result contracts without repeating execution.
+All three documentation/reproduction clarifications from that review are
+resolved; omitted raw core bodies retain the stated verification limit.
+
 The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
 is **in progress**. Its original Apple Silicon package job was cancelled
 without an assigned runner or executed steps. A single-job retry is required
