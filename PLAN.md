@@ -251,8 +251,11 @@ it alone; the rest of this file is the longer-range plan.
   binds the reviewed tree to all 126 full push steps, 927 checks on each native
   host width, a fresh 816-case installed-SDK replay and 14 required public
   exact64 steps. Native EM24 execution and public EM24 refusal remain distinct.
-  The broader Wasm job and its original public-artifact audit remain an
-  explicit follow-up below; their completion is not inferred from these gates.
+  The [completed original public-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
+  verifies all four engines, 2,176 EM22/44 executions, 1,088 EM24 refusals
+  and 1,128 returned cores. The broader Wasm workflow also passed. Safe
+  ledgers retain original hashes, exact mask/FRA/stack/warning contracts
+  and the independently checked post-merge PR provenance.
 
 ### Known limitations (go in the release notes)
 
@@ -589,14 +592,13 @@ example. Expose only verified operations.
       retains signalling-NaN round trips. The [qualification](doc/audit/2026-12-14/em-cff-qualification.md)
       verifies the exact head's full push, both native host widths, actual
       installed SDK and all 14 public Node/three-browser gates.
-- [ ] Download and independently audit the original CFF public artifact from
-      [Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159)
-      after its upload. The [required gate receipt](doc/audit/2026-12-14/em-cff-public-gates.json)
-      already passes all 14 steps. Follow the
-      [original-artifact procedure](doc/audit/2026-12-14/em-cff-public-replay.md)
-      to verify the original ZIP/source/package identities, all four engine
-      reports, exact masks/FRA/stack/float-warning contracts and every returned
-      core. Retain safe ledgers and record the wider workflow's actual outcome.
+- [x] Audit the [original CFF public artifact](doc/audit/2026-12-14/em-cff-public-followup.md)
+      from successful Wasm run `49211987159`. All four engines pass 2,176
+      EM22/44 executions, 1,088 EM24 refusals and 20 controls. Every one of
+      the 1,128 returned cores passes exact image/register checks; safe
+      ledgers preserve hashes and omission inventories. The wider workflow
+      passed; the original run's empty PR association is independently bound
+      through the complete PR response and exact Git parent/tree checks.
 - [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),
       including masked conversions, truncation boundaries and nonfinite inputs.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity

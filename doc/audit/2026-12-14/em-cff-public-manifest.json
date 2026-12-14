@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "artifactId": 16721120220,
+  "originalArchiveBytes": 256326680,
+  "originalArchiveSha256": "1ac2e1175ef2aaacc6acb6b4724ec5fe6087304e0a8596a040db9326a591f00b",
+  "localOriginalZipRemoved": true,
+  "corePayloadsRetained": false,
+  "auditedInputMembers": 3168,
+  "distinctCoreResultsChecked": 1128,
+  "duplicatedCoreOccurrencesOmitted": 2256,
+  "standaloneCoreFilesOmitted": 269,
+  "files": {
+    "em-cff-public.json": {
+      "bytes": 7162,
+      "sha256": "42a3de65f9b054d98b71d19dd0029a780cb3b51c804358cf0359c10c5c4e4964"
+    },
+    "em-cff-public-ledger.json.gz": {
+      "bytes": 249683,
+      "sha256": "6c494538d4bc9b930cc9dc358fef8f38723449c614a01e6c8e9e14e972ea4883"
+    },
+    "em-cff-public-metadata.json.gz": {
+      "bytes": 9202,
+      "sha256": "77b217101b0ae74228f6a40c906951962d7795f02d8100fdc45bca836e681fe5"
+    },
+    "em-cff-public-retained.json": {
+      "bytes": 1587,
+      "sha256": "c5aee63d23a0c120350f956e686355f6faf6aa56c1a886863dbdc3ef03e48987"
+    },
+    "em-cff-public-provenance.json": {
+      "bytes": 2873,
+      "sha256": "b52456f1e0f28bd7a5c76a628172e64256a7b81241821b0e8b593efa6fbee8c3"
+    },
+    "verify-em-cff-public.py": {
+      "bytes": 28720,
+      "sha256": "760271f4c57761d13f97a08694fa18e17b170e11c6f2b7d6e5fd38bdbf110b9b"
+    },
+    "verify-em-cff-public-provenance.py": {
+      "bytes": 4251,
+      "sha256": "e4226abbebad659b47ade1302fc3d14719d29701d8061727b60929118e36270c"
+    },
+    "em-cff-public-followup.md": {
+      "bytes": 5238,
+      "sha256": "6eb3778c0afac6660fae0c5c68539fc3fdf06d2c9b43cb4380f1eb8c64461adc"
+    },
+    "em-cff-public-replay.md": {
+      "bytes": 9976,
+      "sha256": "edd020dc446db629c4dc57c5fdfa38f4ca192c37beb6f128fbd4711adf66866a"
+    }
+  },
+  "scope": "Retained original CFF public artifact audit and provenance controls. Original native, SDK and pre-merge gate evidence remains unchanged. The retained ledger contains no raw core or diagnostic bodies."
+}
