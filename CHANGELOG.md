@@ -14,8 +14,13 @@ CI passed all 126 steps. The [actual release Linux SDK](doc/audit/2026-12-14/lin
 passes 4,440 conversion checks, 74 PE32 cases and 126 fresh C compilations
 and executions. The [fresh release Wasm Node replay](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
 passes 2,910 EM22/44 executions, 1,506 explicit EM24 refusals and 25 controls.
-The complete platform package rehearsal and version-tag publication remain
-open in the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
+The complete platform package rehearsal is blocked after two unassigned
+macOS arm64 cancellations caused by GitHub runner-capacity/service failures.
+The other native packages, Wasm, all three target jobs and both partial staging
+jobs passed. Both staged sets have 16 payloads and explicitly omit arm64;
+their Linux and main Wasm bytes match the packages replayed above. Complete
+qualification and version-tag publication remain open in the
+[current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
 
 ## Changes after the historical corrected SDK candidate
 

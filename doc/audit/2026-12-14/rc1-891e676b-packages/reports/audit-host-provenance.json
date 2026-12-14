@@ -1,0 +1,29 @@
+{
+  "schema": "ack-sdk-audit-host-provenance/1",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "head": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "workingTreeClean": true,
+  "candidateAncestorOfOriginMain": true,
+  "python": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "assertionsEnabled": true
+  },
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "tools": {
+    "git": "git version 2.56.1",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+    "sha256sum": "sha256sum (GNU coreutils) 9.7"
+  },
+  "unchangedVerifiers": {
+    "doc/audit/2026-12-13/verify-sdk-artifact-downloads.py": {
+      "sha256": "a1abc9e9b1578ace24af9aedc67bd61c84fa7fde666a25c0d968cd055abedc0d",
+      "identicalToFrozenCandidate": true
+    },
+    "doc/audit/2026-12-13/verify-sdk-rehearsal.py": {
+      "sha256": "e782d77248c3ac890ae0bbfa947c80a1758a79f06a8f0d16d6c95ece5d944077",
+      "identicalToFrozenCandidate": true
+    }
+  }
+}

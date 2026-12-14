@@ -1,0 +1,22 @@
+{
+  "schema": "ack-release-runner-ui-observation/1",
+  "recordedAt": "2026-12-14 08:36:13 UTC",
+  "source": "Live GitHub job page, public job annotations opened through the browser UI",
+  "url": "https://github.com/CrispStrobe/ack/actions/runs/49237808513/job/151477056684",
+  "workflowRunId": 49237808513,
+  "jobId": 151477056684,
+  "sourceRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "observationKind": "Transcribed visible UI text; not a GitHub API response or downloaded log",
+  "annotations": [
+    "The job was not acquired by Runner of type hosted even after multiple attempts",
+    "Internal server error. Correlation ID: 0027e039-2e22-429f-9dbc-11f0ba7c3d86",
+    "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+  ],
+  "observedJobHeading": "This job was cancelled",
+  "visibleAnnotationsCount": {
+    "errors": 2,
+    "notices": 1
+  },
+  "accessScope": "The public annotations were visible. The page showed Sign in and Sign in to view logs; no authentication was attempted.",
+  "scope": "Explains the original unassigned cancellation only. The retry outcome must be observed separately."
+}

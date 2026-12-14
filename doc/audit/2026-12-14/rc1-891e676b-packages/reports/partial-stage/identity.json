@@ -1,0 +1,39 @@
+{
+  "schema": "ack-partial-stage-preserved-text/1",
+  "scope": "Original attempt-1 partial stage: sixteen payloads, with macOS arm64 absent. This is not a complete SDK audit.",
+  "originalArtifact": {
+    "id": 16730772349,
+    "node_id": "MDg6QXJ0aWZhY3QxNjczMDc3MjM0OQ==",
+    "name": "ack-staged-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "size_in_bytes": 66978698,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349/zip",
+    "expired": false,
+    "digest": "sha256:4d7ecc34b32972edb2a8ced2ce5d920d40ae2b69b8098a186753497bdd8dbda7",
+    "created_at": "2026-12-14T08:27:32Z",
+    "updated_at": "2026-12-14T08:27:32Z",
+    "expires_at": "2027-03-14T07:44:37Z",
+    "workflow_run": {
+      "id": 49237808513,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "ci/release-rehearsal-rc1-891e676b",
+      "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+    }
+  },
+  "files": {
+    "SHA256SUMS": {
+      "bytes": 2038,
+      "sha256": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412"
+    },
+    "RELEASE-NOTES.md": {
+      "bytes": 5556,
+      "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df"
+    },
+    "missing.md": {
+      "bytes": 124,
+      "sha256": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641"
+    }
+  },
+  "bindingReceipt": "../partial-stage-replay-binding.json"
+}

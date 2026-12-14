@@ -46,7 +46,7 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **Current rc1 candidate integrated at `891e676b`; complete package rehearsal in progress.**
+- **Current rc1 candidate integrated at `891e676b`; complete package qualification blocked by GitHub arm64 capacity.**
   [#373](https://github.com/CrispStrobe/ack/pull/373) merged at `463584f6`,
   with exactly candidate tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`.
   The [integration record](doc/audit/2026-12-14/release-candidate-891e676b.json)
@@ -54,8 +54,13 @@ it alone; the rest of this file is the longer-range plan.
   push steps before merge. The [actual release Linux SDK](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
   passes 4,440 conversion checks, 74 PE32 cases and 126 fresh C compilations
   and executions. The [package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-  is still running; Apple Silicon was cancelled without an assigned runner
-  or steps and needs a single-job retry when the containing run finishes.
+  completed two failed attempts: Apple Silicon was cancelled twice without
+  an assigned runner or steps. GitHub's original and retry annotations report
+  hosted-runner acquisition failure, an internal server error and arm64
+  capacity constraints. The other native packages, Wasm, all three target
+  jobs and both partial staging jobs passed. The [blocked closeout](doc/audit/2026-12-14/rc1-891e676b-packages/reports/blocked-closeout.json)
+  retains both attempts and both same-named partial staged artifacts. Each
+  has 16 payloads and explicitly omits arm64; complete qualification remains open.
   The [fresh release Wasm Node replay](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
   also passes 2,910 EM22/44 executions, 1,506 explicit unexecuted EM24 refusals,
   25 controls and 1,569 core-bearing fixture checks. Browser evidence retains
@@ -315,19 +320,27 @@ builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
 **R-1. Qualify and publish v0.1.0-rc.1 with PE32 and the later conversions** —
-*891e676b source integrated; complete package rehearsal and version-tag publication pending*
+*891e676b source/runtime evidence integrated; complete package qualification blocked; version tag pending*
 
 - The fixed current candidate is `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`,
   tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`, on
   `ci/release-rehearsal-rc1-891e676b`. [#373](https://github.com/CrispStrobe/ack/pull/373)
   merged at `463584f6` with the same tree after all 126 full push steps
   passed. Its [fresh release SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
-  qualifies all six later increments locally. Complete
-  [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-  and audit its actual staged packages, native relocation and target receipts.
-  The unassigned Apple Silicon cancellation needs a single-job retry after
-  the initial workflow completes; preserve both attempts and their original
-  records. See the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
+  qualifies all six later increments locally; [#374](https://github.com/CrispStrobe/ack/pull/374)
+  integrates the original CFI public audit and fresh Linux/Node evidence.
+  Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  ended with an unassigned arm64 cancellation. Preserve their original
+  records and the successful partial-package observations. Resume arm64
+  only after hosted capacity recovers, then require complete final staging
+  and audit the actual packages, relocation and target receipts.
+- The retry legitimately produced two artifacts with the same staged name.
+  The frozen download verifier rejects duplicate upstream names. Resolve
+  that provenance handling explicitly before a future complete audit: use
+  a separately reviewed retry-aware verifier that retains the full original
+  listing and selects exact artifact IDs, or a new clean rehearsal at the
+  same frozen source. Never silently filter or rename original records to
+  obtain a passing result. See the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
@@ -671,6 +684,28 @@ example. Expose only verified operations.
       safe retained evidence omits core bodies and raw diagnostic bytes.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
+- [ ] After R-1 package qualification, qualify one bounded exact64 binary-file
+      transport path. The current transport fixtures cover initialization,
+      loads/stores and call results; the public harness has no per-fixture
+      input-file/expected-output-file contract. Extend
+      `tests/wide-integers/em64-values.py`, `scripts/test-wasm-em64.py` and
+      `tests/wasm/em64-values.mjs` using the existing byte-file API. Use
+      explicit eight-byte little-endian records, signedness metadata and
+      decimal-string/raw-byte oracles across zero, one, minus one,
+      signed/unsigned limits,
+      32-bit and 53-bit boundaries, and a mixed-byte pattern. The guest must
+      read, perform an already-qualified operation or comparison, and write
+      predicted bytes; unchanged host-file passthrough is insufficient.
+      Require exact file sets/lengths/bytes and native EM22/24/44 through
+      plain assembly and both compact optimizers, then Node/three-browser
+      EM22/44 replay with
+      explicit unexecuted public EM24 refusal. Controls must detect truncated
+      records, changed/reversed bytes, extra files, rounded `2^53+1`
+      expectations and stale files on runner reuse. Preserve existing empty
+      file defaults and fatal-core contracts. This is a qualification gap,
+      not an established runtime defect; give any increment its own source
+      identity and retain the frozen rc1 branch unchanged. Typed JSON,
+      other language mappings and small-target capacity remain separate.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
 - [ ] Use independent Python integer/raw-byte oracles and negative controls.
 

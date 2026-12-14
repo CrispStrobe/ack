@@ -17,6 +17,11 @@ Keep its branch and both historical rehearsal branches fixed. The original
 CFI/CFU public-artifact audit retains its own implementation source and
 workflow identity; it is separate from this complete SDK rehearsal.
 
+The original CFI/CFU public audit and fresh Linux/Node evidence were then
+integrated in [#374](https://github.com/CrispStrobe/ack/pull/374) at
+`6688b49491da44efa14bd4b30f59312436aa77af`. That documentation/evidence merge
+does not move the fixed compiler candidate or qualify a different source tree.
+
 ## Qualification
 
 The selected [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49237808517)
@@ -42,19 +47,68 @@ All three documentation/reproduction clarifications from that review are
 resolved; omitted raw core bodies retain the stated verification limit.
 
 The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-is **in progress**. Its original Apple Silicon package job was cancelled
-without an assigned runner or executed steps. A single-job retry is required
-after the containing workflow finishes; GitHub refused the earlier retry
-because that workflow was still active. The [original retry response](release-891e676b-arm64-early-retry.json)
-preserves that service-state refusal. No complete-package qualification is
-claimed at this checkpoint. The package and original-download verifiers
-remain the unchanged tools under `doc/audit/2026-12-13`.
+is **blocked after two terminal attempts**. Its first attempt completed with all other native packages,
+all three target jobs, Wasm and staging successful. Apple Silicon was cancelled
+without an assigned runner or executed steps. The first staged artifact
+contains 16 payloads and explicitly records the missing arm64 package;
+it is retained as partial evidence, not a complete SDK set.
+
+The [partial-stage binding receipt](rc1-891e676b-packages/reports/partial-stage-replay-binding.json)
+verifies all 16 payload checksums and directly compares eight staged Linux
+and Wasm files with the original packages used in the fresh runtime replays.
+All eight are byte-identical. Rendered notes match the frozen source plus
+the stager's prescribed missing-arm64 notice. The [compact evidence manifest](rc1-891e676b-packages/reports/partial-evidence-file-set.json)
+binds original staged artifact `16730772349`, its ZIP/extraction inventory,
+the preserved checksum/notes/missing files and the helpers used. This does
+not establish complete SDK qualification or replace a final-stage comparison.
+The external-EM pair establishes byte identity only, not additional fresh
+Node execution.
+
+The [public job annotations](release-891e676b-arm64-ui-observation.json)
+report repeated failure to acquire a hosted runner, an internal server error
+and macOS arm64 capacity constraints. This is a transcribed UI observation,
+separate from the original API snapshots. GitHub initially refused a retry
+while the workflow was active, as the [earlier response](release-891e676b-arm64-early-retry.json)
+records. After the first attempt completed, the [single-job retry request](release-891e676b-arm64-retry-request.json)
+was accepted. Attempt 2 also ended with an unassigned arm64 cancellation.
+Its [separately observed UI annotations](release-891e676b-arm64-retry-ui-observation.json)
+report the same runner-capacity/service failure with their own correlation ID.
+No third retry was started.
+
+The [blocked closeout](rc1-891e676b-packages/reports/blocked-closeout.json)
+preserves both complete attempt records, all 26 original job objects, all
+13 canonical latest objects and the eight successful executions carried
+forward by GitHub with new effective IDs. Those are reused executions,
+not eight fresh attempt-2 runs. Failed latest records remain in the evidence.
+Both partial staging jobs succeeded. Artifact `16732261024` has a distinct
+outer ZIP digest, while all 18 extracted files are byte-identical to original
+artifact `16730772349`. The original 12-record artifact array retains both
+same-named records. Each stage has 16 payloads and the arm64 omission.
+
+The actual arm64 result and complete final staging remain required. No
+complete-package qualification is claimed. The package and original-download
+verifiers under `doc/audit/2026-12-13` remain unchanged and were not invoked
+against fabricated or filtered final inputs.
 
 Previous implementation observations keep their original identities. The
 126 C frontend observations above are new compilations and executions with
 the release SDK, using independently verified historical fixture inputs.
 
-## Reproduce the complete package audit
+## Remaining complete-package gates
+
+These commands document the existing gates; the current evidence does not
+meet their prerequisites. Both attempts failed, arm64 is absent, only 16 of
+19 payloads are staged, and the original download verifier rejects the
+legitimate duplicate upstream staged names produced by the retry.
+
+After hosted arm64 capacity recovers, preserve the fixed source and complete
+that platform and final staging. Resolve duplicate-artifact provenance
+explicitly: either add separately reviewed retry-aware verification that
+retains the complete original artifact array and selects exact IDs, or run
+a new clean rehearsal at this same source and qualify its actual new bytes.
+Do not silently remove, rename or rewrite original API objects to make the
+historical verifier accept the retry. Its unchanged package checks remain
+the required acceptance floor.
 
 Use the seven original ZIPs, exact extracted trees, original workflow/job
 records and original GitHub artifact array described in the historical
@@ -67,7 +121,7 @@ assertions. The selected candidate must be reachable from `origin/main`.
 python3 doc/audit/2026-12-13/verify-sdk-artifact-downloads.py \
   --work /path/to/891e676b-rehearsal \
   --revision 891e676b8a97a133aae49a0d0fa030cb2c0bb7a4 \
-  --run-id 49237808513
+  --run-id QUALIFIED_REHEARSAL_RUN_ID
 
 python3 doc/audit/2026-12-13/verify-sdk-rehearsal.py \
   --repo /path/to/ack --work /path/to/891e676b-rehearsal \
