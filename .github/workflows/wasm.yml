@@ -334,6 +334,14 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-integer-float-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-integer-float-hosts/$browser"
           done
+      - name: Execute CFF rounding and width diagnostics in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em-float-convert.py --staging .obj/wasm/native/staging --output .obj/wasm/em-float-convert-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em-float-convert-native/qualification.json --browser "$browser" --output ".obj/wasm/em-float-convert-hosts/$browser"
+          done
       - name: Execute signed right shifts in Node and three browsers
         run: |
           python3 tests/wide-integers/em64-sri.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-sri-native
@@ -783,6 +791,8 @@ jobs:
             .obj/wasm/em64-ciu-hosts/
             .obj/wasm/em64-integer-float-native/
             .obj/wasm/em64-integer-float-hosts/
+            .obj/wasm/em-float-convert-native/
+            .obj/wasm/em-float-convert-hosts/
             .obj/wasm/em64-sri-native/
             .obj/wasm/em64-sri-hosts/
             .obj/wasm/em64-mli-native/

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/wasm/em64-values.mjs"
 FATAL_DIAGNOSTICS = {"Illegal odd or zero argument", "Illegal instruction", "Divide by 0", "Integer overflow", "Conversion error"}
 FRA_WARNING = b"Returned function result may be garbled"
+FLOAT_WARNING = b"Local float expected"
 
 
 def require(condition, message):
@@ -50,11 +51,14 @@ def expected_ignore_mask(item):
 
 
 def result_area_contract(item, fatal):
-    """Successful LFR reads expose warnings, fatal refusals expose registers."""
+    """Successful diagnostic cases expose warnings, fatal refusals expose registers."""
     expected = {}
     if "expectFraWarning" in item:
         require(not fatal and type(item["expectFraWarning"]) is bool, "invalid FRA warning contract")
         expected["expectFraWarning"] = item["expectFraWarning"]
+    if "expectFloatWarning" in item:
+        require(not fatal and type(item["expectFloatWarning"]) is bool, "invalid floating warning contract")
+        expected["expectFloatWarning"] = item["expectFloatWarning"]
     if "expectFraDefined" in item:
         require(fatal and type(item["expectFraDefined"]) is bool, "invalid FRA state contract")
         expected["expectFraDefined"] = item["expectFraDefined"]
@@ -269,6 +273,9 @@ def verify_result(result, payload):
             if "expectFraWarning" in fixture:
                 require((FRA_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFraWarning"],
                         "host FRA warning differs from the independent expectation")
+            if "expectFloatWarning" in fixture:
+                require((FLOAT_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFloatWarning"],
+                        "host floating warning differs from the independent expectation")
             files = row.get("filesHex")
             expected_names = {"int.core"} if fixture["expectCoreDump"] else set()
             require(isinstance(files, dict) and set(files) == expected_names

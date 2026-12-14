@@ -6,6 +6,12 @@ the classic EM22, EM24 and EM44 models. Neither changes the C descriptors.
 
 ## CFF width checks and optimizer agreement
 
+The [implementation contract](EM-FLOAT-CONVERSIONS.md) and
+`tests/wide-integers/em-float-convert.py` now cover the scoped repair.
+Qualification remains pending until the candidate's full push, native
+long32/long64, installed SDK and public Node/browser results are verified.
+The observations below describe the unchanged predecessor.
+
 The [probe](audit/2026-12-14/probe-em64-cff.py) ran against the component
 build of `43dbe8b8` on Linux x86-64. The [72 observations](audit/2026-12-14/em64-cff-preflight.json)
 include all three models, plain assembly and both compact optimizers.
