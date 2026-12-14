@@ -238,7 +238,10 @@ it alone; the rest of this file is the longer-range plan.
   The [integration record](doc/audit/2026-12-14/em64-integer-float-integration.json)
   ties the reviewed source to all 126 full push steps, 1,122 checks on each
   native host width, 936 installed images, 12 C frontend controls and 13
-  public exact64 steps. The [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md)
+  public exact64 steps. The [original public-artifact audit](doc/audit/2026-12-14/em64-integer-float-public-followup.md)
+  verifies all four engines, 2,496 EM22/44 executions, 1,248 EM24 refusals
+  and 1,704 fatal cores against the same source and native fixtures.
+  The wider Wasm workflow also passed. The [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md)
   records reproducible CFF differences and separate CFI/CFU policy work.
 
 ### Known limitations (go in the release notes)
@@ -564,8 +567,11 @@ example. Expose only verified operations.
       results. Round once to nearest with ties to even. Restrict the CIF
       zero fold to valid destinations. The [public gate receipt](doc/audit/2026-12-14/em64-integer-float-public-gates.json)
       covers all 13 required Node and three-browser steps.
-- [ ] Audit the original [public CIF/CUF reports](doc/audit/2026-12-14/em64-integer-float-public-replay.md)
-      when the wider Wasm job uploads its package.
+- [x] Audit the original [public CIF/CUF artifact](doc/audit/2026-12-14/em64-integer-float-public-followup.md)
+      from run `49177363062`. Each engine passes 624 executions, 312 EM24
+      refusals and five controls. All 1,704 fatal cores, including 96 with
+      the conversion mask set, are verified. Safe ledgers retain original
+      hashes and omit core bodies; the wider workflow passed.
 - [ ] Repair [CFF width checks and optimizer agreement](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement).
       Preserve illegal-width traps and resolve signalling-NaN round trips.
 - [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),

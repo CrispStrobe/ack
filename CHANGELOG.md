@@ -63,7 +63,9 @@ requested binary32 or binary64 precision, including values just above a
 halfway point. Illegal width combinations now raise the same error with or
 without either compact optimizer. The [qualification](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
 covers both native host widths, the installed Linux SDK and the pinned public
-Node and browser steps. Default C `long long` admission is unchanged.
+Node and browser steps. The [original public artifact](doc/audit/2026-12-14/em64-integer-float-public-followup.md)
+also verifies 2,496 executions, 1,248 EM24 refusals and all 1,704 fatal cores
+across the four engines. Default C `long long` admission is unchanged.
 
 ## Corrections after the historical SDK checkpoint
 
