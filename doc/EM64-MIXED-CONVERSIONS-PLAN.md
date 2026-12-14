@@ -6,8 +6,8 @@ This record preserves the completed mixed integer-conversion increments in
 their predecessor analysis. The
 [CUI operation guide](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
 [CIU operation guide](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) link their
-separate source, execution, artifact and integration receipts. The next
-scoped work is [CIF/CUF](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
+separate source, execution, artifact and integration receipts. The following
+increment covers [CIF/CUF](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
 The original source analysis at
 `720a039eedeb062d4ffa9d570bc9e973cda91be8` is retained in history.
 
@@ -45,8 +45,8 @@ conversion at qualified head `4160067e1ef91a4ac9ec4321be9442f726d28228`, tree
 [integration receipt](audit/2026-12-13/em64-ciu-integration.json) retain the
 completed full-build, native, installed-SDK and pinned public-runner gates,
 including the corrected fixture/core ignore-mask contract. All 12 required
-public gates passed before the merge. The original public artifact audit
-remains pending while the broader Wasm workflow continues. The original
+public gates passed before the merge. The [original public artifact audit](audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+verified all four engines after workflow completion. The original
 public harness failure and its source receipts remain distinct from the
 corrected head's qualification.
 

@@ -1,11 +1,11 @@
 # ACK development plan
 
-Updated 13 December 2026. This is the forward plan. Delivered work, revisions
+Updated 14 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
 
-## Checkpoint — 13 December 2026 (read this first)
+## Checkpoint — 14 December 2026 (read this first)
 
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
@@ -65,7 +65,7 @@ it alone; the rest of this file is the longer-range plan.
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
   checks/images. Keep this branch fixed. The later PE32 correction #359 and
-  conversion increments #361 and #363 need a new candidate and
+  conversion increments #361, #363 and #365 need a new candidate and
   package rehearsal before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
@@ -224,11 +224,22 @@ it alone; the rest of this file is the longer-range plan.
   contracts. The [actual Linux SDK](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
   passes a fresh 693-image replay and 12 C frontend controls. The
   [public gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json)
-  records all 12 successful required steps; the broader workflow and original
-  public-artifact audit remain a separate follow-up. The
+  records all 12 successful required steps. The [completed public audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+  verifies the original package, all 693 native fixtures and 681 contracts
+  per engine, including exact masks in every fatal core. The
   [operation guide](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) retains the
   raw widening policy, optimizer repair, original failed core oracle and
-  corrected per-fixture mask checks. Next: [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
+  corrected per-fixture mask checks.
+- **P0-5 integer-to-floating conversion integrated.**
+  [#365](https://github.com/CrispStrobe/ack/pull/365) merged at `830b4c61`.
+  The [implementation guide](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+  covers single rounding for signed and unsigned inputs through eight bytes,
+  independent width checks and preservation of invalid CIF diagnostics.
+  The [integration record](doc/audit/2026-12-14/em64-integer-float-integration.json)
+  ties the reviewed source to all 126 full push steps, 1,122 checks on each
+  native host width, 936 installed images, 12 C frontend controls and 13
+  public exact64 steps. The [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md)
+  records reproducible CFF differences and separate CFI/CFU policy work.
 
 ### Known limitations (go in the release notes)
 
@@ -246,7 +257,7 @@ Each task is one PR unless noted. Verify through GitHub CI (download the
 builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
-**R-1. Qualify and publish v0.1.0-rc.1 with the PE32 and CUI changes** —
+**R-1. Qualify and publish v0.1.0-rc.1 with PE32 and the later conversions** —
 *31da8062 rehearsal retained; new candidate/package rehearsal pending; tag publication blocked*
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
@@ -278,10 +289,11 @@ is green.
   Wasm and actual Linux SDK gates qualify that increment. The later
   [CIU increment #363](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) likewise
   has its own full push, native, public and installed-SDK qualification.
-  Select a new immutable candidate from main containing #359, #361 and #363
+  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) as well.
+  Select a new immutable candidate from main containing all four increments
   and updated release notes, then run and audit a complete package rehearsal. Keep both
   older candidate branches fixed. The next version tag must use the newly
-  qualified source; the `31da8062` archives contain none of those three increments.
+  qualified source; the `31da8062` archives contain none of those four increments.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
   current connector cannot create tags; local Git has no push credentials,
@@ -543,16 +555,21 @@ example. Expose only verified operations.
       independently, and restricts the CIU-to-LDC fold to destinations of at
       most four bytes. Raw-EM/C controls, actual SDK replay and exact public
       core-mask validation pass; the original oracle failure remains retained.
-- [ ] Audit the original corrected CIU public artifact from run `49161755702`
-      after the broader workflow uploads it. Required steps passed before
-      merge; original ZIP/package/per-engine verification remains separate.
-      Use the [reproduction instructions](doc/audit/2026-12-13/em64-ciu-public-reproduction.md)
-      and record the result alongside the [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md).
-- [ ] Implement and qualify [CIF/CUF integer-to-float conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
-      as the next separate increment after CIU. Preserve whole-word source
-      admission, validate both widths, avoid double rounding and guard the
-      CIF zero fold. Keep CFI/CFU NaN/range policy and CFF width/optimizer
-      repairs as separate increments.
+- [x] Audit the [original corrected CIU artifact](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+      from run `49161755702`. Node and all three browsers each passed 448
+      executions, 233 EM24 refusals and five controls. All 936 fatal cores
+      were checked, including 72 with the conversion mask set.
+- [x] Integrate [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+      (#365, `830b4c61`) for 2/4/8-byte whole-word sources and binary32/64
+      results. Round once to nearest with ties to even. Restrict the CIF
+      zero fold to valid destinations. The [public gate receipt](doc/audit/2026-12-14/em64-integer-float-public-gates.json)
+      covers all 13 required Node and three-browser steps.
+- [ ] Audit the original [public CIF/CUF reports](doc/audit/2026-12-14/em64-integer-float-public-replay.md)
+      when the wider Wasm job uploads its package.
+- [ ] Repair [CFF width checks and optimizer agreement](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cff-width-checks-and-optimizer-agreement).
+      Preserve illegal-width traps and resolve signalling-NaN round trips.
+- [ ] Specify and implement [CFI and CFU range and exception policy](doc/EM64-FLOAT-CONVERSIONS-PLAN.md#cfi-and-cfu-range-and-exception-policy),
+      including masked conversions, truncation boundaries and nonfinite inputs.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.
@@ -566,7 +583,7 @@ is qualified with signed boundaries, equal-width overflow and conversion
 traps. [Signed-to-unsigned `CIU`](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
 is qualified with raw zero extension, low-bit narrowing, width refusals and
 the compact-optimizer guard. [CIF/CUF](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
-is the next separately scoped increment.
+now accepts eight-byte inputs and avoids double rounding.
 
 **Gate:** signed minimum, unsigned maximum, conversions, values beyond
 JavaScript Number precision, optimizer/runtime agreement. Wide pointers and
@@ -587,7 +604,7 @@ preserves the independent width checks, stack effects and distinction between
 raw CIU zero extension and the frontend's CII-before-CIU widening. Both
 compact optimizers retain executable wide CIU instead of unsupported LDC;
 the direct eight-byte LDC remains a separate refusal control. Continue with
-the [CIF/CUF plan](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md).
+the [floating-source plan](doc/EM64-FLOAT-CONVERSIONS-PLAN.md).
 Use the [signed add/subtract/negate gate](tests/wide-integers/README.md#full-em-signed-addition-subtraction-and-negation)
 as the byte and trap oracle pattern. Preserve CIU's coverage of negative source bit
 patterns, unsigned maxima, raw zero extension, invalid widths and the first

@@ -221,8 +221,11 @@ not establish sanitizer coverage.
 
 The original and corrected full push, native matrix and downloaded Linux
 package replays are complete. Corrected-head required public replay also
-passed before merge. The broader workflow and original public package/per-engine
-artifact audit retain their separate scope in the qualification record.
+passed before merge. The [completed artifact audit](audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+verifies the original Wasm ZIP, 165 package entries and 693 native fixtures.
+Node and each browser passed 448 executions, 233 EM24 refusals and five controls.
+The audit confirmed all 936 fatal core bodies before omitting their payloads
+from the retained reports.
 This increment does not qualify a new complete SDK release candidate.
 
 ## Remaining work

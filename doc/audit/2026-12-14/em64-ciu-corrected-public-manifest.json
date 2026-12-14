@@ -1,0 +1,43 @@
+{
+  "artifactId": 16700133386,
+  "status": "passed",
+  "files": {
+    "em64-ciu-corrected-public-artifact-reports.json.gz": {
+      "bytes": 906615,
+      "sha256": "383b6c15a707beedafc5d1ce4448c47940198a987d2e0aeebbafa4f57e0931ea"
+    },
+    "em64-ciu-corrected-public-artifact.json.gz": {
+      "bytes": 63502,
+      "sha256": "0856daf765b69beab6ea7ab7d400d6d9b368ea951c40cbacc0a8042601e2583d"
+    },
+    "em64-ciu-corrected-public-cleanup.json": {
+      "bytes": 284,
+      "sha256": "32665c6058092fe1d329ae01ada9e37d736274136175e67e8caab71462412d85"
+    },
+    "em64-ciu-corrected-public-final-workflow.json.gz": {
+      "bytes": 3126,
+      "sha256": "134178f895335665faf59dd9c31d3e24fcfc8aa660603867fce229f84e44c37e"
+    },
+    "em64-ciu-corrected-public-followup.md": {
+      "bytes": 3671,
+      "sha256": "1cef4db2430a7d793969a3a017c41142205472518fc9cb24c7764627f0f19017"
+    },
+    "em64-ciu-corrected-public-retained-verification.json": {
+      "bytes": 805,
+      "sha256": "533211a186d187e6e07f7dbc12f67209ba975df38d86f1ea12732736ec4e7ae5"
+    },
+    "em64-ciu-corrected-public-standalone-omissions.json.gz": {
+      "bytes": 12557,
+      "sha256": "73c888c78e911af210ac9067719243c908334399d35fba7bbe1416b8ad20fcf2"
+    },
+    "verify-em64-ciu-retained.py": {
+      "bytes": 9807,
+      "sha256": "e15dee2cddbd4fc85ede70fce3d910cf9428d97ce013db101012b6d88203b027"
+    }
+  },
+  "checks": [
+    "local links exist",
+    "JSON reports contain no temporary file references or signed URLs",
+    "embedded int.core entries are omission markers only"
+  ]
+}
