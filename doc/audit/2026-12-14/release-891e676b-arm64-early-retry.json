@@ -1,0 +1,27 @@
+{
+  "schema": "ack-single-job-retry/1",
+  "candidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "runId": 49237808513,
+  "jobId": 151477056684,
+  "reason": "Original job was cancelled without an assigned runner or executed steps.",
+  "action": "mcp__codex_apps__github_rerun_workflow_job",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "GitHub API error 403: {\"message\":\"The workflow run containing this job is already running\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run\",\"status\":\"403\"}"
+      }
+    ],
+    "structuredContent": {
+      "error": "GitHub API error 403: {\"message\":\"The workflow run containing this job is already running\",\"documentation_url\":\"https://docs.github.com/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run\",\"status\":\"403\"}",
+      "error_code": "FORBIDDEN",
+      "error_data": {
+        "message": "The workflow run containing this job is already running",
+        "documentation_url": "https://docs.github.com/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run",
+        "status": "403"
+      }
+    },
+    "isError": true
+  },
+  "followup": "Retry the individual job after the containing workflow has finished; do not treat this concurrency refusal as an authorization or compiler failure."
+}

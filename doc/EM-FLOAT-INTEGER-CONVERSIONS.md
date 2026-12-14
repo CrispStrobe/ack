@@ -138,12 +138,14 @@ baseline is `55b684ba37ca87bd9177c588c2a19c7ab48295f1`; its 129 observations
 per host are distinct from the 1,512 original SDK probe observations above
 and from local component predecessor checks against the later CFF SDK.
 
-Public replay requires 777 EM22/44 executions and 414 explicit EM24 refusals
-per engine. Original public-artifact audit status:
-**pending**. The qualification record retains the
-completed or pending original-artifact scope and the broader workflow status.
-Published native evidence retains numeric trap-header fields and hashes of
-the selected fixtures and reports. Raw core bodies are not retained.
+The [completed original public-artifact audit](audit/2026-12-14/em-float-int-public-followup.md)
+verifies 777 EM22/44 executions, 414 explicit EM24 refusals and five controls
+per engine, with all 1,392 original returned cores checked. The broader
+Wasm workflow also succeeded. Its final metadata and safe result ledger
+retain the original source and package identities; the earlier required-step
+receipt remains unchanged. This verification audits recorded executions.
+The public ledger contains numeric contracts and hashes of the selected
+fixtures, reports and cores; raw core bodies and diagnostic bytes are omitted.
 
 C language long-long admission, formatted I/O, exact serialization, wide
 pointers, native target ABI changes and SDK version-tag publication remain

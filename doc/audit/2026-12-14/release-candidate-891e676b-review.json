@@ -1,0 +1,66 @@
+{
+  "schema": "ack-release-candidate-review/1",
+  "candidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "tree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "parent": "ded5cee1386c0050aee13d9735fba2d78e3b8487",
+  "pullRequest": 373,
+  "frozenBranch": "ci/release-rehearsal-rc1-891e676b",
+  "files": {
+    "README.md": "06b4bd5e1bb73a3c33145ec80a8b19c641521b7b3c16e769a268dd2f2705102c",
+    "doc/RELEASE-NOTES-0.1.0-rc.1.md": "ac8406142aa8d3bb13546f53392e7af618521f4ff960def30e52c7557e5dbfef"
+  },
+  "scope": "Two documentation files; no production compiler/runtime or workflow changes. Six post-31da8062 increments included through the existing main parent.",
+  "independentReview": {
+    "status": "no blocking issue",
+    "checkedAgainst": [
+      "doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md",
+      "doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md",
+      "doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md",
+      "doc/EM-FLOAT-CONVERSIONS.md",
+      "doc/EM-FLOAT-INTEGER-CONVERSIONS.md",
+      "util/int/do_conv.c",
+      "util/amisc/apelod.c"
+    ],
+    "wordingChangesApplied": [
+      "CFU always nontrapping value policy",
+      "PE32 input/output paths alias scope"
+    ]
+  },
+  "localVerification": {
+    "relativeLinkDestinations": 50,
+    "missingLinkDestinations": 0,
+    "whitespace": "passed"
+  },
+  "qualification": "Candidate review only; complete package and exact-source full-push gates recorded separately after completion.",
+  "includedIncrementMerges": {
+    "359": {
+      "merge": "f17f98d7d4f0368f03ad8fe5f8f60147555f45bc",
+      "ancestorOfCandidate": true
+    },
+    "361": {
+      "merge": "1930015978b2eefc1604996658505b2b3efb3d32",
+      "ancestorOfCandidate": true
+    },
+    "363": {
+      "merge": "fb95991ad29a27a04963dd05387fed8553d78a9a",
+      "ancestorOfCandidate": true
+    },
+    "365": {
+      "merge": "830b4c6126426f791b62197eb0a1a3218d255c3e",
+      "ancestorOfCandidate": true
+    },
+    "368": {
+      "merge": "da9a666d4a81dc868d4f1dfc570b9dd976a41554",
+      "ancestorOfCandidate": true
+    },
+    "371": {
+      "merge": "2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4",
+      "ancestorOfCandidate": true
+    }
+  },
+  "changedPathsFromParent": [
+    "README.md",
+    "doc/RELEASE-NOTES-0.1.0-rc.1.md"
+  ],
+  "productionAndWorkflowFilesUnchangedFromParent": true
+}

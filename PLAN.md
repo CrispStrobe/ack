@@ -46,7 +46,24 @@ it alone; the rest of this file is the longer-range plan.
     at `81b5c7ce`. All 18 staged checksums and both relocated macOS SDKs
     are [verified](HISTORY.md#2026-12-12--completed-release-rehearsal-and-macos-archives).
     That revision predates the installed Linux checker and release-note staging.
-- **Corrected rc1 rehearsal qualified at `31da8062`; tag publication blocked.**
+- **Current rc1 candidate integrated at `891e676b`; complete package rehearsal in progress.**
+  [#373](https://github.com/CrispStrobe/ack/pull/373) merged at `463584f6`,
+  with exactly candidate tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`.
+  The [integration record](doc/audit/2026-12-14/release-candidate-891e676b.json)
+  verifies all six increments after `31da8062` and all 126 successful full
+  push steps before merge. The [actual release Linux SDK](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
+  passes 4,440 conversion checks, 74 PE32 cases and 126 fresh C compilations
+  and executions. The [package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  is still running; Apple Silicon was cancelled without an assigned runner
+  or steps and needs a single-job retry when the containing run finishes.
+  The [fresh release Wasm Node replay](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
+  also passes 2,910 EM22/44 executions, 1,506 explicit unexecuted EM24 refusals,
+  25 controls and 1,569 core-bearing fixture checks. Browser evidence retains
+  its original implementation source. Keep the candidate branch fixed. The
+  [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+  separates completed source/installed checks from pending complete package
+  qualification and the authenticated version-tag interface.
+- **Historical corrected rc1 rehearsal qualified at `31da8062`.**
   [#357](https://github.com/CrispStrobe/ack/pull/357) selects revision
   `31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
   `a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on the fixed branch
@@ -65,8 +82,9 @@ it alone; the rest of this file is the longer-range plan.
   binds #357's merge `70bb4831` to exactly this tree. The actual release
   Linux SDK passes 144 ELF32 cases, 48 AVR cases and 336 signed-remainder
   checks/images. Keep this branch fixed. The later PE32 correction #359 and
-  conversion increments #361, #363, #365, #368 and #371 need a new candidate and
-  package rehearsal before SDK publication. No SDK tag
+  conversion increments #361, #363, #365, #368 and #371 are included in the
+  current `891e676b` candidate; its complete package rehearsal remains
+  required before SDK publication. No SDK tag
   is published. The [publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
   needs an authenticated interface supporting tag creation, then verification
   of the tag workflow's newly built downloads. Authorization is already present.
@@ -273,9 +291,12 @@ it alone; the rest of this file is the longer-range plan.
   range checks; masked/unchecked CFI and CFU produce finite low-bit results
   or nonfinite zero. Invalid widths refuse before operand access, and a
   returning conversion handler resumes without a result. Public EM22/44
-  execution and EM24 refusal retain separate contracts. Original public
-  artifact-audit status: **pending**; see the
-  qualification record for its evidence and the broader workflow status.
+  execution and EM24 refusal retain separate contracts. The
+  [completed original public-artifact audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+  verifies all four engines, 3,108 executions, 1,656 EM24 refusals and
+  1,392 returned cores. The broader workflow passed. Safe ledgers retain
+  exact source/package identities, masks, stack/FRA states and warning
+  contracts; 22 deliberately altered evidence controls are rejected.
 
 ### Known limitations (go in the release notes)
 
@@ -294,7 +315,19 @@ builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
 **R-1. Qualify and publish v0.1.0-rc.1 with PE32 and the later conversions** —
-*31da8062 rehearsal retained; new candidate/package rehearsal pending; tag publication blocked*
+*891e676b source integrated; complete package rehearsal and version-tag publication pending*
+
+- The fixed current candidate is `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`,
+  tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`, on
+  `ci/release-rehearsal-rc1-891e676b`. [#373](https://github.com/CrispStrobe/ack/pull/373)
+  merged at `463584f6` with the same tree after all 126 full push steps
+  passed. Its [fresh release SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
+  qualifies all six later increments locally. Complete
+  [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  and audit its actual staged packages, native relocation and target receipts.
+  The unassigned Apple Silicon cancellation needs a single-job retry after
+  the initial workflow completes; preserve both attempts and their original
+  records. See the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
@@ -325,13 +358,13 @@ is green.
   Wasm and actual Linux SDK gates qualify that increment. The later
   [CIU increment #363](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) likewise
   has its own full push, native, public and installed-SDK qualification.
-  Include [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md),
+  The candidate also contains [#365](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md),
   [#368](doc/EM-FLOAT-CONVERSIONS.md) and
-  [#371](doc/EM-FLOAT-INTEGER-CONVERSIONS.md) as well.
-  Select a new immutable candidate from main containing all six increments
-  (#359, #361, #363, #365, #368 and #371) and updated release notes, then run
-  and audit a complete package rehearsal. Keep both older candidate branches
-  fixed. The next version tag must use the newly qualified source; the
+  [#371](doc/EM-FLOAT-INTEGER-CONVERSIONS.md).
+  Current candidate `891e676b` contains all six increments
+  (#359, #361, #363, #365, #368 and #371) and updated release notes. Complete
+  and audit its package rehearsal. Keep all three candidate branches fixed.
+  The next version tag must use the newly qualified source; the
   `31da8062` archives contain none of those six increments.
 - After the new candidate is qualified, create the unused immutable version
   tag at its exact revision through a tag-capable authenticated interface. The
@@ -630,8 +663,12 @@ example. Expose only verified operations.
       and 126 fresh installed C controls. Preserve truncation before signed
       range checks, finite low-bit recovery, nonfinite zero recovery, CFU's
       unchecked semantics and returning-handler consumption without a result.
-- [ ] Audit the original CFI/CFU public artifact from run `49227404325`.
-      Pending original ZIP, exact source/package/image, per-engine result and core-register audit. Preserve the required-step receipt separately and retain no raw core bodies in the published evidence.
+- [x] Audit the [original CFI/CFU public artifact](doc/audit/2026-12-14/em-float-int-public-followup.md)
+      from successful run `49227404325`. The original ZIP, source/package
+      and fixture identities, every per-engine result and all 1,392 returned
+      cores verify. Each engine passes 777 executions, 414 EM24 refusals
+      and five controls. Keep the earlier required-step receipt unchanged;
+      safe retained evidence omits core bodies and raw diagnostic bytes.
 - [ ] Qualify formatted I/O, exact serialization and small-target capacity
       refusals for the supported operations.
 - [ ] Keep EM22/24/44, optimizer, interpreter and runtime in agreement.

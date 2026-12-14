@@ -1,0 +1,98 @@
+# rc1 candidate including PE32 and the full EM conversions
+
+The fixed candidate is `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`, tree
+`06c3fa36e86f3a44ef155035c48090ca208c4cd8`, on branch
+`ci/release-rehearsal-rc1-891e676b`. It defines `ACK_VERSION` as
+`0.1.0-rc.1` and includes all six increments after the historical
+`31da8062` rehearsal: PE32 conversion #359, CUI #361, CIU #363,
+CIF/CUF #365, CFF #368 and CFI/CFU #371. The two candidate changes
+refresh README and release notes; production code and workflows are
+unchanged from its parent `ded5cee1`.
+
+PR [#373](https://github.com/CrispStrobe/ack/pull/373) merged at
+`463584f69fd4968b98b8cd28145237533884e1f1`, with exactly this complete tree.
+The [integration record](release-candidate-891e676b.json) binds its parents,
+all six included increments and the full source gate before the merge.
+Keep its branch and both historical rehearsal branches fixed. The original
+CFI/CFU public-artifact audit retains its own implementation source and
+workflow identity; it is separate from this complete SDK rehearsal.
+
+## Qualification
+
+The selected [full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49237808517)
+passed all 126 Linux steps before integration. The actual release Linux SDK
+passes [4,440 conversion checks, 74 PE32 cases and 126 fresh C compilations
+and executions](linux-sdk-891e676b-replay.md). All 928 installed entries and
+actual tool hashes match the package before and after the replay; no SDK
+binary was rebuilt.
+
+The [fresh release Wasm Node replay](rc1-891e676b-node/README.md) passes
+2,910 EM22/44 executions, 1,506 explicit unexecuted EM24 refusals, 25 controls
+and 1,569 independently checked core-bearing fixture results. It uses
+Node v24.24.0 and the original release package, with source, package and
+qualification-tool identities checked before and after execution. The
+retained bundle labels its core-free report derivatives and preserves the
+original report identities. These are Node-only observations; no fresh
+Chromium, Firefox or WebKit qualification is inferred.
+
+The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+is **in progress**. Its original Apple Silicon package job was cancelled
+without an assigned runner or executed steps. A single-job retry is required
+after the containing workflow finishes; GitHub refused the earlier retry
+because that workflow was still active. The [original retry response](release-891e676b-arm64-early-retry.json)
+preserves that service-state refusal. No complete-package qualification is
+claimed at this checkpoint. The package and original-download verifiers
+remain the unchanged tools under `doc/audit/2026-12-13`.
+
+Previous implementation observations keep their original identities. The
+126 C frontend observations above are new compilations and executions with
+the release SDK, using independently verified historical fixture inputs.
+
+## Reproduce the complete package audit
+
+Use the seven original ZIPs, exact extracted trees, original workflow/job
+records and original GitHub artifact array described in the historical
+[download procedure](../2026-12-13/release-publication-31da8062.md).
+Use a new work directory so an old `linux-sdk` extraction cannot be reused.
+Run ordinary Python without optimization; the semantic verifier uses
+assertions. The selected candidate must be reachable from `origin/main`.
+
+```sh
+python3 doc/audit/2026-12-13/verify-sdk-artifact-downloads.py \
+  --work /path/to/891e676b-rehearsal \
+  --revision 891e676b8a97a133aae49a0d0fa030cb2c0bb7a4 \
+  --run-id 49237808513
+
+python3 doc/audit/2026-12-13/verify-sdk-rehearsal.py \
+  --repo /path/to/ack --work /path/to/891e676b-rehearsal \
+  --revision 891e676b8a97a133aae49a0d0fa030cb2c0bb7a4 \
+  --basename release-rehearsal-891e676b-complete \
+  --publication-blocker "No authenticated tag-capable interface is available; maintainer authorization is already present."
+```
+
+## Version-tag publication
+
+Maintainer authorization is already present. This session can publish
+branches and merge PRs through the GitHub connector, but that connector
+does not expose tag creation. Local `gh auth status` reports no login;
+the noninteractive Git push preflight cannot obtain credentials. This
+is an interface limitation, not an outstanding approval request.
+
+After qualification, an authenticated tag-capable interface must first
+verify that `v0.1.0-rc.1` is unused and create it at this exact candidate.
+Do not move an existing version tag. The version-tag workflow rebuilds
+packages under tag-based filenames; rehearsal hashes do not qualify
+those newly built bytes. Require the tag workflow's source, Linux,
+Windows and target jobs, then download and verify all published assets,
+the complete `SHA256SUMS`, manifests, source/version records and actual
+Linux runtime. Attach passing optional assets and list any missing ones.
+
+## Scope limits
+
+Packages and the installer remain unsigned. A Windows installer identity
+check and the native Windows target programs do not establish installation,
+relocation or uninstall of the Windows SDK. Mac execution belongs to its
+original native CI hosts. Any missing local `libconfig.so.9` is recorded
+separately from CI's positive loader check. The package rehearsal does not
+repeat the full exact64 Node/three-browser qualification; source-bound
+implementation evidence and freshly built release assets remain distinct.
