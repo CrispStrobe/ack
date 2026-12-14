@@ -335,12 +335,16 @@ is green.
   only after hosted capacity recovers, then require complete final staging
   and audit the actual packages, relocation and target receipts.
 - The retry legitimately produced two artifacts with the same staged name.
-  The frozen download verifier rejects duplicate upstream names. Resolve
-  that provenance handling explicitly before a future complete audit: use
-  a separately reviewed retry-aware verifier that retains the full original
-  listing and selects exact artifact IDs, or a new clean rehearsal at the
-  same frozen source. Never silently filter or rename original records to
-  obtain a passing result. See the [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
+  The frozen download verifier rejects duplicate upstream names. The new
+  [retry-aware verifier](doc/SDK-ARTIFACT-PROVENANCE.md) retains complete
+  original artifact/job/attempt listings and requires explicit artifact IDs
+  tied to original successful upload steps and canonical latest executions.
+  Its successful result still requires all seven downloads, the complete
+  19-payload stage and the unchanged semantic package audit. Qualify this
+  verifier before using it for the future complete audit, or perform a new
+  clean rehearsal at the same frozen source. Never silently filter or rename
+  original records to obtain a passing result. See the
+  [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md).
 
 - Preserve historical revision `a10a60854d286d69be0cd4cef9a474de8de422db`
   (tree `9834a041f4f6713aec88b85035db3b198db9319f`) and its fixed rehearsal
