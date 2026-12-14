@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Safe retained subset of original native CFI/CFU artifacts, complete inventory verified after compression",
+  "archive": "em-float-int-native-reports.tar.xz",
+  "bytes": 1246104,
+  "sha256": "b998d929fd40c6233c4b430e875b865d3be800351a913be8c137587350ad2818",
+  "entries": 8740,
+  "inventorySha256": "d9156102808296dd5b0dd7b0fcaf441a2d96d0de5c564e44802016529a4f412c",
+  "originalMembersPerHost": 4367,
+  "verifier": {
+    "file": "verify-em-float-int-native.py",
+    "sha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+  },
+  "qualification": {
+    "file": "em-float-int-native.json",
+    "sha256": "c624c39d2f044a9f36b178b7302fbc44cce8121c49f6a69c6527c5537441865b"
+  },
+  "metadataSha256": "890f30008d4ef85e70655a10b45d92bf26b5cc23a3fcb92eeab42f0862e3851b",
+  "excludedOriginalCoreMembers": {
+    "32": 255,
+    "64": 255
+  },
+  "rawCorePayloadsRetained": false,
+  "notes": [
+    "All original CFI/CFU fixture/report bytes, original parser probe and source-bound predecessor provenance reports are retained.",
+    "The retained unsigned-suite report is used only for source/tool provenance; its wider numeric cases are not independently re-audited here.",
+    "The original ZIPs include unrelated older-suite cores; these and all other unselected files are excluded.",
+    "Tool hashes are job observations. Parser ELF bytes are inspected directly; interpreter/assembler ELF class is established by the successful explicit workflow check."
+  ]
+}

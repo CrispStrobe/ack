@@ -218,6 +218,8 @@ named in the description.
 | [EM64-QUALIFICATION-2026-12-04.md](EM64-QUALIFICATION-2026-12-04.md) | Reconciled SC01/W64 qualification: constants, unsigned arithmetic, i51 setjmp. | current |
 | [EM64-VALUES-2026-12-03.md](EM64-VALUES-2026-12-03.md) | Exact64 constants and comparisons in full EM. | partly outdated |
 | [EM64-UNSIGNED-2026-12-03.md](EM64-UNSIGNED-2026-12-03.md) | Full EM unsigned64 arithmetic. | partly outdated |
+| [EM-FLOAT-CONVERSIONS.md](EM-FLOAT-CONVERSIONS.md) | Qualified full EM CFF widths, IEEE rounding, NaN and optimizer contracts. | current |
+| [EM-FLOAT-INTEGER-CONVERSIONS.md](EM-FLOAT-INTEGER-CONVERSIONS.md) | Qualified full EM CFI/CFU widths, signed ranges, exact integer results and trap recovery. | current |
 | [W64-INTEGER-BOUNDARIES-2026-12-03.md](W64-INTEGER-BOUNDARIES-2026-12-03.md) | C constant diagnostics and i386/m68020 long-long repairs. | partly outdated |
 | [W64-EM-TRANSPORT-2026-12-03.md](W64-EM-TRANSPORT-2026-12-03.md) | Typed-constant transport and measured full-EM refusals. | partly outdated |
 | [EM-MONITOR-EXTENSIONS.md](EM-MONITOR-EXTENSIONS.md) | The Version 7 monitor ABI preserved by the full interpreter. | current |

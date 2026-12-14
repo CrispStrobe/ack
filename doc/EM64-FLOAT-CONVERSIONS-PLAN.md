@@ -1,10 +1,14 @@
 # Full EM floating-source conversions
 
 [Integer-to-floating conversions](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
-have a separate qualification. CFF is now qualified on the classic EM22,
-EM24 and EM44 models. The [CFI/CFU implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md)
-defines the next increment; its hosted qualification remains pending.
-Neither task changes the C descriptors.
+have a separate qualification. CFF and [CFI/CFU](EM-FLOAT-INTEGER-CONVERSIONS.md)
+are qualified on the classic EM22, EM24 and EM44 models. CFI/CFU is
+integrated in [#371](https://github.com/CrispStrobe/ack/pull/371) at
+`2efed95d`, with all 15 required public steps from run
+`49227404325` recorded as `success`. The separate
+[qualification record](audit/2026-12-14/em-float-int-qualification.md)
+distinguishes native EM24 execution from public API refusal. These
+increments do not change the C descriptors.
 
 ## CFF width checks and optimizer agreement
 
@@ -67,13 +71,20 @@ python3 doc/audit/2026-12-14/probe-em64-cff.py \
 
 ## CFI and CFU range and exception policy
 
-The [implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md) now defines
-truncation before signed range checks, finite low-bit recovery, nonfinite
-results, independent width validation and returning-handler stack effects.
-CFU retains its nontrapping value policy. `tests/wide-integers/em-float-int.py`
-is wired into the full push, both native host-width and public-worker gates.
-Keep the observations and acceptance criteria below as the motivation and
-qualification checklist until those exact-source receipts are complete.
+**Delivered in [#371](https://github.com/CrispStrobe/ack/pull/371), merge
+`2efed95d`.** The [implementation contract](EM-FLOAT-INTEGER-CONVERSIONS.md)
+defines truncation before signed range checks, finite low-bit recovery,
+nonfinite results, independent width validation and returning-handler stack
+effects. CFU retains its nontrapping value policy. The
+[qualification](audit/2026-12-14/em-float-int-qualification.md) covers all
+126 full push steps, 1,320 checks on each actual native host width, a fresh
+1,191-case installed-SDK replay and 126 fresh installed C controls. All 15
+required public steps from run `49227404325` have result
+`success`; original public-artifact audit status is
+**pending**. The
+[original SDK probe](audit/2026-12-14/em64-float-integer-baseline.json)
+retains 1,512 predecessor observations. Keep the observations and acceptance
+criteria below as the motivation and regression contract for the repair.
 
 The [instruction table](em/assem.nr) specifies the stack order. The
 [historical interpreter](em/em.i) truncates signed input before checking

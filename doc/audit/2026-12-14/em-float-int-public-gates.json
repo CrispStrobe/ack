@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "capturedUtc": "2026-12-14 07:03:33 UTC",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 371,
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "expectedCheckout": "11b85a9e9ca101764b24e9c26758e5431453287d",
+  "sourceInventorySha256": "4aadb5bae52691a97d5da90e771ce40d42c32ef83e1cb7c83973fdc933fb9a03",
+  "sourceFiles": 11085,
+  "expectedCheckoutEvidence": "Git tree and parent-set binding to the known PR merge ref; the original public artifact must confirm its actual checkout.",
+  "sourceWorkflowSha256": "bbd7154ef0a0a15fa38511268220dc017adb2c572218d04ea58c0d3f46114572",
+  "run": {
+    "id": 49227404325,
+    "name": "Wasm hosted compiler",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 1347,
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49227404325/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49227404325/logs",
+    "workflow_id": 435551110,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49227404325"
+  },
+  "jobId": 151442999438,
+  "jobStatus": "in_progress",
+  "jobConclusion": null,
+  "requiredStepCount": 15,
+  "requiredSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-12-14T06:40:53Z",
+      "completed_at": "2026-12-14T06:41:33Z"
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-12-14T06:41:33Z",
+      "completed_at": "2026-12-14T06:42:18Z"
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-12-14T06:42:18Z",
+      "completed_at": "2026-12-14T06:42:58Z"
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-14T06:42:58Z",
+      "completed_at": "2026-12-14T06:43:33Z"
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-14T06:43:33Z",
+      "completed_at": "2026-12-14T06:44:59Z"
+    },
+    {
+      "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-14T06:44:59Z",
+      "completed_at": "2026-12-14T06:47:07Z"
+    },
+    {
+      "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-14T06:47:07Z",
+      "completed_at": "2026-12-14T06:48:52Z"
+    },
+    {
+      "name": "Execute integer-to-floating conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-14T06:48:52Z",
+      "completed_at": "2026-12-14T06:51:12Z"
+    },
+    {
+      "name": "Execute CFF rounding and width diagnostics in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "started_at": "2026-12-14T06:51:12Z",
+      "completed_at": "2026-12-14T06:53:17Z"
+    },
+    {
+      "name": "Execute CFI and CFU exact integer results in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24,
+      "started_at": "2026-12-14T06:53:17Z",
+      "completed_at": "2026-12-14T06:56:17Z"
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25,
+      "started_at": "2026-12-14T06:56:17Z",
+      "completed_at": "2026-12-14T06:56:47Z"
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26,
+      "started_at": "2026-12-14T06:56:47Z",
+      "completed_at": "2026-12-14T06:57:20Z"
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27,
+      "started_at": "2026-12-14T06:57:20Z",
+      "completed_at": "2026-12-14T06:58:04Z"
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28,
+      "started_at": "2026-12-14T06:58:04Z",
+      "completed_at": "2026-12-14T06:59:04Z"
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29,
+      "started_at": "2026-12-14T06:59:04Z",
+      "completed_at": "2026-12-14T07:00:04Z"
+    }
+  ],
+  "originalPublicArtifactAudit": {
+    "status": "pending",
+    "reason": "Original package, per-engine reports and returned core bytes have not been downloaded and independently audited by this gate check."
+  },
+  "scope": "All fifteen required exact64 Node and three-browser workflow steps are reported successful for the reviewed source. The broader workflow outcome and independent original-artifact audit remain separate.",
+  "originalMetadata": {
+    "filename": "em-float-int-public-gate-metadata.json.gz",
+    "sha256": "9ea2099b7f7aa9088c2a6af9857e8aa597a78b3fa5a9f538f509fe16c8861b9b",
+    "bytes": 7758,
+    "uncompressedSha256": "8970fbb370a512f9e067fe7c8093fd3854c5aac372fb1916a6445272329979ed",
+    "uncompressedBytes": 61965,
+    "description": "Complete original workflow-run, job and PR objects; original artifact-list snapshot is also retained."
+  },
+  "verifierSha256": {
+    "verify-em-float-int-public-gates.py": "890ed4e8953744b5a6236441d73ec3268f76befa405b034b8d05170498071461",
+    "verify-em-float-int-native.py": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+  }
+}
