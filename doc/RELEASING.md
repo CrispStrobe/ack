@@ -173,6 +173,15 @@ providers/assets, missing services, stale source maps, invalid images, resource
 limits and wrong output. Native64 emitted Linux/macOS/Windows executables remain
 separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 
+The [W5–W9 desktop-native gates](WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+explicitly separate hosted compiler SDK, full EM runner, ACK-generated console
+program, graphical application and signed distribution. A platform-tools-
+linked Mach-O64 or PE32+ console can be an accurately labeled first result;
+it does not establish an owned object writer, SDL/foreign-library integration
+or notarized/Authenticode packaging. Qualify Intel and Apple Silicon
+separately. An unassigned/cancelled runner is missing evidence, not a PASS,
+and does not block unrelated implementation on an available host.
+
 ## Selecting a release
 
 The historical source `a10a60854d286d69be0cd4cef9a474de8de422db` completed
