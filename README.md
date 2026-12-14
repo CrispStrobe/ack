@@ -91,17 +91,29 @@ full Linux build and native long32/long64 checks pass.
 [Signed division](doc/EM64-SIGNED-DIVISION.md) adds `DVI 8` with truncation
 toward zero, checked overflow, SIM recovery and returning trap handlers.
 [Signed remainder](doc/EM64-SIGNED-REMAINDER.md) adds `RMI 8` with the
-same checked, masked and returning-handler behavior. Mixed signed/unsigned
-conversions remain subsequent work.
+same checked, masked and returning-handler behavior.
+[Unsigned-to-signed](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
+[signed-to-unsigned](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) conversions
+now cover whole-word values through eight bytes.
+[Integer-to-floating conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+round once to nearest with ties to even;
+[floating-width conversions](doc/EM-FLOAT-CONVERSIONS.md) define rounding,
+signed-zero and NaN behavior; and
+[floating-to-integer conversions](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
+truncate before signed range checks, with defined masked and unchecked
+recovery. The required native, installed-SDK and public Node/browser gates
+passed for each increment. Public execution covers EM22/44 and explicitly
+refuses EM24. These operations do not enable C `long long` by default on
+the EM targets; formatted I/O and exact serialization retain their own tasks.
 
-The historical SDK checkpoint at `a10a6085` completed its
-[package rehearsal](HISTORY.md#2026-12-13--complete-frozen-rc1-rehearsal-qualified)
-for Linux x86-64, both Mac architectures, Windows and Wasm. Its archived files
-and original qualification receipts are verified. That source predates signed
-remainder and the ELF32 and AVR converter corrections now integrated on `main`.
-The next SDK release requires a newly selected source containing those changes
-and a complete package qualification. Version-tag publication remains pending.
-See [R-1](PLAN.md#executable-tasks).
+The last complete SDK rehearsal at `31da8062` qualified Linux x86-64,
+both Mac architectures, Windows and Wasm, with verified archived files and
+[original receipts](HISTORY.md#2026-12-13--corrected-rc1-rehearsal-qualified).
+It predates the PE32 converter correction and the five later conversion
+increments described above. The next SDK candidate includes those changes
+and the [updated release notes](doc/RELEASE-NOTES-0.1.0-rc.1.md); its complete
+package rehearsal must pass before version-tag publication.
+See [R-1](PLAN.md#executable-tasks) for the current candidate and qualification.
 
 ## What this fork adds
 
