@@ -5,6 +5,24 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-14 — Original CIF/CUF public evidence verified
+
+The [post-merge audit](doc/audit/2026-12-14/em64-integer-float-public-followup.md)
+verifies artifact `16706538467` from the successful original
+[Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49177363062) for
+[#365](https://github.com/CrispStrobe/ack/pull/365). Its ZIP digest, reviewed
+and tested source identities, all 165 package entries, 936 native fixtures
+and 946 browser input hashes agree. All 13 original exact64 gates passed.
+
+Node, Chromium, Firefox and WebKit each passed 624 EM22/44 executions,
+312 explicit EM24 refusals and five controls. The verifier checked all
+1,704 fatal cores, including 96 masked cases, against the input images and
+register expectations. It also checked 1,488 stack depths, 48 function-result
+register states and 40 function-result warnings. The retained ledger omits
+core bodies and raw diagnostic bytes; a separate offline check verifies the
+retained contracts and omission inventories. This completes the original
+public-artifact follow-up, without qualifying a later compiler or SDK release.
+
 ## 2026-12-14 — Integer-to-floating conversions integrated
 
 [#365](https://github.com/CrispStrobe/ack/pull/365) merged at `830b4c61`.

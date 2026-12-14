@@ -153,7 +153,13 @@ verifies tree `8234011b8c78cc3270e6def467912de85f922091` for the reviewed
 head, PR test checkout and merge `830b4c61`. The [pinned Wasm job](https://github.com/CrispStrobe/ack/actions/runs/49177363062/job/151281869419)
 passed all [13 required exact64 steps](audit/2026-12-14/em64-integer-float-public-gates.json)
 before merge. The [archive verification procedure](audit/2026-12-14/em64-integer-float-public-replay.md)
-checks original per-engine reports once the broader job uploads its artifact.
+was run against the original artifact after the wider workflow passed.
+The [completed audit](audit/2026-12-14/em64-integer-float-public-followup.md)
+verifies the package and all 936 fixtures against both native profiles.
+Each of Node and the three browsers passes 624 EM22/44 executions, 312
+explicit EM24 refusals and five controls. All 1,704 fatal cores match their
+input images, ignore masks and expected stack/function-result registers.
+Safe retained ledgers preserve these results without core bodies.
 
 ## Acceptance and merge gate
 
