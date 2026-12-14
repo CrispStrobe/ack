@@ -12,6 +12,13 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Where we stand
 
+- **Modern native64 output remains separate from compiler-host SDKs.** W6
+  x86-64, W7 Windows x64/PE32+ and W8b Intel macOS are not implemented on
+  current main. Apple Silicon has an opt-in draft console prototype
+  ([#265](https://github.com/CrispStrobe/ack/pull/265)), not a merged general
+  native C target. The [W5–W9 desktop slices](doc/WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+  contain source/runtime/ABI/output DoDs. Modern graphical Brickwright and
+  CrispBASIC applications use an independent C99/Clang/SDL route.
 - **HP-6 object-size totals integrated.**
   [#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`
   after reviewed head `d0ab24ad` passed all 128 full push steps. `asize`
@@ -1082,15 +1089,32 @@ GPIO or simulation is never reported as native execution.
 
 ### P2-3. Wide models and native64 targets (W64-2/W64-3)
 
+**Desktop priority:** implement and qualify this work in parallel with
+unrelated target waves once the *selected* model/ABI prerequisites pass. The
+old Wave D-after-A/B/C ordering is historical, not a technical block. Keep
+hosted compiler SDK, full EM runner, generated native64 console and graphical
+application receipts separate. Apple Silicon codegen/ABI work and the x86-64
+backend can progress in parallel; first desktop console releases may use
+pinned external OS assemblers/linkers. Owned ELF64/PE32+/Mach-O64 writers,
+foreign-library GUI interoperability and signed distribution are later,
+independently accepted increments.
+
 - [ ] Specify 64-bit word/pointer/address models, offsets, relocations and
       versioned images/objects while preserving EM22/24/44 layouts and reader
       compatibility. Specify bounded browser memory behavior.
       The [W2 task list](doc/WIDE-MODEL-TASKS.md) and
       [interpreter audit](doc/WIDE-EM-INTERPRETER-AUDIT.md) distinguish the
       bounded 4/8 runner from the next shared interpreter gate.
-- [ ] Stage Linux x86_64 and Linux AArch64 backend/platform/ABI work after the
-      EM06 pilot and wide-model contract. Then macOS ARM64, separate macOS
-      x86_64, Windows x64 and Windows ARM64.
+- [ ] Stage bounded Linux AArch64 and x86-64 backend/ABI work once the
+      relevant EM44W and EM06 proofs pass. Qualify their Linux outputs
+      independently; full Linux AArch64 release does not have to precede an
+      Apple Silicon native console probe.
+- [ ] Qualify macOS ARM64 (W8a) and Intel x86-64 (W8b), plus Windows x64
+      (W7), with distinct calling conventions, runtime/headers, object/link
+      strategy, actual native CPU execution and package receipts. Windows
+      ARM64 and universal Mac packaging are later independent cells.
+      [W5–W9 detailed tasks](doc/WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+      include stage-specific and negative DoDs.
 - [ ] Require each target's own object/loader/system/runtime/debug and release
       ABI; compiler-host or interpreted EM execution is not native-output
       evidence.
@@ -1250,11 +1274,14 @@ selects a single placeholder. It supplies no verified runtime.
 2. **Wave B:** T-S2 (HEX, UF2, ELF32), T-S3 (Thumb), T-S5, T-S6, then T-THUMB
    with `rp2040` and `microbit1` first (both have JS/qemu runners), then STM32.
 3. **Wave C:** T-AVR (Nano/Uno), T-RV32 (ESP32-C3, Pico 2), T-S4 soft float.
-4. **Wave D:** T-WIN32 (no new backend), then T-X64 and T-A64 with ELF64,
-   PE32+ and Mach-O writers. The 64-bit half of this wave is gated on the wide
-   address model: see `doc/WIDE-MODEL-DECISION.md` (adopted: EM44W, `w=4`,
-   `p=8`) and the work items W1–W9 in `doc/WIDE-MODEL-TASKS.md`. It starts only
-   after the waves above land, and W1 is a spike that can stop it.
+4. **Native64 desktop lane (parallel; formerly Wave D):** T-WIN32 remains
+   a separate 32-bit target. W5 AArch64 and W6 x86-64, then W8a Apple
+   Silicon, W8b Intel macOS and W7 Windows x64 are gated by EM44W (`w=4`,
+   `p=8`), ISA/ABI and platform execution, **not** by completion of Waves
+   A–C. See the [W5–W9 implementation plan](doc/WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified).
+   External OS assembly/linking can qualify first console outputs; owned
+   writers, foreign-library/GUI integration, signing and Windows ARM64
+   remain independent outcomes.
 5. **Wave E:** T-XTENSA once an execution oracle exists.
 
 **Gate per target:** reproducible build from source; the T-S1 kit passes on
