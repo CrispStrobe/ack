@@ -275,6 +275,11 @@ class CompatibilityPackage(unittest.TestCase):
             self.assertEqual(set(zipped.namelist()), set(assets) | {"manifest.json"})
             self.assertEqual(json.loads(zipped.read("manifest.json")), manifest)
             self.assertEqual(zipped.read("i51-blink.c"), assets["i51-blink.c"])
+            self.assertEqual(zipped.read("pascal-debug-map.mjs"),
+                             (self.source / "examples/brickwright/pascal-debug-map.mjs").read_bytes())
+
+    def test_external_em_package_omits_pascal_example(self):
+        self.assertNotIn("pascal-debug-map.mjs", build.read_web_assets(self.source, external_only=True))
 
     def test_cleanup_recognises_new_assets(self):
         for name in build.read_web_assets(self.source):

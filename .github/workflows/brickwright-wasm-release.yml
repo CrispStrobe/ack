@@ -11,6 +11,8 @@ on:
       - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
       - 'tests/wasm/pascal-em44.mjs'
+      - 'tests/wasm/pascal-debug.mjs'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wasm/pascal-provider.mjs'
       - 'tests/wasm/pascal-provider-browser.py'
       - 'tests/wasm/pascal/classical-console.p'
@@ -111,6 +113,15 @@ jobs:
           node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           node tests/wasm/pascal-em44.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging .obj/wasm/pascal-em44.json
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
+      - name: Qualify Pascal source stops from the published archive
+        run: >-
+          node tests/wasm/pascal-debug.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-debug.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brickwright-pascal-debug
+          path: .obj/wasm/pascal-debug.json
+          if-no-files-found: error
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
