@@ -997,6 +997,15 @@ Each engine records its own results; one engine's pass does not qualify another.
 The wider target suite selects two independent fixtures at both optimization
 levels for each of the 153 advertised pairs, requiring 612 native/hosted
 comparisons per JavaScript host. It runs in Node, Chromium, Firefox and WebKit.
+
+Each linked EM or Linux ELF32 output has a `linkedImage` result in the target
+matrix receipt. EM22, EM24, EM44 and EMVM outputs must have a complete version-3
+header with the expected word/pointer pair and zero unresolved references.
+Linux outputs must have the expected ELF32 machine, byte order and executable
+header. The check runs separately on native and hosted output before guest
+execution, so matching bytes from both compilers still fail if their headers
+claim the wrong target. Other image formats retain their existing byte
+comparisons and runner checks.
 Target execution is required where a recorded runner supports the profile;
 other cells retain compile/link and byte-comparison scope. The target editor
 has its own actual-download gate. These are required gates for the candidate;
