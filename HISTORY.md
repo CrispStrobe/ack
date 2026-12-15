@@ -5,6 +5,19 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-15 — MINIX console controls and DOS386 hosted archive audit
+
+[#388](https://github.com/CrispStrobe/ack/pull/388) merged at `449d1b08f`
+after [129 Linux steps passed on the reviewed push](https://github.com/CrispStrobe/ack/actions/runs/49493274466).
+The runner models console descriptor closure and returns the MINIX `ENOSYS`
+value for SIGNAL. The installed C controls cover both behaviors.
+[MINIX execution evidence](doc/WASM-REMAINING-EXECUTION-PLAN.md).
+
+The exact #128 post-merge artifact audit verified its ZIP, 50 retained
+files and five source hashes. The DOSBox-X cases returned zero and a normal
+nonzero child status and preserved exact stdout, stderr and DPMI results.
+[DOS386 package and artifact evidence](doc/WASM-DOS386-LOADER-QUALIFICATION.md).
+
 ## 2026-12-15 — EM archive member length validation integrated
 
 The EM assembler now decodes each archive member length from two unsigned

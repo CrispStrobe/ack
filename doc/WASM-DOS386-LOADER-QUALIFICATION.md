@@ -16,10 +16,14 @@ temporary DPMI stack. ACK merged the fix as
 The exact-merge hosted run passed the packaged compiler check, the DOS
 Occam check with DOSBox-X and CWSDPMI, and the advertised target matrix
 with Node, Chromium, Firefox, and WebKit. The
-[independent original-artifact audit](WASM-DOS386-MATRIX-2026-12-03.md)
-still describes the earlier `51c3e61b` run. The later workflow results and
-original artifact metadata are verified. Inspecting the later archive and
-independently auditing its raw execution receipts remain separate checks.
+[post-merge artifact audit](audit/2026-12-15/dos386-loader-artifact-audit.json)
+verified the original ZIP digest, 50 retained files and five source hashes
+against `13eee468`. The DOSBox-X success case captured `RESULT.BIN` as
+`00 00`. Its nonzero control captured `01 00` and was rejected by the
+zero-status oracle. Both captured stdout `4f 4b 20 0d 0a`, empty stderr,
+and DPMI probe words AX `0000` and BX `0001`. The independent audit of
+the earlier `51c3e61b` run remains available.
+[Earlier DOS386 matrix](WASM-DOS386-MATRIX-2026-12-03.md).
 
 ## Exact historical downstream adoption
 
@@ -44,8 +48,11 @@ banner, exact expected VGA row, DOS prompt, and absence of a fault. It runs
 when `BW_ACK_FREEDOS_MEDIA` is set. The
 [successful debugger-focused run](https://github.com/CrispStrobe/brickwright/actions/runs/47060119035)
 uses a [separate test list](https://github.com/CrispStrobe/brickwright/blob/8bac6cb33d99e6211a6c5941f36009e921a21e50/.github/workflows/debugger.yml#L99-L122).
-Retaining the raw guest outcomes and an observed child exit status tied to
-the compiler, runner, and media digests remains open.
+The earlier screen observations cover the banner, output and prompt. The
+remaining FreeDOS check is to capture a fresh `RESULT.BIN`, stdout, stderr
+and DPMI result through the mounted-floppy capture API and tie them to the
+compiler, launcher, runner and media digests. The audited hosted fixture
+archive supplies `RUNNER.COM`, `DPMIPRB.COM` and `guest-exit-one.exe`.
 
 The next replay can use the historical downstream checkout, the original ACK
 release, and the media pinned in its

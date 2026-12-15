@@ -810,14 +810,15 @@ before evaluating host remainder with divisor minus one.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
-- [ ] Audit the original hosted artifact for merged #128 and retain
-      source-bound FreeDOS/CWSDPMI guest output and observed child exit
-      status (SC07). The [exact loader package and hosted matrix
-      checkpoint](doc/WASM-DOS386-LOADER-QUALIFICATION.md) records the
-      post-merge runs and downstream package adoption.
+- [ ] Retain source-bound Brickwright FreeDOS/CWSDPMI guest output and
+      observed child exit status (SC07) for Fortran, Algol and a nonzero
+      control. Reuse the launcher, DPMI probe and exit-one binary from the
+      [audited post-merge DOSBox-X artifact](doc/WASM-DOS386-LOADER-QUALIFICATION.md).
 - [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
       Linux68K CPU core supplies neither a MINIX loader nor its startup/message
       ABI.
+      The [Algol allocation and binary64 preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
+      isolates the remaining base-68000 floating-point gate.
 
 The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
 compares all 28 native, Node and Chromium images at the same rehearsal revision

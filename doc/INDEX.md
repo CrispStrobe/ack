@@ -193,6 +193,7 @@ named in the description.
 | [WASM-DOS386-LOADER-QUALIFICATION.md](WASM-DOS386-LOADER-QUALIFICATION.md) | Post-merge DOS386 loader package and FreeDOS evidence boundary. | current |
 | [WASM-DOS386-MATRIX-PLAN.md](WASM-DOS386-MATRIX-PLAN.md) | Protected-mode scope and gates for the DOS386 cells. | partly outdated |
 | [WASM-MINIX68K-PILOT-2026-12-03.md](WASM-MINIX68K-PILOT-2026-12-03.md) | 68000 loader, startup and message ABI pilot with executors. | current |
+| [MINIX68K-ALGOL-BINARY64-PREFLIGHT.md](MINIX68K-ALGOL-BINARY64-PREFLIGHT.md) | Algol runtime allocation and 68000 F-line failure evidence. | current |
 | [WASM-CPM-RUNNER-2026-11-30.md](WASM-CPM-RUNNER-2026-11-30.md) | Bounded CP/M execution in a worker plus the editor Run action. | partly outdated |
 | [WASM-OFFLINE-2026-11-30.md](WASM-OFFLINE-2026-11-30.md) | Package caching and cold-browser startup for offline use. | partly outdated |
 | [WASM-LANGUAGES-2026-11-30.md](WASM-LANGUAGES-2026-11-30.md) | Pascal, Modula-2 and BASIC qualification (four-language stage). | historical |
