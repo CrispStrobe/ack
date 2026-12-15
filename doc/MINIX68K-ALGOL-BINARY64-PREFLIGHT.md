@@ -58,7 +58,29 @@ zero failures. Changing the first arithmetic check to expect the wrong
 sum still exited zero, but emitted an explicit failure and was rejected
 by the exact output oracle. [All execution results and package identities](audit/2026-12-15/minix68k-algol-software-overlay.json).
 
-The next gate is a source-built target with an explicit base-68000
-software runtime and allocation route, followed by equivalent native,
-Node and browser compiler and guest runs. The converter override and
-software objects currently apply to the native preflights.
+## Source-built base-68000 profile
+
+The native SDK builds a separate `libem-softfloat.a` for the
+`-mminix68k -soft-float` link profile. The driver also configures the
+MINIX converter to reserve 16 KiB for stack and heap after the loaded
+segments.
+
+```sh
+ack -mminix68k -soft-float -O1 -o program.out program.a68
+```
+
+The software archive supplies binary64 add, subtract, multiply, divide,
+negate and compare, signed integer conversion to binary64, signed floating
+to integer conversion, and binary64 exponent and fraction extraction.
+Programs that require another floating-point helper fail at link time under
+this profile. The default `-mminix68k` link uses the historical 68881 runtime
+and converter allocation.
+
+The expanded native gate runs the 28 existing console fixtures at their
+canonical optimization levels with the software profile selected for Algol
+68. The C probes check exact arithmetic and conversion bytes. Both suites
+repeat software-profile cases at a second load address. A separate
+link-only control requires that the default profile resolve single-precision
+addition and that the software profile refuse it. Node and browser
+qualification still requires compiler artifacts and guest runs from one
+source revision.
