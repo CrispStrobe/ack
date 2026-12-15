@@ -1621,6 +1621,24 @@ uses VREG
 gen MOV %a, {imS, %1, "LSL", 24}
     MOV %a, {imS, %a, "ASR", 24}		yields %a
 
+/* Keep both words in the layout used by eight-byte stack operands. */
+pat loc loc cii $1==4 && $2==8
+with GENREG
+uses VREG
+gen MOV %a, {imS, %1, "ASR", 31}		yields %a %1
+
+pat loc loc cuu $1==4 && $2==8
+with REGcon				yields {const4, 0} %1
+
+pat loc loc cuu $1==8 && $2==4
+with REGcon REGcon			yields %1
+
+pat loc loc cii $1==8 && $2==4		leaving loc $1 loc $2 cuu
+pat loc loc ciu ($1==4 && $2==8) || ($1==8 && $2==4)
+					leaving loc $1 loc $2 cuu
+pat loc loc cui ($1==4 && $2==8) || ($1==8 && $2==4)
+					leaving loc $1 loc $2 cuu
+
 pat loc loc cii ($1 > 2)
 
 pat cui
