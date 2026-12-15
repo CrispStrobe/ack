@@ -4,8 +4,8 @@ The STC12 Example 4 image is 1,714 bytes at `-O -Rpc-T`. A global
 silent-exit shim saves 76 bytes. It breaks an installed handler, a trap mask
 and the indirect SFR address guard. A local `Random(n)` experiment removes
 `.trap` from the Example 4 map and keeps its hardware checks. It saves 83
-bytes and increases the lean random benchmark by 24.5%. T51-2 remains
-open pending a specialization that meets the size and cycle requirements.
+bytes and increases the lean random benchmark by 24.5%. The size and
+cycle trade-off leaves T51-2 open.
 
 ## What Example 4 links
 

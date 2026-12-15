@@ -42,8 +42,11 @@ it alone; the rest of this file is the longer-range plan.
 | P0-6 DOS386 | [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800) carries the exact FreeDOS child-status and output checks. Retain the historical actual-guest receipts while downstream qualification is pending. |
 | P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) adds the opt-in base-68000 software floating-point profile and hosted gate. Native, Node and Chromium each passed all 28 cells using verified historical SDK components and targeted current builds. The hosted preflight also repeated the Algol cases at a second load address and refused missing or altered runtime archives. [Exact-head hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49530091490) is queued. |
 | P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its local replay passed all 58 request controls and the Node and Chromium linked-image suites. The exact-source hosted replay remains open. |
+| P0-7 frame inspection | [#400](https://github.com/CrispStrobe/ack/pull/400) adds an opt-in read of at most 64 current-frame local bytes at a line stop. The same EM44 fixture preserved exact bytes and marked undefined storage in native, Node and Chromium. Local suites passed 47 native line-stop and 44 external-EM checks. The hosted build and the source-map layer that gives the bytes variable names and types remain separate gates. |
+| P1-10 Turbo51 | The [T51-2 linkage preflight](doc/TURBO51-TRAP-LINKAGE.md) identifies the checked remainder and indirect SFR paths in the STC12 image. The global exit shim broke mixed-object semantics. The scoped remainder prototype saved 83 bytes with a 24.5% Random benchmark slowdown. Current source passed 60 public Turbo51 cases. The runtime remains on the existing checked path. |
 | P1-2 linked image evidence | [#398](https://github.com/CrispStrobe/ack/pull/398) checks EM and Linux ELF32 headers before running matrix outputs. The local gate accepted 27 real compiler outputs and rejected 55 header mutations. Broader format coverage and hosted execution receipts remain separate. |
 | HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) checks LLgen temporary action positioning and close failures. All five regenerated parser outputs matched the baseline. Injected tell, seek, and close failures produced diagnostics and clean exit on Apple Silicon. Full Linux push qualification is pending. |
+| AMIGA-02a CPU preflight | The [reset-vector replay](doc/AMIGA-68000-CPU-PREFLIGHT.md#reset-vector-cpu-replay--15-december-2026) exercised four cases through the 68000 reset, startup, and completion path and rejected six negative controls. The ROM/loader artifact and agreed machine handoff still gate the bare platform. |
 
 The [P0-7 input fixture](https://github.com/CrispStrobe/ack/commit/6f92bf09fb00fafa3cfedf3d9033ab181af6c43f)
 also passed a local Apple Silicon blocked-read deadline and fresh-run check.
@@ -1036,15 +1039,15 @@ the 8051 targets". The regression programs are in `tests/turbo51/`, run by
 Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
 
 - [ ] **T51-2. Drop the EM trap path under `-T`** (about 60 bytes per program).
-  - `.trap` and `.trapu` (`mach/i51/libem/trap.s`) are still linked through:
-    - `ljmp/lcall .trap` in `mach/i51/libem/sets.s`: ESET at line 171,
-      EARRAY in `.aelem` at 218, ERANGE at 314;
-    - `arith2.s` line 107.
-  - Turbo51 has no run-time checks. Route these to `_exit`, the way
-    `lookup.c` `T51EmitDrivers` already overrides `_trp`, `_pcxfl` and
-    `_flush` with stubs emitted into the program.
-  - **DoD:** an Example 4 link map without `.trap`; the gate unchanged;
-    sizes updated in `doc/PASCAL-DIALECT.md` and here.
+  - The [measured Example 4 map](doc/TURBO51-TRAP-LINKAGE.md) reaches
+    `.trap` through the general unsigned remainder used by `Random(n)`.
+    Separate indirect SFR address checks reach `.trapu`.
+  - Specialize call sites only where their preconditions are established.
+    Preserve explicit checks and trap handling for separately compiled objects.
+    Compare code size and cycles against the existing runtime.
+  - **DoD:** an Example 4 link map without `.trap`; the public and private
+    gates plus mixed-object and SFR guard controls pass; record the size
+    and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).
