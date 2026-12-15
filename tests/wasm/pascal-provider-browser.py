@@ -9,7 +9,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
@@ -21,6 +21,7 @@ class PackageHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.server.withhold_runner and urlsplit(self.path).path == "/" + self.server.runner_asset:
+            self.server.runner_withheld.set()
             self.send_error(404)
             return
         super().do_GET()
@@ -31,6 +32,7 @@ def serve(package, runner_asset):
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(PackageHandler, directory=package)) as server:
         server.withhold_runner = False
         server.runner_asset = runner_asset
+        server.runner_withheld = Event()
         thread = Thread(target=server.serve_forever)
         thread.start()
         try:
@@ -63,7 +65,14 @@ def browser_page(args, runner_asset):
                 page.goto(url)
                 refusal = page.evaluate(INSTALL)
                 assert refusal["code"] == "OFFLINE_INSTALL_FAILED", refusal
-                assert runner_asset in refusal["message"], refusal
+                # The worker's optional progress message can arrive after
+                # Chromium has already reported the worker as redundant.
+                assert server.runner_withheld.is_set(), "the install did not request the withheld runner"
+                assert page.evaluate("caches.keys()") == [], "a failed install left offline cache entries"
+                assert page.evaluate("""async () => {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    return !registration?.active && !registration?.waiting;
+                }"""), "a failed install left an active or waiting worker"
                 server.withhold_runner = False
             with chromium.launch_persistent_context(profile, **options) as context:
                 page = context.new_page()
@@ -84,7 +93,8 @@ def browser_page(args, runner_asset):
             finally:
                 session.detach()
             yield page, {"version": version, "freshCacheAtInstall": True, "offlineAfterRestart": True,
-                         "missingRunnerRefusal": refusal}
+                         "missingRunnerRefusal": refusal, "runnerRequestWithheld": True,
+                         "noCacheOrWorkerAfterRefusal": True}
 
 
 parser = argparse.ArgumentParser(description=__doc__)
