@@ -3,6 +3,7 @@
  * specified result, rather than accepting any unsuccessful host process.
  */
 #include <unistd.h>
+#include <errno.h>
 
 #ifndef CONTROL_KIND
 #error CONTROL_KIND is required
@@ -32,6 +33,18 @@ int main(void)
     return 0;
 #elif CONTROL_KIND == 6
     return getpid(); /* MM GETPID=20 is outside the pilot ABI. */
+#elif CONTROL_KIND == 7
+    if (close(0) != 0 || close(0) != -1 || errno != EBADF)
+        return 81;
+    if (close(7) != -1 || errno != EBADF)
+        return 82;
+    if (write(1, "OK\n", 3) != 3 || close(1) != 0)
+        return 83;
+    if (write(1, "WRONG\n", 6) != -1 || errno != EBADF)
+        return 84;
+    if (close(2) != 0 || write(2, "WRONG\n", 6) != -1 || errno != EBADF)
+        return 85;
+    return 0;
 #else
 #error Unknown CONTROL_KIND
 #endif

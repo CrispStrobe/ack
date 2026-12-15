@@ -21,6 +21,30 @@ candidates are recorded in [PLAN.md](../PLAN.md) and
 [RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
 update adds no execution results.
 
+## MINIX68K console-close preflight — 15 December 2026
+
+The original 28 matrix cases produced byte-identical native, Node and Chromium
+images using the rehearsal packages at `31da8062`. The current C pilot runner
+executed eight C and Occam cells to the expected output and exit. It stopped
+the four Pascal cells at FS `CLOSE` after the expected console output. The
+console-close increment tracks the three process descriptors and returns MINIX
+`EBADF` for repeated/invalid closes or writes to closed output descriptors.
+The dedicated gate exercises both Pascal fixtures at both optimization levels
+and checks descriptor state with a separate native C control.
+
+```sh
+python3 scripts/test-minix68k-console-close.py --staging "$ACKDIR" \
+  --runner "$MINIX68K_RUNNER" --output "$EVIDENCE_DIR"
+```
+
+In the local preflight the corrected runner executed twelve of the same
+28 images with the expected output and guest exit zero. Fourteen Modula-2,
+BASIC, Fortran and Algol 68 hello cells reached the unsupported MM `SIGNAL`
+service. Both Algol 68 runtime cells failed the pilot's minimum stack
+reservation check before executing instructions. The
+[preflight receipt](audit/2026-12-15/minix68k-console-close.json) retains the
+28 image comparisons and the failures. The full hosted execution gate remains open.
+
 ## Existing evidence and missing execution environments
 
 The [matrix runner catalog](../scripts/test-wasm-targets.py) has no application

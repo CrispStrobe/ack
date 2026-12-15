@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local preflight using the historical SDKs and two locally built native runners.",
+  "rehearsal": {
+    "runId": 49128376124,
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "sourceFileCount": 10895,
+      "sourceTreeSha256": "af9a2b2e38b9568e427c8b443bc8133d34c009b4c393c566b0bdeb19aed660c0"
+    },
+    "nativeArtifactId": 16684275856,
+    "wasmArtifactId": 16684235300,
+    "nativeArchiveSha256": "03d21ffc3439c0a7f2dfb3e77ae226600d57d87caed695e22a5c0ecc60cd9194",
+    "wasmArchiveSha256": "98a20a5b0b1e46dca923b414ee21a0b288b0dd9ae922200d899887b168269823"
+  },
+  "runner": {
+    "originalSha256": "3a0802d509ebc75016c88744c97f0384e6dadc06276dfa841147f01db15c0578",
+    "candidateSha256": "1c68651ae56ed4d9eec52f0705c21f063dbe30eea774b12cd790e737c3ef56a3",
+    "candidateSourceSha256": "d68319959b6526a91bb65c583644cfe99ec4cd0b94a89da1e4554b9723f0e6b2"
+  },
+  "engines": {
+    "node": {
+      "name": "node",
+      "version": "v26.4.0",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "chromium": {
+      "name": "chromium",
+      "version": "151.0.7922.34",
+      "playwrightVersion": "1.52.0"
+    }
+  },
+  "cells": [
+    {
+      "id": "hello",
+      "optimize": 0,
+      "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad",
+      "bytes": 3776,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b207761736d20432f43504d0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "hello",
+      "optimize": 1,
+      "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad",
+      "bytes": 3776,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b207761736d20432f43504d0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "integers",
+      "optimize": 0,
+      "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88",
+      "bytes": 16711,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "43502f4d2073756d3d323120666163746f7269616c3d37323020777261703d300a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "integers",
+      "optimize": 1,
+      "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88",
+      "bytes": 16711,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "43502f4d2073756d3d323120666163746f7269616c3d37323020777261703d300a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "pascal-hello",
+      "optimize": 0,
+      "sha256": "88e4b2672914be4677df801394e1354e952c30dbc171c43f5aed7ae361f432a7",
+      "bytes": 4606,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b207761736d2050617363616c2f43504d0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "pascal-hello",
+      "optimize": 1,
+      "sha256": "88e4b2672914be4677df801394e1354e952c30dbc171c43f5aed7ae361f432a7",
+      "bytes": 4606,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b207761736d2050617363616c2f43504d0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "pascal-integers",
+      "optimize": 0,
+      "sha256": "44728ea6845170ab0505414173f3231d88b7c5bea771a8141882098b9d01d249",
+      "bytes": 5376,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "50617363616c2073756d3d31323720666163746f7269616c3d3732300a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "pascal-integers",
+      "optimize": 1,
+      "sha256": "44728ea6845170ab0505414173f3231d88b7c5bea771a8141882098b9d01d249",
+      "bytes": 5376,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "50617363616c2073756d3d31323720666163746f7269616c3d3732300a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "modula2-hello",
+      "optimize": 0,
+      "sha256": "c649473c72e1b530d89bf7c6f9c73fe0b6aea749b4de6761f921b9770f9b15ab",
+      "bytes": 22893,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "modula2-hello",
+      "optimize": 1,
+      "sha256": "c649473c72e1b530d89bf7c6f9c73fe0b6aea749b4de6761f921b9770f9b15ab",
+      "bytes": 22893,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "modula2-integers",
+      "optimize": 0,
+      "sha256": "4a370a444ab0d5da8a131746cebbe5317d1933f97377510068a161d31e9c157e",
+      "bytes": 23332,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "modula2-integers",
+      "optimize": 1,
+      "sha256": "4a370a444ab0d5da8a131746cebbe5317d1933f97377510068a161d31e9c157e",
+      "bytes": 23332,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "basic-hello",
+      "optimize": 0,
+      "sha256": "39e3025b7b60cb5fa05d377af89ee134ad44ba26c4de0c589ffe279175b32343",
+      "bytes": 19949,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "basic-hello",
+      "optimize": 1,
+      "sha256": "39e3025b7b60cb5fa05d377af89ee134ad44ba26c4de0c589ffe279175b32343",
+      "bytes": 19949,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "basic-integers",
+      "optimize": 0,
+      "sha256": "b603d6d56432b31d90d00831aefa3869baa4d00551dadcddc1bf071ed13f1331",
+      "bytes": 20765,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "basic-integers",
+      "optimize": 1,
+      "sha256": "b603d6d56432b31d90d00831aefa3869baa4d00551dadcddc1bf071ed13f1331",
+      "bytes": 20765,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "fortran-hello",
+      "optimize": 0,
+      "sha256": "93cefd61aaa0d980c3997573f92b92e31a52e7606cc4e66ca8f8f807904af4b0",
+      "bytes": 39711,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "fortran-hello",
+      "optimize": 1,
+      "sha256": "93cefd61aaa0d980c3997573f92b92e31a52e7606cc4e66ca8f8f807904af4b0",
+      "bytes": 39711,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "fortran-integers",
+      "optimize": 0,
+      "sha256": "a41312b961459711a2827b39d01e82e592d31680618e66da9ff0f7fff0bb041a",
+      "bytes": 40289,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "fortran-integers",
+      "optimize": 1,
+      "sha256": "a41312b961459711a2827b39d01e82e592d31680618e66da9ff0f7fff0bb041a",
+      "bytes": 40289,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "occam-hello",
+      "optimize": 0,
+      "sha256": "87d59525ab1d188109aaeef2a4e61c615ced8d9bd8105160800d7b40f54548be",
+      "bytes": 22377,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "occam-hello",
+      "optimize": 1,
+      "sha256": "87d59525ab1d188109aaeef2a4e61c615ced8d9bd8105160800d7b40f54548be",
+      "bytes": 22377,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "41434b0a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "occam-channels",
+      "optimize": 0,
+      "sha256": "130600e6887485e7362a82dce6671e5a746cebb08bf14ef6dd07b3bdf333267a",
+      "bytes": 25947,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "3130303030300a414243440a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "occam-channels",
+      "optimize": 1,
+      "sha256": "130600e6887485e7362a82dce6671e5a746cebb08bf14ef6dd07b3bdf333267a",
+      "bytes": 25947,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": true,
+        "result": 0,
+        "error": null
+      },
+      "consoleCloseRunner": {
+        "passed": true,
+        "guestExit": 0,
+        "error": null,
+        "stdoutHex": "3130303030300a414243440a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "algol68-hello",
+      "optimize": 0,
+      "sha256": "afb90edc314767b5f77679cd7c783ce7786cfa43e3b49717585645c839203737",
+      "bytes": 52178,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "algol68-hello",
+      "optimize": 1,
+      "sha256": "afb90edc314767b5f77679cd7c783ce7786cfa43e3b49717585645c839203737",
+      "bytes": 52178,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "UNSUPPORTED_SYSCALL",
+          "message": "unsupported MINIX destination or syscall"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "algol68-runtime",
+      "optimize": 0,
+      "sha256": "cde1c1d51e6c45ad855651eaefddfe5547021590ad7fdaa381731126889f7596",
+      "bytes": 64772,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "HEADER",
+          "message": "allocation does not reserve the pilot's minimum stack space"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "HEADER",
+          "message": "allocation does not reserve the pilot's minimum stack space"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "id": "algol68-runtime",
+      "optimize": 1,
+      "sha256": "cde1c1d51e6c45ad855651eaefddfe5547021590ad7fdaa381731126889f7596",
+      "bytes": 64772,
+      "matchesNative": {
+        "node": true,
+        "chromium": true
+      },
+      "originalRunner": {
+        "passed": false,
+        "result": null,
+        "error": {
+          "code": "HEADER",
+          "message": "allocation does not reserve the pilot's minimum stack space"
+        }
+      },
+      "consoleCloseRunner": {
+        "passed": false,
+        "guestExit": null,
+        "error": {
+          "code": "HEADER",
+          "message": "allocation does not reserve the pilot's minimum stack space"
+        },
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    }
+  ]
+}

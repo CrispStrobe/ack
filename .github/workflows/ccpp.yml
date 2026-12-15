@@ -245,6 +245,11 @@ jobs:
         python3 doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py
         --repo . --revision "$GITHUB_SHA" --evidence-dir .obj/minix68k-c-pilot
         --output .obj/minix68k-c-pilot/independent-audit.json
+    - name: Check MINIX68K Pascal termination and console descriptor errors
+      run: >-
+        python3 scripts/test-minix68k-console-close.py --staging .obj/staging
+        --runner .obj/minix68k-c-pilot/runner-build/plat/minix68k/emu/+emu/emu
+        --output .obj/minix68k-c-pilot/console-close
     - name: Preserve MINIX68K C pilot evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
