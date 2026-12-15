@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "scope": "Allocation and binary64 failure preflight using the historical SDK and native 68000 runner sources",
+  "sdk": {
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "workflowRunId": 49128376124,
+    "artifactId": 16684275856,
+    "artifact": {
+      "bytes": 17180266,
+      "sha256": "1c4cbca563fadc3de5ec88df8702a206cc39b21cf719f8c3cf460156a58f78ee"
+    },
+    "driver": {
+      "bytes": 81072,
+      "sha256": "a5fc0853cdc67c47395b06cd0264d301026454a13a7eef7cb0ef44baa869dbb3"
+    },
+    "converter": {
+      "bytes": 38528,
+      "sha256": "26c6412e208d5aae1253f5bfe826cd465919739b2384308ac1062b49932498c5"
+    }
+  },
+  "host": {
+    "machine": "darwin-arm64",
+    "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)"
+  },
+  "runnerBuild": {
+    "method": "Generated Musashi sources with vendored m68kmake and compiled the existing harness and engine with Clang -O0 -DM68K_COMPILE_FOR_MAME=0",
+    "originalRunner": {
+      "sourceRevision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "source": {
+        "bytes": 18877,
+        "sha256": "eb1244f9e77196996c78315afb7003bc0dc56cf1d32c7bd74d56c6d2042c1647"
+      },
+      "binary": {
+        "bytes": 752256,
+        "sha256": "49b016bcb8c966abaff096ce24b7b89288927f94c5bfedef19dc47f5442e59e1"
+      }
+    },
+    "consoleRunner": {
+      "sourceRevision": "449d1b08f8d4e55fd83dad9dd375aa8441f3d14a",
+      "source": {
+        "bytes": 19606,
+        "sha256": "3382f7c26256a76a987425d017044b90648254668695e3ace0875ff73c280c55"
+      },
+      "binary": {
+        "bytes": 752296,
+        "sha256": "aede3034680cb832a530a9479bee1ca2e6dc5fafa46d875bc1892c0809d95568"
+      }
+    }
+  },
+  "algolRuntime": {
+    "sourcePath": "tests/a68-bootstrap/runtime.8",
+    "driverFlags": [
+      "-mminix68k",
+      "-O0 or -O1",
+      "-c.out",
+      "-o",
+      "linked.out",
+      "main.a68"
+    ],
+    "converterArgs": [
+      [],
+      [
+        "=16384"
+      ]
+    ],
+    "cells": [
+      {
+        "optimize": 0,
+        "source": {
+          "bytes": 1292,
+          "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+        },
+        "linked": {
+          "bytes": 94789,
+          "sha256": "038888a2e8982ff7b460b4c46938f36a02fe1df30ca9111348f9174a20514471"
+        },
+        "defaultImage": {
+          "identity": {
+            "bytes": 64772,
+            "sha256": "cde1c1d51e6c45ad855651eaefddfe5547021590ad7fdaa381731126889f7596"
+          },
+          "headerWords": [
+            68158209,
+            32,
+            61036,
+            1248,
+            2792,
+            0,
+            65536,
+            0
+          ],
+          "originalRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 0,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 0,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 65536,
+                "relocations": 0,
+                "initialStackPointer": 0,
+                "initialBreak": 0,
+                "finalBreak": 0
+              },
+              "error": {
+                "code": "HEADER",
+                "message": "allocation does not reserve the pilot's minimum stack space"
+              }
+            }
+          }
+        },
+        "explicitImage": {
+          "identity": {
+            "bytes": 64772,
+            "sha256": "e8d22d52b64780ad9700ec4cdf852053b58dccce5eccf11677ff65ed32d3c4ee"
+          },
+          "headerWords": [
+            68158209,
+            32,
+            61036,
+            1248,
+            2792,
+            0,
+            81460,
+            0
+          ],
+          "originalRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 454,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 65536,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 81460,
+                "relocations": 2432,
+                "initialStackPointer": 146964,
+                "initialBreak": 130612,
+                "finalBreak": 131124
+              },
+              "error": {
+                "code": "UNSUPPORTED_SYSCALL",
+                "message": "unsupported MINIX destination or syscall"
+              }
+            }
+          },
+          "consoleRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 17274,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 65536,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 81460,
+                "relocations": 2432,
+                "initialStackPointer": 146964,
+                "initialBreak": 130612,
+                "finalBreak": 131124
+              },
+              "error": {
+                "code": "UNSUPPORTED_TRAP",
+                "message": "unsupported CPU exception or trap vector",
+                "address": 44
+              }
+            }
+          }
+        }
+      },
+      {
+        "optimize": 1,
+        "source": {
+          "bytes": 1292,
+          "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+        },
+        "linked": {
+          "bytes": 94789,
+          "sha256": "038888a2e8982ff7b460b4c46938f36a02fe1df30ca9111348f9174a20514471"
+        },
+        "defaultImage": {
+          "identity": {
+            "bytes": 64772,
+            "sha256": "cde1c1d51e6c45ad855651eaefddfe5547021590ad7fdaa381731126889f7596"
+          },
+          "headerWords": [
+            68158209,
+            32,
+            61036,
+            1248,
+            2792,
+            0,
+            65536,
+            0
+          ],
+          "originalRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 0,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 0,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 65536,
+                "relocations": 0,
+                "initialStackPointer": 0,
+                "initialBreak": 0,
+                "finalBreak": 0
+              },
+              "error": {
+                "code": "HEADER",
+                "message": "allocation does not reserve the pilot's minimum stack space"
+              }
+            }
+          }
+        },
+        "explicitImage": {
+          "identity": {
+            "bytes": 64772,
+            "sha256": "e8d22d52b64780ad9700ec4cdf852053b58dccce5eccf11677ff65ed32d3c4ee"
+          },
+          "headerWords": [
+            68158209,
+            32,
+            61036,
+            1248,
+            2792,
+            0,
+            81460,
+            0
+          ],
+          "originalRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 454,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 65536,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 81460,
+                "relocations": 2432,
+                "initialStackPointer": 146964,
+                "initialBreak": 130612,
+                "finalBreak": 131124
+              },
+              "error": {
+                "code": "UNSUPPORTED_SYSCALL",
+                "message": "unsupported MINIX destination or syscall"
+              }
+            }
+          },
+          "consoleRunner": {
+            "hostExitCode": 2,
+            "stdoutHex": "",
+            "stderrHex": "",
+            "result": {
+              "schemaVersion": 1,
+              "cpu": "m68000",
+              "status": "error",
+              "guestExit": null,
+              "instructions": 17274,
+              "maxInstructions": 10000000,
+              "maxOutputBytes": 1048576,
+              "stdoutBytes": 0,
+              "stderrBytes": 0,
+              "loader": {
+                "loadBase": 65536,
+                "entryPoint": 65536,
+                "textBytes": 61036,
+                "dataBytes": 1248,
+                "bssBytes": 2792,
+                "totalBytes": 81460,
+                "relocations": 2432,
+                "initialStackPointer": 146964,
+                "initialBreak": 130612,
+                "finalBreak": 131124
+              },
+              "error": {
+                "code": "UNSUPPORTED_TRAP",
+                "message": "unsupported CPU exception or trap vector",
+                "address": 44
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "binary64Canary": {
+    "sourcePath": "tests/minix68k/binary64.c",
+    "cells": [
+      {
+        "optimize": 0,
+        "loadBase": 65536,
+        "source": {
+          "bytes": 968,
+          "sha256": "f428b8268740c3a77cc3ee419f29fa1b0d5b40bd8376e10a94a91b8939943144"
+        },
+        "image": {
+          "bytes": 2463,
+          "sha256": "e23a1963f9ab43db6f6afdfe0570af89c793ca101583e645d48cfd2e3411c291"
+        },
+        "readableEm": {
+          "bytes": 1639,
+          "sha256": "6c9fe11c77a31d20ed95ac0c0675c989f7a30916bbd5dd469381bbff5959b548"
+        },
+        "binary64Operations": [
+          "adf",
+          "sbf",
+          "mlf",
+          "dvf",
+          "ngf",
+          "cmf"
+        ],
+        "execution": {
+          "hostExitCode": 2,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "error",
+            "guestExit": null,
+            "instructions": 65,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 2292,
+              "dataBytes": 76,
+              "bssBytes": 12,
+              "totalBytes": 65536,
+              "relocations": 56,
+              "initialStackPointer": 131040,
+              "initialBreak": 67916,
+              "finalBreak": 67916
+            },
+            "error": {
+              "code": "UNSUPPORTED_TRAP",
+              "message": "unsupported CPU exception or trap vector",
+              "address": 44
+            }
+          }
+        }
+      },
+      {
+        "optimize": 0,
+        "loadBase": 196608,
+        "source": {
+          "bytes": 968,
+          "sha256": "f428b8268740c3a77cc3ee419f29fa1b0d5b40bd8376e10a94a91b8939943144"
+        },
+        "image": {
+          "bytes": 2463,
+          "sha256": "e23a1963f9ab43db6f6afdfe0570af89c793ca101583e645d48cfd2e3411c291"
+        },
+        "readableEm": {
+          "bytes": 1639,
+          "sha256": "6c9fe11c77a31d20ed95ac0c0675c989f7a30916bbd5dd469381bbff5959b548"
+        },
+        "binary64Operations": [
+          "adf",
+          "sbf",
+          "mlf",
+          "dvf",
+          "ngf",
+          "cmf"
+        ],
+        "execution": {
+          "hostExitCode": 2,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "error",
+            "guestExit": null,
+            "instructions": 65,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 2292,
+              "dataBytes": 76,
+              "bssBytes": 12,
+              "totalBytes": 65536,
+              "relocations": 56,
+              "initialStackPointer": 262112,
+              "initialBreak": 198988,
+              "finalBreak": 198988
+            },
+            "error": {
+              "code": "UNSUPPORTED_TRAP",
+              "message": "unsupported CPU exception or trap vector",
+              "address": 44
+            }
+          }
+        }
+      },
+      {
+        "optimize": 1,
+        "loadBase": 65536,
+        "source": {
+          "bytes": 968,
+          "sha256": "f428b8268740c3a77cc3ee419f29fa1b0d5b40bd8376e10a94a91b8939943144"
+        },
+        "image": {
+          "bytes": 2463,
+          "sha256": "e23a1963f9ab43db6f6afdfe0570af89c793ca101583e645d48cfd2e3411c291"
+        },
+        "readableEm": {
+          "bytes": 1366,
+          "sha256": "c1cc1722b9661f19a4b543d4e55104c66f267b5d7c85a9168c22df4cc2d228bf"
+        },
+        "binary64Operations": [
+          "adf",
+          "sbf",
+          "mlf",
+          "dvf",
+          "ngf",
+          "cmf"
+        ],
+        "execution": {
+          "hostExitCode": 2,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "error",
+            "guestExit": null,
+            "instructions": 65,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 2292,
+              "dataBytes": 76,
+              "bssBytes": 12,
+              "totalBytes": 65536,
+              "relocations": 56,
+              "initialStackPointer": 131040,
+              "initialBreak": 67916,
+              "finalBreak": 67916
+            },
+            "error": {
+              "code": "UNSUPPORTED_TRAP",
+              "message": "unsupported CPU exception or trap vector",
+              "address": 44
+            }
+          }
+        }
+      },
+      {
+        "optimize": 1,
+        "loadBase": 196608,
+        "source": {
+          "bytes": 968,
+          "sha256": "f428b8268740c3a77cc3ee419f29fa1b0d5b40bd8376e10a94a91b8939943144"
+        },
+        "image": {
+          "bytes": 2463,
+          "sha256": "e23a1963f9ab43db6f6afdfe0570af89c793ca101583e645d48cfd2e3411c291"
+        },
+        "readableEm": {
+          "bytes": 1366,
+          "sha256": "c1cc1722b9661f19a4b543d4e55104c66f267b5d7c85a9168c22df4cc2d228bf"
+        },
+        "binary64Operations": [
+          "adf",
+          "sbf",
+          "mlf",
+          "dvf",
+          "ngf",
+          "cmf"
+        ],
+        "execution": {
+          "hostExitCode": 2,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "error",
+            "guestExit": null,
+            "instructions": 65,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 0,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 2292,
+              "dataBytes": 76,
+              "bssBytes": 12,
+              "totalBytes": 65536,
+              "relocations": 56,
+              "initialStackPointer": 262112,
+              "initialBreak": 198988,
+              "finalBreak": 198988
+            },
+            "error": {
+              "code": "UNSUPPORTED_TRAP",
+              "message": "unsupported CPU exception or trap vector",
+              "address": 44
+            }
+          }
+        }
+      }
+    ]
+  }
+}

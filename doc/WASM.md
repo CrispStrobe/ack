@@ -177,12 +177,54 @@ The C-backed image was 3,983 bytes and the standalone image 4,083 bytes at
 The Wasm CI builds the complete candidate archive from its own source and
 repeats the native, Node and Chromium comparisons.
 
-The unchanged single-language and external-EM APIs retain their entrypoint rules.
-An explicit provider is limited to EM44 and at most 31 distinct, supplied
-C sources. A model mismatch, C startup override, absent source, out-of-scope
+The single-language and external-EM APIs retain their entrypoint rules.
+The provider request admits up to 31 distinct, supplied C sources. For EM22,
+check `targetDetails.em22?.pascalCProviderVersion === 1` and set both `target`
+and `pascalProvider.model` to `em22`. That route links the EM22 Pascal
+startup and runtime and produces a two-byte word and pointer image. Pass
+`em22` as the last argument to the reproduction test for its separate receipt.
+A model mismatch, C startup override, absent source, out-of-scope
 path, intermediate file collision or duplicate definition produces a diagnostic.
 The first checked module is CRC-16. Other ABI models and other library modules
 each require a separate qualification receipt.
+
+### Released EM44 C89 provider
+
+The `77307c1b76adce6d862971824382d7783385637c` Wasm release advertises
+`pascalCProviderVersion: 1`. Its `ack-wasm.zip` SHA-256 is
+`5d425e9e813de3607580bc5e91dfe5a0e26bf687617ce7dbce723176659ca4a4`.
+The manifest identifies `stage-em-int.wasm` by SHA-256
+`c4274f1536e09071e397730cdd740ea7f87c911f9a7bcdcaea467ba0da5c0d87`.
+The native interpreter hash and exact linked image hashes are in the
+[provider receipt](https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c/pascal-provider.json).
+GitHub reports this [release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c)
+with `isImmutable: false`; use the recorded ZIP digest when retrieving it.
+
+Download the compiler ZIP, `SHA256SUMS`, and the four JSON assets named in
+that checksum file into an empty directory. Verify the pinned ZIP digest and
+the list before extracting. Run the existing browser replay with the pinned
+CrispLib fixture commit available in `CRISPLIB_CHECKOUT` and an installed
+Chromium binary.
+
+```sh
+(
+  set -e
+  cd "$ACK_DOWNLOADS"
+  printf '%s  %s\n' 5d425e9e813de3607580bc5e91dfe5a0e26bf687617ce7dbce723176659ca4a4 ack-wasm.zip | shasum -c
+  shasum -c SHA256SUMS
+  unzip -q ack-wasm.zip -d wasm
+)
+python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
+  "$CRISPLIB_CHECKOUT" "$ACK_DOWNLOADS/pascal-provider.json" pascal-offline.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+In the editable checksum program both providers return `10673` for
+`123456789` and `14736` for `123456788`. Both values match their respective
+native and Node images byte for byte in the offline replay. The linked
+standalone image is 20,978 bytes and the C89-backed image is 20,902 bytes
+for either input. The historical standalone measurement uses a stub under
+its own package and source identity. [Offline replay receipt](audit/2026-12-15/pascal-provider-offline.json).
 
 ### Replay Pascal source stops with a build-bound map
 

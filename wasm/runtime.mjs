@@ -221,15 +221,17 @@ export function compilerCapabilities(manifest) {
       throw manifestError('Invalid compiler target details: ' + target);
     }
     const hasPascalProfile = Object.hasOwn(detail, 'pascalConsoleProfile');
+    const pascalExecution = detail.runner === 'em' && detail.extension === '.out' &&
+      detail.optimization.includes(1) && detail.languages.includes('pascal') &&
+      ['/ack/lib/ack/em_pc', '/ack/lib/ack/em_opt', '/ack/lib/ack/em_ass'].every(path =>
+        detail.stages.includes(path));
     if (hasPascalProfile && (detail.pascalConsoleProfile !== 'classical-console-v1' ||
-        target !== 'em44' || detail.runner !== 'em' || detail.extension !== '.out' ||
-        !detail.optimization.includes(1) || !detail.stages.includes('/ack/lib/ack/em_opt') ||
-        !detail.languages.includes('pascal') || !detail.stages.includes('/ack/lib/ack/em_pc') ||
-        !detail.stages.includes('/ack/lib/ack/em_ass'))) {
+        target !== 'em44' || !pascalExecution)) {
       throw manifestError('Invalid Pascal console profile for ' + target);
     }
     const hasProvider = Object.hasOwn(detail, 'pascalCProviderVersion');
-    if (hasProvider && (detail.pascalCProviderVersion !== 1 || !hasPascalProfile ||
+    if (hasProvider && (detail.pascalCProviderVersion !== 1 || !pascalExecution ||
+        (target !== 'em22' && !hasPascalProfile) ||
         !detail.languages.includes('c') || !detail.stages.includes('/ack/lib/ack/cpp.ansi') ||
         !detail.stages.includes('/ack/lib/ack/em_cemcom.ansi'))) {
       throw manifestError('Invalid Pascal C provider declaration for ' + target);
