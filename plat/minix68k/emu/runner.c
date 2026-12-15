@@ -3,8 +3,8 @@
  *
  * The loader consumes the exact plat/minix68k/cv output and the startup stack
  * expected by plat/minix68k/boot.s.  Its syscall subset is synchronous BOTH
- * messaging for console WRITE and CLOSE, BRK and EXIT. SIGNAL returns guest
- * ENOSYS. Other unsupported operations fail the run.
+ * messaging for console WRITE, CLOSE and LSEEK, BRK and EXIT. SIGNAL returns
+ * guest ENOSYS. Other unsupported operations fail the run.
  * The unmodified vendored Musashi engine has its own MIT notice; the existing
  * build also includes SoftFloat 2b with its separate upstream notice.
  */
@@ -28,6 +28,7 @@
 #define MAX_IMAGE_BYTES (UINT32_C(32) * 1024 * 1024)
 #define MESSAGE_BYTES 26
 #define MINIX_EBADF 9
+#define MINIX_ESPIPE 29
 #define MINIX_ENOSYS 38
 
 static jmp_buf stopped;
@@ -170,16 +171,18 @@ static void message_call(void)
             fail("HOST_IO", "cannot write guest console bytes");
         put16(message + 2, count);
     }
-    else if (destination == 1 && call == 6) /* FS: CLOSE */
+    else if (destination == 1 && (call == 6 || call == 19)) /* FS: CLOSE or LSEEK */
     {
         uint16_t fd = get16(message + 4);
         if (fd >= sizeof console_open || !console_open[fd])
             put16(message + 2, (uint16_t)-MINIX_EBADF);
-        else
+        else if (call == 6)
         {
             console_open[fd] = 0;
             put16(message + 2, 0);
         }
+        else
+            put16(message + 2, (uint16_t)-MINIX_ESPIPE);
     }
     else if (destination == 0 && call == 17) /* MM: BRK */
     {

@@ -29,7 +29,7 @@ def main():
               "driver": pilot["identity"](ack), "cells": []}
     cases = []
     for fixture in matrix["fixtures"]():
-        if fixture["language"] in ("pascal", "modula2", "basic") and fixture["profile"] == "console":
+        if fixture["language"] in ("pascal", "modula2", "basic", "fortran") and fixture["profile"] == "console":
             for optimize in (0, 1):
                 cases.append((f'{fixture["id"]}-O{optimize}', optimize, fixture["files"],
                               fixture["entrypoints"], fixture["expectedOutput"], []))
@@ -38,8 +38,8 @@ def main():
                   "OK\n", ["-DCONTROL_KIND=7"]))
     cases.append(("signal-enosys", 0, {"main.c": control.read_text()}, ["main.c"],
                   "OK\n", ["-DCONTROL_KIND=8"]))
-    if len(cases) != 14:
-        raise RuntimeError("expected 12 Pascal, BASIC and Modula-2 matrix cells and two guest controls")
+    if len(cases) != 18:
+        raise RuntimeError("expected 16 Pascal, BASIC, Modula-2 and Fortran matrix cells and two guest controls")
 
     for name, optimize, files, main_files, expected, flags in cases:
         directory = args.output / name
