@@ -4,6 +4,7 @@ import {assetURL, loadFactory, readBytes, sha256, verifiedAsset} from './cpm-run
 
 const INTERPRETER = '/ack/lib/ack/em_int';
 const IMAGE = 'program.out';
+const STANDALONE_KIND = 'ack-full-em-runner-wasm';
 
 function failure(code, message, details = {}) {
   return Object.assign(new Error(message), {name: 'EmHostError', code}, details);
@@ -47,9 +48,11 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   if (manifest?.schemaVersion !== 1 || !stage || !Array.isArray(manifest.files)) {
     throw failure('PACKAGE_ERROR', 'Package does not provide the full EM interpreter');
   }
-  if (manifest.kind === 'ack-full-em-runner-wasm') {
+  if (manifest.kind !== undefined || Object.hasOwn(manifest, 'parentManifestSha256') ||
+      Object.hasOwn(manifest, 'parentArchiveSha256')) {
     const profile = manifest.runner;
-    if (profile?.runtimeVersion !== 1 || profile.apiVersion !== 1 || profile.profileVersion !== 1 ||
+    if (manifest.kind !== STANDALONE_KIND || profile?.runtimeVersion !== 1 ||
+        profile.apiVersion !== 1 || profile.profileVersion !== 1 ||
         profile.imageVersion !== EM_LOAD_IMAGE_VERSION || !Array.isArray(profile.models) ||
         !profile.models.includes(request.model)) {
       throw failure('UNSUPPORTED_RUNNER_PROFILE', 'The standalone EM runner does not declare a compatible profile');

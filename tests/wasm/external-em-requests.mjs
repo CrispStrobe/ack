@@ -155,7 +155,8 @@ await control('runner-checks-manifest-and-profile-before-loading-assets', async 
     const runner = {runtimeVersion: 1, apiVersion: 1, profileVersion: 1, imageVersion: EM_LOAD_IMAGE_VERSION,
         models: ['em22', 'em44']};
     const manifest = {schemaVersion: 1, stages: {'/ack/lib/ack/em_int': stage}, files: []};
-    const standalone = {...manifest, kind: 'ack-full-em-runner-wasm', runner};
+    const standalone = {...manifest, kind: 'ack-full-em-runner-wasm', runner,
+        parentManifestSha256: '1'.repeat(64), parentArchiveSha256: '2'.repeat(64)};
     const refuse = async (data, error, expectedManifestSha256) => {
         const content = JSON.stringify(data);
         await writeFile(join(directory, 'manifest.json'), content);
@@ -171,6 +172,9 @@ await control('runner-checks-manifest-and-profile-before-loading-assets', async 
         await refuse(standalone, {code: 'PACKAGE_MISMATCH'}, '0'.repeat(64));
         await refuse(standalone, missingAsset);
         await refuse(manifest, missingAsset);
+        for (const kind of [undefined, 'unrecognized-runner']) {
+            await refuse({...standalone, kind}, {code: 'UNSUPPORTED_RUNNER_PROFILE'});
+        }
         for (const change of [{runtimeVersion: 2}, {apiVersion: 2}, {profileVersion: 2}, {imageVersion: 2},
             {models: ['em22']}]) {
             await refuse({...standalone, runner: {...runner, ...change}}, {code: 'UNSUPPORTED_RUNNER_PROFILE'});
@@ -180,15 +184,16 @@ await control('runner-checks-manifest-and-profile-before-loading-assets', async 
 await control('runner-validates-complete-file-inventory-before-copying', () => {
     const reads = [];
     const limit = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
-    const files = (entries) => ({
+    const files = (entries, nonRegular) => ({
         readdir: () => ['.', '..', 'program.out', ...Object.keys(entries)],
-        lstat: path => ({mode: 1, size: entries[path.slice('/work/'.length)]}),
+        lstat: path => ({mode: path === nonRegular ? 2 : 1, size: entries[path.slice('/work/'.length)]}),
         isFile: mode => mode === 1,
         readFile: path => { reads.push(path); return Uint8Array.of(42); }
     });
     assert.throws(() => snapshotFiles(files({'a': 1, 'z': limit})), {code: 'FILE_LIMIT'});
     assert.throws(() => snapshotFiles(files({'a': 1, 'z': NaN})), {code: 'FILE_LIMIT'});
     assert.throws(() => snapshotFiles(files({'invalid name': 1})), {code: 'FILE_PATH'});
+    assert.throws(() => snapshotFiles(files({'a': 1, 'z': 1}, '/work/z')), {code: 'FILE_PATH'});
     const many = Object.fromEntries(Array.from({length: EM_LIMITS.files + 1}, (_, i) => ['f' + i, 0]));
     assert.throws(() => snapshotFiles(files(many)), {code: 'FILE_LIMIT'});
     assert.deepEqual(reads, []);
