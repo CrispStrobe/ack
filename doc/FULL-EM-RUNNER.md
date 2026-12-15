@@ -122,6 +122,12 @@ path and exercises Node, Chromium, Firefox and WebKit. With the native archive
 from the same source revision it also runs common linked images, including
 the file and argument fixture, across the five hosts.
 
+The shared console fixture reads a binary byte and recognizes EOF in both
+adapters. The native harness also leaves the input pipe open after the
+guest's readiness marker, reaps the blocked process when the harness deadline
+expires, and verifies fresh runs with a byte and with closed input. Wasm
+receives a finite input buffer followed by EOF.
+
 ```sh
 python3 tests/external-em/standalone-native.py \
     --sdk "$SDK_TAR" --archive "$NATIVE_RUNNER_TAR" --receipt native.json

@@ -63,8 +63,16 @@ async function qualifyStdout(runner, artifact) {
     check(result.exitCode === 7 && new TextDecoder().decode(result.stderr) === 'diagnostic', 'exit or stderr changed');
     check(notifications < 1000, 'rapid tiny lines must be coalesced');
     await rejected(() => runner.run({artifact}, {onStdout: true}), 'INVALID_REQUEST');
+    const request = {artifact, args: ['read-byte'], instructionLimit: 100000};
+    const received = await runner.run({...request, stdin: Uint8Array.of(255)});
+    check(received.exitCode === 0 && same(received.stdout, [...ready, 255]) && !received.stderr.length,
+        'buffered input must preserve an unsigned byte');
+    const eof = await runner.run(request);
+    check(eof.exitCode === 4 && same(eof.stdout, ready) && !eof.stderr.length,
+        'exhausted buffered input must report EOF');
     return {name: 'live-stdout', stoppedAfter: 'ready\\n', streamedBytes: streamed.length,
-        burstBytesBeforeStop: observedBurst.length, notifications, exitCode: result.exitCode, limitPrefixBytes: prefix.length};
+        burstBytesBeforeStop: observedBurst.length, notifications, exitCode: result.exitCode,
+        limitPrefixBytes: prefix.length, bufferedInputExit: received.exitCode, eofExit: eof.exitCode};
 }
 
 export async function qualify(baseURL, payload) {
