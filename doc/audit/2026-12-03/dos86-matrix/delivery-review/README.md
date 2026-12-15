@@ -36,7 +36,7 @@ receipt checks. The original 200,078,339-byte artifact is not redownloaded or
 replaced by the retained subset. External emulator/shared-library binaries are
 not included; their receipt identities are checked.
 
-From a checkout containing the pinned Git history, choose a fresh output path:
+From the [historical replay worktree](../../../README.md), choose a fresh output path:
 
 ```sh
 python3 doc/audit/2026-12-03/dos86-matrix/delivery-review/replay.py \

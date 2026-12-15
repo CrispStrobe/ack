@@ -111,8 +111,9 @@ qualification is inferred. The public `4c9ee7a2` release keeps its identity.
 ### Retained bytes and audit limits
 
 The [retention receipt](audit/2026-12-03/dos86-matrix/remote-7da0314f/retention.json)
-identifies [the 39,084,324-byte archive stored in five parts](audit/2026-12-03/dos86-matrix/remote-7da0314f/archive-parts.json),
-SHA-256 `7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca`.
+identifies [the 39,084,324-byte archive in five parts](audit/2026-12-03/dos86-matrix/remote-7da0314f/archive-parts.json)
+with SHA-256 `7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca`.
+Recover the parts from the [historical replay worktree](audit/README.md).
 All 19,901 retained files, representing 355,634,225 raw bytes, were compared
 directly with the original ZIP after reopening both containers. This preserves
 the complete full and MIPS matrices, all DOS controls and Occam DOS output,
