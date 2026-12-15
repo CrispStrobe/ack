@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <errno.h>
 #include <signal.h>
+#include <stdio.h>
 
 #ifndef CONTROL_KIND
 #error CONTROL_KIND is required
@@ -35,6 +36,8 @@ int main(void)
 #elif CONTROL_KIND == 6
     return getpid(); /* MM GETPID=20 is outside the pilot ABI. */
 #elif CONTROL_KIND == 7
+    if (lseek(1, 0L, SEEK_CUR) != -1L || errno != ESPIPE)
+        return 80;
     if (close(0) != 0 || close(0) != -1 || errno != EBADF)
         return 81;
     if (close(7) != -1 || errno != EBADF)
@@ -43,6 +46,8 @@ int main(void)
         return 83;
     if (write(1, "WRONG\n", 6) != -1 || errno != EBADF)
         return 84;
+    if (lseek(1, 0L, SEEK_CUR) != -1L || errno != EBADF)
+        return 88;
     if (close(2) != 0 || write(2, "WRONG\n", 6) != -1 || errno != EBADF)
         return 85;
     return 0;
