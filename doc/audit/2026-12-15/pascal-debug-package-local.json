@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "04da179163168c813d9b8f705c0f6cbdc047888f",
+    "sourceFileCount": 11229,
+    "sourceTreeSha256": "72b93bd5571430245fd149b05f603b522576302db96e8d03e6be464a55db0407"
+  },
+  "package": {
+    "profile": "general",
+    "targets": [
+      "em44"
+    ],
+    "sha256": "7e3441147f9539b952e66e86f443d11b62609bc589694cf7c94adc7a29804ce5",
+    "manifestSha256": "558cf4b300f7af45c15f3d798bcf5ce9acb356cca3e0da82ef6b7c9f0c1dec89",
+    "manifestFilesVerified": 56,
+    "pascalDebugHelper": {
+      "bytes": 3213,
+      "path": "pascal-debug-map.mjs",
+      "sha256": "b295ad768242a30d3ba68f8dd2181b9caab34ab4aaa9285ed4357e9313aa8856"
+    }
+  },
+  "build": {
+    "host": "macOS arm64",
+    "emscriptenVersion": "4.0.23",
+    "nativeDriverSha256": "15bdbaf7ce7785bb933d07af8d3efb5d61fb5b37afd45af0263cf45459e12d10",
+    "nativeInterpreterSha256": "37e5cc231140afb35114bbf4382c8e5a22a9c95ab9b84d4a1da47b597fdd251d",
+    "resume": "Reused the completed native phase of this revision. A local driver stripped the ccache launcher before translating native compile recipes to Emscripten arguments."
+  },
+  "replay": {
+    "nodeReceiptSha256": "13416f8c0cc9d5fce13b3cc64f7d54321daeaa8d82e5825ccc5c6d52559495dc",
+    "coldOfflineChromiumReceiptSha256": "16d4889afdb8c7b5b66f9ff85177b2d74f0470977d6b9543e3af829b1cbcde02",
+    "chromiumVersion": "Chrome/151.0.7922.34",
+    "nativeImageMatches": true,
+    "imageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+    "options": {
+      "language": "pascal",
+      "target": "em44",
+      "optimize": 0,
+      "lineNumbers": true,
+      "entrypoints": [
+        "main.p"
+      ],
+      "output": "program.out",
+      "pascalProvider": {
+        "schemaVersion": 1,
+        "id": "pascal-debug-fixture",
+        "model": "em44",
+        "sources": [
+          "provider/math.c"
+        ]
+      }
+    },
+    "stops": {
+      "main": {
+        "file": "main.p",
+        "line": 14,
+        "frame": 2147483608
+      },
+      "outer": {
+        "file": "main.p",
+        "line": 11,
+        "frame": 2147483580
+      },
+      "body": {
+        "file": "lib/body.p.inc",
+        "line": 1,
+        "frame": 2147483552
+      },
+      "inner": {
+        "file": "main.p",
+        "line": 8,
+        "frame": 2147483552
+      },
+      "over": {
+        "file": "main.p",
+        "line": 15,
+        "frame": 2147483608
+      },
+      "out": {
+        "file": "main.p",
+        "line": 15,
+        "frame": 2147483608
+      }
+    },
+    "stdout": "42\n",
+    "exitCode": 0,
+    "alteredHelperRefused": true,
+    "changedImageRefusal": "STALE_DEBUG_MAP"
+  },
+  "hostedRunId": 49651509867
+}
