@@ -810,15 +810,18 @@ before evaluating host remainder with divisor minus one.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
-- [ ] Retain source-bound Brickwright FreeDOS/CWSDPMI guest output and
-      observed child exit status (SC07) for Fortran, Algol and a nonzero
-      control. Reuse the launcher, DPMI probe and exit-one binary from the
-      [audited post-merge DOSBox-X artifact](doc/WASM-DOS386-LOADER-QUALIFICATION.md).
+- [ ] Integrate the [source-bound Brickwright FreeDOS/CWSDPMI child-status test](doc/WASM-DOS386-LOADER-QUALIFICATION.md)
+      (SC07) downstream. The local replay captured exact Fortran and
+      exit-one results under the x87 guard and exact Algol output and status
+      under the original debugger profile. Keep the separate guarded Algol
+      failure as evidence for the x87 profile gate.
 - [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
       Linux68K CPU core supplies neither a MINIX loader nor its startup/message
       ABI.
-      The [Algol allocation and binary64 preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
-      isolates the remaining base-68000 floating-point gate.
+      The [Algol software overlay preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
+      passes the original hello and runtime locally. Wire an explicit
+      base-68000 helper and allocation route, then qualify the built native,
+      Node and browser packages on one exact source revision.
 
 The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
 compares all 28 native, Node and Chromium images at the same rehearsal revision

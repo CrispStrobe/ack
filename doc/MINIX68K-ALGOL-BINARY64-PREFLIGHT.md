@@ -34,7 +34,31 @@ that the 68881 archive member stayed out of the canary.
 [Overlay source](https://github.com/CrispStrobe/ack/commit/20043a3db) ·
 [Overlay observations](audit/2026-12-15/minix68k-binary64-software-overlay.json).
 
-Replaying the original Algol hello and runtime fixtures requires the
-additional floating-point helpers and syscall coverage they exercise. The
-converter override and software objects apply to these preflights. The
-installed target still uses its existing allocation and runtime.
+## Original Algol fixtures with the software overlay
+
+The Algol link needs signed conversions `.cif8` and `.cfi` and exponent
+and fraction extraction `.fef8` in addition to the six arithmetic canary
+helpers. A C probe checked both signed integer widths, negative fraction
+truncation, and `frexp` output and adjacent exponent storage. All four
+executions at `-O0` and `-O1` and both load bases matched the independent
+42-byte oracle.
+
+In the earlier SDK, both original Algol fixtures reached `ECASE` after
+the nine software helpers were supplied. The older `liba68s.a` used the
+broken 32-bit initializer path to write an eight-byte nil at the start of
+its CASE tables. The base-68000 dispatch helper read the extra word as part
+of a `0..0` table range. Using `liba68s.a` from the exact #389 Linux SDK
+corrected the table layout. The experiment used the historical Darwin
+driver, the #389 guest archive, and a private copy of `libem.a` with the
+hardware member removed. [Exact #389 artifact build](https://github.com/CrispStrobe/ack/actions/runs/49494608714).
+
+Hello and runtime each passed at `-O0` and `-O1` and both load bases, with
+exit zero and empty stderr. The runtime program reported 18 checks and
+zero failures. Changing the first arithmetic check to expect the wrong
+sum still exited zero, but emitted an explicit failure and was rejected
+by the exact output oracle. [All execution results and package identities](audit/2026-12-15/minix68k-algol-software-overlay.json).
+
+The next gate is a source-built target with an explicit base-68000
+software runtime and allocation route, followed by equivalent native,
+Node and browser compiler and guest runs. The converter override and
+software objects currently apply to the native preflights.

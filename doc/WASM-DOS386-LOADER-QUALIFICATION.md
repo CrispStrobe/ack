@@ -48,11 +48,20 @@ banner, exact expected VGA row, DOS prompt, and absence of a fault. It runs
 when `BW_ACK_FREEDOS_MEDIA` is set. The
 [successful debugger-focused run](https://github.com/CrispStrobe/brickwright/actions/runs/47060119035)
 uses a [separate test list](https://github.com/CrispStrobe/brickwright/blob/8bac6cb33d99e6211a6c5941f36009e921a21e50/.github/workflows/debugger.yml#L99-L122).
-The earlier screen observations cover the banner, output and prompt. The
-remaining FreeDOS check is to capture a fresh `RESULT.BIN`, stdout, stderr
-and DPMI result through the mounted-floppy capture API and tie them to the
-compiler, launcher, runner and media digests. The audited hosted fixture
-archive supplies `RUNNER.COM`, `DPMIPRB.COM` and `guest-exit-one.exe`.
+The earlier screen observations cover the banner, output and prompt. A
+separate FreeDOS replay compiled with the exact published #128 package
+and captured the mounted floppy at the returned prompt. The Fortran case
+had `RESULT.BIN` `00 00` and stdout `ACK wasm Fortran` followed by CRLF.
+The nonzero control had `RESULT.BIN` `01 00` and stdout `OK ` followed by
+CRLF. Both captured empty stderr and DPMI probe words AX `0000` and BX
+`0001`. The Algol hello reached the protected-mode x87 guard before a
+child status was available. With the original debugger profile it returned
+`00 00`, empty stderr, the same DPMI probe words, and the complete Algol
+startup, hello and completion transcript. The hosted artifact supplies
+`RUNNER.COM`, `DPMIPRB.COM` and `guest-exit-one.exe`. The downstream test
+patch has passed applicability and syntax checks against Brickwright
+`91a2907b31357247246d9c0e410893147fdd7e9b` and awaits integration.
+[FreeDOS replay and input hashes](audit/2026-12-15/dos386-freedos-guest-replay.json).
 
 The next replay can use the historical downstream checkout, the original ACK
 release, and the media pinned in its
