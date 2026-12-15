@@ -20,8 +20,8 @@ cd ../ack-audit-replay
 ```
 
 On macOS, set `TMPDIR` to its physical path before running the historical
-DOS86 replay. Its path checks compare the temporary directory with resolved
-file paths.
+DOS86 and DOS386 replays. Their path checks compare the temporary directory
+with resolved file paths.
 
 ```sh
 export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
