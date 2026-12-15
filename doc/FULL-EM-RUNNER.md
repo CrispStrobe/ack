@@ -22,6 +22,19 @@ of the interface versions. EM24 remains available on its existing native routes.
 The public Wasm API refuses EM24. The compact interpreter for constrained boards
 has its own contract.
 
+The Wasm worker checks the declared standalone runtime, API, profile and image
+versions and requested model before loading interpreter assets. An incompatible
+declaration returns `UNSUPPORTED_RUNNER_PROFILE`. Full SDK packages can use
+their existing interpreter stage without a standalone profile declaration.
+Consumers that pin a package can pass its lowercase manifest SHA-256 as
+`createEmRunner({expectedManifestSha256})`. A changed manifest returns
+`PACKAGE_MISMATCH` before interpreter assets load. The expected digest must
+come from the consumer's verified package metadata.
+
+After guest execution, the Wasm worker checks the flat file inventory and total
+file size before copying any file contents into the result. The inventory
+limit is 128 guest files plus the interpreter's diagnostic file.
+
 ## Run an image
 
 For a local Linux archive, run the checksum check from the directory containing

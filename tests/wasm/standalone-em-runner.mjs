@@ -70,7 +70,7 @@ async function qualifyStdout(runner, artifact) {
 export async function qualify(baseURL, payload) {
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     // Exercise the default relative asset URLs from the relocated entry point.
-    const runner = createEmRunner();
+    const runner = createEmRunner({expectedManifestSha256: payload.manifestSha256});
     const controls = [];
     const images = Object.fromEntries(payload.cases.map(item => [item.id, bytes(item.image)]));
     const decode = data => new TextDecoder('utf-8', {fatal: true}).decode(data);
