@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the canonical Pascal console cases and the guest CLOSE control."""
+"""Replay canonical console cases and descriptor and signal-error controls."""
 import argparse
 import os
 from pathlib import Path
@@ -29,15 +29,17 @@ def main():
               "driver": pilot["identity"](ack), "cells": []}
     cases = []
     for fixture in matrix["fixtures"]():
-        if fixture["language"] == "pascal" and fixture["profile"] == "console":
+        if fixture["language"] in ("pascal", "modula2", "basic") and fixture["profile"] == "console":
             for optimize in (0, 1):
                 cases.append((f'{fixture["id"]}-O{optimize}', optimize, fixture["files"],
                               fixture["entrypoints"], fixture["expectedOutput"], []))
     control = ROOT / "tests/minix68k/pilot-controls.c"
     cases.append(("console-close", 0, {"main.c": control.read_text()}, ["main.c"],
                   "OK\n", ["-DCONTROL_KIND=7"]))
-    if len(cases) != 5:
-        raise RuntimeError("expected four Pascal matrix cells and the console close control")
+    cases.append(("signal-enosys", 0, {"main.c": control.read_text()}, ["main.c"],
+                  "OK\n", ["-DCONTROL_KIND=8"]))
+    if len(cases) != 14:
+        raise RuntimeError("expected 12 Pascal, BASIC and Modula-2 matrix cells and two guest controls")
 
     for name, optimize, files, main_files, expected, flags in cases:
         directory = args.output / name

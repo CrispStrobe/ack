@@ -21,7 +21,7 @@ candidates are recorded in [PLAN.md](../PLAN.md) and
 [RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
 update adds no execution results.
 
-## MINIX68K console-close preflight — 15 December 2026
+## MINIX68K console preflight — 15 December 2026
 
 The original 28 matrix cases produced byte-identical native, Node and Chromium
 images using the rehearsal packages at `31da8062`. The current C pilot runner
@@ -29,21 +29,26 @@ executed eight C and Occam cells to the expected output and exit. It stopped
 the four Pascal cells at FS `CLOSE` after the expected console output. The
 console-close increment tracks the three process descriptors and returns MINIX
 `EBADF` for repeated/invalid closes or writes to closed output descriptors.
-The dedicated gate exercises both Pascal fixtures at both optimization levels
-and checks descriptor state with a separate native C control.
+The runner also returns guest `ENOSYS` for MM `SIGNAL`, which lets the BASIC
+and Modula-2 runtimes continue after failed signal registration. The dedicated
+gate exercises both fixtures per language at both optimization levels. Two
+independent C programs check descriptor state and the guest-visible signal error.
 
 ```sh
-python3 scripts/test-minix68k-console-close.py --staging "$ACKDIR" \
+python3 scripts/test-minix68k-console.py --staging "$ACKDIR" \
   --runner "$MINIX68K_RUNNER" --output "$EVIDENCE_DIR"
 ```
 
-In the local preflight the corrected runner executed twelve of the same
-28 images with the expected output and guest exit zero. Fourteen Modula-2,
-BASIC, Fortran and Algol 68 hello cells reached the unsupported MM `SIGNAL`
-service. Both Algol 68 runtime cells failed the pilot's minimum stack
-reservation check before executing instructions. The
-[preflight receipt](audit/2026-12-15/minix68k-console-close.json) retains the
-28 image comparisons and the failures. The full hosted execution gate remains open.
+The [close-only preflight](audit/2026-12-15/minix68k-console-close.json)
+passed twelve of the 28 images. The [console and signal-error
+replay](audit/2026-12-15/minix68k-console-signal.json) passed twenty images
+from each compiler host with the expected output and guest exit zero.
+Both Fortran fixtures still fail, including an integer fixture that prints
+`STOP 1` on stderr despite reporting exit zero. Algol 68 hello reaches a
+Line-F exception on opcode `0xf22f`. The Algol 68 runtime image reserves
+460 stack bytes, below the runner's 4 KiB minimum. A diagnostic rebuild
+with a larger stack passed the loader and reached the same Line-F exception.
+The full hosted execution gate remains open.
 
 ## Existing evidence and missing execution environments
 

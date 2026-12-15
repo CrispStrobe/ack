@@ -3,7 +3,8 @@
  *
  * The loader consumes the exact plat/minix68k/cv output and the startup stack
  * expected by plat/minix68k/boot.s.  Its syscall subset is synchronous BOTH
- * messaging for console WRITE and CLOSE, BRK and EXIT. Unsupported operations fail.
+ * messaging for console WRITE and CLOSE, BRK and EXIT. SIGNAL returns guest
+ * ENOSYS. Other unsupported operations fail the run.
  * The unmodified vendored Musashi engine has its own MIT notice; the existing
  * build also includes SoftFloat 2b with its separate upstream notice.
  */
@@ -27,6 +28,7 @@
 #define MAX_IMAGE_BYTES (UINT32_C(32) * 1024 * 1024)
 #define MESSAGE_BYTES 26
 #define MINIX_EBADF 9
+#define MINIX_ENOSYS 38
 
 static jmp_buf stopped;
 static unsigned char* memory;
@@ -197,6 +199,8 @@ static void message_call(void)
             put32(message + 18, current_break);
         }
     }
+    else if (destination == 0 && call == 48) /* MM: SIGNAL */
+        put16(message + 2, (uint16_t)-MINIX_ENOSYS);
     else
         fail("UNSUPPORTED_SYSCALL", "unsupported MINIX destination or syscall");
 reply:

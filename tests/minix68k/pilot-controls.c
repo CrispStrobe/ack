@@ -4,6 +4,7 @@
  */
 #include <unistd.h>
 #include <errno.h>
+#include <signal.h>
 
 #ifndef CONTROL_KIND
 #error CONTROL_KIND is required
@@ -45,6 +46,11 @@ int main(void)
     if (close(2) != 0 || write(2, "WRONG\n", 6) != -1 || errno != EBADF)
         return 85;
     return 0;
+#elif CONTROL_KIND == 8
+    errno = 0;
+    if (signal(SIGINT, SIG_IGN) != SIG_ERR || errno != ENOSYS)
+        return 86;
+    return write(1, "OK\n", 3) == 3 ? 0 : 87;
 #else
 #error Unknown CONTROL_KIND
 #endif
