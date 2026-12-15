@@ -525,6 +525,13 @@ R-1 retains verification of the newly built published archives.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
+- [#411](https://github.com/CrispStrobe/ack/pull/411) supports `ccache` and
+  `sccache` in the native SDK build and removes the launchers from Emscripten
+  recipes. The [CP/M package
+  audit](doc/audit/2026-12-15/wasm-host-compiler-launcher.json) records 35
+  native cache hits and 24 matching target images per hosted compiler engine
+  from a fresh Apple Silicon build. The packaged CP/M worker passed 37 fixtures
+  and 64 controls in both Node and Chromium. The draft is awaiting review.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the

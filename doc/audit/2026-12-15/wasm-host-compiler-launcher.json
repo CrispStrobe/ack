@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "65055a0b46b2359bca314a7b5d2ffee353f22a05",
+    "sourceFileCount": 11229,
+    "sourceTreeSha256": "3afca92e41833c90c07d557ff786478e5bc09c2b4005a859ca3c82ee22983c75"
+  },
+  "host": "macOS arm64",
+  "nativeCompiler": "ccache clang",
+  "nativeCacheHits": 35,
+  "manifestSha256": "4069ea389f4369902d487872887ebda12e71989e063b8f4ef17fa94b8a17c294",
+  "archiveSha256": "cb01b881c372573d68403fac632ab17fc16cf7b514856538a8e382df97a115e1",
+  "archiveBytes": 1553958,
+  "manifestFilesVerified": 59,
+  "wasmCompiler": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  },
+  "wasmCommandsVerified": 412,
+  "matrixReceiptSha256": "2deeb53a8788907b59e69fc8d610a4dc53f8d24c94ae819f6d133cc0da881639",
+  "summary": {
+    "native": {
+      "cells": 24,
+      "compiled": 24,
+      "nativeByteMatches": 0,
+      "executionsPassed": 24,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "node": {
+      "cells": 24,
+      "compiled": 24,
+      "nativeByteMatches": 24,
+      "executionsPassed": 24,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "chromium": {
+      "cells": 24,
+      "compiled": 24,
+      "nativeByteMatches": 24,
+      "executionsPassed": 24,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    }
+  },
+  "pullRequest": 411,
+  "builderTestsPassed": 33,
+  "predecessorControls": {
+    "ccache": "extra clang token",
+    "sccache": "extra clang token"
+  },
+  "cDataModel": {
+    "receiptSha256": "cdab1089c436f3056f06cf4bb8f14f5e49f6518ba4137993a286d54c05d056cd",
+    "target": "cpm",
+    "cellCount": 2,
+    "status": "passed"
+  },
+  "cpmWorker": {
+    "receiptSha256": "1be0e51607e9b9d7e326ea65288c27fbee9312b94138063f8440c3872d6ff9e8",
+    "hosts": {
+      "node": {
+        "fixtures": 37,
+        "controls": 64
+      },
+      "chromium": {
+        "fixtures": 37,
+        "controls": 64
+      }
+    },
+    "nativeControlComparisons": 21,
+    "oracleControls": [
+      {
+        "name": "wrong-output-with-zero-exit",
+        "status": "rejected-as-required",
+        "error": "negative output differs from oracle"
+      }
+    ]
+  }
+}
