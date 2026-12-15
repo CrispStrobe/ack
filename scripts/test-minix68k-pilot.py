@@ -518,6 +518,48 @@ def binary64_cells(args, report, checkpoint):
     checkpoint()
 
 
+def canonical_cells(args, report, checkpoint):
+    fixtures = canonical_fixtures()
+    report['fixtures'] = list(fixtures.values())
+    for name in EXPECTED:
+        for optimize in (0, 1):
+            artifact, compiled = build_program(args, args.output / (name + '-O' + str(optimize)),
+                                               fixtures[name]['files'], optimize)
+            probe = optimization_probe(args, artifact.parent, optimize)
+            observation = execute(args, artifact, args.output / (name + '-O' + str(optimize) + '-run'))
+            require(successful(observation, EXPECTED[name]), name + ': checked target execution failed')
+            require(observation['result']['loader']['relocations'] > 0,
+                    name + ': expected a relocated real target executable')
+            report['cells'].append({'id': name, 'language': 'c', 'target': 'minix68k',
+                'optimize': optimize, 'status': 'passed', 'compile': compiled, 'optimizationProbe': probe,
+                'expectedStdoutHex': EXPECTED[name].hex(), 'observation': observation})
+            checkpoint()
+    # Reuse the exact canonical executable at a second nonzero base. This
+    # verifies actual absolute addressing, not just a reported relocation.
+    canonical = args.output / 'hello-O0/program.out'
+    observation = execute(args, canonical, args.output / 'canonical-second-base', base=SECOND_BASE)
+    require(successful(observation, EXPECTED['hello']), 'canonical program failed at second nonzero base')
+    first = report['cells'][0]['observation']['result']['loader']
+    second = observation['result']['loader']
+    require(first['relocations'] == second['relocations'] > 0
+            and second['entryPoint'] - first['entryPoint'] == SECOND_BASE - DEFAULT_BASE
+            and second['initialBreak'] - first['initialBreak'] == SECOND_BASE - DEFAULT_BASE,
+            'same canonical program must retain relocation count and shifted addresses')
+    report['controls'].append({'id': 'canonical-second-base', 'status': 'passed', 'observation': observation})
+    checkpoint()
+    guest_controls(args, report, checkpoint)
+    loader_controls(args, report, checkpoint)
+    initializer_source = (ROOT / 'tests/minix68k/long-initializers.c').read_bytes()
+    initializer, compiled = build_program(args, args.output / 'long-initializers',
+                                          {'main.c': initializer_source})
+    observation = execute(args, initializer, args.output / 'run-long-initializers')
+    expected = bytes.fromhex('8000000012345678ffffffff80000000')
+    report['longInitializers'] = {'compile': compiled, 'observation': observation,
+                                  'expectedStdoutHex': expected.hex()}
+    require(successful(observation, expected), 'm68k2 static 32-bit initializers differ from expected bytes')
+    checkpoint()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', required=True, type=Path)
@@ -601,36 +643,7 @@ def main():
         if args.binary64:
             binary64_cells(args, report, checkpoint)
         else:
-            fixtures = canonical_fixtures()
-            report['fixtures'] = list(fixtures.values())
-            for name in EXPECTED:
-                for optimize in (0, 1):
-                    artifact, compiled = build_program(args, args.output / (name + '-O' + str(optimize)),
-                                                       fixtures[name]['files'], optimize)
-                    probe = optimization_probe(args, artifact.parent, optimize)
-                    observation = execute(args, artifact, args.output / (name + '-O' + str(optimize) + '-run'))
-                    require(successful(observation, EXPECTED[name]), name + ': checked target execution failed')
-                    require(observation['result']['loader']['relocations'] > 0,
-                            name + ': expected a relocated real target executable')
-                    report['cells'].append({'id': name, 'language': 'c', 'target': 'minix68k',
-                        'optimize': optimize, 'status': 'passed', 'compile': compiled, 'optimizationProbe': probe,
-                        'expectedStdoutHex': EXPECTED[name].hex(), 'observation': observation})
-                    checkpoint()
-            # Reuse the exact canonical executable at a second nonzero base. This
-            # verifies actual absolute addressing, not just a reported relocation.
-            canonical = args.output / 'hello-O0/program.out'
-            observation = execute(args, canonical, args.output / 'canonical-second-base', base=SECOND_BASE)
-            require(successful(observation, EXPECTED['hello']), 'canonical program failed at second nonzero base')
-            first = report['cells'][0]['observation']['result']['loader']
-            second = observation['result']['loader']
-            require(first['relocations'] == second['relocations'] > 0
-                    and second['entryPoint'] - first['entryPoint'] == SECOND_BASE - DEFAULT_BASE
-                    and second['initialBreak'] - first['initialBreak'] == SECOND_BASE - DEFAULT_BASE,
-                    'same canonical program must retain relocation count and shifted addresses')
-            report['controls'].append({'id': 'canonical-second-base', 'status': 'passed', 'observation': observation})
-            checkpoint()
-            guest_controls(args, report, checkpoint)
-            loader_controls(args, report, checkpoint)
+            canonical_cells(args, report, checkpoint)
         require(staged_inventory(args.staging) == report['compiler']['toolchain'],
                 'native staging changed during pilot qualification')
         require(identity(args.runner) == {key: report['runner'][key] for key in ('bytes', 'sha256')},

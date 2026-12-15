@@ -50,6 +50,23 @@ Line-F exception on opcode `0xf22f`. The Algol 68 runtime image reserves
 with a larger stack passed the loader and reached the same Line-F exception.
 The full hosted execution gate remains open.
 
+### MINIX68K Fortran follow-up
+
+The two-byte-word 68000 backend emitted eight-byte records for four-byte
+integer initializers. Fortran indexed its initialized array in four-byte
+steps and read the wrong values. The same issue shifted the fields in its
+formatted I/O descriptors. The corrected backend emits each multiword
+constant at the declared width. An independent guest fixture checks exact
+bytes for adjacent signed and unsigned 32-bit constants.
+
+The Fortran runtime also probes the console's seekability. The bounded
+runner reports guest `ESPIPE` for an open console descriptor and `EBADF`
+for a closed or invalid one. Both maintained Fortran fixtures pass at
+`-O0` and `-O1` with the corrected tools. Algol 68 has its own execution
+gap. Enlarging the runtime fixture's stack reservation reaches the same
+Line-F exception as hello. A symbol lookup places the runtime failure inside
+`.cif8` from the linked 68881 library.
+
 ## Existing evidence and missing execution environments
 
 The [matrix runner catalog](../scripts/test-wasm-targets.py) has no application
