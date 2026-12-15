@@ -86,6 +86,7 @@ name pc
 	to .k
 	program {EM}/lib/ack/em_pc
 	mapflag -L PC_F={PC_F?} -L
+	mapflag -NL PC_F={PC_F?} -j
 #	mapflag -s PC_F={PC_F?} -s
 	mapflag -_ PC_F={PC_F?} -U
 	mapflag -w PC_F={PC_F?} -w
