@@ -31,3 +31,8 @@ For new audits, keep large generated bundles in durable artifact storage.
 Record the retrieval location, byte count, SHA-256, source commit, and original
 workflow and artifact IDs when applicable. Keep fixtures used by current tests
 and CI in the checkout. Published SDK packages belong with their release assets.
+
+When a full audit depends on the original Actions ZIP, archive the exact
+download before it expires. Verify it against GitHub's artifact digest and
+record the producing run attempt alongside the artifact ID. Give any selected
+or repacked replay bundle its own checksum and describe what it contains.
