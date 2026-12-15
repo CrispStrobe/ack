@@ -3,7 +3,8 @@
  *
  * The loader consumes the exact plat/minix68k/cv output and the startup stack
  * expected by plat/minix68k/boot.s.  Its syscall subset is synchronous BOTH
- * messaging for console WRITE, BRK and EXIT.  Unsupported operations fail.
+ * messaging for console WRITE and CLOSE, BRK and EXIT. SIGNAL returns guest
+ * ENOSYS. Other unsupported operations fail the run.
  * The unmodified vendored Musashi engine has its own MIT notice; the existing
  * build also includes SoftFloat 2b with its separate upstream notice.
  */
@@ -26,6 +27,8 @@
 #define MIN_STACK_BYTES UINT32_C(4096)
 #define MAX_IMAGE_BYTES (UINT32_C(32) * 1024 * 1024)
 #define MESSAGE_BYTES 26
+#define MINIX_EBADF 9
+#define MINIX_ENOSYS 38
 
 static jmp_buf stopped;
 static unsigned char* memory;
@@ -37,6 +40,7 @@ static uint32_t heap_limit;
 static uint64_t relocations, instructions, stdout_bytes, stderr_bytes;
 static uint64_t max_instructions = UINT64_C(10000000);
 static uint64_t max_output_bytes = UINT64_C(1048576);
+static uint8_t console_open[] = {1, 1, 1};
 static int guest_exited, guest_exit;
 static int resetting, trap_return_pending;
 static uint32_t active_pc;
@@ -146,6 +150,11 @@ static void message_call(void)
         FILE* output;
         if (fd != 1 && fd != 2)
             fail("UNSUPPORTED_FD", "WRITE supports only guest stdout and stderr");
+        if (!console_open[fd])
+        {
+            put16(message + 2, (uint16_t)-MINIX_EBADF);
+            goto reply;
+        }
         if (count > INT16_MAX)
             fail("SYSCALL_ARGUMENT", "WRITE count exceeds the signed target reply range");
         if ((uint64_t)count > max_output_bytes - stdout_bytes - stderr_bytes)
@@ -160,6 +169,17 @@ static void message_call(void)
         if (written != count || fflush(output) != 0)
             fail("HOST_IO", "cannot write guest console bytes");
         put16(message + 2, count);
+    }
+    else if (destination == 1 && call == 6) /* FS: CLOSE */
+    {
+        uint16_t fd = get16(message + 4);
+        if (fd >= sizeof console_open || !console_open[fd])
+            put16(message + 2, (uint16_t)-MINIX_EBADF);
+        else
+        {
+            console_open[fd] = 0;
+            put16(message + 2, 0);
+        }
     }
     else if (destination == 0 && call == 17) /* MM: BRK */
     {
@@ -179,8 +199,11 @@ static void message_call(void)
             put32(message + 18, current_break);
         }
     }
+    else if (destination == 0 && call == 48) /* MM: SIGNAL */
+        put16(message + 2, (uint16_t)-MINIX_ENOSYS);
     else
         fail("UNSUPPORTED_SYSCALL", "unsupported MINIX destination or syscall");
+reply:
     put16(message, destination);
     m68k_set_reg(M68K_REG_D0, 0);
 }

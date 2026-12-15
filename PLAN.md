@@ -812,6 +812,11 @@ before evaluating host remainder with divisor minus one.
       Linux68K CPU core supplies neither a MINIX loader nor its startup/message
       ABI.
 
+The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
+compares all 28 native, Node and Chromium images at the same rehearsal revision
+and passes 20 guest cells per host with the candidate runner. Fortran and
+Algol 68 retain their failing cells and diagnostics.
+
 **Gate:** strict guest status/output checks, source-bound receipts, preserved
 failures, and no inheritance between compiler/runtime revisions.
 
