@@ -15,7 +15,10 @@ Advance the existing T-NES and T-68K entries; see the [shared NES/Amiga roadmap]
 **DoD:** each named platform/language/optimization/profile row earns actual guest execution and negative controls; no blanket target claim. Keep the existing hosted release, EM, native64 and portable host work independent.
 
 The [NES backend and RAM inventory](doc/NES-6500-SOURCE-INVENTORY.md)
-records existing 6500 code generation, stack layout and relocation costs.
+records 6500 code generation, stack layout and relocation costs. Its
+[2A03 diagnostic](doc/NES-6500-SOURCE-INVENTORY.md#cpu-model-feasibility-replay--15-december-2026)
+replayed the two-module C result change from 42 to 48 with 16 and 32 KiB
+PRG images and exercised six rejection controls.
 The [Amiga 68000 preflight](doc/AMIGA-68000-CPU-PREFLIGHT.md) records the
 fixed-address two-module CPU diagnostic. RETRO-00 still owns platform
 contracts, and the NES-02 and Amiga full-system gates remain open.
@@ -29,6 +32,32 @@ file maps it to ACK's current priorities and scoped tasks.
 
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
+
+### Active lanes — 15 December 2026
+
+| Lane | Current evidence and next gate |
+| --- | --- |
+| R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) retries the missing macOS arm64 job and its dependent staging on fixed source `891e676b`. A [successful run on the same runner label](https://github.com/CrispStrobe/ack/actions/runs/49490856269/job/152356894056) justified the retry. GitHub cancelled the Apple Silicon job without assigning a runner. The [dependent stage](https://github.com/CrispStrobe/ack/actions/runs/49237808513/job/152596981787) was still queued. Complete staging and the original-artifact audit remain open. GitHub reports that the repository's immutable releases setting is disabled. |
+| P0-2/3 Pascal provider | Seven EM22 cases and the missing-runner refusal replayed offline in Chromium from the original #386 Wasm artifact at merge-preview source `5b2615fc`. [#394](https://github.com/CrispStrobe/ack/pull/394) gates future source-addressed archives on native, Node and Chromium receipts. The first artifact-only run failed its diagnostic-text assertion after Chromium correctly rejected an incomplete install. The revised test verifies the withheld request and cache/worker cleanup. It passed locally even with progress messages suppressed. [Exact-source artifact-only retry](https://github.com/CrispStrobe/ack/actions/runs/49562582577). The final merge package and immutable versioned package need their own evidence. |
+| P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) follows #394 and binds the provider to the CP/M i80 2/2 ABI and Pascal startup. Local preflight produced and executed 14 byte-identical native and Wasm COM images across `-O0` and `-O1`. The packaged 8080 worker also passed seven offline Chromium cases after a cold restart. Exact-source hosted qualification and package handoff remain open. |
+| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) carries source/provider/image binding, nested and include line stops, stepping, cancellation, and stale map refusal. The [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) passed all 130 steps at `2ea1f404`. The [packaged Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/49507925801) passed on a merge preview whose tree is identical to that head. |
+| P0-5 exact64 | The `891e676b` SDK admitted eight-byte C `long long` for Linux i386 and Linux68K and explicitly refused it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A narrow `unsigned long` control compiled for all eight targets. The current Apple Silicon LP64 formatter and scanner passed the existing ASan/UBSan tests with long long and floating I/O independently enabled and disabled. This covers C admission and host runtime source; target formatting, binary-file transport after R-1 and other language mappings remain open. |
+| P0-6 DOS386 | [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800) carries the exact FreeDOS child-status and output checks. Retain the historical actual-guest receipts while downstream qualification is pending. |
+| P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) adds the opt-in base-68000 software floating-point profile and hosted gate. Native, Node and Chromium each passed all 28 cells using verified historical SDK components and targeted current builds. The hosted preflight also repeated the Algol cases at a second load address and refused missing or altered runtime archives. [Exact-head hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49530091490) is queued. |
+| P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its local replay passed all 58 request controls and the Node and Chromium linked-image suites. The exact-source hosted replay remains open. |
+| P0-7 frame inspection | [#400](https://github.com/CrispStrobe/ack/pull/400) adds an opt-in read of at most 64 current-frame local bytes at a line stop. The same EM44 fixture preserved exact bytes and marked undefined storage in native, Node and Chromium. Local suites passed 47 native line-stop and 44 external-EM checks. The hosted build and the source-map layer that gives the bytes variable names and types remain separate gates. |
+| P1-9 C scanner | [#402](https://github.com/CrispStrobe/ack/pull/402) fixes high-bit literals and scansets and exercises suppressed 65,536-byte fields. Host sanitizer checks and EM22/44 at `-O0` and `-O1` passed. The [Linux guest gate](https://github.com/CrispStrobe/ack/actions/runs/49562026004) is pending. |
+| P1-10 Turbo51 | [#403](https://github.com/CrispStrobe/ack/pull/403) uses a bounded remainder for positive-bound Turbo51 Random. In the local overlay, STC12 Example 4 fell from 1,714 to 1,614 bytes and omitted .trap. The lean benchmark took 220,352 cycles instead of 240,384, with identical output. All five part replays passed. The checked mixed-object path remains available, and exact-source CI is pending. |
+| P1-2 linked image evidence | [#398](https://github.com/CrispStrobe/ack/pull/398) checks EM and Linux ELF32 headers before running matrix outputs. The local gate accepted 27 real compiler outputs and rejected 55 header mutations. Broader format coverage and hosted execution receipts remain separate. |
+| HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) checks LLgen temporary action positioning and close failures. All five regenerated parser outputs matched the baseline. Injected tell, seek, and close failures produced diagnostics and clean exit on Apple Silicon. Full Linux push qualification is pending. |
+| AMIGA-02a CPU preflight | The [reset-vector replay](doc/AMIGA-68000-CPU-PREFLIGHT.md#reset-vector-cpu-replay--15-december-2026) exercised four cases through the 68000 reset, startup, and completion path and rejected six negative controls. The ROM/loader artifact and agreed machine handoff still gate the bare platform. |
+
+The [P0-7 input fixture](https://github.com/CrispStrobe/ack/commit/6f92bf09fb00fafa3cfedf3d9033ab181af6c43f)
+also passed a local Apple Silicon blocked-read deadline and fresh-run check.
+The same EM44 image received byte `ff` exactly and recognized EOF in Node and
+Chromium with the Wasm runner from the #386 merge-preview artifact. The preflight used the
+rehearsal compiler and two runner revisions. The shared package and session
+gate still needs one source revision.
 
 ### Where we stand
 
@@ -481,15 +510,19 @@ R-1 retains verification of the newly built published archives.
   byte-for-byte; four preserve the changes with later additions. The DOS386
   correction is also on main through #330 at `2807b4f3`. The
   [source audit](doc/audit/2026-12-13/r6-supersession.json) retains all comparisons.
-- Native execution remains open. Head `222b912c` passed its full push build
+- Head `222b912c` passed its full push build
   and [Linux high-pointer job](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942),
   but both Apple Silicon attempts were cancelled without a runner or steps.
   The earlier native success at `9c707c9d` predates the newer runtime.
-- Qualify the selected current prototype with `w5-aarch64.yml`,
-  `workflow_dispatch`, `runner=apple-silicon`. Check the signed high pointer
-  and both installed console modes, including string, memory and locale
-  routines. `ci:aarch64` requests Linux only. Preserve the opt-in policy and
-  keep [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
+- At current [draft head `b439cc11`](https://github.com/CrispStrobe/ack/pull/265/commits/b439cc11de1f279d3b09597736241f10164101f4), a local macOS 26.2 arm64 build targeted `osxarm64` and `em44`.
+  The signed Mach-O high-pointer relay above 4 GiB returned 73. Both installed
+  console modes passed 20 groups, including wide offsets, string, memory,
+  locale and ABI refusal controls.
+- The exact-head hosted Apple Silicon receipt remains open. The
+  `w5-aarch64.yml` workflow exists on the draft branch, and GitHub requires
+  it on the default branch for manual dispatch. The `ci:aarch64` label
+  requests Linux only. Preserve the opt-in policy and keep
+  [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
@@ -1010,15 +1043,15 @@ the 8051 targets". The regression programs are in `tests/turbo51/`, run by
 Examples 3 and 7 do not build; see T51-4. An empty program takes 269 bytes.
 
 - [ ] **T51-2. Drop the EM trap path under `-T`** (about 60 bytes per program).
-  - `.trap` and `.trapu` (`mach/i51/libem/trap.s`) are still linked through:
-    - `ljmp/lcall .trap` in `mach/i51/libem/sets.s`: ESET at line 171,
-      EARRAY in `.aelem` at 218, ERANGE at 314;
-    - `arith2.s` line 107.
-  - Turbo51 has no run-time checks. Route these to `_exit`, the way
-    `lookup.c` `T51EmitDrivers` already overrides `_trp`, `_pcxfl` and
-    `_flush` with stubs emitted into the program.
-  - **DoD:** an Example 4 link map without `.trap`; the gate unchanged;
-    sizes updated in `doc/PASCAL-DIALECT.md` and here.
+  - The [measured Example 4 map](doc/TURBO51-TRAP-LINKAGE.md) reaches
+    `.trap` through the general unsigned remainder used by `Random(n)`.
+    Separate indirect SFR address checks reach `.trapu`.
+  - Specialize call sites only where their preconditions are established.
+    Preserve explicit checks and trap handling for separately compiled objects.
+    Compare code size and cycles against the existing runtime.
+  - **DoD:** an Example 4 link map without `.trap`; the public and private
+    gates plus mixed-object and SFR guard controls pass; record the size
+    and cycle measurements.
 - [ ] **T51-3. Shrink the text-file runtime for driver-only programs.**
   - HelloWorld: 1157 vs 126 bytes. The rest is `_outcpt`, the driver flush,
     `_wstrin`/`_wsi` and the start-up (133 bytes).

@@ -263,9 +263,9 @@ int _doscan(const char* format, va_list ap)
 
 	while (1)
 	{
-		if (isspace(*format))
+		if (isspace((unsigned char)*format))
 		{
-			while (isspace(*format))
+			while (isspace((unsigned char)*format))
 				format++; /* skip whitespace */
 			ic = _doscan_get();
 			nrchars++;
@@ -285,7 +285,7 @@ int _doscan(const char* format, va_list ap)
 		{
 			ic = _doscan_get();
 			nrchars++;
-			if (ic != *format++)
+			if (ic != (unsigned char)*format++)
 			{
 				if (ic != EOF)
 					_doscan_unget(ic);
@@ -314,10 +314,10 @@ int _doscan(const char* format, va_list ap)
 			format++;
 			flags |= FL_NOASSIGN;
 		}
-		if (isdigit(*format))
+		if (isdigit((unsigned char)*format))
 		{
 			flags |= FL_WIDTHSPEC;
-			for (; isdigit(*format); format++)
+			for (; isdigit((unsigned char)*format); format++)
 			{
 				unsigned digit = *format - '0';
 				/* Saturate an unrepresentable format width instead of
@@ -484,27 +484,24 @@ int _doscan(const char* format, va_list ap)
 				}
 				break;
 			case 's':
-				if (!(flags & FL_WIDTHSPEC))
-					width = 0xffff;
+				if ((flags & FL_WIDTHSPEC) && !width)
+					return done;
 				if (!(flags & FL_NOASSIGN))
 					str = va_arg(ap, char*);
-				if (!width)
-					return done;
 
-				while (width && ic != EOF && !isspace(ic))
+				while (ic != EOF && !isspace(ic))
 				{
 					if (!(flags & FL_NOASSIGN))
 						*str++ = (char)ic;
-					if (--width)
-					{
-						ic = _doscan_get();
-						nrchars++;
-					}
+					if ((flags & FL_WIDTHSPEC) && --width == 0)
+						break;
+					ic = _doscan_get();
+					nrchars++;
 				}
 				/* terminate the string */
 				if (!(flags & FL_NOASSIGN))
 					*str = '\0';
-				if (width)
+				if (!(flags & FL_WIDTHSPEC) || width)
 				{
 					if (ic != EOF)
 						_doscan_unget(ic);
@@ -512,9 +509,7 @@ int _doscan(const char* format, va_list ap)
 				}
 				break;
 			case '[':
-				if (!(flags & FL_WIDTHSPEC))
-					width = 0xffff;
-				if (!width)
+				if ((flags & FL_WIDTHSPEC) && !width)
 					return done;
 
 				if (*++format == '^')
@@ -533,18 +528,17 @@ int _doscan(const char* format, va_list ap)
 
 				while (*format && *format != ']')
 				{
-					Xtable[*format++] = 1;
+					int first = (unsigned char)*format++;
+
+					Xtable[first] = 1;
 					if (*format == '-')
 					{
-						format++;
-						if (*format
-						    && *format != ']'
-						    && *(format) >= *(format - 2))
-						{
-							int c;
+						int last = (unsigned char)*++format;
 
-							for (c = *(format - 2) + 1; c <= *format; c++)
-								Xtable[c] = 1;
+						if (last && last != ']' && last >= first)
+						{
+							while (++first <= last)
+								Xtable[first] = 1;
 							format++;
 						}
 						else
@@ -565,14 +559,13 @@ int _doscan(const char* format, va_list ap)
 				{
 					if (!(flags & FL_NOASSIGN))
 						*str++ = (char)ic;
-					if (--width)
-					{
-						ic = _doscan_get();
-						nrchars++;
-					}
-				} while (width && ic != EOF && (Xtable[ic] ^ reverse));
+					if ((flags & FL_WIDTHSPEC) && --width == 0)
+						break;
+					ic = _doscan_get();
+					nrchars++;
+				} while (ic != EOF && (Xtable[ic] ^ reverse));
 
-				if (width)
+				if (!(flags & FL_WIDTHSPEC) || width)
 				{
 					if (ic != EOF)
 						_doscan_unget(ic);

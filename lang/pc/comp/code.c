@@ -3517,7 +3517,7 @@ static void CodeStd(struct node *nd)
 		}
 		else
 		{
-			C_cal("_rndm");
+			C_cal(options['T'] && T51Bytes() ? "_rndmt" : "_rndm");
 			C_asp(int_size);
 			C_lfr(int_size);
 		}

@@ -5,10 +5,61 @@
 
 #ifdef NATIVE_SCANF
 extern int ack_test_scan(const char *, const char *, ...);
+extern int ack_test_fscan(FILE *, const char *, ...);
 #define SCAN ack_test_scan
+#define FSCAN ack_test_fscan
 #else
 #define SCAN sscanf
+#define FSCAN fscanf
 #endif
+
+static int byte_fields(void)
+{
+    char field[3], marker;
+    int count;
+
+    if (SCAN("\200\377Z", "%[\200\377]%n%c", field, &count, &marker) != 2 ||
+        strcmp(field, "\200\377") != 0 || count != 2 || marker != 'Z') return 0;
+    if (SCAN("\200\201Z", "%2[\177-\201]%n%c", field, &count, &marker) != 2 ||
+        strcmp(field, "\200\201") != 0 || count != 2 || marker != 'Z') return 0;
+    if (SCAN("A\377Z", "%[^\377]%n%c", field, &count, &marker) != 2 ||
+        strcmp(field, "A") != 0 || count != 1 || (unsigned char)marker != 0xff) return 0;
+    if (SCAN("]-Z", "%[]-]%n%c", field, &count, &marker) != 2 ||
+        strcmp(field, "]-") != 0 || count != 2 || marker != 'Z') return 0;
+    if (SCAN("\377Z", "\377%n%c", &count, &marker) != 1 || count != 1 || marker != 'Z') return 0;
+    return 1;
+}
+
+static int wide_character_fields(void)
+{
+    const char* name = "ack-scanf-character-fields.tmp";
+    FILE* stream = fopen(name, "wb+");
+    char block[256], marker;
+    long count;
+    int i, passed = 0;
+
+    if (!stream) return 0;
+    memset(block, 'A', sizeof(block));
+    for (i = 0; i < 256; i++)
+        if (fwrite(block, 1, sizeof(block), stream) != sizeof(block)) goto finish;
+    if (fputs(" Z", stream) == EOF || fseek(stream, 0L, SEEK_SET) != 0) goto finish;
+    if (FSCAN(stream, "%*s%ln%c", &count, &marker) != 1 ||
+        count != 65536L || marker != ' ' || getc(stream) != 'Z') goto finish;
+    if (fseek(stream, 0L, SEEK_SET) != 0) goto finish;
+    if (FSCAN(stream, "%*[A]%ln%c", &count, &marker) != 1 ||
+        count != 65536L || marker != ' ' || getc(stream) != 'Z') goto finish;
+    if (fseek(stream, 0L, SEEK_SET) != 0) goto finish;
+    if (FSCAN(stream, "%*65535[A]%ln%c", &count, &marker) != 1 ||
+        count != 65535L || marker != 'A' || getc(stream) != ' ') goto finish;
+    if (fseek(stream, 0L, SEEK_SET) != 0) goto finish;
+    if (FSCAN(stream, "%*65535s%ln%c", &count, &marker) != 1 ||
+        count != 65535L || marker != 'A' || getc(stream) != ' ') goto finish;
+    passed = 1;
+finish:
+    if (fclose(stream) != 0) passed = 0;
+    if (remove(name) != 0) passed = 0;
+    return passed;
+}
 
 int main(void)
 {
@@ -46,6 +97,8 @@ int main(void)
     if (SCAN(many, "%512llu%lln%c", &uvalue, &count, &marker) != 2) return 17;
     if (uvalue != 0 || count != 512 || marker != 'Z') return 18;
 #endif
+    if (!byte_fields()) return 19;
+    if (!wide_character_fields()) return 20;
     puts("ACK integer scanf regressions ok");
     return 0;
 }
