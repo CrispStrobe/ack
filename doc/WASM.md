@@ -226,6 +226,34 @@ standalone image is 20,978 bytes and the C89-backed image is 20,902 bytes
 for either input. The historical standalone measurement uses a stub under
 its own package and source identity. [Offline replay receipt](audit/2026-12-15/pascal-provider-offline.json).
 
+### EM22 provider package handoff
+
+The [EM22 qualification job](https://github.com/CrispStrobe/ack/actions/runs/49489553559/job/152352562101)
+tested merge preview `5b2615fca318505ca9163814df5308069be53400` for [#386](https://github.com/CrispStrobe/ack/pull/386).
+Its native/Node receipt verifies the EM22 Pascal startup and runtime, two-byte
+word and pointer sizes, seven identical linked images and outputs, and nine
+request refusals. Chromium matched all seven cases after an offline restart.
+The installed runner was also deliberately withheld during a fresh install,
+which returned `OFFLINE_INSTALL_FAILED`. The [original job artifact](https://github.com/CrispStrobe/ack/actions/runs/49489553559/artifacts/16862407097)
+has SHA-256 `a6c1e2487e270bb22a6bb9cbef1500a86edc28dc855b1f333359cc7974bf4820`;
+its nested `ack-wasm.zip` has SHA-256
+`e6f4f4155c7dbd996c455186cee48ca97a3db98c21113a92cec416aeae3e6361`.
+The two receipts are under `wasm/` in that job artifact.
+
+The source-addressed Wasm package workflow runs these tests on the exact
+release archive. It includes `pascal-provider-em22.json` and
+`pascal-provider-em22-chromium.json` in the release's `SHA256SUMS`. Before
+pinning an EM22 package, verify both files and the ZIP against that inventory,
+match the source revision in `manifest.json` to the release tag, and confirm
+the release reports `isImmutable: true`. The earlier merge-preview package
+has its own source and runner identity.
+
+```sh
+python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
+  "$CRISPLIB_CHECKOUT" "$ACK_DOWNLOADS/pascal-provider-em22.json" em22-offline.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
 ### Replay Pascal source stops with a build-bound map
 
 The [Pascal debug map example](../examples/brickwright/pascal-debug-map.mjs)
@@ -935,6 +963,20 @@ native target-data identity. Wasm module and archive hashes must refer to
 downloaded or extracted bytes when making a distribution claim. Building
 twice and comparing bytes is a separate reproducibility gate; one successful
 build alone does not establish reproducible binaries.
+
+### Qualify a branch package
+
+From a pushed branch, run the source-addressed package workflow in
+artifact-only mode:
+
+```sh
+gh workflow run brickwright-wasm-release.yml --ref "$(git branch --show-current)" \
+  -f "qualification_revision=$(git rev-parse HEAD)"
+```
+
+The job checks that its checkout matches the supplied full commit SHA before
+building. Download the `brickwright-ack-wasm` artifact from the resulting run
+for its archives, manifests, checksums and qualification receipts.
 
 ## Regression oracle and promotion gate
 
