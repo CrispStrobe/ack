@@ -222,7 +222,9 @@ The wide model and exact 64-bit *values* have separate acceptance criteria.
 The full-EM value increments now include [signed conversion](EM64-SIGNED-CONVERSIONS.md),
 [multiplication](EM64-SIGNED-MULTIPLICATION.md), [left shift](EM64-SIGNED-LEFT-SHIFT.md)
 and [division](EM64-SIGNED-DIVISION.md) on the existing EM22/24/44 models.
-Signed remainder, mixed signed/unsigned conversions, formatted I/O such as
-`printf("%lld")`, and small-target helpers remain in
+[Signed remainder](EM64-SIGNED-REMAINDER.md) and [mixed signed/unsigned
+conversions](EM64-MIXED-CONVERSIONS-PLAN.md) also have qualified full-interpreter
+increments. Target formatted I/O such as `printf("%lld")`, exact file
+serialization, and small-target helpers remain in
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). The historical measurements in
 `NOTES-WIDE.md` do not qualify these later operation increments or native64 output.

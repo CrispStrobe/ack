@@ -30,6 +30,26 @@ file maps it to ACK's current priorities and scoped tasks.
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
 
+### Active lanes — 15 December 2026
+
+| Lane | Current evidence and next gate |
+| --- | --- |
+| R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) retries the missing macOS arm64 job and its dependent staging on fixed source `891e676b`. A [successful run on the same runner label](https://github.com/CrispStrobe/ack/actions/runs/49490856269/job/152356894056) justified the retry. The new job is queued, so complete staging and the explicit artifact-ID audit remain open. GitHub reports that the repository's immutable releases setting is disabled. |
+| P0-2/3 Pascal provider | Seven EM22 cases and the missing-runner refusal replayed offline in Chromium from the original #386 Wasm artifact at merge-preview source `5b2615fc`. [#394](https://github.com/CrispStrobe/ack/pull/394) gates future source-addressed archives on native, Node and Chromium receipts. The final merge package, immutable versioned package and CP/M guest rows need their own evidence. |
+| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) carries source/provider/image binding, nested and include line stops, stepping, cancellation, and stale map refusal. Its push and packaged Wasm gates are pending. |
+| P0-5 exact64 | The `891e676b` SDK admitted eight-byte C `long long` for Linux i386 and Linux68K and explicitly refused it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A narrow `unsigned long` control compiled for all eight targets. The current Apple Silicon LP64 formatter and scanner passed the existing ASan/UBSan tests with long long and floating I/O independently enabled and disabled. This covers C admission and host runtime source; target formatting, binary-file transport after R-1 and other language mappings remain open. |
+| P0-6 DOS386 | [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800) carries the exact FreeDOS child-status and output checks. Retain the historical actual-guest receipts while downstream qualification is pending. |
+| P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) adds the opt-in base-68000 software floating-point profile. A focused native build with verified historical SDK components passed all 28 console cells, four binary64 probes, and four guest/link controls. All eight software-profile cases also passed at a second load address. Native SDK, Node and browser packages still need qualification from one source revision. |
+| P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. The hosted pinned toolchain and the wider session contract have separate gates. |
+| HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) checks LLgen temporary action positioning and close failures. All five regenerated parser outputs matched the baseline. Injected tell, seek, and close failures produced diagnostics and clean exit on Apple Silicon. Full Linux push qualification is pending. |
+
+The [P0-7 input fixture](https://github.com/CrispStrobe/ack/commit/6f92bf09fb00fafa3cfedf3d9033ab181af6c43f)
+also passed a local Apple Silicon blocked-read deadline and fresh-run check.
+The same EM44 image received byte `ff` exactly and recognized EOF in Node and
+Chromium with the Wasm runner from the #386 merge-preview artifact. The preflight used the
+rehearsal compiler and two runner revisions. The shared package and session
+gate still needs one source revision.
+
 ### Where we stand
 
 - **Modern native64 output remains separate from compiler-host SDKs.** W6
@@ -481,15 +501,19 @@ R-1 retains verification of the newly built published archives.
   byte-for-byte; four preserve the changes with later additions. The DOS386
   correction is also on main through #330 at `2807b4f3`. The
   [source audit](doc/audit/2026-12-13/r6-supersession.json) retains all comparisons.
-- Native execution remains open. Head `222b912c` passed its full push build
+- Head `222b912c` passed its full push build
   and [Linux high-pointer job](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942),
   but both Apple Silicon attempts were cancelled without a runner or steps.
   The earlier native success at `9c707c9d` predates the newer runtime.
-- Qualify the selected current prototype with `w5-aarch64.yml`,
-  `workflow_dispatch`, `runner=apple-silicon`. Check the signed high pointer
-  and both installed console modes, including string, memory and locale
-  routines. `ci:aarch64` requests Linux only. Preserve the opt-in policy and
-  keep [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
+- At current [draft head `b439cc11`](https://github.com/CrispStrobe/ack/pull/265/commits/b439cc11de1f279d3b09597736241f10164101f4), a local macOS 26.2 arm64 build targeted `osxarm64` and `em44`.
+  The signed Mach-O high-pointer relay above 4 GiB returned 73. Both installed
+  console modes passed 20 groups, including wide offsets, string, memory,
+  locale and ABI refusal controls.
+- The exact-head hosted Apple Silicon receipt remains open. The
+  `w5-aarch64.yml` workflow exists on the draft branch, and GitHub requires
+  it on the default branch for manual dispatch. The `ci:aarch64` label
+  requests Linux only. Preserve the opt-in policy and keep
+  [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
