@@ -190,6 +190,7 @@ named in the description.
 | [WASM-DOS-MATRIX-2026-12-03.md](WASM-DOS-MATRIX-2026-12-03.md) | DOS86 execution matrix qualification. | current |
 | [WASM-DOS-MATRIX-PLAN.md](WASM-DOS-MATRIX-PLAN.md) | The plan that produced the DOS86 matrix; now qualified. | partly outdated |
 | [WASM-DOS386-MATRIX-2026-12-03.md](WASM-DOS386-MATRIX-2026-12-03.md) | DOS386 protected-mode execution matrix qualification. | current |
+| [WASM-DOS386-LOADER-QUALIFICATION.md](WASM-DOS386-LOADER-QUALIFICATION.md) | Post-merge DOS386 loader package and FreeDOS evidence boundary. | current |
 | [WASM-DOS386-MATRIX-PLAN.md](WASM-DOS386-MATRIX-PLAN.md) | Protected-mode scope and gates for the DOS386 cells. | partly outdated |
 | [WASM-MINIX68K-PILOT-2026-12-03.md](WASM-MINIX68K-PILOT-2026-12-03.md) | 68000 loader, startup and message ABI pilot with executors. | current |
 | [WASM-CPM-RUNNER-2026-11-30.md](WASM-CPM-RUNNER-2026-11-30.md) | Bounded CP/M execution in a worker plus the editor Run action. | partly outdated |
@@ -326,6 +327,8 @@ named in the description.
 | [WORKFLOWS.md](WORKFLOWS.md) | Build on Linux/macOS, choose a target and runner, compile examples. | current |
 | [RELEASING.md](RELEASING.md) | Packages versus releases, host cells, signing and verification. | current |
 | [SHARED-TOOLCHAIN-ROADMAP.md](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical ACK/Cowgol/CrispBASIC scope (SC01–SC08, EM01–EM06, W64). | current |
+| [NES-6500-SOURCE-INVENTORY.md](NES-6500-SOURCE-INVENTORY.md) | 6500 code generation and existing RAM and ROM assumptions for NES feasibility. | current |
+| [AMIGA-68000-CPU-PREFLIGHT.md](AMIGA-68000-CPU-PREFLIGHT.md) | Source-bound fixed-address base-68000 diagnostic before Amiga platform qualification. | current |
 | [HOST-DIAGNOSTICS.md](HOST-DIAGNOSTICS.md) | Reproduce the GCC and Clang warning checks and opt-in analyzer. | current |
 | [HOST-PORTABILITY-PLAN.md](HOST-PORTABILITY-PLAN.md) | EGO inlining, C diagnostics, host widths and reproducible target output (HP-1–HP-7). | current |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The compilation pipeline and where each stage lives. | current |

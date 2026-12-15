@@ -14,6 +14,12 @@ Advance the existing T-NES and T-68K entries; see the [shared NES/Amiga roadmap]
 
 **DoD:** each named platform/language/optimization/profile row earns actual guest execution and negative controls; no blanket target claim. Keep the existing hosted release, EM, native64 and portable host work independent.
 
+The [NES backend and RAM inventory](doc/NES-6500-SOURCE-INVENTORY.md)
+records existing 6500 code generation, stack layout and relocation costs.
+The [Amiga 68000 preflight](doc/AMIGA-68000-CPU-PREFLIGHT.md) records the
+fixed-address two-module CPU diagnostic. RETRO-00 still owns platform
+contracts, and the NES-02 and Amiga full-system gates remain open.
+
 Updated 14 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
@@ -804,10 +810,11 @@ before evaluating host remainder with divisor minus one.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
-- [ ] Qualify merged #128's own loader/package and downstream FreeDOS/CWSDPMI
-      evidence. Receipts from `51c3e61b` and the published `4c9ee7a2` package
-      do not qualify the change by inheritance; a DOSBox pass alone is not the
-      downstream environment (SC07).
+- [ ] Audit the original hosted artifact for merged #128 and retain
+      source-bound FreeDOS/CWSDPMI guest output and observed child exit
+      status (SC07). The [exact loader package and hosted matrix
+      checkpoint](doc/WASM-DOS386-LOADER-QUALIFICATION.md) records the
+      post-merge runs and downstream package adoption.
 - [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
       Linux68K CPU core supplies neither a MINIX loader nor its startup/message
       ABI.

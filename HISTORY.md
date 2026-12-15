@@ -5,6 +5,20 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-15 — EM archive member length validation integrated
+
+The EM assembler now decodes each archive member length from two unsigned
+16-bit words and validates it against the compact header size and signed
+32-bit limit. Reviewed head `df547163c` passed the 129-step Linux push
+including the installed archive regression. The focused Apple Silicon and
+Wasm32 preflights matched both archive formats to direct linking and rejected
+eight invalid lengths. The predecessor produced a fatal signed-shift
+diagnostic under shift instrumentation. The code merged at `84004071`.
+The merge and reviewed head have the same Git tree,
+`eb3386a5e77284b61e8d85e88896c4bc1d9dfac8`.
+[PR #387](https://github.com/CrispStrobe/ack/pull/387) ·
+[Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49490778496).
+
 ## 2026-12-14 — Object-size totals and retry-aware artifact verification integrated
 
 [#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`
