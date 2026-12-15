@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "pullRequest": 412,
+  "qualificationRevision": "eb6ad48cfae9c172173cfef36fb2c8929cb0ace3",
+  "nativeSdk": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "host": "darwin-x86_64",
+    "archiveSha256": "16dd7f664bb90c7a875cda821f63445d145f09a6798a7a1765255819e6314621",
+    "installedDriverSha256": "e5930376f74144394c438148754267815f3c2ea45e67b4c38e853e30615ee238",
+    "installedCFrontendSha256": "f0162b17c7257ab3729ec84f26f2d189d531f913276de682cd7328bb486e556c",
+    "options": [
+      "-O0",
+      "-O1",
+      "-c.k"
+    ],
+    "checks": 108,
+    "resultSha256": "4cb7fd159cadc3c24ada06ba1d7d95380b45ae214c478020affaffe355fdbb37",
+    "admitted": [
+      "linux386",
+      "linux68k",
+      "linuxarm",
+      "msdos386",
+      "osx386",
+      "win32"
+    ],
+    "refused": [
+      "cpm",
+      "eater65c02",
+      "em22",
+      "em24",
+      "em44",
+      "emvm",
+      "linux68000",
+      "linuxmips",
+      "linuxppc",
+      "mcs51",
+      "minix68k",
+      "mps2an385",
+      "msdos86",
+      "osxppc",
+      "pc86",
+      "pdpv7",
+      "rp2040",
+      "rpi",
+      "stc12",
+      "stc15",
+      "stc15w",
+      "stc89",
+      "z80bench",
+      "z80native"
+    ]
+  },
+  "wasmPackage": {
+    "revision": "aba1af43fc665fd544369e9abebdffafa36b2c85",
+    "compilerZipSha256": "5b5a86a1219e0b60adf670a29a2a45c0fcd35cb3f6ce93c591f770f4f8d55820",
+    "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+    "originalArtifactId": 16932578228,
+    "harnessSha256": "dede63bca14181d76c9ac43f773811af87c2fffcd9233e077cecad4e8321078c",
+    "receiptSha256": "65db3eed22bb2801f04f8acd49c7cf024493754a994e4f3454d098012b8e6b91",
+    "optimization": [
+      0,
+      1
+    ],
+    "summary": {
+      "cells": 52,
+      "expectedCells": 52,
+      "linked": 52,
+      "checkedFrontendRefusals": 52,
+      "checkedLongLongRefusals": 44,
+      "failed": 0
+    },
+    "admitted": [
+      "linux386",
+      "linux68k",
+      "msdos386",
+      "osx386"
+    ],
+    "refused": [
+      "cpm",
+      "eater65c02",
+      "em22",
+      "em24",
+      "em44",
+      "emvm",
+      "linux68000",
+      "linuxmips",
+      "linuxppc",
+      "mcs51",
+      "minix68k",
+      "msdos86",
+      "osxppc",
+      "pc86",
+      "pdpv7",
+      "rpi",
+      "stc12",
+      "stc15",
+      "stc15w",
+      "stc89",
+      "z80bench",
+      "z80native"
+    ],
+    "narrowLiteralNegativeControl": {
+      "target": "cpm",
+      "rejectedLinkedFixtures": 2,
+      "receiptSha256": "f66438a859402e3dea5bc53c1ebb7e52bbe88567bcdb941c332b4c802e7a7f6a"
+    }
+  }
+}
