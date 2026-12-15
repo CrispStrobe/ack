@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify existing C fixtures or the opt-in binary64 probe on MINIX68K.
+"""Qualify the native MINIX68K C, binary64 or Algol software pilot.
 
 The default mode checks the canonical hello and integers programs and
 the guest and loader controls. The binary64 mode checks arithmetic and
@@ -30,8 +30,11 @@ SECOND_BASE = 0x30000
 EXPECTED = {'hello': b'ACK wasm C/CPM\n',
             'integers': b'CP/M sum=21 factorial=720 wrap=0\n'}
 BINARY64_OPS = ('adf', 'sbf', 'mlf', 'dvf', 'ngf', 'cmf')
+BINARY64_HELPERS = {f'.{name}8' for name in BINARY64_OPS}
+ALGOL_HELPERS = BINARY64_HELPERS | {'.cif8', '.cfi', '.fef8'}
 FP_KERNELS = ('extend', 'compact', 'nrm_ext', 'shifter', 'zrf4', 'zrf8',
               'add_ext', 'sub_ext', 'sft_ext', 'adder', 'mul_ext', 'div_ext', 'cmf8')
+ALGOL_FP_KERNELS = ('cfi', 'fef8')
 FP_ROOT = ROOT / 'mach/proto/fp'
 FP_BYTE_ORDER = ROOT / 'mach/m68k2/libfp'
 
@@ -121,9 +124,10 @@ def source_paths():
                      for path in (ROOT / directory).rglob('*')
                      if path.is_file() and '__pycache__' not in path.parts)
     fixed.extend(path.relative_to(ROOT).as_posix() for path in FP_ROOT.glob('*.h'))
-    fixed.extend(f'mach/proto/fp/{name}.c' for name in FP_KERNELS)
+    fixed.extend(f'mach/proto/fp/{name}.c' for name in (*FP_KERNELS, *ALGOL_FP_KERNELS))
     fixed.extend(['mach/proto/fp/fptrp.e', 'mach/m68k2/libfp/byte_order.h',
-                  'mach/m68k2/libem/fp68881.s'])
+                  'mach/m68k2/libem/fp68881.s', 'tests/a68-bootstrap/hello.8',
+                  'tests/a68-bootstrap/runtime.8'])
     return sorted(set(fixed))
 
 
@@ -420,6 +424,9 @@ def binary64_overlay(args):
     fixtures = ROOT / 'tests/minix68k'
     sources = [fixtures / 'binary64-em.s', fixtures / 'binary64-bridge.c',
                *(FP_ROOT / f'{name}.c' for name in FP_KERNELS), FP_ROOT / 'fptrp.e']
+    if args.algol_software:
+        sources.extend([fixtures / 'binary64-algol-em.s', fixtures / 'binary64-algol.c',
+                        *(FP_ROOT / f'{name}.c' for name in ALGOL_FP_KERNELS)])
     driver = args.staging / 'bin/ack'
     environment = dict(os.environ, ACKDIR=str(args.staging))
     objects, builds = [], []
@@ -436,14 +443,14 @@ def binary64_overlay(args):
     return objects, builds
 
 
-def link_binary64_overlay(args, directory, source, optimize, objects):
+def link_binary64_overlay(args, directory, source, optimize, objects, *, entry='main.c', reserve=()):
     directory.mkdir()
-    (directory / 'main.c').write_bytes(source)
+    (directory / entry).write_bytes(source)
     linked = directory / 'linked.out'
     artifact = directory / 'program.out'
     environment = dict(os.environ, ACKDIR=str(args.staging))
     compile_result = command([args.staging / 'bin/ack', '-mminix68k', f'-O{optimize}',
-                              '-c.out', '-o', linked, 'main.c', *objects],
+                              '-c.out', '-o', linked, entry, *objects],
                              directory, args.timeout, 'compile', environment)
     require(compile_result['exitCode'] == 0 and not compile_result['timedOut'] and linked.is_file(),
             'software binary64 link failed: ' + directory.name)
@@ -457,9 +464,9 @@ def link_binary64_overlay(args, directory, source, optimize, objects):
     hardware_helpers = {f'.{name}{width}' for name in (*BINARY64_OPS, 'fif', 'fef', 'cif', 'cuf', 'cff')
                         for width in (4, 8)} | {'.cfi', '.cfu'}
     selected = float_symbols & hardware_helpers
-    require(selected == {f'.{name}8' for name in BINARY64_OPS},
+    require(selected == (ALGOL_HELPERS if args.algol_software else BINARY64_HELPERS),
             'unexpected floating-point helpers in the software binary64 link')
-    converted = command([args.staging / 'lib/ack/minix68k/cv', linked, artifact],
+    converted = command([args.staging / 'lib/ack/minix68k/cv', *reserve, linked, artifact],
                         directory, args.timeout, 'convert')
     require(converted['exitCode'] == 0 and not converted['timedOut'] and artifact.is_file(),
             'software binary64 conversion failed: ' + directory.name)
@@ -518,6 +525,53 @@ def binary64_cells(args, report, checkpoint):
     checkpoint()
 
 
+def algol_software_cells(args, report, checkpoint):
+    prefix = b'STARTING ...\n'
+    suffix = b'\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n'
+    runtime = ROOT / 'tests/a68-bootstrap/runtime.8'
+    runtime_expected = prefix + b'Algol 68 runtime: 18 checks, 0 failures\n' + suffix
+    cases = (
+        ('algol68-hello', ROOT / 'tests/a68-bootstrap/hello.8', 'main.8',
+         prefix + b'ACK Algol 68\n' + suffix),
+        ('algol68-runtime', runtime, 'main.a68', runtime_expected),
+        ('binary64-conversions', ROOT / 'tests/minix68k/binary64-conversions.c', 'main.c', bytes.fromhex(
+            'c0e0000000000000 c0f0001000000000 fffd fffeffff '
+            'bfe0000000000000 fffe 0000000000000000 0000')),
+    )
+    report['fixtures'] = [{'id': name, 'source': {'path': source.relative_to(ROOT).as_posix(), **identity(source)}}
+                          for name, source, _, _ in cases]
+    objects, report['softwareBinary64Objects'] = binary64_overlay(args)
+    checkpoint()
+    for name, source, entry, expected in cases:
+        language = 'c' if entry == 'main.c' else 'algol68'
+        reserve = ('=16384',) if language == 'algol68' else ()
+        for optimize in (0, 1):
+            directory = args.output / f'{name}-O{optimize}'
+            artifact, compiled, link = link_binary64_overlay(
+                args, directory, source.read_bytes(), optimize, objects, entry=entry, reserve=reserve)
+            for base in (DEFAULT_BASE, SECOND_BASE):
+                observation = execute(args, artifact, args.output / f'{directory.name}-{base:x}-run', base=base)
+                matched = successful(observation, expected)
+                relocated = matched and observation['result']['loader'].get('relocations', 0) > 0
+                report['cells'].append({'id': name, 'language': language, 'target': 'minix68k',
+                                        'optimize': optimize, 'status': 'passed' if relocated else 'failed',
+                                        'compile': compiled, 'softwareBinary64Link': link,
+                                        'expectedStdoutHex': expected.hex(), 'observation': observation})
+                checkpoint()
+    exact = runtime.read_bytes()
+    require(exact.count(b'CHECK(SUM = 91);') == 1, 'runtime arithmetic control fixture changed')
+    altered = exact.replace(b'CHECK(SUM = 91);', b'CHECK(SUM = 92);')
+    artifact, compiled, link = link_binary64_overlay(args, args.output / 'algol68-wrong-sum', altered, 0,
+                                                    objects, entry='main.a68', reserve=('=16384',))
+    observation = execute(args, artifact, args.output / 'algol68-wrong-sum-run')
+    expected_wrong = prefix + b'Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n' + suffix
+    rejected = successful(observation, expected_wrong) and not successful(observation, runtime_expected)
+    report['controls'].append({'id': 'wrong-algol68-sum', 'status': 'passed' if rejected else 'failed',
+                               'compile': compiled, 'softwareBinary64Link': link, 'observation': observation,
+                               'expectedStdoutHex': expected_wrong.hex()})
+    checkpoint()
+
+
 def canonical_cells(args, report, checkpoint):
     fixtures = canonical_fixtures()
     report['fixtures'] = list(fixtures.values())
@@ -567,8 +621,11 @@ def main():
     parser.add_argument('--compiler-receipt', type=Path)
     parser.add_argument('--runner-build-receipt', type=Path)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--binary64', action='store_true',
-                        help='run only the binary64 arithmetic and comparison qualification')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--binary64', action='store_true',
+                       help='run only the binary64 arithmetic and comparison qualification')
+    modes.add_argument('--algol-software', action='store_true',
+                       help='run the Algol fixtures and binary64 conversion probe with the software helpers')
     parser.add_argument('--software-binary64', action='store_true',
                         help='link the binary64 fixture with the experimental base-68000 helpers')
     parser.add_argument('--timeout', type=float, default=30)
@@ -591,9 +648,12 @@ def main():
     if args.output == args.staging or args.staging in args.output.parents:
         parser.error('output must be outside native staging')
     args.output.mkdir(parents=True)
-    report = {'schemaVersion': PILOT_SCHEMA_VERSION, 'status': 'failed',
-              'scope': ('Native MINIX68K binary64 arithmetic and comparison' if args.binary64 else
-                        'Four existing native C cells in the bounded MINIX68K application-ABI pilot'),
+    scope = 'Four existing native C cells in the bounded MINIX68K application-ABI pilot'
+    if args.binary64:
+        scope = 'Native MINIX68K binary64 arithmetic and comparison'
+    if args.algol_software:
+        scope = 'Native MINIX68K Algol execution and binary64 conversion through a software overlay'
+    report = {'schemaVersion': PILOT_SCHEMA_VERSION, 'status': 'failed', 'scope': scope,
               'startedAtUtc': datetime.now(timezone.utc).isoformat(),
               'host': {'system': platform.platform(), 'python': sys.version},
               'cells': [], 'controls': [], 'errors': [],
@@ -640,7 +700,9 @@ def main():
         else:
             report['runner']['buildSource'] = None
             report['limits'].append('Runner bytes and current source are recorded separately; no runner build receipt was supplied.')
-        if args.binary64:
+        if args.algol_software:
+            algol_software_cells(args, report, checkpoint)
+        elif args.binary64:
             binary64_cells(args, report, checkpoint)
         else:
             canonical_cells(args, report, checkpoint)
@@ -654,13 +716,14 @@ def main():
         report['summary'] = {'nativeCells': len(report['cells']),
                              'checkedExecutions': len(report['cells']),
                              'independentControls': len(report['controls'])}
-        expected_controls = 1 if args.binary64 else 29
-        require(report['summary'] == {'nativeCells': 4, 'checkedExecutions': 4,
+        expected_controls = 1 if args.binary64 or args.algol_software else 29
+        expected_cells = 12 if args.algol_software else 4
+        require(report['summary'] == {'nativeCells': expected_cells, 'checkedExecutions': expected_cells,
                                       'independentControls': expected_controls},
                 'pilot/control membership changed; review the explicit scope')
-        if args.binary64:
+        if args.binary64 or args.algol_software:
             require(all(row['status'] == 'passed' for row in report['cells'] + report['controls']),
-                    'binary64 qualification failed; see retained cell and control results')
+                    'software or binary64 qualification failed; see retained cell and control results')
         report['status'] = 'passed'
     except Exception as error:
         report['errors'].append(str(error))

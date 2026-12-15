@@ -35,3 +35,16 @@ listing before conversion to a MINIX image. The symbol check requires the
 six canary helpers and verifies that the monolithic 68881 archive member
 stayed out of the link. This mode changes only the canary link. Installed
 target archives and the ordinary pilot still use their current runtime.
+
+Use `--algol-software` in place of `--binary64` to check the original Algol 68
+hello and runtime programs and the signed conversion and `frexp` fixture.
+This mode adds the three conversion and exponent helpers. Use a staged SDK
+with the corrected m68k32 static initializer layout in its MINIX68K Algol
+runtime archive. For the two Algol images, the harness passes `=16384` to
+the existing converter to reserve stack and heap space.
+
+Each fixture runs at both optimization levels and load addresses. The
+Algol runtime must report 18 checks and zero failures, and the conversion
+fixture must write the exact 42-byte record. A changed arithmetic check
+provides a negative control that still exits zero. The output oracle
+must reject its report of one failure.
