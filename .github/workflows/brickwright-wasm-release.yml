@@ -24,6 +24,11 @@ on:
       - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
+    inputs:
+      qualification_revision:
+        description: Expected full commit SHA for an artifact-only qualification run
+        type: string
+        default: ''
   # release.yml builds the bundle for a versioned release; that caller
   # publishes it, so the publish job below does not run.
   workflow_call:
@@ -43,7 +48,8 @@ concurrency:
 jobs:
   package:
     if: >-
-      inputs.ref != '' || github.ref == 'refs/heads/main' ||
+      inputs.ref != '' || inputs.qualification_revision != '' ||
+      github.ref == 'refs/heads/main' ||
       startsWith(github.ref, 'refs/tags/brickwright-wasm-')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -57,7 +63,7 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
       - name: Check release source
         env:
-          REQUESTED_REVISION: ${{ inputs.ref }}
+          REQUESTED_REVISION: ${{ inputs.ref || inputs.qualification_revision }}
         run: bash scripts/check-wasm-source.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -183,7 +189,7 @@ jobs:
 
   publish:
     needs: package
-    if: inputs.ref == ''
+    if: inputs.ref == '' && inputs.qualification_revision == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

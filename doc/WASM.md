@@ -937,6 +937,20 @@ downloaded or extracted bytes when making a distribution claim. Building
 twice and comparing bytes is a separate reproducibility gate; one successful
 build alone does not establish reproducible binaries.
 
+### Qualify a branch package
+
+From a pushed branch, run the source-addressed package workflow in
+artifact-only mode:
+
+```sh
+gh workflow run brickwright-wasm-release.yml --ref "$(git branch --show-current)" \
+  -f "qualification_revision=$(git rev-parse HEAD)"
+```
+
+The job checks that its checkout matches the supplied full commit SHA before
+building. Download the `brickwright-ack-wasm` artifact from the resulting run
+for its archives, manifests, checksums and qualification receipts.
+
 ## Regression oracle and promotion gate
 
 Check the SDK version parser, CP/M file-operation regressions and both EM
