@@ -269,6 +269,7 @@ void moncall(void)
 			fd = pop_int();
 			dsp1 = pop_ptr();
 			nbytes = pop_intp();
+			n = -1;
 
 			if (!good_fd(fd))
 				goto read_error;
@@ -276,6 +277,20 @@ void moncall(void)
 			{
 				errno = EINVAL;
 				goto read_error;
+			}
+			/* Validate the requested span before a host read can block or consume input. */
+			if (nbytes != 0)
+			{
+				if (in_gda(dsp1) && (ptr)nbytes > HB - dsp1)
+				{
+					efault(WRGDAH);
+					goto read_error;
+				}
+				if (!is_in_mem(dsp1, nbytes))
+				{
+					efault(WRUMEM);
+					goto read_error;
+				}
 			}
 
 			check_buf(0, (size)nbytes);
@@ -302,18 +317,6 @@ void moncall(void)
 				}
 			}
 #endif /* LOGGING */
-
-			if (in_gda(dsp1) && !in_gda(dsp1 + (n - 1)))
-			{
-				efault(WRGDAH);
-				goto read_error;
-			}
-
-			if (!is_in_mem(dsp1, n))
-			{
-				efault(WRUMEM);
-				goto read_error;
-			}
 
 			for (nr = n, cp = buf[0], addr = dsp1; nr; nr--, addr++, cp++)
 			{
