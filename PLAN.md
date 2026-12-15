@@ -46,7 +46,7 @@ it alone; the rest of this file is the longer-range plan.
 | P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) adds the opt-in base-68000 software floating-point profile and hosted gate. Native, Node and Chromium each passed all 28 cells using verified historical SDK components and targeted current builds. The hosted preflight also repeated the Algol cases at a second load address and refused missing or altered runtime archives. [Exact-head hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49530091490) is queued. |
 | P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its local replay passed all 58 request controls and the Node and Chromium linked-image suites. The exact-source hosted replay remains open. |
 | P0-7 frame inspection | [#400](https://github.com/CrispStrobe/ack/pull/400) adds an opt-in read of at most 64 current-frame local bytes at a line stop. The same EM44 fixture preserved exact bytes and marked undefined storage in native, Node and Chromium. Local suites passed 47 native line-stop and 44 external-EM checks. The hosted build and the source-map layer that gives the bytes variable names and types remain separate gates. |
-| P1-9 C scanner | [#402](https://github.com/CrispStrobe/ack/pull/402) fixes high-bit literals and scansets and exercises suppressed 65,536-byte fields. Host sanitizer checks and EM22/44 at `-O0` and `-O1` passed. The [Linux guest gate](https://github.com/CrispStrobe/ack/actions/runs/49562026004) is pending. |
+| P1-9 C number handling | [#402](https://github.com/CrispStrobe/ack/pull/402) merged after its Linux guest gate passed. The runtime exponent, streaming decimal scanner, long C token and exact decimal formatter branches each passed local Linux i386 and m68k execution at default optimization and `-O6`. The [local replay](doc/audit/2026-12-15/c-runtime-linux-local.json) records 44 candidate runs and six baseline failures. Hosted full-build gates are queued. |
 | P1-10 Turbo51 | [#403](https://github.com/CrispStrobe/ack/pull/403) uses a bounded remainder for positive-bound Turbo51 Random. In the local overlay, STC12 Example 4 fell from 1,714 to 1,614 bytes and omitted .trap. The lean benchmark took 220,352 cycles instead of 240,384, with identical output. All five part replays passed. The checked mixed-object path remains available, and exact-source CI is pending. |
 | P1-2 linked image evidence | [#398](https://github.com/CrispStrobe/ack/pull/398) checks EM and Linux ELF32 headers before running matrix outputs. The local gate accepted 27 real compiler outputs and rejected 55 header mutations. Broader format coverage and hosted execution receipts remain separate. |
 | HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) checks LLgen temporary action positioning and close failures. All five regenerated parser outputs matched the baseline. Injected tell, seek, and close failures produced diagnostics and clean exit on Apple Silicon. Full Linux push qualification is pending. |
@@ -989,11 +989,26 @@ and one retro or newly qualified route; unsupported calls fail predictably.
 
 - [ ] Continue integer-library compatibility edge cases beyond the scoped
       scanner and formatter repairs.
-- [ ] Separately address floating `printf` precision, the floating scanner's
-      512-character limit, runtime decimal parsing and compiler token limits.
+- [ ] Qualify and integrate the runtime exponent fix ([#404](https://github.com/CrispStrobe/ack/pull/404))
+      and streaming decimal scanner ([#405](https://github.com/CrispStrobe/ack/pull/405)).
+- [ ] Qualify and integrate the growing C numeric-token buffer
+      ([#406](https://github.com/CrispStrobe/ack/pull/406)) and exact shared
+      decimal `printf` formatter ([#407](https://github.com/CrispStrobe/ack/pull/407)).
 
-**Gate:** original minimized failures pass on supported targets at both
-optimization settings; exact-reference and malformed-input tests pass.
+The local replay used the Darwin arm64 SDK at `31da8062` with the changed
+components from each PR. It ran i386 ELF images through Alpine Linux's IA32
+support and m68k ELF images through Debian's `qemu-m68k` in the same isolated
+Linux guest. The [receipt](doc/audit/2026-12-15/c-runtime-linux-local.json)
+records the source revisions, component and image hashes, baseline failures,
+and exit status for every case.
+
+**Gate:** the minimized failures, exact-reference cases and malformed-input
+tests pass at both optimization settings. The hosted gates for
+[#404](https://github.com/CrispStrobe/ack/actions/runs/49596971181),
+[#405](https://github.com/CrispStrobe/ack/actions/runs/49598949683),
+[#406](https://github.com/CrispStrobe/ack/actions/runs/49603000224) and
+[#407](https://github.com/CrispStrobe/ack/actions/runs/49606220111) verify
+independent full builds.
 
 ### P1-10. Turbo51 dialect on the 8051 targets (T51), handoff 11 December 2026
 
