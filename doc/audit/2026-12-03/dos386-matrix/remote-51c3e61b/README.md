@@ -139,9 +139,10 @@ in their original reports.
 
 ## Portable retained replay
 
-Use a checkout containing the exact source commit and its pinned predecessor
-evidence. The verifier obtains fixture/source expectations through Git at the
-explicit revision, without importing the production DOS result evaluator.
+Use the [historical replay worktree](../../../README.md), which contains the
+archive parts and pinned source history. The verifier reads fixture and
+source expectations through Git at the explicit revision, without importing
+the production DOS result evaluator.
 Choose an output path that does not already exist:
 
 ```sh
