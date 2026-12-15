@@ -27,3 +27,11 @@ before deciding whether the four cells passed. This covers finite
 binary64 arithmetic and comparison. Algol 68 startup, float conversion
 and decomposition, special values and the hosted target matrix remain
 separate acceptance work.
+
+Add `--software-binary64` to link the canary explicitly with the six
+base-68000 helpers. This mode compiles the integer kernels from `mach/proto/fp`,
+uses the `m68k2` byte order, and retains the linked ACK object and symbol
+listing before conversion to a MINIX image. The symbol check requires the
+six canary helpers and verifies that the monolithic 68881 archive member
+stayed out of the link. This mode changes only the canary link. Installed
+target archives and the ordinary pilot still use their current runtime.

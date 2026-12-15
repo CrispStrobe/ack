@@ -29,6 +29,11 @@ DEFAULT_BASE = 0x10000
 SECOND_BASE = 0x30000
 EXPECTED = {'hello': b'ACK wasm C/CPM\n',
             'integers': b'CP/M sum=21 factorial=720 wrap=0\n'}
+BINARY64_OPS = ('adf', 'sbf', 'mlf', 'dvf', 'ngf', 'cmf')
+FP_KERNELS = ('extend', 'compact', 'nrm_ext', 'shifter', 'zrf4', 'zrf8',
+              'add_ext', 'sub_ext', 'sft_ext', 'adder', 'mul_ext', 'div_ext', 'cmf8')
+FP_ROOT = ROOT / 'mach/proto/fp'
+FP_BYTE_ORDER = ROOT / 'mach/m68k2/libfp'
 
 
 def require(condition, message):
@@ -115,6 +120,10 @@ def source_paths():
         fixed.extend(path.relative_to(ROOT).as_posix()
                      for path in (ROOT / directory).rglob('*')
                      if path.is_file() and '__pycache__' not in path.parts)
+    fixed.extend(path.relative_to(ROOT).as_posix() for path in FP_ROOT.glob('*.h'))
+    fixed.extend(f'mach/proto/fp/{name}.c' for name in FP_KERNELS)
+    fixed.extend(['mach/proto/fp/fptrp.e', 'mach/m68k2/libfp/byte_order.h',
+                  'mach/m68k2/libem/fp68881.s'])
     return sorted(set(fixed))
 
 
@@ -405,6 +414,59 @@ def guest_controls(args, report, checkpoint):
     checkpoint()
 
 
+def binary64_overlay(args):
+    directory = args.output / 'binary64-software'
+    directory.mkdir()
+    fixtures = ROOT / 'tests/minix68k'
+    sources = [fixtures / 'binary64-em.s', fixtures / 'binary64-bridge.c',
+               *(FP_ROOT / f'{name}.c' for name in FP_KERNELS), FP_ROOT / 'fptrp.e']
+    driver = args.staging / 'bin/ack'
+    environment = dict(os.environ, ACKDIR=str(args.staging))
+    objects, builds = [], []
+    for source in sources:
+        obj = directory / (source.stem + '.o')
+        argv = [driver, '-mminix68k', '-O0', f'-I{FP_ROOT}', f'-I{FP_BYTE_ORDER}',
+                '-DEM_WSIZE=2', '-DEM_PSIZE=4', '-c', '-o', obj, source]
+        observation = command(argv, directory, args.timeout, 'compile-' + source.stem, environment)
+        require(observation['exitCode'] == 0 and not observation['timedOut'] and obj.is_file(),
+                'software binary64 object build failed: ' + source.name)
+        objects.append(obj)
+        builds.append({'source': source.relative_to(ROOT).as_posix(), 'compile': observation,
+                       'object': recorded(obj, args.output)})
+    return objects, builds
+
+
+def link_binary64_overlay(args, directory, source, optimize, objects):
+    directory.mkdir()
+    (directory / 'main.c').write_bytes(source)
+    linked = directory / 'linked.out'
+    artifact = directory / 'program.out'
+    environment = dict(os.environ, ACKDIR=str(args.staging))
+    compile_result = command([args.staging / 'bin/ack', '-mminix68k', f'-O{optimize}',
+                              '-c.out', '-o', linked, 'main.c', *objects],
+                             directory, args.timeout, 'compile', environment)
+    require(compile_result['exitCode'] == 0 and not compile_result['timedOut'] and linked.is_file(),
+            'software binary64 link failed: ' + directory.name)
+    symbols = command([args.staging / 'bin/anm', linked], directory, args.timeout, 'symbols')
+    require(symbols['exitCode'] == 0 and not symbols['timedOut'], 'cannot inspect linked binary64 symbols')
+    symbol_table = (directory / 'symbols.stdout').read_text()
+    # All hardware float entry points reside in one archive member. The exact
+    # subset proves the member stayed out of this link.
+    float_symbols = set(re.findall(r'^\s*[0-9a-f]+\s+0\s+E\s+(\.(?:[a-z]{3}[48]|cf[iu]))$',
+                                   symbol_table, re.M))
+    hardware_helpers = {f'.{name}{width}' for name in (*BINARY64_OPS, 'fif', 'fef', 'cif', 'cuf', 'cff')
+                        for width in (4, 8)} | {'.cfi', '.cfu'}
+    selected = float_symbols & hardware_helpers
+    require(selected == {f'.{name}8' for name in BINARY64_OPS},
+            'unexpected floating-point helpers in the software binary64 link')
+    converted = command([args.staging / 'lib/ack/minix68k/cv', linked, artifact],
+                        directory, args.timeout, 'convert')
+    require(converted['exitCode'] == 0 and not converted['timedOut'] and artifact.is_file(),
+            'software binary64 conversion failed: ' + directory.name)
+    return artifact, compile_result, {'linked': recorded(linked, args.output), 'symbols': symbols,
+                                     'floatHelpers': sorted(selected), 'convert': converted}
+
+
 def binary64_cells(args, report, checkpoint):
     path = ROOT / 'tests/minix68k/binary64.c'
     source = path.read_bytes()
@@ -418,9 +480,18 @@ def binary64_cells(args, report, checkpoint):
     report['fixtures'] = [{'id': 'binary64', 'source': {
         'path': path.relative_to(ROOT).as_posix(), **identity(path)}}]
     checkpoint()
+    objects = []
+    if args.software_binary64:
+        objects, report['softwareBinary64Objects'] = binary64_overlay(args)
+        checkpoint()
     for optimize in (0, 1):
         name = f'binary64-O{optimize}'
-        artifact, compiled = build_program(args, args.output / name, {'main.c': source}, optimize)
+        directory = args.output / name
+        overlay = None
+        if objects:
+            artifact, compiled, overlay = link_binary64_overlay(args, directory, source, optimize, objects)
+        else:
+            artifact, compiled = build_program(args, directory, {'main.c': source}, optimize)
         probe = optimization_probe(args, artifact.parent, optimize)
         readable = (artifact.parent / 'optimization.e').read_bytes()
         operations = sorted({match.decode('ascii') for match in
@@ -435,7 +506,7 @@ def binary64_cells(args, report, checkpoint):
                 'id': 'binary64', 'language': 'c', 'target': 'minix68k', 'optimize': optimize,
                 'status': status, 'compile': compiled, 'optimizationProbe': probe,
                 'binary64Operations': operations, 'expectedStdoutHex': expected.hex(),
-                'observation': observation,
+                'softwareBinary64Link': overlay, 'observation': observation,
             })
             checkpoint()
     first = report['cells'][0]
@@ -456,10 +527,14 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--binary64', action='store_true',
                         help='run only the binary64 arithmetic and comparison qualification')
+    parser.add_argument('--software-binary64', action='store_true',
+                        help='link the binary64 fixture with the experimental base-68000 helpers')
     parser.add_argument('--timeout', type=float, default=30)
     parser.add_argument('--max-instructions', type=int, default=10000000)
     parser.add_argument('--max-output-bytes', type=int, default=1048576)
     args = parser.parse_args()
+    if args.software_binary64 and not args.binary64:
+        parser.error('--software-binary64 requires --binary64')
     if os.name != 'posix':
         parser.error('this native pilot harness requires POSIX process-group bounds')
     if not 0 < args.timeout <= 60 or not 10000 <= args.max_instructions <= 100000000:
