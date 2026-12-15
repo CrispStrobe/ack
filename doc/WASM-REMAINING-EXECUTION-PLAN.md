@@ -14,12 +14,32 @@ Its two C fixtures run with two explicit driver flags. The historical
 four runs produced two distinct executables and used the level-one driver
 path for each. The combined qualification checks both driver selections
 and retains the full set of guest, loader and process controls.
-The larger 28-cell hosted MINIX matrix remains open. DOS386 #128 keeps its own changed-source/downstream-runtime
+The 28-cell hosted MINIX matrix passed on the [software-floating-point
+candidate](#minix68k-hosted-software-floating-point-qualification). DOS386 #128 keeps its own changed-source/downstream-runtime
 gate; old matrix and `4c9ee7a2` package receipts do not qualify it by inheritance.
 Current published Wasm versus native CI/package boundaries and other open
 candidates are recorded in [PLAN.md](../PLAN.md) and
 [RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
 update adds no execution results.
+
+## MINIX68K hosted software floating-point qualification
+
+The opt-in `m68000-soft-float-v1` profile in
+[#395](https://github.com/CrispStrobe/ack/pull/395) passed the [Linux
+push](https://github.com/CrispStrobe/ack/actions/runs/49594009517) and
+[Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49594010892)
+at `6b4b9c437`. The [download audit](audit/2026-12-15/minix68k-soft-float-hosted.json)
+checks the two original artifact digests and verifies all 28 linked images
+from native ACK, Node, Chromium, Firefox and WebKit against the native Linux
+push artifact. The native m68000 application runner executed the images from
+each compiler path. It returned exit zero with the expected stdout and empty
+stderr in every cell. Each of the four Algol 68 cells also passed at load
+addresses `0x10000` and `0x30000`.
+
+The Linux push artifact records four additional binary64 arithmetic and
+conversion cases, two console/process controls and two single-precision link
+controls. The historical preflight failures below retain their original
+source and configuration. Integration of the opt-in profile is pending.
 
 ## MINIX68K console preflight — 15 December 2026
 

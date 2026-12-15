@@ -37,19 +37,19 @@ it alone; the rest of this file is the longer-range plan.
 
 | Lane | Current evidence and next gate |
 | --- | --- |
-| R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) retries the missing macOS arm64 job and its dependent staging on fixed source `891e676b`. A [successful run on the same runner label](https://github.com/CrispStrobe/ack/actions/runs/49490856269/job/152356894056) justified the retry. GitHub cancelled the Apple Silicon job without assigning a runner. The [dependent stage](https://github.com/CrispStrobe/ack/actions/runs/49237808513/job/152596981787) was still queued. Complete staging and the original-artifact audit remain open. GitHub reports that the repository's immutable releases setting is disabled. |
-| P0-2/3 Pascal provider | Seven EM22 cases and the missing-runner refusal replayed offline in Chromium from the original #386 Wasm artifact at merge-preview source `5b2615fc`. [#394](https://github.com/CrispStrobe/ack/pull/394) gates future source-addressed archives on native, Node and Chromium receipts. The first artifact-only run failed its diagnostic-text assertion after Chromium correctly rejected an incomplete install. The revised test verifies the withheld request and cache/worker cleanup. It passed locally even with progress messages suppressed. [Exact-source artifact-only retry](https://github.com/CrispStrobe/ack/actions/runs/49562582577). The final merge package and immutable versioned package need their own evidence. |
-| P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) follows #394 and binds the provider to the CP/M i80 2/2 ABI and Pascal startup. Local preflight produced and executed 14 byte-identical native and Wasm COM images across `-O0` and `-O1`. The packaged 8080 worker also passed seven offline Chromium cases after a cold restart. Exact-source hosted qualification and package handoff remain open. |
-| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) carries source/provider/image binding, nested and include line stops, stepping, cancellation, and stale map refusal. The [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) passed all 130 steps at `2ea1f404`. The [packaged Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/49507925801) passed on a merge preview whose tree is identical to that head. |
-| P0-5 exact64 | The `891e676b` SDK admitted eight-byte C `long long` for Linux i386 and Linux68K and explicitly refused it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A narrow `unsigned long` control compiled for all eight targets. The current Apple Silicon LP64 formatter and scanner passed the existing ASan/UBSan tests with long long and floating I/O independently enabled and disabled. This covers C admission and host runtime source; target formatting, binary-file transport after R-1 and other language mappings remain open. |
+| R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) staged 16 payloads at fixed source `891e676b`. The [artifact audit](doc/audit/2026-12-15/rc1-attempt4-partial-stage.json) verified the original upload and all 16 checksums against attempt 3. GitHub assigned no runner to the arm64 job, so three payloads are still missing. Complete staging and immutable-release settings still gate publication. |
+| P0-2/3 Pascal provider | [#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`. The [reviewed-source package](https://github.com/CrispStrobe/ack/actions/runs/49596515310/artifacts/16921157026) passed native ACK, Node and offline Chromium. The [merged-source package build](https://github.com/CrispStrobe/ack/actions/runs/49637574134) is queued. Versioned immutable publication and consumer qualification remain open. |
+| P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) passed its [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49595973190) and [hosted package gate](https://github.com/CrispStrobe/ack/actions/runs/49596522188). The [artifact audit](doc/audit/2026-12-15/cpm-provider-hosted.json) verifies seven matching `-O1` execution receipts, the packaged 8080 runner and the missing-runner refusal. The local preflight also covered `-O0`. Merge and package handoff remain open. |
+| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666` after the [130-step Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) and the [identical-tree Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/49507925801). The [delivery history](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated) records the source-bound stops, stepping and stale-map refusal. Consumer handoff remains open. |
+| P0-5 exact64 | The frozen `891e676b` SDK admits C `long long` for Linux i386 and Linux68K and explicitly refuses it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A [target stdio replay](doc/audit/2026-12-15/exact64-target-stdio.json) verified signed minima, unsigned maxima and count modifiers on Linux i386 and Linux68K at `-O0` and `-O1`. Exact64 binary-file transport follows R-1. Other language mappings and capacity tests remain open. |
 | P0-6 DOS386 | [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800) carries the exact FreeDOS child-status and output checks. Retain the historical actual-guest receipts while downstream qualification is pending. |
-| P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) adds the opt-in base-68000 software floating-point profile and hosted gate. Native, Node and Chromium each passed all 28 cells using verified historical SDK components and targeted current builds. The hosted preflight also repeated the Algol cases at a second load address and refused missing or altered runtime archives. [Exact-head hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49530091490) is queued. |
-| P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its local replay passed all 58 request controls and the Node and Chromium linked-image suites. The exact-source hosted replay remains open. |
-| P0-7 frame inspection | [#400](https://github.com/CrispStrobe/ack/pull/400) adds an opt-in read of at most 64 current-frame local bytes at a line stop. The same EM44 fixture preserved exact bytes and marked undefined storage in native, Node and Chromium. Local suites passed 47 native line-stop and 44 external-EM checks. The hosted build and the source-map layer that gives the bytes variable names and types remain separate gates. |
-| P1-9 C scanner | [#402](https://github.com/CrispStrobe/ack/pull/402) fixes high-bit literals and scansets and exercises suppressed 65,536-byte fields. Host sanitizer checks and EM22/44 at `-O0` and `-O1` passed. The [Linux guest gate](https://github.com/CrispStrobe/ack/actions/runs/49562026004) is pending. |
-| P1-10 Turbo51 | [#403](https://github.com/CrispStrobe/ack/pull/403) uses a bounded remainder for positive-bound Turbo51 Random. In the local overlay, STC12 Example 4 fell from 1,714 to 1,614 bytes and omitted .trap. The lean benchmark took 220,352 cycles instead of 240,384, with identical output. All five part replays passed. The checked mixed-object path remains available, and exact-source CI is pending. |
-| P1-2 linked image evidence | [#398](https://github.com/CrispStrobe/ack/pull/398) checks EM and Linux ELF32 headers before running matrix outputs. The local gate accepted 27 real compiler outputs and rejected 55 header mutations. Broader format coverage and hosted execution receipts remain separate. |
-| HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) checks LLgen temporary action positioning and close failures. All five regenerated parser outputs matched the baseline. Injected tell, seek, and close failures produced diagnostics and clean exit on Apple Silicon. Full Linux push qualification is pending. |
+| P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) passed the [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49594009517) and [hosted Wasm rerun](https://github.com/CrispStrobe/ack/actions/runs/49594010892). The [artifact audit](doc/audit/2026-12-15/minix68k-soft-float-hosted.json) verifies 28 cell images and guest results per compiler path, including four Algol 68 cells at a second load address. Review and integration remain open. |
+| P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) merged at `4238fa5fd` after the [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49524586234) and the EM22/24/44 destination-admission controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49529262376) and local Node and Chromium replay passed. Hosted session qualification remains open. |
+| P0-7 frame inspection | [#400](https://github.com/CrispStrobe/ack/pull/400) reads up to 64 current-frame local bytes at a line stop and marks undefined bytes. The [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49533034417) and [hosted Wasm preview](https://github.com/CrispStrobe/ack/actions/runs/49533172825) passed. Review and source-map support for named and typed values remain open. |
+| P1-9 C scanner | [#402](https://github.com/CrispStrobe/ack/pull/402) merged at `f79dd44ab` after the [Linux guest gate](https://github.com/CrispStrobe/ack/actions/runs/49562026004) and [full Linux push](https://github.com/CrispStrobe/ack/actions/runs/49562006763) passed. The frozen SDK predates its high-bit scanset and unrestricted string-field fixes. The C number-handling lane also has open exponent, decimal scanner, lexer and formatter PRs. |
+| P1-10 Turbo51 | [#403](https://github.com/CrispStrobe/ack/pull/403) uses a bounded remainder for positive-bound Turbo51 Random. In the local overlay, STC12 Example 4 fell from 1,714 to 1,614 bytes and omitted .trap. The lean benchmark took 220,352 cycles instead of 240,384, with identical output. All five part replays passed. The checked mixed-object path remains available, and the [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49563059733) passed. #403 merged at `72ed7c589`. |
+| P1-2 linked image evidence | [#398](https://github.com/CrispStrobe/ack/pull/398) checks EM and Linux ELF32 headers before running matrix outputs. Its local gate accepted 27 real compiler outputs and rejected 55 header mutations. The [exact Linux gate](https://github.com/CrispStrobe/ack/actions/runs/49529778108/attempts/2) passed. The [hosted Wasm matrix](https://github.com/CrispStrobe/ack/actions/runs/49634109012) is queued. |
+| HP-6 host portability | [#393](https://github.com/CrispStrobe/ack/pull/393) merged at `c376a06c7` after the [130-step Linux push](https://github.com/CrispStrobe/ack/actions/runs/49524584822). Five regenerated LLgen outputs matched the baseline. Injected tell, seek and close failures produced diagnostics and clean exit on Apple Silicon. The host-width audit continues. |
 | AMIGA-02a CPU preflight | The [reset-vector replay](doc/AMIGA-68000-CPU-PREFLIGHT.md#reset-vector-cpu-replay--15-december-2026) exercised four cases through the 68000 reset, startup, and completion path and rejected six negative controls. The ROM/loader artifact and agreed machine handoff still gate the bare platform. |
 
 The [P0-7 input fixture](https://github.com/CrispStrobe/ack/commit/6f92bf09fb00fafa3cfedf3d9033ab181af6c43f)
@@ -404,14 +404,13 @@ is green.
   passed. Its [fresh release SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
   qualifies all six later increments locally; [#374](https://github.com/CrispStrobe/ack/pull/374)
   integrates the original CFI public audit and fresh Linux/Node evidence.
-  All three attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-  ended with an unassigned arm64 cancellation. The [third staged artifact audit](doc/audit/2026-12-15/rc1-attempt3-partial-stage.json)
-  verifies all 16 available payloads and the omission of the three arm64
-  compiler files. Preserve the original records and partial-package
-  observations. Resume arm64
-  only after hosted capacity recovers, then require complete final staging
-  and audit the actual packages, relocation and target receipts.
-- The retry legitimately produced two artifacts with the same staged name.
+  All four attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  ended with an unassigned arm64 cancellation. The [fourth staged artifact
+  audit](doc/audit/2026-12-15/rc1-attempt4-partial-stage.json) verifies all 16
+  available payloads against the [third attempt](doc/audit/2026-12-15/rc1-attempt3-partial-stage.json).
+  Resume arm64 after hosted capacity recovers. Require all 19 staged
+  payloads and audit the actual packages, relocation and target receipts.
+- The retries produced four artifacts with the same staged name.
   The frozen download verifier rejects duplicate upstream names. The new
   [retry-aware verifier](doc/SDK-ARTIFACT-PROVENANCE.md) retains complete
   original artifact/job/attempt listings and requires explicit artifact IDs
@@ -632,9 +631,9 @@ addresses and new boards each need their own qualification.
 ### P0-2. Qualify the EM22 CrispLib Pascal provider (ACK-PAS-02)
 
 The [EM44 Pascal profile and provider](HISTORY.md#2026-12-15--em44-pascal-provider-package-replayed-offline)
-are delivered. Qualify EM22 independently with its own ABI, capability,
-Pascal startup, native/worker link comparison, interpreter checksum and
-mismatched-model refusals.
+and the [EM22 provider package gate](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated)
+are integrated. P0-3 tracks the merged-source package, versioned publication
+and consumer handoff.
 
 ### P0-3. Package and hand off Pascal target routes (ACK-PAS-03)
 
@@ -657,17 +656,9 @@ measured STC profiles and memory limits.
 
 ### P0-4. Pascal source mapping and bounded debug pilot (ACK-PAS-04)
 
-- [ ] Map an original caller, a nested procedure and one composed P0 library
-      include to distinct source spans; bind the map to file hashes, compiled
-      image, provider and build options.
-- [ ] Build a session fixture on the delivered line-stop facility: break and
-      continue, step into/over/out, frame/source identification, cancel and
-      restart.
-- [ ] Reject stale source/maps and unsupported optimization levels.
-
-**Gate:** a headless full-runner test replays expected locations and caller
-frames; a second run gets clean state; Brickwright can consume a versioned
-example. Expose only verified operations.
+The [source mapping and bounded replay](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated)
+are integrated. Publish a source-bound, versioned example for Brickwright
+and qualify the downstream consumer against the verified operations.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
@@ -750,8 +741,13 @@ example. Expose only verified operations.
       cores verify. Each engine passes 777 executions, 414 EM24 refusals
       and five controls. Keep the earlier required-step receipt unchanged;
       safe retained evidence omits core bodies and raw diagnostic bytes.
-- [ ] Qualify formatted I/O, exact serialization and small-target capacity
-      refusals for the supported operations.
+- [x] Run exact64 C formatting and scanning on Linux i386 and Linux68K at
+      `-O0` and `-O1` with the frozen `891e676b` SDK. The [target stdio
+      replay](doc/audit/2026-12-15/exact64-target-stdio.json) retains the
+      four expected baseline scanset failures and four passes with the
+      merged #402 scanner source linked into the same SDK.
+- [ ] Qualify the remaining formatted I/O cells, exact serialization and
+      small-target capacity refusals for the supported operations.
 - [ ] After R-1 package qualification, qualify one bounded exact64 binary-file
       transport path. The current transport fixtures cover initialization,
       loads/stores and call results; the public harness has no per-fixture

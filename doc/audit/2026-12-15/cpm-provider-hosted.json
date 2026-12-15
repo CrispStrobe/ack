@@ -1,0 +1,147 @@
+{
+  "workflowRunId": 49596522188,
+  "revision": "9af438583dbaf808549cf3c015a20f1f1ee87a0d",
+  "artifact": {
+    "artifactId": 16919659061,
+    "sha256": "881aed82b41efc54acf59d637b122fe48f62eda8a8ba0854251876f65187c460",
+    "bytes": 19452296
+  },
+  "checksums": {
+    "ack-wasm.zip": "5b1c450eb4e409e0c64f85838a358800628836446544137a5954b30945aaf539",
+    "manifest.json": "b56254554be1c07268c08535e935c14c43230c58aeb4916a7047d8c9df57485f",
+    "build-receipt.json": "7f74b8a04125ec3fa23871ead761a5df2fa8f63c2c0ca870aa4be8ead4b6c033",
+    "pascal-em44.json": "2821c3007931eaca74542b8b9b423b125b17479d834d851c262f3f8ad9912afe",
+    "pascal-provider.json": "513820c5a1071884b8f103148cf2bd70f81e0ec58b51a6b700d8931dd78b052a",
+    "pascal-provider-em22.json": "7d40112c1f58b38282ad2229792d48e1b10e065702990b978e202a90efe4d484",
+    "pascal-provider-em22-chromium.json": "a09a7d29c9dd046b74a6cac7e96ad3a68dbcb3b8d670d500c3b5a4f1fd8c70aa",
+    "pascal-provider-cpm.json": "c7a36142c58bb20b9e9ecf0da79fd8c524336395eafe9d0fdddd3264201f8b6a",
+    "pascal-provider-cpm-chromium.json": "13d0ed499bd7db8d28565f898b07b45092cc6410a31f2ea5d05ec5e16ea919a1"
+  },
+  "packagedRunner": {
+    "module": "2c63e644e242bcca4edc946cddafc666a6388f8d3545fe83a9c73a35c3be2b64",
+    "wasm": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+  },
+  "optimization": 1,
+  "runs": [
+    {
+      "imageSha256": "ca16b19382b38c3ce0d12ec0df36280b6ccdd76398aaa5e1d3734b0520209ebf",
+      "bytes": 8705,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "stderr": "",
+      "name": "standalone"
+    },
+    {
+      "imageSha256": "744370563fca9e6ad141fbfbf4662f5e9790c5a8c1f21ca48cf886bd8c68ffae",
+      "bytes": 7267,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "stderr": "",
+      "name": "c89"
+    },
+    {
+      "imageSha256": "6d519883b5322dd0156fd7f46ae843c3efb2bdd56b71039e7befca2a66bd4582",
+      "bytes": 7267,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "CRC16 FAILED\r\n",
+      "stderr": "",
+      "name": "edited-c89"
+    },
+    {
+      "imageSha256": "49394c6a3f2852c77f786e02a9e38c2c42d06ff47e1cd215ec5c948c287a0987",
+      "bytes": 51554,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "stderr": "",
+      "name": "editor-standalone"
+    },
+    {
+      "imageSha256": "6774e4cba302984d951a3d64a613fd29adb61850a6921a4a446695bf7e716cb2",
+      "bytes": 50566,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "stderr": "",
+      "name": "editor-c89"
+    },
+    {
+      "imageSha256": "44616dbefc53ec45631da6cfb53f9fe8c917d8cf1543d5737b3324a553b510a9",
+      "bytes": 51554,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "stderr": "",
+      "name": "edited-input-standalone"
+    },
+    {
+      "imageSha256": "7c92c1e7ee6cc91f4cbc04540923d4e03e4ccf56eb21668942bf37943b521fae",
+      "bytes": 50566,
+      "driveFiles": [],
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "stderr": "",
+      "name": "edited-input-c89"
+    }
+  ],
+  "chromiumVersion": "151.0.7922.34",
+  "requestRefusals": [
+    {
+      "name": "unselected C files",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "Undefined:\n\t_clcrcstep\n\t_clcrcblock\n"
+    },
+    {
+      "name": "legacy mixed request",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "entrypoints must use one language and match the requested language"
+    },
+    {
+      "name": "provider model",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and matching EM22 or EM44 model (EM22 for CP/M)"
+    },
+    {
+      "name": "requested target",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and matching EM22 or EM44 model (EM22 for CP/M)"
+    },
+    {
+      "name": "runtime override",
+      "code": "UNSUPPORTED_OPTION",
+      "diagnostic": "model and runtime apply only to language em"
+    },
+    {
+      "name": "missing source",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "outside namespace",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "intermediate collision",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Entrypoints need unique basenames and must not overwrite supplied .m files or directories"
+    },
+    {
+      "name": "duplicate symbol",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "led: second.o: _cl_crc16_byte: multiply defined (error)\nled: second.o: _cl_crc16_update: multiply defined (error)\nled: second.o: _cl_crc16: multiply defined (error)\n"
+    }
+  ],
+  "missingRunnerRefusal": {
+    "code": "OFFLINE_INSTALL_FAILED",
+    "message": "Offline compiler installation failed."
+  },
+  "freshCacheAtInstall": true,
+  "offlineAfterRestart": true,
+  "runnerRequestWithheld": true,
+  "noCacheOrWorkerAfterRefusal": true,
+  "scope": "Verified hosted receipts and packaged runner bytes. The local preflight independently covered both optimization levels."
+}

@@ -5,6 +5,36 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-15 — Exact64 C stdio on Linux i386 and Linux68K
+
+The [target stdio replay](doc/audit/2026-12-15/exact64-target-stdio.json)
+used the original `891e676b` Intel macOS SDK to build
+`tests/printf/printf-ll.c` and the frozen `tests/inttypes/scanf.c` with
+`ack -m<target> -ansi -O0` and `-O1`. All eight linked images passed.
+The i386 binaries ran in an Alpine Linux x86_64 guest. The Linux68K binaries
+ran via QEMU's m68040 Linux user emulator in that guest.
+
+All four images built from the later scanner fixture exited at the
+high-bit scanset check with the frozen runtime. Linking the merged
+[#402](https://github.com/CrispStrobe/ack/pull/402) `doscan.c` directly
+alongside the fixture made all four pass, including the 65,536-byte
+field controls. The receipt binds each fixture and linked image to the
+SDK, target libc and overlay source where used.
+
+## 2026-12-15 — Pascal replay maps and package gates integrated
+
+[#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666`.
+The Pascal replay fixture binds caller, nested procedure and include stops
+to the source set, provider, options and linked image. It covers stepping,
+cancellation, stale-map refusal and restart.
+[Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) ·
+[Identical-tree Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49507925801).
+
+[#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`.
+The artifact gate verifies native and Node image parity, cold offline Chromium
+execution and refusal when the runner asset is withheld.
+[Reviewed-source package](https://github.com/CrispStrobe/ack/actions/runs/49596515310/artifacts/16921157026).
+
 ## 2026-12-15 — Pascal include stops and EM22 provider route integrated
 
 [#385](https://github.com/CrispStrobe/ack/pull/385) merged at `9843fae5`.

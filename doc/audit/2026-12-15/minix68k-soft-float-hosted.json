@@ -1,0 +1,357 @@
+{
+  "revision": "6b4b9c4371578fce125cb29745b9962b32da6e90",
+  "nativeRunId": 49594009517,
+  "hostedRunId": 49594010892,
+  "nativeArtifact": {
+    "artifactId": 16915564864,
+    "sha256": "554e92dd606d13056109f669aa09311e95fc9e6d4b87a6a484a779ec4ea11cf6",
+    "bytes": 33841405
+  },
+  "hostedArtifact": {
+    "artifactId": 16924423798,
+    "sha256": "9ddc93c1380d952dd726a68437f34f5afd5942329a9d4bb612d0e904bf151081",
+    "bytes": 271716111
+  },
+  "executionAdapter": "native m68000 application runner for every linked image",
+  "cells": {
+    "hello-O0": {
+      "sha256": "5207033aff0d0800bb595e81816da01c904e71bd31f9aa869efe92e3be4d9827",
+      "bytes": 3744,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+    },
+    "hello-O1": {
+      "sha256": "5207033aff0d0800bb595e81816da01c904e71bd31f9aa869efe92e3be4d9827",
+      "bytes": 3744,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+    },
+    "integers-O0": {
+      "sha256": "09ee8b703937e427617812751d1a41f9372f4e95441e2eb5060fc16eb049e2a3",
+      "bytes": 15908,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+    },
+    "integers-O1": {
+      "sha256": "09ee8b703937e427617812751d1a41f9372f4e95441e2eb5060fc16eb049e2a3",
+      "bytes": 15908,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+    },
+    "pascal-hello-O0": {
+      "sha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "bytes": 4602,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c"
+    },
+    "pascal-hello-O1": {
+      "sha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "bytes": 4602,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c"
+    },
+    "pascal-integers-O0": {
+      "sha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "bytes": 5372,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d"
+    },
+    "pascal-integers-O1": {
+      "sha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "bytes": 5372,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d"
+    },
+    "modula2-hello-O0": {
+      "sha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "bytes": 22877,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5"
+    },
+    "modula2-hello-O1": {
+      "sha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "bytes": 22877,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5"
+    },
+    "modula2-integers-O0": {
+      "sha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "bytes": 23316,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970"
+    },
+    "modula2-integers-O1": {
+      "sha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "bytes": 23316,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970"
+    },
+    "basic-hello-O0": {
+      "sha256": "9502dbddac4a87fd978688d2492201827e05420535f01295bae653426f380a75",
+      "bytes": 19142,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa"
+    },
+    "basic-hello-O1": {
+      "sha256": "9502dbddac4a87fd978688d2492201827e05420535f01295bae653426f380a75",
+      "bytes": 19142,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa"
+    },
+    "basic-integers-O0": {
+      "sha256": "ab43b0c4bdecd91017cbc4fb3c022a457cfa37058326f4bc77bfaa26e77f734f",
+      "bytes": 19958,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f"
+    },
+    "basic-integers-O1": {
+      "sha256": "ab43b0c4bdecd91017cbc4fb3c022a457cfa37058326f4bc77bfaa26e77f734f",
+      "bytes": 19958,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f"
+    },
+    "fortran-hello-O0": {
+      "sha256": "dbb8aa78f00b0a47465ab9e0e73c937695e6029fe364af6a3cc49e49b5ba7188",
+      "bytes": 38884,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8"
+    },
+    "fortran-hello-O1": {
+      "sha256": "dbb8aa78f00b0a47465ab9e0e73c937695e6029fe364af6a3cc49e49b5ba7188",
+      "bytes": 38884,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8"
+    },
+    "fortran-integers-O0": {
+      "sha256": "824f4f31c124101416d33e811a5cad753a5a6b8ad8ec0806e20ba411a3a2b43b",
+      "bytes": 39438,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2"
+    },
+    "fortran-integers-O1": {
+      "sha256": "824f4f31c124101416d33e811a5cad753a5a6b8ad8ec0806e20ba411a3a2b43b",
+      "bytes": 39438,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2"
+    },
+    "occam-hello-O0": {
+      "sha256": "ff9195c610612ce401f7d02b26f8930774895e448d5c953ec784e8e52575808d",
+      "bytes": 21569,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0"
+    },
+    "occam-hello-O1": {
+      "sha256": "ff9195c610612ce401f7d02b26f8930774895e448d5c953ec784e8e52575808d",
+      "bytes": 21569,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0"
+    },
+    "occam-channels-O0": {
+      "sha256": "c60066921db87ea967ba4c4ef2ba684d0c5c938f646aaa64e74afa1a3b9e5d92",
+      "bytes": 25139,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0"
+    },
+    "occam-channels-O1": {
+      "sha256": "c60066921db87ea967ba4c4ef2ba684d0c5c938f646aaa64e74afa1a3b9e5d92",
+      "bytes": 25139,
+      "loadBases": [
+        65536
+      ],
+      "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0"
+    },
+    "algol68-hello-O0": {
+      "sha256": "4c27be71af0dd92cb568415d7cbcb769092102ef519c6cf45fb99ebacd361a99",
+      "bytes": 55481,
+      "loadBases": [
+        65536,
+        196608
+      ],
+      "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845"
+    },
+    "algol68-hello-O1": {
+      "sha256": "4c27be71af0dd92cb568415d7cbcb769092102ef519c6cf45fb99ebacd361a99",
+      "bytes": 55481,
+      "loadBases": [
+        65536,
+        196608
+      ],
+      "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845"
+    },
+    "algol68-runtime-O0": {
+      "sha256": "287e2290c2a1538fc666c71dd4c7d37c5b88c2b79aa8dc48f0e81f15dfd1cb17",
+      "bytes": 67947,
+      "loadBases": [
+        65536,
+        196608
+      ],
+      "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661"
+    },
+    "algol68-runtime-O1": {
+      "sha256": "287e2290c2a1538fc666c71dd4c7d37c5b88c2b79aa8dc48f0e81f15dfd1cb17",
+      "bytes": 67947,
+      "loadBases": [
+        65536,
+        196608
+      ],
+      "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661"
+    }
+  },
+  "matchingCompilerPaths": [
+    "chromium",
+    "firefox",
+    "native",
+    "node",
+    "webkit"
+  ],
+  "hostedControlIds": {
+    "chromium": [
+      "success",
+      "nonzero-exit",
+      "wrong-output",
+      "stderr",
+      "instruction-limit",
+      "invalid-memory-span",
+      "unsupported-syscall",
+      "output-limit",
+      "direct-relocation-0x10000",
+      "direct-relocation-0x30000",
+      "short-header",
+      "bad-magic",
+      "wrong-header-size",
+      "text-size-overflow",
+      "segments-exceed-allocation",
+      "truncated-initialized-segment",
+      "unterminated-relocation",
+      "unfinished-relocation-extension",
+      "odd-relocation",
+      "relocation-crosses-payload",
+      "relocated-pointer-outside-allocation",
+      "trailing-relocation-byte",
+      "unsupported-trap",
+      "stopped-cpu",
+      "cross-allocation-long-read",
+      "reserved-trap-vector-read",
+      "unsupported-send",
+      "unsupported-receive"
+    ],
+    "firefox": [
+      "success",
+      "nonzero-exit",
+      "wrong-output",
+      "stderr",
+      "instruction-limit",
+      "invalid-memory-span",
+      "unsupported-syscall",
+      "output-limit",
+      "direct-relocation-0x10000",
+      "direct-relocation-0x30000",
+      "short-header",
+      "bad-magic",
+      "wrong-header-size",
+      "text-size-overflow",
+      "segments-exceed-allocation",
+      "truncated-initialized-segment",
+      "unterminated-relocation",
+      "unfinished-relocation-extension",
+      "odd-relocation",
+      "relocation-crosses-payload",
+      "relocated-pointer-outside-allocation",
+      "trailing-relocation-byte",
+      "unsupported-trap",
+      "stopped-cpu",
+      "cross-allocation-long-read",
+      "reserved-trap-vector-read",
+      "unsupported-send",
+      "unsupported-receive"
+    ],
+    "webkit": [
+      "success",
+      "nonzero-exit",
+      "wrong-output",
+      "stderr",
+      "instruction-limit",
+      "invalid-memory-span",
+      "unsupported-syscall",
+      "output-limit",
+      "direct-relocation-0x10000",
+      "direct-relocation-0x30000",
+      "short-header",
+      "bad-magic",
+      "wrong-header-size",
+      "text-size-overflow",
+      "segments-exceed-allocation",
+      "truncated-initialized-segment",
+      "unterminated-relocation",
+      "unfinished-relocation-extension",
+      "odd-relocation",
+      "relocation-crosses-payload",
+      "relocated-pointer-outside-allocation",
+      "trailing-relocation-byte",
+      "unsupported-trap",
+      "stopped-cpu",
+      "cross-allocation-long-read",
+      "reserved-trap-vector-read",
+      "unsupported-send",
+      "unsupported-receive"
+    ]
+  },
+  "additionalNativeCells": [
+    "console-close",
+    "signal-enosys",
+    "binary64-O0",
+    "binary64-O1",
+    "binary64-conversions-O0",
+    "binary64-conversions-O1"
+  ],
+  "nativeLinkControlIds": [
+    "hardware-single-precision-link",
+    "software-single-precision-link"
+  ]
+}
