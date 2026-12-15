@@ -24,8 +24,17 @@ same exception after 65 instructions at load bases `0x10000` and `0x30000`.
 It gives a smaller oracle for testing a base-68000 software implementation.
 [Raw preflight results and source hashes](audit/2026-12-15/minix68k-allocation-and-binary64.json).
 
-The next executable gate is exact binary64 output and a clean exit for the
-canary at both load bases. Replaying the original Algol hello and runtime
-fixtures requires any additional helper and syscall coverage they exercise.
-The converter override was applied to the experimental images. Default
-target allocation and package capabilities still follow the existing release.
+Linking that canary explicitly with six base-68000 assembly adapters and the
+historical integer kernels passed all four executions in 6,787 guest
+instructions per run. Each guest exited zero and emitted the exact 41-byte
+record with empty stderr. The quotient `-6.5 / 3.0` matched binary64 word
+`c001555555555555`. Flipping its least significant bit caused the output
+oracle to reject the successful run. The linked symbol inventory verified
+that the 68881 archive member stayed out of the canary.
+[Overlay source](https://github.com/CrispStrobe/ack/commit/20043a3db) ·
+[Overlay observations](audit/2026-12-15/minix68k-binary64-software-overlay.json).
+
+Replaying the original Algol hello and runtime fixtures requires the
+additional floating-point helpers and syscall coverage they exercise. The
+converter override and software objects apply to these preflights. The
+installed target still uses its existing allocation and runtime.

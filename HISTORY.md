@@ -13,6 +13,11 @@ The runner models console descriptor closure and returns the MINIX `ENOSYS`
 value for SIGNAL. The installed C controls cover both behaviors.
 [MINIX execution evidence](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 
+[#389](https://github.com/CrispStrobe/ack/pull/389) merged at `615a545c`
+after its [exact full Linux push](https://github.com/CrispStrobe/ack/actions/runs/49494608714)
+passed. It fixes 32-bit static initializers in the m68k code generator and
+extends the bounded console route for the Fortran execution cells.
+
 The exact #128 post-merge artifact audit verified its ZIP, 50 retained
 files and five source hashes. The DOSBox-X cases returned zero and a normal
 nonzero child status and preserved exact stdout, stderr and DPMI results.
