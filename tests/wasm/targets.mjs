@@ -132,6 +132,30 @@ control(() => {
         assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
     }
 });
+control(() => {
+    const minix = structuredClone(manifest);
+    const caps = minix.capabilities;
+    const profile = 'm68000-soft-float-v1';
+    const stages = ['/ack/lib/ack/em_a68s24', '/ack/lib/ack/em_led', '/ack/lib/ack/minix68k/cv'];
+    for (const path of stages) minix.stages[path] = {module: 'stage.mjs', wasm: 'stage.wasm'};
+    caps.targets.push('minix68k');
+    caps.languages.push('algol68');
+    const detail = caps.targetDetails.minix68k = {label: 'MINIX68K', languages: ['algol68'],
+        extension: '.out', optimization: [0, 1], maxArtifactBytes: 65536, runner: null, stages};
+    assert.equal(compilerCapabilities(minix).targetDetails.minix68k.algolRuntimeProfile, undefined);
+    detail.algolRuntimeProfile = profile;
+    assert.throws(() => compilerCapabilities(minix), {code: 'INVALID_PACKAGE'});
+    minix.filesystemInventory = [{path: '/ack/share/ack/minix68k/libem-softfloat.a',
+        bytes: 42, sha256: 'a'.repeat(64)}];
+    assert.equal(compilerCapabilities(minix).targetDetails.minix68k.algolRuntimeProfile, profile);
+    for (const change of [{algolRuntimeProfile: 'unknown'}, {languages: ['c']}, {stages: stages.slice(1)}]) {
+        caps.targetDetails.minix68k = {...detail, ...change};
+        assert.throws(() => compilerCapabilities(minix), {code: 'INVALID_PACKAGE'});
+    }
+    caps.targetDetails.minix68k = detail;
+    caps.targetDetails.linux386.algolRuntimeProfile = profile;
+    assert.throws(() => compilerCapabilities(minix), {code: 'INVALID_PACKAGE'});
+});
 for (const language of ['pascal', 'modula2', 'basic', 'fortran', 'occam']) {
     control(() => {
         const restored = structuredClone(manifest);

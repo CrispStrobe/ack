@@ -259,7 +259,8 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
+      "algolRuntimeProfile": "m68000-soft-float-v1",
+      "note": "Algol 68 selects the base-68000 software floating-point profile. Console qualification runs the artifacts in a separate native MINIX application runner."
     },
     "msdos386": {
       "label": "DOS i386",

@@ -20,9 +20,12 @@ import os
 from pathlib import Path
 import platform
 import re
+import runpy
 import shutil
 import sys
+import struct
 import threading
+from types import SimpleNamespace
 
 from brickwright_provenance import inventory_hash, sha256, source_metadata, staged_inventory
 from target_data_model import validate_data_model, verify_data_model
@@ -38,6 +41,8 @@ LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68')
 HARNESS = ('scripts/test-wasm-targets.py', 'scripts/dos_execution.py',
            'tests/occam/dos-runner.s', 'tests/wasm/dos-dpmi-probe.s',
            'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
+MINIX_PROFILE = 'm68000-soft-float-v1'
+MINIX_HARNESS = ('scripts/test-minix68k-pilot.py', 'tests/minix68k/pilot-controls.c')
 
 
 def require(condition, message):
@@ -146,6 +151,10 @@ def validate_capabilities(capabilities):
         require(type(detail.get('maxArtifactBytes')) is int and detail['maxArtifactBytes'] > 0,
                 target + ': missing artifact limit')
         require(isinstance(detail.get('stages'), list) and detail['stages'], target + ': missing stage closure')
+        if 'algolRuntimeProfile' in detail:
+            require(target == 'minix68k' and 'algol68' in languages
+                    and detail['algolRuntimeProfile'] == MINIX_PROFILE,
+                    target + ': invalid Algol runtime profile')
         profiles = detail.get('languageProfiles', {})
         require(isinstance(profiles, dict) and set(profiles) <= set(languages), target + ': invalid profiles')
         for language, profile in profiles.items():
@@ -170,6 +179,11 @@ def artifact_record(path, args):
 def runner_catalog(args, targets):
     catalog = {target: {'status': 'unavailable', 'reason': 'no execution runner qualified by this harness'}
                for target in targets}
+    if args.minix68k_emu:
+        require('minix68k' in catalog and args.minix68k_emu.is_file()
+                and os.access(args.minix68k_emu, os.X_OK), 'requested MINIX68K runner or target missing')
+        catalog['minix68k'] = {'status': 'available', 'kind': 'minix68k-application',
+                             'command': [str(args.minix68k_emu)], 'sha256': sha256(args.minix68k_emu)}
     if args.dosbox and 'msdos86' in catalog:
         catalog['msdos86'] = prepare_dos_runner(
             args.native_ack, args.dosbox, args.dosbox_flavor,
@@ -267,7 +281,20 @@ def runner_catalog(args, targets):
     return catalog
 
 
-def execute_artifact(artifact, fixture, runner, args):
+def minix_controls(args, report, checkpoint):
+    pilot = args.minix_pilot
+    pilot_args = args.minix_args
+    controls = {'controls': []}
+    directory = args.output / 'minix68k-controls'
+    report['minix68kControls'] = {'path': directory.name, 'controls': controls['controls']}
+    directory.mkdir()
+    control_args = SimpleNamespace(**(vars(pilot_args) | {'output': directory}))
+    pilot['guest_controls'](control_args, controls, checkpoint)
+    pilot['loader_controls'](control_args, controls, checkpoint)
+    require(len(controls['controls']) == 28, 'incomplete MINIX68K negative or positive controls')
+
+
+def execute_artifact(artifact, fixture, runner, args, cell):
     if fixture['expectedOutput'] is None:
         return {'status': 'not-run', 'reason': fixture['executionLimitation']}
     if runner['status'] != 'available':
@@ -278,6 +305,27 @@ def execute_artifact(artifact, fixture, runner, args):
             and fixture['id'] not in ('fortran-integer-core', 'fortran-integer-arrays')):
         return {'status': 'not-run', 'reason': 'This bare-metal runner has no guest exit status; '
                 'the no-output fixture lacks an independently checked failure diagnostic.'}
+    if runner['kind'] == 'minix68k-application':
+        execute = args.minix_pilot['execute']
+        successful = args.minix_pilot['successful']
+        expected = fixture['expectedOutput'].encode()
+        observation = execute(args.minix_args, artifact, artifact.parent / 'minix68k-execution')
+        passed = successful(observation, expected)
+        result = {'runner': runner['kind'], 'expectedOutput': fixture['expectedOutput'],
+                  'observation': observation}
+        if cell.get('runtimeProfile') == MINIX_PROFILE:
+            with artifact.open('rb') as program:
+                header = program.read(32)
+            reserve = None
+            if len(header) == 32:
+                _, _, text, data, bss, _, allocation, _ = struct.unpack('>8I', header)
+                reserve = allocation - text - data - bss
+            relocated = execute(args.minix_args, artifact, artifact.parent / 'minix68k-relocated',
+                                base=args.minix_pilot['SECOND_BASE'])
+            passed = passed and reserve == 16384 and successful(relocated, expected)
+            result.update(stackAndHeapBytes=reserve, relocatedObservation=relocated)
+        result['status'] = 'passed' if passed else 'failed'
+        return result
     if runner['kind'] in ('dos86', 'dos386'):
         return execute_dos_artifact(artifact, fixture['expectedOutput'], runner,
                                     artifact.parent / 'dos-execution', args.timeout)
@@ -341,8 +389,9 @@ def native_oracles(args, cells, fixture_by_id, runners, report, checkpoint):
             path.write_text(content)
         artifact = directory / cell['filename']
         artifact.unlink(missing_ok=True)
+        flags = ['-soft-float'] if cell.get('runtimeProfile') == MINIX_PROFILE else []
         command = [str(args.native_ack), '-m' + cell['target'], '-O' + str(cell['optimize']),
-                   '-o', artifact.name, *fixture['entrypoints']]
+                   *flags, '-o', artifact.name, *fixture['entrypoints']]
         compiled = BASE.command(command, directory, args.timeout,
                                 dict(os.environ, ACKDIR=str(args.native_ack.parent.parent)))
         compiled['status'] = 'passed' if (not compiled['timedOut'] and compiled['exitCode'] == 0
@@ -351,7 +400,7 @@ def native_oracles(args, cells, fixture_by_id, runners, report, checkpoint):
         BASE.write_json(directory / 'compile.json', compiled)
         if compiled['status'] == 'passed':
             row['artifact'] = artifact_record(artifact, args)
-            row['execution'] = execute_artifact(artifact, fixture, runners[cell['target']], args)
+            row['execution'] = execute_artifact(artifact, fixture, runners[cell['target']], args, cell)
         else:
             row['execution'] = {'status': 'not-run', 'reason': 'native compilation failed'}
         BASE.write_json(directory / 'execution.json', row['execution'])
@@ -451,7 +500,9 @@ def validate_engine(name, engine, expected, fixture_by_id, runners, args):
         require(key in native and key not in seen, name + ': unexpected or duplicate cell ' + repr(key))
         seen.add(key)
         reference = native[key]
-        require(cell.get('profile') == reference['profile'], name + ': wrong qualification profile')
+        require(cell.get('profile') == reference['profile']
+                and cell.get('runtimeProfile') == reference.get('runtimeProfile'),
+                name + ': wrong qualification profile')
         directory = cell_directory(args, name, cell)
         directory.mkdir(parents=True, exist_ok=True)
         if cell.get('status') != 'passed':
@@ -471,7 +522,7 @@ def validate_engine(name, engine, expected, fixture_by_id, runners, args):
             original = (args.output / reference['artifact']['path']).read_bytes()
             cell['byteComparison'] = {'status': 'passed' if data == original else 'failed',
                                       'nativeSha256': reference['artifact']['sha256']}
-        cell['execution'] = execute_artifact(artifact, fixture_by_id[cell['id']], runners[cell['target']], args)
+        cell['execution'] = execute_artifact(artifact, fixture_by_id[cell['id']], runners[cell['target']], args, cell)
         BASE.write_json(directory / 'compile.json', {key: value for key, value in cell.items() if key != 'execution'})
         BASE.write_json(directory / 'execution.json', cell['execution'])
         print(name + ' ' + '/'.join(map(str, key)) + ': bytes=' + cell['byteComparison']['status']
@@ -500,6 +551,8 @@ def main():
     parser.add_argument('--package', type=Path, default=ROOT / '.obj/wasm/package')
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
+    parser.add_argument('--minix68k-emu', type=Path,
+                        help='require all MINIX68K guest executions with the source-matched native runner')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
     parser.add_argument('--eater65c02-board', type=Path,
                         help='require Eater 65C02 ROM execution through the bw-board VIA console')
@@ -532,7 +585,7 @@ def main():
         parser.error('--cwsdpmi requires --dosbox')
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable', 'pc86_emu', 'z80_emu', 'dosbox', 'cwsdpmi', 'dos_dependency_receipt'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'minix68k_emu', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable', 'pc86_emu', 'z80_emu', 'dosbox', 'cwsdpmi', 'dos_dependency_receipt'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):
@@ -568,6 +621,17 @@ def main():
         targets = args.targets or capabilities['targets']
         require(len(set(targets)) == len(targets) and set(targets) <= set(capabilities['targets']),
                 'requested targets must be distinct advertised target IDs')
+        if args.minix68k_emu:
+            require('minix68k' in targets
+                    and capabilities['targetDetails']['minix68k'].get('algolRuntimeProfile') == MINIX_PROFILE,
+                    'MINIX68K execution requires the declared software floating-point profile')
+            require(args.minix68k_emu.is_file()
+                    and manifest.get('nativeMinix68kRunnerSha256') == sha256(args.minix68k_emu),
+                    'MINIX68K runner differs from the compiler package build')
+            args.minix_pilot = runpy.run_path(str(ROOT / MINIX_HARNESS[0]))
+            args.minix_args = SimpleNamespace(runner=args.minix68k_emu, output=args.output,
+                staging=args.native_ack.parent.parent, timeout=args.timeout,
+                max_instructions=10000000, max_output_bytes=1048576)
         inputs = fixtures()
         fixture_by_id = {fixture['id']: fixture for fixture in inputs}
         cells = []
@@ -583,7 +647,13 @@ def main():
                         cells.append({'target': target, 'language': language, 'profile': profile,
                             'id': fixture['id'], 'optimize': optimize,
                             'filename': 'program' + detail['extension'],
-                            'maxArtifactBytes': detail['maxArtifactBytes']})
+                            'maxArtifactBytes': detail['maxArtifactBytes'],
+                            **({'runtimeProfile': detail['algolRuntimeProfile']}
+                               if language == 'algol68' and 'algolRuntimeProfile' in detail else {})})
+        if args.minix68k_emu:
+            require(sum(cell['target'] == 'minix68k' for cell in cells) == 28
+                    and sum(cell.get('runtimeProfile') == MINIX_PROFILE for cell in cells) == 4,
+                    'expected 28 canonical MINIX68K cells including four software-profile cells')
         runners = runner_catalog(args, targets)
         input_file = args.output / 'cases.json'
         BASE.write_json(input_file, {'capabilities': capabilities, 'targets': targets,
@@ -596,9 +666,12 @@ def main():
             expectedCells=len(cells), fixtures=[{**{key: value for key, value in fixture.items() if key != 'files'},
                 'files': {name: hashlib.sha256(text.encode()).hexdigest() for name, text in fixture['files'].items()}}
                 for fixture in inputs], hostedCaseInput=input_identity,
-            harness={name: sha256(ROOT / name) for name in HARNESS}, timeoutSeconds=args.timeout,
+            harness={name: sha256(ROOT / name) for name in
+                     HARNESS + (MINIX_HARNESS if args.minix68k_emu else ())}, timeoutSeconds=args.timeout,
             unsupportedLanguages={target: capabilities['targetDetails'][target].get('unsupportedLanguages', {})
                                   for target in capabilities['targets']})
+        if args.minix68k_emu:
+            minix_controls(args, report, checkpoint)
         native_oracles(args, cells, fixture_by_id, runners, report, checkpoint)
         if not args.skip_node:
             raw_file = args.output / 'node-raw.json'
@@ -657,6 +730,7 @@ def main():
                     name != 'native' and summary['nativeByteMatches'] != len(cells)):
                 failures.append(name)
         for target, requested, field in (
+                ('minix68k', args.minix68k_emu, 'requiredMinix68kExecutions'),
                 ('msdos86', args.dosbox, 'requiredDos86Executions'),
                 ('msdos386', args.cwsdpmi, 'requiredDos386Executions'),
                 ('eater65c02', args.eater65c02_board, 'requiredEater65C02Executions'),

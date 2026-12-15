@@ -81,6 +81,13 @@ canonical optimization levels with the software profile selected for Algol
 68. The C probes check exact arithmetic and conversion bytes. Both suites
 repeat software-profile cases at a second load address. A separate
 link-only control requires that the default profile resolve single-precision
-addition and that the software profile refuse it. Node and browser
-qualification still requires compiler artifacts and guest runs from one
-source revision.
+addition and that the software profile refuse it.
+
+The hosted package declares `m68000-soft-float-v1` for MINIX68K Algol
+68. The Node and browser compiler checks the packaged runtime archive,
+uses that profile for Algol 68, and records the selected library and
+converter reservation. The Wasm workflow compares all 28 target images
+with the native compiler and executes each on the source-matched native
+MINIX application runner. The harness requires independent malformed
+loader, unsupported service, guest status, output and resource controls.
+Package qualification is revision-specific.
