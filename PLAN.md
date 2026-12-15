@@ -15,7 +15,10 @@ Advance the existing T-NES and T-68K entries; see the [shared NES/Amiga roadmap]
 **DoD:** each named platform/language/optimization/profile row earns actual guest execution and negative controls; no blanket target claim. Keep the existing hosted release, EM, native64 and portable host work independent.
 
 The [NES backend and RAM inventory](doc/NES-6500-SOURCE-INVENTORY.md)
-records existing 6500 code generation, stack layout and relocation costs.
+records 6500 code generation, stack layout and relocation costs. Its
+[2A03 diagnostic](doc/NES-6500-SOURCE-INVENTORY.md#cpu-model-feasibility-replay--15-december-2026)
+replayed the two-module C result change from 42 to 48 with 16 and 32 KiB
+PRG images and exercised six rejection controls.
 The [Amiga 68000 preflight](doc/AMIGA-68000-CPU-PREFLIGHT.md) records the
 fixed-address two-module CPU diagnostic. RETRO-00 still owns platform
 contracts, and the NES-02 and Amiga full-system gates remain open.
