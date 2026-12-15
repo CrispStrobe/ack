@@ -157,8 +157,10 @@ These are distinct Git-tree and source-inventory identity formats.
 | Packaged scope | 146 files, 550 embedded payloads, 23 targets, 148 language/target pairs |
 | Original native staging | 646 files; inventory `d913dc163ba2bf9d35246c6f14ac494a233dc9994fc45ff76c3be7c51b9d6762` |
 
-The package and its independent audit are saved remotely in the
-[evidence directory](https://github.com/CrispStrobe/ack/tree/469c3eeb30ab1c5dc50b35cbaf8de9e46265d2b7/doc/audit/2026-12-01/em-library-continuation-d4f465db). The audit checks ZIP membership and
+The [evidence archive](audit/archived-em-library-reproducibility/README.md)
+preserves the exact package and its independent audit. The
+[audit summary](audit/archived-em-library-reproducibility/fresh-package-audit.json)
+records checks of ZIP membership and
 duplicate names, extracted asset bytes, all 550 decoded payload lengths/hashes,
 manifest/build-receipt source linkage, and the complete original native staging
 identity. It was saved before the later workspace restart.

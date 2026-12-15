@@ -1,0 +1,26 @@
+{
+  "schema": "ack-wasm-delivery-alignment-v1",
+  "auditCommit": "27cefcc1fe6a52be89cf1904f9233a93d7b7e736",
+  "qualifiedMain": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "formerDefault": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+  "ancestry": {
+    "ahead": 386,
+    "behind": 0,
+    "mergeBase": "92e02dc9ebf543ce99da16be6b301eb18b668cb1"
+  },
+  "update": {
+    "force": false,
+    "expectedSha": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "success": true
+  },
+  "verifiedRemoteRefs": {
+    "main": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+    "default": "4ce1a9b19285771b14a86b104b3f97285de3052d"
+  },
+  "implementationPRs": [
+    105,
+    108
+  ],
+  "releasePublished": false,
+  "scope": "Exact qualified implementation delivery only; separate draft docs/Occam evidence and 8051 work left unchanged."
+}

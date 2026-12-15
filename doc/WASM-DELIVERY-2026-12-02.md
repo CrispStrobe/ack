@@ -204,8 +204,8 @@ nor #121's completed macOS/Windows checks are relabelled as evidence for #122.
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves main and #121 ancestry and adds ordinary WASM CI coverage for archive-order and release-package controls |
 | Integrated #121 | `d2da1324bdf929dd35e86f4195ad20beeaf6c145`, exactly the same complete tree; all seven applicable candidate jobs passed before merge |
 
-The prior [integrated-source audit](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/summary.json)
-and [guarded alignment receipt](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/default-alignment.json)
+The prior [integrated-source audit](audit/archived-em-library-reproducibility/integrated-source-audit.json)
+and [guarded alignment receipt](audit/archived-em-library-reproducibility/guarded-alignment-receipt.json)
 record the completed delivery. The earlier external #108 merge preceded full
 qualification; its later passing results do not turn it into an all-green
 pre-merge event. The retained audit states its own limits, including that its
@@ -374,7 +374,7 @@ It also preserves both exact compiler distribution ZIPs and all audited
 program binaries. The compact replay repeats 2,659 matrix, public and editor
 byte comparisons from retained bundles without the original Actions ZIP.
 
-The scheduled continuation's [concurrent audit](https://github.com/CrispStrobe/ack/blob/3a2f28db737bd43643163db26406b5d9fd6345fc/doc/audit/2026-12-02/pr108-8ae423cd-ci-audit/summary.json)
+The scheduled continuation's [concurrent audit](audit/archived-em-library-reproducibility/concurrent-pr108-audit.json)
 is accounted for. These audits examine the same CI execution; their counts
 are not added together. The complete source-inventory recomputation and
 durable executable replay close limitations left in that earlier summary.
