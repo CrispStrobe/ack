@@ -432,6 +432,10 @@ An empty program takes 269 bytes (the start-up, 133, clears and copies
 data and calls the UART set-up); the rest of HelloWorld is the text-file
 runtime (`_outcpt`, the driver flush, the string and number writers).
 
+The [T51-2 linkage preflight](TURBO51-TRAP-LINKAGE.md) traces the
+remaining Example 4 trap references and measures the handler, mask,
+memory-window and positive-bound remainder cases.
+
 Sets take Turbo Pascal's sizes under `-T` on the 8051 targets: a set of
 an integer subrange or an enumeration takes the bytes up to its upper
 bound (`Set of 0..7` is one byte, `Set of 0..31` four, so it overlays a
