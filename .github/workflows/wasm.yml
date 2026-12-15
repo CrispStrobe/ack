@@ -425,6 +425,10 @@ jobs:
         run: >-
           node tests/wasm/pascal-em44.mjs .obj/wasm/extracted .obj/wasm/native/staging
           .obj/wasm/pascal-em44.json
+      - name: Qualify unoptimized EM44 Pascal source stops across includes
+        run: >-
+          node tests/wasm/pascal-debug.mjs .obj/wasm/extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-debug.json
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -440,6 +444,12 @@ jobs:
         run: >-
           python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture
           .obj/wasm/pascal-provider.json .obj/wasm/pascal-provider-chromium.json
+      - name: Qualify the EM22 Pascal providers in native ACK, Node and offline Chromium
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-em22.json em22
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-em22.json .obj/wasm/pascal-provider-em22-chromium.json --offline
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -821,8 +831,11 @@ jobs:
             .obj/wasm/offline-lifecycle/
             .obj/wasm/cpp-warning.json
             .obj/wasm/pascal-em44.json
+            .obj/wasm/pascal-debug.json
             .obj/wasm/pascal-provider.json
             .obj/wasm/pascal-provider-chromium.json
+            .obj/wasm/pascal-provider-em22.json
+            .obj/wasm/pascal-provider-em22-chromium.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/

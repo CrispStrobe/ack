@@ -35,6 +35,7 @@ struct token	{
 		arith *tk_set;		/* only used in parse tree node */
 		label tk_lab;		/* only used in parse tree node */
 	} tk_data;
+	char *tk_file;			/* source of this token, including lookahead */
 };
 
 #define TOK_IDF	tk_data.tk_idf

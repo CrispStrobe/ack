@@ -143,8 +143,10 @@ function normalizePascalProvider(provider, language, target, files, mains) {
       !/^[a-z0-9][a-z0-9._-]{0,95}$/.test(provider.id)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'Expected a version 1 Pascal provider with an ID, model and sources');
   }
-  if (language !== 'pascal' || mains.length !== 1 || target !== 'em44' || provider.model !== target) {
-    throw failure('TypeError', 'INVALID_REQUEST', 'A Pascal C provider requires one Pascal main and the EM44 target and model');
+  if (language !== 'pascal' || mains.length !== 1 ||
+      !['em22', 'em44'].includes(target) || provider.model !== target) {
+    throw failure('TypeError', 'INVALID_REQUEST',
+      'A Pascal C provider requires one Pascal main and matching EM22 or EM44 target and model');
   }
   const sources = provider.sources;
   if (!Array.isArray(sources) || !sources.length || sources.length > 31) {

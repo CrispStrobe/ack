@@ -111,8 +111,17 @@ control(() => {
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
     delete detail.pascalCProviderVersion;
     caps.targets.push('em22');
-    caps.targetDetails.em22 = {...detail};
+    const em22 = caps.targetDetails.em22 = {...detail};
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    delete em22.pascalConsoleProfile;
+    assert.equal(compilerCapabilities(withEm).targetDetails.em22.pascalCProviderVersion, undefined);
+    em22.pascalCProviderVersion = 1;
+    assert.equal(compilerCapabilities(withEm).targetDetails.em22.pascalCProviderVersion, 1);
+    for (const change of [{runner: null}, {extension: '.k'}, {optimization: [0]}, {languages: ['pascal']},
+        {stages: stages.filter(path => !path.endsWith('em_pc'))}, {pascalCProviderVersion: 2}]) {
+        caps.targetDetails.em22 = {...em22, ...change};
+        assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    }
     caps.targets.pop();
     delete caps.targetDetails.em22;
     for (const change of [{runner: null}, {extension: '.k'}, {optimization: [0]}, {languages: ['c']},
