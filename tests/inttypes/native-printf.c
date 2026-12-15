@@ -21,6 +21,8 @@ extern char* _i_compute(unsigned long, int, char*, int);
 #ifndef ACK_FORMATTER_SOURCE
 #define ACK_FORMATTER_SOURCE "../../lang/cem/libcc.ansi/core/printf/doprnt.c"
 #endif
+/* Retained formatter revisions call the older floating helper. */
+extern char* _f_print(va_list* ap, int flags, char* s, char c, int precision);
 #include ACK_FORMATTER_SOURCE
 
 /* These are integer-only tests, including the dispatcher built with float
@@ -30,6 +32,14 @@ extern char* _i_compute(unsigned long, int, char*, int);
 char* _f_print(va_list* ap, int flags, char* s, char c, int precision)
 {
     (void)ap; (void)flags; (void)s; (void)c; (void)precision;
+    abort();
+}
+
+struct _printf_float_tail;
+char* _f_print_decimal(va_list* ap, int* flags, char* s, char c, int precision,
+    struct _printf_float_tail* tail)
+{
+    (void)ap; (void)flags; (void)s; (void)c; (void)precision; (void)tail;
     abort();
 }
 #endif
