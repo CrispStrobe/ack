@@ -61,6 +61,80 @@ image extraction script, harness source and original result log. Its
 The original probe images, compiled harness and harness build command
 would be needed to reproduce the original run byte for byte.
 
+## Reset-vector CPU replay — 15 December 2026
+
+A fresh diagnostic used the same checksum-verified Darwin SDK, with the
+Musashi generator, core, disassembler and SoftFloat objects from the ACK
+checkout at `3ba8744639bc98b450f7f1504696e84a5f11d5f0`. It compiled an
+independently authored pair of C modules and a small assembly startup.
+The retained linker map places the entry at `$1000`, initialized C data
+after the code, and a four-byte BSS global immediately after the initialized
+bytes. The compiler emits the signed negation and subtraction and an
+unsigned right shift. The callee reads its arguments at `8(a6)` and
+`12(a6)`, preserves the data registers it uses for locals, and returns
+the result in `d0`. The chosen ACK descriptor gives this fixture four-byte
+words, C integers and pointers.
+
+The diagnostic extracts the initialized bytes from an ELF32 intermediate
+and gives them to a standalone test harness. The harness fills its 64 KiB
+synthetic RAM with `$A5` and writes the initial supervisor SP and PC
+to addresses `$0` and `$4`. `m68k_pulse_reset()` reads both vectors.
+Startup clears the BSS global, calls the C fixture and writes the return
+and global values to the two synthetic mailbox addresses before `STOP`.
+The harness checks both writes, restored SP, preserved stack canary and
+the final supervisor status. These addresses are test inputs, including
+the mailbox at `$F000` and `$F004`.
+
+| CPU fixture | Observed result |
+| --- | --- |
+| Original and edited source, at `-O0` and `-O1` | Exact return and global values of 42 and 48 respectively, with 34 instruction callbacks per case |
+| Omitted BSS clear | Mailbox oracle rejected the result |
+| Illegal instruction | CPU attempted to read exception vector `$10` |
+| Branch to self and two-instruction loop | Completion oracle and instruction cap respectively rejected execution |
+| Odd-sized and oversized fixture images | Both refused before CPU execution |
+
+The largest SP change sampled before an instruction was 44 bytes. The
+lowest CPU memory access within the synthetic stack window was 80 bytes
+below the starting SP. The latter includes the generated `tst.b -40(sp)`
+probe. The receipt is SHA-256
+`929199235235575e2f5d000d0b3e163eb7f38f91e9a935eb5d3e97f962a03281`.
+The SDK archive, two C modules, startup, emitted images, build commands,
+runner and raw results were retained locally for this diagnostic. This
+scope covers fixed-address CPU execution and reset-vector reads in flat
+RAM.
+
+The linked runner contains the SoftFloat `floatx80_add` symbol even with
+`M68K_CPU_TYPE_68000` selected. The [core notice](../plat/linux68k/emu/musashi/README.ACK.md)
+covers the Musashi sources. The separately linked
+[SoftFloat Release 2b notice](../plat/linux68k/emu/musashi/softfloat/softfloat.c)
+sets its own terms. A distribution audit needs both components, including
+the generated opcode objects, shared configuration, FPU source, and
+SoftFloat headers and object. The vendored core tree is
+`1d8c46dbd2f6a062af0562e4fbdb0ab981b0d91c`; the SoftFloat subtree is
+`4cbaa75a33aa87fed0535340dd0242af938e0c06`.
+
+## ROM and machine handoff
+
+The [Brickwright roadmap at 82d3b4ee](https://github.com/CrispStrobe/brickwright/blob/82d3b4eecc83bab599479645edede0154e6a2ae9/docs/NES-AMIGA-ROADMAP.md)
+proposes an A500-class OCS machine with 512 KiB chip RAM. The
+[bw-board plan at 0d5c4eb6](https://github.com/CrispStrobe/bw-board/blob/0d5c4eb6443fa4dfaaa5a69c18fad2b627ec18f7/PLAN.md)
+lists RETRO-00 and AMIGA-05 as planned and unclaimed. They still need a
+versioned ROM/loader artifact and an agreed handoff before ACK can choose
+production addresses or emit the bare platform artifact.
+
+- **RAM and vectors** require the reset-vector source, overlay transition,
+  vector-table ownership and location, writable chip RAM regions and reserved
+  regions, initial supervisor stack and stack bounds.
+- **Program entry** requires the load address or relocation rules, entry
+  register and interrupt state, stack/alignment rules, and the division of
+  responsibility for initialized data and BSS.
+- **Fixture completion** requires the bounded output mechanism and completion
+  convention with the machine runner, including the mailbox address and
+  width if the owners choose one.
+- **Firmware provenance** requires an exact original ROM/loader source
+  revision, artifact digest and admitted notice closure, followed by a
+  source-bound full-system reset and boot receipt.
+
 ## Remaining acceptance
 
 - **Independent CPU-only gate.** Version the inputs and runner build, pin
