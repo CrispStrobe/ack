@@ -3,6 +3,7 @@ name: ACK cross-host reproducibility
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/host-repro.yml'
       - 'scripts/host-repro-*.mjs'
@@ -55,8 +56,13 @@ permissions:
 env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   reference:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -110,6 +116,7 @@ jobs:
           if-no-files-found: error
 
   other-hosts:
+    if: github.event.pull_request.draft != true
     needs: reference
     strategy:
       fail-fast: false
