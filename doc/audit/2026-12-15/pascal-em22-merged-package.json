@@ -1,0 +1,172 @@
+{
+  "workflowRunId": 49637574134,
+  "revision": "aba1af43fc665fd544369e9abebdffafa36b2c85",
+  "artifactId": 16932578228,
+  "artifactSha256": "90dcd39131fce1d7351316addc4893f8b011e2838d10157239bf190d9d75f593",
+  "archiveBytes": 19447339,
+  "nestedPackageSha256": "5b5a86a1219e0b60adf670a29a2a45c0fcd35cb3f6ce93c591f770f4f8d55820",
+  "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+  "manifestFilesVerified": 165,
+  "checksums": {
+    "ack-wasm.zip": "5b5a86a1219e0b60adf670a29a2a45c0fcd35cb3f6ce93c591f770f4f8d55820",
+    "manifest.json": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+    "build-receipt.json": "c8fbeee49a6fe04abae7ce109034638806ac72365b568b4a711500400cf8d4c5",
+    "pascal-em44.json": "57a811663c37bde623c510488b9f1c7dc021322674776b2cc4b82d254fbdf52e",
+    "pascal-provider.json": "aab43ccd973e5ec2889bcfb27a22b9212844912898a96b84115c74959ef843f7",
+    "pascal-provider-em22.json": "972679fcc21cd9f92ca51bb22799715012f193307b0777d42279f7048554582a",
+    "pascal-provider-em22-chromium.json": "e2ea51c4a528bd8d1618fad0b2615a54e69027850e818f6ec050181d1fcc4c30",
+    "ack-external-em-wasm.zip": "925b03d513822f13965f82267b473904c31ae7dd91b4bc9fccfa8eac058c1489",
+    "external-em-manifest.json": "2ef19170cc826a774056f071b4fd9e415178235de886abbf5caaeb17a8ef133d",
+    "external-em-build-receipt.json": "f56e5bda4dc06156fdadb64348f0edd60d225eb73941668b806b37876e39bf65",
+    "external-em-qualification.json": "d7d82732fb965c0cf8f1726ac74b72466d3eca6a482061e315dddc8956addadc"
+  },
+  "crispLibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "runner": {
+    "moduleSha256": "1f46c8712cfa6cfa8060d0e7bae67e105b65600e6d57a46b4c6758f43f72a3e1",
+    "wasmSha256": "442cf40e33b92c67467da84dc2ac0e6cd6340e50075adf70c36878da5913a75c"
+  },
+  "requestRefusals": [
+    {
+      "name": "unselected C files",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "Unresolved references\n  Procedures:\n    clcrcstep\n    clcrcblock\n  Data:\n"
+    },
+    {
+      "name": "legacy mixed request",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "entrypoints must use one language and match the requested language"
+    },
+    {
+      "name": "provider model",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and matching EM22 or EM44 target and model"
+    },
+    {
+      "name": "requested target",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "A Pascal C provider requires one Pascal main and matching EM22 or EM44 target and model"
+    },
+    {
+      "name": "runtime override",
+      "code": "UNSUPPORTED_OPTION",
+      "diagnostic": "model and runtime apply only to language em"
+    },
+    {
+      "name": "missing source",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "outside namespace",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Provider sources must name supplied .c files under provider/"
+    },
+    {
+      "name": "intermediate collision",
+      "code": "INVALID_REQUEST",
+      "diagnostic": "Entrypoints need unique basenames and must not overwrite supplied .m files or directories"
+    },
+    {
+      "name": "duplicate symbol",
+      "code": "COMPILE_FAILED",
+      "diagnostic": "asld: file second.m: line 3: global pro 'cl_crc16_byte' redeclared\nasld: file second.m: line 56: global pro 'cl_crc16_update' redeclared\nasld: file second.m: line 104: global pro 'cl_crc16' redeclared\n"
+    }
+  ],
+  "chromium": {
+    "host": "Chromium",
+    "version": "151.0.7922.34",
+    "freshCacheAtInstall": true,
+    "offlineAfterRestart": true,
+    "missingRunnerRefusal": {
+      "code": "OFFLINE_INSTALL_FAILED",
+      "message": "Cannot read offline asset: stage-em-int.wasm"
+    },
+    "runnerRequestWithheld": true,
+    "noCacheOrWorkerAfterRefusal": true,
+    "runs": [
+      {
+        "imageSha256": "719142d64bcc1353a8bddf13e0e01a946ba52dc015d5f3079cb459d4400dd1b7",
+        "bytes": 3621,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "CRC16 OK\n",
+        "stderr": "",
+        "name": "standalone"
+      },
+      {
+        "imageSha256": "ebfbc377d7930d5cffe2372eff30aa382c7be062a3d6cc39d6b94550483d3401",
+        "bytes": 3349,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "CRC16 OK\n",
+        "stderr": "",
+        "name": "c89"
+      },
+      {
+        "imageSha256": "221eb439d803d194efaedb0fb916408c2715b4d55ea7a138d473bde349293d63",
+        "bytes": 3349,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "CRC16 FAILED\n",
+        "stderr": "",
+        "name": "edited-c89"
+      },
+      {
+        "imageSha256": "b66aa5e6df349f99ad56e6d3802030c323b61327434e5ab5c7744d51659edf73",
+        "bytes": 19962,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "10673\n",
+        "stderr": "",
+        "name": "editor-standalone"
+      },
+      {
+        "imageSha256": "c1528afd93ea7bd8c3a660912cc920715e24d39907a3888c7260877bdd562360",
+        "bytes": 19700,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "10673\n",
+        "stderr": "",
+        "name": "editor-c89"
+      },
+      {
+        "imageSha256": "56ceea33116fec5835c1aec2d4c16876c292690524b31c2b3182d6c954ceff01",
+        "bytes": 19962,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "14736\n",
+        "stderr": "",
+        "name": "edited-input-standalone"
+      },
+      {
+        "imageSha256": "d3a2b1d6db01b634934b54f723bf1c0490747b9fcf8e908bed4a4278d697ac96",
+        "bytes": 19700,
+        "model": "em22",
+        "manifestSha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07",
+        "exitCode": 0,
+        "stdout": "14736\n",
+        "stderr": "",
+        "name": "edited-input-c89"
+      }
+    ]
+  },
+  "localChromiumReplay": {
+    "receiptSha256": "e2ea51c4a528bd8d1618fad0b2615a54e69027850e818f6ec050181d1fcc4c30",
+    "host": "Chromium",
+    "version": "151.0.7922.34",
+    "matchesHostedRuns": true,
+    "coldOfflineRestart": true,
+    "missingRunnerRefusal": {
+      "code": "OFFLINE_INSTALL_FAILED",
+      "message": "Cannot read offline asset: stage-em-int.wasm"
+    },
+    "withheldRequestObserved": true,
+    "cacheAndWorkerCleanup": true
+  }
+}

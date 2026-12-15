@@ -38,9 +38,9 @@ it alone; the rest of this file is the longer-range plan.
 | Lane | Current evidence and next gate |
 | --- | --- |
 | R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) staged 16 payloads at fixed source `891e676b`. The [artifact audit](doc/audit/2026-12-15/rc1-attempt4-partial-stage.json) verified the original upload and all 16 checksums against attempt 3. GitHub assigned no runner to the arm64 job, so three payloads are still missing. Complete staging and immutable-release settings still gate publication. |
-| P0-2/3 Pascal provider | [#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`. The [reviewed-source package](https://github.com/CrispStrobe/ack/actions/runs/49596515310/artifacts/16921157026) passed native ACK, Node and offline Chromium. The [merged-source package build](https://github.com/CrispStrobe/ack/actions/runs/49637574134) is queued. Versioned immutable publication and consumer qualification remain open. |
+| P0-2/3 Pascal provider | [#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`. The [merged-source archive audit](doc/audit/2026-12-15/pascal-em22-merged-package.json) verifies 165 packaged payloads, seven matching native/Node/Chromium case receipts, and a fresh cold offline Chromium replay with missing-runner refusal. Immutable publication and consumer qualification remain open. |
 | P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) passed its [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49595973190) and [hosted package gate](https://github.com/CrispStrobe/ack/actions/runs/49596522188). The [artifact audit](doc/audit/2026-12-15/cpm-provider-hosted.json) verifies seven matching `-O1` execution receipts, the packaged 8080 runner and the missing-runner refusal. The local preflight also covered `-O0`. Merge and package handoff remain open. |
-| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666` after the [130-step Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) and the [identical-tree Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/49507925801). The [delivery history](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated) records the source-bound stops, stepping and stale-map refusal. Consumer handoff remains open. |
+| P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666`. [#410](https://github.com/CrispStrobe/ack/pull/410) ships the versioned replay example in the general Wasm SDK archive and qualifies the extracted copy in the package workflow. [Exact-source hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49651509867) and downstream use remain open. |
 | P0-5 exact64 | The frozen `891e676b` SDK admits C `long long` for Linux i386 and Linux68K and explicitly refuses it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A [target stdio replay](doc/audit/2026-12-15/exact64-target-stdio.json) verified signed minima, unsigned maxima and count modifiers on Linux i386 and Linux68K at `-O0` and `-O1`. Exact64 binary-file transport follows R-1. Other language mappings and capacity tests remain open. |
 | P0-6 DOS386 | [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800) carries the exact FreeDOS child-status and output checks. Retain the historical actual-guest receipts while downstream qualification is pending. |
 | P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) passed the [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49594009517) and [hosted Wasm rerun](https://github.com/CrispStrobe/ack/actions/runs/49594010892). The [artifact audit](doc/audit/2026-12-15/minix68k-soft-float-hosted.json) verifies 28 cell images and guest results per compiler path, including four Algol 68 cells at a second load address. Review and integration remain open. |
@@ -632,8 +632,8 @@ addresses and new boards each need their own qualification.
 
 The [EM44 Pascal profile and provider](HISTORY.md#2026-12-15--em44-pascal-provider-package-replayed-offline)
 and the [EM22 provider package gate](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated)
-are integrated. P0-3 tracks the merged-source package, versioned publication
-and consumer handoff.
+are integrated. The [merged-source package](doc/audit/2026-12-15/pascal-em22-merged-package.json) passed its artifact and offline replay checks.
+P0-3 tracks versioned publication and consumer handoff.
 
 ### P0-3. Package and hand off Pascal target routes (ACK-PAS-03)
 
@@ -657,8 +657,10 @@ measured STC profiles and memory limits.
 ### P0-4. Pascal source mapping and bounded debug pilot (ACK-PAS-04)
 
 The [source mapping and bounded replay](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated)
-are integrated. Publish a source-bound, versioned example for Brickwright
-and qualify the downstream consumer against the verified operations.
+are integrated. [#410](https://github.com/CrispStrobe/ack/pull/410) adds
+the versioned helper to the general Wasm SDK and records the shipped helper
+and image identities in the package qualification. Downstream replay with
+the selected Brickwright package remains open.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
