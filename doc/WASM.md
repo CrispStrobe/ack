@@ -226,6 +226,33 @@ standalone image is 20,978 bytes and the C89-backed image is 20,902 bytes
 for either input. The historical standalone measurement uses a stub under
 its own package and source identity. [Offline replay receipt](audit/2026-12-15/pascal-provider-offline.json).
 
+### Replay Pascal source stops with a build-bound map
+
+The [Pascal debug map example](../examples/brickwright/pascal-debug-map.mjs)
+uses the compiler's `lineNumbers: true` option and the full EM runner's
+`lineStop` request. Build with `language: 'pascal'`, `target: 'em44'`, and
+explicit `optimize: 0`. Use the same compile request to create and open the
+map. Version 1 records the linked image digest, each input file digest, and
+the exact build options, including the selected C provider and its link order.
+
+```js
+const {artifact} = await compiler.compile(request);
+const map = await makePascalDebugMap(request, artifact, {
+  entry: {file: 'main.p', line: 14}
+});
+const replay = await openPascalDebugReplay({
+  runner, request, artifact, map, instructionLimit: 100000
+});
+const first = await replay.run({breakpoints: [replay.spans.entry]});
+```
+
+The consumer supplies and trusts the named spans. Each span uses a one-based
+line in an input file. Continue with `after: first.lineStop.events`. Supply the
+reported frame for step-over or step-out. Omit `after` to restart from clean
+guest state. The [headless fixture](../tests/wasm/pascal-debug.mjs) checks the
+caller, nested procedure, included body, C provider, cancellation, and native
+image bytes. The map refuses stale files, provider selections, build options,
+and images before starting the runner.
 
 ## Run an external EM program
 
