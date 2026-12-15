@@ -492,7 +492,7 @@ static void getparams(void)
 
 	first = ' ';
 	/* save offset in file to be able to copy the declaration later */
-	off = ftell(fact);
+	off = action_tell();
 	/* First pass through declaration, find the parameter names */
 	ltext[0] = '\0';
 	while ((l = gettok()) != ENDDECL)
@@ -520,7 +520,7 @@ static void getparams(void)
 	l = getc(fact); /* patch: some implementations of fseek
 	 do not work properly after "ungetc"
 	 */
-	fseek(fact, off, 0);
+	action_seek(off);
 	getaction(0);
 	fprintf(fpars, "%c\n", add_semi);
 }
@@ -532,7 +532,7 @@ static void genprototypes(p_file f)
 	 */
 	int i;
 	p_nont p;
-	long off = ftell(fact);
+	long off = action_tell();
 
 	for (i = 0; i < nnonterms; i++)
 	{
@@ -550,14 +550,14 @@ static void genprototypes(p_file f)
 		if (p->n_flags & PARAMS)
 		{
 			fputs("(\n", fpars);
-			fseek(fact, p->n_off, 0);
+			action_seek(p->n_off);
 			controlline();
 			getansiparams(0);
 		}
 		else
 			fputs("(void);\n", fpars);
 	}
-	fseek(fact, off, 0);
+	action_seek(off);
 }
 
 /* getansiparams is called if a nonterminal has parameters
