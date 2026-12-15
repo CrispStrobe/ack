@@ -177,9 +177,13 @@ The C-backed image was 3,983 bytes and the standalone image 4,083 bytes at
 The Wasm CI builds the complete candidate archive from its own source and
 repeats the native, Node and Chromium comparisons.
 
-The unchanged single-language and external-EM APIs retain their entrypoint rules.
-An explicit provider is limited to EM44 and at most 31 distinct, supplied
-C sources. A model mismatch, C startup override, absent source, out-of-scope
+The single-language and external-EM APIs retain their entrypoint rules.
+The provider request admits up to 31 distinct, supplied C sources. For EM22,
+check `targetDetails.em22?.pascalCProviderVersion === 1` and set both `target`
+and `pascalProvider.model` to `em22`. That route links the EM22 Pascal
+startup and runtime and produces a two-byte word and pointer image. Pass
+`em22` as the last argument to the reproduction test for its separate receipt.
+A model mismatch, C startup override, absent source, out-of-scope
 path, intermediate file collision or duplicate definition produces a diagnostic.
 The first checked module is CRC-16. Other ABI models and other library modules
 each require a separate qualification receipt.

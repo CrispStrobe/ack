@@ -440,6 +440,12 @@ jobs:
         run: >-
           python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture
           .obj/wasm/pascal-provider.json .obj/wasm/pascal-provider-chromium.json
+      - name: Qualify the EM22 Pascal providers in native ACK, Node and offline Chromium
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-em22.json em22
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-em22.json .obj/wasm/pascal-provider-em22-chromium.json --offline
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -823,6 +829,8 @@ jobs:
             .obj/wasm/pascal-em44.json
             .obj/wasm/pascal-provider.json
             .obj/wasm/pascal-provider-chromium.json
+            .obj/wasm/pascal-provider-em22.json
+            .obj/wasm/pascal-provider-em22-chromium.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/

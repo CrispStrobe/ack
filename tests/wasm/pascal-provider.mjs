@@ -7,9 +7,9 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [pkg, sdk, crispLib, receiptPath] = process.argv.slice(2);
-assert.ok(pkg && sdk && crispLib && receiptPath && process.argv.length === 6,
-    'Usage: node tests/wasm/pascal-provider.mjs PACKAGE NATIVE_ACKDIR CRISPLIB_CHECKOUT RECEIPT.json');
+const [pkg, sdk, crispLib, receiptPath, target = 'em44'] = process.argv.slice(2);
+assert.ok(pkg && sdk && crispLib && receiptPath && ['em22', 'em44'].includes(target) && process.argv.length <= 7,
+    'Usage: node tests/wasm/pascal-provider.mjs PACKAGE NATIVE_ACKDIR CRISPLIB_CHECKOUT RECEIPT.json [em22|em44]');
 const baseURL = pathToFileURL(resolve(pkg) + sep);
 const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs', baseURL));
 const {createEmRunner, emLoadImageModel} = await import(new URL('em.mjs', baseURL));
@@ -26,12 +26,13 @@ const paths = {
 };
 const files = Object.fromEntries(Object.entries(paths).map(([name, path]) => [name,
     execFileSync('git', ['-C', resolve(crispLib), 'show', revision + ':' + path], {encoding: 'utf8'})]));
-const provider = {schemaVersion: 1, id: 'crisplib.crc16.c89', model: 'em44',
+const provider = {schemaVersion: 1, id: 'crisplib.crc16.c89', model: target,
     sources: ['provider/crc_adapter.c', 'provider/crc16.c']};
-const base = {language: 'pascal', target: 'em44', optimize: 1, entrypoints: ['main.p'], output: 'program.out'};
+const base = {language: 'pascal', target, optimize: 1, entrypoints: ['main.p'], output: 'program.out'};
 const caps = await getCompilerCapabilities({baseURL});
-assert.equal(caps.targetDetails.em44.pascalCProviderVersion, 1);
-assert.equal(caps.targetDetails.em22?.pascalCProviderVersion, undefined);
+assert.equal(caps.targetDetails[target].pascalCProviderVersion, 1);
+const bytes = target === 'em22' ? 2 : 4;
+const otherModel = target === 'em22' ? 'em44' : 'em22';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifestBytes = await readFile(new URL('manifest.json', baseURL));
 const native = resolve(sdk, 'bin/ack');
@@ -73,13 +74,14 @@ try {
         const extra = mixed ? {pascalProvider: provider} : {defines: {CRISP_PASCAL_ONLY: null}};
         const result = await compiler.compile({...base, files: selected, ...extra});
         assert.deepEqual(result.pascalProvider, extra.pascalProvider);
-        assert.deepEqual(emLoadImageModel(result.artifact), {word: 4, pointer: 4});
+        assert.deepEqual(emLoadImageModel(result.artifact), {word: bytes, pointer: bytes});
         const cStages = result.stages.filter(stage => stage.program.endsWith('/em_cemcom.ansi'));
         assert.equal(cStages.length, mixed ? 2 : 0);
         const link = result.stages.find(stage => stage.program.endsWith('/em_ass'));
-        assert.ok(link.args.includes('/ack/share/ack/em44/pascal.m') && link.args.includes('/ack/share/ack/em44/libpascal.a'));
-        assert.ok(!link.args.includes('/ack/share/ack/em44/c-ansi.m'));
-        const args = ['-mem44', '-O1', ...(mixed ? ['-.p', '-Iprovider/include'] : ['-DCRISP_PASCAL_ONLY']),
+        assert.ok(link.args.includes(`/ack/share/ack/${target}/pascal.m`) &&
+            link.args.includes(`/ack/share/ack/${target}/libpascal.a`));
+        assert.ok(!link.args.includes(`/ack/share/ack/${target}/c-ansi.m`));
+        const args = ['-m' + target, '-O1', ...(mixed ? ['-.p', '-Iprovider/include'] : ['-DCRISP_PASCAL_ONLY']),
             'main.p', ...(mixed ? provider.sources : []), '-o', 'program.out'];
         const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-provider-'));
         try {
@@ -95,7 +97,7 @@ try {
             const run = await runner.run({artifact: result.artifact});
             assert.equal(nativeOutput.toString(), expected);
             assert.deepEqual(Buffer.from(run.stdout), nativeOutput);
-            assert.equal(run.model, 'em44');
+            assert.equal(run.model, target);
             assert.equal(run.exitCode, 0);
             assert.equal(run.stderr.byteLength, 0);
             report.runs.push({name, mixed, inputFiles: Object.keys(selected), sourceSha256: sha(selected['main.p']),
@@ -109,8 +111,9 @@ try {
     await refusal('unselected C files', {...base, files}, 'COMPILE_FAILED', /Unresolved references[\s\S]+clcrc(step|block)/);
     await refusal('legacy mixed request', {...base, files, entrypoints: ['main.p', ...provider.sources]},
         'INVALID_REQUEST', /one language/);
-    await refusal('provider model', {...request, pascalProvider: {...provider, model: 'em22'}}, 'INVALID_REQUEST', /EM44/);
-    await refusal('requested target', {...request, target: 'em22'}, 'INVALID_REQUEST', /EM44/);
+    await refusal('provider model', {...request, pascalProvider: {...provider, model: otherModel}},
+        'INVALID_REQUEST', /matching EM22 or EM44/);
+    await refusal('requested target', {...request, target: otherModel}, 'INVALID_REQUEST', /matching EM22 or EM44/);
     await refusal('runtime override', {...request, runtime: 'c'}, 'UNSUPPORTED_OPTION', /only to language em/);
     await refusal('missing source', {...request, pascalProvider: {...provider, sources: ['provider/missing.c']}},
         'INVALID_REQUEST', /supplied .c files/);
@@ -122,7 +125,7 @@ try {
         'COMPILE_FAILED', /global pro 'cl_crc16_byte' redeclared/);
     await mkdir(dirname(resolve(receiptPath)), {recursive: true});
     await writeFile(receiptPath, JSON.stringify(report, null, 2) + '\n');
-    console.log('EM44 Pascal CRC: seven native/worker image and execution comparisons, nine refusals passed');
+    console.log(target.toUpperCase() + ' Pascal CRC: seven native/worker image and execution comparisons, nine refusals passed');
 } finally {
     runner.dispose();
     compiler.dispose();

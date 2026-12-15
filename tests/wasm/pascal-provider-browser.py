@@ -133,7 +133,8 @@ with browser_page(args) as (page, host):
         } finally { compiler.dispose(); runner.dispose(); }
     }""", inputs)
 for row, expected in zip(rows, reference["runs"], strict=True):
-    assert row == {"imageSha256": expected["imageSha256"], "bytes": expected["bytes"], "model": "em44",
+    assert row == {"imageSha256": expected["imageSha256"], "bytes": expected["bytes"],
+                   "model": reference["options"]["target"],
                    "manifestSha256": package_hash, "exitCode": 0, "stdout": expected["stdout"], "stderr": ""}, row
     row["name"] = expected["name"]
 args.output.parent.mkdir(exist_ok=True, parents=True)
