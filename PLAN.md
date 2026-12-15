@@ -589,47 +589,25 @@ addresses and new boards each need their own qualification.
 
 ## P0 — current milestone
 
-### P0-1. Export the EM44 Pascal profile (ACK-PAS-01)
+### P0-2. Qualify the EM22 CrispLib Pascal provider (ACK-PAS-02)
 
-- [ ] Extend `wasm/targets.json`, `wasm/ack.mjs`, `wasm/runtime.mjs` and the
-      capability contract with only the fields the consumer needs: language,
-      qualified feature set, host, target/ABI, linked format, startup, runtime,
-      runner, limits and receipt. Reuse `getCompilerCapabilities()`.
-- [ ] Withhold optional features when older packages lack their fields.
-- [ ] Add an EM44 fixture with a nested procedure, fixed array and integer
-      arithmetic, plus a file/line diagnostic and an unsupported-dialect case.
-- [ ] Compare native ACK and packaged `createCompiler()` on identical virtual
-      paths, then run both in the full interpreter.
-
-**Gate:** source, package, options, linked bytes and runner results accompany
-the row. A compile-only or wrong-model artifact cannot receive an execution
-claim. Preflight: `python3 tests/wasm/build.py`; then
-`python3 scripts/test-wasm-targets.py --targets em44 --em-int "$ACKDIR/lib/ack/em_int"`.
-
-### P0-2. Compile a CrispLib Pascal provider (ACK-PAS-02)
-
-- [ ] Pass the standalone Pascal source and includes through the public worker.
-- [ ] Qualify one same-target C89 adapter/provider with the Pascal startup;
-      use `tests/ack/check.p`, `bindings/ack/crc_adapter.c`, `c/core/crc16.c`.
-- [ ] Add a versioned bounded multi-input contract, or an equivalently
-      qualified prebuilt-provider path that identifies provider and ABI.
-- [ ] Use the correct Pascal link mode (native equivalent `-.p`); reject a
-      missing provider, mismatched EM22/44 and wrong startup.
-
-**Gate:** native and public-worker compile/link produce checked EM44 images
-from the user's Pascal source; the full interpreter prints exactly `CRC16 OK`
-with the expected exit status. Retain independent CRC vectors and negative
-controls. Publish the request/manifest example for Brickwright. Add EM22 in
-its own row. List modules unavailable through this API.
+The [EM44 Pascal profile and provider](HISTORY.md#2026-12-15--em44-pascal-provider-package-replayed-offline)
+are delivered. Qualify EM22 independently with its own ABI, capability,
+Pascal startup, native/worker link comparison, interpreter checksum and
+mismatched-model refusals.
 
 ### P0-3. Package and hand off Pascal target routes (ACK-PAS-03)
 
-- [ ] Publish an immutable release advertising `pascalCProviderVersion: 1`.
-- [ ] Run the two edited checksum executions against that exact archive; record
-      SHA-256s for assets, runner, linked image and incremental library bytes.
-- [ ] Verify digest/notice closure and offline cold start with a clean cache.
-- [ ] Hand the consumer a package pin and reproduction command. The Brickwright
-      pin/UI promotion is a separate consumer change.
+The [published EM44 package and replay commands](doc/WASM.md#released-em44-c89-provider)
+identify the source revision, ZIP and runner by digest. Chromium produced the
+same linked bytes and outputs as the release's native and worker receipts
+after a clean-cache install and disconnected restart.
+
+- [ ] Qualify the archive under the immutable-release gate. GitHub reports
+      `isImmutable: false` for the published `77307c1b` release.
+- [ ] Complete the EM22 and CP/M provider package rows once their distinct
+      runtimes and provider ABIs pass. The Brickwright pin and UI promotion
+      have their own acceptance gates.
 
 **Gate:** per row, immutable assets, source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
