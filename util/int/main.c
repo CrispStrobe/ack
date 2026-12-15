@@ -78,6 +78,8 @@ static struct breakpoint breakpoints[MAX_BREAKPOINTS];
 static int nbreakpoints;
 static int step_mode; /* 0 none, 'i' into, 'o' over, 'u' out */
 static unsigned long step_frame;
+static unsigned long local_distance;
+static unsigned local_length;
 /* The previous instruction was a counted LIN/LNI for this line and file. */
 static int previous_was_line;
 static long previous_line;
@@ -275,6 +277,21 @@ int em_int_main(int argc, char* argv[])
 					line_stops = 1;
 					break;
 				}
+				case 'V': /* line stops: local window at LB-distance, length bytes */
+				{
+					const char* text = argv[i] + 2;
+					const char* colon = strchr(text, ':');
+					unsigned long long distance, length;
+
+					if (!colon || !parse_decimal(text, colon, &distance) ||
+					    !parse_count(colon + 1, &length) || distance > 0xffffffffUL ||
+					    length == 0 || length > FRAME_LOCALS_MAX_BYTES || length > distance ||
+					    local_length != 0)
+						bad_option(argv[i]);
+					local_distance = (unsigned long)distance;
+					local_length = (unsigned)length;
+					break;
+				}
 				case 'm': /* messagefile name override */
 					strcpy(mess_file, argv[i] + 2);
 					break;
@@ -304,6 +321,13 @@ int em_int_main(int argc, char* argv[])
 		else
 			break;
 	}
+
+	if (local_length && !step_mode && !nbreakpoints)
+		bad_option("-V requires a breakpoint or step");
+#ifndef LOGGING
+	if (local_length)
+		bad_option("-V requires shadow memory");
+#endif
 
 #ifdef LOGGING
 	/* Initialize the logging machine */
@@ -406,7 +430,8 @@ int em_int_main(int argc, char* argv[])
 					if (must_tally)
 						out_tally();
 					close_down_line_stop(line_events, insn_count, getLIN(), dt_fname(getFIL()),
-					    (unsigned long)p2i(LB), (unsigned long)p2i(PC));
+					    (unsigned long)p2i(LB), (unsigned long)p2i(PC), local_distance,
+					    local_length);
 				}
 			}
 		}

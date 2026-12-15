@@ -121,6 +121,16 @@ Source line stops: step into (any next event), over (an event whose frame is
 outer frames have larger Local Base values.
 Malformed \fB\-E\fP, \fB\-B\fP and \fB\-S\fP options are refused with
 exit status 1 before the program runs.
+.IP \fB\-V\fP\fID:L\fP
+At a breakpoint or step, inspect \fIL\fP bytes of the current frame at
+Local Base minus \fID\fP, where \fID\fP is a positive decimal distance and
+\fIL\fP is from 1 to 64.
+The span must fit within the current procedure's live local storage.
+The extra \fIframe locals\fP diagnostic gives the negative offset, length,
+and consecutive lowercase hexadecimal bytes in address order.
+Uninitialized bytes appear as \fB??\fP and an unavailable span appears as
+\fBunavailable\fP.
+Supply one inspection request per run with a breakpoint or step.
 .IP \fB\-r\fP\fIN\fP
 Determines the size of the Function Return Area.
 Default: 2 \(mu pointer size.
