@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {dirname, join, resolve, sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const [packageDir, sdkDir, receipt] = process.argv.slice(2);
+assert.ok(packageDir && sdkDir && receipt,
+    'Usage: node tests/wasm/pascal-debug.mjs PACKAGE NATIVE_ACKDIR RECEIPT.json');
+const baseURL = pathToFileURL(resolve(packageDir) + sep);
+const {createCompiler} = await import(new URL('ack.mjs', baseURL));
+const {createEmRunner} = await import(new URL('em.mjs', baseURL));
+const compiler = createCompiler({baseURL});
+const runner = createEmRunner({baseURL});
+const files = {
+    'main.p': [
+        'program debug(output);',
+        'var result: integer;',
+        'procedure outer(base: integer);',
+        '  procedure inner;',
+        '  begin',
+        "    {$I 'lib/body.p.inc'}",
+        '    result := result + 2',
+        '  end;',
+        'begin',
+        '  inner',
+        'end;',
+        'begin',
+        '  outer(40);',
+        '  writeln(result:1)',
+        'end.'
+    ].join('\n') + '\n',
+    'lib/body.p.inc': '    result := base;\n'
+};
+const options = {language: 'pascal', target: 'em44', optimize: 0, lineNumbers: true,
+    entrypoints: ['main.p'], output: 'program.out'};
+const sha = data => createHash('sha256').update(data).digest('hex');
+const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));
+try {
+    const {artifact} = await compiler.compile({...options, files});
+    const instructionLimit = 100000;
+    const replay = lineStop => runner.run({artifact, lineStop, instructionLimit});
+    const hit = async (lineStop, file, line) => {
+        const run = await replay(lineStop);
+        assert.equal(run.exitCode, null, `Expected a line stop at ${file}:${line}`);
+        assert.deepEqual([run.lineStop.file, run.lineStop.line], [file, line]);
+        return {...run.lineStop, request: lineStop};
+    };
+    const main = await hit({breakpoints: [{file: 'main.p', line: 13}]}, 'main.p', 13);
+    const outer = await hit({after: main.events, step: 'into'}, 'main.p', 10);
+    const body = await hit({after: outer.events, breakpoints: [{file: 'lib/body.p.inc', line: 1}]},
+        'lib/body.p.inc', 1);
+    const inner = await hit({after: body.events, step: 'into'}, 'main.p', 7);
+    const over = await hit({after: main.events, step: 'over', frame: main.frame}, 'main.p', 14);
+    const out = await hit({after: body.events, step: 'out', frame: body.frame}, 'main.p', 14);
+    assert.ok(body.frame < outer.frame && outer.frame < main.frame);
+    assert.equal(inner.frame, body.frame);
+    assert.equal(over.frame, main.frame);
+    assert.equal(out.frame, main.frame);
+
+    const abort = new AbortController();
+    const interrupted = runner.run({artifact, instructionLimit}, {signal: abort.signal});
+    abort.abort();
+    await assert.rejects(interrupted, {code: 'ABORTED'});
+    const finished = await replay({after: over.events, breakpoints: [{file: 'lib/body.p.inc', line: 7}]});
+    assert.equal(finished.lineStop, null);
+    assert.deepEqual([Buffer.from(finished.stdout).toString(), finished.exitCode], ['42\n', 0]);
+    assert.deepEqual(await hit(main.request, 'main.p', 13), main);
+
+    for (const [file, contents] of Object.entries(files)) {
+        const path = join(cwd, file);
+        await mkdir(dirname(path), {recursive: true});
+        await writeFile(path, contents);
+    }
+    const native = resolve(sdkDir, 'bin/ack');
+    const interpreter = resolve(sdkDir, 'lib/ack/em_int');
+    const nativeArgs = ['-mem44', '-O0', '-NL', 'main.p', '-o', 'program.out'];
+    const nativeOptions = {cwd, env: {...process.env, ACKDIR: resolve(sdkDir)}, timeout: 30000};
+    execFileSync(native, nativeArgs, nativeOptions);
+    assert.deepEqual(await readFile(join(cwd, 'program.out')), Buffer.from(artifact));
+    assert.equal(execFileSync(interpreter, ['program.out'], nativeOptions).toString(), '42\n');
+
+    const manifest = await readFile(new URL('manifest.json', baseURL));
+    await writeFile(receipt, JSON.stringify({
+        schemaVersion: 1, packageSource: JSON.parse(manifest).source, manifestSha256: sha(manifest),
+        options, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
+        files: Object.fromEntries(Object.entries(files).map(([path, text]) => [path, sha(text)])),
+        imageSha256: sha(artifact), stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0
+    }, null, 2) + '\n');
+    console.log('EM44 Pascal source stops, replay, cancellation and native image parity passed');
+} finally {
+    compiler.dispose();
+    runner.dispose();
+    await rm(cwd, {recursive: true, force: true});
+}

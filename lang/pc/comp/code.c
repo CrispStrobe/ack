@@ -466,6 +466,39 @@ static void CodeFil(void)
 		C_fil_dlb((label ) 1, (arith) 0);
 }
 
+void CodeStatementLine(char *file, unsigned int line)
+{
+	struct source_file {
+		const char *name;
+		label address;
+		struct source_file *next;
+	};
+	static struct source_file *files;
+	struct source_file *entry;
+
+	if (options['L'])
+		return;
+	if (options['j']) {
+		for (entry = files; entry; entry = entry->next)
+			if (strcmp(entry->name, file) == 0)
+				break;
+		if (!entry) {
+			entry = malloc(sizeof(*entry));
+			if (!entry)
+				fatal("out of memory for source filenames");
+			entry->name = file;
+			entry->address = ++data_label;
+			entry->next = files;
+			files = entry;
+			C_df_dlb(entry->address);
+			C_rom_scon(file, (arith)(strlen(file) + 1));
+		}
+		/* Control can enter a statement from a different source file. */
+		C_fil_dlb(entry->address, (arith)0);
+	}
+	C_lin((arith)line);
+}
+
 void routine_label(struct def * df)
 {
 	df->prc_label = ++data_label;
