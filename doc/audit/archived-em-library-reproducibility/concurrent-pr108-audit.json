@@ -1,0 +1,159 @@
+{
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "sourceFileCountFromManifest": 9132,
+  "gitTreeLeafCount": 9132,
+  "gitTreeTruncated": false,
+  "sourceInventoryFromManifest": "2604b3ed14bef760b7b7561f1de47368bac05bf643a04bffdb066a2a40e83f28",
+  "run": 46758550996,
+  "job": 143040701001,
+  "actualSuccessfulSteps": 67,
+  "artifact": 15555147087,
+  "outer": {
+    "bytes": 188418875,
+    "sha256": "5546af18c872dd7c974ee18d081df7b4176f0a76197c9b7c512b05baf56543c9",
+    "entries": 33105,
+    "crcVerified": true
+  },
+  "full": {
+    "zip": {
+      "bytes": 11490598,
+      "sha256": "62a5b3a2eb6b7ec09969b144d055d7f3894672276e9fb9938ebc9d6089a01da5"
+    },
+    "manifest": {
+      "bytes": 208020,
+      "sha256": "b3832ebdd1113642e74cda75352d86c4f89e82a95d2cb2ddd8f60087c5e00934"
+    },
+    "files": 146,
+    "payloads": 550,
+    "targets": 23,
+    "pairs": 148
+  },
+  "mips": {
+    "zip": {
+      "bytes": 1705409,
+      "sha256": "72c94edb836a6ec7a892346faafd00774772e6e89eefadc1816d29bd76714674"
+    },
+    "manifest": {
+      "bytes": 40079,
+      "sha256": "4b1374c2e4b16fffca8c02cafe794f7244309025d95b83a7fa681ae4b187704f"
+    },
+    "files": 58,
+    "payloads": 102,
+    "targets": 1,
+    "pairs": 7
+  },
+  "matrix": {
+    "retainedArtifactReferencesRehashed": 4200,
+    "actualHostedNativePairs": 2396,
+    "fullHosts": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "fullComparisonsPerHost": 592,
+    "fullHostedExecutionsPerHost": 408,
+    "fullNotRunPerHost": 184,
+    "mipsComparisons": 28,
+    "mipsHostedExecutions": 28
+  },
+  "public": {
+    "artifacts": 111,
+    "comparisons": 74
+  },
+  "editor": 189,
+  "regeneration": {
+    "members": 2460,
+    "archives": 34,
+    "recipes": 2528,
+    "protectedInputInventoryRecords": 3466,
+    "nativeInventoryFiles": 646,
+    "changedRawNativeArchives": 34,
+    "summary": {
+      "bytes": 2010377,
+      "sha256": "d9d355bdc8087699a542f6b8724beeec84183238198a86f2b4b78532916ec143"
+    },
+    "baseline": {
+      "bytes": 1098550,
+      "sha256": "708ad147c87ec33788ba0b162e7003384b67cf4a97f92492bb782191b62812e5"
+    },
+    "after": {
+      "bytes": 1512486,
+      "sha256": "8edcc4534a374bc4ee6273e8b0fcd093214e68b537da7e4ea12c5e9276155ea2"
+    },
+    "rebuiltArchives": {
+      "bytes": 505055,
+      "sha256": "c81b3ffc165667b2475a0f61aa66b2c78435b5bd29cacfe7dff881af829e7dd5"
+    },
+    "plan": {
+      "bytes": 4192020,
+      "sha256": "6dae73d061aa1450b11b6de16883eade437e04cf3cd6a306e165d26afcb70f82"
+    },
+    "graph": {
+      "bytes": 14471724,
+      "sha256": "b4e3091982b3cd94b47606459613e2ad9fee514ee6c8522f9468313bdf359582"
+    }
+  },
+  "receiptTopLevelStatuses": {
+    "passed": 66,
+    "otherSchema": 28
+  },
+  "method": [
+    "Downloaded actual outer artifact, verified GitHub size/digest, all ZIP entry CRCs and unique names.",
+    "Verified both package ZIPs and manifest hashes against build receipts, clean exact-source identities, every listed file and decoded filesystem payload, complete capability counts.",
+    "Rehashed all retained matrix artifact references and compared actual hosted/native executable bytes. Checked execution receipts for expected output, exit code or documented PC86 observed terminal loop, and explicit not-run scope. Compared public compiler outputs and editor downloads to retained native bytes.",
+    "Rehashed retained rebuild plan/graph/logs and tar archives. Compared all 2460 regenerated members directly, parsed 34 ACK V7 archives independently, reconstructed header-only normalization (date/uid/gid zero, mode 0644), verified ordered member contents and zero odd padding; checked equality to original packaged payloads and staged/raw archive bytes. Verified preview and executed recipe sets each exactly equal the 2528 planned recipes; full preflight reported no work, distinct temporary root, no timeout. Checked native inventory changed paths are exactly the 34 staged archives and verified those retained bytes. Protected input records are disjoint from invalidated outputs.",
+    "Retrieved untruncated Git tree: 9132 blob leaves, matching manifest count. Verified head and prospective merge tree and both current parents."
+  ],
+  "limitations": [
+    "Retained-evidence audit, not a fresh execution. Source inventory SHA from manifest, not independently recomputed.",
+    "Protected inputs represented by inventory records; not all original protected bytes retained. Other runtime/helper reports scanned at top level, not independently replayed.",
+    "34 raw archive metadata changes expected; no whole-distribution, cross-host, mobile/webview or physical hardware claim. 184 matrix cells per host explicitly not executed. PC86 does not provide guest exit status.",
+    "Initial audit assertion treated PC86 host termination -15 as a guest exit failure; corrected the audit to use its explicitly recorded terminal-loop contract. No CI failure or modification implied."
+  ],
+  "ci": {
+    "observed": "2026-12-02",
+    "main": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "candidate": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "prospectiveMerge": "79ccac4a33e9cb6af72667d0df1b06e34f285632",
+    "candidatePassedJobs": [
+      143040743514,
+      143040742737,
+      143040733881,
+      143040734392,
+      143040701090,
+      143040701001,
+      143040700592,
+      143040699192,
+      143040699539
+    ],
+    "mainPassedJobs": [
+      143023771826,
+      143023771627,
+      143023761301,
+      143023762263,
+      143023780436,
+      143065324911,
+      143092317923
+    ],
+    "macos": {
+      "run": 46758560055,
+      "attempt1": {
+        "job": 143040742314,
+        "conclusion": "cancelled",
+        "runner_id": 0,
+        "steps": 0,
+        "log": "404 BlobNotFound; annotations endpoint unavailable; underlying cause not established"
+      },
+      "attempt2": {
+        "job": 143118291819,
+        "status": "queued",
+        "runner_id": 0,
+        "steps": 0
+      },
+      "note": "Replacement already queued on fresh read, not triggered in this continuation. No merge or default update."
+    }
+  }
+}
