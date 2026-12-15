@@ -10,6 +10,7 @@ int main(void)
 {
     char output[32];
     long long parsed = 0;
+    long long count = 0;
 
     if ((long long)signed_word != -2LL ||
         (unsigned long long)signed_word != 18446744073709551614ULL)
@@ -30,6 +31,13 @@ int main(void)
     if (sscanf("0x123456789abcdef0", "%lli", &parsed) != 1 ||
         parsed != 0x123456789abcdef0LL)
         return 6;
+
+    sprintf(output, "%lld", -1234567890123LL);
+    if (strcmp(output, "-1234567890123") != 0)
+        return 7;
+    if (sscanf("-1234567890123", "%lld%lln", &parsed, &count) != 1 ||
+        parsed != -1234567890123LL || count != 14)
+        return 8;
 
     puts("exact64 integer stdio ok");
     return 0;
