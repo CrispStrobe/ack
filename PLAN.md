@@ -375,9 +375,11 @@ is green.
   passed. Its [fresh release SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
   qualifies all six later increments locally; [#374](https://github.com/CrispStrobe/ack/pull/374)
   integrates the original CFI public audit and fresh Linux/Node evidence.
-  Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-  ended with an unassigned arm64 cancellation. Preserve their original
-  records and the successful partial-package observations. Resume arm64
+  All three attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  ended with an unassigned arm64 cancellation. The [third staged artifact audit](doc/audit/2026-12-15/rc1-attempt3-partial-stage.json)
+  verifies all 16 available payloads and the omission of the three arm64
+  compiler files. Preserve the original records and partial-package
+  observations. Resume arm64
   only after hosted capacity recovers, then require complete final staging
   and audit the actual packages, relocation and target receipts.
 - The retry legitimately produced two artifacts with the same staged name.
@@ -436,10 +438,9 @@ is green.
   The next version tag must use the newly qualified source; the
   `31da8062` archives contain none of those six increments.
 - After the new candidate is qualified, create the unused immutable version
-  tag at its exact revision through a tag-capable authenticated interface. The
-  current connector cannot create tags; local Git has no push credentials,
-  and the earlier browser fallback was signed out. Maintainer authorization
-  was already given.
+  tag at its exact revision through authenticated Git. The repository and
+  version tag were checked through the current `gh` session. Maintainer
+  authorization was already given.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
   its source, Linux, Windows and target gates; download the published files,
   verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
