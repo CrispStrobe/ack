@@ -19,6 +19,14 @@ git worktree add --detach ../ack-audit-replay 9b55e186f8566b164ab7a854d8b26efef5
 cd ../ack-audit-replay
 ```
 
+On macOS, set `TMPDIR` to its physical path before running the historical
+DOS86 replay. Its path checks compare the temporary directory with resolved
+file paths.
+
+```sh
+export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+```
+
 For new audits, keep large generated bundles in durable artifact storage.
 Record the retrieval location, byte count, SHA-256, source commit, and original
 workflow and artifact IDs when applicable. Keep fixtures used by current tests
