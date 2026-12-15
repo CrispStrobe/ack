@@ -57,6 +57,9 @@ try {
     const map = await makePascalDebugMap(request, artifact, spans);
     const session = {runner, request, artifact, map, instructionLimit};
     const replay = await openPascalDebugReplay(session);
+    const reverseKeys = object => Object.fromEntries(Object.entries(object).reverse());
+    const reordered = reverseKeys({...request, pascalProvider: reverseKeys(request.pascalProvider)});
+    assert.deepEqual((await openPascalDebugReplay({...session, request: reordered})).spans, spans);
     const hit = async (lineStop, span) => {
         const run = await replay.run(lineStop);
         assert.equal(run.exitCode, null, `Expected a line stop at ${span.file}:${span.line}`);
