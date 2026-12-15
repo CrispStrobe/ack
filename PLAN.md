@@ -14,6 +14,12 @@ Advance the existing T-NES and T-68K entries; see the [shared NES/Amiga roadmap]
 
 **DoD:** each named platform/language/optimization/profile row earns actual guest execution and negative controls; no blanket target claim. Keep the existing hosted release, EM, native64 and portable host work independent.
 
+The [NES backend and RAM inventory](doc/NES-6500-SOURCE-INVENTORY.md)
+records existing 6500 code generation, stack layout and relocation costs.
+The [Amiga 68000 preflight](doc/AMIGA-68000-CPU-PREFLIGHT.md) records the
+fixed-address two-module CPU diagnostic. RETRO-00 still owns platform
+contracts, and the NES-02 and Amiga full-system gates remain open.
+
 Updated 14 December 2026. This is the forward plan. Delivered work, revisions
 and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
@@ -369,9 +375,11 @@ is green.
   passed. Its [fresh release SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
   qualifies all six later increments locally; [#374](https://github.com/CrispStrobe/ack/pull/374)
   integrates the original CFI public audit and fresh Linux/Node evidence.
-  Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-  ended with an unassigned arm64 cancellation. Preserve their original
-  records and the successful partial-package observations. Resume arm64
+  All three attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+  ended with an unassigned arm64 cancellation. The [third staged artifact audit](doc/audit/2026-12-15/rc1-attempt3-partial-stage.json)
+  verifies all 16 available payloads and the omission of the three arm64
+  compiler files. Preserve the original records and partial-package
+  observations. Resume arm64
   only after hosted capacity recovers, then require complete final staging
   and audit the actual packages, relocation and target receipts.
 - The retry legitimately produced two artifacts with the same staged name.
@@ -430,10 +438,9 @@ is green.
   The next version tag must use the newly qualified source; the
   `31da8062` archives contain none of those six increments.
 - After the new candidate is qualified, create the unused immutable version
-  tag at its exact revision through a tag-capable authenticated interface. The
-  current connector cannot create tags; local Git has no push credentials,
-  and the earlier browser fallback was signed out. Maintainer authorization
-  was already given.
+  tag at its exact revision through authenticated Git. The repository and
+  version tag were checked through the current `gh` session. Maintainer
+  authorization was already given.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
   its source, Linux, Windows and target gates; download the published files,
   verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
@@ -589,47 +596,25 @@ addresses and new boards each need their own qualification.
 
 ## P0 — current milestone
 
-### P0-1. Export the EM44 Pascal profile (ACK-PAS-01)
+### P0-2. Qualify the EM22 CrispLib Pascal provider (ACK-PAS-02)
 
-- [ ] Extend `wasm/targets.json`, `wasm/ack.mjs`, `wasm/runtime.mjs` and the
-      capability contract with only the fields the consumer needs: language,
-      qualified feature set, host, target/ABI, linked format, startup, runtime,
-      runner, limits and receipt. Reuse `getCompilerCapabilities()`.
-- [ ] Withhold optional features when older packages lack their fields.
-- [ ] Add an EM44 fixture with a nested procedure, fixed array and integer
-      arithmetic, plus a file/line diagnostic and an unsupported-dialect case.
-- [ ] Compare native ACK and packaged `createCompiler()` on identical virtual
-      paths, then run both in the full interpreter.
-
-**Gate:** source, package, options, linked bytes and runner results accompany
-the row. A compile-only or wrong-model artifact cannot receive an execution
-claim. Preflight: `python3 tests/wasm/build.py`; then
-`python3 scripts/test-wasm-targets.py --targets em44 --em-int "$ACKDIR/lib/ack/em_int"`.
-
-### P0-2. Compile a CrispLib Pascal provider (ACK-PAS-02)
-
-- [ ] Pass the standalone Pascal source and includes through the public worker.
-- [ ] Qualify one same-target C89 adapter/provider with the Pascal startup;
-      use `tests/ack/check.p`, `bindings/ack/crc_adapter.c`, `c/core/crc16.c`.
-- [ ] Add a versioned bounded multi-input contract, or an equivalently
-      qualified prebuilt-provider path that identifies provider and ABI.
-- [ ] Use the correct Pascal link mode (native equivalent `-.p`); reject a
-      missing provider, mismatched EM22/44 and wrong startup.
-
-**Gate:** native and public-worker compile/link produce checked EM44 images
-from the user's Pascal source; the full interpreter prints exactly `CRC16 OK`
-with the expected exit status. Retain independent CRC vectors and negative
-controls. Publish the request/manifest example for Brickwright. Add EM22 in
-its own row. List modules unavailable through this API.
+The [EM44 Pascal profile and provider](HISTORY.md#2026-12-15--em44-pascal-provider-package-replayed-offline)
+are delivered. Qualify EM22 independently with its own ABI, capability,
+Pascal startup, native/worker link comparison, interpreter checksum and
+mismatched-model refusals.
 
 ### P0-3. Package and hand off Pascal target routes (ACK-PAS-03)
 
-- [ ] Publish an immutable release advertising `pascalCProviderVersion: 1`.
-- [ ] Run the two edited checksum executions against that exact archive; record
-      SHA-256s for assets, runner, linked image and incremental library bytes.
-- [ ] Verify digest/notice closure and offline cold start with a clean cache.
-- [ ] Hand the consumer a package pin and reproduction command. The Brickwright
-      pin/UI promotion is a separate consumer change.
+The [published EM44 package and replay commands](doc/WASM.md#released-em44-c89-provider)
+identify the source revision, ZIP and runner by digest. Chromium produced the
+same linked bytes and outputs as the release's native and worker receipts
+after a clean-cache install and disconnected restart.
+
+- [ ] Qualify the archive under the immutable-release gate. GitHub reports
+      `isImmutable: false` for the published `77307c1b` release.
+- [ ] Complete the EM22 and CP/M provider package rows once their distinct
+      runtimes and provider ABIs pass. The Brickwright pin and UI promotion
+      have their own acceptance gates.
 
 **Gate:** per row, immutable assets, source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
@@ -804,13 +789,23 @@ before evaluating host remainder with divisor minus one.
 
 ### P0-6. Requalify changed runtime and complete DOS/MINIX execution
 
-- [ ] Qualify merged #128's own loader/package and downstream FreeDOS/CWSDPMI
-      evidence. Receipts from `51c3e61b` and the published `4c9ee7a2` package
-      do not qualify the change by inheritance; a DOSBox pass alone is not the
-      downstream environment (SC07).
+- [ ] Integrate the [source-bound Brickwright FreeDOS/CWSDPMI child-status test](doc/WASM-DOS386-LOADER-QUALIFICATION.md)
+      (SC07) downstream. The local replay captured exact Fortran and
+      exit-one results under the x87 guard and exact Algol output and status
+      under the original debugger profile. Keep the separate guarded Algol
+      failure as evidence for the x87 profile gate.
 - [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
       Linux68K CPU core supplies neither a MINIX loader nor its startup/message
       ABI.
+      The [Algol software overlay preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
+      passes the original hello and runtime locally. Wire an explicit
+      base-68000 helper and allocation route, then qualify the built native,
+      Node and browser packages on one exact source revision.
+
+The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
+compares all 28 native, Node and Chromium images at the same rehearsal revision
+and passes 20 guest cells per host with the candidate runner. Fortran and
+Algol 68 retain their failing cells and diagnostics.
 
 **Gate:** strict guest status/output checks, source-bound receipts, preserved
 failures, and no inheritance between compiler/runtime revisions.

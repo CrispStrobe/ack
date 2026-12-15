@@ -47,7 +47,7 @@ All three documentation/reproduction clarifications from that review are
 resolved; omitted raw core bodies retain the stated verification limit.
 
 The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
-is **blocked after two terminal attempts**. Its first attempt completed with all other native packages,
+is **blocked after three terminal attempts**. Its first attempt completed with all other native packages,
 all three target jobs, Wasm and staging successful. Apple Silicon was cancelled
 without an assigned runner or executed steps. The first staged artifact
 contains 16 payloads and explicitly records the missing arm64 package;
@@ -73,7 +73,13 @@ records. After the first attempt completed, the [single-job retry request](relea
 was accepted. Attempt 2 also ended with an unassigned arm64 cancellation.
 Its [separately observed UI annotations](release-891e676b-arm64-retry-ui-observation.json)
 report the same runner-capacity/service failure with their own correlation ID.
-No third retry was started.
+Attempt 3 was also cancelled at the Apple Silicon job before a runner was
+assigned. It then staged a third partial archive, artifact `16861613783`.
+The audit verified its original ZIP digest and all 16 listed payload hashes.
+All 18 extracted members match attempt 1 by size and SHA-256, including the
+eight files already bound to the Linux and Wasm replay. The macOS arm64
+compiler archive, manifest and checksum sidecar are still missing.
+[Third partial-stage audit](../2026-12-15/rc1-attempt3-partial-stage.json).
 
 The [blocked closeout](rc1-891e676b-packages/reports/blocked-closeout.json)
 preserves both complete attempt records, all 26 original job objects, all
@@ -97,7 +103,7 @@ the release SDK, using independently verified historical fixture inputs.
 ## Remaining complete-package gates
 
 These commands document the existing gates; the current evidence does not
-meet their prerequisites. Both attempts failed, arm64 is absent, only 16 of
+meet their prerequisites. All three attempts failed, arm64 is absent, only 16 of
 19 payloads are staged, and the original download verifier rejects the
 legitimate duplicate upstream staged names produced by the retry.
 
@@ -129,7 +135,7 @@ python3 doc/audit/2026-12-13/verify-sdk-rehearsal.py \
   --repo /path/to/ack --work /path/to/891e676b-rehearsal \
   --revision 891e676b8a97a133aae49a0d0fa030cb2c0bb7a4 \
   --basename release-rehearsal-891e676b-complete \
-  --publication-blocker "No authenticated tag-capable interface is available; maintainer authorization is already present."
+  --publication-blocker "Version tag pending until complete package audit passes."
 ```
 
 ## Version-tag publication
@@ -139,11 +145,9 @@ is on main and is absent from this frozen candidate. Keep this branch and
 its original receipts fixed. A versioned SDK intended to include that fix
 needs a new explicitly selected candidate and qualification of its packages.
 
-Maintainer authorization is already present. This session can publish
-branches and merge PRs through the GitHub connector, but that connector
-does not expose tag creation. Local `gh auth status` reports no login;
-the noninteractive Git push preflight cannot obtain credentials. This
-is an interface limitation, not an outstanding approval request.
+Maintainer authorization is already present. The authenticated `gh` session
+has repository push access, and the unused tag check was repeated. Complete
+Apple Silicon package qualification and final staging remain the release gates.
 
 After qualification, an authenticated tag-capable interface must first
 verify that `v0.1.0-rc.1` is unused and create it at this exact candidate.

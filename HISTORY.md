@@ -5,6 +5,71 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-15 — Pascal include stops and EM22 provider route integrated
+
+[#385](https://github.com/CrispStrobe/ack/pull/385) merged at `9843fae5`.
+It carries the active Pascal include filename into the EM line records and
+checks stops inside includes. [Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49487790104) ·
+[Hosted Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49487861017).
+
+[#386](https://github.com/CrispStrobe/ack/pull/386) merged at `726edf23`.
+The exact hosted revision covers the EM22 provider path in Node and offline
+Chromium, plus native image parity. The published EM44 replay below retains
+its original package identity. [Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49489503356) ·
+[Hosted Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49489553559).
+
+## 2026-12-15 — MINIX console controls and DOS386 hosted archive audit
+
+[#388](https://github.com/CrispStrobe/ack/pull/388) merged at `449d1b08f`
+after [129 Linux steps passed on the reviewed push](https://github.com/CrispStrobe/ack/actions/runs/49493274466).
+The runner models console descriptor closure and returns the MINIX `ENOSYS`
+value for SIGNAL. The installed C controls cover both behaviors.
+[MINIX execution evidence](doc/WASM-REMAINING-EXECUTION-PLAN.md).
+
+[#389](https://github.com/CrispStrobe/ack/pull/389) merged at `615a545c`
+after its [exact full Linux push](https://github.com/CrispStrobe/ack/actions/runs/49494608714)
+passed. It fixes 32-bit static initializers in the m68k code generator and
+extends the bounded console route for the Fortran execution cells.
+
+The exact #128 post-merge artifact audit verified its ZIP, 50 retained
+files and five source hashes. The DOSBox-X cases returned zero and a normal
+nonzero child status and preserved exact stdout, stderr and DPMI results.
+[DOS386 package and artifact evidence](doc/WASM-DOS386-LOADER-QUALIFICATION.md).
+
+## 2026-12-15 — EM archive member length validation integrated
+
+The EM assembler now decodes each archive member length from two unsigned
+16-bit words and validates it against the compact header size and signed
+32-bit limit. Reviewed head `df547163c` passed the 129-step Linux push
+including the installed archive regression. The focused Apple Silicon and
+Wasm32 preflights matched both archive formats to direct linking and rejected
+eight invalid lengths. The predecessor produced a fatal signed-shift
+diagnostic under shift instrumentation. The code merged at `84004071`.
+The merge and reviewed head have the same Git tree,
+`eb3386a5e77284b61e8d85e88896c4bc1d9dfac8`.
+[PR #387](https://github.com/CrispStrobe/ack/pull/387) ·
+[Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49490778496).
+
+## 2026-12-15 — EM44 Pascal provider package replayed offline
+
+- **ACK-PAS-01:** the released package declares `classical-console-v1` for
+  EM44. Its native and Node receipt covers the nested-procedure, fixed-array
+  and integer fixture with outputs `42` and `54`, plus three diagnostic
+  refusals. Older manifests can omit the profile.
+- **ACK-PAS-02:** [#172](https://github.com/CrispStrobe/ack/pull/172) merged
+  the versioned C89 provider. The release receipt compares the standalone
+  and C89-backed CRC programs to native linked images and covers nine
+  request refusals. Both providers print `10673` and `14736` when the last
+  input byte is edited, with exit zero. The [request and package
+  reproduction](doc/WASM.md#released-em44-c89-provider) identify the exact
+  release source, archive and runner.
+- The EM44 replay verified the archive inventory, nine notices and 607
+  virtual files. All seven CRC cases matched the release's linked bytes in
+  Chromium 151.0.7922.34 after starting with a clean cache, closing the
+  HTTP listener and restarting the browser offline. Installation with the
+  interpreter module withheld failed with `OFFLINE_INSTALL_FAILED`. The
+  immutable-release setting, EM22 and CP/M remain on the forward plan.
+
 ## 2026-12-14 — Object-size totals and retry-aware artifact verification integrated
 
 [#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "packageRelease": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c",
+  "releaseImmutable": false,
+  "package": {
+    "revision": "77307c1b76adce6d862971824382d7783385637c",
+    "zipBytes": 17966269,
+    "zipSha256": "5d425e9e813de3607580bc5e91dfe5a0e26bf687617ce7dbce723176659ca4a4",
+    "uncompressedBytes": 56839143,
+    "filesIncludingManifest": 166,
+    "virtualFiles": 607,
+    "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+    "notices": [
+      {
+        "bytes": 188,
+        "path": "8080-NOTICE.txt",
+        "sha256": "305cc8e84ab7c75474baace9c23cb3c55fdeca87ac31251c6cde6ffc52e08392"
+      },
+      {
+        "bytes": 1726,
+        "path": "ACK-Copyright.txt",
+        "sha256": "c3669c8f94270a0e373b99179c926e90bbb557a29a98a424b38ff71ec196eede"
+      },
+      {
+        "bytes": 5093,
+        "path": "Emscripten-LICENSE.txt",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "bytes": 1183,
+        "path": "Fortran-NOTICE.txt",
+        "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+      },
+      {
+        "bytes": 393,
+        "path": "Joypace-NOTICE.txt",
+        "sha256": "501064587ea6f9d6344ec5bd7c5d149f6e31aed76bfae9755bcf419656896356"
+      },
+      {
+        "bytes": 16708,
+        "path": "compiler-rt-LICENSE.txt",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "bytes": 16706,
+        "path": "libcxxabi-LICENSE.txt",
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "bytes": 16706,
+        "path": "libunwind-LICENSE.txt",
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      {
+        "bytes": 6204,
+        "path": "musl-COPYRIGHT.txt",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      }
+    ]
+  },
+  "crispLibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "nativeInterpreterSha256": "d6c913824baa9ccd18ec2eaf3a10735eec596209cbadea0057657451ca322bf8",
+  "chromiumReplay": {
+    "host": "Chromium",
+    "version": "151.0.7922.34",
+    "freshCacheAtInstall": true,
+    "offlineAfterRestart": true,
+    "missingRunnerRefusal": {
+      "code": "OFFLINE_INSTALL_FAILED",
+      "message": "Cannot read offline asset: stage-em-int.wasm"
+    },
+    "runs": [
+      {
+        "imageSha256": "1e657e5608e4e6b101201f98ffcb9a6db17504f3651789dfc9e4df48b3dc2515",
+        "bytes": 4059,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "CRC16 OK\n",
+        "stderr": "",
+        "name": "standalone"
+      },
+      {
+        "imageSha256": "ab42beabf04bad51434e1b3e514953effa448a99b05105c1d57664848fdca258",
+        "bytes": 3971,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "CRC16 OK\n",
+        "stderr": "",
+        "name": "c89"
+      },
+      {
+        "imageSha256": "c4870a1b0be30400f7bf7fbdf7946fd4f734ad8436360e86673d01ed18a3ac24",
+        "bytes": 3971,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "CRC16 FAILED\n",
+        "stderr": "",
+        "name": "edited-c89"
+      },
+      {
+        "imageSha256": "8e284bb96ebecfe562e79b59f356d4262b99ca627ac2373cebf492badea163ac",
+        "bytes": 20978,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "10673\n",
+        "stderr": "",
+        "name": "editor-standalone"
+      },
+      {
+        "imageSha256": "93c59e527d355d211b3ae02b272763f02a0169c0cfd1b968a5df92de859bde90",
+        "bytes": 20902,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "10673\n",
+        "stderr": "",
+        "name": "editor-c89"
+      },
+      {
+        "imageSha256": "499abb4f6924e5868a816198518d4eb90200e6975887a80707654c318986ca0c",
+        "bytes": 20978,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "14736\n",
+        "stderr": "",
+        "name": "edited-input-standalone"
+      },
+      {
+        "imageSha256": "166da844dfc408cf614c79f52fc8119933542bfaa4e14a356aa019899b253db7",
+        "bytes": 20902,
+        "model": "em44",
+        "manifestSha256": "7ee97455ce2a8f787a20a1d1ad998832210291f0a59cdc3cdeada9843d775723",
+        "exitCode": 0,
+        "stdout": "14736\n",
+        "stderr": "",
+        "name": "edited-input-c89"
+      }
+    ]
+  }
+}

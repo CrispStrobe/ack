@@ -98,6 +98,12 @@ try {
     const provider = {schemaVersion: 1, id: 'crisplib.crc16.c89', model: 'em44', sources: ['provider/crc.c']};
     const request = {language: 'pascal', target: 'em44', entrypoints: ['main.p'], pascalProvider: provider};
     await control('explicit Pascal provider', () => rejected(providerFiles, 'ABORTED', request));
+    await control('explicit EM22 Pascal provider', () => rejected(providerFiles, 'ABORTED',
+        {...request, target: 'em22', pascalProvider: {...provider, model: 'em22'}}));
+    await control('Pascal provider must match EM22', () => rejected(providerFiles, 'INVALID_REQUEST',
+        {...request, target: 'em22'}));
+    await control('Pascal provider requires a public full EM model', () => rejected(providerFiles, 'INVALID_REQUEST',
+        {...request, target: 'em24', pascalProvider: {...provider, model: 'em24'}}));
     for (const [name, change] of [
         ['unknown provider version', {schemaVersion: 2}],
         ['unknown provider field', {startup: 'c'}],

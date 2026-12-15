@@ -189,7 +189,12 @@ def browser_replay(directory, profile, executable, cases):
             require(page.evaluate("fetch('./absent-control').then(r => !r.ok, () => true)"),
                     "uncached offline control unexpectedly succeeded")
             rows = page.evaluate(RUN, {name: source for name, (source, _) in cases.items()})
-            host = {"engine": "Chromium", "version": context.browser.version,
+            session = context.new_cdp_session(page)
+            try:
+                version = session.send("Browser.getVersion")["product"].split("/", 1)[1]
+            finally:
+                session.detach()
+            host = {"engine": "Chromium", "version": version,
                     "freshCacheAtInstall": True, "processRestartedWithListenerClosed": True,
                     "offlineAtExecution": True, "missingRunnerRefusal": refusal}
         finally:
