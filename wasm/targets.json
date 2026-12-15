@@ -47,6 +47,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": "em",
+      "pascalCProviderVersion": 1,
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
