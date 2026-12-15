@@ -403,10 +403,9 @@ drive the hardware directly
 - `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
   no `_ini` and keeps no frame of its own unless a procedure jumps to one
   of its labels or it has a `try`; a `case` that matches no label (and
-  has no `else`) does nothing, as in Turbo Pascal: no trap handler, no
-  run-time error reports and no argument handling are linked (an empty program on stc12: 269 bytes instead of
-  1849). A run-time error then stops the program without a message, as
-  under Turbo51. The program ends through `_exit`: its files are written
+  has no `else`) does nothing, as in Turbo Pascal. The lean startup omits
+  Pascal's diagnostic handler and argument handling. An empty program on
+  stc12 takes 269 bytes. The program ends through `_exit`: its files are written
   a character at a time, and an unfinished last line gets no newline, as
   in Turbo Pascal (so the close of every file at the end is not linked).
   A number or an enumeration written without a field width takes as many
@@ -416,6 +415,11 @@ drive the hardware directly
   `_exit`, without the EM trap and its report byte.
   When a program's only files are Assign drivers, the flush has no
   `write()` path.
+- On the 8051 targets, integer `Random(n)` under `-Rpc-T` checks the
+  bound before using a dedicated 15-bit remainder. It returns zero for
+  nonpositive bounds and uses the same generator sequence for positive
+  bounds. Checked arithmetic in separately linked modules and the
+  8051 memory-window guards continue to use their normal trap handlers.
 
 Turbo51's examples (turbo51.com/8051-code-examples, unchanged sources),
 code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
@@ -424,7 +428,7 @@ code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 |---|---|---|
 | 1 (HelloWorld, a driver text file) | 1157 | 126 |
 | 2 (I2C, SAA7129 units) | 1868 | 589 |
-| 4 (`{$I}` tables) | 1714 | 490 |
+| 4 (`{$I}` tables) | 1614 | 490 |
 | 5 (I2C, PCF8583 units) | 5335 | 1834 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
