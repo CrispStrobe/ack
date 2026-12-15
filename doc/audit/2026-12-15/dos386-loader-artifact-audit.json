@@ -1,0 +1,252 @@
+{
+  "archive": {
+    "bytes": 208811360,
+    "sha256": "63d7c1e3e53fa377f7dbf183120c2a1d89995a3d1284989a0c768968b9cf4676"
+  },
+  "artifactId": 15700868109,
+  "dosboxXObservedHex": {
+    "guest-exit-one": {
+      "DPMI.BIN": "00000100",
+      "DPMIOK.TXT": "52454144590d0a",
+      "DPMIOUT.TXT": "",
+      "RESULT.BIN": "0100",
+      "STDERR.TXT": "",
+      "STDOUT.TXT": "4f4b200d0a"
+    },
+    "success": {
+      "DPMI.BIN": "00000100",
+      "DPMIOK.TXT": "52454144590d0a",
+      "DPMIOUT.TXT": "",
+      "RESULT.BIN": "0000",
+      "STDERR.TXT": "",
+      "STDOUT.TXT": "4f4b200d0a"
+    }
+  },
+  "files": {
+    "wasm/dos-execution-controls/dos386/guest-exit-one/CWSDPMI.EXE": {
+      "bytes": 21325,
+      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/DPMI.BIN": {
+      "bytes": 4,
+      "sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/DPMIOK.TXT": {
+      "bytes": 7,
+      "sha256": "5f14c516e0c7a2be0aa613a98a475138fe4e5824bd7715e51ae46652059c709b"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/DPMIOUT.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/DPMIPRB.COM": {
+      "bytes": 106,
+      "sha256": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/RUN.BAT": {
+      "bytes": 221,
+      "sha256": "404c2c14c2433298f47d46d466d9d9efad6831caf5032038fb1a0b92f9f633b8"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/STDOUT.TXT": {
+      "bytes": 5,
+      "sha256": "6316c05671c8f1ada7882bf1cab797a97f2a39c86ea1eb28bbf523586c25c042"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/TEST.EXE": {
+      "bytes": 2236,
+      "sha256": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/execution.json": {
+      "bytes": 11845,
+      "sha256": "deb4348110985381b6ba70454972826576009294108a9fea523debeffe17d6ad"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/host-process.json": {
+      "bytes": 6618,
+      "sha256": "2358ae61fc1f948b872efeb16b601d7b5eae4defccdea7e8e255fec57aed675c"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/host-stderr.bin": {
+      "bytes": 3064,
+      "sha256": "91f30b9dd1cf34250b5de47735437e9273ae58562bfba6d0e346c0123040574c"
+    },
+    "wasm/dos-execution-controls/dos386/guest-exit-one/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/dos386-control.o": {
+      "bytes": 403,
+      "sha256": "57d7657d81b634d3e2e3cd0b610e3b082f9d394c1d1ab1ec2fcd61414bf43b90"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/dpmi-startup-exit-one.exe": {
+      "bytes": 37,
+      "sha256": "296b9ba8f4133a575cd8a209fdc440dc158d9b21d2e18c3a002303829e679849"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/dpmi-startup-no-host.exe": {
+      "bytes": 37,
+      "sha256": "61a4023a54173bd94831d41491b39bca26cca02bc45ee5551ff25cbcd99c89ba"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/guest-exit-one.exe": {
+      "bytes": 2236,
+      "sha256": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/guest-stderr.exe": {
+      "bytes": 2236,
+      "sha256": "1134902f62f4310b3d7c205f87e14c558d0fe9a54ca7f51a5a09364445381a03"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/guest-timeout.exe": {
+      "bytes": 2244,
+      "sha256": "cc2220e76d65be248c4a0f8cca900843047e35e991d9caf0577d2eb466872634"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/missing-space.exe": {
+      "bytes": 2232,
+      "sha256": "97af2f20c02330374280ab4ec5fdf474ca78b11fd35682f803dcd6ab1ad6fa71"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/success.exe": {
+      "bytes": 2236,
+      "sha256": "d4c849cbd09b86d291801301ae2cd59a0d2a22153ab508bce54d14ac1fd098c3"
+    },
+    "wasm/dos-execution-controls/dos386/inputs/wrong-output.exe": {
+      "bytes": 2236,
+      "sha256": "40937310fad194c7fb65687440060ca18c98525e6dbb53ae59605ac6dbe301cd"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/DPMIPRB.COM": {
+      "bytes": 106,
+      "sha256": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/dos-dpmi-probe.o": {
+      "bytes": 446,
+      "sha256": "abfcf7fe59e389d6ac37894078b30b4854f74632e1cf72817ff14f3c966ce909"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/dos-runner.o": {
+      "bytes": 877,
+      "sha256": "a7ad5d9892bf50fac78c89775ff0cd61d4cb043293b2e86b56f66d0917d57378"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "wasm/dos-execution-controls/dos386/preparation/preparation.json": {
+      "bytes": 43741,
+      "sha256": "3b40aa95b7a492b72d0bd9308d37c27fc0626d5fb628701bc4d1df6a8a3f72a4"
+    },
+    "wasm/dos-execution-controls/dos386/qualification.json": {
+      "bytes": 186940,
+      "sha256": "17fc17b72e7e0993ba4ca8d3f17c1016885712009f6c55464cb7ac59f5e2db27"
+    },
+    "wasm/dos-execution-controls/dos386/success/CWSDPMI.EXE": {
+      "bytes": 21325,
+      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+    },
+    "wasm/dos-execution-controls/dos386/success/DPMI.BIN": {
+      "bytes": 4,
+      "sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93"
+    },
+    "wasm/dos-execution-controls/dos386/success/DPMIOK.TXT": {
+      "bytes": 7,
+      "sha256": "5f14c516e0c7a2be0aa613a98a475138fe4e5824bd7715e51ae46652059c709b"
+    },
+    "wasm/dos-execution-controls/dos386/success/DPMIOUT.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/dos386/success/DPMIPRB.COM": {
+      "bytes": 106,
+      "sha256": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+    },
+    "wasm/dos-execution-controls/dos386/success/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    "wasm/dos-execution-controls/dos386/success/RUN.BAT": {
+      "bytes": 221,
+      "sha256": "404c2c14c2433298f47d46d466d9d9efad6831caf5032038fb1a0b92f9f633b8"
+    },
+    "wasm/dos-execution-controls/dos386/success/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+    },
+    "wasm/dos-execution-controls/dos386/success/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/dos386/success/STDOUT.TXT": {
+      "bytes": 5,
+      "sha256": "6316c05671c8f1ada7882bf1cab797a97f2a39c86ea1eb28bbf523586c25c042"
+    },
+    "wasm/dos-execution-controls/dos386/success/TEST.EXE": {
+      "bytes": 2236,
+      "sha256": "d4c849cbd09b86d291801301ae2cd59a0d2a22153ab508bce54d14ac1fd098c3"
+    },
+    "wasm/dos-execution-controls/dos386/success/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "wasm/dos-execution-controls/dos386/success/execution.json": {
+      "bytes": 11688,
+      "sha256": "57f37c7022cf78b7260ac6499754953a2dfe02ebeac84f34a9874852430c6708"
+    },
+    "wasm/dos-execution-controls/dos386/success/host-process.json": {
+      "bytes": 6576,
+      "sha256": "7416c07924eab676302c9199654c6dbc8c232060a6df5a81557beee26427590c"
+    },
+    "wasm/dos-execution-controls/dos386/success/host-stderr.bin": {
+      "bytes": 3050,
+      "sha256": "e8235037206f126b56f09b59a577c36e8979c29d7960fa2bd61213b95e18ea98"
+    },
+    "wasm/dos-execution-controls/dos386/success/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "wasm/dos-execution-controls/qualification.json": {
+      "bytes": 144229,
+      "sha256": "ab49f8fc17b3ac5577981868cff99ea2cc5d44dd8d6a4cc69b6bb58aa8eeb6d8"
+    },
+    "wasm/dos-test-deps/provisioning.json": {
+      "bytes": 19197,
+      "sha256": "7d830d56f012f269599e333f42277ac4c8aa3f96f7aa51d33b393228616e780f"
+    }
+  },
+  "localMedia": {
+    "cwsdpmi.zip": {
+      "bytes": 163241,
+      "sha256": "6ae65336f780e54dee889b5ac865992cf72738717aff5565ef84ccba3459e141"
+    },
+    "cwsdpmi.zip:BIN/CWSDPMI.EXE": {
+      "bytes": 21325,
+      "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+    },
+    "freedos-1200.img": {
+      "bytes": 1228800,
+      "sha256": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9"
+    }
+  },
+  "repository": "CrispStrobe/ack",
+  "runId": 47061141859,
+  "scope": "Selective DOS controls were independently checked against the artifact receipt inventories and source revision; the rest of the archive and downstream FreeDOS execution were outside this audit.",
+  "sourceRevision": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "sourceSha256": {
+    "scripts/dos_execution.py": "73dc1c591a7acbf8c7c0758a045918887f6faaa6353326285b341d3283cd22de",
+    "tests/occam/dos-runner.s": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43",
+    "tests/wasm/dos-dpmi-probe.s": "ee75ea5a71e109bab04843a2b9503ae422d4372296fcc8b483d007bfd95bb023",
+    "tests/wasm/dos-execution.py": "9926d57e00f977c7a9f1990bd33af897f871b940d890d018aa2dd6bf68e5c2e6",
+    "tests/wasm/dos386-control.s": "b2804a1eec813ee2f5c5831e8fcba8a4f35fe2b4254c4c75946487ca7930ce9e"
+  }
+}
