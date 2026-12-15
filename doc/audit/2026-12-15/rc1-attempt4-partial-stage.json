@@ -1,0 +1,16 @@
+{
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "run": 49237808513,
+  "attempt": 4,
+  "stageJob": 152596981787,
+  "stageArtifact": 16898732004,
+  "stageArtifactSha256": "sha256:e85f37824e053f6c5c762aabc85189d4dc3d8c61c57e0d6b6b78cd2d053b6c89",
+  "stageMembers": 18,
+  "identicalPayloadsAgainstAttempt3": 16,
+  "runnerlessAppleSiliconJob": 152468462174,
+  "missingPayloads": [
+    "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-arm64.manifest.json",
+    "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-arm64.sha256",
+    "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-arm64.tar.gz"
+  ]
+}

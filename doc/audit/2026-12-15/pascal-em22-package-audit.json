@@ -1,0 +1,15 @@
+{
+  "source": "039de3c8224d5182e0055a8c548d1357d07bd0c0",
+  "artifact": 16901359114,
+  "sha256": "sha256:0dc95d02fa01d6e45f46a5910758876d6af08335d83ba6697fba96bb0aa404f7",
+  "manifestSha256": "ce097de40e70cda6066d420d320da3864058a9ae506befa833520132ff4aa1ae",
+  "verifiedPayloads": 11,
+  "verifiedPackageFiles": 165,
+  "verifiedExternalEmFiles": 54,
+  "nativeNodeBrowserMatches": 7,
+  "nodeRefusals": 9,
+  "chromiumMissingRunnerControl": {
+    "code": "OFFLINE_INSTALL_FAILED",
+    "message": "Cannot read offline asset: stage-em-int.wasm"
+  }
+}
