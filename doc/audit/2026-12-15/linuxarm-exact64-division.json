@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "revision": "6b948c4bd9b1f0627f8fa9b10e90286898b7b1c6",
+  "frozenSdkRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "nativeStaging": {
+    "driverSha256": "191062bc91ff23ede72fd7590d5dfcb09fcec2f0791d430467a5636e60629978",
+    "armRuntimeSha256": "f27a467cddbc5f2e522167208aad87a8ddd4c28c38cd9ee91dfb2181012af529"
+  },
+  "guest": {
+    "kernelSha256": "8ce908a8cb28d55adcacacf8a16609fa400e07a8826f0084ae5b13b8cb91b9ab",
+    "qemuArm": "7.2.22",
+    "qemuArmSha256": "4707fc8fee4660dba6d150d930152d995f2aa784e3b52b4deb8be282533d1f87",
+    "cpu": "max",
+    "environment": "qemu-arm Linux user mode in an Alpine Linux x86_64 guest"
+  },
+  "frozenComparison": {
+    "logSha256": "a7a3b0ae5de684ea458296136efa27d4ccfeae426bf57d08af89ee6166e91eae",
+    "cases": [
+      {
+        "id": "frozen-linuxarm-O0-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "b77d6bd6c09d54a224535d2b2694a9d92ab6aba558b83ebd8674547a9997d253",
+        "actualExit": 1,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "frozen-linuxarm-O1-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "b77d6bd6c09d54a224535d2b2694a9d92ab6aba558b83ebd8674547a9997d253",
+        "actualExit": 1,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "frozen-linux386-O0-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "3c6513cef239ab152b67a35d0778df6ed78b9a8296109239b344ba41e3dc6d05",
+        "actualExit": 0,
+        "outputSha256": "5364423a2227247fa6ac009a0207c9fc8b41a480dad7ddccc054b0885f9185bb"
+      },
+      {
+        "id": "frozen-linux386-O1-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "3c6513cef239ab152b67a35d0778df6ed78b9a8296109239b344ba41e3dc6d05",
+        "actualExit": 0,
+        "outputSha256": "5364423a2227247fa6ac009a0207c9fc8b41a480dad7ddccc054b0885f9185bb"
+      },
+      {
+        "id": "frozen-linuxarm-O0-division-bytes",
+        "fixtureSha256": "963b8fc74560c2a961e08b48a47251c24224b3abbf944a745f686ae373790caa",
+        "imageSha256": "a058d6ac32540a297cdbecc6f4f4964d46d000f3f9ed131c1056e60e3dd9076a",
+        "actualExit": 0,
+        "outputSha256": "dc6ed5390dbe945e795dd800ef2a5e5f49ecf87fbe4454093afb3968dd6efe29"
+      },
+      {
+        "id": "frozen-linuxarm-O1-division-bytes",
+        "fixtureSha256": "963b8fc74560c2a961e08b48a47251c24224b3abbf944a745f686ae373790caa",
+        "imageSha256": "a058d6ac32540a297cdbecc6f4f4964d46d000f3f9ed131c1056e60e3dd9076a",
+        "actualExit": 0,
+        "outputSha256": "dc6ed5390dbe945e795dd800ef2a5e5f49ecf87fbe4454093afb3968dd6efe29"
+      }
+    ],
+    "mismatchingSignedPairsPerOptimization": 15,
+    "firstMismatch": {
+      "dividend": "-7",
+      "divisor": "-3",
+      "expectedWords": [
+        "0000000000000002",
+        "ffffffffffffffff"
+      ],
+      "actualWords": [
+        "ffffffffffffffff",
+        "00000000fffffffc"
+      ]
+    }
+  },
+  "candidate": {
+    "logSha256": "968c37d2cba9a21a3b582722a256317649891c2cec361bef58eb9b29e9d13dd1",
+    "cases": [
+      {
+        "id": "candidate-linuxarm-O0-hello42",
+        "fixtureSha256": "e6a19590d2dadd73b45402228165bae24e1d26ef2753732ef443372b1764a292",
+        "imageSha256": "e75863468a982f08dd24e0ffeb143c06ddd7594cb46f820621e7ac9b6e30a861",
+        "actualExit": 0,
+        "outputSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1"
+      },
+      {
+        "id": "candidate-linuxarm-O1-hello42",
+        "fixtureSha256": "e6a19590d2dadd73b45402228165bae24e1d26ef2753732ef443372b1764a292",
+        "imageSha256": "e75863468a982f08dd24e0ffeb143c06ddd7594cb46f820621e7ac9b6e30a861",
+        "actualExit": 0,
+        "outputSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1"
+      },
+      {
+        "id": "candidate-linuxarm-O0-hello48",
+        "fixtureSha256": "9005bc3331b2d01d8b7d775605c51f9111228772d7b6d4867eadbf8777b223ff",
+        "imageSha256": "c00c6bc4a4054937e78ed1f9b85b66b58f58b07f9bfa17fe3fbe9708b8e9a2e1",
+        "actualExit": 0,
+        "outputSha256": "54294174f74699375729429a3ec4fa8e0e51f688321a36225b71f42f49029232"
+      },
+      {
+        "id": "candidate-linuxarm-O1-hello48",
+        "fixtureSha256": "9005bc3331b2d01d8b7d775605c51f9111228772d7b6d4867eadbf8777b223ff",
+        "imageSha256": "c00c6bc4a4054937e78ed1f9b85b66b58f58b07f9bfa17fe3fbe9708b8e9a2e1",
+        "actualExit": 0,
+        "outputSha256": "54294174f74699375729429a3ec4fa8e0e51f688321a36225b71f42f49029232"
+      },
+      {
+        "id": "candidate-linuxarm-O0-fib",
+        "fixtureSha256": "91a82e2d01924ddd739bb3936f8aee41ffd91ed11f035fa5da551530a9b288a3",
+        "imageSha256": "8503759b88fd584592d4a5194e1adb7922ddaefc1c092464ac583bf18c03a102",
+        "actualExit": 0,
+        "outputSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1"
+      },
+      {
+        "id": "candidate-linuxarm-O1-fib",
+        "fixtureSha256": "91a82e2d01924ddd739bb3936f8aee41ffd91ed11f035fa5da551530a9b288a3",
+        "imageSha256": "8503759b88fd584592d4a5194e1adb7922ddaefc1c092464ac583bf18c03a102",
+        "actualExit": 0,
+        "outputSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1"
+      },
+      {
+        "id": "candidate-linuxarm-O0-arrays",
+        "fixtureSha256": "318f177152946e4744310b1e4fc07ab730a5052770f2d1c143e59a0decb8e0cc",
+        "imageSha256": "b926691d9af570b3d33dd151bb5f72857d52ec81c091474eb24bc2c4a801450f",
+        "actualExit": 0,
+        "outputSha256": "1c490111a4f98abd55683851fbe09106a74f4cbe34e96a36cf80b5cdcf6d1e52"
+      },
+      {
+        "id": "candidate-linuxarm-O1-arrays",
+        "fixtureSha256": "318f177152946e4744310b1e4fc07ab730a5052770f2d1c143e59a0decb8e0cc",
+        "imageSha256": "b926691d9af570b3d33dd151bb5f72857d52ec81c091474eb24bc2c4a801450f",
+        "actualExit": 0,
+        "outputSha256": "1c490111a4f98abd55683851fbe09106a74f4cbe34e96a36cf80b5cdcf6d1e52"
+      },
+      {
+        "id": "candidate-linuxarm-O0-printf",
+        "fixtureSha256": "b2655ebe3817a190bd12e7764db8cd5ed6b15386ca6918ec76c47b8dc92f7027",
+        "imageSha256": "83d9888b03264cb46cbfce264ad8adbe5081edb28a94f5efe7bdf85d1a1a7ac7",
+        "actualExit": 0,
+        "outputSha256": "26006f368c453bb7c437c0672166864b548db05598c4fd954d308ccfb250d95e"
+      },
+      {
+        "id": "candidate-linuxarm-O1-printf",
+        "fixtureSha256": "b2655ebe3817a190bd12e7764db8cd5ed6b15386ca6918ec76c47b8dc92f7027",
+        "imageSha256": "83d9888b03264cb46cbfce264ad8adbe5081edb28a94f5efe7bdf85d1a1a7ac7",
+        "actualExit": 0,
+        "outputSha256": "26006f368c453bb7c437c0672166864b548db05598c4fd954d308ccfb250d95e"
+      },
+      {
+        "id": "candidate-linuxarm-O0-structs",
+        "fixtureSha256": "b64d771749ce6b0222deef6e7788416afe5d0eaa52d1dec6dd6e3471b8701d75",
+        "imageSha256": "989d54deba5e114c33129768e0ea35313cc657c4525f045fdce8810ed54fdf09",
+        "actualExit": 0,
+        "outputSha256": "d3c90c9929c6d5291e5bc45c8fc1a60cee5e8efcbe5089843ed946a8147fa32d"
+      },
+      {
+        "id": "candidate-linuxarm-O1-structs",
+        "fixtureSha256": "b64d771749ce6b0222deef6e7788416afe5d0eaa52d1dec6dd6e3471b8701d75",
+        "imageSha256": "989d54deba5e114c33129768e0ea35313cc657c4525f045fdce8810ed54fdf09",
+        "actualExit": 0,
+        "outputSha256": "d3c90c9929c6d5291e5bc45c8fc1a60cee5e8efcbe5089843ed946a8147fa32d"
+      },
+      {
+        "id": "candidate-linuxarm-O0-hellop",
+        "fixtureSha256": "cb3d94fa935416eaacf2ae3605e073b7e0ee33ef3ce3cbd878f6f02a7a2c9497",
+        "imageSha256": "7906ec762780ccb9575f33b361d9b6f211e7f6ccae2a2953cf62e8cf7fccb369",
+        "actualExit": 0,
+        "outputSha256": "e16d9c6e2c077402b2981882edd43429feda5cd999d675bc0b6e3f3df3435816"
+      },
+      {
+        "id": "candidate-linuxarm-O1-hellop",
+        "fixtureSha256": "cb3d94fa935416eaacf2ae3605e073b7e0ee33ef3ce3cbd878f6f02a7a2c9497",
+        "imageSha256": "7906ec762780ccb9575f33b361d9b6f211e7f6ccae2a2953cf62e8cf7fccb369",
+        "actualExit": 0,
+        "outputSha256": "e16d9c6e2c077402b2981882edd43429feda5cd999d675bc0b6e3f3df3435816"
+      },
+      {
+        "id": "candidate-linuxarm-O0-hello-m2",
+        "fixtureSha256": "586213ac4c6a1380191a8edfabc134fd1f9f6acc1d32495d5c7e0a20ed82a358",
+        "imageSha256": "48e8688ffddf2ba8a0af4ae064a47db3cbbcbd8fa62e430dcb925eaf62fe87bd",
+        "actualExit": 0,
+        "outputSha256": "d56587d67a6e66c346dc007531a2281cf15e897603dbfda63620a802efdbce80"
+      },
+      {
+        "id": "candidate-linuxarm-O1-hello-m2",
+        "fixtureSha256": "586213ac4c6a1380191a8edfabc134fd1f9f6acc1d32495d5c7e0a20ed82a358",
+        "imageSha256": "48e8688ffddf2ba8a0af4ae064a47db3cbbcbd8fa62e430dcb925eaf62fe87bd",
+        "actualExit": 0,
+        "outputSha256": "d56587d67a6e66c346dc007531a2281cf15e897603dbfda63620a802efdbce80"
+      },
+      {
+        "id": "candidate-linuxarm-O0-m2openarray",
+        "fixtureSha256": "b0c5a503146424b8490c0053bf35042eb3a56a7a0532546eaeb56dd7d61f6cc2",
+        "imageSha256": "9118717ffd462870de4769cbd0d65489b373f160611846f78f074190e8de91d9",
+        "actualExit": 0,
+        "outputSha256": "98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4"
+      },
+      {
+        "id": "candidate-linuxarm-O1-m2openarray",
+        "fixtureSha256": "b0c5a503146424b8490c0053bf35042eb3a56a7a0532546eaeb56dd7d61f6cc2",
+        "imageSha256": "9118717ffd462870de4769cbd0d65489b373f160611846f78f074190e8de91d9",
+        "actualExit": 0,
+        "outputSha256": "98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4"
+      },
+      {
+        "id": "candidate-linuxarm-O0-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "14c7b8c048d81d502bb7c6963c2976636904bdf0801aae2c0d068b09919adba6",
+        "actualExit": 0,
+        "outputSha256": "5364423a2227247fa6ac009a0207c9fc8b41a480dad7ddccc054b0885f9185bb"
+      },
+      {
+        "id": "candidate-linuxarm-O1-exact64-division",
+        "fixtureSha256": "61d3e84118dececc36d1f13c0a26b6b879a6a602fb8778689ba90d374cc4e47f",
+        "imageSha256": "14c7b8c048d81d502bb7c6963c2976636904bdf0801aae2c0d068b09919adba6",
+        "actualExit": 0,
+        "outputSha256": "5364423a2227247fa6ac009a0207c9fc8b41a480dad7ddccc054b0885f9185bb"
+      },
+      {
+        "id": "candidate-linuxarm-O0-division-bytes",
+        "fixtureSha256": "963b8fc74560c2a961e08b48a47251c24224b3abbf944a745f686ae373790caa",
+        "imageSha256": "8ec5394e710cc216065a3d75e82c7f401997148a3bba330d6a15c52e6e2552d8",
+        "actualExit": 0,
+        "outputSha256": "1f3dcb3f56d3f35ff65d7b4ebe7b740fa05e8abcec2ea6e382de9d0a71392679"
+      },
+      {
+        "id": "candidate-linuxarm-O0-division-seeded",
+        "fixtureSha256": "96ce9eae438c9637f38b3c81f58954f10dfd85727711f4504cff0f8795b93557",
+        "imageSha256": "584208a80d93b736c083bd2ee9407ec9e371240964cf78d94266e7a36e39119c",
+        "actualExit": 0,
+        "outputSha256": "4bdeaefbbcfe32942bc31c6c34c818054d6349e7f298f6f46ed59f2ab460e41a"
+      },
+      {
+        "id": "candidate-linuxarm-O0-division-zero",
+        "fixtureSha256": "08f9345bc74a0229524b3c380ef7274f3df0576294d578ccd688abca30858930",
+        "imageSha256": "6a7f223ab0c1958d8329f5d59de5b66cecea1262fc8dba748af75a98e2c0db49",
+        "actualExit": 7,
+        "outputSha256": "2c42e64cfc865b367b3ba86d38fc146b6c6db1bd584565adf1f1fb805849ed1d"
+      },
+      {
+        "id": "candidate-linuxarm-O0-remainder-zero",
+        "fixtureSha256": "08f9345bc74a0229524b3c380ef7274f3df0576294d578ccd688abca30858930",
+        "imageSha256": "20d2a27f793a9303a817b5c83bd0d5eac3ee07b659a7baffbd6b7cd26841bbb7",
+        "actualExit": 7,
+        "outputSha256": "2c42e64cfc865b367b3ba86d38fc146b6c6db1bd584565adf1f1fb805849ed1d"
+      },
+      {
+        "id": "candidate-linuxarm-O1-division-bytes",
+        "fixtureSha256": "963b8fc74560c2a961e08b48a47251c24224b3abbf944a745f686ae373790caa",
+        "imageSha256": "8ec5394e710cc216065a3d75e82c7f401997148a3bba330d6a15c52e6e2552d8",
+        "actualExit": 0,
+        "outputSha256": "1f3dcb3f56d3f35ff65d7b4ebe7b740fa05e8abcec2ea6e382de9d0a71392679"
+      },
+      {
+        "id": "candidate-linuxarm-O1-division-seeded",
+        "fixtureSha256": "96ce9eae438c9637f38b3c81f58954f10dfd85727711f4504cff0f8795b93557",
+        "imageSha256": "584208a80d93b736c083bd2ee9407ec9e371240964cf78d94266e7a36e39119c",
+        "actualExit": 0,
+        "outputSha256": "4bdeaefbbcfe32942bc31c6c34c818054d6349e7f298f6f46ed59f2ab460e41a"
+      },
+      {
+        "id": "candidate-linuxarm-O1-division-zero",
+        "fixtureSha256": "08f9345bc74a0229524b3c380ef7274f3df0576294d578ccd688abca30858930",
+        "imageSha256": "6a7f223ab0c1958d8329f5d59de5b66cecea1262fc8dba748af75a98e2c0db49",
+        "actualExit": 7,
+        "outputSha256": "2c42e64cfc865b367b3ba86d38fc146b6c6db1bd584565adf1f1fb805849ed1d"
+      },
+      {
+        "id": "candidate-linuxarm-O1-remainder-zero",
+        "fixtureSha256": "08f9345bc74a0229524b3c380ef7274f3df0576294d578ccd688abca30858930",
+        "imageSha256": "20d2a27f793a9303a817b5c83bd0d5eac3ee07b659a7baffbd6b7cd26841bbb7",
+        "actualExit": 7,
+        "outputSha256": "2c42e64cfc865b367b3ba86d38fc146b6c6db1bd584565adf1f1fb805849ed1d"
+      }
+    ]
+  },
+  "fixedOracle": {
+    "fixture": "mach/arm/tests/exact64-division.c",
+    "signedPairs": 18,
+    "unsignedPairs": 6,
+    "outputSha256": "1f3dcb3f56d3f35ff65d7b4ebe7b740fa05e8abcec2ea6e382de9d0a71392679"
+  },
+  "seededOracle": {
+    "seed": 4275482,
+    "signedPairs": 128,
+    "unsignedPairs": 128,
+    "inputSha256": "bfd0568527a647cae98cabe12c85d04e558d3caa8c0d8939c7cee24219610d34",
+    "sourceSha256": "96ce9eae438c9637f38b3c81f58954f10dfd85727711f4504cff0f8795b93557",
+    "outputSha256": "4bdeaefbbcfe32942bc31c6c34c818054d6349e7f298f6f46ed59f2ab460e41a",
+    "generation": "Python random.Random seeded once. Generate the 128 signed pairs first, then the 128 unsigned pairs. Draw a dividend of 63 bits for signed or 64 for unsigned. Draw a divisor of 4, 20, 32, or full width in a repeating cycle. Replace a zero divisor with one. Clear the dividend low word for pair indices congruent to 2 or 6 modulo 8. In signed pairs, index bits 3 and 4 select negative dividends and divisors."
+  },
+  "zeroDivisorTrap": {
+    "trap": "EIDIVZ",
+    "exit": 7,
+    "checkedCases": 4
+  },
+  "pullRequest": 414
+}
