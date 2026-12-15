@@ -100,5 +100,62 @@ Wasm byte agreement, both stack measurements and canaries, and bounded
 2A03 replay. Keep IRQ/NMI and decimal-behavior checks and retain failed
 capacity observations before widening the runtime or adding Pascal.
 
+## CPU-model feasibility replay — 15 December 2026
+
+A local diagnostic used the checksum-verified Darwin arm64 SDK from
+[rehearsal 49128376124](https://github.com/CrispStrobe/ack/actions/runs/49128376124),
+source `31da8062daf7d07aa9103a64e17cd454a1e29b34`. The two original C
+modules were compiled with the existing Eater descriptor through object
+output. A separate diagnostic startup linked those objects with selected
+`libem.a` helpers. Its `Push` and `Pop` come from the Eater runtime.
+The startup uses scratch zero-page declarations, initializes the software
+stack within 2 KiB RAM, copies four initialized bytes, and clears four BSS
+bytes. Link symbols and instruction traces cover `Pro`, `Cii`, `Ldi`,
+`Adi4`, `Ret`, and the called modules. The linked image has no VIA I/O.
+
+The [JSNES 3.1.0 model](https://github.com/bfirsh/jsnes/releases/tag/v3.1.0)
+was used as the alternate reference named by NES-02. The npm tarball
+SHA-256 was
+`5a7a528ae72130e8034699e6972a55754a869fd64a5b0784ffc0eec13513046b`.
+Its packaged CPU source Git blob matches
+[the release commit](https://github.com/bfirsh/jsnes/blob/5ee394f2091133501bb8199916a6c21c5026e696/src/cpu.js).
+The replay used Node v26.4.0 and single-instruction stepping with observed
+CPU-bus reads and writes. The model read the RESET vector at `$FFFC/$FFFD`.
+Guest code kept D set during `$09 + $01` and `$10 - $01`, producing
+`$0A` and `$0F`. Startup cleared D before entering C.
+
+All eight combinations of 16 or 32 KiB diagnostic PRG, `-O0` or `-O1`,
+and expected result 42 or 48 passed. The source change increases the
+initialized C value from 36 to 42 and the linked result from 42 to 48.
+Each case used 825 instructions and 2,964 modeled CPU cycles after
+reset, with 42 distinct documented opcodes. The two mapper-0
+diagnostic images declare zero CHR ROM banks. `a65lod` reports 2,860
+used bytes at either PRG size, including reset/interrupt vectors,
+the ROM copy of initialized data, and module alignment.
+
+| Diagnostic memory observation | Size |
+| --- | ---: |
+| Zero-page addresses written | 51 bytes |
+| Hardware stack | 9 bytes written, SP low-water mark `$F6` |
+| Software stack | 16 bytes written, low-water address `$07E0` |
+| Initialized C data and cleared BSS | 8 bytes written |
+| Aligned data and BSS span | 512 bytes from `$0200` to the end marker at `$0400` |
+
+Both stacks returned to their initial positions and both canaries survived.
+All guest writes were inside `$0000–$07FF`. Six controls rejected an
+omitted BSS clear, oversized BSS, a malformed mapper header, a wrong
+reset vector, opcode `$80` outside the documented 6502 set, and an
+unbounded jump. The retained local receipt SHA-256 is
+`084701c40696a518af0e668aee6ba8ad639437447fae0327a6d87802ca0acebc`.
+
+RETRO-00 and NES-02 are planned and unclaimed in the
+[bw-board handoff](https://github.com/CrispStrobe/bw-board/blob/0d5c4eb6443fa4dfaaa5a69c18fad2b627ec18f7/PLAN.md).
+The 2 KiB result covers this ABI fixture and its measured closure.
+Before NES-06b, the owners still need to agree on final PRG and CHR
+geometry, zero-page and RAM reservations, stack/heap boundaries, reset and
+interrupt ownership, and an observable result convention. Full NES
+acceptance requires host/Wasm compiler equality and machine-level reset,
+NMI/IRQ, PPU and controller evidence from NES-02.
+
 [ack-source]: https://github.com/CrispStrobe/ack/tree/664696a9b61536ccaa9507524f4bd07141dd54c0
 [retro]: https://github.com/CrispStrobe/brickwright/blob/82d3b4eecc83bab599479645edede0154e6a2ae9/docs/NES-AMIGA-ROADMAP.md#retro-00--freeze-machineprofile-artifact-and-ownership-contracts-p0-brickwright-coordinates

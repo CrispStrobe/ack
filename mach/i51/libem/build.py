@@ -26,6 +26,7 @@ isr_defaults = [
 SOURCES = [
     "arith2", "arith4", "case", "code", "cwin", "float", "hwstack", "cmp", "conv",
     "copy", "frame", "mon", "regarg", "rodata", "stack", "start", "sets", "trap",
+    "rndrem",
 ]
 
 

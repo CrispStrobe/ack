@@ -56,6 +56,17 @@ int _rndm(int n)
 	return (int) ((unsigned) next() % (unsigned) n);
 }
 
+#ifdef __i51
+extern unsigned _pc_rndrem(unsigned divisor, unsigned value);
+
+int _rndmt(int n)
+{
+	if (n <= 0)
+		return 0;
+	return (int) _pc_rndrem((unsigned) n, (unsigned) next());
+}
+#endif
+
 /* random: 0 <= result < 1 */
 double _rndr(void)
 {

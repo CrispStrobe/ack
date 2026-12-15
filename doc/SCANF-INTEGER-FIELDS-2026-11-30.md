@@ -329,3 +329,19 @@ No consumer compiler pin, version tag, or public release is changed by this
 work. Floating scanner collection, runtime decimal parsing, compiler token
 limits, fresh DOS/CP/M guest execution, macOS relocation, and Windows installer
 execution remain separate open work.
+
+## Byte-oriented string fields and scansets
+
+The successor scanner regression in [the C fixture](../tests/inttypes/scanf.c)
+checks ordinary high-bit format bytes, scanset membership and negation, and a
+range that crosses `0x7f`. Format bytes use unsigned values for ctype calls,
+literal matching and scanset indices. The range endpoints use the same byte
+ordering. The preceding implementation indexed the scanset table at `-128`
+in the signed-char native sanitizer run.
+
+Without an explicit width, `%s` and `%[` continue to the field delimiter or
+EOF. With a width, they stop immediately after that many input bytes. The
+FILE fixture checks 65,536-byte suppressed fields, `%ln` counts and the
+following delimiter. It also checks that an explicit 65,535-byte width leaves
+the last byte for the next conversion. Floating collection still uses its
+separate historical limit.

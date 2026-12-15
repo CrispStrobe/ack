@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # The pull-request gate. It builds the compiler and the EM interpreter and
   # runs the fast suites, so a pull request always has a green check to merge
@@ -27,7 +31,7 @@ jobs:
   # qualification record: main, dispatch, and a pull request that asks for it
   # with ci:full.
   quick:
-    if: ${{ github.event_name == 'pull_request' }}
+    if: "${{ (github.event_name == 'pull_request') && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-quick
       cancel-in-progress: true
@@ -53,7 +57,7 @@ jobs:
   # ci:full label. Work in progress is tested locally; a PR asks for CI when it
   # is ready to merge, and a merge re-runs it on the merged tree anyway.
   build-linux:
-    if: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')) }}
+    if: "${{ (github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-linux
       cancel-in-progress: true
@@ -798,7 +802,7 @@ jobs:
         if-no-files-found: error
 
   build-macos:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: "${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-macos
       cancel-in-progress: true
@@ -876,7 +880,7 @@ jobs:
         if-no-files-found: warn
 
   build-windows:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: "${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-windows
       cancel-in-progress: true
