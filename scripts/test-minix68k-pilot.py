@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Qualify four existing C fixtures in the bounded native MINIX68K runner.
+"""Qualify existing C fixtures or the opt-in binary64 probe on MINIX68K.
 
-This does not promote the 28-cell MINIX matrix. It compiles the canonical
-hello/integers inputs at O0/O1, checks actual guest termination and exact raw
-output, then challenges the execution oracle with independent guest and
-malformed-image controls. Compiler, runner and harness provenance remain
-separate. No production runner/result-checker implementation is imported.
+The default mode checks the canonical hello and integers programs and
+the guest and loader controls. The binary64 mode checks arithmetic and
+comparison at two relocated bases. Both retain compiler, runner and
+harness provenance and validate exact guest output and status.
 """
 import argparse
 from datetime import datetime, timezone
@@ -406,6 +405,48 @@ def guest_controls(args, report, checkpoint):
     checkpoint()
 
 
+def binary64_cells(args, report, checkpoint):
+    path = ROOT / 'tests/minix68k/binary64.c'
+    source = path.read_bytes()
+    # IEEE binary64 words in wire order for -3.5, -9.5, -19.5, -6.5 / 3, 6.5,
+    # followed by the less, greater and equal flag byte (0b101).
+    expected = bytes.fromhex(
+        'c00c000000000000 c023000000000000 c033800000000000 '
+        'c001555555555555 401a000000000000 05'
+    )
+    wrong = expected[:31] + bytes([expected[31] ^ 1]) + expected[32:]
+    report['fixtures'] = [{'id': 'binary64', 'source': {
+        'path': path.relative_to(ROOT).as_posix(), **identity(path)}}]
+    checkpoint()
+    for optimize in (0, 1):
+        name = f'binary64-O{optimize}'
+        artifact, compiled = build_program(args, args.output / name, {'main.c': source}, optimize)
+        probe = optimization_probe(args, artifact.parent, optimize)
+        readable = (artifact.parent / 'optimization.e').read_bytes()
+        operations = sorted({match.decode('ascii') for match in
+                             re.findall(rb'^[ \t]*(adf|sbf|mlf|dvf|ngf|cmf)[ \t]+8\b', readable, re.M)})
+        for base in (DEFAULT_BASE, SECOND_BASE):
+            observation = execute(args, artifact, args.output / f'{name}-{base:x}-run', base=base)
+            result = observation['result']
+            matched = successful(observation, expected)
+            relocated = matched and result['loader'].get('relocations', 0) > 0
+            status = 'passed' if relocated and len(operations) == 6 else 'failed'
+            report['cells'].append({
+                'id': 'binary64', 'language': 'c', 'target': 'minix68k', 'optimize': optimize,
+                'status': status, 'compile': compiled, 'optimizationProbe': probe,
+                'binary64Operations': operations, 'expectedStdoutHex': expected.hex(),
+                'observation': observation,
+            })
+            checkpoint()
+    first = report['cells'][0]
+    control_passed = first['status'] == 'passed' and not successful(first['observation'], wrong)
+    report['controls'].append({'id': 'wrong-binary64-oracle',
+                               'status': 'passed' if control_passed else 'failed',
+                               'cell': {'optimize': first['optimize'], 'loadBase': DEFAULT_BASE},
+                               'expectedStdoutHex': wrong.hex()})
+    checkpoint()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', required=True, type=Path)
@@ -413,6 +454,8 @@ def main():
     parser.add_argument('--compiler-receipt', type=Path)
     parser.add_argument('--runner-build-receipt', type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--binary64', action='store_true',
+                        help='run only the binary64 arithmetic and comparison qualification')
     parser.add_argument('--timeout', type=float, default=30)
     parser.add_argument('--max-instructions', type=int, default=10000000)
     parser.add_argument('--max-output-bytes', type=int, default=1048576)
@@ -432,7 +475,8 @@ def main():
         parser.error('output must be outside native staging')
     args.output.mkdir(parents=True)
     report = {'schemaVersion': PILOT_SCHEMA_VERSION, 'status': 'failed',
-              'scope': 'Four existing native C cells in the bounded MINIX68K application-ABI pilot',
+              'scope': ('Native MINIX68K binary64 arithmetic and comparison' if args.binary64 else
+                        'Four existing native C cells in the bounded MINIX68K application-ABI pilot'),
               'startedAtUtc': datetime.now(timezone.utc).isoformat(),
               'host': {'system': platform.platform(), 'python': sys.version},
               'cells': [], 'controls': [], 'errors': [],
@@ -479,36 +523,39 @@ def main():
         else:
             report['runner']['buildSource'] = None
             report['limits'].append('Runner bytes and current source are recorded separately; no runner build receipt was supplied.')
-        fixtures = canonical_fixtures()
-        report['fixtures'] = list(fixtures.values())
-        for name in EXPECTED:
-            for optimize in (0, 1):
-                artifact, compiled = build_program(args, args.output / (name + '-O' + str(optimize)),
-                                                   fixtures[name]['files'], optimize)
-                probe = optimization_probe(args, artifact.parent, optimize)
-                observation = execute(args, artifact, args.output / (name + '-O' + str(optimize) + '-run'))
-                require(successful(observation, EXPECTED[name]), name + ': checked target execution failed')
-                require(observation['result']['loader']['relocations'] > 0,
-                        name + ': expected a relocated real target executable')
-                report['cells'].append({'id': name, 'language': 'c', 'target': 'minix68k',
-                    'optimize': optimize, 'status': 'passed', 'compile': compiled, 'optimizationProbe': probe,
-                    'expectedStdoutHex': EXPECTED[name].hex(), 'observation': observation})
-                checkpoint()
-        # Reuse the exact canonical executable at a second nonzero base. This
-        # verifies actual absolute addressing, not just a reported relocation.
-        canonical = args.output / 'hello-O0/program.out'
-        observation = execute(args, canonical, args.output / 'canonical-second-base', base=SECOND_BASE)
-        require(successful(observation, EXPECTED['hello']), 'canonical program failed at second nonzero base')
-        first = report['cells'][0]['observation']['result']['loader']
-        second = observation['result']['loader']
-        require(first['relocations'] == second['relocations'] > 0
-                and second['entryPoint'] - first['entryPoint'] == SECOND_BASE - DEFAULT_BASE
-                and second['initialBreak'] - first['initialBreak'] == SECOND_BASE - DEFAULT_BASE,
-                'same canonical program must retain relocation count and shifted addresses')
-        report['controls'].append({'id': 'canonical-second-base', 'status': 'passed', 'observation': observation})
-        checkpoint()
-        guest_controls(args, report, checkpoint)
-        loader_controls(args, report, checkpoint)
+        if args.binary64:
+            binary64_cells(args, report, checkpoint)
+        else:
+            fixtures = canonical_fixtures()
+            report['fixtures'] = list(fixtures.values())
+            for name in EXPECTED:
+                for optimize in (0, 1):
+                    artifact, compiled = build_program(args, args.output / (name + '-O' + str(optimize)),
+                                                       fixtures[name]['files'], optimize)
+                    probe = optimization_probe(args, artifact.parent, optimize)
+                    observation = execute(args, artifact, args.output / (name + '-O' + str(optimize) + '-run'))
+                    require(successful(observation, EXPECTED[name]), name + ': checked target execution failed')
+                    require(observation['result']['loader']['relocations'] > 0,
+                            name + ': expected a relocated real target executable')
+                    report['cells'].append({'id': name, 'language': 'c', 'target': 'minix68k',
+                        'optimize': optimize, 'status': 'passed', 'compile': compiled, 'optimizationProbe': probe,
+                        'expectedStdoutHex': EXPECTED[name].hex(), 'observation': observation})
+                    checkpoint()
+            # Reuse the exact canonical executable at a second nonzero base. This
+            # verifies actual absolute addressing, not just a reported relocation.
+            canonical = args.output / 'hello-O0/program.out'
+            observation = execute(args, canonical, args.output / 'canonical-second-base', base=SECOND_BASE)
+            require(successful(observation, EXPECTED['hello']), 'canonical program failed at second nonzero base')
+            first = report['cells'][0]['observation']['result']['loader']
+            second = observation['result']['loader']
+            require(first['relocations'] == second['relocations'] > 0
+                    and second['entryPoint'] - first['entryPoint'] == SECOND_BASE - DEFAULT_BASE
+                    and second['initialBreak'] - first['initialBreak'] == SECOND_BASE - DEFAULT_BASE,
+                    'same canonical program must retain relocation count and shifted addresses')
+            report['controls'].append({'id': 'canonical-second-base', 'status': 'passed', 'observation': observation})
+            checkpoint()
+            guest_controls(args, report, checkpoint)
+            loader_controls(args, report, checkpoint)
         require(staged_inventory(args.staging) == report['compiler']['toolchain'],
                 'native staging changed during pilot qualification')
         require(identity(args.runner) == {key: report['runner'][key] for key in ('bytes', 'sha256')},
@@ -519,8 +566,13 @@ def main():
         report['summary'] = {'nativeCells': len(report['cells']),
                              'checkedExecutions': len(report['cells']),
                              'independentControls': len(report['controls'])}
-        require(report['summary'] == {'nativeCells': 4, 'checkedExecutions': 4, 'independentControls': 29},
+        expected_controls = 1 if args.binary64 else 29
+        require(report['summary'] == {'nativeCells': 4, 'checkedExecutions': 4,
+                                      'independentControls': expected_controls},
                 'pilot/control membership changed; review the explicit scope')
+        if args.binary64:
+            require(all(row['status'] == 'passed' for row in report['cells'] + report['controls']),
+                    'binary64 qualification failed; see retained cell and control results')
         report['status'] = 'passed'
     except Exception as error:
         report['errors'].append(str(error))
