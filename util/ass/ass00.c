@@ -323,6 +323,9 @@ static void archive(void)
 	int nloaded = 0;
 	int progress;
 
+	if (start < 0)
+		fatal("cannot determine archive position");
+
 	do
 	{
 		int member = 0;
@@ -335,6 +338,7 @@ static void archive(void)
 			int i;
 			char* p;
 			int skips;
+			uint32_t member_size;
 
 			if (unresolved == 0)
 			{ /* no use for this library anymore */
@@ -349,8 +353,13 @@ static void archive(void)
 				*p++ = get8();
 			for (i = 0; i < 8; i++)
 				get8();
-			archhdr.ar_size = ((long)get16() << 16);
-			archhdr.ar_size += getu16();
+			/* The high 16-bit word comes first. The signed disk size
+			 * must hold at least the two-byte compact EM magic. */
+			member_size = (uint32_t)getu16() << 16;
+			member_size |= (uint32_t)getu16();
+			if (member_size < 2 || member_size > INT32_MAX)
+				fatal("invalid EM archive member size");
+			archhdr.ar_size = (long)member_size;
 			inpoff = 0;
 			libeof = archhdr.ar_size;
 			/*
