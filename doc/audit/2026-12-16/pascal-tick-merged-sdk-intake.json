@@ -1,0 +1,83 @@
+{
+  "sourceRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+  "workflowRun": 49887638653,
+  "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+  "verifiedPackageFiles": 168,
+  "workflowArtifacts": {
+    "pascal-provider-em22-chromium.json": "4815fb161134ceffcef711437f2f3b6fbb0423e94be615feb0f81695c50d8f3a",
+    "external-em-SHA256SUMS": "4eebab53e1ccacbe0c172de3a00f09fd4d46072c07a3bccb8aaeb8e37afec7ac",
+    "build-receipt.json": "7cede0122ac6d93c6e4c8dab74f87219aac34a860ed709b97afe07b415ebaa15",
+    "pascal-provider-em22.json": "245f07df8773ddf1afd453bbfb103be49881f9af88dbce78aba98e7c9c3f428b",
+    "pascal-provider-cpm.json": "4f55a2823100b78f867c8f5e53303ace7d4f7cbd803cd12e3c249883a2ee66c6",
+    "ack-wasm.zip": "dfe622d091e7076f615a39a950fd6d778bf5c651ef4d66bd7bddb0ee09bb47cb",
+    "pascal-em44.json": "7f0672c67281d6777fbd683c991e6b1483dfe1a463c1375be72af5e559f60ad2",
+    "manifest.json": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+    "ack-external-em-wasm.zip": "ad05d45c9cfd0855ab93b4bfab44463e35db91a01e60815a843cba5def3d15d1",
+    "external-em-manifest.json": "af88a4b27ef01509e4f73caef9fce3ea2289eb0c89060585d3f413c96cf0dc18",
+    "pascal-provider-cpm-chromium.json": "36caeace5f4b917fc97cf7659561cdcd05071d222e936a631bf441780030862c",
+    "external-em-build-receipt.json": "84b022e8a276df2ba298b96627d6399d9384c10c04c79fd3b25a055b1d2a6e9d",
+    "external-em-qualification.json": "4283bb10595bcd1f64e98c71ada0b2adc2a47d2475f275d506bf0ecf2838a399",
+    "SHA256SUMS": "aadfceadf061558ddf009b78cea32f0fd8ba0e11ffef5ac5f3d9c4766b3ac2f5",
+    "pascal-provider.json": "4d9b95180d3a29ac2df6a2806921b329b32fb88930d500ecb7c978b1043f08f0"
+  },
+  "pascalRuntimeSha256": {
+    "em22": "072135943526ab35c70f45a2412318da2086df53c47a0487e429b27952c901e9",
+    "em44": "77ccde67963ea1814db2c8b4272077b96d31f8935bc75db1ebf9a4c30f935e33"
+  },
+  "packageArtifactId": 17045330138,
+  "brickwrightStagingTestsPassed": 11,
+  "brickwrightStagedAndVerifiedFiles": 168,
+  "brickwrightInspect": {
+    "currentPin": {
+      "capabilities": {
+        "supportsNamed": false,
+        "canInspect": false
+      },
+      "inspectEnabled": false
+    },
+    "mergedArtifact": {
+      "capabilities": {
+        "supportsNamed": true,
+        "canInspect": true
+      },
+      "inspectEnabled": true,
+      "initialRows": {
+        "temporary": [
+          "uninitialized",
+          "Local"
+        ],
+        "number": [
+          "-7",
+          "Value parameter"
+        ],
+        "letter": [
+          "A",
+          "Value parameter"
+        ],
+        "ready": [
+          "true",
+          "Value parameter"
+        ]
+      },
+      "nextRows": {
+        "temporary": [
+          "-7",
+          "Local"
+        ],
+        "number": [
+          "-7",
+          "Value parameter"
+        ],
+        "letter": [
+          "A",
+          "Value parameter"
+        ],
+        "ready": [
+          "true",
+          "Value parameter"
+        ]
+      }
+    },
+    "browserVersion": "151.0.7922.34"
+  }
+}

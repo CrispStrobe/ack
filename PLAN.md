@@ -699,10 +699,18 @@ exact local SDK, and passes the hosted compiler replay and Brickwright's
 staged Inspect check. The [Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49874533481)
 passed, and #426 merged at `2540187f5` with the qualified source tree. The
 [broad Linux run](https://github.com/CrispStrobe/ack/actions/runs/49874368745)
-passed. The [merged-source release](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
-is building. Brickwright's production pin remains at `23e920745`. Receipt
-[#425](https://github.com/CrispStrobe/ack/pull/425) now includes the fix
-and has a fresh [artifact-only run](https://github.com/CrispStrobe/ack/actions/runs/49887885581).
+passed. The merged-source package passed its hosted build. All 168 files
+verified, both Pascal runtime archives matched the tick-corrected build, and
+Brickwright's stager and Chromium Inspect fixture passed in an isolated app.
+Publication is queued. Brickwright's production pin is `23e920745`.
+[Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
+[Merged SDK intake](doc/audit/2026-12-16/pascal-tick-merged-sdk-intake.json)
+
+Receipt #425 includes the tick fix and passed its refreshed Linux quick gate.
+The hosted receipt run is in progress.
+[Pull request](https://github.com/CrispStrobe/ack/pull/425)
+[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49887691729)
+[Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49887885581)
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
@@ -900,8 +908,9 @@ The [qualification receipt](doc/audit/2026-12-16/pascal-debug-native-step-parity
 matches breakpoint, step-in, step-over and step-out locations across native
 ACK, Node and cold offline Chromium. At 108 instructions the included-source
 breakpoint lands. At 107 both runtimes report exhaustion at EM PC 6 and
-subsequently replay the same stop. The pull request is ready for review.
-[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49892723969)
+subsequently replay the same stop. The exact Linux push passed, and #427
+merged at `ffc8e7f00`.
+[Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49882890311)
 
 [#428](https://github.com/CrispStrobe/ack/pull/428) enforces the Wasm
 file count and logical storage budgets before guest file creation and
