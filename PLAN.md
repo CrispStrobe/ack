@@ -669,21 +669,21 @@ measured STC profiles and memory limits.
 The [source mapping and bounded replay](HISTORY.md#2026-12-15--pascal-replay-maps-and-package-gates-integrated)
 are integrated. [#410](https://github.com/CrispStrobe/ack/pull/410) adds
 the versioned helper to the general Wasm SDK and records the shipped helper
-and image identities in the package qualification. Draft [#425](https://github.com/CrispStrobe/ack/pull/425)
+and image identities in the package qualification. [#425](https://github.com/CrispStrobe/ack/pull/425)
 retains typed argument values and refusal results as an Actions artifact.
-The [local replay receipt](doc/audit/2026-12-16/pascal-debug-transport-receipt.json)
-records an independent cold offline Chromium replay of the exact EM44
-package. The [hosted artifact qualification](https://github.com/CrispStrobe/ack/actions/runs/49856019474)
-is pending. The [Brickwright Code module replay](doc/audit/2026-12-16/pascal-debug-brickwright-replay.json)
-reproduced the Pascal breakpoint, step into and step out in Chromium with the
-shipped ACK `23e920745` pin, the staged `9d377c853` release and the local
-parameter-enabled EM44 candidate. Draft [Brickwright #2825](https://github.com/CrispStrobe/brickwright/pull/2825)
-adds opt-in named locals and value parameters to the source session. Its
-[Chromium replay](doc/audit/2026-12-16/pascal-debug-brickwright-named-values.json)
-records typed values, an uninitialized local, and stale stop, mismatched image
-and by-reference refusals. Code UI wiring and package adoption remain open.
-The [merged parameter SDK](https://github.com/CrispStrobe/ack/actions/runs/49841335325)
-is awaiting hosted qualification.
+The [hosted artifact qualification](https://github.com/CrispStrobe/ack/actions/runs/49856019474)
+passed. Its [receipt](doc/audit/2026-12-16/pascal-debug-transport-receipt.json)
+matched the independently verified package and replayed in cold offline Chromium.
+The [Brickwright Code module replay](doc/audit/2026-12-16/pascal-debug-brickwright-replay.json)
+reproduced the Pascal breakpoint, step into and step out with the shipped ACK
+`23e920745` pin, the staged `9d377c853` release and the local parameter-enabled
+EM44 candidate. Draft [Brickwright #2825](https://github.com/CrispStrobe/brickwright/pull/2825)
+adds named locals and value parameters to the existing Code Inspect panel.
+The [Chromium UI replay](doc/audit/2026-12-16/pascal-debug-brickwright-inspect-ui.json)
+used the verified 168-file [merged parameter SDK artifact](https://github.com/CrispStrobe/ack/actions/runs/49841335325).
+It observed the uninitialized local, the assigned value after stepping, and
+the disabled Inspect control at the old pin. The SDK publisher and Brickwright
+package adoption remain open.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
