@@ -1,0 +1,47 @@
+{
+  "pullRequest": 428,
+  "sourceRevision": "73962c695c6264619a93b66d932f3f7d776b8260",
+  "hostedRunId": 49885627346,
+  "localRehearsal": {
+    "baseSdkRevision": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+    "workerHostOverlay": {
+      "bytes": 11662,
+      "path": "em-runtime.mjs",
+      "sha256": "9513eb4ecadc902a5545c2cc67da9eeff57cbaf1cc38e134c21a7bc7ac6da4a7"
+    },
+    "manifestSha256": "41464eb4bfaaa7c397c64ac8ab5d31eafed1b6c47d6465e52bc7ee972f520006"
+  },
+  "unmodifiedWorker": {
+    "failure": "file-count: guest continued after its file limit"
+  },
+  "node": {
+    "version": "26.4.0",
+    "fileStorage": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    }
+  },
+  "coldOfflineChromium": {
+    "version": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true,
+    "fileStorage": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    },
+    "matchedBinaryIO": true
+  },
+  "extractedStandaloneSmoke": {
+    "platform": "Node",
+    "status": "passed",
+    "archiveSha256": "0f8de1e9fd5bd6241589da6250a0ead6f57b56d10f6e36918e861e72243c59f7"
+  },
+  "requestControlsPassed": 58,
+  "pascalReplayPassed": true
+}

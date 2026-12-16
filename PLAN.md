@@ -693,8 +693,11 @@ Follow-up [#426](https://github.com/CrispStrobe/ack/pull/426) passed all 54
 Pascal extension tests with a clean native build. The [exact local package audit](doc/audit/2026-12-16/pascal-tick-wrap-exact-package.json)
 verifies both Pascal runtime archives, reproduces EM22 and EM44 tick wraparound
 in native ACK, Node and cold offline Chromium, and passes the #425 receipt
-and Brickwright Inspect replays. Hosted checks and a corrected release remain
-open before advancing Brickwright's production pin.
+and Brickwright Inspect replays. The [hosted intake audit](doc/audit/2026-12-16/pascal-tick-wrap-hosted-intake.json)
+verifies the 168-file artifact, matches both Pascal library archives to the
+exact local SDK, and passes the hosted compiler replay and Brickwright's
+staged Inspect check. The Linux gates and publication from merged source
+remain open before advancing Brickwright's production pin.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
@@ -893,6 +896,14 @@ matches breakpoint, step-in, step-over and step-out locations across native
 ACK, Node and cold offline Chromium. At 108 instructions the included-source
 breakpoint lands. At 107 both runtimes report exhaustion at EM PC 6 and
 subsequently replay the same stop. The draft uses #426 as its base.
+
+Draft [#428](https://github.com/CrispStrobe/ack/pull/428) enforces the Wasm
+file count and logical storage budgets before guest file creation and
+growth. The [file-limit receipt](doc/audit/2026-12-16/em-worker-file-limits.json)
+records live refusal and fresh-run recovery in Node and cold offline
+Chromium, including storage retained by open unlinked files. The
+[artifact-only hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49885627346)
+is pending.
 
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a

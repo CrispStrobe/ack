@@ -1,0 +1,105 @@
+{
+  "pullRequest": 426,
+  "artifact": {
+    "sourceRevision": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+    "runId": 49874557141,
+    "packageArtifactId": 17039858881,
+    "debugArtifactId": 17038889862,
+    "packageArtifactDigest": "sha256:0e5b114a39ca88ce196e1f3f1598a0b2797b66b053fb4ada383c33f79bf9c4d3",
+    "debugArtifactDigest": "sha256:eb71a4689a4a6eb114df851146c16d5ec91d56eddbe8372bbf86a0074a6f8818",
+    "verifiedPackageFiles": 168,
+    "manifestSha256": "607d55e799741deb7aa1d539ffc73b504cb3b9e28f16b94df919ad48dd408776",
+    "compilerArchiveSha256": "86a1f6d0648429eb7924dda6394445eb0b85f8eea0596d3fdd8ab45eb2d8fa77",
+    "helperSha256": "0fa21cacbfb9d382790e5d56ce61b54a877cb09265be739955e5a43af802ee50",
+    "sourceStops": 6
+  },
+  "workflowConclusion": "success",
+  "publishConclusion": "skipped",
+  "pascalLibrariesComparedToLocalExactBuild": {
+    "em22": {
+      "hostedSha256": "072135943526ab35c70f45a2412318da2086df53c47a0487e429b27952c901e9",
+      "localSha256": "072135943526ab35c70f45a2412318da2086df53c47a0487e429b27952c901e9",
+      "sameBytes": true
+    },
+    "em44": {
+      "hostedSha256": "77ccde67963ea1814db2c8b4272077b96d31f8935bc75db1ebf9a4c30f935e33",
+      "localSha256": "77ccde67963ea1814db2c8b4272077b96d31f8935bc75db1ebf9a4c30f935e33",
+      "sameBytes": true
+    }
+  },
+  "hostedCompilerAndRunnerTickReplay": {
+    "values": [
+      0,
+      2147483000,
+      -2147483296,
+      -296,
+      704,
+      -2147483648
+    ],
+    "exitCode": 0,
+    "manifestSha256": "607d55e799741deb7aa1d539ffc73b504cb3b9e28f16b94df919ad48dd408776",
+    "imageSha256": "57401f41a54eadb50ff3a52f23d1bd1c83d6cc7e51e55fe5126c84daf6b31d2a"
+  },
+  "coldOfflineStepping": {
+    "matchedStops": 6,
+    "budgetBoundary": {
+      "exactLimit": 108,
+      "instructionLimit": 107,
+      "instructionsExecuted": 107,
+      "nextPC": 6
+    },
+    "offlineAfterRestart": true,
+    "browserVersion": "Chrome/151.0.7922.34"
+  },
+  "brickwright": {
+    "pullRequest": 2825,
+    "testedRevision": "cf73904c8d1ba1fa8c961032ace6f9b07ad57b8a",
+    "stagedVerifiedFiles": 168,
+    "inspectReplay": {
+      "fixedSdk": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
+  }
+}
