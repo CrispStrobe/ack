@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "repository": "CrispStrobe/ack",
+  "recorded_at_utc": "2026-12-13T10:18:01Z",
+  "scope": "Read-only source/supersession audit of PR #312 and existing hosted qualification, without changing branches, PRs or files in the repository and without starting builds.",
+  "pull_request": {
+    "number": 312,
+    "url": "https://github.com/CrispStrobe/ack/pull/312",
+    "state": "open",
+    "merged": false,
+    "mergeable": false,
+    "mergeable_state": "dirty",
+    "head_ref": "fix/w5-native-catalog",
+    "head_sha": "222b912cbcbcf149b3128a23afb95e79bf5f5bb3",
+    "head_tree": "692029f004886b9568030ecffc7ce8e8ab59ae73",
+    "base_ref": "spike/em44w-w5-aarch64",
+    "base_sha_returned_by_pr_snapshot": "3acaeb5b59e8f08ec538e327e775802846a6ac73",
+    "metadata_updated_at": "2026-12-12T18:10:33Z",
+    "base_note": "The PR payload retains 3acaeb5b as base SHA; the independently resolved live base branch is b439cc11 below."
+  },
+  "compared_main": {
+    "sha": "53310295894a972771236f6d4b8d0d6bead26f90",
+    "tree": "13fc62a1b51c7cffb6d98951b4010649fd92672a",
+    "url": "https://github.com/CrispStrobe/ack/tree/53310295894a972771236f6d4b8d0d6bead26f90",
+    "byte_identical_paths": [
+      "plat/msdos386/libsys/sys_rawcreat.s",
+      "tests/occam/dos-key386.s",
+      "tests/occam/dos-protocol.c",
+      "scripts/target_data_model.py"
+    ],
+    "interpretation": "The DOS386 fix and target-model template are already present on main. The experimental prototype is intentionally separate from main."
+  },
+  "prototype": {
+    "ref": "spike/em44w-w5-aarch64",
+    "sha": "b439cc11de1f279d3b09597736241f10164101f4",
+    "tree": "7dbfbc71df32adb4778c6d4efb8b7ffc7c026051",
+    "url": "https://github.com/CrispStrobe/ack/tree/b439cc11de1f279d3b09597736241f10164101f4"
+  },
+  "comparison": {
+    "path_count": 13,
+    "byte_identical_count": 9,
+    "extended_count": 4,
+    "blob_hash_method": "SHA-1 of Git blob header plus exact retrieved UTF-8 bytes; PR-head blob IDs read from the local object database at immutable 222b912c. Each changed file was also reviewed with a unified text diff.",
+    "paths": [
+      {
+        "path": ".github/workflows/w5-aarch64.yml",
+        "pr_head_blob": "5cd5979ee755ec4fd3a0e63c30e97ad9338b3dc2",
+        "prototype_blob": "6bc449051ddb211422b63b7b1d0480d9fb531377",
+        "byte_identical": false,
+        "result": "original changes retained with later extensions",
+        "review_note": "Original jobs, build isolation, high-pointer and both console-mode commands retained. Later policy adds workflow_dispatch runner selection, labeled PR opt-in for Linux, Apple Silicon manual-only condition, distinct concurrency groups and explicit pipefail.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/.github/workflows/w5-aarch64.yml",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/.github/workflows/w5-aarch64.yml"
+      },
+      {
+        "path": "build.py",
+        "pr_head_blob": "c2831c0778c0a3f122c88191f8785e8b472f1282",
+        "prototype_blob": "cee66dab265b69fe1507f6dd446250ca1026275f",
+        "byte_identical": false,
+        "result": "original changes retained with later extensions",
+        "review_note": "All original prototype-isolation changes retained. Only subsequent delta versus PR head is adding Copyright to release-file staging.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/build.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/build.py"
+      },
+      {
+        "path": "plat/msdos386/libsys/sys_rawcreat.s",
+        "pr_head_blob": "ab466e60eeb28224664fb3fa33c49fab49a51079",
+        "prototype_blob": "ab466e60eeb28224664fb3fa33c49fab49a51079",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/plat/msdos386/libsys/sys_rawcreat.s",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/plat/msdos386/libsys/sys_rawcreat.s"
+      },
+      {
+        "path": "scripts/target_data_model.py",
+        "pr_head_blob": "91c8803c1d00a6ad767c426e6f0f4ebd93470b66",
+        "prototype_blob": "91c8803c1d00a6ad767c426e6f0f4ebd93470b66",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/scripts/target_data_model.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/scripts/target_data_model.py"
+      },
+      {
+        "path": "tests/occam/dos-key386.s",
+        "pr_head_blob": "c180237c8ff00d4763e16c41ece0156d706f2e01",
+        "prototype_blob": "c180237c8ff00d4763e16c41ece0156d706f2e01",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/occam/dos-key386.s",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/occam/dos-key386.s"
+      },
+      {
+        "path": "tests/occam/dos-protocol.c",
+        "pr_head_blob": "7662946de5e2eeb3e59113577d456c4696bd79ac",
+        "prototype_blob": "7662946de5e2eeb3e59113577d456c4696bd79ac",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/occam/dos-protocol.c",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/occam/dos-protocol.c"
+      },
+      {
+        "path": "tests/wasm/build.py",
+        "pr_head_blob": "024ad606088f0623b95a089d3cd324728210e2b8",
+        "prototype_blob": "024ad606088f0623b95a089d3cd324728210e2b8",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wasm/build.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wasm/build.py"
+      },
+      {
+        "path": "tests/wide-model/w5/README.md",
+        "pr_head_blob": "aa9dcde07b332bbbd1600a504d07a5a57ab6c427",
+        "prototype_blob": "740185b7e9aaaad1e4c6a7423366c93145d6f888",
+        "byte_identical": false,
+        "result": "original changes retained with later extensions",
+        "review_note": "Original native-only, explicit-build and high-pointer requirements retained. Later documentation updates describe newer long-long/float support, opt-in runner selection and relocated preview checks.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wide-model/w5/README.md",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wide-model/w5/README.md"
+      },
+      {
+        "path": "tests/wide-model/w5/check-build.sh",
+        "pr_head_blob": "eed2cbee1e8e4bf6ab81c5196c1e2b17dbd71891",
+        "prototype_blob": "eed2cbee1e8e4bf6ab81c5196c1e2b17dbd71891",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wide-model/w5/check-build.sh",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wide-model/w5/check-build.sh"
+      },
+      {
+        "path": "tests/wide-model/w5/run-macos.py",
+        "pr_head_blob": "5cbfaddf0d235a7e279f651bbcdcc787f3a4746c",
+        "prototype_blob": "5cbfaddf0d235a7e279f651bbcdcc787f3a4746c",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wide-model/w5/run-macos.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wide-model/w5/run-macos.py"
+      },
+      {
+        "path": "tests/wide-model/w5/run.py",
+        "pr_head_blob": "5961c5a7a3d4815db6ce2cc379de452eb8e9d0c6",
+        "prototype_blob": "5961c5a7a3d4815db6ce2cc379de452eb8e9d0c6",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wide-model/w5/run.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wide-model/w5/run.py"
+      },
+      {
+        "path": "tests/wide-model/w5/test-console-macos.py",
+        "pr_head_blob": "080c50beef9187f60f0147b1374c327a6f3f3af2",
+        "prototype_blob": "1b7b2b5fb5fa17b05937a2b903817f8f83945326",
+        "byte_identical": false,
+        "result": "original changes retained with later extensions",
+        "review_note": "Original optimized ABI refusal invocation and string/memory/locale suite calls retained. Later additions cover long-long and floating-point probes, switch-link diagnostics and two additional ABI refusals.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/tests/wide-model/w5/test-console-macos.py",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/tests/wide-model/w5/test-console-macos.py"
+      },
+      {
+        "path": "wasm/targets.json",
+        "pr_head_blob": "4db540d0811854aa330c595411ef20562ea86dce",
+        "prototype_blob": "4db540d0811854aa330c595411ef20562ea86dce",
+        "byte_identical": true,
+        "result": "byte-identical",
+        "review_note": "Exact file bytes match the PR head.",
+        "pr_source_url": "https://github.com/CrispStrobe/ack/blob/222b912cbcbcf149b3128a23afb95e79bf5f5bb3/wasm/targets.json",
+        "prototype_source_url": "https://github.com/CrispStrobe/ack/blob/b439cc11de1f279d3b09597736241f10164101f4/wasm/targets.json"
+      }
+    ],
+    "github_ancestry": {
+      "status": "diverged",
+      "ahead_by": 220,
+      "behind_by": 2,
+      "merge_base": "3acaeb5b59e8f08ec538e327e775802846a6ac73",
+      "url": "https://github.com/CrispStrobe/ack/compare/222b912cbcbcf149b3128a23afb95e79bf5f5bb3...b439cc11de1f279d3b09597736241f10164101f4"
+    }
+  },
+  "adoption_commits": [
+    {
+      "sha": "20e73d527355a644fa18364118d3ccf1ea682bcf",
+      "title": "Merge native catalog and AArch64 qualification from #312",
+      "url": "https://github.com/CrispStrobe/ack/commit/20e73d527355a644fa18364118d3ccf1ea682bcf"
+    },
+    {
+      "sha": "9dc32acc5205cf608776a3a718c3623826f52647",
+      "title": "msdos386: pass file creation attributes in CX to INT 21h",
+      "url": "https://github.com/CrispStrobe/ack/commit/9dc32acc5205cf608776a3a718c3623826f52647"
+    },
+    {
+      "sha": "80bb05d78a81d55655c2e7ab32693be8ca34fd29",
+      "title": "ci: gate full push runs and make AArch64 qualification opt-in",
+      "url": "https://github.com/CrispStrobe/ack/commit/80bb05d78a81d55655c2e7ab32693be8ca34fd29"
+    },
+    {
+      "sha": "2807b4f3952a41bc24a6b6090dde335f7e794f18",
+      "title": "Merge pull request #330 from CrispStrobe/fix/msdos386-creat-attributes",
+      "url": "https://github.com/CrispStrobe/ack/commit/2807b4f3952a41bc24a6b6090dde335f7e794f18"
+    },
+    {
+      "sha": "d4b618759a253e528e2bd88e040cd9b0991d4af6",
+      "title": "Merge current ACK main and retain the native preview gate",
+      "url": "https://github.com/CrispStrobe/ack/commit/d4b618759a253e528e2bd88e040cd9b0991d4af6"
+    }
+  ],
+  "qualification": {
+    "full_push_ci": {
+      "head_sha": "222b912cbcbcf149b3128a23afb95e79bf5f5bb3",
+      "run_id": 49007268420,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49007268420"
+    },
+    "pr_aarch64": {
+      "head_sha": "222b912cbcbcf149b3128a23afb95e79bf5f5bb3",
+      "run_id": 49007273428,
+      "status": "completed",
+      "conclusion": "failure",
+      "attempts": 2,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49007273428",
+      "linux_jobs": [
+        {
+          "id": 150737705315,
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150737705315",
+          "successful_checks": [
+            "Set up job",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Check Wasm inventory and narrow layout declarations",
+            "Install host tools and the AArch64 test toolchain",
+            "Build the frontend, decoder and AArch64 code generator",
+            "Check the high pointer, truncated control and wrong-model refusal",
+            "Save the Linux test inputs and results",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Complete job"
+          ]
+        },
+        {
+          "id": 150762774942,
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942",
+          "successful_checks": [
+            "Set up job",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Check Wasm inventory and narrow layout declarations",
+            "Install host tools and the AArch64 test toolchain",
+            "Build the frontend, decoder and AArch64 code generator",
+            "Check the high pointer, truncated control and wrong-model refusal",
+            "Save the Linux test inputs and results",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Complete job"
+          ]
+        }
+      ],
+      "apple_silicon_jobs": [
+        {
+          "id": 150737704986,
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_name": "",
+          "executed_steps": 0,
+          "started_at": "2026-12-12T18:00:54Z",
+          "completed_at": "2026-12-12T18:49:13Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150737704986",
+          "interpretation": "Cancelled before runner allocation and before any steps; not an observed compiler/runtime test failure."
+        },
+        {
+          "id": 150762772653,
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_name": "",
+          "executed_steps": 0,
+          "started_at": "2026-12-12T19:15:16Z",
+          "completed_at": "2026-12-12T21:13:10Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762772653",
+          "interpretation": "Cancelled before runner allocation and before any steps; not an observed compiler/runtime test failure."
+        }
+      ],
+      "interpretation": "The current run failure cannot qualify native Apple Silicon. Both Mac attempts were unassigned cancellations; Linux passed."
+    },
+    "earlier_native_success": {
+      "head_sha": "9c707c9d6856b295310e0d142cfea81a1b763a5f",
+      "run_id": 48976187456,
+      "job_id": 150638086754,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/48976187456/job/150638086754",
+      "scope": "Native host assertion, staging, signed high pointer and both installed console modes passed at this earlier head. It predates the subsequent string/memory/locale runtime additions and does not qualify 222b912c or b439cc11."
+    },
+    "current_prototype_runs": [
+      {
+        "id": 49091581077,
+        "name": "Target matrix",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581077"
+      },
+      {
+        "id": 49091581137,
+        "name": "Full EM exact64 values",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581137"
+      },
+      {
+        "id": 49091581112,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581112"
+      },
+      {
+        "id": 49091581158,
+        "name": "C/C++ CI",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581158"
+      },
+      {
+        "id": 49091581176,
+        "name": "Wasm hosted compiler",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581176"
+      },
+      {
+        "id": 49091581090,
+        "name": "cuf64 runtime",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "head_sha": "b439cc11de1f279d3b09597736241f10164101f4",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49091581090"
+      }
+    ],
+    "later_native_run_search": {
+      "prototype_branch_runs_checked": 288,
+      "repository_manual_dispatch_runs_checked": 18,
+      "pages": 3,
+      "result": "No AArch64 prototype run or manual-dispatch native qualification found for the current prototype branch. The six current-head PR runs are skipped.",
+      "endpoints": [
+        "https://api.github.com/repos/CrispStrobe/ack/actions/runs?branch=spike%2Fem44w-w5-aarch64&per_page=100&page=1",
+        "https://api.github.com/repos/CrispStrobe/ack/actions/runs?branch=spike%2Fem44w-w5-aarch64&per_page=100&page=2",
+        "https://api.github.com/repos/CrispStrobe/ack/actions/runs?branch=spike%2Fem44w-w5-aarch64&per_page=100&page=3",
+        "https://api.github.com/repos/CrispStrobe/ack/actions/runs?event=workflow_dispatch&per_page=100"
+      ]
+    }
+  },
+  "conclusion": {
+    "implementation": "All original PR #312 intended content is adopted on the current prototype; no remaining implementation delta was found to merge from its stale branch.",
+    "readiness": "Source superseded; current native Apple Silicon acceptance remains open.",
+    "remaining_gate": {
+      "workflow": ".github/workflows/w5-aarch64.yml",
+      "event": "workflow_dispatch",
+      "inputs": {
+        "runner": "apple-silicon"
+      },
+      "selected_source_at_audit": "b439cc11de1f279d3b09597736241f10164101f4",
+      "required_checks": [
+        "Native Darwin/arm64 host assertion",
+        "Stage explicit osxarm64 runtime and em44 tools",
+        "Default-build exclusion and explicit prototype build graph",
+        "Signed Mach-O high-pointer execution",
+        "Installed console suite at default optimization",
+        "Installed console suite with optimization, including string, memory and locale checks"
+      ],
+      "note": "The current ci:aarch64 PR label requests Linux only. Reconfirm the selected immutable source before any later qualification. No stale-PR merge or prototype release is recommended or performed by this audit."
+    }
+  }
+}

@@ -1,0 +1,1493 @@
+{
+  "schema": "ack-rehearsal-blocked-closeout/1",
+  "status": "blocked",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "workflowRunId": 49237808513,
+  "completeAuditPassed": false,
+  "completeAuditBlockers": [
+    "Both attempts completed with workflow conclusion failure.",
+    "The required macOS arm64 job was cancelled without an assigned runner or any steps in both attempts.",
+    "No macOS arm64 package-check artifact exists; both staged sets have 16 payloads and an explicit missing-arm64 note, not the required 19 payloads and empty missing.md.",
+    "The unfiltered final artifact API array retains two same-named staged objects. It was not rewritten or filtered to satisfy the complete download verifier."
+  ],
+  "causeScope": "This receipt proves the API observations. Public GitHub runner-capacity/service-error annotations are separately retained by the coordinating agent.",
+  "originalInputs": {
+    "all-jobs.json": {
+      "name": "all-jobs.json",
+      "bytes": 56622,
+      "sha256": "88eb694b0d83b4fe2ff9aecc54a1069e1c700f6811b0ed1564c00dec3c49c99a",
+      "path": "reports/terminal-attempts/all-jobs.json"
+    },
+    "artifacts.json": {
+      "name": "artifacts.json",
+      "bytes": 8973,
+      "sha256": "2d19c8ee7759e219e03eabfc0ee27da39e927cdc14968616c0b593bdf954e404",
+      "path": "reports/terminal-attempts/artifacts.json"
+    },
+    "attempt1-artifacts.json": {
+      "name": "attempt1-artifacts.json",
+      "bytes": 8232,
+      "sha256": "296d4c21ddde8553492779c383ea23d75ebf67586b15f05d2a53aacd61906b57",
+      "path": "reports/terminal-attempts/attempt1-artifacts.json"
+    },
+    "attempt1-jobs.json": {
+      "name": "attempt1-jobs.json",
+      "bytes": 28313,
+      "sha256": "ebc678876ec0d620ef388611e46ae8161272ca08e4488abada9acbf6cff80b43",
+      "path": "reports/terminal-attempts/attempt1-jobs.json"
+    },
+    "attempt1-run.json": {
+      "name": "attempt1-run.json",
+      "bytes": 12405,
+      "sha256": "093fa23e0685939262c690811315ad20aca486abc4df1fb19c754a7463c661be",
+      "path": "reports/terminal-attempts/attempt1-run.json"
+    },
+    "attempt2-jobs.json": {
+      "name": "attempt2-jobs.json",
+      "bytes": 28337,
+      "sha256": "82be715914f81390c05ced71e30f8c8a735d802b652d8625bd7b61d9dd39e356",
+      "path": "reports/terminal-attempts/attempt2-jobs.json"
+    },
+    "attempt2-run.json": {
+      "name": "attempt2-run.json",
+      "bytes": 12483,
+      "sha256": "5173b429e06028bba5e9beee9ae05b7f4e2a74208451d13ba6b4e58119cd8b9f",
+      "path": "reports/terminal-attempts/attempt2-run.json"
+    },
+    "latest-jobs.json": {
+      "name": "latest-jobs.json",
+      "bytes": 28337,
+      "sha256": "82be715914f81390c05ced71e30f8c8a735d802b652d8625bd7b61d9dd39e356",
+      "path": "reports/terminal-attempts/latest-jobs.json"
+    },
+    "source-jobs.json": {
+      "name": "source-jobs.json",
+      "bytes": 27456,
+      "sha256": "de20005a4c4ad85fb9e3e77f06557a3d19dfa559415d40169919e0d3e0420412",
+      "path": "reports/terminal-attempts/source-jobs.json"
+    },
+    "source-run.json": {
+      "name": "source-run.json",
+      "bytes": 11927,
+      "sha256": "d700009703e4a9acd2cc4a3d9bb99282453f2f37fdcd15fc32f68e065dfce504",
+      "path": "reports/terminal-attempts/source-run.json"
+    }
+  },
+  "attemptConclusions": [
+    {
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "cancelledArm64Jobs": [
+    {
+      "id": 151477056684,
+      "run_id": 49237808513,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "ci/release-rehearsal-rc1-891e676b",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49237808513",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAjRLx0rA",
+      "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/151477056684",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49237808513/job/151477056684",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-14T07:45:09Z",
+      "started_at": "2026-12-14T07:45:09Z",
+      "completed_at": "2026-12-14T08:00:10Z",
+      "name": "build-macos (arm64)",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/151477056684",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    },
+    {
+      "id": 151498743166,
+      "run_id": 49237808513,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "ci/release-rehearsal-rc1-891e676b",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49237808513",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_6Ntc8AAAAjRgddfg",
+      "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/151498743166",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49237808513/job/151498743166",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-14T08:28:27Z",
+      "started_at": "2026-12-14T08:28:27Z",
+      "completed_at": "2026-12-14T08:43:28Z",
+      "name": "build-macos (arm64)",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/151498743166",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "jobSelectionMethod": "Canonical filter=latest API response unchanged, field-value-identical to attempt-2 and original all-jobs records. Failed latest records are retained; no earlier-success backfill occurs.",
+  "jobHistory": [
+    {
+      "name": "build-macos (arm64)",
+      "original": {
+        "id": 151477056684,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      "canonicalEffective": {
+        "id": 151498743166,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": false,
+        "completed_at": false,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": false,
+      "effectiveRunnerObservation": {
+        "runner_id": 0,
+        "runner_name": "",
+        "labels": [
+          "macos-15"
+        ],
+        "started_at": "2026-12-14T08:28:27Z",
+        "completed_at": "2026-12-14T08:43:28Z"
+      },
+      "effectiveStepTimestamps": []
+    },
+    {
+      "name": "source",
+      "original": {
+        "id": 151476808917,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498744613,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591596,
+        "runner_name": "GitHub Actions 1000591596",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "started_at": "2026-12-14T07:44:39Z",
+        "completed_at": "2026-12-14T07:45:09Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:44:40Z",
+          "completed_at": "2026-12-14T07:44:43Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:44:43Z",
+          "completed_at": "2026-12-14T07:45:06Z"
+        },
+        {
+          "number": 3,
+          "name": "Validate release identity",
+          "started_at": "2026-12-14T07:45:06Z",
+          "completed_at": "2026-12-14T07:45:06Z"
+        },
+        {
+          "number": 6,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:06Z",
+          "completed_at": "2026-12-14T07:45:06Z"
+        },
+        {
+          "number": 7,
+          "name": "Complete job",
+          "started_at": "2026-12-14T07:45:06Z",
+          "completed_at": "2026-12-14T07:45:06Z"
+        }
+      ]
+    },
+    {
+      "name": "targets / windows-targets",
+      "original": {
+        "id": 151477056987,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498744982,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591603,
+        "runner_name": "GitHub Actions 1000591603",
+        "labels": [
+          "windows-latest"
+        ],
+        "started_at": "2026-12-14T07:45:10Z",
+        "completed_at": "2026-12-14T08:15:31Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:11Z",
+          "completed_at": "2026-12-14T07:45:12Z"
+        },
+        {
+          "number": 2,
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "started_at": "2026-12-14T07:45:12Z",
+          "completed_at": "2026-12-14T07:46:29Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:46:29Z",
+          "completed_at": "2026-12-14T07:46:41Z"
+        },
+        {
+          "number": 4,
+          "name": "Build every platform",
+          "started_at": "2026-12-14T07:46:41Z",
+          "completed_at": "2026-12-14T08:15:21Z"
+        },
+        {
+          "number": 5,
+          "name": "Check PE32 imports and run the win32 images natively",
+          "started_at": "2026-12-14T08:15:21Z",
+          "completed_at": "2026-12-14T08:15:23Z"
+        },
+        {
+          "number": 6,
+          "name": "Preserve the target matrix receipt",
+          "started_at": "2026-12-14T08:15:23Z",
+          "completed_at": "2026-12-14T08:15:24Z"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:15:24Z",
+          "completed_at": "2026-12-14T08:15:27Z"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "started_at": "2026-12-14T08:15:27Z",
+          "completed_at": "2026-12-14T08:15:27Z"
+        }
+      ]
+    },
+    {
+      "name": "build-windows",
+      "original": {
+        "id": 151477056644,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498745257,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591604,
+        "runner_name": "GitHub Actions 1000591604",
+        "labels": [
+          "windows-latest"
+        ],
+        "started_at": "2026-12-14T07:45:11Z",
+        "completed_at": "2026-12-14T08:27:15Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:11Z",
+          "completed_at": "2026-12-14T07:45:12Z"
+        },
+        {
+          "number": 2,
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "started_at": "2026-12-14T07:45:12Z",
+          "completed_at": "2026-12-14T07:46:49Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:46:49Z",
+          "completed_at": "2026-12-14T07:47:01Z"
+        },
+        {
+          "number": 4,
+          "name": "Build and package installer",
+          "started_at": "2026-12-14T07:47:01Z",
+          "completed_at": "2026-12-14T08:27:07Z"
+        },
+        {
+          "number": 5,
+          "name": "Upload Windows installer",
+          "started_at": "2026-12-14T08:27:07Z",
+          "completed_at": "2026-12-14T08:27:09Z"
+        },
+        {
+          "number": 10,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:27:09Z",
+          "completed_at": "2026-12-14T08:27:11Z"
+        },
+        {
+          "number": 11,
+          "name": "Complete job",
+          "started_at": "2026-12-14T08:27:11Z",
+          "completed_at": "2026-12-14T08:27:11Z"
+        }
+      ]
+    },
+    {
+      "name": "build-macos (x86_64)",
+      "original": {
+        "id": 151477056681,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498745436,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591600,
+        "runner_name": "GitHub Actions 1000591600",
+        "labels": [
+          "macos-15-intel"
+        ],
+        "started_at": "2026-12-14T07:45:12Z",
+        "completed_at": "2026-12-14T08:12:40Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:13Z",
+          "completed_at": "2026-12-14T07:45:15Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:15Z",
+          "completed_at": "2026-12-14T07:45:31Z"
+        },
+        {
+          "number": 3,
+          "name": "Dependencies",
+          "started_at": "2026-12-14T07:45:31Z",
+          "completed_at": "2026-12-14T07:46:21Z"
+        },
+        {
+          "number": 4,
+          "name": "Build and test ACK",
+          "started_at": "2026-12-14T07:46:21Z",
+          "completed_at": "2026-12-14T08:11:49Z"
+        },
+        {
+          "number": 5,
+          "name": "Package and qualify the extracted macOS compiler",
+          "started_at": "2026-12-14T08:11:49Z",
+          "completed_at": "2026-12-14T08:12:28Z"
+        },
+        {
+          "number": 6,
+          "name": "Upload macOS package qualification diagnostics",
+          "started_at": "2026-12-14T08:12:28Z",
+          "completed_at": "2026-12-14T08:12:30Z"
+        },
+        {
+          "number": 7,
+          "name": "Upload macOS compiler",
+          "started_at": "2026-12-14T08:12:30Z",
+          "completed_at": "2026-12-14T08:12:34Z"
+        },
+        {
+          "number": 14,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:12:34Z",
+          "completed_at": "2026-12-14T08:12:36Z"
+        },
+        {
+          "number": 15,
+          "name": "Complete job",
+          "started_at": "2026-12-14T08:12:36Z",
+          "completed_at": "2026-12-14T08:12:39Z"
+        }
+      ]
+    },
+    {
+      "name": "targets / linux-targets",
+      "original": {
+        "id": 151477056942,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498745645,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591606,
+        "runner_name": "GitHub Actions 1000591606",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "started_at": "2026-12-14T07:45:11Z",
+        "completed_at": "2026-12-14T07:52:24Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:11Z",
+          "completed_at": "2026-12-14T07:45:12Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:12Z",
+          "completed_at": "2026-12-14T07:45:19Z"
+        },
+        {
+          "number": 3,
+          "name": "Install build tools and every target emulator",
+          "started_at": "2026-12-14T07:45:19Z",
+          "completed_at": "2026-12-14T07:46:16Z"
+        },
+        {
+          "number": 4,
+          "name": "Install the pinned AVR emulator",
+          "started_at": "2026-12-14T07:46:16Z",
+          "completed_at": "2026-12-14T07:46:17Z"
+        },
+        {
+          "number": 5,
+          "name": "Fetch the DOS test environment",
+          "started_at": "2026-12-14T07:46:17Z",
+          "completed_at": "2026-12-14T07:46:18Z"
+        },
+        {
+          "number": 6,
+          "name": "Check out the pinned bw-board emulators",
+          "started_at": "2026-12-14T07:46:18Z",
+          "completed_at": "2026-12-14T07:46:23Z"
+        },
+        {
+          "number": 7,
+          "name": "Install the pinned RP2040 emulator",
+          "started_at": "2026-12-14T07:46:23Z",
+          "completed_at": "2026-12-14T07:46:23Z"
+        },
+        {
+          "number": 8,
+          "name": "Build every platform",
+          "started_at": "2026-12-14T07:46:23Z",
+          "completed_at": "2026-12-14T07:50:38Z"
+        },
+        {
+          "number": 9,
+          "name": "Build the platform emulators the matrix runs on",
+          "started_at": "2026-12-14T07:50:38Z",
+          "completed_at": "2026-12-14T07:51:30Z"
+        },
+        {
+          "number": 10,
+          "name": "Run every target suite",
+          "started_at": "2026-12-14T07:51:30Z",
+          "completed_at": "2026-12-14T07:52:19Z"
+        },
+        {
+          "number": 11,
+          "name": "Preserve the target matrix receipt",
+          "started_at": "2026-12-14T07:52:19Z",
+          "completed_at": "2026-12-14T07:52:21Z"
+        },
+        {
+          "number": 21,
+          "name": "Post Check out the pinned bw-board emulators",
+          "started_at": "2026-12-14T07:52:21Z",
+          "completed_at": "2026-12-14T07:52:21Z"
+        },
+        {
+          "number": 22,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:52:21Z",
+          "completed_at": "2026-12-14T07:52:22Z"
+        },
+        {
+          "number": 23,
+          "name": "Complete job",
+          "started_at": "2026-12-14T07:52:22Z",
+          "completed_at": "2026-12-14T07:52:22Z"
+        }
+      ]
+    },
+    {
+      "name": "wasm / publish",
+      "original": {
+        "id": 151481327834,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "canonicalEffective": {
+        "id": 151498747249,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": false,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": false,
+      "effectiveRunnerObservation": {
+        "runner_id": null,
+        "runner_name": null,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "started_at": "2026-12-14T08:28:27Z",
+        "completed_at": "2026-12-14T07:54:11Z"
+      },
+      "effectiveStepTimestamps": []
+    },
+    {
+      "name": "build-linux",
+      "original": {
+        "id": 151477056671,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498812882,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591601,
+        "runner_name": "GitHub Actions 1000591601",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "started_at": "2026-12-14T07:45:11Z",
+        "completed_at": "2026-12-14T07:50:26Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:12Z",
+          "completed_at": "2026-12-14T07:45:14Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:14Z",
+          "completed_at": "2026-12-14T07:45:22Z"
+        },
+        {
+          "number": 3,
+          "name": "Dependencies",
+          "started_at": "2026-12-14T07:45:22Z",
+          "completed_at": "2026-12-14T07:46:03Z"
+        },
+        {
+          "number": 4,
+          "name": "Build and test ACK",
+          "started_at": "2026-12-14T07:46:03Z",
+          "completed_at": "2026-12-14T07:50:02Z"
+        },
+        {
+          "number": 5,
+          "name": "Package Linux compiler",
+          "started_at": "2026-12-14T07:50:02Z",
+          "completed_at": "2026-12-14T07:50:16Z"
+        },
+        {
+          "number": 6,
+          "name": "Qualify extracted Linux compiler",
+          "started_at": "2026-12-14T07:50:16Z",
+          "completed_at": "2026-12-14T07:50:18Z"
+        },
+        {
+          "number": 7,
+          "name": "Upload package qualification diagnostics",
+          "started_at": "2026-12-14T07:50:18Z",
+          "completed_at": "2026-12-14T07:50:19Z"
+        },
+        {
+          "number": 8,
+          "name": "Upload Linux compiler",
+          "started_at": "2026-12-14T07:50:19Z",
+          "completed_at": "2026-12-14T07:50:23Z"
+        },
+        {
+          "number": 16,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:50:23Z",
+          "completed_at": "2026-12-14T07:50:23Z"
+        },
+        {
+          "number": 17,
+          "name": "Complete job",
+          "started_at": "2026-12-14T07:50:23Z",
+          "completed_at": "2026-12-14T07:50:23Z"
+        }
+      ]
+    },
+    {
+      "name": "targets / macos-targets",
+      "original": {
+        "id": 151477056864,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498819296,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591602,
+        "runner_name": "GitHub Actions 1000591602",
+        "labels": [
+          "macos-15-intel"
+        ],
+        "started_at": "2026-12-14T07:45:12Z",
+        "completed_at": "2026-12-14T08:08:00Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:13Z",
+          "completed_at": "2026-12-14T07:45:14Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:14Z",
+          "completed_at": "2026-12-14T07:45:30Z"
+        },
+        {
+          "number": 3,
+          "name": "Install GNU make and the build libraries",
+          "started_at": "2026-12-14T07:45:30Z",
+          "completed_at": "2026-12-14T07:46:14Z"
+        },
+        {
+          "number": 4,
+          "name": "Build every platform",
+          "started_at": "2026-12-14T07:46:14Z",
+          "completed_at": "2026-12-14T08:07:07Z"
+        },
+        {
+          "number": 5,
+          "name": "Run the targets this host can execute",
+          "started_at": "2026-12-14T08:07:07Z",
+          "completed_at": "2026-12-14T08:07:50Z"
+        },
+        {
+          "number": 6,
+          "name": "Preserve the target matrix receipt",
+          "started_at": "2026-12-14T08:07:50Z",
+          "completed_at": "2026-12-14T08:07:54Z"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:07:54Z",
+          "completed_at": "2026-12-14T08:07:55Z"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "started_at": "2026-12-14T08:07:55Z",
+          "completed_at": "2026-12-14T08:07:58Z"
+        }
+      ]
+    },
+    {
+      "name": "wasm / package",
+      "original": {
+        "id": 151477057128,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151498825495,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": true,
+        "completed_at": true,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": true,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591605,
+        "runner_name": "GitHub Actions 1000591605",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "started_at": "2026-12-14T07:45:11Z",
+        "completed_at": "2026-12-14T07:54:11Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T07:45:11Z",
+          "completed_at": "2026-12-14T07:45:14Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:45:14Z",
+          "completed_at": "2026-12-14T07:45:28Z"
+        },
+        {
+          "number": 3,
+          "name": "Check release source",
+          "started_at": "2026-12-14T07:45:28Z",
+          "completed_at": "2026-12-14T07:45:28Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "started_at": "2026-12-14T07:45:28Z",
+          "completed_at": "2026-12-14T07:45:32Z"
+        },
+        {
+          "number": 5,
+          "name": "Verify runtime archive ordering",
+          "started_at": "2026-12-14T07:45:32Z",
+          "completed_at": "2026-12-14T07:45:32Z"
+        },
+        {
+          "number": 6,
+          "name": "Install build dependencies",
+          "started_at": "2026-12-14T07:45:32Z",
+          "completed_at": "2026-12-14T07:46:09Z"
+        },
+        {
+          "number": 7,
+          "name": "Install pinned Emscripten",
+          "started_at": "2026-12-14T07:46:09Z",
+          "completed_at": "2026-12-14T07:46:32Z"
+        },
+        {
+          "number": 8,
+          "name": "Check out the pinned 8051 emulator",
+          "started_at": "2026-12-14T07:46:32Z",
+          "completed_at": "2026-12-14T07:46:32Z"
+        },
+        {
+          "number": 9,
+          "name": "Build the 8051 test runner",
+          "started_at": "2026-12-14T07:46:32Z",
+          "completed_at": "2026-12-14T07:46:36Z"
+        },
+        {
+          "number": 10,
+          "name": "Build and verify the archive",
+          "started_at": "2026-12-14T07:46:36Z",
+          "completed_at": "2026-12-14T07:52:07Z"
+        },
+        {
+          "number": 11,
+          "name": "Check out the CRC qualification source",
+          "started_at": "2026-12-14T07:52:07Z",
+          "completed_at": "2026-12-14T07:52:07Z"
+        },
+        {
+          "number": 12,
+          "name": "Qualify Pascal and C89 providers from source",
+          "started_at": "2026-12-14T07:52:07Z",
+          "completed_at": "2026-12-14T07:52:11Z"
+        },
+        {
+          "number": 13,
+          "name": "Qualify external EM on the packaged compiler and execution targets",
+          "started_at": "2026-12-14T07:52:11Z",
+          "completed_at": "2026-12-14T07:53:05Z"
+        },
+        {
+          "number": 14,
+          "name": "Build and qualify the external-EM-only release asset",
+          "started_at": "2026-12-14T07:53:05Z",
+          "completed_at": "2026-12-14T07:54:06Z"
+        },
+        {
+          "number": 15,
+          "name": "Generate release checksums",
+          "started_at": "2026-12-14T07:54:06Z",
+          "completed_at": "2026-12-14T07:54:06Z"
+        },
+        {
+          "number": 16,
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "started_at": "2026-12-14T07:54:06Z",
+          "completed_at": "2026-12-14T07:54:08Z"
+        },
+        {
+          "number": 17,
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "started_at": "2026-12-14T07:54:08Z",
+          "completed_at": "2026-12-14T07:54:09Z"
+        },
+        {
+          "number": 32,
+          "name": "Post Check out the CRC qualification source",
+          "started_at": "2026-12-14T07:54:09Z",
+          "completed_at": "2026-12-14T07:54:09Z"
+        },
+        {
+          "number": 33,
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "started_at": "2026-12-14T07:54:09Z",
+          "completed_at": "2026-12-14T07:54:09Z"
+        },
+        {
+          "number": 34,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T07:54:09Z",
+          "completed_at": "2026-12-14T07:54:09Z"
+        },
+        {
+          "number": 35,
+          "name": "Complete job",
+          "started_at": "2026-12-14T07:54:09Z",
+          "completed_at": "2026-12-14T07:54:09Z"
+        }
+      ]
+    },
+    {
+      "name": "stage",
+      "original": {
+        "id": 151498103487,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "canonicalEffective": {
+        "id": 151506840915,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "executionFieldsEqual": {
+        "runner_id": false,
+        "runner_name": false,
+        "labels": true,
+        "started_at": false,
+        "completed_at": false,
+        "steps": false
+      },
+      "carriedForwardSuccessfulExecution": false,
+      "effectiveRunnerObservation": {
+        "runner_id": 1000591706,
+        "runner_name": "GitHub Actions 1000591706",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "started_at": "2026-12-14T08:43:30Z",
+        "completed_at": "2026-12-14T08:43:49Z"
+      },
+      "effectiveStepTimestamps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "started_at": "2026-12-14T08:43:30Z",
+          "completed_at": "2026-12-14T08:43:31Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:43:31Z",
+          "completed_at": "2026-12-14T08:43:39Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "started_at": "2026-12-14T08:43:39Z",
+          "completed_at": "2026-12-14T08:43:40Z"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "started_at": "2026-12-14T08:43:40Z",
+          "completed_at": "2026-12-14T08:43:42Z"
+        },
+        {
+          "number": 5,
+          "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+          "started_at": "2026-12-14T08:43:42Z",
+          "completed_at": "2026-12-14T08:43:43Z"
+        },
+        {
+          "number": 6,
+          "name": "Verify and stage the release assets",
+          "started_at": "2026-12-14T08:43:43Z",
+          "completed_at": "2026-12-14T08:43:44Z"
+        },
+        {
+          "number": 7,
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "started_at": "2026-12-14T08:43:44Z",
+          "completed_at": "2026-12-14T08:43:46Z"
+        },
+        {
+          "number": 14,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "started_at": "2026-12-14T08:43:46Z",
+          "completed_at": "2026-12-14T08:43:46Z"
+        },
+        {
+          "number": 15,
+          "name": "Complete job",
+          "started_at": "2026-12-14T08:43:46Z",
+          "completed_at": "2026-12-14T08:43:46Z"
+        }
+      ]
+    },
+    {
+      "name": "upload",
+      "original": {
+        "id": 151498106044,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "canonicalEffective": {
+        "id": 151506844726,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": false,
+        "completed_at": false,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": false,
+      "effectiveRunnerObservation": {
+        "runner_id": null,
+        "runner_name": null,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "started_at": "2026-12-14T08:43:28Z",
+        "completed_at": "2026-12-14T08:43:28Z"
+      },
+      "effectiveStepTimestamps": []
+    },
+    {
+      "name": "publish",
+      "original": {
+        "id": 151498280588,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "canonicalEffective": {
+        "id": 151507041535,
+        "run_attempt": 2,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      "executionFieldsEqual": {
+        "runner_id": true,
+        "runner_name": true,
+        "labels": true,
+        "started_at": false,
+        "completed_at": false,
+        "steps": true
+      },
+      "carriedForwardSuccessfulExecution": false,
+      "effectiveRunnerObservation": {
+        "runner_id": null,
+        "runner_name": null,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "started_at": "2026-12-14T08:43:49Z",
+        "completed_at": "2026-12-14T08:43:49Z"
+      },
+      "effectiveStepTimestamps": []
+    }
+  ],
+  "originalJobCount": 26,
+  "canonicalEffectiveJobCount": 13,
+  "carriedForwardSuccessfulExecutionCount": 8,
+  "carriedForwardScope": "The eight matching executions retain identical runner, complete step records and execution timestamps. New attempt-2 IDs are canonical effective records, not eight fresh executions.",
+  "sourcePushCI": {
+    "runId": 49237808517,
+    "linuxJobId": 151476809699,
+    "successfulSteps": 126
+  },
+  "unfilteredArtifactCount": 12,
+  "duplicateStagedNameOriginalRecords": [
+    {
+      "id": 16732261024,
+      "node_id": "MDg6QXJ0aWZhY3QxNjczMjI2MTAyNA==",
+      "name": "ack-staged-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "size_in_bytes": 66978698,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16732261024",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16732261024/zip",
+      "expired": false,
+      "digest": "sha256:a03a950d30566c5bfe47837d321002aa2c6f5f2df26a584f28831dbf85807b8a",
+      "created_at": "2026-12-14T08:43:46Z",
+      "updated_at": "2026-12-14T08:43:46Z",
+      "expires_at": "2027-03-14T08:28:26Z",
+      "workflow_run": {
+        "id": 49237808513,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/release-rehearsal-rc1-891e676b",
+        "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+      }
+    },
+    {
+      "id": 16730772349,
+      "node_id": "MDg6QXJ0aWZhY3QxNjczMDc3MjM0OQ==",
+      "name": "ack-staged-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "size_in_bytes": 66978698,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349/zip",
+      "expired": false,
+      "digest": "sha256:4d7ecc34b32972edb2a8ced2ce5d920d40ae2b69b8098a186753497bdd8dbda7",
+      "created_at": "2026-12-14T08:27:32Z",
+      "updated_at": "2026-12-14T08:27:32Z",
+      "expires_at": "2027-03-14T07:44:37Z",
+      "workflow_run": {
+        "id": 49237808513,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/release-rehearsal-rc1-891e676b",
+        "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+      }
+    }
+  ],
+  "partialStageEquality": {
+    "status": "passed",
+    "fileCount": 18,
+    "outerZipDigestsDiffer": true,
+    "files": [
+      {
+        "name": "files/RELEASE-NOTES.md",
+        "bytes": 5556,
+        "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/SHA256SUMS",
+        "bytes": 2038,
+        "sha256": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.manifest.json",
+        "bytes": 757,
+        "sha256": "38a98a13b762869e725bb4bff598c5d5beb36f2f26cace1073bdf64f3c94cae6",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.sha256",
+        "bytes": 271,
+        "sha256": "7c89fad3d533368e8c1aae6a4c695c6c775cb7d012b0662ea44f85dd5437f5fb",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.tar.gz",
+        "bytes": 17226608,
+        "sha256": "16dd7f664bb90c7a875cda821f63445d145f09a6798a7a1765255819e6314621",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.manifest.json",
+        "bytes": 33553,
+        "sha256": "5d7cc33adfd6fb316dd9fd37709402dae59371d8cff950a23c19ceae5c05c00c",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.zip",
+        "bytes": 1441055,
+        "sha256": "e70f75903eb69e8e5402750266113eba0116e9b003523b99c0a7c2bce2d3d154",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.manifest.json",
+        "bytes": 16666,
+        "sha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.sha256",
+        "bytes": 269,
+        "sha256": "f4873d1d448c1a9742f2d0b497badd0ffcc2653e61da28c218c5c275f67d7428",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+        "bytes": 24371236,
+        "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.build-receipt.json",
+        "bytes": 1120217,
+        "sha256": "fd2c15ba95a07068468e30d2174c9d8ae98045bd9338b58980c8ba2a3f0acb40",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.manifest.json",
+        "bytes": 265425,
+        "sha256": "7423a8b7923d7263fc031817d0991c7058f48e30d915e2a9b0d1d6c1fe88d06d",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.zip",
+        "bytes": 17970913,
+        "sha256": "3049a14b83785cea93fd9eaab573b3ae379b8951a24084a0c3f33d6b38d5e3b7",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64-setup.exe",
+        "bytes": 6150801,
+        "sha256": "bc4838ca79ae5902f45eb9835d4ad934aa72dc19dadd92a01bda4b45340e47a2",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.manifest.json",
+        "bytes": 777,
+        "sha256": "28dbe47e208a17da83f01ff2440caa31d3fc4bbc3ab0b0451a1138241fb2bfe2",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.sha256",
+        "bytes": 278,
+        "sha256": "802b0d344b1239681d87e6bcfcb3c6339ef57c8eff2cb72c9617ea09a09bb1db",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "files/target-matrix.txt",
+        "bytes": 3268,
+        "sha256": "0509ee3f1391001c8b1f8b4e4c2552060e21d8260d781c7de47bdde77d6afce9",
+        "directByteComparison": "passed"
+      },
+      {
+        "name": "missing.md",
+        "bytes": 124,
+        "sha256": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641",
+        "directByteComparison": "passed"
+      }
+    ],
+    "originalBindingReceipt": {
+      "name": "partial-stage-replay-binding.json",
+      "bytes": 14320,
+      "sha256": "5b18c1e813594d8ecf87da0e2da5d7dc5adb5de954c0b2aa42ca9b9c6acd784e",
+      "path": "reports/partial-stage-replay-binding.json"
+    },
+    "scope": "All 18 extracted files match byte for byte, including the 16 payloads, checksum inventory and missing note. This carries the existing eight-file Linux/Wasm identity binding to the second partial stage; it is not a new complete package audit or a new native/Node replay."
+  },
+  "availableRequiredArtifactCollections": [
+    {
+      "stem": "linux-check",
+      "originalApiRecord": {
+        "id": 16726649903,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyNjY0OTkwMw==",
+        "name": "ack-package-check-release-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 24367,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16726649903",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16726649903/zip",
+        "expired": false,
+        "digest": "sha256:43e0cb1090af05825169af4552c8f14b18f8ffa6762ff62163e1512f0b61de41",
+        "created_at": "2026-12-14T07:50:19Z",
+        "updated_at": "2026-12-14T07:50:19Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "name": "linux-check.zip",
+        "bytes": 24367,
+        "sha256": "43e0cb1090af05825169af4552c8f14b18f8ffa6762ff62163e1512f0b61de41",
+        "path": "linux-check.zip"
+      },
+      "exactExtractedFiles": 53
+    },
+    {
+      "stem": "x86_64-check",
+      "originalApiRecord": {
+        "id": 16728643701,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyODY0MzcwMQ==",
+        "name": "ack-package-check-darwin-x86_64-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 13776,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16728643701",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16728643701/zip",
+        "expired": false,
+        "digest": "sha256:591e02fd27f8a7aca577b25862017da64c07264c64c82f749ddb899909b7ff10",
+        "created_at": "2026-12-14T08:12:30Z",
+        "updated_at": "2026-12-14T08:12:30Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "name": "x86_64-check.zip",
+        "bytes": 13776,
+        "sha256": "591e02fd27f8a7aca577b25862017da64c07264c64c82f749ddb899909b7ff10",
+        "path": "x86_64-check.zip"
+      },
+      "exactExtractedFiles": 35
+    },
+    {
+      "stem": "targets-linux",
+      "originalApiRecord": {
+        "id": 16727349533,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyNzM0OTUzMw==",
+        "name": "ack-target-matrix-linux-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 5298155,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727349533",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727349533/zip",
+        "expired": false,
+        "digest": "sha256:f02adca464b463e4fa8d3c0dadc8d30fd7962c4e7305e0d08a4a9ea66972c92e",
+        "created_at": "2026-12-14T07:52:21Z",
+        "updated_at": "2026-12-14T07:52:21Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "name": "targets-linux.zip",
+        "bytes": 5298155,
+        "sha256": "f02adca464b463e4fa8d3c0dadc8d30fd7962c4e7305e0d08a4a9ea66972c92e",
+        "path": "targets-linux.zip"
+      },
+      "exactExtractedFiles": 1154
+    },
+    {
+      "stem": "targets-macos",
+      "originalApiRecord": {
+        "id": 16729102685,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyOTEwMjY4NQ==",
+        "name": "ack-target-matrix-macos-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 2774463,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729102685",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729102685/zip",
+        "expired": false,
+        "digest": "sha256:b2c3229c9a003a86e5ee1418875ab0e172a08f1d8a6601f45198389b66b27204",
+        "created_at": "2026-12-14T08:07:54Z",
+        "updated_at": "2026-12-14T08:07:54Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "name": "targets-macos.zip",
+        "bytes": 2774463,
+        "sha256": "b2c3229c9a003a86e5ee1418875ab0e172a08f1d8a6601f45198389b66b27204",
+        "path": "targets-macos.zip"
+      },
+      "exactExtractedFiles": 448
+    },
+    {
+      "stem": "targets-windows",
+      "originalApiRecord": {
+        "id": 16729882749,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyOTg4Mjc0OQ==",
+        "name": "ack-target-matrix-windows-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 141846,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729882749",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729882749/zip",
+        "expired": false,
+        "digest": "sha256:1b533076fdc16bb67a794027fcb9265b58980da44e227b910d68d881783bfb71",
+        "created_at": "2026-12-14T08:15:24Z",
+        "updated_at": "2026-12-14T08:15:24Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "name": "targets-windows.zip",
+        "bytes": 141846,
+        "sha256": "1b533076fdc16bb67a794027fcb9265b58980da44e227b910d68d881783bfb71",
+        "path": "targets-windows.zip"
+      },
+      "exactExtractedFiles": 104
+    }
+  ],
+  "unchangedCompleteVerifiers": [
+    {
+      "path": "doc/audit/2026-12-13/verify-sdk-artifact-downloads.py",
+      "name": "verify-sdk-artifact-downloads.py",
+      "bytes": 16141,
+      "sha256": "a1abc9e9b1578ace24af9aedc67bd61c84fa7fde666a25c0d968cd055abedc0d"
+    },
+    {
+      "path": "doc/audit/2026-12-13/verify-sdk-rehearsal.py",
+      "name": "verify-sdk-rehearsal.py",
+      "bytes": 25485,
+      "sha256": "e782d77248c3ac890ae0bbfa947c80a1758a79f06a8f0d16d6c95ece5d944077"
+    }
+  ],
+  "completeVerifierExecution": "Not invoked: required successful workflow, arm64 artifact, complete staged set and unique original artifact names are absent. No fabricated final verifier inputs were produced.",
+  "thirdRetryStartedByThisCollection": false,
+  "checker": {
+    "name": "record-blocked-rehearsal.py",
+    "bytes": 13811,
+    "sha256": "562acae65f8ddc3f5e3eb5950f7891104c2225e1f605aab35a67089a5c7b5443",
+    "path": "record-blocked-rehearsal.py"
+  }
+}

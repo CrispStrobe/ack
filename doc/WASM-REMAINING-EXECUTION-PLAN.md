@@ -21,6 +21,59 @@ candidates are recorded in [PLAN.md](../PLAN.md) and
 [RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
 update adds no execution results.
 
+## MINIX68K console preflight — 15 December 2026
+
+The original 28 matrix cases produced byte-identical native, Node and Chromium
+images using the rehearsal packages at `31da8062`. The current C pilot runner
+executed eight C and Occam cells to the expected output and exit. It stopped
+the four Pascal cells at FS `CLOSE` after the expected console output. The
+console-close increment tracks the three process descriptors and returns MINIX
+`EBADF` for repeated/invalid closes or writes to closed output descriptors.
+The runner also returns guest `ENOSYS` for MM `SIGNAL`, which lets the BASIC
+and Modula-2 runtimes continue after failed signal registration. The dedicated
+gate exercises both fixtures per language at both optimization levels. Two
+independent C programs check descriptor state and the guest-visible signal error.
+
+```sh
+python3 scripts/test-minix68k-console.py --staging "$ACKDIR" \
+  --runner "$MINIX68K_RUNNER" --output "$EVIDENCE_DIR"
+```
+
+The [close-only preflight](audit/2026-12-15/minix68k-console-close.json)
+passed twelve of the 28 images. The [console and signal-error
+replay](audit/2026-12-15/minix68k-console-signal.json) passed twenty images
+from each compiler host with the expected output and guest exit zero.
+Both Fortran fixtures still fail, including an integer fixture that prints
+`STOP 1` on stderr despite reporting exit zero. Algol 68 hello reaches a
+Line-F exception on opcode `0xf22f`. The Algol 68 runtime image reserves
+460 stack bytes, below the runner's 4 KiB minimum. A diagnostic rebuild
+with a larger stack passed the loader and reached the same Line-F exception.
+The full hosted execution gate remains open.
+
+### MINIX68K Fortran follow-up
+
+The two-byte-word 68000 backend emitted eight-byte records for four-byte
+integer initializers. Fortran indexed its initialized array in four-byte
+steps and read the wrong values. The same issue shifted the fields in its
+formatted I/O descriptors. The corrected backend emits each multiword
+constant at the declared width. An independent guest fixture checks exact
+bytes for adjacent signed and unsigned 32-bit constants.
+
+The Fortran runtime also probes the console's seekability. The bounded
+runner reports guest `ESPIPE` for an open console descriptor and `EBADF`
+for a closed or invalid one. Both maintained Fortran fixtures pass at
+`-O0` and `-O1` with the corrected tools. Algol 68 has its own execution
+gap. Enlarging the runtime fixture's stack reservation reaches the same
+Line-F exception as hello. A symbol lookup places the runtime failure inside
+`.cif8` from the linked 68881 library.
+
+The [source-built base-68000 profile](MINIX68K-ALGOL-BINARY64-PREFLIGHT.md#source-built-base-68000-profile)
+selects software helpers and a 16 KiB stack and heap reservation for Algol 68.
+The native console gate runs all 28 maintained cases along with the descriptor,
+signal, and binary64 controls. The hosted compiler workflow also requires
+native byte equality and bounded MINIX guest runs for those 28 maintained
+fixtures from Node and each tested browser.
+
 ## Existing evidence and missing execution environments
 
 The [matrix runner catalog](../scripts/test-wasm-targets.py) has no application

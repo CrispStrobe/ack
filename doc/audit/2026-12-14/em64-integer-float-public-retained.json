@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "engines": {
+    "chromium": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "coreExpectations": 426
+    },
+    "firefox": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "coreExpectations": 426
+    },
+    "node": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "coreExpectations": 426
+    },
+    "webkit": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "coreExpectations": 426
+    }
+  },
+  "coreBodiesRechecked": false,
+  "originalArchiveRechecked": false,
+  "scope": "Retained contracts, result metadata and original provenance.",
+  "negativeControls": [
+    {
+      "name": "wrong execution status",
+      "rejected": true,
+      "diagnostic": "execution status or output hash"
+    },
+    {
+      "name": "wrong ignore mask",
+      "rejected": true,
+      "diagnostic": "trap or core metadata"
+    },
+    {
+      "name": "wrong stack depth",
+      "rejected": true,
+      "diagnostic": "stack depth"
+    },
+    {
+      "name": "wrong function-result validity",
+      "rejected": true,
+      "diagnostic": "function-result registers"
+    },
+    {
+      "name": "wrong EM24 refusal",
+      "rejected": true,
+      "diagnostic": "EM24 refusal"
+    },
+    {
+      "name": "raw core field",
+      "rejected": true,
+      "diagnostic": "unexpected payload or transient URL"
+    }
+  ]
+}

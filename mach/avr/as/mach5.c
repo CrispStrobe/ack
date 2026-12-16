@@ -21,9 +21,9 @@
  * offset within its own section - 0 while it is unknown.
  *
  * Absolute relocations (jmp, call, lds, sts, lo8/hi8, pm_*) store the
- * symbol's value as it stands in its own section, or the byte the field can
- * hold of it (lo8, hi8, and the word address for pm_*); led adds the base the
- * section ends up at and extracts the byte again.
+ * symbol's value as it stands in its own section. For a high-byte field, a
+ * local relocation symbol keeps the full addend until led knows the section
+ * base and can account for a carry out of the low byte.
  */
 #define RCSID5 "$Id$"
 
@@ -140,13 +140,40 @@ avr_cbr(int rd, expr_t e)
 	avr_imm8(0x7000, rd, t);
 }
 
+#ifdef RELOCATION
+static void
+avr_high_relo(expr_t *e, int type, unsigned int lost_bits)
+{
+#ifndef ASLD
+	int section = e->typ & S_TYP;
+	if (section >= S_MIN && !(e->typ & S_COM)) {
+		/* The instruction cannot hold the full section-relative addend.
+		 * Let the linker relocate the complete address via a local name. */
+		if (PASS_SYMB)
+			newsymb(NULL, section, 0, e->val);
+		if (pass == PASS_3)
+			relonami = nname;
+		newrelo(S_UND, type);
+		e->val = 0;
+		return;
+	}
+	if (pass == PASS_3 && (section == S_UND || (e->typ & S_COM)) &&
+	    ((unsigned long)e->val & ((1U << lost_bits) - 1)) != 0)
+		serror("AVR high-byte relocation cannot represent this external addend");
+#else
+	(void)lost_bits;
+#endif
+	newrelo(e->typ, type);
+}
+#endif
+
 void
-avr_lo8(int fn, int rd, expr_t e)
+avr_lo8(int opc, int fn, int rd, expr_t e)
 {
 	int k = 0;
 	int ty = RELOAVRLO8;
 
-	avr_lowhigh(rd, "ldi");
+	avr_lowhigh(rd, "the immediate forms");
 	switch (fn) {
 	case 0:  ty = RELOAVRLO8;   break;
 	case 1:  ty = RELOAVRHI8;   break;
@@ -156,9 +183,14 @@ avr_lo8(int fn, int rd, expr_t e)
 		serror("avr: pm() can only be used in a data word");
 		return;
 	}
-	/* The field holds the *encoded* byte, so that led can add the
-	 * section base to it (see the comment on the relocation types in
-	 * util/led/relocate.c). */
+#ifdef RELOCATION
+	if (rflag != 0 && PASS_RELO) {
+		if (fn == 1 || fn == 3)
+			avr_high_relo(&e, ty, fn == 1 ? 8 : 9);
+		else
+			newrelo(e.typ, ty);
+	}
+#endif
 	if (pass == PASS_3) {
 		switch (fn) {
 		case 0:  k = (int)e.val & 0xff;          break;
@@ -167,11 +199,7 @@ avr_lo8(int fn, int rd, expr_t e)
 		case 3:  k = ((int)e.val >> 9) & 0xff;   break;
 		}
 	}
-#ifdef RELOCATION
-	if (rflag != 0 && PASS_RELO)
-		newrelo(e.typ, ty);
-#endif
-	avr_emit2(0xe000 | ((rd - 16) << 4) | ((k & 0xf0) << 4) | (k & 0x0f));
+	avr_emit2(opc | ((rd - 16) << 4) | ((k & 0xf0) << 4) | (k & 0x0f));
 }
 
 void
@@ -416,14 +444,20 @@ avr_data(int size, int fn, expr_t e)
 		v = (valu_t)e.val & 0xff;
 	} else if (size == RELO1 && fn == 1) {
 		ty = RELOAVR8HI;
-		v = ((valu_t)e.val >> 8) & 0xff;
+		v = 0;
 	} else {
 		serror("avr: only .data1 lo8()/hi8() and .data2 pm() are defined");
 		return;
 	}
 #ifdef RELOCATION
-	if (rflag != 0 && PASS_RELO)
-		newrelo(e.typ, ty);
+	if (rflag != 0 && PASS_RELO) {
+		if (ty == RELOAVR8HI)
+			avr_high_relo(&e, ty, 8);
+		else
+			newrelo(e.typ, ty);
+	}
 #endif
+	if (ty == RELOAVR8HI)
+		v = ((valu_t)e.val >> 8) & 0xff;
 	emitx(v, size);
 }

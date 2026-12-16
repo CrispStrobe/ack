@@ -200,8 +200,7 @@ int main(int argc, string argv[])
 	conflchecks();
 	if (nerrors)
 		comfatal();
-	fclose(fact);
-	fact = NULL;
+	closeoutput(&fact);
 	if (argc-- == 1)
 	{
 		fputs("No code generation for input from standard input\n",
@@ -369,4 +368,18 @@ void closeoutput(FILE** f)
 	*f = NULL;
 	if (failed)
 		fatal(0, "Write error on output", NULL);
+}
+
+long action_tell(void)
+{
+	long position = ftell(fact);
+	if (position < 0)
+		fatal(0, "Cannot get position in temporary action file", NULL);
+	return position;
+}
+
+void action_seek(long position)
+{
+	if (fseek(fact, position, SEEK_SET) != 0)
+		fatal(0, "Cannot seek in temporary action file", NULL);
 }

@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "capturedUtc": "2026-12-14 07:00:17 UTC",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 371,
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "expectedCheckout": "11b85a9e9ca101764b24e9c26758e5431453287d",
+  "sourceInventorySha256": "4aadb5bae52691a97d5da90e771ce40d42c32ef83e1cb7c83973fdc933fb9a03",
+  "sourceFiles": 11085,
+  "expectedCheckoutEvidence": "Git tree and parent-set binding to the known PR merge ref; the original public artifact must confirm its actual checkout.",
+  "sourceWorkflowSha256": "bbd7154ef0a0a15fa38511268220dc017adb2c572218d04ea58c0d3f46114572",
+  "run": {
+    "id": 49227404325,
+    "name": "Wasm hosted compiler",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 1347,
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49227404325/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49227404325/logs",
+    "workflow_id": 435551110,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49227404325"
+  },
+  "jobId": 151442999438,
+  "jobStatus": "in_progress",
+  "jobConclusion": null,
+  "requiredStepCount": 15,
+  "requiredSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Execute integer-to-floating conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Execute CFF rounding and width diagnostics in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Execute CFI and CFU exact integer results in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 29
+    }
+  ],
+  "originalPublicArtifactAudit": {
+    "status": "pending",
+    "reason": "Original package, per-engine reports and returned core bytes have not been downloaded and independently audited by this gate check."
+  },
+  "scope": "Initial pre-merge step snapshot from the connector normalized job summary. The complete original REST job is retained separately in the main gate receipt.",
+  "originalMetadata": {
+    "filename": "em-float-int-public-initial-snapshot.json.gz",
+    "sha256": "e21036d136182303375041d8538e64d3a9af3ccbc06dec13fc0f5aa8db2b0c00",
+    "bytes": 6668,
+    "uncompressedSha256": "38f642aaf52a75ed736e4c2b3ff8b3bcf7265d74b940c920b39d792e8bb99163",
+    "uncompressedBytes": 52212,
+    "description": "Complete original run and PR objects, a connector-normalized job summary, and the original empty artifact listing. The complete REST job is a separate later snapshot."
+  },
+  "verifierSha256": {
+    "verify-em-float-int-public-gates.py": "890ed4e8953744b5a6236441d73ec3268f76befa405b034b8d05170498071461",
+    "verify-em-float-int-native.py": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+  },
+  "captureType": "connector-job-summary"
+}

@@ -27,6 +27,17 @@ as the release builds. Download `ack-macos-<sha>` and
 before using the archive. Run the [release workflow](../.github/workflows/release.yml)
 on a branch with an empty tag to test both Intel and Apple Silicon.
 
+The macOS build jobs install their dependencies through
+[`setup-macos-build.sh`](../scripts/setup-macos-build.sh). Intel runners use
+the Homebrew core snapshot selected by GitHub's runner-image build, with
+API installation and automatic updates disabled. Setup fetches that exact
+revision if the published image has removed the checkout. This keeps compatible
+Intel bottles available instead of fetching newer formulae that require
+source builds. The helper checks the snapshot revision before installation;
+an unexpected image fails with a diagnostic so its dependencies can be
+reviewed. Apple Silicon keeps Homebrew's formula API. The package lists and
+the existing dynamic libconfig dependency are unchanged.
+
 For a rehearsal, download `ack-staged-<sha>`, extract it and run
 `sha256sum --strict --check SHA256SUMS` in its `files/` directory.
 The inventory covers the packages, manifests, checksum sidecars and
@@ -162,14 +173,48 @@ providers/assets, missing services, stale source maps, invalid images, resource
 limits and wrong output. Native64 emitted Linux/macOS/Windows executables remain
 separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 
+The [W5–W9 desktop-native gates](WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+explicitly separate hosted compiler SDK, full EM runner, ACK-generated console
+program, graphical application and signed distribution. A platform-tools-
+linked Mach-O64 or PE32+ console can be an accurately labeled first result;
+it does not establish an owned object writer, SDL/foreign-library integration
+or notarized/Authenticode packaging. Qualify Intel and Apple Silicon
+separately. An unassigned/cancelled runner is missing evidence, not a PASS,
+and does not block unrelated implementation on an available host.
+
 ## Selecting a release
+
+The historical source `a10a60854d286d69be0cd4cef9a474de8de422db` completed
+its [rehearsal audit](audit/2026-12-13/release-rehearsal-a10a6085-complete.json),
+including all required and optional packages. It predates signed remainder
+#352 and the ELF32 and AVR converter corrections #353 and #355. Preserve
+its fixed branch and receipts. The corrected `0.1.0-rc.1` candidate is
+`31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+`a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on fixed branch
+`ci/release-rehearsal-rc1-31da8062`. It includes those changes and updated
+release notes. Its [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49128190319)
+passed all 124 steps; its [package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49128376124)
+and [complete downloaded audit](audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+passed. All 19 staged payloads, four native packages, both Wasm archives,
+three target receipts and 48 original relocated executions are verified.
+The [integration record](audit/2026-12-13/release-candidate-31da8062.json)
+confirms the exact merge tree and candidate ancestry on `main`.
+The [historical checkpoint and follow-up](audit/2026-12-13/release-publication-a10a6085.md)
+records the exact original provenance. The
+[corrected publication handoff](audit/2026-12-13/release-publication-31da8062.md)
+records the completed rehearsal, replay instructions and remaining tag-creation
+capability blocker. Maintainer authorization is already present. No version
+tag or corrected SDK release has been published; the tag workflow's rebuilt
+downloads will need independent verification.
 
 1. Integrate the candidate on `main`, review `PLAN.md` and the audit findings, and
    require the Linux build, C runtime/frontend tests and DOS/CP/M compile matrix
    to pass for that exact commit. Review outstanding host and guest limitations.
-2. Run the manual compiler-packages workflow on `main` with `tag` empty. Verify that the
-   archives are useful from a clean installation directory and that their
-   manifests identify the intended commit. Preserve any failures.
+2. Run the compiler-packages workflow at the selected revision, using a fixed
+   `ci/release-rehearsal-*` branch or an explicitly selected manual-dispatch ref
+   with `tag` empty. Verify that the archives are useful from a clean installation
+   directory and that their manifests identify the intended commit. Preserve any
+   failures and keep the selected branch fixed while auditing its packages.
 3. Select an unused version, for example `v0.1.0` or `v0.1.0-rc.1`. Set
    `ACK_VERSION` in `util/ack/version.h` to it (without the `v`) and add its
    entry to `CHANGELOG.md` on `main`; the tag workflow refuses a tag that does

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "revision": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "scope": "Retained installed SDK evidence and executable replay instructions. This manifest does not replace the original package signature/identity or imply a fresh execution during retention.",
+  "files": {
+    "em-float-int-installed-sdk.json": {
+      "bytes": 6913,
+      "sha256": "7e501526cb80bcfabf29b9e2179ebe19e9bb44335b21127a4e5ede44fd616af1",
+      "role": "Unchanged original downloaded/installed SDK audit receipt"
+    },
+    "em-float-int-installed-sdk-reports.json.gz": {
+      "bytes": 1435695,
+      "sha256": "c23913e4468d7f5ff4b29e005285d038e301f774091c1649aad333a585d8bb68",
+      "role": "Original metadata, package/runtime/relocation, hosted and fresh installed CFI/CFU report collection"
+    },
+    "em-float-int-source-tree-inventory.json.gz": {
+      "bytes": 546058,
+      "sha256": "624efc904ab2955c86fb50acabad28cc12e5ce95abce35294bc52ed473b84167",
+      "role": "Original canonical 11085-file source inventory"
+    },
+    "verify-em-float-int-installed-sdk.py": {
+      "bytes": 19224,
+      "sha256": "301fcd23866d6044a427ff0b206287ac6e1b44445a92d0771d5feb40fab3ed86",
+      "role": "Original package audit and fresh CFI/CFU replay entry point"
+    },
+    "replay-installed-float-int-frontend.py": {
+      "bytes": 5896,
+      "sha256": "19a00c4e6096960b1e52ed5a96e70ce93cf8cf16e027e1d3ebd680eeaa081f5a",
+      "role": "Configurable fresh installed SDK C frontend replay entry point"
+    },
+    "em-float-int-installed-sdk-retained.tar.xz": {
+      "bytes": 320592,
+      "sha256": "459a17672925da87ea48c694963a3cd3ef828209236a8936e5a7e9f8dc3b9a8a",
+      "role": "Exact safe original receipts and fresh frontend outputs; shared fixture mapping"
+    },
+    "verify-em-float-int-installed-sdk-retained.py": {
+      "bytes": 18487,
+      "sha256": "a50f53d62e2cf4bc2fdad3afd86894bdbe1a3fe19de3993004b4935c0705b062",
+      "role": "Retained receipt/fixture/contract validator; no compiler or runtime execution"
+    },
+    "em-float-int-installed-sdk-retained.json": {
+      "bytes": 6623,
+      "sha256": "32af2b04c2a178107d5dff5d584083f8ffb99ca62dcece75a60215848692e34a",
+      "role": "Retained validation receipt and standalone fresh installed frontend summary/binding"
+    },
+    "em-float-int-installed-sdk-replay.md": {
+      "bytes": 11750,
+      "sha256": "6c24aa3bb0fdc8569977c77263e83adf1764dc2d4c68eeda1e61828e3ceae7f4",
+      "role": "Scope, provenance, retained validation and fresh replay instructions"
+    }
+  },
+  "sharedDependencies": {
+    "em-float-int-local.tar.xz": {
+      "bytes": 717512,
+      "sha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f"
+    },
+    "verify-em-float-int-local.py": {
+      "bytes": 19085,
+      "sha256": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33"
+    },
+    "verify-em-float-int-native.py": {
+      "bytes": 35759,
+      "sha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+    },
+    "em-float-int-local-replay.md": {
+      "bytes": 10246,
+      "sha256": "1f7a1a82bded1aadc8ba689c58b769677238122989f8153d91cf0e95ce7daa18"
+    }
+  },
+  "freshFrontendReceipt": {
+    "filename": "em-float-int-installed-sdk-retained.json",
+    "section": "freshInstalledFrontend",
+    "archive": "em-float-int-installed-sdk-retained.tar.xz",
+    "member": "frontend/qualification.json",
+    "sha256": "dc3c26b504c50f15fb63eb83ee10b4714636ad834212b1c9a0e70471bb73048c"
+  },
+  "originalSdkAuditUnchanged": true,
+  "rawCoreBodiesRetained": false,
+  "installedSdkBinariesRetained": false
+}

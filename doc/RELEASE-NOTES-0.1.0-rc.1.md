@@ -21,6 +21,38 @@ downloads list any additional macOS and WebAssembly builds.
 - Use the full EM interpreter on supported POSIX hosts for 64-bit integer
   operations and source stepping. Compact EMVM users can opt into direct
   multiplication independently of wrapping loop optimization.
+- Execute exact signed eight-byte division and remainder on native full
+  EM22/24/44 and the WebAssembly EM22/44 runner. Quotients truncate toward
+  zero; nonzero remainders keep the dividend's sign. Division retains
+  checked overflow and masked recovery.
+- Convert signed and unsigned whole-word integers through eight bytes in
+  full EM22/24/44. Mixed conversions preserve the selected overflow and
+  low-bit policies; invalid source and destination widths are rejected
+  independently. Integer-to-binary32/binary64 conversions round once to
+  nearest with ties to even, including values above JavaScript's exact
+  integer range.
+- Convert binary32/binary64 formats deterministically, preserving signed
+  zero and defined NaN payload behavior. Floating-to-integer conversions
+  truncate before checking signed bounds. With conversion checks masked
+  or disabled, `CFI` retains finite low bits and produces zero for nonfinite
+  input. `CFU` follows this nontrapping value policy in every check/mask setting.
+  The compact optimizers preserve invalid-width diagnostics and observable
+  signalling-NaN round trips. Public WebAssembly execution covers EM22/44;
+  EM24 remains an explicit public-runner refusal.
+- Write valid 6502 Intel HEX checksums at nonzero ROM bases. Invalid numeric
+  options and windows outside the 16-bit address space are rejected before
+  replacing an output file.
+- Convert linked ACK images to ELF32 with checked field widths and section
+  and segment bounds. Invalid headers and layouts are rejected before
+  replacing an output file; truncated input and output failures are reported.
+- Convert AVR flash images with `aihexlod` without crashing on objects with
+  more than 65 symbols. Flash and host seek limits are checked before
+  replacing output, and truncated input or failed writes return an error.
+  The existing base-zero flash selection remains unchanged.
+- Convert linked images to PE32 with checked section layout, file extents
+  and declared data offsets. Invalid layouts preserve an existing output
+  file. Standard input and output use seekable temporary files, and input
+  and output paths that refer to the same file are refused.
 - Read archives with either padding convention for an odd symbol index.
   The archiver checks final symbol positions before replacing a file.
 
@@ -56,6 +88,11 @@ POSIX full EM interpreter. The Windows console target's `unlink()` and
 separate build. Native Apple Silicon code generation remains experimental
 and outside this SDK. A macOS arm64 compiler package identifies the host
 that runs ACK.
+
+The exact eight-byte EM operations do not enable C `long long` by default
+on the EM22/24/44 targets. Full formatted-I/O, serialization and small-target
+capacity qualification remain separate work. The native EM24 interpreter's
+passing tests do not imply public WebAssembly EM24 execution.
 
 See the [changelog](../CHANGELOG.md) for details and the target matrix
 for the tested and skipped configurations.

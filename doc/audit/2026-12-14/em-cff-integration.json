@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 368,
+  "mergedAt": "2026-12-14T05:01:16Z",
+  "commits": {
+    "reviewed": {
+      "sha": "58095793a2a3d509ef2c5ce62856271aee976450",
+      "tree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+      "parents": [
+        "c73ba36bf4efda826bf78dbc8fb554c60da22e3d"
+      ]
+    },
+    "tested": {
+      "sha": "228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+      "tree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+      "parents": [
+        "c73ba36bf4efda826bf78dbc8fb554c60da22e3d",
+        "58095793a2a3d509ef2c5ce62856271aee976450"
+      ]
+    },
+    "merged": {
+      "sha": "da9a666d4a81dc868d4f1dfc570b9dd976a41554",
+      "tree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+      "parents": [
+        "c73ba36bf4efda826bf78dbc8fb554c60da22e3d",
+        "58095793a2a3d509ef2c5ce62856271aee976450"
+      ]
+    }
+  },
+  "sourceInventorySha256": "1c41fbb2bdbb0140686033fc0838e618dc885fdb7ac0428ff0fc67d30b709acb",
+  "fileCount": 11054,
+  "fullPush": {
+    "run": 49211953805,
+    "job": 151393482235,
+    "steps": 126
+  },
+  "nativeRun": 49211987110,
+  "nativeChecksPerProfile": 927,
+  "currentRuntimeCases": 816,
+  "publicRun": 49211987159,
+  "requiredPublicSteps": 14,
+  "installedSdkArtifact": {
+    "id": 16716989944,
+    "name": "ack-linux-58095793a2a3d509ef2c5ce62856271aee976450",
+    "bytes": 24302655,
+    "sha256": "ad5d8105709bd364388f82ff64ffd136ea64fff766bac3f16f0ba13fad6697f5"
+  },
+  "installedSdkEntries": 928,
+  "publicOriginalArtifactAudit": {
+    "status": "pending",
+    "run": 49211987159,
+    "job": 151393589952,
+    "matchingArtifactName": "ack-wasm-targets-228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+    "procedure": "em-cff-public-replay.md",
+    "note": "The broader workflow was in progress at integration. Required public gate success does not claim an independent audit of its original artifact."
+  },
+  "scope": "Merged implementation and required full-push, native, actual installed-SDK and public exact64 gates. Original public archive audit and a complete new SDK release remain separate.",
+  "sha256": {
+    "em-cff-installed-sdk-replay.md": "039f77344b4b7d12b108266106c08f4b88cbe142561b04cf90c67c832ef98d9d",
+    "em-cff-installed-sdk-reports.json.gz": "63e8237eb7892c78a22e48a73b81e2112eab793d558dcc6009cf068ddad987df",
+    "em-cff-installed-sdk.json": "c905816654be2d62fbef173823c9796c41a7111314c22e33e1cf2f8e0e1637db",
+    "em-cff-local-replay.md": "0f7c2606b518ec3ee6b7aaede79024aa0d8eba419258ce1e34343c0840fd953c",
+    "em-cff-local.json": "8e70e6cda952b27cc3730f7d4c7b945e4557014cbf17ec4559829c38b34afe14",
+    "em-cff-local.tar.xz": "e5df8fb37f4a5d8bc37a1dd8a58d813392e086accfbeb873ddea41c4d7a34c58",
+    "em-cff-native-manifest.json": "a0089317b5cfac46c992ece412d73953c776ca49a9fec59565f5cb45fc5487e9",
+    "em-cff-native-replay.md": "133e1fbf23bd9d89abb0cb6f083a3097665719426c31b18cd8dbcaa77c4a5809",
+    "em-cff-native.json": "e0c2e8edd6935f28e9168a0d2d8ad39c1dd2f10eee17c0c96ae178ec2a5f0ddb",
+    "em-cff-native.tar.xz": "59dce7ff7726ca8d464d72e36e88cd0f499afaa6fc324793cecb5c9b2eeeac4c",
+    "em-cff-public-gates.json": "44c04caba29ba83366c82a3b3329fd4b964726c8e1495a1784af013db35deae0",
+    "em-cff-public-replay.md": "7e2189371d077c3901dcb2f163bdb07df56013da683fe8d31fd55c90fccbb330",
+    "em-cff-qualification.md": "cb3f193cdae81b319445be218a1e403ac064de007c4b7edd7cee3338ce90ca54",
+    "em-cff-source-tree-inventory.json.gz": "03b640b8aadb79aa69233e859f4fd0b2cc86a542d6ef67d48f817be1f29bef0b",
+    "verify-em-cff-installed-sdk.py": "4b1fb561fcdf90a9cddb23ae7fc7924058665c69a2e9069721a1a9909d6563c3",
+    "verify-em-cff-native.py": "307c4bb90850f684c2ca5dda9c52de040082f0c2320f1073598ffe3df9a22bb0",
+    "verify-em-cff-public.py": "554cf7e724ddad10d365aeb8c1e0350aec1a7a13027b82b6deb6a2c80e6f1b8c"
+  }
+}

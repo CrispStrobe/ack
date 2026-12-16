@@ -1,0 +1,149 @@
+{
+  "schema": "ack-blocked-rehearsal-evidence-file-set/1",
+  "status": "blocked",
+  "completeAuditPassed": false,
+  "scope": "Compact exact original API and scoped partial-stage evidence after two unassigned macOS arm64 cancellations. No complete SDK audit is claimed.",
+  "files": [
+    {
+      "path": "reports/partial-stage-replay-binding.json",
+      "bytes": 14320,
+      "sha256": "5b18c1e813594d8ecf87da0e2da5d7dc5adb5de954c0b2aa42ca9b9c6acd784e"
+    },
+    {
+      "path": "reports/partial-stage/SHA256SUMS",
+      "bytes": 2038,
+      "sha256": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412"
+    },
+    {
+      "path": "reports/partial-stage/RELEASE-NOTES.md",
+      "bytes": 5556,
+      "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df"
+    },
+    {
+      "path": "reports/partial-stage/missing.md",
+      "bytes": 124,
+      "sha256": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641"
+    },
+    {
+      "path": "reports/partial-stage/identity.json",
+      "bytes": 1537,
+      "sha256": "1e187dde10827b8c907698efee1b1877bcd57e0c6e9494f7f901e1e2a722d205"
+    },
+    {
+      "path": "download-records/staged-attempt1-original.json",
+      "bytes": 823,
+      "sha256": "f0815feb98b5c0407fbe06d3fe473c7cdf41939a2adeb1cc9299cce1e20e1f4f"
+    },
+    {
+      "path": "download-records/staged-attempt1-verified.json",
+      "bytes": 5283,
+      "sha256": "afb69e16475c7a79397bf675a11c805dc79e65dc5f70d60256ce65c30fd7c0de"
+    },
+    {
+      "path": "staged-attempt1-artifact.json",
+      "bytes": 350,
+      "sha256": "70c1fd309a4053897796d290bc366a710911ee8f02df46ff6f6d55688d2fdc98"
+    },
+    {
+      "path": "verify-staged-replay-binding.py",
+      "bytes": 8280,
+      "sha256": "e4f783f5eeabbc1b4e6487c976af0f40b742b3ed5d6b90e0a97d74d88009b899"
+    },
+    {
+      "path": "collect-artifact.py",
+      "bytes": 4934,
+      "sha256": "8c127c749a9282ce24002d4f2cefec1442d0f8d349d282b77c6d08af67e83dee"
+    },
+    {
+      "path": "reports/audit-host-provenance.json",
+      "bytes": 1128,
+      "sha256": "1683ed27ac9a41e54cf66ccc22e13013a7772cabb06f2a267730635bacd45018"
+    },
+    {
+      "path": "reports/partial-evidence-file-set.json",
+      "bytes": 2069,
+      "sha256": "ca53ba9cd639707abdf296a9a14781452905eae205da38fdc29a518b687ef0c5"
+    },
+    {
+      "path": "reports/blocked-closeout.json",
+      "bytes": 50954,
+      "sha256": "d97009d157f9e10bc455aa3a661c4f301b438cf0e80639d61086419740f99985"
+    },
+    {
+      "path": "record-blocked-rehearsal.py",
+      "bytes": 13811,
+      "sha256": "562acae65f8ddc3f5e3eb5950f7891104c2225e1f605aab35a67089a5c7b5443"
+    },
+    {
+      "path": "collect-artifact-attempt2.py",
+      "bytes": 4974,
+      "sha256": "91e528f88bc10417190830637e01df9c18cc0b2cf14146d0d14d45123029caf0"
+    },
+    {
+      "path": "download-records/staged-attempt2-original.json",
+      "bytes": 823,
+      "sha256": "b9ba2c69cbd479f034d88122ae1a41855e424b42be90fb2ce83441442df2b819"
+    },
+    {
+      "path": "download-records/staged-attempt2-verified.json",
+      "bytes": 5283,
+      "sha256": "8e5cc716ea0572caac53c327e534aa308959eb2b6738ed7004d92ce1ce9d1147"
+    },
+    {
+      "path": "staged-attempt2-artifact.json",
+      "bytes": 350,
+      "sha256": "3708b11c328604ae9730b9b38fb0b6e21eeea386763f86f27fd2708193138497"
+    },
+    {
+      "path": "reports/terminal-attempts/all-jobs.json",
+      "bytes": 56622,
+      "sha256": "88eb694b0d83b4fe2ff9aecc54a1069e1c700f6811b0ed1564c00dec3c49c99a"
+    },
+    {
+      "path": "reports/terminal-attempts/artifacts.json",
+      "bytes": 8973,
+      "sha256": "2d19c8ee7759e219e03eabfc0ee27da39e927cdc14968616c0b593bdf954e404"
+    },
+    {
+      "path": "reports/terminal-attempts/attempt1-artifacts.json",
+      "bytes": 8232,
+      "sha256": "296d4c21ddde8553492779c383ea23d75ebf67586b15f05d2a53aacd61906b57"
+    },
+    {
+      "path": "reports/terminal-attempts/attempt1-jobs.json",
+      "bytes": 28313,
+      "sha256": "ebc678876ec0d620ef388611e46ae8161272ca08e4488abada9acbf6cff80b43"
+    },
+    {
+      "path": "reports/terminal-attempts/attempt1-run.json",
+      "bytes": 12405,
+      "sha256": "093fa23e0685939262c690811315ad20aca486abc4df1fb19c754a7463c661be"
+    },
+    {
+      "path": "reports/terminal-attempts/attempt2-jobs.json",
+      "bytes": 28337,
+      "sha256": "82be715914f81390c05ced71e30f8c8a735d802b652d8625bd7b61d9dd39e356"
+    },
+    {
+      "path": "reports/terminal-attempts/attempt2-run.json",
+      "bytes": 12483,
+      "sha256": "5173b429e06028bba5e9beee9ae05b7f4e2a74208451d13ba6b4e58119cd8b9f"
+    },
+    {
+      "path": "reports/terminal-attempts/latest-jobs.json",
+      "bytes": 28337,
+      "sha256": "82be715914f81390c05ced71e30f8c8a735d802b652d8625bd7b61d9dd39e356"
+    },
+    {
+      "path": "reports/terminal-attempts/source-jobs.json",
+      "bytes": 27456,
+      "sha256": "de20005a4c4ad85fb9e3e77f06557a3d19dfa559415d40169919e0d3e0420412"
+    },
+    {
+      "path": "reports/terminal-attempts/source-run.json",
+      "bytes": 11927,
+      "sha256": "d700009703e4a9acd2cc4a3d9bb99282453f2f37fdcd15fc32f68e065dfce504"
+    }
+  ],
+  "totalBytes": 345722
+}

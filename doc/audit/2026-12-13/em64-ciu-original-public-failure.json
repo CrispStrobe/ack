@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "status": "original-failure-confirmed",
+  "capturedAt": "2026-12-13T20:48:12.984618+00:00",
+  "scope": "Original failed public Node run only; corrected JavaScript rechecks original Wasm cores. No corrected-head hosted success or browser execution claimed.",
+  "reviewedHead": "4954b6e9e75c926e0171bda1f62464191952b622",
+  "reviewedTree": "633ebf88ef589fd9399ad318b33b05b7d7647320",
+  "artifact": {
+    "id": 16695159696,
+    "node_id": "MDg6QXJ0aWZhY3QxNjY5NTE1OTY5Ng==",
+    "name": "ack-wasm-targets-77fd86f522a38efe3603e5bf5107fdc97280f18f",
+    "size_in_bytes": 70445628,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16695159696",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16695159696/zip",
+    "expired": false,
+    "digest": "sha256:aee7ee88b88851634843ee34e644582194b9698a5d5f4cc5eb885858b6c19efb",
+    "created_at": "2026-12-13T20:39:16Z",
+    "updated_at": "2026-12-13T20:39:16Z",
+    "expires_at": "2027-03-13T19:52:25Z",
+    "workflow_run": {
+      "id": 49155949691,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "fix/em64-signed-unsigned-conversion",
+      "head_sha": "4954b6e9e75c926e0171bda1f62464191952b622"
+    }
+  },
+  "originalZipBytesVerified": true,
+  "originalZipCrcVerified": true,
+  "actualPackageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "77fd86f522a38efe3603e5bf5107fdc97280f18f",
+    "sourceFileCount": 10946,
+    "sourceTreeSha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d"
+  },
+  "packageManifestSha256": "d909db738299342bb39c1c94a7ffc8ee0aadb6aa17fb0b4226185a02fa5d4035",
+  "packageEntriesVerified": 165,
+  "originalReportBytes": {
+    "wasm/package/manifest.json": {
+      "bytes": 265425,
+      "sha256": "d909db738299342bb39c1c94a7ffc8ee0aadb6aa17fb0b4226185a02fa5d4035"
+    },
+    "wasm/build-receipt.json": {
+      "bytes": 1120217,
+      "sha256": "6e8858f661351364692a43e25051754d02e21be03da5c9045422992b1b171548"
+    },
+    "wasm/em64-ciu-native/qualification.json": {
+      "bytes": 1458681,
+      "sha256": "05fa73aef7f9d7a99b7a1f1abd205090a28beb6c77737bd0370fba3ef4d577e6"
+    },
+    "wasm/em64-ciu-hosts/chromium/runner-cases.json": {
+      "bytes": 1004180,
+      "sha256": "dd0fd4bd5e050df6c6082a62c8b8d672e6ccf2402ed686a5b9b15c4c4df5074f"
+    },
+    "wasm/em64-ciu-hosts/chromium/node-raw.json": {
+      "bytes": 2780187,
+      "sha256": "5a030a1da135bc08dd1c7f5da7c39ecaddf9a7cdc1a71bad1e3beb6f2d2b40d8"
+    },
+    "wasm/em64-ciu-hosts/chromium/node-process.json": {
+      "bytes": 133,
+      "sha256": "bb9545470de1bcd8f28a70a5cb2352a1b29a011d832e161b056a47ac1b0011d6"
+    },
+    "wasm/em64-ciu-hosts/chromium/qualification.json": {
+      "bytes": 2935093,
+      "sha256": "b68d6314c74e2d7a6e45ab8cc6761d210b931be65e1a117879e6a86b6be6513b"
+    }
+  },
+  "nativeImageSetsCompared": 693,
+  "runtimeCaseExpectationsCompared": 681,
+  "originalNodeCounts": {
+    "passed": 430,
+    "failed": 18,
+    "refused-as-required": 233
+  },
+  "originalNodeControlCount": 4,
+  "originalBrowserReports": 0,
+  "executedCoreChecks": 234,
+  "actualMaskedCores": 18,
+  "previousOracleRejections": 18,
+  "correctedOracleAcceptances": 234,
+  "oppositeMaskExpectationRejections": 234,
+  "correctedHarnessSha256": "623f9c43728809a3f9515fc79f878f6dbcf381a2692e2d30aa6ed7e4fc096f96",
+  "correctedExpectationsReportSha256": "1e50d661f412a6cdaa850fd75902ba6c44bc9a19c9c590777a2fa085e272defd",
+  "retainedReports": {
+    "filename": "em64-ciu-original-public-failure-reports.json.gz",
+    "bytes": 392228,
+    "sha256": "602184f2e719879d649cefa383d05efbaa9e801471a86776abde0654ef888440"
+  },
+  "redactedCoreOccurrences": 468,
+  "corePayloadRetained": false,
+  "verifierSha256": {
+    "audit-original-failure.py": "c2ab7df7b0c14314f838069dab68ff735849147b4a71f243d1d90692f8b84402",
+    "check-original-core-masks.mjs": "aedca6764956a5de23dd569bed5101919b260b58e85f724a3538d9955d5dd1b0"
+  }
+}

@@ -20,17 +20,11 @@
 #define WIDE_ARG(ap, c) ((c) == 'p' ? (uintptr_t)va_arg(ap, void*) : va_arg(ap, size_t))
 #endif
 
-/*
- * Numbers are rendered in buf: room for %f of the largest long double
- * (its digits, a sign, the point) with MAXPREC digits after the point.
- * Floating precision is limited to MAXPREC. Integer precision zeroes are
- * streamed separately, so their count does not increase this buffer:
- * without floats the longest item is %b of the widest integer (a digit
- * per bit) after a sign, or "0x"/the octal '0' and a digit per 3 bits.
+/* The buffer holds the exact number. Additional precision and width
+ * are streamed so they do not increase its size.
  */
 #if ACKCONF_WANT_STDIO_FLOAT
-#include <float.h>
-#define BUFSIZE ACK_DOPRNT_FLOAT_BUFSIZE
+#define BUFSIZE PRINTF_FLOAT_BUFSIZE
 #elif _EM_LLSIZE == 8
 #define BUFSIZE (64 + 2)
 #else
@@ -80,6 +74,8 @@ gnum(const char* f, int* ip, va_list* app)
 		i = 0;
 		while ((c = *f - '0') >= 0 && c <= 9)
 		{
+			if (i > (INT_MAX - c) / 10)
+				return NULL;
 			i = i * 10 + c;
 			f++;
 		}
@@ -250,6 +246,9 @@ int _vfprintf(const char* fmt, va_list ap)
 	int integer, prefix, precision_zeroes, field_length;
 	int nrchars = 0;
 	char *s1;
+#if ACKCONF_WANT_STDIO_FLOAT
+	struct _printf_float_tail tail;
+#endif
 	static char buf[BUFSIZE]; /* used to store rendered numbers */
 
 	while (c = *fmt++)
@@ -262,6 +261,8 @@ int _vfprintf(const char* fmt, va_list ap)
 				PUTC('\r');
 			}
 #endif
+			if (nrchars == INT_MAX)
+				return -1;
 			PUTC(c);
 			nrchars++;
 			continue;
@@ -296,9 +297,13 @@ int _vfprintf(const char* fmt, va_list ap)
 		/* gnum() gives 0 for an absent width; only '*' gives a negative
 		 * one, which means '-' and its absolute value. */
 		fmt = gnum(fmt, &width, &ap);
+		if (!fmt || width == INT_MIN)
+			return -1;
 		if (*fmt == '.')
 		{
 			fmt = gnum(fmt + 1, &precision, &ap);
+			if (!fmt)
+				return -1;
 			if (precision >= 0)
 				flags |= FL_PRECSPEC;
 		}
@@ -316,6 +321,10 @@ int _vfprintf(const char* fmt, va_list ap)
 			flags &= ~FL_ZEROFILL;
 
 		s = s1 = buf;
+#if ACKCONF_WANT_STDIO_FLOAT
+		tail.suffix = NULL;
+		tail.zeroes = 0;
+#endif
 		integer = 0;
 		precision_zeroes = 0;
 
@@ -357,9 +366,13 @@ int _vfprintf(const char* fmt, va_list ap)
 		switch (c = *fmt++)
 		{
 			default:
+				if (nrchars == INT_MAX)
+					return -1;
 #ifdef CPM
 				if (c == '\n')
 				{
+					if (nrchars == INT_MAX - 1)
+						return -1;
 					PUTC('\r');
 					nrchars++;
 				}
@@ -438,13 +451,8 @@ int _vfprintf(const char* fmt, va_list ap)
 				if (!(flags & FL_PRECSPEC))
 					precision = 6;
 
-				if (precision > ACK_DOPRNT_MAXPREC)
-					precision = ACK_DOPRNT_MAXPREC;
-
 				flags |= FL_SIGNEDCONV;
-				s = _f_print(&ap, flags, s, c, precision);
-				if (!s)
-					return -1;
+				s = _f_print_decimal(&ap, &flags, s, c, precision, &tail);
 				break;
 #endif
 			case 'r':
@@ -473,6 +481,11 @@ int _vfprintf(const char* fmt, va_list ap)
 		if (precision_zeroes > INT_MAX - j)
 			return -1;
 		field_length = j + precision_zeroes;
+#if ACKCONF_WANT_STDIO_FLOAT
+		if (tail.zeroes > INT_MAX - field_length)
+			return -1;
+		field_length += tail.zeroes;
+#endif
 
 		/* between_fill is true under the following conditions:
 		 * 1- the fill character is '0'
@@ -488,6 +501,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		 * a left-justified field. */
 		if ((i = width - field_length) < 0)
 			i = 0;
+		if (field_length + i > INT_MAX - nrchars)
+			return -1;
 		nrchars += field_length + i;
 		if (!(flags & FL_LJUST) && !between_fill)
 		{
@@ -503,8 +518,18 @@ int _vfprintf(const char* fmt, va_list ap)
 				return -1;
 			i = 0;
 		}
-		if (put_n('0', precision_zeroes) || put_s(s1 + prefix, j - prefix)
-		    || put_n(' ', i))
+#if ACKCONF_WANT_STDIO_FLOAT
+		if (tail.suffix)
+		{
+			if (put_s(s1 + prefix, tail.suffix - (s1 + prefix)) ||
+			    put_n('0', tail.zeroes) || put_s(tail.suffix, s - tail.suffix))
+				return -1;
+		}
+		else
+#endif
+		if (put_n('0', precision_zeroes) || put_s(s1 + prefix, j - prefix))
+			return -1;
+		if (put_n(' ', i))
 			return -1;
 	}
 	return nrchars;
@@ -531,6 +556,8 @@ gnum(const char* f)
 	num = 0;
 	while ((c = *f - '0') >= 0 && c <= 9)
 	{
+		if (num > INT_MAX / 10 || (num == INT_MAX / 10 && c > INT_MAX % 10))
+			return NULL;
 		num = num * 10 + c;
 		f++;
 	}
@@ -552,7 +579,7 @@ int _vfprintf(const char* fmt, va_list ap)
 		if (c != '%')
 		{
 		literal:
-			if (_doprnt_put(c))
+			if (nrchars == INT_MAX || _doprnt_put(c))
 				return -1;
 			nrchars++;
 			continue;
@@ -583,6 +610,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		{
 			fmt++;
 			width = va_arg(ap, int);
+			if (width == INT_MIN)
+				return -1;
 			if (width < 0)
 			{
 				width = -width;
@@ -592,6 +621,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		else
 		{
 			fmt = gnum(fmt);
+			if (!fmt)
+				return -1;
 			width = num;
 		}
 		precision = -1;
@@ -607,6 +638,8 @@ int _vfprintf(const char* fmt, va_list ap)
 			else
 			{
 				fmt = gnum(fmt);
+				if (!fmt)
+					return -1;
 				precision = num;
 			}
 		}
@@ -636,8 +669,9 @@ int _vfprintf(const char* fmt, va_list ap)
 			s = va_arg(ap, char*);
 			if (s == NULL)
 				s = "(null)";
-			for (j = 0; s[j] && j != precision; j++)
-				;
+			for (j = 0; j != precision && s[j]; j++)
+				if (j == INT_MAX)
+					return -1;
 			precision = 0;
 		}
 		else if (c == 'c')
@@ -769,6 +803,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		 * after its sign or 0x, or spaces after it (left-justified). */
 		c = prefix + precision + j;
 		width = width > c ? width - c : 0;
+		if (c + width > INT_MAX - nrchars)
+			return -1;
 		nrchars += c + width;
 		if (flags & FL_ZEROFILL)
 		{

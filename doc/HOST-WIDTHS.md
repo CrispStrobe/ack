@@ -70,6 +70,47 @@ of a file offset.
   32-bit products. The [optimizer suite](../scripts/test-ego-strength-reduction.py)
   checks instruction selection and guest behavior separately.
 
+## Object-size totals
+
+`asize` reports the sum of classic object section sizes, including
+uninitialized target storage. Each `os_size` field is unsigned 32-bit;
+the total is now an unsigned 64-bit value and uses the matching decimal
+and hexadecimal formats. This preserves totals independently of the
+compiler host's `long` width. It does not change object fields, target
+addresses, reader limits or the command's existing argument/error behavior.
+
+The previous signed-`long` accumulator could produce negative decimal
+totals on Windows LLP64 and wasm32 at `2^31`, then wrap at `2^32`.
+The [regression](../scripts/test-asize.py) encodes valid relocatable objects
+with uninitialized sections, so large storage sizes need only small files.
+Python integer sums provide an independent oracle for 13 exact output
+checks: individual 32-bit boundaries, sums above 32 bits, all 64 supported
+sections, the default `a.out` input and multiple inputs with independent
+totals. The largest fixture is 1,300 bytes; it declares no emitted data.
+
+```sh
+python3 scripts/test-asize.py --model lp64 --cc gcc --sanitize
+python3 scripts/test-asize.py --model ilp32 --cc gcc --sanitize \
+  --baseline-ref 1057486a2f5492ca6e1821f1b41387612fef87f2
+python3 scripts/test-asize.py --asize "$ACKDIR/bin/asize"
+```
+
+The ILP32 command needs GCC multilib and the named Git revision. The full
+push gate checks both the actual installed tool and this real 32-bit build,
+including the original tool's eight incorrect outputs. The separate host
+matrix runs the same candidate cases on Linux, both Macs, Windows and
+wasm32. Each receipt records source or installed-tool identity, fixture
+hashes, full outputs and the measured host-model build constraint. A
+successful LP64 comparison alone cannot establish the long32 correction.
+
+[PR #376](https://github.com/CrispStrobe/ack/pull/376) is integrated at
+`fa73ddde` after the full 128-step source gate. The
+[retained qualification](audit/2026-12-14/asize-qualification/README.md)
+verifies the actual ILP32 before/after outputs, Linux/Intel Mac/Windows/wasm32
+reports and a fresh 13-case replay of the downloaded Linux SDK tool. Apple
+Silicon was cancelled without an assigned runner or executed steps. The older frozen
+release candidate retains its original source and qualification scope.
+
 ## Archive traversal
 
 A ranlib index containing the single name `ab` can store a three-byte
@@ -223,6 +264,176 @@ unchanged output file.
 These are small synthetic objects. The check does not load an image on
 physical hardware or allocate a 4 GiB buffer.
 
+## Flat and i51 image limits
+
+`aslod` converts classic four/five-section flat objects and seven-section
+i51 objects. Its `-l`, `-m` and `-i` limits are now checked as complete
+unsigned 32-bit target constants. Previously, a value such as `0x100000000`
+could narrow to zero on LP64, disabling the limit. Bare hexadecimal prefixes,
+negative values, trailing characters and host-library range errors are refused.
+Zero explicitly retains its documented limit-disabled meaning.
+
+The converter decodes disk words with unsigned shifts and calculates section
+endpoints, alignment, RAM limits and the packed ROM size in 64 bits. Sections
+must have nonzero alignment and no more initial file bytes than their memory
+size. The last target byte at `0xffffffff` is valid; the exclusive endpoint
+at `0x100000000` remains representable while checking limits. Flat image size
+includes the padding before DATA. ROM images append DATA and i51 IDATA copies
+without their RAM address gaps. Prefix bytes do not count toward `-l`, but
+do count toward the 65536-byte, zero-based Intel HEX limit.
+
+Header, layout, numeric and limit errors are detected before opening a named
+destination. Missing prefix files and an oversized HEX prefix are also refused
+before replacing it. The converter checks actual stream reads and writes;
+an I/O failure removes a partial named output. This is a focused width and
+image-limit check, not a complete validation of all ACK file-offset metadata.
+
+Run `python3 scripts/test-aslod.py --model lp64 --cc gcc --sanitize` for the
+actual-source regression, or use `--aslod /path/to/sdk/bin/aslod` to check an
+installed tool without rebuilding it. The independent Python fixtures compare
+complete binary and HEX bytes, padding and i51 copies, check exact limit
+diagnostics, and require existing output to survive preflight failures. The
+five-host width workflow runs the component check; full Linux CI repeats it
+against the installed SDK alongside the existing five-platform i51 boundary
+checks. Both host acceptance and SDK identity retain their own receipts.
+
+[#351](https://github.com/CrispStrobe/ack/pull/351) integrates the exact
+qualified tree at `1172fc86`, after head `a10a6085` passed all 120 steps of
+the full push CI. The [installed SDK audit](audit/2026-12-13/aslod-installed-hosted.json)
+verifies 139 converter cases, all 45 i51 RAM-boundary cases and five platform
+contracts against the actual downloaded SDK. The converter cases comprise
+51 exact outputs, 87 refusals preserving the destination and one truncated
+payload failure that removes partial output.
+
+The [profile acceptance](audit/2026-12-13/aslod-profile-acceptance.json)
+checks identical complete case dictionaries across this Linux SDK, a local
+Linux component under fatal UBSan, Windows LLP64, both Mac architectures and
+wasm32 under fatal UBSan. The [completed hosted source-matrix audit](audit/2026-12-13/aslod-five-hosts-complete.json)
+now verifies all five ZIP digests and 695 matching checks, including the final
+Linux fatal-UBSan job. The original four-host checkpoint remains unchanged.
+The [original preflight](audit/2026-12-13/aslod.json) retains
+five predecessor failures, 23 valid predecessor controls and the independent
+120-layout byte comparison of original/current components with a Python oracle.
+
+## ELF32 field and segment limits
+
+`aelflod` writes ELF32 executables for the six Linux targets. Its `-a`, `-m`
+and `-f` options now accept complete unsigned 8-, 16- and 32-bit values,
+respectively, in decimal, octal or hexadecimal. Signs, whitespace, missing
+digits, trailing text and values outside the field's range are errors.
+
+Section endpoints, alignment rounding and the complete load-segment span
+are checked with 64-bit arithmetic before narrowing to ELF fields. An exclusive
+virtual endpoint of `0x100000000` is allowed, but a `p_memsz` of that size
+cannot be encoded in ELF32 and is rejected. Zero and non-power-of-two section
+alignments, initialized bytes exceeding a section's memory size, wrapped
+BSS rounding and overflowing ELF table offsets are refused. ACK symbol-table
+offsets are checked before seeking or converting to host `long`; a long32
+host reports an explicit limit when the required seek or name offset cannot
+be represented. This is separate from complete ACK metadata validation.
+
+The converter validates headers, layouts and symbol metadata before opening
+a named destination. Those refusals preserve an existing file. A truncated
+section payload or output failure removes the partial named output. Header
+padding is written even when every initialized section is empty, so the file
+contains the bytes advertised by `p_filesz`. Buffered output errors are checked
+when flushing and closing the stream.
+
+Run `python3 scripts/test-aelflod.py --model lp64 --cc gcc --sanitize` for the
+component regression, or `--aelflod /path/to/sdk/bin/aelflod` for an installed
+converter. The [local preflight](audit/2026-12-13/aelflod-preflight.json)
+passes 144 independent byte/diagnostic cases under fatal GCC UBSan: 45 exact
+outputs and 99 refusals. Eight predecessor failures and 19 valid predecessor
+controls are retained. The [complete reports](audit/2026-12-13/aelflod-preflight-reports.json.gz)
+also compare actual linked ACK outputs: all six Linux target routes and the
+three clean supported debugger routes remain byte-identical. These are
+conversion checks, not native execution results.
+
+[#353](https://github.com/CrispStrobe/ack/pull/353) merged at `b03cb7a6` after
+exact head `4b2a418f` passed all 122 steps in the
+[full push build](https://github.com/CrispStrobe/ack/actions/runs/49105491775).
+The [five-host audit](audit/2026-12-13/aelflod-five-hosts.json) verifies the
+downloaded ZIPs, measured ABIs and source identities on Linux LP64, Windows
+LLP64, both macOS architectures and wasm32. All five agree on all 144 cases
+(720 checks); Linux and wasm32 used fatal UBSan. The
+[original host reports](audit/2026-12-13/aelflod-five-hosts-reports.json.gz)
+retain the per-case byte and diagnostic receipts.
+
+The [actual packaged SDK audit](audit/2026-12-13/aelflod-installed-sdk.json)
+verifies all 928 installed entries and exact source/tree identity. Its
+`bin/aelflod` matches the staged executable, and a fresh 144-case replay
+matches staging and all five hosts. The
+[SDK reports](audit/2026-12-13/aelflod-installed-sdk-reports.json.gz) also
+retain the hosted 32 relocated links and 16 output-checked executions,
+separate from the fresh converter replay. These checks qualify this
+post-candidate correction; they do not change the frozen `a10a6085` release.
+
+## AVR flash conversion
+
+`aihexlod` formerly read every symbol entry into a fixed 65-entry array,
+although its output path never used symbol names. A normal object with
+66 distinct symbols caused the installed predecessor to abort. The same
+input now produces the independently expected Intel HEX bytes. The
+converter reads only the needed little-endian header and section fields;
+unused symbol and string tables no longer impose a conversion limit.
+
+The existing address-space convention is preserved: initialized sections
+at base zero are emitted as flash; nonzero initialized sections produce
+warnings and are omitted. Each contributing section must fit in 32 KiB.
+This change does not add SRAM initialization images, infer section names,
+or change overlapping base-zero section behavior.
+
+Header/table, flash-length and host seek-offset checks run before opening
+an existing destination. Short input or output errors fail and remove a
+partial named output. Buffered stdout errors also fail, whereas the old
+converter returned success. The manpage now describes actual address-based
+selection and these error guarantees.
+
+The [independent regression](../scripts/test-aihexlod.py) checks 47 cases,
+including exact HEX bytes and checksums, record boundaries, full flash,
+65 through 65,535 unique symbol records, unchanged warnings, preflight
+preservation and partial-output removal. Linux also checks buffered stdout
+failure, bringing its installed-tool gate to 48 cases. HEX newlines are
+normalized across Windows and POSIX; binary input hashes remain exact.
+One large file-offset refusal intentionally differs by host `long` width.
+
+```sh
+python3 scripts/test-aihexlod.py --model lp64 --cc gcc --sanitize \
+  --stdout-error-device /dev/full
+python3 scripts/test-aihexlod.py --model wasm32 --cc emcc --sanitize
+python3 scripts/test-aihexlod.py --aihexlod /path/to/ack/bin/aihexlod \
+  --stdout-error-device /dev/full
+```
+
+The [source-bound preflight](audit/2026-12-13/aihexlod-preflight.json)
+retains the original SDK failures, original-source AddressSanitizer reports,
+fixed fatal-UBSan results and 30 matching valid predecessor controls.
+Ten original/fixed observations include a real named-output write failure
+produced by a per-child file-size limit; the new converter reports failure
+and removes the partial output. The five-host and full installed-SDK CI
+checks qualify the published candidate separately. No AVR hardware or
+complete backend qualification is implied. This is post-candidate work:
+frozen release `a10a6085` retains the older converter.
+
+The [completed five-host audit](audit/2026-12-13/aihexlod-five-hosts.json)
+verifies all 235 checks from the [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49119088482).
+All 46 host-independent case dictionaries agree with the local preflight.
+For `maximum-file-offset`, long32 profiles reject the seek before replacing
+output; LP64 profiles can seek and then remove partial output after the
+deliberately missing payload is detected. Linux and wasm32 use fatal UBSan.
+The [raw host reports](audit/2026-12-13/aihexlod-five-hosts-reports.json.gz)
+retain the original CI observations; foreign executables were not rerun here.
+
+The [actual full-CI Linux SDK audit](audit/2026-12-13/aihexlod-installed-sdk.json)
+verifies the package, embedded source and all 928 installed entries. Its
+fresh 48-case converter replay exactly matches the hosted installed check
+and local fatal-UBSan cases. The separate [SDK reports](audit/2026-12-13/aihexlod-installed-sdk-reports.json.gz)
+retain the original 32 relocated links, 16 output-checked executions and
+104-tool runtime scan. All 124 full push CI steps passed at `0e54f40b`.
+The [integration receipt](audit/2026-12-13/aihexlod-integration.json)
+binds that head, the synthetic CI checkout and merge `457a003f`
+to the same complete tree. The historical `a10a6085` SDK remains unchanged.
+
 ## Relocations across linker blocks
 
 The classic linker can reread a section in blocks when it cannot keep the
@@ -312,3 +523,54 @@ The expected range diagnostics appear even on a passing run.
 This check covers the listed fields, arithmetic and seek limits. It leaves
 the EM44W model unchanged. It does not qualify every pointer cast, every
 object reader or the complete compiler pipeline on each host.
+## PE32 Windows images
+
+The `apelod` converter validates object extents and its complete PE32
+layout before opening a named destination. Section addresses, alignment,
+BSS, import-directory RVAs, file offsets and final image sizes use widened
+arithmetic followed by explicit field and host-`long` checks. On-disk symbol
+offsets remain unsigned even when the host uses LLP64. Named-import
+hint/name RVAs have a separate 31-bit bound because the high bit selects an
+ordinal in the [PE import lookup table](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#import-lookup-table).
+
+Initialized bytes come from each section's declared file offset. The
+converter checks short reads, terminated names, import-table extents and
+the reserved null terminator. Invalid input preserves a pre-existing
+destination. Same-file aliases are rejected before truncation, using file
+identity on POSIX and Windows. Standard streams use binary mode on Windows.
+Named input must be seekable. Standard input is copied to a temporary file,
+and standard output receives a sequential copy of a temporary image.
+This avoids hosted stdio implementations whose reported seeks do not
+reposition inherited descriptors; see the pinned
+[Emscripten Node filesystem](https://github.com/emscripten-core/emscripten/blob/4.0.23/src/lib/libnoderawfs.js).
+Output failures are diagnosed and a named partial result is removed.
+
+`scripts/test-apelod.py` constructs bounded ACK objects and independently
+encodes their expected PE32 bytes. It covers padding and reordered physical
+sections, empty segments, BSS rounding, exact import tables, high addresses,
+the ordinal-bit boundary, malformed extents and strings, source aliases and
+preserved outputs. Its optional predecessor probe distinguishes three
+unchanged valid images from three precise old failures: deleting an existing
+destination after a short header, copying the wrong bytes when section
+offsets include padding, and silently dropping a wrapped BSS extent.
+
+Run the component probe with `--model lp64 --cc gcc --sanitize`, or point
+`--apelod` at an installed converter. The host-width workflow covers Linux,
+Windows, both macOS architectures and wasm32. Full push CI additionally
+tests the installed converter, a write-failing stdout device and the frozen
+predecessor source. Native execution of the Windows console fixtures remains
+the target-matrix gate; synthetic PE field tests do not establish that a
+high-address image can load in a particular Windows process.
+
+The [completed five-host audit](audit/2026-12-13/apelod-five-hosts.json)
+checks 73 cases on each host. The 72 common result dictionaries match;
+the remaining declared-file-extent case has the expected LP64/long32
+diagnostic difference. The [actual installed Linux SDK](audit/2026-12-13/apelod-installed-sdk.json)
+passes all 74 cases, including buffered stdout failure, and matches hosted
+installed/fatal-UBSan observations. The [native Windows audit](audit/2026-12-13/apelod-windows-target.json)
+verifies all 13 original program executions and PE structures. Source,
+artifact and merge identities are retained in the
+[integration record](audit/2026-12-13/apelod-integration.json).
+
+This converter change is later than the fixed `31da8062` SDK rehearsal.
+Its source and runtime receipts must remain separate from that candidate.

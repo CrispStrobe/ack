@@ -509,6 +509,15 @@ def main():
         checkpoint()
         guest_controls(args, report, checkpoint)
         loader_controls(args, report, checkpoint)
+        initializer_source = (ROOT / 'tests/minix68k/long-initializers.c').read_bytes()
+        initializer, compiled = build_program(args, args.output / 'long-initializers',
+                                              {'main.c': initializer_source})
+        observation = execute(args, initializer, args.output / 'run-long-initializers')
+        expected = bytes.fromhex('8000000012345678ffffffff80000000')
+        report['longInitializers'] = {'compile': compiled, 'observation': observation,
+                                      'expectedStdoutHex': expected.hex()}
+        require(successful(observation, expected), 'm68k2 static 32-bit initializers differ from expected bytes')
+        checkpoint()
         require(staged_inventory(args.staging) == report['compiler']['toolchain'],
                 'native staging changed during pilot qualification')
         require(identity(args.runner) == {key: report['runner'][key] for key in ('bytes', 'sha256')},

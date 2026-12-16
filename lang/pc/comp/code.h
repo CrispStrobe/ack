@@ -15,6 +15,7 @@ struct type;
 struct desig;
 
 void routine_label(struct def * df);
+void CodeStatementLine(char *file, unsigned int line);
 void RomString(struct node *nd);
 void RomReal(struct node *nd);
 void BssVar(void);

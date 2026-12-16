@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+  "sourceTree": "9834a041f4f6713aec88b85035db3b198db9319f",
+  "branch": "ci/release-rehearsal-rc1-a10a6085",
+  "sameTreeIntegratedAt": "1172fc86729af4e40c9c444c9942474e66be47b5",
+  "fullPush": {
+    "id": 49096412791,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49096412791",
+    "status": "completed",
+    "conclusion": "success",
+    "successfulLinuxSteps": 120
+  },
+  "rehearsal": {
+    "id": 49099645387,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387",
+    "statusAtCreation": "queued",
+    "publishesVersionRelease": false
+  },
+  "sourceQualification": "aslod-profile-acceptance.json",
+  "sdkAudit": "aslod-installed-hosted.json",
+  "previousCandidate": "69d985b404fc510942afd07c20079e5dc437d1f6",
+  "reasonForNewCandidate": "Include merged aslod target-width and image-limit correction. Previous branch and receipts remain immutable.",
+  "pending": [
+    "Complete this source's release rehearsal and staged inventory",
+    "Verify all produced package/manifest/checksum and native relocation/runtime receipts",
+    "Replay 57 a65lod and 139 aslod cases against the actual new release Linux SDK",
+    "Verify target matrix and optional asset outcomes before creating the version tag"
+  ],
+  "versionTagCreatedByThisWork": false,
+  "keepCandidateFixedThroughAuditOnlyDocumentation": true
+}

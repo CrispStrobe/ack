@@ -140,6 +140,20 @@ def main():
                                 env=env, cwd=tmp))
             count += 1
 
+        # Long tokens still go through their ordinary syntax checks.
+        malformed_numbers = (
+            ("1." + "0" * 700 + "e+", "malformed floating constant"),
+            ("0" * 700 + "8", "malformed octal integer constant"),
+        )
+        for literal, diagnostic in malformed_numbers:
+            source = tmp / "long-malformed-number.c"
+            source.write_text("double value = " + literal + ";\n")
+            result = run(compiler + ["-ansi", "-c", "-o",
+                                     tmp / "long-malformed-number.o", source], env=env, cwd=tmp)
+            if result.returncode == 0 or diagnostic not in result.stderr:
+                raise RuntimeError("missing numeric syntax diagnostic: " + result.stdout + result.stderr)
+            count += 1
+
         # Special values are now legal floating static initializers, covered
         # by runtime.c above. They have no valid integral conversion; reject
         # those casts instead of folding an error return to an apparent zero.

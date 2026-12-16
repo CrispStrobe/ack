@@ -185,6 +185,29 @@ holds the interpreter fixed while switching optimizer versions. The
 include the native and public runner results, the Wasm stage build commands,
 and the manifest for the tested interpreter and worker adapters.
 
+## Full EM signed division
+
+`DVI 8` is covered separately by the [signed division gate](../../doc/EM64-SIGNED-DIVISION.md).
+The Python integer oracle checks truncation toward zero, checked overflow,
+SIM recovery, returning handlers and stack effects on EM22/24/44. Run it with:
+
+```sh
+python3 tests/wide-integers/em64-dvi.py --staging .obj/staging \
+  --baseline-interpreter /path/to/previous-sdk/lib/ack/em_int \
+  --output .obj/em64-dvi
+```
+
+The same retained images feed the Node/Chromium/Firefox/WebKit replay gate.
+The baseline is optional; when supplied it must predate `DVI 8` support.
+`RMI 16` remains an unsupported-width control.
+
+## Full EM signed remainder
+
+Run `python3 tests/wide-integers/em64-rmi.py --staging .obj/staging --output .obj/em64-rmi`.
+The [remainder gate](../../doc/EM64-SIGNED-REMAINDER.md) uses the division
+suite's fixture harness, independently computes remainders with Python
+integers, and checks all three classic models and optimizer routes.
+
 ## Full EM signed integer conversion
 
 `CII` accepts 1/2/4/8-byte signed sources and model-word or larger
@@ -208,6 +231,219 @@ call/result transport, FRA invalidation, malformed widths and wrong-result
 controls. The public Wasm replay uses its retained runtime images, admitting
 EM22/44 and refusing EM24. The [operation guide](../../doc/EM64-SIGNED-CONVERSIONS.md)
 explains the behavior and separate qualification gates.
+
+## Full EM unsigned-to-signed conversion
+
+`CUI` uses whole-word 2/4/8-byte sources and destinations on EM22/24 and
+4/8-byte widths on EM44. Checked conversions reject unsigned values above
+the destination's signed maximum, including equal-width conversions.
+Masked and unchecked conversions preserve the low destination bytes.
+
+```sh
+python3 tests/wide-integers/em64-cui.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-cui-sdk/lib/ack/em_int \
+  --output .obj/em64-cui
+```
+
+The baseline flag is optional. `--interpreter` permits a focused component
+preflight against an installed SDK. The independent integer/raw-byte oracle
+covers legal width pairs, signed boundaries, returning handlers, malformed
+widths, optimizer routes and stack state. The retained images also feed the
+public Node/browser gate. See the [operation guide](../../doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md)
+for the exact semantics, qualification gates and remaining scope.
+
+## Full EM signed-to-unsigned conversion
+
+Raw `CIU` accepts whole-word 2/4/8-byte widths on EM22/24 and 4/8-byte
+widths on EM44. Widening zero-extends the source bits, equal widths preserve
+bits, and narrowing keeps the low destination bytes. This unchecked value
+conversion never raises `ECONV`. C's negative signed widening is provided
+by the frontend's `CII` before an equal-width `CIU`.
+
+```sh
+python3 tests/wide-integers/em64-ciu.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-ciu-sdk/lib/ack/em_int \
+  --output .obj/em64-ciu
+```
+
+The optional baseline proves eight-byte refusal, legacy narrow results and
+the old malformed-width `3 -> 14` alias on identical linked images.
+`--interpreter` selects a component interpreter while retaining the staged
+assembler and both optimizers. The independent Python integer and raw-byte
+oracles cover signed source representations, unsigned maxima and exact
+values beyond 2^53. The suite checks all legal width pairs, runtime/literal
+widths, unchecked and masked execution, stack sentinels, narrowing round
+trips, partial stores, calls/results, returning handlers, first-trap order
+and FRA invalidation. Wrong-byte, wrong-stack and wrong-handler controls
+must fail.
+
+Malformed widths must refuse even with TEST clear or `ECONV` masked. The
+positive EM44 literal `4 -> 8` cases must run through both compact
+optimizers while their direct eight-byte `LDC` control remains unsupported.
+The valid two-byte-word `LDC` fold and the frontend signed-byte mask fold
+have separate controls. Raw zero extension and the frontend's signed
+widening sequence have independent byte expectations; the suite does not
+enable C `long long` in the default descriptors.
+
+The report retains generated sources, optimized compact files, image/tool
+hashes and the public replay contracts. Native core files are omitted;
+status and diagnostics remain. Public Node/browser replay uses the same
+images, executing EM22/44 and preserving EM24 refusal. See the
+[operation guide](../../doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) for
+qualification gates and limitations.
+
+Each CIU replay contract records `expectIgnoreMask`. Masked fixtures retain
+the `ECONV` bit (1024), including malformed-width fixtures whose `EILLINS`
+remains unmaskable; handler-preservation fixtures restore zero. The public
+core validator requires the exact expected mask as an integer from 0 to
+65535. Older suites default to zero. A separate negative control must reject
+a valid core when the fixture expects a different mask, alongside malformed
+expectation checks; accepting arbitrary masks would hide a trap-state defect.
+
+## Full EM integer-to-floating conversions
+
+`CIF` reads a signed integer and `CUF` reads an unsigned integer. Both
+accept whole-word sources of 2, 4 or 8 bytes on EM22/24 and 4 or 8 bytes on
+EM44. A destination of 4 or 8 bytes selects binary32 or binary64. The
+interpreter rounds once to nearest with ties to even. Loss of precision
+leaves the conversion trap handler available for later instructions.
+
+```sh
+python3 tests/wide-integers/em64-integer-float.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-increment-sdk/lib/ack/em_int \
+  --output .obj/em64-integer-float
+```
+
+Use a fresh output directory. The optional baseline runs the same images
+to check existing narrow results, eight-byte refusals and the old malformed
+width alias. The Python oracle constructs expected IEEE bytes with integers.
+The two [double-rounding examples](../../doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md#single-rounding-design-requirement)
+also run with deliberately incorrect bytes. Decoding both compact optimizers'
+output verifies that only valid zero conversions become `ZRF`.
+
+The retained images and runtime contracts drive Node, Chromium, Firefox
+and WebKit. They cover EM22/44 execution and explicit EM24 API refusal.
+Native tests execute all three models. Selected cases check the function
+result warning or the saved result and stack registers after a fatal trap.
+
+## Full EM floating-width conversions
+
+`CFF` accepts binary32 and binary64 sources and destinations on EM22/24/44.
+Equal widths preserve every byte, including signalling NaNs. An actual
+format change rounds finite values to nearest with ties to even, retains
+gradual underflow and signed zero, and maps finite overflow to signed
+infinity. NaNs retain their sign and most significant payload bits and
+become quiet only when the width changes.
+
+```sh
+python3 tests/wide-integers/em-float-convert.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-cff-sdk/lib/ack/em_int \
+  --baseline-staging /path/to/pre-cff-sdk \
+  --output .obj/em-float-convert
+```
+
+Both baseline arguments are optional; `--baseline-staging` also selects its
+interpreter unless explicitly overridden. `--interpreter` can select a focused
+component build. The interpreter baseline proves unchanged finite cases
+and the former malformed-width alias. The optimizer baseline processes the
+same source with each old optimizer and runs it in the current interpreter,
+isolating erased invalid-width diagnostics and the signalling-NaN round-trip
+error. These historical images are retained separately from public replay
+contracts.
+
+The independent oracle decodes IEEE fields into exact Python fractions,
+rounds to the destination grid, and checks 22 literal representation
+anchors. Numeric images each batch both literal/runtime sizes and include
+both signs of zero, subnormal limits, finite endpoints, midpoint neighbors,
+infinities and signalling/quiet NaN payloads. Wrong-byte, wrong-stack and
+wrong-handler controls must fail. Decoded optimizer output confirms legal
+identity folding and retained widening round trips; malformed widths refuse
+before operand access even with TEST clear or `ECONV` masked.
+
+Typed floating initializers also check that conversion results keep their
+floating shadow type through store/reload and subsequent floating reads; a
+raw-integer input supplies the positive warning control. The suite also checks
+call/result transport, preservation of installed handlers through nonfinite/overflow/underflow cases, first-trap
+order, and function-result invalidation. Every fatal case records an exact
+ignore-mask expectation, with selected cases checking saved FRA and stack
+registers. Native core payloads are removed after reading those registers.
+The retained images and runtime contracts drive public Node, Chromium,
+Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
+Native tests execute all three models. Floating-to-integer conversions have
+the separate contract below; C frontend type admission remains separate work.
+
+## Full EM floating-to-integer conversions
+
+`CFI` and `CFU` accept four-byte binary32 or eight-byte binary64 sources.
+Destinations contain whole EM words: 2, 4 or 8 bytes on EM22/24, and 4 or
+8 bytes on EM44. Both operations truncate finite values toward zero. Checked
+`CFI` tests the truncated integer against the signed destination range, so
+both `32767.5` and `-32768.5` fit a two-byte result. An out-of-range or
+nonfinite operand raises `ECONV` after consuming the source and both widths;
+a returning handler resumes with no conversion result.
+
+Masked or unchecked `CFI` retains the low destination bits of finite
+truncations and maps nonfinite inputs to zero. `CFU` preserves its unchecked
+instruction contract: it uses the same modulo/zero results regardless of
+TEST, the conversion mask or an installed handler. See the
+[operation guide](../../doc/EM-FLOAT-INTEGER-CONVERSIONS.md) for the numerical,
+trap and storage limits of this increment.
+
+```sh
+python3 tests/wide-integers/em-float-int.py --staging .obj/staging \
+  --baseline-interpreter /path/to/pre-float-integer-sdk/lib/ack/em_int \
+  --output .obj/em-float-int
+```
+
+Use a fresh output directory. The optional baseline checks only defined old
+casts: ordinary in-range results, rejected eight-byte destinations, the
+positive fractional-endpoint defect, and a zero-input malformed-width alias.
+It does not qualify the predecessor's undefined out-of-range host casts.
+`--interpreter` can select a focused interpreter component while retaining
+the staged encoder, assembler and both compact optimizers.
+
+The independent Python oracle decodes IEEE fields into exact fractions,
+divides integers to truncate toward zero, and reduces modulo the destination
+width. Its 52 fixed byte anchors include signed limits, adjacent binary64
+values around `2^63` and `2^64`, subnormals, both zero signs, infinities and
+quiet/signalling NaNs. Batched images exercise each legal width pair with
+literal and runtime sizes, checked/masked/unchecked execution and all three
+optimization routes. Wrong-byte, wrong-stack and wrong-handler controls
+must fail.
+
+Additional images check returning handlers and their consumption, mask
+restoration, first-trap order, call/store/reload transport, float shadow
+warnings and function-result invalidation. Invalid widths fail before
+operand access even with TEST clear or `ECONV` masked. Every fatal case
+specifies its ignore mask; selected cases also specify exact FRA and stack
+registers. Native core bodies are deleted after reading those fields.
+The same retained images and runtime contracts drive public Node, Chromium,
+Firefox and WebKit replay: EM22/44 execute and EM24 must refuse explicitly.
+Native tests execute all three models. C type admission, formatted I/O,
+serialization and small-target capacity refusals retain separate gates.
+
+The [#371 qualification](../../doc/audit/2026-12-14/em-float-int-qualification.md)
+binds reviewed head `5438a910` and merge `2efed95d` to the same complete
+source tree. A run without a baseline has 1,191 candidate checks/images and
+1,191 public runtime contracts: 414 EM22, 414 EM24 and 363 EM44. Supplying
+the qualified native predecessor adds 129 observations, giving 1,320 checks
+on each actual long32/long64 host. Those predecessor observations do not add
+candidate images. The independent retained-artifact verifier checks 18,693
+oracle rows across 133 profiles and all 52 literal anchors.
+
+A fresh replay from the downloaded Linux SDK passes the same 1,191 cases.
+Its separate [126 fresh C controls](../../doc/audit/2026-12-14/em-float-int-installed-sdk-retained.json)
+comprise 96 ordinary compiles/executions, six wrong-byte controls that must
+exit 41, and 24 unmasked conversions. Standard C startup masks conversion
+errors; the unmasked controls establish the checked behavior explicitly.
+These are ordinary supported C conversions and do not admit default C
+`long long` or extend a target ABI.
+
+All 15 required public steps from run `49227404325` have result
+`success`. The replay contract requires 777 EM22/44 executions
+and 414 EM24 refusals per engine. The original public-artifact audit is
+**pending**; the qualification record keeps that audit
+and the broader workflow outcome separate from the required-step gate.
 
 ## Full EM signed multiplication
 

@@ -26,6 +26,7 @@
       ],
       "maxArtifactBytes": 65536,
       "runner": "cpm",
+      "pascalCProviderVersion": 1,
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
@@ -48,6 +49,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": "em",
+      "pascalCProviderVersion": 1,
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
@@ -259,7 +261,8 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
+      "algolRuntimeProfile": "m68000-soft-float-v1",
+      "note": "Algol 68 selects the base-68000 software floating-point profile. Console qualification runs the artifacts in a separate native MINIX application runner."
     },
     "msdos386": {
       "label": "DOS i386",

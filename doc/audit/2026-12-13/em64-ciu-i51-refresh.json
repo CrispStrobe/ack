@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "sha256": {
+      "scripts/i51-baseline.py": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4",
+      "tests/i51/baseline.json": "192c6488e5a3c1f939f4e6196ee652b850b7df4534bf80afcc814b0496aad32b"
+    }
+  },
+  "workflowRun": 49161746714,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49161746714",
+  "originalArtifact": {
+    "id": 16697163122,
+    "name": "ack-i51-baseline-4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "size_in_bytes": 5032,
+    "digest": "sha256:6bcb3366d23f0679482da52e27003860bffd624a446906a8d0e55b1921a7a33b"
+  },
+  "trackedBaselineSha256": "192c6488e5a3c1f939f4e6196ee652b850b7df4534bf80afcc814b0496aad32b",
+  "candidateBaselineSha256": "3a0d647c0e78cd6915a6c73bcb734ad07849879c264e0074f5f1b3192c61c417",
+  "sourceBoundOriginalAudit": {
+    "file": "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/em64-ciu-i51-baseline.json",
+    "sha256": "6188142cf65110c42d33f026d623e99fe283fae8015fbeb752ad2eb74d2e8b91"
+  },
+  "sweepCases": 71,
+  "languageCells": 62,
+  "sweepAckStatusCounts": {
+    "pass": 69,
+    "no-mem": 2
+  },
+  "languageStatusCounts": {
+    "pass": 62
+  },
+  "changesRelativeToTrackedBaseline": [
+    {
+      "field": "languages.stc12-pascal-console.imageBytes",
+      "before": 3570,
+      "after": 3454
+    },
+    {
+      "field": "languages.stc12-pascal-integer.imageBytes",
+      "before": 2310,
+      "after": 2239
+    },
+    {
+      "field": "languages.stc15-pascal-console.imageBytes",
+      "before": 3597,
+      "after": 3481
+    },
+    {
+      "field": "languages.stc15-pascal-integer.imageBytes",
+      "before": 2337,
+      "after": 2266
+    },
+    {
+      "field": "languages.stc15w-pascal-console.imageBytes",
+      "before": 3612,
+      "after": 3503
+    },
+    {
+      "field": "languages.stc15w-pascal-integer.imageBytes",
+      "before": 2294,
+      "after": 2223
+    },
+    {
+      "field": "languages.stc89-pascal-console.imageBytes",
+      "before": 3574,
+      "after": 3465
+    },
+    {
+      "field": "languages.stc89-pascal-integer.imageBytes",
+      "before": 2256,
+      "after": 2185
+    },
+    {
+      "field": "sweep.tests.i51/sfr.ackBytes",
+      "before": 723,
+      "after": 714
+    }
+  ],
+  "allMeasuredChangesAreImprovements": true,
+  "normalGateAgainstRefreshedBaseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-baseline.py",
+      "--sweep",
+      "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-sweep.json",
+      "--languages",
+      "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-languages/qualification.json",
+      "--baseline",
+      "/tmp/ack-604bb2ca1be0-evidence/i51-refresh-ready/tests/i51/baseline.json"
+    ],
+    "returncode": 0,
+    "stdout": "## i51 size/speed gate (tolerance +8 B, +0.5% and +64 cycles)\n\nParity sweep: no change from the baseline.\n\nLanguage matrix: no change from the baseline.\n\n",
+    "stderr": ""
+  },
+  "frozenBaselineUnmodified": true,
+  "scope": "Required i51 baseline data refresh from the verified corrected full-push artifact. The nine measured improvements are relative to the tracked baseline; no causal attribution to CIU is made."
+}

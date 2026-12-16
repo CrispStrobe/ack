@@ -73,7 +73,8 @@ The [retention manifest](local-de76f10e/retention.json) identifies five parts of
 a complete 19,586,256-byte local evidence archive. It contains all 375 original
 files, 39,587,380 raw bytes and permission modes, including the native compiler
 staging archive and actual runner. The [fresh replay](portable-replay.json)
-verifies every part/member and passes the independent audit after extraction:
+verifies every part/member and passes the independent audit after extraction.
+Run the command from the [historical replay worktree](../../README.md):
 
 ```sh
 python3 doc/audit/2026-12-03/minix68k-pilot/replay-retained.py \

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "scriptSha256": {
+      "scripts/i51-sweep.py": "1e06333bfba1fc1fb2763150744f77bb7c8893fb539963aa84164aa80815be9b",
+      "scripts/i51-baseline.py": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4",
+      "scripts/test-i51-languages.py": "b33a8651435abcb5eecc1697764389a2ef897c0035d70a48b4c4e2bdce0dd2d6"
+    }
+  },
+  "originalArtifactReceipt": "em64-ciu-i51-independent-artifact.json",
+  "independentNormalizationMatchesCandidate": true,
+  "sweepCases": 71,
+  "ackPassed": 69,
+  "knownNoMemCases": 2,
+  "languageCells": 62,
+  "negativeControlsOmittedByBaselinePolicy": 20,
+  "changes": [
+    {
+      "field": "languages.stc12-pascal-console.imageBytes",
+      "before": 3570,
+      "after": 3454,
+      "delta": -116
+    },
+    {
+      "field": "languages.stc12-pascal-integer.imageBytes",
+      "before": 2310,
+      "after": 2239,
+      "delta": -71
+    },
+    {
+      "field": "languages.stc15-pascal-console.imageBytes",
+      "before": 3597,
+      "after": 3481,
+      "delta": -116
+    },
+    {
+      "field": "languages.stc15-pascal-integer.imageBytes",
+      "before": 2337,
+      "after": 2266,
+      "delta": -71
+    },
+    {
+      "field": "languages.stc15w-pascal-console.imageBytes",
+      "before": 3612,
+      "after": 3503,
+      "delta": -109
+    },
+    {
+      "field": "languages.stc15w-pascal-integer.imageBytes",
+      "before": 2294,
+      "after": 2223,
+      "delta": -71
+    },
+    {
+      "field": "languages.stc89-pascal-console.imageBytes",
+      "before": 3574,
+      "after": 3465,
+      "delta": -109
+    },
+    {
+      "field": "languages.stc89-pascal-integer.imageBytes",
+      "before": 2256,
+      "after": 2185,
+      "delta": -71
+    },
+    {
+      "field": "sweep.tests.i51/sfr.ackBytes",
+      "before": 723,
+      "after": 714,
+      "delta": -9
+    }
+  ],
+  "statusesAndCyclesUnchanged": true,
+  "normalGateAgainstRefreshedBaselinePassed": true,
+  "trackedBaselineSha256": "192c6488e5a3c1f939f4e6196ee652b850b7df4534bf80afcc814b0496aad32b",
+  "candidateBaselineSha256": "3a0d647c0e78cd6915a6c73bcb734ad07849879c264e0074f5f1b3192c61c417",
+  "parity": {
+    "generator": "scripts/i51-sweep.py markdown() at reviewed source",
+    "beforeSha256": "a0d2b6c5adb39da204ccb7102eb7d420c213fd6aaa98aae0961a1dcb0fee20ce",
+    "candidateSha256": "72eece3f1fa57a6af35a2330076c66f717995df2da150167179c18fb4a006e0f",
+    "onlyChange": "i51/sfr ACK bytes 723 -> 714; machine cycles remain 704"
+  },
+  "sdccComparison": {
+    "version": "SDCC 4.2.0 #13081",
+    "bothPassed": 49,
+    "aggregateAckBytes": 59840,
+    "aggregateSdccBytes": 83287,
+    "aggregateAckCycles": 844032,
+    "aggregateSdccCycles": 1081728,
+    "sizeRatioRounded": "0.72",
+    "cycleRatioRounded": "0.78",
+    "changelogFiguresAlreadyCorrect": true,
+    "changelogCandidateByteIdentical": true,
+    "changelogBaseSha256": "1b3daedc908b54d7b3fde32adfd9ec9d6cc357ee13367b4c575103c83ac4b148"
+  },
+  "scope": "Read-only independent review of original corrected full-push i51 measurements, scratch baseline normalization/gate, and exact generated parity document. The nine size reductions are relative to the frozen tracked baseline; no causal optimization attribution, new machine execution, source-code change, or integration is claimed."
+}

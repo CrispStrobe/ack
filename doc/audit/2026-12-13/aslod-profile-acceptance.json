@@ -1,0 +1,27 @@
+{
+  "head": "a10a60854d286d69be0cd4cef9a474de8de422db",
+  "tree": "9834a041f4f6713aec88b85035db3b198db9319f",
+  "hostedComponentProfiles": [
+    "macos-15-intel-lp64",
+    "macos-15-lp64",
+    "ubuntu-24.04-wasm32",
+    "windows-latest-llp64"
+  ],
+  "linuxActualSdkCases": 139,
+  "linuxNativeFatalUbsanCases": 139,
+  "allCaseReceiptsEqual": true,
+  "checksPerProfile": 139,
+  "canonicalCasesSha256": "d93c929e4c49d55db4247473bb4369e78d3e725a0429229fd9db9dac57233d4c",
+  "scope": "All five host profiles have matching execution evidence: actual Linux SDK plus Linux local fatal UBSan, and four hosted source builds. The separate Linux matrix job remains queued at this checkpoint.",
+  "integration": {
+    "pullRequest": 351,
+    "merge": "1172fc86729af4e40c9c444c9942474e66be47b5",
+    "mergeTree": "9834a041f4f6713aec88b85035db3b198db9319f",
+    "identicalToQualifiedHead": true,
+    "base": "53310295894a972771236f6d4b8d0d6bead26f90",
+    "fullPushWorkflow": "https://github.com/CrispStrobe/ack/actions/runs/49096412791",
+    "fullPushSuccessfulSteps": 120,
+    "installedSdkAudit": "aslod-installed-hosted.json",
+    "hostedSourceMatrixAudit": "aslod-five-hosts.json"
+  }
+}

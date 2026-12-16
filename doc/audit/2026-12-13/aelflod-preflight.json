@@ -1,0 +1,55 @@
+{
+  "qualification": "ELF32 converter field and segment bounds: local preflight",
+  "base_revision": "8b51df0445a25cd838919b87fb53ae7562430b8b",
+  "source_sha256": {
+    "scripts/test-aelflod.py": "5e9eaf7f2205d29e990a2de183fc33ad0314dca52f35c34e689fbbdc78d16008",
+    "util/amisc/aelflod.c": "2a57ebe7618630b2d5b0848e5871033121073d222fc525bdc259babde51a37d3",
+    "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+  },
+  "local_component": {
+    "model": "lp64",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "fatal_ubsan": true,
+    "checks": 144,
+    "valid_outputs": 45,
+    "refusals": 99,
+    "checks_existing_destination": true,
+    "buffered_stdout_failure_detected": true
+  },
+  "before_after": {
+    "cases": 8,
+    "original_sdk_binary_sha256": "70ac72f5f9f6925b923181b90f8d31098a5cda516bf61240af08c63c618beb7c",
+    "all_original_incorrect_results_reproduced": true,
+    "corrected_results_verified": true
+  },
+  "predecessor_valid_controls": {
+    "cases": 19,
+    "comparison": "independent ELF byte oracle"
+  },
+  "real_compiler_compatibility": {
+    "clean_comparisons": 9,
+    "targets": [
+      "linux386",
+      "linuxarm",
+      "linuxmips",
+      "linuxppc",
+      "linux68k",
+      "linux68000"
+    ],
+    "clean_debug_targets": [
+      "linux386",
+      "linux68k",
+      "linux68000"
+    ],
+    "normal_and_supported_debug_outputs_byte_identical": true,
+    "mips_debug_warning_retained_separately": true,
+    "native_execution_claim": false
+  },
+  "reports_gzip_sha256": "7fd38b64c21e95bc80618823222d3e8fcaf2a005cd31fc4c0291601014f083af",
+  "remaining_gates": [
+    "Full C/C++ push build on the exact new head",
+    "Installed new SDK replay",
+    "Five-host component matrix with source-bound artifact verification"
+  ],
+  "scope": "Only the converter component was rebuilt locally. The six target inputs came from an existing installed ACK SDK. No full local ACK rebuild, native runtime acceptance, new host-profile acceptance or release-candidate promotion is claimed."
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "ack-sdk-retry-integration/1",
+  "status": "integrated",
+  "pr": 377,
+  "reviewedRevision": "56666d472a729d633eeff64a526286cf614e9d71",
+  "reviewedTree": "aa7a87c1a7d8b6ff5ad491546ad48cd0eab12c7c",
+  "mergedRevision": "1848702fdf3f3a4db2cf1e2b45212e7ca849f5cb",
+  "mergedTree": "95a1e9a9113bbc82d2e47aa55f1f4e53d70d75cd",
+  "integrationBase": "fa73dddef50924b568ca21bbd4393dfda3701f51",
+  "mergeTreeMatchesIndependentTrial": true,
+  "reviewedImplementationBytesPreserved": true,
+  "sources": [
+    {
+      "path": "scripts/verify-sdk-artifact-downloads.py",
+      "sha256": "c93dccff102586c35d876498cb2f801edfb3fae468e241ca677fa492ae4056df"
+    },
+    {
+      "path": "scripts/test-sdk-artifact-downloads.py",
+      "sha256": "1398c0246f200c5f1c195b69e60c857442a707ebc53f5c961be6b37f234db01d"
+    },
+    {
+      "path": "doc/audit/2026-12-13/verify-sdk-artifact-downloads.py",
+      "sha256": "a1abc9e9b1578ace24af9aedc67bd61c84fa7fde666a25c0d968cd055abedc0d"
+    },
+    {
+      "path": "doc/audit/2026-12-13/verify-sdk-rehearsal.py",
+      "sha256": "e782d77248c3ac890ae0bbfa947c80a1758a79f06a8f0d16d6c95ece5d944077"
+    }
+  ],
+  "fullSourceGate": {
+    "runId": 49251874061,
+    "headSha": "56666d472a729d633eeff64a526286cf614e9d71",
+    "event": "push",
+    "jobId": 151523715383,
+    "successfulSteps": 127,
+    "completedAt": "2026-12-14T09:40:29Z",
+    "mergedAt": "2026-12-14T09:41:54Z"
+  },
+  "regressions": {
+    "preflightTests": 28,
+    "preflightReceipt": "../sdk-retry-artifact-regression.json",
+    "hostedStep": "Test SDK artifact selection across retries",
+    "hostedStepConclusion": "success",
+    "localCombinedTreeTests": 28,
+    "localCombinedTree": "95a1e9a9113bbc82d2e47aa55f1f4e53d70d75cd",
+    "bothNewWorkflowRegressionStepsPresentExactlyOnce": true
+  },
+  "independentReview": "No blocking findings; source, regression and original retry-metadata behavior reviewed independently. The empty runner-group exception has explicit negative controls.",
+  "sdkQualification": {
+    "currentFrozenRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "fullCurrentPackageAuditPassed": false,
+    "originalVerifierChanged": false,
+    "semanticVerifierChanged": false,
+    "originalRecordsRewritten": false,
+    "newReleaseWorkflowStarted": false,
+    "scope": "Verifier behavior and original metadata lineage; synthetic complete fixtures do not qualify an SDK. Actual failed/partial rc1 evidence remains failed/partial."
+  },
+  "combinedMainWorkflowScope": "The full push gate belongs to the reviewed PR head. The merge also incorporates independently qualified asize PR376; its new main push is separate follow-up evidence."
+}

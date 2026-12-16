@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-13T21:28:57.997437+00:00",
+  "status": "required-public-gates-passed",
+  "source": {
+    "reviewedHead": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "reviewedTree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "expectedCheckout": "fb7a5f94f86976a68714fc38e190a2bc10a9cb09",
+    "expectedCheckoutTreeMatchesReviewed": true,
+    "canonicalInventorySha256": "e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e",
+    "sourceFileCount": 10946,
+    "actualPackageCheckoutVerified": false
+  },
+  "workflow": {
+    "id": 49161755702,
+    "name": "Wasm hosted compiler",
+    "head_sha": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "head_branch": "fix/em64-signed-unsigned-conversion",
+    "status": "in_progress",
+    "conclusion": null,
+    "event": "pull_request",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49161755702"
+  },
+  "job": {
+    "id": 151232050630,
+    "name": "multi-language-cpm",
+    "status": "in_progress",
+    "conclusion": null,
+    "successfulSteps": 26,
+    "activeSteps": [
+      {
+        "name": "Check logical source records and archive padding in the rebuilt toolchain",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 27,
+        "started_at": "2026-12-13T21:28:48Z",
+        "completed_at": null
+      }
+    ],
+    "failedSteps": []
+  },
+  "requiredPublicSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-12-13T21:15:25Z",
+      "completed_at": "2026-12-13T21:16:11Z"
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-12-13T21:16:11Z",
+      "completed_at": "2026-12-13T21:17:05Z"
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-12-13T21:17:05Z",
+      "completed_at": "2026-12-13T21:17:51Z"
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-13T21:17:51Z",
+      "completed_at": "2026-12-13T21:18:30Z"
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-13T21:18:30Z",
+      "completed_at": "2026-12-13T21:20:10Z"
+    },
+    {
+      "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-13T21:20:10Z",
+      "completed_at": "2026-12-13T21:22:26Z"
+    },
+    {
+      "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21,
+      "started_at": "2026-12-13T21:22:26Z",
+      "completed_at": "2026-12-13T21:24:26Z"
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22,
+      "started_at": "2026-12-13T21:24:26Z",
+      "completed_at": "2026-12-13T21:25:00Z"
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "started_at": "2026-12-13T21:25:00Z",
+      "completed_at": "2026-12-13T21:25:39Z"
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24,
+      "started_at": "2026-12-13T21:25:39Z",
+      "completed_at": "2026-12-13T21:26:31Z"
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25,
+      "started_at": "2026-12-13T21:26:31Z",
+      "completed_at": "2026-12-13T21:27:41Z"
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26,
+      "started_at": "2026-12-13T21:27:41Z",
+      "completed_at": "2026-12-13T21:28:48Z"
+    }
+  ],
+  "requiredStepCount": 12,
+  "requiredStepsPassed": 12,
+  "allRequiredStepsPassed": true,
+  "expectedArtifactContract": {
+    "runtimeCasesPerEngine": 681,
+    "executedEm22Em44PerEngine": 448,
+    "refusedEm24PerEngine": 233,
+    "fatalExecutedCasesPerEngine": 234,
+    "maskedFatalExecutedCasesPerEngine": 18,
+    "nativeFatalCasesAcrossAllModels": 339,
+    "nativeOnlyFraChecksExcluded": 12,
+    "controlsPerEngine": 5,
+    "engines": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "derivedFromReportSha256": "1e50d661f412a6cdaa850fd75902ba6c44bc9a19c9c590777a2fa085e272defd",
+    "contractSource": "Corrected local native fixture expectations. New public per-engine artifact counts remain unverified."
+  },
+  "artifactAudit": {
+    "status": "pending",
+    "availableTargetArtifacts": [],
+    "originalZipDownloaded": false,
+    "originalPerEngineResultsVerified": false,
+    "packageAndRunnerAssetHashesVerified": false
+  },
+  "retainedReports": {
+    "filename": "em64-ciu-corrected-public-gates-reports.json.gz",
+    "bytes": 26456,
+    "sha256": "c8b129f53f6161b67ecfc6eb0749e37122b981a4fb527012b05389d69d35b376",
+    "uncompressedSha256": "a8e6d5d08cc1bc49b28d7951a772e4a2b0f48bba5d3b49ace075266cb906fc58"
+  },
+  "captureScriptSha256": "d88b4b22cba7caa01b9699da2a42a3f4d03d34192e90a9af96769c93340910f1",
+  "scope": "Required public step outcomes on the reviewed corrected head. Broader workflow outcome and independent original package/per-engine artifact audit remain separate gates."
+}

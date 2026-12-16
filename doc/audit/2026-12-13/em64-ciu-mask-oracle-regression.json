@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "capturedAt": "2026-12-13T20:45:58.615352+00:00",
+  "scope": "Focused native-core and JavaScript/Python oracle regression. No browser/Wasm package qualification.",
+  "baseRevision": "4954b6e9e75c926e0171bda1f62464191952b622",
+  "changedFileSha256": {
+    "tests/wasm/em64-values.mjs": "623f9c43728809a3f9515fc79f878f6dbcf381a2692e2d30aa6ed7e4fc096f96",
+    "scripts/test-wasm-em64.py": "64b07d32316f3e189fd8a12c12af7f747a77e0d60cbfadbbd767e017fdcb76c9",
+    "tests/wide-integers/em64-ciu.py": "73342e38badd71b249eb5ce7e0a49275a75a34290bee04338c149e21e4fdcdb0",
+    "tests/wide-integers/README.md": "a01a75f13411d8ae35d2bbb387bbe9183085235cd3f1ecfea4fcfcbbfadeae11"
+  },
+  "oldHarnessRevision": "4954b6e9e75c926e0171bda1f62464191952b622",
+  "oldHarnessSha256": "efd939570db1f70743f6461fe9d81fac99942d8eaa2b1ccddfe911576f7c352b",
+  "installedInterpreter": {
+    "path": "/tmp/ack-604bb2ca1be0-evidence/installed/installed/ack/lib/ack/em_int",
+    "sha256": "35487811e95e55d2a430691809aa9334efb559ca94cfdccd9a20c5197f1402bd"
+  },
+  "nativeObservations": [
+    {
+      "name": "good-em22",
+      "originalFixture": "em22-ciu-2-to-2-checked-plain",
+      "imageSha256": "905f80394eb0ba529789d80987c31eebb21346f89dfce547048369db0e026aac",
+      "expectIgnoreMask": 0,
+      "nativeStatus": 0,
+      "nativeStdoutHex": "",
+      "nativeStderr": ""
+    },
+    {
+      "name": "good-em44",
+      "originalFixture": "em44-ciu-4-to-4-checked-plain",
+      "imageSha256": "b1565131c7d3961b5a5822b260edfaed334b57384fdd0c5db875046add7998da",
+      "expectIgnoreMask": 0,
+      "nativeStatus": 0,
+      "nativeStdoutHex": "",
+      "nativeStderr": ""
+    },
+    {
+      "name": "refused-em24",
+      "originalFixture": "em24-ciu-2-to-2-checked-plain",
+      "imageSha256": "4096e92343054b19fb7047e3a264fa8eadca9bddd4cd723bfc5316f09d612d45",
+      "expectIgnoreMask": 0
+    },
+    {
+      "name": "masked-fatal",
+      "originalFixture": "em44-invalid-3-to-14-masked-plain",
+      "imageSha256": "c6d47ce86e0d146b293abc79df6d75e1749dee7379d7fa9b13321fbed53ef6c6",
+      "expectIgnoreMask": 1024,
+      "nativeStatus": 1,
+      "nativeStdoutHex": "",
+      "nativeStderr": "/tmp/ack-604bb2ca1be0-evidence/installed/installed/ack/lib/ack/em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 6\n",
+      "coreBytes": 16200,
+      "coreSha256": "21797f03ddaadcc89c9dc87000e7e5171ee6037f7ab6d5ee5667c595268bcaea",
+      "coreIgnoreMask": 1024
+    },
+    {
+      "name": "zero-fatal",
+      "originalFixture": "em44-invalid-3-to-14-plain",
+      "imageSha256": "2a46b91c2895e041df3949e0fc2f20c028369c3122a97d9686f411c8cd8fdff5",
+      "expectIgnoreMask": 0,
+      "nativeStatus": 1,
+      "nativeStdoutHex": "",
+      "nativeStderr": "/tmp/ack-604bb2ca1be0-evidence/installed/installed/ack/lib/ack/em_int: (Fatal error) program.out: trap \"Illegal instruction\" not caught at \"<unknown>\", line 0, INR = 4\n",
+      "coreBytes": 16192,
+      "coreSha256": "2e88dc5ec14aeda537f23fc47f67fcff830c5d629184bd2103be3d561bdf0db9",
+      "coreIgnoreMask": 0
+    }
+  ],
+  "pythonMaskSchema": [
+    {
+      "name": "omitted",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "value": 0
+    },
+    {
+      "name": "zero",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "value": 0
+    },
+    {
+      "name": "masked",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "value": 1024
+    },
+    {
+      "name": "maximum",
+      "expectedAccepted": true,
+      "actualAccepted": true,
+      "value": 65535
+    },
+    {
+      "name": "negative",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "too-large",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "fractional",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "boolean",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "boolean-false",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "null",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "string",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "array",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    },
+    {
+      "name": "object",
+      "expectedAccepted": false,
+      "actualAccepted": false,
+      "error": "invalid expected ignore mask"
+    }
+  ],
+  "javascriptOracle": {
+    "status": "passed",
+    "observations": [
+      {
+        "name": "previous-rejects-real-masked-core",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: inconsistent fatal core registers"
+      },
+      {
+        "name": "current-accepts-real-masked-core",
+        "expectedAccepted": true,
+        "actualAccepted": true
+      },
+      {
+        "name": "default-zero-rejects-masked-core",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: core ignore mask differs from fixture expectation"
+      },
+      {
+        "name": "explicit-zero-rejects-masked-core",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: core ignore mask differs from fixture expectation"
+      },
+      {
+        "name": "wrong-nonzero-mask-rejects-masked-core",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: core ignore mask differs from fixture expectation"
+      },
+      {
+        "name": "default-zero-accepts-zero-core",
+        "expectedAccepted": true,
+        "actualAccepted": true
+      },
+      {
+        "name": "explicit-zero-accepts-zero-core",
+        "expectedAccepted": true,
+        "actualAccepted": true
+      },
+      {
+        "name": "nonzero-expectation-rejects-zero-core",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "zero-fatal: core ignore mask differs from fixture expectation"
+      },
+      {
+        "name": "invalid-mask--1",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-65536",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-1.5",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-true",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-false",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-null",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-\"1024\"",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-[]",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "invalid-mask-{}",
+        "expectedAccepted": false,
+        "actualAccepted": false,
+        "error": "masked-fatal: invalid expected ignore mask"
+      },
+      {
+        "name": "payload-invalid-mask--1",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-65536",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-1.5",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-true",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-false",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-null",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-\"1024\"",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-[]",
+        "rejectedBeforeRunnerCreation": true
+      },
+      {
+        "name": "payload-invalid-mask-{}",
+        "rejectedBeforeRunnerCreation": true
+      }
+    ],
+    "controls": [
+      {
+        "name": "oracle-rejects-wrong-status-and-bytes",
+        "status": "passed"
+      },
+      {
+        "name": "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
+        "status": "passed"
+      },
+      {
+        "name": "oracle-rejects-wrong-ignore-mask",
+        "status": "passed"
+      },
+      {
+        "name": "fresh-state-after-interpreter-refusal",
+        "status": "passed"
+      },
+      {
+        "name": "fresh-files-and-repeat-on-one-runner",
+        "status": "passed"
+      }
+    ],
+    "summary": {
+      "executedCases": 3,
+      "refusedEm24Cases": 1,
+      "controls": 5
+    },
+    "scope": "Actual native SDK outputs replayed through JavaScript oracle with a native-result adapter; no Wasm or browser execution claimed."
+  },
+  "corePayloadRetained": false,
+  "verifierSha256": {
+    "check-mask-oracle.py": "355d3371241e2f4d3148c8be0e11d9106ed38b7d876181dd06c81f3a7d8c86d8",
+    "check-mask-oracle.mjs": "f1bd5f87b3ce9c4ff64e73d7029380c1d9b780d98c96203ecabeb98c4c701a4e"
+  }
+}

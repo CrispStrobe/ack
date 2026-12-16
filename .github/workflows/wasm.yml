@@ -29,6 +29,7 @@ on:
       - 'scripts/test-mcg-hol.py'
       - 'scripts/test-pascal-division.py'
       - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-minix68k-pilot.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
@@ -59,6 +60,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
@@ -68,6 +70,7 @@ on:
       - 'tests/occam/**'
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
+      - 'tests/minix68k/**'
       - 'tests/em-ass-empty/**'
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
@@ -116,6 +119,7 @@ on:
       - 'scripts/test-mcg-hol.py'
       - 'scripts/test-pascal-division.py'
       - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-minix68k-pilot.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
@@ -146,6 +150,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
@@ -155,6 +160,7 @@ on:
       - 'tests/occam/**'
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
+      - 'tests/minix68k/**'
       - 'tests/em-ass-empty/**'
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
@@ -190,7 +196,7 @@ env:
 
 jobs:
   multi-language-cpm:
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:wasm')) }}
+    if: "${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:wasm')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:wasm'))) && github.event.pull_request.draft != true }}"
     runs-on: ubuntu-24.04
     # Includes the complete three-engine target matrix and all legacy gates.
     timeout-minutes: 180
@@ -310,6 +316,46 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-cii-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-cii-hosts/$browser"
           done
+      - name: Execute unsigned-to-signed conversions in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-cui.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-cui-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-cui-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-cui-hosts/$browser"
+          done
+      - name: Execute signed-to-unsigned conversions in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-ciu.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-ciu-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-ciu-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-ciu-hosts/$browser"
+          done
+      - name: Execute integer-to-floating conversions in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-integer-float.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-integer-float-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-integer-float-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-integer-float-hosts/$browser"
+          done
+      - name: Execute CFF rounding and width diagnostics in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em-float-convert.py --staging .obj/wasm/native/staging --output .obj/wasm/em-float-convert-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em-float-convert-native/qualification.json --browser "$browser" --output ".obj/wasm/em-float-convert-hosts/$browser"
+          done
+      - name: Execute CFI and CFU exact integer results in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em-float-int.py --staging .obj/wasm/native/staging --output .obj/wasm/em-float-int-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em-float-int-native/qualification.json --browser "$browser" --output ".obj/wasm/em-float-int-hosts/$browser"
+          done
       - name: Execute signed right shifts in Node and three browsers
         run: |
           python3 tests/wide-integers/em64-sri.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-sri-native
@@ -333,6 +379,22 @@ jobs:
             node_args=()
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-sli-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-sli-hosts/$browser"
+          done
+      - name: Execute signed division in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-dvi.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-dvi-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-dvi-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-dvi-hosts/$browser"
+          done
+      - name: Execute signed remainder in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-rmi.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-rmi-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-rmi-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-rmi-hosts/$browser"
           done
       - name: Check logical source records and archive padding in the rebuilt toolchain
         run: |
@@ -369,6 +431,10 @@ jobs:
         run: >-
           node tests/wasm/pascal-em44.mjs .obj/wasm/extracted .obj/wasm/native/staging
           .obj/wasm/pascal-em44.json
+      - name: Qualify unoptimized EM44 Pascal source stops across includes
+        run: >-
+          node tests/wasm/pascal-debug.mjs .obj/wasm/extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-debug.json
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -384,6 +450,18 @@ jobs:
         run: >-
           python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture
           .obj/wasm/pascal-provider.json .obj/wasm/pascal-provider-chromium.json
+      - name: Qualify the EM22 Pascal providers in native ACK, Node and offline Chromium
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-em22.json em22
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-em22.json .obj/wasm/pascal-provider-em22-chromium.json --offline
+      - name: Qualify CP/M Pascal providers in native ACK, Node and offline Chromium
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-cpm.json cpm .obj/wasm/native/plat/cpm/emu/+emu/emu
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-cpm.json .obj/wasm/pascal-provider-cpm-chromium.json --offline
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -590,6 +668,7 @@ jobs:
               --emvm-host .obj/wasm/native/util/emvm/+emvm_host/emvm_host \
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
+              --minix68k-emu .obj/wasm/native/plat/minix68k/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
               --z80native-python /usr/bin/python3.12 \
               --eater65c02-board .obj/bw-board \
@@ -737,12 +816,26 @@ jobs:
             .obj/wasm/em64-cuu-hosts/
             .obj/wasm/em64-cii-native/
             .obj/wasm/em64-cii-hosts/
+            .obj/wasm/em64-cui-native/
+            .obj/wasm/em64-cui-hosts/
+            .obj/wasm/em64-ciu-native/
+            .obj/wasm/em64-ciu-hosts/
+            .obj/wasm/em64-integer-float-native/
+            .obj/wasm/em64-integer-float-hosts/
+            .obj/wasm/em-float-convert-native/
+            .obj/wasm/em-float-convert-hosts/
+            .obj/wasm/em-float-int-native/
+            .obj/wasm/em-float-int-hosts/
             .obj/wasm/em64-sri-native/
             .obj/wasm/em64-sri-hosts/
             .obj/wasm/em64-mli-native/
             .obj/wasm/em64-mli-hosts/
             .obj/wasm/em64-sli-native/
             .obj/wasm/em64-sli-hosts/
+            .obj/wasm/em64-dvi-native/
+            .obj/wasm/em64-dvi-hosts/
+            .obj/wasm/em64-rmi-native/
+            .obj/wasm/em64-rmi-hosts/
             .obj/wasm/package/
             .obj/wasm/check/
             .obj/wasm/cpm-runner/
@@ -751,8 +844,13 @@ jobs:
             .obj/wasm/offline-lifecycle/
             .obj/wasm/cpp-warning.json
             .obj/wasm/pascal-em44.json
+            .obj/wasm/pascal-debug.json
             .obj/wasm/pascal-provider.json
             .obj/wasm/pascal-provider-chromium.json
+            .obj/wasm/pascal-provider-em22.json
+            .obj/wasm/pascal-provider-em22-chromium.json
+            .obj/wasm/pascal-provider-cpm.json
+            .obj/wasm/pascal-provider-cpm-chromium.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/

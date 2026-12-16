@@ -20,6 +20,11 @@ decimal exponent scaling, subnormals, the normal/subnormal transition, and
 large finite values. Compare emitted bit patterns on linux386/linux68k at
 default optimization and `-O6`; compilation alone is insufficient.
 
+`long-number-tokens.c` checks the C lexer's growing numeric buffer. A digit
+after the former 256-byte limit distinguishes a halfway value from one that
+rounds up in binary32 and binary64. The fixture also covers macro substitution,
+line splices, exponent cancellation and long hexadecimal and octal spellings.
+
 The decimal constant `18446744073709553665.0` is exactly `2^64 + 2049`.
 Adjacent binary64 numbers here are 4096 apart. The correctly rounded value
 is `2^64 + 4096`, whose bits are `0x43f0000000000001`. A native audit of
@@ -94,7 +99,7 @@ The internal finite range remains limited to normalized exponents strictly
 between -16384 and 16384. Underflow produces signed zero with `FLT_UNFL`;
 overflow produces signed infinity with `FLT_OVFL`. Neither is represented by
 a finite sentinel. Workspace grows with significant input length and conversion
-work is quadratic; frontend numeric-token limits remain separate.
+work is quadratic. The C lexer grows its buffer for numeric tokens as needed.
 
 The original decimal repair and its recorded case count are preserved in the
 [2026-11-29 repair report](../../doc/REPAIRS-2026-11-29.md). The later

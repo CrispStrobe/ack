@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <sgtty.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -50,8 +51,20 @@ int main(void)
     CHECK(27, fcntl(descriptors[0], F_SETFL, O_NONBLOCK) == 0);
     errno = 0;
     CHECK(28, read(descriptors[0], bytes, 1) == -1 && errno == EAGAIN);
-    CHECK(29, write(descriptors[1], "Q", 1) == 1
-            && read(descriptors[0], bytes, 1) == 1 && bytes[0] == 'Q');
+    CHECK(29, write(descriptors[1], "Q", 1) == 1);
+#ifdef CHECK_READ_DESTINATION
+    /* The all-ones value is outside both full EM address spaces. The rejected
+     * request must leave Q queued on the nonblocking pipe. */
+    errno = 0;
+    CHECK(42, read(descriptors[0], (void *)(uintptr_t)UINTPTR_MAX, 1) == -1
+            && errno == EFAULT);
+#endif
+    CHECK(43, read(descriptors[0], bytes, 1) == 1 && bytes[0] == 'Q');
+#ifdef CHECK_READ_DESTINATION
+    CHECK(44, write(descriptors[1], "Y", 1) == 1
+            && read(descriptors[0], (void *)(uintptr_t)UINTPTR_MAX, 0) == 0
+            && read(descriptors[0], bytes, 1) == 1 && bytes[0] == 'Y');
+#endif
     CHECK(30, fcntl(descriptors[0], F_SETFL, 0) == 0
             && fcntl(descriptors[0], F_GETFL) == O_RDONLY);
     CHECK(31, (alias = dup(descriptors[1])) >= 0 && close(descriptors[1]) == 0);

@@ -105,9 +105,33 @@ void DoMLI(size l)
 /** DVI w: Division (*) */
 void DoDVI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoDVI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t quotient;
+		spoilFRA();
+		if (right == 0)
+		{
+			if (!(IgnMask & BIT(EIDIVZ)))
+				trap(EIDIVZ); /* Also leaves this instruction for a handled trap. */
+			upush64(UINT64_C(0));
+			return;
+		}
+		/* Divide unsigned magnitudes, then restore the sign. This truncates
+		 * toward zero without evaluating signed host INT64_MIN / -1. */
+		quotient = abs_left / abs_right;
+		if ((left ^ right) & SIGN_BIT64)
+			quotient = -quotient;
+		push_signed64(quotient, left == SIGN_BIT64 && right == UINT64_MAX);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(dvi(spop(l), t, l), l);
 }
@@ -115,9 +139,31 @@ void DoDVI(size l)
 /** RMI w: Remainder (*) */
 void DoRMI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoRMI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t remainder;
+		spoilFRA();
+		if (right == 0)
+		{
+			if (!(IgnMask & BIT(EIDIVZ)))
+				trap(EIDIVZ);
+			upush64(UINT64_C(0));
+			return;
+		}
+		/* The remainder has the dividend's sign and always fits, even
+		 * for MIN / -1. Avoid signed host division/remainder overflow. */
+		remainder = abs_left % abs_right;
+		upush64((left & SIGN_BIT64) ? -remainder : remainder);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(rmi(spop(l), t), l);
 }
@@ -315,6 +361,9 @@ static long rmi(long w1, long w2)
 		else
 			return (0L);
 	}
+	/* LONG_MIN % -1 is undefined in C although the EM result is zero. */
+	if (w2 == -1)
+		return 0L;
 	return (w1 % w2);
 }
 

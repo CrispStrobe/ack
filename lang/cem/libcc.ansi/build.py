@@ -261,6 +261,7 @@ for plat in PLATS:
                     "./i51/fltfmt.s",
                     "./core/scanf/doscan.c",
                     "./core/scanf/doscan.h",
+                    "./core/stdlib/ext_fmt.h",
                 ],
                 cflags=["-DACKCONF_WANT_STDIO_FLOAT=1"],
                 deps=["lang/cem/libcc.ansi/headers"],

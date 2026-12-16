@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Companion i51 integration from the successful push at 1a9231a2. The original artifact and gate were checked before the workspace disconnected. This compact receipt was prepared afterward from verified results and surviving records.",
+  "source": {
+    "revision": "1a9231a2e9c0bbc95e698d4b4d1e68de7ea50e1f",
+    "tree": "45621db16a2ae3b6abe2f2bb56d37f34ed53eb3c",
+    "qualifiedImplementation": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "productionSourceUnchanged": true,
+    "changedPathsFromImplementation": 72,
+    "changedPathScope": "Documentation, audit evidence and tests/i51/baseline.json.",
+    "sourceSha256": {
+      "tests/i51/baseline.json": "3a0d647c0e78cd6915a6c73bcb734ad07849879c264e0074f5f1b3192c61c417",
+      "doc/I51-PARITY.md": "72eece3f1fa57a6af35a2330076c66f717995df2da150167179c18fb4a006e0f",
+      "scripts/i51-baseline.py": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4",
+      "scripts/i51-sweep.py": "1e06333bfba1fc1fb2763150744f77bb7c8893fb539963aa84164aa80815be9b",
+      "scripts/test-i51-languages.py": "b33a8651435abcb5eecc1697764389a2ef897c0035d70a48b4c4e2bdce0dd2d6"
+    }
+  },
+  "workflow": {
+    "id": 49165769980,
+    "head_sha": "1a9231a2e9c0bbc95e698d4b4d1e68de7ea50e1f",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49165769980"
+  },
+  "linuxJob": {
+    "id": 151244822198,
+    "status": "completed",
+    "conclusion": "success",
+    "steps": 126,
+    "successfulSteps": 126,
+    "i51Steps": [
+      {
+        "number": 103,
+        "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+        "conclusion": "success"
+      },
+      {
+        "number": 104,
+        "name": "i51 size/speed gate against tests/i51/baseline.json",
+        "conclusion": "success"
+      },
+      {
+        "number": 105,
+        "name": "Preserve i51 size/speed gate inputs",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "githubMetadata": {
+    "file": "em64-ciu-i51-integration-github.json",
+    "bytes": 54879,
+    "sha256": "b089934de71fd0e9da8e54fb6fb287d1005b3b670904e6234425db90b6860c26",
+    "gitBlob": "2774fb995821502d0dd11b32f9099501ce6637f4",
+    "recoveredBytesMatchOriginalDigest": true
+  },
+  "originalArtifact": {
+    "id": 16698772103,
+    "name": "ack-i51-baseline-1a9231a2e9c0bbc95e698d4b4d1e68de7ea50e1f",
+    "originalZipBytes": 5036,
+    "originalZipSha256": "a9d1f6105527647b1dd08b29c4312eaa5ad94c2e34e852b2d669ef2c89d2381e",
+    "verifiedBeforeDisconnect": true,
+    "members": [
+      {
+        "file": "i51-sweep.json",
+        "bytes": 14667,
+        "sha256": "50f575cec1b9880edc635dee73e9166af83a1358f7459e4c248731094a6e9cba"
+      },
+      {
+        "file": "i51-languages/qualification.json",
+        "bytes": 35910,
+        "sha256": "8e43f356b0396a464b2b56cc3e9d4b5f4606cb01b452c11fc8903635f408cf3b"
+      }
+    ]
+  },
+  "reference": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "workflowRun": 49161746714,
+    "artifactId": 16697163122,
+    "originalZipBytes": 5032,
+    "originalZipSha256": "6bcb3366d23f0679482da52e27003860bffd624a446906a8d0e55b1921a7a33b",
+    "repositoryPath": "doc/audit/2026-12-13/em64-ciu-i51-baseline-reports.tar.xz",
+    "archiveBytes": 9496,
+    "archiveSha256": "d76910a21d9d064d82121787add5c608a3a2a4c63074bc967bbfc0cd472eb399",
+    "members": [
+      {
+        "file": "i51-sweep.json",
+        "bytes": 14667,
+        "sha256": "50f575cec1b9880edc635dee73e9166af83a1358f7459e4c248731094a6e9cba"
+      },
+      {
+        "file": "i51-languages/qualification.json",
+        "bytes": 35910,
+        "sha256": "858c681ec4bfefa805fb2096522daff979e52ee5880c901ce6c80eb3967dd4ab"
+      }
+    ]
+  },
+  "sweepCases": 71,
+  "sweepAckStatusCounts": {
+    "pass": 69,
+    "no-mem": 2
+  },
+  "languageCells": 62,
+  "languageStatusCounts": {
+    "pass": 62
+  },
+  "languageNegativeControls": 20,
+  "all82LanguageCellsMatchQualifiedImplementation": true,
+  "languageSourceAndHarnessBindingsVerified": true,
+  "allNormalizedBaselineMeasurementsMatchQualifiedImplementation": true,
+  "allNormalizedBaselineMeasurementsMatchTrackedRefreshedBaseline": true,
+  "generatedParityMatchesTrackedDocument": true,
+  "normalGate": {
+    "source": "scripts/i51-baseline.py",
+    "arguments": [
+      "--sweep",
+      "i51-sweep.json",
+      "--languages",
+      "i51-languages/qualification.json",
+      "--baseline",
+      "tests/i51/baseline.json"
+    ],
+    "returncode": 0,
+    "stdout": "## i51 size/speed gate (tolerance +8 B, +0.5% and +64 cycles)\n\nParity sweep: no change from the baseline.\n\nLanguage matrix: no change from the baseline.\n\n",
+    "stderr": ""
+  },
+  "recovery": {
+    "retention": "The first run's original input files remain in the referenced archive. For the companion run, the original GitHub metadata and verified input hashes survive. The companion ZIP and its original extracted inputs are not included. The original comparison and gate succeeded before the workspace went offline.",
+    "originalComparison": {
+      "sweepBytesIdentical": true,
+      "changedLanguageReportFields": [
+        "sourceRevision"
+      ],
+      "languageCellsUnchanged": 82
+    },
+    "testedReconstruction": {
+      "scope": "This reproduces the companion member digests from the first run. The reconstructed bytes are a cross-check, not an independently retained copy of the companion artifact.",
+      "steps": [
+        "Read the reference archive from the pinned companion commit and verify its length and SHA-256. Check both extracted member digests against reference.members.",
+        "Use i51-sweep.json unchanged. Its original bytes have the same SHA-256 in both runs.",
+        "Read i51-languages/qualification.json as bytes. Require exactly one occurrence of the literal oldField below and replace it with newField, preserving every other byte including whitespace and the final newline.",
+        "Verify the resulting lengths and SHA-256 hashes against originalArtifact.members. The two parsed language reports differ only in sourceRevision. All 82 cells are identical."
+      ],
+      "oldField": "\"sourceRevision\": \"4160067e1ef91a4ac9ec4321be9442f726d28228\"",
+      "newField": "\"sourceRevision\": \"1a9231a2e9c0bbc95e698d4b4d1e68de7ea50e1f\"",
+      "exactReplacements": 1,
+      "verifiedMemberHashesMatchOriginalObservations": true
+    }
+  },
+  "retainedNativeCoreFiles": 0
+}

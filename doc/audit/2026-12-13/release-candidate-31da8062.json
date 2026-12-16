@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T16:26:12.984047+00:00",
+  "status": "corrected-rehearsal-qualified; publication-blocked",
+  "scope": "Completed source-specific package rehearsal and exact-tree integration. No version tag or SDK release was created; published bytes still require a tag-triggered build and separate download audit.",
+  "candidate": {
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "tree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+    "branch": "ci/release-rehearsal-rc1-31da8062",
+    "pullRequest": 357,
+    "driverVersion": "0.1.0-rc.1"
+  },
+  "integration": {
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "sourceTree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+    "pullRequest": 357,
+    "mergeCommit": "70bb48319eb8c0c7491e8eb5d2adab25c71d2dc2",
+    "mergeTree": "a3f08e80ffbb4338e3264e9857b6d23274a2ac5b",
+    "mainObservedAtIntegration": "70bb48319eb8c0c7491e8eb5d2adab25c71d2dc2",
+    "candidateReachableFromMain": true,
+    "mergeTreeExactlyMatchesQualifiedCandidate": true
+  },
+  "preservedBranches": {
+    "observedAt": "2026-12-13 16:20:39 UTC",
+    "candidate": {
+      "ref": "refs/heads/ci/release-rehearsal-rc1-31da8062",
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34"
+    },
+    "historical": {
+      "ref": "refs/heads/ci/release-rehearsal-rc1-a10a6085",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db"
+    },
+    "historicalReceiptsChanged": false
+  },
+  "sourcePushCI": {
+    "runId": 49128190319,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49128190319",
+    "event": "push",
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "status": "completed",
+    "conclusion": "success",
+    "jobId": 151124793442,
+    "successfulLinuxSteps": 124,
+    "otherJobs": "quick, macOS and Windows intentionally skipped in this push workflow; release-rehearsal coverage is recorded separately."
+  },
+  "completeRehearsal": {
+    "runId": 49128376124,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49128376124",
+    "event": "push",
+    "branch": "ci/release-rehearsal-rc1-31da8062",
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "status": "completed",
+    "conclusion": "success",
+    "successfulJobs": [
+      "build-linux",
+      "build-macos (arm64)",
+      "build-macos (x86_64)",
+      "build-windows",
+      "source",
+      "stage",
+      "targets / linux-targets",
+      "targets / macos-targets",
+      "targets / windows-targets",
+      "wasm / package"
+    ],
+    "skippedPublicationJobs": [
+      "wasm / publish",
+      "publish",
+      "upload"
+    ],
+    "stagedPayloads": 19,
+    "missingOptionalAssets": [],
+    "nativePackages": [
+      "darwin-arm64",
+      "darwin-x86_64",
+      "linux-x86_64",
+      "windows-x86_64"
+    ],
+    "wasmArchives": [
+      "external-em-wasm",
+      "wasm"
+    ],
+    "originalNativeRelocatedExecutions": 48,
+    "localLinuxSmokeExecutions": 2,
+    "targetResults": {
+      "linux": {
+        "PASS": 16,
+        "FAIL": 0,
+        "SKIP": 2
+      },
+      "macos": {
+        "PASS": 4,
+        "FAIL": 0,
+        "SKIP": 1
+      },
+      "windows": {
+        "nativePE32Programs": 13
+      }
+    },
+    "completeAudit": {
+      "filename": "release-rehearsal-31da8062-complete.json",
+      "bytes": 149360,
+      "sha256": "1b6529d859256f00db17e1745d40b4acb9bfec1b4e0f774cecf557f47fb6c849"
+    },
+    "completeAuditRawReports": {
+      "filename": "release-rehearsal-31da8062-complete-reports.json.gz",
+      "bytes": 21113,
+      "sha256": "588aa0644f9c9550e2cd0a5c334583003078b1379170e2d5156229ce747317f2"
+    }
+  },
+  "artifactDownloadAudit": {
+    "filename": "release-artifact-downloads-31da8062.json.gz",
+    "bytes": 57900,
+    "sha256": "0dd0d67b6131dd5abc0a1bdf0636fab66684f2e21624c4ad3024555f432c8c56",
+    "uncompressedSha256": "481fa9edc850b15e8f142c77d9a95c7b7b9eeb0b03a1cd23389e61a5e1c694ae",
+    "artifacts": 7,
+    "exactExtractedFiles": 1850,
+    "originalApiIdentitiesBound": true,
+    "safeZipMembersAndExactInventoriesVerified": true
+  },
+  "releaseLinuxReplay": {
+    "filename": "linux-sdk-31da8062.json",
+    "bytes": 9049,
+    "sha256": "4e487126e4267d56979f90266afa881f5f7371161baa8965be24f2750e70b92b",
+    "rawReports": {
+      "filename": "linux-sdk-31da8062-reports.json.gz",
+      "bytes": 121958,
+      "sha256": "b622b2b85235a8670623a2b7acd937b0feac53b2d8f3f2d865bd809d2b66854a"
+    },
+    "installedEntries": 928,
+    "aelflodCases": 144,
+    "aihexlodCases": 48,
+    "signedRemainderChecks": 336,
+    "signedRemainderImages": 336,
+    "originalCiLinks": 32,
+    "originalCiExecutions": 16,
+    "originalCiRuntimeTools": 104,
+    "localRuntimeLimitation": "libconfig.so.9 is absent locally; installed runtime checker correctly refuses ten EGO tools. Positive full loader and optimized relocation evidence comes from the original CI host."
+  },
+  "pushAndReleaseConverterComparison": {
+    "aelflod": {
+      "pushRunId": 49128190319,
+      "pushArtifactId": 16681614498,
+      "pushCases": 144,
+      "releaseReplayCases": 144,
+      "binarySha256": "01f622574abc1730a464a9f56cf7c2f97edacab6634cfa8f41b1ee69aa6aa92b",
+      "actualReleaseBinaryMatchesPushReceipt": true,
+      "sourceHashesVerified": {
+        "scripts/test-aelflod.py": "5e9eaf7f2205d29e990a2de183fc33ad0314dca52f35c34e689fbbdc78d16008",
+        "util/amisc/aelflod.c": "2a57ebe7618630b2d5b0848e5871033121073d222fc525bdc259babde51a37d3",
+        "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+      }
+    },
+    "aihexlod": {
+      "pushRunId": 49128190319,
+      "pushArtifactId": 16682083070,
+      "pushCases": 48,
+      "releaseReplayCases": 48,
+      "binarySha256": "8a023fb7f0c6001d74a90cb5583eebb7e5b6499792ff8fc8273f36dddbf20bb7",
+      "actualReleaseBinaryMatchesPushReceipt": true,
+      "sourceHashesVerified": {
+        "scripts/test-aihexlod.py": "d2e2863267c8607b35c57dffb376aa8cd3075bb359595dbd9709e157bee99605",
+        "util/amisc/aihexlod.c": "5518488329027219b35acf04df29f52c270cb77ed5c1f339b81ae353e7c14314",
+        "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+      }
+    }
+  },
+  "macosDependencyRepair": {
+    "coreSnapshot": "9e0071fca71f307d466b49e932a3a418931b1543",
+    "officialRunnerImage": "macos-15/20261207.0896",
+    "officialSourceInputs": [
+      {
+        "url": "https://github.com/actions/runner-images/blob/macos-15/20261207.0896/images/macos/scripts/build/install-homebrew.sh",
+        "sha256": "d62c5be4b6f6e5a5f88fac9dbb747c7353c225987f5a235ff9a08168dffea913",
+        "utf8Bytes": 2365
+      },
+      {
+        "url": "https://github.com/actions/runner-images/blob/macos-15/20261207.0896/images/macos/scripts/helpers/utils.sh",
+        "sha256": "58cae85fa5adf9fb38bf68ec6b6117ea618f67d1e0c8e0e791e9f0c2dd340967",
+        "utf8Bytes": 8459
+      }
+    ],
+    "helperSha256": "a8fec952197562ae21c29c85e895966ebac2e757c5ff82a207d0fe4208fa22eb",
+    "behavior": "Intel uses the runner-image core snapshot with API installation and automatic updates disabled. An absent core checkout is restored from its immutable commit; unexpected existing revisions are refused. Apple Silicon keeps the formula API.",
+    "originalFailures": [
+      {
+        "revision": "457a003fb9a9f0cb7c8028524d0893ac18e82cde",
+        "runId": 49121759860,
+        "jobId": 151104457864,
+        "scope": "Main target matrix before repair",
+        "failure": "Current Homebrew API selected Intel source builds; automake and libunistring downloads from ftp.gnu.org timed out before ACK compilation.",
+        "logSha256": "7878535f3ca536433aa7da778a3bf14571c93b57b4d392575b4971121c52dc5a",
+        "logUtf8Bytes": 30292
+      },
+      {
+        "revision": "b12613b93a8f0f6f39455ed1fe175687d0f3cb56",
+        "tree": "6884bf04b8a24546b6c3fd6b02548fd043898940",
+        "runId": 49127940609,
+        "jobId": 151124094547,
+        "scope": "First repair candidate, Intel SDK package",
+        "failure": "Pinned core guard detected that the published image omitted the core checkout; stopped before installing dependencies or compiling ACK.",
+        "logSha256": "a49273b994560473c1c5c3b90e069dfd3d10557979c082e539ef0bded9e7f647",
+        "logUtf8Bytes": 21975
+      },
+      {
+        "revision": "b12613b93a8f0f6f39455ed1fe175687d0f3cb56",
+        "tree": "6884bf04b8a24546b6c3fd6b02548fd043898940",
+        "runId": 49127940609,
+        "jobId": 151124094627,
+        "scope": "First repair candidate, macOS target matrix",
+        "failure": "Same missing pinned core checkout guard; stopped before ACK compilation.",
+        "logSha256": "e18d86115857826ce768f66528301f4c03ecdfd8b72ca07713126c44ff18fa03",
+        "logUtf8Bytes": 22606
+      }
+    ]
+  },
+  "sourceInputsSha256": {
+    "scripts/setup-macos-build.sh": "a8fec952197562ae21c29c85e895966ebac2e757c5ff82a207d0fe4208fa22eb",
+    ".github/workflows/ccpp.yml": "88c78545eff17eeab98221af877a413fb88c4497540f318fdad88c3bc11e2430",
+    ".github/workflows/host-repro.yml": "0a9d758b332e5ba8ffd7f2c0d784246bd8551283bd85b475191ebf07b3c15d09",
+    ".github/workflows/release.yml": "47319074b4f12029a65ee0c8d0d6b31ceb86d656ba3e981ea081f7312fac04f7",
+    ".github/workflows/target-matrix.yml": "8649c6060cd21104fb3a41845c61b4916edfd3402bf02ec83385d2e00a6b0c0a",
+    "doc/RELEASE-NOTES-0.1.0-rc.1.md": "05d873a68e49502047a84d7197724ba1ed51da40a02a43249262423fdacc1cb5",
+    "scripts/test-aelflod.py": "5e9eaf7f2205d29e990a2de183fc33ad0314dca52f35c34e689fbbdc78d16008",
+    "scripts/test-aihexlod.py": "d2e2863267c8607b35c57dffb376aa8cd3075bb359595dbd9709e157bee99605",
+    "tests/wide-integers/em64-rmi.py": "55ac4613ddc5623442d2177f2d1b4fe147b30e393a47c46a023cea94c6453263",
+    "tests/wide-integers/em64-dvi.py": "20d9a0a56993b498856e5e828cd15bed1073c19052ffb8bc8970db6501719f84"
+  },
+  "publication": {
+    "requestedVersionTag": "v0.1.0-rc.1",
+    "tagObservation": {
+      "observedAt": "2026-12-13 16:20:39 UTC",
+      "status": 404,
+      "ref": "refs/tags/v0.1.0-rc.1"
+    },
+    "versionTagCreated": false,
+    "sdkReleasePublished": false,
+    "maintainerAuthorizationAlreadyPresent": true,
+    "transportPreflight": {
+      "gitDryRunExitCode": 128,
+      "gitDiagnostic": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+      "gitPushPerformed": false,
+      "browserState": "GitHub signed out; no credentials requested",
+      "connectorCapability": "Branch publication/PR merge are available; no tag creation action is exposed"
+    },
+    "remainingWork": [
+      "Tag-triggered build and publication must succeed.",
+      "Download published assets, verify SHA256SUMS, and execute Linux ack --version."
+    ]
+  },
+  "limits": [
+    "All qualification attaches to the exact candidate/tree and original artifact identities; later source changes require their own checks.",
+    "The Windows installer identity and separate thirteen-program native PE32 suite are verified. Installation, launch and relocation of the installed Windows SDK are not established by these receipts.",
+    "Mac execution observations come from the original native CI runners, not this Linux host.",
+    "Packages and installer are unsigned. The native64 AArch64 prototype remains outside SDK promotion.",
+    "The historical a10a6085 rehearsal and its branch/receipts remain separate and unchanged."
+  ],
+  "rawInputs": {
+    "filename": "release-candidate-31da8062-reports.json.gz",
+    "bytes": 46596,
+    "sha256": "35540d7687ffc5b7cc63f70402547b3b6baae83bd18a4af6028a379f7cf2cc3a",
+    "files": {
+      "candidate-context.json": {
+        "bytes": 1735,
+        "sha256": "8cbcda8f3e01f3e85eb756b4c2cf0f31d3c3570b283891ea55f4ac13ccc3356a"
+      },
+      "source-inputs.json": {
+        "bytes": 1183,
+        "sha256": "7648ff1467ff8e1b2087a311b951153c318cbec6060f725cafb9e9bed251f089"
+      },
+      "source-ci-original.json": {
+        "bytes": 38128,
+        "sha256": "6267d8498cd2407c53d1ea2b870bdcd8986ac37e255a27b51be50a2ee40501cc"
+      },
+      "merged-pr-original.json": {
+        "bytes": 3825,
+        "sha256": "b027d4bd0f4d452abc5ad95a4da5b0cc41e2a968af256b3763f3f213d429f5c4"
+      },
+      "integration-tree.json": {
+        "bytes": 429,
+        "sha256": "04f6a6a71f02bcbd931edae9edfea9392a4bc439b04a39f4ed53b24d38c9782a"
+      },
+      "ref-originals.json": {
+        "bytes": 1356,
+        "sha256": "21b129d0699a64ee70dbfbd49978ffa9830ef7e466e06a259c6e838720b02964"
+      },
+      "macos-dependency-original-evidence.json": {
+        "bytes": 89219,
+        "sha256": "27c69ede8cf3bfd5c85a7e154435f8959dee4d041289c32f20b8165e302517ee"
+      },
+      "push-converter-receipts.json": {
+        "bytes": 3611,
+        "sha256": "03d2047b65fe2a3f567a0faa1f44b71c1b775cc2b9d28ddf30060c4d64aebaa8"
+      },
+      "aihexlod-ci.json": {
+        "bytes": 16615,
+        "sha256": "7553dfc9deb00be502957356ba029eefadd8aabd0a21753a7eeb95fe3c633d04"
+      },
+      "aelflod-ci.json": {
+        "bytes": 48306,
+        "sha256": "8fb0a31e34442cf607c16be130c7e2e3ece010a5569082aa36c89db98f8d2193"
+      },
+      "github-artifacts-original.json": {
+        "bytes": 10651,
+        "sha256": "5313f78401a9894183f0db03714c117f5af9baf771f09682185b18f5bb0108a7"
+      },
+      "github-metadata.json": {
+        "bytes": 37115,
+        "sha256": "b681bb9241e5e8cb2d6458781bba9d7036ba48031e16a68c7d37ae649115b208"
+      },
+      "source-ci.json": {
+        "bytes": 14701,
+        "sha256": "cc4518c51bd9ac4182402262a103814fe2e70929e16e08f1e262fc1766315fec"
+      },
+      "workflow-original.json": {
+        "bytes": 14045,
+        "sha256": "3ae52312e01f81f18bc596d4ae65a95eca7fdd1d63eef0fb7511ecb7ff282af7"
+      },
+      "jobs-original.json": {
+        "bytes": 18323,
+        "sha256": "c0c46a5fdf26e2e2a43482fd2a31e466d607d4468b21006b387940ac5d4db5cd"
+      }
+    }
+  }
+}

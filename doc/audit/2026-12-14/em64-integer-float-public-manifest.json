@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "artifactId": 16706538467,
+  "originalArchiveBytes": 251057759,
+  "originalArchiveSha256": "d7e2ca35446eecacc49f81bfa3b3ef5ca987d5effc767aa94d8d2c050875f511",
+  "localOriginalZipRemoved": true,
+  "corePayloadsRetained": false,
+  "files": {
+    "em64-integer-float-public.json": {
+      "bytes": 5761,
+      "sha256": "95031fe40c8523f65b3c50c1dbdc0780e7b360496c69d5c4731184fe2b897668"
+    },
+    "em64-integer-float-public-ledger.json.gz": {
+      "bytes": 261669,
+      "sha256": "366785d18027d0b9a2c8a90abc9b9445608c20cae8163758bc68191147041863"
+    },
+    "em64-integer-float-public-final-workflow.json.gz": {
+      "bytes": 5105,
+      "sha256": "c7474316f91770c70b2dc6d0fd7802864476609b8d8cbcd568b7a6c96ce30899"
+    },
+    "em64-integer-float-public-omissions.json.gz": {
+      "bytes": 12804,
+      "sha256": "582418351239b3a22364e86d93fdc566904c313f247d06324f47afb4a0423ddf"
+    },
+    "em64-integer-float-public-followup.md": {
+      "bytes": 4111,
+      "sha256": "ac3c9f17f09727f1294190f27400d777af9c5f34b54c18c50b497302d29cd5c8"
+    },
+    "em64-integer-float-public-retained.json": {
+      "bytes": 1778,
+      "sha256": "e5e4653a3138827a3074e1d14b0f0c72a1cb5f2bbb3040da6b8408b5bc5c80b1"
+    },
+    "verify-em64-integer-float-retained.py": {
+      "bytes": 9744,
+      "sha256": "16b312a5fcad05da2e7c121c71fd86570cd463b267fc8222a71f374ce085d463"
+    }
+  },
+  "scope": "Retained public CIF/CUF audit files. The original source, native, SDK and pre-merge gate records stay unchanged."
+}

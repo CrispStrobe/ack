@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "startedAt": "2026-12-14T07:54:50.173661+00:00",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "helperSha256": "bf966a16627a97d4e216e0342b3299ffed11b4f0b0b9c6ed3f170a6561f6de11",
+  "sharedHelperSha256": "16f7367161d63d1a811114f51874eb41b8d0c5ab0abfb20b8a015a917239d835",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "f809a1b0eb4ade610bb0e5efb5f06285996cb15edcf853f7e8647391c2e5729e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "package": {
+    "identity": {
+      "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "host": "linux-x86_64",
+      "artifact": "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+      "bytes": 24371236,
+      "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+    "embeddedSourceSha256": "3baed61108a65d36909948bdf12827fc0bcfe276ea56de51c962843db5439936",
+    "installation": {
+      "fileCount": 928,
+      "sha256": "5ebad6155c4efab2853bdf48d90147287ab3a6569ba1a40639dd6dc1a2935504"
+    }
+  },
+  "frontend": {
+    "status": "passed",
+    "freshCompilations": 126,
+    "freshExecutions": 126,
+    "ordinaryCChecks": 96,
+    "wrongByteControls": 6,
+    "unmaskedControls": 24,
+    "allOriginalImagesMatch": true,
+    "reportSha256": "f0b3a3eff474b89262a6eea597131502e34af45aca138002066444cba70390e4",
+    "originalInputProvenance": {
+      "revision": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+      "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+      "archive": "em-float-int-local.tar.xz",
+      "archiveSha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f",
+      "originalReports": {
+        "frontend.json": "0ad793703e67da25f1d2dde4b5574cb2f97f107b497753e87c092f90804ab08b",
+        "unmasked-frontend.json": "cd80dacb480ca4bad5a78bb21e878545162d213a91b5e2ae1411108406994fe5"
+      },
+      "independentVerifierSha256": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33",
+      "independentVerification": {
+        "candidateRuns": 126,
+        "validCandidateRuns": 120,
+        "predecessorPasses": 36,
+        "predecessorObservations": 48,
+        "wrongByteControls": 6,
+        "unmaskedCandidateRuns": 24,
+        "predecessorConversionTraps": 12,
+        "standardCStartupIgnoreMask": 1336,
+        "standardCConversionErrorsMasked": true,
+        "unmaskedHelperChecksMaskBeforeCast": true,
+        "rawCoreBodiesRetained": false
+      },
+      "scope": "Verified historical fixture and numeric contracts, not newly executed historical toolchain results."
+    }
+  },
+  "finalCoreOmissions": [],
+  "completedAt": "2026-12-14T07:55:03.162548+00:00"
+}

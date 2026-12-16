@@ -76,5 +76,5 @@ ACK passes 69 of 71, SDCC 49. Over the 49 tests both pass, ACK's images are 0.72
 | i51/romdata | pass | pass | 1854 | 2065 | 0.90 | 4352 | 5952 | 0.73 |
 | i51/setjmplocal | pass | fail: @@FAIL 0x44 | 1690 | 1739 | 0.97 | 4224 | 7488 | 0.56 |
 | i51/setjmpvolatile | pass | pass | 1247 | 1439 | 0.87 | 3072 | 4032 | 0.76 |
-| i51/sfr | pass | n/a: ACK's SFR window (no SDCC equivalent) | 723 | - | - | 704 | - | - |
+| i51/sfr | pass | n/a: ACK's SFR window (no SDCC equivalent) | 714 | - | - | 704 | - | - |
 | i51/stdio | pass | build-failed: stdio.c:14: warning 112: function 'ferror' implicit declaration | 4217 | - | - | 9536 | - | - |

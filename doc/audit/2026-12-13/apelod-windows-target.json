@@ -1,0 +1,449 @@
+{
+  "schema": "ack.apelod.native-windows.v1",
+  "verifiedAt": "2026-12-13T18:11:40.423289+00:00",
+  "status": "passed",
+  "source": {
+    "revision": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "syntheticCheckout": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+    "identicalTree": "aaa144e84518bcb991c2d6fdb934cbe548d176fe",
+    "converterSha256": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f",
+    "structuralCheckerSha256": "d143135c047eb0591bc0b8ac168b5624de9f78ac1a4edf96c0954637cb79574b",
+    "targetWorkflowSha256": "8649c6060cd21104fb3a41845c61b4916edfd3402bf02ec83385d2e00a6b0c0a"
+  },
+  "workflow": {
+    "id": 49139960811,
+    "name": "Target matrix",
+    "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "head_branch": "codex/ack-apelod-limits-20261213",
+    "event": "pull_request",
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139960811"
+  },
+  "nativeWindowsJob": {
+    "id": 151162336215,
+    "name": "windows-targets",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 49139960811,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Build every platform",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Check PE32 imports and run the win32 images natively",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Preserve the target matrix receipt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      }
+    ]
+  },
+  "artifact": {
+    "id": 16689435604,
+    "name": "ack-target-matrix-windows-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+    "bytes": 141846,
+    "sha256": "b92d3cc85777b47ab64726aa57836048fd19d450edf6c9975000b51f49eb52f8"
+  },
+  "allArtifactBytesVerified": true,
+  "count": 13,
+  "cases": [
+    {
+      "name": "argv",
+      "fixture": "tests/win32/programs/argv.c",
+      "fixtureSha256": "4816c4008926ba084fedb89e0783935d7e519bcddc3a5089ebdaa541f2dbd818",
+      "out": {
+        "sha256": "68a9e7d80d1570b42c9743432efebec9f9213497ad5a3a14d00458b9f437d111",
+        "bytes": 47,
+        "text": "argc=4\narg[1]=alpha\narg[2]=beta gamma\narg[3]=3\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+        "bytes": 2,
+        "text": "4\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "76dd79cc853d387bb24d6e17fd343c9ee866eaf13395dbdead1d261856d59401",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "arrays",
+      "fixture": "tests/win32/programs/arrays.c",
+      "fixtureSha256": "24b31ce434e4c1af5b30de1e33681dd04df56266f846cd6e5521b9d4cfbc09de",
+      "out": {
+        "sha256": "7796011f5581aee76322a8c6c1716369a149c1bc3fb173ba696a81d506ffb051",
+        "bytes": 97,
+        "text": "a[0]=1 a[9]=82 sum=295\nm[0][0]=0 m[1][2]=12 m[2][3]=23\ns=hello array len=11\ns reversed=yarra oll\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "680e96977cfebd59e3f9f34ac3ade6c59b4a1b5f66d6e828775261db884c9449",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "echo",
+      "fixture": "tests/win32/programs/echo.c",
+      "fixtureSha256": "dedb1d83b07dfb152e2312b557f1b2060a4b47ee57513f00be20ee029c5915d4",
+      "out": {
+        "sha256": "70b615b35d209d6a7dc9b8d9abd02c4627b9a02c76e58f5d58015a828715b380",
+        "bytes": 14,
+        "text": "echo: 0 bytes\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "69caf6f6a99f863dbc741b981e0d1a4deac414b3436d9d0dd30946335c41075a",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "exitcode",
+      "fixture": "tests/win32/programs/exitcode.c",
+      "fixtureSha256": "847023131065b84bd8098cac4f21a01211b2386c7573e3760cde3603e40b4172",
+      "out": {
+        "sha256": "6b7f22737890c36a08d30a76778c302e58718061c7f5bac0b46d0514796110cf",
+        "bytes": 25,
+        "text": "exiting with 0 from main\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "a881409d713728084a49b288128f17ef3f8f3c2fc0bd30dbd8b86040e4a8ac7a",
+        "bytes": 29,
+        "text": "a line on the standard error\n",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "9c8080604836fd9288e0b026eff25ec0cd14484a851e9ba0aa45f320570907a1",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "fib",
+      "fixture": "tests/win32/programs/fib.c",
+      "fixtureSha256": "8a57d01613270ac3b5a70398486be9201e4e2e92b2ada18914f7114094598423",
+      "out": {
+        "sha256": "45257cb736c9d199580d56ae6f213d4c634bec0306eb9e98db5ffc7e13aff310",
+        "bytes": 257,
+        "text": "fib(0)=0\nfib(1)=1\nfib(2)=1\nfib(3)=2\nfib(4)=3\nfib(5)=5\nfib(6)=8\nfib(7)=13\nfib(8)=21\nfib(9)=34\nfib(10)=55\nfib(11)=89\nfib(12)=144\nfib(13)=233\nfib(14)=377\nfib(15)=610\nfib(16)=987\nfib(17)=1597\nfib(18)=2584\nfib(19)=4181\nfib(20)=6765\nrfib(20)=6765\nfib(0)+fib(1)=1\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "1c9ab5c265d77b70e952ef49c31db39e03af6a754e9a0c901f3c8e9034536374",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "heap",
+      "fixture": "tests/win32/programs/heap.c",
+      "fixtureSha256": "d1867e5ae9e73848ee94c97813e5fcaad9aadb01ad38f8efcf3ffe169e169276",
+      "out": {
+        "sha256": "11639920a914dbadf2a793e4415fb9c2a63754f4946ab267832e7c0ca600dd55",
+        "bytes": 97,
+        "text": "smallest=0 largest=100 middle=50\nsum=10009\nbig[0]=x big[99999]=x\nrealloc kept v[0]=0 v[399]=4242\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "93d09ae99e71db58de427e056566339361db078cf35f252a47437522e6eb38b3",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "hello",
+      "fixture": "tests/win32/programs/hello.p",
+      "fixtureSha256": "80518f059947a63a68b7c395c842d581215b62cbe50dcf4fa2b94aad487451a9",
+      "out": {
+        "sha256": "8f65c98cda52bd7cb4543d93e81a418b90dafac7e0f742722845d10c820c2457",
+        "bytes": 60,
+        "text": "Hello from Pascal on win32\nsum 1..10 = 55\nstring = pascal00\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "8165b616d34a6308d00e310e4cbbc6b2ef306f4d0b4cae4d7686743aed428324",
+        "bytes": 42496
+      }
+    },
+    {
+      "name": "hello42",
+      "fixture": "tests/win32/programs/hello42.c",
+      "fixtureSha256": "cf2f0cce0411c107583f0b9b097380270570c3474122fb08a4487e26751b42a9",
+      "out": {
+        "sha256": "8ddfd7c2576da91d4be1ea071e361dc474e85cca8fd688c0fb747bb034e65116",
+        "bytes": 23,
+        "text": "Hello from C on win32.\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+        "bytes": 3,
+        "text": "42\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "71e763899046285b61228d656ab08d8b37f9ddc8f608cfe0789670aacda6e8fc",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "hello48",
+      "fixture": "tests/win32/programs/hello48.c",
+      "fixtureSha256": "dac464a1395aaa4677d50a9a4489ebda030c631f04a77371724ef8da14a15831",
+      "out": {
+        "sha256": "c499ec1459ba3800e5f93d25076ee692e68e314bc3dbdbc779bbc53856067470",
+        "bytes": 27,
+        "text": "Hello from C on win32, 48.\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "654ee9da442fa353f59f11beb688fc7f76c8de62a6c18b2a181fdde2a27cc3ef",
+        "bytes": 3,
+        "text": "48\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "1d354fbd6b798b3809ff6730824f2df0fa0a4c46882f7dfddf4564c7bea4f1d8",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "hellom",
+      "fixture": "tests/win32/programs/hellom.mod",
+      "fixtureSha256": "2fd0a77be7ecb820eb019df3fb9d6e93de330ae543e83c102f29830a38a0ab60",
+      "out": {
+        "sha256": "ba99d0aed0db9107888a20cd6b8be6ffb6f962d2676469f6816a714d1677f1ba",
+        "bytes": 44,
+        "text": "Hello from Modula-2 on win32\nsum 1..10 = 55\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "b9d03bea137504a845e079ff41c28513670d380cf0d45d4df6b9020b097f97fc",
+        "bytes": 30208
+      }
+    },
+    {
+      "name": "printfmt",
+      "fixture": "tests/win32/programs/printfmt.c",
+      "fixtureSha256": "c8d2de2f1a87f9aabc96f6aa861052cc77a8301efa6882f96b9e998da4b31f9b",
+      "out": {
+        "sha256": "7d8586116058097cc8ca45060174df358b2b920ee64d15f65f7cd9eaee78ad7a",
+        "bytes": 154,
+        "text": "-1234 4294967295 123456789 305419896\nff FF 10 A str\n[   42][42   ][00042][   ab][ab   ]\n[abc][     abc]\ncounted\nthat line had 8 characters\nbuf=0123456789\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "9edea53b946096309794cfe6555775a943525d0c829132d2e31989f8420a19bd",
+        "bytes": 26112
+      }
+    },
+    {
+      "name": "return42",
+      "fixture": "tests/win32/programs/return42.c",
+      "fixtureSha256": "82be23da92d37035d2f225d9e0e297b18fddbdd9748f856a271fbf982b70dabf",
+      "out": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+        "bytes": 3,
+        "text": "42\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "4a6b78dac7c0227659654809f3d83eb4c10fc355f8cd3e75ad487e18e12df95a",
+        "bytes": 9728
+      }
+    },
+    {
+      "name": "structs",
+      "fixture": "tests/win32/programs/structs.c",
+      "fixtureSha256": "fa48cf8857c1e9648bb506c36506b96deb796d183349a52828773999284b48f6",
+      "out": {
+        "sha256": "d61ed5e0fea151309f45b328aa73b70ed01bff93ef61c54a8c4aa5405c9524d6",
+        "bytes": 51,
+        "text": "p=(3,4)\nrect box area=50\nrs[0] area=2 rs[1] area=6\n",
+        "matchesRecordedReference": true
+      },
+      "err": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "text": "",
+        "matchesRecordedReference": true
+      },
+      "status": {
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "bytes": 2,
+        "text": "0\n",
+        "matchesRecordedReference": true
+      },
+      "pe32": {
+        "sha256": "18014dc9acf74bf57d3776c6dd7f6f6e435d48f45f56a815b216135d06cfa044",
+        "bytes": 26112
+      }
+    }
+  ],
+  "localStructuralReplay": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "verifierSha256": "46aa1beaa22e217af11155765e6425b24b320bf8b9b5147ff735a010df83d806",
+  "scope": "Original hosted Windows execution, with independently checked outputs, exit codes, artifact bytes and source identity. The local replay checks PE structure only. This does not qualify PE32+ output or the frozen 31da8062 SDK archives."
+}

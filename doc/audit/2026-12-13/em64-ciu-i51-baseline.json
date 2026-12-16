@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "status": "review-required",
+  "source": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "sha256": {
+      "scripts/i51-baseline.py": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4",
+      "tests/i51/baseline.json": "192c6488e5a3c1f939f4e6196ee652b850b7df4534bf80afcc814b0496aad32b"
+    }
+  },
+  "workflowRun": 49161746714,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49161746714",
+  "artifact": {
+    "id": 16697163122,
+    "node_id": "MDg6QXJ0aWZhY3QxNjY5NzE2MzEyMg==",
+    "name": "ack-i51-baseline-4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "size_in_bytes": 5032,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16697163122",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16697163122/zip",
+    "expired": false,
+    "digest": "sha256:6bcb3366d23f0679482da52e27003860bffd624a446906a8d0e55b1921a7a33b",
+    "created_at": "2026-12-13T21:16:35Z",
+    "updated_at": "2026-12-13T21:16:35Z",
+    "expires_at": "2027-03-13T20:46:39Z",
+    "workflow_run": {
+      "id": 49161746714,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "fix/em64-signed-unsigned-conversion",
+      "head_sha": "4160067e1ef91a4ac9ec4321be9442f726d28228"
+    }
+  },
+  "extraction": {
+    "artifact": {
+      "id": 16697163122,
+      "node_id": "MDg6QXJ0aWZhY3QxNjY5NzE2MzEyMg==",
+      "name": "ack-i51-baseline-4160067e1ef91a4ac9ec4321be9442f726d28228",
+      "size_in_bytes": 5032,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16697163122",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16697163122/zip",
+      "expired": false,
+      "digest": "sha256:6bcb3366d23f0679482da52e27003860bffd624a446906a8d0e55b1921a7a33b",
+      "created_at": "2026-12-13T21:16:35Z",
+      "updated_at": "2026-12-13T21:16:35Z",
+      "expires_at": "2027-03-13T20:46:39Z",
+      "workflow_run": {
+        "id": 49161746714,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/em64-signed-unsigned-conversion",
+        "head_sha": "4160067e1ef91a4ac9ec4321be9442f726d28228"
+      }
+    },
+    "members": [
+      {
+        "file": "i51-sweep.json",
+        "bytes": 14667,
+        "sha256": "50f575cec1b9880edc635dee73e9166af83a1358f7459e4c248731094a6e9cba"
+      },
+      {
+        "file": "i51-languages/qualification.json",
+        "bytes": 35910,
+        "sha256": "858c681ec4bfefa805fb2096522daff979e52ee5880c901ce6c80eb3967dd4ab"
+      }
+    ],
+    "originalZipBytes": 5032,
+    "originalZipSha256": "6bcb3366d23f0679482da52e27003860bffd624a446906a8d0e55b1921a7a33b"
+  },
+  "paritySweepTests": 71,
+  "languageMatrixCells": 62,
+  "gatePassed": true,
+  "refreshPerformedOutsideRepository": true,
+  "measurementsIdentical": false,
+  "baselineBytesIdentical": false,
+  "trackedBaselineSha256": "192c6488e5a3c1f939f4e6196ee652b850b7df4534bf80afcc814b0496aad32b",
+  "refreshedBaselineSha256": "3a0d647c0e78cd6915a6c73bcb734ad07849879c264e0074f5f1b3192c61c417",
+  "differences": [
+    {
+      "field": "languages.stc12-pascal-console.imageBytes",
+      "before": 3570,
+      "after": 3454
+    },
+    {
+      "field": "languages.stc12-pascal-integer.imageBytes",
+      "before": 2310,
+      "after": 2239
+    },
+    {
+      "field": "languages.stc15-pascal-console.imageBytes",
+      "before": 3597,
+      "after": 3481
+    },
+    {
+      "field": "languages.stc15-pascal-integer.imageBytes",
+      "before": 2337,
+      "after": 2266
+    },
+    {
+      "field": "languages.stc15w-pascal-console.imageBytes",
+      "before": 3612,
+      "after": 3503
+    },
+    {
+      "field": "languages.stc15w-pascal-integer.imageBytes",
+      "before": 2294,
+      "after": 2223
+    },
+    {
+      "field": "languages.stc89-pascal-console.imageBytes",
+      "before": 3574,
+      "after": 3465
+    },
+    {
+      "field": "languages.stc89-pascal-integer.imageBytes",
+      "before": 2256,
+      "after": 2185
+    },
+    {
+      "field": "sweep.tests.i51/sfr.ackBytes",
+      "before": 723,
+      "after": 714
+    }
+  ],
+  "processes": [
+    {
+      "name": "gate",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-baseline.py",
+        "--sweep",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-sweep.json",
+        "--languages",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-languages/qualification.json",
+        "--baseline",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/tracked-baseline.json"
+      ],
+      "returncode": 0,
+      "stdout": "## i51 size/speed gate (tolerance +8 B, +0.5% and +64 cycles)\n\nParity sweep (stc12), changed tests:\n\n| test | ACK | base bytes | bytes | base cycles | cycles | \u0394 bytes | regression |\n|---|---|---|---|---|---|---|---|\n| i51/sfr | pass | 723 | 714 | 704 | 704 | -9 |  |\n\nLanguage matrix, changed cells:\n\n| cell | result | base bytes | bytes | \u0394 bytes | regression |\n|---|---|---|---|---|---|\n| stc12-pascal-console | pass | 3570 | 3454 | -116 |  |\n| stc12-pascal-integer | pass | 2310 | 2239 | -71 |  |\n| stc15-pascal-console | pass | 3597 | 3481 | -116 |  |\n| stc15-pascal-integer | pass | 2337 | 2266 | -71 |  |\n| stc15w-pascal-console | pass | 3612 | 3503 | -109 |  |\n| stc15w-pascal-integer | pass | 2294 | 2223 | -71 |  |\n| stc89-pascal-console | pass | 3574 | 3465 | -109 |  |\n| stc89-pascal-integer | pass | 2256 | 2185 | -71 |  |\n\nNo regression. To record the changes above as the new baseline:\n\n    python3 scripts/i51-baseline.py --sweep .obj/i51-sweep.json --languages .obj/i51-languages/qualification.json --update\n",
+      "stderr": ""
+    },
+    {
+      "name": "refresh-outside-repository",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-baseline.py",
+        "--sweep",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-sweep.json",
+        "--languages",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/i51-languages/qualification.json",
+        "--baseline",
+        "/tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/refreshed-baseline.json",
+        "--update"
+      ],
+      "returncode": 0,
+      "stdout": "wrote /tmp/ack-604bb2ca1be0-evidence/installed-corrected/i51/refreshed-baseline.json\n",
+      "stderr": ""
+    }
+  ],
+  "frozenBaselineUnmodified": true,
+  "originalZipRemoved": true,
+  "scope": "Original corrected full-push i51 sweep/language inputs, normal gate and exact outside-tree baseline refresh; no ACK build or tracked-file modification."
+}

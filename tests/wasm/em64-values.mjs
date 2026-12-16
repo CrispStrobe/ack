@@ -9,8 +9,16 @@ const sha256 = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA
 const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === 'object'
     && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
 const fatalDiagnostics = new Set(['Illegal odd or zero argument', 'Illegal instruction', 'Divide by 0', 'Integer overflow', 'Conversion error']);
+const fraWarning = 'Returned function result may be garbled';
+const floatWarning = 'Local float expected';
 const coreFields = ['wsize', 'psize', 'ML', 'HB', 'DB', 'NProc', 'PI', 'PC', 'HP', 'SP', 'LB', 'AB',
     'ES', 'ES_def', 'OnTrap', 'IgnMask', 'TrapPI', 'FRASize', 'FRA_def', 'HL', 'SL'];
+const expectedIgnoreMask = fixture => {
+    const mask = fixture.expectIgnoreMask === undefined ? 0 : fixture.expectIgnoreMask;
+    requireValue(Number.isInteger(mask) && mask >= 0 && mask <= 0xffff,
+        fixture.name + ': invalid expected ignore mask');
+    return mask;
+};
 
 /* A fatal interpreter trap deliberately returns int.core. Check its existing
  * checked-interpreter layout and bind its text to the actual input image. Heap
@@ -18,6 +26,7 @@ const coreFields = ['wsize', 'psize', 'ML', 'HB', 'DB', 'NProc', 'PI', 'PC', 'HP
  * native/Wasm dump comparison would not be a valid oracle. */
 export function checkEm64CoreDump(fixture, bytes) {
     const reject = message => requireValue(false, fixture.name + ': ' + message);
+    const ignoreMask = expectedIgnoreMask(fixture);
     if (!(bytes instanceof Uint8Array) || bytes.length > 16 * 1024 * 1024) reject('invalid core bytes');
     const fields = {};
     let offset = 0;
@@ -52,8 +61,19 @@ export function checkEm64CoreDump(fixture, bytes) {
         && fields.HL < fields.SL && fields.SL <= fields.SP && fields.SP <= fields.ML + 1
         && fields.LB >= fields.SP && fields.LB <= fields.ML + 1
         && fields.AB >= fields.LB && fields.AB <= fields.ML + 1
-        && fields.OnTrap === 2 && fields.IgnMask === 0
+        && fields.OnTrap === 2
         && fields.FRASize >= 0 && fields.FRASize <= 8)) reject('inconsistent fatal core registers');
+    if (fields.IgnMask !== ignoreMask) reject('core ignore mask differs from fixture expectation');
+    if (fixture.expectFraDefined !== undefined
+        && (typeof fixture.expectFraDefined !== 'boolean' || fields.FRA_def !== Number(fixture.expectFraDefined))) {
+        reject('wrong function result validity in core');
+    }
+    if (fixture.expectFraSize !== undefined && fields.FRASize !== fixture.expectFraSize) {
+        reject('wrong function result size in core');
+    }
+    if (fixture.expectStackBytes !== undefined && fields.LB - fields.SP !== fixture.expectStackBytes) {
+        reject('wrong operand stack size in core');
+    }
     // Checked em_int includes shadow bytes for data, stack and its eight-byte FRA.
     const bodyBytes = textBytes + 2 * (fields.HL + fields.ML + 1 - fields.SL + 8);
     if (bytes.length !== offset + bodyBytes) reject('truncated or extended core body');
@@ -71,6 +91,16 @@ export function checkEm64Result(fixture, result, packageIdentity, expectedFiles 
     if (fixture.expectStderrIncludes !== undefined) {
         requireValue(new TextDecoder().decode(result.stderr).includes(fixture.expectStderrIncludes),
             fixture.name + ': wrong diagnostic');
+    }
+    if (fixture.expectFraWarning !== undefined) {
+        requireValue(result.messages instanceof Uint8Array
+            && new TextDecoder().decode(result.messages).includes(fraWarning) === fixture.expectFraWarning,
+            fixture.name + ': wrong function result warning');
+    }
+    if (fixture.expectFloatWarning !== undefined) {
+        requireValue(result.messages instanceof Uint8Array
+            && new TextDecoder().decode(result.messages).includes(floatWarning) === fixture.expectFloatWarning,
+            fixture.name + ': wrong floating type warning');
     }
     requireValue(result.model === fixture.model && result.target === fixture.model,
         fixture.name + ': wrong EM data model');
@@ -111,6 +141,7 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 && fixture.expectStdoutHex.length % 2 === 0 && typeof fixture.expectStderrEmpty === 'boolean'
                 && typeof fixture.expectCoreDump === 'boolean',
                 'invalid fixture expectations: ' + fixture.name);
+            expectedIgnoreMask(fixture);
             fixture.artifact = unbase64(fixture.artifactBase64);
             requireValue(await sha256(fixture.artifact) === fixture.artifactSha256,
                 'image changed: ' + fixture.name);
@@ -170,10 +201,26 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 try { checkEm64Result(lastGood, changed, payload.package); } catch { refused = true; }
                 requireValue(refused, 'comparison oracle accepted a wrong success-shaped result');
             }
+            const warned = new TextDecoder().decode(lastGoodResult.messages).includes(fraWarning);
+            let refused = false;
+            try { checkEm64Result({...lastGood, expectFraWarning: !warned}, lastGoodResult, payload.package); }
+            catch { refused = true; }
+            requireValue(refused, 'comparison oracle accepted a wrong function result warning');
+            const floatWarned = new TextDecoder().decode(lastGoodResult.messages).includes(floatWarning);
+            refused = false;
+            try { checkEm64Result({...lastGood, expectFloatWarning: !floatWarned}, lastGoodResult, payload.package); }
+            catch { refused = true; }
+            requireValue(refused, 'comparison oracle accepted a wrong floating type warning');
         });
         await control('oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap', async () => {
             const core = lastTrapResult.files['int.core'];
             const header = checkEm64CoreDump(lastTrap, core);
+            for (const changed of [{expectFraDefined: header.FRA_def === 0},
+                {expectFraSize: header.FRASize ^ 1}, {expectStackBytes: header.LB - header.SP + header.wsize}]) {
+                let refused = false;
+                try { checkEm64CoreDump({...lastTrap, ...changed}, core); } catch { refused = true; }
+                requireValue(refused, 'comparison oracle accepted wrong function result or stack registers');
+            }
             const wrongText = core.slice(); wrongText[header.headerBytes] ^= 1;
             const wrongModel = core.slice(); wrongModel[6] = wrongModel[6] === 50 ? 52 : 50;
             const mutations = [
@@ -191,6 +238,22 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 try { checkEm64Result(lastTrap, changed, payload.package); } catch { refused = true; }
                 requireValue(refused, 'comparison oracle accepted a missing/corrupt core, extra file or wrong trap');
             }
+        });
+        await control('oracle-rejects-wrong-ignore-mask', async () => {
+            const core = lastTrapResult.files['int.core'];
+            const header = checkEm64CoreDump(lastTrap, core);
+            const changedHeader = new TextEncoder().encode(new TextDecoder().decode(
+                core.subarray(0, header.headerBytes)).replace(/^IgnMask=[0-9]+$/m,
+                'IgnMask=' + (header.IgnMask ^ 1)));
+            requireValue(changedHeader.length === header.headerBytes, 'wrong-mask control changed header length');
+            const wrongMask = core.slice();
+            wrongMask.set(changedHeader);
+            let refused = false;
+            try {
+                checkEm64Result(lastTrap, {...lastTrapResult,
+                    files: {...lastTrapResult.files, 'int.core': wrongMask}}, payload.package);
+            } catch { refused = true; }
+            requireValue(refused, 'comparison oracle accepted a core with the wrong ignore mask');
         });
         await control('fresh-state-after-interpreter-refusal', async () => {
             checkEm64Result(lastTrap, await run(lastTrap), payload.package);

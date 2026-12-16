@@ -87,12 +87,38 @@ checks and pinned Wasm/browser workflows passed before integration.
 [Signed conversion](doc/EM64-SIGNED-CONVERSIONS.md) is also merged: `CII`
 sign-extends and checks narrowing, including byte and halfword sources, while
 the optimizers preserve conversion traps and residual stack bytes. Its combined
-full Linux build and native long32/long64 checks pass. Signed division,
-remainder and the remaining conversions are subsequent work.
-The SDK rehearsal at `3371f474` predates these signed-operation additions;
-its Linux runtime baseline mismatch was caught before publication. The release
-builder and ELF dependency guard are corrected in [#348](https://github.com/CrispStrobe/ack/pull/348);
-SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-tasks).
+full Linux build and native long32/long64 checks pass.
+[Signed division](doc/EM64-SIGNED-DIVISION.md) adds `DVI 8` with truncation
+toward zero, checked overflow, SIM recovery and returning trap handlers.
+[Signed remainder](doc/EM64-SIGNED-REMAINDER.md) adds `RMI 8` with the
+same checked, masked and returning-handler behavior.
+[Unsigned-to-signed](doc/EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
+[signed-to-unsigned](doc/EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md) conversions
+now cover whole-word values through eight bytes.
+[Integer-to-floating conversions](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+round once to nearest with ties to even;
+[floating-width conversions](doc/EM-FLOAT-CONVERSIONS.md) define rounding,
+signed-zero and NaN behavior; and
+[floating-to-integer conversions](doc/EM-FLOAT-INTEGER-CONVERSIONS.md)
+truncate before signed range checks, with defined masked and unchecked
+recovery. The required native, installed-SDK and public Node/browser gates
+passed for each increment. Public execution covers EM22/44 and explicitly
+refuses EM24. These operations do not enable C `long long` by default on
+the EM targets; formatted I/O and exact serialization retain their own tasks.
+
+The last complete SDK rehearsal at `31da8062` qualified Linux x86-64,
+both Mac architectures, Windows and Wasm, with verified archived files and
+[original receipts](HISTORY.md#2026-12-13--corrected-rc1-rehearsal-qualified).
+It predates the PE32 converter correction and the five later conversion
+increments described above. Current SDK candidate `891e676b` includes those changes
+and the [updated release notes](doc/RELEASE-NOTES-0.1.0-rc.1.md); its complete
+package rehearsal must pass before version-tag publication.
+The current rehearsal is blocked by two GitHub macOS arm64 runner-acquisition
+failures. Source CI, fresh Linux/Node runtime checks and the other platform
+jobs passed; both staged sets explicitly omit arm64. The
+[qualification handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+retains the successful evidence and exact remaining gates.
+See [R-1](PLAN.md#executable-tasks) for the current candidate and qualification.
 
 ## What this fork adds
 
@@ -124,7 +150,8 @@ SDK publication awaits the replacement rehearsal. See [R-1](PLAN.md#executable-t
   receipt set](doc/audit/2026-12-13/hp7-four-consumers.json) covers 1,698 file
   comparisons and 441 image executions at checkout `01ed30f4`.
   The classic BIN, HEX
-  and UF2 writers have [57 matching checks on all five host profiles](doc/audit/2026-12-12/host-images-five-hosts.json).
+  and UF2 writers, together with the 6502 ROM writer, have
+  [114 matching checks on all five host profiles](doc/audit/2026-12-13/a65lod-five-hosts.json).
   See the [changelog](CHANGELOG.md) and [current plan](PLAN.md) for
   results and remaining gaps.
 

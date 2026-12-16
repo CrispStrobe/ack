@@ -1,0 +1,62 @@
+{
+  "schema": "ack-partial-stage-evidence-file-set/1",
+  "files": [
+    {
+      "path": "reports/partial-stage-replay-binding.json",
+      "bytes": 14320,
+      "sha256": "5b18c1e813594d8ecf87da0e2da5d7dc5adb5de954c0b2aa42ca9b9c6acd784e"
+    },
+    {
+      "path": "reports/partial-stage/SHA256SUMS",
+      "bytes": 2038,
+      "sha256": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412"
+    },
+    {
+      "path": "reports/partial-stage/RELEASE-NOTES.md",
+      "bytes": 5556,
+      "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df"
+    },
+    {
+      "path": "reports/partial-stage/missing.md",
+      "bytes": 124,
+      "sha256": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641"
+    },
+    {
+      "path": "reports/partial-stage/identity.json",
+      "bytes": 1537,
+      "sha256": "1e187dde10827b8c907698efee1b1877bcd57e0c6e9494f7f901e1e2a722d205"
+    },
+    {
+      "path": "download-records/staged-attempt1-original.json",
+      "bytes": 823,
+      "sha256": "f0815feb98b5c0407fbe06d3fe473c7cdf41939a2adeb1cc9299cce1e20e1f4f"
+    },
+    {
+      "path": "download-records/staged-attempt1-verified.json",
+      "bytes": 5283,
+      "sha256": "afb69e16475c7a79397bf675a11c805dc79e65dc5f70d60256ce65c30fd7c0de"
+    },
+    {
+      "path": "staged-attempt1-artifact.json",
+      "bytes": 350,
+      "sha256": "70c1fd309a4053897796d290bc366a710911ee8f02df46ff6f6d55688d2fdc98"
+    },
+    {
+      "path": "verify-staged-replay-binding.py",
+      "bytes": 8280,
+      "sha256": "e4f783f5eeabbc1b4e6487c976af0f40b742b3ed5d6b90e0a97d74d88009b899"
+    },
+    {
+      "path": "collect-artifact.py",
+      "bytes": 4934,
+      "sha256": "8c127c749a9282ce24002d4f2cefec1442d0f8d349d282b77c6d08af67e83dee"
+    },
+    {
+      "path": "reports/audit-host-provenance.json",
+      "bytes": 1128,
+      "sha256": "1683ed27ac9a41e54cf66ccc22e13013a7772cabb06f2a267730635bacd45018"
+    }
+  ],
+  "totalBytes": 44373,
+  "scope": "Compact original partial-stage identity evidence only. No complete package audit is claimed."
+}

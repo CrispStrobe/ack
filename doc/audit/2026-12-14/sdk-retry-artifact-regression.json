@@ -1,0 +1,174 @@
+{
+  "schema": "ack-sdk-retry-regression/1",
+  "status": "passed",
+  "pythonVersion": "3.12.16",
+  "command": [
+    "python3",
+    "-B",
+    "scripts/test-sdk-artifact-downloads.py"
+  ],
+  "testsRun": 28,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "sources": [
+    {
+      "path": "scripts/verify-sdk-artifact-downloads.py",
+      "bytes": 25527,
+      "sha256": "c93dccff102586c35d876498cb2f801edfb3fae468e241ca677fa492ae4056df"
+    },
+    {
+      "path": "scripts/test-sdk-artifact-downloads.py",
+      "bytes": 25434,
+      "sha256": "1398c0246f200c5f1c195b69e60c857442a707ebc53f5c961be6b37f234db01d"
+    },
+    {
+      "path": "doc/audit/2026-12-13/verify-sdk-artifact-downloads.py",
+      "bytes": 16141,
+      "sha256": "a1abc9e9b1578ace24af9aedc67bd61c84fa7fde666a25c0d968cd055abedc0d"
+    }
+  ],
+  "recordedInputIdentities": [
+    {
+      "path": "doc/audit/2026-12-14/rc1-891e676b-packages/reports/terminal-attempts/attempt1-run.json",
+      "bytes": 12405,
+      "sha256": "093fa23e0685939262c690811315ad20aca486abc4df1fb19c754a7463c661be"
+    },
+    {
+      "path": "doc/audit/2026-12-14/rc1-891e676b-packages/reports/terminal-attempts/attempt2-run.json",
+      "bytes": 12483,
+      "sha256": "5173b429e06028bba5e9beee9ae05b7f4e2a74208451d13ba6b4e58119cd8b9f"
+    },
+    {
+      "path": "doc/audit/2026-12-14/rc1-891e676b-packages/reports/terminal-attempts/all-jobs.json",
+      "bytes": 56622,
+      "sha256": "88eb694b0d83b4fe2ff9aecc54a1069e1c700f6811b0ed1564c00dec3c49c99a"
+    },
+    {
+      "path": "doc/audit/2026-12-14/rc1-891e676b-packages/reports/terminal-attempts/latest-jobs.json",
+      "bytes": 28337,
+      "sha256": "82be715914f81390c05ced71e30f8c8a735d802b652d8625bd7b61d9dd39e356"
+    },
+    {
+      "path": "doc/audit/2026-12-14/rc1-891e676b-packages/reports/terminal-attempts/artifacts.json",
+      "bytes": 8973,
+      "sha256": "2d19c8ee7759e219e03eabfc0ee27da39e927cdc14968616c0b593bdf954e404"
+    }
+  ],
+  "actualEvidence": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "runId": 49237808513,
+    "artifactRecords": 12,
+    "allJobRecords": 26,
+    "canonicalLatestJobs": 13,
+    "carriedForwardSuccesses": 8,
+    "selectedMetadataBindings": {
+      "staged": {
+        "artifactId": 16732261024,
+        "producerJobId": 151506840915,
+        "producerAttempt": 2,
+        "uploadStepNumber": 7,
+        "effectiveJobId": 151506840915,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": false,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": 0
+        },
+        "artifactCreatedAt": "2026-12-14T08:43:46Z"
+      },
+      "linux-check": {
+        "artifactId": 16726649903,
+        "producerJobId": 151477056671,
+        "producerAttempt": 1,
+        "uploadStepNumber": 7,
+        "effectiveJobId": 151498812882,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": true,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": null
+        },
+        "artifactCreatedAt": "2026-12-14T07:50:19Z"
+      },
+      "x86_64-check": {
+        "artifactId": 16728643701,
+        "producerJobId": 151477056681,
+        "producerAttempt": 1,
+        "uploadStepNumber": 6,
+        "effectiveJobId": 151498745436,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": true,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": null
+        },
+        "artifactCreatedAt": "2026-12-14T08:12:30Z"
+      },
+      "targets-linux": {
+        "artifactId": 16727349533,
+        "producerJobId": 151477056942,
+        "producerAttempt": 1,
+        "uploadStepNumber": 11,
+        "effectiveJobId": 151498745645,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": true,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": null
+        },
+        "artifactCreatedAt": "2026-12-14T07:52:21Z"
+      },
+      "targets-macos": {
+        "artifactId": 16729102685,
+        "producerJobId": 151477056864,
+        "producerAttempt": 1,
+        "uploadStepNumber": 6,
+        "effectiveJobId": 151498819296,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": true,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": null
+        },
+        "artifactCreatedAt": "2026-12-14T08:07:54Z"
+      },
+      "targets-windows": {
+        "artifactId": 16729882749,
+        "producerJobId": 151477056987,
+        "producerAttempt": 1,
+        "uploadStepNumber": 6,
+        "effectiveJobId": 151498744982,
+        "effectiveAttempt": 2,
+        "carriedForwardExecution": true,
+        "runnerGroupIds": {
+          "producer": 0,
+          "effective": null
+        },
+        "artifactCreatedAt": "2026-12-14T08:15:24Z"
+      }
+    },
+    "oldStageRefusal": {
+      "status": "refused",
+      "reason": "selected producer was superseded by a different execution: staged"
+    },
+    "failedAttemptRefusals": [
+      {
+        "attempt": 1,
+        "conclusion": "failure",
+        "status": "refused",
+        "reason": "rehearsal workflow is not successfully completed"
+      },
+      {
+        "attempt": 2,
+        "conclusion": "failure",
+        "status": "refused",
+        "reason": "rehearsal workflow is not successfully completed"
+      }
+    ],
+    "partialStagedPayloads": 16,
+    "arm64PackagePresent": false,
+    "completePackageAuditPassed": false
+  },
+  "scope": "Offline regression of verifier behavior. Synthetic byte fixtures pass both old and new download checks; no synthetic fixture qualifies an SDK. Original retained real API records verify only metadata selection/lineage and expected refusals. No original release ZIP or SDK execution was repeated, no new successful package rehearsal is claimed."
+}

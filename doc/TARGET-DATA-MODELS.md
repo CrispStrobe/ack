@@ -115,8 +115,12 @@ The live Node gate uses the real packaged C frontend at `-O0` and `-O1` for
 every advertised target. Each positive source checks `sizeof` and member
 alignment for the declared C types and must reach the linker. The corresponding
 negative source asserts a deliberately wrong integer size and must fail in
-the C frontend with the intended diagnostic. It retains source, stage,
-diagnostic and artifact bytes in its report:
+the C frontend with the intended diagnostic. The same probe checks
+`<inttypes.h>` exact-width macros and eight-byte typedefs on default profiles
+with `longLong` declared. On profiles without a default eight-byte C integer,
+the positive fixture links with `uint32_t`, the headers omit exact64 macros,
+and the C frontend rejects `4294967297ULL` with its long-long diagnostic.
+It retains source, stage, diagnostic and artifact bytes in its report:
 
 ```sh
 node tests/wasm/data-model-live.mjs --package .obj/wasm/extracted \

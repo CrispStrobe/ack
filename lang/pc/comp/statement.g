@@ -136,8 +136,7 @@ Statement
             { if (nd) DefLabel(nd, slevel); }
     ]?
         {
-            if (!options['L'])
-                C_lin((arith)dot.tk_lineno);
+            CodeStatementLine(dot.tk_file, dot.tk_lineno);
     #ifdef DBSYMTAB
             if (options['g'])
             {

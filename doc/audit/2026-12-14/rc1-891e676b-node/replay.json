@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "startedAt": "2026-12-14T08:00:35.797947+00:00",
+  "suites": {
+    "em64-cui": {
+      "status": "passed",
+      "engine": {
+        "name": "node",
+        "version": "24.24.0"
+      },
+      "executedCases": 517,
+      "refusedEm24Cases": 275,
+      "controls": 5,
+      "verifiedCoreCases": 279,
+      "nativeReport": {
+        "path": "/tmp/ack-rc1-891e676b-replays/em64-cui/qualification.json",
+        "bytes": 1602790,
+        "sha256": "17d046db3e703a5208770109261e7b953f4ed734332fcb5db08ecc25e90370c0"
+      },
+      "runnerCases": {
+        "bytes": 870848,
+        "sha256": "efa6a2cc764c640c72f80c56ee8bd1be48e660b0efeb3aec14dc7b216f91687e"
+      },
+      "retainedQualification": {
+        "bytes": 1318589,
+        "sha256": "d2d09e11f1f0244163865a88b749306b38ff4c40d4ac4c269b511c76cbd42205"
+      },
+      "retentionReceipt": {
+        "bytes": 1025,
+        "sha256": "a5e68f9f42d6e10e951f2fa4e9349dbc1b9cbaca35ece5881479f6b93c288a2d"
+      },
+      "commandReceipt": {
+        "bytes": 1166,
+        "sha256": "a9b0a5d229c2d57113d133f1fdbdcf98d31f75b885ff9a2ceb11037b05eb97ea"
+      }
+    },
+    "em64-ciu": {
+      "status": "passed",
+      "engine": {
+        "name": "node",
+        "version": "24.24.0"
+      },
+      "executedCases": 448,
+      "refusedEm24Cases": 233,
+      "controls": 5,
+      "verifiedCoreCases": 234,
+      "nativeReport": {
+        "path": "/tmp/ack-rc1-891e676b-replays/em64-ciu/qualification.json",
+        "bytes": 1472530,
+        "sha256": "668b68fe2158e85c3c9ce18eb3232b627a3a24e8f21a1086481672262b5857be"
+      },
+      "runnerCases": {
+        "bytes": 1024091,
+        "sha256": "1bb5820363c976b5fc45861fa7c7bbc9ee92ed0c216f4958a9715cfe448ecad3"
+      },
+      "retainedQualification": {
+        "bytes": 1067257,
+        "sha256": "dde78a01634004519909508687dfd3b4a7f70290d754d57c73653f25022574d9"
+      },
+      "retentionReceipt": {
+        "bytes": 1024,
+        "sha256": "761285911f8f9778eecadea6b288e8702e8b94459ea7a4a55c86ed49a1bb2f09"
+      },
+      "commandReceipt": {
+        "bytes": 1166,
+        "sha256": "ba9a330b08b6af054d25be9fc246e7a1176410172d9e7d7849fcbd75dc802496"
+      }
+    },
+    "em64-integer-float": {
+      "status": "passed",
+      "engine": {
+        "name": "node",
+        "version": "24.24.0"
+      },
+      "executedCases": 624,
+      "refusedEm24Cases": 312,
+      "controls": 5,
+      "verifiedCoreCases": 426,
+      "nativeReport": {
+        "path": "/tmp/ack-rc1-891e676b-replays/em64-integer-float/qualification.json",
+        "bytes": 2653315,
+        "sha256": "3ec56cc426ce71b9da2f5c795459927bdb0ab5356205af9c8eca995b75c0265d"
+      },
+      "runnerCases": {
+        "bytes": 1707316,
+        "sha256": "d101964d806052e7261bb488d786f01c6dffddfedc53209de4abd92c1624be06"
+      },
+      "retainedQualification": {
+        "bytes": 1657952,
+        "sha256": "2ba470942d2445617ce2afd031fa388828d246ef539fb739be59ffbf9b7d2b89"
+      },
+      "retentionReceipt": {
+        "bytes": 1025,
+        "sha256": "01b42becdcb8a4e59079a3a080f1a41f2785a2ed599f73a09a08e617367b2295"
+      },
+      "commandReceipt": {
+        "bytes": 1207,
+        "sha256": "615a0d98e431e99473a89810f6818a320f3581ca3ac51d6b06d6150752de87df"
+      }
+    },
+    "em-float-convert": {
+      "status": "passed",
+      "engine": {
+        "name": "node",
+        "version": "24.24.0"
+      },
+      "executedCases": 544,
+      "refusedEm24Cases": 272,
+      "controls": 5,
+      "verifiedCoreCases": 282,
+      "nativeReport": {
+        "path": "/tmp/ack-rc1-891e676b-replays/em-float-convert/qualification.json",
+        "bytes": 4018120,
+        "sha256": "5719d15999d2bd23a77194ddcdd637e2e34ec2a5ff5fcfb099940d44c8768e66"
+      },
+      "runnerCases": {
+        "bytes": 3055113,
+        "sha256": "7c64ac81b7fbc758185b78d7a1926a5f47c9bdd2eaf68359783ea078dddc593a"
+      },
+      "retainedQualification": {
+        "bytes": 1385696,
+        "sha256": "8911733aca767bcf21301a186b89679f038c633ba0f0a1fdf51a9ad90616b782"
+      },
+      "retentionReceipt": {
+        "bytes": 1025,
+        "sha256": "9803b4ff724538ca40dd52731894dcf8472812a71655c11b8df0a1ecdeeca067"
+      },
+      "commandReceipt": {
+        "bytes": 1199,
+        "sha256": "ac48af49a2e46baa32a8918577998d2fbeefdde51b1f78822f796b79efc663be"
+      }
+    },
+    "em-float-int": {
+      "status": "passed",
+      "engine": {
+        "name": "node",
+        "version": "24.24.0"
+      },
+      "executedCases": 777,
+      "refusedEm24Cases": 414,
+      "controls": 5,
+      "verifiedCoreCases": 348,
+      "nativeReport": {
+        "path": "/tmp/ack-rc1-891e676b-replays/em-float-int/qualification.json",
+        "bytes": 10299217,
+        "sha256": "ab777fe0ba56ba1a9b8e0ea313e3cd4d463f2d8e51945eb554c48b9ed90f4474"
+      },
+      "runnerCases": {
+        "bytes": 7140010,
+        "sha256": "952da4967cfc868f45b3efde3627aa631a443f287023b1513182bb366902f491"
+      },
+      "retainedQualification": {
+        "bytes": 3027311,
+        "sha256": "69048d01b2b94a8297c4e27a107dec1bb448d11203d9775dd7c42adc204e1719"
+      },
+      "retentionReceipt": {
+        "bytes": 1025,
+        "sha256": "7cf1ffe5358ce9e2136754c02366078a952145bb23c8ef0550dacde9861daaa9"
+      },
+      "commandReceipt": {
+        "bytes": 1183,
+        "sha256": "2da52c8395bb0ce5ef71f1dbb6d26b39db12b63867cee309621f1aeec3c7776a"
+      }
+    }
+  },
+  "scope": "Fresh Node-only public EM22/EM44 worker execution from the exact release Wasm archive against fresh installed-Linux SDK images. EM24 is explicitly refused. No browser, frontend or overall CI-success qualification is inferred.",
+  "source": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "tree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+    "sha256": "f809a1b0eb4ade610bb0e5efb5f06285996cb15edcf853f7e8647391c2e5729e",
+    "fileCount": 11117,
+    "inventory": {
+      "bytes": 547768,
+      "sha256": "9bcc222ced81b8155717d74c25949a51f846fca380ceb7e392f15cbf0ad36775"
+    }
+  },
+  "packageVerification": {
+    "bytes": 31789,
+    "sha256": "c134d98161e4e895a14e5e15ff30178e00049e01ce615a08cf5004580b8dab27"
+  },
+  "code": {
+    "/tmp/ack-rc1-891e676b-wasm/replay_release_node.py": {
+      "bytes": 17840,
+      "sha256": "8b4d740ff66d72fc5458aac7bacd3bd1d2d483313249093f9ed21775a21323f9"
+    },
+    "/workspace/scratch/eb75d2912d4a/rc1-replay-tools/replay_linux_sdk.py": {
+      "bytes": 23485,
+      "sha256": "16f7367161d63d1a811114f51874eb41b8d0c5ab0abfb20b8a015a917239d835"
+    },
+    "/workspace/scratch/eb75d2912d4a/ack/scripts/test-wasm-em64.py": {
+      "bytes": 18847,
+      "sha256": "fdd1ca75c1598acaa7ae6ae5446d07fbc6f2d458a1a3b4d0c4014c42109a367b"
+    },
+    "/workspace/scratch/eb75d2912d4a/ack/tests/wasm/em64-values.mjs": {
+      "bytes": 19361,
+      "sha256": "664a28b4ad20759b6807cc93caf00c53959ac70318513c32db34707be19cb7e1"
+    },
+    "/workspace/scratch/eb75d2912d4a/ack/scripts/brickwright_provenance.py": {
+      "bytes": 3417,
+      "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+    },
+    "/workspace/scratch/eb75d2912d4a/ack/doc/audit/2026-12-13/verify-em64-ciu-corrected-public.py": {
+      "bytes": 23133,
+      "sha256": "ef432ab08ae5825edab2f44f35afa3f1f32d33ce5fd6fe41b652d66ce921c7b5"
+    }
+  },
+  "node": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "version": "v24.24.0",
+    "bytes": 129068136,
+    "sha256": "564f3d4289b0ce68b048c6ec3555e7b37154ff4419409c7f1319ab211609d9cd"
+  },
+  "python": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "bytes": 31028464,
+    "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5"
+  },
+  "summary": {
+    "executedCases": 2910,
+    "refusedEm24Cases": 1506,
+    "controls": 25,
+    "verifiedCoreCases": 1569
+  },
+  "completedAt": "2026-12-14T08:06:14.173799+00:00"
+}

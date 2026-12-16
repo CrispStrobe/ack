@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "scope": "Required-step metadata receipt and prepared original-artifact verifier. Original public artifact audit remains pending.",
+  "files": {
+    "em-float-int-public-gates.json": {
+      "bytes": 6247,
+      "sha256": "4ef3e99b962ec5abdde491ae077c279e3a80b7bf37eaa621cc021249f187736b"
+    },
+    "em-float-int-public-gate-metadata.json.gz": {
+      "bytes": 7758,
+      "sha256": "9ea2099b7f7aa9088c2a6af9857e8aa597a78b3fa5a9f538f509fe16c8861b9b"
+    },
+    "em-float-int-public-initial-gates.json": {
+      "bytes": 4960,
+      "sha256": "9d6af19d0a975c92fd81b3d83ec8523bc83621a464d2715c7eb0b564d6f536f6"
+    },
+    "em-float-int-public-initial-snapshot.json.gz": {
+      "bytes": 6668,
+      "sha256": "e21036d136182303375041d8538e64d3a9af3ccbc06dec13fc0f5aa8db2b0c00"
+    },
+    "verify-em-float-int-public-gates.py": {
+      "bytes": 6079,
+      "sha256": "890ed4e8953744b5a6236441d73ec3268f76befa405b034b8d05170498071461"
+    },
+    "verify-em-float-int-public.py": {
+      "bytes": 28724,
+      "sha256": "ff90855585f107c627d5662c248f369d0817f9638d601fe38b69ea606446253b"
+    },
+    "em-float-int-public-replay.md": {
+      "bytes": 5701,
+      "sha256": "4a1cc21b7f7c9a9b29883d4f2c38e549c018222f07f88888a306c060760e31d0"
+    }
+  }
+}

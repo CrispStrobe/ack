@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "sourceInventorySha256": "4aadb5bae52691a97d5da90e771ce40d42c32ef83e1cb7c83973fdc933fb9a03",
+  "sourceFiles": 11085,
+  "archive": "em-float-int-local.tar.xz",
+  "archiveBytes": 717512,
+  "archiveSha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f",
+  "archiveMembers": 5533,
+  "manifestSha256": "5632e0277d4581dbd6ec39edd6b27032fc7d76ef0ee185150e692d3af9ed7a49",
+  "regressionReportSha256": "3eb65998af76f32b59460e964e7352f499c57cdf1513324e0ff964769d16bd0f",
+  "buildReceiptSha256": "2aff7853255a8e084f884ac219793965b9109d62b4d08c44260d204ecb6f3984",
+  "buildRecipeSha256": "09104defaaa6da5332da2ae8b533af839844f1d692d3ccacf4bb439045379e15",
+  "interpreterSha256": "8830264f42c6833710ce5766dfbe729cc002b4799b766662e8cfafbc819e6601",
+  "sanitizedInterpreterUnits": 49,
+  "objectFingerprintsChecked": 103,
+  "regression": {
+    "status": "passed",
+    "checks": 1320,
+    "fixtures": 1191,
+    "runtimeContracts": 1191,
+    "candidateFixtures": 1191,
+    "predecessorChecks": 129,
+    "predecessorInterpreterChecks": 129,
+    "predecessorOptimizerChecks": 0,
+    "verifiedFixtureFiles": 4361,
+    "candidateEncodedInputsSha256": "ca074a40438c8b6f7ff38eb47f4af51c05c2c3c9928e1ba8a548a5322cc9e831",
+    "oracleProfiles": 133,
+    "oracleRows": 18693,
+    "oracleAnchors": 52,
+    "uniqueBinary32Operands": 178,
+    "uniqueBinary64Operands": 208,
+    "fixtureModels": {
+      "em22": 414,
+      "em24": 414,
+      "em44": 363
+    },
+    "fixtureRoutes": {
+      "plain": 403,
+      "em_opt": 394,
+      "em_opt2": 394
+    },
+    "explicitIgnoreMaskContracts": {
+      "0": 1041,
+      "1024": 150
+    },
+    "fatalIgnoreMaskContracts": {
+      "0": 471,
+      "1024": 45
+    },
+    "fatalCoreRegisterObservations": 516,
+    "fraWarningsChecked": 45,
+    "floatWarningsChecked": 72,
+    "fraTrapRegistersChecked": 27,
+    "trapStackSizesChecked": 507,
+    "candidateFixturesSha256": "5c8a62251f6d9b19f9b7413d745d00ffe427b6fc8cd0cc057a4dea4985b1ed47",
+    "runtimeContractsSha256": "3302cb72219566e172321f4b48c076e6afbc5e4e9e6a62011dcdd5a059816d44",
+    "oraclesSha256": "c0ff1af262e59772699b4f0756e92c6abda2e228b7d391a4b0c83b2ac153a0e6",
+    "oracleAnchorsSha256": "d8a9d6a5d0fd7e7606c056bd3f9293022eb7b94f85a0be064f8294430397e53b"
+  },
+  "frontend": {
+    "candidateRuns": 126,
+    "validCandidateRuns": 120,
+    "predecessorPasses": 36,
+    "predecessorObservations": 48,
+    "wrongByteControls": 6,
+    "unmaskedCandidateRuns": 24,
+    "predecessorConversionTraps": 12,
+    "standardCStartupIgnoreMask": 1336,
+    "standardCConversionErrorsMasked": true,
+    "unmaskedHelperChecksMaskBeforeCast": true,
+    "rawCoreBodiesRetained": false
+  },
+  "historicalFrontendBinding": {
+    "candidate": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+    "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+    "interpreterSourceUnits": 46,
+    "ordinaryFrontendInterpreterSha256": "8830264f42c6833710ce5766dfbe729cc002b4799b766662e8cfafbc819e6601",
+    "ordinaryFrontendBuildReceiptSha256": "1f388952d3fc4d4717f26c3c1d4cbfc606fb70d5be34b6f8fd54e2b69580ab46",
+    "ordinaryFrontendOriginalBuildReceiptRetained": false,
+    "limitation": "The initial component build-receipt body was overwritten by the clean-source rebuild. Its recorded digest remains unchanged; the body is not reconstructed. Ordinary controls bind through their exact interpreter/tool/source hashes.",
+    "sourceDifferences": {
+      "util/int/stack.c": {
+        "ordinaryFrontendSha256": "b1f5659dbef5354f3d79b444a5c8a592daa618c720fce3dab6311e7e136c691a",
+        "cleanBuildSha256": "8f1e0eb77387993269bb4fdf3cba42236dff481fc0ec5c611039cd24a85d888a"
+      }
+    },
+    "sourceDifferenceKind": "one verified comment-only replacement",
+    "identicalOtherInterpreterSourceUnits": 45,
+    "unmaskedFrontendUsesCleanReceipt": true
+  },
+  "rawCoreBodiesRetained": false,
+  "verifierSha256": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33",
+  "nativeVerifierSha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94",
+  "scope": "Retained source, build inputs, fixture bytes, independent regression oracles/contracts and recorded frontend results verified. No build or interpreter execution is performed. Original core and object bodies are omitted and not rechecked. This is local component evidence, separate from complete installed-SDK, hosted/native-width and public browser qualification."
+}

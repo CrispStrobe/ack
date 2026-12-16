@@ -28,6 +28,7 @@ var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4
 var C_LIB={EM}/{LIB}cc.1s {EM}/{LIB}cc.2g
 var OLD_C_LIB={C_LIB}
 var MACHOPT_F=-ml10
+var EMLIB={PLATFORMDIR}/libem.a
 
 # Override the setting in fe so that files compiled for this platform can see
 # the platform-specific headers.
@@ -59,6 +60,7 @@ name led
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
 #	mapflag -i SEPID=-b1:0
 	mapflag -fp LIBFP={EM}/{NLIB}fp
+	mapflag -soft-float EMLIB={PLATFORMDIR}/libem-softfloat.a
 	mapflag -ansi C_LIB={EM}/{LIB}ac
 	args {ALIGN} {SEPID?} -c \
 		({RTS}:.b=-u _i_main) \
@@ -77,9 +79,9 @@ name led
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
 		(.ocm.bas.mod.b.c.p.f.8:{TAIL}={PLATFORMDIR}/libc.a) \
 		{FLOATS?} \
-		(.e:{TAIL}={PLATFORMDIR}/libem.a \
+		(.e:{TAIL}={EMLIB} \
 		           {PLATFORMDIR}/libsys.a \
-				   {PLATFORMDIR}/libem.a \
+				   {EMLIB} \
 		           {PLATFORMDIR}/libend.a)
 	linker
 end
@@ -87,6 +89,8 @@ name cv
 	from .out
 	to .cv
 	program {EM}/lib/ack/{PLATFORM}/cv
-	args < >
+	# Reserve 16 KiB for stack and heap after the loaded segments.
+	mapflag -soft-float MINIX_CHMEM==16384
+	args {MINIX_CHMEM?} < >
 	outfile a.out
 end

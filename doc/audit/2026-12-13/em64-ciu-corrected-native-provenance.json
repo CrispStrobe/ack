@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "head": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+  "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+  "checkout": "fb7a5f94f86976a68714fc38e190a2bc10a9cb09",
+  "runId": 49161755587,
+  "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/49161755587",
+  "event": "pull_request",
+  "runAttempt": 1,
+  "nativeJobs": [
+    {
+      "id": 151232050111,
+      "name": "native-long-32",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49161755587/job/151232050111",
+      "runner": "GitHub Actions 1000590387",
+      "startedAt": "2026-12-13T21:08:42Z",
+      "completedAt": "2026-12-13T21:12:05Z",
+      "successfulSteps": 23
+    },
+    {
+      "id": 151232049777,
+      "name": "native-long-64",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49161755587/job/151232049777",
+      "runner": "GitHub Actions 1000590353",
+      "startedAt": "2026-12-13T20:57:25Z",
+      "completedAt": "2026-12-13T21:00:50Z",
+      "successfulSteps": 23
+    }
+  ],
+  "actualHostAbiEvidence": "Each source-bound workflow step succeeds after ELF-class assertions for current and both predecessor em_ass/em_int; retained parser binary ELF classes and executed sizeof(long) reports independently establish long32/long64.",
+  "scope": "Corrected-head native qualification, including explicit ignore-mask runtime contracts. Public Wasm replay and installed SDK qualification have separate original receipts.",
+  "files": {
+    "native-artifact-audit.json": "cffdb5570a5c223fa95659dae99a8ec3a2449c6bf4be731ebafdaccd67ed16e3",
+    "em64-ciu-corrected-native.json": "cffdb5570a5c223fa95659dae99a8ec3a2449c6bf4be731ebafdaccd67ed16e3",
+    "run-final.json": "9efffab6b6743aa574d7f60abebc457367a3b55ac36ed68112746e3d95b79e49",
+    "jobs-final.json": "eb2cf63df0bd7e1c97caa5b78de52250b804729a14514c39145298db17d9f3da",
+    "artifacts-final.json": "e01a1e305912f4a34114f54fa4408e8c916e1d84f975c867de75c5029b69c5d6",
+    "checkout-commit.json": "a31f678f7ccd8a4f2d5345e381442e0d1e07e752129c70d8d237bbf6b84fb9af",
+    "checkout-commit.txt": "eeef70dafe9a339da0f570680945f307a08f847cc95a37d728ef4f2f3fc78432",
+    "native-workflow.yml": "752896cd2b2fd971f156b6ea55644efa82d173b6d112df66ff827ba433548174",
+    "verify_ciu.py": "bba689525e936e02db4311abde4b695f020340506103def5fcd7c2c56894010d",
+    "source_tree_inventory.py": "ddfa270f5deaadeead7f4f39f8796afb6f21b91c93e18fb3a2c6b752fcb0a81a",
+    "audit_native_artifacts.py": "e3f583d3a4b6dfad146db9439cd7cbe52dec9af0ceb0d6b0da8875a5598868ea",
+    "finalize_native_evidence.py": "457f5ce2f1c5fc0af2a8ea7899a9df160a1a1759109af5588e3bf229df8bea44",
+    "source-tree-inventory.json.gz": "6dc43f2a25592775aa2308757ac1755eabefc5149a81c11f5239478d3b317489",
+    "long32-original-member-inventory.json.gz": "e5f8aa95ff8114c0aaadcf30c2df3fa7a737c7ae2c425695186924839115e034",
+    "long64-original-member-inventory.json.gz": "dacf40c5aa377cabfe45161521df743342e7cc3aacb7ef3146b1dece0833f30c",
+    "long32-retained-inventory.json.gz": "37048810b9c2741bfd26d0bca3a7c04234f7ea94e91bda09938b30ba23ad9693",
+    "long64-retained-inventory.json.gz": "fbd344bb393f0cb1a994578a18295c4d0ba5adb49a2980f0ee60d0fd774dd32d",
+    "cross-revision-fixture-audit.json": "effe0816e90f3bb3c0e13e0bcc10161bd481aa44a18b1c9bee85bbffb3a679f0"
+  }
+}

@@ -25,6 +25,8 @@ from brickwright_provenance import BUILD_PRODUCTS, source_metadata
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/wasm/em64-values.mjs"
 FATAL_DIAGNOSTICS = {"Illegal odd or zero argument", "Illegal instruction", "Divide by 0", "Integer overflow", "Conversion error"}
+FRA_WARNING = b"Returned function result may be garbled"
+FLOAT_WARNING = b"Local float expected"
 
 
 def require(condition, message):
@@ -39,6 +41,31 @@ def expected_core_dump(item):
     expected = (item["expectStatus"] == 1 and not item["expectStderrEmpty"]
                 and item.get("expectStderrIncludes") in FATAL_DIAGNOSTICS)
     require(item["expectStderrEmpty"] or expected, "unclassified diagnostic fixture")
+    return expected
+
+
+def expected_ignore_mask(item):
+    mask = item.get("expectIgnoreMask", 0)
+    require(type(mask) is int and 0 <= mask <= 0xffff, "invalid expected ignore mask")
+    return mask
+
+
+def result_area_contract(item, fatal):
+    """Successful diagnostic cases expose warnings, fatal refusals expose registers."""
+    expected = {}
+    if "expectFraWarning" in item:
+        require(not fatal and type(item["expectFraWarning"]) is bool, "invalid FRA warning contract")
+        expected["expectFraWarning"] = item["expectFraWarning"]
+    if "expectFloatWarning" in item:
+        require(not fatal and type(item["expectFloatWarning"]) is bool, "invalid floating warning contract")
+        expected["expectFloatWarning"] = item["expectFloatWarning"]
+    if "expectFraDefined" in item:
+        require(fatal and type(item["expectFraDefined"]) is bool, "invalid FRA state contract")
+        expected["expectFraDefined"] = item["expectFraDefined"]
+    for key, limit in (("expectFraSize", 8), ("expectStackBytes", 0xffffffff)):
+        if key in item:
+            require(fatal and type(item[key]) is int and 0 <= item[key] <= limit, "invalid " + key)
+            expected[key] = item[key]
     return expected
 
 
@@ -115,6 +142,8 @@ def read_inputs(args):
             require(isinstance(item["expectStderrIncludes"], str) and item["expectStderrIncludes"], "invalid expected diagnostic")
             case["expectStderrIncludes"] = item["expectStderrIncludes"]
         case["expectCoreDump"] = expected_core_dump(item)
+        case["expectIgnoreMask"] = expected_ignore_mask(item)
+        case.update(result_area_contract(item, case["expectCoreDump"]))
         case.update(artifactSha256=sha256(data), artifactBase64=base64.b64encode(data).decode("ascii"))
         cases.append(case)
     read(HARNESS)
@@ -241,6 +270,12 @@ def verify_result(result, payload):
             if "expectStderrIncludes" in fixture:
                 require(fixture["expectStderrIncludes"] in bytes.fromhex(row["stderrHex"]).decode(errors="replace"),
                         "host diagnostic differs from the independent expectation")
+            if "expectFraWarning" in fixture:
+                require((FRA_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFraWarning"],
+                        "host FRA warning differs from the independent expectation")
+            if "expectFloatWarning" in fixture:
+                require((FLOAT_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFloatWarning"],
+                        "host floating warning differs from the independent expectation")
             files = row.get("filesHex")
             expected_names = {"int.core"} if fixture["expectCoreDump"] else set()
             require(isinstance(files, dict) and set(files) == expected_names
@@ -249,8 +284,9 @@ def verify_result(result, payload):
     controls = result.get("controls", [])
     require({row["name"] for row in controls} == {"oracle-rejects-wrong-status-and-bytes",
             "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
+            "oracle-rejects-wrong-ignore-mask",
             "fresh-state-after-interpreter-refusal", "fresh-files-and-repeat-on-one-runner"}
-            and len(controls) == 4 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
+            and len(controls) == 5 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
 
 
 def main():

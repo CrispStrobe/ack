@@ -339,10 +339,11 @@ loc loc cii $1==$2 && CII_SOURCE_WIDTH($1) && CII_DEST_WIDTH($2):
 /* Keep unsupported CUU widths observable as illegal conversions. */
 #define CUU_WIDTH(n) ((n)==w || (n)==4 || (n)==8)
 loc loc cuu $1==$2 && CUU_WIDTH($1):
-loc loc cff $1==$2:
+/* Preserve illegal CFF widths and their first diagnostic. */
+loc loc cff $1==$2 && ($1==4 || $1==8):
 loc loc cii loc loc cii $1==$5 && $2==$4 && $1<$2 && CII_DEST_WIDTH($1) && CII_DEST_WIDTH($2):
 loc loc cuu loc loc cuu $1==$5 && $2==$4 && $1<$2 && CUU_WIDTH($1) && CUU_WIDTH($2):
-loc loc cff loc loc cff $1==$5 && $2==$4 && $1<$2:
+/* Do not fold a floating widening round trip: it quiets signalling NaNs. */
 loc and !defined($2):   and $1
 loc ior !defined($2):   ior $1
 loc xor !defined($2):   xor $1
@@ -630,9 +631,10 @@ lal loi lal sti $2==$4 && $2>8 && ( $3<=$1-$2 || $3>=$1+$2 ) :
 	lal $1 lal $3 blm $2
 lae loi lae sti $2==$4 && $2>8 && ( !defined($1==$3) || $3<=$1-$2 || $3>=$1+$2 ) :
 	lae $1 lae $3 blm $2
-loc loc loc cif $1==0 && $2==w :	zrf $3
-loc loc loc ciu $1>=0 && sfit($1,8*w) && $2==w && $3==2*w :	ldc $1
+/* Keep illegal CIF destinations observable as EILLINS. */
+loc loc loc cif $1==0 && $2==w && ($3==4 || $3==8) :	zrf $3
 /* The full EM interpreter still rejects an eight-byte LDC on word4. */
+loc loc loc ciu $1>=0 && sfit($1,8*w) && $2==w && $3==2*w && $3<=4 :	ldc $1
 loc loc loc cii $2==w && $3==2*w && $3<=4 && sfit($1,8*w) :	ldc $1
 loc loc loc cii $2<w && $3==w && CII_SOURCE_WIDTH($2) && sfit($1,8*$2) :	loc $1
 loi loc inn $1==$3 && $2>=0 && $2<$1*8 : 
