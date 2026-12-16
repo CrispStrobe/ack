@@ -133,13 +133,45 @@ try {
     await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'ready'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
     await assert.rejects(scalarReplay.readLocal(invalid.lineStop, 'letter'), {code: 'INVALID_DEBUG_LOCAL_VALUE'});
 
+    const parameterFile = 'parameters.p';
+    const parameterRequest = {...enabled, pascalProvider: undefined, entrypoints: [parameterFile], files: {
+        [parameterFile]: await readFile(new URL('pascal/parameters.p', import.meta.url), 'utf8')
+    }};
+    const parameters = await compiler.compile(parameterRequest);
+    await writeFile(join(cwd, parameterFile), parameterRequest.files[parameterFile]);
+    execFileSync(native, ['-mem44', '-O0', '-NL', '-g', '-c.k', '-o', 'parameters.k', parameterFile], nativeOptions);
+    execFileSync(native, ['-mem44', '-O0', '-NL', '-g', '-o', 'parameters.out', parameterFile], nativeOptions);
+    assert.deepEqual(Buffer.from(parameters.debugSymbols.compactEm), await readFile(join(cwd, 'parameters.k')));
+    assert.deepEqual(Buffer.from(parameters.artifact), await readFile(join(cwd, 'parameters.out')));
+    const {procedures} = parameters.debugSymbols;
+    const top = procedures.find(procedure => procedure.emName === 'top');
+    const inner = procedures.find(procedure => /^_\d+inner$/.test(procedure.emName));
+    assert.equal(top.parameterBytes, 16);
+    assert.equal(inner.parameterBytes, 20);
+    assert.deepEqual(top.parameters, [
+        {name: 'number', offset: 0, type: 'int32'}, {name: 'letter', offset: 4, type: 'char'},
+        {name: 'ready', offset: 8, type: 'boolean'}
+    ]);
+    assert.deepEqual(inner.parameters, top.parameters.map(parameter => ({...parameter, offset: parameter.offset + 4})));
+    assert.deepEqual([top.locals, inner.locals], [[], []]);
+    const parameterRun = await runner.run({artifact: parameters.artifact, instructionLimit: 100000});
+    assert.equal(parameterRun.exitCode, 0);
+    assert.equal(Buffer.from(parameterRun.stdout).toString(), '323\n323\n');
+    const topLine = {file: parameterFile, line: 10};
+    const parameterMap = await makePascalDebugMap(parameterRequest, parameters.artifact, {topLine});
+    const parameterReplay = await openPascalDebugReplay({...session, request: parameterRequest,
+        artifact: parameters.artifact, map: parameterMap, debugSymbols: parameters.debugSymbols});
+    const topStop = await parameterReplay.run({breakpoints: [topLine]});
+    assert.ok(top.startPC <= topStop.lineStop.nextPC && topStop.lineStop.nextPC < top.endPC);
+    await assert.rejects(parameterReplay.readLocal(topStop.lineStop, 'number'), {code: 'UNKNOWN_DEBUG_LOCAL'});
+
     for (const options of [{optimize: 1}, {lineNumbers: false},
         {target: 'em22', pascalProvider: undefined}, {debugSymbols: 'yes'}]) {
         await assert.rejects(compiler.compile({...enabled, ...options}, {timeoutMs: 1}), {code: 'UNSUPPORTED_OPTION'});
     }
     await assert.rejects(compiler.compile({...enabled, files: {...files, 'ownership.k': 'auxiliary file'}},
         {timeoutMs: 1}), {code: 'INVALID_REQUEST'});
-    console.log('EM44 Pascal transported native-identical compact EM and replayed image-bound scalar locals by name');
+    console.log('EM44 Pascal replayed scalar locals and transported bounded value parameter metadata');
 } finally {
     compiler.dispose();
     runner.dispose();
