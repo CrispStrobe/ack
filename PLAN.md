@@ -934,17 +934,19 @@ wall clock to native and Wasm EM22/EM44. The [qualification receipt](doc/audit/2
 records matching seconds and milliseconds across native ACK, Node and cold
 offline Chromium. The guest sees the fixed instant through `time()` and
 `ftime()`. The Wasm wrapper refuses the option for older interpreters, and
-existing full-runner I/O fixtures also passed. The [hosted standalone gate](https://github.com/CrispStrobe/ack/actions/runs/49889168190)
+existing full-runner I/O fixtures also passed. The [hosted standalone gate](https://github.com/CrispStrobe/ack/actions/runs/49897931454)
 is queued.
 
 Draft #430 passes the fixed clock through Pascal breakpoints and named-value
 reads. The same image returned the expected local, parameter and completion
 output at the epoch and after the signed tick transition. Native ACK
 matched the completion output in both cases. Node and cold offline Chromium
-used the #429 SDK with the updated replay helper.
+used the #429 SDK with the updated replay helper. Both drafts now include
+the merged file limits and receipt changes. A local package overlay passed all
+six fixed-clock cases, the four file-limit refusals and both debugger replays.
 [Pull request](https://github.com/CrispStrobe/ack/pull/430)
 [Qualification receipt](doc/audit/2026-12-16/pascal-fixed-clock-replay.json)
-[Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49892851555)
+[Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49897931370)
 
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a

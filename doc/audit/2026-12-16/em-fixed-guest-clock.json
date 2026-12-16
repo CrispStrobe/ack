@@ -102,5 +102,34 @@
   ],
   "oldWasmInterpreter": "UNSUPPORTED_OPTION on EM22 and EM44 with the updated JavaScript wrapper",
   "requestChecks": "59/59 passed",
-  "nativePascalExtensions": "54/54 Pascal extension tests passed"
+  "nativePascalExtensions": "54/54 Pascal extension tests passed",
+  "refreshedBranchQualification": {
+    "baseSdkRevision": "a78fbdd8b00ab4b23e942a8d1a2a28071c11a47c",
+    "verifiedFiles": 58,
+    "manifestSha256": "da640c731edc51ae996d1cca12fe5f6e047dc4040c774612f03bebf36e1c6e0b",
+    "updatedAssets": [
+      {
+        "bytes": 11944,
+        "path": "em-runtime.mjs",
+        "sha256": "5905a71270fd6cfa8d7dbaf187a6fa1ec90bfd6ddbd532b6d03e95243d6815c3"
+      },
+      {
+        "bytes": 10274,
+        "path": "pascal-debug-map.mjs",
+        "sha256": "31b3d75f07588ed78cec1f13d73a93a4d00c3f8ffbe1af04dc7ee6fe7592a534"
+      }
+    ],
+    "coldOfflineChromium": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "fileStorage": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    },
+    "headRevision": "b784a8815cb4e609578fb8428124a5d719937194",
+    "hostedRunId": 49897931454,
+    "fixedClockCases": 6
+  }
 }
