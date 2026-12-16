@@ -1,0 +1,347 @@
+{
+  "sourceRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+  "workflowRunId": 49841335328,
+  "artifact": {
+    "id": 17037892153,
+    "digest": "sha256:c32f0eb61069b8b526e3ea794d9066adbe7c3a9e970e36e9dc51f5d107087bf2",
+    "bytes": 259761151
+  },
+  "compilerPackage": {
+    "archiveSha256": "304f6bb694de58ef405cea61865c6215dbc51f42d9612099e4053e27a8f26a24",
+    "manifestSha256": "771f242c6f0f7187fbe10565a3bdee65f9fe8fba2f8a80d528abc596cdec56ec",
+    "verifiedFiles": 168
+  },
+  "hostedContexts": {
+    "wasm/targets/chromium/chromium/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/chromium/native/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/chromium/node/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/firefox/firefox/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/firefox/native/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/webkit/native/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    },
+    "wasm/targets/webkit/webkit/minix68k": {
+      "executed": 28,
+      "relocated": 4
+    }
+  },
+  "expectations": {
+    "algol68-hello-O0": {
+      "imageSha256": "4c27be71af0dd92cb568415d7cbcb769092102ef519c6cf45fb99ebacd361a99",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+          "guestExit": 0
+        },
+        "relocatedObservation": {
+          "loadBase": 196608,
+          "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+          "guestExit": 0
+        }
+      }
+    },
+    "algol68-hello-O1": {
+      "imageSha256": "4c27be71af0dd92cb568415d7cbcb769092102ef519c6cf45fb99ebacd361a99",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+          "guestExit": 0
+        },
+        "relocatedObservation": {
+          "loadBase": 196608,
+          "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+          "guestExit": 0
+        }
+      }
+    },
+    "algol68-runtime-O0": {
+      "imageSha256": "287e2290c2a1538fc666c71dd4c7d37c5b88c2b79aa8dc48f0e81f15dfd1cb17",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+          "guestExit": 0
+        },
+        "relocatedObservation": {
+          "loadBase": 196608,
+          "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+          "guestExit": 0
+        }
+      }
+    },
+    "algol68-runtime-O1": {
+      "imageSha256": "287e2290c2a1538fc666c71dd4c7d37c5b88c2b79aa8dc48f0e81f15dfd1cb17",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+          "guestExit": 0
+        },
+        "relocatedObservation": {
+          "loadBase": 196608,
+          "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+          "guestExit": 0
+        }
+      }
+    },
+    "basic-hello-O0": {
+      "imageSha256": "93b6db25a4d6ced8fbb5a9bb52a39fbbeb5ba1809f589db59883cba17fa35d28",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+          "guestExit": 0
+        }
+      }
+    },
+    "basic-hello-O1": {
+      "imageSha256": "93b6db25a4d6ced8fbb5a9bb52a39fbbeb5ba1809f589db59883cba17fa35d28",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+          "guestExit": 0
+        }
+      }
+    },
+    "basic-integers-O0": {
+      "imageSha256": "089b091cc9aff591b4005c9e43f79bf04d82974d7caae4f04b02f18b02a0014c",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+          "guestExit": 0
+        }
+      }
+    },
+    "basic-integers-O1": {
+      "imageSha256": "089b091cc9aff591b4005c9e43f79bf04d82974d7caae4f04b02f18b02a0014c",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+          "guestExit": 0
+        }
+      }
+    },
+    "fortran-hello-O0": {
+      "imageSha256": "48f372eb8d783f32568a3bf38083b7e7cd9ea464def0334ea703a39e4e32522c",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+          "guestExit": 0
+        }
+      }
+    },
+    "fortran-hello-O1": {
+      "imageSha256": "48f372eb8d783f32568a3bf38083b7e7cd9ea464def0334ea703a39e4e32522c",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+          "guestExit": 0
+        }
+      }
+    },
+    "fortran-integers-O0": {
+      "imageSha256": "c9f34f2ab37dc15824bce352d725740867292b8b0b1c84d2e5d5e65c9114b9a2",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+          "guestExit": 0
+        }
+      }
+    },
+    "fortran-integers-O1": {
+      "imageSha256": "c9f34f2ab37dc15824bce352d725740867292b8b0b1c84d2e5d5e65c9114b9a2",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+          "guestExit": 0
+        }
+      }
+    },
+    "hello-O0": {
+      "imageSha256": "5a740ffc165b5dc2abe55a47c9e5b54c9726552366869e550ece7e7e2fc978d4",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+          "guestExit": 0
+        }
+      }
+    },
+    "hello-O1": {
+      "imageSha256": "5a740ffc165b5dc2abe55a47c9e5b54c9726552366869e550ece7e7e2fc978d4",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+          "guestExit": 0
+        }
+      }
+    },
+    "integers-O0": {
+      "imageSha256": "e28620b220b8cf1351fe06a73854e5252b2529f20044d7938e97f66abe1ccd1e",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+          "guestExit": 0
+        }
+      }
+    },
+    "integers-O1": {
+      "imageSha256": "e28620b220b8cf1351fe06a73854e5252b2529f20044d7938e97f66abe1ccd1e",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+          "guestExit": 0
+        }
+      }
+    },
+    "modula2-hello-O0": {
+      "imageSha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+          "guestExit": 0
+        }
+      }
+    },
+    "modula2-hello-O1": {
+      "imageSha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+          "guestExit": 0
+        }
+      }
+    },
+    "modula2-integers-O0": {
+      "imageSha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+          "guestExit": 0
+        }
+      }
+    },
+    "modula2-integers-O1": {
+      "imageSha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+          "guestExit": 0
+        }
+      }
+    },
+    "occam-channels-O0": {
+      "imageSha256": "f9864702ceee8628d135e9062f58edebd087cb8010bc93571c74fd5727cc0484",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+          "guestExit": 0
+        }
+      }
+    },
+    "occam-channels-O1": {
+      "imageSha256": "f9864702ceee8628d135e9062f58edebd087cb8010bc93571c74fd5727cc0484",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+          "guestExit": 0
+        }
+      }
+    },
+    "occam-hello-O0": {
+      "imageSha256": "b1c1b60d5d8ee70a2af5341d94c7acad1e4540f5b98b08717c942ca41f1ffecf",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+          "guestExit": 0
+        }
+      }
+    },
+    "occam-hello-O1": {
+      "imageSha256": "b1c1b60d5d8ee70a2af5341d94c7acad1e4540f5b98b08717c942ca41f1ffecf",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+          "guestExit": 0
+        }
+      }
+    },
+    "pascal-hello-O0": {
+      "imageSha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+          "guestExit": 0
+        }
+      }
+    },
+    "pascal-hello-O1": {
+      "imageSha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+          "guestExit": 0
+        }
+      }
+    },
+    "pascal-integers-O0": {
+      "imageSha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+          "guestExit": 0
+        }
+      }
+    },
+    "pascal-integers-O1": {
+      "imageSha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "execution": {
+        "observation": {
+          "loadBase": 65536,
+          "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+          "guestExit": 0
+        }
+      }
+    }
+  },
+  "compilerContextsMatched": true
+}

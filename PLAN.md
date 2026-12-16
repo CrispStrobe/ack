@@ -865,18 +865,13 @@ before evaluating host remainder with divisor minus one.
       exit-one results under the x87 guard and exact Algol output and status
       under the original debugger profile. Keep the separate guarded Algol
       failure as evidence for the x87 profile gate.
-- [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
-      Linux68K CPU core supplies neither a MINIX loader nor its startup/message
-      ABI.
-      The [Algol software overlay preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
-      passes the original hello and runtime locally. Wire an explicit
-      base-68000 helper and allocation route, then qualify the built native,
-      Node and browser packages on one exact source revision.
-
-The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
-compares all 28 native, Node and Chromium images at the same rehearsal revision
-and passes 20 guest cells per host with the candidate runner. Fortran and
-Algol 68 retain their failing cells and diagnostics.
+- [x] Qualify the 28-cell MINIX68K hosted matrix after [#395](https://github.com/CrispStrobe/ack/pull/395)
+      integrated the base-68000 soft-float route. The
+      [exact main audit](doc/audit/2026-12-16/minix68k-5423311-hosted-matrix.json)
+      verifies all 168 SDK files and matches every linked image, stdout, guest
+      exit and four relocated Algol executions per context across native ACK,
+      Node, Chromium, Firefox and WebKit. Preserve the earlier failing Fortran
+      and Algol cells in the [console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026).
 
 **Gate:** strict guest status/output checks, source-bound receipts, preserved
 failures, and no inheritance between compiler/runtime revisions.
