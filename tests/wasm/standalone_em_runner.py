@@ -216,8 +216,9 @@ def browser_run(name, web_root, payload):
                 return await qualify(base, payload);
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
-            # Each live output control creates one worker; invalid options fail before creation.
-            stream_runs = 7 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
+            # The stream fixture adds seven console runs, four file refusals
+            # and their four recovery runs, and three allowed file operations.
+            stream_runs = (7 + 4 * 2 + 3) if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
             expected_workers = len(payload["cases"]) + 3 + stream_runs
             check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
