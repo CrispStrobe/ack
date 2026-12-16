@@ -706,11 +706,15 @@ Publication is queued. Brickwright's production pin is `23e920745`.
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
 [Merged SDK intake](doc/audit/2026-12-16/pascal-tick-merged-sdk-intake.json)
 
-Receipt #425 includes the tick fix and passed its refreshed Linux quick gate.
-The hosted receipt run is in progress.
+Receipt #425 passed refreshed Linux quick and full checks and the hosted
+artifact-only build. The extracted 168-file SDK reproduced both typed
+parameter stops and the mismatched-extent refusal in cold offline Chromium.
+The same receipt also passed with #428's hosted SDK. #425 merged at
+`179fe09a7`.
 [Pull request](https://github.com/CrispStrobe/ack/pull/425)
-[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49887691729)
+[Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49887677221)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49887885581)
+[Receipt audit](doc/audit/2026-12-16/pascal-transport-receipt-merged.json)
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 

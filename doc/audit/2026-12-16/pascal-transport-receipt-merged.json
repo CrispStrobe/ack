@@ -1,0 +1,77 @@
+{
+  "sourceRevision": "8b0d87223df8fc0ee27b4ce55026ae735052d451",
+  "workflowRun": 49887885581,
+  "manifestSha256": "ff49038ca6b324ec83293617f8404cd57236be731de3c25f9f144bacadc2bb2c",
+  "verifiedPackageFiles": 168,
+  "archiveSha256": "2c29fc483e1e858a9b35c94de9f3f6ddffd91bf733744bf1a3f8e83b7e8389cf",
+  "transportArtifactId": 17044781645,
+  "packageArtifactId": 17042804822,
+  "mergeCommit": "179fe09a784592477a0f47beec7431979ff30422",
+  "linuxQuickRun": 49887691729,
+  "exactLinuxRun": 49887677221,
+  "compatibleFileLimitsSource": "73962c695c6264619a93b66d932f3f7d776b8260",
+  "stops": {
+    "top": {
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 110,
+        "line": 10,
+        "file": "parameters.p",
+        "frame": 2147483568,
+        "nextPC": 52
+      },
+      "values": [
+        {
+          "name": "number",
+          "type": "int32",
+          "value": -7
+        },
+        {
+          "name": "letter",
+          "type": "char",
+          "value": "A"
+        },
+        {
+          "name": "ready",
+          "type": "boolean",
+          "value": true
+        }
+      ]
+    },
+    "inner": {
+      "lineStop": {
+        "events": 6,
+        "instructionsExecuted": 133,
+        "line": 6,
+        "file": "parameters.p",
+        "frame": 2147483524,
+        "nextPC": 8
+      },
+      "values": [
+        {
+          "name": "number",
+          "type": "int32",
+          "value": -9
+        },
+        {
+          "name": "letter",
+          "type": "char",
+          "value": "\u00e9"
+        },
+        {
+          "name": "ready",
+          "type": "boolean",
+          "value": true
+        }
+      ]
+    }
+  },
+  "mismatchedExtent": {
+    "offset": 16,
+    "length": 4,
+    "hex": null
+  },
+  "coldOfflineChromium": "Chrome/151.0.7922.34",
+  "offlineAfterRestart": true,
+  "uncachedFetchRejected": true
+}
