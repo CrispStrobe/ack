@@ -86,11 +86,9 @@ def verify_archive(archive, parent):
             "moduleSha256": digest(archive.read(stage["module"])), "wasmSha256": digest(archive.read(stage["wasm"]))}
 
 
-def native_input_controls(binary, image):
+def native_deadline(argv, cwd, env):
     ready = b"ready\n"
-    argv = [binary, "-n100000", image.name, "read-byte"]
-    cwd = image.parent
-    env = {"LANG": "C", "PATH": "/"}
+    mode = argv[-1]
     with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
         try:
@@ -99,29 +97,38 @@ def native_input_controls(binary, image):
             with selectors.DefaultSelector() as selector:
                 selector.register(process.stdout, selectors.EVENT_READ)
                 while len(prefix) < len(ready):
-                    check(selector.select(max(0, deadline - monotonic())), "native input guest never became ready")
+                    check(selector.select(max(0, deadline - monotonic())), f"native {mode} guest never became ready")
                     part = os.read(process.stdout.fileno(), len(ready) - len(prefix))
-                    check(part, "native input guest closed stdout before requesting input")
+                    check(part, f"native {mode} guest closed stdout before the readiness marker")
                     prefix.extend(part)
-            check(prefix == ready, "native input guest emitted an unexpected pre-read marker")
+            check(prefix == ready, f"native {mode} guest emitted an unexpected readiness marker")
             try:
                 process.wait(timeout=0.1)
             except subprocess.TimeoutExpired:
                 pass
             else:
-                raise ValueError("native guest read returned with its empty input pipe open")
+                raise ValueError(f"native {mode} guest exited before the deadline")
         finally:
             if process.poll() is None:
                 process.kill()
             tail, stderr = process.communicate(timeout=10)
         check(process.returncode == -signal.SIGKILL and not tail and not stderr,
-              "native blocked input failed to stop cleanly at the process deadline")
+              f"native {mode} guest failed to stop cleanly at the process deadline")
+    return {"readyHex": ready.hex(), "termination": "SIGKILL"}
+
+
+def native_input_controls(binary, image):
+    ready = b"ready\n"
+    argv = [binary, "-n100000", image.name, "read-byte"]
+    cwd = image.parent
+    env = {"LANG": "C", "PATH": "/"}
+    blocked = native_deadline(argv, cwd, env)
 
     for stdin, stdout, status in ((b"\xff", ready + b"\xff", 0), (b"", ready, 4)):
         recovered = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, timeout=10)
         check((recovered.returncode, recovered.stdout, recovered.stderr) == (status, stdout, b""),
               "native read after cancellation disagrees with the buffered input or EOF oracle")
-    return {"readyHex": ready.hex(), "termination": "SIGKILL", "instructionLimit": 100000,
+    return {**blocked, "instructionLimit": 100000,
             "bufferedInputExit": 0, "eofExit": 4}
 
 
@@ -169,6 +176,8 @@ def native_run(archive, work, payload):
             check(stop.returncode == -signal.SIGXCPU and match and not stop.stdout, "incorrect native stop context")
             report["instructionStop"] = {"instructionsExecuted": 1, "nextPC": int(match[1]), "signal": "SIGXCPU"}
         if case["id"] == "stream-io":
+            report["spinDeadline"] = native_deadline([binary, image.name, "spin"], directory,
+                                                    {"LANG": "C", "PATH": "/"})
             report["blockedInput"] = native_input_controls(binary, image)
     return report
 
@@ -216,9 +225,9 @@ def browser_run(name, web_root, payload):
                 return await qualify(base, payload);
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
-            # The stream fixture adds seven console runs, four file refusals
+            # The stream fixture adds eight console runs, four file refusals
             # and their four recovery runs, and three allowed file operations.
-            stream_runs = (7 + 4 * 2 + 3) if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
+            stream_runs = (8 + 4 * 2 + 3) if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
             expected_workers = len(payload["cases"]) + 3 + stream_runs
             check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
@@ -282,6 +291,13 @@ def main():
                     stop = next(row for row in result["controls"] if row["name"] == "instruction-limit")
                     check(all(stop[k] == native_stop[k] for k in ("instructionsExecuted", "nextPC")),
                           f"{host}: native/hosted stop contexts differ")
+                    live = next(row for row in result["controls"] if row["name"] == "live-stdout")
+                    native_deadline_result = report["native"]["spinDeadline"]
+                    native_input = report["native"]["blockedInput"]
+                    check(live["hostDeadline"]["readyHex"] == native_deadline_result["readyHex"],
+                          f"{host}: native/hosted guest output before the deadline differs")
+                    check(all(live[key] == native_input[key] for key in ("bufferedInputExit", "eofExit")),
+                          f"{host}: native/hosted guest status after a fresh start differs")
                 report["engines"][host] = result
                 print(f"{host} {result['version']}: EM22, EM44, admission, instruction stop and fresh recovery passed",
                       flush=True)
