@@ -4,6 +4,8 @@ import {EXTERNAL_EM} from './ack.mjs';
 const MAX_DIAGNOSTIC_BYTES = 64 * 1024;
 const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 const MAX_STAGES = 256;
+const MAX_DEBUG_COMPACT_BYTES = 1024 * 1024;
+const MAX_DEBUG_LISTING_BYTES = 256 * 1024;
 
 async function readBytes(url, options = {}) {
   if (url.protocol === 'file:') {
@@ -466,6 +468,44 @@ function waitStatus(exitCode) {
   return exitCode === 0 ? 0 : ((exitCode & 255) || 1) << 8;
 }
 
+async function pascalProcedureRanges(artifact, listing, object) {
+  const {EM_LOAD_IMAGE_VERSION, emLoadImageModel} = await import('./em.mjs');
+  const sizes = emLoadImageModel(artifact);
+  const view = new DataView(artifact.buffer, artifact.byteOffset, artifact.byteLength);
+  const invalid = () => Object.assign(new Error('Pascal procedure listing does not match the linked EM44 image'),
+    {code: 'INVALID_DEBUG_SYMBOLS'});
+  if (artifact.length < 48 || sizes?.word !== 4 || sizes.pointer !== 4 ||
+      view.getUint16(4, true) !== 0 || view.getUint16(6, true) !== EM_LOAD_IMAGE_VERSION) throw invalid();
+  // The EM44 header gives the text length and procedure count. The image
+  // ends with one (local bytes, entry PC) pair per procedure index.
+  const textBytes = view.getUint32(16, true);
+  const count = view.getUint32(24, true);
+  const table = artifact.length - count * 8;
+  if (table < 48 + textBytes) throw invalid();
+
+  const rows = new TextDecoder().decode(Uint8Array.from(listing)).trimEnd().split('\n');
+  if (rows.length !== count) throw invalid();
+  const seen = new Set();
+  const procedures = [];
+  let endPC = textBytes;
+  // Include runtime and provider rows when determining each range's end.
+  for (const row of rows.reverse()) {
+    const fields = /^ *(\d+)\t *[0-7]+\t *(\d+)\t([^\t]+)\t(.+)$/.exec(row);
+    if (!fields) throw invalid();
+    const [, start, index, name, input] = fields;
+    const startPC = Number(start);
+    const procedureIndex = Number(index);
+    if (procedureIndex >= count || seen.has(procedureIndex) || startPC > endPC ||
+        view.getUint32(table + 8 * procedureIndex + 4, true) !== startPC) throw invalid();
+    seen.add(procedureIndex);
+    if (input === object) procedures.push({emName: name.trim(), procedureIndex, startPC, endPC,
+      frameBytes: view.getUint32(table + 8 * procedureIndex, true)});
+    endPC = startPC;
+  }
+  if (!procedures.length) throw invalid();
+  return procedures.reverse();
+}
+
 export async function runCompilation(base, request, onProgress = () => {}) {
   const started = performance.now();
   const baseURL = new URL(base);
@@ -504,8 +544,15 @@ export async function runCompilation(base, request, onProgress = () => {}) {
     destination.push(byte);
   };
   let driver;
+  let debugObject;
+  let debugCompact;
+  const procedureListing = [];
 
-  const dispatch = (program, argv) => {
+  const dispatch = (program, driverArgs) => {
+    const pascalDebug = request.debugSymbols && program === '/ack/lib/ack/em_pc';
+    const debugLink = request.debugSymbols && program === '/ack/lib/ack/em_ass';
+    const argv = pascalDebug || debugLink ?
+      [driverArgs[0], pascalDebug ? '-g' : '-p', ...driverArgs.slice(1)] : driverArgs;
     const record = { program, args: [...argv], exitCode: 127, durationMs: 0 };
     stages.push(record);
     const stageStarted = performance.now();
@@ -515,6 +562,18 @@ export async function runCompilation(base, request, onProgress = () => {}) {
       const executable = executables.get(program);
       if (!executable) throw new Error(`Compiler stage is outside the selected target: ${program}`);
       const parentFS = driver.FS;
+      if (debugLink) {
+        if (!debugObject || debugCompact || !driverArgs.includes(debugObject)) {
+          throw new Error('Expected the Pascal compact EM in a single link stage');
+        }
+        if (parentFS.stat(debugObject).size > MAX_DEBUG_COMPACT_BYTES) {
+          throw new Error('Pascal debug compact EM exceeds 1 MiB');
+        }
+        debugCompact = parentFS.readFile(debugObject);
+        if (debugCompact[0] !== 0xad || debugCompact[1] !== 0) {
+          throw new Error('Invalid Pascal debug compact EM');
+        }
+      }
       const byte = new Uint8Array(1);
       const forward = fd => value => {
         if (value === null || value === undefined) return;
@@ -526,7 +585,13 @@ export async function runCompilation(base, request, onProgress = () => {}) {
         stdin() {
           return parentFS.read(parentFS.getStream(0), byte, 0, 1) ? byte[0] : null;
         },
-        stdout: forward(1),
+        stdout: debugLink ? value => {
+          if (value === null || value === undefined) return;
+          if (procedureListing.length >= MAX_DEBUG_LISTING_BYTES) {
+            throw new Error('Pascal debug procedure listing exceeds 256 KiB');
+          }
+          procedureListing.push(value);
+        } : forward(1),
         stderr: forward(2),
         preRun: [module => {
           // Emscripten 4.0.23 PROXYFS omits dup handling. freopen() duplicates
@@ -546,6 +611,13 @@ export async function runCompilation(base, request, onProgress = () => {}) {
         }],
       });
       record.exitCode = runMain(child, argv.slice(1));
+      if (pascalDebug && record.exitCode === 0) {
+        if (debugObject || argv.at(-1) !== request.entrypoints[0] ||
+            !/^[A-Za-z0-9_.-]*\.k$/.test(argv.at(-2))) {
+          throw new Error('Unexpected EM44 Pascal debug stage output');
+        }
+        debugObject = argv.at(-2);
+      }
     } catch (error) {
       hostErrors.push(error.message || String(error));
       record.error = error.message || String(error);
@@ -622,6 +694,13 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   if (!artifact.length || artifact.byteLength > detail.maxArtifactBytes) {
     throw Object.assign(new Error(`${target} artifact is empty or exceeds ${detail.maxArtifactBytes} bytes`),
       result, { name: 'CompileError', code: 'ARTIFACT_LIMIT' });
+  }
+  if (request.debugSymbols) {
+    if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
+    const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
+    const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
+      source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
+    return {...result, artifact, debugSymbols};
   }
   return { ...result, artifact };
 }

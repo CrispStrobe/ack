@@ -326,6 +326,22 @@ receipt records the exact source, image map, stop requests and raw values.
 The fixture uses known offsets for its two integers. Variable names and
 types require compiler debug metadata.
 
+For tooling that reads Pascal compiler symbols, add `debugSymbols: true` to
+an unoptimized EM44 Pascal compile request with `lineNumbers: true` and one
+Pascal entrypoint. The compiler returns a `debugSymbols` object with
+`schemaVersion: 1`, the linked `imageSha256`, the Pascal `source` path, and
+the `compactEm` bytes supplied to the linker with their `compactEmSha256`.
+The `procedures` array gives
+the Pascal object's generated EM names, procedure indices, frame sizes in
+bytes, and half-open `[startPC, endPC)` ranges. Use the runner's `nextPC` to
+find the procedure for a stop. The same source line and frame address can
+occur in different procedures.
+
+The compact EM and linker listing are limited to 1 MiB and 256 KiB,
+respectively. Verify `imageSha256` against the bytes submitted to replay.
+The replay helper currently reads frame bytes by offset. A Pascal symbol
+consumer can use the compiler records to interpret those bytes.
+
 ## Run an external EM program
 
 Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules

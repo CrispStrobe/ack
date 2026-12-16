@@ -22,34 +22,7 @@ begin
 end.
 """
 
-SCOPED_SOURCE = """program ownership(output);
-procedure left;
-  procedure inspect;
-  var x: integer;
-  begin
-    x := 11;
-    {$I 'print.p.inc'}
-  end;
-begin
-  inspect
-end;
-procedure right;
-  procedure inspect;
-  var other, x: integer;
-  begin
-    other := 17;
-    x := 22;
-    {$I 'print.p.inc'}
-    writeln(other:1)
-  end;
-begin
-  inspect
-end;
-begin
-  left;
-  right
-end.
-"""
+SCOPED_FIXTURES = Path(__file__).with_name('pascal')
 
 
 def main(staging):
@@ -81,8 +54,8 @@ def main(staging):
             run(ack, *flags, *options, '-o', 'frame.out', 'frame.p')
             assert run(tools / 'em_int', 'frame.out') == b'16909053\n'
 
-        (directory / 'ownership.p').write_text(SCOPED_SOURCE, encoding='ascii')
-        (directory / 'print.p.inc').write_text('    writeln(x:1);\n', encoding='ascii')
+        for name in ('ownership.p', 'print.p.inc'):
+            (directory / name).write_bytes((SCOPED_FIXTURES / name).read_bytes())
         run(ack, *flags, '-g', '-c.k', '-o', 'ownership.k', 'ownership.p')
         run(tools / 'em_decode', 'ownership.k', 'ownership.e')
         scoped = (directory / 'ownership.e').read_text(encoding='ascii')
