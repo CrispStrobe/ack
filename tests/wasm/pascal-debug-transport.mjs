@@ -11,6 +11,7 @@ assert.ok(packageDir && sdkDir, 'Usage: node tests/wasm/pascal-debug-transport.m
 const baseURL = pathToFileURL(resolve(packageDir) + sep);
 const {createCompiler} = await import(new URL('ack.mjs', baseURL));
 const {createEmRunner} = await import(new URL('em.mjs', baseURL));
+const {makePascalDebugMap, openPascalDebugReplay} = await import(new URL('pascal-debug-map.mjs', baseURL));
 const compiler = createCompiler({baseURL});
 const runner = createEmRunner({baseURL});
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-transport-'));
@@ -38,7 +39,8 @@ try {
     const ordinary = await compiler.compile(request);
     assert.equal(Object.hasOwn(ordinary, 'debugSymbols'), false);
     assert.equal(ordinary.stages.some(stage => stage.args.includes('-g') || stage.args.includes('-p')), false);
-    const qualified = await compiler.compile({...request, debugSymbols: true});
+    const enabled = {...request, debugSymbols: true};
+    const qualified = await compiler.compile(enabled);
     const {artifact, debugSymbols} = qualified;
     assert.deepEqual(artifact, ordinary.artifact);
     assert.equal(qualified.stdout, '');
@@ -53,28 +55,64 @@ try {
 
     const scopes = debugSymbols.procedures.filter(procedure => /^_\d+inspect$/.test(procedure.emName));
     assert.equal(scopes.length, 2);
+    const shared = {file: 'nested/print.p.inc', line: 1};
+    const initial = {file: source, line: 6};
+    const map = await makePascalDebugMap(enabled, artifact, {shared, initial});
+    const session = {runner, request: enabled, artifact, map, debugSymbols, instructionLimit: 100000};
+    const replay = await openPascalDebugReplay(session);
+    const entry = await replay.run({breakpoints: [initial]});
+    assert.deepEqual(await replay.readLocal(entry.lineStop, 'x'), {name: 'x', type: 'int32', value: null});
+    await assert.rejects(replay.readLocal({...entry.lineStop}, 'x'), {code: 'INVALID_DEBUG_STOP'});
     let after = 0;
     let frame;
-    for (const [index, offset, hex] of [[0, -4, '0b000000'], [1, -8, '16000000']]) {
-        const {lineStop, exitCode} = await runner.run({artifact,
-            lineStop: {after, breakpoints: [{file: 'nested/print.p.inc', line: 1}], locals: {offset, length: 4}}});
+    for (const [index, offset, value] of [[0, -4, 11], [1, -8, 22]]) {
+        const {lineStop, exitCode} = await replay.run({after, breakpoints: [shared]});
         assert.equal(exitCode, null);
         const scope = debugSymbols.procedures.find(({startPC, endPC}) => startPC <= lineStop.nextPC && lineStop.nextPC < endPC);
         assert.deepEqual(scope, scopes[index]);
         assert.equal(scope.frameBytes, -offset);
-        assert.equal(lineStop.locals.hex, hex);
+        assert.deepEqual(await replay.readLocal(lineStop, 'X'), {name: 'x', type: 'int32', value});
+        if (index === 0) {
+            await assert.rejects(replay.readLocal(lineStop, 'other'), {code: 'UNKNOWN_DEBUG_LOCAL'});
+        } else {
+            assert.deepEqual(await replay.readLocal(lineStop, 'other'), {name: 'other', type: 'int32', value: 17});
+        }
         assert.equal(lineStop.frame, frame ?? lineStop.frame);
         frame = lineStop.frame;
         after = lineStop.events;
     }
-    const enabled = {...request, debugSymbols: true};
+    const changedCompact = Uint8Array.from(debugSymbols.compactEm);
+    changedCompact[changedCompact.length - 1] ^= 1;
+    await assert.rejects(openPascalDebugReplay({...session,
+        debugSymbols: {...debugSymbols, compactEm: changedCompact}}), {code: 'STALE_DEBUG_SYMBOLS'});
+    const wrongRanges = structuredClone(debugSymbols);
+    wrongRanges.procedures[0].startPC++;
+    await assert.rejects(openPascalDebugReplay({...session, debugSymbols: wrongRanges}), {code: 'INVALID_DEBUG_SYMBOLS'});
+    const cancelled = new AbortController();
+    cancelled.abort();
+    await assert.rejects(replay.readLocal(entry.lineStop, 'x', {signal: cancelled.signal}), {code: 'ABORTED'});
+
+    const signedRequest = {...enabled, pascalProvider: undefined, entrypoints: ['signed.p'], files: {
+        'signed.p': [
+            'program signed(output);', 'procedure inspect;', 'var number: integer;', 'begin',
+            '  number := -7;', '  writeln(number:1)', 'end;', 'begin', '  inspect', 'end.'
+        ].join('\n') + '\n'
+    }};
+    const signed = await compiler.compile(signedRequest);
+    const negative = {file: 'signed.p', line: 6};
+    const signedMap = await makePascalDebugMap(signedRequest, signed.artifact, {negative});
+    const signedReplay = await openPascalDebugReplay({...session, request: signedRequest, artifact: signed.artifact,
+        map: signedMap, debugSymbols: signed.debugSymbols});
+    const signedStop = await signedReplay.run({breakpoints: [negative]});
+    assert.deepEqual(await signedReplay.readLocal(signedStop.lineStop, 'number'), {name: 'number', type: 'int32', value: -7});
+
     for (const options of [{optimize: 1}, {lineNumbers: false},
         {target: 'em22', pascalProvider: undefined}, {debugSymbols: 'yes'}]) {
         await assert.rejects(compiler.compile({...enabled, ...options}, {timeoutMs: 1}), {code: 'UNSUPPORTED_OPTION'});
     }
     await assert.rejects(compiler.compile({...enabled, files: {...files, 'ownership.k': 'auxiliary file'}},
         {timeoutMs: 1}), {code: 'INVALID_REQUEST'});
-    console.log('EM44 Pascal transported native-identical compact EM and image-bound procedure ranges');
+    console.log('EM44 Pascal transported native-identical compact EM and replayed image-bound integer locals by name');
 } finally {
     compiler.dispose();
     runner.dispose();

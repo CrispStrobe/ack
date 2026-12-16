@@ -356,6 +356,11 @@ def compiler_stages(targets, external_only=False):
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
     common = set(modules)
+    # Named Pascal replay decodes its compact EM only for debug builds.
+    if not external_only and "pascal" in targets.get("em44", {}).get("languages", []):
+        decoder = "/ack/lib/ack/em_decode"
+        stages["stage-decode"] = (decoder, "util/misc/+em_decode/em_decode")
+        modules[decoder] = {"module": "stage-decode.mjs", "wasm": "stage-decode.wasm"}
     # External EM ingress (doc/EXTERNAL-EM.md) encodes readable .e input with
     # em_encode. Only the targets qualified for that route load the stage.
     external = external_em_capability(targets).get("targets", ())
