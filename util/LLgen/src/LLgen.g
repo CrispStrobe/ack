@@ -261,7 +261,7 @@ rule
             p->n_count = acount;
             acount = 0;
             p->n_lineno = linecount;
-            p->n_off = ftell(fact);
+            p->n_off = action_tell();
         }
     [
         C_PARAMS

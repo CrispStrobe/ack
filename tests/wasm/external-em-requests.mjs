@@ -1,8 +1,13 @@
 /* External EM admission and EM runner validation, before any worker starts. */
 import assert from 'node:assert/strict';
-import {readFile, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {copyFile, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {createCompiler, readableEmModel} from '../../wasm/ack.mjs';
 import {EM_LIMITS, EM_LOAD_IMAGE_VERSION, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
+import {snapshotFiles} from '../../wasm/em-runtime.mjs';
 
 const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
 const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
@@ -138,6 +143,63 @@ await control('runner-accepts-absent-instruction-limit', () =>
     run({artifact: image(4, 4), instructionLimit: undefined}, 'ABORTED'));
 await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
     stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
+await control('runner-refuses-invalid-manifest-pin', () => {
+    for (const digest of [null, 1, 'f'.repeat(63), 'F'.repeat(64)]) {
+        assert.throws(() => createEmRunner({expectedManifestSha256: digest}), {code: 'INVALID_REQUEST'});
+    }
+});
+await control('runner-checks-manifest-and-profile-before-loading-assets', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'ack-runner-profile-'));
+    const baseURL = pathToFileURL(directory + sep);
+    const stage = {module: 'missing.mjs', wasm: 'missing.wasm'};
+    const runner = {runtimeVersion: 1, apiVersion: 1, profileVersion: 1, imageVersion: EM_LOAD_IMAGE_VERSION,
+        models: ['em22', 'em44']};
+    const manifest = {schemaVersion: 1, stages: {'/ack/lib/ack/em_int': stage}, files: []};
+    const standalone = {...manifest, kind: 'ack-full-em-runner-wasm', runner,
+        parentManifestSha256: '1'.repeat(64), parentArchiveSha256: '2'.repeat(64)};
+    const refuse = async (data, error, expectedManifestSha256) => {
+        const content = JSON.stringify(data);
+        await writeFile(join(directory, 'manifest.json'), content);
+        const correct = createHash('sha256').update(content).digest('hex');
+        const candidate = createEmRunner({baseURL, expectedManifestSha256: expectedManifestSha256 ?? correct});
+        try { await assert.rejects(candidate.run({artifact: image(4, 4)}), error); }
+        finally { candidate.dispose(); }
+    };
+    try {
+        await Promise.all(['em-worker.mjs', 'em-runtime.mjs', 'em.mjs', 'cpm-runtime.mjs', 'cpm.mjs'].map(file =>
+            copyFile(new URL('../../wasm/' + file, import.meta.url), join(directory, file))));
+        const missingAsset = {code: 'PACKAGE_ERROR', message: /Runner asset is missing valid integrity metadata/};
+        await refuse(standalone, {code: 'PACKAGE_MISMATCH'}, '0'.repeat(64));
+        await refuse(standalone, missingAsset);
+        await refuse(manifest, missingAsset);
+        for (const kind of [undefined, 'unrecognized-runner']) {
+            await refuse({...standalone, kind}, {code: 'UNSUPPORTED_RUNNER_PROFILE'});
+        }
+        for (const change of [{runtimeVersion: 2}, {apiVersion: 2}, {profileVersion: 2}, {imageVersion: 2},
+            {models: ['em22']}]) {
+            await refuse({...standalone, runner: {...runner, ...change}}, {code: 'UNSUPPORTED_RUNNER_PROFILE'});
+        }
+    } finally { await rm(directory, {recursive: true, force: true}); }
+});
+await control('runner-validates-complete-file-inventory-before-copying', () => {
+    const reads = [];
+    const limit = EM_LIMITS.fileBytes + EM_LIMITS.maximumOutputBytes;
+    const files = (entries, nonRegular) => ({
+        readdir: () => ['.', '..', 'program.out', ...Object.keys(entries)],
+        lstat: path => ({mode: path === nonRegular ? 2 : 1, size: entries[path.slice('/work/'.length)]}),
+        isFile: mode => mode === 1,
+        readFile: path => { reads.push(path); return Uint8Array.of(42); }
+    });
+    assert.throws(() => snapshotFiles(files({'a': 1, 'z': limit})), {code: 'FILE_LIMIT'});
+    assert.throws(() => snapshotFiles(files({'a': 1, 'z': NaN})), {code: 'FILE_LIMIT'});
+    assert.throws(() => snapshotFiles(files({'invalid name': 1})), {code: 'FILE_PATH'});
+    assert.throws(() => snapshotFiles(files({'a': 1, 'z': 1}, '/work/z')), {code: 'FILE_PATH'});
+    const many = Object.fromEntries(Array.from({length: EM_LIMITS.files + 1}, (_, i) => ['f' + i, 0]));
+    assert.throws(() => snapshotFiles(files(many)), {code: 'FILE_LIMIT'});
+    assert.deepEqual(reads, []);
+    assert.deepEqual(Object.keys(snapshotFiles(files({'a': 1, 'int.mess': 1}))), ['a', 'int.mess']);
+    assert.deepEqual(reads, ['/work/a', '/work/int.mess']);
+});
 compiler.dispose();
 runner.dispose();
 const failed = results.filter(result => result.status !== 'passed');

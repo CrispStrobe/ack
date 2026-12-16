@@ -1,4 +1,4 @@
-/* Exercise live stdout before a busy loop, a byte flood, and a short binary tail. */
+/* Exercise live stdout, buffered input and a native read with the pipe open. */
 #include <stdio.h>
 
 int main(int argc, char **argv)
@@ -9,6 +9,13 @@ int main(int argc, char **argv)
     fflush(stdout);
     if (argc == 1)
         return 0;
+    if (argv[1][0] == 'r')
+    {
+        int byte = getchar();
+        if (byte == EOF)
+            return ferror(stdin) ? 5 : 4;
+        return putchar(byte) == EOF ? 5 : 0;
+    }
     if (argv[1][0] == 'b')
     {
         for (i = 0; i < 30; ++i)

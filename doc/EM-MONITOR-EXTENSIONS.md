@@ -11,6 +11,7 @@ headers so programs and interpreter agree without using host system headers.
 
 | Monitor | Arguments | Behavior |
 | --- | --- | --- |
+| 3 | descriptor, destination pointer, byte count | A positive read must have a valid destination for the entire requested span before the host read begins. An invalid span returns `EFAULT` without consuming input. A zero-byte read does not require a mapped destination. |
 | 5 | path pointer, access word | Historical two-argument open, access 0/1/2. Additional creation flags are rejected because there is no mode argument. Existing V7 images remain usable. |
 | 62 | descriptor, command, flags (three words) | `F_GETFL` and `F_SETFL`, including setting and clearing append/nonblocking flags on the shared open-file description. |
 | 63 | path pointer, flags word, mode word | Open with explicitly translated access/create/exclusive/truncate/append/nonblocking flags. The C wrapper reads its variadic mode only when `O_CREAT` is present. |
@@ -47,6 +48,8 @@ monitor generations through actual emitted EM. It checks append data,
 shared flags across `dup`, clearing flags, empty pipe readiness, duplicated
 writer lifetime, EOF, ordinary file errors, unsupported operations, atomic
 exclusive creation, preserved existing file bytes, and creation modes.
+The host gate also checks that a rejected destination leaves queued input
+available and that a zero-byte read leaves it untouched.
 An intentionally wrong append oracle exits 71. The host gate compares
 native and Wasm stdout, exit status, complete interpreter logs, output bytes,
 and file modes, using fresh bounded workers.

@@ -56,22 +56,32 @@ def main():
                       ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"])
         renames = ["-D" + name + "=ack_test_" + name
                    for name in ("strtol", "strtoul", "strtoll", "strtoull")]
+        libc = ROOT / "lang/cem/libcc.ansi"
+        decimal = directory / "ext_comp.o"
+        run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin",
+                  "-idirafter", libc / "headers",
+                  "-idirafter", ROOT / "plat/linux/include"]
+            + sanitizers + [libc / "core/stdlib/ext_comp.c", "-c", "-o", decimal])
         for longlong in (8, 0):
             for floating in (0, 1):
-                for fixture, expected in (
-                    ("scanf", "ACK integer scanf regressions ok\n"),
-                    ("scanf-fields", "ACK integer scanf fields: "
+                fixtures = [
+                    ("inttypes/scanf", "ACK integer scanf regressions ok\n"),
+                    ("inttypes/scanf-fields", "ACK integer scanf fields: "
                      + str(1324 if longlong else 1288) + " checks passed\n"),
-                ):
-                    binary = directory / f"{fixture}-ll{longlong}-float{floating}"
+                ]
+                if floating:
+                    fixtures.append(("cuf64/scanf-decimal", ""))
+                for fixture, expected in fixtures:
+                    binary = directory / f"{Path(fixture).name}-ll{longlong}-float{floating}"
                     run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin", "-DNATIVE_SCANF",
                               "-DACKCONF_WANT_STDIO=1", f"-D_EM_LLSIZE={longlong}",
                               f"-DACKCONF_WANT_STDIO_FLOAT={floating}"]
                         + sanitizers + sizes + renames + [
-                            ROOT / f"tests/inttypes/{fixture}.c",
+                            ROOT / f"tests/{fixture}.c",
                             ROOT / "tests/inttypes/native-scanf.c",
-                            ROOT / "lang/cem/libcc.ansi/core/scanf/doscan.c",
-                            ROOT / "lang/cem/libcc.ansi/core/stdlib/strtol.c", "-o", binary])
+                            libc / "core/scanf/doscan.c",
+                            libc / "core/stdlib/strtol.c"]
+                        + ([decimal, "-lm"] if floating else []) + ["-o", binary])
                     # FILE fixtures run in this private directory; no /tmp is
                     # required. LeakSanitizer is unavailable in some runners.
                     result = run([binary], cwd=directory, capture_output=True, text=True,

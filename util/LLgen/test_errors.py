@@ -84,6 +84,23 @@ class ErrorCleanupTests(unittest.TestCase):
                 for filename in ("input.c", "Lpars.h", "Lpars.c"):
                     self.assertTrue((self.out / filename).is_file(), filename)
 
+    def test_empty_parameters_preserve_following_actions(self):
+        (self.work / "input.g").write_text(
+            "%start parse, start;\n"
+            "{ void seen(int); }\n"
+            "start: empty() item(7);\n"
+            "empty(): 'x';\n"
+            "item(int value): 'y' { seen(value); };\n"
+        )
+        result = self.run_llgen()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        generated = "\n".join(line for line in (self.out / "input.c").read_text().splitlines()
+                              if not line.startswith("#"))
+        self.assertRegex(generated, r"static void LL\d+_empty\(void\);")
+        self.assertRegex(generated, r"static void LL\d+_item\(\s*int value\s*\)\s*;")
+        self.assertRegex(generated, r"LL\d+_item\(\s*7\s*\);")
+        self.assertIn("{ seen(value); }", generated)
+
     def test_reports_outputs_on_every_run(self):
         result = self.run_llgen()
         self.assertEqual(result.returncode, 0, result.stderr)
