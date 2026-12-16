@@ -23,7 +23,12 @@
 #define DATA_SEGMENT -2
 #define HEAP_SEGMENT -1
 
-static ptr* AB_list;
+static struct frame_entry
+{
+	ptr ab;
+	long procedure;
+	size argument_bytes;
+} *AB_list;
 static size frame_limit;
 static size curr_frame;
 
@@ -32,23 +37,29 @@ void init_AB_list(void)
 {
 	frame_limit = ABLISTSIZE;
 	curr_frame = 0L;
-	AB_list = (ptr*)Malloc(frame_limit * sizeof(ptr), "AB_list");
-	AB_list[curr_frame] = AB;
+	AB_list = (struct frame_entry*)Malloc(frame_limit * sizeof(*AB_list), "AB_list");
+	AB_list[curr_frame] = (struct frame_entry){AB, -1, 0};
 }
 
-void push_frame(ptr p)
+void push_frame(ptr p, long procedure, size argument_bytes)
 {
 	if (++curr_frame == frame_limit)
 	{
 		frame_limit = allocfrac(frame_limit);
-		AB_list = (ptr*)Realloc((char*)AB_list, frame_limit * sizeof(ptr), "AB_list");
+		AB_list = (struct frame_entry*)Realloc((char*)AB_list, frame_limit * sizeof(*AB_list), "AB_list");
 	}
-	AB_list[curr_frame] = p;
+	AB_list[curr_frame] = (struct frame_entry){p, procedure, argument_bytes};
+}
+
+size frame_argument_bytes(void)
+{
+	const struct frame_entry* frame = &AB_list[curr_frame];
+	return frame->ab == AB && frame->procedure == PI ? frame->argument_bytes : 0;
 }
 
 void pop_frames(void)
 {
-	while (AB_list[curr_frame] < AB)
+	while (AB_list[curr_frame].ab < AB)
 	{
 		curr_frame--;
 	}
@@ -70,7 +81,7 @@ int ptr2seg(ptr p)
 	{
 		for (s = curr_frame; s > 0; s--)
 		{
-			if (AB_list[s] > p)
+			if (AB_list[s].ab > p)
 				break;
 		}
 	}
@@ -83,9 +94,14 @@ void init_AB_list(void)
 {
 }
 
-void push_frame(ptr)
+void push_frame(ptr p, long procedure, size argument_bytes)
 {
+	(void)p;
+	(void)procedure;
+	(void)argument_bytes;
 }
+
+size frame_argument_bytes(void) { return 0; }
 
 void pop_frames(void)
 {

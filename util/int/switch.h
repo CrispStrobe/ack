@@ -19,6 +19,7 @@ struct inspected_instruction
 	long operand;
 };
 struct inspected_instruction inspect_instr(void);
+size caller_cleanup_bytes(void);
 
 /* do_*.c */
 void DoAAR(size);

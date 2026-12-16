@@ -366,8 +366,12 @@ When a procedure has a compiler parameter-size record, its metadata also
 includes `parameterBytes` and a `parameters` array for supported by-value
 scalars. A parameter offset is relative to the EM Actual Base (AB).
 The recorded size includes hidden slots such as a nested procedure's
-static link. Named replay reads currently cover procedure locals below
-the Local Base. Parameter value reads need a separately bounded AB window.
+static link. Call `await named.readParameter(lineStop, 'count')` with a
+stop returned by the replay session. It returns `{name, type, value}` for
+an EM44 Integer, Boolean, or Char value parameter. The interpreter checks
+that the direct caller's immediate stack cleanup matches the declared size
+and that the requested bytes are within its live argument area. Calls
+without a verified window raise `UNAVAILABLE_DEBUG_PARAMETER`.
 
 ## Run an external EM program
 

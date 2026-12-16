@@ -50,7 +50,7 @@ export async function makePascalDebugMap(request, artifact, spans) {
 
 const LOCAL_TYPES = new Set(['int32', 'boolean', 'char']);
 
-async function bindScalarLocals(image, identity, debugSymbols) {
+async function bindScalarSymbols(image, identity, debugSymbols) {
     const invalid = () => failure('INVALID_DEBUG_SYMBOLS', 'Expected bounded EM44 Pascal scalar-local metadata');
     if (identity.options.debugSymbols !== true || debugSymbols?.schemaVersion !== 1 ||
         !(debugSymbols.compactEm instanceof Uint8Array) || debugSymbols.compactEm.length > 1024 * 1024 ||
@@ -77,28 +77,32 @@ async function bindScalarLocals(image, identity, debugSymbols) {
     const bound = [];
     for (const procedure of procedures) {
         if (!procedure || typeof procedure !== 'object') throw invalid();
-        const {startPC, endPC, procedureIndex, frameBytes, locals} = procedure;
+        const {startPC, endPC, procedureIndex, frameBytes, locals, parameterBytes, parameters} = procedure;
         if (!Array.isArray(locals)) {
             throw failure('UNSUPPORTED_DEBUG_SYMBOLS', 'This compiler package does not decode Pascal locals');
         }
-        localCount += locals.length;
+        const hasParameters = parameterBytes !== undefined || parameters !== undefined;
+        if (hasParameters && (!Array.isArray(parameters) || !Number.isInteger(parameterBytes) ||
+            parameterBytes < 0 || parameterBytes > 0xffffffff || parameterBytes % 4)) throw invalid();
+        localCount += locals.length + (parameters?.length ?? 0);
         if (!Number.isInteger(procedureIndex) || procedureIndex < 0 || procedureIndex >= count || seen.has(procedureIndex) ||
             view.getUint32(table + procedureIndex * 8, true) !== frameBytes ||
             view.getUint32(table + procedureIndex * 8 + 4, true) !== startPC || startPC < previousEnd ||
             (endPC !== startPC && endPC !== ends.get(startPC)) || localCount > 65536) throw invalid();
         const names = new Set();
-        const validated = [];
-        for (const entry of locals) {
+        const validate = (entry, lower, upper) => {
             if (!entry || typeof entry !== 'object') throw invalid();
             const {name, offset, type} = entry;
             if (typeof name !== 'string' || !/^[a-z_][a-z0-9_]*$/.test(name) || names.has(name) ||
-                !LOCAL_TYPES.has(type) || !Number.isInteger(offset) || offset % 4 || offset < -frameBytes || offset > -4) throw invalid();
+                !LOCAL_TYPES.has(type) || !Number.isInteger(offset) || offset % 4 || offset < lower || offset > upper - 4) throw invalid();
             names.add(name);
-            validated.push({name, offset, type});
-        }
+            return {name, offset, type};
+        };
         seen.add(procedureIndex);
         previousEnd = endPC;
-        bound.push({startPC, endPC, locals: validated});
+        bound.push({startPC, endPC, parameterBytes,
+            locals: locals.map(entry => validate(entry, -frameBytes, 0)),
+            parameters: parameters?.map(entry => validate(entry, 0, parameterBytes)) ?? []});
     }
     if (compactEmSha256 !== await sha256(Uint8Array.from(compactEm))) {
         throw failure('STALE_DEBUG_SYMBOLS', 'The Pascal debug compact EM changed');
@@ -130,8 +134,34 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
         actual.imageSha256 !== expected.imageSha256) {
         throw failure('STALE_DEBUG_MAP', 'The compile inputs or linked image changed');
     }
-    const procedures = debugSymbols === undefined ? null : await bindScalarLocals(image, actual, debugSymbols);
+    const procedures = debugSymbols === undefined ? null : await bindScalarSymbols(image, actual, debugSymbols);
     const stops = new WeakMap();
+    const readSymbol = async (stop, name, options, parameter) => {
+        const original = stops.get(stop);
+        if (!original) throw failure('INVALID_DEBUG_STOP', 'Use a line stop from this Pascal replay');
+        const scope = procedures.find(({startPC, endPC}) => startPC <= original.nextPC && original.nextPC < endPC);
+        const symbols = parameter ? scope?.parameters : scope?.locals;
+        const symbol = typeof name === 'string' && symbols?.find(item => item.name === name.toLowerCase());
+        if (!symbol) throw parameter ? failure('UNKNOWN_DEBUG_PARAMETER', 'The current procedure has no supported value parameter by that name') :
+            failure('UNKNOWN_DEBUG_LOCAL', 'The current procedure has no supported local by that name');
+        const {file, line, events, frame, nextPC, instructionsExecuted} = original;
+        const window = {offset: symbol.offset, length: 4};
+        const match = await runner.run({artifact: image, instructionLimit, lineStop: {
+            after: events - 1, breakpoints: [file ? {file, line} : line],
+            ...(parameter ? {arguments: {...window, extent: scope.parameterBytes}} : {locals: window})
+        }}, options);
+        const reached = match.lineStop;
+        const bytes = parameter ? reached?.arguments : reached?.locals;
+        if (!reached || reached.events !== events || reached.frame !== frame || reached.nextPC !== nextPC ||
+            reached.instructionsExecuted !== instructionsExecuted || reached.line !== line || reached.file !== file ||
+            bytes?.offset !== window.offset || bytes?.length !== window.length) {
+            throw failure('STALE_DEBUG_STOP', 'Replay did not reach the same Pascal frame');
+        }
+        if (parameter && bytes.hex === null) {
+            throw failure('UNAVAILABLE_DEBUG_PARAMETER', 'The current call has no verified argument window');
+        }
+        return {name: symbol.name, type: symbol.type, value: readScalar(symbol.type, bytes.hex)};
+    };
     return {
         spans,
         async run(lineStop, options) {
@@ -139,23 +169,9 @@ export async function openPascalDebugReplay({runner, request, artifact, map, ins
             if (procedures && result.lineStop) stops.set(result.lineStop, {...result.lineStop});
             return result;
         },
-        ...(procedures && {async readLocal(stop, name, options) {
-            const original = stops.get(stop);
-            if (!original) throw failure('INVALID_DEBUG_STOP', 'Use a line stop from this Pascal replay');
-            const scope = procedures.find(({startPC, endPC}) => startPC <= original.nextPC && original.nextPC < endPC);
-            const local = typeof name === 'string' && scope?.locals.find(item => item.name === name.toLowerCase());
-            if (!local) throw failure('UNKNOWN_DEBUG_LOCAL', 'The current procedure has no supported local by that name');
-            const {file, line, events, frame, nextPC, instructionsExecuted} = original;
-            const match = await runner.run({artifact: image, instructionLimit, lineStop: {
-                after: events - 1, breakpoints: [file ? {file, line} : line], locals: {offset: local.offset, length: 4}
-            }}, options);
-            const reached = match.lineStop;
-            if (!reached || reached.events !== events || reached.frame !== frame || reached.nextPC !== nextPC ||
-                reached.instructionsExecuted !== instructionsExecuted || reached.line !== line || reached.file !== file ||
-                reached.locals?.offset !== local.offset || reached.locals?.length !== 4) {
-                throw failure('STALE_DEBUG_STOP', 'Replay did not reach the same Pascal frame');
-            }
-            return {name: local.name, type: local.type, value: readScalar(local.type, reached.locals.hex)};
-        }})
+        ...(procedures && {
+            readLocal: (stop, name, options) => readSymbol(stop, name, options, false),
+            readParameter: (stop, name, options) => readSymbol(stop, name, options, true)
+        })
     };
 }

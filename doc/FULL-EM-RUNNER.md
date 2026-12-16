@@ -35,6 +35,15 @@ After guest execution, the Wasm worker checks the flat file inventory and total
 file size before copying any file contents into the result. The inventory
 limit is 128 guest files plus the interpreter's diagnostic file.
 
+At an EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
+in Wasm or `-Aoffset:length:extent` in the native interpreter. The offset
+is relative to the Actual Base and the length is at most 64 bytes. The
+interpreter checks the supplied extent against the direct caller's immediate
+stack cleanup and keeps the read inside its live argument area. An unverified
+window returns `lineStop.arguments.hex: null` in Wasm or `hex unavailable`
+in native diagnostics. Undefined or protected bytes inside a verified window
+appear as `??`.
+
 ## Run an image
 
 For a local Linux archive, run the checksum check from the directory containing

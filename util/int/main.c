@@ -80,6 +80,7 @@ static int step_mode; /* 0 none, 'i' into, 'o' over, 'u' out */
 static unsigned long step_frame;
 static unsigned long local_distance;
 static unsigned local_length;
+struct frame_arguments_request line_arguments;
 /* The previous instruction was a counted LIN/LNI for this line and file. */
 static int previous_was_line;
 static long previous_line;
@@ -290,6 +291,21 @@ int em_int_main(int argc, char* argv[])
 						bad_option(argv[i]);
 					local_distance = (unsigned long)distance;
 					local_length = (unsigned)length;
+					break;
+				}
+				case 'A': /* line stops: argument offset:length:declared extent */
+				{
+					const char* text = argv[i] + 2;
+					const char* colon = strchr(text, ':');
+					const char* end = colon ? strchr(colon + 1, ':') : NULL;
+					unsigned long long offset, length, extent;
+					if (!end || !parse_decimal(text, colon, &offset) ||
+					    !parse_decimal(colon + 1, end, &length) || !parse_count(end + 1, &extent) ||
+					    line_arguments.length || length == 0 || length > FRAME_LOCALS_MAX_BYTES ||
+					    extent > 0xffffffffUL || length > extent || offset > extent - length)
+						bad_option(argv[i]);
+					line_arguments = (struct frame_arguments_request){(unsigned long)offset,
+					    (unsigned)length, (unsigned long)extent};
 					break;
 				}
 				case 'm': /* messagefile name override */

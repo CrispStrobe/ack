@@ -20,12 +20,14 @@
 #include "rsb.h"
 #include "linfil.h"
 #include "switch.h"
+#include "io.h"
 #include "whatever.h"
 
 extern int running; /* from main.c */
 
 /* Forward declarations */
 static void lfr(size), ret(size);
+static void call_frame(long, int, size);
 
 /** CAI -: Call procedure (procedure identifier on stack) */
 void DoCAI(void) /* proc identifier on top of stack */
@@ -39,8 +41,15 @@ void DoCAI(void) /* proc identifier on top of stack */
 /** CAL p: Call procedure (with identifier p) */
 void DoCAL(long pi)
 {
+	size bytes = line_arguments.length ? caller_cleanup_bytes() : 0;
 	LOG(("@P6 DoCAL(%lu)", pi));
-	call(arg_p(pi), RSB_CAL);
+	if (bytes)
+	{
+		ptr ceiling = LB - proctab[PI].pr_nloc;
+		if (SP > ceiling || bytes > ceiling - SP || !is_in_stack(SP, bytes))
+			bytes = 0;
+	}
+	call_frame(arg_p(pi), RSB_CAL, bytes);
 }
 
 /** LFR s: Load function result */
@@ -63,6 +72,11 @@ void DoRET(size l)
 
 void call(long new_PI, int rsbcode)
 {
+	call_frame(new_PI, rsbcode, 0);
+}
+
+static void call_frame(long new_PI, int rsbcode, size argument_bytes)
+{
 	size nloc;
 	ptr ep;
 
@@ -75,7 +89,7 @@ void call(long new_PI, int rsbcode)
 	nloc = proctab[new_PI].pr_nloc;
 	ep = proctab[new_PI].pr_ep;
 
-	push_frame(SP); /* remember AB */
+	push_frame(SP, new_PI, argument_bytes); /* remember AB */
 	pushrsb(rsbcode);
 
 	/* do the call */

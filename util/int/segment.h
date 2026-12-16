@@ -11,7 +11,8 @@
 #include "global.h"
 
 void init_AB_list(void);
-void push_frame(ptr);
+void push_frame(ptr, long, size);
+size frame_argument_bytes(void);
 void pop_frames(void);
 int ptr2seg(ptr);
 
