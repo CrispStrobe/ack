@@ -102,7 +102,11 @@ try {
         {...request, target: 'em22', pascalProvider: {...provider, model: 'em22'}}));
     await control('Pascal provider must match EM22', () => rejected(providerFiles, 'INVALID_REQUEST',
         {...request, target: 'em22'}));
-    await control('Pascal provider requires a public full EM model', () => rejected(providerFiles, 'INVALID_REQUEST',
+    await control('explicit CP/M Pascal provider uses EM22', () => rejected(providerFiles, 'ABORTED',
+        {...request, target: 'cpm', pascalProvider: {...provider, model: 'em22'}}));
+    await control('CP/M Pascal provider rejects EM44', () => rejected(providerFiles, 'INVALID_REQUEST',
+        {...request, target: 'cpm'}));
+    await control('Pascal provider requires a supported target', () => rejected(providerFiles, 'INVALID_REQUEST',
         {...request, target: 'em24', pascalProvider: {...provider, model: 'em24'}}));
     for (const [name, change] of [
         ['unknown provider version', {schemaVersion: 2}],

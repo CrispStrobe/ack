@@ -18,6 +18,7 @@ Pascal programs with line information (ack -NL) and checks:
   * a breakpoint on a line that never runs, and a program without line
     information, run to their normal exit with unchanged output;
   * output written before a stop is preserved;
+  * an opt-in frame local read preserves exact initialized and undefined bytes;
   * malformed options are refused before the program runs.
 """
 
@@ -214,8 +215,21 @@ def main():
     expect("output written before a stop is preserved", stopped(second) and second.stop["line"] == 5
            and second.stdout.split() == [b"1"], repr(second.stdout))
 
+    local_source = Path(__file__).resolve().parents[1] / "tests/external-em/frame-locals.e"
+    local_image = build(local_source.name, local_source.read_text(), "-.c")
+    for line, distance, length, expected in (
+            (7, 12, 12, "?" * 24),
+            (8, 12, 12, "????????efcdab8967452301"),
+            (8, 13, 4, "unavailable")):
+        inspected = run(local_image, "-B%d" % line, "-V%d:%d" % (distance, length))
+        suffix = "frame locals: offset -%d, length %d, hex %s\n" % (distance, length, expected)
+        expect("frame local read at line %d, offset -%d" % (line, distance), stopped(inspected)
+               and inspected.stderr.endswith(suffix.encode()), repr(inspected.stderr))
+    no_stop = run(local_image, "-B99", "-V4:4")
+    expect("frame local reads require a reached stop", no_stop.returncode == 0 and not no_stop.stderr)
+
     for option in ("-Sx", "-Si1", "-So", "-Su", "-So-1", "-B0", "-B", "-Bx", "-B4:", "-B0:file",
-                   "-B4:bad\tfile", "-B4:" + "a" * 241, "-E", "-E-1"):
+                   "-B4:bad\tfile", "-B4:" + "a" * 241, "-E", "-E-1", "-V4:4", "-V2:3"):
         refused = run(program, option)
         expect("%s is refused" % option, refused.returncode == 1 and not refused.stdout
                and b"bad option" in refused.stderr, repr(refused.stderr[-200:]))

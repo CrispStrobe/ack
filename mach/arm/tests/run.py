@@ -48,6 +48,7 @@ PROGRAMS = [
     ("hellop", "hello.p", "hello from Pascal: 42\n"),
     ("hello-m2", "hello.mod", "hello from Modula-2: 42\n"),
     ("m2openarray", "m2openarray.mod", "hi\n"),
+    ("exact64-division", "exact64-division.c", "exact64 division and remainder ok\n"),
     ("exact64-conversions-switch", "exact64-conversions-switch.c",
      "exact64 narrow conversions and switches ok\n"),
 ]

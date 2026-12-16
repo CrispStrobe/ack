@@ -490,6 +490,52 @@ await control('line-stops', async () => {
     } finally { compiler.dispose(); }
     return {trace, cTrace: traces[0], cTraceOptimized: traces[1], caller, callee};
 });
+await control('line-stop-frame-locals', async () => {
+    const source = await readFile(new URL('../external-em/frame-locals.e', import.meta.url));
+    const artifact = (await compile({'frame-locals.e': source})).artifact;
+    const cases = [
+        {line: 7, offset: -12, length: 12, hex: '????????????????????????'},
+        {line: 8, offset: -12, length: 12, hex: '????????efcdab8967452301'},
+        {line: 8, offset: -8, length: 8, hex: 'efcdab8967452301'},
+        {line: 8, offset: -7, length: 3, hex: 'cdab89'},
+        {line: 8, offset: -13, length: 4, hex: null},
+    ];
+    if (args['--native-ackdir']) await writeFile(resolve(nativeDir, 'frame-locals.out'), artifact);
+    for (const {line, offset, length, hex} of cases) {
+        const result = await runner.run({artifact, lineStop: {breakpoints: [line], locals: {offset, length}}});
+        assert.equal(result.exitCode, null);
+        assert.equal(result.lineStop.line, line);
+        assert.deepEqual(result.lineStop.locals, {offset, length, hex});
+        assert.equal(result.stderr.length, 0);
+        if (args['--native-ackdir']) {
+            const process = spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
+                ['-B' + line, `-V${-offset}:${length}`, 'frame-locals.out'],
+                {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+            assert.equal(process.signal, 'SIGXCPU');
+            assert.ok(process.stderr.endsWith(
+                `frame locals: offset ${offset}, length ${length}, hex ${hex ?? 'unavailable'}\n`),
+                process.stderr);
+        }
+    }
+    const end = await runner.run({artifact, lineStop: {breakpoints: [99], locals: {offset: -4, length: 4}}});
+    assert.equal(end.exitCode, 0);
+    assert.equal(end.lineStop, null);
+    for (const locals of [null, {offset: 0, length: 1}, {offset: -2, length: 3},
+        {offset: -100, length: 65}, {offset: -0x100000000, length: 1}, {offset: -1.5, length: 1},
+        {offset: -4, length: 0}, {offset: -4, length: 4, frame: 1}]) {
+        await assert.rejects(runner.run({artifact, lineStop: {step: 'into', locals}}), {code: 'INVALID_REQUEST'});
+    }
+    if (args['--native-ackdir']) {
+        for (const options of [['-V4:4'], ['-B8', '-V2:3'], ['-B8', '-V100:65'], ['-B8', '-V4:0'],
+            ['-B8', '-V4294967296:1'], ['-B8', '-V4:4x'], ['-B8', '-V4:4', '-V8:4']]) {
+            const process = spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
+                [...options, 'frame-locals.out'], {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+            assert.equal(process.status, 1, options.join(' '));
+            assert.match(process.stderr, /bad option: -V/);
+        }
+    }
+    return {imageSha256: sha(artifact), cases};
+});
 await control('cancellation', async () => {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 300);

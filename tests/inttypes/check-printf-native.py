@@ -83,6 +83,15 @@ def main():
                             + " checks passed\n")
                 if result.stdout != expected or result.stderr:
                     raise RuntimeError(f"unexpected formatter output: {result!r}")
+        if args.suite == "all" and formatter == parser.get_default("formatter_source").resolve():
+            binary = directory / "printf-lean-bounds"
+            run(cc + ["-std=c99", "-g", "-O1", "-fno-builtin", "-DNATIVE_PRINTF",
+                      "-DACKCONF_WANT_STDIO=1", "-D_EM_LLSIZE=0",
+                      "-DACKCONF_WANT_STDIO_FLOAT=0"]
+                + sanitizers + sizes + [
+                    ROOT / "tests/inttypes/printf-lean-bounds.c",
+                    ROOT / "tests/inttypes/native-printf.c", "-o", binary])
+            run([binary], cwd=directory)
     print("ACK native integer printf field checks passed")
 
 

@@ -530,6 +530,8 @@ gnum(const char* f)
 	num = 0;
 	while ((c = *f - '0') >= 0 && c <= 9)
 	{
+		if (num > INT_MAX / 10 || (num == INT_MAX / 10 && c > INT_MAX % 10))
+			return NULL;
 		num = num * 10 + c;
 		f++;
 	}
@@ -551,7 +553,7 @@ int _vfprintf(const char* fmt, va_list ap)
 		if (c != '%')
 		{
 		literal:
-			if (_doprnt_put(c))
+			if (nrchars == INT_MAX || _doprnt_put(c))
 				return -1;
 			nrchars++;
 			continue;
@@ -582,6 +584,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		{
 			fmt++;
 			width = va_arg(ap, int);
+			if (width == INT_MIN)
+				return -1;
 			if (width < 0)
 			{
 				width = -width;
@@ -591,6 +595,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		else
 		{
 			fmt = gnum(fmt);
+			if (!fmt)
+				return -1;
 			width = num;
 		}
 		precision = -1;
@@ -606,6 +612,8 @@ int _vfprintf(const char* fmt, va_list ap)
 			else
 			{
 				fmt = gnum(fmt);
+				if (!fmt)
+					return -1;
 				precision = num;
 			}
 		}
@@ -635,8 +643,9 @@ int _vfprintf(const char* fmt, va_list ap)
 			s = va_arg(ap, char*);
 			if (s == NULL)
 				s = "(null)";
-			for (j = 0; s[j] && j != precision; j++)
-				;
+			for (j = 0; j != precision && s[j]; j++)
+				if (j == INT_MAX)
+					return -1;
 			precision = 0;
 		}
 		else if (c == 'c')
@@ -768,6 +777,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		 * after its sign or 0x, or spaces after it (left-justified). */
 		c = prefix + precision + j;
 		width = width > c ? width - c : 0;
+		if (c + width > INT_MAX - nrchars)
+			return -1;
 		nrchars += c + width;
 		if (flags & FL_ZEROFILL)
 		{

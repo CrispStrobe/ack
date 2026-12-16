@@ -188,6 +188,35 @@ path, intermediate file collision or duplicate definition produces a diagnostic.
 The first checked module is CRC-16. Other ABI models and other library modules
 each require a separate qualification receipt.
 
+### CP/M with an explicitly selected C89 provider
+
+Select this route when `targetDetails.cpm.pascalCProviderVersion === 1`.
+Use `target: 'cpm'`, `output: 'program.com'`, and
+`pascalProvider.model: 'em22'`. The model identifies the two-byte word
+and pointer ABI. ACK lowers the modules to 8080 code, links the CP/M
+Pascal startup and runtime, and returns a flat `.COM` for `createCpmRunner`.
+The guest returns through CP/M warm boot. The CRC test checks exact console
+bytes and successful host emulation, including the deliberate
+`CRC16 FAILED` control.
+
+```sh
+node tests/wasm/pascal-provider.mjs "$ACK_WASM_DIR" "$ACKDIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json cpm "$CPM_EMULATOR"
+python3 tests/wasm/pascal-provider-browser.py "$ACK_WASM_DIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json pascal-provider-cpm-chromium.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+In the [local feasibility replay](audit/2026-12-15/pascal-provider-cpm-preflight.json),
+all 14 images at `-O0` and `-O1` matched
+between the installed `891e676b` native SDK and the
+[Wasm qualification archive](https://github.com/CrispStrobe/ack/actions/runs/49489553559/artifacts/16862407097)
+with the candidate request handling. Both 8080 engines produced the expected
+output. The edited-input images measured 51,554 bytes with the Pascal
+provider and 50,566 bytes with the C89 provider at `-O1`. The source-addressed
+Wasm release workflow includes both CP/M receipts in `SHA256SUMS` after
+checking the archive, runner and fixture bytes.
+
 ### Released EM44 C89 provider
 
 The `77307c1b76adce6d862971824382d7783385637c` Wasm release advertises
@@ -256,14 +285,21 @@ python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
 
 ### Replay Pascal source stops with a build-bound map
 
-The [Pascal debug map example](../examples/brickwright/pascal-debug-map.mjs)
-uses the compiler's `lineNumbers: true` option and the full EM runner's
+The general Wasm SDK archive includes `pascal-debug-map.mjs`, the
+[versioned Pascal replay example](../examples/brickwright/pascal-debug-map.mjs).
+Use the helper, compiler and runner from the same package and verify the
+helper against its `manifest.json` entry. The source-addressed release
+workflow replays the shipped copy and retains the manifest, helper and
+image digests in its `brickwright-pascal-debug` artifact. The example uses
+the compiler's `lineNumbers: true` option and the full EM runner's
 `lineStop` request. Build with `language: 'pascal'`, `target: 'em44'`, and
 explicit `optimize: 0`. Use the same compile request to create and open the
 map. Version 1 records the linked image digest, each input file digest, and
 the exact build options, including the selected C provider and its link order.
 
 ```js
+import { makePascalDebugMap, openPascalDebugReplay } from './pascal-debug-map.mjs';
+
 const {artifact} = await compiler.compile(request);
 const map = await makePascalDebugMap(request, artifact, {
   entry: {file: 'main.p', line: 14}
@@ -918,6 +954,10 @@ Activate that SDK before building, or name its `emcc` explicitly:
 python3 scripts/build-wasm.py --jobs 4 --emcc /path/to/emsdk/upstream/emscripten/emcc
 ```
 
+Set `HOSTCC="ccache clang"` or `HOSTCC="sccache clang"` to cache the native
+stage compilation. The Wasm build replaces that launcher and compiler with
+the pinned `emcc` while keeping the compiler flags and linker inputs.
+
 The default package directory is `.obj/wasm/package`; `--output` chooses
 another directory below `.obj` or outside the source checkout. Other output
 directories inside the checkout are rejected so generated package files cannot
@@ -1066,6 +1106,15 @@ Each engine records its own results; one engine's pass does not qualify another.
 The wider target suite selects two independent fixtures at both optimization
 levels for each of the 153 advertised pairs, requiring 612 native/hosted
 comparisons per JavaScript host. It runs in Node, Chromium, Firefox and WebKit.
+
+Each linked EM or Linux ELF32 output has a `linkedImage` result in the target
+matrix receipt. EM22, EM24, EM44 and EMVM outputs must have a complete version-3
+header with the expected word/pointer pair and zero unresolved references.
+Linux outputs must have the expected ELF32 machine, byte order and executable
+header. The check runs separately on native and hosted output before guest
+execution, so matching bytes from both compilers still fail if their headers
+claim the wrong target. Other image formats retain their existing byte
+comparisons and runner checks.
 Target execution is required where a recorded runner supports the profile;
 other cells retain compile/link and byte-comparison scope. The target editor
 has its own actual-download gate. These are required gates for the candidate;
