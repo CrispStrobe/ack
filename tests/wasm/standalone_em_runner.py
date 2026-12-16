@@ -215,9 +215,12 @@ def browser_run(name, web_root, payload):
                 return await qualify(base, payload);
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
-            # Each live output control creates one worker; invalid options fail before creation.
-            stream_runs = 7 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
-            expected_workers = len(payload["cases"]) + 3 + stream_runs
+            # Count the instruction-limit run, the two replays, and any host-I/O controls.
+            expected_workers = len(payload["cases"]) + 3
+            if any(item["id"] == "stream-io" for item in payload["cases"]):
+                # Seven streamed-output runs, four rejected file operations with
+                # a fresh run after each, and three successful file operations.
+                expected_workers += 7 + 4 * 2 + 3
             check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)
             context.close()
