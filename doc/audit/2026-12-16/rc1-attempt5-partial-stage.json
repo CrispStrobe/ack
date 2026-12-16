@@ -1,0 +1,43 @@
+{
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "workflowRunId": 49237808513,
+  "attempt": 5,
+  "arm64JobId": 153165581901,
+  "runnerAssigned": false,
+  "arm64Steps": 0,
+  "stageJobId": 153302734195,
+  "stageUploadStep": 7,
+  "artifact": {
+    "id": 16984220715,
+    "bytes": 66978698,
+    "sha256": "746ce79c249323d7482479972e91821a61bdfcc7321e4883e2aafe7839f38ccb"
+  },
+  "attempt4ZipSha256": "e85f37824e053f6c5c762aabc85189d4dc3d8c61c57e0d6b6b78cd2d053b6c89",
+  "sameExtractedMembersAsAttempt4": true,
+  "payloadCount": 16,
+  "missing": "This staged build omits macOS arm64 compiler archive. Their builds did not finish. They may be added to this release later.",
+  "memberHashes": {
+    "files/RELEASE-NOTES.md": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df",
+    "files/SHA256SUMS": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.manifest.json": "38a98a13b762869e725bb4bff598c5d5beb36f2f26cace1073bdf64f3c94cae6",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.sha256": "7c89fad3d533368e8c1aae6a4c695c6c775cb7d012b0662ea44f85dd5437f5fb",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.tar.gz": "16dd7f664bb90c7a875cda821f63445d145f09a6798a7a1765255819e6314621",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.manifest.json": "5d7cc33adfd6fb316dd9fd37709402dae59371d8cff950a23c19ceae5c05c00c",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.zip": "e70f75903eb69e8e5402750266113eba0116e9b003523b99c0a7c2bce2d3d154",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.manifest.json": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.sha256": "f4873d1d448c1a9742f2d0b497badd0ffcc2653e61da28c218c5c275f67d7428",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.build-receipt.json": "fd2c15ba95a07068468e30d2174c9d8ae98045bd9338b58980c8ba2a3f0acb40",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.manifest.json": "7423a8b7923d7263fc031817d0991c7058f48e30d915e2a9b0d1d6c1fe88d06d",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.zip": "3049a14b83785cea93fd9eaab573b3ae379b8951a24084a0c3f33d6b38d5e3b7",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64-setup.exe": "bc4838ca79ae5902f45eb9835d4ad934aa72dc19dadd92a01bda4b45340e47a2",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.manifest.json": "28dbe47e208a17da83f01ff2440caa31d3fc4bbc3ab0b0451a1138241fb2bfe2",
+    "files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.sha256": "802b0d344b1239681d87e6bcfcb3c6339ef57c8eff2cb72c9617ea09a09bb1db",
+    "files/target-matrix.txt": "0509ee3f1391001c8b1f8b4e4c2552060e21d8260d781c7de47bdde77d6afce9",
+    "missing.md": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641"
+  },
+  "immutableSetting": {
+    "enabled": false,
+    "enforced_by_owner": false
+  }
+}
