@@ -6,6 +6,8 @@ const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 const MAX_STAGES = 256;
 const MAX_DEBUG_COMPACT_BYTES = 1024 * 1024;
 const MAX_DEBUG_LISTING_BYTES = 256 * 1024;
+const MAX_DEBUG_DECODE_BYTES = 8 * 1024 * 1024;
+const EM_DECODE = '/ack/lib/ack/em_decode';
 
 async function readBytes(url, options = {}) {
   if (url.protocol === 'file:') {
@@ -506,16 +508,62 @@ async function pascalProcedureRanges(artifact, listing, object) {
   return procedures.reverse();
 }
 
+function pascalIntegerLocals(executable, compact, procedures) {
+  const invalid = message => Object.assign(new Error(message), {code: 'INVALID_DEBUG_SYMBOLS'});
+  const decoder = instantiate(executable, {
+    thisProgram: 'em_decode',
+    preRun: [module => module.FS.writeFile('/pascal.k', compact)],
+  });
+  // Use the ACK decoder so instruction operands and embedded strings cannot
+  // be mistaken for STB records. Its memory is bounded by the stage limit.
+  if (runMain(decoder, ['/pascal.k', '/pascal.e']) !== 0 ||
+      !decoder.FS.analyzePath('/pascal.e').exists || decoder.FS.stat('/pascal.e').size > MAX_DEBUG_DECODE_BYTES) {
+    throw invalid('Pascal debug decoding failed or exceeded 8 MiB');
+  }
+  const text = new TextDecoder().decode(decoder.FS.readFile('/pascal.e'));
+  const integerTypes = new Set();
+  const scopes = [];
+  const byName = new Map(procedures.map(procedure => [procedure.emName, []]));
+  for (const line of text.split('\n')) {
+    // ACK Pascal STB names and the scalar records supported here use ASCII.
+    const record = /^ mes 12,'([A-Za-z_][A-Za-z0-9_]*):([^'\\]*)\\000',(\d+),(-?\d+),(\$\w+|-?\d+)$/.exec(line);
+    if (!record) continue;
+    const [, name, description, kind, size, value] = record;
+    if (kind === '36') { // N_FUN
+      const scope = /^[MQ](\d+);/.exec(description);
+      if (scope && value.startsWith('$')) scopes.push({id: scope[1], locals: byName.get(value.slice(1))});
+    } else if (kind === '196') { // N_SCOPE
+      const end = /^E(\d+);$/.exec(description);
+      if (end && scopes.pop()?.id !== end[1]) throw invalid('Unmatched Pascal debug scope');
+    } else if (kind === '128') { // N_LSYM
+      const type = /^t(\d+)=r\d+;-2147483648;2147483647;$/.exec(description);
+      if (type && size === '4' && value === '0') integerTypes.add(type[1]);
+      const reference = /^(\d+);$/.exec(description);
+      const offset = Number(value);
+      if (reference && size === '0' && offset <= -4 && offset % 4 === 0) {
+        scopes.at(-1)?.locals?.push({name, offset, typeId: reference[1]});
+      }
+    }
+  }
+  if (scopes.length) throw invalid('Unclosed Pascal debug scope');
+  for (const procedure of procedures) {
+    procedure.locals = byName.get(procedure.emName)
+      .filter(({offset, typeId}) => offset >= -procedure.frameBytes && integerTypes.has(typeId))
+      .map(({name, offset}) => ({name, offset, type: 'int32'}));
+  }
+}
+
 export async function runCompilation(base, request, onProgress = () => {}) {
   const started = performance.now();
   const baseURL = new URL(base);
   const manifest = await readJSON(new URL('manifest.json', baseURL));
   const {target, detail, output: outputName} = compilationTarget(manifest, request);
-  const [driverExecutable, stagePairs, filesystem] = await Promise.all([
+  const [driverExecutable, stagePairs, filesystem, debugDecoder] = await Promise.all([
     loadExecutable(manifest.driver, baseURL),
     Promise.all(detail.stages.map(async path =>
       [path, await loadExecutable(manifest.stages[path], baseURL)])),
     readJSON(assetURL(manifest.filesystem, baseURL)),
+    request.debugSymbols && manifest.stages[EM_DECODE] ? loadExecutable(manifest.stages[EM_DECODE], baseURL) : null,
   ]);
   await verifyDataModelFiles(filesystem, detail.dataModel);
   const minixSoftFloat = request.language === 'algol68' &&
@@ -698,6 +746,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   if (request.debugSymbols) {
     if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
     const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
+    if (debugDecoder) pascalIntegerLocals(debugDecoder, debugCompact, procedures);
     const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
       source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
     return {...result, artifact, debugSymbols};

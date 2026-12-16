@@ -338,9 +338,25 @@ find the procedure for a stop. The same source line and frame address can
 occur in different procedures.
 
 The compact EM and linker listing are limited to 1 MiB and 256 KiB,
-respectively. Verify `imageSha256` against the bytes submitted to replay.
-The replay helper currently reads frame bytes by offset. A Pascal symbol
-consumer can use the compiler records to interpret those bytes.
+respectively. The compiler uses `em_decode` on demand to attach signed
+32-bit procedure locals to the ranges. The decoded EM is limited to 8 MiB.
+Pass the trusted `debugSymbols` result to the replay helper along with the
+exact compile request and image. The helper checks the compact EM digest,
+the image digest, and the linked procedure locations before reading a value.
+
+```js
+const debugRequest = {...request, debugSymbols: true};
+const {artifact: debugImage, debugSymbols} = await compiler.compile(debugRequest);
+const debugMap = await makePascalDebugMap(debugRequest, debugImage, spans);
+const named = await openPascalDebugReplay({runner, request: debugRequest,
+  artifact: debugImage, map: debugMap, instructionLimit: 100000, debugSymbols});
+const {lineStop} = await named.run({breakpoints: [named.spans.entry]});
+const local = await named.readLocal(lineStop, 'count');
+```
+
+`readLocal` replays to the same stop and returns `{name, type, value}`.
+The type is `int32`, and unavailable bytes yield `value: null`. Use a stop
+returned by that replay instance. Pascal identifiers match case-insensitively.
 
 ## Run an external EM program
 
