@@ -13,7 +13,7 @@ to compile with all of the given diagnostics, with the given compiler
 options.
 A NAME.units file lists user units (NAME.pas files beside the test) that are
 compiled separately with -c and linked into NAME; the program imports their
-interfaces with "uses".
+interfaces with "uses". A matching NAME.c supplies a C fixture at link time.
 """
 import argparse
 import os
@@ -113,6 +113,13 @@ def main():
                     if result.returncode != 0:
                         return result, image
                     objects.append(obj)
+            companion = TESTS / (name + '.c')
+            if companion.exists():
+                obj = tmp / (name + '-fixture.o')
+                result = run([ack, '-m' + args.target, '-c', companion, '-o', obj], env, cwd=tmp)
+                if result.returncode != 0:
+                    return result, image
+                objects.append(obj)
             result = run([ack, '-m' + args.target, *options, TESTS / (name + '.p'),
                           *objects, '-o', image], env, cwd=tmp)
             return result, image
