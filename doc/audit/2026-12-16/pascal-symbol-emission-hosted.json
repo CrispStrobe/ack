@@ -20,8 +20,8 @@
   "wasm": {
     "runId": 49810547703,
     "jobId": 153466138924,
-    "status": "in_progress",
-    "conclusion": "",
+    "status": "completed",
+    "conclusion": "success",
     "pascalSymbolStep": {
       "completedAt": "2026-12-16T15:14:44Z",
       "conclusion": "success",
@@ -29,6 +29,15 @@
       "number": 37,
       "startedAt": "2026-12-16T15:14:43Z",
       "status": "completed"
+    },
+    "targetMatrixStep": {
+      "completedAt": "2026-12-16T15:47:26Z",
+      "conclusion": "success",
+      "name": "Compare every advertised language and target in Node and three browsers",
+      "number": 80,
+      "startedAt": "2026-12-16T15:18:25Z",
+      "status": "completed"
     }
-  }
+  },
+  "mergedRevision": "083b366ffe3fafef103cc8b79400915edcab3a9d"
 }

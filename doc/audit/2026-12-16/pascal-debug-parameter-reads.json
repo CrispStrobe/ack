@@ -1,0 +1,337 @@
+{
+  "sourceRevision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+  "mergedMain": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+  "mergeStack": [
+    {
+      "pullRequest": 418,
+      "mergeRevision": "083b366ffe3fafef103cc8b79400915edcab3a9d",
+      "qualifiedTree": "722a7e606fae25960c1108789bf1dc5601583f6a",
+      "headAtMerge": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+      "targetedTestLogSha256": "d60f28bb73f2f9ad190ebcc7b6750ccc79e1094450b4674a306c309664923765"
+    },
+    {
+      "pullRequest": 419,
+      "mergeRevision": "e5073ba4158d1b423c8d9ffd6f61738d81e33b8d",
+      "qualifiedTree": "ca5644108584bfbc4d130344913189bc755cbb1e",
+      "headAtMerge": "71050ce9eaa8b3f75939897851252ee18287b41a",
+      "targetedTestLogSha256": "522a274d3c7cd9639894ba2901f4fcdad0e47ece11ffdbe5dbf06cefb38dcdc3"
+    },
+    {
+      "pullRequest": 420,
+      "mergeRevision": "a58e23d18d45b4799e21c1ee92ff98b86775fa72",
+      "qualifiedTree": "330460cccbed7b616e9cb193a310fd2dca042cc7",
+      "headAtMerge": "095e895a091348488c1ba84a3201132e131c298f",
+      "targetedTestLogSha256": "a99063eb9ab29a8662760aefe6f7c18b3db5423d79242da4bc72f25fca45b45a"
+    },
+    {
+      "pullRequest": 421,
+      "mergeRevision": "91c740c1f109fc0a21bfdc3f796480e7ad4036c1",
+      "qualifiedTree": "004b4e708826eb87365ab6d6f82c81b41b1636c9",
+      "headAtMerge": "6f7a62b52ff74e6144c06408246886b71794fa80",
+      "targetedTestLogSha256": "2378d05ad3e8e415e742766dbc08b1a50e86dc65af19cb31c496e83278a5e533"
+    },
+    {
+      "pullRequest": 422,
+      "mergeRevision": "d0784de9db233f837df8120499b28c1b79270d33",
+      "qualifiedTree": "b28a7007c44b24ce3e3df327b7611247e18a0830",
+      "headAtMerge": "5304ce1a38cf8401937591af32ea42d072bdf936",
+      "targetedTestLogSha256": "e9002da1cb1041579a80f7b4f93f813d7e563e417922820c0b5d6d860276a9a0"
+    },
+    {
+      "pullRequest": 423,
+      "mergeRevision": "af34dd62fe50ad247e33f736ad999ab825ca775d",
+      "qualifiedTree": "6c4c019c287c331e902d223f460974cf035b455a",
+      "headAtMerge": "059cc945550d58aa507b428f15c9e91a6dc6ac35",
+      "targetedTestLogSha256": "8704e492878d843f92a69eae7fe751c1d647fbdcbe26947250611ccd8a218919"
+    },
+    {
+      "pullRequest": 424,
+      "mergeRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+      "qualifiedTree": "9313d93b62aaaa2a30b3c9e01f57df9cb902ac6b",
+      "headAtMerge": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+      "targetedTestLogSha256": "da4c1f8ff0020bd9625e5b43d08905947a0553dd9648848a74d5eefb5263d351"
+    }
+  ],
+  "prerequisite": {
+    "wasmRunId": 49810547703,
+    "linuxRunId": 49810287880,
+    "headSha": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+    "wasmJobId": 153466138924,
+    "symbolStep": {
+      "completedAt": "2026-12-16T15:14:44Z",
+      "conclusion": "success",
+      "name": "Qualify native EM44 Pascal symbol emission and linking",
+      "number": 37,
+      "startedAt": "2026-12-16T15:14:43Z",
+      "status": "completed"
+    },
+    "targetMatrixStep": {
+      "completedAt": "2026-12-16T15:47:26Z",
+      "conclusion": "success",
+      "name": "Compare every advertised language and target in Node and three browsers",
+      "number": 80,
+      "startedAt": "2026-12-16T15:18:25Z",
+      "status": "completed"
+    },
+    "hostedWasmArtifact": {
+      "id": 17018448719,
+      "bytes": 259615112,
+      "githubDigest": "sha256:8fd0e45d2362f15ceff48091972e6970f056f6b2667b78b2afae774d276bd3a4"
+    }
+  },
+  "exactEm44Package": {
+    "sourceRevision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+    "targets": [
+      "em44"
+    ],
+    "manifestSha256": "60a8709a4a3ce314a9091f6b0c6fef3bdc3e81a831d665f594aa3bdd990cfa32",
+    "archiveSha256": "d9a7031514a61a8160af8ec65174ad7ab5526a03d5fc5e12f1428d0269c120b5",
+    "verifiedPackageFiles": 58
+  },
+  "nativeWindows": [
+    {
+      "name": "top",
+      "line": 10,
+      "offset": 0,
+      "length": 4,
+      "hex": "f9ffffff"
+    },
+    {
+      "name": "nested",
+      "line": 6,
+      "offset": 4,
+      "length": 4,
+      "hex": "f7ffffff"
+    },
+    {
+      "name": "wrong-extent",
+      "line": 10,
+      "offset": 0,
+      "length": 4,
+      "hex": "unavailable"
+    },
+    {
+      "name": "outside",
+      "line": 10,
+      "offset": 16,
+      "length": 4,
+      "hex": "unavailable"
+    }
+  ],
+  "chromium": {
+    "schemaVersion": 1,
+    "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+    "source": "parameters.p",
+    "compactEmSha256": "4f6cb642a450f5ca42c8b3863bec2b1b6ea7a5d3819ad3657ca739d16c040dcf",
+    "procedures": [
+      {
+        "emName": "_1inner",
+        "procedureIndex": 1,
+        "startPC": 0,
+        "endPC": 44,
+        "frameBytes": 0,
+        "locals": [],
+        "parameterBytes": 20,
+        "parameters": [
+          {
+            "name": "number",
+            "offset": 4,
+            "type": "int32"
+          },
+          {
+            "name": "letter",
+            "offset": 8,
+            "type": "char"
+          },
+          {
+            "name": "ready",
+            "offset": 12,
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "emName": "top",
+        "procedureIndex": 0,
+        "startPC": 44,
+        "endPC": 86,
+        "frameBytes": 0,
+        "locals": [],
+        "parameterBytes": 16,
+        "parameters": [
+          {
+            "name": "number",
+            "offset": 0,
+            "type": "int32"
+          },
+          {
+            "name": "letter",
+            "offset": 4,
+            "type": "char"
+          },
+          {
+            "name": "ready",
+            "offset": 8,
+            "type": "boolean"
+          }
+        ]
+      },
+      {
+        "emName": "_m_a_i_n",
+        "procedureIndex": 4,
+        "startPC": 86,
+        "endPC": 157,
+        "frameBytes": 0,
+        "locals": [],
+        "parameterBytes": 0,
+        "parameters": []
+      }
+    ],
+    "stops": {
+      "top": {
+        "location": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "procedure": {
+          "emName": "top",
+          "procedureIndex": 0,
+          "startPC": 44,
+          "endPC": 86,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 16,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 0,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 4,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 8,
+              "type": "boolean"
+            }
+          ]
+        },
+        "read": "UNKNOWN_DEBUG_LOCAL",
+        "values": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          "letter": {
+            "name": "letter",
+            "type": "char",
+            "value": "A"
+          },
+          "ready": {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "inner": {
+        "location": {
+          "events": 6,
+          "instructionsExecuted": 133,
+          "line": 6,
+          "file": "parameters.p",
+          "frame": 2147483524,
+          "nextPC": 8
+        },
+        "procedure": {
+          "emName": "_1inner",
+          "procedureIndex": 1,
+          "startPC": 0,
+          "endPC": 44,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 20,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 4,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 8,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 12,
+              "type": "boolean"
+            }
+          ]
+        },
+        "read": "UNKNOWN_DEBUG_LOCAL",
+        "values": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -9
+          },
+          "letter": {
+            "name": "letter",
+            "type": "char",
+            "value": "\u00e9"
+          },
+          "ready": {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        }
+      }
+    },
+    "outside": {
+      "offset": 16,
+      "length": 4,
+      "hex": null
+    },
+    "stdout": "323\n323\n",
+    "exitCode": 0,
+    "manifestSha256": "60a8709a4a3ce314a9091f6b0c6fef3bdc3e81a831d665f594aa3bdd990cfa32",
+    "browserVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true
+  },
+  "nodeChecks": {
+    "typedTopAndNestedDirectCalls": true,
+    "readAgreesWithOriginalStop": true,
+    "indirectCallRefused": true,
+    "mismatchedExtentRefused": true,
+    "crossingRequestRefused": true,
+    "byReferenceLookupRefused": true,
+    "existingScalarAndFrameReplay": true,
+    "targetControls": 56,
+    "requestControls": 36,
+    "externalEMRuntimeControls": 31,
+    "externalEMRequestControls": 58,
+    "em22ArgumentWindowRefused": true,
+    "extendedCleanupForms": [
+      "shortie 24 20 -11",
+      "secondary 1028 1024 -77",
+      "tertiary 131076 131072 -99"
+    ]
+  },
+  "mergedTreeChecks": {
+    "nativeInterpreterAndWasmSourceMatchQualifiedCandidate": true,
+    "sourceStopsAndFrameReplay": true,
+    "parameterReplayInNode": true,
+    "parameterReplayInColdOfflineChromium": true
+  }
+}
