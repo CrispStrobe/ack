@@ -38,6 +38,11 @@ LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68')
 HARNESS = ('scripts/test-wasm-targets.py', 'scripts/dos_execution.py',
            'tests/occam/dos-runner.s', 'tests/wasm/dos-dpmi-probe.s',
            'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
+EM_IMAGE_MODELS = {'em22': (2, 2), 'em24': (2, 4), 'em44': (4, 4), 'emvm': (2, 2)}
+# ELF e_machine and EI_DATA values for the maintained Linux output profiles.
+LINUX_ELF_HEADERS = {'linux386': (3, 'little'), 'linux68000': (4, 'big'),
+                     'linux68k': (4, 'big'), 'linuxmips': (8, 'little'),
+                     'linuxppc': (20, 'big')}
 
 
 def require(condition, message):
@@ -165,6 +170,40 @@ def cell_directory(args, host, cell):
 
 def artifact_record(path, args):
     return {'path': path.relative_to(args.output).as_posix(), 'bytes': path.stat().st_size, 'sha256': sha256(path)}
+
+
+def linked_image_header(target, artifact):
+    if target not in EM_IMAGE_MODELS and target not in LINUX_ELF_HEADERS:
+        return {'status': 'not-checked', 'reason': 'no independent linked-image header check for this target'}
+    with artifact.open('rb') as stream:
+        header = stream.read(52)
+    if target in EM_IMAGE_MODELS:
+        word, pointer = EM_IMAGE_MODELS[target]
+        details = {'format': 'EM load image', 'version': 3, 'wordBytes': word, 'pointerBytes': pointer}
+        # Skip the flags field. Check the unresolved-reference count, version,
+        # model and complete fixed header independently of the compiler report.
+        valid = (len(header) >= 16 + 8 * pointer and header[:2] == b'\xad\x0e'
+                 and header[4:12] == bytes((0, 0, 3, 0, word, 0, pointer, 0)))
+    else:
+        machine, byte_order = LINUX_ELF_HEADERS[target]
+        data_encoding = 1 if byte_order == 'little' else 2
+        details = {'format': 'ELF32', 'machine': machine, 'byteOrder': byte_order, 'type': 'ET_EXEC'}
+        valid = (len(header) == 52 and header[:7] == b'\x7fELF\x01' + bytes((data_encoding, 1))
+                 and int.from_bytes(header[16:18], byte_order) == 2
+                 and int.from_bytes(header[18:20], byte_order) == machine
+                 and int.from_bytes(header[20:24], byte_order) == 1
+                 and int.from_bytes(header[40:42], byte_order) == 52)
+    if valid:
+        return {'status': 'passed', **details}
+    return {'status': 'failed', 'expected': details, 'observedHeaderHex': header.hex()}
+
+
+def qualify_linked_output(cell, artifact, fixture, runner, args):
+    cell['linkedImage'] = linked_image_header(cell['target'], artifact)
+    if cell['linkedImage']['status'] == 'failed':
+        cell['execution'] = {'status': 'not-run', 'reason': 'linked image header check failed'}
+    else:
+        cell['execution'] = execute_artifact(artifact, fixture, runner, args)
 
 
 def runner_catalog(args, targets):
@@ -351,7 +390,7 @@ def native_oracles(args, cells, fixture_by_id, runners, report, checkpoint):
         BASE.write_json(directory / 'compile.json', compiled)
         if compiled['status'] == 'passed':
             row['artifact'] = artifact_record(artifact, args)
-            row['execution'] = execute_artifact(artifact, fixture, runners[cell['target']], args)
+            qualify_linked_output(row, artifact, fixture, runners[cell['target']], args)
         else:
             row['execution'] = {'status': 'not-run', 'reason': 'native compilation failed'}
         BASE.write_json(directory / 'execution.json', row['execution'])
@@ -471,7 +510,7 @@ def validate_engine(name, engine, expected, fixture_by_id, runners, args):
             original = (args.output / reference['artifact']['path']).read_bytes()
             cell['byteComparison'] = {'status': 'passed' if data == original else 'failed',
                                       'nativeSha256': reference['artifact']['sha256']}
-        cell['execution'] = execute_artifact(artifact, fixture_by_id[cell['id']], runners[cell['target']], args)
+        qualify_linked_output(cell, artifact, fixture_by_id[cell['id']], runners[cell['target']], args)
         BASE.write_json(directory / 'compile.json', {key: value for key, value in cell.items() if key != 'execution'})
         BASE.write_json(directory / 'execution.json', cell['execution'])
         print(name + ' ' + '/'.join(map(str, key)) + ': bytes=' + cell['byteComparison']['status']
@@ -489,6 +528,8 @@ def summarize(report):
             'compiled': sum((cell.get('compile', {}).get('status') if name == 'native'
                 else cell.get('status')) == 'passed' for cell in cells),
             'nativeByteMatches': sum(cell.get('byteComparison', {}).get('status') == 'passed' for cell in cells),
+            'linkedImagesChecked': sum(cell.get('linkedImage', {}).get('status') in ('passed', 'failed') for cell in cells),
+            'linkedImagesFailed': sum(cell.get('linkedImage', {}).get('status') == 'failed' for cell in cells),
             'executionsPassed': sum(cell['execution']['status'] == 'passed' for cell in cells),
             'executionsFailed': sum(cell['execution']['status'] == 'failed' for cell in cells),
             'executionsNotRun': sum(cell['execution']['status'] == 'not-run' for cell in cells)}
@@ -653,7 +694,7 @@ def main():
             'sha256': inventory_hash(sorted(retained, key=lambda item: item['path']))}
         failures = []
         for name, summary in report['summary'].items():
-            if summary['compiled'] != len(cells) or summary['executionsFailed'] or (
+            if summary['compiled'] != len(cells) or summary['linkedImagesFailed'] or summary['executionsFailed'] or (
                     name != 'native' and summary['nativeByteMatches'] != len(cells)):
                 failures.append(name)
         for target, requested, field in (
