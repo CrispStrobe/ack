@@ -1,0 +1,68 @@
+{
+  "pullRequest": 430,
+  "sourceRevision": "ca71fc88b67ae7a8bcf65171e4422d9d0006f8b1",
+  "hostedRunId": 49892851555,
+  "sdkOverlay": {
+    "baseSourceRevision": "a78fbdd8b00ab4b23e942a8d1a2a28071c11a47c",
+    "verifiedFiles": 58,
+    "manifestSha256": "afeaf7defb5dc9ce9a8c7dc89e46f9baca71e24abfd8f3429dcdcfc07753adf1",
+    "updatedHelper": {
+      "bytes": 10274,
+      "path": "pascal-debug-map.mjs",
+      "sha256": "31b3d75f07588ed78cec1f13d73a93a4d00c3f8ffbe1af04dc7ee6fe7592a534"
+    }
+  },
+  "baselineHelperFailedEpochFixture": true,
+  "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+  "nativeCompletionStdoutMatched": true,
+  "defaultTransportFixturePassed": true,
+  "browserVersion": "Chrome/151.0.7922.34",
+  "offlineAfterRestart": true,
+  "uncachedFetchRejected": true,
+  "cases": [
+    {
+      "clockMs": 0,
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 145,
+        "line": 7,
+        "file": "tick.p",
+        "frame": 2147483580,
+        "nextPC": 15
+      },
+      "local": {
+        "name": "observed",
+        "type": "int32",
+        "value": 0
+      },
+      "parameter": {
+        "name": "sample",
+        "type": "int32",
+        "value": 0
+      },
+      "stdout": "0\n"
+    },
+    {
+      "clockMs": 2147484000,
+      "lineStop": {
+        "events": 3,
+        "instructionsExecuted": 150,
+        "line": 7,
+        "file": "tick.p",
+        "frame": 2147483580,
+        "nextPC": 15
+      },
+      "local": {
+        "name": "observed",
+        "type": "int32",
+        "value": -2147483296
+      },
+      "parameter": {
+        "name": "sample",
+        "type": "int32",
+        "value": -2147483296
+      },
+      "stdout": "-2147483296\n"
+    }
+  ]
+}

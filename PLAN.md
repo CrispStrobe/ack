@@ -699,8 +699,8 @@ exact local SDK, and passes the hosted compiler replay and Brickwright's
 staged Inspect check. The [Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49874533481)
 passed, and #426 merged at `2540187f5` with the qualified source tree. The
 [broad Linux run](https://github.com/CrispStrobe/ack/actions/runs/49874368745)
-is running. The [merged-source release](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
-is queued. Brickwright's production pin remains at `23e920745`. Receipt
+passed. The [merged-source release](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
+is building. Brickwright's production pin remains at `23e920745`. Receipt
 [#425](https://github.com/CrispStrobe/ack/pull/425) now includes the fix
 and has a fresh [artifact-only run](https://github.com/CrispStrobe/ack/actions/runs/49887885581).
 
@@ -894,22 +894,24 @@ failures, and no inheritance between compiler/runtime revisions.
       source-map mismatch, cancel while paused and fresh-run recovery.
 - [ ] Add the remaining language bindings only after the core contract is stable.
 
-Draft [#427](https://github.com/CrispStrobe/ack/pull/427) adds native parity to
+[#427](https://github.com/CrispStrobe/ack/pull/427) adds native parity to
 the six-stop Pascal replay gate and records the instruction budget boundary.
 The [qualification receipt](doc/audit/2026-12-16/pascal-debug-native-step-parity.json)
 matches breakpoint, step-in, step-over and step-out locations across native
 ACK, Node and cold offline Chromium. At 108 instructions the included-source
 breakpoint lands. At 107 both runtimes report exhaustion at EM PC 6 and
-subsequently replay the same stop. The draft now targets main.
+subsequently replay the same stop. The pull request is ready for review.
+[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49892723969)
 
-Draft [#428](https://github.com/CrispStrobe/ack/pull/428) enforces the Wasm
+[#428](https://github.com/CrispStrobe/ack/pull/428) enforces the Wasm
 file count and logical storage budgets before guest file creation and
 growth. The [file-limit receipt](doc/audit/2026-12-16/em-worker-file-limits.json)
 records live refusal and fresh-run recovery in Node and cold offline
 Chromium, including storage retained by open unlinked files. The hosted
 artifact-only build passed. Its 168 files verified against the manifest,
 and the downloaded package reproduced the four live refusals and fresh runs
-in Node and cold offline Chromium. The draft now targets main.
+in Node and cold offline Chromium. The pull request is ready for review.
+[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49892729234)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49885627346)
 
 Draft [#429](https://github.com/CrispStrobe/ack/pull/429) adds a fixed UTC
@@ -919,6 +921,15 @@ offline Chromium. The guest sees the fixed instant through `time()` and
 `ftime()`. The Wasm wrapper refuses the option for older interpreters, and
 existing full-runner I/O fixtures also passed. The [hosted standalone gate](https://github.com/CrispStrobe/ack/actions/runs/49889168190)
 is queued.
+
+Draft #430 passes the fixed clock through Pascal breakpoints and named-value
+reads. The same image returned the expected local, parameter and completion
+output at the epoch and after the signed tick transition. Native ACK
+matched the completion output in both cases. Node and cold offline Chromium
+used the #429 SDK with the updated replay helper.
+[Pull request](https://github.com/CrispStrobe/ack/pull/430)
+[Qualification receipt](doc/audit/2026-12-16/pascal-fixed-clock-replay.json)
+[Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49892851555)
 
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a
