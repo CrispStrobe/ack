@@ -1,0 +1,276 @@
+{
+  "pullRequest": 425,
+  "harnessRevision": "b1ac74c381215635b60267a1c31700d8431c9480",
+  "qualifiedMainRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+  "hostedWorkflowRunId": 49856019474,
+  "localReceiptSha256": "2bdaddef22b30bef048e9381028bebc8802f12fbfaf0bf345fac1dbee4cbeb8b",
+  "localReceipt": {
+    "schemaVersion": 1,
+    "packageSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+      "sourceFileCount": 11349,
+      "sourceTreeSha256": "80dea594e68860d04043afcc2cb105de4e22431899d78fa48b2f30a380024114"
+    },
+    "manifestSha256": "60a8709a4a3ce314a9091f6b0c6fef3bdc3e81a831d665f594aa3bdd990cfa32",
+    "assets": {
+      "pascal-debug-map.mjs": "0fa21cacbfb9d382790e5d56ce61b54a877cb09265be739955e5a43af802ee50",
+      "stage-em-int.wasm": "b2dac8bf72ec60fdafa805f822b0449d88a426199cd1c1029a26ae65eb5e88b8"
+    },
+    "parameterRequest": {
+      "language": "pascal",
+      "target": "em44",
+      "lineNumbers": true,
+      "optimize": 0,
+      "entrypoints": [
+        "parameters.p"
+      ],
+      "output": "ownership.out",
+      "files": {
+        "parameters.p": "program parameters(output);\nvar counter: integer;\nprocedure top(number: integer; letter: char; ready: boolean; var destination: integer);\n  procedure inner(number: integer; letter: char; ready: boolean; var destination: integer);\n  begin\n    if ready then destination := destination + number + ord(letter);\n    writeln(destination:1)\n  end;\nbegin\n  if ready then destination := destination + number + ord(letter);\n  inner(-9, chr(233), true, destination)\nend;\nbegin\n  counter := 41;\n  top(-7, 'A', true, counter);\n  writeln(counter:1)\nend.\n"
+      },
+      "debugSymbols": true
+    },
+    "parameterMap": {
+      "schemaVersion": 1,
+      "options": {
+        "debugSymbols": true,
+        "entrypoints": [
+          "parameters.p"
+        ],
+        "language": "pascal",
+        "lineNumbers": true,
+        "optimize": 0,
+        "output": "ownership.out",
+        "target": "em44"
+      },
+      "sources": [
+        {
+          "file": "parameters.p",
+          "sha256": "1e108ee97facbbe1275a246dae3e3efaada7b734025967bbc8f9889eb2167136"
+        }
+      ],
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "spans": {
+        "topLine": {
+          "file": "parameters.p",
+          "line": 10
+        }
+      }
+    },
+    "symbolMetadata": {
+      "schemaVersion": 1,
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "source": "parameters.p",
+      "compactEmSha256": "4f6cb642a450f5ca42c8b3863bec2b1b6ea7a5d3819ad3657ca739d16c040dcf",
+      "procedures": [
+        {
+          "emName": "_1inner",
+          "procedureIndex": 1,
+          "startPC": 0,
+          "endPC": 44,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 20,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 4,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 8,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 12,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "emName": "top",
+          "procedureIndex": 0,
+          "startPC": 44,
+          "endPC": 86,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 16,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 0,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 4,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 8,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "emName": "_m_a_i_n",
+          "procedureIndex": 4,
+          "startPC": 86,
+          "endPC": 157,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 0,
+          "parameters": []
+        }
+      ]
+    },
+    "stops": {
+      "top": {
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "A"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      },
+      "inner": {
+        "lineStop": {
+          "events": 6,
+          "instructionsExecuted": 133,
+          "line": 6,
+          "file": "parameters.p",
+          "frame": 2147483524,
+          "nextPC": 8
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -9
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "é"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      }
+    },
+    "controls": {
+      "mismatchedExtent": {
+        "offset": 16,
+        "length": 4,
+        "hex": null
+      },
+      "indirectCall": {
+        "offset": 0,
+        "length": 4,
+        "hex": null
+      },
+      "crossingSpan": "INVALID_REQUEST",
+      "byReference": "UNKNOWN_DEBUG_PARAMETER",
+      "wrongMetadataExtent": "UNAVAILABLE_DEBUG_PARAMETER"
+    },
+    "stdout": "323\n323\n",
+    "exitCode": 0
+  },
+  "independentColdOfflineChromium": {
+    "stops": {
+      "top": {
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "A"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      },
+      "inner": {
+        "lineStop": {
+          "events": 6,
+          "instructionsExecuted": 133,
+          "line": 6,
+          "file": "parameters.p",
+          "frame": 2147483524,
+          "nextPC": 8
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -9
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "é"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      }
+    },
+    "arguments": {
+      "offset": 16,
+      "length": 4,
+      "hex": null
+    },
+    "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+    "stdout": "323\n323\n",
+    "exitCode": 0,
+    "browserVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true
+  }
+}

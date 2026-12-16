@@ -2,7 +2,7 @@
   "sourceRevision": "9d377c85326fb50e0194d81d3a62c42b79a94cb2",
   "workflowRunId": 49811091572,
   "packageJobId": 153468045301,
-  "releasePublisherStatus": "queued",
+  "releasePublisherStatus": "success",
   "packageArtifactId": 17016990107,
   "packageArtifactDigest": "sha256:c8a107f973eebd5839da039b565ad7d791bff18d3d4ee044d9a75bf264ba138d",
   "debugArtifactId": 17016410377,
@@ -17,5 +17,13 @@
   "exitCode": 0,
   "coldOfflineChromium": "Chrome/151.0.7922.34",
   "offlineAfterRestart": true,
-  "qualifiedPRFrameAudit": "pascal-frame-hosted.json"
+  "qualifiedPRFrameAudit": "pascal-frame-hosted.json",
+  "releasePublication": {
+    "jobId": 153541009658,
+    "releaseId": 485099483,
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-9d377c85326fb50e0194d81d3a62c42b79a94cb2",
+    "immutable": false,
+    "verifiedPublishedAssets": 15,
+    "assetVerification": "Every downloaded release asset matched the original workflow upload."
+  }
 }
