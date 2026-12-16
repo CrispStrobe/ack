@@ -197,5 +197,19 @@
       "uncachedFetchRejected": true
     }
   },
-  "remainingGate": "Add a separately bounded Actual Base read using a procedure-specific parameter ceiling. The current load image keeps local bytes and entry PC in the procedure table."
+  "remainingGate": "Add a separately bounded Actual Base read using a procedure-specific parameter ceiling. The current load image keeps local bytes and entry PC in the procedure table.",
+  "linkedCallPreflight": {
+    "disassemblySha256": "bed07c666a7c7a2097e1d9b552cb5c75dae696773dcf34bc0ef963e81dfb5ed1",
+    "cleanupImmediatelyFollowsDirectCall": [
+      {
+        "procedureIndex": 1,
+        "callerCleanupBytes": 20
+      },
+      {
+        "procedureIndex": 0,
+        "callerCleanupBytes": 16
+      }
+    ],
+    "observation": "For this fixture, the linked caller cleanup equals the Pascal procedure parameter byte count, including the nested static link."
+  }
 }
