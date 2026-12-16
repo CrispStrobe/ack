@@ -122,7 +122,7 @@ export async function qualify(baseURL, payload) {
     const decode = data => new TextDecoder('utf-8', {fatal: true}).decode(data);
     const sentinel = Uint8Array.of(0, 127, 128, 255);
     async function execute(item, withFile = false) {
-        const result = await runner.run({artifact: images[item.id], args: item.args,
+        const result = await runner.run({artifact: images[item.id], args: item.args, clockMs: item.clockMs,
             files: withFile ? {'sentinel.bin': sentinel} : {}});
         check(result.exitCode === item.exitCode, item.id + ': exit was ' + result.exitCode);
         check(result.stdout instanceof Uint8Array && decode(result.stdout) === item.stdout,
@@ -213,9 +213,9 @@ async function nodeMain() {
         try {
             const cases = [];
             const {createHash} = await import('node:crypto');
-            const record = (id, model, source, artifact, args, exitCode, stdout, filesHex) => {
+            const record = (id, model, source, artifact, args, exitCode, stdout, filesHex, clockMs) => {
                 const image = Buffer.from(artifact);
-                cases.push({id, model, args, exitCode, stdout, filesHex,
+                cases.push({id, model, args, exitCode, stdout, filesHex, clockMs,
                     sourceSha256: createHash('sha256').update(source).digest('hex'),
                     imageSha256: createHash('sha256').update(image).digest('hex'), image: image.toString('base64')});
             };
@@ -234,6 +234,15 @@ async function nodeMain() {
                     {'host.bin': '4100420a'});
                 const stream = await compileStdoutFixture(compiler);
                 record('stream-io', 'em44', stream.source, stream.artifact, [], 0, 'ready\n', {});
+                const clock = await readFile(new URL('../int/fixed-clock.c', import.meta.url));
+                for (const [model, clockMs, expected] of [
+                    ['em22', 0, '0.000'],
+                    ['em44', 2147483647999, '2147483647.999'],
+                ]) {
+                    const {artifact} = await compiler.compile({language: 'c', target: model, optimize: 0,
+                        files: {'fixed-clock.c': clock}});
+                    record(`fixed-clock-${model}`, model, clock, artifact, [], 0, expected + '\n', {}, clockMs);
+                }
             }
             await writeFile(jsonFile, JSON.stringify(cases));
         } finally { compiler.dispose(); }
