@@ -44,6 +44,15 @@ window returns `lineStop.arguments.hex: null` in Wasm or `hex unavailable`
 in native diagnostics. Undefined or protected bytes inside a verified window
 appear as `??`.
 
+A source step replays the linked image in a fresh execution. On POSIX, the
+native interpreter signals `SIGXCPU` for both a line stop and instruction
+budget exhaustion. Its `line stop:` and `instruction limit of` diagnostics
+identify which event occurred. A requested source stop can use the last
+permitted instruction. A budget one instruction shorter stops execution
+before that line event. The [Pascal replay gate](../tests/wasm/pascal-debug.mjs)
+checks both boundaries and compares native and Wasm breakpoint, step-in,
+step-over and step-out locations, frame addresses and instruction counts.
+
 ## Run an image
 
 For a local Linux archive, run the checksum check from the directory containing
