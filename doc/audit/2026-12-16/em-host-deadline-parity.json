@@ -42,5 +42,16 @@
     "recoveryStdoutHex": "72656164790aff",
     "exitCode": 0
   },
-  "coldOfflineChromium": true
+  "coldOfflineChromium": true,
+  "integration": {
+    "mergeRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+    "pullRequestHead": "cde9d0fd0f593d169d1190bcf86cdf7acbcfc8c3",
+    "changedFilesMatchedQualifiedHead": true,
+    "retainedPascalClockReplay": true,
+    "hostedStandaloneStep": {
+      "runId": 49903207496,
+      "name": "Qualify standalone native and Wasm full EM runners on common linked images",
+      "conclusion": "success"
+    }
+  }
 }

@@ -660,11 +660,11 @@ after a clean-cache install and disconnected restart.
       browser receipts match the published bytes and refuse an offline
       install with the target runner withheld.
 - [ ] Advance the Brickwright pin and UI after the consumer's gates pass.
-      The published SDK staged in Brickwright #2827 replayed seven cases
+      The published `179fe09a7` SDK in Brickwright #2827 replayed seven cases
       each for EM44, EM22 and CP/M after clean-cache installs and cold
       offline restarts. Each profile refused installation with its exact
       runner asset withheld. GitHub reports the release as mutable.
-      [Staged provider receipts](doc/audit/2026-12-16/pascal-published-pin-provider-replay.json)
+      [Staged provider receipts](doc/audit/2026-12-16/pascal-merged-receipt-sdk-intake.json)
 
 **Gate:** per row, immutable assets, source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
@@ -708,7 +708,7 @@ passed. The merged-source package passed its hosted build. All 168 files
 verified, both Pascal runtime archives matched the tick-corrected build, and
 Brickwright's stager and Chromium Inspect fixture passed in an isolated app.
 All 15 published release assets match the workflow upload. Brickwright
-draft #2827 stages the published SDK and generated profiles on its current
+draft #2827 first staged the published SDK and generated profiles on its
 main. The 10 staging tests, five compiler-request tests and the separate
 Inspect replay passed. The staged package also rebuilt both deterministic
 tick fixtures and reproduced their output in native ACK, Node and cold
@@ -739,6 +739,10 @@ instruction-budget boundaries, the typed parameter receipt and the four
 live file-limit refusals. Brickwright staged the workflow artifact in an
 isolated checkout and passed five compiler checks and the Inspect replay.
 All 15 published assets matched the previously qualified workflow upload.
+Brickwright #2827 was refreshed from that release and verified all 168
+files, 21 cold offline provider runs and four live file-limit refusals.
+Stacked Inspect draft #2825 passed five compiler-request tests, five
+source-session tests and the Chromium replay with the exact staged bytes.
 [Published merged SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422)
 [Merged SDK intake](doc/audit/2026-12-16/pascal-merged-receipt-sdk-intake.json)
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49897339392)
@@ -977,7 +981,9 @@ Chromium. Guests see the fixed instant through `time()` and `ftime()`. The
 hosted Linux and Node results agreed. Chromium found 27 dedicated workers,
 and the harness expected 16 because its count omitted the file-limit runs.
 The corrected harness passed Chromium with the same hosted archive and
-images. The pull request is ready for review, with a fresh hosted run.
+images. The exact Linux run and the hosted standalone gate passed on the
+corrected head. #429 merged at `5bfa5e18d`.
+[Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49902479953)
 [Qualification receipt](doc/audit/2026-12-16/em-fixed-guest-clock.json)
 [Hosted rerun](https://github.com/CrispStrobe/ack/actions/runs/49902483047)
 
@@ -985,20 +991,23 @@ images. The pull request is ready for review, with a fresh hosted run.
 reads. The same image returned the expected local, parameter and completion
 output at the epoch and after the signed tick transition. Native ACK
 matched the completion output in both cases. Node and cold offline Chromium
-used the #429 SDK with the updated replay helper. Both drafts now include
-the merged file limits and receipt changes. A local package overlay passed all
+used the #429 SDK with the updated replay helper, the merged file limits
+and receipt changes. A local package overlay passed all
 six fixed-clock cases, the four file-limit refusals and both debugger replays.
 The hosted artifact build passed, and the extracted package reproduced both
-named-value replays in cold offline Chromium. #430 is ready for review and
-targets the corrected #429 branch.
+named-value replays in cold offline Chromium. The packaged inputs matched
+the final head, which merged at `e2ac1a8b9`. Its broader Linux run was
+pending at merge.
+[Main package run](https://github.com/CrispStrobe/ack/actions/runs/49909988823)
 [Qualification receipt](doc/audit/2026-12-16/pascal-fixed-clock-replay.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49897931370)
 
-Draft #431 uses the same linked image for a native process deadline and a
+#431 uses the same linked image for a native process deadline and a
 Wasm worker timeout. Both hosts deliver the guest's readiness marker, stop
 the spinning guest, and accept a fresh input or EOF run with matching
 status. The archived standalone package passed with 28 dedicated workers.
-A local control also passed with the guest wall clock fixed at zero.
+A local control also passed with the guest wall clock fixed at zero. The
+exact hosted standalone gate passed. #431 merged at `559681efa`.
 [Pull request](https://github.com/CrispStrobe/ack/pull/431)
 [Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)

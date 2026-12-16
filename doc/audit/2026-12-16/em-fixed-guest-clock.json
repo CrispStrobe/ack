@@ -150,5 +150,19 @@
     "matchedHostedNodeAndNativeFixtureRuns": true,
     "fixedHeadRevision": "15bd765fa5172a0fd80d470069573dee8475880a",
     "rerunId": 49902483047
+  },
+  "integration": {
+    "mergeRevision": "5bfa5e18db977074ace5710e924929405116145a",
+    "pullRequestHead": "15bd765fa5172a0fd80d470069573dee8475880a",
+    "mergeTreeMatchedPullRequestHead": true,
+    "fullLinuxRun": {
+      "id": 49902479953,
+      "conclusion": "success"
+    },
+    "hostedStandaloneStep": {
+      "runId": 49902483047,
+      "name": "Qualify standalone native and Wasm full EM runners on common linked images",
+      "conclusion": "success"
+    }
   }
 }

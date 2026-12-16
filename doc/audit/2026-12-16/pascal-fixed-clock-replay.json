@@ -155,5 +155,20 @@
         "stdout": "-2147483296\n"
       }
     ]
+  },
+  "integration": {
+    "mergeRevision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+    "pullRequestHead": "17c2815a49009c138eb33597387a6ff1c060246a",
+    "mergeTreeMatchedPullRequestHead": true,
+    "hostedArtifactRun": {
+      "id": 49897931370,
+      "conclusion": "success"
+    },
+    "packagedInputsMatchedHostedArtifactSource": true,
+    "fullLinuxRun": {
+      "id": 49903130098,
+      "statusAtMerge": "pending"
+    },
+    "mainPackageRunId": 49909988823
   }
 }
