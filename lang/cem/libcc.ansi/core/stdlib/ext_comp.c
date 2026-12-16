@@ -13,6 +13,7 @@
 
 #include "ext_fmt.h"
 #include <float.h>
+#include <limits.h>
 #include <errno.h>
 #include <ctype.h>
 #include <ack/config.h>
@@ -547,11 +548,12 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 	int c;
 	int dotseen = 0;
 	int digitseen = 0;
-	int exp = 0;
+	unsigned long scale = 0;
+	int scale_negative = 0;
 
 	if (ss)
 		*ss = (char*)s;
-	while (isspace(*s))
+	while (isspace((unsigned char)*s))
 		s++;
 
 	e->sign = 0;
@@ -566,10 +568,13 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 		case '+':
 			s++;
 	}
-	while (c = *s++, isdigit(c) || (c == '.' && !dotseen++))
+	while (c = (unsigned char)*s++, isdigit(c) || (c == '.' && !dotseen))
 	{
 		if (c == '.')
+		{
+			dotseen = 1;
 			continue;
+		}
 		digitseen = 1;
 		if (e->m1 <= (unsigned long)(0xFFFFFFFF) / 10)
 		{
@@ -582,11 +587,15 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 			a1.h_32 = 0;
 			a1.l_32 = c - '0';
 			b64_add(&(e->mantissa), &a1);
+			if (dotseen)
+			{
+				scale_negative = 1;
+				scale++;
+			}
 		}
-		else
-			exp++;
-		if (dotseen)
-			exp--;
+		/* Once the mantissa fills, only further whole digits add scale. */
+		else if (!dotseen)
+			scale++;
 	}
 	if (!digitseen)
 		return;
@@ -596,49 +605,65 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 
 	if (c == 'E' || c == 'e')
 	{
-		int exp1 = 0;
-		int sign = 1;
-		int exp_overflow = 0;
+		unsigned long exponent = 0;
+		int exponent_negative = (*s == '-');
+		int exponent_overflow = 0;
 
-		switch (*s)
-		{
-			case '-':
-				sign = -1;
-			case '+':
-				s++;
-		}
-		if (c = *s, isdigit(c))
+		if (*s == '-' || *s == '+')
+			s++;
+		if (isdigit((unsigned char)*s))
 		{
 			do
 			{
-				int tmp;
+				unsigned int digit = *s++ - '0';
 
-				exp1 = 10 * exp1 + (c - '0');
-				if ((tmp = sign * exp1 + exp) > MAX_EXP || tmp < -MAX_EXP)
-				{
-					exp_overflow = 1;
-				}
-			} while (c = *++s, isdigit(c));
+				if (exponent > ULONG_MAX / 10 ||
+				    (exponent == ULONG_MAX / 10 && digit > ULONG_MAX % 10))
+					exponent_overflow = 1;
+				else if (!exponent_overflow)
+					exponent = exponent * 10 + digit;
+			} while (isdigit((unsigned char)*s));
 			if (ss)
 				*ss = (char*)s;
 		}
-		exp += sign * exp1;
-		if (exp_overflow)
+
+		/* Cancel opposite scales before applying the table's range.
+		 * This preserves values such as 0.<many zeros>1e+<matching scale>.
+		 */
+		if (exponent_overflow)
 		{
-			exp = sign * MAX_EXP;
-			if (e->m1 != 0 || e->m2 != 0)
-				errno = ERANGE;
+			scale = MAX_EXP + 1;
+			scale_negative = exponent_negative;
 		}
+		else if (scale_negative != exponent_negative)
+		{
+			if (exponent > scale)
+			{
+				scale = exponent - scale;
+				scale_negative = exponent_negative;
+			}
+			else
+				scale -= exponent;
+		}
+		else if (exponent > MAX_EXP || scale > MAX_EXP - exponent)
+			scale = MAX_EXP + 1;
+		else
+			scale += exponent;
 	}
 	if (e->m1 == 0 && e->m2 == 0)
 		return;
+	if (scale > MAX_EXP)
+	{
+		scale = MAX_EXP;
+		errno = ERANGE;
+	}
 	e->exp = 63;
 	while (!(e->m1 & 0x80000000))
 	{
 		b64_sft(&(e->mantissa), -1);
 		e->exp--;
 	}
-	add_exponent(e, exp);
+	add_exponent(e, scale_negative ? -(int)scale : (int)scale);
 }
 
 #include <math.h>
