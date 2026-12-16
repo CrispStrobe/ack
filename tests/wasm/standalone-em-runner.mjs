@@ -63,6 +63,21 @@ async function qualifyStdout(runner, artifact) {
     check(result.exitCode === 7 && new TextDecoder().decode(result.stderr) === 'diagnostic', 'exit or stderr changed');
     check(notifications < 1000, 'rapid tiny lines must be coalesced');
     await rejected(() => runner.run({artifact}, {onStdout: true}), 'INVALID_REQUEST');
+
+    const timeoutMs = 5000;
+    const timedOutPrefix = [];
+    const watchdog = new AbortController();
+    const timer = setTimeout(() => watchdog.abort(), timeoutMs + 5000);
+    try {
+        const timeout = await rejected(() => runner.run({artifact, args: ['spin']}, {
+            timeoutMs, signal: watchdog.signal, onStdout: chunk => timedOutPrefix.push(...chunk)
+        }), 'TIMEOUT');
+        check(timeout.name === 'TimeoutError' && same(timedOutPrefix, ready),
+            'the host deadline must stop a running guest after delivering its readiness marker');
+    } finally {
+        clearTimeout(timer);
+    }
+
     const request = {artifact, args: ['read-byte'], instructionLimit: 100000};
     const received = await runner.run({...request, stdin: Uint8Array.of(255)});
     check(received.exitCode === 0 && same(received.stdout, [...ready, 255]) && !received.stderr.length,
@@ -72,7 +87,9 @@ async function qualifyStdout(runner, artifact) {
         'exhausted buffered input must report EOF');
     return {name: 'live-stdout', stoppedAfter: 'ready\\n', streamedBytes: streamed.length,
         burstBytesBeforeStop: observedBurst.length, notifications, exitCode: result.exitCode,
-        limitPrefixBytes: prefix.length, bufferedInputExit: received.exitCode, eofExit: eof.exitCode};
+        limitPrefixBytes: prefix.length, bufferedInputExit: received.exitCode, eofExit: eof.exitCode,
+        hostDeadline: {timeoutMs, code: 'TIMEOUT',
+            readyHex: timedOutPrefix.map(byte => byte.toString(16).padStart(2, '0')).join('')}};
 }
 
 async function qualifyFileStorage(runner, artifact) {

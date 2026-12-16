@@ -161,6 +161,12 @@ guest's readiness marker, reaps the blocked process when the harness deadline
 expires, and verifies fresh runs with a byte and with closed input. Wasm
 receives a finite input buffer followed by EOF.
 
+The same linked console fixture also emits a readiness marker and spins.
+The native harness kills and reaps that process after its deadline. The Wasm
+runner delivers the marker through `onStdout`, terminates the worker and
+rejects with `TIMEOUT`. The gate compares the marker and checks fresh input
+and EOF runs after termination.
+
 ```sh
 python3 tests/external-em/standalone-native.py \
     --sdk "$SDK_TAR" --archive "$NATIVE_RUNNER_TAR" --receipt native.json
