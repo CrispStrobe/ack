@@ -1,0 +1,32 @@
+{
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "branch": "ci/release-rehearsal-rc1-891e676b",
+  "runId": 49237808513,
+  "attempt": 5,
+  "requestedRetryJobId": 152468462174,
+  "observation": {
+    "status": "queued",
+    "jobId": 153165581901,
+    "jobStatus": "queued",
+    "runnerName": "",
+    "labels": [
+      "macos-15"
+    ]
+  },
+  "laterCapacityObservation": {
+    "id": 152917560280,
+    "run_id": 49634691513,
+    "runner_name": "GitHub Actions 1000598025",
+    "labels": [
+      "macos-15"
+    ],
+    "conclusion": "success",
+    "started_at": "2026-12-15T22:51:08Z",
+    "completed_at": "2026-12-15T22:52:48Z"
+  },
+  "sourceApiSha256": {
+    "release-attempt5.json": "f0d202996221329736a9d6425d65f5fde1cb6fa11fcb178089da45019f3915ea",
+    "release-attempt5-jobs.json": "f77fc2159f9e85dafd2e9bb14159822e008957d851e2318c8451a9876f210d74",
+    "runner-capacity-observation.json": "ba5ad1ccc9bc3a5cde1aae871d6ae1f6574666063269aae1fa4193d8637d120f"
+  }
+}

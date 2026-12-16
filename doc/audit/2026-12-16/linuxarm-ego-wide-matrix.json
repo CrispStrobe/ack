@@ -1,0 +1,1332 @@
+{
+  "scope": "ARM EGO descriptor and native exact64 through EGO optimization",
+  "baseline": {
+    "armSourceRevision": "a922bc779494a57e8575cd1ea01d4c4301f8c736",
+    "intelMacSdkSourceRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "cases": [
+      {
+        "id": "linuxarm-O6-oracle-control",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-literals-arithmetic",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-shifts",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-division",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-conversions-calls",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-formatted-io",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-arm-edge-conversions-switch",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-lladdsub",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llbitset",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llcmp",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llconvert",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-lldivrem",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llmul",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llshift",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linuxarm-O6-legacy-llswitch",
+        "target": "linuxarm"
+      },
+      {
+        "id": "linux386-O6-oracle-control",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-literals-arithmetic",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-shifts",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-division",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-conversions-calls",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-formatted-io",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-lladdsub",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llbitset",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llcmp",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llconvert",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-lldivrem",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llmul",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llshift",
+        "target": "linux386"
+      },
+      {
+        "id": "linux386-O6-legacy-llswitch",
+        "target": "linux386"
+      },
+      {
+        "id": "linux68k-O6-oracle-control",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-literals-arithmetic",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-shifts",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-division",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-conversions-calls",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-formatted-io",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-lladdsub",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llbitset",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llcmp",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llconvert",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-lldivrem",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llmul",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llshift",
+        "target": "linux68k"
+      },
+      {
+        "id": "linux68k-O6-legacy-llswitch",
+        "target": "linux68k"
+      }
+    ],
+    "compiled": 0,
+    "representativeCompilerStderr": {
+      "linuxarm": "error on line 0: /private/tmp/ack-arm-integrated.lsRAh9/src/.obj/arm/staging/share/ack/ego/arm.descr:0: file I/O error\n/private/tmp/ack-arm-integrated.lsRAh9/src/.obj/arm/staging/lib/ack/em_ego: /private/tmp/ack-arm-integrated.lsRAh9/src/.obj/arm/staging/lib/ack/ego/ic got a unix signal\n",
+      "linux386": "dyld[80056]: Library not loaded: /usr/local/opt/libconfig/lib/libconfig.15.dylib\n  Referenced from: <667A02F7-FDD0-3ECC-9789-18EF943C0B7A> /private/tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/ego/ic\n  Reason: tried: '/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file), '/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file)\n/tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/em_ego: /tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/ego/ic got a unix signal\n",
+      "linux68k": "dyld[80164]: Library not loaded: /usr/local/opt/libconfig/lib/libconfig.15.dylib\n  Referenced from: <667A02F7-FDD0-3ECC-9789-18EF943C0B7A> /private/tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/ego/ic\n  Reason: tried: '/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file), '/usr/local/opt/libconfig/lib/libconfig.15.dylib' (no such file)\n/tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/em_ego: /tmp/ack-roadmap-monitor.bF5cdi/sdk/ack/lib/ack/ego/ic got a unix signal\n"
+    }
+  },
+  "focused": {
+    "revision": "444f448e6ce9fef9d5b69d7cf2ab666e174bb0e1",
+    "tree": "bcc893e019b27cf273525c593ce652e1341e9972",
+    "sdk": {
+      "bin/ack": "4a22d5533cb7b76530351a1552fe60e694d0813966a4eef2f9b3c2d210241060",
+      "lib/ack/em_ego": "1392e3e9fa2100647e3a7c953dd849e08a6fccbf99861e88e37d8e6fb152eba1",
+      "share/ack/ego/arm.descr": "2e1b279badc5a25e6d3b9ad2b8d4009490dbae6c20561bcbbe7e0a21b458864a",
+      "share/ack/linuxarm/libem.a": "413ee3b30145a51019075e8525a65cfd2ba94b6fd1eabc500c5b08b476ad17e7"
+    },
+    "guestLogSha256": "f0b86784033b070ea49c6bc211b5c2d5f3033194cd8739b306de997734e7acec",
+    "runnerVersions": [
+      "qemu-arm version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+      "qemu-m68k version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)"
+    ],
+    "results": {
+      "linuxarm": {
+        "required": 21,
+        "executed": 21,
+        "passed": 21
+      }
+    },
+    "cases": [
+      {
+        "id": "linuxarm-O0-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 0,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "e39a5bd20a309da6d01f5d86c6a49a34220dabe03b1c1553d895b8dee0312863",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O0-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 0,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "7834b3e0924e5f2f53c9ef4c4bcb11005e5f51d8957856c9e71881a763d57e6b",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O0-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 0,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "aa4f62a7de3af42db7dc13c95ddd1596de6a50437be3cdf5a398dea09bcd0b0a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O1-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 1,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "e39a5bd20a309da6d01f5d86c6a49a34220dabe03b1c1553d895b8dee0312863",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O1-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 1,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "7834b3e0924e5f2f53c9ef4c4bcb11005e5f51d8957856c9e71881a763d57e6b",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O1-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 1,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "aa4f62a7de3af42db7dc13c95ddd1596de6a50437be3cdf5a398dea09bcd0b0a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O2-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 2,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "42a27d2791e13d5970aaf58b2066838c1218677f9418e692914090601d206ce3",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O2-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 2,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "c6b279c705d975034f9898173f938ebc11a6ffb476457f5e74c11d161eb637c6",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O2-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 2,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "f9a8873813f28f6fe63ed177653505927aac1a3461e034ed1cff3f5fdf412a8c",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O3-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 3,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "af5d5cd9f2043258f21c63376b7504b1ce41251315ee03eb030cbe7cf61f4937",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O3-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 3,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "c6b279c705d975034f9898173f938ebc11a6ffb476457f5e74c11d161eb637c6",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O3-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 3,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "ad689e6e8eed62f06a150dafcab744cfa9ebb3b078c8babc8c0dce3862c0d7db",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O4-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 4,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "f10dc450259d593d09e61496b8a455266bc42dfedb61b4e12a18b34a17fe833a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O4-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 4,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "c6b279c705d975034f9898173f938ebc11a6ffb476457f5e74c11d161eb637c6",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O4-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 4,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "ad689e6e8eed62f06a150dafcab744cfa9ebb3b078c8babc8c0dce3862c0d7db",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O5-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 5,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "f10dc450259d593d09e61496b8a455266bc42dfedb61b4e12a18b34a17fe833a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O5-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 5,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "c6b279c705d975034f9898173f938ebc11a6ffb476457f5e74c11d161eb637c6",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O5-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 5,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "ad689e6e8eed62f06a150dafcab744cfa9ebb3b078c8babc8c0dce3862c0d7db",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "f10dc450259d593d09e61496b8a455266bc42dfedb61b4e12a18b34a17fe833a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-arm-hello",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "arm-hello",
+        "expectedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "imageSha256": "c6b279c705d975034f9898173f938ebc11a6ffb476457f5e74c11d161eb637c6",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "fa3200d701058c62ddfe588af80d337bf591d11499e064fb646f3872cd7c7ad1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-arm-fib",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "arm-fib",
+        "expectedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "imageSha256": "ad689e6e8eed62f06a150dafcab744cfa9ebb3b078c8babc8c0dce3862c0d7db",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0bc7dc6b1634089eafbdd53b8e61beab61d556bce6a383ef8bf28477e3112ec1",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      }
+    ],
+    "failures": [],
+    "egoLevels": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "combined": {
+    "revision": "7408e1805991dbd51732e3c0dcbffcbeb450a454",
+    "tree": "46c3a320ab74b9b26c0cb898f37ca351d6e9dd49",
+    "sdk": {
+      "bin/ack": "007030a263b45d3366131624c1886843cc6fd299d2619d055e6153abdf62a800",
+      "lib/ack/em_ego": "844c8ecaae8e7b25a83c3c5b35bcf687328da217f9a5eb2bbc8e8b57f6b56292",
+      "share/ack/ego/arm.descr": "2e1b279badc5a25e6d3b9ad2b8d4009490dbae6c20561bcbbe7e0a21b458864a",
+      "share/ack/linux386/libem.a": "d972d120ca535a2c51ac191ee72970ce2052c47b19ccf7af6284f4e5bcdff192",
+      "share/ack/linux68k/libem.a": "f0fd7e19a4165e89fd2aafbe6a5912e4080d5041988bb0341d2403add5b5085f",
+      "share/ack/linuxarm/libem.a": "e0fce0763634667c819e131dc382713b8e5290ac7d19cded107417059d362cf7"
+    },
+    "guestLogSha256": "bd3a1a8282912af20b2dc78d1cdfd19f2fccbfe7279049d7db6f37d63830ae49",
+    "runnerVersions": [
+      "qemu-arm version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+      "qemu-m68k version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)"
+    ],
+    "results": {
+      "linux386": {
+        "required": 14,
+        "executed": 14,
+        "passed": 14
+      },
+      "linux68k": {
+        "required": 14,
+        "executed": 14,
+        "passed": 14
+      },
+      "linuxarm": {
+        "required": 15,
+        "executed": 15,
+        "passed": 15
+      }
+    },
+    "cases": [
+      {
+        "id": "linuxarm-O6-oracle-control",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "f10dc450259d593d09e61496b8a455266bc42dfedb61b4e12a18b34a17fe833a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-literals-arithmetic",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "literals-arithmetic",
+        "expectedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "imageSha256": "ca3a7a30998f85c8096075ac0622d3a6626b5c22cb2d718b4bdd9d1d92f3405b",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-shifts",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "shifts",
+        "expectedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "imageSha256": "877ad8b45304b3f06518d6f8d05ecbaf8b6a66baab43c400452e9341f61ee7c5",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-division",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "division",
+        "expectedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "imageSha256": "bdd734199159c9b2383a422c2a72df3bc3e9d26566a892ec0356540fee1669cf",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-conversions-calls",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "conversions-calls",
+        "expectedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "imageSha256": "d2c3dc111579067e540a3516ec720d36a49ceb816bbc3efdb5415f67d8a58d2b",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-formatted-io",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "formatted-io",
+        "expectedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "imageSha256": "975f11584574bf14dc7f0c7b4870828cff131835ac62f2316fdb56435bc2bccc",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-arm-edge-conversions-switch",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "arm-edge-conversions-switch",
+        "expectedStdoutSha256": "eb03aebf7222e29016ce622e47ba60347444f74540fb993f6f7843c627924a83",
+        "imageSha256": "81b59fcaefcc621ace9948061e78c625ac07ba0888cdce8b56ab6ba2a277dbf2",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "eb03aebf7222e29016ce622e47ba60347444f74540fb993f6f7843c627924a83",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-lladdsub",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lladdsub",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "30ad245017332e3a98faa84352e48d860d84df521ad2a22ca9dad0a0bfb6609e",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llbitset",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llbitset",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "0f8222b8ee90080c93d0bda5587d5ce38b1a70aec4396b34d5f29c0e9707a3fa",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llcmp",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llcmp",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "37c0a3338c469db32544929269c07d397c00cc45f8c0be8441876ca927e3a1fc",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llconvert",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llconvert",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "5ab5e0a9662ee87ac65bfa06240e8328e8967aee34ecc56b06e0835361b1d77a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-lldivrem",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lldivrem",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "6f68ff73b1a1d309e84bdc200b176b01a7e199b443befb5ef47ee63bdd08b4f9",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llmul",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llmul",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "394cfb3b5adb092be6e76ad79eedf8f1ad56a6bf0cc01023d78379538f38c5ab",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llshift",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llshift",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "8be02227dfdefd2f470749f470b00373ea309c074764ce4e506c828f11c81728",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linuxarm-O6-legacy-llswitch",
+        "target": "linuxarm",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llswitch",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "63a2001836012e21bdeecb4b059562d49a98c7dfb3b838856933e0a769438d42",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-oracle-control",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "4241e205cdbeffefdfbdc47ff674fa9e7b211d158d1b9f58bd52deb5aa95cb42",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-literals-arithmetic",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "literals-arithmetic",
+        "expectedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "imageSha256": "a0a3290a7ee9ba216597fafdccee65bff951dface699ca4842a7dba0d48c556f",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-shifts",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "shifts",
+        "expectedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "imageSha256": "ca4e1e3041ccd78839e1992f201bf138e9f025c5319cf76d6fcd0ed23f4bd524",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-division",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "division",
+        "expectedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "imageSha256": "e905634faee3dea72f679090bc1d70375797aca7e5d6e69ed12ef2a29a0e77c1",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-conversions-calls",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "conversions-calls",
+        "expectedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "imageSha256": "9806a751d024ca033302ec21e7fe9f35c687edee1c2f3c2c6385bc4431872ada",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-formatted-io",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "formatted-io",
+        "expectedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "imageSha256": "95368247c7ff370343e8985e362c199284e7fd9b996061649118b17df119c547",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-lladdsub",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lladdsub",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "f1f04c5e9d16ffe25a9f53b1385971fd1e5b2c5174c8aa2fb9c7419b89d6957d",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llbitset",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llbitset",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "de1fb9978c2f55f9104d445aaa0b5eaa20094cc75ef421f26bfeb4dbf8c3284c",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llcmp",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llcmp",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "cf94f73b5ddc76e28663e5841cba58171d8d712244899ad2735b0c488153ab4f",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llconvert",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llconvert",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "605ce5d4ccf4f477e2a91fade221880b07c6c132524dad48ff3d01a4c903db6c",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-lldivrem",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lldivrem",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "fb9959435e5627a2a8ca58028a4cdce71d328eb7c8dde4f34f7ce5379b8d438f",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llmul",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llmul",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "a91ff607df139b052c52f12aeb3f7de44c2db4986b20070306b83bab168e6e25",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llshift",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llshift",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "a8b8ac683ea0917c1ee61f52dbb492a62838220cba77e32aa482d100e085115c",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux386-O6-legacy-llswitch",
+        "target": "linux386",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llswitch",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "cb172c31ca72e9d2f0cd9ed005ef6cbc7d375e91a94f9a96a9ba0ed6c3615eda",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-oracle-control",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "oracle-control",
+        "expectedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "imageSha256": "b24be6fdc45b7087dc21a785d12712e03126acd306b51573b6b73243b8590f0a",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "3e680f8f9292e4e0bcd21debd468635f47fff5daaf5cfac31492060ecf967432",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-literals-arithmetic",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "literals-arithmetic",
+        "expectedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "imageSha256": "1e943d4b4ceebcba02388f74e39dea21c4fac6c41fde38d810d0f4e7311480cd",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "37d213899885e6dd543afe9f22e31edbdcc0004ffe913d0338f45653f30477b8",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-shifts",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "shifts",
+        "expectedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "imageSha256": "7facc91befdcc0cb5dee4a54b20eb28d3c75d94720a07af968c0b7f540800ff8",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "eb45833a99f55f25ca1dcffaa3f5cd5f5e3c3317294095f543948e720cf0eb7e",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-division",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "division",
+        "expectedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "imageSha256": "b8c67c297b63aa85ea94e4be950f997a3de77dadca6ec5ec52d3b53a3956cd4e",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "18dff1bd8a1e0f2fc40bf5920c54af25014bd738a93b5781b8a53cb430ddab82",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-conversions-calls",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "conversions-calls",
+        "expectedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "imageSha256": "b4a126dfcbcda86855e2934456d1efa2a23ef1a2e102b88311be3bd60219517f",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "e627b13124eaa2a4146a812424e663fcef3ca39638d0f682638e05c0683ad10b",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-formatted-io",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "formatted-io",
+        "expectedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "imageSha256": "12a5dbed1285ac79a2820e30950b21bfe4799b1bc5b3f51f89cee3c5a3b1e90b",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "0e40dfd6086768b51e90446858e33d1870b3ac468c9f24853d0e3dbdf4557f65",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-lladdsub",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lladdsub",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "2acc8dde7fa09b6a4109d24848da149860638b2084a47560ae13fa9c4a1dd999",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llbitset",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llbitset",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "070c21ddb4601851cb9002811735839ac836d327040d7694ddeea36faced603e",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llcmp",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llcmp",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "6645a09f9c2094becddf7720b800fb2c7e2fffc42fb7e4444d183209804f8d3d",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llconvert",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llconvert",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "be3141d8db3107bab139b7e54f1f7333397df9dce1ed4db1390646e780167c32",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-lldivrem",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-lldivrem",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "11be274aa73dbbb6bafd0d88eba57700b2340558f54e7212fa88def1b6a205e9",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llmul",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llmul",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "9ef58bacae9e397a4b434fcd349f6d5e0d3b82a47def62314a58e1599d8d3ac5",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llshift",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llshift",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "838d463d8a81f6cc87eb6abd6b4f49d2e3036e6e85cfe8e959d320d804c1f4d0",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "linux68k-O6-legacy-llswitch",
+        "target": "linux68k",
+        "expected": 0,
+        "optimization": 6,
+        "fixture": "legacy-llswitch",
+        "expectedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "imageSha256": "dfbc373fb01a5ff76c6531907dea7493df79b6dfd75bf3660bad73f8f7651147",
+        "observedExitCode": 0,
+        "observedStdoutSha256": "302f05a26f1fc21acd75627fc82638d6d8599cc662dcf8d1ba59eda1b494fe4a",
+        "stderrEmpty": true,
+        "passed": true,
+        "compileStatuses": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "failures": []
+  },
+  "emulators": {
+    "qemu-arm-static": "4707fc8fee4660dba6d150d930152d995f2aa784e3b52b4deb8be282533d1f87",
+    "qemu-m68k-static": "dcefeb7ebdfe0c68e2e6148ffe19c7cfde2c684901452213f73fa126c0b8672f"
+  }
+}
