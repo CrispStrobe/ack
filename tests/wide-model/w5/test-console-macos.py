@@ -50,7 +50,7 @@ def check_formatted_output(stage, opt, work):
     require(b'pointer not aligned' not in link.stderr, 'unused switch descriptor reached the linker')
     run(['/usr/bin/codesign', '--verify', '--strict', floating], work)
     symbols = run(['/usr/bin/nm', '-P', floating], work).stdout.splitlines()
-    for symbol in (b'__f_print', b'_strtod', b'__doscan', b'_snprintf'):
+    for symbol in (b'__f_print_decimal', b'_strtod', b'__doscan', b'_snprintf'):
         require(any(line.split()[:2] == [symbol, b'T'] for line in symbols),
                 f'missing ACK ABI symbol {symbol!r}')
     result = run([floating], work)
