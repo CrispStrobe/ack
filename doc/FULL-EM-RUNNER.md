@@ -31,9 +31,13 @@ Consumers that pin a package can pass its lowercase manifest SHA-256 as
 `PACKAGE_MISMATCH` before interpreter assets load. The expected digest must
 come from the consumer's verified package metadata.
 
-After guest execution, the Wasm worker checks the flat file inventory and total
-file size before copying any file contents into the result. The inventory
-limit is 128 guest files plus the interpreter's diagnostic file.
+The Wasm worker enforces a limit of 128 regular guest files plus the
+interpreter's diagnostic file, and 5 MiB of combined logical file contents.
+It checks creation and growth before allocation and stops the run with
+`FILE_LIMIT` when either limit is exceeded. Unlinked files retain their
+storage allocation until their last descriptor closes. The read-only load
+image is outside the file budget, and console output has its own budget.
+The worker checks the flat working directory again before returning files.
 
 At an EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
 in Wasm or `-Aoffset:length:extent` in the native interpreter. The offset
@@ -43,6 +47,15 @@ stack cleanup and keeps the read inside its live argument area. An unverified
 window returns `lineStop.arguments.hex: null` in Wasm or `hex unavailable`
 in native diagnostics. Undefined or protected bytes inside a verified window
 appear as `??`.
+
+A source step replays the linked image in a fresh execution. On POSIX, the
+native interpreter signals `SIGXCPU` for both a line stop and instruction
+budget exhaustion. Its `line stop:` and `instruction limit of` diagnostics
+identify which event occurred. A requested source stop can use the last
+permitted instruction. A budget one instruction shorter stops execution
+before that line event. The [Pascal replay gate](../tests/wasm/pascal-debug.mjs)
+checks both boundaries and compares native and Wasm breakpoint, step-in,
+step-over and step-out locations, frame addresses and instruction counts.
 
 ### Fixed guest wall clock
 

@@ -124,12 +124,20 @@ jobs:
           node tests/wasm/pascal-debug.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
           .obj/wasm/pascal-debug.json
       - name: Qualify Pascal scalar locals and value parameter reads from the archive
+        if: ${{ hashFiles('tests/wasm/pascal-debug-transport.mjs') != '' }}
         run: >-
           node tests/wasm/pascal-debug-transport.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-debug-transport.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: brickwright-pascal-debug
           path: .obj/wasm/pascal-debug.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ hashFiles('.obj/wasm/pascal-debug-transport.json') != '' }}
+        with:
+          name: brickwright-pascal-debug-transport
+          path: .obj/wasm/pascal-debug-transport.json
           if-no-files-found: error
       - name: Qualify fixed-clock Pascal breakpoint and named-value replay
         run: >-

@@ -75,6 +75,44 @@ async function qualifyStdout(runner, artifact) {
         limitPrefixBytes: prefix.length, bufferedInputExit: received.exitCode, eofExit: eof.exitCode};
 }
 
+async function qualifyFileStorage(runner, artifact) {
+    const decode = bytes => new TextDecoder().decode(bytes);
+    const files = Object.fromEntries(Array.from({length: 128}, (_, index) =>
+        [`input-${index}.bin`, new Uint8Array()]));
+    for (const [mode, inputs, code] of [
+        ['file-count', files, 'FILE_LIMIT'],
+        ['file-overflow', {}, 'FILE_LIMIT'],
+        ['file-unlinked', {}, 'FILE_LIMIT'],
+        ['file-image', {}, 'FILE_PATH'],
+    ]) {
+        const observed = [];
+        await rejected(() => runner.run({artifact, args: [mode], files: inputs},
+            {onStdout: bytes => observed.push(...bytes)}), code);
+        check(decode(Uint8Array.from(observed)) === 'ready\n', `${mode}: guest continued after its file limit`);
+        const recovered = await runner.run({artifact});
+        check(recovered.exitCode === 0 && decode(recovered.stdout) === 'ready\n' &&
+            Object.keys(recovered.files).length === 0, `${mode}: file limit affected a fresh run`);
+    }
+
+    const overwrite = await runner.run({artifact, args: ['file-overwrite']});
+    const filled = overwrite.files['large.bin'];
+    check(overwrite.exitCode === 0 && decode(overwrite.stdout) === 'ready\ndone\n' &&
+        filled?.length === 5 * 1024 * 1024 - 4096 && filled[0] === 66 && filled.at(-1) === 65,
+        'the file storage bound must allow overwrites in an existing extent');
+    const released = await runner.run({artifact, args: ['file-released']});
+    const remaining = released.files['remaining.bin'];
+    check(released.exitCode === 0 && decode(released.stdout) === 'ready\ndone\n' &&
+        remaining?.length === 3 * 1024 * 1024 && remaining.at(-1) === 67 &&
+        Object.keys(released.files).length === 1,
+        'closing an unlinked file must return its storage to the run');
+    const truncated = await runner.run({artifact, args: ['file-truncated']});
+    check(truncated.exitCode === 0 && truncated.files['large.bin']?.length === 0 &&
+        truncated.files['remaining.bin']?.length === remaining.length,
+        'truncating a file must return its storage to the run');
+    return {name: 'file-storage', liveRefusals: 4, overwriteBytes: filled.length,
+        releasedBytes: remaining.length, freshRuns: 4};
+}
+
 export async function qualify(baseURL, payload) {
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     // Exercise the default relative asset URLs from the relocated entry point.
@@ -110,7 +148,10 @@ export async function qualify(baseURL, payload) {
     try {
         const runs = [];
         for (const item of payload.cases) runs.push(await execute(item));
-        if (images['stream-io']) controls.push(await qualifyStdout(runner, images['stream-io']));
+        if (images['stream-io']) {
+            controls.push(await qualifyStdout(runner, images['stream-io']));
+            controls.push(await qualifyFileStorage(runner, images['stream-io']));
+        }
         const original = images.em44;
         const unsupported = original.slice();
         unsupported[8] = 2; // EM24 word/pointer pair.
@@ -153,7 +194,8 @@ export async function qualifyPackagedStdout(compiler, baseURL) {
     const {createEmRunner} = await import(new URL('em.mjs', baseURL));
     const runner = createEmRunner();
     try {
-        return await qualifyStdout(runner, artifact);
+        const stdout = await qualifyStdout(runner, artifact);
+        return {...stdout, fileStorage: await qualifyFileStorage(runner, artifact)};
     } finally {
         runner.dispose();
     }
