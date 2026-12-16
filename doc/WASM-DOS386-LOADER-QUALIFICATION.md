@@ -63,6 +63,14 @@ patch has passed applicability and syntax checks against Brickwright
 `91a2907b31357247246d9c0e410893147fdd7e9b` and awaits integration.
 [FreeDOS replay and input hashes](audit/2026-12-15/dos386-freedos-guest-replay.json).
 
+The exact [Brickwright #2800](https://github.com/CrispStrobe/brickwright/pull/2800)
+test also passed on downstream base `8a50b50e5c` with the published ACK
+`5423311c9` SDK. The replay verified Fortran and Algol termination words
+`00 00`, the exit-one word `01 00`, all three transcripts, and the DPMI
+probe. The legacy screen checks passed. The separate guarded Algol
+control refused x87 execution before writing a termination word.
+[Current replay and input hashes](audit/2026-12-16/dos386-current-brickwright-replay.json).
+
 The next replay can use the historical downstream checkout, the original ACK
 release, and the media pinned in its
 [catalog](https://github.com/CrispStrobe/brickwright/blob/8bac6cb33d99e6211a6c5941f36009e921a21e50/overlay/scratch-gui/src/lib/bw-machines/guest-downloads.js#L29-L60).
