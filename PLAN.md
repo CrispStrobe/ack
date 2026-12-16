@@ -677,9 +677,12 @@ package. The [hosted artifact qualification](https://github.com/CrispStrobe/ack/
 is pending. The [Brickwright Code module replay](doc/audit/2026-12-16/pascal-debug-brickwright-replay.json)
 reproduced the Pascal breakpoint, step into and step out in Chromium with the
 shipped ACK `23e920745` pin, the staged `9d377c853` release and the local
-parameter-enabled EM44 candidate. The existing Brickwright source session
-exposes line stepping. Named value reads still need a Brickwright integration,
-and the [merged parameter SDK](https://github.com/CrispStrobe/ack/actions/runs/49841335325)
+parameter-enabled EM44 candidate. Draft [Brickwright #2825](https://github.com/CrispStrobe/brickwright/pull/2825)
+adds opt-in named locals and value parameters to the source session. Its
+[Chromium replay](doc/audit/2026-12-16/pascal-debug-brickwright-named-values.json)
+records typed values, an uninitialized local, and stale stop, mismatched image
+and by-reference refusals. Code UI wiring and package adoption remain open.
+The [merged parameter SDK](https://github.com/CrispStrobe/ack/actions/runs/49841335325)
 is awaiting hosted qualification.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)

@@ -1,0 +1,104 @@
+{
+  "brickwrightBaseRevision": "d8aa00b271bd674f7ceee433f55276ba6e1d80d7",
+  "brickwrightPullRequest": 2825,
+  "brickwrightHeadRevision": "46329d427366d76156a0db2faeaed3064276cec7",
+  "testedSourceTree": "b0c896e3211cdff309e08d99d0ff7ae75f387412",
+  "ackCandidateRevision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+  "ackMergedPackageWorkflowRunId": 49841335325,
+  "ackReceiptWorkflowRunId": 49856019474,
+  "nodeTestsPassed": 5,
+  "legacyLineReplay": {
+    "currentPin": {
+      "revision": "23e920745b21230ddbe432dd23f657b57e748837",
+      "imageSha256": "9aca0c693bf362064e450cd8a79e34e6caf2eba235880001c384c86ebca528d3",
+      "exit": {
+        "exitCode": 0
+      },
+      "stdout": "         12\n"
+    },
+    "frameRelease": {
+      "revision": "9d377c85326fb50e0194d81d3a62c42b79a94cb2",
+      "imageSha256": "5528a5372eed77e02c34755ee2f726802f0ec2e7a88e1838f78422c6ba68b87c",
+      "exit": {
+        "exitCode": 0
+      },
+      "stdout": "         12\n"
+    },
+    "localParameterCandidate": {
+      "revision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+      "imageSha256": "5528a5372eed77e02c34755ee2f726802f0ec2e7a88e1838f78422c6ba68b87c",
+      "exit": {
+        "exitCode": 0
+      },
+      "stdout": "         12\n"
+    }
+  },
+  "chromiumNamedValues": {
+    "imageSha256": "45576f283fbe0f8f97889d25981e853f336d015a8a5f39336413a7c2a75161c9",
+    "first": {
+      "id": 1,
+      "reason": "breakpoint",
+      "events": 2,
+      "executed": 106,
+      "nextPC": 8,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 5,
+        "exact": true,
+        "frame": 2147483568
+      }
+    },
+    "next": {
+      "id": 2,
+      "reason": "step",
+      "events": 3,
+      "executed": 110,
+      "nextPC": 15,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 6,
+        "exact": true,
+        "frame": 2147483568
+      }
+    },
+    "number": {
+      "name": "number",
+      "type": "int32",
+      "value": -7
+    },
+    "letter": {
+      "name": "letter",
+      "type": "char",
+      "value": "A"
+    },
+    "ready": {
+      "name": "ready",
+      "type": "boolean",
+      "value": true
+    },
+    "unavailable": {
+      "name": "temporary",
+      "type": "int32",
+      "value": null
+    },
+    "byReference": "UNKNOWN_DEBUG_PARAMETER",
+    "stale": "INVALID_DEBUG_STOP",
+    "current": {
+      "name": "temporary",
+      "type": "int32",
+      "value": -7
+    },
+    "exit": {
+      "exitCode": 0
+    },
+    "stdout": "58\n",
+    "wrongImage": "STALE_DEBUG_SYMBOLS",
+    "browserVersion": "151.0.7922.34",
+    "source": "program calls(output);\nprocedure inspect(number: integer; letter: char; ready: boolean; var destination: integer);\nvar temporary: integer;\nbegin\n  temporary := number;\n  if ready then destination := temporary + ord(letter);\n  writeln(destination:1)\nend;\nvar value: integer;\nbegin\n  inspect(-7, 'A', true, value)\nend.\n"
+  },
+  "scope": "Opt-in Pascal compiler and source session in Chromium using a local EM44 SDK. Code UI wiring and shipped SDK selection remain open."
+}
