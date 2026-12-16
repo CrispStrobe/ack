@@ -14,7 +14,7 @@ int ack_host_format_float(double value, int flags, char* out, int conversion,
     int n;
     locale_t locale;
 
-    if (capacity <= 0 || precision < 0 || precision > ACK_DOPRNT_MAXPREC)
+    if (capacity <= 0 || precision < 0)
         return -1;
     switch (conversion) {
         case 'f': case 'e': case 'E': case 'g': case 'G': break;

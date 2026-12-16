@@ -39,7 +39,12 @@ typedef unsigned long scan_count_t;
 static char int_buf[INT_DIGITS + 2];
 
 #if ACKCONF_WANT_STDIO_FLOAT
+#ifdef ACK_DARWIN_DECIMAL_SCAN
+#define DECIMAL_FIELD_LIMIT 512
+static char inp_buf[DECIMAL_FIELD_LIMIT + 1];
+#else
 #include "../stdlib/ext_fmt.h"
+#endif
 #endif
 
 int (*_doscan_get)(void);
@@ -150,6 +155,81 @@ static int o_collect(int c, char type, scan_count_t width, int limited,
 }
 
 #if ACKCONF_WANT_STDIO_FLOAT
+#ifdef ACK_DARWIN_DECIMAL_SCAN
+static char* f_collect(int c, int width)
+{
+	char* bufp = inp_buf;
+	int digit_seen = 0;
+
+	if (c == '-' || c == '+')
+	{
+		*bufp++ = c;
+		if (--width)
+			c = _doscan_get();
+	}
+
+	while (width && isdigit(c))
+	{
+		digit_seen++;
+		*bufp++ = c;
+		if (--width)
+			c = _doscan_get();
+	}
+	if (width && c == '.')
+	{
+		*bufp++ = c;
+		if (--width)
+			c = _doscan_get();
+		while (width && isdigit(c))
+		{
+			digit_seen++;
+			*bufp++ = c;
+			if (--width)
+				c = _doscan_get();
+		}
+	}
+
+	if (!digit_seen)
+	{
+		if (width && c != EOF)
+			_doscan_unget(c);
+		return NULL;
+	}
+	else
+		digit_seen = 0;
+
+	if (width && (c == 'e' || c == 'E'))
+	{
+		*bufp++ = c;
+		if (--width)
+			c = _doscan_get();
+		if (width && (c == '+' || c == '-'))
+		{
+			*bufp++ = c;
+			if (--width)
+				c = _doscan_get();
+		}
+		while (width && isdigit(c))
+		{
+			digit_seen++;
+			*bufp++ = c;
+			if (--width)
+				c = _doscan_get();
+		}
+		if (!digit_seen)
+		{
+			if (width && c != EOF)
+				_doscan_unget(c);
+			return NULL;
+		}
+	}
+
+	if (width && c != EOF)
+		_doscan_unget(c);
+	*bufp = '\0';
+	return bufp - 1;
+}
+#else
 struct float_input
 {
 	scan_count_t width;
@@ -165,6 +245,7 @@ static int float_next(void* input)
 	field->current = o_next(&field->width, field->limited, &field->count);
 	return field->current;
 }
+#endif
 
 #endif
 
@@ -513,6 +594,18 @@ int _doscan(const char* format, va_list ap)
 			case 'g':
 			case 'G':
 			{
+#ifdef ACK_DARWIN_DECIMAL_SCAN
+				char* end;
+
+				if (!(flags & FL_WIDTHSPEC) || width > DECIMAL_FIELD_LIMIT)
+					width = DECIMAL_FIELD_LIMIT;
+				if (!width || !(end = f_collect(ic, width)))
+					return done;
+				nrchars += end - inp_buf;
+				if (!(flags & FL_NOASSIGN))
+				{
+					double value = strtod(inp_buf, NULL);
+#else
 				struct float_input field;
 				struct EXTEND number;
 				int valid;
@@ -536,6 +629,7 @@ int _doscan(const char* format, va_list ap)
 				{
 					double value = _ext_dbl_cvt(&number);
 
+#endif
 					if (flags & FL_LONGDOUBLE)
 						*va_arg(ap, long double*) = (long double)value;
 					else if (flags & FL_LONG)

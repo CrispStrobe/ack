@@ -68,6 +68,8 @@ if platform.system() == "Darwin":
             flags += " -Denviron=ack_environ"
         if routine == "fopen":
             flags += " -DACKCONF_WANT_POSIX_OPEN_FLAGS=1"
+        if routine == "doscan":
+            flags += " -DACK_DARWIN_DECIMAL_SCAN"
         if routine == "float_format":
             flags += " -Ilang/cem/libcc.ansi/core/printf"
         simplerule(

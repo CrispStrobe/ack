@@ -453,6 +453,8 @@ int _vfprintf(const char* fmt, va_list ap)
 
 				flags |= FL_SIGNEDCONV;
 				s = _f_print_decimal(&ap, &flags, s, c, precision, &tail);
+				if (!s)
+					return -1;
 				break;
 #endif
 			case 'r':
