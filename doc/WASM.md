@@ -188,6 +188,35 @@ path, intermediate file collision or duplicate definition produces a diagnostic.
 The first checked module is CRC-16. Other ABI models and other library modules
 each require a separate qualification receipt.
 
+### CP/M with an explicitly selected C89 provider
+
+Select this route when `targetDetails.cpm.pascalCProviderVersion === 1`.
+Use `target: 'cpm'`, `output: 'program.com'`, and
+`pascalProvider.model: 'em22'`. The model identifies the two-byte word
+and pointer ABI. ACK lowers the modules to 8080 code, links the CP/M
+Pascal startup and runtime, and returns a flat `.COM` for `createCpmRunner`.
+The guest returns through CP/M warm boot. The CRC test checks exact console
+bytes and successful host emulation, including the deliberate
+`CRC16 FAILED` control.
+
+```sh
+node tests/wasm/pascal-provider.mjs "$ACK_WASM_DIR" "$ACKDIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json cpm "$CPM_EMULATOR"
+python3 tests/wasm/pascal-provider-browser.py "$ACK_WASM_DIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json pascal-provider-cpm-chromium.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+In the [local feasibility replay](audit/2026-12-15/pascal-provider-cpm-preflight.json),
+all 14 images at `-O0` and `-O1` matched
+between the installed `891e676b` native SDK and the
+[Wasm qualification archive](https://github.com/CrispStrobe/ack/actions/runs/49489553559/artifacts/16862407097)
+with the candidate request handling. Both 8080 engines produced the expected
+output. The edited-input images measured 51,554 bytes with the Pascal
+provider and 50,566 bytes with the C89 provider at `-O1`. The source-addressed
+Wasm release workflow includes both CP/M receipts in `SHA256SUMS` after
+checking the archive, runner and fixture bytes.
+
 ### Released EM44 C89 provider
 
 The `77307c1b76adce6d862971824382d7783385637c` Wasm release advertises
