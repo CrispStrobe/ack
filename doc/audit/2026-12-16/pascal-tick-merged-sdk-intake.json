@@ -79,5 +79,72 @@
       }
     },
     "browserVersion": "151.0.7922.34"
+  },
+  "publication": {
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-2540187f5d50eb787e8ed4cf948a727ecc209736",
+    "publishedAt": "2026-12-16T20:33:00Z",
+    "verifiedAssets": 15,
+    "identicalToWorkflowUpload": true,
+    "brickwrightInspect": {
+      "currentPin": {
+        "capabilities": {
+          "supportsNamed": false,
+          "canInspect": false
+        },
+        "inspectEnabled": false
+      },
+      "mergedArtifact": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
+  },
+  "brickwrightPinDraft": {
+    "pullRequest": 2827,
+    "baseRevision": "3e91a19b120b56e5f8176217894b1de336d4d14a",
+    "headRevision": "0c08813ab7445ccdad91086589f4d898ecac6c9c",
+    "verifiedVendoredFiles": 168,
+    "stagingTestsPassed": 10,
+    "compilerRequestTestsPassed": 5
   }
 }

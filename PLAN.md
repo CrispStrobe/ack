@@ -702,7 +702,12 @@ passed, and #426 merged at `2540187f5` with the qualified source tree. The
 passed. The merged-source package passed its hosted build. All 168 files
 verified, both Pascal runtime archives matched the tick-corrected build, and
 Brickwright's stager and Chromium Inspect fixture passed in an isolated app.
-Publication is queued. Brickwright's production pin is `23e920745`.
+All 15 published release assets match the workflow upload. Brickwright
+draft #2827 stages the published SDK and generated profiles on its current
+main. The 10 staging tests, five compiler-request tests and the separate
+Inspect replay passed. Brickwright main still pins `23e920745`.
+[Published SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-2540187f5d50eb787e8ed4cf948a727ecc209736)
+[Brickwright pin draft](https://github.com/CrispStrobe/brickwright/pull/2827)
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
 [Merged SDK intake](doc/audit/2026-12-16/pascal-tick-merged-sdk-intake.json)
 
