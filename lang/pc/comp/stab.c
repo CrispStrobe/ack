@@ -273,7 +273,7 @@ void stb_string(struct def* df, long kind)
 			adds_db_strf("Q%d;", df->prc_vis->sc_count);
 			stb_type(tp->next ? tp->next : void_type, 0);
 			addc_db_str(';');
-			C_ms_stb_pnam(db_str.base, N_FUN, proclevel, df->df_idf->id_text);
+			C_ms_stb_pnam(db_str.base, N_FUN, proclevel, df->prc_name);
 			{
 				struct paramlist* p = tp->prc_params;
 				while (p)
