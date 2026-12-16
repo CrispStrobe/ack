@@ -62,5 +62,20 @@
       "freshRuns": 4
     },
     "matchedBinaryIO": true
-  }
+  },
+  "mergedDebuggerParityReplay": {
+    "debuggerMergeCommit": "ffc8e7f00dc3639adc58fc87d62ebbe4db9abfc0",
+    "sourceStops": 6,
+    "budgetBoundary": {
+      "exactLimit": 108,
+      "instructionLimit": 107,
+      "instructionsExecuted": 107,
+      "nextPC": 6
+    },
+    "coldOfflineChromium": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true
+  },
+  "exactLinuxRun": 49885190612,
+  "mergeCommit": "480819fb011f89ce9c3f94e59fb316f693c496e4"
 }

@@ -919,8 +919,10 @@ records live refusal and fresh-run recovery in Node and cold offline
 Chromium, including storage retained by open unlinked files. The hosted
 artifact-only build passed. Its 168 files verified against the manifest,
 and the downloaded package reproduced the four live refusals and fresh runs
-in Node and cold offline Chromium. The pull request is ready for review.
-[Linux quick gate](https://github.com/CrispStrobe/ack/actions/runs/49892729234)
+in Node and cold offline Chromium. The same package passed the six native
+replay stops and both instruction budget boundaries from #427. The exact
+Linux run passed, and #428 merged at `480819fb0`.
+[Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49885190612)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49885627346)
 
 Draft [#429](https://github.com/CrispStrobe/ack/pull/429) adds a fixed UTC
