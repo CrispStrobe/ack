@@ -31,9 +31,13 @@ Consumers that pin a package can pass its lowercase manifest SHA-256 as
 `PACKAGE_MISMATCH` before interpreter assets load. The expected digest must
 come from the consumer's verified package metadata.
 
-After guest execution, the Wasm worker checks the flat file inventory and total
-file size before copying any file contents into the result. The inventory
-limit is 128 guest files plus the interpreter's diagnostic file.
+The Wasm worker enforces a limit of 128 regular guest files plus the
+interpreter's diagnostic file, and 5 MiB of combined logical file contents.
+It checks creation and growth before allocation and stops the run with
+`FILE_LIMIT` when either limit is exceeded. Unlinked files retain their
+storage allocation until their last descriptor closes. The read-only load
+image is outside the file budget, and console output has its own budget.
+The worker checks the flat working directory again before returning files.
 
 At an EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
 in Wasm or `-Aoffset:length:extent` in the native interpreter. The offset
