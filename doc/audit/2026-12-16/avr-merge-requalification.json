@@ -1,0 +1,144 @@
+{
+  "revision": "005a8a30e525a4b24de2673a9e66f61f064932da",
+  "mergeCommit": "83bd0eb2c24de1436a7510bd1fa1038458f0c4af",
+  "tree": "2901cb2d5d867b3bf60ac724717c5055909647e6",
+  "previousMain": "d12f8ed33839d4a8c1d5e6a17a58be3870a6a101",
+  "ports": [
+    "Uno R3",
+    "classic Nano"
+  ],
+  "scope": "Modeled board and CPU execution",
+  "fixtures": {
+    "crispLib": "a333537",
+    "brickwright": "50d403cd0a310871b2f4db7cb9230e2477d78b0c",
+    "bwBoard": "9b1c1a10df6324d84d34657927f6e5fea13999ba",
+    "bwCircuitUI": "fa1266fa7252c68579da97429b517d8bb35880b2",
+    "replayHarnessSha256": "58525c30d8740596e8afca5d10026ffd7a5291bd8dcebe3099b9c61eee34f4d6"
+  },
+  "assemblerAndLinker": [
+    "PASS instructions   instructions.s .text: 416 bytes identical to GNU as",
+    "PASS instructions   data.s .text: 44 bytes identical to GNU as",
+    "PASS instructions   data.s .data: 20 bytes identical to GNU as",
+    "PASS link           two modules .text: 54 bytes identical to GNU as",
+    "PASS link           two modules .data: 9 bytes identical to GNU as",
+    "PASS page-carry     byte address 0x0210 and word address 0x0108",
+    "PASS range-asm      refused rjmp 4 KB away: \"far.s\", line 7: avr: rjmp: byte offset does not fit in 12 signed word bits",
+    "PASS range-asm7     refused breq 300 bytes away: \"far7.s\", line 6: avr: branch: byte offset does not fit in 7 signed word bits",
+    "PASS range-link     refused: /Volumes/PortableSSD/ack-avr-integration.weqasx/src/.obj/nat/util/led/+led/led: /var/folders/53/8b_q74j10mv9xq84_j44tm1w0000gn/T/tmprr9ritp3/fa0.o: avr rjmp/rcall at 0x0: offset 0x1ffe is outside the 12-bit word range (fatal)"
+  ],
+  "startupAndConsole": [
+    "ATmega328P: UART \"P\\n\", 350 bytes flash, 46 bytes static SRAM, 14 bytes peak stack",
+    "ATmega328P: UART \"AVR\\n\", 326 bytes flash, 32 bytes static SRAM, 10 bytes peak stack",
+    "ATmega328P: startup, UART0 and D9 pulse (9.9964 ms) passed"
+  ],
+  "firmware": {
+    "basic": {
+      "sha256": "f2e73c9438b97777bc841671d908a859c8b919fe0ece9b93bbed3d9970e6b88e",
+      "historicalSha256": "f2e73c9438b97777bc841671d908a859c8b919fe0ece9b93bbed3d9970e6b88e",
+      "replay": {
+        "uno": {
+          "coldBoots": [
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            },
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            }
+          ],
+          "disconnectedMiso": {
+            "deviceCode": 512,
+            "programRejectedSample": true
+          }
+        },
+        "nano": {
+          "coldBoots": [
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            },
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            }
+          ],
+          "disconnectedMiso": {
+            "deviceCode": 512,
+            "programRejectedSample": true
+          }
+        }
+      }
+    },
+    "pascal": {
+      "sha256": "07361c06f25cc7c5effea0bc700988039ed85cae403e86a41577bdbfc1002759",
+      "historicalSha256": "8f68aff8969b14095d3b285ff587f65305f66af40b2ced90aed0c27c82a660e6",
+      "replay": {
+        "uno": {
+          "coldBoots": [
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            },
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            }
+          ],
+          "disconnectedMiso": {
+            "deviceCode": 512,
+            "programRejectedSample": true
+          }
+        },
+        "nano": {
+          "coldBoots": [
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            },
+            {
+              "matrixFrames": 24,
+              "adcFrames": 7,
+              "i2cFrames": 60,
+              "longestAdcConversionUs": 367.5,
+              "shortestSpiIntervalUs": 9.311999999999898,
+              "longestSpiIntervalUs": 24.438000000000102
+            }
+          ],
+          "disconnectedMiso": {
+            "deviceCode": 512,
+            "programRejectedSample": true
+          }
+        }
+      }
+    }
+  }
+}
