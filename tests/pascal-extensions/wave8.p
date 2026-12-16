@@ -98,6 +98,6 @@ begin
 
   writeln('predsucc=', pred(10, 3):0, ' ', succ('a', 3));
   writeln('stidef=', SysUtils.StrToIntDef('42', -1):0, ' ', SysUtils.StrToIntDef('bad', -9):0);
-  if SysUtils.GetTickCount64 >= -2147483647 then
+  if SysUtils.GetTickCount64 >= -maxint - 1 then
     writeln('tick=ok');
 end.

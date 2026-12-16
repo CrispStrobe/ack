@@ -5,6 +5,7 @@
 
 #include <stdlib.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <time.h>
 #include <unistd.h>
 #include "pc.h"
@@ -219,7 +220,13 @@ double _ppow(double base, double ex)
 
 int _gettick(void)
 {
-	return (int)((unsigned long)time((time_t *)0) * 1000UL);
+	unsigned long milliseconds = (unsigned long)time((time_t *)0) * 1000UL;
+	unsigned int ticks = (unsigned int)(milliseconds & UINT_MAX);
+
+	/* Preserve the low word without a checked out-of-range signed cast. */
+	if (ticks > INT_MAX)
+		return -1 - (int)(UINT_MAX - ticks);
+	return (int)ticks;
 }
 
 int _stidef(char *s, int len, int defval)
