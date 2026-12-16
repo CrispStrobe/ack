@@ -164,6 +164,46 @@ try {
     const topStop = await parameterReplay.run({breakpoints: [topLine]});
     assert.ok(top.startPC <= topStop.lineStop.nextPC && topStop.lineStop.nextPC < top.endPC);
     await assert.rejects(parameterReplay.readLocal(topStop.lineStop, 'number'), {code: 'UNKNOWN_DEBUG_LOCAL'});
+    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'Number'),
+        {name: 'number', type: 'int32', value: -7});
+    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'letter'),
+        {name: 'letter', type: 'char', value: 'A'});
+    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'ready'),
+        {name: 'ready', type: 'boolean', value: true});
+    await assert.rejects(parameterReplay.readParameter(topStop.lineStop, 'destination'), {code: 'UNKNOWN_DEBUG_PARAMETER'});
+    const wrongExtent = structuredClone(parameters.debugSymbols);
+    wrongExtent.procedures.find(procedure => procedure.emName === 'top').parameterBytes = 12;
+    const rejectedReplay = await openPascalDebugReplay({...session, request: parameterRequest,
+        artifact: parameters.artifact, map: parameterMap, debugSymbols: wrongExtent});
+    const rejectedStop = await rejectedReplay.run({breakpoints: [topLine]});
+    await assert.rejects(rejectedReplay.readParameter(rejectedStop.lineStop, 'number'), {code: 'UNAVAILABLE_DEBUG_PARAMETER'});
+    const innerLine = {file: parameterFile, line: 6};
+    const innerStop = await parameterReplay.run({after: topStop.lineStop.events, breakpoints: [innerLine]});
+    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'number'),
+        {name: 'number', type: 'int32', value: -9});
+    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'letter'),
+        {name: 'letter', type: 'char', value: 'é'});
+    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'ready'),
+        {name: 'ready', type: 'boolean', value: true});
+
+    const argumentProbe = {artifact: parameters.artifact, instructionLimit: 100000,
+        lineStop: {breakpoints: [topLine], arguments: {offset: 16, length: 4, extent: 20}}};
+    const outside = await runner.run(argumentProbe);
+    assert.deepEqual(outside.lineStop.arguments, {offset: 16, length: 4, hex: null});
+    await assert.rejects(runner.run({...argumentProbe, lineStop: {...argumentProbe.lineStop,
+        arguments: {offset: 16, length: 4, extent: 16}}}), {code: 'INVALID_REQUEST'});
+
+    const tool = name => resolve(sdkDir, 'lib/ack', name);
+    execFileSync(tool('em_decode'), ['parameters.k', 'parameters.e'], nativeOptions);
+    const readable = await readFile(join(cwd, 'parameters.e'), 'utf8');
+    assert.match(readable, /^ cal \$top$/m);
+    await writeFile(join(cwd, 'indirect.e'), readable.replace(/^ cal \$top$/m, ' lpi $top\n cai'));
+    execFileSync(tool('em_encode'), ['indirect.e', 'indirect.k'], nativeOptions);
+    execFileSync(native, ['-mem44', '-.p', '-O0', '-o', 'indirect.out', 'indirect.k'], nativeOptions);
+    const indirect = await runner.run({artifact: await readFile(join(cwd, 'indirect.out')),
+        instructionLimit: 100000, lineStop: {breakpoints: [topLine], arguments: {offset: 0, length: 4, extent: 16}}});
+    assert.equal(indirect.exitCode, null);
+    assert.deepEqual(indirect.lineStop.arguments, {offset: 0, length: 4, hex: null});
 
     for (const options of [{optimize: 1}, {lineNumbers: false},
         {target: 'em22', pascalProvider: undefined}, {debugSymbols: 'yes'}]) {
@@ -171,7 +211,7 @@ try {
     }
     await assert.rejects(compiler.compile({...enabled, files: {...files, 'ownership.k': 'auxiliary file'}},
         {timeoutMs: 1}), {code: 'INVALID_REQUEST'});
-    console.log('EM44 Pascal replayed scalar locals and transported bounded value parameter metadata');
+    console.log('EM44 Pascal replayed scalar locals and direct-call value parameters within verified frame bounds');
 } finally {
     compiler.dispose();
     runner.dispose();

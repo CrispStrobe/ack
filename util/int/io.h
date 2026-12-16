@@ -19,6 +19,13 @@ extern void close_down(int rc);
 extern void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc);
 #define LINE_STOP_STATUS 153
 #define FRAME_LOCALS_MAX_BYTES 64
+struct frame_arguments_request
+{
+    unsigned long offset;
+    unsigned length;
+    unsigned long extent;
+};
+extern struct frame_arguments_request line_arguments;
 extern void close_down_line_stop(unsigned long long events, unsigned long long executed, long line,
     const char* file, unsigned long frame, unsigned long next_pc, unsigned long local_distance,
     unsigned local_length);

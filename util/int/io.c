@@ -27,6 +27,8 @@
 #include "log.h"
 #include "linfil.h"
 #include "proctab.h"
+#include "segcheck.h"
+#include "segment.h"
 #include "shadow.h"
 #include "whatever.h"
 #include "wide.h"
@@ -228,19 +230,11 @@ void close_down_instruction_limit(unsigned long long executed, unsigned long nex
 	stop_machine(INSTRUCTION_LIMIT_STATUS);
 }
 
-static const char* frame_locals_hex(unsigned long distance, unsigned length, char* result)
-{
 #ifdef LOGGING
+static const char* frame_bytes_hex(ptr address, unsigned length, char* result)
+{
 	static const char digits[] = "0123456789abcdef";
-	ptr address;
 	unsigned i;
-
-	/* Only the current procedure's declared locals are visible. Stay below
-	 * LB (the return status block) and within the live, backed operand stack. */
-	if (length > distance || distance > p2i(LB) || !pt_valid(PI) ||
-	    proctab[PI].pr_nloc < 0 || distance > (unsigned long)proctab[PI].pr_nloc)
-		return NULL;
-	address = i2p(p2i(LB) - distance);
 	if (!is_in_stack(address, length))
 		return NULL;
 	for (i = 0; i < length; i++, address++)
@@ -257,6 +251,17 @@ static const char* frame_locals_hex(unsigned long distance, unsigned length, cha
 	}
 	result[2 * length] = '\0';
 	return result;
+}
+#endif
+
+static const char* frame_locals_hex(unsigned long distance, unsigned length, char* result)
+{
+#ifdef LOGGING
+	/* Keep local reads below the return status block and inside declared locals. */
+	if (length > distance || distance > p2i(LB) || !pt_valid(PI) ||
+	    proctab[PI].pr_nloc < 0 || distance > (unsigned long)proctab[PI].pr_nloc)
+		return NULL;
+	return frame_bytes_hex(i2p(p2i(LB) - distance), length, result);
 #else
 	(void)distance;
 	(void)length;
@@ -265,10 +270,35 @@ static const char* frame_locals_hex(unsigned long distance, unsigned length, cha
 #endif
 }
 
+static const char* frame_arguments_hex(char* result)
+{
+#if defined(LOGGING) && defined(SEGCHECK)
+	const struct frame_arguments_request* args = &line_arguments;
+	const size extent = frame_argument_bytes();
+	/* The direct caller's cleanup must agree with the compiler metadata.
+	 * The extent was checked against the caller's live stack at entry. */
+	if (wsize == 4 && psize == 4 && extent > 0 && args->extent == (unsigned long)extent &&
+	    args->length <= args->extent && args->offset <= args->extent - args->length)
+		return frame_bytes_hex(AB + args->offset, args->length, result);
+#else
+	(void)result;
+#endif
+	return NULL;
+}
+
 #ifdef __EMSCRIPTEN__
 EMSCRIPTEN_KEEPALIVE int em_frame_local_inspection(void)
 {
 #ifdef LOGGING
+	return 1;
+#else
+	return 0;
+#endif
+}
+
+EMSCRIPTEN_KEEPALIVE int em_frame_argument_inspection(void)
+{
+#if defined(LOGGING) && defined(SEGCHECK)
 	return 1;
 #else
 	return 0;
@@ -284,7 +314,9 @@ void close_down_line_stop(unsigned long long events, unsigned long long executed
     unsigned local_length)
 {
 	char local_buffer[2 * FRAME_LOCALS_MAX_BYTES + 1];
+	char argument_buffer[2 * FRAME_LOCALS_MAX_BYTES + 1];
 	const char* locals = local_length ? frame_locals_hex(local_distance, local_length, local_buffer) : NULL;
+	const char* args = line_arguments.length ? frame_arguments_hex(argument_buffer) : NULL;
 #ifndef __EMSCRIPTEN__
 	/* The Wasm host gets the stop by callback and keeps the guest's stderr clean. */
 	fprintf(stderr, "%s: line stop: event %llu, instructions %llu, line %ld, frame %lu, "
@@ -292,6 +324,9 @@ void close_down_line_stop(unsigned long long events, unsigned long long executed
 	if (local_length)
 		fprintf(stderr, "%s: frame locals: offset -%lu, length %u, hex %s\n", prog_name,
 		    local_distance, local_length, locals ? locals : "unavailable");
+	if (line_arguments.length)
+		fprintf(stderr, "%s: frame arguments: offset %lu, length %u, hex %s\n", prog_name,
+		    line_arguments.offset, line_arguments.length, args ? args : "unavailable");
 #endif
 	message("line stop at \"%s\", line %ld (line event %llu)", file, line, events);
 #ifdef __EMSCRIPTEN__
@@ -304,10 +339,13 @@ void close_down_line_stop(unsigned long long events, unsigned long long executed
 					offset: -($6 >>> 0), length: $7,
 					hex: $8 ? String.fromCharCode(...HEAPU8.slice($8, $8 + 2 * $7)) : null
 				});
+			if ($10)
+				stop.arguments = ({offset: $9 >>> 0, length: $10,
+					hex: $11 ? String.fromCharCode(...HEAPU8.slice($11, $11 + 2 * $10)) : null});
 			Module['onLineStop'](stop);
 		}
 	}, (double)events, (double)executed, (double)line, file, frame, next_pc,
-	    local_distance, local_length, locals);
+	    local_distance, local_length, locals, line_arguments.offset, line_arguments.length, args);
 #endif
 	stop_machine(LINE_STOP_STATUS);
 }

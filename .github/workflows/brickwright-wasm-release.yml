@@ -122,7 +122,7 @@ jobs:
         run: >-
           node tests/wasm/pascal-debug.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
           .obj/wasm/pascal-debug.json
-      - name: Qualify Pascal scalar reads and parameter metadata from the archive
+      - name: Qualify Pascal scalar locals and value parameter reads from the archive
         run: >-
           node tests/wasm/pascal-debug-transport.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
