@@ -509,5 +509,19 @@
       "wrongWidthRefused": true,
       "wideLiteralRefused": true
     }
-  ]
+  ],
+  "exactHeadHostedGate": {
+    "revision": "eb6ad48cfae9c172173cfef36fb2c8929cb0ace3",
+    "jobId": 153161844538,
+    "runId": 49720250221,
+    "step": {
+      "name": "Verify source-bound declared data models in the extracted package",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14,
+      "started_at": "2026-12-16T04:53:35Z",
+      "completed_at": "2026-12-16T04:54:37Z"
+    },
+    "workflowStatusAtObservation": "in_progress"
+  }
 }
