@@ -318,6 +318,14 @@ caller, nested procedure, included body, C provider, cancellation, and native
 image bytes. The map refuses stale files, provider selections, build options,
 and images before starting the runner.
 
+Pass a bounded `locals` span with a breakpoint or step to read current-frame
+bytes. The fixture compares the native and Wasm stops before and after each
+assignment and checks an unavailable span in the caller. It also restarts
+from clean guest state after cancelling a replay. The `frameInspection`
+receipt records the exact source, image map, stop requests and raw values.
+The fixture uses known offsets for its two integers. Variable names and
+types require compiler debug metadata.
+
 ## Run an external EM program
 
 Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
