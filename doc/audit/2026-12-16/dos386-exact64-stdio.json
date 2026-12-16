@@ -1,0 +1,307 @@
+{
+  "ackPackage": {
+    "sourceRevision": "179fe09a784592477a0f47beec7431979ff30422",
+    "hostedRunId": 49897339392,
+    "manifestSha256": "d6f0b6457426880bd3a0b96a13f1d0063ddacd6b77153277dabf2726e360744b",
+    "archiveSha256": "7b39ba8a97f821a3cea95bc7f874f0a0e887b491db4943796f8e5cc646b1d0be",
+    "verifiedPackageFiles": 168
+  },
+  "brickwrightBaseRevision": "8a50b50e5c317f7c12d89e5d2a5278639651c5e6",
+  "dependencies": {
+    "rootLockSha256": "105925a51fec9b74174afac5f552224df77300566ee77f2a5d634d43db22461e",
+    "bwBoardGitSource": "fd543317a6c01640d1dc220d23354b5a106680ab",
+    "bwCircuitUiGitSource": "dc30669e7a91769c2ebe0df4dceebc3088332bd5",
+    "remainingRootResolutionsMatched": true
+  },
+  "mediaSha256": {
+    "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+    "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+    "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+    "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  },
+  "pinnedGuestSupport": {
+    "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+    "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+  },
+  "fixtureScope": {
+    "printf-ll.c": "tests/printf/printf-ll.c from the package source revision",
+    "printf-integer.c": "same printf fixture with the two floating-point blocks removed",
+    "scanf.c": "tests/inttypes/scanf.c from the package source revision",
+    "scanf-integer.c": "same scanf fixture without the four 64 KiB file scans"
+  },
+  "fullFormatterStrictX87Refusal": {
+    "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+    "mediaSha256": {
+      "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+      "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+      "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+      "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+    },
+    "fixture": "printf-ll.c",
+    "optimize": 0,
+    "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+    "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+    "refusal": "This 386 machine has no x87 floating-point coprocessor",
+    "terminationReceiptPresent": false,
+    "imageBytes": 10580
+  },
+  "originalBoundFailures": [
+    {
+      "fixture": "printf-ll.c",
+      "optimize": 0,
+      "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+      "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+      "bytes": 10580,
+      "executionStepCeiling": 18000000,
+      "result": "guest completion not reached"
+    },
+    {
+      "fixture": "printf-ll.c",
+      "optimize": 1,
+      "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+      "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+      "bytes": 10580,
+      "executionStepCeiling": 18000000,
+      "result": "guest completion not reached"
+    },
+    {
+      "fixture": "scanf.c",
+      "optimize": 0,
+      "fixtureSha256": "e2d049f509c12877382e79f140f1b0c8cb34197d454d0bf17f095f5ad0051485",
+      "programSha256": "7af8103fc35f89bed66cc971772f652613c68800c4936128b15219c7386944cc",
+      "bytes": 23432,
+      "executionStepCeiling": 18000000,
+      "result": "guest completion not reached"
+    },
+    {
+      "fixture": "scanf.c",
+      "optimize": 1,
+      "fixtureSha256": "e2d049f509c12877382e79f140f1b0c8cb34197d454d0bf17f095f5ad0051485",
+      "programSha256": "7af8103fc35f89bed66cc971772f652613c68800c4936128b15219c7386944cc",
+      "bytes": 23432,
+      "executionStepCeiling": 18000000,
+      "result": "guest completion not reached"
+    }
+  ],
+  "qualifiedCases": [
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "printf-integer.c",
+      "optimize": 0,
+      "fixtureSha256": "efa225e4d468525b264a63f4da0d5e07743bb02fd71f6b56ba780d8aaea5bfa6",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "a4d009bb4e75b742816a923d4c82317d1b26d003673fce4a7469647f32b43448",
+      "inputFloppySha256": "d0934183ff51a043133e3e6403b3956230eb4b269d83a1ad75943fd536001df4",
+      "outputFloppySha256": "c3204f72a85b2c06b5c509b47485a9c28ed013fff32336b19a977c3346b26568",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 10212,
+      "executionStepCeiling": 18000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    },
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "printf-integer.c",
+      "optimize": 1,
+      "fixtureSha256": "efa225e4d468525b264a63f4da0d5e07743bb02fd71f6b56ba780d8aaea5bfa6",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "a4d009bb4e75b742816a923d4c82317d1b26d003673fce4a7469647f32b43448",
+      "inputFloppySha256": "de9cf449915817940b027b5ad58d37711f2a370113298ca0c73db35c4076c4a0",
+      "outputFloppySha256": "a0d9dc379b6db7467edaaafdb724083e5b4d4768f211115ea62acff72e2d1f36",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 10212,
+      "executionStepCeiling": 18000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    },
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "scanf-integer.c",
+      "optimize": 0,
+      "fixtureSha256": "91d63f82d0656fd644664fe4cdc35bc3a1113a2d92ba7eab601b20619d38d935",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "12660c7de9308aa84b0c47bbbdb8304694ce0f5e86a365ae1b333c738cedd8c0",
+      "inputFloppySha256": "bb4025460078c75d9f3bf3c1bbda2d27c053c6cc0b0d76fbbb9816d6f05a07c9",
+      "outputFloppySha256": "da09e6e12fe1c97d943587e86e1347dad5ef17fcbcfcfb38a48fbda332c6c062",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e7465676572207363616e662072656772657373696f6e73206f6b0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 19764,
+      "executionStepCeiling": 18000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    },
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "scanf-integer.c",
+      "optimize": 1,
+      "fixtureSha256": "91d63f82d0656fd644664fe4cdc35bc3a1113a2d92ba7eab601b20619d38d935",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "12660c7de9308aa84b0c47bbbdb8304694ce0f5e86a365ae1b333c738cedd8c0",
+      "inputFloppySha256": "9953effcdd4f13ce6326f600f2a8abf6b3e175ff3ca5483e61364ad3c987082d",
+      "outputFloppySha256": "d000f362b575fc11159fba0adca4a04a1a99bbeb33e608031e21d8f8d2e96e70",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e7465676572207363616e662072656772657373696f6e73206f6b0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 19764,
+      "executionStepCeiling": 18000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    },
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "scanf.c",
+      "optimize": 0,
+      "fixtureSha256": "e2d049f509c12877382e79f140f1b0c8cb34197d454d0bf17f095f5ad0051485",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "7af8103fc35f89bed66cc971772f652613c68800c4936128b15219c7386944cc",
+      "inputFloppySha256": "cf38acb57f05724718462cb8f3f6f5dd0ba79e2e12586ed27001c65440e94d53",
+      "outputFloppySha256": "3285cb54d96aad505ef1a01f2a52bfd6ae25c48138ec23416a1ca3f560afcf52",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e7465676572207363616e662072656772657373696f6e73206f6b0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 23432,
+      "executionStepCeiling": 72000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    },
+    {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "scanf.c",
+      "optimize": 1,
+      "fixtureSha256": "e2d049f509c12877382e79f140f1b0c8cb34197d454d0bf17f095f5ad0051485",
+      "guestSupportSha256": {
+        "runner": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "probe": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99"
+      },
+      "programSha256": "7af8103fc35f89bed66cc971772f652613c68800c4936128b15219c7386944cc",
+      "inputFloppySha256": "f6d64392dd310299c29d3523b2835258997a560cb9a83b281d6d9e2dad8cb3f8",
+      "outputFloppySha256": "33fcf58e57bb0842cee7871c2a2cae1fbf87f61b829581ae9504b9fcf99bcaf6",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e7465676572207363616e662072656772657373696f6e73206f6b0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "imageBytes": 23432,
+      "executionStepCeiling": 72000000,
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      }
+    }
+  ],
+  "tapSha256": {
+    "dos-stdio.tap": "b6b8a9a3b57bb81e4db886389831fdb1c28726b14e69ec48c2bc8bf77b966810",
+    "dos-integer-format.tap": "42a817a45b5cd604052bbc0b119da0de13d626be02893e61dab56cc6a54d66cb",
+    "dos-integer-scan.tap": "d5fe15ed44781934706b393a9249b7224e8d575a1f56746592d1b98158918004",
+    "dos-format-x87.tap": "7c4f087a0fa4ddcddcf2b44ad538102a6df845940c0471b16638d6ec1eda52e4",
+    "dos-full-scan.tap": "4a35bf797b06a213517ef70917f74f26f097a68863c12f40d670032854cbbc8a",
+    "dos-full-scan-o1.tap": "c213f4dc7de70ec57183bba63201498f36b8237a0cb38ba1b461b4eb4238b05b"
+  },
+  "publishedReleaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422"
+}

@@ -165,5 +165,28 @@
       "browserVersion": "151.0.7922.34"
     }
   },
-  "publicationAtQualification": "queued"
+  "publicationAtQualification": "queued",
+  "publication": {
+    "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422",
+    "publishedAt": "2026-12-16T21:25:08Z",
+    "immutable": false,
+    "assetSha256": {
+      "pascal-provider-em22-chromium.json": "3d83b5095e206ea62becf86e8abf54db96e91e05a14630a4b2ea0edaab02bcc9",
+      "external-em-SHA256SUMS": "c927039b45a269c55dd98e9970bb3b939d531df408d458ed8a1954bc8822cd16",
+      "build-receipt.json": "c2017ac2a05bf4480986561986818b2b19f17275395937bebddd0180ca791992",
+      "pascal-provider-em22.json": "0f322cc4fbf466a2eed9e0f519fc5a52f524647d1b9d58dbb8dd667f1a78f434",
+      "pascal-provider-cpm.json": "dccced3051cdff6d320d44224447f8999355e1a383b65da4a999b7685aeb071b",
+      "ack-wasm.zip": "7b39ba8a97f821a3cea95bc7f874f0a0e887b491db4943796f8e5cc646b1d0be",
+      "pascal-em44.json": "9730d9cc2906c263ae6c436026781bfd4541b6f8546446281212fc3d1016fd5d",
+      "manifest.json": "d6f0b6457426880bd3a0b96a13f1d0063ddacd6b77153277dabf2726e360744b",
+      "ack-external-em-wasm.zip": "cc3251f01019ac849e6c20a4905576a36b54dec3c36ad75a2b1eaa4d71d50d88",
+      "external-em-manifest.json": "1bf8bac7a248a6b42ecc476efe46f160ab9acbec7da46fad5920bc42670c2a94",
+      "pascal-provider-cpm-chromium.json": "36caeace5f4b917fc97cf7659561cdcd05071d222e936a631bf441780030862c",
+      "external-em-build-receipt.json": "6289c28ad320c63235a6c397ea1515215e57c584eef923142adfb5ad1a554ae8",
+      "external-em-qualification.json": "4283bb10595bcd1f64e98c71ada0b2adc2a47d2475f275d506bf0ecf2838a399",
+      "SHA256SUMS": "930b4fee772de9fa02bae401da2a99007cfc3e07b8ff80618f0ff5876733f1c8",
+      "pascal-provider.json": "0b5834c8d74cce0cf69808c14dbace66bf15ecdfd00075f89eab35e6d248e424"
+    },
+    "identicalToWorkflowUpload": true
+  }
 }

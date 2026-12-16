@@ -738,7 +738,8 @@ files verified. Cold offline Chromium reproduced six source stops, both
 instruction-budget boundaries, the typed parameter receipt and the four
 live file-limit refusals. Brickwright staged the workflow artifact in an
 isolated checkout and passed five compiler checks and the Inspect replay.
-The release workflow still has publication queued.
+All 15 published assets matched the previously qualified workflow upload.
+[Published merged SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422)
 [Merged SDK intake](doc/audit/2026-12-16/pascal-merged-receipt-sdk-intake.json)
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49897339392)
 
@@ -836,6 +837,14 @@ The release workflow still has publication queued.
       [live package gate](https://github.com/CrispStrobe/ack/pull/412) is open.
 - [ ] Qualify the remaining formatted I/O cells, exact serialization and
       small-target capacity refusals for the supported operations.
+      The published `179fe09a` SDK passed DOS386 integer-only formatting
+      and scanning at `-O0` and `-O1` under FreeDOS/CWSDPMI with the x87 guard.
+      The complete scanner, including its 64 KiB reads, passed at both levels
+      within 72 million guest steps. At 18 million steps both complete
+      scanner runs exhausted the harness budget. The complete formatter
+      also reached that budget with default x87 handling, and produced a
+      specific x87 refusal with the guard enabled.
+      [DOS386 stdio receipt](doc/audit/2026-12-16/dos386-exact64-stdio.json)
 - [ ] After R-1 package qualification, qualify one bounded exact64 binary-file
       transport path. The current transport fixtures cover initialization,
       loads/stores and call results; the public harness has no per-fixture
