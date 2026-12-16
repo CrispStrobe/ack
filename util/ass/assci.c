@@ -224,6 +224,25 @@ static cons_t getint(void)
 	return (argval);
 }
 
+static void skip_debug_message(void)
+{
+	int token;
+	while ((token = get8()) != sp_cend)
+	{
+		if (token == sp_scon)
+		{
+			/* Debug descriptions are discarded and can be longer than identifiers. */
+			cons_t length = getint();
+			if (length < 0)
+				fatal("negative debug string length");
+			while (length-- > 0)
+				get8();
+		}
+		else
+			table3(token);
+	}
+}
+
 static glob_t* getlab(int status)
 {
 	getarg(sym_ptyp);
@@ -495,6 +514,10 @@ static void inpseudo(int instr_no)
 					break;
 				case ms_src:
 					break;
+				case ms_stb:
+				case ms_std:
+					skip_debug_message();
+					return;
 				case ms_flt:
 					intflags |= 020;
 					break; /*floats used*/

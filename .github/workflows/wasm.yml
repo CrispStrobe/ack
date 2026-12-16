@@ -435,6 +435,8 @@ jobs:
         run: >-
           node tests/wasm/pascal-debug.mjs .obj/wasm/extracted .obj/wasm/native/staging
           .obj/wasm/pascal-debug.json
+      - name: Qualify native EM44 Pascal symbol emission and linking
+        run: python3 tests/wasm/pascal-symbols.py .obj/wasm/native/staging
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
