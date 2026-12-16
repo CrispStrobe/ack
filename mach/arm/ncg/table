@@ -1627,6 +1627,9 @@ with GENREG
 uses VREG
 gen MOV %a, {imS, %1, "ASR", 31}		yields %a %1
 
+pat loc loc cii ($1==1 || $1==2) && $2==8
+					leaving loc $1 loc 4 cii loc 4 loc 8 cii
+
 pat loc loc cuu $1==4 && $2==8
 with REGcon				yields {const4, 0} %1
 
@@ -2303,6 +2306,18 @@ pat csb $1==4
 with STACK
 kills ALL
 gen BAL_L {label, "_Csb"}
+    move R3, PC
+
+pat csa $1==8
+with STACK
+kills ALL
+gen BAL_L {label, "_Csa8"}
+    move R2, PC
+
+pat csb $1==8
+with STACK
+kills ALL
+gen BAL_L {label, "_Csb8"}
     move R3, PC
 
 pat dch	leaving loi 4
