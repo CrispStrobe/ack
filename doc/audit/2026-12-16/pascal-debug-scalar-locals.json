@@ -1,0 +1,242 @@
+{
+  "sourceRevision": "5304ce1a38cf8401937591af32ea42d072bdf936",
+  "pullRequest": 422,
+  "basePullRequest": 421,
+  "scope": "Unoptimized EM44 Pascal Boolean and Char procedure locals",
+  "native": {
+    "nativeSourceRevision": "6f7a62b52ff74e6144c06408246886b71794fa80",
+    "imageSha256": "97d9a40f2d782dc74e31ffe98a79cf70ea51f41592a212994a19438796baf498",
+    "compactEmSha256": "7efe420be1b23c7421c727c8e594c474bea30ccaebfc9cec0cd851bf2e768f64",
+    "sourceSha256": "dded414460f6e3b7b210851e58f8c455984b62903bf48f9008eda20eee26a589",
+    "stops": {
+      "entry": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 11,
+        "frame": 2147483584,
+        "nextPC": 8,
+        "file": "scalars.p",
+        "locals": {
+          "offset": -16,
+          "length": 16,
+          "hex": "????????????????????????????????"
+        }
+      },
+      "assigned": {
+        "events": 6,
+        "instructionsExecuted": 120,
+        "line": 15,
+        "frame": 2147483584,
+        "nextPC": 42,
+        "file": "scalars.p",
+        "locals": {
+          "offset": -16,
+          "length": 16,
+          "hex": "e9000000e900000001000000efffffff"
+        }
+      },
+      "reset": {
+        "events": 9,
+        "instructionsExecuted": 1788,
+        "line": 18,
+        "frame": 2147483584,
+        "nextPC": 104,
+        "file": "scalars.p",
+        "locals": {
+          "offset": -16,
+          "length": 16,
+          "hex": "e90000000000000000000000efffffff"
+        }
+      },
+      "invalid": {
+        "events": 12,
+        "instructionsExecuted": 2322,
+        "line": 21,
+        "frame": 2147483584,
+        "nextPC": 146,
+        "file": "scalars.p",
+        "locals": {
+          "offset": -16,
+          "length": 16,
+          "hex": "e90000000001000002000000efffffff"
+        }
+      }
+    },
+    "stdout": "-17 1 233 233\n0 0\n2 256\n"
+  },
+  "packageRehearsal": {
+    "baseRevision": "6f7a62b52ff74e6144c06408246886b71794fa80",
+    "baseManifestSha256": "bf1d3b74176e478af3520f8fceeac8d31c5ed8cef41b3dedf9543dfa99820f26",
+    "overlaidAssets": {
+      "pascal-debug-map.mjs": "391f0cba4ed073224cb4c32c9b85e773b9d730d49d0965bbcfa74c4127f01cfd",
+      "runtime.mjs": "1cecfc9cc8f9a2b640ff775f30b49f5caa06383ca7df976cb57229daaa9797db"
+    },
+    "verifiedPackageFiles": 58,
+    "browser": {
+      "schemaVersion": 1,
+      "imageSha256": "97d9a40f2d782dc74e31ffe98a79cf70ea51f41592a212994a19438796baf498",
+      "source": "scalars.p",
+      "compactEmSha256": "7efe420be1b23c7421c727c8e594c474bea30ccaebfc9cec0cd851bf2e768f64",
+      "procedures": [
+        {
+          "emName": "inspect",
+          "procedureIndex": 0,
+          "startPC": 0,
+          "endPC": 168,
+          "frameBytes": 16,
+          "locals": [
+            {
+              "name": "number",
+              "offset": -4,
+              "type": "int32"
+            },
+            {
+              "name": "ready",
+              "offset": -8,
+              "type": "boolean"
+            },
+            {
+              "name": "letter",
+              "offset": -12,
+              "type": "char"
+            }
+          ]
+        },
+        {
+          "emName": "_m_a_i_n",
+          "procedureIndex": 4,
+          "startPC": 168,
+          "endPC": 208,
+          "frameBytes": 0,
+          "locals": []
+        }
+      ],
+      "stops": {
+        "entry": {
+          "events": 2,
+          "instructionsExecuted": 102,
+          "line": 11,
+          "file": "scalars.p",
+          "frame": 2147483584,
+          "nextPC": 8
+        },
+        "assigned": {
+          "events": 6,
+          "instructionsExecuted": 120,
+          "line": 15,
+          "file": "scalars.p",
+          "frame": 2147483584,
+          "nextPC": 42
+        },
+        "reset": {
+          "events": 9,
+          "instructionsExecuted": 1788,
+          "line": 18,
+          "file": "scalars.p",
+          "frame": 2147483584,
+          "nextPC": 104
+        },
+        "invalid": {
+          "events": 12,
+          "instructionsExecuted": 2322,
+          "line": 21,
+          "file": "scalars.p",
+          "frame": 2147483584,
+          "nextPC": 146
+        }
+      },
+      "locals": {
+        "entry": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": null
+          },
+          "ready": {
+            "name": "ready",
+            "type": "boolean",
+            "value": null
+          },
+          "letter": {
+            "name": "letter",
+            "type": "char",
+            "value": null
+          },
+          "count": {
+            "code": "UNKNOWN_DEBUG_LOCAL"
+          }
+        },
+        "assigned": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -17
+          },
+          "ready": {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          },
+          "letter": {
+            "name": "letter",
+            "type": "char",
+            "value": "\u00e9"
+          },
+          "count": {
+            "code": "UNKNOWN_DEBUG_LOCAL"
+          }
+        },
+        "reset": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -17
+          },
+          "ready": {
+            "name": "ready",
+            "type": "boolean",
+            "value": false
+          },
+          "letter": {
+            "name": "letter",
+            "type": "char",
+            "value": "\u0000"
+          },
+          "count": {
+            "code": "UNKNOWN_DEBUG_LOCAL"
+          }
+        },
+        "invalid": {
+          "number": {
+            "name": "number",
+            "type": "int32",
+            "value": -17
+          },
+          "ready": {
+            "code": "INVALID_DEBUG_LOCAL_VALUE"
+          },
+          "letter": {
+            "code": "INVALID_DEBUG_LOCAL_VALUE"
+          },
+          "count": {
+            "code": "UNKNOWN_DEBUG_LOCAL"
+          }
+        }
+      },
+      "manifestSha256": "91f10ec1bdf54cd2849a5b43083bc4fb37cc83d4a17841fe4acb43a42ac5782b",
+      "browserVersion": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true
+    }
+  },
+  "nodeChecks": {
+    "scalarReplay": "passed",
+    "existingSourceStopReplay": "passed",
+    "targetControls": 56,
+    "requestControls": 36
+  },
+  "prerequisiteHostedWorkflow": {
+    "runId": 49810547703,
+    "observedStatus": "in_progress"
+  }
+}
