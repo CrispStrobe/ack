@@ -93,5 +93,67 @@
     "headRevision": "4c62282678264eb9f3e2238b20da6eb5da80e3c1",
     "hostedRunId": 49897931370,
     "replayCases": 2
+  },
+  "hostedArtifactQualification": {
+    "sourceRevision": "4c62282678264eb9f3e2238b20da6eb5da80e3c1",
+    "verifiedFiles": 168,
+    "manifestSha256": "0b0160fbf16494b08f23ad285a8d2279e86bbd6792e25c475f5a20330c36c448",
+    "archiveSha256": "b828d6a31e79255db5e12324ca605f5881b329f66552b28ae0fd6658eae0fe5f",
+    "hostedRunId": 49897931370,
+    "artifactId": 17047992317,
+    "currentPullRequestHead": "17c2815a49009c138eb33597387a6ff1c060246a",
+    "headDifference": [
+      "tests/wasm/standalone_em_runner.py"
+    ],
+    "nativeCompletionStdoutMatched": true,
+    "browserVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+    "cases": [
+      {
+        "clockMs": 0,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 145,
+          "line": 7,
+          "file": "tick.p",
+          "frame": 2147483580,
+          "nextPC": 15
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": 0
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": 0
+        },
+        "stdout": "0\n"
+      },
+      {
+        "clockMs": 2147484000,
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 150,
+          "line": 7,
+          "file": "tick.p",
+          "frame": 2147483580,
+          "nextPC": 15
+        },
+        "local": {
+          "name": "observed",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "parameter": {
+          "name": "sample",
+          "type": "int32",
+          "value": -2147483296
+        },
+        "stdout": "-2147483296\n"
+      }
+    ]
   }
 }

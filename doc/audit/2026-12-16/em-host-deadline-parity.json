@@ -1,0 +1,46 @@
+{
+  "hostedRunId": 49897931454,
+  "hostedPackageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "b784a8815cb4e609578fb8428124a5d719937194",
+    "sourceFileCount": 11353,
+    "sourceTreeSha256": "f78654bb1c96b52ae836e08fe906d167669bcd615d59d27fc12cc5e254adc5cf"
+  },
+  "artifactManifestSha256": "6acb621d8be49a3e3562974da654caccec8c073f6b08a5d9d336d2cb04ba5c83",
+  "dedicatedWorkers": 28,
+  "chromiumVersion": "151.0.7922.34",
+  "externalRequests": [],
+  "hostDeadline": {
+    "timeoutMs": 5000,
+    "code": "TIMEOUT",
+    "readyHex": "72656164790a"
+  },
+  "native": {
+    "imageSha256": "4b62f4a6e95e5bca40f0457b52e8428ab46bde25c33a94ffdcaf1173bf1c9e0c",
+    "spinDeadline": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL"
+    },
+    "blockedInput": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL",
+      "instructionLimit": 100000,
+      "bufferedInputExit": 0,
+      "eofExit": 4
+    },
+    "nativeInterpreterSha256": "4c761de830b44fd3a821ab023768181e5c993715933018e1b40d9913764393ea"
+  },
+  "pullRequest": 431,
+  "sourceRevision": "cde9d0fd0f593d169d1190bcf86cdf7acbcfc8c3",
+  "qualificationRun": 49903207496,
+  "fixedClockControl": {
+    "clockMs": 0,
+    "timeoutMs": 5000,
+    "readyHex": "72656164790a",
+    "recoveryStdoutHex": "72656164790aff",
+    "exitCode": 0
+  },
+  "coldOfflineChromium": true
+}

@@ -131,5 +131,24 @@
     "headRevision": "b784a8815cb4e609578fb8428124a5d719937194",
     "hostedRunId": 49897931454,
     "fixedClockCases": 6
+  },
+  "hostedWorkerCountCorrection": {
+    "hostedRunId": 49897931454,
+    "hostedPackageSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "b784a8815cb4e609578fb8428124a5d719937194",
+      "sourceFileCount": 11353,
+      "sourceTreeSha256": "f78654bb1c96b52ae836e08fe906d167669bcd615d59d27fc12cc5e254adc5cf"
+    },
+    "artifactManifestSha256": "6acb621d8be49a3e3562974da654caccec8c073f6b08a5d9d336d2cb04ba5c83",
+    "oldAssertionExpected": 16,
+    "observedAndVerifiedWorkers": 27,
+    "chromiumVersion": "151.0.7922.34",
+    "externalRequests": [],
+    "matchedHostedNodeAndNativeFixtureRuns": true,
+    "fixedHeadRevision": "15bd765fa5172a0fd80d470069573dee8475880a",
+    "rerunId": 49902483047
   }
 }

@@ -942,24 +942,38 @@ Linux run passed, and #428 merged at `480819fb0`.
 [Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49885190612)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49885627346)
 
-Draft [#429](https://github.com/CrispStrobe/ack/pull/429) adds a fixed UTC
-wall clock to native and Wasm EM22/EM44. The [qualification receipt](doc/audit/2026-12-16/em-fixed-guest-clock.json)
-records matching seconds and milliseconds across native ACK, Node and cold
-offline Chromium. The guest sees the fixed instant through `time()` and
-`ftime()`. The Wasm wrapper refuses the option for older interpreters, and
-existing full-runner I/O fixtures also passed. The [hosted standalone gate](https://github.com/CrispStrobe/ack/actions/runs/49897931454)
-is queued.
+[#429](https://github.com/CrispStrobe/ack/pull/429) adds a fixed UTC
+wall clock to native and Wasm EM22/EM44. The qualification receipt records
+matching seconds and milliseconds across native ACK, Node and cold offline
+Chromium. Guests see the fixed instant through `time()` and `ftime()`. The
+hosted Linux and Node results agreed. Chromium found 27 dedicated workers,
+and the harness expected 16 because its count omitted the file-limit runs.
+The corrected harness passed Chromium with the same hosted archive and
+images. The pull request is ready for review, with a fresh hosted run.
+[Qualification receipt](doc/audit/2026-12-16/em-fixed-guest-clock.json)
+[Hosted rerun](https://github.com/CrispStrobe/ack/actions/runs/49902483047)
 
-Draft #430 passes the fixed clock through Pascal breakpoints and named-value
+[#430](https://github.com/CrispStrobe/ack/pull/430) passes the fixed clock through Pascal breakpoints and named-value
 reads. The same image returned the expected local, parameter and completion
 output at the epoch and after the signed tick transition. Native ACK
 matched the completion output in both cases. Node and cold offline Chromium
 used the #429 SDK with the updated replay helper. Both drafts now include
 the merged file limits and receipt changes. A local package overlay passed all
 six fixed-clock cases, the four file-limit refusals and both debugger replays.
-[Pull request](https://github.com/CrispStrobe/ack/pull/430)
+The hosted artifact build passed, and the extracted package reproduced both
+named-value replays in cold offline Chromium. #430 is ready for review and
+targets the corrected #429 branch.
 [Qualification receipt](doc/audit/2026-12-16/pascal-fixed-clock-replay.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49897931370)
+
+Draft #431 uses the same linked image for a native process deadline and a
+Wasm worker timeout. Both hosts deliver the guest's readiness marker, stop
+the spinning guest, and accept a fresh input or EOF run with matching
+status. The archived standalone package passed with 28 dedicated workers.
+A local control also passed with the guest wall clock fixed at zero.
+[Pull request](https://github.com/CrispStrobe/ack/pull/431)
+[Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
+[Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)
 
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a
