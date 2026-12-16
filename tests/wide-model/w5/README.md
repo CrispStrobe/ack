@@ -50,7 +50,9 @@ signed and unsigned limits. Apple Silicon supports `float` and binary64
 `double`/`long double` in the packed ACK ABI, including arithmetic, casts,
 and decimal `%f`, `%e`/`%E`, and `%g`/`%G` I/O. Decimal conversion uses
 fixed-signature Darwin adapters in the C numeric locale; ACK still owns
-format parsing, varargs, and stream I/O. User archives are not supported yet.
+format parsing, varargs, and stream I/O. The preview adapter limits floating
+output precision to 128 and each scanned decimal field to 512 characters.
+User archives are not supported yet.
 Unbuffered `stdin`, `getchar`, `fgetc`, `feof`, `fgets`, `fread` and `fwrite`
 use ACK's shared runtime. Tests distinguish EOF from a closed descriptor
 and check unsigned bytes, bounded lines, partial elements, and exact binary

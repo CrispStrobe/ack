@@ -74,7 +74,7 @@ gnum(const char* f, int* ip, va_list* app)
 		i = 0;
 		while ((c = *f - '0') >= 0 && c <= 9)
 		{
-			if (i > (INT_MAX - c) / 10)
+			if (i > INT_MAX / 10 || (i == INT_MAX / 10 && c > INT_MAX % 10))
 				return NULL;
 			i = i * 10 + c;
 			f++;
