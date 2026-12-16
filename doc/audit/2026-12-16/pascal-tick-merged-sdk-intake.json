@@ -137,6 +137,25 @@
         }
       },
       "browserVersion": "151.0.7922.34"
+    },
+    "tickReplay": {
+      "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+      "version": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true,
+      "models": [
+        {
+          "target": "em22",
+          "imageSha256": "22f7fabdf73b71ec8642d58c6cf3c2fa3bbf8ed1bdd9e5ca932c892fe33a1c8f",
+          "stdout": "0\n32000\n-32536\n-536\n464\n-32768\n"
+        },
+        {
+          "target": "em44",
+          "imageSha256": "fc06811ec0edf0d49deb1e0b6f81d83f3239ddd7887864ca5d1d1ae93c1cd4fb",
+          "stdout": "0\n2147483000\n-2147483296\n-296\n704\n-2147483648\n"
+        }
+      ],
+      "nativeAckAndNodeMatched": true
     }
   },
   "brickwrightPinDraft": {

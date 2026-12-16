@@ -1,0 +1,149 @@
+{
+  "brickwrightBaseRevision": "8a50b50e5c317f7c12d89e5d2a5278639651c5e6",
+  "brickwrightPullRequest": 2800,
+  "brickwrightTestRevision": "a3c08bb5b261c22c1b820622ad6c06e9f2342fa0",
+  "testSha256": "9da4eb3b195b9e2d3bc19f3285803ed0e73c8153a742749d22173b2095e0471b",
+  "dependencies": {
+    "rootLockSha256": "105925a51fec9b74174afac5f552224df77300566ee77f2a5d634d43db22461e",
+    "bwBoardGitSource": "fd543317a6c01640d1dc220d23354b5a106680ab",
+    "bwCircuitUiGitSource": "dc30669e7a91769c2ebe0df4dceebc3088332bd5",
+    "remainingRootResolutionsMatched": true
+  },
+  "fixtureArtifact": {
+    "id": 15700868109,
+    "digest": "sha256:63d7c1e3e53fa377f7dbf183120c2a1d89995a3d1284989a0c768968b9cf4676",
+    "runId": 47061141859
+  },
+  "ackSourceRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+  "ackManifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+  "previousAckSourceRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+  "exactChildStatusCases": [
+    {
+      "fixture": "fortran",
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      },
+      "ackRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "8da30347e699e540ff9932fea0b479d2cbfc91be34e6ca3d5719838681ea6827",
+      "inputFloppySha256": "abc4c2756869bc897cbec18ffe5b2e4d8e5e4bea064079428fa54b151e533737",
+      "outputFloppySha256": "e187ece11ea75b981dc16965834d52b827a9d516ec86451a2b834f10297b2a46",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b207761736d20466f727472616e0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "sameLinkedProgramAsPreviousSdk": true
+    },
+    {
+      "fixture": "algol68",
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": false,
+        "scope": "loader smoke with default x87 handling"
+      },
+      "ackRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "3fa36ddc113368b3c75d835b74cc57a2a805843d4ef64a047f539026a6a7c9e9",
+      "inputFloppySha256": "87d2624fcc7d51512ec9954232615f0e6638ff3f3899fcba5a925740fc6c9f18",
+      "outputFloppySha256": "1d31c7478f81ebf3ccef86ac580d204e05a7103ae95e952dd3c028e23ce8d0fb",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a41434b20416c676f6c2036380d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "sameLinkedProgramAsPreviousSdk": true
+    },
+    {
+      "fixture": "exit-one control",
+      "profile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true,
+        "scope": "guarded child status"
+      },
+      "ackRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d",
+      "inputFloppySha256": "2ba8ccbe567db2dc3f104b07ff1f3ebd407fc805aecded3f7c1f3bba67eab3ce",
+      "outputFloppySha256": "693d3cf604c32d52424774ee8570724664d68d2b8960b9cd164dc8d7cde71fb3",
+      "rawOutputs": {
+        "RESULT.BIN": "0100",
+        "STDOUT.TXT": "4f4b200d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      },
+      "sameLinkedProgramAsPreviousSdk": true
+    }
+  ],
+  "screenSmoke": {
+    "testsPassed": 8,
+    "guestCases": [
+      "c",
+      "pascal",
+      "modula2",
+      "ack-basic",
+      "fortran",
+      "algol68"
+    ]
+  },
+  "x87GuardControl": {
+    "ackRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+    "mediaSha256": {
+      "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+      "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+      "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+      "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+    },
+    "programSha256": "3fa36ddc113368b3c75d835b74cc57a2a805843d4ef64a047f539026a6a7c9e9",
+    "terminationReceiptPresent": false,
+    "refusal": "This 386 machine has no x87 floating-point coprocessor"
+  },
+  "tapSha256": {
+    "dos-child-status.tap": "677cbbd68f4195fd688e2cb6e70d3cef6d5d852e1c1c712f02b417e06fa736d7",
+    "dos-screen.tap": "05a0d43f83ae8ab2b86aca2c62f97a05321d9b1d591f8ecabbf2d6387c28958a",
+    "dos-x87.tap": "407972cefe6c38ae1bedc0c2c98de27c2041a59222a459c5dfa47f16ef2923e5"
+  }
+}

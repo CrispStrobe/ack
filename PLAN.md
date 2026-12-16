@@ -705,7 +705,9 @@ Brickwright's stager and Chromium Inspect fixture passed in an isolated app.
 All 15 published release assets match the workflow upload. Brickwright
 draft #2827 stages the published SDK and generated profiles on its current
 main. The 10 staging tests, five compiler-request tests and the separate
-Inspect replay passed. Brickwright main still pins `23e920745`.
+Inspect replay passed. The staged package also rebuilt both deterministic
+tick fixtures and reproduced their output in native ACK, Node and cold
+offline Chromium. Brickwright main still pins `23e920745`.
 [Published SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-2540187f5d50eb787e8ed4cf948a727ecc209736)
 [Brickwright pin draft](https://github.com/CrispStrobe/brickwright/pull/2827)
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
@@ -898,6 +900,12 @@ before evaluating host remainder with divisor minus one.
       exit and four relocated Algol executions per context across native ACK,
       Node, Chromium, Firefox and WebKit. Preserve the earlier failing Fortran
       and Algol cells in the [console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026).
+
+The published tick-corrected SDK at `2540187f5` also passed the eight DOS386
+screen-smoke checks and three child-status cases from Brickwright #2800.
+The linked programs, media and raw guest output matched the earlier
+`5423311c9` replay. The guarded Algol case again reported the x87 refusal.
+[DOS386 replay receipt](doc/audit/2026-12-16/dos386-published-tick-sdk.json)
 
 **Gate:** strict guest status/output checks, source-bound receipts, preserved
 failures, and no inheritance between compiler/runtime revisions.
