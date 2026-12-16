@@ -1,0 +1,269 @@
+{
+  "sourceRevision": "2540187f5d50eb787e8ed4cf948a727ecc209736",
+  "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+  "publishedReleaseImmutable": false,
+  "brickwrightPinDraft": 2827,
+  "brickwrightPinHead": "0c08813ab7445ccdad91086589f4d898ecac6c9c",
+  "profiles": {
+    "em44": {
+      "profile": "em44",
+      "sourceReceiptSha256": "4d9b95180d3a29ac2df6a2806921b329b32fb88930d500ecb7c978b1043f08f0",
+      "crisplibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+      "runnerAsset": "stage-em-int.wasm",
+      "runnerSha256": "b2dac8bf72ec60fdafa805f822b0449d88a426199cd1c1029a26ae65eb5e88b8",
+      "host": "Chromium",
+      "version": "151.0.7922.34",
+      "freshCacheAtInstall": true,
+      "offlineAfterRestart": true,
+      "missingRunnerRefusal": {
+        "code": "OFFLINE_INSTALL_FAILED",
+        "message": "Cannot read offline asset: stage-em-int.wasm"
+      },
+      "runnerRequestWithheld": true,
+      "noCacheOrWorkerAfterRefusal": true,
+      "runs": [
+        {
+          "imageSha256": "1e657e5608e4e6b101201f98ffcb9a6db17504f3651789dfc9e4df48b3dc2515",
+          "bytes": 4059,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 OK\n",
+          "stderr": "",
+          "name": "standalone"
+        },
+        {
+          "imageSha256": "ab42beabf04bad51434e1b3e514953effa448a99b05105c1d57664848fdca258",
+          "bytes": 3971,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 OK\n",
+          "stderr": "",
+          "name": "c89"
+        },
+        {
+          "imageSha256": "c4870a1b0be30400f7bf7fbdf7946fd4f734ad8436360e86673d01ed18a3ac24",
+          "bytes": 3971,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 FAILED\n",
+          "stderr": "",
+          "name": "edited-c89"
+        },
+        {
+          "imageSha256": "331452f12bf9de4bdeb1a90a76ca0b5af57823b530159603f8c76aff2bc3a7eb",
+          "bytes": 21010,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "10673\n",
+          "stderr": "",
+          "name": "editor-standalone"
+        },
+        {
+          "imageSha256": "c50e74aeec10a22dfdae493561f2f7c912a94a11316a9bebd66230d27ec0c976",
+          "bytes": 20934,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "10673\n",
+          "stderr": "",
+          "name": "editor-c89"
+        },
+        {
+          "imageSha256": "b88c059311769895532b7a616e2e977ec900da9e8630bed8d058ed65071b3b62",
+          "bytes": 21010,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "14736\n",
+          "stderr": "",
+          "name": "edited-input-standalone"
+        },
+        {
+          "imageSha256": "549ed46da922ef398146a61c4bbe19c3e0a65dae18758203142f2498e5690142",
+          "bytes": 20934,
+          "model": "em44",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "14736\n",
+          "stderr": "",
+          "name": "edited-input-c89"
+        }
+      ]
+    },
+    "em22": {
+      "profile": "em22",
+      "sourceReceiptSha256": "245f07df8773ddf1afd453bbfb103be49881f9af88dbce78aba98e7c9c3f428b",
+      "crisplibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+      "runnerAsset": "stage-em-int.wasm",
+      "runnerSha256": "b2dac8bf72ec60fdafa805f822b0449d88a426199cd1c1029a26ae65eb5e88b8",
+      "host": "Chromium",
+      "version": "151.0.7922.34",
+      "freshCacheAtInstall": true,
+      "offlineAfterRestart": true,
+      "missingRunnerRefusal": {
+        "code": "OFFLINE_INSTALL_FAILED",
+        "message": "Cannot read offline asset: stage-em-int.wasm"
+      },
+      "runnerRequestWithheld": true,
+      "noCacheOrWorkerAfterRefusal": true,
+      "runs": [
+        {
+          "imageSha256": "719142d64bcc1353a8bddf13e0e01a946ba52dc015d5f3079cb459d4400dd1b7",
+          "bytes": 3621,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 OK\n",
+          "stderr": "",
+          "name": "standalone"
+        },
+        {
+          "imageSha256": "ebfbc377d7930d5cffe2372eff30aa382c7be062a3d6cc39d6b94550483d3401",
+          "bytes": 3349,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 OK\n",
+          "stderr": "",
+          "name": "c89"
+        },
+        {
+          "imageSha256": "221eb439d803d194efaedb0fb916408c2715b4d55ea7a138d473bde349293d63",
+          "bytes": 3349,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "CRC16 FAILED\n",
+          "stderr": "",
+          "name": "edited-c89"
+        },
+        {
+          "imageSha256": "15e6f5d143f83b5e543ff1044c1f80415611df163484bb08f628ad0194e8d218",
+          "bytes": 20006,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "10673\n",
+          "stderr": "",
+          "name": "editor-standalone"
+        },
+        {
+          "imageSha256": "1f42bc9e0a6661708abac34b7b4dd51b87e5a74cea4f928fee11afc2331e1301",
+          "bytes": 19744,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "10673\n",
+          "stderr": "",
+          "name": "editor-c89"
+        },
+        {
+          "imageSha256": "64af0ee8cf66954847f58827fc8adf034fb033fbfa889685bfa0354e7a413747",
+          "bytes": 20006,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "14736\n",
+          "stderr": "",
+          "name": "edited-input-standalone"
+        },
+        {
+          "imageSha256": "db5b6d7413f5cef3d21939ef533fdc52c250b9f51912d6869da78fcf6d171f5e",
+          "bytes": 19744,
+          "model": "em22",
+          "manifestSha256": "790ee2a480aaf37a06199412c94bf58f1ef5350a13025266c86e3663c5f9ab63",
+          "exitCode": 0,
+          "stdout": "14736\n",
+          "stderr": "",
+          "name": "edited-input-c89"
+        }
+      ]
+    },
+    "cpm": {
+      "profile": "cpm",
+      "sourceReceiptSha256": "4f55a2823100b78f867c8f5e53303ace7d4f7cbd803cd12e3c249883a2ee66c6",
+      "crisplibRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+      "runnerAsset": "cpmemu.wasm",
+      "runnerSha256": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7",
+      "host": "Chromium",
+      "version": "151.0.7922.34",
+      "freshCacheAtInstall": true,
+      "offlineAfterRestart": true,
+      "missingRunnerRefusal": {
+        "code": "OFFLINE_INSTALL_FAILED",
+        "message": "Cannot read offline asset: cpmemu.wasm"
+      },
+      "runnerRequestWithheld": true,
+      "noCacheOrWorkerAfterRefusal": true,
+      "runs": [
+        {
+          "imageSha256": "ca16b19382b38c3ce0d12ec0df36280b6ccdd76398aaa5e1d3734b0520209ebf",
+          "bytes": 8705,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "CRC16 OK\r\n",
+          "stderr": "",
+          "name": "standalone"
+        },
+        {
+          "imageSha256": "744370563fca9e6ad141fbfbf4662f5e9790c5a8c1f21ca48cf886bd8c68ffae",
+          "bytes": 7267,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "CRC16 OK\r\n",
+          "stderr": "",
+          "name": "c89"
+        },
+        {
+          "imageSha256": "6d519883b5322dd0156fd7f46ae843c3efb2bdd56b71039e7befca2a66bd4582",
+          "bytes": 7267,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "CRC16 FAILED\r\n",
+          "stderr": "",
+          "name": "edited-c89"
+        },
+        {
+          "imageSha256": "57442cd3f401614e27cb9f7cb8f4c20637dc382521aed74069fe6d37082d3dc0",
+          "bytes": 51634,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "10673\r\n",
+          "stderr": "",
+          "name": "editor-standalone"
+        },
+        {
+          "imageSha256": "61aaf393a212760786fc341c6d637ac3d998cb999717a21edf670c0e45860264",
+          "bytes": 50646,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "10673\r\n",
+          "stderr": "",
+          "name": "editor-c89"
+        },
+        {
+          "imageSha256": "c587ece2afaf3dfc26d4e6bdde30a2d6d5bc00b1455cbfdd4ad7c781ccfc4d19",
+          "bytes": 51634,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "14736\r\n",
+          "stderr": "",
+          "name": "edited-input-standalone"
+        },
+        {
+          "imageSha256": "4b8646a9bcc4074a2d5ca76885750616e3609186b07dc918f411782c9930965b",
+          "bytes": 50646,
+          "driveFiles": [],
+          "exitCode": 0,
+          "stdout": "14736\r\n",
+          "stderr": "",
+          "name": "edited-input-c89"
+        }
+      ]
+    }
+  }
+}

@@ -660,6 +660,11 @@ after a clean-cache install and disconnected restart.
       browser receipts match the published bytes and refuse an offline
       install with the target runner withheld.
 - [ ] Advance the Brickwright pin and UI after the consumer's gates pass.
+      The published SDK staged in Brickwright #2827 replayed seven cases
+      each for EM44, EM22 and CP/M after clean-cache installs and cold
+      offline restarts. Each profile refused installation with its exact
+      runner asset withheld. GitHub reports the release as mutable.
+      [Staged provider receipts](doc/audit/2026-12-16/pascal-published-pin-provider-replay.json)
 
 **Gate:** per row, immutable assets, source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
