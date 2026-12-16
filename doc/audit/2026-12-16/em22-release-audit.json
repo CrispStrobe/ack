@@ -1,0 +1,77 @@
+{
+  "revision": "aba1af43fc665fd544369e9abebdffafa36b2c85",
+  "workflowRunId": 49637574134,
+  "originalQualifiedArtifactId": 16932578228,
+  "tag": "brickwright-wasm-aba1af43fc665fd544369e9abebdffafa36b2c85",
+  "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-aba1af43fc665fd544369e9abebdffafa36b2c85",
+  "releaseImmutable": false,
+  "repositoryImmutableReleasesEnabled": false,
+  "assets": {
+    "SHA256SUMS": {
+      "id": 887604299,
+      "bytes": 607,
+      "sha256": "6d4bf8f5007be9cde25367520548a135cc9db91fd02e53a60179f851b843d0f4"
+    },
+    "ack-external-em-wasm.zip": {
+      "id": 887604312,
+      "bytes": 1441309,
+      "sha256": "925b03d513822f13965f82267b473904c31ae7dd91b4bc9fccfa8eac058c1489"
+    },
+    "ack-wasm.zip": {
+      "id": 887604243,
+      "bytes": 17977584,
+      "sha256": "5b5a86a1219e0b60adf670a29a2a45c0fcd35cb3f6ce93c591f770f4f8d55820"
+    },
+    "build-receipt.json": {
+      "id": 887604247,
+      "bytes": 1120217,
+      "sha256": "c8fbeee49a6fe04abae7ce109034638806ac72365b568b4a711500400cf8d4c5"
+    },
+    "external-em-SHA256SUMS": {
+      "id": 887604375,
+      "bytes": 377,
+      "sha256": "69ee57b85d63bca869650e33cc242364f1e0eb61b31d0edea9431561020ba878"
+    },
+    "external-em-build-receipt.json": {
+      "id": 887604338,
+      "bytes": 382130,
+      "sha256": "f56e5bda4dc06156fdadb64348f0edd60d225eb73941668b806b37876e39bf65"
+    },
+    "external-em-manifest.json": {
+      "id": 887604333,
+      "bytes": 33553,
+      "sha256": "2ef19170cc826a774056f071b4fd9e415178235de886abbf5caaeb17a8ef133d"
+    },
+    "external-em-qualification.json": {
+      "id": 887604337,
+      "bytes": 6005,
+      "sha256": "d7d82732fb965c0cf8f1726ac74b72466d3eca6a482061e315dddc8956addadc"
+    },
+    "manifest.json": {
+      "id": 887604244,
+      "bytes": 265462,
+      "sha256": "5b51571c573434477281345efce18de74fe6fee72936890c9c0611dcec6a4f07"
+    },
+    "pascal-em44.json": {
+      "id": 887604234,
+      "bytes": 5412,
+      "sha256": "57a811663c37bde623c510488b9f1c7dc021322674776b2cc4b82d254fbdf52e"
+    },
+    "pascal-provider-em22-chromium.json": {
+      "id": 887604291,
+      "bytes": 2705,
+      "sha256": "e2ea51c4a528bd8d1618fad0b2615a54e69027850e818f6ec050181d1fcc4c30"
+    },
+    "pascal-provider-em22.json": {
+      "id": 887604286,
+      "bytes": 18757,
+      "sha256": "972679fcc21cd9f92ca51bb22799715012f193307b0777d42279f7048554582a"
+    },
+    "pascal-provider.json": {
+      "id": 887604237,
+      "bytes": 18757,
+      "sha256": "aab43ccd973e5ec2889bcfb27a22b9212844912898a96b84115c74959ef843f7"
+    }
+  },
+  "allPublishedAssetsMatchOriginalQualifiedArtifact": true
+}

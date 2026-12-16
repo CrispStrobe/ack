@@ -1,0 +1,210 @@
+{
+  "revision": "04da179163168c813d9b8f705c0f6cbdc047888f",
+  "workflowRunId": 49651509867,
+  "producerJobId": 152925292824,
+  "originalPackage": {
+    "artifactId": 16940454888,
+    "uploadStep": 19,
+    "sha256": "bc03b754478bc94f091d81444c0ff1d18bdb0fb27d0dadabfe1b01e5f2ad0e51",
+    "bytes": 19448611
+  },
+  "originalReplayReceipt": {
+    "artifactId": 16942451365,
+    "uploadStep": 12,
+    "sha256": "fa7de0feb3a3ef866072fe388f694e25402e9c3ec58019d2d2990c6c6fb881e1",
+    "bytes": 1349
+  },
+  "nestedPackageSha256": "4da6ec076dc567a11736924d803cfb82cca152c983d5433e99853c754e4daa1a",
+  "manifestSha256": "aba6688923a4cf7c4fa4460fac50565470b778ffc1ff1666761d39a594fb40eb",
+  "verifiedPackageFiles": 166,
+  "helperSha256": "b295ad768242a30d3ba68f8dd2181b9caab34ab4aaa9285ed4357e9313aa8856",
+  "replayReceiptSha256": "a53afc1b2e96341511d72c5ddeef2dc327311133f1f3df228f85de7af5b15863",
+  "imageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+  "stops": {
+    "main": {
+      "file": "main.p",
+      "line": 14,
+      "frame": 2147483608
+    },
+    "outer": {
+      "file": "main.p",
+      "line": 11,
+      "frame": 2147483580
+    },
+    "body": {
+      "file": "lib/body.p.inc",
+      "line": 1,
+      "frame": 2147483552
+    },
+    "inner": {
+      "file": "main.p",
+      "line": 8,
+      "frame": 2147483552
+    },
+    "over": {
+      "file": "main.p",
+      "line": 15,
+      "frame": 2147483608
+    },
+    "out": {
+      "file": "main.p",
+      "line": 15,
+      "frame": 2147483608
+    }
+  },
+  "stdout": "42\n",
+  "exitCode": 0,
+  "coldOfflineChromium": {
+    "helperSha256": "b295ad768242a30d3ba68f8dd2181b9caab34ab4aaa9285ed4357e9313aa8856",
+    "rebuiltMap": {
+      "schemaVersion": 1,
+      "options": {
+        "entrypoints": [
+          "main.p"
+        ],
+        "language": "pascal",
+        "lineNumbers": true,
+        "optimize": 0,
+        "output": "program.out",
+        "pascalProvider": {
+          "id": "pascal-debug-fixture",
+          "model": "em44",
+          "schemaVersion": 1,
+          "sources": [
+            "provider/math.c"
+          ]
+        },
+        "target": "em44"
+      },
+      "sources": [
+        {
+          "file": "lib/body.p.inc",
+          "sha256": "e27e414fd97426fbce0d445b60d25c4f6c840460a03fdf131c569bcee6b29340"
+        },
+        {
+          "file": "main.p",
+          "sha256": "7427afc9048ed1ab9fb81cd44f52d9a86b82e149788cd144b2c77ca713b96b26"
+        },
+        {
+          "file": "provider/math.c",
+          "sha256": "6f4cdc378c3c4eb6f4391e0f4fb2a479800797e0b9d26f16c4c093124873cd5a"
+        }
+      ],
+      "imageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+      "spans": {
+        "caller": {
+          "file": "main.p",
+          "line": 14
+        },
+        "outer": {
+          "file": "main.p",
+          "line": 11
+        },
+        "include": {
+          "file": "lib/body.p.inc",
+          "line": 1
+        },
+        "nested": {
+          "file": "main.p",
+          "line": 8
+        },
+        "returned": {
+          "file": "main.p",
+          "line": 15
+        }
+      }
+    },
+    "observed": {
+      "main": {
+        "events": 1,
+        "instructionsExecuted": 98,
+        "line": 14,
+        "file": "main.p",
+        "frame": 2147483608,
+        "nextPC": 67,
+        "request": {
+          "breakpoints": [
+            {
+              "file": "main.p",
+              "line": 14
+            }
+          ]
+        }
+      },
+      "outer": {
+        "events": 2,
+        "instructionsExecuted": 103,
+        "line": 11,
+        "file": "main.p",
+        "frame": 2147483580,
+        "nextPC": 31,
+        "request": {
+          "after": 1,
+          "step": "into"
+        }
+      },
+      "body": {
+        "events": 3,
+        "instructionsExecuted": 108,
+        "line": 1,
+        "file": "lib/body.p.inc",
+        "frame": 2147483552,
+        "nextPC": 8,
+        "request": {
+          "after": 2,
+          "breakpoints": [
+            {
+              "file": "lib/body.p.inc",
+              "line": 1
+            }
+          ]
+        }
+      },
+      "inner": {
+        "events": 4,
+        "instructionsExecuted": 113,
+        "line": 8,
+        "file": "main.p",
+        "frame": 2147483552,
+        "nextPC": 17,
+        "request": {
+          "after": 3,
+          "step": "into"
+        }
+      },
+      "over": {
+        "events": 6,
+        "instructionsExecuted": 132,
+        "line": 15,
+        "file": "main.p",
+        "frame": 2147483608,
+        "nextPC": 76,
+        "request": {
+          "after": 1,
+          "step": "over",
+          "frame": 2147483608
+        }
+      },
+      "out": {
+        "events": 6,
+        "instructionsExecuted": 132,
+        "line": 15,
+        "file": "main.p",
+        "frame": 2147483608,
+        "nextPC": 76,
+        "request": {
+          "after": 3,
+          "step": "out",
+          "frame": 2147483552
+        }
+      }
+    },
+    "exitCode": 0,
+    "stdout": "42\n",
+    "staleCode": "STALE_DEBUG_MAP",
+    "host": "Chromium",
+    "offlineAfterRestart": true,
+    "packageManifestSha256": "aba6688923a4cf7c4fa4460fac50565470b778ffc1ff1666761d39a594fb40eb",
+    "chromiumVersion": "Chrome/151.0.7922.34"
+  }
+}

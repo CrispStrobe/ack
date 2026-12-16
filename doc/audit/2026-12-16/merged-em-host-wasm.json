@@ -1,0 +1,38 @@
+{
+  "revision": "4238fa5fd7f03bfadeb10884bbc0711da3b5ef36",
+  "workflowRunId": 49639029230,
+  "jobId": 152880528876,
+  "artifactId": 16938009264,
+  "artifactBytes": 267096759,
+  "artifactSha256": "6c41795014c93c56e82b60f82d2fb008aa55fcab905384293ea442ead89e93c1",
+  "steps": [
+    {
+      "completedAt": "2026-12-15T22:10:15Z",
+      "conclusion": "success",
+      "name": "Check EM console seek refusal and monitor stack effects",
+      "number": 75,
+      "startedAt": "2026-12-15T22:10:15Z",
+      "status": "completed"
+    },
+    {
+      "completedAt": "2026-12-15T22:55:20Z",
+      "conclusion": "success",
+      "name": "Preserve the package and qualification receipts",
+      "number": 93,
+      "startedAt": "2026-12-15T22:54:28Z",
+      "status": "completed"
+    }
+  ],
+  "standaloneQualification": {
+    "path": "wasm/standalone-em/results/qualification.json",
+    "sha256": "f4cc43f51a62343469eef4499c7c44ae52a46a664dc311cad174de9e18dbd39b",
+    "status": "passed",
+    "requestedHosts": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "caseCount": 4
+  }
+}
