@@ -1,0 +1,136 @@
+{
+  "sourceRevision": "35059b8f991ad0661387d1c26a1b0684a3ff4af2",
+  "pullRequest": 420,
+  "basePullRequest": 419,
+  "prerequisitePullRequest": 418,
+  "browserRehearsal": {
+    "baseArchiveRevision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+    "baseArchiveManifestSha256": "4311b4bb4ad080ec9067b9f38cebbecafe2ad08c260d072324c6752fc487b622",
+    "overlaidAssets": {
+      "worker.mjs": {
+        "sha256": "35ca3dcd94207e1df9a9250a866b27ba0c787ad83150fc215edbfa23e2bdc9b7",
+        "bytes": 1403
+      },
+      "ack.mjs": {
+        "sha256": "ce8d46624fb158e0c277bce13d544ff3887251ca71848a3b8be7ed29ef332898",
+        "bytes": 25383
+      },
+      "runtime.mjs": {
+        "sha256": "52dff81b451a95b22d1c4b0cae197dbd3245e1de7ec899dcc63ab2bdf677f295",
+        "bytes": 37539
+      },
+      "stage-lib-ack-em_ass.wasm": {
+        "sha256": "3ddac26f9432427e35cad0ebbc6987ff81cb82f67cd1ac8139c869c805ab6f34",
+        "bytes": 63106
+      },
+      "stage-pc.wasm": {
+        "sha256": "bd438f1183f9bfaac6a590be0d3fe2c3af40848ca1154edbbfc1973b3b4767ca",
+        "bytes": 344672
+      }
+    },
+    "schemaVersion": 1,
+    "imageSha256": "28f06900425999cbb33156b18b5742568985f65878e8f17aba5842f482d7d41e",
+    "source": "ownership.p",
+    "compactEmSha256": "9df1ab9a9f9dc5a4d86a29ff25ac3c2688e4760c29938c22bcc594cc6f03a7d5",
+    "procedures": [
+      {
+        "emName": "_1inspect",
+        "procedureIndex": 1,
+        "startPC": 0,
+        "endPC": 31,
+        "frameBytes": 4
+      },
+      {
+        "emName": "left",
+        "procedureIndex": 0,
+        "startPC": 31,
+        "endPC": 46,
+        "frameBytes": 0
+      },
+      {
+        "emName": "_2inspect",
+        "procedureIndex": 5,
+        "startPC": 46,
+        "endPC": 94,
+        "frameBytes": 8
+      },
+      {
+        "emName": "right",
+        "procedureIndex": 4,
+        "startPC": 94,
+        "endPC": 109,
+        "frameBytes": 0
+      },
+      {
+        "emName": "_m_a_i_n",
+        "procedureIndex": 6,
+        "startPC": 109,
+        "endPC": 157,
+        "frameBytes": 0
+      }
+    ],
+    "stops": [
+      {
+        "scope": {
+          "emName": "_1inspect",
+          "procedureIndex": 1,
+          "startPC": 0,
+          "endPC": 31,
+          "frameBytes": 4
+        },
+        "lineStop": {
+          "events": 4,
+          "instructionsExecuted": 111,
+          "line": 1,
+          "file": "print.p.inc",
+          "frame": 2147483556,
+          "nextPC": 15,
+          "locals": {
+            "offset": -4,
+            "length": 4,
+            "hex": "0b000000"
+          }
+        }
+      },
+      {
+        "scope": {
+          "emName": "_2inspect",
+          "procedureIndex": 5,
+          "startPC": 46,
+          "endPC": 94,
+          "frameBytes": 8
+        },
+        "lineStop": {
+          "events": 10,
+          "instructionsExecuted": 507,
+          "line": 1,
+          "file": "print.p.inc",
+          "frame": 2147483556,
+          "nextPC": 68,
+          "locals": {
+            "offset": -8,
+            "length": 4,
+            "hex": "16000000"
+          }
+        }
+      }
+    ],
+    "manifestSha256": "6a1799756cb3ef55facd8349339430f63e652ba382dc43a3ec846b9ee94b6e49",
+    "browserVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true
+  },
+  "nodeChecks": {
+    "nativeCompactByteIdenticalWithProvider": true,
+    "normalAndOptInLinkedImageByteIdenticalWithProvider": true,
+    "procedureRangesSelectBothFrames": true,
+    "normalCompileOmitsMetadata": true,
+    "generalRequestControls": 36,
+    "externalEMRequestControls": 58
+  },
+  "limits": {
+    "compactEMBytes": 1048576,
+    "linkerListingBytes": 262144
+  },
+  "nextGate": "Decode supported Pascal symbol records and expose named frame reads through the replay helper."
+}
