@@ -1,0 +1,144 @@
+{
+  "pullRequest": 419,
+  "prerequisitePullRequest": 418,
+  "baselineRevision": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+  "baselineFailure": "duplicate nested procedure references",
+  "sourceRevision": "71050ce9eaa8b3f75939897851252ee18287b41a",
+  "packageFixture": {
+    "ownership.p": "ef356c8c0be068e70baeb6ae4265133de5acf68d7be1fe984d6313683e90c82d",
+    "print.p.inc": "81e2f09bf880630050f30eb59a25e912ef4fdb27615c19e214059107f35ac2e2"
+  },
+  "imageSha256": "28f06900425999cbb33156b18b5742568985f65878e8f17aba5842f482d7d41e",
+  "compactSha256": "9df1ab9a9f9dc5a4d86a29ff25ac3c2688e4760c29938c22bcc594cc6f03a7d5",
+  "procedureCount": 31,
+  "scopes": [
+    {
+      "scope": 10,
+      "sourceName": "inspect",
+      "emName": "_1inspect",
+      "startPC": 0,
+      "endPC": 31,
+      "procedureIndex": 1,
+      "frameBytes": 4,
+      "local": {
+        "name": "x",
+        "offset": -4,
+        "bytes": 4,
+        "signed": true
+      }
+    },
+    {
+      "scope": 12,
+      "sourceName": "inspect",
+      "emName": "_2inspect",
+      "startPC": 46,
+      "endPC": 94,
+      "procedureIndex": 5,
+      "frameBytes": 8,
+      "local": {
+        "name": "x",
+        "offset": -8,
+        "bytes": 4,
+        "signed": true
+      }
+    }
+  ],
+  "stops": [
+    {
+      "events": 4,
+      "instructionsExecuted": 111,
+      "line": 1,
+      "frame": 2147483556,
+      "nextPC": 15,
+      "file": "print.p.inc",
+      "locals": {
+        "offset": -4,
+        "length": 4,
+        "hex": "0b000000"
+      },
+      "stdout": "",
+      "signedValue": 11
+    },
+    {
+      "events": 10,
+      "instructionsExecuted": 507,
+      "line": 1,
+      "frame": 2147483556,
+      "nextPC": 68,
+      "file": "print.p.inc",
+      "locals": {
+        "offset": -8,
+        "length": 4,
+        "hex": "16000000"
+      },
+      "stdout": "11\n",
+      "signedValue": 22
+    }
+  ],
+  "wrongOffsetStops": [
+    {
+      "events": 4,
+      "instructionsExecuted": 111,
+      "line": 1,
+      "frame": 2147483556,
+      "nextPC": 15,
+      "file": "print.p.inc",
+      "locals": {
+        "offset": -8,
+        "length": 4,
+        "hex": null
+      },
+      "stdout": ""
+    },
+    {
+      "events": 10,
+      "instructionsExecuted": 507,
+      "line": 1,
+      "frame": 2147483556,
+      "nextPC": 68,
+      "file": "print.p.inc",
+      "locals": {
+        "offset": -4,
+        "length": 4,
+        "hex": "11000000"
+      },
+      "stdout": "11\n"
+    }
+  ],
+  "stdout": "11\n22\n17\n",
+  "boundBy": "same compact EM input, linked image SHA-256, linker offsets, and linked image procedure table",
+  "wasm": {
+    "emscripten": "4.0.23",
+    "engine": "v26.4.0",
+    "frontendSha256": "bd438f1183f9bfaac6a590be0d3fe2c3af40848ca1154edbbfc1973b3b4767ca",
+    "assemblerSha256": "3ddac26f9432427e35cad0ebbc6987ff81cb82f67cd1ac8139c869c805ab6f34",
+    "compactByteIdentical": true,
+    "imageByteIdentical": true,
+    "linkerAndImageProcedureOffsetsMatch": true,
+    "archiveRuntimeRevision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+    "archiveManifestSha256": "4311b4bb4ad080ec9067b9f38cebbecafe2ad08c260d072324c6752fc487b622"
+  },
+  "browser": {
+    "version": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true,
+    "replayedExpectedStops": 2,
+    "replayedWrongOffsetControls": 2,
+    "usedArchiveCompilerWithLineNumbers": true
+  },
+  "fixtureRequests": {
+    "target": "em44",
+    "language": "pascal",
+    "lineNumbers": true,
+    "optimize": 0,
+    "entrypoints": [
+      "ownership.p"
+    ],
+    "output": "ownership.out",
+    "files": {
+      "ownership.p": "program ownership(output);\nprocedure left;\n  procedure inspect;\n  var x: integer;\n  begin\n    x := 11;\n    {$I 'print.p.inc'}\n  end;\nbegin\n  inspect\nend;\nprocedure right;\n  procedure inspect;\n  var other, x: integer;\n  begin\n    other := 17;\n    x := 22;\n    {$I 'print.p.inc'}\n    writeln(other:1)\n  end;\nbegin\n  inspect\nend;\nbegin\n  left;\n  right\nend.\n",
+      "print.p.inc": "    writeln(x:1);\n"
+    }
+  },
+  "nextGate": "Return bounded image-bound symbol metadata from compilation and qualify named reads using the linked procedure for the stop PC."
+}
