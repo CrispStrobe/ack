@@ -75,6 +75,17 @@ const frameSource = [
     'end.'
 ].join('\n') + '\n';
 
+function assertNativeLineStop(interpreter, args, image, nativeOptions, stop) {
+    const guest = spawnSync(interpreter, [...args, image], {...nativeOptions, encoding: 'utf8'});
+    assert.ifError(guest.error);
+    assert.equal(guest.signal, 'SIGXCPU', guest.stderr);
+    assert.equal(guest.stdout, '');
+    assert.ok(guest.stderr.includes(
+        `line stop: event ${stop.events}, instructions ${stop.instructionsExecuted}, line ${stop.line}, ` +
+        `frame ${stop.frame}, next EM PC ${stop.nextPC}, file ${stop.file}\n`), guest.stderr);
+    return guest.stderr;
+}
+
 async function qualifyFrameLocals(native, interpreter, nativeOptions, instructionLimit) {
     const file = 'frame.p';
     const output = 'frame.out';
@@ -108,16 +119,8 @@ async function qualifyFrameLocals(native, interpreter, nativeOptions, instructio
         assert.equal(result.stderr.length, 0);
         assert.deepEqual(stop.locals, {offset: -8, length: 8, hex});
 
-        const guest = spawnSync(interpreter, [`-B${line}:${file}`, '-V8:8', output],
-            {...nativeOptions, encoding: 'utf8'});
-        assert.ifError(guest.error);
-        assert.equal(guest.signal, 'SIGXCPU', guest.stderr);
-        assert.equal(guest.stdout, '');
-        assert.ok(guest.stderr.includes(
-            `line stop: event ${stop.events}, instructions ${stop.instructionsExecuted}, line ${line}, ` +
-            `frame ${stop.frame}, next EM PC ${stop.nextPC}, file ${file}\n`), guest.stderr);
-        assert.ok(guest.stderr.endsWith(`frame locals: offset -8, length 8, hex ${hex ?? 'unavailable'}\n`),
-            guest.stderr);
+        const stderr = assertNativeLineStop(interpreter, [`-B${line}:${file}`, '-V8:8'], output, nativeOptions, stop);
+        assert.ok(stderr.endsWith(`frame locals: offset -8, length 8, hex ${hex ?? 'unavailable'}\n`), stderr);
         stops[name] = {...stop, request: lineStop};
     }
     assert.ok(stops.initial.frame < stops.caller.frame);
@@ -214,13 +217,55 @@ try {
     assert.deepEqual(await readFile(join(cwd, 'program.out')), Buffer.from(artifact));
     assert.equal(execFileSync(interpreter, ['program.out'], nativeOptions).toString(), '42\n');
 
+    const nativeStepping = {};
+    for (const [name, stop, args] of [
+        ['main', main, ['-B14:main.p']],
+        ['outer', outer, [`-E${main.events}`, '-Si']],
+        ['body', body, [`-E${outer.events}`, '-B1:lib/body.p.inc']],
+        ['inner', inner, [`-E${body.events}`, '-Si']],
+        ['over', over, [`-E${main.events}`, `-So${main.frame}`]],
+        ['out', out, [`-E${body.events}`, `-Su${body.frame}`]]
+    ]) {
+        assertNativeLineStop(interpreter, [`-n${instructionLimit}`, ...args], 'program.out', nativeOptions, stop);
+        nativeStepping[name] = args;
+    }
+
+    // The last permitted instruction can deliver the stop. One instruction
+    // less must end the run through the budget path in both adapters.
+    const bodyLimit = body.instructionsExecuted;
+    const {request: bodyRequest, ...bodyStop} = body;
+    const runBody = limit => runner.run({artifact, instructionLimit: limit, lineStop: bodyRequest});
+    assert.deepEqual((await runBody(bodyLimit)).lineStop, bodyStop);
+    assertNativeLineStop(interpreter, [`-n${bodyLimit}`, ...nativeStepping.body], 'program.out', nativeOptions, body);
+    const shortLimit = bodyLimit - 1;
+    let budgetStop;
+    await assert.rejects(runBody(shortLimit), error => {
+        assert.equal(error.code, 'INSTRUCTION_LIMIT');
+        assert.equal(error.instructionsExecuted, shortLimit);
+        assert.ok(Number.isSafeInteger(error.nextPC) && error.nextPC >= 0);
+        budgetStop = {instructionLimit: shortLimit, instructionsExecuted: error.instructionsExecuted,
+            nextPC: error.nextPC};
+        return true;
+    });
+    const nativeBudget = spawnSync(interpreter, [`-n${shortLimit}`, ...nativeStepping.body, 'program.out'],
+        {...nativeOptions, encoding: 'utf8'});
+    assert.ifError(nativeBudget.error);
+    assert.equal(nativeBudget.signal, 'SIGXCPU', nativeBudget.stderr);
+    assert.equal(nativeBudget.stdout, '');
+    assert.ok(nativeBudget.stderr.includes(`instruction limit of ${shortLimit} exceeded (` +
+        `${shortLimit} executed, next EM PC ${budgetStop.nextPC})\n`), nativeBudget.stderr);
+    assert.ok(!nativeBudget.stderr.includes('line stop:'), nativeBudget.stderr);
+    assert.deepEqual((await runBody(bodyLimit)).lineStop, bodyStop);
+    assertNativeLineStop(interpreter, [`-n${bodyLimit}`, ...nativeStepping.body], 'program.out', nativeOptions, body);
+
     const frameInspection = await qualifyFrameLocals(native, interpreter, nativeOptions, instructionLimit);
     await writeFile(receipt, JSON.stringify({
         schemaVersion: 1, packageSource, manifestSha256: sha(manifest), helperSha256,
-        options, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
-        map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0, frameInspection
+        options, files, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
+        map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0,
+        nativeStepping, budgetBoundary: {exactLimit: bodyLimit, ...budgetStop}, frameInspection
     }, null, 2) + '\n');
-    console.log('EM44 Pascal source stops, frame locals, map freshness, replay and native image parity passed');
+    console.log('EM44 Pascal native/Wasm step and budget parity, frame locals, map freshness and recovery passed');
 } finally {
     compiler.dispose();
     runner.dispose();
