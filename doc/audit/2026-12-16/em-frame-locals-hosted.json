@@ -1,0 +1,176 @@
+{
+  "pullRequestHead": "b09b7415d149a715b10ec6b8b8ba3eaf27c8bcaa",
+  "checkoutRevision": "bbe118061eec2b30cf998df0aa5719504d3de0f8",
+  "checkoutTree": "00ca9b4b115f021c3f4068a2434ec956584ef6aa",
+  "checkoutParents": [
+    "3ba8744639bc98b450f7f1504696e84a5f11d5f0",
+    "b09b7415d149a715b10ec6b8b8ba3eaf27c8bcaa"
+  ],
+  "jobId": 152502519581,
+  "workflowRunId": 49533172825,
+  "artifactId": 16895270523,
+  "artifactBytes": 267088135,
+  "artifactSha256": "21e4a861968cccb4859c75aa3dd4c86995b08e51c1c23ca93ba7cc546ae153d9",
+  "steps": [
+    {
+      "completedAt": "2026-12-15T13:57:33Z",
+      "conclusion": "success",
+      "name": "Compile external EM in Wasm and run it in the public EM runner",
+      "number": 69,
+      "startedAt": "2026-12-15T13:57:11Z",
+      "status": "completed"
+    },
+    {
+      "completedAt": "2026-12-15T14:51:01Z",
+      "conclusion": "success",
+      "name": "Preserve the package and qualification receipts",
+      "number": 93,
+      "startedAt": "2026-12-15T14:50:02Z",
+      "status": "completed"
+    }
+  ],
+  "compilerPackage": {
+    "path": "wasm/ack-wasm-cpm.zip",
+    "archiveSha256": "3c351255643dabda2dbffb09648297a140d7da81e6885815d0b30515d3bd2fde",
+    "manifestSha256": "c5ba8aaf198d3a0e0c0a010bc8c3ac7c7cf60ad8ad916525c783b48f0b565e2f",
+    "filesVerified": 165
+  },
+  "hostedReceiptSha256": "6dd02258d3c53d8b80a38e1f3d525bca5a74eff33ec640d57e2f559448e09f16",
+  "hostedFrameControl": {
+    "name": "line-stop-frame-locals",
+    "status": "passed",
+    "imageSha256": "7deb5467f67ae34cf6be587f0bff6a55712556dc1528aac83f2d3e9569895a87",
+    "cases": [
+      {
+        "line": 7,
+        "offset": -12,
+        "length": 12,
+        "hex": "????????????????????????"
+      },
+      {
+        "line": 8,
+        "offset": -12,
+        "length": 12,
+        "hex": "????????efcdab8967452301"
+      },
+      {
+        "line": 8,
+        "offset": -8,
+        "length": 8,
+        "hex": "efcdab8967452301"
+      },
+      {
+        "line": 8,
+        "offset": -7,
+        "length": 3,
+        "hex": "cdab89"
+      },
+      {
+        "line": 8,
+        "offset": -13,
+        "length": 4,
+        "hex": null
+      }
+    ]
+  },
+  "localReplay": {
+    "node": {
+      "observed": [
+        {
+          "line": 7,
+          "offset": -12,
+          "length": 12,
+          "hex": "????????????????????????",
+          "frame": 2147483572,
+          "nextPC": 21
+        },
+        {
+          "line": 8,
+          "offset": -12,
+          "length": 12,
+          "hex": "????????efcdab8967452301",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -8,
+          "length": 8,
+          "hex": "efcdab8967452301",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -7,
+          "length": 3,
+          "hex": "cdab89",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -13,
+          "length": 4,
+          "hex": null,
+          "frame": 2147483572,
+          "nextPC": 37
+        }
+      ],
+      "refusal": "INVALID_REQUEST",
+      "freshRunExit": 0,
+      "imageSha256": "7deb5467f67ae34cf6be587f0bff6a55712556dc1528aac83f2d3e9569895a87",
+      "previousRefusal": "UNSUPPORTED_OPTION",
+      "version": "26.4.0"
+    },
+    "chromium": {
+      "observed": [
+        {
+          "line": 7,
+          "offset": -12,
+          "length": 12,
+          "hex": "????????????????????????",
+          "frame": 2147483572,
+          "nextPC": 21
+        },
+        {
+          "line": 8,
+          "offset": -12,
+          "length": 12,
+          "hex": "????????efcdab8967452301",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -8,
+          "length": 8,
+          "hex": "efcdab8967452301",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -7,
+          "length": 3,
+          "hex": "cdab89",
+          "frame": 2147483572,
+          "nextPC": 37
+        },
+        {
+          "line": 8,
+          "offset": -13,
+          "length": 4,
+          "hex": null,
+          "frame": 2147483572,
+          "nextPC": 37
+        }
+      ],
+      "refusal": "INVALID_REQUEST",
+      "freshRunExit": 0,
+      "version": "151.0.7922.34",
+      "externalRequests": [],
+      "imageSha256": "7deb5467f67ae34cf6be587f0bff6a55712556dc1528aac83f2d3e9569895a87"
+    }
+  }
+}
