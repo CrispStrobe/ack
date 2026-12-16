@@ -654,9 +654,12 @@ after a clean-cache install and disconnected restart.
 
 - [ ] Qualify the archive under the immutable-release gate. GitHub reports
       `isImmutable: false` for the published `77307c1b` release.
-- [ ] Complete the EM22 and CP/M provider package rows once their distinct
-      runtimes and provider ABIs pass. The Brickwright pin and UI promotion
-      have their own acceptance gates.
+- [x] Replay the EM22 and CP/M provider package rows against their distinct
+      runtimes and ABIs. The [published provider audit](doc/audit/2026-12-16/pascal-debug-published-provider-replay.json)
+      reproduces seven cases per target in cold offline Chromium. Both
+      browser receipts match the published bytes and refuse an offline
+      install with the target runner withheld.
+- [ ] Advance the Brickwright pin and UI after the consumer's gates pass.
 
 **Gate:** per row, immutable assets, source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
