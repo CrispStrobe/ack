@@ -1,0 +1,21 @@
+{
+  "sourceRevision": "9d377c85326fb50e0194d81d3a62c42b79a94cb2",
+  "workflowRunId": 49811091572,
+  "packageJobId": 153468045301,
+  "releasePublisherStatus": "queued",
+  "packageArtifactId": 17016990107,
+  "packageArtifactDigest": "sha256:c8a107f973eebd5839da039b565ad7d791bff18d3d4ee044d9a75bf264ba138d",
+  "debugArtifactId": 17016410377,
+  "debugArtifactDigest": "sha256:5668876566c1ce1ce0d8b5885cf5414fd1a1bce5b5a8a65afad5a93b86c67f23",
+  "manifestSha256": "b38de95d06d3993b1b20ddb969ebe65b5af6059494743ef82921959b779a0f68",
+  "compilerArchiveSha256": "643f36295af7ea285aed05d22009b80e3371f37a5c761cb41ec342faab1e6110",
+  "verifiedPackageFiles": 166,
+  "frameImageSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2",
+  "stopsMatched": 4,
+  "interruptedReplay": "ABORTED",
+  "stdout": "16909053\n",
+  "exitCode": 0,
+  "coldOfflineChromium": "Chrome/151.0.7922.34",
+  "offlineAfterRestart": true,
+  "qualifiedPRFrameAudit": "pascal-frame-hosted.json"
+}

@@ -1,0 +1,201 @@
+{
+  "sourceRevision": "059cc945550d58aa507b428f15c9e91a6dc6ac35",
+  "pullRequest": 423,
+  "basePullRequest": 422,
+  "scope": "Formal by-value scalar metadata. Offsets are relative to the EM Actual Base.",
+  "fixtureSha256": "1e108ee97facbbe1275a246dae3e3efaada7b734025967bbc8f9889eb2167136",
+  "nativeSourceRevision": "6f7a62b52ff74e6144c06408246886b71794fa80",
+  "nativeImageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+  "nativeCompactEmSha256": "4f6cb642a450f5ca42c8b3863bec2b1b6ea7a5d3819ad3657ca739d16c040dcf",
+  "nativeRecords": {
+    "top": {
+      "nativeSymbolRecords": [
+        " mes 12,'number:p51;\\000',160,0,0",
+        " mes 12,'letter:p54;\\000',160,0,4",
+        " mes 12,'ready:p55;\\000',160,0,8",
+        " mes 12,'destination:v51;\\000',160,0,12"
+      ],
+      "declaredABBytes": 16,
+      "hiddenStaticLinkBytes": 0
+    },
+    "inner": {
+      "nativeSymbolRecords": [
+        " mes 12,'number:p51;\\000',160,0,4",
+        " mes 12,'letter:p54;\\000',160,0,8",
+        " mes 12,'ready:p55;\\000',160,0,12",
+        " mes 12,'destination:v51;\\000',160,0,16"
+      ],
+      "declaredABBytes": 20,
+      "hiddenStaticLinkBytes": 4
+    }
+  },
+  "nodeChecks": {
+    "compactEmByteIdentical": true,
+    "linkedImageByteIdentical": true,
+    "exitCode": 0,
+    "stdout": "323\n323\n",
+    "targetControls": 56,
+    "requestControls": 36
+  },
+  "packageRehearsal": {
+    "baseManifestSha256": "bf1d3b74176e478af3520f8fceeac8d31c5ed8cef41b3dedf9543dfa99820f26",
+    "overlaidAssets": {
+      "pascal-debug-map.mjs": "391f0cba4ed073224cb4c32c9b85e773b9d730d49d0965bbcfa74c4127f01cfd",
+      "runtime.mjs": "c28e1cd0423c566e1c0aad978b5beab10d1a23d3105335f26eac750501ca7d1e"
+    },
+    "verifiedPackageFiles": 58,
+    "browser": {
+      "schemaVersion": 1,
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "source": "parameters.p",
+      "compactEmSha256": "4f6cb642a450f5ca42c8b3863bec2b1b6ea7a5d3819ad3657ca739d16c040dcf",
+      "procedures": [
+        {
+          "emName": "_1inner",
+          "procedureIndex": 1,
+          "startPC": 0,
+          "endPC": 44,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 20,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 4,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 8,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 12,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "emName": "top",
+          "procedureIndex": 0,
+          "startPC": 44,
+          "endPC": 86,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 16,
+          "parameters": [
+            {
+              "name": "number",
+              "offset": 0,
+              "type": "int32"
+            },
+            {
+              "name": "letter",
+              "offset": 4,
+              "type": "char"
+            },
+            {
+              "name": "ready",
+              "offset": 8,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "emName": "_m_a_i_n",
+          "procedureIndex": 4,
+          "startPC": 86,
+          "endPC": 157,
+          "frameBytes": 0,
+          "locals": [],
+          "parameterBytes": 0,
+          "parameters": []
+        }
+      ],
+      "stops": {
+        "top": {
+          "location": {
+            "events": 3,
+            "instructionsExecuted": 110,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 2147483568,
+            "nextPC": 52
+          },
+          "procedure": {
+            "emName": "top",
+            "procedureIndex": 0,
+            "startPC": 44,
+            "endPC": 86,
+            "frameBytes": 0,
+            "locals": [],
+            "parameterBytes": 16,
+            "parameters": [
+              {
+                "name": "number",
+                "offset": 0,
+                "type": "int32"
+              },
+              {
+                "name": "letter",
+                "offset": 4,
+                "type": "char"
+              },
+              {
+                "name": "ready",
+                "offset": 8,
+                "type": "boolean"
+              }
+            ]
+          },
+          "read": "UNKNOWN_DEBUG_LOCAL"
+        },
+        "inner": {
+          "location": {
+            "events": 6,
+            "instructionsExecuted": 133,
+            "line": 6,
+            "file": "parameters.p",
+            "frame": 2147483524,
+            "nextPC": 8
+          },
+          "procedure": {
+            "emName": "_1inner",
+            "procedureIndex": 1,
+            "startPC": 0,
+            "endPC": 44,
+            "frameBytes": 0,
+            "locals": [],
+            "parameterBytes": 20,
+            "parameters": [
+              {
+                "name": "number",
+                "offset": 4,
+                "type": "int32"
+              },
+              {
+                "name": "letter",
+                "offset": 8,
+                "type": "char"
+              },
+              {
+                "name": "ready",
+                "offset": 12,
+                "type": "boolean"
+              }
+            ]
+          },
+          "read": "UNKNOWN_DEBUG_LOCAL"
+        }
+      },
+      "stdout": "323\n323\n",
+      "exitCode": 0,
+      "manifestSha256": "ab2b0ed5132158d06a538dc51cd9ca086794874136ca483efca48afdc1359b0a",
+      "browserVersion": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true
+    }
+  },
+  "remainingGate": "Add a separately bounded Actual Base read using a procedure-specific parameter ceiling. The current load image keeps local bytes and entry PC in the procedure table."
+}

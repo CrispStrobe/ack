@@ -1,0 +1,34 @@
+{
+  "revision": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+  "linux": {
+    "runId": 49810287880,
+    "jobId": 153465223309,
+    "conclusion": "success",
+    "artifactId": 17012644509,
+    "artifactZipSha256": "27c4cb56893645d84b4fe972b92ead3053e0659c7dbb86d50220559dcbc7d68a",
+    "tarSha256": "a4dc4608e576cfb2e071908f84754acaca0c41d481d690eb5018f6cda37ceeb1",
+    "manifestSha256": "0667956b2fcbebfc39a1ebd17412c96f0ae3941085c99f5472425d3fa10071f1",
+    "sourceTree": "dd26313833253b8a821963befd273d9c1b8d40da",
+    "tarEntries": 1109,
+    "toolSha256": {
+      "em_ass": "1d10ad45d0b13658240329a2a363d2644f847feba0c4838e466e275f2674afac",
+      "em_int": "9beb8c425d4893c497a4d6f320c0857de5ea3d4142c79ef15b8064661571f792",
+      "em_pc": "2fd4773aed61557577fed95ee19b033c5869b7e2c8692554107b5b09f8791163",
+      "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8"
+    }
+  },
+  "wasm": {
+    "runId": 49810547703,
+    "jobId": 153466138924,
+    "status": "in_progress",
+    "conclusion": "",
+    "pascalSymbolStep": {
+      "completedAt": "2026-12-16T15:14:44Z",
+      "conclusion": "success",
+      "name": "Qualify native EM44 Pascal symbol emission and linking",
+      "number": 37,
+      "startedAt": "2026-12-16T15:14:43Z",
+      "status": "completed"
+    }
+  }
+}
