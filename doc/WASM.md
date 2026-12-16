@@ -318,6 +318,10 @@ caller, nested procedure, included body, C provider, cancellation, and native
 image bytes. The map refuses stale files, provider selections, build options,
 and images before starting the runner.
 
+For a guest that reads wall time, pass `clockMs` when opening the replay.
+Every breakpoint, step, and named-value read uses that fixed UTC instant
+through the full EM runner. Omit it to use the host wall clock.
+
 Pass a bounded `locals` span with a breakpoint or step to read current-frame
 bytes. The fixture compares the native and Wasm stops before and after each
 assignment and checks an unavailable span in the caller. It also restarts

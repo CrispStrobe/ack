@@ -12,6 +12,7 @@ on:
       - 'tests/wasm/brickwright-package.mjs'
       - 'tests/wasm/pascal-em44.mjs'
       - 'tests/wasm/pascal-debug.mjs'
+      - 'tests/wasm/pascal-debug-clock.mjs'
       - 'tests/wasm/pascal-debug-transport.mjs'
       - 'tests/wasm/pascal/ownership.p'
       - 'tests/wasm/pascal/print.p.inc'
@@ -130,6 +131,9 @@ jobs:
           name: brickwright-pascal-debug
           path: .obj/wasm/pascal-debug.json
           if-no-files-found: error
+      - name: Qualify fixed-clock Pascal breakpoint and named-value replay
+        run: >-
+          node tests/wasm/pascal-debug-clock.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
