@@ -1,0 +1,305 @@
+{
+  "testRevision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+  "compilerRevision": "88c388305d66e472799c0c3135abcd95ccb91336",
+  "workflowRunId": 49807056543,
+  "workflowStatusAtObservation": "queued",
+  "originalPublishedArtifactId": 16981431812,
+  "manifestSha256": "f56c606e253587a4880d5f2479fda5e78bbbd98a3c0e280dcead902996e29b94",
+  "helperSha256": "b295ad768242a30d3ba68f8dd2181b9caab34ab4aaa9285ed4357e9313aa8856",
+  "nativeDriverSha256": "c88b57744e3520f1787aa046693da8eff36d6b11628b9ebf6ac7e135c797695a",
+  "nativeRunnerSha256": "b6819fc90d016bfa0cfc7625f245493d8d3984a0a8a35288e5fb288b4f874ff2",
+  "originalReplayImageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+  "replayReceiptSha256": "33d5a479511fdbe973f59efd4effb58334f63ad3ed635260b787ce3114251ddf",
+  "nativeAndNode": {
+    "request": {
+      "language": "pascal",
+      "target": "em44",
+      "optimize": 0,
+      "lineNumbers": true,
+      "entrypoints": [
+        "frame.p"
+      ],
+      "output": "frame.out",
+      "files": {
+        "frame.p": "program framedebug(output);\nprocedure inspect;\nvar first, second: integer;\nbegin\n  first := 16909060;\n  second := -7;\n  writeln(first + second:1)\nend;\nbegin\n  inspect\nend.\n"
+      }
+    },
+    "map": {
+      "schemaVersion": 1,
+      "options": {
+        "entrypoints": [
+          "frame.p"
+        ],
+        "language": "pascal",
+        "lineNumbers": true,
+        "optimize": 0,
+        "output": "frame.out",
+        "target": "em44"
+      },
+      "sources": [
+        {
+          "file": "frame.p",
+          "sha256": "bbe1d35d4b09c13079d8ef784e2e2222cfc367dc768a7d04c499b2f3b349c71c"
+        }
+      ],
+      "imageSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2",
+      "spans": {
+        "caller": {
+          "file": "frame.p",
+          "line": 10
+        },
+        "initial": {
+          "file": "frame.p",
+          "line": 5
+        },
+        "betweenAssignments": {
+          "file": "frame.p",
+          "line": 6
+        },
+        "assigned": {
+          "file": "frame.p",
+          "line": 7
+        }
+      }
+    },
+    "nativeArgs": [
+      "-mem44",
+      "-O0",
+      "-NL",
+      "frame.p",
+      "-o",
+      "frame.out"
+    ],
+    "stops": {
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 98,
+        "line": 10,
+        "file": "frame.p",
+        "frame": 2147483608,
+        "nextPC": 70,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": null
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 10
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "initial": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 8,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "betweenAssignments": {
+        "events": 3,
+        "instructionsExecuted": 106,
+        "line": 6,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 20,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "assigned": {
+        "events": 4,
+        "instructionsExecuted": 110,
+        "line": 7,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 28,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "f9ffffff04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      }
+    },
+    "stdout": "16909053\n",
+    "exitCode": 0,
+    "interruptedReplay": "ABORTED"
+  },
+  "coldOfflineChromium": {
+    "stops": {
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 98,
+        "line": 10,
+        "file": "frame.p",
+        "frame": 2147483608,
+        "nextPC": 70,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": null
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 10
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "initial": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 8,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "betweenAssignments": {
+        "events": 3,
+        "instructionsExecuted": 106,
+        "line": 6,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 20,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "assigned": {
+        "events": 4,
+        "instructionsExecuted": 110,
+        "line": 7,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 28,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "f9ffffff04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      }
+    },
+    "interruptedReplay": "ABORTED",
+    "fresh": {
+      "events": 2,
+      "instructionsExecuted": 102,
+      "line": 5,
+      "file": "frame.p",
+      "frame": 2147483584,
+      "nextPC": 8,
+      "locals": {
+        "offset": -8,
+        "length": 8,
+        "hex": "????????????????"
+      }
+    },
+    "freshExitCode": null,
+    "stdout": "16909053\n",
+    "exitCode": 0,
+    "finalStop": null,
+    "host": "Chromium",
+    "version": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "manifestSha256": "f56c606e253587a4880d5f2479fda5e78bbbd98a3c0e280dcead902996e29b94"
+  }
+}
