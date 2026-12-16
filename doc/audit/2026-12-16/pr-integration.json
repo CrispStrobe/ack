@@ -1,0 +1,201 @@
+{
+  "mainBefore": "4238fa5fd7f03bfadeb10884bbc0711da3b5ef36",
+  "mainAfter": "d12f8ed33839d4a8c1d5e6a17a58be3870a6a101",
+  "merged": [
+    {
+      "number": 399,
+      "initialHead": "9af438583dbaf808549cf3c015a20f1f1ee87a0d",
+      "mergedHead": "9af438583dbaf808549cf3c015a20f1f1ee87a0d",
+      "commit": "a36657dea7cc6737939628c80b29beea01723d4d",
+      "parent": "4238fa5fd7f03bfadeb10884bbc0711da3b5ef36",
+      "mergedAt": "2026-12-16T04:57:43Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/399"
+    },
+    {
+      "number": 404,
+      "initialHead": "3f34118ebbfe6350051627d3af515701d0425f88",
+      "mergedHead": "3f34118ebbfe6350051627d3af515701d0425f88",
+      "commit": "2eb876744b7f368ae40294170e3961c70c96002a",
+      "parent": "a36657dea7cc6737939628c80b29beea01723d4d",
+      "mergedAt": "2026-12-16T04:57:46Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/404"
+    },
+    {
+      "number": 405,
+      "initialHead": "a4b1de069aff95d9f4ffef317e82e23dce7fa75f",
+      "mergedHead": "a4b1de069aff95d9f4ffef317e82e23dce7fa75f",
+      "commit": "57a128bd755b934b1f20418d8a607bced8d0e8fb",
+      "parent": "2eb876744b7f368ae40294170e3961c70c96002a",
+      "mergedAt": "2026-12-16T04:57:51Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/405"
+    },
+    {
+      "number": 409,
+      "initialHead": "b2780a05c8816051bc085e304ad0246b53bf7705",
+      "mergedHead": "b2780a05c8816051bc085e304ad0246b53bf7705",
+      "commit": "1ecce63cb37e6f7d1ac6acd0ff6a6a115bb0f6f8",
+      "parent": "57a128bd755b934b1f20418d8a607bced8d0e8fb",
+      "mergedAt": "2026-12-16T04:57:54Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/409"
+    },
+    {
+      "number": 410,
+      "initialHead": "04da179163168c813d9b8f705c0f6cbdc047888f",
+      "mergedHead": "04da179163168c813d9b8f705c0f6cbdc047888f",
+      "commit": "34b2c934cdf8fba27ef346f9ce38c39afeac2762",
+      "parent": "1ecce63cb37e6f7d1ac6acd0ff6a6a115bb0f6f8",
+      "mergedAt": "2026-12-16T04:58:15Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/410"
+    },
+    {
+      "number": 411,
+      "initialHead": "65055a0b46b2359bca314a7b5d2ffee353f22a05",
+      "mergedHead": "65055a0b46b2359bca314a7b5d2ffee353f22a05",
+      "commit": "cdc1a555ea04639e5005350f65e463204c4b6352",
+      "parent": "34b2c934cdf8fba27ef346f9ce38c39afeac2762",
+      "mergedAt": "2026-12-16T04:58:20Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/411"
+    },
+    {
+      "number": 413,
+      "initialHead": "b1630bfa7ec2efe31337cce1357aed34b0f30bd5",
+      "mergedHead": "b1630bfa7ec2efe31337cce1357aed34b0f30bd5",
+      "commit": "59825347ff528db7b4eb02c754cc602a1fd17585",
+      "parent": "cdc1a555ea04639e5005350f65e463204c4b6352",
+      "mergedAt": "2026-12-16T04:58:26Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/413"
+    },
+    {
+      "number": 414,
+      "initialHead": "6b948c4bd9b1f0627f8fa9b10e90286898b7b1c6",
+      "mergedHead": "6b948c4bd9b1f0627f8fa9b10e90286898b7b1c6",
+      "commit": "9023668885b789001611191e6218b261f2f607c0",
+      "parent": "59825347ff528db7b4eb02c754cc602a1fd17585",
+      "mergedAt": "2026-12-16T04:58:31Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/414"
+    },
+    {
+      "number": 398,
+      "initialHead": "15b5ed3fd9cc63ac4aa1091af37795cd93008383",
+      "mergedHead": "15b5ed3fd9cc63ac4aa1091af37795cd93008383",
+      "commit": "b6c8c9664f7fe89abf82b67b7d8224e81c0f4591",
+      "parent": "9023668885b789001611191e6218b261f2f607c0",
+      "mergedAt": "2026-12-16T04:58:38Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/398"
+    },
+    {
+      "number": 397,
+      "initialHead": "586e1797aa18e9fa81ebf8f9caf991671752a000",
+      "mergedHead": "586e1797aa18e9fa81ebf8f9caf991671752a000",
+      "commit": "3688596a1933febe2a317d1f5ec1c0af32becab9",
+      "parent": "b6c8c9664f7fe89abf82b67b7d8224e81c0f4591",
+      "mergedAt": "2026-12-16T04:58:44Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/397"
+    },
+    {
+      "number": 400,
+      "initialHead": "b09b7415d149a715b10ec6b8b8ba3eaf27c8bcaa",
+      "mergedHead": "b09b7415d149a715b10ec6b8b8ba3eaf27c8bcaa",
+      "commit": "9539466b1280b326b7e4402e7745e4c74346d44d",
+      "parent": "3688596a1933febe2a317d1f5ec1c0af32becab9",
+      "mergedAt": "2026-12-16T04:58:49Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/400"
+    },
+    {
+      "number": 408,
+      "initialHead": "8e8f643b57dd8c7c150de585f4b3af22a3273fe1",
+      "mergedHead": "8e8f643b57dd8c7c150de585f4b3af22a3273fe1",
+      "commit": "00e026924dcd9b2728ec465a7f01c9fd2e8a35d6",
+      "parent": "9539466b1280b326b7e4402e7745e4c74346d44d",
+      "mergedAt": "2026-12-16T04:58:52Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/408"
+    },
+    {
+      "number": 415,
+      "initialHead": "eea1a7db2b78439a01ea46c23102354b97e768a8",
+      "mergedHead": "f223dfd4f95c5017f5c1442a9ad64a811c52c08a",
+      "commit": "222219223b5eac331b1fe87b3c2b9a09b59e50e2",
+      "parent": "00e026924dcd9b2728ec465a7f01c9fd2e8a35d6",
+      "mergedAt": "2026-12-16T05:00:11Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/415"
+    },
+    {
+      "number": 406,
+      "initialHead": "1840daa1581ecf4b75750a69c019a19ca8290d15",
+      "mergedHead": "38d0541e77a9d80ca12cc4b921d44c1b55b1699a",
+      "commit": "b55dee7a31c1056cb2b24747817479c752e4a5d2",
+      "parent": "222219223b5eac331b1fe87b3c2b9a09b59e50e2",
+      "mergedAt": "2026-12-16T05:00:31Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/406"
+    },
+    {
+      "number": 412,
+      "initialHead": "eb6ad48cfae9c172173cfef36fb2c8929cb0ace3",
+      "mergedHead": "eb6ad48cfae9c172173cfef36fb2c8929cb0ace3",
+      "commit": "b721dd407f4989d6897eaf072cf91122ae40ca1f",
+      "parent": "b55dee7a31c1056cb2b24747817479c752e4a5d2",
+      "mergedAt": "2026-12-16T05:01:08Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/412"
+    },
+    {
+      "number": 416,
+      "initialHead": "444f448e6ce9fef9d5b69d7cf2ab666e174bb0e1",
+      "mergedHead": "444f448e6ce9fef9d5b69d7cf2ab666e174bb0e1",
+      "commit": "f290ba63aa5b18019d2c5bde61ab3a75ce4ce0de",
+      "parent": "b721dd407f4989d6897eaf072cf91122ae40ca1f",
+      "mergedAt": "2026-12-16T05:01:13Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/416"
+    },
+    {
+      "number": 407,
+      "initialHead": "8975a403d4bab4f8e85b5ce9bddd250e13f2226e",
+      "mergedHead": "98493f7acbfb54d25ea8e09a6b0d1a718a1c57da",
+      "commit": "d12f8ed33839d4a8c1d5e6a17a58be3870a6a101",
+      "parent": "f290ba63aa5b18019d2c5bde61ab3a75ce4ce0de",
+      "mergedAt": "2026-12-16T05:01:24Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/407"
+    }
+  ],
+  "open": [
+    {
+      "headRefOid": "6b4b9c4371578fce125cb29745b9962b32da6e90",
+      "isDraft": false,
+      "mergeStateStatus": "DIRTY",
+      "mergeable": "CONFLICTING",
+      "number": 395,
+      "title": "Add an opt-in MINIX68K software floating-point profile",
+      "url": "https://github.com/CrispStrobe/ack/pull/395",
+      "holdReason": "Current main conflicts in scripts/test-wasm-targets.py, tests/wasm/pascal-provider-browser.py and wasm/runtime.mjs."
+    },
+    {
+      "headRefOid": "133377403cb63bae6b4adc21b988fb3e95ce3311",
+      "isDraft": true,
+      "mergeStateStatus": "CLEAN",
+      "mergeable": "MERGEABLE",
+      "number": 324,
+      "title": "Qualify AVR peripheral calls and fix local address relocation",
+      "url": "https://github.com/CrispStrobe/ack/pull/324",
+      "holdReason": "Draft with no current checks. Existing hardware evidence predates main and the change includes shared MCG code."
+    },
+    {
+      "headRefOid": "b439cc11de1f279d3b09597736241f10164101f4",
+      "isDraft": true,
+      "mergeStateStatus": "DIRTY",
+      "mergeable": "CONFLICTING",
+      "number": 265,
+      "title": "Test real ACK AArch64 code on Linux and Apple Silicon",
+      "url": "https://github.com/CrispStrobe/ack/pull/265",
+      "holdReason": "Draft AArch64 feasibility spike with conflicts against current main."
+    }
+  ],
+  "verification": {
+    "armTreeMatchesQualifiedCombinedRevision": "a922bc779494a57e8575cd1ea01d4c4301f8c736",
+    "combinedNativeFormatter": "ASan/UBSan formatter field and lean bounds checks passed",
+    "runtimeFixturesPreserved": [
+      "strtod-exponent",
+      "scanf-decimal",
+      "long-number-tokens",
+      "float-precision"
+    ]
+  }
+}
