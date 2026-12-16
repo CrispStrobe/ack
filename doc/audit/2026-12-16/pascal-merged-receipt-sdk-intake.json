@@ -1,0 +1,169 @@
+{
+  "sourceRevision": "179fe09a784592477a0f47beec7431979ff30422",
+  "hostedRunId": 49897339392,
+  "manifestSha256": "d6f0b6457426880bd3a0b96a13f1d0063ddacd6b77153277dabf2726e360744b",
+  "archiveSha256": "7b39ba8a97f821a3cea95bc7f874f0a0e887b491db4943796f8e5cc646b1d0be",
+  "verifiedPackageFiles": 168,
+  "workflowArtifacts": [
+    {
+      "digest": "sha256:32e8d9ff92b77d835e2ad0fd8a4d5b13a2ddee6a595ce02101a28303906b43c4",
+      "id": 17049921329,
+      "name": "brickwright-external-em-qualification",
+      "size_in_bytes": 1961
+    },
+    {
+      "digest": "sha256:9e41dc9cb144c15c0332fd61e15e0cfb81f54cff1a695ba9044fd8ae9500c443",
+      "id": 17049211569,
+      "name": "brickwright-ack-wasm",
+      "size_in_bytes": 19567069
+    },
+    {
+      "digest": "sha256:0cabf2b08d5b9654dc464847f64d6ae176789775080b49e7a626298325186c44",
+      "id": 17048701469,
+      "name": "brickwright-pascal-debug-transport",
+      "size_in_bytes": 1727
+    },
+    {
+      "digest": "sha256:eae55a123328e892646085266bd77df70fc5229d1e44ce83a8f48d87e20a8891",
+      "id": 17047979757,
+      "name": "brickwright-pascal-debug",
+      "size_in_bytes": 2232
+    }
+  ],
+  "coldOfflineChromium": {
+    "version": "Chrome/151.0.7922.34",
+    "sourceStops": 6,
+    "budgetBoundary": {
+      "exactLimit": 108,
+      "instructionLimit": 107,
+      "instructionsExecuted": 107,
+      "nextPC": 6
+    },
+    "namedParameterStops": {
+      "top": {
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "A"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      },
+      "inner": {
+        "lineStop": {
+          "events": 6,
+          "instructionsExecuted": 133,
+          "line": 6,
+          "file": "parameters.p",
+          "frame": 2147483524,
+          "nextPC": 8
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -9
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "\u00e9"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      }
+    },
+    "mismatchedExtent": {
+      "offset": 16,
+      "length": 4,
+      "hex": null
+    },
+    "fileStorage": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    }
+  },
+  "isolatedBrickwrightStage": {
+    "verifiedFiles": 168,
+    "compilerRequestTestsPassed": 5,
+    "inspect": {
+      "currentPin": {
+        "capabilities": {
+          "supportsNamed": false,
+          "canInspect": false
+        },
+        "inspectEnabled": false
+      },
+      "mergedArtifact": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
+  },
+  "publicationAtQualification": "queued"
+}

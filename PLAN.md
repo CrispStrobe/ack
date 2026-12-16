@@ -733,6 +733,15 @@ The same receipt also passed with #428's hosted SDK. #425 merged at
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49887885581)
 [Receipt audit](doc/audit/2026-12-16/pascal-transport-receipt-merged.json)
 
+The next merged SDK at `179fe09a7` passed its hosted package build. All 168
+files verified. Cold offline Chromium reproduced six source stops, both
+instruction-budget boundaries, the typed parameter receipt and the four
+live file-limit refusals. Brickwright staged the workflow artifact in an
+isolated checkout and passed five compiler checks and the Inspect replay.
+The release workflow still has publication queued.
+[Merged SDK intake](doc/audit/2026-12-16/pascal-merged-receipt-sdk-intake.json)
+[Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49897339392)
+
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 
 - [x] Integrate logical shifts (#181), unsigned conversions (#182), signed
