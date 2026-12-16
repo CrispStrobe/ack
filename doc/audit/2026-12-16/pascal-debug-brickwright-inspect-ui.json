@@ -1,0 +1,77 @@
+{
+  "brickwrightPullRequest": 2825,
+  "brickwrightHeadRevision": "cf73904c8d1ba1fa8c961032ace6f9b07ad57b8a",
+  "testedSourceTree": "ab2d631476b2022bd31e47126966e019c946e08e",
+  "currentPin": "23e920745b21230ddbe432dd23f657b57e748837",
+  "hostedAckPackage": {
+    "sourceRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+    "runId": 49841335325,
+    "packageArtifactId": 17032067115,
+    "debugArtifactId": 17032955952,
+    "packageArtifactDigest": "sha256:7d538462b8545cfc3c7008c5201e33b84207812a33fb11c92f5d3c9c1928b4bf",
+    "debugArtifactDigest": "sha256:23c47f8aa2c520554d5b55e48ad13d1853b6346ad3c371cc4a4e5bba0eb353ab",
+    "verifiedPackageFiles": 168,
+    "manifestSha256": "bbe6b0fb26420fe957ca12f2942ad1ebe0aa3d9eb0de5509b34ad2bc492a2156",
+    "compilerArchiveSha256": "3acabd097e01681a615f96c4ee451b87f0794c9e4826a7a12999ecddd62fb00b",
+    "helperSha256": "0fa21cacbfb9d382790e5d56ce61b54a877cb09265be739955e5a43af802ee50",
+    "sourceStops": 6
+  },
+  "source": "program calls(output);\nvar value: integer;\nprocedure inspect(number: integer; letter: char; ready: boolean; var destination: integer);\nvar temporary: integer;\nbegin\n  temporary := number;\n  if ready then destination := temporary + ord(letter);\n  writeln(destination:1)\nend;\nbegin\n  inspect(-7, 'A', true, value)\nend.\n",
+  "breakpointLine": 6,
+  "stepLine": 7,
+  "nodeTestsPassed": 16,
+  "scope": "Code debugger React controls, coordinator, session and compiler tested in a browser harness. The hosted package staged in the harness only.",
+  "chromium": {
+    "currentPin": {
+      "capabilities": {
+        "supportsNamed": false,
+        "canInspect": false
+      },
+      "inspectEnabled": false
+    },
+    "mergedArtifact": {
+      "capabilities": {
+        "supportsNamed": true,
+        "canInspect": true
+      },
+      "inspectEnabled": true,
+      "initialRows": {
+        "temporary": [
+          "uninitialized",
+          "Local"
+        ],
+        "number": [
+          "-7",
+          "Value parameter"
+        ],
+        "letter": [
+          "A",
+          "Value parameter"
+        ],
+        "ready": [
+          "true",
+          "Value parameter"
+        ]
+      },
+      "nextRows": {
+        "temporary": [
+          "-7",
+          "Local"
+        ],
+        "number": [
+          "-7",
+          "Value parameter"
+        ],
+        "letter": [
+          "A",
+          "Value parameter"
+        ],
+        "ready": [
+          "true",
+          "Value parameter"
+        ]
+      }
+    },
+    "browserVersion": "151.0.7922.34"
+  }
+}

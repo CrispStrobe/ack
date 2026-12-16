@@ -272,5 +272,91 @@
     "browserVersion": "Chrome/151.0.7922.34",
     "offlineAfterRestart": true,
     "uncachedFetchRejected": true
+  },
+  "hosted": {
+    "sourceRevision": "b1ac74c381215635b60267a1c31700d8431c9480",
+    "runId": 49856019474,
+    "packageArtifactId": 17033131407,
+    "debugArtifactId": 17032114655,
+    "packageArtifactDigest": "sha256:364dc2b11556e0b72aaf96af37edd9211f07334c2319b4b609858627611713d1",
+    "debugArtifactDigest": "sha256:3d3274dbc660aa15e28653c41a2aa0651247f43256d5098f59fcf19204079f1e",
+    "verifiedPackageFiles": 168,
+    "manifestSha256": "c329a2ffca3325a255bef135a5add397708fee0f5103c7c87e8860c97bb4512e",
+    "compilerArchiveSha256": "bc0ae61de82443c17c5f1b09be6759fdd605c9c46be97eb8c88bf132b12b9ac2",
+    "helperSha256": "0fa21cacbfb9d382790e5d56ce61b54a877cb09265be739955e5a43af802ee50",
+    "sourceStops": 6,
+    "transportArtifactId": 17032054669,
+    "transportArtifactDigest": "sha256:63781df3b2115fd00df9901585f1c6b4d97e084ee7bd1a8555a8397ef577a7c0",
+    "receiptSha256": "0ad9a94dfd3c60cfa74797537dac26be270187391dff95a359eea1badfcfb564",
+    "coldOfflineChromium": {
+      "stops": {
+        "top": {
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 110,
+            "line": 10,
+            "file": "parameters.p",
+            "frame": 2147483568,
+            "nextPC": 52
+          },
+          "values": [
+            {
+              "name": "number",
+              "type": "int32",
+              "value": -7
+            },
+            {
+              "name": "letter",
+              "type": "char",
+              "value": "A"
+            },
+            {
+              "name": "ready",
+              "type": "boolean",
+              "value": true
+            }
+          ]
+        },
+        "inner": {
+          "lineStop": {
+            "events": 6,
+            "instructionsExecuted": 133,
+            "line": 6,
+            "file": "parameters.p",
+            "frame": 2147483524,
+            "nextPC": 8
+          },
+          "values": [
+            {
+              "name": "number",
+              "type": "int32",
+              "value": -9
+            },
+            {
+              "name": "letter",
+              "type": "char",
+              "value": "é"
+            },
+            {
+              "name": "ready",
+              "type": "boolean",
+              "value": true
+            }
+          ]
+        }
+      },
+      "arguments": {
+        "offset": 16,
+        "length": 4,
+        "hex": null
+      },
+      "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+      "stdout": "323\n323\n",
+      "exitCode": 0,
+      "browserVersion": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true
+    },
+    "conclusion": "success"
   }
 }
