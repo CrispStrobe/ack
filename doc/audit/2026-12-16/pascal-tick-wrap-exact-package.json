@@ -1,0 +1,213 @@
+{
+  "fixPullRequest": 426,
+  "localPackage": {
+    "sourceRevision": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+    "targets": [
+      "em22",
+      "em44"
+    ],
+    "manifestSha256": "d875106f5408e3f60295b61aca5df6c9a8fdd3df40df863fb43bb688f1635cea",
+    "archiveSha256": "52805a1435d6a60b04c5d5bafca1d0ddb0415801feb02a836f658e2d6fd04d1d",
+    "verifiedPackageFiles": 58,
+    "pascalRuntimeSha256": {
+      "em22": {
+        "native": "2a463065fae08d623741e8242734d971d9e964d11130f411b52fed645a39ce9c",
+        "package": "072135943526ab35c70f45a2412318da2086df53c47a0487e429b27952c901e9",
+        "identicalArchiveMembers": 88
+      },
+      "em44": {
+        "native": "eba2df2ba7744fae1ffffd500214818a59dfc0873ba270118d35862eb5a7a41f",
+        "package": "77ccde67963ea1814db2c8b4272077b96d31f8935bc75db1ebf9a4c30f935e33",
+        "identicalArchiveMembers": 88
+      }
+    }
+  },
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  },
+  "exactNativeExtensionSuite": {
+    "passed": 54,
+    "total": 54
+  },
+  "nativeAndNodeTickReplay": {
+    "em22": {
+      "imageSha256": "f84bc2bf8f26958c7ebdc5981eb38ef5f343e2b478bf5632928dbbec790cb0d0",
+      "values": [
+        0,
+        32000,
+        -32536,
+        -536,
+        464,
+        -32768
+      ],
+      "exitCode": 0
+    },
+    "em44": {
+      "imageSha256": "88e6568bcaa6c9ffae1acf195b9b01006fd03792bbc5636df8baa944c6004926",
+      "values": [
+        0,
+        2147483000,
+        -2147483296,
+        -296,
+        704,
+        -2147483648
+      ],
+      "exitCode": 0
+    }
+  },
+  "prospectiveReceiptPullRequest": 425,
+  "prospectiveReceiptRevision": "b1ac74c381215635b60267a1c31700d8431c9480",
+  "prospectiveCombinedTree": "8e1f47f3c7bea383b6d60ae4d907e3c8a0bd8d1d",
+  "prospectiveReceiptSha256": "af946f728989d60d12f2efba77c16f9b83aa689e4b968a08b03c984830ccd834",
+  "coldOfflineChromium": {
+    "stops": {
+      "top": {
+        "lineStop": {
+          "events": 3,
+          "instructionsExecuted": 110,
+          "line": 10,
+          "file": "parameters.p",
+          "frame": 2147483568,
+          "nextPC": 52
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -7
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "A"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      },
+      "inner": {
+        "lineStop": {
+          "events": 6,
+          "instructionsExecuted": 133,
+          "line": 6,
+          "file": "parameters.p",
+          "frame": 2147483524,
+          "nextPC": 8
+        },
+        "values": [
+          {
+            "name": "number",
+            "type": "int32",
+            "value": -9
+          },
+          {
+            "name": "letter",
+            "type": "char",
+            "value": "é"
+          },
+          {
+            "name": "ready",
+            "type": "boolean",
+            "value": true
+          }
+        ]
+      }
+    },
+    "arguments": {
+      "offset": 16,
+      "length": 4,
+      "hex": null
+    },
+    "imageSha256": "43826a4a57d0da958d9b263f28e8fa40ed7ac0aa8247763d91ed45f42bf8cd6a",
+    "stdout": "323\n323\n",
+    "exitCode": 0,
+    "tickWraparound": {
+      "em22": {
+        "imageSha256": "f84bc2bf8f26958c7ebdc5981eb38ef5f343e2b478bf5632928dbbec790cb0d0",
+        "values": [
+          0,
+          32000,
+          -32536,
+          -536,
+          464,
+          -32768
+        ],
+        "exitCode": 0
+      },
+      "em44": {
+        "imageSha256": "88e6568bcaa6c9ffae1acf195b9b01006fd03792bbc5636df8baa944c6004926",
+        "values": [
+          0,
+          2147483000,
+          -2147483296,
+          -296,
+          704,
+          -2147483648
+        ],
+        "exitCode": 0
+      }
+    },
+    "browserVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true
+  },
+  "brickwright": {
+    "pullRequest": 2825,
+    "revision": "cf73904c8d1ba1fa8c961032ace6f9b07ad57b8a",
+    "inspectionReplay": {
+      "fixedSdk": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
+  },
+  "nativeQuickWorkflowRunId": 49874533481,
+  "nativeFullWorkflowRunId": 49874368745,
+  "hostedArtifactWorkflowRunId": 49874557141
+}

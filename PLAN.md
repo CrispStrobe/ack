@@ -690,7 +690,10 @@ match the workflow upload, and Brickwright's stager verified all 168 files in
 an isolated checkout. The [intake audit](doc/audit/2026-12-16/pascal-debug-published-sdk-intake.json)
 records the `GetTickCount64` conversion trap reproduced on main and #425.
 Follow-up [#426](https://github.com/CrispStrobe/ack/pull/426) passed all 54
-local EM44 Pascal extension tests. Hosted checks and a corrected SDK remain
+Pascal extension tests with a clean native build. The [exact local package audit](doc/audit/2026-12-16/pascal-tick-wrap-exact-package.json)
+verifies both Pascal runtime archives, reproduces EM22 and EM44 tick wraparound
+in native ACK, Node and cold offline Chromium, and passes the #425 receipt
+and Brickwright Inspect replays. Hosted checks and a corrected release remain
 open before advancing Brickwright's production pin.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
