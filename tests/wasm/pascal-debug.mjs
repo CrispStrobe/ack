@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -59,6 +59,91 @@ const spans = {
     nested: {file: 'main.p', line: 8},
     returned: {file: 'main.p', line: 15}
 };
+// These offsets belong to this unoptimized fixture. Compare raw bytes instead
+// of inferring variable names or storage layout from a line map.
+const frameSource = [
+    'program framedebug(output);',
+    'procedure inspect;',
+    'var first, second: integer;',
+    'begin',
+    '  first := 16909060;',
+    '  second := -7;',
+    '  writeln(first + second:1)',
+    'end;',
+    'begin',
+    '  inspect',
+    'end.'
+].join('\n') + '\n';
+
+async function qualifyFrameLocals(native, interpreter, nativeOptions, instructionLimit) {
+    const file = 'frame.p';
+    const output = 'frame.out';
+    const rows = [
+        ['caller', 10, null],
+        ['initial', 5, '????????????????'],
+        ['betweenAssignments', 6, '????????04030201'],
+        ['assigned', 7, 'f9ffffff04030201']
+    ];
+    const spans = Object.fromEntries(rows.map(([name, line]) => [name, {file, line}]));
+    const request = {language: 'pascal', target: 'em44', optimize: 0, lineNumbers: true,
+        entrypoints: [file], output, files: {[file]: frameSource}};
+    const {artifact} = await compiler.compile(request);
+    const map = await makePascalDebugMap(request, artifact, spans);
+    const replay = await openPascalDebugReplay({runner, request, artifact, map, instructionLimit});
+    const {cwd} = nativeOptions;
+    await writeFile(join(cwd, file), frameSource);
+    const nativeArgs = ['-mem44', '-O0', '-NL', file, '-o', output];
+    execFileSync(native, nativeArgs, nativeOptions);
+    assert.deepEqual(await readFile(join(cwd, output)), Buffer.from(artifact));
+
+    const stops = {};
+    for (const [name, line, hex] of rows) {
+        const lineStop = {breakpoints: [replay.spans[name]], locals: {offset: -8, length: 8}};
+        const result = await replay.run(lineStop);
+        const stop = result.lineStop;
+        assert.equal(result.exitCode, null);
+        assert.equal(stop.line, line);
+        assert.equal(stop.file, file);
+        assert.equal(result.stdout.length, 0);
+        assert.equal(result.stderr.length, 0);
+        assert.deepEqual(stop.locals, {offset: -8, length: 8, hex});
+
+        const guest = spawnSync(interpreter, [`-B${line}:${file}`, '-V8:8', output],
+            {...nativeOptions, encoding: 'utf8'});
+        assert.ifError(guest.error);
+        assert.equal(guest.signal, 'SIGXCPU', guest.stderr);
+        assert.equal(guest.stdout, '');
+        assert.ok(guest.stderr.includes(
+            `line stop: event ${stop.events}, instructions ${stop.instructionsExecuted}, line ${line}, ` +
+            `frame ${stop.frame}, next EM PC ${stop.nextPC}, file ${file}\n`), guest.stderr);
+        assert.ok(guest.stderr.endsWith(`frame locals: offset -8, length 8, hex ${hex ?? 'unavailable'}\n`),
+            guest.stderr);
+        stops[name] = {...stop, request: lineStop};
+    }
+    assert.ok(stops.initial.frame < stops.caller.frame);
+    assert.equal(stops.betweenAssignments.frame, stops.initial.frame);
+    assert.equal(stops.assigned.frame, stops.initial.frame);
+
+    await assert.rejects(replay.run({breakpoints: [spans.assigned], locals: {offset: -65, length: 65}}),
+        {code: 'INVALID_REQUEST'});
+    const abort = new AbortController();
+    const cancelled = replay.run({after: stops.initial.events, step: 'into', locals: stops.initial.request.locals},
+        {signal: abort.signal});
+    abort.abort();
+    await assert.rejects(cancelled, {code: 'ABORTED'});
+    const {request: initialRequest, ...initialStop} = stops.initial;
+    const again = await replay.run(initialRequest);
+    assert.deepEqual(again.lineStop, initialStop);
+
+    const finished = await replay.run({after: stops.assigned.events, step: 'into'});
+    assert.equal(finished.lineStop, null);
+    assert.equal(finished.exitCode, 0);
+    const stdout = Buffer.from(finished.stdout).toString();
+    assert.equal(stdout, '16909053\n');
+    assert.equal(execFileSync(interpreter, [output], nativeOptions).toString(), stdout);
+    return {request, map, nativeArgs, stops, stdout, exitCode: 0, interruptedReplay: 'ABORTED'};
+}
+
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));
 try {
     const request = {...options, files};
@@ -129,12 +214,13 @@ try {
     assert.deepEqual(await readFile(join(cwd, 'program.out')), Buffer.from(artifact));
     assert.equal(execFileSync(interpreter, ['program.out'], nativeOptions).toString(), '42\n');
 
+    const frameInspection = await qualifyFrameLocals(native, interpreter, nativeOptions, instructionLimit);
     await writeFile(receipt, JSON.stringify({
         schemaVersion: 1, packageSource, manifestSha256: sha(manifest), helperSha256,
         options, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
-        map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0
+        map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0, frameInspection
     }, null, 2) + '\n');
-    console.log('EM44 Pascal source stops, map freshness, replay and native image parity passed');
+    console.log('EM44 Pascal source stops, frame locals, map freshness, replay and native image parity passed');
 } finally {
     compiler.dispose();
     runner.dispose();
