@@ -6,8 +6,8 @@ import {tmpdir} from 'node:os';
 import {dirname, join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [packageDir, sdkDir] = process.argv.slice(2);
-assert.ok(packageDir && sdkDir, 'Usage: node tests/wasm/pascal-debug-transport.mjs PACKAGE NATIVE_ACKDIR');
+const [packageDir, sdkDir, receipt] = process.argv.slice(2);
+assert.ok(packageDir && sdkDir, 'Usage: node tests/wasm/pascal-debug-transport.mjs PACKAGE NATIVE_ACKDIR [RECEIPT.json]');
 const baseURL = pathToFileURL(resolve(packageDir) + sep);
 const {createCompiler} = await import(new URL('ack.mjs', baseURL));
 const {createEmRunner} = await import(new URL('em.mjs', baseURL));
@@ -164,12 +164,14 @@ try {
     const topStop = await parameterReplay.run({breakpoints: [topLine]});
     assert.ok(top.startPC <= topStop.lineStop.nextPC && topStop.lineStop.nextPC < top.endPC);
     await assert.rejects(parameterReplay.readLocal(topStop.lineStop, 'number'), {code: 'UNKNOWN_DEBUG_LOCAL'});
-    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'Number'),
-        {name: 'number', type: 'int32', value: -7});
-    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'letter'),
-        {name: 'letter', type: 'char', value: 'A'});
-    assert.deepEqual(await parameterReplay.readParameter(topStop.lineStop, 'ready'),
-        {name: 'ready', type: 'boolean', value: true});
+    const readParameters = async stop => [
+        await parameterReplay.readParameter(stop, 'Number'),
+        await parameterReplay.readParameter(stop, 'letter'),
+        await parameterReplay.readParameter(stop, 'ready')
+    ];
+    const topValues = await readParameters(topStop.lineStop);
+    assert.deepEqual(topValues, [{name: 'number', type: 'int32', value: -7},
+        {name: 'letter', type: 'char', value: 'A'}, {name: 'ready', type: 'boolean', value: true}]);
     await assert.rejects(parameterReplay.readParameter(topStop.lineStop, 'destination'), {code: 'UNKNOWN_DEBUG_PARAMETER'});
     const wrongExtent = structuredClone(parameters.debugSymbols);
     wrongExtent.procedures.find(procedure => procedure.emName === 'top').parameterBytes = 12;
@@ -179,12 +181,9 @@ try {
     await assert.rejects(rejectedReplay.readParameter(rejectedStop.lineStop, 'number'), {code: 'UNAVAILABLE_DEBUG_PARAMETER'});
     const innerLine = {file: parameterFile, line: 6};
     const innerStop = await parameterReplay.run({after: topStop.lineStop.events, breakpoints: [innerLine]});
-    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'number'),
-        {name: 'number', type: 'int32', value: -9});
-    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'letter'),
-        {name: 'letter', type: 'char', value: 'é'});
-    assert.deepEqual(await parameterReplay.readParameter(innerStop.lineStop, 'ready'),
-        {name: 'ready', type: 'boolean', value: true});
+    const innerValues = await readParameters(innerStop.lineStop);
+    assert.deepEqual(innerValues, [{name: 'number', type: 'int32', value: -9},
+        {name: 'letter', type: 'char', value: 'é'}, {name: 'ready', type: 'boolean', value: true}]);
 
     const argumentProbe = {artifact: parameters.artifact, instructionLimit: 100000,
         lineStop: {breakpoints: [topLine], arguments: {offset: 16, length: 4, extent: 20}}};
@@ -211,6 +210,30 @@ try {
     }
     await assert.rejects(compiler.compile({...enabled, files: {...files, 'ownership.k': 'auxiliary file'}},
         {timeoutMs: 1}), {code: 'INVALID_REQUEST'});
+    if (receipt) {
+        const manifest = await readFile(new URL('manifest.json', baseURL));
+        const {source: packageSource, files: packageFiles, stages} = JSON.parse(manifest);
+        const assetNames = ['pascal-debug-map.mjs', stages['/ack/lib/ack/em_int'].wasm];
+        const assets = {};
+        for (const name of assetNames) {
+            const bytes = await readFile(new URL(name, baseURL));
+            const entry = {path: name, bytes: bytes.length, sha256: sha(bytes)};
+            assert.deepEqual(packageFiles.find(file => file.path === name), entry);
+            assets[name] = entry.sha256;
+        }
+        const {compactEm, ...symbolMetadata} = parameters.debugSymbols;
+        assert.equal(sha(compactEm), symbolMetadata.compactEmSha256);
+        assert.equal(sha(parameters.artifact), symbolMetadata.imageSha256);
+        await writeFile(receipt, JSON.stringify({schemaVersion: 1, packageSource,
+            manifestSha256: sha(manifest), assets, parameterRequest, parameterMap, symbolMetadata,
+            stops: {top: {lineStop: topStop.lineStop, values: topValues},
+                inner: {lineStop: innerStop.lineStop, values: innerValues}},
+            controls: {mismatchedExtent: outside.lineStop.arguments, indirectCall: indirect.lineStop.arguments,
+                crossingSpan: 'INVALID_REQUEST', byReference: 'UNKNOWN_DEBUG_PARAMETER',
+                wrongMetadataExtent: 'UNAVAILABLE_DEBUG_PARAMETER'},
+            stdout: Buffer.from(parameterRun.stdout).toString(), exitCode: parameterRun.exitCode
+        }, null, 2) + '\n');
+    }
     console.log('EM44 Pascal replayed scalar locals and direct-call value parameters within verified frame bounds');
 } finally {
     compiler.dispose();

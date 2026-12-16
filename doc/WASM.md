@@ -372,6 +372,9 @@ an EM44 Integer, Boolean, or Char value parameter. The interpreter checks
 that the direct caller's immediate stack cleanup matches the declared size
 and that the requested bytes are within its live argument area. Calls
 without a verified window raise `UNAVAILABLE_DEBUG_PARAMETER`.
+The Brickwright package workflow retains the `brickwright-pascal-debug-transport`
+qualification artifact with the package digests, exact parameter fixture,
+observed stops and values, and boundary controls.
 
 ## Run an external EM program
 
