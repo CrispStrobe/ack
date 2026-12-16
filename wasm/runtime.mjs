@@ -508,7 +508,7 @@ async function pascalProcedureRanges(artifact, listing, object) {
   return procedures.reverse();
 }
 
-function pascalScalarLocals(executable, compact, procedures) {
+function pascalScalarSymbols(executable, compact, procedures) {
   const invalid = message => Object.assign(new Error(message), {code: 'INVALID_DEBUG_SYMBOLS'});
   const decoder = instantiate(executable, {
     thisProgram: 'em_decode',
@@ -525,7 +525,7 @@ function pascalScalarLocals(executable, compact, procedures) {
   const builtinTypes = new Map();
   let predeclared = true;
   const scopes = [];
-  const byName = new Map(procedures.map(procedure => [procedure.emName, []]));
+  const byName = new Map(procedures.map(procedure => [procedure.emName, {locals: [], parameters: []}]));
   for (const line of text.split('\n')) {
     // ACK Pascal STB names and the scalar records supported here use ASCII.
     const record = /^ mes 12,'([A-Za-z_][A-Za-z0-9_]*):([^'\\]*)\\000',(\d+),(-?\d+),(\$\w+|-?\d+)$/.exec(line);
@@ -534,7 +534,7 @@ function pascalScalarLocals(executable, compact, procedures) {
     if (kind === '36') { // N_FUN
       predeclared = false;
       const scope = /^[MQ](\d+);/.exec(description);
-      if (scope && value.startsWith('$')) scopes.push({id: scope[1], locals: byName.get(value.slice(1))});
+      if (scope && value.startsWith('$')) scopes.push({id: scope[1], symbols: byName.get(value.slice(1))});
     } else if (kind === '196') { // N_SCOPE
       const end = /^E(\d+);$/.exec(description);
       if (end && scopes.pop()?.id !== end[1]) throw invalid('Unmatched Pascal debug scope');
@@ -548,7 +548,14 @@ function pascalScalarLocals(executable, compact, procedures) {
       const reference = /^(\d+);$/.exec(description);
       const offset = Number(value);
       if (reference && size === '0' && offset <= -4 && offset % 4 === 0) {
-        scopes.at(-1)?.locals?.push({name, offset, typeId: reference[1]});
+        scopes.at(-1)?.symbols?.locals.push({name, offset, typeId: reference[1]});
+      }
+    } else if (kind === '160') { // N_PSYM
+      // p marks a by-value parameter. v and i describe references and arrays.
+      const reference = /^p(\d+);$/.exec(description);
+      const offset = Number(value);
+      if (reference && size === '0' && offset >= 0 && offset % 4 === 0) {
+        scopes.at(-1)?.symbols?.parameters.push({name, offset, typeId: reference[1]});
       }
     }
   }
@@ -563,10 +570,23 @@ function pascalScalarLocals(executable, compact, procedures) {
   if (/^r\d+;0;255$/.test(typeDefinitions.get(charId))) scalarTypes.set(charId, 'char');
   const booleanId = builtinTypes.get('boolean');
   if (typeDefinitions.get(booleanId) === 'efalse:0,true:1,;') scalarTypes.set(booleanId, 'boolean');
+  // Pascal emits ms_par immediately after the generated PRO. Use its name
+  // here because a nested procedure's body precedes its enclosing PRO.
+  const argumentSizes = new Map(Array.from(text.matchAll(/^ pro \$(\w+),[^\n]+\n mes 9,(\d+)$/gm),
+    ([, name, size]) => [name, Number(size)]));
+  const typed = ({name, offset, typeId}) => ({name, offset, type: scalarTypes.get(typeId)});
   for (const procedure of procedures) {
-    procedure.locals = byName.get(procedure.emName)
+    const {locals, parameters} = byName.get(procedure.emName);
+    procedure.locals = locals
       .filter(({offset, typeId}) => offset >= -procedure.frameBytes && scalarTypes.has(typeId))
-      .map(({name, offset, typeId}) => ({name, offset, type: scalarTypes.get(typeId)}));
+      .map(typed);
+    const size = argumentSizes.get(procedure.emName);
+    if (Number.isSafeInteger(size) && size <= 0xffffffff && size % 4 === 0) {
+      procedure.parameterBytes = size;
+      procedure.parameters = parameters
+        .filter(({offset, typeId}) => offset + 4 <= size && scalarTypes.has(typeId))
+        .map(typed);
+    }
   }
 }
 
@@ -763,7 +783,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   if (request.debugSymbols) {
     if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
     const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
-    if (debugDecoder) pascalScalarLocals(debugDecoder, debugCompact, procedures);
+    if (debugDecoder) pascalScalarSymbols(debugDecoder, debugCompact, procedures);
     const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
       source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
     return {...result, artifact, debugSymbols};

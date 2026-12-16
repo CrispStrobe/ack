@@ -362,6 +362,13 @@ as its code point (0–255). Unavailable bytes yield `value: null`. Use a stop
 returned by that replay instance. Pascal identifiers match case-insensitively.
 Out-of-range Boolean or Char words raise `INVALID_DEBUG_LOCAL_VALUE`.
 
+When a procedure has a compiler parameter-size record, its metadata also
+includes `parameterBytes` and a `parameters` array for supported by-value
+scalars. A parameter offset is relative to the EM Actual Base (AB).
+The recorded size includes hidden slots such as a nested procedure's
+static link. Named replay reads currently cover procedure locals below
+the Local Base. Parameter value reads need a separately bounded AB window.
+
 ## Run an external EM program
 
 Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
