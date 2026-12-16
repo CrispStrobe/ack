@@ -132,5 +132,22 @@
     "compactEMBytes": 1048576,
     "linkerListingBytes": 262144
   },
-  "nextGate": "Decode supported Pascal symbol records and expose named frame reads through the replay helper."
+  "nextGate": "Decode supported Pascal symbol records and expose named frame reads through the replay helper.",
+  "exactEm44Package": {
+    "sourceRevision": "35059b8f991ad0661387d1c26a1b0684a3ff4af2",
+    "targets": [
+      "em44"
+    ],
+    "manifestSha256": "408573de7970cf7d5464700f0d458a69288db6fdc40e7130a593ced1627c0fe0",
+    "archiveSha256": "e8cc80c9aa12778c4ecd83601cc6f0e34f4cde24745aba0373237e391707edb8",
+    "verifiedPackageFiles": 56,
+    "nodeTransportRegression": "passed",
+    "nativeSymbolRegression": "passed",
+    "coldOfflineChromium": "Chrome/151.0.7922.34",
+    "sameImageRangesAndStopsAsRehearsal": true
+  },
+  "externalEmOverlaySmoke": {
+    "passed": 31,
+    "archiveBaseRevision": "9d4abab487a339a9aaeda45732a09febd86b8a85"
+  }
 }
