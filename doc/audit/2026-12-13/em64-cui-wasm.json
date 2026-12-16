@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "status": "qualified/original-artifact-audit-passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 361,
+  "run": {
+    "id": 49148698820,
+    "attempt": 1,
+    "event": "pull_request",
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49148698820",
+    "headSha": "cac7ad18f6b1cb816b8e531e287c58339168e862"
+  },
+  "job": {
+    "id": 151190328636,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49148698820/job/151190328636"
+  },
+  "reviewedSource": {
+    "revision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "tree": "dab5bf9163e23246453c7ca1dd099812a7f1a867",
+    "sourceTreeSha256": "7de88d647089f9e2aeea8b2a66acf0eccecaa46fa739efb92b05eb9cc507d548",
+    "sourceFileCount": 10922,
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "sourceBinding": {
+    "runApiHeadVerified": true,
+    "jobApiHeadVerified": true,
+    "reviewedCommitObjectSha1Verified": true,
+    "reviewedCommitTreeVerified": true,
+    "actualHostedCheckoutTreeVerified": true,
+    "artifactPackageSourceInventoryComparison": "matched"
+  },
+  "relevantGates": {
+    "status": "passed",
+    "expectedSteps": 11,
+    "observedSuccessfulSteps": 11,
+    "observedAt": "2026-12-13T19:16:00.581Z",
+    "steps": [
+      {
+        "name": "Replay full EM rotations in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-13T19:06:44Z",
+        "completed_at": "2026-12-13T19:07:20Z"
+      },
+      {
+        "name": "Execute exact64 EM values in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-13T19:07:20Z",
+        "completed_at": "2026-12-13T19:08:02Z"
+      },
+      {
+        "name": "Execute unsigned64 arithmetic in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-13T19:08:02Z",
+        "completed_at": "2026-12-13T19:08:38Z"
+      },
+      {
+        "name": "Execute unsigned EM conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-13T19:08:38Z",
+        "completed_at": "2026-12-13T19:09:09Z"
+      },
+      {
+        "name": "Execute signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-13T19:09:09Z",
+        "completed_at": "2026-12-13T19:10:28Z"
+      },
+      {
+        "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-13T19:10:28Z",
+        "completed_at": "2026-12-13T19:12:15Z"
+      },
+      {
+        "name": "Execute signed right shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-13T19:12:15Z",
+        "completed_at": "2026-12-13T19:12:42Z"
+      },
+      {
+        "name": "Check signed64 multiplication through the public runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-13T19:12:42Z",
+        "completed_at": "2026-12-13T19:13:12Z"
+      },
+      {
+        "name": "Execute signed left shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-13T19:13:12Z",
+        "completed_at": "2026-12-13T19:13:53Z"
+      },
+      {
+        "name": "Execute signed division in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-13T19:13:53Z",
+        "completed_at": "2026-12-13T19:14:49Z"
+      },
+      {
+        "name": "Execute signed remainder in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-13T19:14:49Z",
+        "completed_at": "2026-12-13T19:15:42Z"
+      }
+    ]
+  },
+  "originalArtifactAudit": {
+    "status": "passed",
+    "downloaded": true,
+    "artifactId": 16694815353,
+    "artifactName": "ack-wasm-targets-fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+    "archiveBytes": 245643004,
+    "archiveSha256": "a5b1adc8cb43ce535a646866dd89034ff0a03086c899195ead594ba377876b42",
+    "packageAndRunnerHashesVerified": true,
+    "perCaseResultsIndependentlyVerified": true,
+    "corePayloadsInspected": true,
+    "nativeImages": 804,
+    "runtimeCases": 792,
+    "engines": {
+      "node": {
+        "executedCases": 517,
+        "refusedEm24Cases": 275,
+        "controls": 4,
+        "verifiedCoreDumps": 279,
+        "engine": {
+          "name": "node",
+          "version": "22.16.0"
+        }
+      },
+      "chromium": {
+        "executedCases": 517,
+        "refusedEm24Cases": 275,
+        "controls": 4,
+        "verifiedCoreDumps": 279,
+        "engine": {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "playwrightVersion": "1.62.0"
+        }
+      },
+      "firefox": {
+        "executedCases": 517,
+        "refusedEm24Cases": 275,
+        "controls": 4,
+        "verifiedCoreDumps": 279,
+        "engine": {
+          "name": "firefox",
+          "version": "153.0",
+          "playwrightVersion": "1.62.0"
+        }
+      },
+      "webkit": {
+        "executedCases": 517,
+        "refusedEm24Cases": 275,
+        "controls": 4,
+        "verifiedCoreDumps": 279,
+        "engine": {
+          "name": "webkit",
+          "version": "26.5",
+          "playwrightVersion": "1.62.0"
+        }
+      }
+    },
+    "observedCaseOutcomes": 3168,
+    "executedFixtureObservations": 2068,
+    "explicitEm24RefusalObservations": 1100,
+    "originalCoreValidations": 1116,
+    "omittedEmbeddedCoreOccurrences": 2232,
+    "omittedStandaloneCores": 269,
+    "retainedReportFiles": 10,
+    "transformedReportFiles": 7
+  },
+  "expectedHarnessContract": {
+    "scope": "Original harness expectations; independently observed in the downloaded artifact and verified against both retained native profiles.",
+    "nativeFixtures": 804,
+    "runtimeCases": 792,
+    "engines": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "perEngine": {
+      "executedEm22AndEm44": 517,
+      "explicitEm24Refusals": 275,
+      "controls": 4
+    }
+  },
+  "sharedNativeFixtureBundle": {
+    "file": "em64-cui-native-reports.tar.xz",
+    "bytes": 1646232,
+    "sha256": "046010f2cea2986028989a5596f77bdeffb05496604a6a3fafdd120b84441f64",
+    "profiles": [
+      "long32",
+      "long64"
+    ],
+    "wasmFixtureEqualityStatus": "passed",
+    "all804SourceCompactImageHashesMatch": true,
+    "all792RuntimeExpectationsMatch": true
+  },
+  "evidence": {
+    "gateReports": {
+      "file": "em64-cui-wasm-gates-reports.json.gz",
+      "bytes": 6904,
+      "sha256": "97b7bde542fda63d7547ef248354beb33b1b60501d9a671e65304f1059e1d665"
+    },
+    "sourceInventory": {
+      "file": "em64-cui-wasm-source-inventory.json.gz",
+      "bytes": 537706,
+      "sha256": "3f5fc9720ff7dd0bcc74ca9b01dbdb8be971689ebce9012428be0287f58176b6"
+    },
+    "followup": {
+      "file": "em64-cui-wasm-followup.md",
+      "bytes": 5676,
+      "sha256": "bd8b3ecbb71b843db378890560b99f96fe5a86d692bd404c17182af9e0271bf2"
+    },
+    "preparedArtifactHelpers": [
+      {
+        "file": "em64-cui-wasm-verify-original.py",
+        "bytes": 18068,
+        "sha256": "fe4a1e44bb182668f67a1821467dc26d9513fd0e4e20411bec620d08ab24229d",
+        "validation": "Executed unchanged against the original artifact or its derived retained evidence; passed."
+      },
+      {
+        "file": "em64-cui-wasm-retain.py",
+        "bytes": 8142,
+        "sha256": "345749ffb3773feeb97667c5482c221b02555fda10aec930cb7366bf09cce719",
+        "validation": "Executed unchanged against the original artifact or its derived retained evidence; passed."
+      },
+      {
+        "file": "em64-cui-wasm-verify-retained.py",
+        "bytes": 11852,
+        "sha256": "0ae866e19b22647b66a680ecabd68d7ee7e4ee316f38e13f6e22262cdde59606",
+        "validation": "Executed unchanged against the original artifact or its derived retained evidence; passed."
+      }
+    ],
+    "artifactApi": {
+      "file": "em64-cui-wasm-artifact.json",
+      "bytes": 884,
+      "sha256": "7ed8bb97199f239f1227c8c8837b13215d447768cc82dad60e557e48341f2f63"
+    },
+    "checkoutApi": {
+      "file": "em64-cui-wasm-checkout.json",
+      "bytes": 2643,
+      "sha256": "c1548e3b289823c186d9126069a64fbeb210e3bfa55e317ba080eadf4173e074"
+    },
+    "finalRunApi": {
+      "file": "em64-cui-wasm-final-run.json",
+      "bytes": 11933,
+      "sha256": "c087fdba88d2b2b6796e0b20fd4801b576e2f252fab4eaedbb3445b69d4279ff"
+    },
+    "finalJobsApi": {
+      "file": "em64-cui-wasm-final-jobs.json",
+      "bytes": 19425,
+      "sha256": "6d7012f8bc4ad7a44b7a9613ad39f96395685543abe9b69ee6cb657272fae694"
+    },
+    "artifactAudit": {
+      "file": "em64-cui-wasm-artifact-audit.json.gz",
+      "bytes": 66463,
+      "sha256": "251e08ba59df16d1992e479a487b836a5d7ee3642fcd5ee2f291c72717d31f2a"
+    },
+    "retentionReceipt": {
+      "file": "em64-cui-wasm-retention.json.gz",
+      "bytes": 60354,
+      "sha256": "fc59817c0871baf3023f5d1d64a6bcf59ca3c8e68bd4b09bdd18e568af8056b6"
+    },
+    "zipInventory": {
+      "file": "em64-cui-wasm-zip-inventory.json.gz",
+      "bytes": 524158,
+      "sha256": "075a799c678ea8c48ad6d2d8df0195b2467f03aa21f0b8efd790b3d504235524"
+    },
+    "reportsBundle": {
+      "file": "em64-cui-wasm-reports.tar.xz",
+      "bytes": 164820,
+      "sha256": "ea07a1b6cec48bd24e314cc15e703c3beedb521dea1961380f43699bb3889ba0"
+    },
+    "retainedVerification": {
+      "file": "em64-cui-wasm-retained-verification.json",
+      "bytes": 1082,
+      "sha256": "f8cfa114bb0f7dcc9c0ceb3c87760047f8d580167884f6fc50065c4cabaa6ec0"
+    },
+    "cleanup": {
+      "file": "em64-cui-wasm-cleanup.json",
+      "bytes": 610,
+      "sha256": "d3c34407ca5b9709a57f37d7d1b5456d166f8a4cc361444e6d08f4641c987177"
+    }
+  },
+  "limitations": [
+    "The original artifact audit qualifies CUI on public EM22/44; EM24 remains an explicit public API refusal.",
+    "Full workflow completion is verified from final API records separately from the independently audited CUI per-case results.",
+    "Retained host/raw reports are derived copies after validated core-byte omission; original and transformed report digests and every omitted payload digest are recorded.",
+    "The offline retained verifier checks outcomes and omission provenance; it cannot revalidate omitted core bytes."
+  ],
+  "publicationSafety": {
+    "containsOriginalArtifact": false,
+    "containsCoreDumpBytes": false,
+    "containsSignedDownloadReferences": false,
+    "originalZipRemovedAfterVerification": true
+  },
+  "actualHostedCheckout": {
+    "sha": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+    "tree": "dab5bf9163e23246453c7ca1dd099812a7f1a867"
+  },
+  "broaderWorkflowPriorObservation": {
+    "observedAt": "2026-12-13T19:29:50.511Z",
+    "jobStatus": "in_progress",
+    "jobConclusion": null,
+    "activeSteps": [
+      {
+        "name": "Compare every advertised language and target in Node and three browsers",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 72,
+        "started_at": "2026-12-13T19:19:48Z",
+        "completed_at": null
+      }
+    ],
+    "failedSteps": [],
+    "completedSteps": 71,
+    "totalSteps": 92,
+    "monitoringStopped": true,
+    "workflowCancelled": false,
+    "completionClaimed": false
+  },
+  "broaderWorkflowFinalObservation": {
+    "observedAt": "2026-12-13T20:11:33.103244+00:00",
+    "status": "completed",
+    "conclusion": "success",
+    "jobStatus": "completed",
+    "jobConclusion": "success",
+    "jobCompletedAt": "2026-12-13T20:06:26Z",
+    "completedSteps": 93,
+    "totalSteps": 93,
+    "failedSteps": [],
+    "completionClaimed": true,
+    "workflowCancelled": false
+  }
+}

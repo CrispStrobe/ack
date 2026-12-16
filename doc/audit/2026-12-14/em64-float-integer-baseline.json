@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "observedAt": "2026-12-14T06:23:00.118241+00:00",
+  "scope": "Fresh original Linux SDK predecessor CFI/CFU observations only; no new implementation qualification and no undefined host casts used as required results",
+  "source": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "58095793a2a3d509ef2c5ce62856271aee976450",
+    "sourceTree": "7ccc7d10409f4d266a79a97a4eada37df435f236",
+    "host": "linux-x86_64"
+  },
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "pointerBytes": 8
+  },
+  "originalSdk": {
+    "workflowId": 49211953805,
+    "artifactId": 16716989944,
+    "artifactName": "ack-linux-58095793a2a3d509ef2c5ce62856271aee976450",
+    "artifactBytes": 24302655,
+    "artifactSha256": "ad5d8105709bd364388f82ff64ffd136ea64fff766bac3f16f0ba13fad6697f5",
+    "package": "ack-58095793a2a3d509ef2c5ce62856271aee976450-linux-x86_64.tar.gz",
+    "packageBytes": 24370193,
+    "packageSha256": "e32a9929bd4455c9996dcdcba9792211565f5a87a4ff8fb69231d4cddc0fe378",
+    "sourceManifestSha256": "82c3f73b55cf97d3edc88a506ab5fba2872b71527c3e63a58b65dc33be6656b5",
+    "toolSha256": {
+      "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+      "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "em_opt": "c5e013b10ab2c783198088f8d4e04630bcbec0657d63a0771839c324abd4182e",
+      "em_opt2": "de60c5db5dd4a4608ac7affc9b35079343659a03935a065367d9cbb1930e445b",
+      "em_int": "d185b479c5c85609adb7d0bea02d410b9e6c7ee2fb6b6db6d0135162b6be1bbd"
+    },
+    "allSixToolHashesMatchSourceManifest": true,
+    "toolHashesUnchangedAfterRun": true
+  },
+  "observations": {
+    "total": 1512,
+    "perModel": 504,
+    "routes": [
+      "plain",
+      "em_opt",
+      "em_opt2"
+    ],
+    "widthOperands": [
+      "literal",
+      "runtime"
+    ],
+    "modes": [
+      "checked",
+      "masked",
+      "unchecked",
+      "handler"
+    ],
+    "outcomes": {
+      "bytes-match": 1206,
+      "ECONV": 42,
+      "EILLINS": 264
+    },
+    "decodedInstructionCountsAlwaysOne": true,
+    "rawProcessOutputsRetained": true,
+    "sourcesCompactsImagesRetained": true,
+    "removedCores": 306,
+    "removedCoreHashesRetained": true,
+    "rawCoresPublished": false
+  },
+  "findings": [
+    "Checked CFI 32767.5 -> two bytes raises ECONV, while -32768.5 succeeds as -32768.",
+    "Checked CFI binary64 2147483647.5 -> four bytes raises ECONV, while -2147483648.5 succeeds as -2147483648.",
+    "Masked and TEST-clear versions produce truncated low destination bytes for the tested host-representable operands.",
+    "Returning ECONV handlers observe consumed sizes/source and resume without a conversion result; stack guards and handler counts pass.",
+    "CFU +/-fractional-to-zero, ordinary values, 65535.5 -> two bytes and binary64 4294967295.5 -> four bytes match truncation.",
+    "Both operations reject eight-byte destinations in this predecessor.",
+    "Both operations incorrectly accept 3 -> 14 and 7 -> 14 as 4 -> 4 and 8 -> 4 respectively.",
+    "EM44 refuses two-byte destinations even when TEST is clear or ECONV is masked."
+  ],
+  "safeBundle": {
+    "file": "em64-float-integer-baseline.tar.xz",
+    "bytes": 231704,
+    "sha256": "330705dfc095882a5ea9b5a01ebfd52a114805d65bced4139828c1f406347ab8",
+    "entriesIncludingManifest": 3532,
+    "manifestSha256": "0daeb97bf460c50de1cbd608b951f7dc4fe242a312bc30f697d8fdcfca16227c",
+    "reportSha256": "4b18d57fcbdeaa063fab73e5faed5ae8fd7619d04cb2139a3b44be3fd75b1c1b",
+    "scriptSha256": "4bcdf8ff15ac5d7b5f007b86de03819afff8752dab83ae8aa9960ae45d5cc69b",
+    "completeBundleInventoryAndAllFixtureHashesVerified": true
+  },
+  "probeDevelopment": {
+    "initialCompletedObservations": 1056,
+    "initialStoppedAt": "The probe emitted an unreachable CMS 2 comparison after a deliberately invalid two-byte destination on EM44; em_encode correctly rejected that fixture.",
+    "correction": "Omit comparisons and returning-handler installation after nonreturnable invalid-width controls.",
+    "finalReplayUsedFreshDirectory": true
+  }
+}

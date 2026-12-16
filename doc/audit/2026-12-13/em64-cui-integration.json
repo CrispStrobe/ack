@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T19:17:41.279662+00:00",
+  "status": "merged; all required gates passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 361,
+  "url": "https://github.com/CrispStrobe/ack/pull/361",
+  "reviewedHead": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+  "baseRevision": "290deb89a24cfe808fb75a4d84afb6e83196a5d4",
+  "syntheticCheckout": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+  "mergeRevision": "1930015978b2eefc1604996658505b2b3efb3d32",
+  "mergedAt": "2026-12-13T19:16:43Z",
+  "completeTree": "dab5bf9163e23246453c7ca1dd099812a7f1a867",
+  "reviewedSyntheticAndMergeTreesIdentical": true,
+  "fullPush": {
+    "runId": 49148665672,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49148665672",
+    "event": "push",
+    "head": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "status": "completed",
+    "conclusion": "success",
+    "jobId": 151190223132,
+    "successfulSteps": 126
+  },
+  "native": {
+    "runId": 49148698848,
+    "profiles": [
+      "actual long32",
+      "actual long64"
+    ],
+    "checksPerHost": 891,
+    "candidateImagesPerHost": 804,
+    "runtimeCasesPerHost": 792,
+    "predecessorObservationsPerHost": 87,
+    "identicalCandidateImages": 804,
+    "independentlyRecomputedOracleRowsPerHost": 1347,
+    "semanticAudit": "em64-cui-native.json",
+    "artifactProvenance": "em64-cui-native-provenance.json",
+    "offlineBundle": "em64-cui-native-archive.json"
+  },
+  "publicRunner": {
+    "runId": 49148698820,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49148698820",
+    "head": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "requiredSteps": 11,
+    "allRequiredStepsPassedBeforeMerge": true,
+    "exact64StepsAtMerge": [
+      {
+        "name": "Replay full EM rotations in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-13T19:06:44Z",
+        "completed_at": "2026-12-13T19:07:20Z"
+      },
+      {
+        "name": "Execute exact64 EM values in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-13T19:07:20Z",
+        "completed_at": "2026-12-13T19:08:02Z"
+      },
+      {
+        "name": "Execute unsigned64 arithmetic in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-13T19:08:02Z",
+        "completed_at": "2026-12-13T19:08:38Z"
+      },
+      {
+        "name": "Execute unsigned EM conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-13T19:08:38Z",
+        "completed_at": "2026-12-13T19:09:09Z"
+      },
+      {
+        "name": "Execute signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-13T19:09:09Z",
+        "completed_at": "2026-12-13T19:10:28Z"
+      },
+      {
+        "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-13T19:10:28Z",
+        "completed_at": "2026-12-13T19:12:15Z"
+      },
+      {
+        "name": "Execute signed right shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-13T19:12:15Z",
+        "completed_at": "2026-12-13T19:12:42Z"
+      },
+      {
+        "name": "Check signed64 multiplication through the public runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-13T19:12:42Z",
+        "completed_at": "2026-12-13T19:13:12Z"
+      },
+      {
+        "name": "Execute signed left shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-13T19:13:12Z",
+        "completed_at": "2026-12-13T19:13:53Z"
+      },
+      {
+        "name": "Execute signed division in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-13T19:13:53Z",
+        "completed_at": "2026-12-13T19:14:49Z"
+      },
+      {
+        "name": "Execute signed remainder in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-13T19:14:49Z",
+        "completed_at": "2026-12-13T19:15:42Z"
+      }
+    ],
+    "broaderWorkflowAtMerge": {
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "artifactAudit": "pending; original per-engine/package artifact not yet uploaded by broader workflow",
+    "followup": "em64-cui-wasm-followup.md",
+    "gateReceipt": "em64-cui-wasm.json"
+  },
+  "installedSdk": {
+    "audit": "em64-cui-installed-sdk.json",
+    "checks": 804,
+    "installedEntries": 928,
+    "originalRelocatedLinks": 32,
+    "originalOutputCheckedExecutions": 16,
+    "runtimeTools": 104,
+    "scope": "Actual downloaded Linux SDK and fresh replay with packaged tools, distinct from a complete versioned SDK release rehearsal"
+  },
+  "localPreflight": {
+    "audit": "em64-cui-local.json",
+    "scope": "804 candidate checks under fatal UBSan plus 87 unsanitized predecessor observations; retained component dependency archives were not sanitizer rebuilt"
+  },
+  "nextTask": {
+    "audit": "em64-ciu-followup.json",
+    "implementationChanged": false,
+    "scope": "Separate exact CIU increment: unsigned width validation, raw zero extension, frontend CII widening, and <=4-byte CIU-to-LDC fold"
+  },
+  "retainedApiReports": {
+    "file": "em64-cui-integration-reports.json.gz",
+    "bytes": 24037,
+    "sha256": "106237243cd1773a708190c4deb2cddb5cb849c5bc9d49a4e54c6abc2ad5f298",
+    "uncompressedSha256": "9c24902fa92aa230bc89409f8f1319ebc15f55a990ead75dcd8dd1f78dcbc11a"
+  },
+  "scope": "Full EM CUI only. Required exact64 steps passed before merge while the wider Wasm workflow remained in progress. Original public per-engine/package download audit is an explicit follow-up. Native EM24 execution and public EM24 refusal are distinct. Default C long-long admission, CIU, floating conversions, serialization, EM44W, compact runners and SDK version-tag publication remain separate."
+}

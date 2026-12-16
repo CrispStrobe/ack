@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "## i51 size/speed gate (tolerance +8 B, +0.5% and +64 cycles)\n\nParity sweep: no change from the baseline.\n\nLanguage matrix: no change from the baseline.\n\n",
+  "stderr": ""
+}

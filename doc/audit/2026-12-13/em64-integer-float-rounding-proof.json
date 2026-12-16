@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "scope": "Integer-only target-precision rounding oracle, independently compared with host binary64 and binary64-to-binary32 packing. These are design counterexamples, not execution of implemented eight-byte CIF/CUF.",
+  "rounding": "nearest, ties to even",
+  "cases": [
+    {
+      "sourceKind": "signed64 positive",
+      "integer": "4611686293305294849",
+      "directBinary32Oracle": {
+        "bits": 32,
+        "hexLittleEndian": "0100805e",
+        "roundedInteger": "4611686568183201792",
+        "discardedBits": 39,
+        "remainder": "274877906945",
+        "tie": false
+      },
+      "intermediateBinary64Oracle": {
+        "bits": 64,
+        "hexLittleEndian": "000000100000d043",
+        "roundedInteger": "4611686293305294848",
+        "discardedBits": 10,
+        "remainder": "1",
+        "tie": false
+      },
+      "binary64ThenBinary32Oracle": {
+        "bits": 32,
+        "hexLittleEndian": "0000805e",
+        "roundedInteger": "4611686018427387904",
+        "discardedBits": 39,
+        "remainder": "274877906944",
+        "tie": true
+      },
+      "hostDoubleHexLittleEndian": "000000100000d043",
+      "hostDoubleThenFloatHexLittleEndian": "0000805e",
+      "doubleRoundingObserved": true
+    },
+    {
+      "sourceKind": "unsigned64 positive",
+      "integer": "9223372586610589697",
+      "directBinary32Oracle": {
+        "bits": 32,
+        "hexLittleEndian": "0100005f",
+        "roundedInteger": "9223373136366403584",
+        "discardedBits": 40,
+        "remainder": "549755813889",
+        "tie": false
+      },
+      "intermediateBinary64Oracle": {
+        "bits": 64,
+        "hexLittleEndian": "000000100000e043",
+        "roundedInteger": "9223372586610589696",
+        "discardedBits": 11,
+        "remainder": "1",
+        "tie": false
+      },
+      "binary64ThenBinary32Oracle": {
+        "bits": 32,
+        "hexLittleEndian": "0000005f",
+        "roundedInteger": "9223372036854775808",
+        "discardedBits": 40,
+        "remainder": "549755813888",
+        "tie": true
+      },
+      "hostDoubleHexLittleEndian": "000000100000e043",
+      "hostDoubleThenFloatHexLittleEndian": "0000005f",
+      "doubleRoundingObserved": true
+    }
+  ]
+}

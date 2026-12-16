@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "status": "passed",
+  "scope": "Local Linux LP64 DVI8 preflight plus all existing exact64 suites; separate fatal UBSan DVI replay. Hosted long32, full build and public Wasm qualification remain separate.",
+  "candidateCommit": "79591d8e5973fd6670eeb34cb37749687957365d",
+  "candidateSourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af",
+  "sourceBinding": {
+    "scope": "Post-commit content inventory exactly equals all retained normal, sanitizer and regression report source inventories. The original reports retain their pre-commit revision and dirty-state metadata.",
+    "path": "source-binding.json",
+    "sha256": "e2e1c236cd96d524d5393fa5924a59cc06827bc2fc9171178f5bd355df63a047"
+  },
+  "publication": {
+    "pullRequest": "https://github.com/CrispStrobe/ack/pull/349",
+    "localCombinedCommit": "dabfb960954e65b2cc9f904c53fa6314df3005b1",
+    "publishedCommit": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+    "identicalGitTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+    "changesAfterLocalQualification": [
+      ".github/workflows/ccpp.yml",
+      ".github/workflows/em64-values.yml",
+      ".github/workflows/wasm.yml",
+      "tests/wide-integers/README.md"
+    ],
+    "scope": "Only CI invocation/artifact retention and suite README documentation changed after local qualification. Production code, fixtures and operation documentation are byte-identical to the local candidate. This binding does not claim that remote CI passed."
+  },
+  "implementationFiles": {
+    "doc/EM64-SIGNED-DIVISION.md": "c1ed0b7f4dc5be3e7909515ee176595209a8015a74b71a7186f0ca0f6e3af800",
+    "tests/wide-integers/em64-dvi.py": "96f2c49cd756141225e2162e82e86494f5a8201e54ee3cd99a502fa333dabb13",
+    "tests/wide-integers/em64-mli.py": "d604e247cade39725e1274cd7968148ec831f9ee3ad8729477c546446bd575f4",
+    "tests/wide-integers/em64-sli.py": "067d677cee0a86bc0dfaf0ffc04cc18acab136a5d0de18c2e6575f2e50db635d",
+    "tests/wide-integers/em64-unsigned.py": "ad755699d2d0107e6b8008a7ca18efde4dc353838d6d62ea10ca1ccb34d94a0b",
+    "tests/wide-integers/em64-values.py": "e1c150994e34403d8df44feb6c1f5fca85fad5182d81b994778f2b3282001a2c",
+    "tests/wide-integers/em64_signed_peepholes.py": "39493e1f6401a5b8bf7ce30b4f95cc810fbb1a51fe0f8b6b96929032c496cd32",
+    "util/int/do_intar.c": "4d5ed46c84dee6515bef9e00c7ef60bda7a9e87d0c7d9630e5c3ce72b40d76df"
+  },
+  "fullSourceInventories": {
+    "source-inventory.json": {
+      "path": "source-inventory.json",
+      "fileSha256": "042560570c71f5c569eedde61f43c48be0b822906e14d7ce8c0b254d5ec910b2",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af",
+      "fileCount": 10814
+    },
+    "published-source-inventory.json": {
+      "path": "published-source-inventory.json",
+      "fileSha256": "fcc0c97425c94ec79a79b2a02afdd4c93807f3d987563f48ae8921a0bfe1e8c2",
+      "sourceInventorySha256": "894d7eb2a03f15a60d659a9c87abfea3935a91df53ad08e3f823ef23a630391e",
+      "fileCount": 10814
+    }
+  },
+  "normalTotals": {
+    "checksIncludingParserAndPredecessorControls": 2695,
+    "runtimeImages": 2244
+  },
+  "dvi": {
+    "operandPairs": 289,
+    "models": [
+      "em22",
+      "em24",
+      "em44"
+    ],
+    "routes": [
+      "plain",
+      "em_opt",
+      "em_opt2"
+    ],
+    "modes": [
+      "checked",
+      "masked",
+      "unchecked"
+    ],
+    "widthEncodings": [
+      "immediate",
+      "runtime"
+    ],
+    "checks": 363,
+    "runtimeImages": 354,
+    "predecessorRefusals": 9,
+    "sanitizedChecks": 363,
+    "sanitizedRuntimeImages": 354
+  },
+  "reports": [
+    {
+      "suite": "initializer-parser",
+      "path": "replay/parser/qualification.json",
+      "sha256": "81c084d828d0761d9917ed2d5dd5f81ed580c1731ca7dded44c04e5f8412cde1",
+      "checks": 343,
+      "runtimeImages": 0,
+      "status": "passed",
+      "sourceSha256": "8f1bed829204b17f75f7096ba3d0e5079b099c5676e090c047c500f5cddbd780",
+      "harnessSha256": "d8d2a7dc3d11e86eb09efcaa3fc32a6c12f9adb1a2a6070bdd9b787039150496"
+    },
+    {
+      "suite": "qualification-final",
+      "path": "qualification-final/qualification.json",
+      "sha256": "63ed7f72e374ca62fc02d5a434bc775005c121f9276d5b4a9e93f0ba092dbbb4",
+      "checks": 363,
+      "runtimeImages": 354,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "qualification-ubsan",
+      "path": "qualification-ubsan/qualification.json",
+      "sha256": "3c95ef5c6bf29f1a4eb05d726b7e926f5187d4cc29b7213a35dd8a09f62c02c9",
+      "checks": 363,
+      "runtimeImages": 354,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-values",
+      "path": "replay/values/qualification.json",
+      "sha256": "c430ae67fd5e5fb4e4586e78e025cb7a5adbcf1ef4950c6758ad7b4a8f54dca7",
+      "checks": 253,
+      "runtimeImages": 237,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-unsigned",
+      "path": "replay/unsigned/qualification.json",
+      "sha256": "608c29ea4a6ff7ad0f334fe9f042355dd6fde20dcf5d8c20917a08434ef1bda9",
+      "checks": 264,
+      "runtimeImages": 195,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-cuu",
+      "path": "replay/cuu/qualification.json",
+      "sha256": "b416e12b6993913e6d472f55e8cec933fa10a26bdbd68274b9483707bc27aa30",
+      "checks": 168,
+      "runtimeImages": 168,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-cii",
+      "path": "replay/cii/qualification.json",
+      "sha256": "65f17d28a3be1e60b703e00d1e870d3622853cff0e86cbc3b307fa55aff18207",
+      "checks": 570,
+      "runtimeImages": 558,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-sri",
+      "path": "replay/sri/qualification.json",
+      "sha256": "b4c017696ad1580d073450deaecd7ca97c555329c94ef39d54cc63ce59a9dc8e",
+      "checks": 137,
+      "runtimeImages": 135,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-mli",
+      "path": "replay/mli/qualification.json",
+      "sha256": "425fb66d7346bd652685ff02551c21c42d74db03ffce3c512496bab35da35323",
+      "checks": 156,
+      "runtimeImages": 156,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-sli",
+      "path": "replay/sli/qualification.json",
+      "sha256": "f036820aac853ec6122b8f68168b43f30a4ec0b8b15ef43eebdfe36a61528efd",
+      "checks": 237,
+      "runtimeImages": 237,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    },
+    {
+      "suite": "regression-rotate",
+      "path": "replay/rotate/qualification.json",
+      "sha256": "76f3af4f2af58a35e3ac5ae56c15e9e294061d081c1e354cd039c8411858ae16",
+      "checks": 204,
+      "runtimeImages": 204,
+      "status": "passed",
+      "sourceInventorySha256": "b7a352bfae0d49dc0351c2b3f766f1a7f7ea7a1728bcef1788e89b1ff3f860af"
+    }
+  ],
+  "componentBuild": {
+    "scope": "44 current util/int C translation units were freshly compiled and linked. No full local ACK build. Both normal and sanitizer builds used the retained unchanged generated headers and em_data/em_hostio archives.",
+    "translationUnits": 44,
+    "retainedComponentSource": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+    "retainedDependencySourceComparison": "No changes in util/int, h or modules from retained component source through candidate base d1cf5bfe9. Exact generated-input and archive hashes plus every compiler/link command are in both build receipts.",
+    "normal": {
+      "receipt": "normal/build-receipt.json",
+      "receiptSha256": "34ee27bf6e1667655aa8b1c7b1b6aedb8587070130c991d4b3bf6163cc70ac4b",
+      "binarySha256": "7c156ccbccd7f295c632fb85d40e8437a43c5e543fb8f4f11d84550ed4eb7885"
+    },
+    "ubsan": {
+      "receipt": "sanitized/build-receipt.json",
+      "receiptSha256": "c9e4ce9731b1f522ad8e3947beddcf6af69065fec075a9a8db4bc955fa02ac77",
+      "binarySha256": "8de5d1076c23930f008472c7cdfef287ae7c0287ae754053750aef10c3d0f37b",
+      "flags": [
+        "-fsanitize=undefined",
+        "-fno-sanitize-recover=all",
+        "-fno-omit-frame-pointer"
+      ],
+      "scope": "All interpreter translation units were sanitized. Retained em_data/em_hostio dependency archives were not rebuilt under the sanitizer."
+    }
+  },
+  "compilerSdk": {
+    "revision": "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+    "runId": 49035620177,
+    "artifactId": 16644938905,
+    "zipSha256": "47272f2d7575410d89fb19a6773215429f34c9ace86dde56a0548dc2f5868add",
+    "packageVerification": {
+      "revision": "1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a",
+      "host": "linux-x86_64",
+      "artifact": "ack-1457c22dd6b1a11cd961b7dfa25c57a7f2ce9e5a-linux-x86_64.tar.gz",
+      "bytes": 24342161,
+      "sha256": "c996876dca774da9d24431c663a9b65e568a836f368d8eb33fa6e8962ce9b9d5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "originalToolSha256": {
+      "em_int": "dade4cd4d31eccadc683c567cf56410e594bd84def3308b5fce3dabea012df2a",
+      "em_opt": "8e03558cbc7ad2c6621863a80f65424578c45d5716445f2955cfb9a208c89a17",
+      "em_opt2": "f598403984774b9374e71edacef38d5870ad30206a38d8a1bf2aad754dd397fd",
+      "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8"
+    }
+  },
+  "retainedArchive": {
+    "path": "em64-dvi-local-reports.tar.xz",
+    "sha256": "f39287bbc9e5c649ff910f775df581802206613bf7ce0a36b90345e9dc7f7fa8",
+    "bytes": 697200,
+    "scope": "Original unmodified qualification JSON, complete source inventories and exact source binding, parser harness, full normal/sanitized build receipts and commands, replay driver/commands, and independent workflow review. Runtime images were re-hashed against every receipt during this audit; images and native binaries are not included in this reports archive."
+  },
+  "limitations": [
+    "Local long32 compilation unavailable: missing 32-bit libc development headers.",
+    "No hosted CI completion or Wasm/browser pass is claimed by this local audit.",
+    "This covers full-EM DVI8 only; RMI8 and mixed signed/unsigned conversions remain separate."
+  ]
+}

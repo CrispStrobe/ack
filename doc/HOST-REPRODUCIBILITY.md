@@ -136,11 +136,21 @@ The CI jobs require `--require-ci-reference`. This checks the three
 browser entries, the Linux revision, the native tool inventory, the
 driver digest and the staging digest against the package build. The
 consumer rehashes the complete Linux inventory and checks every reported
-compiler program against its entry. Older references without that list
-can only be replayed locally. Local runs can use fewer browsers or an SDK
-built from the same tree. The original schema without a language field
-is accepted only for C. The controls remove all Firefox evidence together,
-change the compiler identity and attempt to substitute another language.
+compiler program against its entry. For the 18 startup files and libraries
+on EM44 and CP/M, it also checks each original Linux digest against the
+staging list and the package's filesystem inventory. The Linux digest
+after archive metadata normalization must match the shared bytes. Other
+hosts can use the packaged files even when their own SDK omits them.
+Older references without the staging list can only be replayed locally.
+Local runs can use fewer browsers or an SDK built from the same tree.
+The original schema without a language field is accepted only for C.
+The reader rejects duplicate JSON keys at every depth, including two
+records for the same runtime path. Replay checks the types of retained
+results as well as their values. A boolean `false` cannot stand in for
+exit code `0`, and a numeric `1` cannot stand in for a successful
+byte comparison.
+The controls remove all Firefox evidence together, change the compiler
+identity and attempt to substitute another language.
 Swapping the Pascal and Modula-2 frontend names in a synthetic trace
 must also fail when all three EM44 files still match byte for byte.
 
@@ -159,6 +169,93 @@ with the retained Linux files and execute the saved image.
 
 These checks cover the listed fixtures only. Mobile browsers and physical
 targets require separate testing.
+
+## Audit a saved native run
+
+For the Linux reference alone, extract the Linux artifact into
+`.obj/reference` and its `wasm/ack-wasm.zip` into `.obj/package`.
+Set `REVISION` to the full checkout SHA from the artifact name.
+For a pull request this is the tested merge commit. Verify the ZIP
+digest against GitHub Actions before running the packaged code.
+
+```sh
+python3 scripts/check-host-replay.py .obj/reference/host-repro \
+  --host linux-x86_64 --revision "$REVISION" --package .obj/package \
+  --require-audit --rerun
+```
+
+This checks the three original Linux summaries, reconstructs 612 file
+comparisons and executes all 156 retained images in Node. It includes
+both builds from each browser and the native EGO levels. It can run
+while a Mac or Windows job is still waiting for a runner. Older Linux
+artifacts lack `audit.json`. Omit `--require-audit` for those archives.
+
+To check a Mac or Windows build, also extract the corresponding artifact
+from the **same workflow run** into `.obj/native`. Use `--reference`
+to identify the original Linux files. Choose the host that produced the
+native files.
+
+```sh
+python3 scripts/check-host-replay.py .obj/native \
+  --host darwin-arm64 --revision "$REVISION" \
+  --reference .obj/reference/host-repro --package .obj/package --require-audit
+```
+
+Use `darwin-x86_64` or `windows-x86_64` for the other two hosts.
+The check requires all three languages. It reads the saved results, rebuilds every
+comparison and compares each imported file to the original Linux bytes.
+It checks that shared compiler tools have the same recorded hash across
+languages on this host. The native executables are absent from these
+archives, so their hashes cannot be recomputed offline.
+
+Both the live comparison and the offline checker decode each entry in
+`filesystem.json`. Every path must occur once in the virtual filesystem
+and once in the manifest. The byte count and SHA-256 must match the
+decoded file. Only archives may differ from their native inputs, and
+the packaged member headers must already be canonical. The CI reference
+check also matches every original digest against the Linux staging list,
+including headers and descriptors outside the 18 runtime records.
+
+These consistency checks assume a trusted reference. Check each ZIP
+against the digest for its artifact in GitHub Actions before extraction.
+The package lacks the original archive metadata, so an offline check
+cannot reconstruct the raw archive from its normalized copy.
+
+Pass `--rerun` with a trusted package to execute the images again in Node.
+The checker rebuilds the image list from the local directories. It ignores
+the absolute paths from the CI runner. The `rerun` count in the output
+describes this invocation and is zero when the flag is absent.
+
+After rerunning every image, the native CI job saves `audit.json`. The
+checker compares this receipt with the host, revision, package manifest
+digest and the expected comparison, execution and rerun counts. It checks
+three summary digests on Linux and six on each consumer. An intact
+receipt exposes changes to metadata such as the Pascal compiler hash.
+Keep the receipt unchanged and redirect local output elsewhere.
+`--require-audit` applies to the host selected with `--host`. The checker
+also verifies the Linux receipt in `--reference` whenever it is present,
+including all 156 Linux executions even for Windows. New CI jobs require
+that receipt. Offline replay still accepts older Linux references that
+lack it. For older three-language archives missing the selected host's
+receipt, omit `--require-audit`. C-only archives remain unsupported.
+
+## Completed native receipt set on 13 December 2026
+
+The [four-native-host audit](audit/2026-12-13/hp7-four-consumers.json) completes
+[run 49016397946](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+at checkout `01ed30f4094149763d67726f5ef0616d33aac0c6`. The Apple Silicon
+retry passed, and its original artifact was downloaded with the same Linux
+reference. Both ZIP digests, the packaged runner ZIP and its manifest verify.
+
+Fresh `--require-audit --rerun` checks reconstructed 612 Linux comparisons
+and 468 Apple Silicon comparisons, then executed their 156 and 114 images.
+Both output receipts match the original CI receipts byte for byte. Together
+with the previously verified Intel Mac and Windows consumers, this completes
+1,698 comparisons and 441 image executions across the four native hosts.
+Windows covers EM44; Linux and both Macs include CP/M. The audit identifies
+which consumers were replayed on each date and retains the original package
+and checker identities. It reruns saved output images in Node; it does not
+rebuild the native compilers or qualify later compiler revisions.
 
 ## Local replay on 12 December 2026
 

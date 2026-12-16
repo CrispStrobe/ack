@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # The pull-request gate. It builds the compiler and the EM interpreter and
   # runs the fast suites, so a pull request always has a green check to merge
@@ -27,7 +31,7 @@ jobs:
   # qualification record: main, dispatch, and a pull request that asks for it
   # with ci:full.
   quick:
-    if: ${{ github.event_name == 'pull_request' }}
+    if: "${{ (github.event_name == 'pull_request') && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-quick
       cancel-in-progress: true
@@ -53,7 +57,7 @@ jobs:
   # ci:full label. Work in progress is tested locally; a PR asks for CI when it
   # is ready to merge, and a merge re-runs it on the merged tree anyway.
   build-linux:
-    if: ${{ github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')) }}
+    if: "${{ (github.event_name != 'pull_request' || (contains(github.event.pull_request.labels.*.name, 'ci:full') && (github.event.action != 'labeled' || github.event.label.name == 'ci:full'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-linux
       cancel-in-progress: true
@@ -67,6 +71,10 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: Test offline native package verification
       run: python3 -B scripts/test-verify-native-package.py
+    - name: Test SDK artifact selection across retries
+      run: python3 -B scripts/test-sdk-artifact-downloads.py
+    - name: Check Linux SDK dependencies with and without an optimizer library
+      run: python3 -B scripts/test-linux-runtime.py
     - name: Check reproducible MIPS assembler tables
       run: python3 scripts/test-mips-table-reproducibility.py
     - name: Preserve MIPS table reproducibility controls
@@ -78,8 +86,91 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check installed object-size totals and original long32 failures
+      run: |
+        git fetch --no-tags --depth=1 origin 1057486a2f5492ca6e1821f1b41387612fef87f2
+        python3 scripts/test-asize.py --asize .obj/staging/bin/asize --output .obj/asize-installed.json
+        python3 scripts/test-asize.py --model ilp32 --cc gcc --sanitize --baseline-ref 1057486a2f5492ca6e1821f1b41387612fef87f2 --output .obj/asize-ilp32.json
+    - name: Preserve object-size total qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-asize-${{ github.sha }}
+        path: |
+          .obj/asize-installed.json
+          .obj/asize-ilp32.json
+        if-no-files-found: warn
+    - name: Check installed ELF field and segment limits
+      run: >-
+        python3 scripts/test-aelflod.py --aelflod .obj/staging/bin/aelflod
+        --output .obj/aelflod-installed.json
+    - name: Preserve installed ELF converter qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-aelflod-${{ github.sha }}
+        path: .obj/aelflod-installed.json
+        if-no-files-found: warn
+    - name: Check installed AVR flash conversion
+      run: >-
+        python3 scripts/test-aihexlod.py --aihexlod .obj/staging/bin/aihexlod
+        --stdout-error-device /dev/full --output .obj/aihexlod-installed.json
+    - name: Preserve installed AVR converter qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-aihexlod-${{ github.sha }}
+        path: .obj/aihexlod-installed.json
+        if-no-files-found: warn
+    - name: Check installed PE32 conversion and predecessor controls
+      run: |
+        run_logged() {
+          local logfile="$1"
+          shift
+          local status=0
+          "$@" > "$logfile" 2>&1 || status=$?
+          cat "$logfile"
+          return "$status"
+        }
+        git fetch --no-tags --depth=1 origin ccaf2df2982307aa965430d43a656c66b90bd75f
+        git show ccaf2df2982307aa965430d43a656c66b90bd75f:util/amisc/apelod.c > .obj/apelod-before.c
+        sha256sum .obj/apelod-before.c > .obj/apelod-before.sha256
+        # The frozen predecessor ignores fread's result. Keep that warning
+        # visible while building the executable for the negative controls.
+        run_logged .obj/apelod-before-build.log gcc -std=c11 -O2 -Wall -Wextra -Werror -Wno-error=unused-result -Ih .obj/apelod-before.c -o .obj/apelod-before
+        run_logged .obj/apelod-installed.log python3 scripts/test-apelod.py --apelod .obj/staging/bin/apelod --stdout-error-device /dev/full --output .obj/apelod-installed.json
+        run_logged .obj/apelod-sanitized.log python3 scripts/test-apelod.py --model lp64 --cc gcc --sanitize --predecessor-apelod .obj/apelod-before --stdout-error-device /dev/full --output .obj/apelod-sanitized.json
+    - name: Preserve installed PE32 converter qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-apelod-${{ github.sha }}
+        path: |
+          .obj/apelod-installed.json
+          .obj/apelod-sanitized.json
+          .obj/apelod-before.sha256
+          .obj/apelod-before-build.log
+          .obj/apelod-installed.log
+          .obj/apelod-sanitized.log
+        if-no-files-found: warn
+    - name: Check EGO compact-library headers and actual optimized programs
+      run: |
+        make +em-interpreter
+        python3 scripts/test-ego-archive.py --model lp64 --cc gcc --sanitize
+        python3 scripts/test-ego-library.py --staging .obj/staging --output .obj/ego-library
+    - name: Preserve EGO compact-library results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-ego-library-${{ github.sha }}
+        path: |
+          .obj/ego-archive.json
+          .obj/ego-library/summary.json
+        if-no-files-found: warn
     - name: Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M
       run: python3 scripts/test-cpp-warning.py --staging .obj/staging
+    - name: Check ARM, AVR and Thumb branch limits and partial links
+      run: python3 tests/host/branches.py --obj .obj
     - name: Thumb (ARMv6-M) assembler and relocations
       # Skips (exit 77) when arm-none-eabi-as or qemu-system-arm is absent.
       run: python3 tests/mach-thumb/run-tests.py . || test $? -eq 77
@@ -158,6 +249,11 @@ jobs:
         python3 doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py
         --repo . --revision "$GITHUB_SHA" --evidence-dir .obj/minix68k-c-pilot
         --output .obj/minix68k-c-pilot/independent-audit.json
+    - name: Check MINIX68K console descriptors and signal refusal
+      run: >-
+        python3 scripts/test-minix68k-console.py --staging .obj/staging
+        --runner .obj/minix68k-c-pilot/runner-build/plat/minix68k/emu/+emu/emu
+        --output .obj/minix68k-c-pilot/console
     - name: Preserve MINIX68K C pilot evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -171,6 +267,7 @@ jobs:
         python3 scripts/test-ctype-reproducibility.py --staging .obj/staging
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 tests/archiver/em-member-size.py --staging .obj/staging
         python3 scripts/test-em-library-reproducibility.py --staging .obj/staging --output .obj/em-library-reproducibility/pipeline
         python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
     - name: Preserve EM library reproducibility controls
@@ -206,7 +303,17 @@ jobs:
         python3 tests/wide-integers/em64-values.py --staging .obj/staging --output .obj/em64-values
         python3 tests/wide-integers/em64-unsigned.py --staging .obj/staging --output .obj/em64-unsigned
         python3 tests/wide-integers/em64-cuu.py --staging .obj/staging --output .obj/em64-cuu
+        python3 tests/wide-integers/em64-cii.py --staging .obj/staging --output .obj/em64-cii
+        python3 tests/wide-integers/em64-cui.py --staging .obj/staging --output .obj/em64-cui
+        python3 tests/wide-integers/em64-ciu.py --staging .obj/staging --output .obj/em64-ciu
+        python3 tests/wide-integers/em64-integer-float.py --staging .obj/staging --output .obj/em64-integer-float
+        python3 tests/wide-integers/em-float-convert.py --staging .obj/staging --output .obj/em-float-convert
+        python3 tests/wide-integers/em-float-int.py --staging .obj/staging --output .obj/em-float-int
         python3 tests/wide-integers/em64-sri.py --staging .obj/staging --output .obj/em64-sri
+        python3 tests/wide-integers/em64-mli.py --staging .obj/staging --output .obj/em64-mli
+        python3 tests/wide-integers/em64-sli.py --staging .obj/staging --output .obj/em64-sli
+        python3 tests/wide-integers/em64-dvi.py --staging .obj/staging --output .obj/em64-dvi
+        python3 tests/wide-integers/em64-rmi.py --staging .obj/staging --output .obj/em64-rmi
     - name: Preserve exact64 EM evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -217,7 +324,17 @@ jobs:
           .obj/em64-values/
           .obj/em64-unsigned/
           .obj/em64-cuu/
+          .obj/em64-cii/
+          .obj/em64-cui/
+          .obj/em64-ciu/
+          .obj/em64-integer-float/
+          .obj/em-float-convert/
+          .obj/em-float-int/
           .obj/em64-sri/
+          .obj/em64-mli/
+          .obj/em64-sli/
+          .obj/em64-dvi/
+          .obj/em64-rmi/
         if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps
       run: >-
@@ -259,7 +376,10 @@ jobs:
         --aslod .obj/staging/bin/aslod
         --sdas sdas8051
     - name: em_ass library selection
-      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
+      run: |
+        make util/emvm/+emvm
+        python3 scripts/test-em-ass-archive.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm
     - name: Check out emu8051-stc (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -345,7 +465,7 @@ jobs:
       run: python3 tests/occam/retained-evidence.py --output .obj/occam-runtime/em22
     - name: Check compact Occam host and original EMVM compatibility
       run: |
-        make util/emvm/+emvm_host util/emvm/+emvm
+        make util/emvm/+emvm_host
         python3 scripts/test-emvm-strength-reduction.py --staging .obj/staging \
           --emvm .obj/util/emvm/+emvm/emvm --profile
         python3 scripts/test-emvm-multiply.py --staging .obj/staging \
@@ -356,6 +476,15 @@ jobs:
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host --output .obj/emvm-host
         python3 scripts/test-emvm-pointers.py --staging .obj/staging \
           --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host
+    - name: Compare multiplication profiles on compact EMVM workloads
+      run: |
+        python3 scripts/test-emvm-workloads.py --staging .obj/staging \
+          --emvm .obj/util/emvm/+emvm/emvm --output .obj/emvm-workloads.json
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-emvm-workloads-${{ github.sha }}
+        path: .obj/emvm-workloads.json
+        if-no-files-found: error
     - name: Execute installed Algol programs and retain explicit link-only routes
       run: >-
         python3 scripts/test-a68-runtime.py --staging .obj/staging
@@ -481,10 +610,14 @@ jobs:
       run: >-
         python3 scripts/test-i51-memory-limits.py --staging .obj/staging
         --output .obj/i51-memory-limits
+    - name: Installed flat and i51 converter preserves exact bytes and limits
+      run: >-
+        python3 scripts/test-aslod.py --aslod .obj/staging/bin/aslod
+        --output .obj/aslod-installed.json
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest,floatio.c --output .obj/i51-suite-stc12
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest,floatio.c --output .obj/i51-suite-stc15
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest --output .obj/i51-suite-stc15
         # The calloc fixture requires successful allocation. malloc's minimum
         # 512-byte break request cannot fit these parts' 256-byte xdata.
         # Varargs and INN now execute, so neither is a capacity exclusion.
@@ -504,6 +637,7 @@ jobs:
           .obj/i51-suite-stc15w/
           .obj/i51-suite-mcs51/
           .obj/i51-memory-limits/
+          .obj/aslod-installed.json
         if-no-files-found: error
     - name: C and Modula-2 exit callbacks on three 8051 boards
       run: >-
@@ -634,7 +768,7 @@ jobs:
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
     - name: Package the Linux compiler
-      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --linux-release-baseline
     - name: Verify the native Linux package identity offline
       run: python3 scripts/verify-native-package.py --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json --revision ${{ github.sha }} --host linux-x86_64
     - name: Qualify the extracted Linux package
@@ -668,7 +802,7 @@ jobs:
         if-no-files-found: error
 
   build-macos:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: "${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-macos
       cancel-in-progress: true
@@ -676,8 +810,8 @@ jobs:
     timeout-minutes: 60
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - name: brew
-      run: brew install python lua@5.4 coreutils make libconfig pkg-config
+    - name: Install macOS build dependencies
+      run: bash scripts/setup-macos-build.sh python lua@5.4 coreutils make libconfig pkg-config
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Check reproducible MIPS assembler tables
@@ -695,6 +829,7 @@ jobs:
         python3 tests/archiver/member-list.py
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 tests/archiver/em-member-size.py --staging .obj/staging
         python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
         python3 scripts/test-em-opt-binary.py --staging .obj/staging
         python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
@@ -745,7 +880,7 @@ jobs:
         if-no-files-found: warn
 
   build-windows:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    if: "${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler'))) && github.event.pull_request.draft != true }}"
     concurrency:
       group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-windows
       cancel-in-progress: true
@@ -808,6 +943,7 @@ jobs:
         python3 tests/archiver/member-list.py
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 tests/archiver/em-member-size.py --staging .obj/staging
         # Native Windows does not build the EM24/EM44 Algol images or archives.
         # Their staged metadata is checked on Linux, macOS and the Wasm host.
         python3 scripts/test-em-opt-binary.py --staging .obj/staging

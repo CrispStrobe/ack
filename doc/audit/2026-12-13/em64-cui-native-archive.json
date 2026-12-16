@@ -1,0 +1,8 @@
+{
+  "file": "em64-cui-native-reports.tar.xz",
+  "bytes": 1646232,
+  "sha256": "046010f2cea2986028989a5596f77bdeffb05496604a6a3fafdd120b84441f64",
+  "safeFiles": 4845,
+  "scope": "Includes original CUI reports and every generated source, compact input and image from both native hosts; full upstream artifact ZIPs can be obtained from their retained API records.",
+  "offlineSemanticReplay": "passed; replayed audit exactly equals original native-comparison-audit.json"
+}

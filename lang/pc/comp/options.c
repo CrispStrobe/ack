@@ -55,6 +55,7 @@ void DoOption(char *text)
 					-R: no range checks
 					-A: range checks for array references
 					-b: record only the source's base name
+					-j: emit source filenames at statement lines
 				   and many more if DEBUG
 				*/
 

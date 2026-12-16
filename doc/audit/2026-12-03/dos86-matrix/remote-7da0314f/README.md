@@ -23,7 +23,8 @@ qualification/build receipts and EM regeneration logs are preserved.
 [omitted-files.json](omitted-files.json.gz) accounts for all 15,507 omitted files.
 The saved archive is an explicitly scoped subset, not the original artifact.
 
-The archive is stored in five transport parts to fit the upload request limit.
+The archive was split into five transport parts to fit the upload request limit.
+Recover them from the [historical replay worktree](../../../README.md).
 [archive-parts.json](archive-parts.json) records their order, lengths and hashes;
 [assemble-evidence.py](assemble-evidence.py) verifies every part and reconstructs
 the exact archive identified by `retention.json`. Splitting and reassembly do
@@ -68,7 +69,8 @@ The previous `4c9ee7a2` manifest and build receipt are authenticated against
 their earlier retained archive and audit. The new package's actual ZIP entries
 and decoded filesystem payloads are rehashed. All 145 non-manifest assets,
 551 payloads and 218 normalized archives match. The new manifest, ZIP and raw
-native archive provenance retain their distinct identities.
+native archive provenance retain their distinct identities. Run these commands
+from the [historical replay worktree](../../../README.md).
 
 ```sh
 mkdir -p .obj/dos86-saved

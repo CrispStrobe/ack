@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T12:20:30.151848+00:00",
+  "metadataObservedAt": "2026-12-13 12:20:27 UTC",
+  "status": "partial; release rehearsal still running",
+  "scope": "Read-only partial release rehearsal audit at the frozen source. Linux and Apple Silicon archives, native relocation receipts and the Linux target receipt are verified; complete staging, other native packages/targets and publication remain pending.",
+  "source": {
+    "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "tree": "9834a041f4f6713aec88b85035db3b198db9319f",
+    "branch": "ci/release-rehearsal-rc1-a10a6085",
+    "driverVersion": "0.1.0-rc.1"
+  },
+  "workflow": {
+    "id": 49099645387,
+    "name": "Compiler packages and versioned releases",
+    "head_sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "head_branch": "ci/release-rehearsal-rc1-a10a6085",
+    "status": "in_progress",
+    "conclusion": null,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387"
+  },
+  "jobs": [
+    {
+      "id": 151034584461,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151034584461",
+      "activeSteps": []
+    },
+    {
+      "id": 151050049904,
+      "name": "build-windows",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050049904",
+      "activeSteps": [
+        "Build and package installer"
+      ]
+    },
+    {
+      "id": 151050049919,
+      "name": "build-macos (x86_64)",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050049919",
+      "activeSteps": [
+        "Build and test ACK"
+      ]
+    },
+    {
+      "id": 151050049976,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050049976",
+      "activeSteps": []
+    },
+    {
+      "id": 151050049985,
+      "name": "build-macos (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050049985",
+      "activeSteps": []
+    },
+    {
+      "id": 151050050059,
+      "name": "targets / linux-targets",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050050059",
+      "activeSteps": []
+    },
+    {
+      "id": 151050050066,
+      "name": "targets / macos-targets",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050050066",
+      "activeSteps": [
+        "Build every platform"
+      ]
+    },
+    {
+      "id": 151050050082,
+      "name": "targets / windows-targets",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050050082",
+      "activeSteps": [
+        "Build every platform"
+      ]
+    },
+    {
+      "id": 151050050538,
+      "name": "wasm / package",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151050050538",
+      "activeSteps": []
+    },
+    {
+      "id": 151053227851,
+      "name": "wasm / publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387/job/151053227851",
+      "activeSteps": []
+    }
+  ],
+  "fullPushCcppCI": {
+    "id": 49096412791,
+    "name": "C/C++ CI",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 2379,
+    "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49096412791/jobs",
+    "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/49096412791/logs",
+    "workflow_id": 434357052
+  },
+  "verified": {
+    "linuxSdk": {
+      "receipt": "release-linux-sdk-a10a6085.json",
+      "receiptSha256": "bb8ec89e3aeeb8b87e8df28191f144b98791ac01729a8045d8de9679c757f238",
+      "installedEntries": 928,
+      "relocatedLinks": 32,
+      "outputCheckedExecutions": 16,
+      "runtimeTools": 104,
+      "highestGlibcSymbol": "GLIBC_2.34",
+      "a65lodCases": 57,
+      "aslodCases": 139
+    },
+    "appleSiliconSdk": {
+      "package": {
+        "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+        "host": "darwin-arm64",
+        "artifact": "ack-a10a60854d286d69be0cd4cef9a474de8de422db-darwin-arm64.tar.gz",
+        "bytes": 17264744,
+        "sha256": "2357270081290098ba59a3ec59de0cfa38f13225e5997529312a69292d2ce05c",
+        "scope": "identity-only; no signature or execution check"
+      },
+      "manifestSha256": "fbd26940850980b5281e5fa5035e03741477a4bc74b1e752c3e7adcc8426bf4f",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-arm64",
+        "sha256": "9315dc128cc5128d2dd5b709bfb1d6b518cd5a6fe3fcc21288e0aec40c086cf5",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "installation": {
+        "fileCount": 927,
+        "sha256": "9c15a5732dd3facc23d3556e9b8a607be99a65ed0b3379eed15000f7f58910e3"
+      },
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "outputCheckedExecutions": 16,
+      "nativeExecutionScope": "Executed on the original Apple Silicon CI host; archive/file identities and all raw native observations independently checked on Linux."
+    },
+    "linuxTargets": {
+      "counts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "SKIP": 2
+      },
+      "receiptSha256": "f09c9d8888b32feb69dda0d324359f82d56274e97c10ea5434c645b8b404e766",
+      "textSha256": "1d78fdc0e2a9b9b73b8ee0cbdfcd3cad1eca217ccf7429d1b37b3422b80c5bdb",
+      "executionScope": "Downloaded source-bound original CI receipt; no guest programs were re-executed by this audit."
+    }
+  },
+  "successfulCiWithoutIndependentArchiveAudit": [
+    "wasm / package"
+  ],
+  "pending": [
+    "Intel macOS package and native relocation/archive audit",
+    "Windows installer and native target receipt",
+    "macOS target receipt",
+    "Complete staged inventory, all SHA256SUMS entries, rendered release notes and missing-asset inventory",
+    "Wasm archive and build-receipt payload audit",
+    "Version tag/publication and verification of published downloads"
+  ],
+  "downloads": {
+    "linux-release": {
+      "id": 16671869865,
+      "name": "linux-release.zip",
+      "upstreamName": "ack-release-linux-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 24275681,
+      "sha256": "3f19095d114d3afd0e783f12915b6e9162895a82f72d60ee973d03eadefd3167",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "stem": "linux-release",
+      "workflowRunId": 49099645387,
+      "verified": true
+    },
+    "linux-check": {
+      "id": 16671849919,
+      "name": "linux-check.zip",
+      "upstreamName": "ack-package-check-release-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 24304,
+      "sha256": "4c20ac68d40515af691bf8590a6a1ed6667bb3a22fad80eed017e2a7d54c0d4f",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "stem": "linux-check",
+      "workflowRunId": 49099645387,
+      "verified": true
+    },
+    "arm64-release": {
+      "id": 16674035286,
+      "name": "arm64-release.zip",
+      "upstreamName": "ack-release-darwin-arm64-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 17178492,
+      "sha256": "63dd8a404ea1c320dd0ead3d5de4a7dfb7e3ec041f8c152a4837d8f74f06974e",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "stem": "arm64-release",
+      "workflowRunId": 49099645387,
+      "verified": true
+    },
+    "arm64-check": {
+      "id": 16672889249,
+      "name": "arm64-check.zip",
+      "upstreamName": "ack-package-check-darwin-arm64-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 13763,
+      "sha256": "f155242750de218c2aba2450a356c40a74cfe42eaac22447631956f3b73a675e",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "stem": "arm64-check",
+      "workflowRunId": 49099645387,
+      "verified": true
+    },
+    "targets-linux": {
+      "id": 16672708937,
+      "name": "targets-linux.zip",
+      "upstreamName": "ack-target-matrix-linux-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 5270086,
+      "sha256": "9e218d0a0d6b69583e4b7e7b50d0dcb4b8cbcfe964bd528cc6fa5148f749e181",
+      "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+      "stem": "targets-linux",
+      "workflowRunId": 49099645387,
+      "verified": true
+    }
+  },
+  "rawReports": {
+    "filename": "release-rehearsal-a10a6085-checkpoint-reports.json.gz",
+    "bytes": 10772,
+    "sha256": "2e462ebd5ba81e181cba0b4f9e02abd1ea3bc6b9947c3c6a4f784b55a176f66a",
+    "uncompressedSha256": "bf3a6698af22f3b3fca7eb2b7f79d770e4cc1c3c8f705d8e41430a3583ae9cfa"
+  },
+  "verifier": {
+    "filename": "verify-release-checkpoint-a10a6085.py",
+    "sha256": "3798ad630974d4c52261ad328acf720819e4a595ff9014190f013d67585cf810",
+    "nativePackageVerifierSha256": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966"
+  },
+  "candidateChanged": false,
+  "tagOrReleasePublished": false,
+  "completeRehearsalQualified": false
+}

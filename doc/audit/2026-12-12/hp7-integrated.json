@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "event": "push",
+  "checkout": "8c18cd20d6db03bb222a48b22dc81eb3dc259311",
+  "sourceTree": "6183f506a29e1a8bbbae531c35f85c73de6b1d4b",
+  "run": 49006738332,
+  "scope": "Three original artifacts from the first attempt. Their ZIP sizes and digests matched GitHub. Linux had no saved audit.json. The checker from #335 created a local Linux receipt, then verified it in a relocated copy. Both native consumers had their original CI receipts. All three passed --require-audit --rerun with the same package. Counts include one replay per host. Apple Silicon is excluded from this checkpoint.",
+  "checkerRevision": "9d96761cd3a6ecda7513ecba11c8e6535d1fa510",
+  "node": "v24.24.0",
+  "manifestSha256": "644cb197720eff00c22c189375d8c081029d4a423698489a3702014591e5503b",
+  "jobs": [
+    {
+      "host": "linux-x86_64",
+      "job": 150735996730,
+      "targets": [
+        "em44",
+        "cpm"
+      ],
+      "artifact": 16630623840,
+      "zipBytes": 4047011,
+      "zipSha256": "8c0ad977176c5014747db3b7aab1183ec1bc592697dc57f77ba2924615bd54cc",
+      "summarySha256": {
+        "c": "7d6bb5caaaeb23a95fa2a4f01498266ae6449eb1cb69a02301365f7af68fe63b",
+        "pascal": "24cb396ef067a5bd0de9fe4127048ee9dd69b1ebc3dbac231525835788cdb416",
+        "modula2": "5b475a9f424877e81ff9a18a06825ba692d0d6dd92e46bface0f63dd53600a88"
+      },
+      "localAuditSha256": "cc5acee7040c7637b32829a0699a1342895dc7ee73e55220b3e9a6f1dfd09129",
+      "comparisons": 612,
+      "rerun": 156
+    },
+    {
+      "host": "darwin-x86_64",
+      "job": 150740562137,
+      "targets": [
+        "em44",
+        "cpm"
+      ],
+      "artifact": 16632158416,
+      "zipBytes": 1432645,
+      "zipSha256": "82115b5a645fa41eb4fc64da8310e1d0276a1cea1f33e8d13fde67b1fb9fa148",
+      "summarySha256": {
+        "c": "a429c43a4adc3e58861dd45d131c21a145c0c089bb992320b4d494f3f11936cf",
+        "pascal": "4d7ca28387b9ea91a4010a6e5e5510b198e26fd9f512417152dbf4e4848af32e",
+        "modula2": "e118bdbdcbffdbffab289b2e8acf89f9965d80b2b9743d19d55fb439302cdca2"
+      },
+      "auditSha256": "e8acd00285191e9607468bd24483357fd155d45d42bdd0cd802ea7c34c416b0d",
+      "comparisons": 468,
+      "rerun": 114
+    },
+    {
+      "host": "windows-x86_64",
+      "job": 150740562133,
+      "targets": [
+        "em44"
+      ],
+      "artifact": 16632145767,
+      "zipBytes": 364997,
+      "zipSha256": "8bbea19feaf7c03ec3ab76459a6d9402960ac4763f3031335183c8cad1cdff58",
+      "summarySha256": {
+        "c": "593b641c52af6ab5ece8e46f65562718500cba6cabd1259ea38b99141f3deaec",
+        "pascal": "7949b72e06fe73f1cb88a667ba4b93ce14cee5ad5c86b2f0aa5dc4b81b9db932",
+        "modula2": "1d8ad64249cfcca97d56668276abbd29b0aaa4c0987b24a4adb90aafeb47c273"
+      },
+      "auditSha256": "191e189a933e8b1a67757d29c20ca3b045f3442cbff86bb75bbc1008b3298f3d",
+      "comparisons": 150,
+      "rerun": 57
+    }
+  ],
+  "comparisons": 1230,
+  "rerun": 327,
+  "negativeControls": {
+    "linuxInputsRejected": 8,
+    "consumerReportsRejected": 59,
+    "virtualFilesystemsRejected": 14
+  }
+}

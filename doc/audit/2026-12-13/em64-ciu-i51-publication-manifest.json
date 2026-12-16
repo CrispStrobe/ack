@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": {
+    "revision": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+    "tree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+    "scriptSha256": {
+      "scripts/i51-sweep.py": "1e06333bfba1fc1fb2763150744f77bb7c8893fb539963aa84164aa80815be9b",
+      "scripts/i51-baseline.py": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4",
+      "scripts/test-i51-languages.py": "b33a8651435abcb5eecc1697764389a2ef897c0035d70a48b4c4e2bdce0dd2d6"
+    }
+  },
+  "workflowRun": 49161746714,
+  "candidateFiles": [
+    "tests/i51/baseline.json",
+    "doc/I51-PARITY.md"
+  ],
+  "changelogUpdateRequired": false,
+  "unchangedChangelogCopy": "CHANGELOG.md",
+  "sweepCases": 71,
+  "languageCells": 62,
+  "measuredImprovements": 9,
+  "statusesAndCyclesUnchanged": true,
+  "normalGateAgainstRefreshedBaselinePassed": true,
+  "scope": "Outside-tree baseline and parity data/document candidates for the separately qualified companion PR. Original discovery reports are preserved; their review-required state records why the now-validated baseline refresh was needed. No causal CIU optimization attribution or frozen implementation edit is made.",
+  "files": [
+    {
+      "file": "CHANGELOG.md",
+      "bytes": 14822,
+      "sha256": "1b3daedc908b54d7b3fde32adfd9ec9d6cc357ee13367b4c575103c83ac4b148"
+    },
+    {
+      "file": "doc/I51-PARITY.md",
+      "bytes": 7052,
+      "sha256": "72eece3f1fa57a6af35a2330076c66f717995df2da150167179c18fb4a006e0f"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-baseline-reports.tar.xz",
+      "bytes": 9496,
+      "sha256": "d76910a21d9d064d82121787add5c608a3a2a4c63074bc967bbfc0cd472eb399"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-baseline.json",
+      "bytes": 6946,
+      "sha256": "6188142cf65110c42d33f026d623e99fe283fae8015fbeb752ad2eb74d2e8b91"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-independent-artifact.json",
+      "bytes": 1516,
+      "sha256": "fa0c480fcfb8213539493c13747c377f7d10e7bae6f98a2f17e698054d93cdd4"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-independent-gate.json",
+      "bytes": 214,
+      "sha256": "36d7aff115fdb7cac506ff6ae357d8fdac48f84fa93874ce1fff4b601d129b6f"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-independent-review.json",
+      "bytes": 3435,
+      "sha256": "f86d1d34dd16674907c11ba7e437e62eb18b11d2e76ff2309422b8f72298ea17"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-original-inputs-manifest.json",
+      "bytes": 2618,
+      "sha256": "f9b2e8194f106ec82e2e1d0cd6b0ded75075473150c3fdcfaa3686b83fd06cee"
+    },
+    {
+      "file": "evidence/em64-ciu-i51-refresh.json",
+      "bytes": 3434,
+      "sha256": "a2d3803cb21b18ade68b0263139f033395321b418a2ddb61ee92f4994e69978e"
+    },
+    {
+      "file": "evidence/pinned-source/i51-baseline.py",
+      "bytes": 8330,
+      "sha256": "f2e739bd50727940f76b64d5854749ddf7e55be87a85f1fa222bc0f7edb634f4"
+    },
+    {
+      "file": "evidence/pinned-source/i51-sweep.py",
+      "bytes": 11961,
+      "sha256": "1e06333bfba1fc1fb2763150744f77bb7c8893fb539963aa84164aa80815be9b"
+    },
+    {
+      "file": "evidence/pinned-source/test-i51-languages.py",
+      "bytes": 9800,
+      "sha256": "b33a8651435abcb5eecc1697764389a2ef897c0035d70a48b4c4e2bdce0dd2d6"
+    },
+    {
+      "file": "evidence/verify-em64-ciu-i51-baseline.py",
+      "bytes": 6376,
+      "sha256": "59f6c3868bcdf5c4b65924a1d9c159306714f6239d883a297797670b44e9714a"
+    },
+    {
+      "file": "parity-document.patch",
+      "bytes": 627,
+      "sha256": "e802d615c76c0f50f3235aaa1d976cf1eca67d7a1d159f24ec15389cbd93eb9a"
+    },
+    {
+      "file": "tests/i51/baseline.json",
+      "bytes": 15102,
+      "sha256": "3a0d647c0e78cd6915a6c73bcb734ad07849879c264e0074f5f1b3192c61c417"
+    }
+  ],
+  "retainedNativeCoreFiles": 0,
+  "retainedHostExecutables": 0
+}

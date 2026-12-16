@@ -1,0 +1,657 @@
+{
+  "schemaVersion": 1,
+  "scope": "Isolated native MINIX68K Algol program replay with nine base-68000 helpers",
+  "toolchain": {
+    "darwinArm64Driver": {
+      "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+      "artifactId": 16684275856,
+      "driver": {
+        "bytes": 81072,
+        "sha256": "a5fc0853cdc67c47395b06cd0264d301026454a13a7eef7cb0ef44baa869dbb3"
+      },
+      "sdkArchive": {
+        "bytes": 17180266,
+        "sha256": "1c4cbca563fadc3de5ec88df8702a206cc39b21cf719f8c3cf460156a58f78ee"
+      }
+    },
+    "targetLibrary": {
+      "revision": "fa055e0fe854c503aca3aaab179cbbd2d9d16eeb",
+      "artifactId": 16860361642,
+      "sdkArchive": {
+        "bytes": 24302084,
+        "sha256": "90673dbae49b49a2a1afa65ecaf018f7f24e6a62b257b69274edb9a5248ea3ac"
+      },
+      "liba68s": {
+        "bytes": 186554,
+        "sha256": "47de6fd0224051c52b185693a2c546526322b12c43c8df75e743f136c2157879"
+      },
+      "replacedLiba68s": {
+        "bytes": 187122,
+        "sha256": "a6be9fb9bd2f9494d54339463ec81b7c7485d434b2032834ff03954bdae507d5"
+      }
+    },
+    "hardwareMemberRemoved": "fp68881.o",
+    "originalLibem": {
+      "bytes": 13460,
+      "sha256": "bcb7f0910bf3307a3e10ae17a0887d70360f57d34196444dbfb164ae7b3c40e3"
+    },
+    "experimentLibem": {
+      "bytes": 11498,
+      "sha256": "0b072f8b7d19c399da1972f678c635255c065528011c28255806bdaa76459f02"
+    },
+    "converterArgs": [
+      "=16384"
+    ],
+    "runner": {
+      "revision": "449d1b08f8d4e55fd83dad9dd375aa8441f3d14a",
+      "binary": {
+        "bytes": 752296,
+        "sha256": "aede3034680cb832a530a9479bee1ca2e6dc5fafa46d875bc1892c0809d95568"
+      }
+    }
+  },
+  "overlaySources": {
+    "binary64-bridge.c": {
+      "bytes": 697,
+      "sha256": "5d4508fd0cce9ada49a6930b5ba679716860a070f73de32d8b0932aee74a33f0"
+    },
+    "binary64-em.s": {
+      "bytes": 538,
+      "sha256": "5284a13ef4b9256ac6bd35a3c046f7d7875f4305cc6cbbf8d124f21dd094c82a"
+    },
+    "binary64-algol.c": {
+      "bytes": 996,
+      "sha256": "975b2f649b0d4bd4a184479a6dfb75e9ba3cbc8e13e0602bd90bd8ac6d043c2b"
+    },
+    "binary64-algol-em.s": {
+      "bytes": 354,
+      "sha256": "0724e25ea3ff2f203444a1732f696719afcdd626ede149fecc6e96bda0d7b5d2"
+    },
+    "conversions.c": {
+      "bytes": 2173,
+      "sha256": "7b65d10b141365b7ab9d6e7c37766b59df9555ae8313d4928bb4ecdeef28f436"
+    }
+  },
+  "helperNames": [
+    ".adf8",
+    ".sbf8",
+    ".mlf8",
+    ".dvf8",
+    ".ngf8",
+    ".cmf8",
+    ".cif8",
+    ".cfi",
+    ".fef8"
+  ],
+  "algol": [
+    {
+      "id": "hello",
+      "optimize": 0,
+      "input": {
+        "bytes": 59,
+        "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4"
+      },
+      "image": {
+        "bytes": 55513,
+        "sha256": "2843671a599ed0bfbfce88f7d87df70fca31089cd87b62aa5a4184428b6374ee"
+      },
+      "linked": {
+        "bytes": 80830,
+        "sha256": "fc9702fde2b396975a5d0177c5bcd8bc0be5732f6099623f7d7986f7a294d75e"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 204736,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 83,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 52656,
+              "dataBytes": 784,
+              "bssBytes": 2792,
+              "totalBytes": 72616,
+              "relocations": 2020,
+              "initialStackPointer": 138120,
+              "initialBreak": 121768,
+              "finalBreak": 122792
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a41434b20416c676f6c2036380a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 204736,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 83,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 52656,
+              "dataBytes": 784,
+              "bssBytes": 2792,
+              "totalBytes": 72616,
+              "relocations": 2020,
+              "initialStackPointer": 269192,
+              "initialBreak": 252840,
+              "finalBreak": 253864
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a41434b20416c676f6c2036380a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        }
+      ]
+    },
+    {
+      "id": "hello",
+      "optimize": 1,
+      "input": {
+        "bytes": 59,
+        "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4"
+      },
+      "image": {
+        "bytes": 55513,
+        "sha256": "2843671a599ed0bfbfce88f7d87df70fca31089cd87b62aa5a4184428b6374ee"
+      },
+      "linked": {
+        "bytes": 80830,
+        "sha256": "fc9702fde2b396975a5d0177c5bcd8bc0be5732f6099623f7d7986f7a294d75e"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 204736,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 83,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 52656,
+              "dataBytes": 784,
+              "bssBytes": 2792,
+              "totalBytes": 72616,
+              "relocations": 2020,
+              "initialStackPointer": 138120,
+              "initialBreak": 121768,
+              "finalBreak": 122792
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a41434b20416c676f6c2036380a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 204736,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 83,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 52656,
+              "dataBytes": 784,
+              "bssBytes": 2792,
+              "totalBytes": 72616,
+              "relocations": 2020,
+              "initialStackPointer": 269192,
+              "initialBreak": 252840,
+              "finalBreak": 253864
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a41434b20416c676f6c2036380a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        }
+      ]
+    },
+    {
+      "id": "runtime",
+      "optimize": 0,
+      "input": {
+        "bytes": 1292,
+        "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+      },
+      "image": {
+        "bytes": 67979,
+        "sha256": "f3fd0f687563c92ccddc2e3798a4eead3bc56c9d4f4c17ef1084a2ebdb2c013c"
+      },
+      "linked": {
+        "bytes": 98796,
+        "sha256": "b70c0989f7b11f64a092590b9e1d96c7bde41e07cebdef4c618c6134301f1462"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 265019,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 110,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 64196,
+              "dataBytes": 1240,
+              "bssBytes": 2792,
+              "totalBytes": 84612,
+              "relocations": 2486,
+              "initialStackPointer": 150116,
+              "initialBreak": 133764,
+              "finalBreak": 134788
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 265019,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 110,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 64196,
+              "dataBytes": 1240,
+              "bssBytes": 2792,
+              "totalBytes": 84612,
+              "relocations": 2486,
+              "initialStackPointer": 281188,
+              "initialBreak": 264836,
+              "finalBreak": 265860
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        }
+      ]
+    },
+    {
+      "id": "runtime",
+      "optimize": 1,
+      "input": {
+        "bytes": 1292,
+        "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+      },
+      "image": {
+        "bytes": 67979,
+        "sha256": "f3fd0f687563c92ccddc2e3798a4eead3bc56c9d4f4c17ef1084a2ebdb2c013c"
+      },
+      "linked": {
+        "bytes": 98796,
+        "sha256": "b70c0989f7b11f64a092590b9e1d96c7bde41e07cebdef4c618c6134301f1462"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 265019,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 110,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 64196,
+              "dataBytes": 1240,
+              "bssBytes": 2792,
+              "totalBytes": 84612,
+              "relocations": 2486,
+              "initialStackPointer": 150116,
+              "initialBreak": 133764,
+              "finalBreak": 134788
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 265019,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 110,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 64196,
+              "dataBytes": 1240,
+              "bssBytes": 2792,
+              "totalBytes": 84612,
+              "relocations": 2486,
+              "initialStackPointer": 281188,
+              "initialBreak": 264836,
+              "finalBreak": 265860
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "5354415254494e47202e2e2e0a416c676f6c2036382072756e74696d653a20313820636865636b732c2030206661696c757265730a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+          "stderrHex": ""
+        }
+      ]
+    }
+  ],
+  "signedConversionsAndFrexp": [
+    {
+      "optimize": 0,
+      "input": {
+        "bytes": 2173,
+        "sha256": "7b65d10b141365b7ab9d6e7c37766b59df9555ae8313d4928bb4ecdeef28f436"
+      },
+      "image": {
+        "bytes": 6915,
+        "sha256": "6d39815c94d723c344aa037a0d1900ba27a2e8ac53fb0db3b47b9627b689d5a1"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 1968,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 42,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 6572,
+              "dataBytes": 172,
+              "bssBytes": 16,
+              "totalBytes": 65536,
+              "relocations": 129,
+              "initialStackPointer": 131040,
+              "initialBreak": 72296,
+              "finalBreak": 72296
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 1968,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 42,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 6572,
+              "dataBytes": 172,
+              "bssBytes": 16,
+              "totalBytes": 65536,
+              "relocations": 129,
+              "initialStackPointer": 262112,
+              "initialBreak": 203368,
+              "finalBreak": 203368
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000",
+          "stderrHex": ""
+        }
+      ]
+    },
+    {
+      "optimize": 1,
+      "input": {
+        "bytes": 2173,
+        "sha256": "7b65d10b141365b7ab9d6e7c37766b59df9555ae8313d4928bb4ecdeef28f436"
+      },
+      "image": {
+        "bytes": 6915,
+        "sha256": "6d39815c94d723c344aa037a0d1900ba27a2e8ac53fb0db3b47b9627b689d5a1"
+      },
+      "observations": [
+        {
+          "base": 65536,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 1968,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 42,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 65536,
+              "entryPoint": 65536,
+              "textBytes": 6572,
+              "dataBytes": 172,
+              "bssBytes": 16,
+              "totalBytes": 65536,
+              "relocations": 129,
+              "initialStackPointer": 131040,
+              "initialBreak": 72296,
+              "finalBreak": 72296
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000",
+          "stderrHex": ""
+        },
+        {
+          "base": 196608,
+          "result": {
+            "schemaVersion": 1,
+            "cpu": "m68000",
+            "status": "exited",
+            "guestExit": 0,
+            "instructions": 1968,
+            "maxInstructions": 10000000,
+            "maxOutputBytes": 1048576,
+            "stdoutBytes": 42,
+            "stderrBytes": 0,
+            "loader": {
+              "loadBase": 196608,
+              "entryPoint": 196608,
+              "textBytes": 6572,
+              "dataBytes": 172,
+              "bssBytes": 16,
+              "totalBytes": 65536,
+              "relocations": 129,
+              "initialStackPointer": 262112,
+              "initialBreak": 203368,
+              "finalBreak": 203368
+            },
+            "error": null
+          },
+          "hostExitCode": 0,
+          "stdoutHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000",
+          "stderrHex": ""
+        }
+      ]
+    }
+  ],
+  "wrongResultControl": {
+    "changedSource": {
+      "bytes": 1292,
+      "sha256": "e375208d476d0c18b684dd3c1ff798a557aa516866f3793291c7e5aa9d4dc37b"
+    },
+    "image": {
+      "bytes": 67979,
+      "sha256": "5e62297c14f016268c99144a2396730e6c0ff8417e3ec74d923762e6f46b7589"
+    },
+    "observation": {
+      "base": 65536,
+      "result": {
+        "schemaVersion": 1,
+        "cpu": "m68000",
+        "status": "exited",
+        "guestExit": 0,
+        "instructions": 300380,
+        "maxInstructions": 10000000,
+        "maxOutputBytes": 1048576,
+        "stdoutBytes": 125,
+        "stderrBytes": 0,
+        "loader": {
+          "loadBase": 65536,
+          "entryPoint": 65536,
+          "textBytes": 64196,
+          "dataBytes": 1240,
+          "bssBytes": 2792,
+          "totalBytes": 84612,
+          "relocations": 2486,
+          "initialStackPointer": 150116,
+          "initialBreak": 133764,
+          "finalBreak": 134788
+        },
+        "error": null
+      },
+      "hostExitCode": 0,
+      "stdoutHex": "5354415254494e47202e2e2e0a4661696c656420636865636b20310a416c676f6c2036382072756e74696d653a20313820636865636b732c2031206661696c757265730a0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0a",
+      "stderrHex": ""
+    }
+  },
+  "originalLiba68sFailures": {
+    "hello": {
+      "result": {
+        "schemaVersion": 1,
+        "cpu": "m68000",
+        "status": "error",
+        "guestExit": null,
+        "instructions": 210773,
+        "maxInstructions": 10000000,
+        "maxOutputBytes": 1048576,
+        "stdoutBytes": 135,
+        "stderrBytes": 0,
+        "loader": {
+          "loadBase": 65536,
+          "entryPoint": 65536,
+          "textBytes": 52948,
+          "dataBytes": 792,
+          "bssBytes": 2792,
+          "totalBytes": 72916,
+          "relocations": 2020,
+          "initialStackPointer": 138420,
+          "initialBreak": 122068,
+          "finalBreak": 123092
+        },
+        "error": {
+          "code": "UNSUPPORTED_TRAP",
+          "message": "unsupported CPU exception or trap vector",
+          "address": 44
+        }
+      },
+      "stdoutHex": "5354415254494e47202e2e2e0a0a2052554e2d54494d45204552524f520a204552524f52204e4f2e202d32302c20444554454354454420494e204c494e452032204f46204d41494e2050524f4752414d0a0a2052414e47452020300a0a0a0a205748494348205741532043414c4c45442046524f4d205354414e444152442d5052454c5544450a",
+      "trace": [
+        "EM_TRP code=20 return=0x01b360 sp=0x021b26",
+        "EM_TRP code=20 return=0x012704 sp=0x021a90",
+        "CPU_TRAP vector_address=0x2c pc=0x010006 opcode=0xfffc"
+      ]
+    },
+    "runtime": {
+      "result": {
+        "schemaVersion": 1,
+        "cpu": "m68000",
+        "status": "exited",
+        "guestExit": 37,
+        "instructions": 216901,
+        "maxInstructions": 10000000,
+        "maxOutputBytes": 1048576,
+        "stdoutBytes": 146,
+        "stderrBytes": 0,
+        "loader": {
+          "loadBase": 65536,
+          "entryPoint": 65536,
+          "textBytes": 64612,
+          "dataBytes": 1248,
+          "bssBytes": 2792,
+          "totalBytes": 85036,
+          "relocations": 2486,
+          "initialStackPointer": 150540,
+          "initialBreak": 134188,
+          "finalBreak": 135212
+        },
+        "error": null
+      },
+      "stdoutHex": "5354415254494e47202e2e2e0a0a2052554e2d54494d45204552524f520a204552524f52204e4f2e202d32302c20444554454354454420494e204c494e45203330204f46204d41494e2050524f4752414d0a0a2052414e47452020300a204641494c555245532020204c4f43756e6b6e6f776e2066696c652c206c696e652033303a20747261702032302063616c6c65640a",
+      "trace": [
+        "EM_TRP code=20 return=0x01de3c sp=0x024b26",
+        "EM_TRP code=20 return=0x01de3c sp=0x024a9c"
+      ]
+    }
+  }
+}

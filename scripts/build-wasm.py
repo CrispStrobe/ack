@@ -40,6 +40,7 @@ WEB_ASSETS.update({
     "i51-worker.mjs": "wasm/i51/worker.mjs",
     "i51.html": "wasm/i51/index.html",
     "i51-blink.c": "mach/i51/examples/blink.c",
+    "pascal-debug-map.mjs": "examples/brickwright/pascal-debug-map.mjs",
 })
 COMMON_STAGES = {
     "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),
@@ -484,6 +485,9 @@ def read_recipes():
                     continue
                 argv = shlex.split(command[2:-2])
                 if "-o" in argv and argv[argv.index("-o") + 1] == output:
+                    # Replacing the compiler with emcc must also remove a native cache launcher.
+                    if Path(argv[0]).name in {"ccache", "sccache"} and not argv[1].startswith("-"):
+                        argv = argv[1:]
                     recipes[output] = ("cc", argv)
                 elif len(argv) > 3 and argv[1] == "cqs" and argv[2] == output:
                     recipes[output] = ("ar", argv)

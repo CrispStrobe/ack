@@ -6,11 +6,15 @@ on:
     paths:
       - '.github/workflows/brickwright-wasm-release.yml'
       - 'scripts/build-wasm.py'
+      - 'scripts/check-wasm-source.sh'
       - 'wasm/**'
       - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
       - 'tests/wasm/pascal-em44.mjs'
+      - 'tests/wasm/pascal-debug.mjs'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wasm/pascal-provider.mjs'
+      - 'tests/wasm/pascal-provider-browser.py'
       - 'tests/wasm/pascal/classical-console.p'
       - 'tests/wasm/pascal/crc-editor.p'
       - 'tests/wasm/external-em*.mjs'
@@ -22,6 +26,11 @@ on:
       - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
+    inputs:
+      qualification_revision:
+        description: Expected full commit SHA for an artifact-only qualification run
+        type: string
+        default: ''
   # release.yml builds the bundle for a versioned release; that caller
   # publishes it, so the publish job below does not run.
   workflow_call:
@@ -41,7 +50,8 @@ concurrency:
 jobs:
   package:
     if: >-
-      inputs.ref != '' || github.ref == 'refs/heads/main' ||
+      inputs.ref != '' || inputs.qualification_revision != '' ||
+      github.ref == 'refs/heads/main' ||
       startsWith(github.ref, 'refs/tags/brickwright-wasm-')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -52,28 +62,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ inputs.ref || github.ref }}
+          ref: ${{ inputs.ref || github.sha }}
       - name: Check release source
         env:
-          CALLED: ${{ inputs.ref != '' }}
-        run: |
-          # A release.yml dry run may build a branch that is not on main yet;
-          # its tagged builds are checked for ancestry by release.yml itself.
-          [[ "$CALLED" == true ]] || git merge-base --is-ancestor HEAD origin/main
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "brickwright-wasm-$(git rev-parse HEAD)" ]]; then
-            echo 'The Wasm release tag must include the complete ACK source revision.' >&2
-            exit 1
-          fi
+          REQUESTED_REVISION: ${{ inputs.ref || inputs.qualification_revision }}
+        run: bash scripts/check-wasm-source.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
       - name: Verify runtime archive ordering
         run: python3 tests/wasm/runtime-archive-order.py
       - name: Install build dependencies
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
-          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
       - name: Install pinned Emscripten
         run: |
           git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
@@ -107,6 +113,15 @@ jobs:
           node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           node tests/wasm/pascal-em44.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging .obj/wasm/pascal-em44.json
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
+      - name: Qualify Pascal source stops from the published archive
+        run: >-
+          node tests/wasm/pascal-debug.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
+          .obj/wasm/pascal-debug.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brickwright-pascal-debug
+          path: .obj/wasm/pascal-debug.json
+          if-no-files-found: error
       - name: Check out the CRC qualification source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,6 +133,22 @@ jobs:
         run: >-
           node tests/wasm/pascal-provider.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging
           .obj/pascal-provider-fixture .obj/wasm/pascal-provider.json
+      - name: Qualify EM22 Pascal providers in native ACK, Node and offline Chromium
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-em22.json em22
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/brickwright-extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-em22.json .obj/wasm/pascal-provider-em22-chromium.json --offline
+      - name: Qualify CP/M Pascal providers in native ACK, Node and offline Chromium
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/brickwright-extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-cpm.json cpm .obj/wasm/native/plat/cpm/emu/+emu/emu
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/brickwright-extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-cpm.json .obj/wasm/pascal-provider-cpm-chromium.json --offline
       - name: Qualify external EM on the packaged compiler and execution targets
         env:
           PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
@@ -146,7 +177,9 @@ jobs:
       - name: Generate release checksums
         run: |
           cd .obj/wasm
-          sha256sum ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json > SHA256SUMS
+          sha256sum ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json \
+            pascal-provider-em22.json pascal-provider-em22-chromium.json \
+            pascal-provider-cpm.json pascal-provider-cpm-chromium.json > SHA256SUMS
           sha256sum ack-external-em-wasm.zip external-em-{manifest,build-receipt,qualification}.json > external-em-SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -157,6 +190,10 @@ jobs:
             .obj/wasm/build-receipt.json
             .obj/wasm/pascal-em44.json
             .obj/wasm/pascal-provider.json
+            .obj/wasm/pascal-provider-em22.json
+            .obj/wasm/pascal-provider-em22-chromium.json
+            .obj/wasm/pascal-provider-cpm.json
+            .obj/wasm/pascal-provider-cpm-chromium.json
             .obj/wasm/SHA256SUMS
             .obj/wasm/ack-external-em-wasm.zip
             .obj/wasm/external-em-manifest.json
@@ -174,7 +211,7 @@ jobs:
 
   publish:
     needs: package
-    if: inputs.ref == ''
+    if: inputs.ref == '' && inputs.qualification_revision == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -196,9 +233,17 @@ jobs:
           tag="brickwright-wasm-$revision"
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release download "$tag" --pattern ack-wasm.zip --pattern manifest.json \
-              --pattern build-receipt.json --pattern pascal-em44.json --pattern pascal-provider.json --pattern SHA256SUMS --pattern ack-external-em-wasm.zip \
+              --pattern build-receipt.json --pattern pascal-em44.json --pattern 'pascal-provider*.json' \
+              --pattern SHA256SUMS --pattern ack-external-em-wasm.zip \
               --pattern 'external-em-*' --dir published
-            (cd published && sha256sum --strict --check SHA256SUMS external-em-SHA256SUMS)
+            (
+              cd published
+              sha256sum --strict --check SHA256SUMS external-em-SHA256SUMS
+              for receipt in pascal-provider-{em22,cpm}{,-chromium}.json; do
+                sum=$(sha256sum "$receipt")
+                grep -Fxq "$sum" SHA256SUMS
+              done
+            )
             test "$(jq -er .source.revision published/external-em-manifest.json)" == "$revision"
             test "$(jq -er .source.revision published/manifest.json)" == "$revision"
             exit 0
@@ -206,5 +251,7 @@ jobs:
           gh release create "$tag" --target "$revision" --prerelease \
             --title "ACK Wasm $revision" \
             --notes "Source revision $revision. This archive passed offline CP/M, 8051 and external EM44 execution tests." \
-            ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json SHA256SUMS \
+            ack-wasm.zip manifest.json build-receipt.json pascal-em44.json pascal-provider.json \
+            pascal-provider-em22.json pascal-provider-em22-chromium.json \
+            pascal-provider-cpm.json pascal-provider-cpm-chromium.json SHA256SUMS \
             ack-external-em-wasm.zip external-em-{manifest,build-receipt,qualification}.json external-em-SHA256SUMS

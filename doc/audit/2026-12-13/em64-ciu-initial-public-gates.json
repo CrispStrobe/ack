@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-13T20:44:43.051865+00:00",
+  "status": "required-public-gates-failed",
+  "source": {
+    "reviewedHead": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "reviewedTree": "633ebf88ef589fd9399ad318b33b05b7d7647320",
+    "expectedCheckout": "77fd86f522a38efe3603e5bf5107fdc97280f18f",
+    "expectedCheckoutTreeMatchesReviewed": true,
+    "canonicalInventorySha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d",
+    "sourceFileCount": 10946,
+    "actualPackageCheckoutVerified": false
+  },
+  "workflow": {
+    "id": 49155949691,
+    "name": "Wasm hosted compiler",
+    "head_sha": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "head_branch": "fix/em64-signed-unsigned-conversion",
+    "status": "completed",
+    "conclusion": "failure",
+    "event": "pull_request",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49155949691"
+  },
+  "job": {
+    "id": 151213396248,
+    "name": "multi-language-cpm",
+    "status": "completed",
+    "conclusion": "failure",
+    "successfulSteps": 24,
+    "activeSteps": [],
+    "failedSteps": [
+      {
+        "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 21,
+        "started_at": "2026-12-13T20:38:33Z",
+        "completed_at": "2026-12-13T20:39:02Z"
+      }
+    ]
+  },
+  "requiredPublicSteps": [
+    {
+      "name": "Replay full EM rotations in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-12-13T20:32:46Z",
+      "completed_at": "2026-12-13T20:33:23Z"
+    },
+    {
+      "name": "Execute exact64 EM values in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-12-13T20:33:23Z",
+      "completed_at": "2026-12-13T20:34:07Z"
+    },
+    {
+      "name": "Execute unsigned64 arithmetic in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-12-13T20:34:07Z",
+      "completed_at": "2026-12-13T20:34:44Z"
+    },
+    {
+      "name": "Execute unsigned EM conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18,
+      "started_at": "2026-12-13T20:34:44Z",
+      "completed_at": "2026-12-13T20:35:16Z"
+    },
+    {
+      "name": "Execute signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19,
+      "started_at": "2026-12-13T20:35:16Z",
+      "completed_at": "2026-12-13T20:36:39Z"
+    },
+    {
+      "name": "Execute unsigned-to-signed conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20,
+      "started_at": "2026-12-13T20:36:39Z",
+      "completed_at": "2026-12-13T20:38:33Z"
+    },
+    {
+      "name": "Execute signed-to-unsigned conversions in Node and three browsers",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 21,
+      "started_at": "2026-12-13T20:38:33Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    },
+    {
+      "name": "Execute signed right shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 22,
+      "started_at": "2026-12-13T20:39:02Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    },
+    {
+      "name": "Check signed64 multiplication through the public runner",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 23,
+      "started_at": "2026-12-13T20:39:02Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    },
+    {
+      "name": "Execute signed left shifts in Node and three browsers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 24,
+      "started_at": "2026-12-13T20:39:02Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    },
+    {
+      "name": "Execute signed division in Node and three browsers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 25,
+      "started_at": "2026-12-13T20:39:02Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    },
+    {
+      "name": "Execute signed remainder in Node and three browsers",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 26,
+      "started_at": "2026-12-13T20:39:02Z",
+      "completed_at": "2026-12-13T20:39:02Z"
+    }
+  ],
+  "requiredStepCount": 12,
+  "requiredStepsPassed": 6,
+  "allRequiredStepsPassed": false,
+  "expectedArtifactContract": {
+    "runtimeCasesPerEngine": 681,
+    "executedEm22Em44PerEngine": 448,
+    "refusedEm24PerEngine": 233,
+    "fatalExecutedCasesPerEngine": 234,
+    "nativeOnlyFraChecksExcluded": 12,
+    "engines": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "contractSource": "Verified installed native fixture expectations; public per-engine artifact counts remain unverified."
+  },
+  "artifactAudit": {
+    "status": "pending",
+    "availableTargetArtifacts": [
+      {
+        "id": 16695159696,
+        "node_id": "MDg6QXJ0aWZhY3QxNjY5NTE1OTY5Ng==",
+        "name": "ack-wasm-targets-77fd86f522a38efe3603e5bf5107fdc97280f18f",
+        "size_in_bytes": 70445628,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16695159696",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16695159696/zip",
+        "expired": false,
+        "digest": "sha256:aee7ee88b88851634843ee34e644582194b9698a5d5f4cc5eb885858b6c19efb",
+        "created_at": "2026-12-13T20:39:16Z",
+        "updated_at": "2026-12-13T20:39:16Z",
+        "expires_at": "2027-03-13T19:52:25Z",
+        "workflow_run": {
+          "id": 49155949691,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "fix/em64-signed-unsigned-conversion",
+          "head_sha": "4954b6e9e75c926e0171bda1f62464191952b622"
+        }
+      }
+    ],
+    "originalZipDownloaded": false,
+    "originalPerEngineResultsVerified": false,
+    "packageAndRunnerAssetHashesVerified": false
+  },
+  "retainedReports": {
+    "filename": "em64-ciu-public-gates-reports.json.gz",
+    "bytes": 35456,
+    "sha256": "a05ef569c5f919fdb465c50063f9c1adc88c07733fad993c4dce7b747b0dbe6a",
+    "uncompressedSha256": "7545fb69e4fa5359675ce0586e7827195967a03755dae2458a3c7a7db632ff4f"
+  },
+  "captureScriptSha256": "8df0be0e96c94cbb7536d84db57338243eb37c449efbe3b449f9a40fd471f326",
+  "scope": "Exact required-step success on the reviewed PR head, with reviewed and expected synthetic-checkout Git trees independently matched. This is distinct from complete broader-workflow success and independent original Wasm package/per-engine artifact validation. Expected replay counts are the native harness contract, not observed public artifact counts."
+}

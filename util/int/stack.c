@@ -514,7 +514,8 @@ long st_ldsw(ptr addr)
 	l = btos(stack_loc(addr + 1));
 	for (i = wsize - 2; i >= 0; i--, addr--)
 	{
-		l = (l << 8) | btol(stack_loc(addr));
+		/* As in st_lds, keep the sign-extended prefix in range. */
+		l = l * 256 + btol(stack_loc(addr));
 	}
 	LOG(("@s6 st_ldsw() returns %ld", l));
 	return (l);
@@ -778,6 +779,33 @@ double fpop(size n)
 	decSP(n);
 	return (d);
 }
+
+/** Pop the IEEE representation of a validated four- or eight-byte float.
+ * Use the native object byte order, as st_ldf does, without evaluating the
+ * floating value. This preserves signalling NaNs until the conversion
+ * applies its explicit policy. Keep floating shadow diagnostics intact.
+ */
+uint64_t fpop_bits(size n)
+{
+	uint64_t value = 0;
+	uint32_t narrow = 0;
+	char* bytes = n == 4 ? (char*)&narrow : (char*)&value;
+	int i;
+
+	ch_in_stack(SP, n);
+	ch_wordaligned(SP);
+#ifdef LOGGING
+	if (!is_st_set(SP, n, SH_FLOAT))
+	{
+		warning(WLFEXP);
+		warn_stbits(SP, n);
+	}
+#endif /* LOGGING */
+	for (i = 0; i < (int)n; i++)
+		bytes[i] = stack_loc(SP + i);
+	decSP(n);
+	return n == 4 ? narrow : value;
+}
 #endif /* NOFLOAT */
 
 /** Pop a word size value, independently of its type. */
@@ -917,6 +945,26 @@ void fpush(double f, size n)
 {
 	incSP(n);
 	st_stf(SP, f, n);
+}
+
+/** Push IEEE bits in the same native object byte order as st_stf, marking
+ * them as floating data without a host floating conversion. The caller
+ * has validated n as four or eight bytes. */
+void fpush_bits(uint64_t value, size n)
+{
+	uint32_t narrow = (uint32_t)value;
+	const char* bytes = n == 4 ? (const char*)&narrow : (const char*)&value;
+	int i;
+
+	incSP(n);
+	ch_in_stack(SP, n);
+	ch_wordaligned(SP);
+	for (i = 0; i < (int)n; i++)
+	{
+		ch_st_prot(SP + i);
+		stack_loc(SP + i) = bytes[i];
+		st_fl(SP + i);
+	}
 }
 #endif /* NOFLOAT */
 

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T12:20:15.573616+00:00",
+  "status": "passed; full release rehearsal still pending",
+  "source": {
+    "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "tree": "9834a041f4f6713aec88b85035db3b198db9319f"
+  },
+  "workflow": {
+    "id": 49099645387,
+    "name": "Compiler packages and versioned releases",
+    "head": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "head_sha": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "branch": "ci/release-rehearsal-rc1-a10a6085",
+    "event": "push",
+    "status": "queued",
+    "conclusion": null,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49099645387"
+  },
+  "workflowMetadataObservedAt": "2026-12-13 12:05:59 UTC",
+  "workflowStateScope": "API snapshot observed at metadataObservedAt; the Linux receipt qualifies only the completed Linux package job. Other jobs have their independent recorded states.",
+  "workflowEndpointSnapshot": {
+    "id": 49099645387,
+    "status": "queued",
+    "conclusion": null
+  },
+  "releaseLinuxSuccessfulSteps": 10,
+  "sdkArtifact": {
+    "id": 16671869865,
+    "sha256": "3f19095d114d3afd0e783f12915b6e9162895a82f72d60ee973d03eadefd3167"
+  },
+  "qualificationArtifact": {
+    "id": 16671849919,
+    "sha256": "4c20ac68d40515af691bf8590a6a1ed6667bb3a22fad80eed017e2a7d54c0d4f"
+  },
+  "archiveSha256": "d01070fb5c0749b68824787698ced8c1f324c27d520e66f4827bc87d231cef97",
+  "manifestSha256": "b5102bec5f8089247ddd1f34459cce3ec8a0757bfbdc2029c8cb5afc5b06496a",
+  "installationIdentity": {
+    "fileCount": 928,
+    "sha256": "ed17783cf99ce8c435e89f5458582ba414cd5f30598ad1edf9bef452c17233eb"
+  },
+  "driver": {
+    "version": "0.1.0-rc.1",
+    "host": "linux-x86_64",
+    "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+  },
+  "relocatedLinks": 32,
+  "outputCheckedExecutions": 16,
+  "runtime": {
+    "actualElfInventoryMatchesManifest": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "requiredSharedLibraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "releaseBaselinePassed": true,
+    "hostedLoaderCheckPassed": true
+  },
+  "a65lodReplay": {
+    "receipt": "a65lod-release-sdk-a10a6085.json",
+    "sha256": "c90acf9ea557258edda1593b7d38d9914373f0270fbbd34ae8470282407710e8",
+    "passed": 57,
+    "valid": 18,
+    "refusalsPreservingOutput": 39
+  },
+  "aslodReplay": {
+    "receipt": "aslod-release-sdk-a10a6085.json",
+    "sha256": "3d1a27eaf7f9342b2854f174e4b44e5e8610b48825fd44a5726e7618a822e04d",
+    "passed": 139,
+    "valid": 51,
+    "refusalsPreservingOutput": 87,
+    "truncatedInputRefusalRemovingPartialOutput": 1,
+    "converterSha256": "ba294498b582f86f1e307c86baa0287c6a831a85d30569368c4f13a64f42f7e5",
+    "sourceHashes": {
+      "scripts/test-aslod.py": "ce6baf222a573789d839e6cbceeb6eb8d6a415b332447ef38e2b4832d8080405",
+      "util/amisc/aslod.c": "3972e5cbe4f317869e4d6ea276736d3ee462041488b4c123f572879fb06f884c",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    }
+  },
+  "scope": "Actual downloaded Linux SDK from frozen-candidate release rehearsal only. No tag or publication is qualified by this Linux-only checkpoint. Complete release rehearsal assets, other native hosts, Wasm and staging remain separately required.",
+  "verifierSha256": "a5566f41fb1ba133b19462664bbdd5e49670e675d4a5981d0826fbd84d89cbdf"
+}

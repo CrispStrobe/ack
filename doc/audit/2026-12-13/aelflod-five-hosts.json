@@ -1,0 +1,235 @@
+{
+  "qualification": "ELF32 converter option, layout and host-width regression",
+  "complete": true,
+  "all_downloaded_reports_pass": true,
+  "source": {
+    "run": {
+      "id": 49105510456,
+      "name": "ACK host widths",
+      "head_sha": "4b2a418f50c70345e66b429b9a6b0bee48ff85df",
+      "head_branch": "fix/aelflod-width-limits-20261213",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-13T11:45:25Z",
+      "updated_at": "2026-12-13T11:57:22Z",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456"
+    },
+    "pr": {
+      "number": 353,
+      "head": "4b2a418f50c70345e66b429b9a6b0bee48ff85df",
+      "base": "8b51df0445a25cd838919b87fb53ae7562430b8b",
+      "merge_checkout": "1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "state": "open",
+      "url": "https://github.com/CrispStrobe/ack/pull/353"
+    },
+    "head_commit": {
+      "sha": "4b2a418f50c70345e66b429b9a6b0bee48ff85df",
+      "tree": "33d2f68c20870d6522861ccec4669d387195552c",
+      "parents": [
+        "8b51df0445a25cd838919b87fb53ae7562430b8b"
+      ]
+    },
+    "merge_checkout": {
+      "sha": "1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "tree": "33d2f68c20870d6522861ccec4669d387195552c",
+      "parents": [
+        "8b51df0445a25cd838919b87fb53ae7562430b8b",
+        "4b2a418f50c70345e66b429b9a6b0bee48ff85df"
+      ]
+    }
+  },
+  "source_files": [
+    {
+      "path": "util/amisc/aelflod.c",
+      "sha256": "2a57ebe7618630b2d5b0848e5871033121073d222fc525bdc259babde51a37d3",
+      "git_blob": "9c8fbf56052071d2beb2b21c6918bab41b83e8a2",
+      "size": 24205
+    },
+    {
+      "path": "scripts/test-aelflod.py",
+      "sha256": "5e9eaf7f2205d29e990a2de183fc33ad0314dca52f35c34e689fbbdc78d16008",
+      "git_blob": "cfe814b018d7e20d35cc52db58009e419a49540c",
+      "size": 19158
+    },
+    {
+      "path": "h/out.h",
+      "sha256": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168",
+      "git_blob": "07bdc317ad275de3360198bcb46dee5985ab1242",
+      "size": 6581
+    }
+  ],
+  "checkout_note": "GitHub Actions checked out the synthetic pull-request merge; its complete tree equals the reviewed head tree.",
+  "host_count": 5,
+  "case_receipts_equal_across_downloaded_hosts": true,
+  "checks_per_host": 144,
+  "total_host_checks": 720,
+  "artifacts": [
+    {
+      "host": "macos-15-lp64",
+      "artifact_id": 16672797965,
+      "artifact_name": "ack-widths-macos-15-lp64-1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "artifact_zip_sha256": "13cdddb1ed672f59922093ca50898f19669bb0ccf312d9607eb165c32ca5ccab",
+      "artifact_size_bytes": 17815,
+      "github_digest_verified": true,
+      "zip_crc_verified": true,
+      "report_sha256": "f04cd0fe3fa032c5680f98d1eb68c1d79f3211a2b408f499a8d74094e522f878",
+      "host_widths_report_sha256": "916fa05cee711cdc3236eaa11b376a11b49b4c39dce3267b4600e2a461883f05",
+      "model": "lp64",
+      "sanitized": false,
+      "long_bytes": 8,
+      "pointer_bytes": 8,
+      "checks": 144,
+      "valid_outputs": 45,
+      "refusals": 99,
+      "preserved_destinations": 98,
+      "removed_partial_outputs": 1,
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "converter_sha256": {
+        "aelflod.exe": "b1cee8ac90fa3d01cca416a4d19495518eb6887b3f4e7497b9a0323ed88a3822"
+      }
+    },
+    {
+      "host": "windows-latest-llp64",
+      "artifact_id": 16672733103,
+      "artifact_name": "ack-widths-windows-latest-llp64-1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "artifact_zip_sha256": "6bf00cb1837f966ed3d7e578a914a9f5e3a9a1c343b33f1c378579b460a31757",
+      "artifact_size_bytes": 17933,
+      "github_digest_verified": true,
+      "zip_crc_verified": true,
+      "report_sha256": "e53c83932fd4e6c9e8b7aae3374ef9886ba8c93063f09417473f2e5e5f4d1b65",
+      "host_widths_report_sha256": "f1697a112d9cd5df3f66a0888e3984e09a9248a30589fb61b080c8c0bf3c1a45",
+      "model": "llp64",
+      "sanitized": false,
+      "long_bytes": 4,
+      "pointer_bytes": 8,
+      "checks": 144,
+      "valid_outputs": 45,
+      "refusals": 99,
+      "preserved_destinations": 98,
+      "removed_partial_outputs": 1,
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "converter_sha256": {
+        "aelflod.exe": "89e6bcdf46dfe0cdbe28f0eb213a4c0742ce1111e9b4aa6224eceb5da4f29d38"
+      }
+    },
+    {
+      "host": "ubuntu-24.04-wasm32",
+      "artifact_id": 16672649511,
+      "artifact_name": "ack-widths-ubuntu-24.04-wasm32-1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "artifact_zip_sha256": "a7deeaab17151498df1d5384101767420bfd26a095e90723aa69f6789c4233c3",
+      "artifact_size_bytes": 18351,
+      "github_digest_verified": true,
+      "zip_crc_verified": true,
+      "report_sha256": "f71b241e5b54d4ee6328c10ebb8fbfaef803a040a3a8688ceb96b8bbee92c2e3",
+      "host_widths_report_sha256": "7d49ba1ba7707a39f4e62d55de04ec31ce36b9a1d92087c91f6dd0446ea7c546",
+      "model": "wasm32",
+      "sanitized": true,
+      "long_bytes": 4,
+      "pointer_bytes": 4,
+      "checks": 144,
+      "valid_outputs": 45,
+      "refusals": 99,
+      "preserved_destinations": 98,
+      "removed_partial_outputs": 1,
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "converter_sha256": {
+        "aelflod.js": "a625fc7a8f0934638fea478de4d753a91343bfb79ab10bd25d6bfe2c28372f71",
+        "aelflod.wasm": "cab1d8e88f1cc383a21efbaeacbd187792e9a0917d3002387da3d16c54437e9c"
+      }
+    },
+    {
+      "host": "ubuntu-24.04-lp64",
+      "artifact_id": 16672612614,
+      "artifact_name": "ack-widths-ubuntu-24.04-lp64-1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "artifact_zip_sha256": "2d9da731acd19a139e2abeaeeca301f3205eaae2cf7d3fe33b5e9e047e302b72",
+      "artifact_size_bytes": 17804,
+      "github_digest_verified": true,
+      "zip_crc_verified": true,
+      "report_sha256": "0c9e7ebd30d848bfe64746d023b4330486757cc7e519e9e2767fed90792618dc",
+      "host_widths_report_sha256": "0b947ab8b8c9ca81084bc5175d88096fa5bcb5171f5b7fefb1b6774a6a0e6d3b",
+      "model": "lp64",
+      "sanitized": true,
+      "long_bytes": 8,
+      "pointer_bytes": 8,
+      "checks": 144,
+      "valid_outputs": 45,
+      "refusals": 99,
+      "preserved_destinations": 98,
+      "removed_partial_outputs": 1,
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "converter_sha256": {
+        "aelflod.exe": "6730aad7539ddfa8bf1c1082b468883acaf36aa681ff3415897b44d35c89eb8e"
+      }
+    },
+    {
+      "host": "macos-15-intel-lp64",
+      "artifact_id": 16672579573,
+      "artifact_name": "ack-widths-macos-15-intel-lp64-1f19a04e40ad5e7c9645a73b6a3f2c2ec5bee058",
+      "artifact_zip_sha256": "e28c3ca8a32d978957539130993c3a0b8a3e4c1ac29c4aa9701df6aa79fc4d57",
+      "artifact_size_bytes": 17830,
+      "github_digest_verified": true,
+      "zip_crc_verified": true,
+      "report_sha256": "37c7053becfad855747b2197a6b17a330f45689f0deb42686a28b67772c7c2ab",
+      "host_widths_report_sha256": "67c34798a4ed7eb1b3d39dd0addd0d40f60ff9c1a1b140db37e94885f2f04ec8",
+      "model": "lp64",
+      "sanitized": false,
+      "long_bytes": 8,
+      "pointer_bytes": 8,
+      "checks": 144,
+      "valid_outputs": 45,
+      "refusals": 99,
+      "preserved_destinations": 98,
+      "removed_partial_outputs": 1,
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "converter_sha256": {
+        "aelflod.exe": "68862dfd9b003dd664f830cd07f497071ed7c82f8983aedcf8119b220a825178"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": 151053094280,
+      "name": "probe (windows-latest, llp64, gcc)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456/job/151053094280"
+    },
+    {
+      "id": 151053094451,
+      "name": "probe (macos-15-intel, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456/job/151053094451"
+    },
+    {
+      "id": 151053094460,
+      "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456/job/151053094460"
+    },
+    {
+      "id": 151053094485,
+      "name": "probe (macos-15, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456/job/151053094485"
+    },
+    {
+      "id": 151053094619,
+      "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49105510456/job/151053094619"
+    }
+  ],
+  "reports_gzip_sha256": "f372190d321048f38896e1e54c3d6f253368224e4e85359c87f46404c35adaaf",
+  "scope": "Actual downloaded five-host component reports. Local preflight, full push CI, installed SDK replay and target execution are separate gates."
+}

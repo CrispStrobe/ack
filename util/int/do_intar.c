@@ -18,6 +18,7 @@
 static long adi(long, long, size), sbi(long, long, size), dvi(long, long, size);
 static long mli(long, long, size), rmi(long, long), ngi(long, size);
 static long sli(long, long, size);
+static long shift_distance(long, size);
 
 #define SIGN_BIT64 (UINT64_C(1) << 63)
 
@@ -76,7 +77,10 @@ void DoSBI(size l)
 /** MLI w: Multiplication (*) */
 void DoMLI(size l)
 {
-	if (l == 8 && psize == 8)
+	long t;
+
+	LOG(("@I6 DoMLI(%ld)", l));
+	if (l == 8)
 	{
 		uint64_t right = upop64();
 		uint64_t left = upop64();
@@ -84,16 +88,16 @@ void DoMLI(size l)
 		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
 		uint64_t limit = ((left ^ right) & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
 		spoilFRA();
-		/* The checked 4/8 path traps unless SIM masks overflow. The
-		 * unsigned product gives the guest's wrapped bits in that case. */
-		if (abs_left && abs_right > limit / abs_left && !(IgnMask & BIT(EIOVFL)))
+		/* Classic images obey TEST/SIM just like ADI/SBI/NGI. The bounded
+		 * 4/8 tracer remains checked even without a classic TEST header.
+		 * Unsigned multiplication supplies the low bits when overflow is ignored. */
+		if (abs_left && abs_right > limit / abs_left
+		    && (must_test || psize == 8) && !(IgnMask & BIT(EIOVFL)))
 			trap(EIOVFL);
 		upush64(left * right);
 		return;
 	}
-	long t = spop(arg_wi(l));
-
-	LOG(("@I6 DoMLI(%ld)", l));
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(mli(spop(l), t, l), l);
 }
@@ -101,9 +105,33 @@ void DoMLI(size l)
 /** DVI w: Division (*) */
 void DoDVI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoDVI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t quotient;
+		spoilFRA();
+		if (right == 0)
+		{
+			if (!(IgnMask & BIT(EIDIVZ)))
+				trap(EIDIVZ); /* Also leaves this instruction for a handled trap. */
+			upush64(UINT64_C(0));
+			return;
+		}
+		/* Divide unsigned magnitudes, then restore the sign. This truncates
+		 * toward zero without evaluating signed host INT64_MIN / -1. */
+		quotient = abs_left / abs_right;
+		if ((left ^ right) & SIGN_BIT64)
+			quotient = -quotient;
+		push_signed64(quotient, left == SIGN_BIT64 && right == UINT64_MAX);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(dvi(spop(l), t, l), l);
 }
@@ -111,9 +139,31 @@ void DoDVI(size l)
 /** RMI w: Remainder (*) */
 void DoRMI(size l)
 {
-	long t = spop(arg_wi(l));
+	long t;
 
 	LOG(("@I6 DoRMI(%ld)", l));
+	if (l == 8)
+	{
+		uint64_t right = upop64();
+		uint64_t left = upop64();
+		uint64_t abs_left = (left & SIGN_BIT64) ? -left : left;
+		uint64_t abs_right = (right & SIGN_BIT64) ? -right : right;
+		uint64_t remainder;
+		spoilFRA();
+		if (right == 0)
+		{
+			if (!(IgnMask & BIT(EIDIVZ)))
+				trap(EIDIVZ);
+			upush64(UINT64_C(0));
+			return;
+		}
+		/* The remainder has the dividend's sign and always fits, even
+		 * for MIN / -1. Avoid signed host division/remainder overflow. */
+		remainder = abs_left % abs_right;
+		upush64((left & SIGN_BIT64) ? -remainder : remainder);
+		return;
+	}
+	t = spop(arg_wi(l));
 	spoilFRA();
 	npush(rmi(spop(l), t), l);
 }
@@ -140,12 +190,23 @@ void DoSLI(size l)
 
 	LOG(("@I6 DoSLI(%ld)", l));
 	spoilFRA();
+	if (l == 8)
+	{
+		uint64_t bits = upop64();
+		uint64_t magnitude = (bits & SIGN_BIT64) ? -bits : bits;
+		uint64_t limit = (bits & SIGN_BIT64) ? SIGN_BIT64 : SIGN_BIT64 - 1;
+		t = shift_distance(t, l);
+		/* Compare magnitudes before shifting. Unsigned bits preserve the
+		 * wrapped result without shifting a negative host integer. */
+		push_signed64(bits << t, magnitude > (limit >> t));
+		return;
+	}
 	l = arg_wi(l);
 	npush(sli(spop(l), t, l), l);
 }
 
 /* Clamp even when diagnostics are disabled: C requires an in-range count. */
-static long sri_distance(long count, size width)
+static long shift_distance(long count, size width)
 {
 	if (count < 0)
 	{
@@ -177,14 +238,14 @@ void DoSRI(size l)
 	if (l == 8)
 	{
 		uint64_t bits = upop64();
-		count = sri_distance(count, l);
+		count = shift_distance(count, l);
 		/* Complementing before and after a logical shift fills with ones. */
 		upush64((bits >> 63) ? ~(~bits >> count) : bits >> count);
 		return;
 	}
 	l = arg_wi(l);
 	value = spop(l);
-	count = sri_distance(count, l);
+	count = shift_distance(count, l);
 	/* -1 - value is nonnegative even for the most negative host long. */
 	npush(value < 0 ? -1 - ((-1 - value) >> count) : value >> count, l);
 }
@@ -300,6 +361,9 @@ static long rmi(long w1, long w2)
 		else
 			return (0L);
 	}
+	/* LONG_MIN % -1 is undefined in C although the EM result is zero. */
+	if (w2 == -1)
+		return 0L;
 	return (w1 % w2);
 }
 

@@ -1,0 +1,564 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T18:19:47.003776+00:00",
+  "status": "passed",
+  "scope": "Verification of original Linux and Intel macOS target-matrix receipts, source bindings and downloaded ZIP identities. No compiler, emulator or target executable was rerun.",
+  "source": {
+    "publishedHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "syntheticMergeCheckout": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+    "identicalCompleteTree": "aaa144e84518bcb991c2d6fdb934cbe548d176fe",
+    "gitEntriesHashed": 10905,
+    "filesSha256": {
+      ".github/workflows/target-matrix.yml": "8649c6060cd21104fb3a41845c61b4916edfd3402bf02ec83385d2e00a6b0c0a",
+      "scripts/target-matrix.py": "ad99adc077b1e25765ed67c854f91cd7509b2bb0a9d77d2de1de4cda3c212151",
+      "util/amisc/apelod.c": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f"
+    }
+  },
+  "workflow": {
+    "id": 49139960811,
+    "name": "Target matrix",
+    "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "head_branch": "codex/ack-apelod-limits-20261213",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139960811"
+  },
+  "profiles": {
+    "linux-x86_64": {
+      "jobId": 151162335960,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960811/job/151162335960",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16687908316,
+        "name": "ack-target-matrix-linux-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+        "bytes": 5277208,
+        "sha256": "0a39c9ba61f35207049e98e13126f2cdb67f2ce2594d3770995dde746b2a1106",
+        "apiDigestVerified": true,
+        "safeMembersAndExtractedFilesVerified": 1154
+      },
+      "receipt": {
+        "path": ".obj/target-matrix/receipt.json",
+        "bytes": 3509,
+        "sha256": "02212ee0b81d9fa90689d7b07c7769ac441c80e2b007235a3a2f8c8780a3c640"
+      },
+      "log": {
+        "path": "target-matrix.txt",
+        "bytes": 3268,
+        "sha256": "24cb56763698f5c00ee80081425eef0d662ff128c0a9a6086fcfc86caf2929f2"
+      },
+      "reportedCounts": {
+        "PASS": 16,
+        "FAIL": 0,
+        "SKIP": 2
+      },
+      "platformRows": 18,
+      "platforms": [
+        {
+          "status": "PASS",
+          "seconds": 3.5,
+          "name": "em22",
+          "targets": [
+            "em22"
+          ],
+          "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+        },
+        {
+          "status": "PASS",
+          "seconds": 7.4,
+          "name": "em24",
+          "targets": [
+            "em24"
+          ],
+          "note": "Algol 68 runtime on the 24-bit EM model"
+        },
+        {
+          "status": "PASS",
+          "seconds": 1.3,
+          "name": "em44",
+          "targets": [
+            "em44"
+          ],
+          "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+        },
+        {
+          "status": "PASS",
+          "seconds": 1.3,
+          "name": "linux386",
+          "targets": [
+            "linux386"
+          ],
+          "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-i386"
+        },
+        {
+          "status": "PASS",
+          "seconds": 1.2,
+          "name": "linux68k",
+          "targets": [
+            "linux68k"
+          ],
+          "note": "C, Pascal and BASIC frontends, -O0 and -O6, run under qemu-m68k"
+        },
+        {
+          "status": "PASS",
+          "seconds": 0.1,
+          "name": "linuxmips",
+          "targets": [
+            "linuxmips"
+          ],
+          "note": "data layout and instruction encodings executed under qemu-mipsel"
+        },
+        {
+          "status": "PASS",
+          "seconds": 3.4,
+          "name": "linuxppc",
+          "targets": [
+            "linuxppc"
+          ],
+          "note": "Occam runtime on PowerPC, run under qemu-ppc"
+        },
+        {
+          "status": "SKIP",
+          "seconds": 0.0,
+          "detail": "not in this tree: mach/arm/tests/run.sh",
+          "name": "linuxarm",
+          "targets": [
+            "linuxarm"
+          ],
+          "note": "C, Pascal and Modula-2 images for 32-bit ARM under qemu-arm"
+        },
+        {
+          "status": "PASS",
+          "seconds": 1.3,
+          "name": "linux68000",
+          "targets": [
+            "linux68000"
+          ],
+          "note": "plain 68000 images under qemu-m68k -cpu m68000"
+        },
+        {
+          "status": "PASS",
+          "seconds": 7.1,
+          "name": "cpm",
+          "targets": [
+            "cpm"
+          ],
+          "note": "8080 CP/M programs executed by ACK's own CP/M emulator"
+        },
+        {
+          "status": "PASS",
+          "seconds": 4.3,
+          "name": "pc86-z80bench",
+          "targets": [
+            "pc86",
+            "z80bench"
+          ],
+          "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+        },
+        {
+          "status": "PASS",
+          "seconds": 25.0,
+          "name": "msdos86",
+          "targets": [
+            "msdos86"
+          ],
+          "note": "DOS images under DOSBox-X (deps fetched by scripts/fetch-dos-test-deps.py)"
+        },
+        {
+          "status": "SKIP",
+          "seconds": 0.0,
+          "detail": "missing tool: wine",
+          "name": "win32",
+          "targets": [
+            "win32"
+          ],
+          "note": "PE32 console images built by ACK and run under wine"
+        },
+        {
+          "status": "PASS",
+          "seconds": 0.7,
+          "name": "eater65c02",
+          "targets": [
+            "eater65c02",
+            "6500"
+          ],
+          "note": "65C02 ROM images in the bw-board 65C02 emulator"
+        },
+        {
+          "status": "PASS",
+          "seconds": 0.8,
+          "name": "z80native",
+          "targets": [
+            "z80native",
+            "z80"
+          ],
+          "note": "Z80-backend images on a real Z80 core, compared with the 8080 route"
+        },
+        {
+          "status": "PASS",
+          "seconds": 0.7,
+          "name": "mps2-an385",
+          "targets": [
+            "mps2-an385",
+            "thumb"
+          ],
+          "note": "ARMv6-M Thumb images on qemu-system-arm -M mps2-an385"
+        },
+        {
+          "status": "PASS",
+          "seconds": 0.1,
+          "name": "atmega328p",
+          "targets": [
+            "atmega328p",
+            "avr"
+          ],
+          "note": "AVR images in avr8js"
+        },
+        {
+          "status": "PASS",
+          "seconds": 1.9,
+          "name": "rp2040",
+          "targets": [
+            "rp2040"
+          ],
+          "note": "RP2040 UF2 images in rp2040js"
+        }
+      ],
+      "qualificationReports": {
+        ".obj/target-matrix/bare-platforms/qualification.json": {
+          "bytes": 304153,
+          "sha256": "159a8614057d61b2a4a3abd6113bab5dc501d8c9d9a45b3ef623a21fe3785b24",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Real native pc86 BIOS and z80bench CPU/port executions. No physical board, file storage, advancing clock or complete language claim.",
+          "sourceDirty": false,
+          "casesRecords": 62,
+          "reportedPassedRecords": 62,
+          "sourceHashMapsVerified": {
+            "sourceSha256": 37
+          }
+        },
+        ".obj/target-matrix/cpm-occam/qualification.json": {
+          "bytes": 255174,
+          "sha256": "18021a0085467c92c5ee328c61120beb253eb9848c5e67968ebf3f5f252a6ac6",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Installed CP/M Occam component on the real CPU/BDOS emulator; exact bytes, file records, scheduler readiness and diagnostic negatives. No physical hardware, complete language conformance or advancing clock claim.",
+          "sourceDirty": false,
+          "casesRecords": 38,
+          "reportedPassedRecords": 38,
+          "sourceHashMapsVerified": {
+            "sourcesSha256": 32
+          }
+        },
+        ".obj/target-matrix/dos/qualification.json": {
+          "bytes": 579772,
+          "sha256": "66ac5a778e6736e909e9a7178e65aff943414c74b176f7e2bd5f38a68ad357a4",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Native ACK compile/link and dosbox-x DOS/BIOS execution; msdos386 uses real CWSDPMI; no physical DOS hardware claim",
+          "cellsRecords": 64,
+          "reportedPassedRecords": 64,
+          "sourceHashMapsVerified": {
+            "sourceSha256": 38
+          }
+        },
+        ".obj/target-matrix/em22-fortran/qualification.json": {
+          "bytes": 2791430,
+          "sha256": "5112e6721ddaf6d6004502377d32419bc4206edb81e3d639b30c73d787e11fc2",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Exact target execution of the selected fixtures; no hardware claim",
+          "cellsRecords": 18,
+          "reportedPassedRecords": 18,
+          "sourceHashMapsVerified": {},
+          "sourceManifest": {
+            "trackedEntriesVerified": 10905,
+            "originalManifestSha256": "a8ee2131cdb54b3b464adbd4f1d4fb9aab16b69c317e8d1b7e1289ffd8e08a99",
+            "recordedDirty": true,
+            "recordedChangedPaths": [
+              "?? target-matrix.txt"
+            ],
+            "generatedLogSnapshot": {
+              "path": "target-matrix.txt",
+              "mode": 420,
+              "type": "file",
+              "bytes": 235,
+              "sha256": "df397a1ce9c9c70782dedeeb901b6791994f0f8c06735f7cc21cbb92d8e234c0"
+            },
+            "generatedLogMatchesPrefixOfRetainedLog": true,
+            "symlinkModesRecordedByHost": {
+              "511": 8
+            },
+            "symlinkModeNote": "Link type and exact target are verified against Git; host-specific symlink permission bits are retained but are not encoded in the Git tree."
+          }
+        },
+        ".obj/target-matrix/em24-a68/qualification.json": {
+          "bytes": 2817619,
+          "sha256": "515e0aecdefc3b82c0b4a46c72d032da068080934c09a1cdf05cc896e30130c1",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Installed ACK Algol 68S compile/link, actual selected target execution, and independent wrong-oracle/source-rejection controls. Link-only targets are explicitly not runtime-qualified.",
+          "summary": {
+            "cells": 20,
+            "passed": 20,
+            "executionsPassed": 16,
+            "executionsNotRun": 0
+          },
+          "cellsRecords": 20,
+          "reportedPassedRecords": 20,
+          "sourceHashMapsVerified": {},
+          "sourceManifest": {
+            "trackedEntriesVerified": 10905,
+            "originalManifestSha256": "431c3c9e7883bd4571d78db35acdcab13699279904a11dc85587a1b94c613bbc",
+            "recordedDirty": true,
+            "recordedChangedPaths": [
+              "?? target-matrix.txt"
+            ],
+            "generatedLogSnapshot": {
+              "path": "target-matrix.txt",
+              "mode": 420,
+              "type": "file",
+              "bytes": 399,
+              "sha256": "c1bd157bf1de4b53a4757f24a9528267ea6c1d0fa148cda68e5c3c94d53e4502"
+            },
+            "generatedLogMatchesPrefixOfRetainedLog": true,
+            "symlinkModesRecordedByHost": {
+              "511": 8
+            },
+            "symlinkModeNote": "Link type and exact target are verified against Git; host-specific symlink permission bits are retained but are not encoded in the Git tree."
+          }
+        },
+        ".obj/target-matrix/em44-occam/qualification.json": {
+          "bytes": 79729,
+          "sha256": "c570791659a288f1795448189e73a3d2ab2daffdb3521cc1c6e4d9dcc2e40bcb",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "scope": "native ACK Occam compile/link and full checked EM interpreter execution for em44",
+          "worktree_dirty": true,
+          "resultsRecords": 44,
+          "resultKinds": {
+            "execution": 26,
+            "runtime-rejection": 4,
+            "compile-rejection": 14
+          },
+          "resultCountNote": "Result records have no per-record passed field; matrix PASS is retained without reinterpreting expected diagnostic exits.",
+          "sourceHashMapsVerified": {
+            "source_sha256": 77
+          }
+        },
+        ".obj/target-matrix/linuxppc-occam/qualification.json": {
+          "bytes": 66157,
+          "sha256": "06013b0ae87a2adbbba52028cb14ff4f1217dc8f3ed11885a81c5ddb94f0aaa3",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "scope": "native ACK Occam compile/link and qemu-ppc execution for linuxppc",
+          "worktree_dirty": true,
+          "resultsRecords": 48,
+          "resultKinds": {
+            "narrow-store": 4,
+            "execution": 26,
+            "runtime-rejection": 4,
+            "compile-rejection": 14
+          },
+          "resultCountNote": "Result records have no per-record passed field; matrix PASS is retained without reinterpreting expected diagnostic exits.",
+          "sourceHashMapsVerified": {
+            "source_sha256": 66
+          }
+        }
+      }
+    },
+    "macos-x86_64": {
+      "jobId": 151162336279,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960811/job/151162336279",
+      "conclusion": "success",
+      "artifact": {
+        "id": 16689767036,
+        "name": "ack-target-matrix-macos-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+        "bytes": 2753409,
+        "sha256": "8645b91bd2e6b7c4a338649cc56e05fd5c32880a612da6577a2e0e02f74e60bb",
+        "apiDigestVerified": true,
+        "safeMembersAndExtractedFilesVerified": 448
+      },
+      "receipt": {
+        "path": ".obj/target-matrix/receipt.json",
+        "bytes": 1149,
+        "sha256": "a56ec58a5b216a31988ffbd0ec8921f11fc4df36418ab1055d20c72bfcb534b6"
+      },
+      "log": {
+        "path": "target-matrix.txt",
+        "bytes": 1145,
+        "sha256": "a752316c903a86533bb7533cd7345ef285278adf037d4ceb886c8a10419872c8"
+      },
+      "reportedCounts": {
+        "PASS": 4,
+        "FAIL": 0,
+        "SKIP": 1
+      },
+      "platformRows": 5,
+      "platforms": [
+        {
+          "status": "PASS",
+          "seconds": 15.4,
+          "name": "em22",
+          "targets": [
+            "em22"
+          ],
+          "note": "Fortran runtime interpreted by em_int on the 16-bit EM model"
+        },
+        {
+          "status": "PASS",
+          "seconds": 22.5,
+          "name": "em24",
+          "targets": [
+            "em24"
+          ],
+          "note": "Algol 68 runtime on the 24-bit EM model"
+        },
+        {
+          "status": "PASS",
+          "seconds": 5.5,
+          "name": "em44",
+          "targets": [
+            "em44"
+          ],
+          "note": "Occam runtime interpreted by em_int on the 32-bit EM model"
+        },
+        {
+          "name": "cpm",
+          "targets": [
+            "cpm"
+          ],
+          "note": "8080 CP/M programs executed by ACK's own CP/M emulator",
+          "status": "SKIP",
+          "seconds": 0.0,
+          "detail": "qualified on linux only (this host is darwin)"
+        },
+        {
+          "status": "PASS",
+          "seconds": 17.4,
+          "name": "pc86-z80bench",
+          "targets": [
+            "pc86",
+            "z80bench"
+          ],
+          "note": "PC/XT and Z80 bare-metal images on the emulators ACK builds itself"
+        }
+      ],
+      "qualificationReports": {
+        ".obj/target-matrix/bare-platforms/qualification.json": {
+          "bytes": 304428,
+          "sha256": "76f41fae37f5bf9f15c4a8d087ba5b09300972f3f196473419d8425fde4eeef6",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Real native pc86 BIOS and z80bench CPU/port executions. No physical board, file storage, advancing clock or complete language claim.",
+          "sourceDirty": false,
+          "casesRecords": 62,
+          "reportedPassedRecords": 62,
+          "sourceHashMapsVerified": {
+            "sourceSha256": 37
+          }
+        },
+        ".obj/target-matrix/em22-fortran/qualification.json": {
+          "bytes": 2792376,
+          "sha256": "b2174822a4777822d1f382b1dc9b72f88efb264e4a782b76a55aafcaa3f78c34",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Exact target execution of the selected fixtures; no hardware claim",
+          "cellsRecords": 18,
+          "reportedPassedRecords": 18,
+          "sourceHashMapsVerified": {},
+          "sourceManifest": {
+            "trackedEntriesVerified": 10905,
+            "originalManifestSha256": "5cc4dfcfafa992befc2608b2603c0254ea1f9870453f1f1638e0497339ecf92b",
+            "recordedDirty": true,
+            "recordedChangedPaths": [
+              "?? target-matrix.txt"
+            ],
+            "generatedLogSnapshot": {
+              "path": "target-matrix.txt",
+              "mode": 420,
+              "type": "file",
+              "bytes": 238,
+              "sha256": "02d40c2a40e8c155e4f72b66bc3ff46ddefbee71be98cc7d1659fdd7c74a3a2e"
+            },
+            "generatedLogMatchesPrefixOfRetainedLog": true,
+            "symlinkModesRecordedByHost": {
+              "493": 8
+            },
+            "symlinkModeNote": "Link type and exact target are verified against Git; host-specific symlink permission bits are retained but are not encoded in the Git tree."
+          }
+        },
+        ".obj/target-matrix/em24-a68/qualification.json": {
+          "bytes": 2818598,
+          "sha256": "e12c7c427c02d76cf9d4cea23a69cd2b8c3b756943911411fd71bd02c26ac8a5",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "status": "passed",
+          "scope": "Installed ACK Algol 68S compile/link, actual selected target execution, and independent wrong-oracle/source-rejection controls. Link-only targets are explicitly not runtime-qualified.",
+          "summary": {
+            "cells": 20,
+            "passed": 20,
+            "executionsPassed": 16,
+            "executionsNotRun": 0
+          },
+          "cellsRecords": 20,
+          "reportedPassedRecords": 20,
+          "sourceHashMapsVerified": {},
+          "sourceManifest": {
+            "trackedEntriesVerified": 10905,
+            "originalManifestSha256": "5d9ca407bfb538f6c83735b12430ae9547fb9d80f62e9908d7156d90fccc9dac",
+            "recordedDirty": true,
+            "recordedChangedPaths": [
+              "?? target-matrix.txt"
+            ],
+            "generatedLogSnapshot": {
+              "path": "target-matrix.txt",
+              "mode": 420,
+              "type": "file",
+              "bytes": 404,
+              "sha256": "db50e844e4943a83836f255f68017ee5a180058d3df1824879f9fd736e9c107b"
+            },
+            "generatedLogMatchesPrefixOfRetainedLog": true,
+            "symlinkModesRecordedByHost": {
+              "493": 8
+            },
+            "symlinkModeNote": "Link type and exact target are verified against Git; host-specific symlink permission bits are retained but are not encoded in the Git tree."
+          }
+        },
+        ".obj/target-matrix/em44-occam/qualification.json": {
+          "bytes": 79973,
+          "sha256": "e47e7c7f25de0cfd52128d2bf328c9249783d234d3dde041d1bd783696110d97",
+          "sourceRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+          "scope": "native ACK Occam compile/link and full checked EM interpreter execution for em44",
+          "worktree_dirty": true,
+          "resultsRecords": 44,
+          "resultKinds": {
+            "execution": 26,
+            "runtime-rejection": 4,
+            "compile-rejection": 14
+          },
+          "resultCountNote": "Result records have no per-record passed field; matrix PASS is retained without reinterpreting expected diagnostic exits.",
+          "sourceHashMapsVerified": {
+            "source_sha256": 77
+          }
+        }
+      }
+    }
+  },
+  "rawReceipts": {
+    "filename": "apelod-target-matrix-receipts.json.gz",
+    "bytes": 51492,
+    "sha256": "8a5c4569cd20062e8b217a55acfec012ac3534a6fde865e2ce0181c7965e2b34",
+    "uncompressedSha256": "3067d8483cf8711b6a78a82fa19aca45b4ea2d80f23b9a71938bfa0ec1a4a9d0"
+  },
+  "verifier": {
+    "filename": "verify-apelod-target-matrix.py",
+    "sha256": "1e301a14951d5c5ea2d6a638f56422bb8db6ba665e2c635e169606436a5856a7"
+  },
+  "limits": [
+    "PASS/FAIL/SKIP counts are original matrix row results, not a count of individual program executions.",
+    "Linux win32 is explicitly skipped because Wine was unavailable; native Windows execution is verified in the separate Windows target receipt.",
+    "Intel macOS cpm is explicitly skipped by the matrix host policy as qualified on Linux only; it is not counted as a Mac runtime pass.",
+    "This audit does not rerun targets or reinterpret qualification records whose original schemas do not contain a passed field.",
+    "The compact retained payload includes original matrix receipts, logs, API metadata and all ZIP-entry hashes; full qualification JSON and generated binaries remain in the identified original ZIPs."
+  ]
+}

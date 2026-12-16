@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 365,
+  "head": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+  "checkout": "f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+  "tree": "8234011b8c78cc3270e6def467912de85f922091",
+  "runId": 49177363062,
+  "jobId": 151281869419,
+  "widerJobConclusion": "success",
+  "verifiedSteps": [
+    "Replay full EM rotations in Node and three browsers",
+    "Execute exact64 EM values in Node and three browsers",
+    "Execute unsigned64 arithmetic in Node and three browsers",
+    "Execute unsigned EM conversions in Node and three browsers",
+    "Execute signed conversions in Node and three browsers",
+    "Execute unsigned-to-signed conversions in Node and three browsers",
+    "Execute signed-to-unsigned conversions in Node and three browsers",
+    "Execute integer-to-floating conversions in Node and three browsers",
+    "Execute signed right shifts in Node and three browsers",
+    "Check signed64 multiplication through the public runner",
+    "Execute signed left shifts in Node and three browsers",
+    "Execute signed division in Node and three browsers",
+    "Execute signed remainder in Node and three browsers"
+  ],
+  "artifactId": 16706538467,
+  "artifactName": "ack-wasm-targets-f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+  "archiveBytes": 251057759,
+  "archiveSha256": "d7e2ca35446eecacc49f81bfa3b3ef5ca987d5effc767aa94d8d2c050875f511",
+  "sourceInventorySha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+  "sourceFiles": 11019,
+  "package": {
+    "manifestSha256": "2284e0bda4f6f758c4eab64a037104f3479acb6eb282262370ba23b95308c682",
+    "source": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+      "dirty": false,
+      "changedPaths": [],
+      "sourceTreeSha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+      "sourceFileCount": 11019
+    },
+    "runner": {
+      "moduleSha256": "1f46c8712cfa6cfa8060d0e7bae67e105b65600e6d57a46b4c6758f43f72a3e1",
+      "wasmSha256": "f18fbbbd3712f8de452079042891c992634157bf57d6df9c2423f404ba7b14d8"
+    }
+  },
+  "packageEntries": 165,
+  "packageZipSha256": "29538c53600f1e4c55003f915c3ee3b9c7c8ce47c9a56304af8ca94076cd72af",
+  "harness": {
+    "tests/wasm/em64-values.mjs": "c4c9c1738f5a85f67568d4adce9a57fa66f180a81dcd6639fd365f89ceb8fc51",
+    "scripts/test-wasm-em64.py": "990a526a629a1114f164b01800b9526d2330fc9bd214ff8b75a574dec33d4df9"
+  },
+  "inputsPerBrowser": 946,
+  "native": {
+    "checks": 936,
+    "fixtures": 936,
+    "runtimeContracts": 936,
+    "predecessorChecks": 0,
+    "predecessorKinds": {},
+    "oracleProfiles": 56,
+    "oracleRows": 3365,
+    "verifiedFixtureFiles": 2808,
+    "fixtureRoutes": {
+      "plain": 330,
+      "em_opt": 303,
+      "em_opt2": 303
+    },
+    "fixtureModels": {
+      "em22": 312,
+      "em24": 312,
+      "em44": 312
+    },
+    "explicitIgnoreMaskContracts": {
+      "0": 864,
+      "1024": 72
+    },
+    "fatalIgnoreMaskContracts": {
+      "0": 597,
+      "1024": 36
+    },
+    "fraWarningsChecked": 15,
+    "fraTrapRegistersChecked": 18,
+    "trapStackSizesChecked": 552,
+    "decodedZeroInstructions": {
+      "zrf": 12,
+      "cif": 18
+    }
+  },
+  "engines": {
+    "node": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "controls": 5,
+      "verifiedCoreDumps": 426,
+      "ignoreMaskCounts": {
+        "0": 402,
+        "1024": 24
+      },
+      "version": "22.16.0"
+    },
+    "chromium": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "controls": 5,
+      "verifiedCoreDumps": 426,
+      "ignoreMaskCounts": {
+        "0": 402,
+        "1024": 24
+      },
+      "version": "151.0.7922.34"
+    },
+    "firefox": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "controls": 5,
+      "verifiedCoreDumps": 426,
+      "ignoreMaskCounts": {
+        "0": 402,
+        "1024": 24
+      },
+      "version": "153.0"
+    },
+    "webkit": {
+      "executedCases": 624,
+      "fraWarningsChecked": 10,
+      "stackDepthsChecked": 372,
+      "fraRegistersChecked": 12,
+      "refusedEm24Cases": 312,
+      "controls": 5,
+      "verifiedCoreDumps": 426,
+      "ignoreMaskCounts": {
+        "0": 402,
+        "1024": 24
+      },
+      "version": "26.5"
+    }
+  },
+  "referenceDigests": {
+    "fixtures": "a060a2141487900428875c8d733f56dadbc8b2fb2a417592d8e80411a234d81c",
+    "runtimeCases": "e864e7101373bf9611034e6fb115ee01493069e8c55d30ce7be0aca2e0195eb2",
+    "oracles": "d2e0c6a2344906b16ae133bbc18432cf87b3f2594a7bae12390ee85c67e5d875"
+  },
+  "nativeReceiptSha256": "adae522e751616441ef18941102cdc72cdae4b586089fe6dc056e48145685cd7",
+  "verifierSha256": {
+    "verify-em64-integer-float-public.py": "0659bef7f0f40802e3beba0c68d1850444b69380a6393e16faf2a7d0e606821b",
+    "verify-em64-ciu-corrected-public.py": "ef432ab08ae5825edab2f44f35afa3f1f32d33ce5fd6fe41b652d66ce921c7b5",
+    "verify-em64-integer-float-native.py": "b3fc0cb98e202112a845d99805c805606e5acb6caa1308f0f285a876fa9cfe9e"
+  },
+  "ledger": "em64-integer-float-public-ledger.json.gz",
+  "ledgerSha256": "366785d18027d0b9a2c8a90abc9b9445608c20cae8163758bc68191147041863",
+  "corePayloadsRetained": false,
+  "standaloneCoreFilesOmitted": 269,
+  "distinctCoreResultsChecked": 1704,
+  "scope": "CIF/CUF public EM22 and EM44 execution, EM24 API refusal and 13 exact64 step outcomes. The wider Wasm job has a separate conclusion."
+}

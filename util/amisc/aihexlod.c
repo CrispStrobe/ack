@@ -2,48 +2,34 @@
  * aihexlod: absolute ack.out -> Intel HEX for the AVR (ATmega328P).
  *
  * The ATmega328P has separate address spaces: code lives in 32 KiB of flash
- * (0x0000-0x7FFF bytes) and variables in 2 KiB of SRAM (0x0100-0x08FF).  An
- * ack.out file numbers sections by name, not by space, so only `.text' and
- * `.rom' go into the HEX file; `.data' and `.bss' (which the linker places at
- * 0x0100) are refused because there is nowhere to put them in a flash image -
- * the startup code has to copy initialised data out of flash itself.
+ * (0x0000-0x7FFF bytes) and variables in 2 KiB of SRAM (0x0100-0x08FF).  A
+ * linked ack.out file has no section names.  Sections at base zero are
+ * emitted as flash; nonzero initialized sections (including SRAM at 0x0100)
+ * are warned about and skipped.  Startup code has to copy initialized data
+ * out of flash itself.
  *
  * Records are 16 data bytes each (the avr-objcopy default), type 00, with the
  * usual two's-complement checksum and the `:00000001FF' end record.
  *
- * The output is byte-identical to `avr-objcopy -O ihex' for the same image;
- * tests/mach-avr/run-tests.py checks that.
+ * scripts/test-aihexlod.py checks exact bytes and checksums with an
+ * independent Intel HEX oracle.
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#include <stdbool.h>
 #include <stdarg.h>
+#include <limits.h>
 #include "out.h"
 
 #define FLASHSIZE 0x8000	/* 32 KiB of code, byte addresses */
 
-struct outhead outhead;
-struct outsect outsect[S_MAX];
-
-/* The name table on disk is 12 bytes per entry (SZ_NAME): the 4-byte
- * offset/member union, the type, the description and the value.  struct
- * outname itself is wider than that on a 64-bit host, because its union
- * holds a pointer, so the entries are read into this. */
-struct diskname
-{
-	uint32_t dn_off;	/* into the string area, as a file offset */
-	uint16_t dn_type;
-	uint16_t dn_desc;
-	uint32_t dn_valu;
-};
-
-struct diskname outname[MAXSECT + 1];
-char *stringarea;
-
+static struct outhead outhead;
+static struct outsect outsect[MAXSECT];
 static char *program = "aihexlod";
+static FILE *output;
+static const char *outputname;
 
 static void fatal(const char *fmt, ...)
 {
@@ -54,63 +40,71 @@ static void fatal(const char *fmt, ...)
 	vfprintf(stderr, fmt, ap);
 	va_end(ap);
 	fprintf(stderr, "\n");
+	if (outputname)
+	{
+		if (output)
+			fclose(output);
+		remove(outputname);
+	}
 	exit(1);
+}
+
+static uint16_t get16(const unsigned char *p)
+{
+	return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
+}
+
+static uint32_t get32(const unsigned char *p)
+{
+	return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+	       ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
 static void readhead(FILE *f)
 {
-	if (fread(&outhead, SZ_HEAD, 1, f) != 1)
+	unsigned char buf[SZ_HEAD];
+	int i;
+
+	/* ACK disk fields are little-endian, independently of the host ABI. */
+	if (fread(buf, 1, SZ_HEAD, f) != SZ_HEAD)
 		fatal("cannot read the header (this isn't an ack.out file)");
+	outhead.oh_magic = get16(buf);
+	outhead.oh_stamp = get16(buf + 2);
+	outhead.oh_flags = get16(buf + 4);
+	outhead.oh_nsect = get16(buf + 6);
 	if (BADMAGIC(outhead))
 		fatal("this isn't an ack.out file");
 	if (HAS_WIDE_MARKER(outhead))
-		fatal("wide object not supported\n");
+		fatal("wide object not supported");
 	if (outhead.oh_nsect > MAXSECT)
 		fatal("too many sections");
-	if (outhead.oh_nsect &&
-	    fread(outsect, SZ_SECT, outhead.oh_nsect, f) != outhead.oh_nsect)
-		fatal("cannot read the section table");
-
-	/* the name table follows the emitted bytes and the relocations */
-	if (outhead.oh_nname)
+	for (i = 0; i < outhead.oh_nsect; i++)
 	{
-		long off = OFF_NAME(outhead);
-
-		if (fseek(f, off, SEEK_SET) != 0)
-			fatal("cannot seek to the name table");
-		if (fread(outname, SZ_NAME, outhead.oh_nname, f) !=
-		    outhead.oh_nname || SZ_NAME != sizeof(struct diskname))
-			fatal("cannot read the name table");
-		stringarea = malloc(outhead.oh_nchar ? outhead.oh_nchar : 1);
-		if (!stringarea)
-			fatal("out of memory");
-		if (outhead.oh_nchar &&
-		    fread(stringarea, 1, outhead.oh_nchar, f) !=
-		    outhead.oh_nchar)
-			fatal("cannot read the string area");
+		unsigned char sect[SZ_SECT];
+		if (fread(sect, 1, SZ_SECT, f) != SZ_SECT)
+			fatal("cannot read the section table");
+		outsect[i].os_base = get32(sect);
+		outsect[i].os_size = get32(sect + 4);
+		outsect[i].os_foff = get32(sect + 8);
+		outsect[i].os_flen = get32(sect + 12);
+		outsect[i].os_lign = get32(sect + 16);
 	}
-}
 
-/* the name of a section, from its entry in the name table */
-static const char *sectname(int index)
-{
-	int i;
-
-	for (i = 0; i < outhead.oh_nname; i++)
-		if ((outname[i].dn_type & S_SCT) &&
-		    (outname[i].dn_type & S_TYP) == S_MIN + index)
+	/* Only section addresses and emitted bytes determine the HEX image.
+	 * Symbol/string tables are not needed, regardless of their entry count.
+	 * Check every contributing section before replacing a destination. */
+	for (i = 0; i < outhead.oh_nsect; i++)
+		if (outsect[i].os_base == 0 && outsect[i].os_flen)
 		{
-			long off = (long)outname[i].dn_off - OFF_CHAR(outhead);
-
-			if (off < 0 || (outhead.oh_nchar && off >= outhead.oh_nchar))
-				return "?";
-			return stringarea + off;
+			if (outsect[i].os_flen > FLASHSIZE)
+				fatal(".text at 0x0..0x%lx does not fit in %d bytes of flash",
+				      (unsigned long)outsect[i].os_flen - 1, FLASHSIZE);
+#if LONG_MAX < UINT32_MAX
+			if (outsect[i].os_foff > (uint32_t)LONG_MAX)
+				fatal("flash section offset does not fit host file positions");
+#endif
 		}
-	return "?";
 }
-
-static int hexdigits[256];
-static bool hexready = false;
 
 static void putrecord(FILE *out, unsigned long addr, const unsigned char *d,
 	int n)
@@ -130,14 +124,12 @@ static void putrecord(FILE *out, unsigned long addr, const unsigned char *d,
 
 int main(int argc, char *argv[])
 {
-	FILE *in, *out = stdout;
+	FILE *in;
 	char *inname = NULL, *outname_file = NULL;
 	unsigned char buf[16];
 	int i;
 
-	(void)hexdigits;
-	(void)hexready;
-
+	output = stdout;
 	for (i = 1; i < argc; i++)
 	{
 		if (strcmp(argv[i], "-o") == 0 && i + 1 < argc)
@@ -155,14 +147,15 @@ int main(int argc, char *argv[])
 	in = fopen(inname, "rb");
 	if (!in)
 		fatal("cannot open %s", inname);
+	readhead(in);
 	if (outname_file)
 	{
-		out = fopen(outname_file, "w");
-		if (!out)
+		output = fopen(outname_file, "w");
+		if (!output)
 			fatal("cannot create %s", outname_file);
+		outputname = outname_file;
 	}
 
-	readhead(in);
 	for (i = 0; i < outhead.oh_nsect; i++)
 	{
 		/* A linked ack.out has no section *names* (led writes the
@@ -184,10 +177,7 @@ int main(int argc, char *argv[])
 			    program, name, base);
 			continue;
 		}
-		if (base + len > FLASHSIZE)
-			fatal("%s at 0x%lx..0x%lx does not fit in %d bytes of "
-			      "flash", name, base, base + len - 1, FLASHSIZE);
-		if (fseek(in, outsect[i].os_foff, SEEK_SET) != 0)
+		if (fseek(in, (long)outsect[i].os_foff, SEEK_SET) != 0)
 			fatal("cannot seek into %s", inname);
 
 		while (done < len)
@@ -196,14 +186,22 @@ int main(int argc, char *argv[])
 
 			if (fread(buf, 1, n, in) != (size_t)n)
 				fatal("short read in %s", inname);
-			putrecord(out, base + done, buf, n);
+			putrecord(output, base + done, buf, n);
 			done += n;
 		}
 	}
 
-	fprintf(out, ":00000001FF\n");
-	if (out != stdout)
-		fclose(out);
+	fprintf(output, ":00000001FF\n");
+	if (fflush(output) != 0 || ferror(output))
+		fatal("write error");
+	if (outputname)
+	{
+		FILE *out = output;
+		output = NULL;
+		if (fclose(out) != 0)
+			fatal("write error");
+		outputname = NULL;
+	}
 	fclose(in);
 	return 0;
 }

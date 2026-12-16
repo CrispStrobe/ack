@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T20:23:48.157604+00:00",
+  "status": "passed",
+  "source": {
+    "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "tree": "633ebf88ef589fd9399ad318b33b05b7d7647320",
+    "canonicalInventorySha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d",
+    "sourceSha256": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "tests/wide-integers/em64-ciu.py": "f3dac39b5f2000ef24da49cff08ddbfee08df833e6032f173339acccc13d6e35",
+      "tests/wide-integers/em64-values.py": "dbd180a089efdcdaa1dda11a3092612789a5508a4cee71ed9944879f1ccfa06c",
+      "tests/wide-integers/em64_signed_peepholes.py": "39493e1f6401a5b8bf7ce30b4f95cc810fbb1a51fe0f8b6b96929032c496cd32",
+      "scripts/brickwright_provenance.py": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f",
+      "util/int/do_conv.c": "3a8d7f72195da684930f4e64f542626e2e405a491ab609fe654ee9cc9a2d9c8f",
+      "util/opt/patterns": "6794d2cf70710b81b8f1e12c324239cc9ad79860059feff88b9daf08d7731d80",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2",
+      "examples/brickwright/smoke.c": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+      "examples/brickwright/smoke.p": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+      "examples/brickwright/smoke.mod": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+      "examples/brickwright/smoke.bas": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  },
+  "workflow": {
+    "id": 49155928194,
+    "name": "C/C++ CI",
+    "head_sha": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "head_branch": "fix/em64-signed-unsigned-conversion",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49155928194"
+  },
+  "fullPushGate": {
+    "jobId": 151213325863,
+    "totalSteps": 126,
+    "successfulSteps": 126
+  },
+  "artifactDownloads": {
+    "sdk": {
+      "id": 16695147535,
+      "name": "ack-linux-4954b6e9e75c926e0171bda1f62464191952b622",
+      "bytes": 24289092,
+      "sha256": "35e800e60c8deb8b62a9fda9dda04d65680c9bf951710a469e86909e3512106e"
+    },
+    "package-check": {
+      "id": 16695361381,
+      "name": "ack-package-check-4954b6e9e75c926e0171bda1f62464191952b622",
+      "bytes": 24337,
+      "sha256": "a36731f22d32db002102f29970c34559a532acbcdd888f1bdfe756f59c0b3edb"
+    },
+    "em64-ci": {
+      "id": 16694407224,
+      "name": "ack-em64-linux-4954b6e9e75c926e0171bda1f62464191952b622",
+      "bytes": 14615542,
+      "sha256": "83b713a9ea70f9a934e939a4b56df810638b16a5e7d30313120d95a402d175d7"
+    }
+  },
+  "originalArtifactDigestsAndExtractedBytesVerified": true,
+  "package": {
+    "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+    "host": "linux-x86_64",
+    "artifact": "ack-4954b6e9e75c926e0171bda1f62464191952b622-linux-x86_64.tar.gz",
+    "bytes": 24355355,
+    "sha256": "5d8a351d6f07a971fb2a621f90d9f56df9cc52bf24057c3366ce673b2fb75b49",
+    "scope": "identity-only; no signature or execution check",
+    "manifestSha256": "da490125789748fe9a7aa0bcf991dbe71a7d49cea7ce5706a1d7074bd1b0d1c6",
+    "installationIdentity": {
+      "fileCount": 928,
+      "sha256": "54a1a8409754a02c826ef85d9db81e222d8159225cd8bbcb0e5e76fafe9c5bc7"
+    },
+    "actualInventoryMatches": true,
+    "embeddedSourceMatches": true
+  },
+  "runtime": {
+    "actualInventoryMatchesManifest": true,
+    "releaseBaselinePassed": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "originalHostedLoaderCheckPassed": true
+  },
+  "relocation": {
+    "linkedPrograms": 32,
+    "outputCheckedExecutions": 16,
+    "stagingHidden": true,
+    "stagingRestored": true
+  },
+  "ciu": {
+    "checks": 693,
+    "images": 693,
+    "runtimeCases": 681,
+    "fraChecks": 12,
+    "oracleRows": 1990,
+    "modelRuntimeCases": {
+      "em22": 233,
+      "em24": 233,
+      "em44": 215
+    },
+    "allHostedSourceCompactAndImageHashesMatchFreshInstalled": true,
+    "hostedOraclesAndExpectedRuntimeResultsMatchFreshInstalled": true,
+    "allFiveHostedToolsMatchActualInstalledSdk": true,
+    "localSource": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "hostedSource": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4954b6e9e75c926e0171bda1f62464191952b622",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "877d39997f76ad667dcf5bdad6358daffd2cbe336bbcc5deefcd9e15b9c3fb4d",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "canonicalFixturesSha256": "68b01620c4f11ffaa1b5be36e26c6909bd4793396d7f8e73d78f0f1a6c3f263d",
+    "canonicalOraclesSha256": "cc5a8aa2557c81536c9371a4faf1230a58ad6519c3f34f726b6f2c1a51fbe0bd",
+    "hostedReportSha256": "4cfe80df12f156aa019adf712d02623bbee52073505a4d1a02773570f4737245",
+    "freshInstalledReportSha256": "64a743e3f193022fbb81ec21b64477e45b8d34639454cc2edf9c888a784202a9"
+  },
+  "frontend": {
+    "checks": 12,
+    "models": [
+      "em22",
+      "em24",
+      "em44"
+    ],
+    "optimization": [
+      "O0",
+      "O1"
+    ],
+    "positiveAndIncorrectExpectationControls": true,
+    "reportSha256": "9828c4066ad45c171b20c64590bb75fa999aa6903f5e4ecfa4fe541204e69b78"
+  },
+  "retainedReports": {
+    "filename": "em64-ciu-installed-sdk-reports.json.gz",
+    "bytes": 280450,
+    "sha256": "5d907016c1f918ea63d4cdfd88288a9153c8bba84a6aa89353e121a1f5ba1a22",
+    "uncompressedSha256": "df47c5077f4d4b4087f64d7a39b08adfafb8cd7818e664568bb2aede01f353b7"
+  },
+  "verifierSha256": "4956f587f868a9d474ec89cfa84297aa11b7dbb3935b9a64989801635dfb938e",
+  "scope": "Original downloaded full-push Linux SDK and source-bound original relocation/runtime receipts, plus fresh installed CIU and 12 C frontend controls without rebuilding. Native long32/long64 and pinned public Node/browser gates are separate. No foreign-host or hardware execution and no SDK version-tag publication is established here."
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "ack-release-linux-replay-retention/1",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "f809a1b0eb4ade610bb0e5efb5f06285996cb15edcf853f7e8647391c2e5729e",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "package": {
+    "identity": {
+      "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+      "host": "linux-x86_64",
+      "artifact": "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+      "bytes": 24371236,
+      "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "manifestSha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8",
+    "embeddedSourceSha256": "3baed61108a65d36909948bdf12827fc0bcfe276ea56de51c962843db5439936",
+    "installation": {
+      "fileCount": 928,
+      "sha256": "5ebad6155c4efab2853bdf48d90147287ab3a6569ba1a40639dd6dc1a2935504"
+    }
+  },
+  "rawCoreBodiesRetained": false,
+  "suiteChecks": {
+    "apelod": 74,
+    "em64-cui": 804,
+    "em64-ciu": 693,
+    "em64-integer-float": 936,
+    "em-float-convert": 816,
+    "em-float-int": 1191
+  },
+  "freshFrontendCompilations": 126,
+  "freshFrontendExecutions": 126,
+  "scope": "Exact original fresh replay output bytes and helpers. Integrity verification does not execute the SDK, repeat CI, or establish absent original package bytes.",
+  "archive": "release-linux-891e676b-replays.tar.xz",
+  "bytes": 1868508,
+  "sha256": "cd092fc9745ddb0f56eebb3162518d0e27cb66f95438aabd6b5d39a1e5e58b41",
+  "manifestSha256": "f1b20859d9df9a07c2b6e775f0acc868f2e703c2901895cca25166533af9ef73",
+  "files": 17856,
+  "archiveEntries": 17857,
+  "integrityStatus": "passed",
+  "verifierSha256": "0caa65da172d1e4a963cf7bee9458fd9a1cf1e375c0b3fa904d4b86b823112be",
+  "originalReports": {
+    "increments/replay.json": {
+      "bytes": 15676,
+      "sha256": "d59b4ff520178ffa0595af72308fa83b2c8ae1d1e08b553bc351e9bbab086898"
+    },
+    "frontend/frontend-replay.json": {
+      "bytes": 3104,
+      "sha256": "f291d6bed1fb00ef4225d33e7368b288666d602d26b01a25fd225c8913a2bdc9"
+    },
+    "frontend/c-frontend/qualification.json": {
+      "bytes": 551517,
+      "sha256": "f0b3a3eff474b89262a6eea597131502e34af45aca138002066444cba70390e4"
+    }
+  }
+}

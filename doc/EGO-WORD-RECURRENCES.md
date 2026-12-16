@@ -180,4 +180,40 @@ For the second loop the wrapping profile saves another 83 dispatches
 at a cost of 38 bytes compared to direct multiplication. The choice
 depends on the expression and the size budget. The default stays unchanged.
 These measurements cover interpreter dispatches on Linux x86-64.
-Hardware timings and a broader workload comparison remain open.
+Hardware timings remain open.
+
+### Comparing whole programs on the compact VM
+
+The [workload test](../scripts/test-emvm-workloads.py) measures four
+programs with different uses of multiplication. A [rolling hash](../tests/emvm/workloads/hash.c)
+depends on the previous value. A [raster scan](../tests/emvm/workloads/raster.c)
+uses a fixed stride. A [Pascal filter](../tests/emvm/workloads/filter.p)
+combines three successive samples, and a [Modula-2 conversion](../tests/emvm/workloads/temps.mod)
+scales a loop counter. Their respective expected outputs are 256, 32522,
+9080 and 27952, each followed by a newline.
+
+On Linux with GCC and gcov, run the following after building the same
+compact runner as above.
+
+```sh
+python3 scripts/test-emvm-workloads.py --staging "$ACKDIR" \
+    --emvm .obj/util/emvm/+emvm/emvm --output .obj/emvm-workloads.json
+```
+
+Each program has a default level-zero baseline. At levels 3 and 4 the
+test tries the default, direct multiplication, wrapping EGO and both
+options together. Compare the image sizes and dispatch counts with the
+per-run median CPU time for the same source and optimization level.
+Identical images may still have slightly different timings. No timing
+threshold affects CI. The default compiler policy stays unchanged.
+
+The ordinary runner and a separate gcov build with fatal UBSan check
+the output and exit status. The [timing host](../tests/emvm/time-batch.c)
+uses the same VM core compiled with GCC at `-O2` without instrumentation.
+Each of 12 rounds rotates the order of the profiles. A fresh process
+loads the image and warms up once, then measures 64 calls with the
+process CPU clock. The interval includes VM initialization, program
+execution and checking the captured output and exit status on each call.
+It excludes process startup and reading the image from disk. Keep the
+raw batch times alongside the medians. These are host CPU measurements,
+with no inference about 8051 cycle counts.

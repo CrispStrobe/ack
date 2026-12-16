@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "archive": "em64-ciu-native-reports.tar.xz",
+  "bytes": 1572996,
+  "sha256": "ce0dbcdff8fd9211c77d33b0027f86fde3383cc6cd322591da58e99edf8f288b",
+  "files": 5082,
+  "head": "4954b6e9e75c926e0171bda1f62464191952b622",
+  "tree": "633ebf88ef589fd9399ad318b33b05b7d7647320",
+  "scope": "Safe original-head native CIU reports, generated sources/inputs/images and provenance. Original ZIP/core bytes are excluded."
+}

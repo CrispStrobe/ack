@@ -1,0 +1,136 @@
+{
+  "brickwrightRevision": "91a2907b31357247246d9c0e410893147fdd7e9b",
+  "bwBoardRevision": "af38f0f266724f9b13e557e9f12afa7bafdeb387",
+  "ackRevision": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "cases": [
+    {
+      "fixture": "exit-one control",
+      "debuggerProfile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true
+      },
+      "tap": {
+        "path": "freedos-control.M4StuH",
+        "bytes": 2885,
+        "sha256": "b8049f2a65e4998d34444ce6d3d66f09e97888d68973fd458ce2479d6be1c794"
+      },
+      "passed": true,
+      "ackRevision": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d",
+      "inputFloppySha256": "1cf696000d766beec3faa415fca93f28ec17a06452ad870870abb370824f2c9d",
+      "outputFloppySha256": "47398f2e084c7cfa5b31d2d2d8cdbf70158868f69ebe0ac7b97b8293cad77303",
+      "rawOutputs": {
+        "RESULT.BIN": "0100",
+        "STDOUT.TXT": "4f4b200d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      }
+    },
+    {
+      "fixture": "fortran",
+      "debuggerProfile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true
+      },
+      "tap": {
+        "path": "freedos-positive.duuhRy",
+        "bytes": 4978,
+        "sha256": "4754663877baefb5838cebe8bceaf1a6903e9cd7dbaba1c57b8168167372d1c5"
+      },
+      "passed": true,
+      "ackRevision": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "35627d51a97dc97ac7c4c2a3f5168d20520663be33dd0962c6c3f7a2b50e1659",
+      "inputFloppySha256": "819e61dfac9c45d02e530ec71f057f382ca46496e4ac68bfa1947a8b778acd0b",
+      "outputFloppySha256": "9c9890c1fa490bc2758c0d7362a26669130dc5ed257cb2c509ec8519c18591db",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b207761736d20466f727472616e0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      }
+    },
+    {
+      "fixture": "algol68",
+      "debuggerProfile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": true
+      },
+      "tap": {
+        "path": "freedos-positive.duuhRy",
+        "bytes": 4978,
+        "sha256": "4754663877baefb5838cebe8bceaf1a6903e9cd7dbaba1c57b8168167372d1c5"
+      },
+      "passed": false,
+      "error": "This 386 machine has no x87 floating-point coprocessor",
+      "guestStatusCaptured": false
+    },
+    {
+      "fixture": "algol68",
+      "passed": true,
+      "debuggerProfile": {
+        "preset": "freedos-vga",
+        "rejectUnsupportedX87": false,
+        "scope": "loader smoke with default x87 handling"
+      },
+      "tap": {
+        "path": "freedos-algol-default.JPwO45",
+        "bytes": 3162,
+        "sha256": "186c0c9108b0bd37d4ef796d8ee78f7e98da8209949ebb7968bc879440a20294"
+      },
+      "ackRevision": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixturesSha256": {
+        "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+        "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+        "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+      },
+      "programSha256": "5b141d682398ed0d9be65b20ea1200ad5a65bdf37c0f8fb4f088fb117ffcc246",
+      "inputFloppySha256": "093ae219a134937b6289768cb2f83ff741324eefa1c383b0c881a446e663f907",
+      "outputFloppySha256": "bfa05b9cc4e95513b6fe06f09410a5a0d89e77755abf615091821f222480e6c3",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "5354415254494e47202e2e2e0d0a41434b20416c676f6c2036380d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+        "STDERR.TXT": "",
+        "DPMI.BIN": "00000100",
+        "DPMIOK.TXT": "52454144590d0a",
+        "DPMIOUT.TXT": "",
+        "DPMIFAIL.TXT": null
+      }
+    }
+  ],
+  "downstreamPatchSha256": "ec7b66c8ed641a591469a8c7e98a18b968d6cf8fe4b33e82e49aaad0d5cf0dd0",
+  "testedFileSha256": "9da4eb3b195b9e2d3bc19f3285803ed0e73c8153a742749d22173b2095e0471b"
+}

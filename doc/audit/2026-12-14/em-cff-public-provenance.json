@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "head": "58095793a2a3d509ef2c5ce62856271aee976450",
+  "checkout": "228d70af2ee8cc24499c3f3de49a5ab047d9ecf2",
+  "runId": 49211987159,
+  "artifactId": 16721120220,
+  "originalRunPullRequests": [],
+  "originalVerifierRevision": "022249aa17c9691fcf70540f465122c5e3ad2e1b",
+  "originalVerifierSha256": "554cf7e724ddad10d365aeb8c1e0350aec1a7a13027b82b6deb6a2c80e6f1b8c",
+  "originalError": "repository or PR source binding",
+  "metadataSha256": "77b217101b0ae74228f6a40c906951962d7795f02d8100fdc45bca836e681fe5",
+  "verifierSha256": "760271f4c57761d13f97a08694fa18e17b170e11c6f2b7d6e5fd38bdbf110b9b",
+  "positiveBinding": {
+    "kind": "separate-merged-pull-request",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/368",
+    "pullRequestMetadataSha256": "35abff373bfa3026b1feb27c61b264946c08d704f07b4f6de122765af058f541",
+    "merge": "da9a666d4a81dc868d4f1dfc570b9dd976a41554",
+    "base": "c73ba36bf4efda826bf78dbc8fb554c60da22e3d"
+  },
+  "negativeControls": [
+    {
+      "name": "missing-separate-pr",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-number",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-url",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-head",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-head-repository",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-repository",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-source-branch",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-branch",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-parent",
+      "status": "rejected-as-required",
+      "error": "PR checkout or merge parents"
+    },
+    {
+      "name": "unmerged-pr",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-merge-parents",
+      "status": "rejected-as-required",
+      "error": "PR checkout or merge parents"
+    },
+    {
+      "name": "conflicting-run-association",
+      "status": "rejected-as-required",
+      "error": "conflicting workflow PR association"
+    }
+  ],
+  "scope": "Original GitHub API objects are unchanged. The additional merged PR object, reviewed head, both repository IDs and both Git parent sets supply the missing association. Synthetic metadata mutations test provenance refusals only."
+}

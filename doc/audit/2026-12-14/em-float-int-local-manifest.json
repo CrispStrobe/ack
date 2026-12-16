@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "archiveSha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f",
+  "rawCoreBodiesRetained": false,
+  "files": {
+    "em-float-int-local.tar.xz": {
+      "bytes": 717512,
+      "sha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f"
+    },
+    "em-float-int-local.json": {
+      "bytes": 4562,
+      "sha256": "834fef3ea3064d21acc922b2306064cb91add02356f15ec617a341d4b52459d8"
+    },
+    "em-float-int-local-replay.md": {
+      "bytes": 10246,
+      "sha256": "1f7a1a82bded1aadc8ba689c58b769677238122989f8153d91cf0e95ce7daa18"
+    },
+    "verify-em-float-int-local.py": {
+      "bytes": 19085,
+      "sha256": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33"
+    },
+    "prepare-em-float-int-frontend.py": {
+      "bytes": 4853,
+      "sha256": "464edcaa02f85f6d62ddc7cc24508063fedb2e1d73d1bad5f16f1fc8973dcec3"
+    },
+    "verify-em-float-int-native.py": {
+      "bytes": 35759,
+      "sha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+    }
+  },
+  "frontendPreparationCheck": {
+    "status": "prepared-only",
+    "testsExecuted": false,
+    "scripts": {
+      "run_frontend_controls.py": {
+        "originalSha256": "1553758a9caf86d0370e12745f30ad65ce86cd6fb1d1d2eb03b8bee56d706242",
+        "preparedSha256": "1553758a9caf86d0370e12745f30ad65ce86cd6fb1d1d2eb03b8bee56d706242"
+      },
+      "run_unmasked_controls.py": {
+        "originalSha256": "ba8ae238b3b5444b651059a7dc8e2138b4d884149ce596d4de5e8b08c9657ad3",
+        "preparedSha256": "ba8ae238b3b5444b651059a7dc8e2138b4d884149ce596d4de5e8b08c9657ad3"
+      }
+    },
+    "originalArchiveSha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f"
+  },
+  "scope": "Final local evidence deliverables. Intermediate packaging scripts, archive-info and preparation directories are not part of this manifest. The shared native verifier is the same version used by the local receipt."
+}

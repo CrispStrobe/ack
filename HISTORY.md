@@ -1,10 +1,1892 @@
 # ACK delivery history
 
-Completed ACK work with source-bound evidence. [PLAN.md](PLAN.md) is the
-forward plan; this file records what has been delivered. Dates and revisions
-are the original checkpoints. Later changes do not retroactively qualify an
-earlier receipt. Full narratives and per-run data remain in the linked audit
-documents and in `git log -- PLAN.md`.
+ACK implementation and verification checkpoints. [PLAN.md](PLAN.md)
+tracks the remaining work. Dates and revisions are the original checkpoints.
+Later changes do not retroactively qualify an earlier receipt. Full narratives
+and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
+
+## 2026-12-15 — Pascal include stops and EM22 provider route integrated
+
+[#385](https://github.com/CrispStrobe/ack/pull/385) merged at `9843fae5`.
+It carries the active Pascal include filename into the EM line records and
+checks stops inside includes. [Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49487790104) ·
+[Hosted Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49487861017).
+
+[#386](https://github.com/CrispStrobe/ack/pull/386) merged at `726edf23`.
+The exact hosted revision covers the EM22 provider path in Node and offline
+Chromium, plus native image parity. The published EM44 replay below retains
+its original package identity. [Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49489503356) ·
+[Hosted Wasm qualification](https://github.com/CrispStrobe/ack/actions/runs/49489553559).
+
+## 2026-12-15 — MINIX console controls and DOS386 hosted archive audit
+
+[#388](https://github.com/CrispStrobe/ack/pull/388) merged at `449d1b08f`
+after [129 Linux steps passed on the reviewed push](https://github.com/CrispStrobe/ack/actions/runs/49493274466).
+The runner models console descriptor closure and returns the MINIX `ENOSYS`
+value for SIGNAL. The installed C controls cover both behaviors.
+[MINIX execution evidence](doc/WASM-REMAINING-EXECUTION-PLAN.md).
+
+[#389](https://github.com/CrispStrobe/ack/pull/389) merged at `615a545c`
+after its [exact full Linux push](https://github.com/CrispStrobe/ack/actions/runs/49494608714)
+passed. It fixes 32-bit static initializers in the m68k code generator and
+extends the bounded console route for the Fortran execution cells.
+
+The exact #128 post-merge artifact audit verified its ZIP, 50 retained
+files and five source hashes. The DOSBox-X cases returned zero and a normal
+nonzero child status and preserved exact stdout, stderr and DPMI results.
+[DOS386 package and artifact evidence](doc/WASM-DOS386-LOADER-QUALIFICATION.md).
+
+## 2026-12-15 — EM archive member length validation integrated
+
+The EM assembler now decodes each archive member length from two unsigned
+16-bit words and validates it against the compact header size and signed
+32-bit limit. Reviewed head `df547163c` passed the 129-step Linux push
+including the installed archive regression. The focused Apple Silicon and
+Wasm32 preflights matched both archive formats to direct linking and rejected
+eight invalid lengths. The predecessor produced a fatal signed-shift
+diagnostic under shift instrumentation. The code merged at `84004071`.
+The merge and reviewed head have the same Git tree,
+`eb3386a5e77284b61e8d85e88896c4bc1d9dfac8`.
+[PR #387](https://github.com/CrispStrobe/ack/pull/387) ·
+[Exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49490778496).
+
+## 2026-12-15 — EM44 Pascal provider package replayed offline
+
+- **ACK-PAS-01:** the released package declares `classical-console-v1` for
+  EM44. Its native and Node receipt covers the nested-procedure, fixed-array
+  and integer fixture with outputs `42` and `54`, plus three diagnostic
+  refusals. Older manifests can omit the profile.
+- **ACK-PAS-02:** [#172](https://github.com/CrispStrobe/ack/pull/172) merged
+  the versioned C89 provider. The release receipt compares the standalone
+  and C89-backed CRC programs to native linked images and covers nine
+  request refusals. Both providers print `10673` and `14736` when the last
+  input byte is edited, with exit zero. The [request and package
+  reproduction](doc/WASM.md#released-em44-c89-provider) identify the exact
+  release source, archive and runner.
+- The EM44 replay verified the archive inventory, nine notices and 607
+  virtual files. All seven CRC cases matched the release's linked bytes in
+  Chromium 151.0.7922.34 after starting with a clean cache, closing the
+  HTTP listener and restarting the browser offline. Installation with the
+  interpreter module withheld failed with `OFFLINE_INSTALL_FAILED`. The
+  immutable-release setting, EM22 and CP/M remain on the forward plan.
+
+## 2026-12-14 — Object-size totals and retry-aware artifact verification integrated
+
+[#376](https://github.com/CrispStrobe/ack/pull/376) merged at `fa73ddde`
+after reviewed source `d0ab24ad` passed all 128 full push C/C++ CI steps.
+`asize` now sums unsigned 32-bit section sizes in an unsigned 64-bit value.
+On an actual ILP32 host, the original tool printed a `2147483648`-byte
+section's total as negative and reduced a 4 GiB sum to zero. The corrected
+tool passes 13 complete-output checks; all eight expected original failures
+were reproduced and independently checked against their exact old strings.
+
+The [source-bound qualification](doc/audit/2026-12-14/asize-qualification/README.md)
+retains the original source and host API records, five original small report
+ZIPs, independent fixture/byte checks and successful Linux, Intel Mac,
+Windows LLP64 and wasm32 observations. The reviewed source, PR host checkout
+and merge have the same complete tree. A fresh replay of the actual downloaded
+Linux SDK tool passes all 13 checks and matches the CI-installed binary hash
+before and after execution. Apple Silicon remained unassigned and was later
+cancelled without executing any step; it contributes no host execution claim. The frozen `891e676b`
+release candidate contains the original implementation and remains fixed.
+
+[#377](https://github.com/CrispStrobe/ack/pull/377) then merged at `1848702f`
+after reviewed source `56666d47` passed all 127 full push steps. The new
+[SDK provenance verifier](doc/SDK-ARTIFACT-PROVENANCE.md) selects all seven
+downloads by artifact ID, original producing job and upload step. It retains
+complete original artifact/job/attempt listings and distinguishes carried
+executions from new jobs. The actual retry's empty runner-group `0`/`null`
+difference is handled explicitly; changed positive IDs and invalid types
+remain refused.
+
+All 28 regressions pass locally and the new required CI step passed. The
+[integration record](doc/audit/2026-12-14/sdk-retry-artifact-integration/integration.json)
+binds those checks to the reviewed source and clean merge atop #376. The
+implementation and historical verifier bytes are preserved in the combined
+tree; its local 28-case regression passes and both new CI steps are present.
+The full push gate belongs to the reviewed PR head; the merge's main run is
+separate follow-up evidence.
+
+This closes the duplicate-name tooling gap recorded below. The actual two
+failed release attempts and their 16-payload stages still fail complete
+qualification. Ten successful required jobs, seven downloads, all 19 staged
+payloads, an empty missing-assets notice and the unchanged semantic audit
+remain required. No new release rehearsal or version tag was created.
+
+## 2026-12-14 — rc1 platform rehearsal blocked by hosted arm64 capacity
+
+Both attempts of [rehearsal 49237808513](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+ended with macOS arm64 cancelled before runner assignment or any build step.
+The [original](doc/audit/2026-12-14/release-891e676b-arm64-ui-observation.json)
+and [retry](doc/audit/2026-12-14/release-891e676b-arm64-retry-ui-observation.json)
+public GitHub annotations report hosted-runner acquisition failures, internal
+service errors and arm64 capacity constraints. The frozen candidate remains
+`891e676b`; no third retry was started.
+
+Linux, Windows and Intel Mac package jobs, Wasm, all three target jobs and
+both partial staging jobs passed. The [blocked closeout](doc/audit/2026-12-14/rc1-891e676b-packages/reports/blocked-closeout.json)
+preserves both full attempt records, 26 original job objects, 13 canonical
+latest objects and the eight successful executions carried forward by
+GitHub with new effective IDs. Those executions were not repeated.
+
+Original staged artifacts `16730772349` and `16732261024` have distinct ZIP
+digests; their 18 extracted files match byte for byte. All 16 payload checksums
+pass, and both stages explicitly omit arm64. The [partial-stage binding](doc/audit/2026-12-14/rc1-891e676b-packages/reports/partial-stage-replay-binding.json)
+connects the tested Linux and main Wasm packages to both partial sets and
+also verifies external-EM package byte identity. This adds no fresh execution.
+
+Complete SDK qualification remains open: it requires the arm64 package and
+check receipt, a successful complete workflow and all 19 staged payloads.
+The original unfiltered artifact array retains both same-named staged records;
+its duplicate-name handling also needs an explicit reviewed solution or a
+clean rehearsal. The historical full verifiers remain unchanged and no
+filtered or fabricated final inputs were used. The [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+records these gates separately from the already integrated source/runtime
+evidence. No version tag was created by this work.
+
+## 2026-12-14 — Current rc1 source integrated and release runtimes replayed
+
+[#373](https://github.com/CrispStrobe/ack/pull/373) integrated fixed candidate
+`891e676b8a97a133aae49a0d0fa030cb2c0bb7a4` at `463584f6`, with complete tree
+`06c3fa36e86f3a44ef155035c48090ca208c4cd8` unchanged. The candidate includes
+PE32 #359 and all five conversion increments #361, #363, #365, #368 and #371.
+Its [exact source gate](doc/audit/2026-12-14/release-candidate-891e676b.json)
+passed all 126 full push steps before integration. README and release notes
+now describe that candidate's capabilities and remaining scope.
+
+The [actual release Linux SDK replay](doc/audit/2026-12-14/linux-sdk-891e676b-replay.md)
+passed 4,440 conversion checks, 74 PE32 cases, and 126 fresh C compilations
+and executions, using downloaded binaries and a clean, fixed source tree.
+The [actual release Wasm package](doc/audit/2026-12-14/rc1-891e676b-node/README.md)
+passed 2,910 fresh Node EM22/44 executions, 1,506 explicit unexecuted EM24
+refusals, 25 controls and 1,569 independent core-bearing fixture checks.
+Original package, tool, source and fixture hashes bind these observations;
+retained report derivatives explicitly identify omitted core bodies.
+The fresh Node version is v24.24.0. No fresh browser result is inferred.
+
+The [complete package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49237808513)
+was still running at this evidence checkpoint. Its Apple Silicon package
+job was cancelled before assignment to a runner; retry must wait for the
+containing workflow to finish. The [current handoff](doc/audit/2026-12-14/release-publication-891e676b.md)
+keeps that open gate separate from successful source and runtime checks.
+No version tag or published SDK release is established by this checkpoint.
+
+## 2026-12-14 — Original CFI/CFU public evidence verified
+
+The [completed original-artifact audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+closes #371's follow-up after the broader
+[Wasm workflow 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
+succeeded. Original artifact `16728137328` has 267,074,277 bytes. Its ZIP
+digest, complete 11,085-entry source inventory, 165 packaged payloads,
+1,191 native fixtures and every engine's input hashes verify independently.
+The final job retains all 15 earlier required-step objects unchanged.
+
+Node, Chromium, Firefox and WebKit each passed 777 EM22/44 executions,
+414 explicit EM24 refusals and five controls. All 1,392 returned cores,
+1,368 stack depths, 72 FRA register states, 120 FRA warnings and 192
+floating-shadow warnings satisfy the exact contracts. The safe ledger
+omits core bodies and raw diagnostics. Its separate merged-PR binding
+preserves the final run's empty PR association, and 22 deliberately
+altered provenance/result controls are rejected. This audits the original
+recorded executions at `5438a910`, not the later `891e676b` SDK candidate.
+
+## 2026-12-14 — Floating-to-integer conversions integrated
+
+[#371](https://github.com/CrispStrobe/ack/pull/371) merged at `2efed95d`.
+The [integration record](doc/audit/2026-12-14/em-float-int-integration.json)
+binds reviewed head `5438a910a1ca77b0804aff93deb82351a95cc7e6`, tested PR
+checkout `11b85a9e9ca101764b24e9c26758e5431453287d` and the merge to complete
+tree `0b593fd567e4838c912b55fb74fe3bb1d698533d`. Full EM CFI/CFU now accepts
+binary32/binary64 inputs and whole-word integer results through eight bytes
+on EM22/24/44. CFI truncates before checking signed bounds. Masked/unchecked
+CFI and CFU retain the low finite-result bits and use zero for nonfinite
+inputs; checked nonfinite CFI raises ECONV. CFU retains its nontrapping
+value policy. Invalid widths refuse before reading the operand. Returning
+conversion handlers resume after consuming the source with no result.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49227376835)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em-float-int-native.json)
+verifies 1,320 checks per actual host long width, including 129 predecessor
+observations, and 1,191 identical candidate images and runtime contracts.
+The [installed SDK](doc/audit/2026-12-14/em-float-int-installed-sdk.json)
+passes a fresh 1,191-case replay with all 928 installed entries and original
+runtime/relocation receipts verified. Its
+[fresh C controls](doc/audit/2026-12-14/em-float-int-installed-sdk-retained.json) record
+126 actual compiles and executions: 96 ordinary cases, six deliberately
+wrong byte expectations that exit 41, and 24 cases with conversion errors
+unmasked. These results remain distinct from the earlier component controls.
+
+All 15 required [public exact64 steps](doc/audit/2026-12-14/em-float-int-public-gates.json)
+from [run 49227404325](https://github.com/CrispStrobe/ack/actions/runs/49227404325)
+have result `success` before integration. Native execution
+includes EM24; the public contract executes EM22/44 and refuses EM24 before
+execution. All 15 required public steps passed by 07:00:10 UTC on
+14 December 2026. The broader Wasm job and original-artifact audit were
+still pending at integration; the [subsequent completed audit](doc/audit/2026-12-14/em-float-int-public-followup.md)
+retains their later success separately from that original gate snapshot.
+
+The [qualification record](doc/audit/2026-12-14/em-float-int-qualification.md)
+keeps component, native-width, installed-SDK and public-worker evidence
+separate. This is the sixth increment after the frozen `31da8062` rehearsal:
+#359, #361, #363, #365, #368 and #371 all require inclusion in a new complete
+SDK candidate/package rehearsal. No SDK version tag is established here.
+Formatted I/O, exact serialization, small-target capacity refusals, default
+C long-long admission and native target ABI work remain separate.
+
+## 2026-12-14 — Original CFF public evidence verified
+
+The [completed original-artifact audit](doc/audit/2026-12-14/em-cff-public-followup.md)
+verifies artifact `16721120220` from successful
+[Wasm run 49211987159](https://github.com/CrispStrobe/ack/actions/runs/49211987159).
+Its 256,326,680-byte ZIP, reviewed/tested/merged source trees, 165 package
+entries, 816 native fixtures and every engine's 826 input hashes agree.
+All 14 required exact64 steps and the broader workflow passed.
+
+Node, Chromium, Firefox and WebKit each passed 544 EM22/44 executions,
+272 explicit EM24 refusals and five controls. All 1,128 returned cores,
+1,056 stack-depth contracts, 96 function-result register contracts,
+120 function-result warnings and 96 floating-shadow warnings were checked.
+Safe ledgers retain original hashes while omitting core bodies and raw
+diagnostic bytes. The completed run's empty PR association was preserved;
+the independently fetched complete PR object and exact Git parent/tree
+checks restore its source binding, with 12 negative provenance controls.
+This verifies the original recorded execution, not a new browser run or
+qualification of later compiler/package revisions.
+
+## 2026-12-14 — Floating-width conversions qualified
+
+[#368](https://github.com/CrispStrobe/ack/pull/368), merged at `da9a666d`, repairs
+CFF width validation, IEEE conversion and optimizer agreement. The
+[qualification](doc/audit/2026-12-14/em-cff-qualification.md) binds reviewed
+head `58095793a`, CI checkout `228d70af2` and the merged implementation to
+the same complete tree. Actual width changes use exact widening and a single
+nearest-even narrowing step, preserve signed zeros and infinities, and
+define NaN sign, payload and quieting. Legal identities retain all bytes;
+invalid widths keep their diagnostics through both compact optimizers.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49211953805)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em-cff-native.json)
+verifies 927 checks on each actual host width, including 111 predecessor
+observations. Its 816 current fixtures match the
+[fresh installed-SDK replay](doc/audit/2026-12-14/em-cff-installed-sdk.json),
+with all 928 installed entries and original relocation/runtime receipts
+verified. The [public gate receipt](doc/audit/2026-12-14/em-cff-public-gates.json)
+records all 14 successful required steps. The wider Wasm job was still
+running at integration; its original-artifact audit is
+[completed in the subsequent record](doc/audit/2026-12-14/em-cff-public-followup.md).
+CFI/CFU policy and a new complete SDK release remain separate tasks.
+
+## 2026-12-14 — Original CIF/CUF public evidence verified
+
+The [post-merge audit](doc/audit/2026-12-14/em64-integer-float-public-followup.md)
+verifies artifact `16706538467` from the successful original
+[Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49177363062) for
+[#365](https://github.com/CrispStrobe/ack/pull/365). Its ZIP digest, reviewed
+and tested source identities, all 165 package entries, 936 native fixtures
+and 946 browser input hashes agree. All 13 original exact64 gates passed.
+
+Node, Chromium, Firefox and WebKit each passed 624 EM22/44 executions,
+312 explicit EM24 refusals and five controls. The verifier checked all
+1,704 fatal cores, including 96 masked cases, against the input images and
+register expectations. It also checked 1,488 stack depths, 48 function-result
+register states and 40 function-result warnings. The retained ledger omits
+core bodies and raw diagnostic bytes; a separate offline check verifies the
+retained contracts and omission inventories. This completes the original
+public-artifact follow-up, without qualifying a later compiler or SDK release.
+
+## 2026-12-14 — Integer-to-floating conversions integrated
+
+[#365](https://github.com/CrispStrobe/ack/pull/365) merged at `830b4c61`.
+The [integration record](doc/audit/2026-12-14/em64-integer-float-integration.json)
+verifies the same complete tree for head `43dbe8b8`, test checkout
+`f1a7d074` and the merge. Full EM now converts signed and unsigned
+eight-byte inputs to binary32 or binary64 with a single nearest-even
+rounding step. Both compact optimizers preserve illegal CIF destinations.
+
+The [full push](https://github.com/CrispStrobe/ack/actions/runs/49177342027)
+passed all 126 Linux steps. The [native audit](doc/audit/2026-12-14/em64-integer-float-native.json)
+verifies 1,122 checks per host width. The [installed SDK](doc/audit/2026-12-14/em64-integer-float-sdk.json)
+passed 936 generated images and 12 C frontend controls. All 13 required
+[Node and browser steps](doc/audit/2026-12-14/em64-integer-float-public-gates.json)
+passed before merge. The [operation guide](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+distinguishes the individual gates from a new release rehearsal.
+
+## 2026-12-14 — CIU browser evidence verified
+
+The [post-merge audit](doc/audit/2026-12-14/em64-ciu-corrected-public-followup.md)
+of [#363](https://github.com/CrispStrobe/ack/pull/363) verifies the original
+artifact from [run 49161755702](https://github.com/CrispStrobe/ack/actions/runs/49161755702).
+All 165 package entries and 693 fixtures matched. Each engine passed 448
+EM22/44 executions, 233 EM24 refusals and five controls. The verifier checked
+936 fatal cores against image text and register expectations. The retained
+reports omit core bodies and preserve their hashes. This completes the audit
+of the corrected CIU implementation at `4160067e`.
+
+## 2026-12-13 — i51 baseline refreshed from verified measurements
+
+The [source-bound refresh](doc/audit/2026-12-13/em64-ciu-i51-refresh.json)
+uses original artifact `16697163122` from corrected-head full push
+`49161746714`. Independent downloads match its 5,032-byte ZIP and both JSON
+inputs. Normalization covers 71 sweep cases and 62 language cells; the
+normal gate passes against the refreshed baseline with no differences.
+
+Nine recorded size fields improve relative to the tracked baseline:
+
+| Target | Pascal console bytes | Pascal integer bytes |
+| --- | ---: | ---: |
+| stc12 | 3570 → 3454 | 2310 → 2239 |
+| stc15 | 3597 → 3481 | 2337 → 2266 |
+| stc15w | 3612 → 3503 | 2294 → 2223 |
+| stc89 | 3574 → 3465 | 2256 → 2185 |
+
+The ninth field is `i51/sfr`, 723 → 714 bytes. All statuses and recorded
+cycle counts agree with the prior baseline, including SFR's 704 cycles.
+The generated [parity report](doc/I51-PARITY.md) changes only that size row.
+The existing SDCC aggregate figures remain valid: ACK passes 69/71 versus
+SDCC's 49, with aggregate ratios 0.72× bytes and 0.78× cycles.
+
+The [original-input manifest](doc/audit/2026-12-13/em64-ciu-i51-original-inputs-manifest.json),
+[reports](doc/audit/2026-12-13/em64-ciu-i51-baseline-reports.tar.xz) and
+[independent review](doc/audit/2026-12-13/em64-ciu-i51-independent-review.json)
+retain the evidence. These measurements do not identify which earlier
+change caused the size reductions.
+
+The data-bearing commit `1a9231a2` in [#364](https://github.com/CrispStrobe/ack/pull/364)
+passed all 126 Linux steps of its own
+[full push](https://github.com/CrispStrobe/ack/actions/runs/49165769980).
+The [independent integration audit](doc/audit/2026-12-13/em64-ciu-i51-integration.json)
+verifies original artifact `16698772103` against GitHub's size and digest.
+All 71 sweep cases and 62 normalized language cells agree with both
+`4160067e` and the tracked refreshed baseline. The raw sweep is byte-identical;
+the language report differs only in source revision. All 82 language cells,
+including the 20 negative controls outside baseline normalization, agree.
+The normal gate reports no change and regenerated parity matches the document
+byte-for-byte. The [workflow and artifact metadata](doc/audit/2026-12-13/em64-ciu-i51-integration-github.json)
+and input digests support replay from the original implementation reports.
+Later receipt edits are documentation-only.
+
+## 2026-12-13 — Signed-to-unsigned conversions integrated and qualified
+
+[#363](https://github.com/CrispStrobe/ack/pull/363) merged at
+`fb95991ad29a27a04963dd05387fed8553d78a9a` after reviewed head
+`4160067e1ef91a4ac9ec4321be9442f726d28228` passed the 126-step full push,
+both native host profiles, actual installed-SDK replay and all 12 required
+public exact64 gates. The [integration record](doc/audit/2026-12-13/em64-ciu-integration.json)
+verifies that the merge has exactly qualified tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1` and the expected base/head parents.
+
+The original candidate `4954b6e9e75c926e0171bda1f62464191952b622`, tree
+`633ebf88ef589fd9399ad318b33b05b7d7647320`, implements exact eight-byte
+whole-word CIU, independently validates both widths before source access,
+and restricts the shared CIU-to-LDC fold to destinations of at most four
+bytes. Raw widening retains zero extension; the C frontend retains its
+separate CII-before-CIU signed widening. The original source passed full
+push, native and installed-SDK qualification; public replay exposed the
+mask-oracle defect described below. That failure and its correction retain
+their original source and evidence identities.
+
+The [source-bound local receipt](doc/audit/2026-12-13/em64-ciu-local.json)
+passes 768 checks: 693 candidate images, 681 public replay contracts, 12 FRA
+controls and 75 predecessor observations. Independent verification recomputes
+1,990 raw byte/integer oracle rows and 70 frontend sign-extension rows,
+verifies all 2,079 source/compact/image hashes, and binds all 10,946 local
+source entries to the published tree. The original reports retain their
+dirty checkout status; their exact source inventory matches that revision.
+
+All 44 interpreter units are rebuilt with fatal UBSan. Both optimizers use
+fresh generated pattern tables; retained dependency archives and the
+optimizers are unsanitized. CII/CUI/CUU compatibility passes 570/804/168
+checks. Six fresh C positive controls, six wrong-expectation controls and
+six original C image replays pass. An isolated eight-observation comparison
+holds the interpreter and assembler fixed: old literal-width optimizers emit
+unsupported LDCs and fail, corrected optimizers succeed, and runtime-width
+controls succeed with both. The [complete local bundle](doc/audit/2026-12-13/em64-ciu-local.tar.xz)
+retains original reports and fixtures with the
+[file manifest](doc/audit/2026-12-13/em64-ciu-local-manifest.json).
+
+The exact head's [full push run](https://github.com/CrispStrobe/ack/actions/runs/49155928194)
+passed all 126 Linux steps. The [installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-sdk.json)
+verifies all three original downloads, the exact source inventory and 928
+installed entries, 32 original relocated links, 16 output-checked executions
+and the 104-tool runtime receipt. A fresh installed replay passes all 693
+CIU images and 681 runtime contracts, with every hosted source/compact/image
+hash and five execution-tool fingerprints matching. Twelve fresh C frontend
+positive/negative controls pass. Both [original native host profiles](doc/audit/2026-12-13/em64-ciu-initial-native.json)
+pass 768 checks, 693 images and 681 contracts with actual long32/long64
+evidence. The [safe bundle](doc/audit/2026-12-13/em64-ciu-native-reports.tar.xz)
+retains their original reports and provenance.
+The actual downloaded package is verified independently of local components;
+neither result qualifies a new complete SDK release candidate.
+
+The [original public failure audit](doc/audit/2026-12-13/em64-ciu-original-public-failure.json)
+confirms six successful exact64 steps and a CIU core-oracle failure. Node
+passed 430 cases, refused 233 EM24 images and rejected 18 deliberately
+masked malformed-width cores; browsers had not started. The interpreter
+retained the expected mask 1024 while the oracle incorrectly required zero.
+All 234 actual Node cores pass the corrected exact-mask validator, and all
+234 opposite-mask expectations reject. Original ZIP/package/report identities
+and hashes of 468 removed embedded core occurrences remain retained.
+
+Correction `4160067e1ef91a4ac9ec4321be9442f726d28228`, tree
+`77f1ebda503fad758524517b3ae6d1dc62be57f1`, adds explicit fixture masks, strict
+16-bit integer validation and a fifth public negative control. Its
+[native mask regression](doc/audit/2026-12-13/em64-ciu-mask.json) passes all
+693 unchanged images and verifies 681 explicit contracts. All 339 native
+fatal cores have the expected masks; all 339 wrong expectations reject.
+The [focused oracle checks](doc/audit/2026-12-13/em64-ciu-mask-oracle-regression.json)
+pass 26 JavaScript observations, 13 Python schema cases and all five controls
+using native outputs. The corrected 10,946-file inventory matches canonical
+SHA256 `e21405b83d33178eceef1c3cc86c956a13f72648b9a98652d574dbeb3b688d8e`.
+Both [corrected native host profiles](doc/audit/2026-12-13/em64-ciu-corrected-native.json)
+passed all 23 job steps and their original-artifact audit: 768 checks each,
+693 identical images and 681 identical explicit-mask contracts, with 75
+predecessor controls. The [safe corrected bundle](doc/audit/2026-12-13/em64-ciu-corrected-native-reports.tar.xz)
+retains independent source, oracle, file and cross-revision verification.
+The [corrected full push](https://github.com/CrispStrobe/ack/actions/runs/49161746714)
+passed all 126 Linux steps. Its [actual installed SDK audit](doc/audit/2026-12-13/em64-ciu-installed-corrected-sdk.json)
+verifies all original downloads and 928 installed entries, the runtime and
+relocation receipts, 693 fresh CIU images and 12 C frontend controls. Fresh
+fixtures, oracles and all 681 explicit-mask contracts agree with both
+corrected native host artifacts. All 12 required public steps passed before
+merge, as recorded by the [immutable gate receipt](doc/audit/2026-12-13/em64-ciu-corrected-public-gates.json).
+At that checkpoint the broader workflow remained in progress and its original
+artifact was unavailable. The [qualification record](doc/audit/2026-12-13/em64-ciu-qualification-handoff.md)
+tracks the separate package/per-engine artifact audit.
+
+The next [CIF/CUF task](doc/EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md) is scoped
+from 75 existing-behavior observations and independent integer-only rounding
+counterexamples. It preserves the whole-word source policy, requires
+single rounding at the target precision and guards the invalid zero fold.
+No integer-to-float extension is implemented by this checkpoint.
+
+## 2026-12-13 — Original CUI public artifact audit completed
+
+The [broader Wasm workflow](https://github.com/CrispStrobe/ack/actions/runs/49148698820)
+completed successfully after CUI's earlier merge-gate checkpoint. The
+[completed artifact audit](doc/audit/2026-12-13/em64-cui-wasm-followup.md)
+verifies original artifact `16694815353` (245,643,004 bytes), its API digest,
+checkout `fc7120ec`, reviewed tree `dab5bf91`, the 10,922-file inventory and
+the actual package/runner assets. All 804 native source/compact/image sets
+and 792 expected runtime cases agree with both retained native ABI bundles.
+
+Each of Node, Chromium, Firefox and WebKit has 517 observed EM22/44
+executions, 275 explicit EM24 refusals and four passing controls: 3,168
+fixture outcomes across the four engines, with execution and admission
+refusal counted separately. The original, retention and offline verifiers
+all pass unchanged. The original audit inspects 1,116 core results before
+retention removes 2,232 embedded occurrences and omits 269 standalone cores.
+Ten safe report/package/receipt JSON files preserve original/derived hashes
+and exact omission receipts; original source fixtures are reused from the
+verified native bundle. The [publication manifest](doc/audit/2026-12-13/em64-cui-wasm-publication-manifest.json)
+records every retained file identity. The transient original ZIP was removed
+after both audits passed. This closes the original CUI artifact follow-up;
+CIU and later SDK packages keep their own qualification requirements.
+
+## 2026-12-13 — Unsigned-to-signed conversions integrated and qualified
+
+[#361](https://github.com/CrispStrobe/ack/pull/361) merged at
+`1930015978b2eefc1604996658505b2b3efb3d32` after reviewed head
+`cac7ad18f6b1cb816b8e531e287c58339168e862` passed all 126 Linux steps in the
+[full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49148665672).
+The [integration record](doc/audit/2026-12-13/em64-cui-integration.json)
+binds that head, synthetic PR checkout `fc7120ec0c6ca8edbd2b626070f8a9e80c736dec`
+and merge to complete tree `dab5bf9163e23246453c7ca1dd099812a7f1a867`.
+
+The full interpreter now supports exact `CUI` for whole-word widths 2/4/8
+on EM22/24 and 4/8 on EM44. It checks each unsigned width word before reading
+the source, rejecting the old malformed `3 -> 14` alias of `4 -> 4` and
+negative or oversized encodings. Checked conversions compare the unsigned
+source with the signed destination maximum even at equal widths. Masked
+or unchecked conversions retain low destination bits. Source consumption,
+returning trap handlers and function-result invalidation remain explicit.
+No CUI optimizer changes were needed; lossy roundtrips and partial stores
+are retained controls.
+
+The [actual long32/long64 gate](https://github.com/CrispStrobe/ack/actions/runs/49148698848)
+passes 891 checks per host: 804 candidate images and 87 predecessor
+observations. The latter reproduce nine old wide refusals, nine malformed
+width acceptances and 69 unchanged narrow controls. The
+[native audit](doc/audit/2026-12-13/em64-cui-native.json) independently
+recomputes 1,347 recorded oracle rows per host and verifies exact agreement
+of all 804 source/compact/image dictionaries and 792 runtime contracts.
+The [provenance audit](doc/audit/2026-12-13/em64-cui-native-provenance.json)
+verifies the original artifact ZIPs and 27,034 extracted files, actual host
+long widths and complete source identity. The selected
+[offline bundle](doc/audit/2026-12-13/em64-cui-native-reports.tar.xz) retains
+both hosts' CUI source, compact inputs and images; its semantic verifier
+was replayed after extraction and reproduced the original audit exactly.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/em64-cui-installed-sdk.json)
+passes all 928 installed-entry checks and a fresh 804-check CUI replay,
+including 792 runtime cases and 12 FRA diagnostic checks. Every generated
+source, compact input and image matches the hosted suite, and all five
+execution-tool hashes match the package. Original receipts verify 32
+relocated links, 16 output-checked executions and 104 Linux runtime tools
+with the GLIBC_2.34 baseline. All three original artifact ZIP identities
+are verified; this is the downloaded package, with no local ACK rebuild.
+
+The [public Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49148698820)
+passes all 11 relevant exact64 steps on pinned Emscripten 4.0.23, including
+the CUI step invoking Node, Chromium, Firefox and WebKit. The
+[public gate receipt](doc/audit/2026-12-13/em64-cui-wasm.json) retains the
+completed step observations and reviewed source binding. The public runner's
+admission remains EM22/44; native EM24 execution is covered separately above.
+The broader workflow is still running at this checkpoint, so original
+per-engine artifact, package and case-by-case download verification remain
+an explicit [follow-up](doc/audit/2026-12-13/em64-cui-wasm-followup.md).
+The expected 792-case public contract is recorded separately from these
+observed step statuses; no completed download audit is claimed.
+
+The [local component preflight](doc/audit/2026-12-13/em64-cui-local.json)
+retains fatal-UBSan interpreter checks, 253 existing value checks and 264
+existing unsigned checks. All 44 interpreter translation units were rebuilt;
+retained source-identical dependency archives were not sanitizer rebuilt.
+Sparse local source inventories remain distinct from the full hosted tree.
+Explicit C `-Vq8` controls pass at `-O0` on all three corrected models and
+fail on the predecessor. Default EM C descriptors still refuse `long long`;
+local `-O6` probes retain a missing-libconfig diagnostic and do not qualify
+that route.
+
+The next [CIU increment](doc/EM64-MIXED-CONVERSIONS-PLAN.md#ciu-checkpoint)
+has [retained observations](doc/audit/2026-12-13/em64-ciu-followup.json): 63
+raw-EM executions, six supported C executions and three decoded frontend
+outputs. Raw `CIU 2 -> 4` zero-extends `-1`, while the C frontend first sign
+extends with CII. Both compact optimizers fold a literal EM44 `CIU 4 -> 8`
+to unsupported `LDC 8`; restrict that fold to at most four bytes when adding
+wide CIU. The unchanged interpreter also accepts CIU's malformed `3 -> 14`
+alias. These are concrete next-task controls, not changes shipped by #361.
+
+This increment and PE32 #359 follow the fixed `31da8062` SDK rehearsal.
+Its original branches and packages remain unchanged. A new complete SDK
+candidate must include both changes and receive its own package qualification.
+Integer/floating conversions, serialization, default C long-long admission,
+EM44W and compact-runner admission retain their separate scopes.
+
+## 2026-12-13 — PE32 conversion integrated and qualified
+
+[#359](https://github.com/CrispStrobe/ack/pull/359) merged at
+`f17f98d7d4f0368f03ad8fe5f8f60147555f45bc` after published head
+`720a039eedeb062d4ffa9d570bc9e973cda91be8` passed all 126 Linux steps in the
+[full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49139956660).
+The [integration record](doc/audit/2026-12-13/apelod-integration.json)
+binds the reviewed head, synthetic PR checkout and merge to complete tree
+`aaa144e84518bcb991c2d6fdb934cbe548d176fe`.
+
+The PE32 converter now validates section file extents, unsigned symbol
+offsets, alignment, import tables and widened image arithmetic before
+opening a named destination. It honors each section's physical file offset,
+rejects BSS/layout overflow and the named-import ordinal-bit boundary,
+and refuses source/output aliases. Short reads, writes, seeks and final
+flush failures are checked. Standard streams use binary mode on Windows
+and private seekable temporary files for input/output construction.
+
+The [five-host audit](doc/audit/2026-12-13/apelod-five-hosts.json) verifies
+73 cases each on Linux LP64, Windows LLP64, Intel macOS, Apple Silicon
+and wasm32: 365 checks. All 72 common dictionaries match exactly; the
+large declared-file-extent refusal preserves the expected LP64/long32
+diagnostic difference. Linux and wasm32 use fatal UBSan. All archive
+digests, source hashes and extracted contents are checked. The
+[raw reports](doc/audit/2026-12-13/apelod-five-hosts-reports.json.gz)
+retain each original host observation.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/apelod-installed-sdk.json)
+passes all 928 installed-entry checks and a fresh 74-case converter replay,
+including a failing stdout device. Its results match both the hosted
+installed suite and fatal-UBSan suite. Six historical controls preserve
+three unchanged valid images and reproduce three specific old failures:
+short input deletes an existing destination, padded section offsets copy
+incorrect bytes, and wrapped BSS is silently dropped. The
+[local preflight](doc/audit/2026-12-13/apelod-preflight.json) also retains
+the earlier Clang diagnostic, the hosted Wasm stream corruption, and the
+narrow warning allowance needed only to compile the frozen predecessor.
+
+The [native Windows receipt](doc/audit/2026-12-13/apelod-windows-target.json)
+verifies all 13 original program executions, stdout, stderr and exit codes
+against immutable expectations, and rechecks every downloaded PE image's
+structure. The separate [real-input comparison](doc/audit/2026-12-13/apelod-real-inputs.json)
+uses an unchanged older installed SDK with only the converter replaced:
+all 11 C, one Pascal and one Modula-2 executable are byte-identical.
+That local comparison does not claim Windows execution.
+
+The [broader target receipts](doc/audit/2026-12-13/apelod-target-matrix.json)
+retain Linux **16 / 0 / 2** and Intel Mac **4 / 0 / 1** pass/fail/skip rows.
+Linux skips the absent linuxarm test suite and Wine-only win32 route; native
+Windows execution is qualified separately above. Intel Mac skips CP/M under
+the matrix's Linux-only qualification policy. The original source manifests,
+archive inventories and generated-log snapshots are verified.
+
+This increment follows the fixed `31da8062` SDK rehearsal. Its original
+branches and package receipts remain unchanged; those archives do not
+contain this correction. A future SDK candidate incorporating #359 needs
+its own package qualification. The broader HP-6 conversion audit and P0-5
+mixed signed/unsigned conversions remain open.
+
+## 2026-12-13 — Corrected rc1 rehearsal qualified
+
+[#357](https://github.com/CrispStrobe/ack/pull/357) merged at
+`70bb48319eb8c0c7491e8eb5d2adab25c71d2dc2`, with exactly the tree of corrected source
+`31da8062daf7d07aa9103a64e17cd454a1e29b34`, tree
+`a3f08e80ffbb4338e3264e9857b6d23274a2ac5b`, on fixed branch
+`ci/release-rehearsal-rc1-31da8062`. Its
+[full push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49128190319)
+passed all 124 Linux steps. This candidate includes signed remainder #352,
+ELF32 bounds #353 and AVR conversion #355, with updated release notes.
+The historical `a10a6085` branch and receipts remain unchanged.
+
+The [preceding main macOS target job](https://github.com/CrispStrobe/ack/actions/runs/49121759860/job/151104457864)
+failed before compiling ACK: current Homebrew API formulae selected Intel
+source builds whose GNU dependency downloads timed out. The new shared
+macOS setup helper uses the exact core snapshot selected by the official
+`macos-15/20261207.0896` runner image,
+`9e0071fca71f307d466b49e932a3a418931b1543`, with API installation and
+automatic updates disabled on Intel. The first repair attempt detected an
+absent core checkout and refused installation; the corrected helper restores
+that exact revision when absent and refuses an unexpected existing revision.
+Apple Silicon retains the formula API. Existing formula lists and dynamic
+libconfig packaging are unchanged across all four affected workflows.
+
+The [corrected package rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49128376124)
+passed every package, target and staging job. The
+[complete downloaded audit](doc/audit/2026-12-13/release-rehearsal-31da8062-complete.json)
+verifies all 19 staged checksums, four native package identities, both Wasm
+inventories (165 and 54 payload files), source-rendered release notes and
+48 original native executions after relocation. No optional package is
+missing. Each Mac archive's 927 installed entries match its original native
+receipt. The Linux target matrix records 16 passes and two documented skips;
+the macOS subset records four passes and its Linux-only CP/M skip. All 13
+native Windows PE32 observations match immutable expected output/status.
+
+The [download provenance report](doc/audit/2026-12-13/release-artifact-downloads-31da8062.json.gz)
+binds all seven original API artifact records to their actual ZIP digests
+and 1,850 extracted files, with exact workflow/source/job relationships.
+The supplemental [verifier](doc/audit/2026-12-13/verify-sdk-artifact-downloads.py)
+passed a complete fixture and 30 negative controls before use on the real
+downloads. The [integration record](doc/audit/2026-12-13/release-candidate-31da8062.json)
+and [raw integration reports](doc/audit/2026-12-13/release-candidate-31da8062-reports.json.gz)
+retain the original dependency failures, official image-source provenance,
+the full push gate, exact merge tree and unchanged rehearsal branches.
+The [actual Linux SDK replay](doc/audit/2026-12-13/linux-sdk-31da8062.json)
+verifies original API identities and ZIP digests, the source/tree/version,
+all 928 installed entries, 144 `aelflod` cases and 48 `aihexlod` cases,
+including buffered stdout failure. The fresh installed `RMI 8` replay passes
+336 checks and 336 images across native EM22/24/44 and plain/`em_opt`/`em_opt2`
+routes; all nine groups of 289 remainder pairs were independently recomputed.
+No predecessor interpreter was supplied, so the earlier nine predecessor
+refusal checks are outside this replay's count.
+
+The [raw Linux reports](doc/audit/2026-12-13/linux-sdk-31da8062-reports.json.gz)
+retain the original CI's 32 links, 16 executions with staging hidden and
+104-tool loader success. On the local audit host, the installed runtime
+checker correctly identifies the ten EGO tools requiring the absent
+`libconfig.so.9`; this does not establish a local positive loader result.
+The complete audit also runs two fresh local smoke programs and recomputes
+the 104-tool runtime inventory, including maximum requirement `GLIBC_2.34`.
+The SDK binaries were downloaded and replayed, not rebuilt locally.
+The [complete raw package reports](doc/audit/2026-12-13/release-rehearsal-31da8062-complete-reports.json.gz)
+retain the hosted observations and local replay separately.
+
+No SDK version tag or release was published. The
+[publication handoff](doc/audit/2026-12-13/release-publication-31da8062.md)
+records the remaining authenticated tag-creation capability blocker;
+maintainer authorization is already present. The tag workflow will rebuild
+its downloads, which must be audited independently of these rehearsal bytes.
+
+## 2026-12-13 — AVR flash converter integrated and installed SDK verified
+
+[#355](https://github.com/CrispStrobe/ack/pull/355) merged at
+`457a003fb9a9f0cb7c8028524d0893ac18e82cde` after exact published head
+`0e54f40b04339e9912e977a8333eb3fac1834bc8` passed all 124 Linux steps
+in the [full push C/C++ run](https://github.com/CrispStrobe/ack/actions/runs/49119055402).
+The [integration receipt](doc/audit/2026-12-13/aihexlod-integration.json)
+verifies that the reviewed head, synthetic PR checkout and final merge
+share complete tree `70e807052229324a9f0f7911d0b0668f367e693f`.
+
+The [five-host audit](doc/audit/2026-12-13/aihexlod-five-hosts.json) passes
+47 cases each on Linux LP64, Windows LLP64, Intel macOS, Apple Silicon
+and wasm32: 235 checks total. All 46 common case dictionaries agree.
+The single high-offset case correctly preserves existing output on long32
+hosts and removes partial output after a short read on LP64. Linux and
+wasm32 use fatal UBSan. All downloaded report ZIP digests and source hashes
+match; the [raw host observations](doc/audit/2026-12-13/aihexlod-five-hosts-reports.json.gz)
+remain distinct from local execution.
+
+The [actual packaged Linux SDK](doc/audit/2026-12-13/aihexlod-installed-sdk.json)
+passes package/source identity and all 928 installed-entry checks. A fresh
+48-case replay against its converter exactly matches the hosted installed
+gate and local fatal-UBSan observations, including the buffered stdout
+failure. The [raw SDK reports](doc/audit/2026-12-13/aihexlod-installed-sdk-reports.json.gz)
+also retain 32 relocated links, 16 original output-checked executions and
+the 104-tool runtime baseline (`GLIBC_2.34`, `libconfig.so.9`).
+
+The [original preflight](doc/audit/2026-12-13/aihexlod-preflight.json)
+and predecessor witnesses below remain unchanged. No full local ACK build
+or AVR hardware execution was performed. The historical `a10a6085` SDK
+contains the old converter; R-1 now calls for a newly selected and qualified
+release source containing #352, #353 and #355. Its frozen branch is preserved.
+
+## 2026-12-13 — AVR flash converter preflight
+
+The [aihexlod correction](doc/HOST-WIDTHS.md#avr-flash-conversion) removes
+unused symbol-table reads and decodes fixed disk fields explicitly. The
+actual predecessor SDK aborts on valid objects with 66 and 65,535 distinct
+symbols; both now produce the independently computed HEX bytes. Flash and
+seek limits are checked before replacing a destination, and stream errors
+fail and remove partial named output. Section-selection behavior is preserved.
+
+The [local preflight](doc/audit/2026-12-13/aihexlod-preflight.json) passes
+48 cases under fatal GCC UBSan and warning-as-error compilation, including
+34 exact outputs and 14 refusals. All 30 original valid controls match.
+Ten original/fixed observations retain the symbol-table failures, preflight
+preservation, truncated-input cleanup, buffered stdout failure and a real
+named-output write failure under a per-child file-size limit. The
+[raw reports](doc/audit/2026-12-13/aihexlod-preflight-reports.json.gz) bind
+input, source and binary hashes. Independent source/oracle review passed.
+
+The generic 47-case regression is wired into Linux, Windows, both Macs and
+wasm32; installed Linux CI adds the buffered stdout case. One high offset
+has intentionally different LP64 and long32 refusals. Full push CI and the
+hosted package/profile audits remain pending for the published candidate.
+Only the converter component was built locally. The frozen `a10a6085` SDK
+retains its predecessor; release package qualification is separate from
+this subsequently reproduced product limitation.
+
+## 2026-12-13 — Complete frozen rc1 rehearsal qualified
+
+[Rehearsal 49099645387](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+completed successfully at 12:43 UTC. The selected source remains
+`a10a60854d286d69be0cd4cef9a474de8de422db`, tree
+`9834a041f4f6713aec88b85035db3b198db9319f`. Its full push CI is green,
+it is an ancestor of main, and its tree matches the #351 integration.
+The [completed audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete.json)
+and [native completion audit](doc/audit/2026-12-13/release-native-a10a6085-complete.json)
+close the former partial checkpoint without changing the candidate.
+
+- All **19** staged payload checksums verify; the inventory has no missing
+  or additional payload, the release notes match the frozen source rendering,
+  and all four native packages plus both Wasm archives are present.
+- Linux has **928** installed entries; each Mac has **927**. All archive,
+  driver, interpreter and original native relocation observations match.
+  Linux retains 32 links / 16 output-checked executions; each Mac retains
+  16 links / 16 executions, for **48 original native executions** in total.
+- The Linux target receipt has **16 passed / 0 failed / 2 skipped**. The
+  Mac receipt has **4 / 0 / 1**. The **13** original native Windows PE32
+  outputs, diagnostics and statuses match the source expectations, and
+  their PE structures pass a fresh check. Windows installer identity and
+  the separate target runs do not establish installed-SDK relocation.
+- The two Wasm manifests enumerate **165** compiler-package and **54**
+  external-runner payload files. Every file's size and digest, exact ZIP
+  inventory, clean source revision and build-receipt/archive identity match.
+  The recorded Wasm source inventory digest is not independently rebuilt here.
+- Actual Linux ELF requirements match the 104-tool runtime inventory and
+  release baseline (`GLIBC_2.34`, `libconfig.so.9`). The local installed
+  checker correctly detects the ten tools needing the absent external
+  library. Two default/`-O1` EM44 smoke programs compile and execute locally;
+  the original hosted checker and optimized relocation executions passed.
+  The prior same-package **57 a65lod / 139 aslod** replays remain unchanged.
+
+The [complete raw reports](doc/audit/2026-12-13/release-rehearsal-a10a6085-complete-reports.json.gz),
+[native raw reports](doc/audit/2026-12-13/release-native-a10a6085-complete-reports.json.gz)
+and [native verifier](doc/audit/2026-12-13/verify-release-native-a10a6085.py)
+retain source, artifact and observation identities. Foreign binaries were
+executed on their original CI hosts; this Linux audit independently checked
+the bytes and observations. No full ACK build was run locally.
+
+The `v0.1.0-rc.1` tag remains unpublished. The connected tools can publish
+branches and merge PRs, but expose no tag-creation action. Command-line Git
+has no authenticated push session, and the fallback browser is signed out.
+The [publication handoff](doc/audit/2026-12-13/release-publication-a10a6085.md)
+records the exact next action and subsequent download verification. The tag
+workflow rebuilds the packages; its new files still require their own audit.
+Signed remainder #352 and ELF32 correction #353 remain post-candidate work.
+
+## 2026-12-13 — Frozen release Linux and Apple Silicon archives verified
+
+The [partial rehearsal audit](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint.json)
+keeps candidate `a10a60854d286d69be0cd4cef9a474de8de422db` fixed. Its
+[actual Linux release SDK](doc/audit/2026-12-13/release-linux-sdk-a10a6085.json)
+passes archive/manifest and all 928 installed-entry checks, retains 32
+relocated links and 16 output-checked executions, and matches the 104-tool
+runtime baseline. Fresh installed-tool replays pass all
+[57 a65lod cases](doc/audit/2026-12-13/a65lod-release-sdk-a10a6085.json) and
+[139 aslod cases](doc/audit/2026-12-13/aslod-release-sdk-a10a6085.json).
+
+The downloaded Apple Silicon archive matches all 927 installed entries,
+the arm64 driver/interpreter identities and all 16 native relocated execution
+receipts. Those programs ran on the original Mac CI runner; the archive
+identity and raw observations were independently checked from Linux.
+The downloaded Linux target receipt has 16 passes, no failures and two
+documented skips. The [checkpoint reports](doc/audit/2026-12-13/release-rehearsal-a10a6085-checkpoint-reports.json.gz)
+retain the original metadata and native observations.
+
+At the 12:20:27 UTC checkpoint, [rehearsal 49099645387](https://github.com/CrispStrobe/ack/actions/runs/49099645387)
+remained in progress. Windows and Intel Mac packages and both remaining
+target jobs were active. The Wasm package job had passed, but its archive
+audit and the complete staged checksum/release-note inventory were pending.
+No version tag or SDK release was published. Signed remainder #352 and
+the ELF32 correction #353 remain separate post-candidate increments.
+
+## 2026-12-13 — ELF32 converter integrated after SDK and five-host checks
+
+[#353](https://github.com/CrispStrobe/ack/pull/353) merged at
+`b03cb7a62233f66547a5094c0ec717cc0915eabc`. Exact head `4b2a418f`
+passed all 122 steps in its [full push build](https://github.com/CrispStrobe/ack/actions/runs/49105491775)
+and the [five-host source matrix](https://github.com/CrispStrobe/ack/actions/runs/49105510456).
+The [downloaded host audit](doc/audit/2026-12-13/aelflod-five-hosts.json)
+verifies the ZIP digests, measured ABIs, source identities and all 144
+matching cases on each host (720 checks total). Linux and wasm32 used
+fatal UBSan; Windows LLP64 and both macOS architectures also passed.
+
+The [actual Linux SDK audit](doc/audit/2026-12-13/aelflod-installed-sdk.json)
+binds all 928 installed entries to this source and verifies that the packaged
+converter is the staged executable. A fresh replay of the actual package
+passes all 144 cases and matches every host. The audit also retains the
+hosted 32 relocated links / 16 output-checked executions and verifies the
+104-tool runtime dependency baseline. The [host reports](doc/audit/2026-12-13/aelflod-five-hosts-reports.json.gz)
+and [SDK reports](doc/audit/2026-12-13/aelflod-installed-sdk-reports.json.gz)
+preserve the underlying evidence. The earlier preflight remains unchanged,
+including its reproduced predecessor failures and valid compiler outputs.
+This correction and signed remainder are post-candidate work; the frozen
+`a10a6085` release rehearsal remains separate.
+
+## 2026-12-13 — Signed remainder integrated after native and hosted gates
+
+[#352](https://github.com/CrispStrobe/ack/pull/352) merged at
+`0d778e24d7547862919eb4725bcda1e19d8f1e84` after exact head `dc8c431b`
+passed its [full push build](https://github.com/CrispStrobe/ack/actions/runs/49101545296),
+[native long32/long64 run](https://github.com/CrispStrobe/ack/actions/runs/49101590045)
+and all ten relevant public Node/Chromium/Firefox/WebKit steps. The
+[integration audit](doc/audit/2026-12-13/em64-rmi-integration.json) verifies
+that the merge differs from the reviewed head only in the completed `aslod`
+documentation checkpoint. The frozen `a10a6085` SDK candidate is unchanged.
+
+The full interpreter now executes `RMI 8` with truncation-toward-zero remainder,
+the dividend's sign and an exact zero for signed minimum rem minus one.
+The narrow remainder helper also avoids host `LONG_MIN % -1` undefined behavior.
+Checked/masked/unchecked execution preserves zero-divisor policy, returning
+handlers, operand consumption, first-trap behavior and function-result invalidation.
+
+The [downloaded native audit](doc/audit/2026-12-13/em64-rmi-native-and-hosted-steps.json)
+verifies 345 checks and 336 retained image hashes per host, nine predecessor
+refusals per host and nine independently recomputed groups of 289 operand
+pairs. Both host widths agree on the images and expected bytes. Native scope
+is EM22/24/44; the public runner executes EM22/44 and refuses EM24. The
+[original reports and audit tools](doc/audit/2026-12-13/em64-rmi-native-and-hosted-steps.tar.xz)
+retain source inventories, artifact identities and successful browser-step
+observations separately from the wider Wasm job and its final per-engine
+artifact audit, which were still pending when this merge was accepted.
+
+## 2026-12-13 — ELF32 converter bounds and output preflight
+
+The `aelflod` correction checks the actual ELF option widths and uses widened
+section, alignment, symbol-offset and segment arithmetic before narrowing.
+It also writes header padding for empty images, checks payload reads and
+buffered writes, and preserves an existing destination until layout validation
+has succeeded. The [scope and reproduction commands](doc/HOST-WIDTHS.md#elf32-field-and-segment-limits)
+keep this increment separate from complete object metadata validation.
+
+The [source-bound preflight](doc/audit/2026-12-13/aelflod-preflight.json)
+passes 144 cases under fatal GCC UBSan. The actual predecessor SDK reproduces
+eight failures: two overflowing memory spans, three truncated numeric fields,
+an accepted option suffix, missing empty-image padding and an undetected short
+payload. Nineteen valid predecessor controls pass the independent byte oracle.
+Actual ACK outputs for six Linux ELF targets and three supported debugger
+routes are byte-identical between original and corrected components; the
+existing MIPS debugger warning is retained separately. The [full reports](doc/audit/2026-12-13/aelflod-preflight-reports.json.gz)
+also retain a detected buffered stdout failure.
+
+Only the converter component was rebuilt locally. The actual new SDK, full
+push build and all five host profiles still require qualification before
+integration. These conversion checks do not claim native execution, and the
+frozen SDK candidate is unchanged.
+
+## 2026-12-13 — All five hosted flat/i51 converter profiles verified
+
+The remaining Linux fatal-UBSan job in the [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49096430382)
+passed. The [completed downloaded audit](doc/audit/2026-12-13/aslod-five-hosts-complete.json)
+verifies all five artifact ZIP digests, the exact source hashes and identical
+139-case dictionaries on Linux LP64, Windows LLP64, both macOS architectures
+and Emscripten wasm32: 695 checks in total. Linux and wasm32 use fatal UBSan.
+The [complete reports](doc/audit/2026-12-13/aslod-five-hosts-complete-reports.json.gz)
+retain 51 exact outputs, 87 destination-preserving refusals and one removed
+partial output per host. The synthetic PR checkout has the same complete
+tree as reviewed head `a10a6085` and integrated merge `1172fc86`.
+
+This closes the separately pending hosted component matrix. The earlier
+four-host checkpoint below and its original files remain unchanged. The
+actual installed SDK acceptance and frozen release-package qualification
+remain separate; this audit does not move the release candidate.
+
+## 2026-12-13 — Flat/i51 limits integrated and replacement SDK candidate frozen
+
+[#351](https://github.com/CrispStrobe/ack/pull/351) merged at
+`1172fc86729af4e40c9c444c9942474e66be47b5`. Its complete tree,
+`9834a041f4f6713aec88b85035db3b198db9319f`, is identical to tested head
+`a10a60854d286d69be0cd4cef9a474de8de422db` and the synthetic PR checkout.
+The exact head's [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49096412791)
+passed all 120 Linux steps. The [downloaded SDK audit](doc/audit/2026-12-13/aslod-installed-hosted.json)
+verifies the actual archive, manifest, all 928 installed entries, 32 relocated
+links and 16 output-checked executions. Its 104-tool runtime scan retains
+the `GLIBC_2.34` maximum and ten EGO passes requiring `libconfig.so.9`.
+
+All 139 `aslod` cases pass against the installed SDK: 51 exact valid outputs,
+87 refusals preserving an existing destination, and one truncated-input
+failure that removes its partial output. The same SDK passes all 45 i51
+RAM-boundary cases and five platform contracts. The [retained SDK reports](doc/audit/2026-12-13/aslod-installed-hosted-reports.json.gz)
+bind these checks to the distributed executable and source hashes.
+
+The [five-profile acceptance](doc/audit/2026-12-13/aslod-profile-acceptance.json)
+compares complete case dictionaries from the actual Linux SDK, local Linux
+fatal UBSan, Windows LLP64, Intel macOS, Apple Silicon macOS and Emscripten
+wasm32 with fatal UBSan. All 139 results match. The [hosted source-matrix audit](doc/audit/2026-12-13/aslod-five-hosts.json)
+verifies four downloaded host ZIPs and 556 checks; its separate Linux
+sanitizer job was still queued at the final observation. That additional
+matrix repetition is recorded as pending, rather than describing the whole
+workflow as complete. The [four full reports](doc/audit/2026-12-13/aslod-five-hosts-reports.json.gz)
+and the source-bound preflight below preserve the independent acceptance scopes.
+
+The immutable branch `ci/release-rehearsal-rc1-a10a6085` selects the tested
+head, an ancestor of main with the identical integrated tree. A [fresh release
+rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49099645387) now
+includes the converter correction. The [candidate record](doc/audit/2026-12-13/release-candidate-a10a6085.json)
+keeps full-CI acceptance separate from release-package qualification. The
+new staged inventory, native receipts and actual release SDK replays of
+57 `a65lod` and 139 `aslod` cases remain required before the version tag.
+The previous `69d985b4` branch and receipts remain unchanged. No SDK version
+tag was created, and later audit-only documentation does not move this candidate.
+
+## 2026-12-13 — Superseded AArch64 source PR closed; native qualification retained
+
+[#312](https://github.com/CrispStrobe/ack/pull/312) is closed as superseded,
+without merging its stale branch. The [13-file source audit](doc/audit/2026-12-13/r6-supersession.json)
+compares its original `222b912c` head with prototype `b439cc11`: nine files
+are identical and four retain the original changes with later additions.
+Catalog/build-isolation changes were adopted through `20e73d52`; `80bb05d7`
+retains the opt-in workflow policy. The three DOS386 files are already on
+both main and the prototype through #330 at `2807b4f3`.
+
+This closes the redundant source PR, not the native execution milestone.
+The original head passed [full push CI](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
+and the [Linux high-pointer check](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942).
+Both Apple Silicon attempts were cancelled without any executed step. The
+earlier native success at `9c707c9d` predates the newer runtime. R-6 now points
+to a manual `runner=apple-silicon` dispatch on the selected current prototype;
+the `ci:aarch64` label requests Linux only. No prototype is promoted to the SDK.
+
+## 2026-12-13 — Frozen candidate Linux release archive independently verified
+
+The [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738)
+at frozen revision `69d985b4` passed all 119 Linux steps. The separate
+[release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
+also completed its Linux packaging job. The [actual release SDK audit](doc/audit/2026-12-13/release-linux-sdk-69d985b4.json)
+verifies both downloaded ZIP digests, the tarball and manifest, source/tree
+identity, version `0.1.0-rc.1` and all 928 installed entries against the
+relocation receipt. It retains 32 successful links and 16 output-checked
+executions with original staging hidden. A fresh scan of all 104 ELF tools
+matches the manifest, with maximum `GLIBC_2.34` and ten EGO passes requiring
+`libconfig.so.9`; the hosted loader check passed.
+
+The [installed release converter replay](doc/audit/2026-12-13/a65lod-release-sdk-69d985b4.json)
+passes all 57 `a65lod` cases: 18 exact outputs and 39 refusals preserving
+existing output. The [package reports](doc/audit/2026-12-13/release-linux-sdk-69d985b4-reports.json.gz)
+and [converter reports](doc/audit/2026-12-13/a65lod-release-sdk-69d985b4-reports.json.gz)
+retain their original identities. This is the actual release tarball, separate
+from the earlier full-CI SDK and from the newer `aslod` implementation. It
+does not qualify later source or the full multi-host staged release inventory.
+No SDK version tag was created by this checkpoint.
+
+## 2026-12-13 — Flat and i51 converter limit correction
+
+`aslod` now parses `-l`, `-m` and `-i` as complete unsigned 32-bit target
+constants, decodes disk fields without signed host shifts, and widens section
+endpoints and image-size arithmetic before adding. The flat image limit counts
+alignment padding before DATA. ROM images preserve the packed DATA/IDATA
+copies, and zero still disables an individual limit. Invalid options, headers,
+section sizes, alignments and limits preserve an existing destination; stream
+errors are reported and partial named output is removed.
+
+The [source-bound preflight](doc/audit/2026-12-13/aslod.json) retains five
+actual predecessor failures: a wrapped limit, an aligned image-size undercount,
+a wrapped RAM endpoint, a zero-alignment fault and excessive initialized TEXT
+bytes. The updated component passes 139 cases under fatal GCC UBSan and all
+139 cases in a separate copy of the downloaded `69d985b4` SDK with only the
+converter replaced. The installed predecessor passes 23 valid-output controls;
+an independent 120-layout byte comparison agrees between original/current
+components and a Python oracle. Both comparison components use fatal UBSan.
+The existing i51 suite passes all 45 RAM-boundary cases and five platform
+description contracts using the component-overlay SDK. A buffered stdout
+write failure is also detected. The [complete reports](doc/audit/2026-12-13/aslod-reports.json.gz)
+retain source, executable, fixture and output hashes and the original failures.
+
+Only the converter component was rebuilt locally. At this preflight checkpoint,
+full push CI, five-host acceptance and the actual new installed SDK replay
+were still required; their completed integration is recorded above.
+The [operation notes](doc/HOST-WIDTHS.md#flat-and-i51-image-limits) keep this
+width/limit increment separate from complete object-file metadata validation.
+
+## 2026-12-13 — Frozen integrated SDK candidate
+
+After #349 and #350 merged, the release-preparation commit
+`69d985b404fc510942afd07c20079e5dc437d1f6` added the intended release notes,
+current roadmap and source-bound qualification records. Its tree is
+`2f02717be7be92168010d8ec0be38deed4701506`. The immutable rehearsal branch
+`ci/release-rehearsal-rc1-69d985b4` points to that exact revision.
+
+The [09:32 UTC checkpoint](doc/audit/2026-12-13/release-candidate-69d985b4.json)
+records the queued [full push build](https://github.com/CrispStrobe/ack/actions/runs/49093103738),
+[SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49093104589)
+and [main target matrix](https://github.com/CrispStrobe/ack/actions/runs/49093103787).
+Its complete archive inventory, runtime compatibility, relocated execution
+receipts and installed 57-case converter replay still require verification.
+No SDK tag was created. Later audit-only documentation commits retain this
+candidate; only a correction to the released product or packaging selects
+a replacement source.
+
+## 2026-12-13 — Corrected SDK packages verified and a release blocker isolated
+
+The [replacement rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+at `81a75f95` completed every native builder, all three target jobs, Wasm
+and staging. The [complete downloaded audit](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete.json)
+verifies all 19 staged checksums, four native identities, both Wasm packages,
+rendered release notes and complete inventory coverage. Linux's 104 actual
+ELF tools require at most `GLIBC_2.34` and use `libconfig.so.9` for the ten
+EGO passes. The Linux and two macOS relocation receipts bind all installed
+files to their archives and preserve 64 compile checks and 48 output-checked
+executions with original staging hidden. The downloaded target receipts
+also retain Linux 16 pass/0 fail/2 skips, macOS 4 pass/0 fail/1 skip, and
+all 13 output-checked native Windows programs with validated PE32 images.
+The [compressed source-bound reports](doc/audit/2026-12-13/release-rehearsal-linux-baseline-complete-reports.json.gz)
+and [replay script](doc/audit/2026-12-13/verify-sdk-rehearsal.py) retain the
+independent audit. Local smoke executions pass; the local loader check
+correctly reports the absent external libconfig runtime. The hosted
+104-tool loader check passes with that runtime installed.
+
+The later [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49084490869)
+at `67e828da` includes signed CII and the baseline correction. Its
+[08:24 UTC checkpoint](doc/audit/2026-12-13/release-rehearsal-67-checkpoint.json)
+verifies the downloaded Linux archive and all 32 compile/16 execution
+receipts. The Apple Silicon job passed, but this checkpoint records job,
+step and artifact provenance only, without re-auditing those Mac archive
+bytes. Other jobs were pending or running; no complete staged inventory
+was available. [Raw retained reports](doc/audit/2026-12-13/release-rehearsal-67-checkpoint-reports.json.gz)
+preserve that exact scope.
+
+The downloaded Linux SDK also reproduces the nonzero-base `a65lod` checksum
+bug: `:01800000EA15` has a nonzero byte sum, whereas the required record is
+`:01800000EA95`. This is a product failure despite successful package and
+runtime checks. Both earlier sources are withheld from final publication;
+the corrected writer is now merged in #350. Qualify the final integrated source
+instead. No SDK tag or
+versioned release was created by these audits.
+
+## 2026-12-13 — Signed division and 6502 image-writer qualification
+
+[Signed division #349](https://github.com/CrispStrobe/ack/pull/349) merged at
+`59ad1349` after qualification of head `9b237080`. The merge has the exact
+qualified source tree `ad8cf86b`. It adds full-EM `DVI 8` on EM22/24/44. Division uses unsigned
+magnitudes, truncates toward zero and preserves checked overflow, SIM recovery,
+returning trap handlers and function-result invalidation. `RMI 8` remains
+separate. The [local audit](doc/audit/2026-12-13/em64-dvi-local.json)
+records 2,695 checks over 2,244 runtime images, including the eight earlier
+arithmetic suites and initializer-parser controls. A separate fatal-UBSan interpreter passed all 363 DVI checks
+and 354 images. Nine identical images are refused by the pre-DVI interpreter.
+The [original reports](doc/audit/2026-12-13/em64-dvi-local-reports.tar.xz)
+preserve the component build, generated-header and SDK provenance. This archive
+contains reports rather than all generated images; each image was hashed
+before the reports were retained.
+
+The exact-head [full push build](https://github.com/CrispStrobe/ack/actions/runs/49085407270)
+passed all 119 steps. Both [native-width jobs](https://github.com/CrispStrobe/ack/actions/runs/49085429802)
+passed 2,947 checks and 2,244 runtime images each, including 363 DVI checks
+and nine predecessor refusals. The downloaded images and expected results
+match across long32, long64 and the local preflight. All nine exact64
+replay steps in the [public Wasm job](https://github.com/CrispStrobe/ack/actions/runs/49085429890)
+passed through Node, Chromium, Firefox and WebKit before merge. Native EM24
+is covered; public EM24 remains an explicit refusal. The broader Wasm job
+and its later artifact audit are separate from that completed operation scope.
+The [hosted receipt](doc/audit/2026-12-13/em64-dvi-hosted.json) and
+[retained reports](doc/audit/2026-12-13/em64-dvi-hosted-reports.tar.xz)
+verify the downloaded full-push/native images and preserve the successful
+public-step metadata. At this checkpoint the wider Wasm job is still running
+its language/target matrix; its final artifact has not been uploaded for
+independent package/image comparison.
+
+The host-width audit reproduced two `a65lod` defects in the SDK from
+`81a75f95`. At the normal 0x8000 base, `-x` emitted `:01800000EA15` for a
+single EA byte; the correct checksum is 95. Both `-b 0x100008000` and
+`-l 0x100008000` silently narrowed to 0x8000 on LP64, while junk suffixes
+were also accepted. The initial [#350](https://github.com/CrispStrobe/ack/pull/350)
+candidate at `f9dd14ae` adds numeric endpoint/range checks and a nonempty 16-bit window
+before creating output, and calculates checksums from the emitted absolute
+address. Its five-host image suite adds 45 cases to the existing 57; all
+102 passed locally under fatal UBSan, and the same new regression rejects
+the installed predecessor's invalid checksum. Native and wasm32 acceptance
+remain tied to the hosted receipts.
+
+The [installed SDK replay](doc/audit/2026-12-13/a65lod-installed-sdk-f9dd14ae.json)
+verifies the actual Linux archive from the successful [full push build](https://github.com/CrispStrobe/ack/actions/runs/49085700810)
+at `f9dd14ae`. Its packaged `bin/a65lod` passes all 45 new cases: 16 valid
+images and 29 refused inputs that preserve the existing output. The default
+HEX record is now `:01800000EA95`. This uses the distributed binary without
+rebuilding it; [retained reports](doc/audit/2026-12-13/a65lod-installed-sdk-f9dd14ae-reports.json.gz)
+bind the ZIP, archive, tool, source-pinned harness and observed outputs.
+The [historical audit script](doc/audit/2026-12-13/verify-a65lod-sdk-f9dd14ae.py)
+is retained unchanged for hash attribution; its paths describe the original
+audit environment rather than a portable command-line interface.
+
+The initial [wasm32 host job](https://github.com/CrispStrobe/ack/actions/runs/49085718867/job/150990569445)
+then exposed a libc difference: its `strtoul` consumes bare `0x` as zero.
+The first parser consequently reached a section-window refusal instead of
+rejecting the malformed number. The [superseded host audit](doc/audit/2026-12-13/a65lod-f9dd14ae-wasm-failure.json)
+and [original reports](doc/audit/2026-12-13/a65lod-f9dd14ae-reports.json.gz)
+retain that failed Wasm path alongside the three successful native profiles.
+The revised candidate `76f563f8` explicitly
+requires a hex digit after the prefix, accounting for an optional plus sign
+and leading whitespace. Its 114-case local fatal-UBSan run includes 57
+`a65lod` cases: 18 valid outputs and 39 refusals preserving existing output.
+The earlier 45-case installed-SDK receipt remains evidence for `f9dd14ae`
+on Linux; it does not qualify the revised source or the failed Wasm path.
+
+The revised head's [full push build](https://github.com/CrispStrobe/ack/actions/runs/49089656811)
+passed all 119 steps. Its separate [installed SDK replay](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8.json)
+passes all 57 source-pinned converter cases against the distributed Linux
+binary, including every bare-prefix variant. The [original reports](doc/audit/2026-12-13/a65lod-installed-sdk-76f563f8-reports.json.gz)
+bind the ZIP, archive, embedded source tree, converter hash and all captured
+calls. The [portable helper](doc/audit/2026-12-13/verify-a65lod-sdk.py) and
+[invocation notes](doc/audit/2026-12-13/a65lod-sdk-replay.md) support replay
+with explicit repository, artifact-directory and immutable-source arguments.
+
+[#350](https://github.com/CrispStrobe/ack/pull/350) merged at `1e160f37`
+after the corrected [five-host gate](https://github.com/CrispStrobe/ack/actions/runs/49089662492)
+passed. The [downloaded audit](doc/audit/2026-12-13/a65lod-five-hosts.json)
+verifies all five ZIP digests and 114 matching case results per host: Linux,
+wasm32, Apple Silicon, Intel Mac and Windows. Linux and wasm32 used fatal
+UBSan. The original 57 BIN/HEX/UF2 cases remain unchanged; the 57 converter
+cases also match the installed Linux SDK replay. HEX line endings are
+normalized; binary and UF2 receipts hash raw bytes. The [retained reports](doc/audit/2026-12-13/a65lod-five-hosts-reports.json.gz)
+include the original ZIPs, metadata, logs and case results.
+
+Both increments received independent source/test review. Their remote Git
+trees match the local candidates exactly. They modify disjoint paths, and
+the combined merge tree `116386c1` matches the independently computed clean
+merge. The [integration receipt](doc/audit/2026-12-13/source-integration-gates.json)
+binds both full push gates, scoped host checks and actual merge parents/trees.
+The package rehearsal
+at `67e828da` predates these fixes; its successful checks do not qualify them
+or the broken predecessor HEX route for publication.
+
+## 2026-12-13 — Integrated rehearsal exposed Linux runtime drift
+
+The [integrated SDK rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+completed at `3371f474`, including native packages, Wasm, target jobs and staging.
+The [downloaded audit](doc/audit/2026-12-13/release-rehearsal-integrated.json)
+verifies all 19 staged checksum entries, complete inventory coverage and native
+package identities. Independently checking the actual Linux binaries exposed
+`libconfig.so.11` and an interpreter
+requirement for `GLIBC_2.42`; the staged release notes specify `libconfig.so.9`.
+The runtime compatibility check excluded this rehearsal from publication
+despite the successful workflow and structural inventory checks.
+
+The release workflow's `ubuntu-latest` builder drifted from the full C/C++
+workflow's `ubuntu-24.04` baseline. [#348](https://github.com/CrispStrobe/ack/pull/348)
+pins that builder and adds `--linux-release-baseline` to both Linux package
+commands. The gate rejects actual ELF requirements above `GLIBC_2.34` or a
+libconfig SONAME other than `libconfig.so.9` before opening the archive.
+All 14 runtime tests, 35 package tests and four independent real-SDK CLI
+checks passed. The original incompatible artifact is refused for both
+dependency mismatches without producing payloads; the earlier SDK is accepted.
+The correction merged at `67e828da` after its [full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075834325)
+passed on `81a75f95`. The [new rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49075856193)
+at that source remains required before SDK publication. It includes MLI/SLI
+but predates the CII merge; its receipts cannot qualify later combined main.
+No SDK tag was pushed. The original failed rehearsal at `3371f474` includes
+#335 and #345 and predates all three new signed-operation increments.
+
+The [fixed full-CI SDK audit](doc/audit/2026-12-13/linux-release-baseline-hosted.json)
+verifies both downloaded ZIP digests and the archive/manifest identity at
+`81a75f95`. Fresh ELF scanning finds 104 tools requiring at most `GLIBC_2.34`,
+with ten EGO passes requiring `libconfig.so.9`. Hosted relocation passed
+32 links, 16 executions and the installed 104-tool loader check with original
+staging hidden and restored. Two local EM44 smoke runs passed; the installed
+checker correctly detected the locally absent libconfig runtime. This receipt
+does not claim that later combined main was rebuilt or that the separate
+release rehearsal has completed. Its snapshot preserves the remaining job
+states and available artifact IDs for the next audit.
+
+## 2026-12-13 — Signed multiplication and left shift integrated
+
+[#344](https://github.com/CrispStrobe/ack/pull/344) merged at `4d2e813f`, then
+[#346](https://github.com/CrispStrobe/ack/pull/346) at `f58cee90`. Full EM22/24/44
+now execute `MLI 8` and `SLI 8`, preserving checked overflow, masked and
+unchecked wrapping, and the signed shift-count recovery policy. The shared
+negative-word decoder correction is included. The bounded EM44W admission
+policy remains separate.
+
+| PR head qualified before merge | Full push C/C++ CI | Native long32/long64 | Pinned Wasm/browser |
+| --- | --- | --- | --- |
+| #344 `41bdf1c5` | [49031824709](https://github.com/CrispStrobe/ack/actions/runs/49031824709) | [49031829561](https://github.com/CrispStrobe/ack/actions/runs/49031829561) | [49031829490](https://github.com/CrispStrobe/ack/actions/runs/49031829490) |
+| #346 `25688890` | [49032037657](https://github.com/CrispStrobe/ack/actions/runs/49032037657) | [49032041532](https://github.com/CrispStrobe/ack/actions/runs/49032041532) | [49032041600](https://github.com/CrispStrobe/ack/actions/runs/49032041600) |
+
+Every linked workflow passed. The native-width jobs executed the new operation
+suites, and the pinned Wasm workflows passed their Node and three-browser
+steps. The full push builds also passed package and standalone-runner
+qualification. These results qualify the stated PR heads; the earlier local
+and supplementary Emscripten 3.1.69 receipts retain their original scope.
+
+The SDK rehearsal at `3371f474` predates both signed operations. No SDK tag
+was created by these merges. Signed divide and remainder remain separate
+increments. [#347](https://github.com/CrispStrobe/ack/pull/347) subsequently
+merged at `6f6384da` after its synchronized head `c3b64bf9` passed the
+[full push gate](https://github.com/CrispStrobe/ack/actions/runs/49075243587),
+including all 119 Linux steps. This integrates signed `CII` widening/narrowing
+and both optimizer corrections while preserving the MLI/SLI suites and the
+remaining `DVI`/`CUI` refusal controls.
+The earlier `1457c22d` head passed its own full push, native-width and pinned
+browser workflows before synchronization.
+
+The combined [local preflight](doc/audit/2026-12-13/em64-combined-integration.json)
+passed all eight exact64 commands: 2,128 checks and 1,686 executable images.
+Only the combined interpreter was rebuilt; encoder, assembler and corrected
+optimizers came from the verified `1457c22d` SDK. All tracked source files
+matched tree `55af9b96`, every image digest verified, and the seven untracked
+audit files remained unchanged throughout. Local `d36b0809` and published
+`c3b64bf9` have the same complete tree and parents. The [full reports and
+images](doc/audit/2026-12-13/em64-combined-integration-reports.tar.xz) preserve
+the original source state. The new [native long32/long64 gate](https://github.com/CrispStrobe/ack/actions/runs/49075248273)
+also passed. The full push gate passed on that exact head; all eight public
+Node and three-browser exact64 steps also passed, with the wider Wasm workflow
+still completing its separate target checks at this checkpoint.
+The [hosted integration audit](doc/audit/2026-12-13/em64-hosted-integration.json)
+retains the successful full-push receipt, both native-width artifacts and
+cross-width image/oracle comparisons. Each native profile passed 2,584 checks
+and 1,890 image entries, including rotations and predecessor controls. All
+1,890 pairs agree across widths; the 1,686 overlapping local/hosted pairs
+also agree. The actual merge has the same tree as all three tested checkouts.
+
+## 2026-12-13 — EGO reader and host replay acceptance completed
+
+The [EGO reader's five-host workflow](https://github.com/CrispStrobe/ack/actions/runs/49026333440)
+completed, including Apple Silicon job `150799607071`. The [final audit](doc/audit/2026-12-13/ego-five-hosts.json)
+verifies the size and SHA-256 of every downloaded ZIP, all reader source hashes,
+and 84 successful cases per host: 420 results on Linux, wasm32, both Macs and
+Windows. The 83 host-independent cases agree exactly. The huge-member case
+correctly reports truncated data on LP64 and the earlier host-offset refusal
+on LLP64/wasm32. Apple Silicon and Intel macOS receipts are byte-identical.
+Linux and wasm32 used sanitizers. This closes the focused EGO reader acceptance;
+other unchecked host-pointer and file-position conversions remain open.
+
+The [current HP-7 run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+also completed. Its Apple Silicon retry `150813848429` was downloaded together
+with the original Linux reference. ZIP, package and manifest hashes verify.
+Fresh `--require-audit --rerun` execution passed 612 comparisons and 156 images
+for Linux, plus 468 comparisons and 114 images for Apple Silicon. Both fresh
+receipts are byte-identical to their CI originals, and the checker dependency
+blobs match the earlier qualified checker.
+
+The [complete four-native-host set](doc/audit/2026-12-13/hp7-four-consumers.json)
+combines those 1,080 fresh comparisons and 270 executions with the previously
+verified Intel Mac and Windows consumers, totaling 1,698 comparisons and
+441 executions. Windows remains EM44-only; Linux and both Macs cover CP/M.
+The tested checkout is `01ed30f4`, with the exact reference package retained.
+This replays saved native outputs in Node and does not rebuild or qualify
+later compiler revisions. The original audits and new compact receipts are
+preserved separately.
+
+## 2026-12-12 — Signed conversion and optimizer stack effects
+
+The independent [P0-5 `CII` increment](doc/EM64-SIGNED-CONVERSIONS.md)
+adds exact eight-byte signed widening and narrowing to EM22/24/44 while
+preserving byte and halfword source semantics. It checks each width before
+reading the value, sign-extends with unsigned bits, and preserves checked
+conversion traps and masked/unchecked truncation.
+
+The regression derives 1,024 value/width oracle pairs across 32 profiles.
+Its native and fatal-UBSan runs each passed 579 checks over 558 images,
+including nine identical-image predecessor refusals. The six exact64 CI
+commands passed 1,744 checks over 1,293 runtime images. All 98 bounded EM44W
+startup checks passed under UBSan. A supplementary Emscripten 3.1.69/public
+Node replay passed 364 executions, 194 EM24 refusals and four result/state
+controls, including 24 validated conversion-error cores. The new fixtures exposed two optimizer
+problems: removing a wide conversion before a smaller store discarded
+remaining stack bytes; folding EM44 `CII 4 → 8` into `LDC` produced an
+unsupported instruction. Both fixes preserve the established narrow folds.
+Illegal-width identity, roundtrip and related folds now retain their trap.
+Holding the candidate interpreter fixed, all 16 old-optimizer partial-store
+images fail with status 41 while their corrected counterparts return zero.
+The [retained archive](doc/audit/2026-12-12/em64-cii-reports.tar.xz) includes
+the original failed literal fold, complete reports and CII fixture images.
+
+The source-bound [qualification record](doc/audit/2026-12-12/em64-cii.json)
+keeps the normal, sanitizer, predecessor and existing-suite results separate.
+Only interpreter and compact-optimizer components are rebuilt locally;
+the encoder and assembler come from the verified `0212fd25` SDK. Full push
+CI, native long32 and the pinned browser matrix remain integration gates.
+The candidate does not enlarge EM44W admission or implement `CUI`/`CIU`.
+
+## 2026-12-12 — Signed left shift and combined exact64 preflight
+
+[#346](https://github.com/CrispStrobe/ack/pull/346) adds `SLI 8` to classic
+EM22/24/44 with checked overflow, masked wrapping and bounded shift-count
+recovery. Its negative-count tests also exposed an undefined signed shift
+in the shared word reader. The corrected decoder preserves signed arithmetic
+on both long32 and long64 hosts.
+
+The new suite derives 430 value/count pairs from Python integer and byte
+oracles. It passed 246 checks over 237 images normally and with fatal GCC
+UBSan, including nine genuine predecessor failures. A supplementary
+Emscripten 3.1.69/public Node run passed 159 executions, 78 required EM24
+refusals and four result/state controls. The candidate retains its full
+native and supplementary Wasm evidence, including original source identities.
+
+The [combined preflight](doc/audit/2026-12-12/em64-combined-preflight.json)
+joined main `e156df0f`, corrected multiplication `7436b94c` and left-shift
+source `9129d17` at local commit `61ec60d0`. All seven exact64 CI commands
+passed: 343 parser cases and 1,215 interpreter checks, covering 1,128
+runtime-image entries. The production C merged cleanly. The three workflows
+needed both adjacent suite steps, artifact paths and separate browser loops
+preserved. Their YAML and affected shell bodies parse successfully.
+
+Only the interpreter component was rebuilt locally against the retained
+SDK at `0212fd25`. This verifies local compatibility; full push CI, native
+long32 and the pinned browser matrix remain separate gates. Merge #344
+before #346 after their required gates pass.
+
+The final #346 candidate includes synchronized #344 head `41bdf1c5` and
+current main `75e4c33f`, while
+its PR base remains `main`. The [head mapping](doc/audit/2026-12-12/em64-combined-head.json)
+verifies that all code, tests and workflows still match the tested combined
+tree. The latest host receipts and candidate wording are retained from main.
+
+## 2026-12-12 — Signed full-EM multiplication candidate
+
+At implementation checkpoint `7436b94c`, the full interpreter executes
+`MLI 8` on EM22, EM24 and EM44. Checked
+classic images raise integer overflow; masking that trap or disabling the
+TEST flag preserves the low eight product bytes. The bounded EM44W path
+keeps its existing checked behavior. Host multiplication uses unsigned bits.
+
+The [new gate](doc/EM64-SIGNED-MULTIPLICATION.md) passed 165 checks over
+156 images, including nine predecessor refusals, with both the normal
+Linux interpreter component and a fatal-UBSan build. The existing exact64
+suite passed 253 checks over 237 images. The separate EM44W startup/argv
+suite passed 48 checks. Compiler and optimizer tools came from the verified
+SDK at `0212fd2580b1c00ae605520ba2b2652a82dafafd`; only the interpreter
+component was rebuilt. The reports retain those identities. These are local
+checks; hosted builds and pinned browser-package qualification remain separate.
+A supplementary Emscripten 3.1.69 build at `62704b34` passed 105 public Node
+executions, 51 EM24 refusals and four controls. The [audit](doc/audit/2026-12-12/em64-mli.json)
+keeps its 32-bit-long toolchain, native input reports and source checkpoint separate.
+
+## 2026-12-12 — Host replay and EGO reader integrated
+
+[#335](https://github.com/CrispStrobe/ack/pull/335) merged at `1dce14bb`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49016392653)
+passed at `aaa0f4e4`. Its clean merge onto `edadeb2e` also passed all 84
+malformed-report and virtual-filesystem controls. Linux now saves its own
+replay receipt, and consumers check that receipt as well as their own.
+The [downloaded Linux, Intel Mac and Windows reports](doc/audit/2026-12-12/hp7-current-consumers.json)
+passed 1,230 file comparisons and 327 fresh image executions using the original
+Wasm package. All saved CI receipts agree; Windows differs only in text
+line endings. Windows remains EM44-only. These artifacts retain their tested
+merge checkout `01ed30f4`; they do not represent a new compiler build at `1dce14bb`.
+
+[#345](https://github.com/CrispStrobe/ack/pull/345) merged at `3371f474`
+after the full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49026131749)
+passed at `9142e9f8`. The clean merge onto `1dce14bb` passed all
+[84 actual-source archive checks](doc/audit/2026-12-12/ego-main-integration.json)
+with fatal GCC UBSan and reproduced the three predecessor faults. EGO now
+decodes signed archive fields explicitly, checks file extents and offsets,
+keeps member EOF stable, and parses string metadata without hanging.
+Its separate five-host matrix and the current HP-7 Apple Silicon consumer
+remain open qualifications. The integrated trees match the local merge checks.
+The cancelled HP-7 Apple Silicon job was retried as `150813848429` after
+the Intel Mac job finished; that retry remains pending at this checkpoint.
+
+The [four available EGO host receipts](doc/audit/2026-12-12/ego-four-hosts.json)
+passed 84 cases each on Linux LP64, wasm32, Intel macOS and Windows LLP64.
+All ZIP identities and source hashes verify. Of the 84 cases, 83 have the
+same results on all four hosts. A deliberately huge member is refused
+everywhere: LP64 reports truncated data, while long32 hosts detect the file
+offset limit first. Linux and wasm32 used sanitizers. Apple Silicon remains
+pending; these 336 results do not complete its five-host acceptance.
+
+## 2026-12-12 — Classic image writers verified on five hosts
+
+The [#334 host-width workflow](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+completed on Linux LP64, wasm32, Intel macOS, Apple Silicon and Windows LLP64.
+All five ZIP sizes and SHA-256 digests verify. The
+[saved receipt comparison](doc/audit/2026-12-12/host-images-five-hosts.json)
+agrees on all 57 converter cases per host: 17 BIN, 18 HEX and 22 UF2 cases,
+or 285 hosted results. BIN and UF2 compare raw bytes; HEX normalizes CRLF.
+The six converter/test source blobs also match the checked main revision.
+
+The same reports agree on 118 linked images and 12 refusal results per host,
+serialized field bytes and symbol displays. This closes the classic
+image-writer subtask. Other host-width conversions and EGO's new archive
+reader keep their separate acceptance work.
+
+## 2026-12-12 — Completed release rehearsal and macOS archives
+
+The [rehearsal at `81b5c7ce`](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+completed all four native packages, Wasm, three target jobs and staging.
+Publication and upload were correctly skipped. The
+[final staged archive audit](doc/audit/2026-12-12/release-rehearsal-complete.json)
+verifies all 18 checksum entries, complete inventory coverage and an empty
+optional-assets omission list. `target-matrix.txt` is included. This older
+revision predates release-note staging, so it has no `RELEASE-NOTES.md`.
+
+For each Mac archive, the audit reconstructs all 927 installed-file identities,
+checks the actual Mach-O driver architecture, version `0.1.0-rc.1`, source
+record and executable digests, and verifies the retained native test logs.
+Original staging was hidden during the relocated tests and restored afterward.
+Each Mac passed 16 C/Pascal/Modula-2/BASIC executions on EM22 and EM44 at
+default optimization and `-O6`, for 32 native executions altogether.
+
+These are verified records of execution on the original Mac runners, not
+new local Mach-O executions. The relocation jobs used different source paths;
+their Pascal and Modula-2 image hashes differ, and the images were not retained
+for a byte-level comparison. Their execution results all pass. Cross-host
+byte reproducibility remains the separate HP-7 gate.
+
+The standalone [Wasm publication](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+also passed, producing [the package at `77307c1b`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c).
+The SDK prerelease still needs a rehearsal of the selected integrated main
+revision, including the later Linux runtime checker and staged release notes.
+The new [integrated rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49030374270)
+is queued at `3371f474`, through the opt-in branch
+`ci/release-rehearsal-integrated-3371f474`. It includes #335 and #345 and
+publishes nothing. The SDK tag remains unpushed while that run is pending.
+
+## 2026-12-12 — Signed multiplication CI expectation corrected
+
+The first full build of [#344](https://github.com/CrispStrobe/ack/pull/344)
+failed because the unsigned suite still expected `MLI 8` to be unsupported.
+The identical failing image reproduced locally. Commit `7436b94c` changes
+that negative control to the still-unsupported `DVI 8`, matching the values
+suite. All six exact64 CI commands then passed locally: 343 parser cases and
+978 interpreter checks covering 891 runtime-image entries. The
+[candidate receipt](https://github.com/CrispStrobe/ack/blob/7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2/doc/audit/2026-12-12/em64-mli-ci-regression.json)
+keeps the reused SDK/interpreter identities and failed CI artifact separate.
+The implementation and corrected regression remain at `7436b94c` after
+synchronization with current main. The synchronized PR head requires its own
+successful full push C/C++ CI run before integration.
+
+## 2026-12-12 — Release source validation and Wasm packages
+
+[#333](https://github.com/CrispStrobe/ack/pull/333) merged at `77307c1b`
+after the full [push build](https://github.com/CrispStrobe/ack/actions/runs/49014391964)
+and [PR quick gate](https://github.com/CrispStrobe/ack/actions/runs/49014426874)
+passed at `81b5c7ce`. The [rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+passed Windows and Wasm packaging and all three target-matrix jobs.
+Its called Wasm workflow correctly skipped publication. Linux and macOS
+SDK packaging and final staging remain pending at this checkpoint.
+
+[#338](https://github.com/CrispStrobe/ack/pull/338) merged at `4b88a0ae`
+after its full [push build](https://github.com/CrispStrobe/ack/actions/runs/49017387408)
+passed. The smaller PR quick job was still queued. On the merged revision,
+the [release workflow](https://github.com/CrispStrobe/ack/actions/runs/49021738977)
+correctly skipped ordinary main-branch work, while the standalone
+[target matrix](https://github.com/CrispStrobe/ack/actions/runs/49021738956) remained scheduled.
+
+The [download verification](doc/audit/2026-12-12/release-wasm.json) passed
+all nine checksums and both package inventories.
+
+| Package | Files | Decoded virtual files | Stage paths |
+| --- | ---: | ---: | ---: |
+| Full | 166 | 607 | 71 |
+| External | 55 | 39 | 16 |
+
+The external package covers six targets. Its 30 fresh checks passed in Node,
+using QEMU for Linux i386. PC86 and DOS checks cover structure and linking.
+This local replay omitted native compiler comparison and browser checks.
+The package evidence is bound to `81b5c7ce`. The integrated revision
+`77307c1b` requires its own qualification.
+The existing standalone [Wasm publication workflow on main](https://github.com/CrispStrobe/ack/actions/runs/49020155229)
+is pending. No `v0.1.0-rc.1` tag has been pushed.
+
+The [native rehearsal audit](doc/audit/2026-12-12/release-native.json)
+verified the Windows installer bytes and source manifest, plus the retained
+results from all three target jobs.
+
+| Target job | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| Linux suites | 16 | 0 | 2 |
+| Intel macOS suites | 4 | 0 | 1 |
+| Native Windows PE32 fixtures | 13 | 0 | 0 |
+
+Linux skipped the missing `linuxarm` test script and the Wine route. The
+separate native Windows job passed its 13 fixtures. macOS skipped CP/M.
+The audit preserves source records marked dirty by generated logs and
+verifies their tracked source hashes. The Windows target ZIP associates
+its source through GitHub metadata and has no embedded source receipt.
+These checks preserve SDK installation, relocation and physical-device
+qualification as separate work.
+
+The current [#335 Linux reference](doc/audit/2026-12-12/hp7-current-linux.json)
+also passed. A fresh replay with its own packaged runners reproduced
+all 612 comparisons and executed all 156 images. The saved CI receipt
+and new local receipt are byte-identical. The checker and fixture blobs
+match PR head `aaa0f4e4`. Native consumers and the full push build remain
+queued at this checkpoint, so #335 remains open.
+
+## 2026-12-12 — EGO compact-library headers and messages
+
+EGO's separate `.ma` reader now decodes signed 32-bit header fields
+consistently, checks file positions and member extents, rejects short headers
+and retains EOF at member boundaries. It accepts archive-first input and
+valid string metadata before `MES ms_ext`; the earlier string case could
+hang the installed optimizer. Incomplete messages and strings fail promptly.
+
+The [local audit](doc/audit/2026-12-12/ego-archive.json) records 84 successful
+checks each under fatal UBSan on Linux LP64 and supplementary wasm32.
+An isolated `ic` build in the verified SDK at `0212fd25` passed 24 optimized
+four-language executions, 24 valid-library executions, 24 malformed-library
+refusals and three archive-first checks. All 42 preserved linked images were
+byte-identical to the baseline. The original SDK accepted 18 malformed
+header/extent cases and hung on valid MES string metadata. The test stops
+that original hang after two seconds and cleans up its optimizer processes.
+The [reproduction guide](doc/HOST-WIDTHS.md#ego-compact-libraries) distinguishes
+these component checks from full hosted builds and five-host acceptance.
+
+## 2026-12-12 — Image converters merged, host checks pending
+
+[#334](https://github.com/CrispStrobe/ack/pull/334) merged at `e98de6d3`
+after its full [push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49016394635)
+passed at `5abb75ea`. All 57 converter cases also passed with the
+[actual packaged Linux SDK](https://github.com/CrispStrobe/ack/actions/runs/49016394635/artifacts/16635149455).
+The [host-width run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+has passed on Intel macOS and Windows. Linux, wasm32 and Apple Silicon
+remain pending at this checkpoint. HP-6 remains open.
+All 57 results match across the packaged SDK, Linux and local Wasm builds,
+and the two native CI receipts. The [converter audit](doc/audit/2026-12-12/host-images.json)
+records the source identities, artifact hashes and case results.
+HEX comparisons normalize CRLF to LF. BIN and UF2 comparisons use raw bytes.
+A further property check passed 429 cases with seed `33420261212`,
+covering 229 byte comparisons and 200 exact refusal checks.
+
+The documentation from [#340](https://github.com/CrispStrobe/ack/pull/340)
+and [#341](https://github.com/CrispStrobe/ack/pull/341) is also merged.
+The [48 program checks below](#2026-12-12--runtime-check-against-the-main-sdk-at-0212fd25)
+retain their original SDK revision.
+
+## 2026-12-12 — Runtime check against the main SDK at 0212fd25
+
+The [main Linux build at `0212fd25`](https://github.com/CrispStrobe/ack/actions/runs/49014002497)
+passed. After verifying the [downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49014002497/artifacts/16635556904),
+all 48 C, Pascal, Modula-2 and BASIC programs compiled and ran on EM22,
+EM24 and EM44 at levels 0, 1, 2 and 6. Every execution returned zero,
+printed `ACK smoke ok` with a newline and wrote no stderr. The SDK's
+host tools and source record were unchanged after testing.
+
+The checker from [#337 at `e98fbc8e`](https://github.com/CrispStrobe/ack/commit/e98fbc8ed5797c217f89b975b89709eb5af2e76a)
+was tested with copied host files and a local runtime-manifest fixture.
+It again identified ten helpers without libconfig and passed all 104
+when Debian libconfig9 1.5-0.4 was available. The [runtime record](doc/audit/2026-12-12/linux-sdk-runtime.json)
+contains the SDK, checker, library, fixture and image digests. The downloaded
+archive predates the installed checker and remains separate from the
+feature branch's pending full build.
+
+## 2026-12-12 — Local checks for pending host and release fixes
+
+The local results below were recorded before #334 and #338 merged.
+The full builds for #335, #337 and #339 remain queued on the revisions shown.
+These results cover focused local tests and historical CI artifacts.
+Publication requires a successful rehearsal on the integrated main revision.
+
+- [#334](https://github.com/CrispStrobe/ack/pull/334) at `5abb75ea`
+  fixes image address overflow, section ranges and empty ROM placements.
+  All 57 converter cases passed on Linux and Wasm. Local checks also
+  compared 40 valid outputs byte for byte and passed 12 RP2040 simulations.
+  The new [Intel Mac artifact](https://github.com/CrispStrobe/ack/actions/runs/49016398807/artifacts/16635530980)
+  matched all 57 results after verifying its ZIP digest. Its prospective
+  merge checkout was `d416a2ac`.
+- [#335](https://github.com/CrispStrobe/ack/pull/335) at `aaa0f4e4`
+  saves an independent Linux receipt and verifies it when checking a Mac
+  or Windows consumer. All 84 rejection tests passed. Replaying the
+  [artifacts from three hosts at `8c18cd20`](doc/audit/2026-12-12/hp7-integrated.json)
+  passed 1,230 comparisons and 327 image runs. The earlier
+  [set from four hosts](https://github.com/CrispStrobe/ack/actions/runs/48979625913),
+  including Apple Silicon, passed 1,698 comparisons and 441 runs.
+- [#337](https://github.com/CrispStrobe/ack/pull/337) at `e98fbc8e`
+  adds `ack-check-runtime`, records Linux dependencies and tool digests,
+  and checks installed files and effective execute permission before
+  resolving libraries. All ten synthetic tests passed. The
+  [prior Linux SDK at `4d88aa4a`](https://github.com/CrispStrobe/ack/actions/runs/49007209394/artifacts/16632842122)
+  contains 104 host tools, including ten that need `libconfig.so.9`.
+  Repacking that SDK for the local fixture passed 32 links and 16 QEMU
+  executions. Separate runner checks passed 13 controls and eight runs.
+  These checks reused the prior SDK without a new local compiler build.
+- [#338](https://github.com/CrispStrobe/ack/pull/338) at `3693205a`
+  skips the release workflow's source job on pushes to `main` and `default`,
+  leaving the standalone target matrix to run once. Separate concurrency
+  groups for each event prevent pushes from replacing pending manual
+  rehearsals. Isolated workflow checks passed for tag releases, dispatches,
+  backfills and rehearsal branches after #333.
+- [#339](https://github.com/CrispStrobe/ack/pull/339) at `12dcef13`
+  stages the versioned release notes with source-addressed document links
+  and includes them in the checksum inventory. Publication uses the
+  verified notes file. All 32 package tests passed on that branch.
+  The local combination of #333, #334, #335, #337, #338 and #339 passed
+  35 package tests and ten runtime tests. The notes checks execute the
+  publication shell with valid, altered, unlisted and missing notes.
+
+The [candidate record](doc/audit/2026-12-12/ack-candidates.json) identifies
+the revisions, SDK fixture and local results. Linux GCC and Wasm32
+also passed the archive, symbol, 118-link and 12-refusal tests. Both
+produced the same 82 serialized field bytes. The local Wasm compiler
+was Emscripten 3.1.69. Hosted CI uses 4.0.23. Clang 19 warned that
+the 16-bit relocation count cannot overflow its 32-bit allocation size
+in `util/led/scan.c`. This pre-existing warning did not fail the tests.
+
+## 2026-12-12 — Pascal units and DOS386
+
+[#331](https://github.com/CrispStrobe/ack/pull/331) merged at `bb3c3460`.
+The [push job](https://github.com/CrispStrobe/ack/actions/runs/49007209394)
+now runs the compact images. A nested procedure reads an inherited
+parameter and writes a local variable in its parent. With that job's
+Linux SDK and a separate EMVM runner, all 16 combinations of EM22, EM24,
+EM44 and EMVM at levels 0, 1, 2 and 6 printed `42` and exited cleanly.
+The standalone unit failed to link as expected in each case. The explicit
+incomplete link and the 53 Pascal extension tests passed. The Linux
+optimizer needed `libconfig.so.9` from level 2.
+
+[#330](https://github.com/CrispStrobe/ack/pull/330) merged at `2807b4f3`.
+DOS386 now takes file attributes from the argument on the stack and
+passes them in CX. Both the [fix](https://github.com/CrispStrobe/ack/actions/runs/49007133098)
+and the [prototype branch](https://github.com/CrispStrobe/ack/actions/runs/49007268420)
+passed 64 DOSBox-X cases apiece, including four negative controls.
+All 38 source digests in each report matched its revision. The [download
+record](doc/audit/2026-12-12/dos-pascal.json) also includes the separate
+Linux AArch64 probe. Under QEMU the wide pointer produced exit 73 and
+the truncated control produced 91. Native Apple Silicon remains separate.
+
+## 2026-12-12 — Release checksums and integrated replay
+
+[#329](https://github.com/CrispStrobe/ack/pull/329) merged at `0212fd25`.
+Its [push build](https://github.com/CrispStrobe/ack/actions/runs/49007072501)
+passed. Staging takes the Linux target matrix before calculating checksums.
+Adding packages requires a valid existing checksum inventory. All 24
+offline package tests passed on the merged tree.
+
+The [integrated compiler run](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+at `8c18cd20` provided three [verified archives](doc/audit/2026-12-12/hp7-integrated.json)
+for this checkpoint. The Linux, Intel Mac and Windows results passed
+1,230 file comparisons and 327 image reruns in Node. The two consumers
+included their CI receipts. For Linux the checker from [#335](https://github.com/CrispStrobe/ack/pull/335)
+generated a local receipt and verified it after relocation. Each build
+counts once. Windows covered EM44 only. The Apple Silicon job was
+cancelled before executing any steps and is excluded from these totals.
+
+## 2026-12-12 — Release tooling merged and compiler candidates pending
+
+[#339](https://github.com/CrispStrobe/ack/pull/339) merged at
+`ceb0b716e3690a70ef2269efb438e73a11c8c928` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49018078293)
+passed at `12dcef136ffbeb5270b02c022c6a6ef69b4c1faa`. Release staging
+includes the reviewed notes in `SHA256SUMS`; publication verifies and uses
+that same file as its body.
+
+[#337](https://github.com/CrispStrobe/ack/pull/337) merged at
+`eaa444efa7db0a033150a129c9a4709ea1d65537` after the exact-head
+[push C/C++ CI](https://github.com/CrispStrobe/ack/actions/runs/49017810726)
+passed at `e98fbc8ed5797c217f89b975b89709eb5af2e76a`. Its
+[downloaded SDK](https://github.com/CrispStrobe/ack/actions/runs/49017810726/artifacts/16638877691)
+passed package identity verification for that revision and Linux x86-64.
+The installed `ack-check-runtime` detected all ten affected helpers when
+`libconfig.so.9` was absent and passed all 104 tools with the library present.
+The driver reported `0.1.0-rc.1`. C on EM44 at `-O2` and `-O6` printed
+exactly `ACK smoke ok`, exited zero and wrote no stderr; both linked images
+were identical. The [compact receipt](doc/audit/2026-12-12/linux-sdk-runtime-merged.json)
+records the archive digests and execution results. These are checks of the
+actual PR SDK, separate from the earlier locally repacked fixtures and the
+later combined `main` revision.
+
+The earlier [release rehearsal](https://github.com/CrispStrobe/ack/actions/runs/49014391829)
+at `81b5c7ce` has now passed Linux SDK packaging, alongside Windows,
+Wasm and all three target jobs. Both macOS SDK builds remain in progress.
+Final staging and a rehearsal containing the newly merged fixes remain
+outstanding. No `v0.1.0-rc.1` tag or SDK prerelease was published.
+
+Current job status for the [image-converter host run](https://github.com/CrispStrobe/ack/actions/runs/49016398807)
+is success on Linux LP64, wasm32, Intel macOS and Windows; Apple Silicon
+remains queued. The [new HP-7 run](https://github.com/CrispStrobe/ack/actions/runs/49016397946)
+has successful Linux-reference and Windows-consumer jobs; both macOS
+consumers remain queued. The older
+[Apple Silicon retry](https://github.com/CrispStrobe/ack/actions/runs/49006738332/job/150760650736)
+was cancelled. These updates record live job status. New Linux/wasm32
+host-width receipts and the Windows reproduction receipt still require
+downloaded verification; the existing three-host integrated receipt is unchanged.
+
+Two additional implementation candidates remain outside `main`:
+
+- [#344](https://github.com/CrispStrobe/ack/pull/344) at `a11959f3`
+  adds checked, masked and unchecked signed `MLI 8` for EM22/24/44 while
+  preserving EM44W's existing policy. Its suite passed 165 checks over
+  156 images with a normal interpreter component and again with fatal
+  GCC UBSan. Existing exact64 checks passed 253 checks over 237 images;
+  all 48 EM44W startup/argument checks also passed. A supplementary
+  Emscripten 3.1.69 build passed 105 public Node executions, 51 EM24
+  refusals and four result/state controls. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/a11959f3bcc874df76749ee918ae4dc4dedefb4f/doc/audit/2026-12-12/em64-mli.json)
+  distinguishes those local results from the pending full push gate and
+  pinned Emscripten 4.0.23/browser qualification. The `ci:full` label has
+  requested the 32-/64-bit host matrix and hosted qualification. Signed division,
+  remainder, left shift and the remaining conversions stay separate.
+- [#345](https://github.com/CrispStrobe/ack/pull/345) at `9142e9f8`
+  validates EGO's compact-library header fields, member extents and I/O;
+  preserves member EOF and fixes string metadata before an export list.
+  Its focused probe passed 84 checks on Linux and 84 on wasm32, both
+  with fatal UBSan. The installed component passed 24 four-language
+  executions, 24 valid-library executions, 24 malformed-library refusals
+  and three archive-first checks. All 42 preserved images matched the
+  original SDK byte for byte. The
+  [source-bound receipt](https://github.com/CrispStrobe/ack/blob/9142e9f87b96b0f66de4a4a7bb37c302f8411088/doc/audit/2026-12-12/ego-archive.json)
+  retains the local component identities. Full push CI and the five-host
+  gate remain pending; local wasm32 used Emscripten 3.1.69. The `ci:wasm`
+  label has requested packaged compiler qualification.
+
+Both candidates reused the verified compiler SDK at `0212fd25`, rebuilding
+only their affected component locally. A clean local combination with
+`eaa444ef` in either merge order produced tree
+`7c6ab2e018e38e872fb7f5b67d156d6daea1f01a`. This establishes merge
+compatibility. Hosted execution and release acceptance remain separate gates.
+
+## 2026-12-12 — Archive indexes on five hosts
+
+[#322](https://github.com/CrispStrobe/ack/pull/322) merged at `3e55105d`
+and [#326](https://github.com/CrispStrobe/ack/pull/326) at `6f681833`.
+The [traversal](https://github.com/CrispStrobe/ack/actions/runs/48980637478)
+and [output](https://github.com/CrispStrobe/ack/actions/runs/48986891159)
+jobs ran on Linux x86-64, Windows x64, both Mac architectures and wasm32.
+On each host, `aal` and `arch` each passed 22 commands and two byte
+comparisons with 19-byte and 20-byte indexes. The second run also checked
+the serialized position `0x7ffffffe`. All five invalid cases left the
+original archive unchanged. These limits used synthetic offsets.
+
+On Linux, GCC 14.2 with fatal UBSan repeated the checks on `8c18cd20`.
+All 18 padding controls, 118 byte-exact links, 12 linker refusals, both
+symbol displays and the 82-byte field test passed. With the new archiver
+and the [Linux SDK at 123f6c39](https://github.com/CrispStrobe/ack/actions/runs/48992103181/artifacts/16625163659),
+an [811-member archive](doc/audit/2026-12-12/archiver-execution.json)
+linked to identical programs from direct arguments and a member list.
+Both printed `aal member list ok` under QEMU i386 10.0.13 and exited 0.
+
+## 2026-12-12 — Pascal unit frames
+
+[#317](https://github.com/CrispStrobe/ack/pull/317) merged at `a2b3d42f`
+and [#325](https://github.com/CrispStrobe/ack/pull/325) at `15d10134`.
+The [push](https://github.com/CrispStrobe/ack/actions/runs/48987474145)
+and [PR](https://github.com/CrispStrobe/ack/actions/runs/48987476309)
+builds passed. The [local comparison](doc/audit/2026-12-12/pascal-unit-execution.json)
+kept the Linux SDK at `123f6c39` fixed and replaced only `em_pc`.
+On EM22, EM24, EM44 and EMVM at levels 0, 1, 2 and 6, the old frontend
+failed all 16 local-variable cases. The new frontend passed all 16,
+printing `12` and `42`. Both versions passed the 16 shared I/O runs.
+The rebuilt frontend also passed all 53 extension tests. The compact
+runs used a separately built EMVM runner.
+
+## 2026-12-12 — Saved replay receipts
+
+[#320](https://github.com/CrispStrobe/ack/pull/320) merged at `8c18cd20`.
+All four ZIPs from its [PR run](https://github.com/CrispStrobe/ack/actions/runs/48979625913)
+matched GitHub's sizes and digests. The [replay results](doc/audit/2026-12-12/hp7-receipts.json)
+cover 1,698 byte comparisons and 441 image executions under Node after
+download. Each Mac and Windows receipt matched all three Linux summaries
+and its three native summaries. Windows covered EM44 only. The checks
+rejected 59 inconsistent reports and 14 altered filesystems.
+
+The earlier [main run at 3aeff763](https://github.com/CrispStrobe/ack/actions/runs/48976994665)
+passed on all four jobs. [At f55a79b7](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
+the Apple Silicon job was cancelled. The other three passed. The
+[post-merge run](https://github.com/CrispStrobe/ack/actions/runs/49006738332)
+uses a fresh Linux reference.
+
+## 2026-12-12 — EM diagnostics and linker portability
+
+- A Pascal unit linked alone now fails on stderr without a new image.
+  [#307](https://github.com/CrispStrobe/ack/pull/307) passed both
+  [native and worker checks](https://github.com/CrispStrobe/ack/actions/runs/48966577179/job/150607604924)
+  for EM44. [#316](https://github.com/CrispStrobe/ack/pull/316)
+  closes the remaining case where optimization removes the references
+  to the standard files. The [Linux test](https://github.com/CrispStrobe/ack/actions/runs/48976759532/job/150639896526)
+  rejected 16 standalone links on EM22, EM24, EM44 and EMVM at levels
+  0, 1, 2 and 6. The matching programs using the unit linked on all four
+  profiles and printed `42` in all 12 full-interpreter runs.
+- [#319](https://github.com/CrispStrobe/ack/pull/319) merged at
+  [bb549272](https://github.com/CrispStrobe/ack/commit/bb54927254c64595f22a6568fb95dc25a9b68d53).
+  The [Linux build](https://github.com/CrispStrobe/ack/actions/runs/48979472678)
+  and [PR check](https://github.com/CrispStrobe/ack/actions/runs/48979624173)
+  passed the Pascal suite. The new cases distinguish the default
+  descriptor 2 binding from strict mode's ordinary file parameter and
+  check both output streams.
+- [#315](https://github.com/CrispStrobe/ack/pull/315) removed the unused
+  `C_LIB` assignment that caused a driver warning with `-ansi`.
+  The [Linux check](https://github.com/CrispStrobe/ack/actions/runs/48975367004/job/150635478974)
+  compared eight pairs of linked images across the four EM profiles,
+  at default optimization and `-O6`. All pairs matched.
+- [#308](https://github.com/CrispStrobe/ack/pull/308) fixed relocations
+  spanning a linker buffer boundary and preserved branch addends during
+  partial links. In the [five-host run](https://github.com/CrispStrobe/ack/actions/runs/48974883519),
+  Linux x86-64, Windows x64, both macOS architectures and wasm32 each
+  passed 118 byte-exact links and 12 refusal checks. Each also passed
+  the 82-byte field check and the two symbol display tests.
+- [#321](https://github.com/CrispStrobe/ack/pull/321) merged at
+  [5696e8a0](https://github.com/CrispStrobe/ack/commit/5696e8a02d745945a75909ceaafb563ed77c50ea).
+  The [Linux job](https://github.com/CrispStrobe/ack/actions/runs/48979775992/job/150649652801)
+  passed the four workloads and saved its own [batch results](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782).
+  The timings below come from the earlier Linux SDK. The job checks
+  program results without applying a timing threshold.
+
+## 2026-12-12 — AArch64 prototype on two hosts
+
+At `9c707c9d` in [#312](https://github.com/CrispStrobe/ack/pull/312),
+[Linux under QEMU](https://github.com/CrispStrobe/ack/actions/runs/48976187456/job/150638087296)
+returned 73 for the full pointer and 91 for the deliberately truncated
+one. The ABS64 relocation at `0x100200008` pointed to `0x100200000`.
+The driver also rejected the wrong model.
+[Apple Silicon](https://github.com/CrispStrobe/ack/actions/runs/48976187456/job/150638086754)
+returned 73 with empty output from the signed Mach-O. Both the default
+and optimized console suites passed, including the six ABI refusals.
+These results apply to the prototype based on `d19bffcc`. They do not
+qualify later additions to the draft or an SDK release.
+
+At [`222b912c`](https://github.com/CrispStrobe/ack/commit/222b912cbcbcf149b3128a23afb95e79bf5f5bb3),
+the same branch includes the updated Darwin runtime and the DOS386
+fix proposed in [#330](https://github.com/CrispStrobe/ack/pull/330).
+A focused Linux build of tree `692029f0` passed the high-address probe
+under QEMU 10.0.13 with LLVM 19.1.7 and GNU Binutils 2.44. Each preserved
+the relocation above, returned 73 and 91 respectively for the full and
+narrowed pointers, and refused the 4/4 model. All 64 Wasm inventory and
+data model tests passed. The [new hosted run](https://github.com/CrispStrobe/ack/actions/runs/49007273428)
+covers the native Apple Silicon console separately.
+
+## 2026-12-12 — Runtime inventories and package checks
+
+The [#306 branch run](https://github.com/CrispStrobe/ack/actions/runs/48969949932)
+and [PR run](https://github.com/CrispStrobe/ack/actions/runs/48969953879)
+each passed 105 language, target and optimization combinations before
+[the merge](https://github.com/CrispStrobe/ack/commit/69610042738d49372a1c2b0e2208fdc97a5c0385). Linux and
+each Mac checked 30, Windows checked 15 on EM44. For each language the
+Linux checker rejected eight compiler changes, nine runtime changes,
+two duplicate keys and seven incorrectly typed fields.
+
+The [#313 PR run](https://github.com/CrispStrobe/ack/actions/runs/48971981167)
+and [#314 PR run](https://github.com/CrispStrobe/ack/actions/runs/48974337016)
+each rejected 38 inconsistent reports. The second also rejected 14
+inconsistent virtual filesystems. Within each run, both Macs and
+Windows obtained the same Linux reference archive and reported matching
+manifest and Linux summary digests for all three languages. Each Mac
+compared 468 files and reran 114 images. Windows compared 150 files and
+reran 57 images. The native summaries have distinct hashes on each host.
+
+[#313 merged at 544d44b7](https://github.com/CrispStrobe/ack/commit/544d44b7ca3560fbe3a7d723c7d41361e5f0cab3)
+and [#314 at f55a79b7](https://github.com/CrispStrobe/ack/commit/f55a79b7fb86cb9ab46ca9eb8a152f62ae02b354).
+The [integrated comparison](https://github.com/CrispStrobe/ack/actions/runs/48988891792)
+uses a fresh Linux package.
+
+The [job records](doc/audit/2026-12-12/host-checks.json) include the
+tested revisions and artifact digests for these runs, the five linker
+jobs and both prototype jobs. They distinguish each PR checkout from
+its source branch. Integrated main needs its own run.
 
 ## 2026-12-12 — Compact VM program timings
 
@@ -33,6 +1915,14 @@ Wrapping EGO reduced one multiplication each in the raster and conversion
 programs. It left the hash and filter unchanged. Even identical images
 showed timing variation on this shared host. These results support keeping
 the two options independent. They say nothing about 8051 hardware timing.
+
+The [hosted reports](doc/audit/2026-12-12/emvm-hosted.json) from
+[`c57c90dd`](https://github.com/CrispStrobe/ack/actions/runs/48979775992/artifacts/16621966782)
+and [`123f6c39`](https://github.com/CrispStrobe/ack/actions/runs/48992103181/artifacts/16625209495)
+matched the local image digests, byte sizes, reduction counts and dispatch
+counts for all 36 cases each. All 72 hosted medians agreed with their
+recorded batches. The downloads contained reports only, so image identity
+here rests on recorded digests. Timing stays outside the pass criteria.
 
 ## 2026-12-12 — Archive and Pascal integration trial
 
@@ -140,8 +2030,14 @@ the program digests and the separate [follow-up](https://github.com/CrispStrobe/
 The Linux SDK reproduced the failing image exactly. Its empty `.data`
 section shared the address of `.bss`. Omitting that header left all
 payload bytes and all twelve other programs unchanged at fixed paths.
-The [new Windows job](https://github.com/CrispStrobe/ack/actions/runs/48978483021)
-must verify the minimal program's exit status of 42 and both empty streams.
+The [PR job](https://github.com/CrispStrobe/ack/actions/runs/48978483021/job/150645403533)
+and [merged Windows job](https://github.com/CrispStrobe/ack/actions/runs/48992103166/job/150688793602)
+both passed all 13 programs. The minimal program returned 42 with empty
+stdout and stderr. [Both downloaded archives](doc/audit/2026-12-12/win32-merged.json)
+matched the GitHub digests and contained the same 104 files byte for byte.
+The PE checks passed again and all results matched the recorded EM44
+references. Native execution is now required by the target matrix.
+This covers PE32 console output. The Windows SDK still omits `em_int`.
 
 ## 2026-12-12 — Local integration with the Linux SDK
 

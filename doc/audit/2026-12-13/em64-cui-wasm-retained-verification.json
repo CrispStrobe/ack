@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "retainedFiles": 10,
+  "engines": {
+    "node": {
+      "executedCases": 517,
+      "refusedEm24Cases": 275,
+      "controls": 4,
+      "originalCoreValidations": 279
+    },
+    "chromium": {
+      "executedCases": 517,
+      "refusedEm24Cases": 275,
+      "controls": 4,
+      "originalCoreValidations": 279
+    },
+    "firefox": {
+      "executedCases": 517,
+      "refusedEm24Cases": 275,
+      "controls": 4,
+      "originalCoreValidations": 279
+    },
+    "webkit": {
+      "executedCases": 517,
+      "refusedEm24Cases": 275,
+      "controls": 4,
+      "originalCoreValidations": 279
+    }
+  },
+  "caseObservations": 3168,
+  "executedFixtureObservations": 2068,
+  "refusedEm24Observations": 1100,
+  "omittedEmbeddedCoreOccurrences": 2232,
+  "coreDumpBytesRetained": false,
+  "scope": "Offline recheck of retained source/image identities, expectations, outcomes and explicit core-omission provenance.",
+  "limitation": "Core contents were validated against the original artifact before omission; this replay does not revalidate omitted core bytes."
+}

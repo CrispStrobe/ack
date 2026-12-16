@@ -1,0 +1,65 @@
+{
+  "assemblyParents": [
+    "adf7c07d2f493079201c2e0349ec0e47792110f8",
+    "41bdf1c5e9c94cd2688b5028f0de1367ea6809e5"
+  ],
+  "base": "main",
+  "blobComparison": {
+    "comparedTrackedFileCount": 9221,
+    "differingCodeTestWorkflowPaths": [],
+    "excludedDirectory": "doc/audit/",
+    "excludedMarkdownPaths": [
+      "HISTORY.md",
+      "PLAN.md",
+      "README.md",
+      "doc/EM64-SIGNED-LEFT-SHIFT.md",
+      "doc/EM64-SIGNED-MULTIPLICATION.md",
+      "doc/HOST-PORTABILITY-PLAN.md"
+    ],
+    "pathModeTypeBlobIndexSha256": "15cc68700f061d6fcb889c9b6d2d0ccf33a5a8675dd5738150f7334243015b9d",
+    "result": "identical",
+    "scope": "Every tracked file except the six named Markdown documents and doc/audit/**; includes all code, tests and workflows"
+  },
+  "dependsOnPullRequest": 344,
+  "latestMain": "75e4c33fc9fd22bd372f538653b94df111562899",
+  "preflightReceipt": "em64-combined-preflight.json",
+  "preflightReceiptSha256": "72b4a95c093d69b1c1df39f2d3bedc9697ce63a51562aba2eccb89b3033a2f0b",
+  "preservedStandaloneReceipts": {
+    "doc/audit/2026-12-12/ego-four-hosts.json": {
+      "blob": "b630bc34a4bc23edde2c078a237d6e5db3441219",
+      "parent": "75e4c33fc9fd22bd372f538653b94df111562899"
+    },
+    "doc/audit/2026-12-12/em64-mli-ci-regression.json": {
+      "blob": "774c09f960c3babc5aacfe80a5ccb1ec549660c4",
+      "parent": "41bdf1c5e9c94cd2688b5028f0de1367ea6809e5"
+    },
+    "doc/audit/2026-12-12/em64-mli.json": {
+      "blob": "4ea339c3cd2c2559e8274d0eee0a5d75ad9f97b2",
+      "parent": "41bdf1c5e9c94cd2688b5028f0de1367ea6809e5"
+    },
+    "doc/audit/2026-12-12/em64-sli.json": {
+      "blob": "619fe0376bf3af89aed3c387d86b4ef557e506af",
+      "parent": "adf7c07d2f493079201c2e0349ec0e47792110f8"
+    },
+    "doc/audit/2026-12-12/hp7-current-consumers.json": {
+      "blob": "c6b4286e22d0f1d34b19075c502f8fc89d9a1eec",
+      "parent": "75e4c33fc9fd22bd372f538653b94df111562899"
+    }
+  },
+  "pullRequest": 346,
+  "qualification": "The existing seven-suite native preflight remains bound to its original source. Identical tested blobs avoid a redundant broad rerun; final-head full push C/C++ CI is still required.",
+  "schemaVersion": 1,
+  "scope": "Mapping from the final two-parent #346 candidate to the previously tested combined production tree; not a new hosted qualification",
+  "signedMultiplicationSync": {
+    "head": "41bdf1c5e9c94cd2688b5028f0de1367ea6809e5",
+    "parents": [
+      "7436b94cf7e44d70b58a1e0610d5fcdb0c2fa1e2",
+      "75e4c33fc9fd22bd372f538653b94df111562899"
+    ],
+    "tree": "a2621f0c87327136695d2227da2e39161abf1714"
+  },
+  "testedCombinedCommit": "61ec60d0a1ae8a135faf2bd2739786d7c5470c68",
+  "testedCombinedTree": "6fea740d03dda5b6b43dc17a9d725ffdea7e5ef7",
+  "validation": "All three workflow YAML documents parse, all five affected shell bodies pass bash -n, and git diff --check passes",
+  "workflowResolution": "Preserve both MLI and SLI commands, artifact paths and separate complete Wasm browser loops exactly as in the tested combined tree"
+}

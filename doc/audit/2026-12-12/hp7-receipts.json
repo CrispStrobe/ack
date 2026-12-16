@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "pr": 320,
+  "head": "bf02fb421f2145efcac14b50cd08446991d357b1",
+  "event": "pull_request",
+  "checkout": "b6141e1b4fb183c45ca4764da0348241bfd57c43",
+  "sourceTree": "1f4278ae815fd7a056d58a2eb55e6a4061d3ee27",
+  "run": 48979625913,
+  "scope": "All ZIPs match the sizes and SHA-256 digests from GitHub. The Linux reference was checked with verify_reference against the shared package. The other jobs passed check-host-replay.py --require-audit --rerun with that reference and package. Each original audit matched its own and the Linux summary digests for all three languages. Image executions used the packaged runners on Linux after download.",
+  "node": "v24.24.0",
+  "manifestSha256": "7bc43e2bb72fffd0edcc48bc79582a522a948b9d1c4b85eb094dd2ba26d63c29",
+  "jobs": [
+    {
+      "host": "linux-x86_64",
+      "job": 150649148720,
+      "targets": [
+        "em44",
+        "cpm"
+      ],
+      "artifact": 16621168313,
+      "zipBytes": 4046248,
+      "zipSha256": "cf8e6e6bf9c3e855dc378990272f98aa266e3423fe958ed39930edc5eb02e59c",
+      "summarySha256": {
+        "c": "91d6412c96c95d0ce0fd2b8924b9eb52209a2e3b626de1d71d3c324232a14f13",
+        "pascal": "f39d4066f92135f202e8ab0d2575631bf61b698ac8fa419c06ba8998d9b5ef7c",
+        "modula2": "a12475cec36df8f53c7233d7960a9822a37a938a17b7b35282c4e089f7e07797"
+      },
+      "comparisons": 612,
+      "rerun": 156
+    },
+    {
+      "host": "darwin-arm64",
+      "job": 150669111337,
+      "targets": [
+        "em44",
+        "cpm"
+      ],
+      "artifact": 16623046843,
+      "zipBytes": 1432629,
+      "zipSha256": "ebed93736485f532d760d079a56d3dbe9b4fa8ab5e51b7aced69ad110242e8f5",
+      "summarySha256": {
+        "c": "f6bb06d495f6844d47bd32768d52c27a40e0eb3f7fb409271d81a6410d151092",
+        "pascal": "298beaad573ea925c3e48a39f70b3c777767c84f7c22fb24c827e1cb214eafdf",
+        "modula2": "fa9fd74b6d4ce2b14612f0e82f85375ec4389a6c159544734b359afa8fa66908"
+      },
+      "auditSha256": "f88c0f9d0b21f8d64de1d16d7e862a09025b186a87dadff17000bb7837fe6a7c",
+      "comparisons": 468,
+      "rerun": 114
+    },
+    {
+      "host": "darwin-x86_64",
+      "job": 150669111302,
+      "targets": [
+        "em44",
+        "cpm"
+      ],
+      "artifact": 16623836640,
+      "zipBytes": 1432657,
+      "zipSha256": "de13ce4bb4dc07679c3615dfad75fbd1d96e3fb77bc05349fdc934ca98e34d0f",
+      "summarySha256": {
+        "c": "e1f90988cefb146dfd10e36fba61f7a33527915f0bf8b676b423e201ecc7dd1b",
+        "pascal": "ea65a7daba7d17fd25db89a1ffc88a644ea637cf3d81e92e8f4435d0c69c6ca7",
+        "modula2": "d6a2ede24922894ab5e8f3d1e7e7f0d80971ad2ad007fe42775fbfd96457f8a0"
+      },
+      "auditSha256": "b3061ed4093c482e00b0df2a789142fd47f59e5e3c0d2cd2d210f4236c0f6cf7",
+      "comparisons": 468,
+      "rerun": 114
+    },
+    {
+      "host": "windows-x86_64",
+      "job": 150669111366,
+      "targets": [
+        "em44"
+      ],
+      "artifact": 16624040222,
+      "zipBytes": 364985,
+      "zipSha256": "5544b06c3f8cba42fce196d78fef46f6552714d3cf65e84bc83583faf03f8ce3",
+      "summarySha256": {
+        "c": "41941bb3e6f5a1073c8a4555af8b98df8e89e7c97a69eed147f5c755c0a8b6f9",
+        "pascal": "9568ec6dfb17d4c5317ad14a078a139fe7315bbbecabb7b9efa76a51708b5476",
+        "modula2": "f225b2fbb4af71e983e92d401d0283b2535c5ccea886054a9c3ffbf2b2ae3b83"
+      },
+      "auditSha256": "f90e0e07e4e3b95c920db4dad62ea81aafbc3efb2946f2ef1ab7283f62b7faf4",
+      "comparisons": 150,
+      "rerun": 57
+    }
+  ],
+  "comparisons": 1698,
+  "rerun": 441,
+  "negativeControls": {
+    "inconsistentReportsRejected": 59,
+    "inconsistentFilesystemsRejected": 14,
+    "downloadedWindowsCopy": {
+      "rejected": [
+        "changed Pascal compiler digest",
+        "truncated receipt",
+        "missing required receipt"
+      ],
+      "accepted": [
+        "original receipt",
+        "missing optional receipt with original summaries"
+      ]
+    }
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T18:10:13.806318+00:00",
+  "status": "passed",
+  "scope": "Downloaded-artifact verification of the final apelod PE32 component on the five configured host profiles. Source hashes, exact CI checkout tree, original archive digests, independently specified output bytes and diagnosed refusals are bound to this run. No host converter or PE executable is executed by this audit.",
+  "source": {
+    "publishedHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "syntheticMergeCheckout": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+    "identicalCompleteTree": "aaa144e84518bcb991c2d6fdb934cbe548d176fe",
+    "base": "ccaf2df2982307aa965430d43a656c66b90bd75f",
+    "sourceSha256": {
+      "scripts/test-apelod.py": "50a7cae24afaec23b4b5b503e4bb7c09e340a08ea38c47740a36c7fcf66d3e5b",
+      "util/amisc/apelod.c": "b9810e4b9950cd059998c27ec8f420a51ac54607508d3ce16ffd79320166a75f",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168"
+    },
+    "workflowSha256": {
+      ".github/workflows/host-widths.yml": "7dc316e511e899baa80240c76453bd83f97db46b86d5371b9ef6efe0602361b4",
+      ".github/workflows/ccpp.yml": "5dc754c9cef6ea3bd1e46dae61942f19170354e1d5788d76fc4305578fb371a6"
+    }
+  },
+  "workflow": {
+    "id": 49139960892,
+    "name": "ACK host widths",
+    "head_sha": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+    "head_branch": "codex/ack-apelod-limits-20261213",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "pull_request",
+    "run_attempt": 1,
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49139960892"
+  },
+  "profiles": {
+    "linux-lp64": {
+      "jobId": 151162336707,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960892/job/151162336707",
+      "conclusion": "success",
+      "runner": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "model": "lp64",
+      "fatalUbsan": true,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "c65bf526b64c7d717d143d3b8a25acb465d475216f3ee3f486ff5ffa46fb41ca",
+      "widthReportSha256": "0b947ab8b8c9ca81084bc5175d88096fa5bcb5171f5b7fefb1b6774a6a0e6d3b",
+      "sourceHashesMatchQualifiedTree": true,
+      "converterHashesReportedByCi": {
+        "apelod.exe": "2388b8e88c1777b75ad4a123cec38ac95b0839263436f29dbb5f4163a50d045b"
+      },
+      "passedCases": 73,
+      "exactOutputs": 26,
+      "diagnosedRefusals": 47,
+      "allRefusalsPreserveExistingOutput": true,
+      "declaredExtentLimit": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      }
+    },
+    "macos-arm64": {
+      "jobId": 151162336276,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960892/job/151162336276",
+      "conclusion": "success",
+      "runner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "model": "lp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "9e150db89f760f4dbba57e8f36f8a98cb5cd342a094150753f2d862b166df13e",
+      "widthReportSha256": "916fa05cee711cdc3236eaa11b376a11b49b4c39dce3267b4600e2a461883f05",
+      "sourceHashesMatchQualifiedTree": true,
+      "converterHashesReportedByCi": {
+        "apelod.exe": "6c03b03afe6e6eeed6deb33a49f906d00ff992652218d91ab98af11db9457f10"
+      },
+      "passedCases": 73,
+      "exactOutputs": 26,
+      "diagnosedRefusals": 47,
+      "allRefusalsPreserveExistingOutput": true,
+      "declaredExtentLimit": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      }
+    },
+    "macos-x86_64": {
+      "jobId": 151162336668,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960892/job/151162336668",
+      "conclusion": "success",
+      "runner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+      "model": "lp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 8,
+        "pointer": 8
+      },
+      "reportSha256": "6a0714858c5bbf2bedfca7b70bc2e08430f6e344b0e2307784eaf7cdfbdf2ff9",
+      "widthReportSha256": "67c34798a4ed7eb1b3d39dd0addd0d40f60ff9c1a1b140db37e94885f2f04ec8",
+      "sourceHashesMatchQualifiedTree": true,
+      "converterHashesReportedByCi": {
+        "apelod.exe": "3d8753133e1f2c9ade65ebc99ea75c69fd1422e42305890ab8506cdc316a8284"
+      },
+      "passedCases": 73,
+      "exactOutputs": 26,
+      "diagnosedRefusals": 47,
+      "allRefusalsPreserveExistingOutput": true,
+      "declaredExtentLimit": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "truncated object data.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      }
+    },
+    "windows-llp64": {
+      "jobId": 151162336599,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960892/job/151162336599",
+      "conclusion": "success",
+      "runner": "Windows-2025Server-10.0.26100-SP0",
+      "compiler": "gcc (Rev4, Built by MSYS2 project) 16.2.0",
+      "model": "llp64",
+      "fatalUbsan": false,
+      "measuredWidths": {
+        "int": 4,
+        "long": 4,
+        "pointer": 8
+      },
+      "reportSha256": "61f782e2acf8641462cc7f9ff32351ad1fd72b65aaf21a5b97a04a787e9a66f7",
+      "widthReportSha256": "f1697a112d9cd5df3f66a0888e3984e09a9248a30589fb61b080c8c0bf3c1a45",
+      "sourceHashesMatchQualifiedTree": true,
+      "converterHashesReportedByCi": {
+        "apelod.exe": "bcb1697c68d52156f75e3d7213d495db19b43b7e3ba4cb778d66646b00d4aee0"
+      },
+      "passedCases": 73,
+      "exactOutputs": 26,
+      "diagnosedRefusals": 47,
+      "allRefusalsPreserveExistingOutput": true,
+      "declaredExtentLimit": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "object extent exceeds the host file-position limit.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      }
+    },
+    "wasm32": {
+      "jobId": 151162336572,
+      "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/49139960892/job/151162336572",
+      "conclusion": "success",
+      "runner": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "model": "wasm32",
+      "fatalUbsan": true,
+      "measuredWidths": {
+        "int": 4,
+        "long": 4,
+        "pointer": 4
+      },
+      "reportSha256": "06b351bbf4064af41ea4acbb3206c6145b67e99e3cae2288a79331f092cc631a",
+      "widthReportSha256": "385530fb4cf7e30dbd1dc4302bd84c1c944ba4a4228561d44d483e9d99399777",
+      "sourceHashesMatchQualifiedTree": true,
+      "converterHashesReportedByCi": {
+        "apelod.js": "48c6f801dd89a5777641a8cdcafa231da5c7413ae897d0a33fc29b5b47a5609b",
+        "apelod.wasm": "8544390323db9b5a9ab849d0cd3c6112c4d2f816e414c5257355b32e38e3cbad"
+      },
+      "passedCases": 73,
+      "exactOutputs": 26,
+      "diagnosedRefusals": 47,
+      "allRefusalsPreserveExistingOutput": true,
+      "declaredExtentLimit": {
+        "input_sha256": "6d36e117285a44e8ee0d0258c454a4c71506a8242ba1f22c81eef69d89238821",
+        "input_size": 103,
+        "returncode": 1,
+        "diagnostic": "object extent exceeds the host file-position limit.",
+        "output_preserved": true,
+        "output_sha256": "d829ac120dcc76b040d54bd8e848a0d3e91ef347c9eddf1be7fff66ad9346b2b",
+        "output_size": 21
+      }
+    }
+  },
+  "downloads": {
+    "linux-lp64": {
+      "id": 16687537476,
+      "name": "ack-widths-ubuntu-24.04-lp64-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 27243,
+      "sha256": "8dbf8ae0f1addd8a88626b5dc61175650723653ce98211852d570e4f01a9a658",
+      "apiDigestVerified": true,
+      "workflowRunId": 49139960892,
+      "workflowHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "checkoutRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "safeMembersAndExtractedFilesVerified": 9
+    },
+    "macos-arm64": {
+      "id": 16689490251,
+      "name": "ack-widths-macos-15-lp64-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 27245,
+      "sha256": "dbf90363f5880ba73aeff65c60367b83a47d5a60e2f68a9c14a0ce484ce6f6b6",
+      "apiDigestVerified": true,
+      "workflowRunId": 49139960892,
+      "workflowHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "checkoutRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "safeMembersAndExtractedFilesVerified": 9
+    },
+    "macos-x86_64": {
+      "id": 16687792267,
+      "name": "ack-widths-macos-15-intel-lp64-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 27269,
+      "sha256": "484c15c01f957d309159b4970817a979b9bbe21715426705c6ccd08ae1a57553",
+      "apiDigestVerified": true,
+      "workflowRunId": 49139960892,
+      "workflowHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "checkoutRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "safeMembersAndExtractedFilesVerified": 9
+    },
+    "windows-llp64": {
+      "id": 16687024270,
+      "name": "ack-widths-windows-latest-llp64-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 27440,
+      "sha256": "2ebab138ecd064949ffc449478fc68668a0d70a89573bc89da537089f03ca540",
+      "apiDigestVerified": true,
+      "workflowRunId": 49139960892,
+      "workflowHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "checkoutRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "safeMembersAndExtractedFilesVerified": 9
+    },
+    "wasm32": {
+      "id": 16687308963,
+      "name": "ack-widths-ubuntu-24.04-wasm32-5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "bytes": 28044,
+      "sha256": "fce7669379ea28984bc3f9124dcaa3a6e106a1283876795e385571cb556501c3",
+      "apiDigestVerified": true,
+      "workflowRunId": 49139960892,
+      "workflowHead": "720a039eedeb062d4ffa9d570bc9e973cda91be8",
+      "checkoutRevision": "5ed1f9d9d198e6f91f1e7df930e996a2db2fb0bc",
+      "safeMembersAndExtractedFilesVerified": 9
+    }
+  },
+  "comparison": {
+    "profiles": 5,
+    "passedCasesEach": 73,
+    "totalPassedCases": 365,
+    "identicalCommonCaseDictionaries": 72,
+    "commonDictionarySha256": "360973877c6ec248b5dfe40dd2b5bd17a4810cb3eb812d978549d3e9260677cf",
+    "identicalNormalizedCaseDictionaries": 73,
+    "normalizedDictionarySha256": "4b8fe2ca7fdf1e90a26a8f491046eaa1365285c3942b2a5d73b4cfcac2650ed8",
+    "allFixtureInputsIdenticalAcrossProfiles": true,
+    "modelSpecificCase": "declared-emission-outside-file",
+    "normalization": "Only the diagnosed reason for the deliberately oversized declared object extent differs. All other fields, fixture hashes and output-preservation observations match exactly.",
+    "long32Behavior": "Refuses the declared extent before narrowing it to a host file position.",
+    "lp64Behavior": "The declared extent fits long but exceeds the actual file; refuses it as truncated.",
+    "exactOutputCasesEach": 26,
+    "diagnosedPreservingRefusalsEach": 47
+  },
+  "rawReports": {
+    "filename": "apelod-five-hosts-reports.json.gz",
+    "bytes": 36152,
+    "sha256": "e49bdd6ea4bca6d6a184725a0f978a97c2bc76803d4467ecb303e78a7a1f69b0",
+    "uncompressedSha256": "3125a34c96dab87c944c25e722ef81ab42018bb055eb3ff6bdbd86bd5a26093f"
+  },
+  "limits": [
+    "Component converter hashes are retained from CI; executable binaries are not included in these report artifacts and were not replayed by this audit.",
+    "This audit does not establish native Windows PE execution, full compiler build acceptance or installed SDK qualification; those are separate gates.",
+    "The Linux-only /dev/full write-failure case and predecessor controls are separate from this 73-case cross-host matrix.",
+    "The frozen rc1 release candidate remains 31da8062 and is not qualified for new source by these observations."
+  ],
+  "verifier": {
+    "filename": "verify-apelod-five-hosts.py",
+    "sha256": "c16042c39dea38fe62cde6e866b5f3bb8244cfd8d4976d562f29c3ed1c42b23a"
+  }
+}

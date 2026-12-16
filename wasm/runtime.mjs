@@ -221,21 +221,29 @@ export function compilerCapabilities(manifest) {
       throw manifestError('Invalid compiler target details: ' + target);
     }
     const hasPascalProfile = Object.hasOwn(detail, 'pascalConsoleProfile');
+    const pascalExecution = detail.runner === 'em' && detail.extension === '.out' &&
+      detail.optimization.includes(1) && detail.languages.includes('pascal') &&
+      ['/ack/lib/ack/em_pc', '/ack/lib/ack/em_opt', '/ack/lib/ack/em_ass'].every(path =>
+        detail.stages.includes(path));
     if (hasPascalProfile && (detail.pascalConsoleProfile !== 'classical-console-v1' ||
-        target !== 'em44' || detail.runner !== 'em' || detail.extension !== '.out' ||
-        !detail.optimization.includes(1) || !detail.stages.includes('/ack/lib/ack/em_opt') ||
-        !detail.languages.includes('pascal') || !detail.stages.includes('/ack/lib/ack/em_pc') ||
-        !detail.stages.includes('/ack/lib/ack/em_ass'))) {
+        target !== 'em44' || !pascalExecution)) {
       throw manifestError('Invalid Pascal console profile for ' + target);
-    }
-    const hasProvider = Object.hasOwn(detail, 'pascalCProviderVersion');
-    if (hasProvider && (detail.pascalCProviderVersion !== 1 || !hasPascalProfile ||
-        !detail.languages.includes('c') || !detail.stages.includes('/ack/lib/ack/cpp.ansi') ||
-        !detail.stages.includes('/ack/lib/ack/em_cemcom.ansi'))) {
-      throw manifestError('Invalid Pascal C provider declaration for ' + target);
     }
     if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
       throw manifestError('Compiler package omits or mixes declared data models');
+    }
+    const dataModel = hasDataModels ? dataModelContract(detail.dataModel, target, manifest.filesystemInventory) : null;
+    const cpmPascalExecution = target === 'cpm' && detail.runner === 'cpm' && detail.extension === '.com' &&
+      detail.optimization.includes(1) && detail.languages.includes('pascal') &&
+      dataModel?.architecture === 'i80' && dataModel.em.wordBytes === 2 && dataModel.em.pointerBytes === 2 &&
+      ['/ack/lib/ack/em_pc', '/ack/lib/ack/em_opt', '/ack/lib/ack/cpm/ncg', '/ack/lib/ack/cpm/as',
+        '/ack/lib/ack/em_led', '/ack/bin/aslod'].every(path => detail.stages.includes(path));
+    const hasProvider = Object.hasOwn(detail, 'pascalCProviderVersion');
+    if (hasProvider && (detail.pascalCProviderVersion !== 1 ||
+        !(cpmPascalExecution || (pascalExecution && (target === 'em22' || hasPascalProfile))) ||
+        !detail.languages.includes('c') || !detail.stages.includes('/ack/lib/ack/cpp.ansi') ||
+        !detail.stages.includes('/ack/lib/ack/em_cemcom.ansi'))) {
+      throw manifestError('Invalid Pascal C provider declaration for ' + target);
     }
     targetDetails[target] = {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
@@ -244,7 +252,7 @@ export function compilerCapabilities(manifest) {
       ...(hasProvider ? {pascalCProviderVersion: 1} : {}),
       ...(hasPascalProfile ? {pascalConsoleProfile: detail.pascalConsoleProfile} : {}),
       note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
-      ...(hasDataModels ? {dataModel: dataModelContract(detail.dataModel, target, manifest.filesystemInventory)} : {}),
+      ...(dataModel ? {dataModel} : {}),
     };
   }
   const defaultTarget = caps.defaultTarget ?? (caps.targets.includes('cpm') ? 'cpm' : caps.targets[0]);

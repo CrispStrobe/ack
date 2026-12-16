@@ -1,5 +1,9 @@
 # Shared ACK, Cowgol and CrispBASIC toolchain roadmap
 
+## NES and Amiga coordination — 14 December 2026
+
+[Scoped ACK tasks](../PLAN.md#nes-and-amiga-native-compilation--14-december-2026) implement existing T-NES/T-68K direction and the [cross-project roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md). Reuse revived mach/6500/Eater, mach/m68k4 Linux68000 and vendored Musashi; distinct NROM, bare 68000 and genuine HUNK/OS platform contracts. SC01 data models, SC05 dependency closure and SC06 source mapping/session gates apply; compact BASIC/Logo C89 and CrispLib adapters qualify individually, not inferred from EM or other CPU execution. This does not change integrated EM44 or modern native64 work, nor does it gate native SDL apps. Firmware and physical/media acceptance separate.
+
 Status: scoped on 3 December 2026; **the work items below are planned** unless
 an independently linked implementation receipt says otherwise. This document
 records the agreed program, ownership, dependencies and acceptance gates. A
@@ -20,7 +24,9 @@ These cross-repository links are immutable checkpoints for this coordinated
 delivery scope. Each repository's current PLAN records later implementation
 and qualification changes.
 
-## Current implementation checkpoint — 4 December 2026
+<a id="current-implementation-checkpoint--4-december-2026"></a>
+
+## Current implementation checkpoint — 14 December 2026
 
 [PR #151](https://github.com/CrispStrobe/ack/pull/151) merged the full EM editor,
 load-image validation, storage declarations, exact integer values/comparisons
@@ -33,7 +39,7 @@ their own revisions and measurements.
 | Work | Delivered increment | Next acceptance boundary |
 | --- | --- | --- |
 | EM01/EM05 | Native and public Wasm EM22/EM44 ingress, C/EM linking in Wasm, CP/M/PC86/MS-DOS output, full-EM editor in three browsers | Integrate the mixed CLI, level-zero driver, versioned standalone runners and first consumer pilots in #168. Downstream pins, public EM24 and source debugging remain open. |
-| W64-1 | Exact I8/U8 constants, CMI8/CMU8 and ADU8/SBU8/MLU8/DVU8/RMU8 in full EM, with native i386/m68020 C repairs | Integrate the installed DVU8/RMU8 handler gate from #168, then cover signed arithmetic, shifts and conversions. Wide addresses, native64 output and consumer adoption have their own tasks. |
+| W64-1 | Qualified full-EM constants, comparisons, unsigned/signed arithmetic, shifts and CUU/CII/CUI/CIU/CIF/CUF/CFF/CFI/CFU increments, with native i386/m68020 C repairs; CFI/CFU is integrated in #371 at `2efed95d` | Complete the language/target matrix, formatted I/O, exact serialization and small-target helpers/capacity refusals. [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1) links the current gates. Default C long-long admission, wide addresses, native64 output and consumer adoption have their own tasks. |
 | SC01 | Source-bound word, pointer and storage declarations with descriptor and layout checks | Resource, semantics and stage-specific consumer evidence. |
 | SC02/SC06 | Instruction budget, executed count and next EM PC on exhaustion, and worker cancellation | Bounded host operations, trap diagnostics, source stepping and value access. |
 | i51 | Volatile argument preservation across longjmp (#150) | Round six passed five-board emulator qualification on the batch parent. Track integration in #168. |
@@ -161,7 +167,8 @@ profiles, supplier revision and expected evidence before changing code.
 Existing correctness defects, remaining target execution and external debug
 integration continue in [PLAN.md](../PLAN.md); the new program does not declare
 them solved or make unrelated hardware work a prerequisite for the first EM
-pilots. Independent schema, dependency, packaging and documentation work can
+pilots **or W64-3 desktop output**. W5–W9 desktop slices may progress in
+parallel with unrelated MCU/retro work as their specific model/ABI gates pass. Independent schema, dependency, packaging and documentation work can
 proceed in parallel. Each staged gate can produce a useful release.
 
 ## Shared engineering work
@@ -670,6 +677,9 @@ Dependencies: EM01–EM04 as applicable, SC03/SC07; W64 tracks for wide profiles
 - [ ] Verify native backend coverage for every emitted operation or helper;
   keep unsupported capabilities explicit. ACK objects remain distinct from
   arbitrary GCC/Clang/SDCC objects; any foreign object/ABI bridge is separate.
+  A selected fixed-signature C ABI/OS service shim can be qualified first;
+  inspect calls and callbacks both ways, alignment, buffer ownership and
+  missing-library/ABI negatives. A console pass does not qualify SDL/GUI.
 
 **Done when:** independently compiled consumer and ACK-language modules link
 and execute in both call directions for the named ABI, with exact artifacts
@@ -681,7 +691,17 @@ capacity evidence, even when the EM compiler path already works.
 The four tracks below deliberately distinguish **64-bit integer values**,
 **64-bit machine words/pointers/addresses**, **native 64-bit ISA output**, and
 **consumer adoption**. A compiler hosted on a 64-bit OS proves none of the last
-three. Binary64 floating point is also a separate numeric type.
+three. Binary64 floating point is also a separate numeric type. The adopted
+EM44W desktop profile uses **four-byte words/eight-byte pointers**, LP64 on
+Linux/macOS and LLP64 on Windows; it is not an all-eight-byte-word ABI.
+
+[W5–W9 desktop-native implementation slices](WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+are the detailed DoDs for this track. Modern graphical applications instead
+use [CrispBASIC CBAPP C99/Clang](https://github.com/CrispStrobe/crispbasic/blob/main/COMPILED-APP-ROADMAP.md)
+and [Brickwright NA](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md);
+ACK native64 is **not** their prerequisite. Compiler SDK, full EM runner,
+ACK-generated console executable, GUI application and signed distribution
+remain independent output/qualification states.
 
 ### W64-1
 
@@ -689,12 +709,15 @@ three. Binary64 floating point is also a separate numeric type.
 ACK; consumer semantics reviewed by Cowgol/CrispBASIC. Dependencies: EM01 and
 SC03; may initially use existing EM22/24/44 and native small-target models.
 
-The current type and operation coverage remains partial: Linux i386's
-descriptor declares an 8-byte `long long`, while the full EM22/24/44 C
-descriptors do not. The bounded full-interpreter increments add exact I8/U8
-initializers, comparisons and five unsigned arithmetic operations. Signed
-arithmetic and conversions remain restricted; eight-byte result storage
-and binary64 support do not supply those missing integer operations. Audit [Linux i386's descriptor](../plat/linux386/descr),
+Type and operation coverage across languages and targets remains partial:
+Linux i386's descriptor declares an 8-byte `long long`, while the full
+EM22/24/44 C descriptors do not. The bounded full-interpreter increments
+below qualify exact I8/U8 initializers, comparisons, unsigned/signed
+arithmetic, shifts and integer/floating conversions in the full interpreter.
+Frontend type admission, native-target conversions and small-target helpers
+retain separate requirements; eight-byte result storage and binary64
+support alone do not qualify them. Audit
+[Linux i386's descriptor](../plat/linux386/descr),
 [EM44's descriptor](../plat/em44/descr), [integer dispatch](../util/int/text.h),
 [integer arithmetic](../util/int/do_intar.c),
 [conversions](../util/int/do_conv.c) and the existing runtime helpers first.
@@ -708,9 +731,33 @@ in the [4 December qualification continuation](EM64-QUALIFICATION-2026-12-04.md)
 The delivery table in [PLAN.md](../PLAN.md) links the final hosted runs. Earlier
 source and package receipts remain in the increment reports. The earlier
 [EM inventory](W64-EM-TRANSPORT-2026-12-03.md) retains its original transport,
-refusal and language-mapping observations. The complete matrix, signed
-full-EM arithmetic/conversions, small-target helpers and browser serialization
-below remain open.
+refusal and language-mapping observations. Later full-EM increments include
+signed add/subtract/negate, multiplication, shifts, `CII`, `DVI 8`,
+[`RMI 8`](EM64-SIGNED-REMAINDER.md),
+[unsigned-to-signed `CUI`](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
+[signed-to-unsigned `CIU`](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md); their
+current gates are linked from [P0-5](../PLAN.md#p0-5-finish-exact-signedunsigned-64-bit-values-w64-1).
+[`CIF`/`CUF` integer-to-floating conversion](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+is integrated in #365, and [CFF](EM-FLOAT-CONVERSIONS.md) in #368 with
+its original public-artifact audit now complete. [CFI/CFU](EM-FLOAT-INTEGER-CONVERSIONS.md)
+is integrated in #371 at `2efed95d`. It defines truncation, signed
+range checks, finite modulo results, nonfinite recovery and independent
+width validation. Its [qualification](audit/2026-12-14/em-float-int-qualification.md)
+retains the full push, actual native host widths, fresh installed SDK and
+all 15 public exact64 steps from run `49227404325`
+(`success`). The [completed original public-artifact audit](audit/2026-12-14/em-float-int-public-followup.md)
+verifies all four engines, 3,108 executions, 1,656 EM24 refusals and 1,392
+returned cores; the broader workflow passed. The complete language/target matrix,
+formatted I/O, exact serialization, small-target helpers and explicit
+capacity refusals below remain open. Default C long-long admission and
+native target ABI work are not delivered by these full-interpreter increments.
+
+The [current complete SDK candidate](audit/2026-12-14/release-publication-891e676b.md)
+includes all five conversion increments and the PE32 correction at fixed
+source `891e676b`. Its full source CI, fresh installed-Linux SDK replay and
+fresh release-package Node replay passed. Complete platform package
+qualification and version-tag publication remain open; historical browser
+results retain their original implementation-source identities.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and
@@ -756,8 +803,15 @@ It checks masked and handled execution, trap 6, stack recovery, one-shot reset
 and reinstallation on the plain and two optimized EM paths.
 
 The [logical shift qualification](audit/2026-12-05/w64-logical-shifts/README.md)
-covers `SLU 8` and `SRU 8` with word-sized counts 0–63. The next W64-1
-interpreter work covers signed arithmetic, signed shifts and conversions.
+covers `SLU 8` and `SRU 8` with word-sized counts 0–63. Signed full-EM
+[multiplication](EM64-SIGNED-MULTIPLICATION.md), [left shift](EM64-SIGNED-LEFT-SHIFT.md),
+[conversion](EM64-SIGNED-CONVERSIONS.md), [division](EM64-SIGNED-DIVISION.md),
+[remainder](EM64-SIGNED-REMAINDER.md),
+[unsigned-to-signed conversion](EM64-UNSIGNED-TO-SIGNED-CONVERSIONS.md) and
+[signed-to-unsigned conversion](EM64-SIGNED-TO-UNSIGNED-CONVERSIONS.md)
+have their own operation reports. [CIF/CUF](EM64-INTEGER-FLOAT-CONVERSIONS-PLAN.md)
+now supports eight-byte inputs. Floating-source conversions, formatted I/O
+and native64 targets keep separate acceptance work.
 
 ### W64-2
 
@@ -806,23 +860,28 @@ separately. Their order follows a backend/ABI feasibility review.
 - [ ] Build/link/run C first, then qualify every advertised language/runtime
   profile, mixed-language boundary and consumer route. Add emulator and actual
   compatible-host gates with independent expected output and failure controls.
-- [ ] After the Linux pilots, prioritize **macOS ARM64 (Apple Silicon)** as
-  the next native-output OS/ABI port; retain **macOS x86_64** as an explicit
-  separate goal. Qualify Mach-O/relocations, the selected system-library ABI,
-  startup, calling convention, runtime, debug information and signed application
-  execution on each actual architecture. Legacy `osx386`/`osxppc` output does
-  not satisfy these modern Darwin ports.
-- [ ] Stage **Windows x64**, then **Windows ARM64**, separately: PE/COFF or
-  the selected conversion path, calling conventions, runtime/CRT/system APIs,
-  exception/unwind policy, loader, debugging and signed application packaging.
+- [ ] Progress **macOS ARM64 (W8a)** as a separately qualified AArch64/LP64
+  OS/ABI port once the AArch64 code-generation proof passes; complete Linux
+  AArch64 release qualification is not required first. **macOS x86_64 (W8b)**
+  depends on W6 and its *own* Darwin x86-64 ABI/platform. Qualify Mach-O64,
+  startup, runtime, selected library bridges, debugging, real native CPU
+  execution and optional signed/notarized distribution per architecture.
+  Legacy `osx386`/`osxppc` and Rosetta are not native64 Intel evidence.
+- [ ] Stage **Windows x64 (W7)** after W6 codegen and W4 LLP64, independent
+  of Intel macOS; **Windows ARM64** is a later separate cell, not a prerequisite.
+  Qualify the Microsoft x64 ABI, PE32+ or pinned external linking, runtime/
+  CRT/system APIs, exception/unwind, loader, native x64 console execution
+  and debugging before calling signed GUI application packaging complete.
   A Windows-hosted compiler or EM runner is useful before either native-output
   backend exists and does not qualify it by implication.
 - [ ] Consider Linux RV64 and FreeBSD only through the gated platform
   selection below. They do not delay the initial Linux/macOS/Windows program;
   no new target is advertised on the strength of an ISA name or cross-build.
 
-**Done when:** each announced target has reproducible native artifacts, correct
-64-bit data/pointer behavior, working runtime/ABI fixtures and package receipts.
+**Done per advertised OS/CPU and product cell:** ACK-generated native console
+artifacts have reproducible source-to-code/link/run evidence, correct 64-bit
+data/pointer behavior, working runtime/ABI fixtures and package receipts.
+An application-library bridge and GUI host have distinct acceptance gates;
 Stack/register corruption, relocation overflow, ABI mismatches and unsupported
 OS services have negative controls. Old 32-bit targets remain regression-clean;
 unimplemented OS/ISA combinations remain planned in the catalog.

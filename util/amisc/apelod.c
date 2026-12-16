@@ -9,7 +9,7 @@
  *
  * The output is a PE32 (32-bit PE) image for i386 with:
  *
- *   - four sections made from the ack segments: .text, .rdata, .data and
+ *   - up to four nonempty sections from the ack segments: .text, .rdata, .data and
  *     .bss, in that order;
  *   - one extra section, .idata, holding the import directory (which the
  *     linker never sees, because only the loader reads it);
@@ -25,6 +25,7 @@
  *         __imp_GetStdHandle: .space 4
  *         __imp_WriteFile:    .space 4
  *         ...
+ *                             .data4 0   (after the last slot)
  *
  * Section alignment is 0x1000 and file alignment 0x200.  The ack
  * segments must already be placed on 0x1000-byte boundaries relative to
@@ -36,6 +37,7 @@
  * message; nothing but e_lfanew in the DOS header matters to a PE loader.
  */
 
+#define _POSIX_C_SOURCE 200809L
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -43,7 +45,14 @@
 #include <stdbool.h>
 #include <string.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <windows.h>
+#endif
 #include "out.h"
 
 /* Global settings. */
@@ -68,33 +77,44 @@
 #define IMPORT_PREFIX "__imp_"
 #define IMPORT_PREFIX_LEN 6
 
-/* IMAGE_FILE_HEADER characteristics. */
+/* PE file-header characteristics; private names avoid Windows header macros. */
 
-#define IMAGE_FILE_RELOCS_STRIPPED 0x0001u
-#define IMAGE_FILE_EXECUTABLE_IMAGE 0x0002u
-#define IMAGE_FILE_LINE_NUMS_STRIPPED 0x0004u
-#define IMAGE_FILE_LOCAL_SYMS_STRIPPED 0x0008u
-#define IMAGE_FILE_32BIT_MACHINE 0x0100u
+#define ACK_IMAGE_FILE_RELOCS_STRIPPED 0x0001u
+#define ACK_IMAGE_FILE_EXECUTABLE_IMAGE 0x0002u
+#define ACK_IMAGE_FILE_LINE_NUMS_STRIPPED 0x0004u
+#define ACK_IMAGE_FILE_LOCAL_SYMS_STRIPPED 0x0008u
+#define ACK_IMAGE_FILE_32BIT_MACHINE 0x0100u
 
-#define IMAGE_FILE_MACHINE_I386 0x014Cu
-#define IMAGE_SUBSYSTEM_WINDOWS_CUI 3u
+#define ACK_IMAGE_FILE_MACHINE_I386 0x014Cu
+#define ACK_IMAGE_SUBSYSTEM_WINDOWS_CUI 3u
 
 /* Section characteristics. */
 
-#define IMAGE_SCN_CNT_CODE 0x00000020u
-#define IMAGE_SCN_CNT_INITIALIZED_DATA 0x00000040u
-#define IMAGE_SCN_CNT_UNINITIALIZED_DATA 0x00000080u
-#define IMAGE_SCN_MEM_EXECUTE 0x20000000u
-#define IMAGE_SCN_MEM_READ 0x40000000u
-#define IMAGE_SCN_MEM_WRITE 0x80000000u
+#define ACK_IMAGE_SCN_CNT_CODE 0x00000020u
+#define ACK_IMAGE_SCN_CNT_INITIALIZED_DATA 0x00000040u
+#define ACK_IMAGE_SCN_CNT_UNINITIALIZED_DATA 0x00000080u
+#define ACK_IMAGE_SCN_MEM_EXECUTE 0x20000000u
+#define ACK_IMAGE_SCN_MEM_READ 0x40000000u
+#define ACK_IMAGE_SCN_MEM_WRITE 0x80000000u
 
 /* Header and section table of an ack object file. */
 
 static struct outhead outhead;
 static struct outsect outsect[S_MAX];
-static struct outname* outname = NULL;
+/* Keep on-disk unsigned offsets out of the host's signed long union. */
+struct symbol
+{
+	uint32_t name_offset;
+	uint16_t on_type;
+	uint16_t on_desc;
+	uint32_t on_valu;
+};
+
+static struct symbol* outname = NULL;
 static char* stringarea;
-static uint32_t ack_off_char;
+static uint64_t ack_off_name;
+static uint64_t ack_off_char;
+static uint64_t inputsize;
 
 static char* outputfile = NULL;
 static char* program;
@@ -102,8 +122,7 @@ static char* program;
 static FILE* input;
 static FILE* output;
 
-#define readf(a, b, c) fread((a), (b), (int)(c), input)
-#define writef(a, b, c) fwrite((a), (b), (int)(c), output)
+#define writef(a, b, c) write_bytes((a), (size_t)(b) * (size_t)(c))
 
 static bool verbose = false;
 
@@ -129,6 +148,7 @@ struct import
 
 static struct import* imports = NULL;
 static int nimports = 0;
+static int iat_segment;
 
 /* The output section table. */
 
@@ -181,11 +201,44 @@ static void fatal(const char* s, ...)
 	exit(1);
 }
 
-/* Round a up to the next multiple of b (b must be a power of two). */
+/* Widen before arithmetic, and narrow only after validating the result. */
 
-static uint32_t align(uint32_t a, uint32_t b)
+static uint32_t pe32(uint64_t value)
 {
-	return (a + b - 1) & ~(b - 1);
+	if (value > UINT32_MAX)
+		fatal("image layout exceeds PE32 field limits.");
+	return (uint32_t)value;
+}
+
+static uint32_t align(uint64_t a, uint32_t b)
+{
+	return pe32((a + b - 1) & ~((uint64_t)b - 1));
+}
+
+static void seek_file(FILE* file, uint64_t offset, const char* kind)
+{
+	if (offset > LONG_MAX)
+		fatal("%s offset exceeds the host file-position limit.", kind);
+	if (fseek(file, (long)offset, SEEK_SET))
+	{
+		if (file == output && ferror(file))
+			fatal("output write error");
+		fatal("%s seek error.", kind);
+	}
+}
+
+static uint32_t output_position(void)
+{
+	long position = ftell(output);
+	if (position < 0)
+		fatal("cannot determine output position.");
+	return pe32((uint64_t)position);
+}
+
+static void write_bytes(const void* data, size_t count)
+{
+	if (fwrite(data, 1, count, output) != count)
+		fatal("output write error");
 }
 
 /* Return the image-relative address of an absolute address. */
@@ -202,7 +255,7 @@ static int follows(struct outsect* pa, struct outsect* pb)
 {
 	/* return 1 if pa follows pb */
 
-	return (pa->os_base >= align(pb->os_base + pb->os_size, pa->os_lign ? pa->os_lign : 1));
+	return (pa->os_base >= align((uint64_t)pb->os_base + pb->os_size, pa->os_lign));
 }
 
 /* Writes out 8, 16 and 32 bit values, little-endian. */
@@ -259,20 +312,24 @@ static void emitpad(uint32_t n)
 static void emits(struct outsect* section)
 {
 	char buffer[BUFSIZ];
-	long n = section->os_flen;
+	uint32_t n = section->os_flen;
+	if (!n)
+		return;
+	seek_file(input, section->os_foff, "input");
 	while (n > 0)
 	{
-		int blocksize = (n > BUFSIZ) ? BUFSIZ : n;
-		readf(buffer, 1, blocksize);
+		size_t blocksize = (n > sizeof(buffer)) ? sizeof(buffer) : n;
+		if (fread(buffer, 1, blocksize, input) != blocksize)
+			fatal("input read error.");
 		writef(buffer, 1, blocksize);
-		n -= blocksize;
+		n -= (uint32_t)blocksize;
 	}
 }
 
 /* Macros from modules/src/object/obj.h */
 #define Xchar(ch) ((ch)&0377)
 #define uget2(c) (Xchar((c)[0]) | ((unsigned)Xchar((c)[1]) << 8))
-#define get4(c) (uget2(c) | ((long)uget2((c) + 2) << 16))
+#define get4(c) (uget2(c) | ((uint32_t)uget2((c) + 2) << 16))
 
 /* Read the ack.out file header. */
 
@@ -324,23 +381,54 @@ static int rsect(FILE* f, struct outsect* sect)
 	return 1;
 }
 
-/* Read the ack.out symbol table and string area, then seek back to where
- * the section data starts. */
+/* Validate the declared extents before allocating strings or opening output.
+ * The file-position API is long-sized even on LLP64 and wasm32 hosts. */
+
+static void validate_input(void)
+{
+	uint64_t emit = SZ_HEAD + (uint64_t)outhead.oh_nsect * SZ_SECT;
+	uint64_t end;
+	long length = -1;
+	int i;
+
+	ack_off_name = emit + outhead.oh_nemit + (uint64_t)outhead.oh_nrelo * SZ_RELO;
+	ack_off_char = ack_off_name + (uint64_t)outhead.oh_nname * SZ_NAME;
+	end = ack_off_char + outhead.oh_nchar;
+	if (end > LONG_MAX)
+		fatal("object extent exceeds the host file-position limit.");
+	if (fseek(input, 0, SEEK_END) || (length = ftell(input)) < 0)
+		fatal("input must be a seekable file.");
+	inputsize = (uint64_t)length;
+	if (end > inputsize)
+		fatal("truncated object data.");
+
+	for (i = 0; i < outhead.oh_nsect; i++)
+	{
+		struct outsect* section = &outsect[i];
+		uint64_t file_end = (uint64_t)section->os_foff + section->os_flen;
+
+		if (!section->os_lign || (section->os_lign & (section->os_lign - 1)))
+			fatal("segment %d has invalid alignment.", i);
+		if ((uint64_t)section->os_base + section->os_size > (UINT64_C(1) << 32))
+			fatal("segment %d exceeds the 32-bit address space.", i);
+		if (section->os_flen > section->os_size)
+			fatal("segment %d has more file data than its memory size.", i);
+		if (section->os_flen
+		    && (section->os_foff < emit || file_end > ack_off_name))
+			fatal("segment %d has file data outside the emitted area.", i);
+	}
+}
+
+/* Read the already validated symbol table and string area. */
 
 static int rnames(FILE* f)
 {
-	long told;
 	int i;
 
 	if (outhead.oh_nname == 0)
 		return 1;
 
-	told = ftell(f);
-	if (told == -1)
-		return 0;
-	ack_off_char = OFF_CHAR(outhead);
-	if (fseek(f, OFF_NAME(outhead), SEEK_SET))
-		return 0;
+	seek_file(f, ack_off_name, "symbol table");
 
 	outname = calloc(outhead.oh_nname, sizeof(outname[0]));
 	if (outname == NULL)
@@ -351,7 +439,7 @@ static int rnames(FILE* f)
 		if (fread(buf, SZ_NAME, 1, f) != 1)
 			return 0;
 		c = buf;
-		outname[i].on_foff = get4(c);
+		outname[i].name_offset = get4(c);
 		c += 4;
 		outname[i].on_type = uget2(c);
 		c += 2;
@@ -369,23 +457,25 @@ static int rnames(FILE* f)
 			return 0;
 	}
 
-	if (fseek(f, told, SEEK_SET))
-		return 0;
 	return 1;
 }
 
 /* Return the name of a symbol, or NULL. */
 
-static char* symname(struct outname* n)
+static char* symname(struct symbol* n)
 {
-	uint32_t off;
+	uint64_t off;
 
-	if (!n->on_foff)
+	if (!n->name_offset)
 		return NULL;
-	off = (uint32_t)(n->on_foff - ack_off_char);
+	if (n->name_offset < ack_off_char)
+		fatal("symbol name offset is outside the string table.");
+	off = n->name_offset - ack_off_char;
 	if (off >= outhead.oh_nchar)
-		return NULL;
-	return stringarea + off;
+		fatal("symbol name offset is outside the string table.");
+	if (!memchr(stringarea + (size_t)off, 0, (size_t)(outhead.oh_nchar - off)))
+		fatal("unterminated symbol name.");
+	return stringarea + (size_t)off;
 }
 
 /* Collect the IAT slots defined by the platform's assembly.  Every
@@ -406,19 +496,24 @@ static void collect_imports(void)
 
 	for (i = 0; i < outhead.oh_nname; i++)
 	{
-		struct outname* n = &outname[i];
+		struct symbol* n = &outname[i];
 		char* name;
 		int sectindex;
 
+		name = symname(n);
 		if (n->on_type & S_STB)
 			continue;
-		name = symname(n);
 		if (name == NULL || strncmp(name, IMPORT_PREFIX, IMPORT_PREFIX_LEN) != 0)
 			continue;
 
+		if (!name[IMPORT_PREFIX_LEN])
+			fatal("empty import name.");
 		sectindex = (n->on_type & S_TYP) - S_MIN;
 		if (sectindex != ROM && sectindex != TEXT)
 			fatal("%s: the import slot is not in .text or .rdata.", name);
+		if (nimports && sectindex != iat_segment)
+			fatal("import slots must all be in one segment.");
+		iat_segment = sectindex;
 		if (n->on_valu & 3)
 			fatal("%s: the import slot is not word aligned.", name);
 
@@ -440,7 +535,7 @@ static void collect_imports(void)
 	}
 
 	for (i = 1; i < nimports; i++)
-		if (imports[i].slot != imports[i - 1].slot + IAT_ENTRY_SIZE)
+		if ((uint64_t)imports[i].slot != (uint64_t)imports[i - 1].slot + IAT_ENTRY_SIZE)
 			fatal("the import slots for %s and %s are not adjacent.",
 			    imports[i - 1].name, imports[i].name);
 }
@@ -449,40 +544,37 @@ static void collect_imports(void)
  * then file offsets. */
 
 static uint32_t headersize;
+static uint16_t section_count;
 
 static void layout(void)
 {
-	uint32_t off, next;
+	uint64_t off, next;
 	int i;
-
-	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
-	        + SECTION_HEADER_SIZE * NUM_OUT_SECTIONS,
-	    FILE_ALIGNMENT);
 
 	outsection[S_TEXT].name = ".text";
 	outsection[S_TEXT].characteristics
-	    = IMAGE_SCN_CNT_CODE | IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_MEM_READ;
+	    = ACK_IMAGE_SCN_CNT_CODE | ACK_IMAGE_SCN_MEM_EXECUTE | ACK_IMAGE_SCN_MEM_READ;
 	outsection[S_TEXT].has_data = true;
 
 	outsection[S_RDATA].name = ".rdata";
 	/* Writable: the import address table is in here and the loader fills
 	 * it in.  Windows faults binding imports into a read-only section. */
 	outsection[S_RDATA].characteristics
-	    = IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE;
+	    = ACK_IMAGE_SCN_CNT_INITIALIZED_DATA | ACK_IMAGE_SCN_MEM_READ | ACK_IMAGE_SCN_MEM_WRITE;
 	outsection[S_RDATA].has_data = true;
 
 	outsection[S_DATA].name = ".data";
 	outsection[S_DATA].characteristics
-	    = IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE;
+	    = ACK_IMAGE_SCN_CNT_INITIALIZED_DATA | ACK_IMAGE_SCN_MEM_READ | ACK_IMAGE_SCN_MEM_WRITE;
 	outsection[S_DATA].has_data = true;
 
 	outsection[S_BSS].name = ".bss";
 	outsection[S_BSS].characteristics
-	    = IMAGE_SCN_CNT_UNINITIALIZED_DATA | IMAGE_SCN_MEM_READ | IMAGE_SCN_MEM_WRITE;
+	    = ACK_IMAGE_SCN_CNT_UNINITIALIZED_DATA | ACK_IMAGE_SCN_MEM_READ | ACK_IMAGE_SCN_MEM_WRITE;
 	outsection[S_BSS].has_data = false;
 
 	outsection[S_IDATA].name = ".idata";
-	outsection[S_IDATA].characteristics = IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ;
+	outsection[S_IDATA].characteristics = ACK_IMAGE_SCN_CNT_INITIALIZED_DATA | ACK_IMAGE_SCN_MEM_READ;
 	outsection[S_IDATA].has_data = true;
 
 	/* The ack segments must be where the PE loader can put them: inside
@@ -502,53 +594,78 @@ static void layout(void)
 	/* The gap between one segment's base and the next segment's base is
 	 * the size the segment occupies in the image. */
 
+	if (outsect[TEXT].os_base < IMAGE_BASE + SECT_ALIGNMENT)
+		fatal("the text segment overlaps the PE headers.");
+
 	outsection[S_TEXT].vsize = outsect[ROM].os_base - outsect[TEXT].os_base;
 	outsection[S_RDATA].vsize = outsect[DATA].os_base - outsect[ROM].os_base;
 	outsection[S_DATA].vsize = outsect[BSS].os_base - outsect[DATA].os_base;
 	outsection[S_BSS].vsize = align(outsect[BSS].os_size, SECT_ALIGNMENT);
 
 	for (i = 0; i < NUM_SEGMENTS; i++)
+	{
+		if (outsect[i].os_flen > outsection[i].vsize)
+			fatal("segment %d has more file data than its image extent.", i);
 		outsection[i].rva = rva_of(outsect[i].os_base);
+	}
 
 	/* .idata goes after everything else. */
 
 	next = (nimports + 1) * IAT_ENTRY_SIZE + (NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE;
 	for (i = 0; i < nimports; i++)
-		next += align(2 + (uint32_t)strlen(imports[i].name) + 1, 2);
-	next += (uint32_t)strlen(dllname) + 1;
+		next += align(3 + (uint64_t)strlen(imports[i].name), 2);
+	next += strlen(dllname) + 1;
 	outsection[S_IDATA].vsize = align(next, 2);
 	outsection[S_IDATA].rva
-	    = align(outsection[S_BSS].rva + outsection[S_BSS].vsize, SECT_ALIGNMENT);
+	    = align((uint64_t)outsection[S_BSS].rva + outsection[S_BSS].vsize, SECT_ALIGNMENT);
 
 	/* The import tables live inside .idata; work out where. */
 
 	{
 		uint32_t base = outsection[S_IDATA].rva;
-		uint32_t hint = base + (NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE
+		uint64_t hint = (uint64_t)base + (NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE
 		    + (nimports + 1) * IAT_ENTRY_SIZE;
 
-		int_rva = base + (NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE;
+		int_rva = pe32((uint64_t)base + (NUM_IMPORT_DLLS + 1) * IMPORT_DESCRIPTOR_SIZE);
 		iat_rva = nimports ? rva_of(imports[0].slot) : 0;
 
 		for (i = 0; i < nimports; i++)
 		{
-			imports[i].hintname_rva = hint;
-			hint += align(2 + (uint32_t)strlen(imports[i].name) + 1, 2);
+			/* Bit 31 identifies an ordinal import, not a hint/name RVA. */
+			if (hint > INT32_MAX)
+				fatal("import hint/name RVA exceeds the 31-bit PE32 limit.");
+			imports[i].hintname_rva = pe32(hint);
+			hint += align(3 + (uint64_t)strlen(imports[i].name), 2);
 		}
 
-		dllname_rva = hint;
+		dllname_rva = pe32(hint);
 	}
+
+	/* A zero-width segment shares the next segment's RVA. Keep the ACK
+	 * indices for layout and import patching, but omit empty PE sections.
+	 * Do not insert a dummy page into an already linked image. */
+	section_count = 0;
+	for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		if (outsection[i].vsize)
+			section_count++;
+
+	headersize = align(DOS_HEADER_SIZE + 4 + FILE_HEADER_SIZE + OPTIONAL_HEADER_SIZE
+	        + SECTION_HEADER_SIZE * section_count,
+	    FILE_ALIGNMENT);
 
 	/* File offsets. */
 
 	off = headersize;
 	for (i = 0; i < NUM_OUT_SECTIONS; i++)
 	{
-		outsection[i].rawoffset = off;
+		outsection[i].rawoffset = pe32(off);
 		outsection[i].rawsize
 		    = outsection[i].has_data ? align(outsection[i].vsize, FILE_ALIGNMENT) : 0;
 		off += outsection[i].rawsize;
 	}
+	(void)pe32(off);
+	if (off > LONG_MAX)
+		fatal("output extent exceeds the host file-position limit.");
 }
 
 /* Write out the MZ header and the DOS stub. */
@@ -590,6 +707,51 @@ static void emit_dos_header(void)
 	emitpad(PE_OFFSET - 0x40 - (uint32_t)sizeof(stub));
 }
 
+/* Until binding, the import address table and the lookup table must
+ * contain the same hint/name RVAs and a final null entry. */
+static void emit_thunks(void)
+{
+	int i;
+	for (i = 0; i < nimports; i++)
+		emit32(imports[i].hintname_rva);
+	emit32(0);
+}
+
+/* Patch only the space reserved by the runtime. Older libsys archives
+ * can put another object's ROM data immediately after the last slot. */
+static void validate_iat(void)
+{
+	struct outsect* segment = &outsect[iat_segment];
+	struct outsection* section = &outsection[iat_segment];
+	uint32_t offset = imports[0].slot - segment->os_base;
+	uint64_t terminator = (uint64_t)offset + nimports * IAT_ENTRY_SIZE;
+	if (imports[0].slot < segment->os_base || terminator + IAT_ENTRY_SIZE > segment->os_size
+	    || terminator + IAT_ENTRY_SIZE > section->rawsize)
+		fatal("no space for the import address table and its terminator.");
+
+	/* Uninitialized trailing bytes are already zero-filled by the writer. */
+	if (terminator < segment->os_flen)
+	{
+		unsigned char word[IAT_ENTRY_SIZE] = { 0 };
+		size_t count = segment->os_flen - terminator;
+		if (count > sizeof(word))
+			count = sizeof(word);
+		seek_file(input, (uint64_t)segment->os_foff + terminator, "input");
+		if (fread(word, 1, count, input) != count)
+			fatal("cannot read import address table terminator.");
+		if (get4(word) != 0)
+			fatal("missing import address table terminator; rebuild win32 libsys.");
+	}
+}
+
+static void emit_iat(void)
+{
+	uint32_t offset = imports[0].slot - outsect[iat_segment].os_base;
+	seek_file(output, (uint64_t)outsection[iat_segment].rawoffset + offset,
+	    "import address table");
+	emit_thunks();
+}
+
 /* Write the import directory: one descriptor, its name table, the
  * hint/name entries and the DLL name. */
 
@@ -608,14 +770,12 @@ static void emit_idata(void)
 	}
 	emitpad(IMPORT_DESCRIPTOR_SIZE); /* terminator */
 
-	for (i = 0; i < nimports; i++)
-		emit32(imports[i].hintname_rva);
-	emit32(0); /* terminator */
+	emit_thunks();
 
 	for (i = 0; i < nimports; i++)
 	{
-		uint32_t pad = align(2 + (uint32_t)strlen(imports[i].name) + 1, 2)
-		    - (2 + (uint32_t)strlen(imports[i].name) + 1);
+		uint32_t size = pe32(3 + (uint64_t)strlen(imports[i].name));
+		uint32_t pad = align(size, 2) - size;
 
 		emit16(0); /* hint */
 		emitstr(imports[i].name);
@@ -628,15 +788,98 @@ static void emit_idata(void)
 	/* Pad to the raw size in the section header, not the virtual size: the
 	 * Windows loader rejects an image whose last section runs past the end
 	 * of the file ("not a valid Win32 application"); wine does not check. */
-	emitpad(outsection[S_IDATA].rawsize
-	    - ((uint32_t)ftell(output) - outsection[S_IDATA].rawoffset));
+	{
+		uint32_t position = output_position();
+		uint64_t end = (uint64_t)outsection[S_IDATA].rawoffset + outsection[S_IDATA].rawsize;
+		if (position > end)
+			fatal("internal error: import data exceeds its file extent.");
+		emitpad((uint32_t)(end - position));
+	}
 
 	(void)ndesc;
+}
+
+/* Refuse source aliases and non-files before opening a named destination.
+ * Windows' CRT stat inode is not an identity; use the native file index. */
+
+static void validate_destination(const char* path)
+{
+	struct stat destination;
+	if (stat(path, &destination) != 0)
+		return;
+	if (!S_ISREG(destination.st_mode))
+		fatal("output must be a regular file.");
+#ifdef _WIN32
+	{
+		BY_HANDLE_FILE_INFORMATION source_info, destination_info;
+		HANDLE source_handle = (HANDLE)_get_osfhandle(_fileno(input));
+		HANDLE destination_handle = CreateFileA(path, 0,
+		    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+		    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		int source_ok = GetFileInformationByHandle(source_handle, &source_info);
+		int destination_ok;
+		if (destination_handle == INVALID_HANDLE_VALUE)
+			fatal("cannot inspect output file.");
+		destination_ok = GetFileInformationByHandle(destination_handle, &destination_info);
+		CloseHandle(destination_handle);
+		if (!source_ok || !destination_ok)
+			fatal("cannot compare input and output files.");
+		if (source_info.dwVolumeSerialNumber == destination_info.dwVolumeSerialNumber
+		    && source_info.nFileIndexHigh == destination_info.nFileIndexHigh
+		    && source_info.nFileIndexLow == destination_info.nFileIndexLow)
+			fatal("input and output refer to the same file.");
+	}
+#else
+	{
+		struct stat source;
+		if (fstat(fileno(input), &source) != 0)
+			fatal("cannot inspect input file.");
+		if (source.st_dev == destination.st_dev && source.st_ino == destination.st_ino)
+			fatal("input and output refer to the same file.");
+	}
+#endif
+}
+
+/* Hosted standard streams can accept seeks without repositioning their
+ * underlying descriptor. Private temporary files give both input re-reads
+ * and output patching real seekable storage, including when using pipes. */
+
+static void spool_stdin(void)
+{
+	unsigned char buffer[BUFSIZ];
+	size_t count;
+	FILE* temporary = tmpfile();
+	if (!temporary)
+		fatal("unable to create a temporary input file.");
+	while ((count = fread(buffer, 1, sizeof(buffer), stdin)) != 0)
+		if (fwrite(buffer, 1, count, temporary) != count)
+			fatal("temporary input write error.");
+	if (ferror(stdin))
+		fatal("input read error.");
+	if (fflush(temporary) != 0)
+		fatal("temporary input write error.");
+	input = temporary;
+	seek_file(input, 0, "input");
+}
+
+static void copy_to_stdout(void)
+{
+	unsigned char buffer[BUFSIZ];
+	size_t count;
+	seek_file(output, 0, "temporary image");
+	while ((count = fread(buffer, 1, sizeof(buffer), output)) != 0)
+		if (fwrite(buffer, 1, count, stdout) != count)
+			fatal("output write error");
+	if (ferror(output))
+		fatal("temporary image read error.");
+	if (fflush(stdout) != 0)
+		fatal("output write error");
 }
 
 int main(int argc, char* argv[])
 {
 	uint32_t sizeofimage, sizeofcode, sizeofdata, sizeofbss;
+	const char* destination = NULL;
 	int i;
 
 	input = stdin;
@@ -670,10 +913,7 @@ int main(int argc, char* argv[])
 			break;
 
 		case 3: /* Both input and output files specified. */
-			output = fopen(argv[2], "wb");
-			if (!output)
-				fatal("unable to open output file.");
-			outputfile = argv[2];
+			destination = argv[2];
 			/* fall through */
 
 		case 2: /* Input file specified. */
@@ -686,6 +926,15 @@ int main(int argc, char* argv[])
 			goto syntaxerror;
 	}
 
+#ifdef _WIN32
+	if (input == stdin && _setmode(_fileno(stdin), _O_BINARY) < 0)
+		fatal("cannot set binary input mode.");
+	if (!destination && _setmode(_fileno(stdout), _O_BINARY) < 0)
+		fatal("cannot set binary output mode.");
+#endif
+
+	if (input == stdin)
+		spool_stdin();
 	if (!rhead(input, &outhead))
 		fatal("failed to read file header.");
 	if (BADMAGIC(outhead))
@@ -703,6 +952,8 @@ int main(int argc, char* argv[])
 		if (!rsect(input, &outsect[i]))
 			fatal("failed to read section header %d.", i);
 	}
+
+	validate_input();
 
 	if (!rnames(input))
 		fatal("failed to read symbol table.");
@@ -728,17 +979,37 @@ int main(int argc, char* argv[])
 	}
 
 	collect_imports();
+	layout();
+
+	sizeofcode = outsection[S_TEXT].rawsize;
+	sizeofdata = pe32((uint64_t)outsection[S_RDATA].rawsize + outsection[S_DATA].rawsize
+	    + outsection[S_IDATA].rawsize);
+	sizeofbss = outsection[S_BSS].vsize;
+	sizeofimage = align((uint64_t)outsection[S_IDATA].rva + outsection[S_IDATA].vsize, SECT_ALIGNMENT);
+	if ((uint64_t)IMAGE_BASE + sizeofimage > (UINT64_C(1) << 32))
+		fatal("the image exceeds the PE32 address space.");
+	if (nimports)
+		validate_iat();
+
 	if (nimports == 0)
 		fprintf(stderr, "Warning: no %s symbols: the image imports nothing.\n",
 		    IMPORT_PREFIX);
 
-	layout();
-
-	sizeofcode = outsection[S_TEXT].rawsize;
-	sizeofdata = outsection[S_RDATA].rawsize + outsection[S_DATA].rawsize
-	    + outsection[S_IDATA].rawsize;
-	sizeofbss = outsection[S_BSS].vsize;
-	sizeofimage = align(outsection[S_IDATA].rva + outsection[S_IDATA].vsize, SECT_ALIGNMENT);
+	/* All input, import and layout checks precede destination replacement. */
+	if (destination)
+	{
+		validate_destination(destination);
+		output = fopen(destination, "wb");
+		if (!output)
+			fatal("unable to open output file.");
+		outputfile = (char*)destination;
+	}
+	else
+	{
+		output = tmpfile();
+		if (!output)
+			fatal("unable to create a temporary image file.");
+	}
 
 	emit_dos_header();
 
@@ -748,15 +1019,15 @@ int main(int argc, char* argv[])
 
 	/* Image file header. */
 
-	emit16(IMAGE_FILE_MACHINE_I386);
-	emit16(NUM_OUT_SECTIONS);
+	emit16(ACK_IMAGE_FILE_MACHINE_I386);
+	emit16(section_count);
 	emit32(0); /* TimeDateStamp: reproducible output */
 	emit32(0); /* PointerToSymbolTable */
 	emit32(0); /* NumberOfSymbols */
 	emit16(OPTIONAL_HEADER_SIZE);
-	emit16(IMAGE_FILE_RELOCS_STRIPPED | IMAGE_FILE_EXECUTABLE_IMAGE
-	    | IMAGE_FILE_LINE_NUMS_STRIPPED | IMAGE_FILE_LOCAL_SYMS_STRIPPED
-	    | IMAGE_FILE_32BIT_MACHINE);
+	emit16(ACK_IMAGE_FILE_RELOCS_STRIPPED | ACK_IMAGE_FILE_EXECUTABLE_IMAGE
+	    | ACK_IMAGE_FILE_LINE_NUMS_STRIPPED | ACK_IMAGE_FILE_LOCAL_SYMS_STRIPPED
+	    | ACK_IMAGE_FILE_32BIT_MACHINE);
 
 	/* Optional header. */
 
@@ -782,7 +1053,7 @@ int main(int argc, char* argv[])
 	emit32(sizeofimage);
 	emit32(headersize);
 	emit32(0); /* CheckSum */
-	emit16(IMAGE_SUBSYSTEM_WINDOWS_CUI);
+	emit16(ACK_IMAGE_SUBSYSTEM_WINDOWS_CUI);
 	emit16(0); /* DllCharacteristics */
 	/* Commit the whole stack up front.  ACK code does not probe the stack,
 	 * so a frame larger than a page would step over Windows' guard page and
@@ -807,7 +1078,7 @@ int main(int argc, char* argv[])
 		if (i == 12 && nimports)
 		{
 			emit32(iat_rva); /* IAT */
-			emit32(nimports * IAT_ENTRY_SIZE);
+			emit32((nimports + 1) * IAT_ENTRY_SIZE);
 			continue;
 		}
 		emit32(0);
@@ -818,10 +1089,16 @@ int main(int argc, char* argv[])
 
 	for (i = 0; i < NUM_OUT_SECTIONS; i++)
 	{
-		char name[8];
+		char name[8] = { 0 };
+		size_t length;
 
-		memset(name, 0, sizeof(name));
-		strncpy(name, outsection[i].name, sizeof(name));
+		if (!outsection[i].vsize)
+			continue;
+
+		length = strlen(outsection[i].name);
+		if (length > sizeof(name))
+			fatal("internal error: section name too long");
+		memcpy(name, outsection[i].name, length);
 
 		writef(name, 1, sizeof(name));
 		emit32(outsection[i].vsize);
@@ -835,44 +1112,54 @@ int main(int argc, char* argv[])
 		emit32(outsection[i].characteristics);
 	}
 
-	if (ftell(output) > (long)headersize)
-		fatal("internal error: the headers overlap the first section.");
-	emitpad(headersize - (uint32_t)ftell(output));
+	{
+		uint32_t position = output_position();
+		if (position > headersize)
+			fatal("internal error: the headers overlap the first section.");
+		emitpad(headersize - position);
+	}
 
 	/* Write out the ack segments, padded to whole file blocks. */
 
-	if (fseek(output, outsection[S_TEXT].rawoffset, SEEK_SET))
-		fatal("output seek error");
+	seek_file(output, outsection[S_TEXT].rawoffset, "output");
 	emits(&outsect[TEXT]);
 	emitpad(outsection[S_TEXT].vsize - outsect[TEXT].os_flen);
 
-	if (fseek(output, outsection[S_RDATA].rawoffset, SEEK_SET))
-		fatal("output seek error");
+	seek_file(output, outsection[S_RDATA].rawoffset, "output");
 	emits(&outsect[ROM]);
 	emitpad(outsection[S_RDATA].vsize - outsect[ROM].os_flen);
 
-	if (fseek(output, outsection[S_DATA].rawoffset, SEEK_SET))
-		fatal("output seek error");
+	seek_file(output, outsection[S_DATA].rawoffset, "output");
 	emits(&outsect[DATA]);
 	emitpad(outsection[S_DATA].vsize - outsect[DATA].os_flen);
 
+	if (nimports)
+		emit_iat();
+
 	/* .bss has no file image, so .idata starts where it would be. */
 
-	if (fseek(output, outsection[S_IDATA].rawoffset, SEEK_SET))
-		fatal("output seek error");
+	seek_file(output, outsection[S_IDATA].rawoffset, "output");
 	emit_idata();
 
 	if (ferror(output))
 		fatal("output write error");
 	if (fflush(output) != 0)
 		fatal("output write error");
+	if (!destination)
+		copy_to_stdout();
+	if (fclose(output) != 0)
+		fatal("output write error");
 
 	if (verbose)
 	{
 		printf("        rva      size     file     name\n");
 		for (i = 0; i < NUM_OUT_SECTIONS; i++)
+		{
+			if (!outsection[i].vsize)
+				continue;
 			printf("  %08" PRIx32 " %08" PRIx32 " %08" PRIx32 " %s\n", outsection[i].rva,
 			    outsection[i].vsize, outsection[i].rawsize, outsection[i].name);
+		}
 		printf("image  : %08" PRIx32 " headers %08" PRIx32 " entry %08" PRIx32 "\n", sizeofimage,
 		    headersize, rva_of(outsect[TEXT].os_base));
 		printf("imports: %d from %s\n", nimports, dllname);

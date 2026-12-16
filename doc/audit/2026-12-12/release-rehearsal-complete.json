@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-12T21:41:37.147509+00:00",
+  "scope": "Offline checksum, manifest and archive verification of the completed release rehearsal; retained native macOS relocation and program execution evidence",
+  "workflowRunId": 49014391829,
+  "workflowUrl": "https://github.com/CrispStrobe/ack/actions/runs/49014391829",
+  "sourceRevision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+  "sourceTree": "e19162aa8a39d5dce2ffa9eccbd6e698d9fc5659",
+  "driverVersion": "0.1.0-rc.1",
+  "stagedArtifact": {
+    "id": 16639099498,
+    "name": "ack-staged-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "bytes": 84109868,
+    "sha256": "97442f7dbec24c9363482c05ad962a7244f7a3f8361dc91827b6dd30e86cd88a"
+  },
+  "staging": {
+    "checksumEntries": 18,
+    "allFilesListedExactlyOnce": true,
+    "allChecksumsValid": true,
+    "sha256SumsSha256": "5fa6b9ea6bea9bd156b7cb8295b0c201a7e224466e3314291c8a86f6c3bdf571",
+    "missingOptionalAssets": [],
+    "includesTargetMatrix": true,
+    "includesReleaseNotes": false,
+    "inventory": {
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-arm64.manifest.json": {
+        "bytes": 755,
+        "sha256": "f1763d6d43151c1a315fc57e86fe13b55dd4bad308447f477007729094576cd9"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-arm64.sha256": {
+        "bytes": 269,
+        "sha256": "9621717a284759d50951c0509c12762953ca64b5f5b9cfc09910a88f5ca9a646"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-arm64.tar.gz": {
+        "bytes": 17259441,
+        "sha256": "70fcd8a8035ffb1190fa77bbf5d3744bf6f32c04257d92a666b251b2a6d3d9cb"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-x86_64.manifest.json": {
+        "bytes": 757,
+        "sha256": "f5aa2b4ec556c13bb92f9a3a253e0231192641effd539d57350eb6c3d143420c"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-x86_64.sha256": {
+        "bytes": 271,
+        "sha256": "98cff8e75282ef9727ed93f183fca104bf4386358defa530dbb32e3b292d72c3"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-x86_64.tar.gz": {
+        "bytes": 17214154,
+        "sha256": "392474686b9a0b352e9b81d7c8896cc11c510afeee7c2e8123e92c6ff710c874"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-external-em-wasm.manifest.json": {
+        "bytes": 33553,
+        "sha256": "7b20971c185a9978e88dc25b8c2b87e794350a5681cdb329de6ccaf0b9eeea87"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-external-em-wasm.zip": {
+        "bytes": 1438214,
+        "sha256": "474150af74c35c90dda1ca928a83f6b0b9754faf7e1d1a60ea2b82639d1c3a79"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-linux-x86_64.manifest.json": {
+        "bytes": 755,
+        "sha256": "6ced2f36a378ef1d25f3809183bebc20450367f31a64bf8547899aa6515507d1"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-linux-x86_64.sha256": {
+        "bytes": 269,
+        "sha256": "1077870eab44dfb870f83731e671b2ff3173c77a6e5a2446f7c84804a7e879d3"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-linux-x86_64.tar.gz": {
+        "bytes": 24369738,
+        "sha256": "34d0bddea7b432bd082a450dd55340f86ec0b13627a1d84d915c6ce87fad4f63"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-wasm.build-receipt.json": {
+        "bytes": 1120217,
+        "sha256": "9fea19af2a9c78c5e1024908d4a0296920a755cb4947468cb2795c0970cf4dae"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-wasm.manifest.json": {
+        "bytes": 265425,
+        "sha256": "f3c9d36b085b8ba4195d37dba489880d3435e3b64b1f0cbe3a695d238b2a9557"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-wasm.zip": {
+        "bytes": 17966260,
+        "sha256": "32533e424bab822211162554a79a70a543ef743c148eccf608b7bf6a0fdb52d7"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-windows-x86_64-setup.exe": {
+        "bytes": 6139065,
+        "sha256": "064e5579762450778c8ab1b2f1f3c2b4804fd3f67013dbedde31edac1b4c41ab"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-windows-x86_64.manifest.json": {
+        "bytes": 777,
+        "sha256": "aea09e5fbb6c2c1dd809d396b280e88deacc8e2ff0b2630d16b40ccae82698aa"
+      },
+      "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-windows-x86_64.sha256": {
+        "bytes": 278,
+        "sha256": "6c90beb689313663ea35ef31916ab7e37960a7a65252fc879def282c076d6eb2"
+      },
+      "target-matrix.txt": {
+        "bytes": 3268,
+        "sha256": "99b327193b7efa538e96c547238fa6516efa82fc985ebe233169c057ae77cdf4"
+      }
+    }
+  },
+  "nativePackageIdentities": {
+    "linux-x86_64": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "host": "linux-x86_64",
+      "artifact": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-linux-x86_64.tar.gz",
+      "bytes": 24369738,
+      "sha256": "34d0bddea7b432bd082a450dd55340f86ec0b13627a1d84d915c6ce87fad4f63",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "darwin-arm64": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "host": "darwin-arm64",
+      "artifact": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-arm64.tar.gz",
+      "bytes": 17259441,
+      "sha256": "70fcd8a8035ffb1190fa77bbf5d3744bf6f32c04257d92a666b251b2a6d3d9cb",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "darwin-x86_64": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "host": "darwin-x86_64",
+      "artifact": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-x86_64.tar.gz",
+      "bytes": 17214154,
+      "sha256": "392474686b9a0b352e9b81d7c8896cc11c510afeee7c2e8123e92c6ff710c874",
+      "scope": "identity-only; no signature or execution check"
+    },
+    "windows-x86_64": {
+      "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+      "host": "windows-x86_64",
+      "artifact": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-windows-x86_64-setup.exe",
+      "bytes": 6139065,
+      "sha256": "064e5579762450778c8ab1b2f1f3c2b4804fd3f67013dbedde31edac1b4c41ab",
+      "scope": "identity-only; no signature or execution check"
+    }
+  },
+  "macos": {
+    "darwin-arm64": {
+      "artifact": {
+        "id": 16639585707,
+        "name": "ack-package-check-darwin-arm64-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "bytes": 13770,
+        "sha256": "a9d2af65aed13a219dfb89b3a50fd8808965fbd82beb733052f5c597d64acf6c"
+      },
+      "summarySha256": "caea1696beb93d13a4231f357b72c51b638acb36036fe29a2b69b12bc36efd35",
+      "manifestSha256": "f1763d6d43151c1a315fc57e86fe13b55dd4bad308447f477007729094576cd9",
+      "archive": {
+        "filename": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-arm64.tar.gz",
+        "bytes": 17259441,
+        "sha256": "70fcd8a8035ffb1190fa77bbf5d3744bf6f32c04257d92a666b251b2a6d3d9cb"
+      },
+      "sourceTree": "e19162aa8a39d5dce2ffa9eccbd6e698d9fc5659",
+      "nativeRunner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-arm64",
+        "sha256": "e30f1c4e7d7ad20001bdb105d8f7dae586fdfc42e8642f95f8ad90d11a65aea8",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "driverMachOCpuType": 16777228,
+      "installationIdentity": {
+        "fileCount": 927,
+        "sha256": "cd52b8a5ff7a5c1d292fa12ae3bc3b5579788ddd6f8f456db10abaf6730b7c9e"
+      },
+      "installationIdentityRecomputedFromArchive": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "fixturesMatchSource": true,
+      "programExecutions": 16,
+      "programs": {
+        "em22-c-default": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1",
+        "em22-p-default": "2f3f9cd6e165a469c6eede5e22943c82c3b5e756b73d1b9608626f86236d998e",
+        "em22-mod-default": "f7ef87d8a8640a6e669194185be500c257148449c0965737ac66e47abe622180",
+        "em22-bas-default": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2",
+        "em22-c-O6": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510",
+        "em22-p-O6": "fd0caf78decb08d0baa8f358e4f09b6c8aae40806c87273970045142e0d0c217",
+        "em22-mod-O6": "3ce9faa493868a0766057b428ec755f7b540fa01652f431ace6d3f400f037810",
+        "em22-bas-O6": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1",
+        "em44-c-default": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+        "em44-p-default": "f16b65f9150d85637117cdde0d7c96dfb76187572ad9b75e6681e3df8bb65a36",
+        "em44-mod-default": "c145428e6849556f5b57db553e34a450e00336ac723b557e36525b8f4a4d6318",
+        "em44-bas-default": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b",
+        "em44-c-O6": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+        "em44-p-O6": "bbffe20ad599b50b6508a02420b04859cc2fb77a8a19c84ca068d143933b0685",
+        "em44-mod-O6": "39cef34f21183a07cbd868e9452f184d8c93da567595762defa323b3fadbb743",
+        "em44-bas-O6": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566"
+      },
+      "nativeLogSha256": {
+        "driver-architecture.json": "25a15ce2f63fa8427e1c0241925420cc5e7ff77f8039f44cf2beaf8b448e2f47",
+        "driver-version.json": "7fb09ab6e3fe5792bfe69589b7d4b7be0f659507670a6308a03c004bd5c76429",
+        "em22-bas-O6-compile.json": "409056452b29495006041ec8f5e566b2913fac7a03aed13daf402b0ceff3a6f9",
+        "em22-bas-O6-execute.json": "89c8e4e0f0f8ea86614ac3558dcd272fda7608dc79349beeef04b7b5a58b16ec",
+        "em22-bas-default-compile.json": "eaf73af6bff774d95f675ff75b19fe16bef8b4e0957d99105225f8472a5cb496",
+        "em22-bas-default-execute.json": "8d4af0ba4b08be3c5c1d08af4d47f917f93ac75a4342fce50ce7785574c0368f",
+        "em22-c-O6-compile.json": "666d4b83d278d287a3c3b99643f6fe9a46107a543d0a82a2230e5698f8c29973",
+        "em22-c-O6-execute.json": "ddf1f26d3f5c0c21e0eaca40be52febc4fcda5312f34e8d29c91df6badbcba60",
+        "em22-c-default-compile.json": "5b3452346848f3c2590cda3e89703d192481af08c162b8bf9c1ec13b535ba622",
+        "em22-c-default-execute.json": "d9aadcb40eaddd05ac253dad56b18484030c5d4a3358986110d99a39a7f315e7",
+        "em22-mod-O6-compile.json": "d8e0b28ff38620f1b515f60cb119a6f739a602cc35617c52c5ffd7f36e96213a",
+        "em22-mod-O6-execute.json": "4b5c08482db5de3dec00703508cdaabc0591875f97ba551f465b8a5bc76f9108",
+        "em22-mod-default-compile.json": "8dde708f317d844d7c3021b529d53a609138fa3fa8729d9c5b06ce8beeb85bc8",
+        "em22-mod-default-execute.json": "997477266474e67b1f884e73e2001952c50214096f114fa34a3c0804e0bc9797",
+        "em22-p-O6-compile.json": "e0a92922398031d1a04363e38fef71e6113a836ae8b2692377ac0f1c21e01e23",
+        "em22-p-O6-execute.json": "2c3619204bc33d6b2a7c57342c3dc3c4797267fe6f6ff5891225860a3b0127c9",
+        "em22-p-default-compile.json": "e772d7d8be43569aba11ab728714105218dd37a9f758f088c9a762c96fcd29e1",
+        "em22-p-default-execute.json": "524fbf7eb8455624a43fa8315de5eb203588835eb4ccfec423ba81ec63e94367",
+        "em44-bas-O6-compile.json": "e503024be84781b29516d256d56cfcd3e512d060c00007138e3cad6bd55772c0",
+        "em44-bas-O6-execute.json": "cb582224b97b2616b6f4ac84f791f22c84479ff24003423d015d4e818512b586",
+        "em44-bas-default-compile.json": "67994f4f1c64ee3f965b38842d882437035ceb687d5fa4feb1735559f278b917",
+        "em44-bas-default-execute.json": "dc48a494150f9c5aaacbcdf63c3e5676b0133541e53f80370f815faec924af36",
+        "em44-c-O6-compile.json": "d52c4ab5f7449caf0c2aa17e98165e2c76aad0f95443ee3f20ad82d31b90e97a",
+        "em44-c-O6-execute.json": "747d25217323e8d776e68b97d9162524cf820e6b9e2b5a674887936301bea76c",
+        "em44-c-default-compile.json": "25f1be01b1e30a9a731b5669cfdffbae7dbf9b70577b6543eedbfef34fc91d29",
+        "em44-c-default-execute.json": "0ca59c176280d2180e10c833286578c162c8fb616f14ceeee844d6ef5d76b617",
+        "em44-mod-O6-compile.json": "5363101f43424ba16767da50c5d5520adf552b5789814504c8a3e70077776280",
+        "em44-mod-O6-execute.json": "f0d2cd92d991ea0d54533e05c05df47870771eeda523101393a703d4c9b82369",
+        "em44-mod-default-compile.json": "43d404399abb743fed9dc3d2170eb2a0e9fabb5cbbae7ae1aa45abee542c78ba",
+        "em44-mod-default-execute.json": "b37bd99ec9fae9b7f62c2af7efd1ddb607091ae244389597fcbfe49433be7013",
+        "em44-p-O6-compile.json": "bb68bf052b35e5504f28dfa498d4f1f9796a7b74d66a5b62bcefce4df00d4335",
+        "em44-p-O6-execute.json": "19009caf90cb7e3f9b1b0919bc1b09a4866f790228f4765a4bd75329cef102f0",
+        "em44-p-default-compile.json": "a271d2d7725bf34243b22911ec11d3e7b5f62b7a123d2a7156ed4b94647d6472",
+        "em44-p-default-execute.json": "0388f83c06e7558bf39047037cb3ec07eecf6958007a594f2d4ede7a12897561",
+        "summary.json": "caea1696beb93d13a4231f357b72c51b638acb36036fe29a2b69b12bc36efd35"
+      }
+    },
+    "darwin-x86_64": {
+      "artifact": {
+        "id": 16638983676,
+        "name": "ack-package-check-darwin-x86_64-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+        "bytes": 13809,
+        "sha256": "d2f2a7c0a30dda17108bb5a4429b736485164662a341169d007db83b2d552267"
+      },
+      "summarySha256": "f87f35c1f4a712f9710eb51a9427575bc7d1b01d830f60b35546c6087831092d",
+      "manifestSha256": "f5aa2b4ec556c13bb92f9a3a253e0231192641effd539d57350eb6c3d143420c",
+      "archive": {
+        "filename": "ack-81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716-darwin-x86_64.tar.gz",
+        "bytes": 17214154,
+        "sha256": "392474686b9a0b352e9b81d7c8896cc11c510afeee7c2e8123e92c6ff710c874"
+      },
+      "sourceTree": "e19162aa8a39d5dce2ffa9eccbd6e698d9fc5659",
+      "nativeRunner": "macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+      "driver": {
+        "version": "0.1.0-rc.1",
+        "host": "darwin-x86_64",
+        "sha256": "2842e8deacc919de7a9a7ca7571539b4d46a4695f4a88a7fbf68edd06b9d09a7",
+        "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+      },
+      "driverMachOCpuType": 16777223,
+      "installationIdentity": {
+        "fileCount": 927,
+        "sha256": "552b1340f8cae795c7a6a8b83b2e65eca4e0c1204d964c7ebf746ac8426682dc"
+      },
+      "installationIdentityRecomputedFromArchive": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "fixturesMatchSource": true,
+      "programExecutions": 16,
+      "programs": {
+        "em22-c-default": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1",
+        "em22-p-default": "d12c2b27ecc1ed2215f4cf919d3616d3f670789fbf95968bcb2adf05de05b014",
+        "em22-mod-default": "d2b060c2f498f88620cfa55a9578df1b74c65e8847731ccd31fa91f67a59e62e",
+        "em22-bas-default": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2",
+        "em22-c-O6": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510",
+        "em22-p-O6": "45c8f1182ac404ac35404b79240baaa0c8a17a7253ff886e01ec99feef6a677e",
+        "em22-mod-O6": "f78620c8316b448730ac606ce279e0ad9fe2f4d9046a2ab4a151de40d2e840ca",
+        "em22-bas-O6": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1",
+        "em44-c-default": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+        "em44-p-default": "a59d994fced4e2f8bdc5582446f81f75e951135e08e75c554d9056f3d32cdeee",
+        "em44-mod-default": "7eb7c601935c415840831d0dfe0cbe7689986fad692f401d42979046ce171896",
+        "em44-bas-default": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b",
+        "em44-c-O6": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+        "em44-p-O6": "f4c01e472248d2943a86b494cbe09625d6c27088dd7214ea652563412b5386c2",
+        "em44-mod-O6": "c940687f1d4407a04c82dde8bb4185f6218db0908ce04e884ab452c6bc860f63",
+        "em44-bas-O6": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566"
+      },
+      "nativeLogSha256": {
+        "driver-architecture.json": "d707b4134a1b8aa97032e5e73a7530f0ee77dffdc48f2d5cc907efa24e9b5f21",
+        "driver-version.json": "9d82a0eb0e8894fdb3b4be3bc7b4a4932567d64322f3a60971c3b31b3f309cb7",
+        "em22-bas-O6-compile.json": "95a531501c974656f332184db0232cb580a7ff4e27bd34db6eb36b0c787aadc7",
+        "em22-bas-O6-execute.json": "0cd2fd136bd86dda0bf5b6ea13571924cf646dca5ca453e612b6cbe7eebd151b",
+        "em22-bas-default-compile.json": "94cba44ec77c27abcd5ec851883b96dbfbf12c9adbad52c86af5c148583c51e1",
+        "em22-bas-default-execute.json": "a9eae81427ca0203d8f10cc0549dc484b0e4e061ea44e80d1fd6973d5d3b56e7",
+        "em22-c-O6-compile.json": "730eedbbbde81307c6f0cade89c76cb6616ab0bf392c6c1ee95641bc80039f0d",
+        "em22-c-O6-execute.json": "ac48b2984b0179b2eefda583084ab5293afa1c0c715c0929dbe33499940d2b32",
+        "em22-c-default-compile.json": "15a8fcdf5588e70bfd37b4d445c657f2286356298e4f69d12abb201b8395b890",
+        "em22-c-default-execute.json": "35fbdc126ac215f9d4ce1391337b6e7b4c6e3c465655738ebb500318b5167f58",
+        "em22-mod-O6-compile.json": "653e162ed89623979563b2e99067b27778ba115fc6f72c45b174e58878cc903d",
+        "em22-mod-O6-execute.json": "2f4a4bd22bc8609bc1c0180d0ea31916681545fbfac85f3f5e52d1218a45c1fb",
+        "em22-mod-default-compile.json": "5f9355f26c446a38c3bfc749ec1cb20765b4e3c121894543b128472c22e02611",
+        "em22-mod-default-execute.json": "8c88d156597d4737f64643c0dfd339ae45e4dccb3d464cd82595e29449f0a002",
+        "em22-p-O6-compile.json": "c6e318d40a611747aab9d5b3ea8105442635eef02b1304b0b7163c80bdbf1715",
+        "em22-p-O6-execute.json": "7151ec53346d1847ab91a2a84b719cd84183138cd8f9a071e83fa8e424924d90",
+        "em22-p-default-compile.json": "3456060b16e81fe3f8d3ac2917d34c1a0fdeb96238ed18adb769cb6fda1cd1ef",
+        "em22-p-default-execute.json": "ca0e2b8a56e61c68bd9b82392d8e58c20385686f3638ce1940782fad5cead9ed",
+        "em44-bas-O6-compile.json": "eb2f66e5981c6418c8c2bdf78816519ef433ffdd7bd27e329bfa4da090000bda",
+        "em44-bas-O6-execute.json": "b8bd6e70566c5fefe676844128dc1b1234d6ab2685df9f1e053b6f95974217bb",
+        "em44-bas-default-compile.json": "dbd25da0dbfcde7669deb6dc4b2bd5f4bcd03522ae689c4cd2abace7e3552246",
+        "em44-bas-default-execute.json": "3a6f7fef4119ff068d634bb75795d281e5b3077d8a248f75811ac19ad3167232",
+        "em44-c-O6-compile.json": "4bd2bf0d3a6758aca5f3f8c1a8bf78de3f512c6b99bbec37eadf2a63be9eb7b5",
+        "em44-c-O6-execute.json": "9880917ac79ce63e8198f77d2a3adf360ac3a594579721950eb9ddc08e7b8e2b",
+        "em44-c-default-compile.json": "529bc6eff7d55ebc25d1756e05933e95bd15bb9d800075642cbbcbed6128024c",
+        "em44-c-default-execute.json": "b59b4df25fcb4fc8a6ec1782d81fd08ccc1600b1fcce94e6744721a24a70c4cd",
+        "em44-mod-O6-compile.json": "4ba57c65ef04b588c5518141699d292f61d8071859a6d982458da0388b3ae95c",
+        "em44-mod-O6-execute.json": "ccb6ba9431b18fe34ed9c7cfa55578640588e2f16a2391a80fdec5d4e7b0aa49",
+        "em44-mod-default-compile.json": "8ed955964cac284a8686a3bbced29858ce7511b498f21bf79aa19ad62c217479",
+        "em44-mod-default-execute.json": "de95c295946cd0e767021e31fd6c643fd74926096456a16df53f98e1187f2e3f",
+        "em44-p-O6-compile.json": "6c69213156740ff6e9de713a621b13e64ed29f121bb92eb451795aad46871620",
+        "em44-p-O6-execute.json": "359944947cab6122bebc6b693c066b9836d7000db06101d1050c210355869fd9",
+        "em44-p-default-compile.json": "f6b9ccf7f1faf22db79a98038ede6351f8bdfb04e09e6a28fcb9148024983426",
+        "em44-p-default-execute.json": "bff7a072f2a42f88c656ee2499354f346edd476ce038f6e8b96905d3082bb447",
+        "summary.json": "f87f35c1f4a712f9710eb51a9427575bc7d1b01d830f60b35546c6087831092d"
+      }
+    }
+  },
+  "nativeMacProgramChecks": 32,
+  "crossHostImageObservation": {
+    "equal": 8,
+    "differing": 8,
+    "perProgram": {
+      "em22-c-default": true,
+      "em22-p-default": false,
+      "em22-mod-default": false,
+      "em22-bas-default": true,
+      "em22-c-O6": true,
+      "em22-p-O6": false,
+      "em22-mod-O6": false,
+      "em22-bas-O6": true,
+      "em44-c-default": true,
+      "em44-p-default": false,
+      "em44-mod-default": false,
+      "em44-bas-default": true,
+      "em44-c-O6": true,
+      "em44-p-O6": false,
+      "em44-mod-O6": false,
+      "em44-bas-O6": true
+    },
+    "scope": "Relocation jobs use different absolute source paths. Outputs are not retained, so this is not a byte-reproducibility qualification."
+  },
+  "verifier": {
+    "revision": "81b5c7ce1ab52a5c355bbfe97ce0d1731c8aa716",
+    "sha256": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966"
+  },
+  "limits": [
+    "Native macOS binaries were executed by the original CI runners; this local audit did not execute Mach-O binaries.",
+    "The program images are not retained in the package-check artifacts; image digests are retained observations, not locally recomputed output-image hashes.",
+    "This rehearsal predates the merged Linux runtime checker, release-note staging and later compiler changes. It does not qualify current main or authorize a release tag by itself.",
+    "No release was published by the rehearsal."
+  ],
+  "jobsAtVerification": [
+    {
+      "id": 150760966452,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766577946,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578003,
+      "name": "build-macos (arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578009,
+      "name": "build-macos (x86_64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578010,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578124,
+      "name": "targets / windows-targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578125,
+      "name": "targets / linux-targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578126,
+      "name": "targets / macos-targets",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150766578286,
+      "name": "wasm / package",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150779041802,
+      "name": "wasm / publish",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 150800974439,
+      "name": "stage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150800975846,
+      "name": "upload",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 150804859361,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ]
+}

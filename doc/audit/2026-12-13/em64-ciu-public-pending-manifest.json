@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "status": "original-artifact-audit-pending",
+  "reviewedHead": "4160067e1ef91a4ac9ec4321be9442f726d28228",
+  "reviewedTree": "77f1ebda503fad758524517b3ae6d1dc62be57f1",
+  "expectedCheckout": "fb7a5f94f86976a68714fc38e190a2bc10a9cb09",
+  "run": 49161755702,
+  "job": 151232050630,
+  "requiredStepsPassed": 12,
+  "requiredStepCount": 12,
+  "originalArtifactDownloaded": false,
+  "originalArtifactVerified": false,
+  "browserArtifactResultsVerified": false,
+  "historicalGateReceiptSha256": "173a9f7a18da89a6e21a30fcf7a2a750c306b61ac841bf3f4fdebe2a71d938a1",
+  "files": [
+    {
+      "name": "em64-ciu-public-reproduction.md",
+      "bytes": 9919,
+      "sha256": "355699983452bc6f924fbb151755240e4f4084fed17e056c486f6078975122ab"
+    },
+    {
+      "name": "verify-em64-ciu-corrected-public.py",
+      "bytes": 23133,
+      "sha256": "ef432ab08ae5825edab2f44f35afa3f1f32d33ce5fd6fe41b652d66ce921c7b5"
+    },
+    {
+      "name": "capture-em64-ciu-public-gates.py",
+      "bytes": 7471,
+      "sha256": "d88b4b22cba7caa01b9699da2a42a3f4d03d34192e90a9af96769c93340910f1"
+    }
+  ],
+  "checks": [
+    "Recovered the original verifier, capture program, note and manifest using their recorded SHA-256 hashes.",
+    "Before disconnection, checked Python syntax and CLI options, exercised the original offline reconstruction and checked both native archives for all 693 fixture triplets and 681 runtime cases.",
+    "During recovery, checked that only the input hash variable changed in the verifier and every CLI option appears in the revised reproduction note."
+  ],
+  "scope": "The twelve required public steps passed. Verification of the original ZIP, package and per-engine artifact results was pending at handoff.",
+  "historicalRawApiArchive": {
+    "filename": "em64-ciu-corrected-public-gates-reports.json.gz",
+    "sha256": "c8b129f53f6161b67ecfc6eb0749e37122b981a4fb527012b05389d69d35b376",
+    "available": false
+  },
+  "laterEvidence": [
+    "em64-ciu-corrected-public-checkout.json",
+    "em64-ciu-corrected-public-jobs.json"
+  ],
+  "changes": [
+    "The revised note reads checkout metadata from a later GitHub API response because the historical raw API archive is unavailable.",
+    "The verifier keeps the archive hash object separate from the per-input hash string so it can write the final archive digest."
+  ],
+  "limitations": [
+    "The revised note and verifier received static checks only after workspace disconnection. No corrected artifact results were independently verified at handoff."
+  ]
+}

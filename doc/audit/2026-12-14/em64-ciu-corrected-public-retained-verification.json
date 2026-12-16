@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "engines": {
+    "node": {
+      "executedCases": 448,
+      "refusedEm24Cases": 233,
+      "controls": 5,
+      "coreExpectationsByMask": {
+        "0": 216,
+        "1024": 18
+      }
+    },
+    "chromium": {
+      "executedCases": 448,
+      "refusedEm24Cases": 233,
+      "controls": 5,
+      "coreExpectationsByMask": {
+        "0": 216,
+        "1024": 18
+      }
+    },
+    "firefox": {
+      "executedCases": 448,
+      "refusedEm24Cases": 233,
+      "controls": 5,
+      "coreExpectationsByMask": {
+        "0": 216,
+        "1024": 18
+      }
+    },
+    "webkit": {
+      "executedCases": 448,
+      "refusedEm24Cases": 233,
+      "controls": 5,
+      "coreExpectationsByMask": {
+        "0": 216,
+        "1024": 18
+      }
+    }
+  },
+  "coreBodiesRechecked": false
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "head": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+  "expectedTree": "dab5bf9163e23246453c7ca1dd099812a7f1a867",
+  "runId": 49148698848,
+  "status": "passed",
+  "profiles": {
+    "32": {
+      "longBits": 32,
+      "reportPath": "em64-cui/qualification.json",
+      "reportSha256": "8f42afc56fc2a0d930162836d2a6d338edecfe813e92268002dba0d3fed9ff10",
+      "sourceCheckout": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "7de88d647089f9e2aeea8b2a66acf0eccecaa46fa739efb92b05eb9cc507d548",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "checks": 891,
+      "fixtures": 804,
+      "runtimeCases": 792,
+      "baselineControls": {
+        "newWidthRefusal": 9,
+        "oldInvalidAliasAccepted": 9,
+        "unchangedNarrowConversion": 69
+      },
+      "independentlyRecomputedOracles": 1347,
+      "fixtureFiles": 2412,
+      "fixtureInventorySha256": "0799c68960f810c38ee26031b1ff0a7bbd0be7c330dd84ca18d5e730a24c04d1",
+      "parserActualLongBits": 32,
+      "parserReportPath": "em64-parser/qualification.json",
+      "parserReportSha256": "2adc3800f75bab72e281c52b81e15e8c2f592a661b700f143ea5469cbaf0e2bd"
+    },
+    "64": {
+      "longBits": 64,
+      "reportPath": "em64-cui/qualification.json",
+      "reportSha256": "507bc52a55ac43ff2e884575e6477022e8b730d7f849e9fdffb07aeaafee7b75",
+      "sourceCheckout": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+        "dirty": false,
+        "changedPaths": [],
+        "sha256": "7de88d647089f9e2aeea8b2a66acf0eccecaa46fa739efb92b05eb9cc507d548",
+        "excludedPaths": [
+          ".obj",
+          ".ninja_log",
+          "compile_commands.json",
+          "bdos.img"
+        ]
+      },
+      "checks": 891,
+      "fixtures": 804,
+      "runtimeCases": 792,
+      "baselineControls": {
+        "newWidthRefusal": 9,
+        "oldInvalidAliasAccepted": 9,
+        "unchangedNarrowConversion": 69
+      },
+      "independentlyRecomputedOracles": 1347,
+      "fixtureFiles": 2412,
+      "fixtureInventorySha256": "0799c68960f810c38ee26031b1ff0a7bbd0be7c330dd84ca18d5e730a24c04d1",
+      "parserActualLongBits": 64,
+      "parserReportPath": "em64-parser/qualification.json",
+      "parserReportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e"
+    }
+  },
+  "identicalFixtureImages": 804,
+  "identicalRuntimeCases": 792,
+  "sourceIdentity": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "7de88d647089f9e2aeea8b2a66acf0eccecaa46fa739efb92b05eb9cc507d548",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "scope": "Actual downloaded CUI reports and every retained source/compact/image file, independently recomputed unsigned/signed byte oracles, original predecessor controls, and exact 32/64 image agreement. Workflow and ELF/source gate binding recorded separately."
+}

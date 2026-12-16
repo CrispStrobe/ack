@@ -171,8 +171,8 @@ source-derived execution receipts and counts.
 
 ### Replay selected retained remote files
 
-After the original full ZIP has passed the audit and its required files have
-been retained, use:
+For the December 3 bundle, start in the [historical replay worktree](../../../README.md)
+and use its retained archive directory as `REMOTE_RETENTION`.
 
 ```sh
 python3 doc/audit/2026-12-03/dos386-matrix/audit/replay-full-retained.py \

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-13T08:24:15Z",
+  "status": "publication-blocked; package-rehearsal-incomplete",
+  "workflow": {
+    "id": 49084490869,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49084490869",
+    "head_sha": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+    "head_branch": "ci/release-rehearsal-integrated-67e828da",
+    "event": "push"
+  },
+  "source": {
+    "revision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+    "tree": "6f7bd54d4ded13947592faa15b84dc0e8646fd69",
+    "driverVersion": "0.1.0-rc.1"
+  },
+  "linuxPackage": {
+    "status": "downloaded-package-identity-runtime-inventory-and-hosted-logs-verified",
+    "compilerArtifact": {
+      "id": 16663893774,
+      "name": "ack-release-linux-67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "size_in_bytes": 24276400,
+      "digest": "sha256:625064f9df40b0c9665b6acc88af3cfc352adcd73ff000553999a1e0419a3527",
+      "sourceRevision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "downloadedAndDigestVerified": true
+    },
+    "qualificationArtifact": {
+      "id": 16663843888,
+      "name": "ack-package-check-release-67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "size_in_bytes": 24316,
+      "digest": "sha256:a6cdac8272a945a39c8acb707773d5185767ab3f8b2f7a2bba5fccbeda74e4a0",
+      "sourceRevision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "downloadedAndDigestVerified": true
+    },
+    "archiveSha256": "ae8885c9cac05c0ff5f8d53cfa3df2f3257ccfe886eecb57e4c03ea30c26dd44",
+    "manifestSha256": "a30c70361b16c894c2ee704f3718c9b0e8111726f9a7ee9d87890c660e4d7ecc",
+    "hostedSummarySha256": "d4fda5d283072b717c1c88fb486a853912b713427a20662ee35b920efe066888",
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "sharedLibraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "toolsInspected": 104,
+    "hostedLinkedPrograms": 32,
+    "hostedOutputCheckedExecutions": 16,
+    "hostedLoaderCheckTools": 104,
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "allHostedCompileAndExecutionLogsVerified": true,
+    "fixturesMatchImmutableSource": true,
+    "scope": "Actual downloaded Linux archive and ELF requirements verified. Hosted logs are checked against the named source; guest programs were not replayed for this checkpoint."
+  },
+  "appleSiliconPackage": {
+    "status": "hosted-build-and-package-qualification-job-success",
+    "job": {
+      "id": 150987400326,
+      "name": "build-macos (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build and test ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Package and qualify the extracted macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Upload macOS package qualification diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Upload macOS compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        }
+      ]
+    },
+    "compilerArtifact": {
+      "id": 16664721165,
+      "name": "ack-release-darwin-arm64-67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "size_in_bytes": 17175594,
+      "digest": "sha256:74eb219fb816791949ec90430a1bb25cf51079b61e0a44d96c167bb149042ce8",
+      "sourceRevision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "downloadedAndDigestVerified": false
+    },
+    "qualificationArtifact": {
+      "id": 16664726256,
+      "name": "ack-package-check-darwin-arm64-67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "size_in_bytes": 13739,
+      "digest": "sha256:c8bd05a30fb2e03e8e913c8173d3d3d5680419f815bb0811af8184fe168188b9",
+      "sourceRevision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+      "downloadedAndDigestVerified": false
+    },
+    "scope": "GitHub job/step conclusions and artifact provenance only. These Mac package/report bytes were not downloaded for this superseded rehearsal."
+  },
+  "observedProductFailure": {
+    "schemaVersion": 1,
+    "revision": "67e828daf23b1e6d665716d147f34a347d2b87a7",
+    "sourceTree": "6f7bd54d4ded13947592faa15b84dc0e8646fd69",
+    "packageSha256": "ae8885c9cac05c0ff5f8d53cfa3df2f3257ccfe886eecb57e4c03ea30c26dd44",
+    "tool": "bin/a65lod",
+    "toolSha256": "2bab47b23ca2a32b50c042da0395368a622ec3ecfbc5cda3968aba42a7670413",
+    "fixtureSha256": "f8d77a041df90ecacf4216a3f9687f000e7bd0bd9e20c357079de0def0577e2a",
+    "fixtureHex": "020200000000050000000000010000000000000000800000010000007800000001000000010000000000000000000000790000000000000001000000000000000000000079000000000000000100000000000000000000007900000000000000010000000000000000000000790000000000000001000000ea",
+    "args": [
+      "-x",
+      "fixture.out",
+      "fixture.hex"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "actual": ":01800000EA15\n:00000001FF\n",
+    "expected": ":01800000EA95\n:00000001FF\n",
+    "records": [
+      {
+        "line": ":01800000EA15",
+        "byteCount": 1,
+        "address": 32768,
+        "checksumSumModulo256": 128
+      },
+      {
+        "line": ":00000001FF",
+        "byteCount": 0,
+        "address": 0,
+        "checksumSumModulo256": 0
+      }
+    ],
+    "result": "confirmed invalid Intel HEX record from downloaded release SDK",
+    "scope": "Historical package probe; corrected source in PR #350 is qualified separately."
+  },
+  "remainingJobsAtSnapshot": [
+    {
+      "id": 150987400343,
+      "name": "build-windows",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150987400366,
+      "name": "build-macos (x86_64)",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 150987400437,
+      "name": "targets / linux-targets",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 150987400471,
+      "name": "targets / macos-targets",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 150987400472,
+      "name": "targets / windows-targets",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150987400680,
+      "name": "wasm / package",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "stagedInventoryAvailable": false,
+  "publicationDecision": {
+    "tagPushed": false,
+    "publishThisSource": false,
+    "reason": "The installed package emits an invalid nonzero-base 6502 Intel HEX checksum while returning success. PR #350 corrects that defect separately; this rehearsal also predates PR #349. Final integrated source requires independent qualification."
+  },
+  "retainedReports": {
+    "filename": "release-rehearsal-67-checkpoint-reports.json.gz",
+    "bytes": 11476,
+    "sha256": "cdbc180ae31cdd85171d674904a7e5b314676004a76ebb7ddb0c5e6c3e1637d5",
+    "uncompressedSha256": "27ec05c4477de2a2a3d0a57e16d3285e627e216210327714b7efee635c694fcb"
+  },
+  "limits": [
+    "This snapshot preserves pending and queued jobs; it is not a completed full rehearsal.",
+    "The successful package gate did not catch the reproduced a65lod product failure.",
+    "No result here qualifies PR #349 or PR #350.",
+    "Mac archive identity and execution counts are not independently claimed from job success alone."
+  ]
+}

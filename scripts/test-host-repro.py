@@ -31,6 +31,14 @@ EGO = ['lib/ack/em_ego', 'lib/ack/em_opt2'] + [
 TARGETS = ('em44', 'cpm')
 CPM = ['lib/ack/cpm/as', 'lib/ack/cpm/ncg', 'lib/ack/cpm/top', 'lib/ack/em_led', 'bin/aslod']
 BROWSERS = ['chromium', 'firefox', 'webkit']
+RUNTIME_PATHS = {
+    f'share/ack/{target}/{name}'
+    for target, extras in (
+        ('em44', ('c-ansi.m', 'pascal.m', 'modula2.m')),
+        ('cpm', ('boot.o', 'c-ansi.o', 'pascal.o', 'modula2.o', 'libem.a')),
+    )
+    for name in ('libc.a', 'libend.a', 'libsys.a', 'libpascal.a', 'libmodula2.a', *extras)
+}
 
 
 def expected(language, target):
@@ -64,8 +72,23 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
 
 
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError(f'duplicate JSON field: {key}')
+        fields[key] = value
+    return fields
+
+
 def read(path):
-    return json.loads(path.read_bytes())
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+
+
+def same_json(left, right):
+    # Python equates False, 0 and 0.0 even inside nested lists and dictionaries.
+    return (json.dumps(left, sort_keys=True, allow_nan=False)
+            == json.dumps(right, sort_keys=True, allow_nan=False))
 
 
 def git(*args):
@@ -84,7 +107,7 @@ def source_tree(revision):
 def provenance(stage, manifest, language):
     source = manifest['source']
     revision = source['revision']
-    if source['dirty'] or not re.fullmatch('[0-9a-f]{40}', revision):
+    if source['dirty'] is not False or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('expected a clean, revision-bound Wasm package')
     tree = source_tree(revision)
     path = fixture(language)
@@ -102,7 +125,7 @@ def provenance(stage, manifest, language):
     elif platform.system() == 'Linux':
         inventory = staged_inventory(stage)
         if (inventory['sha256'] != manifest['native']['toolchainSha256']
-                or inventory['fileCount'] != manifest['native']['toolchainFileCount']):
+                or not same_json(inventory['fileCount'], manifest['native']['toolchainFileCount'])):
             raise ValueError('Linux staging differs from the Wasm packager toolchain')
         native = dict(revision=revision, sourceTree=tree, toolchainSha256=inventory['sha256'],
                       toolchainFiles=inventory['files'])
@@ -118,40 +141,75 @@ def native_tools(language, ego, cpm):
     return TOOLS + FRONTENDS[language] + (CPM if cpm else []) + (EGO if ego else [])
 
 
+def package_inputs(package, manifest):
+    """Verify both the outer files and the entries used by the virtual compiler."""
+    # Windows Path ordering folds case, while the package is produced on Linux.
+    files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
+    if not same_json(sorted(files, key=lambda f: f['path']), manifest['files']):
+        raise ValueError('Wasm package inventory differs from the manifest')
+    if manifest['filesystem'] != 'filesystem.json':
+        raise ValueError('unexpected package filesystem')
+    filesystem = read(package / 'filesystem.json')
+    rows = filesystem['files']
+    inventory = manifest['filesystemInventory']
+    if (not same_json(manifest['schemaVersion'], 1) or not same_json(filesystem['schemaVersion'], 1)
+            or not isinstance(rows, list)
+            or not isinstance(inventory, list) or len(rows) != len(inventory)
+            or not same_json(len(rows), manifest['filesystemFileCount'])):
+        raise ValueError('inconsistent package filesystem schema or file count')
+    pending = {item['path']: item for item in inventory}
+    if len(pending) != len(inventory):
+        raise ValueError('duplicate package inventory path')
+    inputs = {}
+    for row in rows:
+        name = row['path']
+        path = PurePosixPath(name)
+        item = pending.pop(name, None)
+        if (item is None or not name.startswith('/ack/') or str(path) != name
+                or '..' in path.parts or '\\' in name or ':' in name):
+            raise ValueError(f'unexpected or duplicate package path: {name}')
+        data = base64.b64decode(row['data'], validate=True)
+        digest = sha(data)
+        if not same_json(item['bytes'], len(data)) or item['sha256'] != digest:
+            raise ValueError(f'package bytes differ from inventory: {name}')
+        # build-wasm normalizes only archive member metadata.
+        if path.suffix == '.a':
+            try:
+                canonical = canonical_archive(data)
+            except RuntimeError as exc:
+                raise ValueError(f'invalid packaged archive: {name}') from exc
+            if canonical != data:
+                raise ValueError(f'noncanonical packaged archive: {name}')
+        elif item['nativeSha256'] != digest:
+            raise ValueError(f'non-archive differs from native input: {name}')
+        inputs[path] = data
+    return inputs
+
+
 def prepare(stage, package, root, report):
     """Use native programs, with exactly the headers, descriptors and libraries in Wasm."""
     manifest = read(package / 'manifest.json')
     language = report['language']
     report['source'] = provenance(stage, manifest, language)
     report['manifestSha256'] = sha((package / 'manifest.json').read_bytes())
-    # Windows Path ordering folds case, while the package is produced on Linux.
-    files = [f for f in package_inventory(package)['files'] if f['path'] != 'manifest.json']
-    if sorted(files, key=lambda f: f['path']) != manifest['files']:
-        raise ValueError('Wasm package inventory differs from the manifest')
-    if manifest['filesystem'] != 'filesystem.json':
-        raise ValueError('unexpected package filesystem')
+    inputs = package_inputs(package, manifest)
     for rel in native_tools(language, report['nativeEgo'], os.name != 'nt'):
         name = rel + ('.exe' if os.name == 'nt' else '')
         dst = root / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(stage / name, dst)
         report['tools'][name] = sha(dst.read_bytes())
-    for entry in read(package / 'filesystem.json')['files']:
-        path = PurePosixPath(entry['path'])
-        if not path.is_relative_to('/ack/share/ack'):
+    for path, data in inputs.items():
+        if not path.is_relative_to('/ack/share/ack') or len(path.parts) < 5:
             continue
         rel = path.relative_to('/ack')
-        if '..' in rel.parts or '\\' in str(rel) or ':' in str(rel):
-            raise ValueError('unexpected package path: ' + str(rel))
         if rel.parts[2] not in ('em', 'include', 'em44', 'cpm', 'descr', 'ego'):
             continue
-        data = base64.b64decode(entry['data'], validate=True)
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         with dst.open('xb') as stream:
             stream.write(data)
-        if rel.name in ('c-ansi.m', 'c-ansi.o', 'boot.o', 'libem.a', 'libc.a', 'libend.a', 'libsys.a',
-                        'pascal.m', 'pascal.o', 'libpascal.a', 'modula2.m', 'modula2.o', 'libmodula2.a'):
+        if str(rel) in RUNTIME_PATHS:
             original = stage / rel
             item = report['runtime'][str(rel)] = dict(sharedSha256=sha(data))
             if original.is_file():
@@ -181,6 +239,36 @@ def host_id(system, machine):
     return system.lower() + '-' + arch
 
 
+def verify_linux_runtime(reference, current, manifest, digests):
+    """Bind the saved Linux runtime to its staging files and the shared package."""
+    runtime = reference.get('runtime')
+    if not isinstance(runtime, dict) or set(runtime) != RUNTIME_PATHS:
+        raise ValueError('missing or unexpected Linux runtime inputs')
+    pending = RUNTIME_PATHS.copy()
+    for entry in manifest['filesystemInventory']:
+        path = entry['path']
+        if not path.startswith('/ack/'):
+            raise ValueError(f'unexpected package path: {path}')
+        rel = path.removeprefix('/ack/')
+        if rel not in digests or digests[rel] != entry['nativeSha256']:
+            raise ValueError(f'package input disagrees with Linux staging: {rel}')
+        if rel not in RUNTIME_PATHS:
+            continue
+        raw, shared = entry['nativeSha256'], entry['sha256']
+        # Only the packager's Linux build must canonicalize to the shared
+        # bytes. Other hosts can lack the original libraries altogether.
+        item = runtime[rel]
+        expected_item = dict(nativeSha256=raw, sharedSha256=shared,
+                             nativeCanonicalSha256=shared, nativeMatchesShared=True)
+        if (rel not in pending
+                or current['runtime'].get(rel, {}).get('sharedSha256') != shared
+                or not same_json(item, expected_item)):
+            raise ValueError(f'inconsistent Linux runtime input: {rel}')
+        pending.remove(rel)
+    if pending:
+        raise ValueError(f'missing package runtime inputs: {sorted(pending)}')
+
+
 def verify_reference(root, reference, current, *, ci_manifest=None):
     """Reconstruct every original Linux comparison before importing any image."""
     # Earlier schema-1 C reports predate the language field.
@@ -189,15 +277,15 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
     if not isinstance(ego, bool) or reference.get('nativeEgo', False) is not ego:
         raise ValueError('different native optimizer coverage')
     if (language not in FIXTURES or reference.get('language', 'c') != language
-            or reference['schemaVersion'] != 1 or reference['status'] != 'passed'
-            or reference['errors'] or reference['unsupported']
+            or not same_json(reference['schemaVersion'], 1) or reference['status'] != 'passed'
+            or reference['errors'] != [] or reference['unsupported'] != {}
             or host_id(reference['host'], reference['arch']) != 'linux-x86_64'
             or reference['manifestSha256'] != current['manifestSha256']
             or reference['sourceSha256'] != current['sourceSha256']
             or reference['sourceSha256'] != sha(fixture(language).read_bytes())
             or reference['source']['tree'] != current['source']['tree']
             or reference['source']['native']['sourceTree'] != current['source']['tree']
-            or reference['source']['wasm'] != current['source']['wasm']):
+            or not same_json(reference['source']['wasm'], current['source']['wasm'])):
         raise ValueError('expected a passing Linux x86-64 reference for the same compiler and fixture')
     browsers = reference['browsers']
     if not set(browsers) <= set(BROWSERS) or not all(browsers.values()):
@@ -212,21 +300,22 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
             raise ValueError('CI reference requires Chromium, Firefox and WebKit')
         files = native.get('toolchainFiles', [])
         package = ci_manifest['native']
-        if (not isinstance(files, list) or len(files) != package['toolchainFileCount']
+        if (not isinstance(files, list) or not same_json(len(files), package['toolchainFileCount'])
                 or inventory_hash(files) != package['toolchainSha256']):
             raise ValueError('missing or changed Linux staging inventory')
         digests = {entry['path']: entry['sha256'] for entry in files}
-        if (reference['source']['wasm'] != ci_manifest['source']
+        if (not same_json(reference['source']['wasm'], ci_manifest['source'])
                 or native.get('revision') != ci_manifest['source']['revision']
                 or native.get('toolchainSha256') != package['toolchainSha256']
                 or tools.get('bin/ack') != package['ackSha256']
                 or set(tools) != set(native_tools(language, ego, True))
                 or any(digests.get(path) != digest for path, digest in tools.items())):
             raise ValueError('CI reference does not identify the packaged Linux compiler')
+        verify_linux_runtime(reference, current, ci_manifest, digests)
     pending = {(target, level) for target in TARGETS for level in levels(ego)}
     for cell in reference['cells']:
         target, level = cell['target'], cell['optimize']
-        if (target, level) not in pending:
+        if type(level) is not int or (target, level) not in pending:
             raise ValueError('unexpected or duplicate Linux reference cell')
         pending.remove((target, level))
         location = root / f'{target}-O{level}'
@@ -235,9 +324,10 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
         dirs = [location / build for build in builds]
         names = ['mul.' + s for s in stages(target, level)]
         names.append('program.out' if target == 'em44' else 'program.com')
-        if (cell['files'] != names or cell.get('untested') or cell.get('wasmFailures')
-                or cell.get('nativeFailure')
-                or cell['executions'] != {build: expected(language, target) for build in builds}):
+        executions = {build: expected(language, target) for build in builds}
+        if (cell['files'] != names or cell.get('untested', []) != []
+                or cell.get('wasmFailures', {}) != {} or 'nativeFailure' in cell
+                or not same_json(cell['executions'], executions)):
             raise ValueError(f'{location}: incomplete files or execution results')
         for directory in dirs:
             if sha((directory / FIXTURES[language]).read_bytes()) != current['sourceSha256']:
@@ -246,7 +336,7 @@ def verify_reference(root, reference, current, *, ci_manifest=None):
         errors = compare_row(rebuilt, dirs, names)
         if errors:
             raise ValueError('Linux reference changed: ' + errors[0])
-        if any(cell[key] != value for key, value in rebuilt.items()):
+        if any(not same_json(cell[key], value) for key, value in rebuilt.items()):
             raise ValueError(f'{location}: Linux comparisons disagree with retained files')
     if pending:
         raise ValueError(f'incomplete Linux reference, missing {sorted(pending)}')
@@ -386,14 +476,14 @@ def qualify(package, sdk, out, report, args):
     write(out / 'summary.json', report)
     # A missing image already failed compare_row. Still execute the others.
     images = [image for image in images if Path(image['path']).is_file()]
-    results = json.loads(node('host-repro-run', images))
+    results = json.loads(node('host-repro-run', images), object_pairs_hook=unique_fields)
     if len(results) != len(images):
         raise ValueError('missing execution result')
     for image, result in zip(images, results):
         directory = Path(image['path']).parent
         row = next(r for r, dirs, _ in cases if directory in dirs)
         row['executions'][directory.name] = result
-        if result != expected(language, row['target']):
+        if not same_json(result, expected(language, row['target'])):
             report['errors'].append(f'{directory}: unexpected execution {result}')
 
 

@@ -1,0 +1,23 @@
+{
+  "artifacts": [
+    {
+      "id": 16694815353,
+      "name": "ack-wasm-targets-fc7120ec0c6ca8edbd2b626070f8a9e80c736dec",
+      "size_in_bytes": 245643004,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16694815353",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16694815353/zip",
+      "expired": false,
+      "created_at": "2026-12-13T20:06:22Z",
+      "expires_at": "2027-03-13T18:44:20Z",
+      "updated_at": "2026-12-13T20:06:22Z",
+      "digest": "sha256:a5b1adc8cb43ce535a646866dd89034ff0a03086c899195ead594ba377876b42",
+      "workflow_run": {
+        "id": 49148698820,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/em64-unsigned-signed-conversion",
+        "head_sha": "cac7ad18f6b1cb816b8e531e287c58339168e862"
+      }
+    }
+  ]
+}

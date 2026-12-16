@@ -184,8 +184,15 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   Interface-level `uses` dependencies are imported first. The program calls
   each unit's initialization after opening the standard files, in dependency
   order, and the finalizations in reverse order at its end (not on `Halt`).
-  Units share the program's `input`/`output`, and their names qualify
-  identifiers (`U.Name` for types, constants, variables and routines).
+  Units share the program's `input` and `output` even when the program
+  names either or both in its heading. The `stdin` and `stdout` aliases
+  refer to those same files. Other file parameters keep their order.
+  An implementation heading can repeat the interface parameters or
+  inherit them. After declaring `function Sum(a, b: integer): integer;`
+  in the interface, write `function Sum;` in the implementation.
+  The [LocUnit example](../tests/pascal-extensions/locunit.pas) also
+  uses a nested procedure to update an inherited `var` parameter.
+  Use `U.Name` to qualify a type, constant, variable or routine.
   Not yet supported: compiled interface files (the unit source must be
   present) and `uses U in 'file'` paths.
 - **Built-in `Classes.TStringList` / `TStrings` & `Exception`:**
@@ -293,7 +300,9 @@ Everything below is available in default mode and disabled under `-Rpc-s`
   `LowVideo`, `ClrEol`, `Window`, `WhereX`, `WhereY`, Crt color constants
   (`Black`..`White`, `Blink`), `LineEnding`, `MaxLongInt`, and predeclared
   `stderr` text file bound to file descriptor 2 (linked on demand from
-  `libpascal.a` with zero overhead when unused).
+  `libpascal.a` with zero overhead when unused). Listing `stderr` in a
+  program heading keeps that binding and consumes no command-line argument.
+  In strict mode (`-Rpc-s`), `stderr` is an ordinary file parameter.
 
 ### 32-bit `LongInt` on 16-bit targets
 
@@ -394,10 +403,9 @@ drive the hardware directly
 - `ack -Rpc-T` (em_pc `-T`) is the lean start: the main program calls
   no `_ini` and keeps no frame of its own unless a procedure jumps to one
   of its labels or it has a `try`; a `case` that matches no label (and
-  has no `else`) does nothing, as in Turbo Pascal: no trap handler, no
-  run-time error reports and no argument handling are linked (an empty program on stc12: 269 bytes instead of
-  1849). A run-time error then stops the program without a message, as
-  under Turbo51. The program ends through `_exit`: its files are written
+  has no `else`) does nothing, as in Turbo Pascal. The lean startup omits
+  Pascal's diagnostic handler and argument handling. An empty program on
+  stc12 takes 269 bytes. The program ends through `_exit`: its files are written
   a character at a time, and an unfinished last line gets no newline, as
   in Turbo Pascal (so the close of every file at the end is not linked).
   A number or an enumeration written without a field width takes as many
@@ -407,6 +415,11 @@ drive the hardware directly
   `_exit`, without the EM trap and its report byte.
   When a program's only files are Assign drivers, the flush has no
   `write()` path.
+- On the 8051 targets, integer `Random(n)` under `-Rpc-T` checks the
+  bound before using a dedicated 15-bit remainder. It returns zero for
+  nonpositive bounds and uses the same generator sequence for positive
+  bounds. Checked arithmetic in separately linked modules and the
+  8051 memory-window guards continue to use their normal trap handlers.
 
 Turbo51's examples (turbo51.com/8051-code-examples, unchanged sources),
 code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
@@ -415,13 +428,17 @@ code bytes on stc12 with `-O -Rpc-T` against Turbo51's own images:
 |---|---|---|
 | 1 (HelloWorld, a driver text file) | 1157 | 126 |
 | 2 (I2C, SAA7129 units) | 1868 | 589 |
-| 4 (`{$I}` tables) | 1714 | 490 |
+| 4 (`{$I}` tables) | 1614 | 490 |
 | 5 (I2C, PCF8583 units) | 5335 | 1834 |
 | 6 (UART and timer interrupts) | 828 | 384 |
 
 An empty program takes 269 bytes (the start-up, 133, clears and copies
 data and calls the UART set-up); the rest of HelloWorld is the text-file
 runtime (`_outcpt`, the driver flush, the string and number writers).
+
+The [T51-2 linkage preflight](TURBO51-TRAP-LINKAGE.md) traces the
+remaining Example 4 trap references and measures the handler, mask,
+memory-window and positive-bound remainder cases.
 
 Sets take Turbo Pascal's sizes under `-T` on the 8051 targets: a set of
 an integer subrange or an enumeration takes the bytes up to its upper

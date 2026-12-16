@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "All publication files except this manifest; nested gzip/JSON and retained tar payloads scanned for core bodies and signed download references.",
+  "files": [
+    {
+      "file": "em64-cui-wasm-artifact-audit.json.gz",
+      "bytes": 66463,
+      "sha256": "251e08ba59df16d1992e479a487b836a5d7ee3642fcd5ee2f291c72717d31f2a"
+    },
+    {
+      "file": "em64-cui-wasm-artifact.json",
+      "bytes": 884,
+      "sha256": "7ed8bb97199f239f1227c8c8837b13215d447768cc82dad60e557e48341f2f63"
+    },
+    {
+      "file": "em64-cui-wasm-checkout.json",
+      "bytes": 2643,
+      "sha256": "c1548e3b289823c186d9126069a64fbeb210e3bfa55e317ba080eadf4173e074"
+    },
+    {
+      "file": "em64-cui-wasm-cleanup.json",
+      "bytes": 610,
+      "sha256": "d3c34407ca5b9709a57f37d7d1b5456d166f8a4cc361444e6d08f4641c987177"
+    },
+    {
+      "file": "em64-cui-wasm-final-jobs.json",
+      "bytes": 19425,
+      "sha256": "6d7012f8bc4ad7a44b7a9613ad39f96395685543abe9b69ee6cb657272fae694"
+    },
+    {
+      "file": "em64-cui-wasm-final-run.json",
+      "bytes": 11933,
+      "sha256": "c087fdba88d2b2b6796e0b20fd4801b576e2f252fab4eaedbb3445b69d4279ff"
+    },
+    {
+      "file": "em64-cui-wasm-followup.md",
+      "bytes": 5676,
+      "sha256": "bd8b3ecbb71b843db378890560b99f96fe5a86d692bd404c17182af9e0271bf2"
+    },
+    {
+      "file": "em64-cui-wasm-reports.tar.xz",
+      "bytes": 164820,
+      "sha256": "ea07a1b6cec48bd24e314cc15e703c3beedb521dea1961380f43699bb3889ba0"
+    },
+    {
+      "file": "em64-cui-wasm-retained-verification.json",
+      "bytes": 1082,
+      "sha256": "f8cfa114bb0f7dcc9c0ceb3c87760047f8d580167884f6fc50065c4cabaa6ec0"
+    },
+    {
+      "file": "em64-cui-wasm-retention.json.gz",
+      "bytes": 60354,
+      "sha256": "fc59817c0871baf3023f5d1d64a6bcf59ca3c8e68bd4b09bdd18e568af8056b6"
+    },
+    {
+      "file": "em64-cui-wasm-zip-inventory.json.gz",
+      "bytes": 524158,
+      "sha256": "075a799c678ea8c48ad6d2d8df0195b2467f03aa21f0b8efd790b3d504235524"
+    },
+    {
+      "file": "em64-cui-wasm.json",
+      "bytes": 12217,
+      "sha256": "2dc5dfa65546f4ccc8f9cd462e45020e3fed1895380b5dcd525e836b3db76a54"
+    }
+  ],
+  "originalCoreDumpBytesRetained": false,
+  "signedDownloadReferencesRetained": false,
+  "retainedNativeFixtureBundleAlreadyInRepository": {
+    "file": "em64-cui-native-reports.tar.xz",
+    "bytes": 1646232,
+    "sha256": "046010f2cea2986028989a5596f77bdeffb05496604a6a3fafdd120b84441f64",
+    "profiles": [
+      "long32",
+      "long64"
+    ],
+    "wasmFixtureEqualityStatus": "passed",
+    "all804SourceCompactImageHashesMatch": true,
+    "all792RuntimeExpectationsMatch": true
+  }
+}

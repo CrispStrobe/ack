@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-13 09:27:54 UTC",
+  "scope": "Exact PR-head qualification and verified clean source integration; final integrated SDK release qualification is separate.",
+  "repository": "CrispStrobe/ack",
+  "status": "source-integration-passed; integrated-release-pending",
+  "increments": [
+    {
+      "pullRequest": 349,
+      "head": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+      "qualifiedTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+      "actualMerge": "59ad134972ddae0708eca79e854dafe9e9e1e260",
+      "actualMergeTree": "ad8cf86b156b77b6c000d086d96f55159a169d0c",
+      "mergeTreeMatchesQualifiedTree": true,
+      "fullPush": {
+        "id": 49085407270,
+        "name": "C/C++ CI",
+        "head": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+        "event": "push",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49085407270",
+        "completedAt": "2026-12-13T08:46:45Z",
+        "linuxJobId": 150989587971,
+        "successfulSteps": 119
+      },
+      "nativeWidths": {
+        "id": 49085429802,
+        "name": "Full EM exact64 values",
+        "head": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+        "event": "pull_request",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49085429802",
+        "completedAt": "2026-12-13T08:54:44Z"
+      },
+      "publicWasmScope": {
+        "runId": 49085429890,
+        "jobId": 150989657952,
+        "steps": [
+          {
+            "name": "Replay full EM rotations in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Execute exact64 EM values in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Execute unsigned64 arithmetic in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Execute unsigned EM conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Execute signed conversions in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Execute signed right shifts in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Check signed64 multiplication through the public runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Execute signed left shifts in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Execute signed division in Node and three browsers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ],
+        "status": "all nine exact64 steps passed before merge",
+        "scope": "Public Node, Chromium, Firefox and WebKit operation checks. Native EM24 is qualified separately; public EM24 remains an explicit refusal. The wider Wasm workflow is separate."
+      },
+      "evidence": [
+        "em64-dvi-local.json",
+        "em64-dvi-hosted.json"
+      ]
+    },
+    {
+      "pullRequest": 350,
+      "head": "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a",
+      "qualifiedTree": "b3a3794131b4448b4a575a9dc5a94d2d790ad2ba",
+      "actualMerge": "1e160f37b749f6e0c0877abe166d8de3ec6f3481",
+      "actualMergeTree": "116386c165849bee3f9b9b393098f4a4ae19c003",
+      "fullPush": {
+        "id": 49089656811,
+        "name": "C/C++ CI",
+        "head": "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a",
+        "event": "push",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49089656811",
+        "completedAt": "2026-12-13T09:17:07Z",
+        "linuxJobId": 151003049138,
+        "successfulSteps": 119
+      },
+      "fiveHosts": {
+        "id": 49089662492,
+        "name": "ACK host widths",
+        "head": "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a",
+        "event": "pull_request",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CrispStrobe/ack/actions/runs/49089662492",
+        "completedAt": "2026-12-13T09:24:55Z"
+      },
+      "evidence": [
+        "a65lod-five-hosts.json",
+        "a65lod-installed-sdk-76f563f8.json"
+      ],
+      "supersededFailureEvidence": "a65lod-f9dd14ae-wasm-failure.json"
+    }
+  ],
+  "combinedSource": {
+    "base": "d1cf5bfe9c213403b129826f11af155d59c4cff3",
+    "divisionHead": "9b2370804df03e99d144cc0a13d1af056b16ba53",
+    "divisionMerge": "59ad134972ddae0708eca79e854dafe9e9e1e260",
+    "converterHead": "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a",
+    "divisionFiles": [
+      ".github/workflows/ccpp.yml",
+      ".github/workflows/em64-values.yml",
+      ".github/workflows/wasm.yml",
+      "doc/EM64-SIGNED-DIVISION.md",
+      "tests/wide-integers/README.md",
+      "tests/wide-integers/em64-dvi.py",
+      "tests/wide-integers/em64-mli.py",
+      "tests/wide-integers/em64-sli.py",
+      "tests/wide-integers/em64-unsigned.py",
+      "tests/wide-integers/em64-values.py",
+      "tests/wide-integers/em64_signed_peepholes.py",
+      "util/int/do_intar.c"
+    ],
+    "converterFiles": [
+      ".github/workflows/host-widths.yml",
+      "scripts/test-host-images.py",
+      "util/amisc/a65lod.1",
+      "util/amisc/a65lod.c"
+    ],
+    "overlappingPaths": [],
+    "expectedCombinedTree": "116386c165849bee3f9b9b393098f4a4ae19c003",
+    "actualMerge": "1e160f37b749f6e0c0877abe166d8de3ec6f3481",
+    "actualTree": "116386c165849bee3f9b9b393098f4a4ae19c003",
+    "actualParents": [
+      "59ad134972ddae0708eca79e854dafe9e9e1e260",
+      "76f563f8b7bdb3a8272ee7b8e3500b85b54dbb5a"
+    ],
+    "actualTreeMatchesExpected": true
+  },
+  "limits": [
+    "The PR heads were qualified independently against their recorded base.",
+    "The combined source has disjoint changes and the exact computed merge tree; a later release-preparation revision requires its own frozen SDK rehearsal.",
+    "This record does not claim that a versioned SDK tag or release has been created."
+  ]
+}

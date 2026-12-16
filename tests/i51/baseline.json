@@ -49,7 +49,7 @@
    "result": "pass"
   },
   "stc12-pascal-console": {
-   "imageBytes": 3570,
+   "imageBytes": 3454,
    "result": "pass"
   },
   "stc12-pascal-empty": {
@@ -57,7 +57,7 @@
    "result": "pass"
   },
   "stc12-pascal-integer": {
-   "imageBytes": 2310,
+   "imageBytes": 2239,
    "result": "pass"
   },
   "stc15-basic-console": {
@@ -109,7 +109,7 @@
    "result": "pass"
   },
   "stc15-pascal-console": {
-   "imageBytes": 3597,
+   "imageBytes": 3481,
    "result": "pass"
   },
   "stc15-pascal-empty": {
@@ -117,7 +117,7 @@
    "result": "pass"
   },
   "stc15-pascal-integer": {
-   "imageBytes": 2337,
+   "imageBytes": 2266,
    "result": "pass"
   },
   "stc15w-basic-console": {
@@ -173,7 +173,7 @@
    "result": "pass"
   },
   "stc15w-pascal-console": {
-   "imageBytes": 3612,
+   "imageBytes": 3503,
    "result": "pass"
   },
   "stc15w-pascal-empty": {
@@ -181,7 +181,7 @@
    "result": "pass"
   },
   "stc15w-pascal-integer": {
-   "imageBytes": 2294,
+   "imageBytes": 2223,
    "result": "pass"
   },
   "stc89-basic-console": {
@@ -237,7 +237,7 @@
    "result": "pass"
   },
   "stc89-pascal-console": {
-   "imageBytes": 3574,
+   "imageBytes": 3465,
    "result": "pass"
   },
   "stc89-pascal-empty": {
@@ -245,7 +245,7 @@
    "result": "pass"
   },
   "stc89-pascal-integer": {
-   "imageBytes": 2256,
+   "imageBytes": 2185,
    "result": "pass"
   }
  },
@@ -750,7 +750,7 @@
    },
    "i51/sfr": {
     "ack": "pass",
-    "ackBytes": 723,
+    "ackBytes": 714,
     "ackCycles": 704,
     "sdcc": "n/a"
    },

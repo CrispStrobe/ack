@@ -1,0 +1,885 @@
+{
+  "scope": "Static review of original native-long64 fatal fixture source SIM operands, not a dynamic control-flow proof. Separate public gate receipts establish preceding suite execution.",
+  "suites": [
+    {
+      "suite": "em64-cii",
+      "runtimeCases": 558,
+      "fatalCases": 270,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-ciu",
+      "runtimeCases": 681,
+      "fatalCases": 339,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": [
+        {
+          "name": "em22-invalid-3-to-14-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid-3-to-14-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid-3-to-14-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid-8-to-1-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid-8-to-1-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid-8-to-1-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid--32768-to--32768-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid--32768-to--32768-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em22-invalid--32768-to--32768-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-3-to-14-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-3-to-14-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-3-to-14-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-8-to-1-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-8-to-1-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid-8-to-1-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid--32768-to--32768-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid--32768-to--32768-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em24-invalid--32768-to--32768-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-3-to-14-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-3-to-14-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-3-to-14-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-8-to-1-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-8-to-1-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid-8-to-1-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid--2147483648-to--2147483648-masked-plain",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid--2147483648-to--2147483648-masked-em_opt",
+          "literalSimMasks": [
+            1024
+          ]
+        },
+        {
+          "name": "em44-invalid--2147483648-to--2147483648-masked-em_opt2",
+          "literalSimMasks": [
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "em64-cui",
+      "runtimeCases": 792,
+      "fatalCases": 414,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-cuu",
+      "runtimeCases": 168,
+      "fatalCases": 96,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-dvi",
+      "runtimeCases": 354,
+      "fatalCases": 156,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": [
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "em64-mli",
+      "runtimeCases": 156,
+      "fatalCases": 84,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-rmi",
+      "runtimeCases": 336,
+      "fatalCases": 147,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": [
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-True-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-False-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-zero-restored-checked-False-dynamic-True-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "em64-rotate",
+      "runtimeCases": 204,
+      "fatalCases": 78,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-sli",
+      "runtimeCases": 237,
+      "fatalCases": 84,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-sri",
+      "runtimeCases": 135,
+      "fatalCases": 30,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    },
+    {
+      "suite": "em64-unsigned",
+      "runtimeCases": 195,
+      "fatalCases": 54,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": [
+        {
+          "name": "em22-dvu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-dvu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-dvu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-rmu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-rmu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em22-rmu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-dvu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-dvu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-dvu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-rmu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-rmu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em24-rmu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-dvu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-dvu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-dvu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-rmu-zero-restored-plain",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-rmu-zero-restored-em_opt",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        },
+        {
+          "name": "em44-rmu-zero-restored-em_opt2",
+          "literalSimMasks": [
+            64,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "suite": "em64-values",
+      "runtimeCases": 237,
+      "fatalCases": 96,
+      "fatalSourcesMissing": [],
+      "fatalCasesWithLiteralSIM": []
+    }
+  ]
+}

@@ -177,13 +177,146 @@ The C-backed image was 3,983 bytes and the standalone image 4,083 bytes at
 The Wasm CI builds the complete candidate archive from its own source and
 repeats the native, Node and Chromium comparisons.
 
-The unchanged single-language and external-EM APIs retain their entrypoint rules.
-An explicit provider is limited to EM44 and at most 31 distinct, supplied
-C sources. A model mismatch, C startup override, absent source, out-of-scope
+The single-language and external-EM APIs retain their entrypoint rules.
+The provider request admits up to 31 distinct, supplied C sources. For EM22,
+check `targetDetails.em22?.pascalCProviderVersion === 1` and set both `target`
+and `pascalProvider.model` to `em22`. That route links the EM22 Pascal
+startup and runtime and produces a two-byte word and pointer image. Pass
+`em22` as the last argument to the reproduction test for its separate receipt.
+A model mismatch, C startup override, absent source, out-of-scope
 path, intermediate file collision or duplicate definition produces a diagnostic.
 The first checked module is CRC-16. Other ABI models and other library modules
 each require a separate qualification receipt.
 
+### CP/M with an explicitly selected C89 provider
+
+Select this route when `targetDetails.cpm.pascalCProviderVersion === 1`.
+Use `target: 'cpm'`, `output: 'program.com'`, and
+`pascalProvider.model: 'em22'`. The model identifies the two-byte word
+and pointer ABI. ACK lowers the modules to 8080 code, links the CP/M
+Pascal startup and runtime, and returns a flat `.COM` for `createCpmRunner`.
+The guest returns through CP/M warm boot. The CRC test checks exact console
+bytes and successful host emulation, including the deliberate
+`CRC16 FAILED` control.
+
+```sh
+node tests/wasm/pascal-provider.mjs "$ACK_WASM_DIR" "$ACKDIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json cpm "$CPM_EMULATOR"
+python3 tests/wasm/pascal-provider-browser.py "$ACK_WASM_DIR" "$CRISPLIB_CHECKOUT" \
+  pascal-provider-cpm.json pascal-provider-cpm-chromium.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+In the [local feasibility replay](audit/2026-12-15/pascal-provider-cpm-preflight.json),
+all 14 images at `-O0` and `-O1` matched
+between the installed `891e676b` native SDK and the
+[Wasm qualification archive](https://github.com/CrispStrobe/ack/actions/runs/49489553559/artifacts/16862407097)
+with the candidate request handling. Both 8080 engines produced the expected
+output. The edited-input images measured 51,554 bytes with the Pascal
+provider and 50,566 bytes with the C89 provider at `-O1`. The source-addressed
+Wasm release workflow includes both CP/M receipts in `SHA256SUMS` after
+checking the archive, runner and fixture bytes.
+
+### Released EM44 C89 provider
+
+The `77307c1b76adce6d862971824382d7783385637c` Wasm release advertises
+`pascalCProviderVersion: 1`. Its `ack-wasm.zip` SHA-256 is
+`5d425e9e813de3607580bc5e91dfe5a0e26bf687617ce7dbce723176659ca4a4`.
+The manifest identifies `stage-em-int.wasm` by SHA-256
+`c4274f1536e09071e397730cdd740ea7f87c911f9a7bcdcaea467ba0da5c0d87`.
+The native interpreter hash and exact linked image hashes are in the
+[provider receipt](https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c/pascal-provider.json).
+GitHub reports this [release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-77307c1b76adce6d862971824382d7783385637c)
+with `isImmutable: false`; use the recorded ZIP digest when retrieving it.
+
+Download the compiler ZIP, `SHA256SUMS`, and the four JSON assets named in
+that checksum file into an empty directory. Verify the pinned ZIP digest and
+the list before extracting. Run the existing browser replay with the pinned
+CrispLib fixture commit available in `CRISPLIB_CHECKOUT` and an installed
+Chromium binary.
+
+```sh
+(
+  set -e
+  cd "$ACK_DOWNLOADS"
+  printf '%s  %s\n' 5d425e9e813de3607580bc5e91dfe5a0e26bf687617ce7dbce723176659ca4a4 ack-wasm.zip | shasum -c
+  shasum -c SHA256SUMS
+  unzip -q ack-wasm.zip -d wasm
+)
+python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
+  "$CRISPLIB_CHECKOUT" "$ACK_DOWNLOADS/pascal-provider.json" pascal-offline.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+In the editable checksum program both providers return `10673` for
+`123456789` and `14736` for `123456788`. Both values match their respective
+native and Node images byte for byte in the offline replay. The linked
+standalone image is 20,978 bytes and the C89-backed image is 20,902 bytes
+for either input. The historical standalone measurement uses a stub under
+its own package and source identity. [Offline replay receipt](audit/2026-12-15/pascal-provider-offline.json).
+
+### EM22 provider package handoff
+
+The [EM22 qualification job](https://github.com/CrispStrobe/ack/actions/runs/49489553559/job/152352562101)
+tested merge preview `5b2615fca318505ca9163814df5308069be53400` for [#386](https://github.com/CrispStrobe/ack/pull/386).
+Its native/Node receipt verifies the EM22 Pascal startup and runtime, two-byte
+word and pointer sizes, seven identical linked images and outputs, and nine
+request refusals. Chromium matched all seven cases after an offline restart.
+The installed runner was also deliberately withheld during a fresh install,
+which returned `OFFLINE_INSTALL_FAILED`. The [original job artifact](https://github.com/CrispStrobe/ack/actions/runs/49489553559/artifacts/16862407097)
+has SHA-256 `a6c1e2487e270bb22a6bb9cbef1500a86edc28dc855b1f333359cc7974bf4820`;
+its nested `ack-wasm.zip` has SHA-256
+`e6f4f4155c7dbd996c455186cee48ca97a3db98c21113a92cec416aeae3e6361`.
+The two receipts are under `wasm/` in that job artifact.
+
+The source-addressed Wasm package workflow runs these tests on the exact
+release archive. It includes `pascal-provider-em22.json` and
+`pascal-provider-em22-chromium.json` in the release's `SHA256SUMS`. Before
+pinning an EM22 package, verify both files and the ZIP against that inventory,
+match the source revision in `manifest.json` to the release tag, and confirm
+the release reports `isImmutable: true`. The earlier merge-preview package
+has its own source and runner identity.
+
+```sh
+python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
+  "$CRISPLIB_CHECKOUT" "$ACK_DOWNLOADS/pascal-provider-em22.json" em22-offline.json \
+  --offline --executable "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+```
+
+### Replay Pascal source stops with a build-bound map
+
+The general Wasm SDK archive includes `pascal-debug-map.mjs`, the
+[versioned Pascal replay example](../examples/brickwright/pascal-debug-map.mjs).
+Use the helper, compiler and runner from the same package and verify the
+helper against its `manifest.json` entry. The source-addressed release
+workflow replays the shipped copy and retains the manifest, helper and
+image digests in its `brickwright-pascal-debug` artifact. The example uses
+the compiler's `lineNumbers: true` option and the full EM runner's
+`lineStop` request. Build with `language: 'pascal'`, `target: 'em44'`, and
+explicit `optimize: 0`. Use the same compile request to create and open the
+map. Version 1 records the linked image digest, each input file digest, and
+the exact build options, including the selected C provider and its link order.
+
+```js
+import { makePascalDebugMap, openPascalDebugReplay } from './pascal-debug-map.mjs';
+
+const {artifact} = await compiler.compile(request);
+const map = await makePascalDebugMap(request, artifact, {
+  entry: {file: 'main.p', line: 14}
+});
+const replay = await openPascalDebugReplay({
+  runner, request, artifact, map, instructionLimit: 100000
+});
+const first = await replay.run({breakpoints: [replay.spans.entry]});
+```
+
+The consumer supplies and trusts the named spans. Each span uses a one-based
+line in an input file. Continue with `after: first.lineStop.events`. Supply the
+reported frame for step-over or step-out. Omit `after` to restart from clean
+guest state. The [headless fixture](../tests/wasm/pascal-debug.mjs) checks the
+caller, nested procedure, included body, C provider, cancellation, and native
+image bytes. The map refuses stale files, provider selections, build options,
+and images before starting the runner.
 
 ## Run an external EM program
 
@@ -821,6 +954,10 @@ Activate that SDK before building, or name its `emcc` explicitly:
 python3 scripts/build-wasm.py --jobs 4 --emcc /path/to/emsdk/upstream/emscripten/emcc
 ```
 
+Set `HOSTCC="ccache clang"` or `HOSTCC="sccache clang"` to cache the native
+stage compilation. The Wasm build replaces that launcher and compiler with
+the pinned `emcc` while keeping the compiler flags and linker inputs.
+
 The default package directory is `.obj/wasm/package`; `--output` chooses
 another directory below `.obj` or outside the source checkout. Other output
 directories inside the checkout are rejected so generated package files cannot
@@ -866,6 +1003,20 @@ native target-data identity. Wasm module and archive hashes must refer to
 downloaded or extracted bytes when making a distribution claim. Building
 twice and comparing bytes is a separate reproducibility gate; one successful
 build alone does not establish reproducible binaries.
+
+### Qualify a branch package
+
+From a pushed branch, run the source-addressed package workflow in
+artifact-only mode:
+
+```sh
+gh workflow run brickwright-wasm-release.yml --ref "$(git branch --show-current)" \
+  -f "qualification_revision=$(git rev-parse HEAD)"
+```
+
+The job checks that its checkout matches the supplied full commit SHA before
+building. Download the `brickwright-ack-wasm` artifact from the resulting run
+for its archives, manifests, checksums and qualification receipts.
 
 ## Regression oracle and promotion gate
 
@@ -955,6 +1106,15 @@ Each engine records its own results; one engine's pass does not qualify another.
 The wider target suite selects two independent fixtures at both optimization
 levels for each of the 153 advertised pairs, requiring 612 native/hosted
 comparisons per JavaScript host. It runs in Node, Chromium, Firefox and WebKit.
+
+Each linked EM or Linux ELF32 output has a `linkedImage` result in the target
+matrix receipt. EM22, EM24, EM44 and EMVM outputs must have a complete version-3
+header with the expected word/pointer pair and zero unresolved references.
+Linux outputs must have the expected ELF32 machine, byte order and executable
+header. The check runs separately on native and hosted output before guest
+execution, so matching bytes from both compilers still fail if their headers
+claim the wrong target. Other image formats retain their existing byte
+comparisons and runner checks.
 Target execution is required where a recorded runner supports the profile;
 other cells retain compile/link and byte-comparison scope. The target editor
 has its own actual-download gate. These are required gates for the candidate;

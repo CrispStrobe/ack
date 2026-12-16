@@ -1,0 +1,141 @@
+{
+  "schema": "ack-asize-qualification/1",
+  "status": "scoped-qualification-passed",
+  "revision": "d0ab24ad0c755a5095d6ba567f14728ac230fca2",
+  "tree": "1841d129c5072bc753f0cf6c0af071984aeb5b8d",
+  "mergedRevision": "fa73dddef50924b568ca21bbd4393dfda3701f51",
+  "pr": 376,
+  "fullSourceGate": {
+    "runId": 49250717113,
+    "event": "push",
+    "jobId": 151519791406,
+    "successfulSteps": 128,
+    "completedAt": "2026-12-14T09:24:17Z",
+    "mergedAt": "2026-12-14T09:27:22Z"
+  },
+  "candidateChecksPerProfile": 13,
+  "verifiedCandidateReports": [
+    "ci-installed",
+    "ci-ilp32",
+    "ci-linux",
+    "ci-intel-macos",
+    "ci-windows",
+    "ci-wasm",
+    "downloaded-sdk"
+  ],
+  "originalLong32IncorrectOutputs": [
+    "64-sections",
+    "high-bit",
+    "mixed",
+    "multiple-inputs",
+    "sum-32bit",
+    "sum-carry",
+    "sum-high-bit",
+    "unsigned-limit"
+  ],
+  "retainedArtifactChecks": [
+    {
+      "id": 16732509240,
+      "path": "artifacts/source-gate.zip",
+      "bytes": 3058,
+      "sha256": "c5d5bd92419fb57b230bc70402938b198c31ddd1d44ea9f076ca12686abefd7c",
+      "workflowRunId": 49250717113
+    },
+    {
+      "id": 16733089537,
+      "path": "artifacts/linux-widths.zip",
+      "bytes": 28639,
+      "sha256": "69f094048045b116f2ee514aec39edcf1daf7a2548b637fce445d23ef03d3c67",
+      "workflowRunId": 49250790032
+    },
+    {
+      "id": 16732948548,
+      "path": "artifacts/intel-macos-widths.zip",
+      "bytes": 28669,
+      "sha256": "7c6db116d61b30acfb5e13c8f1f5bf9b73ea9866d2d5a664d6ddffcf5827056e",
+      "workflowRunId": 49250790032
+    },
+    {
+      "id": 16733991697,
+      "path": "artifacts/wasm-widths.zip",
+      "bytes": 29514,
+      "sha256": "e0a2b7602eae74ee67a3c050422360c5709995f9b44583c870a20ca5d126402a",
+      "workflowRunId": 49250790032
+    },
+    {
+      "id": 16734511733,
+      "path": "artifacts/windows-widths.zip",
+      "bytes": 28851,
+      "sha256": "fe624f7b21340315d9dc6999806bfdb7b4aa0b689ef238e07566f638a5373e28",
+      "workflowRunId": 49250790032
+    }
+  ],
+  "sdkReplay": {
+    "artifactId": 16734718228,
+    "originalZipBytes": 24304237,
+    "originalZipSha256": "8df21543949a4de9adf5bff8dca7cf4301591528d5adf6415a0993398c8b9cd1",
+    "toolSha256": "9175591861baf82a8413d0f8362a174eaabed819c1267d5b126e20d5d48a5f7e",
+    "matchesCIInstalledTool": true,
+    "freshChecks": 13,
+    "originalSdkZipRetainedHere": false,
+    "nativePackageVerificationScope": "Exact source/host/manifest/package identity; separate fresh execution covers asize only"
+  },
+  "hostObservations": [
+    {
+      "id": 151520034596,
+      "name": "probe (macos-15-intel, lp64, clang)",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerId": 1000591826
+    },
+    {
+      "id": 151520035065,
+      "name": "probe (macos-15, lp64, clang)",
+      "status": "queued",
+      "conclusion": null,
+      "runnerId": 0
+    },
+    {
+      "id": 151520035093,
+      "name": "probe (ubuntu-24.04, wasm32, emcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerId": 1000591830
+    },
+    {
+      "id": 151520035122,
+      "name": "probe (ubuntu-24.04, lp64, gcc, --sanitize)",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerId": 1000591795
+    },
+    {
+      "id": 151520036087,
+      "name": "probe (windows-latest, llp64, gcc)",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerId": 1000591849
+    }
+  ],
+  "allFiveHostProfilesComplete": false,
+  "independentReadOnlyReview": {
+    "fixtureHeadersAndHashes": true,
+    "fullCandidateOutputs": true,
+    "exactOriginalLong32Outputs": true,
+    "reviewedAndHostCheckoutTreesMatch": true,
+    "scope": "Report and source review; subsequent host reports and downloaded SDK replay compared by the coordinating agent"
+  },
+  "releaseCandidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "releaseCandidateIncludesCorrection": false,
+  "scope": "Object-size reporting on the recorded host profiles. No wider target-address or whole-SDK runtime/installation qualification.",
+  "hostObservationFollowup": {
+    "apiRecord": "api/final-host-jobs.json",
+    "appleSilicon": {
+      "id": 151520035065,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "runnerId": 0,
+      "executedSteps": 0
+    }
+  }
+}

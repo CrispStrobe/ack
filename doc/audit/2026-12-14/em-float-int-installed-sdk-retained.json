@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "revision": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "tree": "0b593fd567e4838c912b55fb74fe3bb1d698533d",
+  "verificationMode": "Retained evidence only; no downloads, builds, compiler/interpreter/loader execution.",
+  "inputs": {
+    "originalAudit": {
+      "bytes": 6913,
+      "sha256": "7e501526cb80bcfabf29b9e2179ebe19e9bb44335b21127a4e5ede44fd616af1"
+    },
+    "retainedReports": {
+      "bytes": 1435695,
+      "sha256": "c23913e4468d7f5ff4b29e005285d038e301f774091c1649aad333a585d8bb68"
+    },
+    "retainedArchive": {
+      "bytes": 320592,
+      "sha256": "459a17672925da87ea48c694963a3cd3ef828209236a8936e5a7e9f8dc3b9a8a"
+    },
+    "localArchive": {
+      "bytes": 717512,
+      "sha256": "352983b440640a4a63090d1aeed8f5a8cb86a762cce8461ffe02569c3304900f"
+    },
+    "nativeVerifier": {
+      "bytes": 35759,
+      "sha256": "5ce2694aa83e7e2a39d3e83ab2e329f3764defacbf4b5bed569f69fa3a2adc94"
+    },
+    "localVerifier": {
+      "bytes": 19085,
+      "sha256": "f6faa26c15dfc75ef9ae9e2fd51eb28ba1b1b922cfde32d167feab32b8254d33"
+    },
+    "retainedVerifier": {
+      "bytes": 18487,
+      "sha256": "a50f53d62e2cf4bc2fdad3afd86894bdbe1a3fe19de3993004b4935c0705b062"
+    }
+  },
+  "sourceInventory": {
+    "files": 11085,
+    "sha256": "4aadb5bae52691a97d5da90e771ce40d42c32ef83e1cb7c83973fdc933fb9a03"
+  },
+  "workflow": {
+    "id": 49227376835,
+    "job": 151442909111,
+    "successfulSteps": 126
+  },
+  "archive": {
+    "members": 821,
+    "uncompressedBytes": 22999093,
+    "sharedFixtureFiles": 4361,
+    "rawCoreBodiesRetained": false,
+    "installedSdkBinariesRetained": false
+  },
+  "originalPackage": {
+    "installedEntryInventory": 928,
+    "runtimeToolReceipts": 104,
+    "linkedPrograms": 32,
+    "outputCheckedExecutions": 16,
+    "originalExcludedCoreEntryNames": 158,
+    "originalZipBodiesReverified": false,
+    "installedBinariesReverified": false
+  },
+  "originalAndFreshFloatInteger": {
+    "hosted": {
+      "status": "passed",
+      "checks": 1191,
+      "fixtures": 1191,
+      "runtimeContracts": 1191,
+      "candidateFixtures": 1191,
+      "predecessorChecks": 0,
+      "predecessorInterpreterChecks": 0,
+      "predecessorOptimizerChecks": 0,
+      "verifiedFixtureFiles": 4361,
+      "candidateEncodedInputsSha256": "ca074a40438c8b6f7ff38eb47f4af51c05c2c3c9928e1ba8a548a5322cc9e831",
+      "oracleProfiles": 133,
+      "oracleRows": 18693,
+      "oracleAnchors": 52,
+      "uniqueBinary32Operands": 178,
+      "uniqueBinary64Operands": 208,
+      "fixtureModels": {
+        "em22": 414,
+        "em24": 414,
+        "em44": 363
+      },
+      "fixtureRoutes": {
+        "plain": 403,
+        "em_opt": 394,
+        "em_opt2": 394
+      },
+      "explicitIgnoreMaskContracts": {
+        "0": 1041,
+        "1024": 150
+      },
+      "fatalIgnoreMaskContracts": {
+        "0": 471,
+        "1024": 45
+      },
+      "fatalCoreRegisterObservations": 516,
+      "fraWarningsChecked": 45,
+      "floatWarningsChecked": 72,
+      "fraTrapRegistersChecked": 27,
+      "trapStackSizesChecked": 507,
+      "candidateFixturesSha256": "5c8a62251f6d9b19f9b7413d745d00ffe427b6fc8cd0cc057a4dea4985b1ed47",
+      "runtimeContractsSha256": "3302cb72219566e172321f4b48c076e6afbc5e4e9e6a62011dcdd5a059816d44",
+      "oraclesSha256": "c0ff1af262e59772699b4f0756e92c6abda2e228b7d391a4b0c83b2ac153a0e6",
+      "oracleAnchorsSha256": "d8a9d6a5d0fd7e7606c056bd3f9293022eb7b94f85a0be064f8294430397e53b"
+    },
+    "installed": {
+      "status": "passed",
+      "checks": 1191,
+      "fixtures": 1191,
+      "runtimeContracts": 1191,
+      "candidateFixtures": 1191,
+      "predecessorChecks": 0,
+      "predecessorInterpreterChecks": 0,
+      "predecessorOptimizerChecks": 0,
+      "verifiedFixtureFiles": 4361,
+      "candidateEncodedInputsSha256": "ca074a40438c8b6f7ff38eb47f4af51c05c2c3c9928e1ba8a548a5322cc9e831",
+      "oracleProfiles": 133,
+      "oracleRows": 18693,
+      "oracleAnchors": 52,
+      "uniqueBinary32Operands": 178,
+      "uniqueBinary64Operands": 208,
+      "fixtureModels": {
+        "em22": 414,
+        "em24": 414,
+        "em44": 363
+      },
+      "fixtureRoutes": {
+        "plain": 403,
+        "em_opt": 394,
+        "em_opt2": 394
+      },
+      "explicitIgnoreMaskContracts": {
+        "0": 1041,
+        "1024": 150
+      },
+      "fatalIgnoreMaskContracts": {
+        "0": 471,
+        "1024": 45
+      },
+      "fatalCoreRegisterObservations": 516,
+      "fraWarningsChecked": 45,
+      "floatWarningsChecked": 72,
+      "fraTrapRegistersChecked": 27,
+      "trapStackSizesChecked": 507,
+      "candidateFixturesSha256": "5c8a62251f6d9b19f9b7413d745d00ffe427b6fc8cd0cc057a4dea4985b1ed47",
+      "runtimeContractsSha256": "3302cb72219566e172321f4b48c076e6afbc5e4e9e6a62011dcdd5a059816d44",
+      "oraclesSha256": "c0ff1af262e59772699b4f0756e92c6abda2e228b7d391a4b0c83b2ac153a0e6",
+      "oracleAnchorsSha256": "d8a9d6a5d0fd7e7606c056bd3f9293022eb7b94f85a0be064f8294430397e53b"
+    }
+  },
+  "originalFrontendSemanticVerification": {
+    "candidateRuns": 126,
+    "validCandidateRuns": 120,
+    "predecessorPasses": 36,
+    "predecessorObservations": 48,
+    "wrongByteControls": 6,
+    "unmaskedCandidateRuns": 24,
+    "predecessorConversionTraps": 12,
+    "standardCStartupIgnoreMask": 1336,
+    "standardCConversionErrorsMasked": true,
+    "unmaskedHelperChecksMaskBeforeCast": true,
+    "rawCoreBodiesRetained": false
+  },
+  "freshInstalledFrontend": {
+    "ordinaryCChecks": 96,
+    "wrongByteControls": 6,
+    "unmaskedControls": 24,
+    "allOriginalImagesMatch": true,
+    "freshCompilations": 126,
+    "freshExecutions": 126,
+    "sourceAndIntermediateFilesCompared": 627,
+    "diagnosticFilesCompared": 126,
+    "toolFingerprintsCompared": 8,
+    "qualificationSha256": "dc3c26b504c50f15fb63eb83ee10b4714636ad834212b1c9a0e70471bb73048c",
+    "qualificationArchiveMember": "frontend/qualification.json"
+  },
+  "limitations": [
+    "Original archive digests and installed file bytes/modes were checked by the original SDK audit. This retained pass verifies bound receipts/inventory; original SDK binaries and ZIPs are absent.",
+    "Numeric CFI/CFU core observations are checked against exact contracts, but raw core contents and hashes are unavailable.",
+    "Original ordinary component controls reference an overwritten initial component receipt. The local archive preserves this limitation and identical interpreter/source bindings; fresh SDK execution is separate.",
+    "Native 32/64-bit host, public Node/browser execution, hardware execution, and release/version-tag publication are separate scopes."
+  ]
+}

@@ -3,16 +3,38 @@ name: ACK host widths
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/host-widths.yml'
       - 'scripts/test-host-widths.py'
       - 'tests/host/widths.c'
+      - 'tests/archiver/**'
+      - 'util/arch/archiver.c'
       - 'modules/src/object/**'
       - 'util/ego/sr/**'
+      - 'util/ego/ic/**'
+      - 'scripts/test-ego-archive.py'
+      - 'tests/host/ego-archive.c'
       - 'scripts/test-host-symbols.py'
+      - 'scripts/test-asize.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
-      - 'util/led/finish.c'
+      - 'util/amisc/asize.c'
+      - 'scripts/test-host-images.py'
+      - 'scripts/test-aslod.py'
+      - 'scripts/test-aelflod.py'
+      - 'scripts/test-aihexlod.py'
+      - 'scripts/test-apelod.py'
+      - 'util/amisc/aimage.*'
+      - 'util/amisc/a65lod.c'
+      - 'util/amisc/aslod.c'
+      - 'util/amisc/aelflod.c'
+      - 'util/amisc/aihexlod.c'
+      - 'util/amisc/apelod.c'
+      - 'util/amisc/aout2*.c'
+      - 'scripts/test-host-linker.py'
+      - 'tests/host/led.c'
+      - 'util/led/**'
       - 'h/arch.h'
       - 'h/out.h'
       - 'h/ranlib.h'
@@ -23,8 +45,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   probe:
+    if: github.event.pull_request.draft != true
     strategy:
       fail-fast: false
       matrix:
@@ -43,10 +70,46 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - name: Check compact libraries on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-ego-archive.py --model llp64 --cc gcc
+      - name: Check padded archive traversal on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 -B tests/archiver/positions.py --model llp64 --cc gcc
       - name: Check symbol displays and archive offsets on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
+      - name: Check exact object-size totals on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-asize.py --model llp64 --cc gcc
+      - name: Check 32-bit image addresses on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-images.py --model llp64 --cc gcc
+      - name: Check flat and i51 image limits on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-aslod.py --model llp64 --cc gcc
+      - name: Check ELF field and segment limits on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-aelflod.py --model llp64 --cc gcc
+      - name: Check AVR flash conversion on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-aihexlod.py --model llp64 --cc gcc
+      - name: Check PE32 layouts and input extents on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-apelod.py --model llp64 --cc gcc
+      - name: Compare in-memory and file-backed links on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-host-linker.py --model llp64 --cc gcc
       - name: Check Windows x64
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -62,7 +125,16 @@ jobs:
             .obj/emsdk/emsdk activate 4.0.23
             source .obj/emsdk/emsdk_env.sh
           fi
+          python3 scripts/test-ego-archive.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 -B tests/archiver/positions.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-asize.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-images.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-aslod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-aelflod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-aihexlod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-apelod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-host-linker.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-widths.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }} --output .obj/host-widths.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -70,5 +142,13 @@ jobs:
           name: ack-widths-${{ matrix.os }}-${{ matrix.model }}-${{ github.sha }}
           path: |
             .obj/host-widths.json
+            .obj/ego-archive.json
             .obj/host-symbols.json
+            .obj/asize.json
+            .obj/host-images.json
+            .obj/aslod.json
+            .obj/aelflod.json
+            .obj/aihexlod.json
+            .obj/apelod.json
+            .obj/host-linker.json
           if-no-files-found: error

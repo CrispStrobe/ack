@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "repository": "CrispStrobe/ack",
+  "head": "43dbe8b8d5b81f66382e52811fa1d7e5b69a3aab",
+  "tree": "8234011b8c78cc3270e6def467912de85f922091",
+  "checkout": "f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+  "runId": 49177363051,
+  "sourceInventorySha256": "ae04d4bd334ab9377234e2192ce14a2e79249c00f8150d8d8b45ba2b180d5e4d",
+  "sourceFiles": 11019,
+  "profiles": {
+    "32": {
+      "checks": 1122,
+      "fixtures": 936,
+      "runtimeContracts": 936,
+      "predecessorChecks": 186,
+      "predecessorKinds": {
+        "unchangedNarrow": 60,
+        "eightByteRefusal": 108,
+        "legacyWidthAlias": 18
+      },
+      "oracleProfiles": 56,
+      "oracleRows": 3365,
+      "verifiedFixtureFiles": 2808,
+      "fixtureRoutes": {
+        "plain": 330,
+        "em_opt": 303,
+        "em_opt2": 303
+      },
+      "fixtureModels": {
+        "em22": 312,
+        "em24": 312,
+        "em44": 312
+      },
+      "explicitIgnoreMaskContracts": {
+        "0": 864,
+        "1024": 72
+      },
+      "fatalIgnoreMaskContracts": {
+        "0": 597,
+        "1024": 36
+      },
+      "fraWarningsChecked": 15,
+      "fraTrapRegistersChecked": 18,
+      "trapStackSizesChecked": 552,
+      "decodedZeroInstructions": {
+        "zrf": 12,
+        "cif": 18
+      },
+      "status": "passed",
+      "reportSha256": "a0e68136e47d621beb7096f9024b1ccce4611334dae0d8bdf3f3192db83048d3",
+      "actualHostLongBits": 32,
+      "parserReportSha256": "2adc3800f75bab72e281c52b81e15e8c2f592a661b700f143ea5469cbaf0e2bd",
+      "parserElfClass": 1,
+      "toolSha256": {
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "69b034fa04d4068e7d6ae623d1f86857a9553972bb5bbd79cca3eae819848c4c",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "cfae07aae20979c8a988bf6020043d6a49e573fc8dbe3bf6c7617eae443e6eb1",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "dcf252dced8f5243109a12620a87804c7fb7f0f9d4b3ea53b441d32fbdeb34b4",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "ac970634fd190908be7b5e7646961c60741c2d8dda308a085cb781f2aab4d351",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_ass": "7f9eeeb0a9dc11d1d8a4fbece132f3e77e4aede98cd394ef8f8ea056b79c93b4",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int": "552327c7659e83949937a5ad31c376fd9e0857d31918670abf3bd5b8300f06bc",
+        "/home/runner/work/ack/ack/.obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int": "ed3935f5d0113a5e90e6047b6aa308940a2ca4f82cae9ef25036472da59ea229"
+      },
+      "artifactId": 16702604230,
+      "artifactName": "ack-em64-long-32-f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+      "originalZipBytes": 17847100,
+      "originalZipSha256": "96b991c3721dfb85de771155440acdbddfc18f7835e15bddc3b9fd2a6178a3e2",
+      "originalMembers": 19464,
+      "jobId": 151281869480
+    },
+    "64": {
+      "checks": 1122,
+      "fixtures": 936,
+      "runtimeContracts": 936,
+      "predecessorChecks": 186,
+      "predecessorKinds": {
+        "unchangedNarrow": 60,
+        "eightByteRefusal": 108,
+        "legacyWidthAlias": 18
+      },
+      "oracleProfiles": 56,
+      "oracleRows": 3365,
+      "verifiedFixtureFiles": 2808,
+      "fixtureRoutes": {
+        "plain": 330,
+        "em_opt": 303,
+        "em_opt2": 303
+      },
+      "fixtureModels": {
+        "em22": 312,
+        "em24": 312,
+        "em44": 312
+      },
+      "explicitIgnoreMaskContracts": {
+        "0": 864,
+        "1024": 72
+      },
+      "fatalIgnoreMaskContracts": {
+        "0": 597,
+        "1024": 36
+      },
+      "fraWarningsChecked": 15,
+      "fraTrapRegistersChecked": 18,
+      "trapStackSizesChecked": 552,
+      "decodedZeroInstructions": {
+        "zrf": 12,
+        "cif": 18
+      },
+      "status": "passed",
+      "reportSha256": "dfec34ee353a55cf05900ad991f33a1ad5bfbb2c79110a5f0a2f4c96ce4bd06e",
+      "actualHostLongBits": 64,
+      "parserReportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e",
+      "parserElfClass": 2,
+      "toolSha256": {
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "09313ac9bf33f94b7f8583d2605aae5a35677ea6d5633480d7d3ae151139d8c8",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "5b812657a62dd7ff3229dd6229266dabdb955eda0e45e0f303a8c09f2ec58103",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "50116e8c372cdfc10cb9f7e3da48d71d912f20d93c343a2163f7ca1b509fbba4",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+        "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int": "738a3bba7fd846a099f1fac7131508437ec6b2dde59d9c2daae3c180eb731b6e",
+        "/home/runner/work/ack/ack/.obj/em64-arithmetic-baseline-source/.obj/staging/lib/ack/em_int": "8a9cae6945a2e3735548b57e8675a19ee2f1ce386dc50588b268153607b74a3f"
+      },
+      "artifactId": 16703520719,
+      "artifactName": "ack-em64-long-64-f1a7d07435c1abfa18c730cc4af2aa39047f47c4",
+      "originalZipBytes": 17851323,
+      "originalZipSha256": "dd216decc49955e70dfeb1033b6b22ee675c21d5626f8104a0f7ff7099506445",
+      "originalMembers": 19464,
+      "jobId": 151281869697
+    }
+  },
+  "identicalFixtureImages": 936,
+  "identicalRuntimeContracts": 936,
+  "fixturesSha256": "a060a2141487900428875c8d733f56dadbc8b2fb2a417592d8e80411a234d81c",
+  "runtimeContractsSha256": "e864e7101373bf9611034e6fb115ee01493069e8c55d30ce7be0aca2e0195eb2",
+  "scope": "Original artifact digests, Git inventory, parser host widths and ELF classes, fixture and result hashes, rational IEEE rounding and cross-profile identity. Tool hashes are recorded from the jobs. Installed SDK and public replay are separate."
+}

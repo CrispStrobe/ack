@@ -3,229 +3,281 @@
  */
 /* $Id$ */
 
-#include <string.h>
 #include <stdarg.h>
-#include <ctype.h>
+#include <string.h>
 #include <float.h>
+#include <math.h>
 #include "doprnt.h"
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_STDIO_FLOAT
 
-static char*
-_pfloat(long double r, char* s, int n, int flags)
+/* A finite double is m * 2^e. For negative e, the exact decimal
+ * numerator is m * 5^-e. Including subnormals, binary64 needs at most
+ * 767 digits and binary32 at most 112. Keep four digits per limb.
+ */
+#if _EM_DSIZE == 4
+#define DEC_DIGITS 112
+#else
+#define DEC_DIGITS 768
+#endif
+
+#define RADIX 10000UL
+
+struct decimal
 {
-	char* s1;
-	int sign, dp;
+	char* digits;
+	int length;
+	int point;
+};
+
+static int multiply(unsigned short* limbs, int used, unsigned int factor, unsigned long carry)
+{
 	int i;
 
-	s1 = _fcvt(r, n, &dp, &sign);
-	if (sign)
-		*s++ = '-';
-	else if (flags & FL_SIGN)
-		*s++ = '+';
-	else if (flags & FL_SPACE)
-		*s++ = ' ';
-
-	if (dp <= 0)
-		*s++ = '0';
-	for (i = dp; i > 0; i--)
-		if (*s1)
-			*s++ = *s1++;
-		else
-			*s++ = '0';
-	if (((i = n) > 0) || (flags & FL_ALT))
-		*s++ = '.';
-	while (++dp <= 0)
+	for (i = 0; i < used; i++)
 	{
-		if (--i < 0)
-			break;
-		*s++ = '0';
+		carry += (unsigned long)limbs[i] * factor;
+		limbs[i] = carry % RADIX;
+		carry /= RADIX;
 	}
-	while (--i >= 0)
-		if (*s1)
-			*s++ = *s1++;
-		else
-			*s++ = '0';
-	return s;
+	while (carry)
+	{
+		limbs[used++] = carry % RADIX;
+		carry /= RADIX;
+	}
+	return used;
 }
 
-static char*
-_pscien(long double r, char* s, int n, int flags)
+static struct decimal decimal_digits(double value)
 {
-	int sign, dp;
-	char* s1;
+	static unsigned short limbs[DEC_DIGITS / 4];
+	static char digits[DEC_DIGITS];
+	struct decimal result;
+	char* end = digits + sizeof digits;
+	char* p = end;
+	int used = 1;
+	int exponent, scale, i;
 
-	s1 = _ecvt(r, n + 1, &dp, &sign);
-	if (sign)
-		*s++ = '-';
-	else if (flags & FL_SIGN)
-		*s++ = '+';
-	else if (flags & FL_SPACE)
-		*s++ = ' ';
+	limbs[0] = 0;
+	value = frexp(value, &exponent);
+	while (value != 0.0)
+	{
+		unsigned int bit;
 
-	*s++ = *s1++;
-	if ((n > 0) || (flags & FL_ALT))
-		*s++ = '.';
-	while (--n >= 0)
-		if (*s1)
-			*s++ = *s1++;
+		value *= 2.0;
+		bit = value >= 1.0;
+		value -= bit;
+		used = multiply(limbs, used, 2, bit);
+		exponent--;
+	}
+
+	scale = 0;
+	while (exponent >= 13)
+	{
+		used = multiply(limbs, used, 8192, 0);
+		exponent -= 13;
+	}
+	while (exponent > 0)
+	{
+		used = multiply(limbs, used, 2, 0);
+		exponent--;
+	}
+	while (exponent <= -6)
+	{
+		used = multiply(limbs, used, 15625, 0);
+		exponent += 6;
+		scale += 6;
+	}
+	while (exponent < 0)
+	{
+		used = multiply(limbs, used, 5, 0);
+		exponent++;
+		scale++;
+	}
+
+	for (i = 0; i < used; i++)
+	{
+		unsigned int limb = limbs[i];
+		int remaining = 4;
+
+		do
+		{
+			*--p = '0' + limb % 10;
+			limb /= 10;
+			remaining--;
+		} while (limb || (i < used - 1 && remaining));
+	}
+	result.digits = p;
+	result.length = end - p;
+	result.point = result.length - scale;
+	return result;
+}
+
+/* Round to nearest, breaking ties toward the even retained digit. */
+static void round_digits(struct decimal* number, int keep)
+{
+	char* digits = number->digits;
+	int round_up = 0;
+	int i;
+
+	if (keep >= number->length)
+		return;
+	if (keep >= 0)
+	{
+		i = keep + 1;
+		while (i < number->length && digits[i] == '0')
+			i++;
+		round_up = digits[keep] > '5' ||
+		    (digits[keep] == '5' &&
+		        (i < number->length || (keep && (digits[keep - 1] - '0') % 2)));
+	}
+	if (round_up)
+	{
+		i = keep;
+		while (i && digits[i - 1] == '9')
+			digits[--i] = '0';
+		if (i)
+			digits[i - 1]++;
 		else
-			*s++ = '0';
-	*s++ = 'e';
-	if (r != 0)
-		--dp;
-	if (dp < 0)
+		{
+			digits[0] = '1';
+			number->point++;
+			keep = 1;
+		}
+	}
+	else if (keep <= 0)
+	{
+		digits[0] = '0';
+		number->point = 1;
+		keep = 1;
+	}
+	number->length = keep;
+}
+
+static char* write_exponent(char* s, int exponent, char letter)
+{
+	*s++ = letter;
+	if (exponent < 0)
 	{
 		*s++ = '-';
-		dp = -dp;
+		exponent = -exponent;
 	}
 	else
-	{
 		*s++ = '+';
-	}
-	if (dp >= 100)
+	if (exponent >= 100)
 	{
-		*s++ = '0' + (dp / 100);
-		dp %= 100;
+		*s++ = '0' + exponent / 100;
+		exponent %= 100;
 	}
-	*s++ = '0' + (dp / 10);
-	*s++ = '0' + (dp % 10);
+	*s++ = '0' + exponent / 10;
+	*s++ = '0' + exponent % 10;
 	return s;
 }
 
-#define NDIGINEXP(exp) (((exp) >= 100 || (exp) <= -100) ? 3 : 2)
-#define LOW_EXP -4
-#define USE_EXP(exp, ndigits) (((exp) < LOW_EXP + 1) || (exp >= ndigits + 1))
-
-static char*
-_gcvt(long double value, int ndigit, char* s, int flags)
+char* _f_print_decimal(va_list* ap, int* field_flags, char* s, char c, int precision,
+    struct _printf_float_tail* tail)
 {
-	int sign, dp;
-	char *s1, *s2;
-	int i;
-	int nndigit = ndigit;
-
-	s1 = _ecvt(value, ndigit, &dp, &sign);
-	s2 = s;
-	if (sign)
-		*s2++ = '-';
-	else if (flags & FL_SIGN)
-		*s2++ = '+';
-	else if (flags & FL_SPACE)
-		*s2++ = ' ';
-
-	if (!(flags & FL_ALT))
-		for (i = nndigit - 1; i > 0 && s1[i] == '0'; i--)
-			nndigit--;
-
-	if (USE_EXP(dp, ndigit))
-	{
-		/* Use E format */
-		dp--;
-		*s2++ = *s1++;
-		if ((nndigit > 1) || (flags & FL_ALT))
-			*s2++ = '.';
-		while (--nndigit > 0)
-			*s2++ = *s1++;
-		*s2++ = 'e';
-		if (dp < 0)
-		{
-			*s2++ = '-';
-			dp = -dp;
-		}
-		else
-			*s2++ = '+';
-		s2 += NDIGINEXP(dp);
-		*s2 = 0;
-		for (i = NDIGINEXP(dp); i > 0; i--)
-		{
-			*--s2 = dp % 10 + '0';
-			dp /= 10;
-		}
-		return s;
-	}
-	/* Use f format */
-	if (dp <= 0)
-	{
-		if (*s1 != '0')
-		{
-			/* otherwise the whole number is 0 */
-			*s2++ = '0';
-			*s2++ = '.';
-		}
-		while (dp < 0)
-		{
-			dp++;
-			*s2++ = '0';
-		}
-	}
-	for (i = 1; i <= nndigit; i++)
-	{
-		*s2++ = *s1++;
-		if (i == dp)
-			*s2++ = '.';
-	}
-	if (i <= dp)
-	{
-		while (i++ <= dp)
-			*s2++ = '0';
-		*s2++ = '.';
-	}
-	if ((s2[-1] == '.') && !(flags & FL_ALT))
-		s2--;
-	*s2 = '\0';
-	return s;
-}
-
-char* _f_print(va_list* ap, int flags, char* s, char c, int precision)
-{
-	char* old_s = s;
-	long double ld_val;
+	int flags = *field_flags;
+	int general = c == 'g' || c == 'G';
+	int scientific = c == 'e' || c == 'E';
+	int upper = c == 'E' || c == 'G';
+	int negative, i, fractional;
+	double value;
+	struct decimal number;
 
 	if (flags & FL_LONGDOUBLE)
-		ld_val = va_arg(*ap, long double);
+		value = (double)va_arg(*ap, long double);
 	else
-		ld_val = (long double)va_arg(*ap, double);
+		value = va_arg(*ap, double);
 
-	/* infinity and NaN have no digits; a NaN gets no sign of its own
-	 * (comparisons with it do not tell) */
-	if (ld_val != ld_val || ld_val > LDBL_MAX || ld_val < -LDBL_MAX)
+	negative = value < 0.0;
+#if !defined(__vax) && !defined(__pdp)
+	if (value == 0.0)
 	{
-		const char* t = ld_val != ld_val ? "nan" : "inf";
+		static const double negative_zero = -0.0;
 
-		if (*t == 'i' && ld_val < 0)
-			*s++ = '-';
-		else if (flags & FL_SIGN)
-			*s++ = '+';
-		else if (flags & FL_SPACE)
-			*s++ = ' ';
-		while (*t)
-			*s++ = (c == 'E' || c == 'G') ? toupper(*t++) : *t++;
+		negative = memcmp(&value, &negative_zero, sizeof value) == 0;
+	}
+#endif
+	if (negative)
+		*s++ = '-';
+	else if (flags & FL_SIGN)
+		*s++ = '+';
+	else if (flags & FL_SPACE)
+		*s++ = ' ';
+
+	if (value != value || value > DBL_MAX || value < -DBL_MAX)
+	{
+		const char* text = value != value ? (upper ? "NAN" : "nan") : (upper ? "INF" : "inf");
+
+		while (*text)
+			*s++ = *text++;
+		*field_flags &= ~FL_ZEROFILL;
+		tail->suffix = s;
 		return s;
 	}
 
-	switch (c)
+	number = decimal_digits(negative ? -value : value);
+	if (general)
+		round_digits(&number, precision);
+	else if (scientific)
 	{
-		case 'f':
-			s = _pfloat(ld_val, s, precision, flags);
-			break;
-		case 'e':
-		case 'E':
-			s = _pscien(ld_val, s, precision, flags);
-			break;
-		case 'g':
-		case 'G':
-			s = _gcvt(ld_val, precision, s, flags);
-			s += strlen(s);
-			break;
+		if (precision < number.length - 1)
+			round_digits(&number, precision + 1);
 	}
-	if (c == 'E' || c == 'G')
+	else if (precision < number.length - number.point)
+		round_digits(&number, number.point + precision);
+
+	/* Integer and fractional zeroes can be produced from their positions. */
+	while (number.length > 1 && number.digits[number.length - 1] == '0')
+		number.length--;
+
+	if (general)
+		scientific = number.point <= -4 || number.point > precision;
+	if (scientific)
 	{
-		while (*old_s && *old_s != 'e')
-			old_s++;
-		if (*old_s == 'e')
-			*old_s = 'E';
+		int digits = number.length - 1;
+
+		*s++ = number.digits[0];
+		if (digits || (flags & FL_ALT) || (!general && precision))
+			*s++ = '.';
+		for (i = 1; i < number.length; i++)
+			*s++ = number.digits[i];
+		if (general)
+			tail->zeroes = (flags & FL_ALT) ? precision - number.length : 0;
+		else
+			tail->zeroes = precision - digits;
+		tail->suffix = s;
+		return write_exponent(s, number.point - 1, upper ? 'E' : 'e');
 	}
+
+	if (number.point <= 0)
+		*s++ = '0';
+	for (i = 0; i < number.point; i++)
+		*s++ = i < number.length ? number.digits[i] : '0';
+
+	fractional = number.length - number.point;
+	if (fractional < 0)
+		fractional = 0;
+	if (!general && fractional > precision)
+		fractional = precision;
+	if (fractional || (flags & FL_ALT) || (!general && precision))
+		*s++ = '.';
+	for (i = 0; i < fractional; i++)
+	{
+		int index = number.point + i;
+
+		*s++ = index < 0 ? '0' : number.digits[index];
+	}
+	if (general && (flags & FL_ALT))
+	{
+		int shown = number.point > number.length ? number.point : number.length;
+
+		tail->zeroes = precision - shown;
+	}
+	else if (!general)
+		tail->zeroes = precision - fractional;
+	tail->suffix = s;
 	return s;
 }
 #endif

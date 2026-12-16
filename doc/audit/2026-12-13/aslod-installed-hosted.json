@@ -1,0 +1,840 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T10:33:50.903790+00:00",
+  "status": "passed",
+  "source": {
+    "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "tree": "9834a041f4f6713aec88b85035db3b198db9319f",
+    "sourceSha256": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "scripts/test-aslod.py": "ce6baf222a573789d839e6cbceeb6eb8d6a415b332447ef38e2b4832d8080405",
+      "scripts/test-i51-memory-limits.py": "ed0a8f6f08027ce1cc049fa08c05800e6487659af5bfbf307767d0ab5d5bac47",
+      "util/amisc/aslod.c": "3972e5cbe4f317869e4d6ea276736d3ee462041488b4c123f572879fb06f884c",
+      "h/out.h": "b7c8f4d2bb2e06298ade356587eab9aa5f6e7b203eeba258b0c5afba3f112168",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2"
+    }
+  },
+  "workflow": {
+    "id": 49096412791,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49096412791",
+    "event": "push",
+    "head": "a10a60854d286d69be0cd4cef9a474de8de422db"
+  },
+  "fullPushGate": {
+    "workflowStatus": "completed",
+    "workflowConclusion": "success",
+    "jobId": 151024340761,
+    "jobStatus": "completed",
+    "jobConclusion": "success",
+    "totalSteps": 120,
+    "successfulStepCount": 120,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "apt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Python build dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Test offline native package verification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Check Linux SDK dependencies with and without an optimizer library",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Check reproducible MIPS assembler tables",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Preserve MIPS table reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "make",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Check EGO compact-library headers and actual optimized programs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Preserve EGO compact-library results",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Check ARM, AVR and Thumb branch limits and partial links",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Thumb (ARMv6-M) assembler and relocations",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Check win32 PE output",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Check the EM44W specification and narrow EM44 exact-64 control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Check opt-in EM44W objects, loadfiles and bounded execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Check EM44W EGO model agreement and executed pointer arrays",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Check EM44W C data models in bounded execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Check out the pinned RP2040 simulation adapter",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "RP2040 platform (boot2, UF2 and simulated UART)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Check bounded MINIX68K C application pilot",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Audit MINIX68K compiler stages and guest evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Preserve MINIX68K C pilot evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      },
+      {
+        "name": "Check logical C source records and archive padding",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "Preserve EM library reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      },
+      {
+        "name": "Check strength reduction, word increments and signed overflow in full EM",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Check the em_int instruction budget",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29
+      },
+      {
+        "name": "Check the em_int source line stops",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 30
+      },
+      {
+        "name": "Target qualification kit (one program per already-built platform)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 31
+      },
+      {
+        "name": "Preserve target qualification receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 32
+      },
+      {
+        "name": "Check exact64 EM constants and comparisons",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 33
+      },
+      {
+        "name": "Preserve exact64 EM evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 34
+      },
+      {
+        "name": "Check 8080 range checks and resumable traps",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 35
+      },
+      {
+        "name": "Preserve 8080 range and trap regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 36
+      },
+      {
+        "name": "Check MIPS aggregate initializer layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 37
+      },
+      {
+        "name": "Preserve MIPS aggregate layout regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 38
+      },
+      {
+        "name": "Check large archive member lists",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 39
+      },
+      {
+        "name": "Check optimizer binary library output",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 40
+      },
+      {
+        "name": "Preserve optimizer binary-output regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 41
+      },
+      {
+        "name": "i51 assembler against sdas8051",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 42
+      },
+      {
+        "name": "em_ass library selection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 43
+      },
+      {
+        "name": "Check out emu8051-stc (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 44
+      },
+      {
+        "name": "Build the emu8051-stc runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 45
+      },
+      {
+        "name": "Execute all five compact Occam profiles and retained i51 arguments",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 46
+      },
+      {
+        "name": "Check interrupted main-stack preservation on all five i51 platforms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 47
+      },
+      {
+        "name": "Execute compact small-board language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 48
+      },
+      {
+        "name": "I51 M4 language matrix (Pascal, Modula-2, BASIC, Occam, C on four STC parts)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 49
+      },
+      {
+        "name": "Check MCG conversion classes against independent IEEE values",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 50
+      },
+      {
+        "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 51
+      },
+      {
+        "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 52
+      },
+      {
+        "name": "Compile and run Pascal Turbo/ISO 10206 extension tests on em44",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 53
+      },
+      {
+        "name": "Check GCC and Clang uninitialized diagnostics in EGO IL and cpp.ansi",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 54
+      },
+      {
+        "name": "Preserve host compiler diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 55
+      },
+      {
+        "name": "Check ACK driver optimization levels and named optimizer selection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56
+      },
+      {
+        "name": "Check interpreter option headers and checked execution through the native driver",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57
+      },
+      {
+        "name": "Preserve Pascal division boundary receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 58
+      },
+      {
+        "name": "Check MIPS decomposition, masks and instruction encodings",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 59
+      },
+      {
+        "name": "Execute restored Fortran language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 60
+      },
+      {
+        "name": "Execute restored Occam language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 61
+      },
+      {
+        "name": "Execute i386 set-membership and frame controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 62
+      },
+      {
+        "name": "Reject missing and contradictory retained Occam evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 63
+      },
+      {
+        "name": "Check compact Occam host and original EMVM compatibility",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 64
+      },
+      {
+        "name": "Compare multiplication profiles on compact EMVM workloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 65
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 66
+      },
+      {
+        "name": "Execute installed Algol programs and retain explicit link-only routes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 67
+      },
+      {
+        "name": "Execute CP/M Occam and check VideoCore UART protocols",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 68
+      },
+      {
+        "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 69
+      },
+      {
+        "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 70
+      },
+      {
+        "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86/DOS)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 71
+      },
+      {
+        "name": "Preserve external EM ingress report",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 72
+      },
+      {
+        "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 73
+      },
+      {
+        "name": "Check full EM C I/O and Pascal pointer widths",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 74
+      },
+      {
+        "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 75
+      },
+      {
+        "name": "Preserve empty EM initializers and malformed-label rejection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 76
+      },
+      {
+        "name": "Preserve restored runtime qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 77
+      },
+      {
+        "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 78
+      },
+      {
+        "name": "i51 SFR headers and boot.s match mach/i51/parts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 79
+      },
+      {
+        "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 80
+      },
+      {
+        "name": "Check strict Pascal heap-exhaustion classification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 81
+      },
+      {
+        "name": "Link-time RAM boundaries match the linked startup layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 82
+      },
+      {
+        "name": "Installed flat and i51 converter preserves exact bytes and limits",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 83
+      },
+      {
+        "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 84
+      },
+      {
+        "name": "Preserve i51 execution and capacity receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 85
+      },
+      {
+        "name": "C and Modula-2 exit callbacks on three 8051 boards",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 86
+      },
+      {
+        "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 87
+      },
+      {
+        "name": "i51 floating point against binary32",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 88
+      },
+      {
+        "name": "Preserve i51 binary32 operands, images and execution receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 89
+      },
+      {
+        "name": "i51 register allocator checks (clobber table, differential fuzz)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 90
+      },
+      {
+        "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 91
+      },
+      {
+        "name": "i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 92
+      },
+      {
+        "name": "Three-way check against the independent asm51 assembler (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 93
+      },
+      {
+        "name": "Preserve ASM51 reference and independent macro controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 94
+      },
+      {
+        "name": "i51 debug artifacts (listing and address map)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 95
+      },
+      {
+        "name": "i51 section gc (led -O deletes unreferenced procedures)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 96
+      },
+      {
+        "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 97
+      },
+      {
+        "name": "i51 size/speed gate against tests/i51/baseline.json",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 98
+      },
+      {
+        "name": "Preserve i51 size/speed gate inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 99
+      },
+      {
+        "name": "Check out bw-board (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 100
+      },
+      {
+        "name": "Blink in bw-board's circuit model (LED on P1.0)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 101
+      },
+      {
+        "name": "Upload z80bench parity receipt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 102
+      },
+      {
+        "name": "Description schema tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 103
+      },
+      {
+        "name": "Description reader tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 104
+      },
+      {
+        "name": "Check integer parsing algorithms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 105
+      },
+      {
+        "name": "Check numeric algorithms and formatted I/O bounds",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 106
+      },
+      {
+        "name": "Check temporary-file failures and compiler callers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 107
+      },
+      {
+        "name": "Package the Linux compiler",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 108
+      },
+      {
+        "name": "Verify the native Linux package identity offline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 109
+      },
+      {
+        "name": "Qualify the extracted Linux package",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 110
+      },
+      {
+        "name": "Package and execute the relocated standalone Linux EM runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 111
+      },
+      {
+        "name": "Preserve the standalone Linux EM runner and its qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 112
+      },
+      {
+        "name": "Upload package qualification diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 113
+      },
+      {
+        "name": "Upload Linux compiler and source manifest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 114
+      },
+      {
+        "name": "Post Check out bw-board (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 224
+      },
+      {
+        "name": "Post Check out emu8051-stc (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 225
+      },
+      {
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 226
+      },
+      {
+        "name": "Post Check out the pinned RP2040 simulation adapter",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 227
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 228
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 229
+      }
+    ]
+  },
+  "artifactDownloads": {
+    "sdk-artifact": {
+      "id": 16668729814,
+      "name": "ack-linux-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 24275410,
+      "sha256": "4f683553585b41e0a787ec3952fb2eae3cf85837cec04eb863b7e5109efb2c7e"
+    },
+    "package-check": {
+      "id": 16669487472,
+      "name": "ack-package-check-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 24371,
+      "sha256": "e46cd5f0730c29de4bc72774a172e681827c1bc62ef93df1669a479b2e689e75"
+    },
+    "i51-suites": {
+      "id": 16668669877,
+      "name": "ack-i51-suites-a10a60854d286d69be0cd4cef9a474de8de422db",
+      "bytes": 2540971,
+      "sha256": "760507105df59a64c3666e56c8da5c60d51c12c23d7e3d2950263bbecf34fb0d"
+    }
+  },
+  "package": {
+    "revision": "a10a60854d286d69be0cd4cef9a474de8de422db",
+    "host": "linux-x86_64",
+    "artifact": "ack-a10a60854d286d69be0cd4cef9a474de8de422db-linux-x86_64.tar.gz",
+    "bytes": 24342777,
+    "sha256": "e06aa2c4078b4962938c2eed5bfce37c5853799bc73ef1bb97326b8df3104109",
+    "scope": "identity-only; no signature or execution check",
+    "manifestSha256": "1c80fbbb99249ff68880a51d2dc2feaef77f392c1b09045d367d10d6360bd507",
+    "embeddedSourceMatches": true,
+    "installationIdentity": {
+      "fileCount": 928,
+      "sha256": "dfae557cc48d124096d21590272eda400511828f684a15e368220308b876896a"
+    }
+  },
+  "runtime": {
+    "actualInventoryMatchesManifest": true,
+    "releaseBaselinePassed": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "libraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    }
+  },
+  "relocation": {
+    "linkedPrograms": 32,
+    "outputCheckedExecutions": 16,
+    "stagingHidden": true,
+    "stagingRestored": true
+  },
+  "aslod": {
+    "passed": 139,
+    "validImages": 51,
+    "refusalsPreservingOutput": 87,
+    "truncatedInputOutputRemoved": 1,
+    "installedSha256": "ba294498b582f86f1e307c86baa0287c6a831a85d30569368c4f13a64f42f7e5",
+    "hostedEqualsLocalInstalledEqualsNativeUbsan": true,
+    "canonicalCasesSha256": "d93c929e4c49d55db4247473bb4369e78d3e725a0429229fd9db9dac57233d4c"
+  },
+  "i51Boundaries": {
+    "receiptSha256": "3e61890cb9ab53abb7b18ffcd57546ce09a7642cf78da61a1f9e492ff3ee50ed",
+    "targets": 5,
+    "boundaryCases": 45,
+    "acceptedCases": 30,
+    "refusedCases": 15,
+    "driverAndDirectConverterChecked": true,
+    "installedStagingFileHashesMatched": 924,
+    "sourceInputsVerified": true,
+    "caseImagesIndependentlyDecoded": true,
+    "limits": {
+      "stc12": 800,
+      "stc15": 1568,
+      "stc89": 176,
+      "stc15w": 176,
+      "mcs51": 32544
+    }
+  },
+  "retainedReports": {
+    "filename": "aslod-installed-hosted-reports.json.gz",
+    "bytes": 81911,
+    "sha256": "56456c5ef096beb0e74976479c39d67b67ce893705511cd8c779d7c8df4c2372",
+    "uncompressedSha256": "e49c07bf47eece48901a1c57a62cb2cc87c9f11c0359d02c2d8c7abf8d81c60a"
+  },
+  "verifierSha256": "2da56e04d399294a088f9da7f299c9b211370c70a83c2f7511ab375e90d47238",
+  "scope": "Actual downloaded Linux SDK and source-bound hosted receipts at the named immutable PR head. Converter replay used the installed binary with no rebuild. i51 linked images and HEX observations were independently decoded; no new CPU or hardware qualification is claimed."
+}

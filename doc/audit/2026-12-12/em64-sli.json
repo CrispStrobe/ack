@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "scope": "SLI 8 on native Linux LP64 EM22/24/44; all listed compiler tools are retained from the verified SDK",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "9129d17463135c1aadd15347cce5508db7a8a22e",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "c72dd0cac70e4056c221c4113a232fc512f0dcd086c63ac3834b7cb9fbf00b19",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "sourceCommit": "9129d17463135c1aadd15347cce5508db7a8a22e",
+  "sourceFiles": {
+    "util/int/do_intar.c": "6ff831c2b0bf176781670864e3a3549ab0704f1221607e456a63a4c99eaf4489",
+    "util/int/stack.c": "593f1857283439d7c37ed0214bc54e389025fb7a90095f45310dee676073392c",
+    "tests/wide-integers/em64-sli.py": "62441daf796ede4b620594f56f6436d97fa4ba0890c3cbc70e2324b06dbc7de6"
+  },
+  "sdk": {
+    "sourceRecordSha256": "e0615a257c290ce99147977f804f43ad77f5f9fa169c00b696fcfb7240c28019",
+    "source": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "0212fd2580b1c00ae605520ba2b2652a82dafafd",
+      "sourceTree": "e44778216ec2afcd6633a16affd05425a8aef667",
+      "host": "linux-x86_64",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/0212fd2580b1c00ae605520ba2b2652a82dafafd"
+    },
+    "tools": {
+      "em_encode": "0cc4f74afdcd2c8b115065336b89c8c721c1f9a25786596c6ae02e8be3b21e4c",
+      "em_opt": "ae40cb5c753d536be88733fea1c89e6b35c597ce1fb61737f0f715a9a1737b6d",
+      "em_opt2": "40b3efe36708e641852f3bee12b77e969fbca71fdca533467b21f67f7acc8ba0",
+      "em_ass": "4b7b73af7b77606786210cf852a73b131025cf0f13d53a28e426922e6e71929a",
+      "em_int": "a26a35e0a1eca19d304669ae33bb3f546e7b43785912387e99d370ba7cf9c099"
+    }
+  },
+  "interpreter": {
+    "normalSha256": "b8b84167fe0e972ec06beeed2f3301367738e61d6ec8101a19a414bd4aa69b4f",
+    "fatalUbsanSha256": "13b43f27ee2517a10ccb1f6a467e5a5818834ae19239a2581920599b1edc6431",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "componentOnly": true,
+    "ubsanFlags": [
+      "-fsanitize=undefined",
+      "-fno-sanitize-recover=all",
+      "-fno-omit-frame-pointer",
+      "-O1"
+    ]
+  },
+  "oracles": {
+    "pairs": 430,
+    "modes": [
+      "checked",
+      "masked",
+      "unchecked"
+    ],
+    "models": [
+      "em22",
+      "em24",
+      "em44"
+    ],
+    "routes": [
+      "plain",
+      "em_opt",
+      "em_opt2"
+    ],
+    "forms": [
+      "immediate width/count",
+      "data-supplied width/count"
+    ],
+    "predecessorRefusals": [
+      "em22-new-wide-shift-plain-predecessor",
+      "em22-new-wide-shift-em_opt-predecessor",
+      "em22-new-wide-shift-em_opt2-predecessor",
+      "em24-new-wide-shift-plain-predecessor",
+      "em24-new-wide-shift-em_opt-predecessor",
+      "em24-new-wide-shift-em_opt2-predecessor",
+      "em44-new-wide-shift-plain-predecessor",
+      "em44-new-wide-shift-em_opt-predecessor",
+      "em44-new-wide-shift-em_opt2-predecessor"
+    ]
+  },
+  "results": [
+    {
+      "suite": "signedLeftShift",
+      "reportSha256": "75c68fad1984ac7ff3e93bdbde82a85adcf7eb2bfc18dc298549d4ed3d6c14b0",
+      "checks": 246,
+      "images": 237,
+      "imageIndexSha256": "b3afbbb30cee6c098e42a173ddd459271bdc69b0044425add81334f6a7e6a3d7",
+      "allChecksPass": true
+    },
+    {
+      "suite": "signedLeftShiftFatalUbsan",
+      "reportSha256": "451d8dea8b316cdc4a62a8574c31762a76e35a8021a162516ddaf4fc9e15a3db",
+      "checks": 246,
+      "images": 237,
+      "imageIndexSha256": "b3afbbb30cee6c098e42a173ddd459271bdc69b0044425add81334f6a7e6a3d7",
+      "allChecksPass": true
+    },
+    {
+      "suite": "values",
+      "reportSha256": "1883786f6d6bf4151fd441170c4543cf3c1232f0e5c149f87f4f091132e2af97",
+      "checks": 253,
+      "images": 237,
+      "imageIndexSha256": "bfc5f26a19367b516707887d6b156dd5277bc2d87b1c1d673ff7b828ed7614b0",
+      "allChecksPass": true
+    },
+    {
+      "suite": "unsignedArithmetic",
+      "reportSha256": "62b201c4f412bb2ebc0f495ef5013215bf4e6d2bc69adb9a25cb99d77a1c5b2f",
+      "checks": 264,
+      "images": 195,
+      "imageIndexSha256": "0838426e67f71c3f26c68836c1070f217e06d2c33d525cd728c8e6004d9e8894",
+      "allChecksPass": true
+    },
+    {
+      "suite": "unsignedConversions",
+      "reportSha256": "1ff1daeee97bb3544ace89b565766206b4a9ca908eb6dc8b965e6d05541856d2",
+      "checks": 168,
+      "images": 168,
+      "imageIndexSha256": "2d8b4ec78e17cc1767b04cc57b4278cfa6239e614cd3fdea40eba497065c4063",
+      "allChecksPass": true
+    },
+    {
+      "suite": "signedRightShiftFatalUbsan",
+      "reportSha256": "727b8ed7e600253d6f933e7c1ab120ee6e64f4c8115e6026af0ff3b91d822c0d",
+      "checks": 137,
+      "images": 135,
+      "imageIndexSha256": "51c7d63c755782a3e967dce514108da87638512590f560b25d87e90121984411",
+      "allChecksPass": true
+    }
+  ],
+  "developmentFailure": {
+    "scope": "New SLI handler with predecessor signed-word stack reader, before the st_ldsw fix",
+    "reportSha256": "6fb8503f71dd4242d58fc48a856615069bf4b51e67391ca93e1e5f213c1c4150",
+    "error": "em22-count--1-masked-plain: expected 0, None; got 1, 'util/int/stack.c:517:10: runtime error: left shift of negative value -1\\n', warnings set()",
+    "oldStackSourceSha256": "e718eb879bbb7cd7e3ba646f4569a4de1d89d0ef7b9897788abf92d3a503a036"
+  },
+  "pending": [
+    "Exact-head full push C/C++ CI",
+    "Native long32 matrix; local multilib headers unavailable",
+    "Pinned Emscripten 4.0.23 Node/browser package"
+  ],
+  "supplementaryWasm": {
+    "scope": "Supplementary local wasm32/public Node runner, Emscripten 3.1.69; pinned 4.0.23/browser build remains separate",
+    "sourceCheckpoint": "9129d17463135c1aadd15347cce5508db7a8a22e",
+    "status": "passed",
+    "summary": {
+      "node": {
+        "executedCases": 159,
+        "refusedEm24Cases": 78,
+        "controls": 4
+      }
+    },
+    "engine": {
+      "name": "node",
+      "version": "24.24.0"
+    },
+    "inputs": {
+      "schemaVersion": 1,
+      "source": {
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "9129d17463135c1aadd15347cce5508db7a8a22e",
+        "sourceTreeSha256": "c72dd0cac70e4056c221c4113a232fc512f0dcd086c63ac3834b7cb9fbf00b19",
+        "dirty": false,
+        "changedPaths": [],
+        "sourceFileCount": 10780
+      },
+      "componentSourceCommit": "9129d17463135c1aadd15347cce5508db7a8a22e",
+      "componentBuildSha256": "fad66400d8bf888da05508791b417c3bb1192b3e6176b89a49493d533d01c8cf",
+      "nativeReceiptSha256": "75c68fad1984ac7ff3e93bdbde82a85adcf7eb2bfc18dc298549d4ed3d6c14b0",
+      "nativeImageCount": 237,
+      "manifestSha256": "61c4e462123a8b31ef1fc3745260850a782345ab2c3cd5f16f54df1fe331ad87",
+      "harnessSha256": "e06240728ce8f8f19cff77bfc849824b7a855520c051200c463535f0c455bd77",
+      "supplementaryToolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.69 ()",
+      "releaseQualified": false
+    },
+    "files": {
+      "component-build.json": {
+        "bytes": 68105,
+        "sha256": "fad66400d8bf888da05508791b417c3bb1192b3e6176b89a49493d533d01c8cf"
+      },
+      "inputs.json": {
+        "bytes": 926,
+        "sha256": "fff71bc72e71233ac6e8f4c510d6498a7f92d86ba33d9ee7ac7a02d00036554b"
+      },
+      "package/manifest.json": {
+        "bytes": 2079,
+        "sha256": "61c4e462123a8b31ef1fc3745260850a782345ab2c3cd5f16f54df1fe331ad87"
+      },
+      "package/stage-em-int.mjs": {
+        "bytes": 80748,
+        "sha256": "c824357cbfeb4b0c7cebfbc10a7e3b2a1269e9a0ec8288e582970d6e82f3e679"
+      },
+      "package/stage-em-int.wasm": {
+        "bytes": 212542,
+        "sha256": "8533c1642fb769d9602ae273fcc4ce0536a4bd464d7db1a7a6d24cc16d8fa772"
+      },
+      "replay/runner-cases.json": {
+        "bytes": 1920487,
+        "sha256": "0b7288a27527b352d4273b03fb727ade2e0e34ab1776789464db66811de78327"
+      },
+      "replay/node-raw.json": {
+        "bytes": 1055927,
+        "sha256": "6e20dbc27e7fd17d29ccb90638b512541ccaf50ca292304013fca1d162b56099"
+      },
+      "replay/qualification.json": {
+        "bytes": 1110529,
+        "sha256": "0ad8605a6471445e9bacbd67d1a22963c764530b6e7bf2dc77b5fd5cf0469500"
+      }
+    },
+    "independentReview": {
+      "reviewedFiles": [
+        "util/int/do_intar.c",
+        "util/int/stack.c",
+        "tests/wide-integers/em64-sli.py"
+      ],
+      "outcome": "No blocker found",
+      "reasoning": [
+        "Unsigned magnitude comparison against the shifted signed limit admits the negative boundary and rejects the positive overflow boundary.",
+        "Clamping precedes both shifts, so all host counts are between zero and 63.",
+        "The shared signed64 helper preserves existing checked, masked and unchecked overflow policy and handled-trap stack consumption.",
+        "Signed-word decoding multiplies a bounded sign-extended prefix by 256 and adds a signed long byte, avoiding negative signed shifts and unsigned promotion on long32."
+      ],
+      "limitations": [
+        "Existing narrow SLI behavior is outside this increment.",
+        "Native Windows and pinned browser matrices remain separate.",
+        "Public replay checks result bytes and fatal diagnostics; native reports additionally check recovery warnings and function-result warnings."
+      ]
+    }
+  },
+  "integration": {
+    "sourceCommit": "16f13e8b520002cd285e5a4e2dcba56a65b05496",
+    "sourceTree": "a12526d7960733ecb6fb2bb930fe424007a2bd9f",
+    "mainParent": "e156df0f521000985b1db9db0010f6caf9a1d702",
+    "sourceCheckout": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "16f13e8b520002cd285e5a4e2dcba56a65b05496",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "c8524c6e38c6106b755fc5411587b1587ff2aba31a69762632b6865476627b4b",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "unchangedInterpreterAndTestBlobs": {
+      "util/int": "8ac59c1e1e6ce9f3d5a5a54409df26253c37910e",
+      "tests/wide-integers/em64-sli.py": "26d3c89ee1864485c67b6b478485cce6bd38f423",
+      "tests/wide-integers/em64-values.py": "aab7c0bae0bb3bfe505093b17b60cc9f26a99df1",
+      "tests/wide-integers/em64_signed_peepholes.py": "ca9d415df2efa416d85a18d9f881ef3d0a49ca3d"
+    },
+    "normalReportSha256": "b0d40f9f811589d4b1398f71644470d8ed4a55833238e6ec7059d065b75a46ef",
+    "checks": 246,
+    "images": 237,
+    "imageIndexSha256": "b3afbbb30cee6c098e42a173ddd459271bdc69b0044425add81334f6a7e6a3d7",
+    "allChecksPass": true,
+    "scope": "A fresh normal interpreter replay on the clean merge source; earlier UBSan and supplementary Wasm receipts retain source 9129d17."
+  },
+  "limits": [
+    "No new EM44W admission, frontend-width or native64 qualification",
+    "Existing narrow SLI behavior is outside this increment"
+  ]
+}

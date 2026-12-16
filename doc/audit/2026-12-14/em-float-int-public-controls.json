@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "head": "5438a910a1ca77b0804aff93deb82351a95cc7e6",
+  "checkout": "11b85a9e9ca101764b24e9c26758e5431453287d",
+  "runId": 49227404325,
+  "artifactId": 16728137328,
+  "metadataSha256": "03fc284acc4b4757438bcc2626bf85b2dafffa208ac95416852c759baf2341c2",
+  "verifierSha256": "ff90855585f107c627d5662c248f369d0817f9638d601fe38b69ea606446253b",
+  "receiptSha256": "8a6ffd62b8da178f6b94267d28ea3556d1f97d292e40bfd88849a856960f4007",
+  "ledgerSha256": "58c6909a11d5d5dab94450d8603c0bb67fc52f5c7999bcb01216f9f8b9fcf338",
+  "originalGateReceiptSha256": "4ef3e99b962ec5abdde491ae077c279e3a80b7bf37eaa621cc021249f187736b",
+  "originalGateStepObjectsMatching": 15,
+  "positiveBinding": {
+    "kind": "separate-merged-pull-request",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/371",
+    "pullRequestMetadataSha256": "2bad7bf1b4ef54a80939d54dc1d71668d66b56bcd859dc4266ac8f282d01be8e",
+    "merge": "2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4",
+    "base": "55ffff4382fd360ffcb7671588a6c13824911fa1"
+  },
+  "positiveRetainedStatus": "passed",
+  "negativeControls": [
+    {
+      "name": "missing-separate-pr",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-number",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-url",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-pr-head",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-head-repository",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-repository",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-source-branch",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-branch",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-base-parent",
+      "status": "rejected-as-required",
+      "error": "PR checkout or merge parents"
+    },
+    {
+      "name": "unmerged-pr",
+      "status": "rejected-as-required",
+      "error": "separate PR source binding"
+    },
+    {
+      "name": "wrong-merge-parents",
+      "status": "rejected-as-required",
+      "error": "PR checkout or merge parents"
+    },
+    {
+      "name": "conflicting-run-association",
+      "status": "rejected-as-required",
+      "error": "conflicting workflow PR association"
+    },
+    {
+      "name": "wrong-artifact-run",
+      "status": "rejected-as-required",
+      "error": "Wasm workflow or artifact identity"
+    },
+    {
+      "name": "wrong-artifact-checkout",
+      "status": "rejected-as-required",
+      "error": "Wasm workflow or artifact identity"
+    },
+    {
+      "name": "failed-required-cfi-cfu-gate",
+      "status": "rejected-as-required",
+      "error": "required exact64 steps"
+    },
+    {
+      "name": "wrong-runtime-status",
+      "status": "rejected-as-required",
+      "error": "em22-cfi-4-to-2-checked-em_opt"
+    },
+    {
+      "name": "wrong-em24-refusal",
+      "status": "rejected-as-required",
+      "error": "em24-cfi-4-to-2-checked-em_opt"
+    },
+    {
+      "name": "wrong-ignore-mask",
+      "status": "rejected-as-required",
+      "error": "em22-first-arithmetic-em_opt"
+    },
+    {
+      "name": "wrong-stack-depth",
+      "status": "rejected-as-required",
+      "error": "em22-first-cfu-explicit-em_opt"
+    },
+    {
+      "name": "wrong-fra-state",
+      "status": "rejected-as-required",
+      "error": "em22-fra-conversion-em_opt"
+    },
+    {
+      "name": "wrong-float-warning",
+      "status": "rejected-as-required",
+      "error": "em22-shadow-cfi-4-raw-False-em_opt"
+    },
+    {
+      "name": "unexpected-core-body-field",
+      "status": "rejected-as-required",
+      "error": "unexpected retained fields: em22-first-arithmetic-em_opt"
+    }
+  ],
+  "scope": "Original GitHub metadata and safe ledger verified unchanged. Synthetic copies exercise 15 provenance/required-gate refusals and seven result/schema refusals. Original ZIP, package files, raw diagnostics and core bodies are not reread or retained here."
+}

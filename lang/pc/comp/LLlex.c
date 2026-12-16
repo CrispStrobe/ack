@@ -894,6 +894,7 @@ int LLlex(void)
 	}
 
 	tk->tk_lineno = LineNumber;
+	tk->tk_file = FileName;
 
 	/* the final "." of the program has been returned: stop */
 	if( lex_stop_at_eof && prev == '.' )
@@ -911,6 +912,11 @@ again1:
 	else	{
 again:
 		LoadChar(ch);
+		/* Loading the next character can also return from an include. */
+		if (options['j']) {
+			tk->tk_lineno = LineNumber;
+			tk->tk_file = FileName;
+		}
 		if( !options['C'] )		/* -C : cases are different */
 			TO_LOWER(ch);
 	}

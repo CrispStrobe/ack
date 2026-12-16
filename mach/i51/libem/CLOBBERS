@@ -9,6 +9,7 @@
 # target (an indirect jump: assume everything).
 #
 .R4___writec A DPTR R2 R3 .fra SP ?.putc
+.R4__pc_rndrem A B C R0 R1 R2 R3 R4 R5 R6 R7 .fra SP
 .R4_read     A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
 .R4_write    A DPTR R2 R3 R4 R5 .fra SP ?.putc
 .R6___writec A DPTR R2 R3 .fra SP ?.putc
@@ -286,6 +287,7 @@
 .zrl         A C DPTR SP
 ___writec    A DPTR R2 R3 R4 R5 .fra SP ?.putc
 __exit       A DPTR ?.exit
+__pc_rndrem  A B C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .fra SP
 _code_memcpy A DPTR R6 R7 .t0 .t1 .t2 .t3 .fra SP
 _code_read16 A DPTR R6 R7 .fra SP
 _code_read8  A DPTR R6 R7 .fra SP

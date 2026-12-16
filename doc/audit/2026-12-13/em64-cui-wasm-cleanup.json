@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "scope": "Only this follow-up original ZIP was removed after original and retained verification passed. No unredacted reports were extracted from the archive. Shared native fixtures and prior artifacts were preserved.",
+  "removedAfterVerificationAt": "2026-12-13T20:12:29.553660+00:00",
+  "originalArtifactId": 16694815353,
+  "removedOriginalZipBytes": 245643004,
+  "removedOriginalZipSha256": "a5b1adc8cb43ce535a646866dd89034ff0a03086c899195ead594ba377876b42",
+  "originalVerifierStatus": "passed",
+  "retainedVerifierStatus": "passed",
+  "unredactedCoreBodiesRetained": false
+}

@@ -332,14 +332,18 @@ ldc ads $2==2*w && sfit($1,8*w):	adp $1
 loc ass $2==w:	asp $1
 loc bls $2==w:	blm $1
 loc dus $2==w:	dup $1
-loc loc cii $1==$2:
+/* Keep illegal CII widths observable, including subword destinations. */
+#define CII_SOURCE_WIDTH(n) ((n)==1 || (n)==2 || (n)==4 || (n)==8)
+#define CII_DEST_WIDTH(n) ((n)==w || (n)==4 || (n)==8)
+loc loc cii $1==$2 && CII_SOURCE_WIDTH($1) && CII_DEST_WIDTH($2):
 /* Keep unsupported CUU widths observable as illegal conversions. */
 #define CUU_WIDTH(n) ((n)==w || (n)==4 || (n)==8)
 loc loc cuu $1==$2 && CUU_WIDTH($1):
-loc loc cff $1==$2:
-loc loc cii loc loc cii $1==$5 && $2==$4 && $1<$2:
+/* Preserve illegal CFF widths and their first diagnostic. */
+loc loc cff $1==$2 && ($1==4 || $1==8):
+loc loc cii loc loc cii $1==$5 && $2==$4 && $1<$2 && CII_DEST_WIDTH($1) && CII_DEST_WIDTH($2):
 loc loc cuu loc loc cuu $1==$5 && $2==$4 && $1<$2 && CUU_WIDTH($1) && CUU_WIDTH($2):
-loc loc cff loc loc cff $1==$5 && $2==$4 && $1<$2:
+/* Do not fold a floating widening round trip: it quiets signalling NaNs. */
 loc and !defined($2):   and $1
 loc ior !defined($2):   ior $1
 loc xor !defined($2):   xor $1
@@ -495,19 +499,20 @@ zer loc defined($1) && $2==0:   zer $1+w
 loc loc loc cui $2==w && $3==w && $1>=0 && $1<=(1<<(8*w-2)):	loc $1
 loi loc loc cui $1 < w && $2==$3 && $2==w: loi $1
 loi loc and $1==1 && $3==w && ($2&255)==255:    loi 1
-loi loc loc cii zeq $1==$2 && $2<=w && $3==w:	loi $1 zeq $5
-loi loc loc cii zne $1==$2 && $2<=w && $3==w:	loi $1 zne $5
-loi loc loc cii teq $1==$2 && $2<=w && $3==w:	loi $1 teq
-loi loc loc cii tne $1==$2 && $2<=w && $3==w:	loi $1 tne
+loi loc loc cii zeq $1==$2 && $2<=w && $3==w && CII_SOURCE_WIDTH($2):	loi $1 zeq $5
+loi loc loc cii zne $1==$2 && $2<=w && $3==w && CII_SOURCE_WIDTH($2):	loi $1 zne $5
+loi loc loc cii teq $1==$2 && $2<=w && $3==w && CII_SOURCE_WIDTH($2):	loi $1 teq
+loi loc loc cii tne $1==$2 && $2<=w && $3==w && CII_SOURCE_WIDTH($2):	loi $1 tne
 loi loc and loc loc cii $1==1 && $4==w && $3==w && $2==255: loi $1 loc $4 loc $5 cii
 loi loc loc cii loc and $1==1 && $2==1 && $3==w && $5==255 && $6==w:	loi 1
 loi loc loc cii loc cmi zeq $1==1 && $2==1 && $3==w && $5>=0 && $5<128 && $6==w:	loi 1 loc $5 cmi w zeq $7
 loi loc loc cii loc cmi zne $1==1 && $2==1 && $3==w && $5>=0 && $5<128 && $6==w:	loi 1 loc $5 cmi w zne $7
 loi loc loc cii loc loc ciu loc and $1==1 && $2==1 && $3==w && $5==w && $6==w && $8==255 && $9==w:	loi 1
-loc loc cii LLP sti $2>$1 && $1==$5:	LLP $4 sti $5
-loc loc cii LEP sti $2>$1 && $1==$5:	LEP $4 sti $5
-loc loc cii lal sti $2>$1 && $1==$5:	lal $4 sti $5
-loc loc cii lae sti $2>$1 && $1==$5:	lae $4 sti $5
+/* Only subword-to-word CII preserves the bytes consumed by STI. */
+loc loc cii LLP sti $2>$1 && $2==w && $1==$5 && CII_SOURCE_WIDTH($1):	LLP $4 sti $5
+loc loc cii LEP sti $2>$1 && $2==w && $1==$5 && CII_SOURCE_WIDTH($1):	LEP $4 sti $5
+loc loc cii lal sti $2>$1 && $2==w && $1==$5 && CII_SOURCE_WIDTH($1):	lal $4 sti $5
+loc loc cii lae sti $2>$1 && $2==w && $1==$5 && CII_SOURCE_WIDTH($1):	lae $4 sti $5
 loc and LEP sti $1==255 && $2==w && $4==1:	LEP $3 sti $4
 loc and LEP adp sti $1==255 && $2==w && $5==1:	LEP $3 adp $4 sti $5
 loc and lae sti $1==255 && $2==w && $4==1:	lae $3 sti $4
@@ -626,10 +631,12 @@ lal loi lal sti $2==$4 && $2>8 && ( $3<=$1-$2 || $3>=$1+$2 ) :
 	lal $1 lal $3 blm $2
 lae loi lae sti $2==$4 && $2>8 && ( !defined($1==$3) || $3<=$1-$2 || $3>=$1+$2 ) :
 	lae $1 lae $3 blm $2
-loc loc loc cif $1==0 && $2==w :	zrf $3
-loc loc loc ciu $1>=0 && sfit($1,8*w) && $2==w && $3==2*w :	ldc $1
-loc loc loc cii $2==w && $3==2*w && sfit($1,8*w) :	ldc $1
-loc loc loc cii $2<w && $3==w && sfit($1,8*$2) :	loc $1
+/* Keep illegal CIF destinations observable as EILLINS. */
+loc loc loc cif $1==0 && $2==w && ($3==4 || $3==8) :	zrf $3
+/* The full EM interpreter still rejects an eight-byte LDC on word4. */
+loc loc loc ciu $1>=0 && sfit($1,8*w) && $2==w && $3==2*w && $3<=4 :	ldc $1
+loc loc loc cii $2==w && $3==2*w && $3<=4 && sfit($1,8*w) :	ldc $1
+loc loc loc cii $2<w && $3==w && CII_SOURCE_WIDTH($2) && sfit($1,8*$2) :	loc $1
 loi loc inn $1==$3 && $2>=0 && $2<$1*8 : 
 	lof ($2/(8*w))*w loc $2&(8*w-1) inn w
 ldl loc inn $3==2*w && $2>=0 && $2<16*w : 

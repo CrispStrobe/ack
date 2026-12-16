@@ -89,6 +89,41 @@ control(() => {
     assert(!caps.targetDetails.cpm.languages.includes('fortran'));
 });
 control(() => {
+    const withProvider = structuredClone(manifest);
+    const detail = withProvider.capabilities.targetDetails.cpm;
+    for (const path of ['/ack/bin/aslod', ...['cpp.ansi', 'em_pc', 'em_opt', 'cpm/ncg', 'cpm/as', 'em_led']
+            .map(name => '/ack/lib/ack/' + name)]) {
+        withProvider.stages[path] = {module: 'stage.mjs', wasm: 'stage.wasm'};
+        detail.stages.push(path);
+    }
+    detail.pascalCProviderVersion = 1;
+    assert.throws(() => compilerCapabilities(withProvider), {code: 'INVALID_PACKAGE'});
+    const caps = withProvider.capabilities;
+    caps.targets = ['cpm'];
+    delete caps.targetDetails.linux386;
+    caps.dataModelSchemaVersion = 1;
+    const sha256 = 'a'.repeat(64);
+    withProvider.filesystemInventory = ['/ack/share/ack/descr/cpm', '/ack/share/ack/descr/fe'].map(path =>
+        ({path, sha256, nativeSha256: sha256}));
+    const layout = bytes => ({bytes, alignmentBytes: 2});
+    const dataModel = detail.dataModel = {schemaVersion: 1, profile: 'ack-cpm-default',
+        architecture: 'i80', em: {wordBytes: 2, pointerBytes: 2},
+        c: {short: layout(2), int: layout(2), long: layout(4), longLong: null, pointer: layout(2),
+            float: layout(4), double: layout(8), longDouble: layout(8)},
+        descriptor: {path: 'plat/cpm/descr', sha256}, frontend: {path: 'lib/descr/fe', sha256}};
+    assert.equal(compilerCapabilities(withProvider).targetDetails.cpm.pascalCProviderVersion, 1);
+    const wrongPointer = {...dataModel, em: {wordBytes: 2, pointerBytes: 4},
+        c: {...dataModel.c, pointer: layout(4)}};
+    const wrongWord = {...wrongPointer, em: {wordBytes: 4, pointerBytes: 4},
+        c: {...wrongPointer.c, int: layout(4)}};
+    for (const change of [{runner: null}, {extension: '.out'}, {optimization: [0]}, {languages: ['c']},
+        {stages: detail.stages.filter(path => !path.endsWith('/cpm/ncg'))},
+        {dataModel: wrongPointer}, {dataModel: wrongWord}, {dataModel: {...dataModel, architecture: 'z80'}}]) {
+        withProvider.capabilities.targetDetails.cpm = {...detail, ...change};
+        assert.throws(() => compilerCapabilities(withProvider), {code: 'INVALID_PACKAGE'});
+    }
+});
+control(() => {
     const withEm = structuredClone(manifest);
     const caps = withEm.capabilities;
     const stages = ['em_int', 'em_pc', 'em_opt', 'em_ass'].map(name => '/ack/lib/ack/' + name);
@@ -111,8 +146,17 @@ control(() => {
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
     delete detail.pascalCProviderVersion;
     caps.targets.push('em22');
-    caps.targetDetails.em22 = {...detail};
+    const em22 = caps.targetDetails.em22 = {...detail};
     assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    delete em22.pascalConsoleProfile;
+    assert.equal(compilerCapabilities(withEm).targetDetails.em22.pascalCProviderVersion, undefined);
+    em22.pascalCProviderVersion = 1;
+    assert.equal(compilerCapabilities(withEm).targetDetails.em22.pascalCProviderVersion, 1);
+    for (const change of [{runner: null}, {extension: '.k'}, {optimization: [0]}, {languages: ['pascal']},
+        {stages: stages.filter(path => !path.endsWith('em_pc'))}, {pascalCProviderVersion: 2}]) {
+        caps.targetDetails.em22 = {...em22, ...change};
+        assert.throws(() => compilerCapabilities(withEm), {code: 'INVALID_PACKAGE'});
+    }
     caps.targets.pop();
     delete caps.targetDetails.em22;
     for (const change of [{runner: null}, {extension: '.k'}, {optimization: [0]}, {languages: ['c']},

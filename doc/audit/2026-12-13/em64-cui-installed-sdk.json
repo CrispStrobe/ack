@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-13T19:05:22.788350+00:00",
+  "status": "passed",
+  "source": {
+    "revision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "tree": "dab5bf9163e23246453c7ca1dd099812a7f1a867",
+    "sourceSha256": {
+      "scripts/verify-native-package.py": "62f24d54975aa3a663b99c87f8c52d394bc3ea65d32222268f860eca92fbb966",
+      "scripts/linux_runtime.py": "0f6b46d60d6d11a14852b5eff307d577b0438652c5b5ee1541d913d130158603",
+      "tests/wide-integers/em64-cui.py": "f113330297dc2e70ffed2a1cdc29de1dc71f8f481f81521785262b860913ab3d",
+      "tests/wide-integers/em64-values.py": "dbd180a089efdcdaa1dda11a3092612789a5508a4cee71ed9944879f1ccfa06c",
+      "tests/wide-integers/em64_signed_peepholes.py": "39493e1f6401a5b8bf7ce30b4f95cc810fbb1a51fe0f8b6b96929032c496cd32",
+      "scripts/brickwright_provenance.py": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f",
+      "util/int/do_conv.c": "3cdc292ee0b6be967be8588eb82dd1224b5f3c4fbd504f696871ff6afd8ec6ac",
+      "util/opt/patterns": "2e32ab62f845e8579466cce14fc627bba82d40a4475b7875a2101032aeae0e38",
+      "util/ack/version.h": "12fab01da8188bb91a91d2b59781514051fb14f47f4289844ce38926dd55efe2",
+      "examples/brickwright/smoke.c": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+      "examples/brickwright/smoke.p": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+      "examples/brickwright/smoke.mod": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+      "examples/brickwright/smoke.bas": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  },
+  "workflow": {
+    "id": 49148665672,
+    "name": "C/C++ CI",
+    "head_sha": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "head_branch": "fix/em64-unsigned-signed-conversion",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/49148665672"
+  },
+  "fullPushGate": {
+    "workflowStatus": "completed",
+    "workflowConclusion": "success",
+    "jobId": 151190223132,
+    "jobStatus": "completed",
+    "jobConclusion": "success",
+    "totalSteps": 126,
+    "successfulStepCount": 126,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-13T18:46:08Z",
+        "completed_at": "2026-12-13T18:46:11Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-13T18:46:11Z",
+        "completed_at": "2026-12-13T18:46:18Z"
+      },
+      {
+        "name": "apt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-13T18:46:18Z",
+        "completed_at": "2026-12-13T18:47:06Z"
+      },
+      {
+        "name": "Python build dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-13T18:47:06Z",
+        "completed_at": "2026-12-13T18:47:10Z"
+      },
+      {
+        "name": "Test offline native package verification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-13T18:47:10Z",
+        "completed_at": "2026-12-13T18:47:10Z"
+      },
+      {
+        "name": "Check Linux SDK dependencies with and without an optimizer library",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-13T18:47:10Z",
+        "completed_at": "2026-12-13T18:47:11Z"
+      },
+      {
+        "name": "Check reproducible MIPS assembler tables",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-13T18:47:11Z",
+        "completed_at": "2026-12-13T18:47:12Z"
+      },
+      {
+        "name": "Preserve MIPS table reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-13T18:47:12Z",
+        "completed_at": "2026-12-13T18:47:14Z"
+      },
+      {
+        "name": "make",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-13T18:47:14Z",
+        "completed_at": "2026-12-13T18:50:45Z"
+      },
+      {
+        "name": "Check installed ELF field and segment limits",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-13T18:50:45Z",
+        "completed_at": "2026-12-13T18:50:45Z"
+      },
+      {
+        "name": "Preserve installed ELF converter qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-13T18:50:45Z",
+        "completed_at": "2026-12-13T18:50:47Z"
+      },
+      {
+        "name": "Check installed AVR flash conversion",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-13T18:50:47Z",
+        "completed_at": "2026-12-13T18:50:47Z"
+      },
+      {
+        "name": "Preserve installed AVR converter qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-13T18:50:47Z",
+        "completed_at": "2026-12-13T18:50:48Z"
+      },
+      {
+        "name": "Check installed PE32 conversion and predecessor controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-13T18:50:48Z",
+        "completed_at": "2026-12-13T18:50:51Z"
+      },
+      {
+        "name": "Preserve installed PE32 converter qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-13T18:50:51Z",
+        "completed_at": "2026-12-13T18:50:52Z"
+      },
+      {
+        "name": "Check EGO compact-library headers and actual optimized programs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-13T18:50:52Z",
+        "completed_at": "2026-12-13T18:51:29Z"
+      },
+      {
+        "name": "Preserve EGO compact-library results",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-13T18:51:29Z",
+        "completed_at": "2026-12-13T18:51:30Z"
+      },
+      {
+        "name": "Check C preprocessor diagnostics on EM44, Eater 65C02, Linux i386 and CP/M",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-13T18:51:30Z",
+        "completed_at": "2026-12-13T18:51:31Z"
+      },
+      {
+        "name": "Check ARM, AVR and Thumb branch limits and partial links",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-13T18:51:31Z",
+        "completed_at": "2026-12-13T18:51:31Z"
+      },
+      {
+        "name": "Thumb (ARMv6-M) assembler and relocations",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-13T18:51:31Z",
+        "completed_at": "2026-12-13T18:51:31Z"
+      },
+      {
+        "name": "Check win32 PE output",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-13T18:51:31Z",
+        "completed_at": "2026-12-13T18:51:31Z"
+      },
+      {
+        "name": "Check the EM44W specification and narrow EM44 exact-64 control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-13T18:51:31Z",
+        "completed_at": "2026-12-13T18:51:31Z"
+      },
+      {
+        "name": "Check opt-in EM44W objects, loadfiles and bounded execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-13T18:51:31Z",
+        "completed_at": "2026-12-13T18:51:32Z"
+      },
+      {
+        "name": "Check EM44W EGO model agreement and executed pointer arrays",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-13T18:51:32Z",
+        "completed_at": "2026-12-13T18:51:32Z"
+      },
+      {
+        "name": "Check EM44W C data models in bounded execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-13T18:51:32Z",
+        "completed_at": "2026-12-13T18:51:35Z"
+      },
+      {
+        "name": "Check out the pinned RP2040 simulation adapter",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26,
+        "started_at": "2026-12-13T18:51:35Z",
+        "completed_at": "2026-12-13T18:51:39Z"
+      },
+      {
+        "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27,
+        "started_at": "2026-12-13T18:51:39Z",
+        "completed_at": "2026-12-13T18:51:43Z"
+      },
+      {
+        "name": "RP2040 platform (boot2, UF2 and simulated UART)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28,
+        "started_at": "2026-12-13T18:51:43Z",
+        "completed_at": "2026-12-13T18:52:18Z"
+      },
+      {
+        "name": "Check bounded MINIX68K C application pilot",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29,
+        "started_at": "2026-12-13T18:52:18Z",
+        "completed_at": "2026-12-13T18:53:19Z"
+      },
+      {
+        "name": "Audit MINIX68K compiler stages and guest evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 30,
+        "started_at": "2026-12-13T18:53:19Z",
+        "completed_at": "2026-12-13T18:53:20Z"
+      },
+      {
+        "name": "Preserve MINIX68K C pilot evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 31,
+        "started_at": "2026-12-13T18:53:20Z",
+        "completed_at": "2026-12-13T18:53:24Z"
+      },
+      {
+        "name": "Check logical C source records and archive padding",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 32,
+        "started_at": "2026-12-13T18:53:24Z",
+        "completed_at": "2026-12-13T18:53:59Z"
+      },
+      {
+        "name": "Preserve EM library reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 33,
+        "started_at": "2026-12-13T18:53:59Z",
+        "completed_at": "2026-12-13T18:54:02Z"
+      },
+      {
+        "name": "Check strength reduction, word increments and signed overflow in full EM",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 34,
+        "started_at": "2026-12-13T18:54:02Z",
+        "completed_at": "2026-12-13T18:54:08Z"
+      },
+      {
+        "name": "Check the em_int instruction budget",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 35,
+        "started_at": "2026-12-13T18:54:08Z",
+        "completed_at": "2026-12-13T18:54:08Z"
+      },
+      {
+        "name": "Check the em_int source line stops",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 36,
+        "started_at": "2026-12-13T18:54:08Z",
+        "completed_at": "2026-12-13T18:54:08Z"
+      },
+      {
+        "name": "Target qualification kit (one program per already-built platform)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 37,
+        "started_at": "2026-12-13T18:54:08Z",
+        "completed_at": "2026-12-13T18:54:42Z"
+      },
+      {
+        "name": "Preserve target qualification receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 38,
+        "started_at": "2026-12-13T18:54:42Z",
+        "completed_at": "2026-12-13T18:54:44Z"
+      },
+      {
+        "name": "Check exact64 EM constants and comparisons",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 39,
+        "started_at": "2026-12-13T18:54:44Z",
+        "completed_at": "2026-12-13T18:55:03Z"
+      },
+      {
+        "name": "Preserve exact64 EM evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 40,
+        "started_at": "2026-12-13T18:55:03Z",
+        "completed_at": "2026-12-13T18:55:09Z"
+      },
+      {
+        "name": "Check 8080 range checks and resumable traps",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 41,
+        "started_at": "2026-12-13T18:55:09Z",
+        "completed_at": "2026-12-13T18:55:10Z"
+      },
+      {
+        "name": "Preserve 8080 range and trap regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 42,
+        "started_at": "2026-12-13T18:55:10Z",
+        "completed_at": "2026-12-13T18:55:12Z"
+      },
+      {
+        "name": "Check MIPS aggregate initializer layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 43,
+        "started_at": "2026-12-13T18:55:12Z",
+        "completed_at": "2026-12-13T18:55:12Z"
+      },
+      {
+        "name": "Preserve MIPS aggregate layout regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 44,
+        "started_at": "2026-12-13T18:55:12Z",
+        "completed_at": "2026-12-13T18:55:13Z"
+      },
+      {
+        "name": "Check large archive member lists",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 45,
+        "started_at": "2026-12-13T18:55:13Z",
+        "completed_at": "2026-12-13T18:55:14Z"
+      },
+      {
+        "name": "Check optimizer binary library output",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 46,
+        "started_at": "2026-12-13T18:55:14Z",
+        "completed_at": "2026-12-13T18:55:14Z"
+      },
+      {
+        "name": "Preserve optimizer binary-output regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 47,
+        "started_at": "2026-12-13T18:55:14Z",
+        "completed_at": "2026-12-13T18:55:16Z"
+      },
+      {
+        "name": "i51 assembler against sdas8051",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 48,
+        "started_at": "2026-12-13T18:55:16Z",
+        "completed_at": "2026-12-13T18:55:17Z"
+      },
+      {
+        "name": "em_ass library selection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 49,
+        "started_at": "2026-12-13T18:55:17Z",
+        "completed_at": "2026-12-13T18:55:50Z"
+      },
+      {
+        "name": "Check out emu8051-stc (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 50,
+        "started_at": "2026-12-13T18:55:50Z",
+        "completed_at": "2026-12-13T18:55:51Z"
+      },
+      {
+        "name": "Build the emu8051-stc runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 51,
+        "started_at": "2026-12-13T18:55:51Z",
+        "completed_at": "2026-12-13T18:55:53Z"
+      },
+      {
+        "name": "Execute all five compact Occam profiles and retained i51 arguments",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 52,
+        "started_at": "2026-12-13T18:55:53Z",
+        "completed_at": "2026-12-13T18:56:00Z"
+      },
+      {
+        "name": "Check interrupted main-stack preservation on all five i51 platforms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 53,
+        "started_at": "2026-12-13T18:56:00Z",
+        "completed_at": "2026-12-13T18:56:01Z"
+      },
+      {
+        "name": "Execute compact small-board language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 54,
+        "started_at": "2026-12-13T18:56:01Z",
+        "completed_at": "2026-12-13T18:56:02Z"
+      },
+      {
+        "name": "I51 M4 language matrix (Pascal, Modula-2, BASIC, Occam, C on four STC parts)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 55,
+        "started_at": "2026-12-13T18:56:02Z",
+        "completed_at": "2026-12-13T18:56:04Z"
+      },
+      {
+        "name": "Check MCG conversion classes against independent IEEE values",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56,
+        "started_at": "2026-12-13T18:56:04Z",
+        "completed_at": "2026-12-13T18:56:04Z"
+      },
+      {
+        "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57,
+        "started_at": "2026-12-13T18:56:04Z",
+        "completed_at": "2026-12-13T18:56:05Z"
+      },
+      {
+        "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 58,
+        "started_at": "2026-12-13T18:56:05Z",
+        "completed_at": "2026-12-13T18:56:40Z"
+      },
+      {
+        "name": "Compile and run Pascal Turbo/ISO 10206 extension tests on em44",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 59,
+        "started_at": "2026-12-13T18:56:40Z",
+        "completed_at": "2026-12-13T18:56:41Z"
+      },
+      {
+        "name": "Check GCC and Clang uninitialized diagnostics in EGO IL and cpp.ansi",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 60,
+        "started_at": "2026-12-13T18:56:41Z",
+        "completed_at": "2026-12-13T18:56:45Z"
+      },
+      {
+        "name": "Preserve host compiler diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 61,
+        "started_at": "2026-12-13T18:56:45Z",
+        "completed_at": "2026-12-13T18:56:47Z"
+      },
+      {
+        "name": "Check ACK driver optimization levels and named optimizer selection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 62,
+        "started_at": "2026-12-13T18:56:47Z",
+        "completed_at": "2026-12-13T18:56:47Z"
+      },
+      {
+        "name": "Check interpreter option headers and checked execution through the native driver",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 63,
+        "started_at": "2026-12-13T18:56:47Z",
+        "completed_at": "2026-12-13T18:56:47Z"
+      },
+      {
+        "name": "Preserve Pascal division boundary receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 64,
+        "started_at": "2026-12-13T18:56:47Z",
+        "completed_at": "2026-12-13T18:56:49Z"
+      },
+      {
+        "name": "Check MIPS decomposition, masks and instruction encodings",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 65,
+        "started_at": "2026-12-13T18:56:49Z",
+        "completed_at": "2026-12-13T18:56:49Z"
+      },
+      {
+        "name": "Execute restored Fortran language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 66,
+        "started_at": "2026-12-13T18:56:49Z",
+        "completed_at": "2026-12-13T18:56:59Z"
+      },
+      {
+        "name": "Execute restored Occam language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 67,
+        "started_at": "2026-12-13T18:56:59Z",
+        "completed_at": "2026-12-13T18:57:10Z"
+      },
+      {
+        "name": "Execute i386 set-membership and frame controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 68,
+        "started_at": "2026-12-13T18:57:10Z",
+        "completed_at": "2026-12-13T18:57:11Z"
+      },
+      {
+        "name": "Reject missing and contradictory retained Occam evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 69,
+        "started_at": "2026-12-13T18:57:11Z",
+        "completed_at": "2026-12-13T18:57:11Z"
+      },
+      {
+        "name": "Check compact Occam host and original EMVM compatibility",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 70,
+        "started_at": "2026-12-13T18:57:11Z",
+        "completed_at": "2026-12-13T18:57:50Z"
+      },
+      {
+        "name": "Compare multiplication profiles on compact EMVM workloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 71,
+        "started_at": "2026-12-13T18:57:50Z",
+        "completed_at": "2026-12-13T18:57:55Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 72,
+        "started_at": "2026-12-13T18:57:55Z",
+        "completed_at": "2026-12-13T18:57:56Z"
+      },
+      {
+        "name": "Execute installed Algol programs and retain explicit link-only routes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 73,
+        "started_at": "2026-12-13T18:57:56Z",
+        "completed_at": "2026-12-13T18:58:33Z"
+      },
+      {
+        "name": "Execute CP/M Occam and check VideoCore UART protocols",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 74,
+        "started_at": "2026-12-13T18:58:33Z",
+        "completed_at": "2026-12-13T18:58:38Z"
+      },
+      {
+        "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 75,
+        "started_at": "2026-12-13T18:58:38Z",
+        "completed_at": "2026-12-13T18:59:16Z"
+      },
+      {
+        "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 76,
+        "started_at": "2026-12-13T18:59:16Z",
+        "completed_at": "2026-12-13T18:59:36Z"
+      },
+      {
+        "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86/DOS)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 77,
+        "started_at": "2026-12-13T18:59:36Z",
+        "completed_at": "2026-12-13T19:00:15Z"
+      },
+      {
+        "name": "Preserve external EM ingress report",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 78,
+        "started_at": "2026-12-13T19:00:15Z",
+        "completed_at": "2026-12-13T19:00:16Z"
+      },
+      {
+        "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 79,
+        "started_at": "2026-12-13T19:00:16Z",
+        "completed_at": "2026-12-13T19:00:18Z"
+      },
+      {
+        "name": "Check full EM C I/O and Pascal pointer widths",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 80,
+        "started_at": "2026-12-13T19:00:18Z",
+        "completed_at": "2026-12-13T19:00:19Z"
+      },
+      {
+        "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 81,
+        "started_at": "2026-12-13T19:00:19Z",
+        "completed_at": "2026-12-13T19:00:21Z"
+      },
+      {
+        "name": "Preserve empty EM initializers and malformed-label rejection",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 82,
+        "started_at": "2026-12-13T19:00:21Z",
+        "completed_at": "2026-12-13T19:00:21Z"
+      },
+      {
+        "name": "Preserve restored runtime qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 83,
+        "started_at": "2026-12-13T19:00:21Z",
+        "completed_at": "2026-12-13T19:00:27Z"
+      },
+      {
+        "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 84,
+        "started_at": "2026-12-13T19:00:27Z",
+        "completed_at": "2026-12-13T19:01:12Z"
+      },
+      {
+        "name": "i51 SFR headers and boot.s match mach/i51/parts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 85,
+        "started_at": "2026-12-13T19:01:12Z",
+        "completed_at": "2026-12-13T19:01:12Z"
+      },
+      {
+        "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 86,
+        "started_at": "2026-12-13T19:01:12Z",
+        "completed_at": "2026-12-13T19:01:15Z"
+      },
+      {
+        "name": "Check strict Pascal heap-exhaustion classification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 87,
+        "started_at": "2026-12-13T19:01:15Z",
+        "completed_at": "2026-12-13T19:01:15Z"
+      },
+      {
+        "name": "Link-time RAM boundaries match the linked startup layout",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 88,
+        "started_at": "2026-12-13T19:01:15Z",
+        "completed_at": "2026-12-13T19:01:16Z"
+      },
+      {
+        "name": "Installed flat and i51 converter preserves exact bytes and limits",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 89,
+        "started_at": "2026-12-13T19:01:16Z",
+        "completed_at": "2026-12-13T19:01:16Z"
+      },
+      {
+        "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 90,
+        "started_at": "2026-12-13T19:01:16Z",
+        "completed_at": "2026-12-13T19:01:31Z"
+      },
+      {
+        "name": "Preserve i51 execution and capacity receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 91,
+        "started_at": "2026-12-13T19:01:31Z",
+        "completed_at": "2026-12-13T19:01:34Z"
+      },
+      {
+        "name": "C and Modula-2 exit callbacks on three 8051 boards",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 92,
+        "started_at": "2026-12-13T19:01:34Z",
+        "completed_at": "2026-12-13T19:01:34Z"
+      },
+      {
+        "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 93,
+        "started_at": "2026-12-13T19:01:34Z",
+        "completed_at": "2026-12-13T19:01:35Z"
+      },
+      {
+        "name": "i51 floating point against binary32",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 94,
+        "started_at": "2026-12-13T19:01:35Z",
+        "completed_at": "2026-12-13T19:01:36Z"
+      },
+      {
+        "name": "Preserve i51 binary32 operands, images and execution receipts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 95,
+        "started_at": "2026-12-13T19:01:36Z",
+        "completed_at": "2026-12-13T19:01:38Z"
+      },
+      {
+        "name": "i51 register allocator checks (clobber table, differential fuzz)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 96,
+        "started_at": "2026-12-13T19:01:38Z",
+        "completed_at": "2026-12-13T19:01:40Z"
+      },
+      {
+        "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 97,
+        "started_at": "2026-12-13T19:01:40Z",
+        "completed_at": "2026-12-13T19:01:45Z"
+      },
+      {
+        "name": "i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 98,
+        "started_at": "2026-12-13T19:01:45Z",
+        "completed_at": "2026-12-13T19:01:53Z"
+      },
+      {
+        "name": "Three-way check against the independent asm51 assembler (M5.1)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 99,
+        "started_at": "2026-12-13T19:01:53Z",
+        "completed_at": "2026-12-13T19:02:08Z"
+      },
+      {
+        "name": "Preserve ASM51 reference and independent macro controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 100,
+        "started_at": "2026-12-13T19:02:08Z",
+        "completed_at": "2026-12-13T19:02:10Z"
+      },
+      {
+        "name": "i51 debug artifacts (listing and address map)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 101,
+        "started_at": "2026-12-13T19:02:10Z",
+        "completed_at": "2026-12-13T19:02:11Z"
+      },
+      {
+        "name": "i51 section gc (led -O deletes unreferenced procedures)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 102,
+        "started_at": "2026-12-13T19:02:11Z",
+        "completed_at": "2026-12-13T19:02:11Z"
+      },
+      {
+        "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 103,
+        "started_at": "2026-12-13T19:02:11Z",
+        "completed_at": "2026-12-13T19:02:17Z"
+      },
+      {
+        "name": "i51 size/speed gate against tests/i51/baseline.json",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 104,
+        "started_at": "2026-12-13T19:02:17Z",
+        "completed_at": "2026-12-13T19:02:17Z"
+      },
+      {
+        "name": "Preserve i51 size/speed gate inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 105,
+        "started_at": "2026-12-13T19:02:17Z",
+        "completed_at": "2026-12-13T19:02:18Z"
+      },
+      {
+        "name": "Check out bw-board (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 106,
+        "started_at": "2026-12-13T19:02:18Z",
+        "completed_at": "2026-12-13T19:02:21Z"
+      },
+      {
+        "name": "Blink in bw-board's circuit model (LED on P1.0)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 107,
+        "started_at": "2026-12-13T19:02:21Z",
+        "completed_at": "2026-12-13T19:02:22Z"
+      },
+      {
+        "name": "Upload z80bench parity receipt",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 108,
+        "started_at": "2026-12-13T19:02:22Z",
+        "completed_at": "2026-12-13T19:02:24Z"
+      },
+      {
+        "name": "Description schema tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 109,
+        "started_at": "2026-12-13T19:02:24Z",
+        "completed_at": "2026-12-13T19:02:24Z"
+      },
+      {
+        "name": "Description reader tests",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 110,
+        "started_at": "2026-12-13T19:02:24Z",
+        "completed_at": "2026-12-13T19:02:24Z"
+      },
+      {
+        "name": "Check integer parsing algorithms",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 111,
+        "started_at": "2026-12-13T19:02:24Z",
+        "completed_at": "2026-12-13T19:02:25Z"
+      },
+      {
+        "name": "Check numeric algorithms and formatted I/O bounds",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 112,
+        "started_at": "2026-12-13T19:02:25Z",
+        "completed_at": "2026-12-13T19:02:49Z"
+      },
+      {
+        "name": "Check temporary-file failures and compiler callers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 113,
+        "started_at": "2026-12-13T19:02:49Z",
+        "completed_at": "2026-12-13T19:02:50Z"
+      },
+      {
+        "name": "Package the Linux compiler",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 114,
+        "started_at": "2026-12-13T19:02:50Z",
+        "completed_at": "2026-12-13T19:03:03Z"
+      },
+      {
+        "name": "Verify the native Linux package identity offline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 115,
+        "started_at": "2026-12-13T19:03:03Z",
+        "completed_at": "2026-12-13T19:03:04Z"
+      },
+      {
+        "name": "Qualify the extracted Linux package",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 116,
+        "started_at": "2026-12-13T19:03:04Z",
+        "completed_at": "2026-12-13T19:03:05Z"
+      },
+      {
+        "name": "Package and execute the relocated standalone Linux EM runner",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 117,
+        "started_at": "2026-12-13T19:03:05Z",
+        "completed_at": "2026-12-13T19:03:10Z"
+      },
+      {
+        "name": "Preserve the standalone Linux EM runner and its qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 118,
+        "started_at": "2026-12-13T19:03:10Z",
+        "completed_at": "2026-12-13T19:03:12Z"
+      },
+      {
+        "name": "Upload package qualification diagnostics",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 119,
+        "started_at": "2026-12-13T19:03:12Z",
+        "completed_at": "2026-12-13T19:03:14Z"
+      },
+      {
+        "name": "Upload Linux compiler and source manifest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 120,
+        "started_at": "2026-12-13T19:03:14Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Post Check out bw-board (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 236,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Post Check out emu8051-stc (pinned)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 237,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 238,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Post Check out the pinned RP2040 simulation adapter",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 239,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 240,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 241,
+        "started_at": "2026-12-13T19:03:17Z",
+        "completed_at": "2026-12-13T19:03:17Z"
+      }
+    ]
+  },
+  "artifactDownloads": {
+    "sdk": {
+      "id": 16691433145,
+      "name": "ack-linux-cac7ad18f6b1cb816b8e531e287c58339168e862",
+      "bytes": 24288072,
+      "sha256": "1955961af8515f8e561d4b0f46dfb63476ad4ee4ac4b33d99c958eee7ad520d3"
+    },
+    "package-check": {
+      "id": 16691488271,
+      "name": "ack-package-check-cac7ad18f6b1cb816b8e531e287c58339168e862",
+      "bytes": 24332,
+      "sha256": "44f4f785e561a3eafed9fc3e1872eadbf3084ea2bbcfcd5552c8c268e3f11c62"
+    },
+    "em64-ci": {
+      "id": 16691386809,
+      "name": "ack-em64-linux-cac7ad18f6b1cb816b8e531e287c58339168e862",
+      "bytes": 13366384,
+      "sha256": "8ffb8462ab1cda5aec726cbe7322c1e101e49a6a6d5dfb34514b87fc47acb5ba"
+    }
+  },
+  "allGitHubArtifactDigestsAndExtractedBytesVerified": true,
+  "package": {
+    "revision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+    "host": "linux-x86_64",
+    "artifact": "ack-cac7ad18f6b1cb816b8e531e287c58339168e862-linux-x86_64.tar.gz",
+    "bytes": 24354903,
+    "sha256": "3db39773d0a79342125d644f20bf9d1e9838a2bce09e8c6b1d8096a0036ff610",
+    "scope": "identity-only; no signature or execution check",
+    "manifestSha256": "e2457a8e11e70f920071300235f6f725fb46da23cb5b6d325e31c2976d0959f1",
+    "embeddedSourceMatches": true,
+    "installationIdentity": {
+      "fileCount": 928,
+      "sha256": "bb0482be580a8463f2392f6c69803e21baaa9ce6fddfbed031041ab891962149"
+    },
+    "extractedInventoryMatches": true
+  },
+  "driver": {
+    "version": "0.1.0-rc.1",
+    "host": "linux-x86_64",
+    "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99",
+    "stdout": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n"
+  },
+  "runtime": {
+    "actualInventoryMatchesManifest": true,
+    "releaseBaselinePassed": true,
+    "toolCount": 104,
+    "highestGlibcSymbol": "GLIBC_2.34",
+    "libraries": {
+      "libc.so.6": 104,
+      "libconfig.so.9": 10
+    },
+    "originalHostedLoaderCheckPassed": true
+  },
+  "relocation": {
+    "linkedPrograms": 32,
+    "outputCheckedExecutions": 16,
+    "stagingHidden": true,
+    "stagingRestored": true
+  },
+  "cui": {
+    "checks": 804,
+    "candidateImages": 804,
+    "replayCases": 792,
+    "fraChecks": 12,
+    "oracleRows": 1347,
+    "modelReplayCases": {
+      "em22": 275,
+      "em24": 275,
+      "em44": 242
+    },
+    "installedInterpreterSha256": "d51027bbe6b8ba04744f1ba689c5b88bede5d1c817500022f4c0fa383480e090",
+    "allHostedSourceCompactAndImageHashesMatchFreshInstalled": true,
+    "hostedOraclesAndExpectedRuntimeResultsMatchFreshInstalled": true,
+    "allFiveHostedToolsMatchActualInstalledSdk": true,
+    "sourceInventoryPolicy": "Sparse local source and full hosted source hashes are retained separately; reviewed Git tree and exact harness/import bytes bind the replay.",
+    "localSource": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "e77aa05f5ba158a8ccbfbb5f7263671befd640fbeecf01fac78dabe20b5c4582",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "hostedSource": {
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "cac7ad18f6b1cb816b8e531e287c58339168e862",
+      "dirty": false,
+      "changedPaths": [],
+      "sha256": "7de88d647089f9e2aeea8b2a66acf0eccecaa46fa739efb92b05eb9cc507d548",
+      "excludedPaths": [
+        ".obj",
+        ".ninja_log",
+        "compile_commands.json",
+        "bdos.img"
+      ]
+    },
+    "canonicalFixturesSha256": "90b7bf65f6ac1541b423902665677c2c6f827d141db8cfafda420f329772cb85",
+    "canonicalOraclesSha256": "0545ff34d7e4d0e8779d10f30486c5893a9af4c48846c08575a4b583c142461c",
+    "hostedReport": {
+      "path": "em64-ci/em64-cui/qualification.json",
+      "sha256": "c5dd1db0669caf18e7d5b17367bd37f9a26458156e9183355e81267f615b2dec"
+    },
+    "freshInstalledReport": {
+      "path": "installed-replay/qualification.json",
+      "sha256": "13b8e0573a387112171c2113b478a6a938c695e4f60356c0801fdaa798fa5d90"
+    }
+  },
+  "retainedReports": {
+    "filename": "em64-cui-installed-sdk-reports.json.gz",
+    "bytes": 245501,
+    "sha256": "c7dd3877f3f10b43aa7e80bc797ae94fa074d096ba5555c5134c1b64af516a21",
+    "uncompressedSha256": "f730d4bf42563a3d93e26ccb99401ed141f5812288423a53fa70e1dd7656fdd0"
+  },
+  "verifierSha256": "6f6534df995268e7e1cc787b31d71310ce44056494b32f895c018b63be07fa38",
+  "scope": "Actual downloaded full-CI Linux SDK, source-bound original CI relocation/runtime receipts, and fresh local installed CUI replay without rebuilding. Native long32/long64 and pinned public Node/browser gates remain separate. No new foreign-host or hardware execution is claimed."
+}

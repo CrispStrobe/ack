@@ -74,11 +74,12 @@ never reinterpreted as EM22 or the reverse, and EM24 is not qualified.
 
 ## The runtime must be explicit
 
-ACK's platform descriptors choose startup code and libraries from the
-*source-language suffix*. An external `.e` file has none, so a plain
-`ack -mem44 prog.e` links **without** the C startup: the program still runs,
-but `main`'s return value is discarded and the process exits 0. The check
-suite keeps this as a negative control.
+ACK selects startup code and libraries from the source-language suffix.
+An external `.e` file has no such suffix. For a module that exports
+`$main`, use `ack -mem44 -.c prog.e` so the C startup supplies the EM
+entry procedure `$_m_a_i_n`. Without the startup, the linker reports
+the missing entry on stderr and leaves no new image. Older versions
+could start at procedure zero and silently lose the return value.
 
 The supported runtime is **`c`**: ACK's ANSI C startup and libc, selected with
 the driver flag `-.c`. The producer then provides:
@@ -212,6 +213,17 @@ Use the filename reported by a previous stop or supplied by the compiler's
 debug information. An image with line events and no current source filename
 still supports numeric breakpoints. Mapping a concatenated source back to its
 original includes requires additional compiler or consumer information.
+
+For a bounded read of the current frame's locals, include
+`locals: {offset: -8, length: 8}` alongside a breakpoint or step in
+`lineStop`. The native option is `-V8:8`. Offsets are relative to the
+Local Base and the requested span must stay below it. On a stop,
+`result.lineStop.locals` gives the requested offset, length, and `hex` as
+bytes in increasing address order. Each uninitialized byte appears as
+`??`. A span outside the current procedure's live local storage returns
+`hex: null` (the native diagnostic prints `unavailable`). Read at most
+64 bytes per stop. Interpret the byte order and type using the matching
+source map and target model.
 
 `scripts/test-em-int-lines.py` checks the native interpreter: the step trace,
 breakpoints, over/into/out against frames, unchanged runs without a stop,

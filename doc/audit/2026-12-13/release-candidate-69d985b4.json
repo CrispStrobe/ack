@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-13 09:32:36 UTC",
+  "status": "frozen; integrated-qualification-pending",
+  "candidate": "69d985b404fc510942afd07c20079e5dc437d1f6",
+  "sourceTree": "2f02717be7be92168010d8ec0be38deed4701506",
+  "branch": "ci/release-rehearsal-rc1-69d985b4",
+  "sourceMerge": "1e160f37b749f6e0c0877abe166d8de3ec6f3481",
+  "sourceIntegrationEvidence": "source-integration-gates.json",
+  "workflows": [
+    {
+      "id": 49093103738,
+      "name": "C/C++ CI",
+      "head": "69d985b404fc510942afd07c20079e5dc437d1f6",
+      "branch": "main",
+      "event": "push",
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49093103738"
+    },
+    {
+      "id": 49093104589,
+      "name": "Compiler packages and versioned releases",
+      "head": "69d985b404fc510942afd07c20079e5dc437d1f6",
+      "branch": "ci/release-rehearsal-rc1-69d985b4",
+      "event": "push",
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49093104589"
+    },
+    {
+      "id": 49093103787,
+      "name": "Target matrix",
+      "head": "69d985b404fc510942afd07c20079e5dc437d1f6",
+      "branch": "main",
+      "event": "push",
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/49093103787"
+    }
+  ],
+  "qualificationScope": "The two source PRs passed their recorded full-push and operation/host gates. This later integrated SDK revision has been selected and its workflows queued; no complete package set has been audited yet.",
+  "remaining": [
+    "Wait for this revision's full push build and SDK rehearsal outcomes.",
+    "Verify every staged checksum, required and optional asset inventory, source/tree identities, rendered release notes and driver version.",
+    "Verify actual Linux runtime requirements and source-bound relocated execution receipts.",
+    "Replay all 57 a65lod cases against this revision's installed Linux SDK converter.",
+    "Create the immutable version tag only at a qualified revision, then verify the published downloads."
+  ],
+  "candidatePolicy": "Keep this candidate and rehearsal branch fixed when adding result-only documentation. A later audit-only commit on main does not replace the candidate; a product or packaging correction requires a new qualified revision.",
+  "publication": {
+    "version": "v0.1.0-rc.1",
+    "tagCreatedByThisWork": false,
+    "versionedSdkReleaseCreatedByThisWork": false
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "ack-release-candidate-integration/1",
+  "status": "source-integration-passed",
+  "candidate": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "tree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "base": "ded5cee1386c0050aee13d9735fba2d78e3b8487",
+  "merge": "463584f69fd4968b98b8cd28145237533884e1f1",
+  "pullRequest": 373,
+  "pullRequestUrl": "https://github.com/CrispStrobe/ack/pull/373",
+  "mergedAt": "2026-12-14T08:03:05Z",
+  "mergeParentsVerified": [
+    "ded5cee1386c0050aee13d9735fba2d78e3b8487",
+    "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+  ],
+  "completeReviewedAndMergedTreesEqual": true,
+  "candidateAncestorOfMain": true,
+  "sourcePushCI": {
+    "runId": 49237808517,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49237808517",
+    "jobId": 151476809699,
+    "successfulSteps": 126,
+    "completedAt": "2026-12-14T08:01:50Z",
+    "allStepsCompletedBeforeMerge": true
+  },
+  "candidateReview": {
+    "filename": "release-candidate-891e676b-review.json",
+    "sha256": "9484cc67004710880dea41156615059e42db23ba87d7012f2a5ad1d7ceb112df"
+  },
+  "includedIncrementMerges": {
+    "359": {
+      "merge": "f17f98d7d4f0368f03ad8fe5f8f60147555f45bc",
+      "ancestorOfCandidate": true
+    },
+    "361": {
+      "merge": "1930015978b2eefc1604996658505b2b3efb3d32",
+      "ancestorOfCandidate": true
+    },
+    "363": {
+      "merge": "fb95991ad29a27a04963dd05387fed8553d78a9a",
+      "ancestorOfCandidate": true
+    },
+    "365": {
+      "merge": "830b4c6126426f791b62197eb0a1a3218d255c3e",
+      "ancestorOfCandidate": true
+    },
+    "368": {
+      "merge": "da9a666d4a81dc868d4f1dfc570b9dd976a41554",
+      "ancestorOfCandidate": true
+    },
+    "371": {
+      "merge": "2efed95d50ac7bdf12ee15db42d5a4dc0bab9bd4",
+      "ancestorOfCandidate": true
+    }
+  },
+  "originalApiRecords": {
+    "filename": "release-candidate-891e676b-github.json.gz",
+    "sha256": "0c6f2c2fd93077fdbd11b4e5c00c5a35a4cd581029579716bda4d6e6fb744f8b",
+    "uncompressedSha256": "1e7f378629605bdb2d037c0ed8d2b40ea45627390b2c356fe2cf60a4c9857a87"
+  },
+  "scope": "Candidate source and documentation integration only. Complete multi-host package rehearsal, original downloads and fresh installed/Node executions retain separate receipts. No version tag or release is created by this record."
+}

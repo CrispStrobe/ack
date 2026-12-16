@@ -1,0 +1,321 @@
+{
+  "schema": "ack-staged-release-replay-binding/1",
+  "status": "passed",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "workflowRunId": 49237808513,
+  "scope": "Direct byte binding of eight files from the original replayed Linux and Wasm release artifacts to the original partial attempt-1 staged release ZIP. This receipt does not replace the complete package audit or the separate native and Node execution receipts.",
+  "stageKind": "partial-attempt-1",
+  "completePackageAuditPerformedByThisReceipt": false,
+  "originals": {
+    "linux": {
+      "originalApiRecord": {
+        "id": 16727213918,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyNzIxMzkxOA==",
+        "name": "ack-release-linux-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 24304279,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727213918",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16727213918/zip",
+        "expired": false,
+        "digest": "sha256:68d1389a6e2b826e66a7f6cfe8dab2122a4dba3920cdbd3ad11022aaa86c4733",
+        "created_at": "2026-12-14T07:50:22Z",
+        "updated_at": "2026-12-14T07:50:22Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-package.zip",
+        "bytes": 24304279,
+        "sha256": "68d1389a6e2b826e66a7f6cfe8dab2122a4dba3920cdbd3ad11022aaa86c4733"
+      },
+      "exactExtractedFiles": 3
+    },
+    "wasm": {
+      "originalApiRecord": {
+        "id": 16729200006,
+        "node_id": "MDg6QXJ0aWZhY3QxNjcyOTIwMDAwNg==",
+        "name": "brickwright-ack-wasm",
+        "size_in_bytes": 19433490,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729200006",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16729200006/zip",
+        "expired": false,
+        "digest": "sha256:48b30ecd046157bba0221e40120b4e2021eb1e3b3d271914e50696e826c531d0",
+        "created_at": "2026-12-14T07:54:08Z",
+        "updated_at": "2026-12-14T07:54:08Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/original.zip",
+        "bytes": 19433490,
+        "sha256": "48b30ecd046157bba0221e40120b4e2021eb1e3b3d271914e50696e826c531d0"
+      },
+      "exactExtractedFiles": 11
+    },
+    "staged": {
+      "originalApiRecord": {
+        "id": 16730772349,
+        "node_id": "MDg6QXJ0aWZhY3QxNjczMDc3MjM0OQ==",
+        "name": "ack-staged-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+        "size_in_bytes": 66978698,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16730772349/zip",
+        "expired": false,
+        "digest": "sha256:4d7ecc34b32972edb2a8ced2ce5d920d40ae2b69b8098a186753497bdd8dbda7",
+        "created_at": "2026-12-14T08:27:32Z",
+        "updated_at": "2026-12-14T08:27:32Z",
+        "expires_at": "2027-03-14T07:44:37Z",
+        "workflow_run": {
+          "id": 49237808513,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "ci/release-rehearsal-rc1-891e676b",
+          "head_sha": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4"
+        }
+      },
+      "zip": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1.zip",
+        "bytes": 66978698,
+        "sha256": "4d7ecc34b32972edb2a8ced2ce5d920d40ae2b69b8098a186753497bdd8dbda7"
+      },
+      "exactExtractedFiles": 18
+    }
+  },
+  "stagedInventory": {
+    "payloadCount": 16,
+    "payloads": {
+      "RELEASE-NOTES.md": {
+        "bytes": 5556,
+        "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.manifest.json": {
+        "bytes": 757,
+        "sha256": "38a98a13b762869e725bb4bff598c5d5beb36f2f26cace1073bdf64f3c94cae6"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.sha256": {
+        "bytes": 271,
+        "sha256": "7c89fad3d533368e8c1aae6a4c695c6c775cb7d012b0662ea44f85dd5437f5fb"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.tar.gz": {
+        "bytes": 17226608,
+        "sha256": "16dd7f664bb90c7a875cda821f63445d145f09a6798a7a1765255819e6314621"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.manifest.json": {
+        "bytes": 33553,
+        "sha256": "5d7cc33adfd6fb316dd9fd37709402dae59371d8cff950a23c19ceae5c05c00c"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.zip": {
+        "bytes": 1441055,
+        "sha256": "e70f75903eb69e8e5402750266113eba0116e9b003523b99c0a7c2bce2d3d154"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.manifest.json": {
+        "bytes": 16666,
+        "sha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.sha256": {
+        "bytes": 269,
+        "sha256": "f4873d1d448c1a9742f2d0b497badd0ffcc2653e61da28c218c5c275f67d7428"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz": {
+        "bytes": 24371236,
+        "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.build-receipt.json": {
+        "bytes": 1120217,
+        "sha256": "fd2c15ba95a07068468e30d2174c9d8ae98045bd9338b58980c8ba2a3f0acb40"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.manifest.json": {
+        "bytes": 265425,
+        "sha256": "7423a8b7923d7263fc031817d0991c7058f48e30d915e2a9b0d1d6c1fe88d06d"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.zip": {
+        "bytes": 17970913,
+        "sha256": "3049a14b83785cea93fd9eaab573b3ae379b8951a24084a0c3f33d6b38d5e3b7"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64-setup.exe": {
+        "bytes": 6150801,
+        "sha256": "bc4838ca79ae5902f45eb9835d4ad934aa72dc19dadd92a01bda4b45340e47a2"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.manifest.json": {
+        "bytes": 777,
+        "sha256": "28dbe47e208a17da83f01ff2440caa31d3fc4bbc3ab0b0451a1138241fb2bfe2"
+      },
+      "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-windows-x86_64.sha256": {
+        "bytes": 278,
+        "sha256": "802b0d344b1239681d87e6bcfcb3c6339ef57c8eff2cb72c9617ea09a09bb1db"
+      },
+      "target-matrix.txt": {
+        "bytes": 3268,
+        "sha256": "0509ee3f1391001c8b1f8b4e4c2552060e21d8260d781c7de47bdde77d6afce9"
+      }
+    },
+    "checksumFile": {
+      "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/SHA256SUMS",
+      "bytes": 2038,
+      "sha256": "132ff33f520c7a42e115b5fd5e656e7daea8c58468e2c73cc62c9372e6da8412"
+    },
+    "checksumInventoryExact": true,
+    "releaseNotes": {
+      "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/RELEASE-NOTES.md",
+      "bytes": 5556,
+      "sha256": "7aea4c674798b1ee5f608a2cd461ddea8eedc7c8b99ae6a42d1ec44f87c811df"
+    },
+    "sourceRenderedNotesMatch": true,
+    "missingFile": {
+      "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/missing.md",
+      "bytes": 124,
+      "sha256": "ad426b5bdafdc3621c2fd503de80d20eed7e79129e24d80a0dd1308d3f14c641"
+    },
+    "missingText": "This staged build omits macOS arm64 compiler archive. Their builds did not finish. They may be added to this release later.\n"
+  },
+  "bindings": [
+    {
+      "original": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-package/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+        "bytes": 24371236,
+        "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.tar.gz",
+        "bytes": 24371236,
+        "sha256": "b66d82ffdebc6d11320f85d3e09ea53e0aa230435ca2d37fae1d8aaa745d8ad5"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-package/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.manifest.json",
+        "bytes": 16666,
+        "sha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.manifest.json",
+        "bytes": 16666,
+        "sha256": "a63087eebbd3cb5488c1f325b08b427b414b884a542be6ace4625c8c9cb4fed8"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/linux-package/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.sha256",
+        "bytes": 269,
+        "sha256": "f4873d1d448c1a9742f2d0b497badd0ffcc2653e61da28c218c5c275f67d7428"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-linux-x86_64.sha256",
+        "bytes": 269,
+        "sha256": "f4873d1d448c1a9742f2d0b497badd0ffcc2653e61da28c218c5c275f67d7428"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/artifact/ack-wasm.zip",
+        "bytes": 17970913,
+        "sha256": "3049a14b83785cea93fd9eaab573b3ae379b8951a24084a0c3f33d6b38d5e3b7"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.zip",
+        "bytes": 17970913,
+        "sha256": "3049a14b83785cea93fd9eaab573b3ae379b8951a24084a0c3f33d6b38d5e3b7"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/artifact/manifest.json",
+        "bytes": 265425,
+        "sha256": "7423a8b7923d7263fc031817d0991c7058f48e30d915e2a9b0d1d6c1fe88d06d"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.manifest.json",
+        "bytes": 265425,
+        "sha256": "7423a8b7923d7263fc031817d0991c7058f48e30d915e2a9b0d1d6c1fe88d06d"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/artifact/build-receipt.json",
+        "bytes": 1120217,
+        "sha256": "fd2c15ba95a07068468e30d2174c9d8ae98045bd9338b58980c8ba2a3f0acb40"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-wasm.build-receipt.json",
+        "bytes": 1120217,
+        "sha256": "fd2c15ba95a07068468e30d2174c9d8ae98045bd9338b58980c8ba2a3f0acb40"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/artifact/ack-external-em-wasm.zip",
+        "bytes": 1441055,
+        "sha256": "e70f75903eb69e8e5402750266113eba0116e9b003523b99c0a7c2bce2d3d154"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.zip",
+        "bytes": 1441055,
+        "sha256": "e70f75903eb69e8e5402750266113eba0116e9b003523b99c0a7c2bce2d3d154"
+      },
+      "directByteComparison": "passed"
+    },
+    {
+      "original": {
+        "path": "/tmp/ack-rc1-891e676b-wasm/artifact/external-em-manifest.json",
+        "bytes": 33553,
+        "sha256": "5d7cc33adfd6fb316dd9fd37709402dae59371d8cff950a23c19ceae5c05c00c"
+      },
+      "staged": {
+        "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/staged-attempt1/files/ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-external-em-wasm.manifest.json",
+        "bytes": 33553,
+        "sha256": "5d7cc33adfd6fb316dd9fd37709402dae59371d8cff950a23c19ceae5c05c00c"
+      },
+      "directByteComparison": "passed"
+    }
+  ],
+  "boundFileCount": 8,
+  "separateReplayReceipts": [
+    {
+      "path": "/tmp/ack-rc1-891e676b-replays/replay.json",
+      "bytes": 15676,
+      "sha256": "d59b4ff520178ffa0595af72308fa83b2c8ae1d1e08b553bc351e9bbab086898"
+    },
+    {
+      "path": "/tmp/ack-rc1-891e676b-wasm/replay.json",
+      "bytes": 7985,
+      "sha256": "03261916fcf34c9936977929ca6181e6b36ca4f4bdcd2353170c41152bfaf70d"
+    }
+  ],
+  "checker": {
+    "path": "/workspace/scratch/eb75d2912d4a/rc1-891e676b/verify-staged-replay-binding.py",
+    "bytes": 8280,
+    "sha256": "e4f783f5eeabbc1b4e6487c976af0f40b742b3ed5d6b90e0a97d74d88009b899"
+  },
+  "downloadVerifier": {
+    "path": "/workspace/scratch/eb75d2912d4a/ack/doc/audit/2026-12-13/verify-sdk-artifact-downloads.py",
+    "bytes": 16141,
+    "sha256": "a1abc9e9b1578ace24af9aedc67bd61c84fa7fde666a25c0d968cd055abedc0d"
+  },
+  "stager": {
+    "path": "/workspace/scratch/eb75d2912d4a/ack/scripts/stage-release-assets.py",
+    "bytes": 9395,
+    "sha256": "6063f51c0d57d86270d4d6b44c125bf0c1ad740b6ad48156f741f89f7e000ee7"
+  },
+  "limitations": [
+    "The stager publishes the external Wasm archive and manifest, but not its build receipt. The original external build receipt remains retained with the original Wasm artifact.",
+    "The separate fresh Wasm replay used Node; this is not a new browser replay."
+  ]
+}

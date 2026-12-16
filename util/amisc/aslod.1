@@ -10,8 +10,9 @@ converts an absolute ack.out file into a simple binary memory dump.
 It is suitable for producing RAM images, executables for
 simple operating systems such as CP/M, DOS, etc.
 .PP
-The input file must contain exactly four segments: TEXT, ROM,
+The input file must contain four segments: TEXT, ROM,
 DATA and BSS, in that order, all occupying contiguous memory.
+An optional fifth, empty end segment must follow BSS.
 The file must have all references resolved and be linked to a
 fixed address. aslod will dump the segments, in order, such
 that the first byte of TEXT is at offset 0 in the file
@@ -25,7 +26,7 @@ that startup code can copy them from the address of the end of ROM.
 .PP
 With
 .BR "\-l limit" ,
-aslod fails if the image (TEXT, ROM and DATA) would exceed
+aslod fails if the image (TEXT, ROM and DATA, including alignment padding) would exceed
 .I limit
 bytes.
 .PP
@@ -41,13 +42,26 @@ holds no data. With
 .BR "\-i idatalimit" ,
 aslod fails if IBSS ends above
 .IR idatalimit .
+IDATA's initial contents and zero-filled tail also count toward the image
+limit; the prefix file does not.
+.PP
+Limits are complete nonnegative numbers in decimal, octal (leading 0), or
+hexadecimal (leading 0x). Values above 4294967295 and trailing characters
+are rejected on all hosts. A zero limit leaves that particular limit disabled.
+Every segment must have nonzero alignment, contain no more file data than
+its memory size, and fit in the 32-bit target address space. The last byte
+may be at address 0xffffffff.
 .PP
 With
 .BR \-x ,
 the image is written as Intel HEX records from address 0 instead of as
-binary.
+binary. The image including any prefix must fit in 65536 bytes.
 .PP
 If a prefix file is specified, this is prepended to the output before writing.
 No changes to the output itself are made.
+.PP
+Options, headers, segment layout and size limits are checked before opening
+the destination file. Missing prefix files are also rejected at this stage.
+Read and write failures are errors; a partial named output is removed.
 .SH "SEE ALSO"
 ack.out(5)

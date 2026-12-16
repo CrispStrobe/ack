@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "scope": "Merged exact64 MLI, SLI and CII integration: full push Linux gate and native long32/long64 receipts verified; public Wasm exact64 steps passed, wider workflow pending",
+  "status": "native-and-merge-gate-verified; wasm-exact64-steps-passed",
+  "source": {
+    "candidateCommit": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+    "completeGitTree": "55af9b967e25fbd13eb179171a0c4c91df782b77",
+    "localPreflightCommit": "d36b08095779c4f989fe4be45577160b64efb62b",
+    "pullRequestCheckoutCommit": "41f05d60b777f5510a5237408656081ab30bc5f3",
+    "pullRequestCheckoutParents": [
+      "f58cee90f0ad9b5a567a786f4f3de2ae309baeed",
+      "c3b64bf9d7ed629f3c2aba73eb070e6f19367595"
+    ],
+    "mergeCommit": "6f6384da25ec4766bcb5a270143b25841da79873",
+    "mergeParents": [
+      "f58cee90f0ad9b5a567a786f4f3de2ae309baeed",
+      "c3b64bf9d7ed629f3c2aba73eb070e6f19367595"
+    ],
+    "allFourCommitTreesIdentical": true,
+    "verifiedHostedFileInventorySha256": "6b9a8f90f53dc2b6eb85e676794434cd411f11883dfd1c11525e89943f28a484"
+  },
+  "fullPush": {
+    "runId": 49075243587,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49075243587",
+    "event": "push",
+    "headCommit": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+    "status": "completed",
+    "conclusion": "success",
+    "linuxJobId": 150957647056,
+    "successfulLinuxSteps": 119,
+    "totalLinuxSteps": 119,
+    "skippedJobs": [
+      "build-macos",
+      "build-windows",
+      "quick"
+    ],
+    "exact64Artifact": {
+      "id": 16659678060,
+      "name": "ack-em64-linux-c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+      "size_in_bytes": 9166457,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16659678060",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/16659678060/zip",
+      "expired": false,
+      "created_at": "2026-12-13T06:18:31Z",
+      "expires_at": "2027-03-13T06:09:57Z",
+      "updated_at": "2026-12-13T06:18:31Z",
+      "digest": "sha256:2ea7c8c2ea1a5cc433464794f1cbe86a10c4ab360af56a75696222972050a3b3",
+      "workflow_run": {
+        "id": 49075243587,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "feat/em64-signed-conversion",
+        "head_sha": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595"
+      }
+    },
+    "artifactZipDigestVerified": true,
+    "suites": [
+      {
+        "suite": "cii",
+        "checks": 570,
+        "passedChecks": 570,
+        "runtimeImages": 558,
+        "reportSha256": "8aedd8967004ca35c0a68d587a0435d5b30594546f1292647f4b8c063709ef2d",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "cuu",
+        "checks": 168,
+        "passedChecks": 168,
+        "runtimeImages": 168,
+        "reportSha256": "d9599919a360d867697b8a38a8d52d1bee2e7ab72a04568148a3f25961b83d1c",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "mli",
+        "checks": 156,
+        "passedChecks": 156,
+        "runtimeImages": 156,
+        "reportSha256": "dccd9989fcdde54cb85405eac253cc4431b6b42228bdb8a1f198b67a118230a7",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "parser",
+        "checks": 343,
+        "passedChecks": 343,
+        "runtimeImages": 0,
+        "reportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "sli",
+        "checks": 237,
+        "passedChecks": 237,
+        "runtimeImages": 237,
+        "reportSha256": "3b83787edeccc35b7fde5f2b2eddb5cfdba3c5268496c8d471fd76941c4fd6f0",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "sri",
+        "checks": 137,
+        "passedChecks": 137,
+        "runtimeImages": 135,
+        "reportSha256": "afed372dac63b0e9e642c2d10c64432cdd8b5c70362630d9863f0dac29712d69",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "unsigned",
+        "checks": 264,
+        "passedChecks": 264,
+        "runtimeImages": 195,
+        "reportSha256": "a900b283fcabb63c46964f5439a7d06efd38ed38452a17bbeaa8f743a1f86844",
+        "localImageAndExpectationIdentity": true
+      },
+      {
+        "suite": "values",
+        "checks": 253,
+        "passedChecks": 253,
+        "runtimeImages": 237,
+        "reportSha256": "d68b700c6226d4adbba56cb9afb1ed903a8054607b4abfaef98d41d44b41d733",
+        "localImageAndExpectationIdentity": true
+      }
+    ],
+    "totalChecks": 2128,
+    "totalRuntimeImages": 1686,
+    "allRuntimeImageDigestsVerified": true,
+    "allImagesAndExpectationsMatchLocalPreflight": true
+  },
+  "nativeWidths": {
+    "runId": 49075248273,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49075248273",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "checkoutCommit": "41f05d60b777f5510a5237408656081ab30bc5f3",
+    "profiles": [
+      {
+        "host": "Linux GCC -m32",
+        "hostLongBits": 32,
+        "artifact": {
+          "id": 16659971192,
+          "name": "ack-em64-long-32-41f05d60b777f5510a5237408656081ab30bc5f3",
+          "size_in_bytes": 10455332,
+          "digest": "sha256:498838a7fd4e792db8a71540c97912d162bf2639524f5d08b71e66684b5a0a54"
+        },
+        "artifactZipDigestVerified": true,
+        "cleanSourceStable": true,
+        "suites": [
+          {
+            "suite": "cii",
+            "checks": 579,
+            "passedChecks": 579,
+            "runtimeImages": 558,
+            "runtimeImageDigestsVerified": 558,
+            "reportSha256": "747fac5468593d510b90e48a9c68772292da2143e12d6d6eafce59d82e2cda12",
+            "sourceStable": true
+          },
+          {
+            "suite": "cuu",
+            "checks": 234,
+            "passedChecks": 234,
+            "runtimeImages": 168,
+            "runtimeImageDigestsVerified": 168,
+            "reportSha256": "d179708402dc6ad8bcc9c1aa2ca17052301c9b374fb7a7e8237351c39c5970d8",
+            "sourceStable": true
+          },
+          {
+            "suite": "mli",
+            "checks": 165,
+            "passedChecks": 165,
+            "runtimeImages": 156,
+            "runtimeImageDigestsVerified": 156,
+            "reportSha256": "58526c51a74fda660832e85d9d4d24b3f269d6e92fb4ee7f68115c236826e379",
+            "sourceStable": true
+          },
+          {
+            "suite": "parser",
+            "checks": 343,
+            "passedChecks": 343,
+            "runtimeImages": 0,
+            "runtimeImageDigestsVerified": 0,
+            "reportSha256": "2adc3800f75bab72e281c52b81e15e8c2f592a661b700f143ea5469cbaf0e2bd",
+            "sourceStable": true
+          },
+          {
+            "suite": "rotate",
+            "checks": 222,
+            "passedChecks": 222,
+            "runtimeImages": 204,
+            "runtimeImageDigestsVerified": 204,
+            "reportSha256": "f7216ab5935eea0f5eaae4183e440ffa7a7ad828bec4d67326b0d15e049f636c",
+            "sourceStable": true
+          },
+          {
+            "suite": "sli",
+            "checks": 246,
+            "passedChecks": 246,
+            "runtimeImages": 237,
+            "runtimeImageDigestsVerified": 237,
+            "reportSha256": "5e55a1b507fab9a30df275ce8ccc69b48ac34a17a43c13932351f47099ec3079",
+            "sourceStable": true
+          },
+          {
+            "suite": "sri",
+            "checks": 146,
+            "passedChecks": 146,
+            "runtimeImages": 135,
+            "runtimeImageDigestsVerified": 135,
+            "reportSha256": "2d46ec432c4b9be5d7f53a5d61ee87d2ed558fec798351de4806fa408014f994",
+            "sourceStable": true
+          },
+          {
+            "suite": "unsigned",
+            "checks": 345,
+            "passedChecks": 345,
+            "runtimeImages": 195,
+            "runtimeImageDigestsVerified": 195,
+            "reportSha256": "e87e56646392e8f3678d82e6f360983bee052a709ce28f9a30afee85286d3334",
+            "sourceStable": true
+          },
+          {
+            "suite": "values",
+            "checks": 304,
+            "passedChecks": 304,
+            "runtimeImages": 237,
+            "runtimeImageDigestsVerified": 237,
+            "reportSha256": "22932b9443f9b27871d887b26bc71fcc2f0f96a2b86687be3385937b3b282973",
+            "sourceStable": true
+          }
+        ],
+        "totalChecks": 2584,
+        "totalRuntimeImages": 1890
+      },
+      {
+        "host": "Linux GCC LP64",
+        "hostLongBits": 64,
+        "artifact": {
+          "id": 16660445101,
+          "name": "ack-em64-long-64-41f05d60b777f5510a5237408656081ab30bc5f3",
+          "size_in_bytes": 10455094,
+          "digest": "sha256:7e204696faa0a8d4495debb5df207b9bd5ced628789081e31bf69349838de63b"
+        },
+        "artifactZipDigestVerified": true,
+        "cleanSourceStable": true,
+        "suites": [
+          {
+            "suite": "cii",
+            "checks": 579,
+            "passedChecks": 579,
+            "runtimeImages": 558,
+            "runtimeImageDigestsVerified": 558,
+            "reportSha256": "741098891a2ab818d847aea8e3bbe6767b0723e17e408187f039f29e44c5b3e5",
+            "sourceStable": true
+          },
+          {
+            "suite": "cuu",
+            "checks": 234,
+            "passedChecks": 234,
+            "runtimeImages": 168,
+            "runtimeImageDigestsVerified": 168,
+            "reportSha256": "c47e5307f9c264327df197b68192c1aafcedf49588efbb2d0b8d19fbd90129a6",
+            "sourceStable": true
+          },
+          {
+            "suite": "mli",
+            "checks": 165,
+            "passedChecks": 165,
+            "runtimeImages": 156,
+            "runtimeImageDigestsVerified": 156,
+            "reportSha256": "de2b9dc5cdd344b815f251cf9134313f6d2a668c84526231e01f04e38bca0db2",
+            "sourceStable": true
+          },
+          {
+            "suite": "parser",
+            "checks": 343,
+            "passedChecks": 343,
+            "runtimeImages": 0,
+            "runtimeImageDigestsVerified": 0,
+            "reportSha256": "502a0e2b7d49151f32926234f0584b0eefb69701fb0378fb21bcd66c7757559e",
+            "sourceStable": true
+          },
+          {
+            "suite": "rotate",
+            "checks": 222,
+            "passedChecks": 222,
+            "runtimeImages": 204,
+            "runtimeImageDigestsVerified": 204,
+            "reportSha256": "73d699fef9c373239d389ed307e39b3c60ffa926e238557d489261e82ad0d414",
+            "sourceStable": true
+          },
+          {
+            "suite": "sli",
+            "checks": 246,
+            "passedChecks": 246,
+            "runtimeImages": 237,
+            "runtimeImageDigestsVerified": 237,
+            "reportSha256": "56ffc10c0cbb3fb02940bdd3f813b060df6053a44ea628ff779d2aaf42b90be1",
+            "sourceStable": true
+          },
+          {
+            "suite": "sri",
+            "checks": 146,
+            "passedChecks": 146,
+            "runtimeImages": 135,
+            "runtimeImageDigestsVerified": 135,
+            "reportSha256": "c26f7745c68c8f1c00940006d3e2208aa8aa1d34fe163cb2b7ad0c8ad3228b68",
+            "sourceStable": true
+          },
+          {
+            "suite": "unsigned",
+            "checks": 345,
+            "passedChecks": 345,
+            "runtimeImages": 195,
+            "runtimeImageDigestsVerified": 195,
+            "reportSha256": "29ea0fb2c383e9abbe58fc383cad6f76c1ee85d96845f4f16e7b05ec220e33f8",
+            "sourceStable": true
+          },
+          {
+            "suite": "values",
+            "checks": 304,
+            "passedChecks": 304,
+            "runtimeImages": 237,
+            "runtimeImageDigestsVerified": 237,
+            "reportSha256": "5ff0bf16bb60618609dbab732507a0442204f4711ac85c3fcb5e228ffd1b6557",
+            "sourceStable": true
+          }
+        ],
+        "totalChecks": 2584,
+        "totalRuntimeImages": 1890
+      }
+    ],
+    "totalChecksAcrossTwoProfiles": 5168,
+    "totalRuntimeImagesAcrossTwoProfiles": 3780,
+    "crossWidthImageAndExpectationComparisons": 1890,
+    "crossWidthImagesExpectationsAndOraclesEqual": true,
+    "localPreflightImageAndExpectationComparisons": 1686,
+    "localPreflightImagesAndExpectationsEqual": true,
+    "currentToolFingerprintsStableAcrossSuites": true
+  },
+  "wasm": {
+    "runId": 49075248382,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/49075248382",
+    "headCommit": "c3b64bf9d7ed629f3c2aba73eb070e6f19367595",
+    "checkoutCommit": "41f05d60b777f5510a5237408656081ab30bc5f3",
+    "event": "pull_request",
+    "lastObservedWorkflowStatus": "in_progress",
+    "lastObservedWorkflowConclusion": null,
+    "jobId": 150957661673,
+    "exact64Steps": [
+      {
+        "name": "Replay full EM rotations in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute exact64 EM values in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute unsigned64 arithmetic in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute unsigned EM conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute signed conversions in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute signed right shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Check signed64 multiplication through the public runner",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      },
+      {
+        "name": "Execute signed left shifts in Node and three browsers",
+        "status": "completed",
+        "conclusion": "success",
+        "startedAt": null,
+        "completedAt": null
+      }
+    ],
+    "exact64StepCount": 8,
+    "exact64StepConclusionsAllSuccess": true,
+    "enginesConfigured": [
+      "Node",
+      "Chromium",
+      "Firefox",
+      "WebKit"
+    ],
+    "pinnedEmscripten": "4.0.23",
+    "acceptanceLevel": "Completed exact64 job steps; final artifact contents have not yet been audited",
+    "finalArtifactAudit": "pending",
+    "widerWorkflowRequiredForMerge": false
+  },
+  "retainedReceiptManifests": [
+    {
+      "path": ".obj/integration-20261213/hosted/native-metadata.json",
+      "sha256": "be168c67eec9e1ed248848556fa8a5840f90376cab640706a545fe4dd199cff3",
+      "bytes": 9745
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/native-summary.json",
+      "sha256": "8b3a931b64e30c5ba96f6d7c6889f802c1e157443363505cf700ad6a3184403b",
+      "bytes": 29741
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/ccpp-artifact.json",
+      "sha256": "09dc58be287402564daa92fa7dea5b12557928c496871cf53bc6f6bd7e081769",
+      "bytes": 771
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/ccpp-summary.json",
+      "sha256": "e5572a1f6c96d485a2f901a8eb9ee7e6ec3d4b8b212bd512b55eeee42f27a2cc",
+      "bytes": 3083
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/ccpp-final-metadata.json",
+      "sha256": "3f58dd59e55ca9648397707e7809ca53a8de001724f7af83ac84ce431e3bc46e",
+      "bytes": 22868
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/merge347.json",
+      "sha256": "e0e4651551db2d374f1bb21923366a9d487ebe19c1e6908b5463a11d23400c4f",
+      "bytes": 2959
+    },
+    {
+      "path": ".obj/integration-20261213/hosted/wasm-pending-metadata.json",
+      "sha256": "ea07306a73091ba2ccbd7c68303fa56691e6f8fd437967f02978781e04fd98bf",
+      "bytes": 17507
+    }
+  ],
+  "qualificationLimits": [
+    "Results are bound to candidate c3b64bf9 and complete tree 55af9b96; identical tree mappings are recorded for the local preflight, synthetic PR checkout and actual merge.",
+    "The long32/long64 profiles execute on Linux; they do not establish native Windows or macOS execution of this increment.",
+    "The public Wasm runner executes EM22/EM44. EM24 remains an explicit API refusal and is executed only by the native qualification.",
+    "Browser success here is supported by completed job steps. Counts and image/runner receipts for the final Wasm artifact remain pending until that artifact is available.",
+    "The broader Wasm job is not the PLAN.md merge gate; the exact candidate full push C/C++ CI succeeded before #347 was merged."
+  ]
+}
