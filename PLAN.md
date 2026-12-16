@@ -682,8 +682,13 @@ adds named locals and value parameters to the existing Code Inspect panel.
 The [Chromium UI replay](doc/audit/2026-12-16/pascal-debug-brickwright-inspect-ui.json)
 used the verified 168-file [merged parameter SDK artifact](https://github.com/CrispStrobe/ack/actions/runs/49841335325).
 It observed the uninitialized local, the assigned value after stepping, and
-the disabled Inspect control at the old pin. The SDK publisher and Brickwright
-package adoption remain open.
+the disabled Inspect control at the old pin. All 15 [published SDK assets](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-5423311c9e29103bf0f3c75a0d2b97d18b37049c)
+match the workflow upload, and Brickwright's stager verified all 168 files in
+an isolated checkout. The [intake audit](doc/audit/2026-12-16/pascal-debug-published-sdk-intake.json)
+records the `GetTickCount64` conversion trap reproduced on main and #425.
+Follow-up [#426](https://github.com/CrispStrobe/ack/pull/426) passed all 54
+local EM44 Pascal extension tests. Hosted checks and a corrected SDK remain
+open before advancing Brickwright's production pin.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 

@@ -1,0 +1,58 @@
+{
+  "sourceRevision": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+  "runId": 49841335325,
+  "packageArtifactId": 17032067115,
+  "debugArtifactId": 17032955952,
+  "packageArtifactDigest": "sha256:7d538462b8545cfc3c7008c5201e33b84207812a33fb11c92f5d3c9c1928b4bf",
+  "debugArtifactDigest": "sha256:23c47f8aa2c520554d5b55e48ad13d1853b6346ad3c371cc4a4e5bba0eb353ab",
+  "verifiedPackageFiles": 168,
+  "manifestSha256": "bbe6b0fb26420fe957ca12f2942ad1ebe0aa3d9eb0de5509b34ad2bc492a2156",
+  "compilerArchiveSha256": "3acabd097e01681a615f96c4ee451b87f0794c9e4826a7a12999ecddd62fb00b",
+  "helperSha256": "0fa21cacbfb9d382790e5d56ce61b54a877cb09265be739955e5a43af802ee50",
+  "sourceStops": 6,
+  "publication": {
+    "id": 485271165,
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+    "immutable": false,
+    "verifiedAssets": 15,
+    "identicalToWorkflowUpload": true
+  },
+  "brickwrightStaging": {
+    "basePullRequest": 2825,
+    "baseRevision": "cf73904c8d1ba1fa8c961032ace6f9b07ad57b8a",
+    "verifiedPackageFiles": 168,
+    "generatedDebugCapability": true,
+    "productionPin": "23e920745b21230ddbe432dd23f657b57e748837",
+    "status": "staged in an isolated checkout"
+  },
+  "tickCountRegression": {
+    "mainLinuxRun": 49841335559,
+    "receiptBranchLinuxRun": 49855581291,
+    "receiptBranchQuickRun": 49868930722,
+    "baselineFailure": {
+      "test": "wave8",
+      "line": 101,
+      "exitCode": 11,
+      "stderr": "conversion error"
+    },
+    "fixPullRequest": 426,
+    "fixRevision": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+    "artifactQualificationRun": 49874557141,
+    "localOptimizedNativeExtensionTests": {
+      "passed": 54,
+      "total": 54
+    },
+    "deterministicWasmControl": {
+      "baselineExitCode": 11,
+      "fixedExitCode": 0,
+      "values": [
+        0,
+        2147483000,
+        -2147483296,
+        -296,
+        704,
+        -2147483648
+      ]
+    }
+  }
+}
