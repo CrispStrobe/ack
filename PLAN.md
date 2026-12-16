@@ -886,6 +886,14 @@ failures, and no inheritance between compiler/runtime revisions.
       source-map mismatch, cancel while paused and fresh-run recovery.
 - [ ] Add the remaining language bindings only after the core contract is stable.
 
+Draft [#427](https://github.com/CrispStrobe/ack/pull/427) adds native parity to
+the six-stop Pascal replay gate and records the instruction budget boundary.
+The [qualification receipt](doc/audit/2026-12-16/pascal-debug-native-step-parity.json)
+matches breakpoint, step-in, step-over and step-out locations across native
+ACK, Node and cold offline Chromium. At 108 instructions the included-source
+breakpoint lands. At 107 both runtimes report exhaustion at EM PC 6 and
+subsequently replay the same stop. The draft uses #426 as its base.
+
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a
 port, not a POSIX build claim. Keep compact EMVM separately bounded.

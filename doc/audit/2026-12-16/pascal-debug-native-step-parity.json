@@ -1,0 +1,302 @@
+{
+  "pullRequest": 427,
+  "testRevision": "8fb8e275f28904f7580e4c6399a8d5ac63983b5f",
+  "baseRevision": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+  "testSha256": "b75359cbe0866b8fc3cbee9bc6d17bcdc4d8936136284f3875723bf7cb8c278c",
+  "packages": {
+    "published-sdk": {
+      "packageSource": "5423311c9e29103bf0f3c75a0d2b97d18b37049c",
+      "nativeSdkSource": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+      "nativeRunnerSha256": "1d8bc8f4db01c5bf8551c2bdc08e9891fc3785b6308ddf63feada16d2ec0f427",
+      "manifestSha256": "bbe6b0fb26420fe957ca12f2942ad1ebe0aa3d9eb0de5509b34ad2bc492a2156",
+      "linkedImageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+      "receiptSha256": "9d8a7d13ea2e015dbec7a8bcb7246f4ec08202b156192196756cf4b70172826e",
+      "nativeStepping": {
+        "main": [
+          "-B14:main.p"
+        ],
+        "outer": [
+          "-E1",
+          "-Si"
+        ],
+        "body": [
+          "-E2",
+          "-B1:lib/body.p.inc"
+        ],
+        "inner": [
+          "-E3",
+          "-Si"
+        ],
+        "over": [
+          "-E1",
+          "-So2147483608"
+        ],
+        "out": [
+          "-E3",
+          "-Su2147483552"
+        ]
+      },
+      "coldOfflineChromium": {
+        "stops": {
+          "main": {
+            "events": 1,
+            "instructionsExecuted": 98,
+            "line": 14,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 67,
+            "request": {
+              "breakpoints": [
+                {
+                  "file": "main.p",
+                  "line": 14
+                }
+              ]
+            }
+          },
+          "outer": {
+            "events": 2,
+            "instructionsExecuted": 103,
+            "line": 11,
+            "file": "main.p",
+            "frame": 2147483580,
+            "nextPC": 31,
+            "request": {
+              "after": 1,
+              "step": "into"
+            }
+          },
+          "body": {
+            "events": 3,
+            "instructionsExecuted": 108,
+            "line": 1,
+            "file": "lib/body.p.inc",
+            "frame": 2147483552,
+            "nextPC": 8,
+            "request": {
+              "after": 2,
+              "breakpoints": [
+                {
+                  "file": "lib/body.p.inc",
+                  "line": 1
+                }
+              ]
+            }
+          },
+          "inner": {
+            "events": 4,
+            "instructionsExecuted": 113,
+            "line": 8,
+            "file": "main.p",
+            "frame": 2147483552,
+            "nextPC": 17,
+            "request": {
+              "after": 3,
+              "step": "into"
+            }
+          },
+          "over": {
+            "events": 6,
+            "instructionsExecuted": 132,
+            "line": 15,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 76,
+            "request": {
+              "after": 1,
+              "step": "over",
+              "frame": 2147483608
+            }
+          },
+          "out": {
+            "events": 6,
+            "instructionsExecuted": 132,
+            "line": 15,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 76,
+            "request": {
+              "after": 3,
+              "step": "out",
+              "frame": 2147483552
+            }
+          }
+        },
+        "budgetBoundary": {
+          "exactLimit": 108,
+          "instructionLimit": 107,
+          "instructionsExecuted": 107,
+          "nextPC": 6
+        },
+        "exact": {
+          "events": 3,
+          "instructionsExecuted": 108,
+          "line": 1,
+          "file": "lib/body.p.inc",
+          "frame": 2147483552,
+          "nextPC": 8
+        },
+        "recovered": {
+          "events": 3,
+          "instructionsExecuted": 108,
+          "line": 1,
+          "file": "lib/body.p.inc",
+          "frame": 2147483552,
+          "nextPC": 8
+        },
+        "stdout": "42\n",
+        "exitCode": 0,
+        "browserVersion": "Chrome/151.0.7922.34",
+        "offlineAfterRestart": true,
+        "uncachedFetchRejected": true
+      }
+    },
+    "corrected-sdk": {
+      "packageSource": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+      "nativeSdkSource": "a4f588524703e8de9422884f1181ad3bb87c2e53",
+      "nativeRunnerSha256": "4c761de830b44fd3a821ab023768181e5c993715933018e1b40d9913764393ea",
+      "manifestSha256": "d875106f5408e3f60295b61aca5df6c9a8fdd3df40df863fb43bb688f1635cea",
+      "linkedImageSha256": "bee1ab6eae473ec14f5f5b7417ac462c92693a4f6b672ead4a06b8be3abfb10a",
+      "receiptSha256": "37b1c090f1ca5b75e6fa19a8ef1f07f54856ada12ad285f24eedcb1bf93a4f78",
+      "nativeStepping": {
+        "main": [
+          "-B14:main.p"
+        ],
+        "outer": [
+          "-E1",
+          "-Si"
+        ],
+        "body": [
+          "-E2",
+          "-B1:lib/body.p.inc"
+        ],
+        "inner": [
+          "-E3",
+          "-Si"
+        ],
+        "over": [
+          "-E1",
+          "-So2147483608"
+        ],
+        "out": [
+          "-E3",
+          "-Su2147483552"
+        ]
+      },
+      "coldOfflineChromium": {
+        "stops": {
+          "main": {
+            "events": 1,
+            "instructionsExecuted": 98,
+            "line": 14,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 67,
+            "request": {
+              "breakpoints": [
+                {
+                  "file": "main.p",
+                  "line": 14
+                }
+              ]
+            }
+          },
+          "outer": {
+            "events": 2,
+            "instructionsExecuted": 103,
+            "line": 11,
+            "file": "main.p",
+            "frame": 2147483580,
+            "nextPC": 31,
+            "request": {
+              "after": 1,
+              "step": "into"
+            }
+          },
+          "body": {
+            "events": 3,
+            "instructionsExecuted": 108,
+            "line": 1,
+            "file": "lib/body.p.inc",
+            "frame": 2147483552,
+            "nextPC": 8,
+            "request": {
+              "after": 2,
+              "breakpoints": [
+                {
+                  "file": "lib/body.p.inc",
+                  "line": 1
+                }
+              ]
+            }
+          },
+          "inner": {
+            "events": 4,
+            "instructionsExecuted": 113,
+            "line": 8,
+            "file": "main.p",
+            "frame": 2147483552,
+            "nextPC": 17,
+            "request": {
+              "after": 3,
+              "step": "into"
+            }
+          },
+          "over": {
+            "events": 6,
+            "instructionsExecuted": 132,
+            "line": 15,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 76,
+            "request": {
+              "after": 1,
+              "step": "over",
+              "frame": 2147483608
+            }
+          },
+          "out": {
+            "events": 6,
+            "instructionsExecuted": 132,
+            "line": 15,
+            "file": "main.p",
+            "frame": 2147483608,
+            "nextPC": 76,
+            "request": {
+              "after": 3,
+              "step": "out",
+              "frame": 2147483552
+            }
+          }
+        },
+        "budgetBoundary": {
+          "exactLimit": 108,
+          "instructionLimit": 107,
+          "instructionsExecuted": 107,
+          "nextPC": 6
+        },
+        "exact": {
+          "events": 3,
+          "instructionsExecuted": 108,
+          "line": 1,
+          "file": "lib/body.p.inc",
+          "frame": 2147483552,
+          "nextPC": 8
+        },
+        "recovered": {
+          "events": 3,
+          "instructionsExecuted": 108,
+          "line": 1,
+          "file": "lib/body.p.inc",
+          "frame": 2147483552,
+          "nextPC": 8
+        },
+        "stdout": "42\n",
+        "exitCode": 0,
+        "browserVersion": "Chrome/151.0.7922.34",
+        "offlineAfterRestart": true,
+        "uncachedFetchRejected": true
+      }
+    }
+  }
+}
