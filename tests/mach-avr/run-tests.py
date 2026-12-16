@@ -193,6 +193,34 @@ def test_link(tools):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_page_carry(tools):
+    """High-byte immediates and data need the complete local addend at link time."""
+    sections = ".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n.sect .text\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        pad, reader = (os.path.join(tmp, name) for name in ("pad.s", "reader.s"))
+        with open(pad, "w") as stream:
+            stream.write(sections + ".space 0x1f0\n")
+        with open(reader, "w") as stream:
+            stream.write(sections + """ldi r30, lo8(target)
+ldi r31, hi8(target)
+ldi r24, pm_lo8(target)
+ldi r25, pm_hi8(target)
+.space 0x18
+target:
+nop
+.sect .rom
+.data1 lo8(target)
+.data1 hi8(target)
+""")
+        out = ack_link(tools, tmp, [pad, reader], [0, 0x212, 0x100, 0x100])
+        text, rom, *_ = cmpmod.ack_sections(out)
+        expected = bytes.fromhex("e0 e1 f2 e0 88 e0 91 e0")
+        if text[2][0x1f0:0x1f8] == expected and rom[2] == bytes.fromhex("10 02"):
+            ok("page-carry", "byte address 0x0210 and word address 0x0108")
+        else:
+            fail("page-carry", "lost the low-byte carry in an LDI or data relocation")
+
+
 def test_range(tools):
     """What cannot be expressed must be refused, not truncated."""
     tmp = tempfile.mkdtemp()
@@ -237,7 +265,7 @@ def main(argv):
     if missing:
         print("missing tools (build them first): " + ", ".join(missing))
         return 77
-    for t in (test_instructions, test_link, test_range):
+    for t in (test_instructions, test_link, test_page_carry, test_range):
         try:
             t(tools)
         except RuntimeError as e:
