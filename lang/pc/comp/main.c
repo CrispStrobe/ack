@@ -691,6 +691,9 @@ void AddRequired(void)
 			df->df_type = char_type;
 			df->con_const = &lfnode;
 			df->df_flags |= D_SET;
+#ifdef DBSYMTAB
+			if (options['g']) stb_string(df, D_CONST);
+#endif /* DBSYMTAB */
 		}
 		{
 			static struct real maxd_neg = { "-1.7976931348623157e+308", 0, 0 };
@@ -1098,9 +1101,6 @@ void AddRequired(void)
 				df->var_name = "_pexitproc";
 			}
 		}
-#ifdef DBSYMTAB
-		if (options['g']) stb_string(df, D_CONST);
-#endif /* DBSYMTAB */
 	}
 }
 
