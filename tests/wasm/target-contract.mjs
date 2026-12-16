@@ -31,7 +31,7 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
         const actual = capabilities.targetDetails[target];
         const expected = input.capabilities.targetDetails[target];
         check(actual && expected, 'missing capabilities for ' + target);
-        for (const field of ['languages', 'extension', 'optimization', 'maxArtifactBytes', 'runner']) {
+        for (const field of ['languages', 'extension', 'optimization', 'maxArtifactBytes', 'runner', 'algolRuntimeProfile']) {
             check(JSON.stringify(actual[field]) === JSON.stringify(expected[field]),
                 target + ': public ' + field + ' differs from the build manifest');
         }
@@ -73,6 +73,14 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
                 if (cell.language === 'fortran') {
                     check(result.stages.some(stage => stage.program === '/ack/lib/ack/em_cemcom.ansi'),
                         'Fortran translation did not continue through the ACK C frontend');
+                }
+                if (cell.runtimeProfile === 'm68000-soft-float-v1') {
+                    const links = result.stages.find(stage => stage.program === '/ack/lib/ack/em_led');
+                    const cv = result.stages.find(stage => stage.program === '/ack/lib/ack/minix68k/cv');
+                    check(links?.args.includes('/ack/share/ack/minix68k/libem-softfloat.a') &&
+                        !links.args.includes('/ack/share/ack/minix68k/libem.a'),
+                        'Algol link did not select the software floating-point archive');
+                    check(cv?.args.includes('=16384'), 'MINIX converter omitted the stack and heap reservation');
                 }
                 check(result.stages.every(stage => detail.stages.includes(stage.program)),
                     'compile invoked a stage outside the selected target');

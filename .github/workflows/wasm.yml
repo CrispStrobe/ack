@@ -29,6 +29,7 @@ on:
       - 'scripts/test-mcg-hol.py'
       - 'scripts/test-pascal-division.py'
       - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-minix68k-pilot.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
@@ -69,6 +70,7 @@ on:
       - 'tests/occam/**'
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
+      - 'tests/minix68k/**'
       - 'tests/em-ass-empty/**'
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
@@ -117,6 +119,7 @@ on:
       - 'scripts/test-mcg-hol.py'
       - 'scripts/test-pascal-division.py'
       - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-minix68k-pilot.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
@@ -157,6 +160,7 @@ on:
       - 'tests/occam/**'
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
+      - 'tests/minix68k/**'
       - 'tests/em-ass-empty/**'
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
@@ -664,6 +668,7 @@ jobs:
               --emvm-host .obj/wasm/native/util/emvm/+emvm_host/emvm_host \
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
+              --minix68k-emu .obj/wasm/native/plat/minix68k/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
               --z80native-python /usr/bin/python3.12 \
               --eater65c02-board .obj/bw-board \

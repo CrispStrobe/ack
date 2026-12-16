@@ -322,7 +322,7 @@ def select_targets(source, selection, external_only):
     targets, all_targets = load_targets(source / "wasm/targets.json", selection or ["all"])
     if external_only:
         for detail in targets.values():
-            for key in ("languageProfiles", "pascalConsoleProfile", "pascalCProviderVersion",
+            for key in ("languageProfiles", "pascalConsoleProfile", "pascalCProviderVersion", "algolRuntimeProfile",
                         "unsupportedLanguages", "note"):
                 detail.pop(key, None)
             detail["languages"] = ["em"]
@@ -455,6 +455,8 @@ def native_build(source, jobs, targets, external_only=False):
         command.append("plat/z80bench/emu/+emu")
     if "pc86" in targets:
         command.append("plat/pc86/emu/+emu")
+    if "minix68k" in targets:
+        command.append("plat/minix68k/emu/+emu")
     algol_targets = [name for name, details in targets.items() if "algol68" in details["languages"]]
     if algol_targets:
         command.extend(["lang/a68s/+all", *["lang/a68s/+all_" + name for name in algol_targets]])
@@ -632,6 +634,10 @@ def general_runtime_paths(staging, targets, all_targets):
         if relative.parts[0] == "descr" and relative.name not in {"fe", *targets}:
             continue
         paths.append(path.relative_to(staging).as_posix())
+    if targets.get("minix68k", {}).get("algolRuntimeProfile") and (
+        "share/ack/minix68k/libem-softfloat.a" not in paths
+    ):
+        raise RuntimeError("staging lacks the declared MINIX68K software floating-point archive")
     for model in algol_models(targets):
         # These are portable EM compiler data, not host executables. The real
         # image wrapper resolves them beside its installed virtual entry point.
@@ -774,6 +780,8 @@ def main(argv=None):
         "filesystem": "filesystem.json", "filesystemFileCount": len(filesystem_inventory),
         "filesystemInventory": filesystem_inventory,
         "native": native_identity,
+        **({"nativeMinix68kRunnerSha256": sha256(NATIVE / "plat/minix68k/emu/+emu/emu")}
+           if "minix68k" in targets else {}),
         "sourceExcludedPaths": list(BUILD_PRODUCTS + ("bdos.img",)),
         "source": provenance,
         "toolchain": {"emscriptenVersion": EMSCRIPTEN_VERSION,

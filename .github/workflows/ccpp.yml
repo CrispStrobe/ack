@@ -249,7 +249,7 @@ jobs:
         python3 doc/audit/2026-12-03/minix68k-pilot/audit-pilot.py
         --repo . --revision "$GITHUB_SHA" --evidence-dir .obj/minix68k-c-pilot
         --output .obj/minix68k-c-pilot/independent-audit.json
-    - name: Check MINIX68K console descriptors and signal refusal
+    - name: Check the MINIX68K console matrix and software floating-point profile
       run: >-
         python3 scripts/test-minix68k-console.py --staging .obj/staging
         --runner .obj/minix68k-c-pilot/runner-build/plat/minix68k/emu/+emu/emu

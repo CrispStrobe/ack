@@ -67,6 +67,13 @@ gap. Enlarging the runtime fixture's stack reservation reaches the same
 Line-F exception as hello. A symbol lookup places the runtime failure inside
 `.cif8` from the linked 68881 library.
 
+The [source-built base-68000 profile](MINIX68K-ALGOL-BINARY64-PREFLIGHT.md#source-built-base-68000-profile)
+selects software helpers and a 16 KiB stack and heap reservation for Algol 68.
+The native console gate runs all 28 maintained cases along with the descriptor,
+signal, and binary64 controls. The hosted compiler workflow also requires
+native byte equality and bounded MINIX guest runs for those 28 maintained
+fixtures from Node and each tested browser.
+
 ## Existing evidence and missing execution environments
 
 The [matrix runner catalog](../scripts/test-wasm-targets.py) has no application
