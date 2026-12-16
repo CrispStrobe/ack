@@ -88,6 +88,10 @@ status, distinguishes this outcome from a normal exit and from a trap
 (status 1).
 Where the interpreter cannot terminate by SIGXCPU (the WebAssembly build)
 it exits with status 152 instead and notifies its host directly.
+.IP \fB\-T\fP\fIN\fP
+Set the guest wall clock to \fIN\fP whole UTC milliseconds since the Unix
+epoch, from 0 to 2147483647999. Guest \fIftime\fP and \fItime\fP read the
+same instant on each call. If omitted, the guest reads the host wall clock.
 .IP \fB\-E\fP\fIN\fP
 Source line stops: skip the first \fIN\fP line events (default 0).
 A line event is one executed LIN or LNI instruction; a LIN or LNI that

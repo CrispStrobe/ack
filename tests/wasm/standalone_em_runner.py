@@ -154,7 +154,8 @@ def native_run(archive, work, payload):
         def execute(options):
             return subprocess.run([binary, *options, image.name, *case["args"]], cwd=directory,
                                   env={"LANG": "C", "PATH": "/"}, capture_output=True, input=b"", timeout=30)
-        result = execute([])
+        clock_options = [f"-T{case['clockMs']}"] if "clockMs" in case else []
+        result = execute(clock_options)
         check((result.returncode, result.stdout, result.stderr) == (case["exitCode"], case["stdout"].encode(), b""),
               f"native {case['id']}: {result.returncode}, {result.stdout!r}, {result.stderr!r}")
         files = {p.name: p.read_bytes().hex() for p in directory.iterdir() if p.name not in ("program.out", "int.mess")}
@@ -258,7 +259,9 @@ def main():
             node("fixtures-with-host-io" if args.native_archive else "fixtures", root / "compiler", case_path)
             shutil.rmtree(root / "compiler")
             cases = json.loads(case_path.read_text())
-            ids = ["em22", "em44", "host-io", "stream-io"] if args.native_archive else ["em22", "em44"]
+            ids = ["em22", "em44"]
+            if args.native_archive:
+                ids.extend(["host-io", "stream-io", "fixed-clock-em22", "fixed-clock-em44"])
             check([c["id"] for c in cases] == ids, "missing fixture")
             payload = {**identity, "cases": cases}
             payload_path = root / "payload.json"

@@ -41,6 +41,14 @@ EM_JS(void, poll_stdout_observer, (void), {
 #include "wide.h"
 
 char mess_file[64] = "int.mess"; /* name of message file */
+long long em_fixed_clock_ms = -1;
+
+#ifdef __EMSCRIPTEN__
+EMSCRIPTEN_KEEPALIVE int em_fixed_clock_supported(void)
+{
+	return 1;
+}
+#endif
 
 jmp_buf trapbuf;
 char* prog_name;
@@ -210,6 +218,7 @@ int em_int_main(int argc, char* argv[])
 #endif
 
 	prog_name = argv[0];
+	em_fixed_clock_ms = -1;
 	if (argc > 1 && strcmp(argv[1], "--wide-shared") == 0)
 	{
 		if (argc < 3 || argv[2][0] == '-')
@@ -254,6 +263,14 @@ int em_int_main(int argc, char* argv[])
 						exit(1);
 					}
 					break;
+				case 'T': /* fixed UTC wall clock, milliseconds since the Unix epoch */
+				{
+					unsigned long long milliseconds;
+					if (!parse_count(argv[i] + 2, &milliseconds) || milliseconds > EM_FIXED_CLOCK_MAX_MS)
+						bad_option(argv[i]);
+					em_fixed_clock_ms = (long long)milliseconds;
+					break;
+				}
 				case 'E': /* line stops: skip this many line events */
 					if (!parse_count(argv[i] + 2, &line_skip))
 						bad_option(argv[i]);

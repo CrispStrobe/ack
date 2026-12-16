@@ -44,6 +44,17 @@ window returns `lineStop.arguments.hex: null` in Wasm or `hex unavailable`
 in native diagnostics. Undefined or protected bytes inside a verified window
 appear as `??`.
 
+### Fixed guest wall clock
+
+Pass `-T<milliseconds>` to the native interpreter or `clockMs` in a Wasm
+run request to give the guest a fixed UTC instant. Both accept whole Unix
+milliseconds from 0 through 2147483647999. The guest's `ftime` and `time`
+return that instant on every call, with UTC timezone fields in `ftime`.
+Omit the option for host wall time. CPU accounting, file timestamps and
+host deadlines continue to use their existing clocks. A Wasm package
+with an older interpreter rejects `clockMs` as `UNSUPPORTED_OPTION` before
+starting the guest.
+
 ## Run an image
 
 For a local Linux archive, run the checksum check from the directory containing

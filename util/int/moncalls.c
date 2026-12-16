@@ -56,6 +56,7 @@ struct timeb
 #include "warn.h"
 #include "mem.h"
 #include "hostio.h"
+#include "host.h"
 #include "em_mon.h"
 
 #if defined(__EMSCRIPTEN__) && defined(ACK_CIRCUIT_HOST)
@@ -829,15 +830,25 @@ void moncall(void)
 		case 35: /* Ftime */
 
 			dsp2 = pop_ptr();
+			if (em_fixed_clock_ms >= 0)
+			{
+				tb_buf.time = (time_t)(em_fixed_clock_ms / 1000);
+				tb_buf.millitm = (unsigned short)(em_fixed_clock_ms % 1000);
+				tb_buf.timezone = 0;
+				tb_buf.dstflag = 0;
+			}
+			else
+			{
 #ifdef BSD_X /* from system.h */
-			ftime(&tb_buf);
+				ftime(&tb_buf);
 #endif /* BSD_X */
 #ifdef SYS_V /* from system.h */
-			tb_buf.time = time((time_t*)0);
-			tb_buf.millitm = 0;
-			tb_buf.timezone = timezone / 60;
-			tb_buf.dstflag = daylight;
+				tb_buf.time = time((time_t*)0);
+				tb_buf.millitm = 0;
+				tb_buf.timezone = timezone / 60;
+				tb_buf.dstflag = daylight;
 #endif /* SYS_V */
+			}
 			if (!timeb2mem(dsp2, &tb_buf))
 			{
 				push_err();

@@ -141,6 +141,15 @@ for (const [label, value] of [['zero', 0], ['negative', -5], ['fraction', 2.5], 
 }
 await control('runner-accepts-absent-instruction-limit', () =>
     run({artifact: image(4, 4), instructionLimit: undefined}, 'ABORTED'));
+await control('runner-validates-fixed-clock', async () => {
+    const artifact = image(4, 4);
+    for (const clockMs of [0, EM_LIMITS.maximumClockMs]) {
+        await run({artifact, clockMs}, 'ABORTED');
+    }
+    for (const clockMs of [null, '0', -1, 0.1, NaN, Infinity, EM_LIMITS.maximumClockMs + 1]) {
+        await run({artifact, clockMs}, 'INVALID_REQUEST');
+    }
+});
 await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
     stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
 await control('runner-refuses-invalid-manifest-pin', () => {
