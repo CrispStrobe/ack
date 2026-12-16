@@ -6,14 +6,17 @@ from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
+import selectors
 import shutil
 import signal
 import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 from threading import Thread
+from time import monotonic
 from zipfile import ZipFile
 
 HARNESS = Path(__file__).resolve().with_name("standalone-em-runner.mjs")
@@ -83,6 +86,45 @@ def verify_archive(archive, parent):
             "moduleSha256": digest(archive.read(stage["module"])), "wasmSha256": digest(archive.read(stage["wasm"]))}
 
 
+def native_input_controls(binary, image):
+    ready = b"ready\n"
+    argv = [binary, "-n100000", image.name, "read-byte"]
+    cwd = image.parent
+    env = {"LANG": "C", "PATH": "/"}
+    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        try:
+            prefix = bytearray()
+            deadline = monotonic() + 10
+            with selectors.DefaultSelector() as selector:
+                selector.register(process.stdout, selectors.EVENT_READ)
+                while len(prefix) < len(ready):
+                    check(selector.select(max(0, deadline - monotonic())), "native input guest never became ready")
+                    part = os.read(process.stdout.fileno(), len(ready) - len(prefix))
+                    check(part, "native input guest closed stdout before requesting input")
+                    prefix.extend(part)
+            check(prefix == ready, "native input guest emitted an unexpected pre-read marker")
+            try:
+                process.wait(timeout=0.1)
+            except subprocess.TimeoutExpired:
+                pass
+            else:
+                raise ValueError("native guest read returned with its empty input pipe open")
+        finally:
+            if process.poll() is None:
+                process.kill()
+            tail, stderr = process.communicate(timeout=10)
+        check(process.returncode == -signal.SIGKILL and not tail and not stderr,
+              "native blocked input failed to stop cleanly at the process deadline")
+
+    for stdin, stdout, status in ((b"\xff", ready + b"\xff", 0), (b"", ready, 4)):
+        recovered = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, timeout=10)
+        check((recovered.returncode, recovered.stdout, recovered.stderr) == (status, stdout, b""),
+              "native read after cancellation disagrees with the buffered input or EOF oracle")
+    return {"readyHex": ready.hex(), "termination": "SIGKILL", "instructionLimit": 100000,
+            "bufferedInputExit": 0, "eofExit": 4}
+
+
 def native_run(archive, work, payload):
     """Execute the very same linked bytes using the standalone Linux tarball."""
     with tarfile.open(archive, "r:gz") as product:
@@ -125,6 +167,8 @@ def native_run(archive, work, payload):
             match = re.search(rb"instruction limit of 1 exceeded \(1 executed, next EM PC (\d+)\)\n$", stop.stderr)
             check(stop.returncode == -signal.SIGXCPU and match and not stop.stdout, "incorrect native stop context")
             report["instructionStop"] = {"instructionsExecuted": 1, "nextPC": int(match[1]), "signal": "SIGXCPU"}
+        if case["id"] == "stream-io":
+            report["blockedInput"] = native_input_controls(binary, image)
     return report
 
 
@@ -172,7 +216,7 @@ def browser_run(name, web_root, payload):
             }""", [origin + WEB_PATH, payload])
             check(not errors and not external, f"{name} page errors {errors}, external requests {external}")
             # Each live output control creates one worker; invalid options fail before creation.
-            stream_runs = 5 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
+            stream_runs = 7 if any(item["id"] == "stream-io" for item in payload["cases"]) else 0
             expected_workers = len(payload["cases"]) + 3 + stream_runs
             check(workers == [origin + WEB_PATH + "em-worker.mjs"] * expected_workers, f"unexpected workers in {name}: {workers}")
             result.update(version=browser.version, dedicatedWorkers=len(workers), externalRequests=external)

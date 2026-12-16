@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local CP/M provider feasibility with a clean extracted SDK and a manifest-bound JavaScript overlay over original hosted compiler stages and 8080 runner",
+  "host": {
+    "system": "macOS 26.2 (25C56)",
+    "architecture": "arm64",
+    "node": "v26.4.0"
+  },
+  "nativeSdk": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "host": "darwin-x86_64",
+    "artifact": "ack-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4-darwin-x86_64.tar.gz",
+    "bytes": 17226608,
+    "sha256": "16dd7f664bb90c7a875cda821f63445d145f09a6798a7a1765255819e6314621",
+    "scope": "identity-only; no signature or execution check"
+  },
+  "nativeRunnerSourceRevision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "nativeInputs": {
+    "ack/bin/ack": "e5930376f74144394c438148754267815f3c2ea45e67b4c38e853e30615ee238",
+    "emu": "ad030769e2ce78b519a200ff9753ddf0cdf0457e048a64c59e1561206a3f8eac",
+    "bdos.img": "0c59c707ebb397541ce5037b9611bc905e281a9ff52ddbf2f0589a776f0d06a7",
+    "ack/lib/ack/em_pc": "b30c447c72e82418ecb0303f854c35c66280260636f535915b96795e462cd2e1",
+    "ack/lib/ack/em_cemcom.ansi": "f0162b17c7257ab3729ec84f26f2d189d531f913276de682cd7328bb486e556c",
+    "ack/lib/ack/cpm/ncg": "a1e68c1d78187af2c3d37524a8f3d790ca42e3d5159d5446d71ee3a0f63b9c3e",
+    "ack/lib/ack/cpm/as": "f9876cbe12f5dbe559b5fffcf969297d7b85fce0a7f366b0580744b90ff4deaa",
+    "ack/share/ack/cpm/pascal.o": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+    "ack/share/ack/cpm/libpascal.a": "24f707bb3a55e23e11a7d0fd224964500212c27411e407b63e02bf1ab64afb01",
+    "ack/share/ack/cpm/libsys.a": "0ed418b32dbbdedad70c6c2d89a9fdcfe9b9f9d6cdeab0652d8c5abbec63a672"
+  },
+  "wasmArchive": {
+    "runId": 49489553559,
+    "artifactId": 16862407097,
+    "artifactSha256": "a6c1e2487e270bb22a6bb9cbef1500a86edc28dc855b1f333359cc7974bf4820",
+    "archiveSha256": "e6f4f4155c7dbd996c455186cee48ca97a3db98c21113a92cec416aeae3e6361",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "5b2615fca318505ca9163814df5308069be53400",
+      "sourceFileCount": 11208,
+      "sourceTreeSha256": "dcd50ed580555d07e14e1ce3bf3916ac35ad645d00ec8982e6dcd58757bdb10e"
+    },
+    "originalAssets": {
+      "ack.mjs": "79d4a79b7eedcf9794a318faaa5d77f9e25b6fe4475a91515af51bcedc7b7b22",
+      "runtime.mjs": "5358247593c0f8dab880be31e8aaff7951449a65ad611a78441ae6c09370f761",
+      "manifest.json": "35709f7f762a380631535d3b2f5c99d6ce33d86cd8f7552c4aed2d15c698b32d",
+      "cpmemu.mjs": "2c63e644e242bcca4edc946cddafc666a6388f8d3545fe83a9c73a35c3be2b64",
+      "cpmemu.wasm": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+    },
+    "overlayAssets": {
+      "ack.mjs": "2c38987e02390b804dc946c41c03cab88ce0f1e9122be9bdb1f3116b04e8fe63",
+      "runtime.mjs": "99ec7845f7021410ee78a89e5839be9e06e4604c0009c43abb176754f9eecd02",
+      "manifest.json": "d49530cf2bb5c7be73368639041acca36bb569bd52a7124f3a5f062ef8450177",
+      "cpmemu.mjs": "2c63e644e242bcca4edc946cddafc666a6388f8d3545fe83a9c73a35c3be2b64",
+      "cpmemu.wasm": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+    }
+  },
+  "fixtureRevision": "c01a533da25b42ab70c35d2cbcabfff32e487dd2",
+  "fixtureFiles": {
+    "main.p": {
+      "path": "tests/ack/check.p",
+      "sha256": "398c878989a04d4eb26bb0f4eb15c47e3f5f2835bd63bb958b1fea2c8b55bfaa"
+    },
+    "crc16-type.p.inc": {
+      "path": "pascal/core/crc16-type.p.inc",
+      "sha256": "2390c686a8af580a026a09f94532bfd31d6879926684f8eaeec4ad3430f355f0"
+    },
+    "crc16.p.inc": {
+      "path": "pascal/core/crc16.p.inc",
+      "sha256": "939e461d87533444dadb571c58afc56e987d7b0b214fe1a9073f4ce4814d5184"
+    },
+    "crc16-external.p.inc": {
+      "path": "bindings/ack/crc16-external.p.inc",
+      "sha256": "a19d180b63422a0c1f19a2b334f8be08be740fe9f07d62916ad5a093970e1b1b"
+    },
+    "provider/crc_adapter.c": {
+      "path": "bindings/ack/crc_adapter.c",
+      "sha256": "c944c969698a7e945d2aa117f55f40ca85ff43d8322f6cbdae9b6d5a76b65180"
+    },
+    "provider/crc16.c": {
+      "path": "c/core/crc16.c",
+      "sha256": "b407677b1f99ce7174b5d0c8d2d17edca409672612b461fe908b694574e7907c"
+    },
+    "provider/include/crisp/crc16.h": {
+      "path": "include/crisp/crc16.h",
+      "sha256": "ad0d3451810e4ba06f2938b72a533d2bc4281b64199a1cf208f838f86d9a7d28"
+    },
+    "provider/include/crisp/types.h": {
+      "path": "include/crisp/types.h",
+      "sha256": "f90f279512b2aa4c71be5371e6344c5c9e04e3b1f5e516ab7374d566de114fef"
+    }
+  },
+  "editorSha256": "d3d2cd19d72214b88f235e1cba3f75ccac70a3637f7fd40d7869c9c67bb2e95d",
+  "testSources": {
+    "tests/wasm/pascal-provider.mjs": "c4861033fc6449cc57561673ce221b9acac9b1c2007c93873b392520a6d2000a",
+    "tests/wasm/pascal-provider-browser.py": "7a3d4cdd5dd5fdfaf0cdcd8b934e04f1513e420b4a391eca6750fff7dd983933"
+  },
+  "nativeAndNodeRuns": [
+    {
+      "name": "standalone",
+      "optimize": 0,
+      "artifactBytes": 8713,
+      "artifactSha256": "e249f80838ea3bdd220be833b4ca6da69604b764c3c1f7210c44ce543729a97b",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "steps": 8111002
+    },
+    {
+      "name": "c89",
+      "optimize": 0,
+      "artifactBytes": 7277,
+      "artifactSha256": "b727447b4581e798acbe2b28bad05cbf20ed61a88bdf71b6956a2e6176949ab8",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "steps": 355385
+    },
+    {
+      "name": "edited-c89",
+      "optimize": 0,
+      "artifactBytes": 7277,
+      "artifactSha256": "a2b844d4f2372e849fd5fd16d269befd4132934413020a1e1bad6ff9a1f7b466",
+      "exitCode": 0,
+      "stdout": "CRC16 FAILED\r\n",
+      "steps": 358060
+    },
+    {
+      "name": "editor-standalone",
+      "optimize": 0,
+      "artifactBytes": 51558,
+      "artifactSha256": "95e6a91b1a0efd91ec9b5fb3d5055e43e73e0aaafdf91cea79e3ef7ca255cbee",
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "steps": 280120
+    },
+    {
+      "name": "editor-c89",
+      "optimize": 0,
+      "artifactBytes": 50572,
+      "artifactSha256": "cb770724a60fb5532da44ca281d837d913dff45b134d9834afddff41874a879e",
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "steps": 54094
+    },
+    {
+      "name": "edited-input-standalone",
+      "optimize": 0,
+      "artifactBytes": 51558,
+      "artifactSha256": "6319babe0e979b0d3dff18e0410efc427bf87cd7a094e6d337d60b2754596932",
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "steps": 278617
+    },
+    {
+      "name": "edited-input-c89",
+      "optimize": 0,
+      "artifactBytes": 50572,
+      "artifactSha256": "59a4379fa6f765ef0f29a37eaf86fad50e4de7f47bc8150b60708567bde7d8f7",
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "steps": 54091
+    },
+    {
+      "name": "standalone",
+      "optimize": 1,
+      "artifactBytes": 8705,
+      "artifactSha256": "ca16b19382b38c3ce0d12ec0df36280b6ccdd76398aaa5e1d3734b0520209ebf",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "steps": 8110978
+    },
+    {
+      "name": "c89",
+      "optimize": 1,
+      "artifactBytes": 7267,
+      "artifactSha256": "744370563fca9e6ad141fbfbf4662f5e9790c5a8c1f21ca48cf886bd8c68ffae",
+      "exitCode": 0,
+      "stdout": "CRC16 OK\r\n",
+      "steps": 354974
+    },
+    {
+      "name": "edited-c89",
+      "optimize": 1,
+      "artifactBytes": 7267,
+      "artifactSha256": "6d519883b5322dd0156fd7f46ae843c3efb2bdd56b71039e7befca2a66bd4582",
+      "exitCode": 0,
+      "stdout": "CRC16 FAILED\r\n",
+      "steps": 357649
+    },
+    {
+      "name": "editor-standalone",
+      "optimize": 1,
+      "artifactBytes": 51554,
+      "artifactSha256": "49394c6a3f2852c77f786e02a9e38c2c42d06ff47e1cd215ec5c948c287a0987",
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "steps": 280107
+    },
+    {
+      "name": "editor-c89",
+      "optimize": 1,
+      "artifactBytes": 50566,
+      "artifactSha256": "6774e4cba302984d951a3d64a613fd29adb61850a6921a4a446695bf7e716cb2",
+      "exitCode": 0,
+      "stdout": "10673\r\n",
+      "steps": 54050
+    },
+    {
+      "name": "edited-input-standalone",
+      "optimize": 1,
+      "artifactBytes": 51554,
+      "artifactSha256": "44616dbefc53ec45631da6cfb53f9fe8c917d8cf1543d5737b3324a553b510a9",
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "steps": 278604
+    },
+    {
+      "name": "edited-input-c89",
+      "optimize": 1,
+      "artifactBytes": 50566,
+      "artifactSha256": "7c92c1e7ee6cc91f4cbc04540923d4e03e4ccf56eb21668942bf37943b521fae",
+      "exitCode": 0,
+      "stdout": "14736\r\n",
+      "steps": 54047
+    }
+  ],
+  "nativeLinkRefusals": [
+    {
+      "name": "missing-provider-objects",
+      "exitCode": 1,
+      "artifactPresent": false
+    },
+    {
+      "name": "duplicate-provider-symbols",
+      "exitCode": 1,
+      "artifactPresent": false
+    }
+  ],
+  "nativeNodeO1ReceiptSha256": "12f60076b33d57e9f5f850f005ec44f2a3ac13f1dd6048d4e24f7c5b6409ada9",
+  "nativeNodeO1Refusals": [
+    {
+      "name": "unselected C files",
+      "code": "COMPILE_FAILED"
+    },
+    {
+      "name": "legacy mixed request",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "provider model",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "requested target",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "runtime override",
+      "code": "UNSUPPORTED_OPTION"
+    },
+    {
+      "name": "missing source",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "outside namespace",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "intermediate collision",
+      "code": "INVALID_REQUEST"
+    },
+    {
+      "name": "duplicate symbol",
+      "code": "COMPILE_FAILED"
+    }
+  ],
+  "originalFacadeControl": {
+    "name": "released facade refuses CP/M provider",
+    "code": "INVALID_REQUEST",
+    "diagnostic": "A Pascal C provider requires one Pascal main and matching EM22 or EM44 target and model"
+  },
+  "chromiumO1": {
+    "receiptSha256": "e59408f1410830a232ea542de55e4f98e87e5b665b6ae45e1db6947eddfbbdc7",
+    "version": "151.0.7922.34",
+    "freshCacheAtInstall": true,
+    "offlineAfterRestart": true,
+    "matchingRuns": 7,
+    "missingRunnerRefusal": {
+      "code": "OFFLINE_INSTALL_FAILED",
+      "message": "Cannot read offline asset: cpmemu.wasm"
+    }
+  }
+}

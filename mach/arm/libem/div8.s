@@ -53,13 +53,13 @@
 	BEQ   4F
 	CMP R1, #0
 	BPL   2F
-	RSB   R0, R0, #0
+	RSB.S R0, R0, #0
 	RSC   R1, R1, #0
 	ORR   R10, R10, #2		! a is negative
 2:
 	CMP R3, #0
 	BPL   4F
-	RSB   R2, R2, #0
+	RSB.S R2, R2, #0
 	RSC   R3, R3, #0
 	ORR   R10, R10, #4		! b is negative
 4:
@@ -118,10 +118,10 @@
 0:
 	AND R8, R10, #2			! quotient: signs differ?
 	AND R9, R10, #4
-	CMP R8, R9
+	CMP R8, R9, LSR#1		! align the two sign bits
 	BEQ   3F
 2:
-	RSB   R0, R0, #0
+	RSB.S R0, R0, #0
 	RSC   R1, R1, #0
 3:
 	LDMFD R12<, {R4,R5,R6,R7,R8,R9,R10,R11}

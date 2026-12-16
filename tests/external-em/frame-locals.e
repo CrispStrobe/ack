@@ -1,0 +1,12 @@
+ mes 2,4,4
+ exp $main
+ pro $main,12
+ lin 7
+ loc -1985229329
+ stl -8
+ loc 19088743
+ stl -4
+ lin 8
+ loc 0
+ ret 4
+ end 12

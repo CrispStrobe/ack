@@ -43,3 +43,5 @@ extern string f_nc;
 
 extern FILE* openoutput(string);
 extern void closeoutput(FILE**);
+extern long action_tell(void);
+extern void action_seek(long);

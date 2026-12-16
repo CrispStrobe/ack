@@ -298,13 +298,10 @@ go_on: /* rescan, the following character has been read	*/
 		}
 		case STNUM: /* a numeric constant	*/
 		{
-			int siz_left = NUMSIZE - 1;
-			char* np = &buf[0];
+			char* number = buf;
+			size_t length = 0;
+			size_t capacity = sizeof buf;
 			int flags = 0;
-
-#define store(ch)                                                                                  \
-	if (--siz_left >= 0)                                                                           \
-		*np++ = ch;
 
 			if (ch == '.')
 			{
@@ -328,13 +325,26 @@ go_on: /* rescan, the following character has been read	*/
 				}
 				UnGetChar();
 				ch = '.';
-				flags |= FLG_DOTSEEN;
 			}
-			store(ch);
-			ch = GetChar();
-			while (in_idf(ch) || ch == '.')
+			do
 			{
-				store(ch);
+				/* Leave room for an exponent sign and the terminator. */
+				if (length > capacity - 3)
+				{
+					int in_buffer = number == buf;
+					char* grown;
+
+					if (capacity > (size_t)-1 / 2)
+						fatal("numeric constant too long to store");
+					capacity *= 2;
+					grown = realloc(in_buffer ? NULL : number, capacity);
+					if (!grown)
+						fatal("out of memory reading numeric constant");
+					if (in_buffer)
+						memcpy(grown, buf, length);
+					number = grown;
+				}
+				number[length++] = ch;
 				if (ch == '.')
 					flags |= FLG_DOTSEEN;
 				if (ch == 'e' || ch == 'E')
@@ -344,41 +354,32 @@ go_on: /* rescan, the following character has been read	*/
 					if (ch == '+' || ch == '-')
 					{
 						flags |= FLG_DOTSEEN; /* trick */
-						store(ch);
+						number[length++] = ch;
 						ch = GetChar();
 					}
 				}
 				else
 					ch = GetChar();
-			}
-			store('\0');
+			} while (in_idf(ch) || ch == '.');
+			number[length] = '\0';
 			UnGetChar();
 
-			np = &buf[0];
-			ch = *np++;
-			if (siz_left < 0)
+			/* Now, the pp-number must be converted into a token. */
+			if ((flags & FLG_DOTSEEN)
+			    || ((flags & FLG_ESEEN)
+			        && !(number[0] == '0' && (number[1] == 'x' || number[1] == 'X'))))
 			{
-				lexerror("number too long");
-				if ((flags & FLG_DOTSEEN)
-				    || (flags & FLG_ESEEN && !(ch == '0' && (*np == 'x' || *np == 'X'))))
-				{
-					ptok->tk_fval = strdup("0.0");
-					ptok->tk_fund = DOUBLE;
-					return ptok->tk_symb = FLOATING;
-				}
-				ptok->tk_ival = 1;
-				ptok->tk_fund = ULONG;
+				strflt2tok(number, ptok);
+				ptok->tk_symb = FLOATING;
+			}
+			else
+			{
+				strint2tok(number, ptok);
 				ptok->tk_symb = INTEGER;
 			}
-			/* Now, the pp-number must be converted into a token */
-			if ((flags & FLG_DOTSEEN)
-			    || (flags & FLG_ESEEN && !(ch == '0' && (*np == 'x' || *np == 'X'))))
-			{
-				strflt2tok(&buf[0], ptok);
-				return ptok->tk_symb = FLOATING;
-			}
-			strint2tok(&buf[0], ptok);
-			return ptok->tk_symb = INTEGER;
+			if (number != buf)
+				free(number);
+			return ptok->tk_symb;
 		}
 		case STEOI: /* end of text on source file	*/
 			return ptok->tk_symb = EOI;
@@ -581,14 +582,10 @@ static void strflt2tok(char fltbuf[], struct token* ptok)
 		ptok->tk_fund = DOUBLE;
 	}
 	if (malformed)
-	{
 		lexerror("malformed floating constant");
-		ptok->tk_fval = strdup("0.0");
-	}
-	else
-	{
-		ptok->tk_fval = strdup(fltbuf);
-	}
+	ptok->tk_fval = strdup(malformed ? "0.0" : fltbuf);
+	if (!ptok->tk_fval)
+		fatal("out of memory saving floating constant");
 }
 
 static void strint2tok(char intbuf[], struct token* ptok)
@@ -621,15 +618,15 @@ static void strint2tok(char intbuf[], struct token* ptok)
 		dig = hex_val(*cp);
 		if (dig >= base)
 		{
-			malformed++; /* ignore */
+			malformed = 1; /* ignore */
 		}
 		else
 		{
 			if (val > ubound)
-				ovfl++;
+				ovfl = 1;
 			val *= base;
 			if (val > val + dig)
-				ovfl++;
+				ovfl = 1;
 			val += dig;
 		}
 		cp++;
@@ -642,14 +639,14 @@ static void strint2tok(char intbuf[], struct token* ptok)
 			if (*cp == *(cp + 1))
 			{
 				/* 'll' or 'LL' */
-				lnglng_flg++;
+				lnglng_flg = lnglng_flg ? 2 : 1;
 				cp++;
 			}
 			else
-				lng_flg++;
+				lng_flg = lng_flg ? 2 : 1;
 		}
 		else if (*cp == 'u' || *cp == 'U')
-			uns_flg++;
+			uns_flg = uns_flg ? 2 : 1;
 		else
 			break;
 		cp++;

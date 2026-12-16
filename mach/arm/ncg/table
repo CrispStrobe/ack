@@ -1398,7 +1398,7 @@ gen SUB_S %1, %3, %1
 
 pat ngi $1==8
 with GENREG GENREG
-gen RSB %1, %1, {fitcon, 0}
+gen RSB_S %1, %1, {fitcon, 0}
     RSC %2, %2, {fitcon, 0}		yields %2 %1
 
 pat sli $1==8
@@ -1620,6 +1620,27 @@ with GENREG
 uses VREG
 gen MOV %a, {imS, %1, "LSL", 24}
     MOV %a, {imS, %a, "ASR", 24}		yields %a
+
+/* Keep both words in the layout used by eight-byte stack operands. */
+pat loc loc cii $1==4 && $2==8
+with GENREG
+uses VREG
+gen MOV %a, {imS, %1, "ASR", 31}		yields %a %1
+
+pat loc loc cii ($1==1 || $1==2) && $2==8
+					leaving loc $1 loc 4 cii loc 4 loc 8 cii
+
+pat loc loc cuu $1==4 && $2==8
+with REGcon				yields {const4, 0} %1
+
+pat loc loc cuu $1==8 && $2==4
+with REGcon REGcon			yields %1
+
+pat loc loc cii $1==8 && $2==4		leaving loc $1 loc $2 cuu
+pat loc loc ciu ($1==4 && $2==8) || ($1==8 && $2==4)
+					leaving loc $1 loc $2 cuu
+pat loc loc cui ($1==4 && $2==8) || ($1==8 && $2==4)
+					leaving loc $1 loc $2 cuu
 
 pat loc loc cii ($1 > 2)
 
@@ -2285,6 +2306,18 @@ pat csb $1==4
 with STACK
 kills ALL
 gen BAL_L {label, "_Csb"}
+    move R3, PC
+
+pat csa $1==8
+with STACK
+kills ALL
+gen BAL_L {label, "_Csa8"}
+    move R2, PC
+
+pat csb $1==8
+with STACK
+kills ALL
+gen BAL_L {label, "_Csb8"}
     move R3, PC
 
 pat dch	leaving loi 4

@@ -175,9 +175,11 @@ async function main() {
         const legacyOpen = resolve(ROOT, 'tests/int/legacy-open.e'); await snapshot(legacyOpen);
         for (const opt of [0, 1]) {
             cases.push({id: 'monitor-O' + opt, image: await compile('monitor-O' + opt,
-                'tests/int/monitor.c', [legacyOpen], opt), stdout: 'monitor flags, errors and pipe: ok\n',
+                'tests/int/monitor.c', [legacyOpen, '-DCHECK_READ_DESTINATION=1'], opt),
+                stdout: 'monitor flags, errors and pipe: ok\n',
                 outputFiles: {'monitor.bin': '4342', 'exclusive.bin': '6775617264'},
-                outputModes: {'monitor.bin': 0o600, 'exclusive.bin': 0o640}, warnings: [5]});
+                // The raw address can produce a pointer-type warning and its shadow-type detail.
+                outputModes: {'monitor.bin': 0o600, 'exclusive.bin': 0o640}, warnings: [5, 23, 47, 62]});
         }
         cases.push({id: 'monitor-wrong-oracle', image: await compile('monitor-wrong-oracle',
             'tests/int/monitor.c', [legacyOpen, '-DWRONG_EXPECTATION=1']), exit: 71, warnings: [5]});

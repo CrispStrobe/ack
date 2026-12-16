@@ -10,6 +10,18 @@ const [packageDir, sdkDir, receipt] = process.argv.slice(2);
 assert.ok(packageDir && sdkDir && receipt,
     'Usage: node tests/wasm/pascal-debug.mjs PACKAGE NATIVE_ACKDIR RECEIPT.json');
 const baseURL = pathToFileURL(resolve(packageDir) + sep);
+const sha = data => createHash('sha256').update(data).digest('hex');
+const manifest = await readFile(new URL('manifest.json', baseURL));
+const {source: packageSource, files: packageFiles} = JSON.parse(manifest);
+const helperURL = new URL('pascal-debug-map.mjs', baseURL);
+const helper = await readFile(helperURL);
+const helperSha256 = sha(helper);
+assert.deepEqual(packageFiles.find(file => file.path === 'pascal-debug-map.mjs'), {
+    path: 'pascal-debug-map.mjs', bytes: helper.length, sha256: helperSha256
+});
+assert.deepEqual(helper, await readFile(new URL(
+    '../../examples/brickwright/pascal-debug-map.mjs', import.meta.url)));
+const {makePascalDebugMap, openPascalDebugReplay} = await import(helperURL);
 const {createCompiler} = await import(new URL('ack.mjs', baseURL));
 const {createEmRunner} = await import(new URL('em.mjs', baseURL));
 const compiler = createCompiler({baseURL});
@@ -18,11 +30,12 @@ const files = {
     'main.p': [
         'program debug(output);',
         'var result: integer;',
+        'procedure addtwo(var value: integer); extern;',
         'procedure outer(base: integer);',
         '  procedure inner;',
         '  begin',
         "    {$I 'lib/body.p.inc'}",
-        '    result := result + 2',
+        '    addtwo(result)',
         '  end;',
         'begin',
         '  inner',
@@ -32,42 +45,75 @@ const files = {
         '  writeln(result:1)',
         'end.'
     ].join('\n') + '\n',
-    'lib/body.p.inc': '    result := base;\n'
+    'lib/body.p.inc': '    result := base;\n',
+    'provider/math.c': 'void addtwo(int *value) { *value += 2; }\n'
 };
 const options = {language: 'pascal', target: 'em44', optimize: 0, lineNumbers: true,
-    entrypoints: ['main.p'], output: 'program.out'};
-const sha = data => createHash('sha256').update(data).digest('hex');
+    entrypoints: ['main.p'], output: 'program.out', pascalProvider: {
+        schemaVersion: 1, id: 'pascal-debug-fixture', model: 'em44', sources: ['provider/math.c']
+    }};
+const spans = {
+    caller: {file: 'main.p', line: 14},
+    outer: {file: 'main.p', line: 11},
+    include: {file: 'lib/body.p.inc', line: 1},
+    nested: {file: 'main.p', line: 8},
+    returned: {file: 'main.p', line: 15}
+};
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));
 try {
-    const {artifact} = await compiler.compile({...options, files});
+    const request = {...options, files};
+    const {artifact} = await compiler.compile(request);
     const instructionLimit = 100000;
-    const replay = lineStop => runner.run({artifact, lineStop, instructionLimit});
-    const hit = async (lineStop, file, line) => {
-        const run = await replay(lineStop);
-        assert.equal(run.exitCode, null, `Expected a line stop at ${file}:${line}`);
-        assert.deepEqual([run.lineStop.file, run.lineStop.line], [file, line]);
+    const map = await makePascalDebugMap(request, artifact, spans);
+    const session = {runner, request, artifact, map, instructionLimit};
+    const replay = await openPascalDebugReplay(session);
+    const reverseKeys = object => Object.fromEntries(Object.entries(object).reverse());
+    const reordered = reverseKeys({...request, pascalProvider: reverseKeys(request.pascalProvider)});
+    assert.deepEqual((await openPascalDebugReplay({...session, request: reordered})).spans, spans);
+    const hit = async (lineStop, span) => {
+        const run = await replay.run(lineStop);
+        assert.equal(run.exitCode, null, `Expected a line stop at ${span.file}:${span.line}`);
+        assert.deepEqual({file: run.lineStop.file, line: run.lineStop.line}, span);
         return {...run.lineStop, request: lineStop};
     };
-    const main = await hit({breakpoints: [{file: 'main.p', line: 13}]}, 'main.p', 13);
-    const outer = await hit({after: main.events, step: 'into'}, 'main.p', 10);
-    const body = await hit({after: outer.events, breakpoints: [{file: 'lib/body.p.inc', line: 1}]},
-        'lib/body.p.inc', 1);
-    const inner = await hit({after: body.events, step: 'into'}, 'main.p', 7);
-    const over = await hit({after: main.events, step: 'over', frame: main.frame}, 'main.p', 14);
-    const out = await hit({after: body.events, step: 'out', frame: body.frame}, 'main.p', 14);
+    const {caller, outer: outerLine, include, nested, returned} = replay.spans;
+    const main = await hit({breakpoints: [caller]}, caller);
+    const outer = await hit({after: main.events, step: 'into'}, outerLine);
+    const body = await hit({after: outer.events, breakpoints: [include]}, include);
+    const inner = await hit({after: body.events, step: 'into'}, nested);
+    const over = await hit({after: main.events, step: 'over', frame: main.frame}, returned);
+    const out = await hit({after: body.events, step: 'out', frame: body.frame}, returned);
     assert.ok(body.frame < outer.frame && outer.frame < main.frame);
     assert.equal(inner.frame, body.frame);
     assert.equal(over.frame, main.frame);
     assert.equal(out.frame, main.frame);
 
     const abort = new AbortController();
-    const interrupted = runner.run({artifact, instructionLimit}, {signal: abort.signal});
+    const interrupted = replay.run(undefined, {signal: abort.signal});
     abort.abort();
     await assert.rejects(interrupted, {code: 'ABORTED'});
-    const finished = await replay({after: over.events, breakpoints: [{file: 'lib/body.p.inc', line: 7}]});
+    const finished = await replay.run({after: over.events, breakpoints: [{file: 'lib/body.p.inc', line: 7}]});
     assert.equal(finished.lineStop, null);
     assert.deepEqual([Buffer.from(finished.stdout).toString(), finished.exitCode], ['42\n', 0]);
-    assert.deepEqual(await hit(main.request, 'main.p', 13), main);
+    assert.deepEqual(await hit(main.request, caller), main);
+
+    const staleImage = Uint8Array.from(artifact);
+    staleImage[staleImage.length - 1] ^= 1;
+    for (const change of [
+        {artifact: staleImage},
+        {request: {...request, files: {...files, 'lib/body.p.inc': files['lib/body.p.inc'] + '\n'}}},
+        {request: {...request, files: {...files, 'provider/math.c': files['provider/math.c'].replace('2', '3')}}},
+        {request: {...request, pascalProvider: {...options.pascalProvider, id: 'different-provider'}}},
+        {request: {...request, defines: {DEBUG_FIXTURE: null}}}
+    ]) {
+        await assert.rejects(openPascalDebugReplay({...session, ...change}), {code: 'STALE_DEBUG_MAP'});
+    }
+    await assert.rejects(openPascalDebugReplay({...session, request: {...request, optimize: 1}}),
+        {code: 'UNSUPPORTED_DEBUG_BUILD'});
+    await assert.rejects(openPascalDebugReplay({...session, map: {...map, schemaVersion: 2}}),
+        {code: 'UNSUPPORTED_DEBUG_MAP'});
+    await assert.rejects(makePascalDebugMap(request, artifact, {missing: {file: 'main.p', line: 999}}),
+        {code: 'INVALID_DEBUG_SPAN'});
 
     for (const [file, contents] of Object.entries(files)) {
         const path = join(cwd, file);
@@ -76,20 +122,19 @@ try {
     }
     const native = resolve(sdkDir, 'bin/ack');
     const interpreter = resolve(sdkDir, 'lib/ack/em_int');
-    const nativeArgs = ['-mem44', '-O0', '-NL', 'main.p', '-o', 'program.out'];
+    const nativeArgs = ['-mem44', '-O0', '-NL', '-.p', '-Iprovider/include',
+        'main.p', 'provider/math.c', '-o', 'program.out'];
     const nativeOptions = {cwd, env: {...process.env, ACKDIR: resolve(sdkDir)}, timeout: 30000};
     execFileSync(native, nativeArgs, nativeOptions);
     assert.deepEqual(await readFile(join(cwd, 'program.out')), Buffer.from(artifact));
     assert.equal(execFileSync(interpreter, ['program.out'], nativeOptions).toString(), '42\n');
 
-    const manifest = await readFile(new URL('manifest.json', baseURL));
     await writeFile(receipt, JSON.stringify({
-        schemaVersion: 1, packageSource: JSON.parse(manifest).source, manifestSha256: sha(manifest),
+        schemaVersion: 1, packageSource, manifestSha256: sha(manifest), helperSha256,
         options, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
-        files: Object.fromEntries(Object.entries(files).map(([path, text]) => [path, sha(text)])),
-        imageSha256: sha(artifact), stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0
+        map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0
     }, null, 2) + '\n');
-    console.log('EM44 Pascal source stops, replay, cancellation and native image parity passed');
+    console.log('EM44 Pascal source stops, map freshness, replay and native image parity passed');
 } finally {
     compiler.dispose();
     runner.dispose();

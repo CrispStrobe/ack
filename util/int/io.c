@@ -26,6 +26,8 @@
 #include "warn.h"
 #include "log.h"
 #include "linfil.h"
+#include "proctab.h"
+#include "shadow.h"
 #include "whatever.h"
 #include "wide.h"
 
@@ -226,24 +228,86 @@ void close_down_instruction_limit(unsigned long long executed, unsigned long nex
 	stop_machine(INSTRUCTION_LIMIT_STATUS);
 }
 
-/* A source line stop (-E, -B, -S) was reached, just after the LIN or LNI
- * that starts the line: the line has not run yet. One machine-readable
- * stderr line natively; Module.onLineStop in Wasm. */
-void close_down_line_stop(unsigned long long events, unsigned long long executed, long line,
-    const char* file, unsigned long frame, unsigned long next_pc)
+static const char* frame_locals_hex(unsigned long distance, unsigned length, char* result)
 {
+#ifdef LOGGING
+	static const char digits[] = "0123456789abcdef";
+	ptr address;
+	unsigned i;
+
+	/* Only the current procedure's declared locals are visible. Stay below
+	 * LB (the return status block) and within the live, backed operand stack. */
+	if (length > distance || distance > p2i(LB) || !pt_valid(PI) ||
+	    proctab[PI].pr_nloc < 0 || distance > (unsigned long)proctab[PI].pr_nloc)
+		return NULL;
+	address = i2p(p2i(LB) - distance);
+	if (!is_in_stack(address, length))
+		return NULL;
+	for (i = 0; i < length; i++, address++)
+	{
+		char* pair = result + 2 * i;
+		if (st_sh(address) == UNDEFINED || is_st_prot(address))
+			pair[0] = pair[1] = '?';
+		else
+		{
+			unsigned byte = (unsigned char)stack_loc(address);
+			pair[0] = digits[byte >> 4];
+			pair[1] = digits[byte & 15];
+		}
+	}
+	result[2 * length] = '\0';
+	return result;
+#else
+	(void)distance;
+	(void)length;
+	(void)result;
+	return NULL;
+#endif
+}
+
+#ifdef __EMSCRIPTEN__
+EMSCRIPTEN_KEEPALIVE int em_frame_local_inspection(void)
+{
+#ifdef LOGGING
+	return 1;
+#else
+	return 0;
+#endif
+}
+#endif
+
+/* A source line stop (-E, -B, -S) was reached, just after the LIN or LNI
+ * that starts the line: the line has not run yet. Native stderr reports
+ * the stop and any requested locals; Wasm calls Module.onLineStop. */
+void close_down_line_stop(unsigned long long events, unsigned long long executed, long line,
+    const char* file, unsigned long frame, unsigned long next_pc, unsigned long local_distance,
+    unsigned local_length)
+{
+	char local_buffer[2 * FRAME_LOCALS_MAX_BYTES + 1];
+	const char* locals = local_length ? frame_locals_hex(local_distance, local_length, local_buffer) : NULL;
 #ifndef __EMSCRIPTEN__
 	/* The Wasm host gets the stop by callback and keeps the guest's stderr clean. */
 	fprintf(stderr, "%s: line stop: event %llu, instructions %llu, line %ld, frame %lu, "
 	        "next EM PC %lu, file %s\n", prog_name, events, executed, line, frame, next_pc, file);
+	if (local_length)
+		fprintf(stderr, "%s: frame locals: offset -%lu, length %u, hex %s\n", prog_name,
+		    local_distance, local_length, locals ? locals : "unavailable");
 #endif
 	message("line stop at \"%s\", line %ld (line event %llu)", file, line, events);
 #ifdef __EMSCRIPTEN__
 	EM_ASM({
-		if (typeof Module['onLineStop'] === 'function')
-			Module['onLineStop']({events: $0, instructionsExecuted: $1, line: $2,
+		if (typeof Module['onLineStop'] === 'function') {
+			const stop = ({events: $0, instructionsExecuted: $1, line: $2,
 				file: UTF8ToString($3), frame: $4 >>> 0, nextPC: $5 >>> 0});
-	}, (double)events, (double)executed, (double)line, file, frame, next_pc);
+			if ($7)
+				stop.locals = ({
+					offset: -($6 >>> 0), length: $7,
+					hex: $8 ? String.fromCharCode(...HEAPU8.slice($8, $8 + 2 * $7)) : null
+				});
+			Module['onLineStop'](stop);
+		}
+	}, (double)events, (double)executed, (double)line, file, frame, next_pc,
+	    local_distance, local_length, locals);
 #endif
 	stop_machine(LINE_STOP_STATUS);
 }

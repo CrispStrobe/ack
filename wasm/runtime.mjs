@@ -232,9 +232,18 @@ export function compilerCapabilities(manifest) {
         target !== 'em44' || !pascalExecution)) {
       throw manifestError('Invalid Pascal console profile for ' + target);
     }
+    if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
+      throw manifestError('Compiler package omits or mixes declared data models');
+    }
+    const dataModel = hasDataModels ? dataModelContract(detail.dataModel, target, manifest.filesystemInventory) : null;
+    const cpmPascalExecution = target === 'cpm' && detail.runner === 'cpm' && detail.extension === '.com' &&
+      detail.optimization.includes(1) && detail.languages.includes('pascal') &&
+      dataModel?.architecture === 'i80' && dataModel.em.wordBytes === 2 && dataModel.em.pointerBytes === 2 &&
+      ['/ack/lib/ack/em_pc', '/ack/lib/ack/em_opt', '/ack/lib/ack/cpm/ncg', '/ack/lib/ack/cpm/as',
+        '/ack/lib/ack/em_led', '/ack/bin/aslod'].every(path => detail.stages.includes(path));
     const hasProvider = Object.hasOwn(detail, 'pascalCProviderVersion');
-    if (hasProvider && (detail.pascalCProviderVersion !== 1 || !pascalExecution ||
-        (target !== 'em22' && !hasPascalProfile) ||
+    if (hasProvider && (detail.pascalCProviderVersion !== 1 ||
+        !(cpmPascalExecution || (pascalExecution && (target === 'em22' || hasPascalProfile))) ||
         !detail.languages.includes('c') || !detail.stages.includes('/ack/lib/ack/cpp.ansi') ||
         !detail.stages.includes('/ack/lib/ack/em_cemcom.ansi'))) {
       throw manifestError('Invalid Pascal C provider declaration for ' + target);
@@ -251,9 +260,6 @@ export function compilerCapabilities(manifest) {
           typeof entry.sha256 === 'string' && /^[a-f0-9]{64}$/.test(entry.sha256)))) {
       throw manifestError('Invalid Algol runtime profile for ' + target);
     }
-    if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
-      throw manifestError('Compiler package omits or mixes declared data models');
-    }
     targetDetails[target] = {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
       optimization: [...detail.optimization], maxArtifactBytes: detail.maxArtifactBytes,
@@ -262,7 +268,7 @@ export function compilerCapabilities(manifest) {
       ...(hasPascalProfile ? {pascalConsoleProfile: detail.pascalConsoleProfile} : {}),
       ...(hasAlgolRuntime ? {algolRuntimeProfile: MINIX_SOFT_FLOAT_PROFILE} : {}),
       note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
-      ...(hasDataModels ? {dataModel: dataModelContract(detail.dataModel, target, manifest.filesystemInventory)} : {}),
+      ...(dataModel ? {dataModel} : {}),
     };
   }
   const defaultTarget = caps.defaultTarget ?? (caps.targets.includes('cpm') ? 'cpm' : caps.targets[0]);
