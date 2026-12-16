@@ -214,6 +214,17 @@ debug information. An image with line events and no current source filename
 still supports numeric breakpoints. Mapping a concatenated source back to its
 original includes requires additional compiler or consumer information.
 
+For a bounded read of the current frame's locals, include
+`locals: {offset: -8, length: 8}` alongside a breakpoint or step in
+`lineStop`. The native option is `-V8:8`. Offsets are relative to the
+Local Base and the requested span must stay below it. On a stop,
+`result.lineStop.locals` gives the requested offset, length, and `hex` as
+bytes in increasing address order. Each uninitialized byte appears as
+`??`. A span outside the current procedure's live local storage returns
+`hex: null` (the native diagnostic prints `unavailable`). Read at most
+64 bytes per stop. Interpret the byte order and type using the matching
+source map and target model.
+
 `scripts/test-em-int-lines.py` checks the native interpreter: the step trace,
 breakpoints, over/into/out against frames, unchanged runs without a stop,
 and refusal of malformed options.

@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import shlex
 import tempfile
 from pathlib import Path
 import sys
@@ -59,6 +60,49 @@ class ToolchainVersion(unittest.TestCase):
     def test_multiple_banners(self):
         with self.assertRaisesRegex(ValueError, "found 2"):
             build.emscripten_version(BANNER + "\n" + BANNER)
+
+
+class CompilerRecipeReplay(unittest.TestCase):
+    def test_native_cache_launcher_is_removed_from_wasm_compile_and_link(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            native = work / "native"
+            native.mkdir()
+            objects = work / "objects"
+            emcc = work / "emcc"
+            emcc.with_name("emar").touch()
+            stage = native / "driver"
+            archive = native / "libdriver.a"
+            obj = native / "driver.o"
+            stages = {"ack-driver": ("/ack/bin/ack", "driver")}
+            steps = [
+                (obj, ["clang", "-c", "-o", str(obj), "driver.c", "-DVALUE=42"]),
+                (archive, ["ar", "cqs", str(archive), str(obj)]),
+                (stage, ["clang", "-o", str(stage), str(archive), "-Wl,--gc-sections"]),
+            ]
+            with mock.patch.multiple(build, NATIVE=native, OBJECTS=objects), \
+                    mock.patch.object(build, "run"), contextlib.redirect_stdout(io.StringIO()):
+                baseline = None
+                for launcher in ([], ["ccache"], ["/tools/sccache"]):
+                    with self.subTest(launcher=launcher):
+                        rules = []
+                        for index, (output, args) in enumerate(steps):
+                            script = native / f"rule-{index}.sh"
+                            command = launcher + args if args[0] == "clang" else args
+                            script.write_text("( " + shlex.join(command) + " )\n")
+                            rules.append(f"build {output} :rule\n command= sh {script}\n")
+                        (native / "build.ninja").write_text("".join(rules))
+                        recipes = build.dependency_closure(build.read_recipes(), stages)
+                        commands = build.rebuild_stages(recipes, stages, str(emcc), work, 1)
+                        if not launcher:
+                            baseline = commands
+                            compile, pack, link = commands
+                            self.assertIn("-DVALUE=42", compile)
+                            self.assertEqual(pack[3:], [str(objects / "driver.o")])
+                            self.assertIn(str(objects / "libdriver.a"), link)
+                            self.assertIn("-Wl,--gc-sections", link)
+                        else:
+                            self.assertEqual(commands, baseline)
 
 
 class TargetCatalog(unittest.TestCase):
@@ -275,6 +319,11 @@ class CompatibilityPackage(unittest.TestCase):
             self.assertEqual(set(zipped.namelist()), set(assets) | {"manifest.json"})
             self.assertEqual(json.loads(zipped.read("manifest.json")), manifest)
             self.assertEqual(zipped.read("i51-blink.c"), assets["i51-blink.c"])
+            self.assertEqual(zipped.read("pascal-debug-map.mjs"),
+                             (self.source / "examples/brickwright/pascal-debug-map.mjs").read_bytes())
+
+    def test_external_em_package_omits_pascal_example(self):
+        self.assertNotIn("pascal-debug-map.mjs", build.read_web_assets(self.source, external_only=True))
 
     def test_cleanup_recognises_new_assets(self):
         for name in build.read_web_assets(self.source):

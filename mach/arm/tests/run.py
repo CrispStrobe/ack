@@ -41,12 +41,14 @@ PROGRAMS = [
      "dec=1234 neg=-1234 uns=3456789012 hex=beef HEX=BEEF oct=755\n"
      "char=Z str=ack width=[   42] left=[42   ] zero=[00042]\n"
      "percent=% done\n"),
+    ("exact64-stdio", "exact64-stdio.c", "exact64 integer stdio ok\n"),
     ("structs", "structs.c",
      "p=(3,4)\nrect area 50\nrs areas 2 and 6\ntagged A: 72\n"
      "big sum 21, v[5] 6\nnested 10\n"),
     ("hellop", "hello.p", "hello from Pascal: 42\n"),
     ("hello-m2", "hello.mod", "hello from Modula-2: 42\n"),
     ("m2openarray", "m2openarray.mod", "hi\n"),
+    ("exact64-division", "exact64-division.c", "exact64 division and remainder ok\n"),
 ]
 
 

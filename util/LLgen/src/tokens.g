@@ -306,10 +306,10 @@
                         copyact('(', ')', 1, 0);
                         return C_EXPR;
                     }
-                    off = ftell(fact);
+                    off = action_tell();
                     copyact('(', ')', in_production != 0 ? 0 : 2, 0);
                     if (nparams == 0)
-                        fseek(fact, off, 0);
+                        action_seek(off);
                     lextoken.t_num = nparams;
                     return C_PARAMS;
                 case ISLIT:

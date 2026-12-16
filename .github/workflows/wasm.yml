@@ -59,6 +59,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
@@ -146,6 +147,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'examples/brickwright/pascal-debug-map.mjs'
       - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
@@ -450,6 +452,12 @@ jobs:
             .obj/pascal-provider-fixture .obj/wasm/pascal-provider-em22.json em22
           python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
             .obj/wasm/pascal-provider-em22.json .obj/wasm/pascal-provider-em22-chromium.json --offline
+      - name: Qualify CP/M Pascal providers in native ACK, Node and offline Chromium
+        run: |
+          node tests/wasm/pascal-provider.mjs .obj/wasm/extracted .obj/wasm/native/staging \
+            .obj/pascal-provider-fixture .obj/wasm/pascal-provider-cpm.json cpm .obj/wasm/native/plat/cpm/emu/+emu/emu
+          python3 tests/wasm/pascal-provider-browser.py .obj/wasm/extracted .obj/pascal-provider-fixture \
+            .obj/wasm/pascal-provider-cpm.json .obj/wasm/pascal-provider-cpm-chromium.json --offline
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do
@@ -836,6 +844,8 @@ jobs:
             .obj/wasm/pascal-provider-chromium.json
             .obj/wasm/pascal-provider-em22.json
             .obj/wasm/pascal-provider-em22-chromium.json
+            .obj/wasm/pascal-provider-cpm.json
+            .obj/wasm/pascal-provider-cpm-chromium.json
             .obj/wasm/pascal-host/
             .obj/wasm/pascal-file-layout/
             .obj/wasm/minix-converter/
