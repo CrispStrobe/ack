@@ -508,7 +508,7 @@ async function pascalProcedureRanges(artifact, listing, object) {
   return procedures.reverse();
 }
 
-function pascalIntegerLocals(executable, compact, procedures) {
+function pascalScalarLocals(executable, compact, procedures) {
   const invalid = message => Object.assign(new Error(message), {code: 'INVALID_DEBUG_SYMBOLS'});
   const decoder = instantiate(executable, {
     thisProgram: 'em_decode',
@@ -521,7 +521,9 @@ function pascalIntegerLocals(executable, compact, procedures) {
     throw invalid('Pascal debug decoding failed or exceeded 8 MiB');
   }
   const text = new TextDecoder().decode(decoder.FS.readFile('/pascal.e'));
-  const integerTypes = new Set();
+  const typeDefinitions = new Map();
+  const builtinTypes = new Map();
+  let predeclared = true;
   const scopes = [];
   const byName = new Map(procedures.map(procedure => [procedure.emName, []]));
   for (const line of text.split('\n')) {
@@ -530,14 +532,19 @@ function pascalIntegerLocals(executable, compact, procedures) {
     if (!record) continue;
     const [, name, description, kind, size, value] = record;
     if (kind === '36') { // N_FUN
+      predeclared = false;
       const scope = /^[MQ](\d+);/.exec(description);
       if (scope && value.startsWith('$')) scopes.push({id: scope[1], locals: byName.get(value.slice(1))});
     } else if (kind === '196') { // N_SCOPE
       const end = /^E(\d+);$/.exec(description);
       if (end && scopes.pop()?.id !== end[1]) throw invalid('Unmatched Pascal debug scope');
     } else if (kind === '128') { // N_LSYM
-      const type = /^t(\d+)=r\d+;-2147483648;2147483647;$/.exec(description);
-      if (type && size === '4' && value === '0') integerTypes.add(type[1]);
+      const declaration = /^t(\d+)(?:=(.*))?;$/.exec(description);
+      if (declaration && size === '4' && value === '0') {
+        const [, id, definition] = declaration;
+        if (definition) typeDefinitions.set(id, definition);
+        if (predeclared && (name === 'boolean' || name === 'char')) builtinTypes.set(name, id);
+      }
       const reference = /^(\d+);$/.exec(description);
       const offset = Number(value);
       if (reference && size === '0' && offset <= -4 && offset % 4 === 0) {
@@ -546,10 +553,20 @@ function pascalIntegerLocals(executable, compact, procedures) {
     }
   }
   if (scopes.length) throw invalid('Unclosed Pascal debug scope');
+  const scalarTypes = new Map();
+  for (const [id, definition] of typeDefinitions) {
+    if (/^r\d+;-2147483648;2147483647$/.test(definition)) scalarTypes.set(id, 'int32');
+  }
+  // Subranges can use the same ordinal limits as char. Use the compiler's
+  // predefined type identities to distinguish them from char and Boolean.
+  const charId = builtinTypes.get('char');
+  if (/^r\d+;0;255$/.test(typeDefinitions.get(charId))) scalarTypes.set(charId, 'char');
+  const booleanId = builtinTypes.get('boolean');
+  if (typeDefinitions.get(booleanId) === 'efalse:0,true:1,;') scalarTypes.set(booleanId, 'boolean');
   for (const procedure of procedures) {
     procedure.locals = byName.get(procedure.emName)
-      .filter(({offset, typeId}) => offset >= -procedure.frameBytes && integerTypes.has(typeId))
-      .map(({name, offset}) => ({name, offset, type: 'int32'}));
+      .filter(({offset, typeId}) => offset >= -procedure.frameBytes && scalarTypes.has(typeId))
+      .map(({name, offset, typeId}) => ({name, offset, type: scalarTypes.get(typeId)}));
   }
 }
 
@@ -746,7 +763,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   if (request.debugSymbols) {
     if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
     const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
-    if (debugDecoder) pascalIntegerLocals(debugDecoder, debugCompact, procedures);
+    if (debugDecoder) pascalScalarLocals(debugDecoder, debugCompact, procedures);
     const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
       source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
     return {...result, artifact, debugSymbols};

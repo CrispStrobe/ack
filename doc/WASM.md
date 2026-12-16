@@ -339,7 +339,8 @@ occur in different procedures.
 
 The compact EM and linker listing are limited to 1 MiB and 256 KiB,
 respectively. The compiler uses `em_decode` on demand to attach signed
-32-bit procedure locals to the ranges. The decoded EM is limited to 8 MiB.
+32-bit integers, Boolean, and Char procedure locals to the ranges.
+The decoded EM is limited to 8 MiB.
 Pass the trusted `debugSymbols` result to the replay helper along with the
 exact compile request and image. The helper checks the compact EM digest,
 the image digest, and the linked procedure locations before reading a value.
@@ -355,8 +356,11 @@ const local = await named.readLocal(lineStop, 'count');
 ```
 
 `readLocal` replays to the same stop and returns `{name, type, value}`.
-The type is `int32`, and unavailable bytes yield `value: null`. Use a stop
+An `int32` returns a signed number, a `boolean` returns `true` or `false`,
+and a `char` returns the one-character string with the Pascal ordinal
+as its code point (0–255). Unavailable bytes yield `value: null`. Use a stop
 returned by that replay instance. Pascal identifiers match case-insensitively.
+Out-of-range Boolean or Char words raise `INVALID_DEBUG_LOCAL_VALUE`.
 
 ## Run an external EM program
 
