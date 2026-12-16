@@ -285,14 +285,21 @@ python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
 
 ### Replay Pascal source stops with a build-bound map
 
-The [Pascal debug map example](../examples/brickwright/pascal-debug-map.mjs)
-uses the compiler's `lineNumbers: true` option and the full EM runner's
+The general Wasm SDK archive includes `pascal-debug-map.mjs`, the
+[versioned Pascal replay example](../examples/brickwright/pascal-debug-map.mjs).
+Use the helper, compiler and runner from the same package and verify the
+helper against its `manifest.json` entry. The source-addressed release
+workflow replays the shipped copy and retains the manifest, helper and
+image digests in its `brickwright-pascal-debug` artifact. The example uses
+the compiler's `lineNumbers: true` option and the full EM runner's
 `lineStop` request. Build with `language: 'pascal'`, `target: 'em44'`, and
 explicit `optimize: 0`. Use the same compile request to create and open the
 map. Version 1 records the linked image digest, each input file digest, and
 the exact build options, including the selected C provider and its link order.
 
 ```js
+import { makePascalDebugMap, openPascalDebugReplay } from './pascal-debug-map.mjs';
+
 const {artifact} = await compiler.compile(request);
 const map = await makePascalDebugMap(request, artifact, {
   entry: {file: 'main.p', line: 14}

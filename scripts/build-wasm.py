@@ -40,6 +40,7 @@ WEB_ASSETS.update({
     "i51-worker.mjs": "wasm/i51/worker.mjs",
     "i51.html": "wasm/i51/index.html",
     "i51-blink.c": "mach/i51/examples/blink.c",
+    "pascal-debug-map.mjs": "examples/brickwright/pascal-debug-map.mjs",
 })
 COMMON_STAGES = {
     "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),

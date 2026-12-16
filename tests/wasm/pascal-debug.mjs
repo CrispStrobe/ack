@@ -5,12 +5,23 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {makePascalDebugMap, openPascalDebugReplay} from '../../examples/brickwright/pascal-debug-map.mjs';
 
 const [packageDir, sdkDir, receipt] = process.argv.slice(2);
 assert.ok(packageDir && sdkDir && receipt,
     'Usage: node tests/wasm/pascal-debug.mjs PACKAGE NATIVE_ACKDIR RECEIPT.json');
 const baseURL = pathToFileURL(resolve(packageDir) + sep);
+const sha = data => createHash('sha256').update(data).digest('hex');
+const manifest = await readFile(new URL('manifest.json', baseURL));
+const {source: packageSource, files: packageFiles} = JSON.parse(manifest);
+const helperURL = new URL('pascal-debug-map.mjs', baseURL);
+const helper = await readFile(helperURL);
+const helperSha256 = sha(helper);
+assert.deepEqual(packageFiles.find(file => file.path === 'pascal-debug-map.mjs'), {
+    path: 'pascal-debug-map.mjs', bytes: helper.length, sha256: helperSha256
+});
+assert.deepEqual(helper, await readFile(new URL(
+    '../../examples/brickwright/pascal-debug-map.mjs', import.meta.url)));
+const {makePascalDebugMap, openPascalDebugReplay} = await import(helperURL);
 const {createCompiler} = await import(new URL('ack.mjs', baseURL));
 const {createEmRunner} = await import(new URL('em.mjs', baseURL));
 const compiler = createCompiler({baseURL});
@@ -48,7 +59,6 @@ const spans = {
     nested: {file: 'main.p', line: 8},
     returned: {file: 'main.p', line: 15}
 };
-const sha = data => createHash('sha256').update(data).digest('hex');
 const cwd = await mkdtemp(join(tmpdir(), 'ack-pascal-debug-'));
 try {
     const request = {...options, files};
@@ -119,9 +129,8 @@ try {
     assert.deepEqual(await readFile(join(cwd, 'program.out')), Buffer.from(artifact));
     assert.equal(execFileSync(interpreter, ['program.out'], nativeOptions).toString(), '42\n');
 
-    const manifest = await readFile(new URL('manifest.json', baseURL));
     await writeFile(receipt, JSON.stringify({
-        schemaVersion: 1, packageSource: JSON.parse(manifest).source, manifestSha256: sha(manifest),
+        schemaVersion: 1, packageSource, manifestSha256: sha(manifest), helperSha256,
         options, nativeArgs, instructionLimit, nativeRunnerSha256: sha(await readFile(interpreter)),
         map, stops: {main, outer, body, inner, over, out}, stdout: '42\n', exitCode: 0
     }, null, 2) + '\n');
