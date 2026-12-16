@@ -43,5 +43,24 @@
     "archiveSha256": "0f8de1e9fd5bd6241589da6250a0ead6f57b56d10f6e36918e861e72243c59f7"
   },
   "requestControlsPassed": 58,
-  "pascalReplayPassed": true
+  "pascalReplayPassed": true,
+  "hostedArtifact": {
+    "artifactId": 17043870809,
+    "revision": "73962c695c6264619a93b66d932f3f7d776b8260",
+    "manifestSha256": "e7776a8aa8f04750596a2b20af112e950770445386b05160e5169794ede7d130",
+    "archiveSha256": "bd3473d7b3f28e0673aacf04670cf8b89d8d0cb23d15232ecb9a4723a6527b2c",
+    "verifiedFiles": 168,
+    "nodeVersion": "26.4.0",
+    "coldOfflineChromiumVersion": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true,
+    "fileStorage": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    },
+    "matchedBinaryIO": true
+  }
 }

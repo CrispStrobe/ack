@@ -1,0 +1,106 @@
+{
+  "pullRequest": "https://github.com/CrispStrobe/ack/pull/429",
+  "package": {
+    "sourceRevision": "a78fbdd8b00ab4b23e942a8d1a2a28071c11a47c",
+    "manifestSha256": "fd6a9440437e508847e1ec6aaf99ccc888774bf8e34a95976598441725b486f4",
+    "archiveSha256": "24e4802cdae8bafd29a9c3bd7c144c977ee530749265067a8413f64ded392878",
+    "interpreterWasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05",
+    "verifiedPackageFiles": 58,
+    "nativeFixture": "same linked image for each EM model",
+    "nativeClockValues": [
+      0,
+      1700000000123,
+      2147483647999
+    ],
+    "nativeInvalidValues": [
+      "",
+      "-1",
+      "1.2",
+      "2147483648000"
+    ]
+  },
+  "node": "26.4.0",
+  "chromium": "Chrome/151.0.7922.34",
+  "offlineAfterRestart": true,
+  "uncachedFetchRejected": true,
+  "fixedClockRuns": [
+    {
+      "id": "fixed-clock-em22",
+      "model": "em22",
+      "imageSha256": "4df31d519f84fa1069ca20e72ee159a952cbb5a0100b730f6c08af26e559cd6d",
+      "exitCode": 0,
+      "stdout": "0.000\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    },
+    {
+      "id": "fixed-clock-em44",
+      "model": "em44",
+      "imageSha256": "ed5544d472a6b1cb3bcbfdfab37076e5fbfcdc3ce0ee1de2e09376e783ceb4ef",
+      "exitCode": 0,
+      "stdout": "2147483647.999\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    },
+    {
+      "id": "fixed-clock-em22-fraction",
+      "model": "em22",
+      "imageSha256": "4df31d519f84fa1069ca20e72ee159a952cbb5a0100b730f6c08af26e559cd6d",
+      "exitCode": 0,
+      "stdout": "1700000000.123\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    },
+    {
+      "id": "fixed-clock-em22-ceiling",
+      "model": "em22",
+      "imageSha256": "4df31d519f84fa1069ca20e72ee159a952cbb5a0100b730f6c08af26e559cd6d",
+      "exitCode": 0,
+      "stdout": "2147483647.999\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    },
+    {
+      "id": "fixed-clock-em44-fraction",
+      "model": "em44",
+      "imageSha256": "ed5544d472a6b1cb3bcbfdfab37076e5fbfcdc3ce0ee1de2e09376e783ceb4ef",
+      "exitCode": 0,
+      "stdout": "1700000000.123\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    },
+    {
+      "id": "fixed-clock-em44-epoch",
+      "model": "em44",
+      "imageSha256": "ed5544d472a6b1cb3bcbfdfab37076e5fbfcdc3ce0ee1de2e09376e783ceb4ef",
+      "exitCode": 0,
+      "stdout": "0.000\n",
+      "stderr": "",
+      "files": [],
+      "filesHex": {}
+    }
+  ],
+  "existingFixtureRuns": [
+    "em22",
+    "em44",
+    "host-io",
+    "stream-io",
+    "em44",
+    "em44"
+  ],
+  "existingControls": [
+    "live-stdout",
+    "truncated-header",
+    "unsupported-version",
+    "unsupported-em24",
+    "instruction-limit"
+  ],
+  "oldWasmInterpreter": "UNSUPPORTED_OPTION on EM22 and EM44 with the updated JavaScript wrapper",
+  "requestChecks": "59/59 passed",
+  "nativePascalExtensions": "54/54 Pascal extension tests passed"
+}
