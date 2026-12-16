@@ -1,6 +1,6 @@
 /* Decimal input rounding, checked through emitted IEEE bit patterns.
  * The native exact-rational oracle covers longer strings and internal-range
- * limits; C numeric tokens here stay within the frontend's 256-byte limit.
+ * limits. long-number-tokens.c exercises the C lexer's growing buffer.
  */
 
 union U { double d; unsigned long long u; };
