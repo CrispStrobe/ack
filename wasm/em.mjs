@@ -204,9 +204,15 @@ function normalize(request) {
  * instructions have run), interpreter failures and cancellation are errors. Error
  * stdout/stderr, when present, are Uint8Array values like result streams.
  */
-export function createEmRunner({baseURL = new URL('./', import.meta.url), timeoutMs = EM_LIMITS.defaultTimeoutMs} = {}) {
+export function createEmRunner({
+  baseURL = new URL('./', import.meta.url), timeoutMs = EM_LIMITS.defaultTimeoutMs, expectedManifestSha256,
+} = {}) {
   const packageURL = new URL(baseURL, import.meta.url);
   deadline(timeoutMs);
+  if (expectedManifestSha256 !== undefined && (typeof expectedManifestSha256 !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(expectedManifestSha256))) {
+    throw failure('TypeError', 'INVALID_REQUEST', 'expectedManifestSha256 must be a lowercase SHA-256 digest');
+  }
   let active = null;
   let disposed = false;
   return {
@@ -278,7 +284,8 @@ export function createEmRunner({baseURL = new URL('./', import.meta.url), timeou
               });
             }
             if (settled) { void worker.terminate(); return; }
-            worker.postMessage({type: 'run', request: normalized, baseURL: packageURL.href, streamStdout: Boolean(onStdout)});
+            worker.postMessage({type: 'run', request: {...normalized, expectedManifestSha256},
+              baseURL: packageURL.href, streamStdout: Boolean(onStdout)});
           } catch (error) { finish(failure('Error', 'WORKER_ERROR', error.message)); }
         };
         void start();
