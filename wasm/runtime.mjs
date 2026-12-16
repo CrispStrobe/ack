@@ -1,6 +1,5 @@
 /* Internal worker runtime. The ACK driver owns stage selection and flags. */
 import {EXTERNAL_EM} from './ack.mjs';
-import {EM_LOAD_IMAGE_VERSION, emLoadImageModel} from './em.mjs';
 
 const MAX_DIAGNOSTIC_BYTES = 64 * 1024;
 const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
@@ -469,7 +468,8 @@ function waitStatus(exitCode) {
   return exitCode === 0 ? 0 : ((exitCode & 255) || 1) << 8;
 }
 
-function pascalProcedureRanges(artifact, listing, object) {
+async function pascalProcedureRanges(artifact, listing, object) {
+  const {EM_LOAD_IMAGE_VERSION, emLoadImageModel} = await import('./em.mjs');
   const sizes = emLoadImageModel(artifact);
   const view = new DataView(artifact.buffer, artifact.byteOffset, artifact.byteLength);
   const invalid = () => Object.assign(new Error('Pascal procedure listing does not match the linked EM44 image'),
@@ -697,7 +697,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   }
   if (request.debugSymbols) {
     if (!debugCompact) throw Object.assign(new Error('Missing Pascal debug object'), {code: 'INVALID_DEBUG_SYMBOLS'});
-    const procedures = pascalProcedureRanges(artifact, procedureListing, debugObject);
+    const procedures = await pascalProcedureRanges(artifact, procedureListing, debugObject);
     const debugSymbols = {schemaVersion: 1, imageSha256: sha256Fallback(artifact),
       source: request.entrypoints[0], compactEm: debugCompact, compactEmSha256: sha256Fallback(debugCompact), procedures};
     return {...result, artifact, debugSymbols};
