@@ -39,7 +39,23 @@ struct _doprnt_fa {
 extern void _doprnt_flt(void);
 extern void _doprnt_out(int c);
 extern unsigned char _doprnt_buf[32];
-extern char* _f_print(va_list* ap, int flags, char* s, char c, int precision);
+/* A finite binary64 can need 1,074 fractional places before it
+ * terminates. The buffer also holds the integer digit, sign and point.
+ * Width and requested zeroes beyond the exact value are streamed.
+ */
+#if _EM_DSIZE == 4
+#define PRINTF_FLOAT_BUFSIZE 160
+#else
+#define PRINTF_FLOAT_BUFSIZE 1080
+#endif
+
+struct _printf_float_tail
+{
+	char* suffix;
+	int zeroes;
+};
+extern char* _f_print_decimal(va_list* ap, int* flags, char* s, char c, int precision,
+    struct _printf_float_tail* tail);
 
 #if	ACKCONF_WANT_STDIO_FLOAT
 char *_ecvt(long double value, int ndigit, int *decpt, int *sign);
