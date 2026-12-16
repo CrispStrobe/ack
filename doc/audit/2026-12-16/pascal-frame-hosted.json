@@ -1,0 +1,205 @@
+{
+  "revision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+  "workflowRunId": 49807056543,
+  "producerJobId": 153453858670,
+  "publishJobConclusion": "skipped",
+  "packageArtifact": {
+    "id": 17006636172,
+    "bytes": 19518372,
+    "sha256": "7c76541d173def9372a4c4819caec4fef42d0740136d4bf3b43606a66fc1b236",
+    "uploadStep": 20
+  },
+  "debugArtifact": {
+    "id": 17005663044,
+    "bytes": 1960,
+    "sha256": "60f12c2054a80a38f15baeb6802c9151a540764690492f7bd82310a2e4646166",
+    "uploadStep": 12
+  },
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+    "sourceFileCount": 11343,
+    "sourceTreeSha256": "31679532b8ffd2139b42da0a5f32428e44a435b4e174af2f904d4a4eb791cc97"
+  },
+  "archiveSha256": "55d11b90683d66847f483a6c794cb331dd60f6ca724bb5cc025a9a5414ae46ce",
+  "manifestSha256": "4311b4bb4ad080ec9067b9f38cebbecafe2ad08c260d072324c6752fc487b622",
+  "helperSha256": "b295ad768242a30d3ba68f8dd2181b9caab34ab4aaa9285ed4357e9313aa8856",
+  "verifiedPackageFiles": 166,
+  "debugReceiptSha256": "b73693f9f8138d99ab068d0e73ca4265be95dd845c4ed91880a15f3793334bdb",
+  "originalSourceStops": 6,
+  "frame": {
+    "map": {
+      "schemaVersion": 1,
+      "options": {
+        "entrypoints": [
+          "frame.p"
+        ],
+        "language": "pascal",
+        "lineNumbers": true,
+        "optimize": 0,
+        "output": "frame.out",
+        "target": "em44"
+      },
+      "sources": [
+        {
+          "file": "frame.p",
+          "sha256": "bbe1d35d4b09c13079d8ef784e2e2222cfc367dc768a7d04c499b2f3b349c71c"
+        }
+      ],
+      "imageSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2",
+      "spans": {
+        "caller": {
+          "file": "frame.p",
+          "line": 10
+        },
+        "initial": {
+          "file": "frame.p",
+          "line": 5
+        },
+        "betweenAssignments": {
+          "file": "frame.p",
+          "line": 6
+        },
+        "assigned": {
+          "file": "frame.p",
+          "line": 7
+        }
+      }
+    },
+    "stops": {
+      "caller": {
+        "events": 1,
+        "instructionsExecuted": 98,
+        "line": 10,
+        "file": "frame.p",
+        "frame": 2147483608,
+        "nextPC": 70,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": null
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 10
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "initial": {
+        "events": 2,
+        "instructionsExecuted": 102,
+        "line": 5,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 8,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????????????"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 5
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "betweenAssignments": {
+        "events": 3,
+        "instructionsExecuted": 106,
+        "line": 6,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 20,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "????????04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 6
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      },
+      "assigned": {
+        "events": 4,
+        "instructionsExecuted": 110,
+        "line": 7,
+        "file": "frame.p",
+        "frame": 2147483584,
+        "nextPC": 28,
+        "locals": {
+          "offset": -8,
+          "length": 8,
+          "hex": "f9ffffff04030201"
+        },
+        "request": {
+          "breakpoints": [
+            {
+              "file": "frame.p",
+              "line": 7
+            }
+          ],
+          "locals": {
+            "offset": -8,
+            "length": 8
+          }
+        }
+      }
+    },
+    "stdout": "16909053\n",
+    "exitCode": 0,
+    "interruptedReplay": "ABORTED"
+  },
+  "localReplays": {
+    "node": "native image parity and stop agreement",
+    "chromium": "Chrome/151.0.7922.34",
+    "offlineAfterRestart": true,
+    "uncachedFetchRejected": true,
+    "recoveredFirstStop": {
+      "events": 2,
+      "instructionsExecuted": 102,
+      "line": 5,
+      "file": "frame.p",
+      "frame": 2147483584,
+      "nextPC": 8,
+      "locals": {
+        "offset": -8,
+        "length": 8,
+        "hex": "????????????????"
+      }
+    }
+  },
+  "merge": {
+    "revision": "9d377c85326fb50e0194d81d3a62c42b79a94cb2",
+    "tree": "44ba31ee106dc8555f37985817f7956745042bd0",
+    "qualifiedHeadTreeMatches": true,
+    "exactLinuxRunId": 49806866499,
+    "exactLinuxJobId": 153453179828,
+    "exactLinuxConclusion": "success",
+    "mergedPackageRunId": 49811091572
+  }
+}

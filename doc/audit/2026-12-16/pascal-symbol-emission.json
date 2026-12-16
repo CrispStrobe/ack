@@ -1,0 +1,98 @@
+{
+  "sourceRevision": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+  "baselineRevision": "88c388305d66e472799c0c3135abcd95ccb91336",
+  "pullRequest": 418,
+  "host": {
+    "os": "Darwin",
+    "arch": "arm64"
+  },
+  "fixture": {
+    "path": "frame.p",
+    "sha256": "bbe1d35d4b09c13079d8ef784e2e2222cfc367dc768a7d04c499b2f3b349c71c"
+  },
+  "target": "em44",
+  "optimization": 0,
+  "baselineCompiler": {
+    "result": "SIGSEGV",
+    "function": "stb_string",
+    "location": "lang/pc/comp/stab.c:357"
+  },
+  "baselineAssemblerRepairedCompiler": {
+    "result": "failure",
+    "diagnostic": "em_ass: file debug.k: line 129: Fatal error: string/identifier too long"
+  },
+  "candidateStages": {
+    "em_pc": "59d2af1bfe1dd8c6dfce4304c86c2d035e29f6bf55a75fbcebf84e1d39d8b337",
+    "em_ass": "6ae2933e587a96fdc9c4db884d98a4b8607b26aaaf0306bac05fb2660e7bd437",
+    "em_int": "cac7cb731010b7d829dbfe68ec34f0887d3c3d5766414a3ef37a6cd9a8173b0c",
+    "em_decode": "500fb1ebe4ae5e0b3991fedf112a3f27b2cc3e3cbba36b0eae405928ca86d5ec"
+  },
+  "compactDebugSha256": "2ceb31388da2bc7da5a73e1d251b3bb4eae6c8bf57f591183282c26355cb9df6",
+  "decodedDebugSha256": "151c8e912353a20572c7dc21f37e35ec069ae59f038996eff3b62875c6e4203c",
+  "defaultDialectRecords": [
+    "mes 12,'integer:t51;\\000',128,4,0",
+    "mes 12,'lineending:c=c10;\\000',128,4,0",
+    "mes 12,'inspect:Q9;56;\\000',36,1,$inspect",
+    "mes 12,'first:51;\\000',128,0,-4",
+    "mes 12,'second:51;\\000',128,0,-8",
+    "mes 12,'inspect:E9;\\000',196,1,0"
+  ],
+  "strictDialectRecords": [
+    "mes 12,'integer:t2=r2;-2147483648;2147483647;\\000',128,4,0",
+    "mes 12,'inspect:Q3;6;\\000',36,1,$inspect",
+    "mes 12,'first:2;\\000',128,0,-4",
+    "mes 12,'second:2;\\000',128,0,-8",
+    "mes 12,'inspect:E3;\\000',196,1,0"
+  ],
+  "longDiscardedRecordTextBytes": 486,
+  "linkedImageSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2",
+  "outputWithAndWithoutDebug": "16909053\n",
+  "valuesAtQualifiedFrameStop": {
+    "first": {
+      "offset": -4,
+      "bytes": 4,
+      "signed": true,
+      "hex": "04030201",
+      "value": 16909060
+    },
+    "second": {
+      "offset": -8,
+      "bytes": 4,
+      "signed": true,
+      "hex": "f9ffffff",
+      "value": -7
+    }
+  },
+  "frameAudit": "pascal-frame-hosted.json",
+  "hostedWorkflow": "https://github.com/CrispStrobe/ack/actions/runs/49810547703",
+  "wasmScopedReplay": {
+    "engine": "Node v26.4.0",
+    "emscripten": "4.0.23",
+    "sourceRevision": "4e83a629568417993c69f16f1216d9dbd9b9d640",
+    "fullLocalPackage": "blocked by the 30-second native Algol 68 tailor a68sdec.p bootstrap timeout",
+    "fixtureCompactEmByteIdenticalToNative": true,
+    "compiler": {
+      "status": 0,
+      "diagnostics": [],
+      "stageSha256": "b8b492c69fc70fa2105bbe3e4ffe75e881c57ecb514bf995e1bbc943fd673429",
+      "outputSha256": "2ceb31388da2bc7da5a73e1d251b3bb4eae6c8bf57f591183282c26355cb9df6"
+    },
+    "assembler": {
+      "status": 0,
+      "diagnostics": [],
+      "stageSha256": "3ddac26f9432427e35cad0ebbc6987ff81cb82f67cd1ac8139c869c805ab6f34",
+      "outputSha256": "264b147566da3c971944c0fa846dd672771d9564e10277e7637d23f101cc50b2"
+    },
+    "priorAssembler": {
+      "status": 1,
+      "diagnostics": [
+        "em_ass: file frame.k: line 129: Fatal error: string/identifier too long"
+      ],
+      "stageSha256": "820c8398cf8af6d11fe4535d01f0b6f04804773db2f49be8d67d3fa7f049a794",
+      "outputSha256": null
+    },
+    "runtimeSourceRevision": "9d4abab487a339a9aaeda45732a09febd86b8a85",
+    "stdout": "16909053\n",
+    "exitCode": 0
+  }
+}
