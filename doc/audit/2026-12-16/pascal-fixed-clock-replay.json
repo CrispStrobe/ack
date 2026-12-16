@@ -167,8 +167,110 @@
     "packagedInputsMatchedHostedArtifactSource": true,
     "fullLinuxRun": {
       "id": 49903130098,
-      "statusAtMerge": "pending"
+      "statusAtMerge": "pending",
+      "conclusion": "success",
+      "passedBuildSteps": 130
     },
-    "mainPackageRunId": 49909988823
+    "mainPackageRunId": 49909988823,
+    "mainPackageClockStep": {
+      "runId": 49909988823,
+      "name": "Qualify fixed-clock Pascal breakpoint and named-value replay",
+      "conclusion": "success"
+    }
+  },
+  "mergedPackageQualification": {
+    "archive": {
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+        "sourceFileCount": 11354,
+        "sourceTreeSha256": "ade0b1fe96fcef0673aa1f68c57cb7f30d337d8e65f84a06717a217fca16cdad"
+      },
+      "archiveSha256": "8d6d77f2628f1903cfb8d727b10218e75dcf9180946102c1330ef2a0e7f7b568",
+      "manifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+      "verifiedFiles": 168,
+      "moduleSha256": "564a02b1b5071a80f7aa430ce6459310ad19bfd481ede396c2e342529aa59045",
+      "wasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05",
+      "externalEmVerifiedFiles": 54,
+      "hostedRunId": 49909988823
+    },
+    "publication": {
+      "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "publishedAt": "2026-12-16T22:24:32Z",
+      "immutable": false,
+      "assetSha256": {
+        "pascal-provider-em22-chromium.json": "69e3523099383fa60018b2e8c29157d766416100279ec1bf185b95f1eecc8cd6",
+        "external-em-SHA256SUMS": "c31c87dfc10ca80b2b83b74a4af6072681450458f0c1c2108d830939578ac40b",
+        "build-receipt.json": "92ef57fe0c0bc822cb9142228120d303dfd15424304c5562714a10bf04bff69e",
+        "pascal-provider-em22.json": "6f52238a2df26e2ce2eb768b10cf45babadaf9b88abd621a9f7a28d606978aab",
+        "pascal-provider-cpm.json": "fb32d138dfe05f3c131776344cfa23764b760b17f944a9a2afde6f21b0570af2",
+        "ack-wasm.zip": "8d6d77f2628f1903cfb8d727b10218e75dcf9180946102c1330ef2a0e7f7b568",
+        "pascal-em44.json": "1ef5bf648139e2aabd39e233c499fd271b8c73083529dda45ad679b5396f89dd",
+        "manifest.json": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+        "ack-external-em-wasm.zip": "d536aac1c20e94b71cefceace0064f33f86ee51d0b2807328d6f2c0be9cb68e3",
+        "external-em-manifest.json": "eb2629b56c61a8f0a56036c1280a01e4ec5032d318781243e1239cf3e5c66c40",
+        "pascal-provider-cpm-chromium.json": "36caeace5f4b917fc97cf7659561cdcd05071d222e936a631bf441780030862c",
+        "external-em-build-receipt.json": "461720e1d135669b722c0174999bafb3a946afbb2b25787bd52e6683a61d018b",
+        "external-em-qualification.json": "4283bb10595bcd1f64e98c71ada0b2adc2a47d2475f275d506bf0ecf2838a399",
+        "SHA256SUMS": "0ad9a8c5919a97c129c248eacd37872d24c930c288257575c3a2abaca9ca2685",
+        "pascal-provider.json": "def16fc70b22ee166eec6b11234153f60ca5b0ac1672e1f87b81cdf2921b9cb6"
+      },
+      "identicalToWorkflowUpload": true
+    },
+    "nativeCompletionStdoutMatchedInHostedPackageStep": true,
+    "coldOfflineChromium": {
+      "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+      "cases": [
+        {
+          "clockMs": 0,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 145,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": 0
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": 0
+          },
+          "stdout": "0\n"
+        },
+        {
+          "clockMs": 2147484000,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 150,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "stdout": "-2147483296\n"
+        }
+      ],
+      "browserVersion": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true
+    }
   }
 }

@@ -303,5 +303,244 @@
     "dos-full-scan.tap": "4a35bf797b06a213517ef70917f74f26f097a68863c12f40d670032854cbbc8a",
     "dos-full-scan-o1.tap": "c213f4dc7de70ec57183bba63201498f36b8237a0cb38ba1b461b4eb4238b05b"
   },
-  "publishedReleaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422"
+  "publishedReleaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-179fe09a784592477a0f47beec7431979ff30422",
+  "fullFormatterFollowup": {
+    "loaderStepCeiling": 72000000,
+    "loaderCases": [
+      {
+        "fixture": "printf-ll.c",
+        "optimize": 0,
+        "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+        "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+        "bytes": 10580,
+        "result": "guest completion not reached"
+      },
+      {
+        "fixture": "printf-ll.c",
+        "optimize": 1,
+        "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+        "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+        "bytes": 10580,
+        "result": "guest completion not reached"
+      }
+    ],
+    "strictX87RefusalO1": {
+      "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+      "mediaSha256": {
+        "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+        "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+        "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+        "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+      },
+      "fixture": "printf-ll.c",
+      "optimize": 1,
+      "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+      "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+      "refusal": "This 386 machine has no x87 floating-point coprocessor",
+      "terminationReceiptPresent": false
+    },
+    "tapSha256": {
+      "dos-full-format-72m.tap": "50b5a9c9311b2898fef9fa5675e9395e4a5b25c9e72a177d80735f2770140c56",
+      "dos-format-x87-o1.tap": "883083adc547019e338a61d10cb35c0dd63c391a556f55b62ac2ea5573216e30"
+    }
+  },
+  "qemuX87Replay": {
+    "qemuVersion": "QEMU emulator version 11.0.2",
+    "qemuExecutableSha256": "7a7fd5b3d0d366f98f6c21f480ca9d9bd57ceaedea7302eed41ef40f1565bc25",
+    "arguments": [
+      "-machine",
+      "pc",
+      "-cpu",
+      "486",
+      "-accel",
+      "tcg",
+      "-m",
+      "32",
+      "-boot",
+      "a",
+      "-display",
+      "none",
+      "-serial",
+      "none",
+      "-parallel",
+      "none",
+      "-no-reboot"
+    ],
+    "floppy": {
+      "format": "raw",
+      "interface": "floppy",
+      "cache": "writethrough"
+    },
+    "firmware": "QEMU bundled PC and standard VGA firmware",
+    "fixturePaths": {
+      "printf-ll.c": "tests/printf/printf-ll.c",
+      "test36.bas": "lang/basic/test/test36.bas",
+      "test37.bas": "lang/basic/test/test37.bas"
+    },
+    "cases": [
+      {
+        "fixture": "printf-ll.c",
+        "optimize": 0,
+        "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+        "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+        "inputFloppySha256": "5990a50626c1175bd6a3406f5c6fa4d58e37fe1bbc5bd3ad88afb9c7cd408563",
+        "outputFloppySha256": "a9acbd91af489f59e706142dc37f6b53879a1e2cb28a3aad2ae1c20fe14d4e50",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "printf-ll.c",
+        "optimize": 1,
+        "fixtureSha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+        "programSha256": "409784427da3fe978560f25092d917e82801e0bdec9416a868797237469573a2",
+        "inputFloppySha256": "5990a50626c1175bd6a3406f5c6fa4d58e37fe1bbc5bd3ad88afb9c7cd408563",
+        "outputFloppySha256": "50af4bdc19d6c959e6a399efe57d4f606190dd71d494ce4a05969af7157df1ce",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "test36.bas",
+        "optimize": 0,
+        "fixtureSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "programSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "inputFloppySha256": "9e33552210dab2f314dfe9d95bf51c7a1c71866659eaec5880a062c1d322d8ca",
+        "outputFloppySha256": "3807dae5c2b3d5093ecd9a9094599c1b8defec9119fe8d786e5d36360df22043",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "test36.bas",
+        "optimize": 1,
+        "fixtureSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "programSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "inputFloppySha256": "9e33552210dab2f314dfe9d95bf51c7a1c71866659eaec5880a062c1d322d8ca",
+        "outputFloppySha256": "3b54e4cea96b3d56c320c8af032135de41401d84afa24f3365be3ceed70da8e6",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "test37.bas",
+        "optimize": 0,
+        "fixtureSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "programSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "inputFloppySha256": "20c92997c086116e30a2b0c24a5ce3036b6ec55e336cb645e662a3d0023966bc",
+        "outputFloppySha256": "96464432aefe155478c890b8d3930d2c4ee46edd1a6541f4924f2ce64935415b",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "test37.bas",
+        "optimize": 1,
+        "fixtureSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "programSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "inputFloppySha256": "20c92997c086116e30a2b0c24a5ce3036b6ec55e336cb645e662a3d0023966bc",
+        "outputFloppySha256": "1a21d40da9b2a35661a52de21fc7e5388c4d57e9b209612b2d2898cf9b240069",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      }
+    ],
+    "brickwrightBasicStrictX87Refusals": [
+      {
+        "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+        "mediaSha256": {
+          "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+          "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+          "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+          "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+        },
+        "fixture": "test37.bas",
+        "optimize": 0,
+        "fixtureSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "programSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "refusal": "This 386 machine has no x87 floating-point coprocessor",
+        "terminationReceiptPresent": false
+      },
+      {
+        "ackRevision": "179fe09a784592477a0f47beec7431979ff30422",
+        "mediaSha256": {
+          "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+          "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+          "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+          "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+        },
+        "fixture": "test37.bas",
+        "optimize": 1,
+        "fixtureSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "programSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "refusal": "This 386 machine has no x87 floating-point coprocessor",
+        "terminationReceiptPresent": false
+      }
+    ],
+    "preparationTapSha256": {
+      "prepare.tap": "bdb21b326e0398f391eede59e5080d939c9168ac9b73a8058075b69efebff80e",
+      "prepare-basic.tap": "c07e71121487c402a1a7f91183e99e6161a67c01b49411817e00b0bad09b8062",
+      "basic-guard.tap": "e0763e1f98ded473863b7a3cbeba5110ba03c91eb171d3587e975c13314cfbc2"
+    }
+  }
 }

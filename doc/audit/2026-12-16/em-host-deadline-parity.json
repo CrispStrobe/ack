@@ -53,5 +53,294 @@
       "name": "Qualify standalone native and Wasm full EM runners on common linked images",
       "conclusion": "success"
     }
+  },
+  "mergedSourceLocalReplay": {
+    "package": {
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+        "sourceFileCount": 11354,
+        "sourceTreeSha256": "a593b24fdd935818ed0995d20cbb040d6f14256f3eb56d52eb26ed0aa12b1ca8"
+      },
+      "archiveSha256": "a17288466c70dfb289a50c9a75cc76205726bb60154eec680c68883204a4e966",
+      "manifestSha256": "50200d6323cc958a31cb339efcb4f75298ac5a59b8120887506acf5f4ad4d4f0",
+      "verifiedFiles": 168,
+      "moduleSha256": "564a02b1b5071a80f7aa430ce6459310ad19bfd481ede396c2e342529aa59045",
+      "wasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05"
+    },
+    "native": {
+      "nativeHost": {
+        "system": "Darwin",
+        "machine": "arm64"
+      },
+      "interpreterSha256": "916d7778b35d293d6dd35fbf34d7f1bb6bc48a7ff74bdfa6bed4e6c4425f4f22",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+        "sourceFileCount": 11354,
+        "sourceTreeSha256": "a593b24fdd935818ed0995d20cbb040d6f14256f3eb56d52eb26ed0aa12b1ca8"
+      },
+      "runs": [
+        {
+          "id": "em22",
+          "model": "em22",
+          "imageSha256": "7bdd7e258f43675dcc8754adfd025a9155614512cc743c68fe3286b05fa08e1d",
+          "exitCode": 42,
+          "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+          "filesHex": {}
+        },
+        {
+          "id": "em44",
+          "model": "em44",
+          "imageSha256": "ca7d437a3537dbdf96bdbf0797d0f43dac1c81b147b9bfd28b288f4a6ebf0552",
+          "exitCode": 42,
+          "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+          "filesHex": {}
+        },
+        {
+          "id": "host-io",
+          "model": "em44",
+          "imageSha256": "c59c97152157ce7cdf75c7a221b646b10fd6788f690a150c230f2cf6528f767a",
+          "exitCode": 0,
+          "stdout": "argv=marker\nfile=4 bytes\ndouble=3.375\nsigned=-2147483648\nunsigned=4294967295\n",
+          "filesHex": {
+            "host.bin": "4100420a"
+          }
+        },
+        {
+          "id": "stream-io",
+          "model": "em44",
+          "imageSha256": "4b62f4a6e95e5bca40f0457b52e8428ab46bde25c33a94ffdcaf1173bf1c9e0c",
+          "exitCode": 0,
+          "stdout": "ready\n",
+          "filesHex": {}
+        },
+        {
+          "id": "fixed-clock-em22",
+          "model": "em22",
+          "imageSha256": "4df31d519f84fa1069ca20e72ee159a952cbb5a0100b730f6c08af26e559cd6d",
+          "exitCode": 0,
+          "stdout": "0.000\n",
+          "filesHex": {}
+        },
+        {
+          "id": "fixed-clock-em44",
+          "model": "em44",
+          "imageSha256": "ed5544d472a6b1cb3bcbfdfab37076e5fbfcdc3ce0ee1de2e09376e783ceb4ef",
+          "exitCode": 0,
+          "stdout": "2147483647.999\n",
+          "filesHex": {}
+        }
+      ],
+      "instructionStop": {
+        "signal": "SIGXCPU",
+        "nextPC": 3
+      },
+      "deadline": {
+        "readyHex": "72656164790a",
+        "termination": "SIGKILL"
+      },
+      "blockedInput": {
+        "readyHex": "72656164790a",
+        "termination": "SIGKILL",
+        "instructionLimit": 100000,
+        "bufferedInputExit": 0,
+        "eofExit": 4
+      }
+    },
+    "nodeVersion": "26.4.0",
+    "coldOfflineChromium": {
+      "version": "Chrome/151.0.7922.34",
+      "dedicatedWorkers": 28,
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true,
+      "runsMatchedNode": 8,
+      "liveStdout": {
+        "name": "live-stdout",
+        "stoppedAfter": "ready\\n",
+        "streamedBytes": 9009,
+        "burstBytesBeforeStop": 271,
+        "notifications": 19,
+        "exitCode": 7,
+        "limitPrefixBytes": 5,
+        "bufferedInputExit": 0,
+        "eofExit": 4,
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "fileStorage": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    },
+    "pascalClockReplay": {
+      "imageSha256": "292b3b52f5fa02665bb8d8558fcbb1bb99d55525a7073393f88837f84637a4a7",
+      "cases": [
+        {
+          "clockMs": 0,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 145,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": 0
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": 0
+          },
+          "stdout": "0\n"
+        },
+        {
+          "clockMs": 2147484000,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 150,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "stdout": "-2147483296\n"
+        }
+      ],
+      "browserVersion": "Chrome/151.0.7922.34",
+      "offlineAfterRestart": true,
+      "uncachedFetchRejected": true,
+      "nativeCompletionStdoutMatched": true
+    }
+  },
+  "exactHostedQualification": {
+    "runId": 49903207496,
+    "artifactId": 17053618716,
+    "artifactSha256": "2d21a0379f597f2a0e9e216eaaec8b3cd0744c2b45f861a3ac03e635049456ca",
+    "qualificationSha256": "e4d773744849f9531d8e2fb214d422025d96263320d638199f34fa9806b5a541",
+    "sourceRevision": "cde9d0fd0f593d169d1190bcf86cdf7acbcfc8c3",
+    "fullWorkflowConclusion": "success",
+    "standalonePackage": {
+      "manifestSha256": "5019f5e27b037cf294d7db429f01e2ad7e045db2b03f2804781138d89986da64",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "cde9d0fd0f593d169d1190bcf86cdf7acbcfc8c3",
+        "sourceFileCount": 11353,
+        "sourceTreeSha256": "d95e6ee3d541f3b99982e81f22b91aa13ef47401acbdbb72805f518cac4596b4"
+      },
+      "parentArchiveSha256": "b5350d8e73bb156b534004740482a22840eede038c036d65ab716159d6bfdd04",
+      "parentManifestSha256": "e7b7be1cdafcfd60be6e134d56b7f74874d9d4db3204b8ce683b7a29e47540e7",
+      "moduleSha256": "564a02b1b5071a80f7aa430ce6459310ad19bfd481ede396c2e342529aa59045",
+      "wasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05"
+    },
+    "standaloneArchiveSha256": "fea6d033a5db2b42c2b0cba12db6ae31f4e349e118b9c64248a51330b3d2f737",
+    "nativeArchiveSha256": "469c6e37e3942ba3a8dbef10c78a5985a106d106c833e2876f144b09084117ab",
+    "nativeInterpreterSha256": "018b56ca309ff20ff2aa3d467a6d596ceb01bbec8c5e1b04f8c77166bfc545eb",
+    "nativeDeadline": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL"
+    },
+    "nativeBlockedInput": {
+      "readyHex": "72656164790a",
+      "termination": "SIGKILL",
+      "instructionLimit": 100000,
+      "bufferedInputExit": 0,
+      "eofExit": 4
+    },
+    "nativeCasesMatched": 6,
+    "hosts": {
+      "node": {
+        "version": "22.16.0",
+        "fileStorage": {
+          "name": "file-storage",
+          "liveRefusals": 4,
+          "overwriteBytes": 5238784,
+          "releasedBytes": 3145728,
+          "freshRuns": 4
+        },
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "chromium": {
+        "version": "151.0.7922.34",
+        "dedicatedWorkers": 28,
+        "externalRequests": [],
+        "fileStorage": {
+          "name": "file-storage",
+          "liveRefusals": 4,
+          "overwriteBytes": 5238784,
+          "releasedBytes": 3145728,
+          "freshRuns": 4
+        },
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "firefox": {
+        "version": "153.0",
+        "dedicatedWorkers": 28,
+        "externalRequests": [],
+        "fileStorage": {
+          "name": "file-storage",
+          "liveRefusals": 4,
+          "overwriteBytes": 5238784,
+          "releasedBytes": 3145728,
+          "freshRuns": 4
+        },
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      },
+      "webkit": {
+        "version": "26.5",
+        "dedicatedWorkers": 28,
+        "externalRequests": [],
+        "fileStorage": {
+          "name": "file-storage",
+          "liveRefusals": 4,
+          "overwriteBytes": 5238784,
+          "releasedBytes": 3145728,
+          "freshRuns": 4
+        },
+        "hostDeadline": {
+          "timeoutMs": 5000,
+          "code": "TIMEOUT",
+          "readyHex": "72656164790a"
+        }
+      }
+    }
   }
 }

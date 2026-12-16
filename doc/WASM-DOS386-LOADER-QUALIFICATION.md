@@ -87,3 +87,19 @@ on the earlier 386 path, and the x87 guard. The original loader regression
 covers protected-mode stack relocation and guest return. A new
 source-bound acceptance run must verify the intended profile and actual
 guest results.
+
+## Bounded x87 replay with FreeDOS on QEMU
+
+The published ACK `179fe09a7` SDK compiled `printf-ll.c` and the
+ACK BASIC integer and floating `FOR` regressions for DOS386 at `-O0` and
+`-O1`. QEMU 11.0.2 booted the prepared FreeDOS 1.4 floppy with
+`-machine pc -cpu 486 -accel tcg -m 32 -boot a` and its bundled firmware.
+The guest reused the pinned CWSDPMI and child-status harness. Each fresh
+floppy began without result files. All six runs produced child result
+`00 00`, empty stderr, the expected stdout, the DPMI probe words
+`0000 0001`, and the completion marker followed by the DOS prompt.
+
+Brickwright's x87 guard refused the same C formatter and BASIC floating
+loop at both optimization levels. The formatter exhausted 72 million guest
+steps with that guard disabled. The QEMU result qualifies this CPU profile
+and these guest binaries. [Input hashes and transcripts](audit/2026-12-16/dos386-exact64-stdio.json).

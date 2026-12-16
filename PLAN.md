@@ -846,8 +846,11 @@ source-session tests and the Chromium replay with the exact staged bytes.
       The complete scanner, including its 64 KiB reads, passed at both levels
       within 72 million guest steps. At 18 million steps both complete
       scanner runs exhausted the harness budget. The complete formatter
-      also reached that budget with default x87 handling, and produced a
-      specific x87 refusal with the guard enabled.
+      also exhausted 72 million guest steps with default x87 handling.
+      The guard reported the missing x87 coprocessor at both optimization
+      levels. Both levels produced the same full formatter executable,
+      which passed in FreeDOS/CWSDPMI on QEMU's x87-capable 486 at both
+      optimization levels.
       [DOS386 stdio receipt](doc/audit/2026-12-16/dos386-exact64-stdio.json)
 - [ ] After R-1 package qualification, qualify one bounded exact64 binary-file
       transport path. The current transport fixtures cover initialization,
@@ -996,8 +999,12 @@ and receipt changes. A local package overlay passed all
 six fixed-clock cases, the four file-limit refusals and both debugger replays.
 The hosted artifact build passed, and the extracted package reproduced both
 named-value replays in cold offline Chromium. The packaged inputs matched
-the final head, which merged at `e2ac1a8b9`. Its broader Linux run was
-pending at merge.
+the final head, which merged at `e2ac1a8b9`. The broader Linux run passed
+all 130 build steps after merge. The main package passed the hosted
+fixed-clock replay and all 15 published assets matched the workflow upload.
+The extracted SDK passed both clock replays in cold offline Chromium.
+[Published fixed-clock SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-e2ac1a8b91d855c8272dbf36338a9dda95f6842c)
+[Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49903130098)
 [Main package run](https://github.com/CrispStrobe/ack/actions/runs/49909988823)
 [Qualification receipt](doc/audit/2026-12-16/pascal-fixed-clock-replay.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49897931370)
@@ -1007,7 +1014,12 @@ Wasm worker timeout. Both hosts deliver the guest's readiness marker, stop
 the spinning guest, and accept a fresh input or EOF run with matching
 status. The archived standalone package passed with 28 dedicated workers.
 A local control also passed with the guest wall clock fixed at zero. The
-exact hosted standalone gate passed. #431 merged at `559681efa`.
+full hosted Wasm run passed. Its source-addressed artifact verifies the
+standalone runner across native Linux, Node, Chromium, Firefox and WebKit.
+#431 merged at `559681efa`. A fresh
+Apple Silicon build from that revision verified all 168 SDK files and passed
+six same-image native and Wasm cases. Cold offline Chromium reproduced the
+two Pascal clock replays, host deadline, and four file-limit refusals.
 [Pull request](https://github.com/CrispStrobe/ack/pull/431)
 [Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)
@@ -1061,8 +1073,13 @@ and mismatched execution modalities; existing consumers remain compatible.
 - [ ] Run scalar/integer, strings, I/O, calling conventions and library
       fixtures across C, Pascal, Modula-2 and ACK BASIC on existing qualified
       machines.
-- [ ] Add a DOS x87 execution route and diagnose BASIC floating tests; retain
-      CP/M unsupported controls and overflow-limit documentation.
+- [x] Qualify bounded DOS x87 execution on the published `179fe09a7` SDK.
+      FreeDOS under QEMU 11.0.2 with a 486 CPU passed the C formatter and
+      both ACK BASIC `FOR` fixtures at `-O0` and `-O1`. The same floating
+      BASIC executable hit the x87 guard in Brickwright at both levels.
+      [DOS x87 qualification](doc/audit/2026-12-16/dos386-exact64-stdio.json)
+- [ ] Retain the CP/M floating-point refusal controls and document BASIC
+      overflow limits across the advertised targets.
 - [ ] Promote a consumer compiler pin only with fresh matching compiler/runtime
       evidence and the consumer's own regression gates.
 
