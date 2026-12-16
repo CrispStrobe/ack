@@ -165,5 +165,80 @@
     "verifiedVendoredFiles": 168,
     "stagingTestsPassed": 10,
     "compilerRequestTestsPassed": 5
+  },
+  "brickwrightInspectStack": {
+    "pullRequest": 2825,
+    "headRevision": "9bd5f48c8a2694ae9c97b89e442013a7e119f699",
+    "basePullRequest": 2827,
+    "baseRevision": "0c08813ab7445ccdad91086589f4d898ecac6c9c",
+    "changedPaths": [
+      "overlay/scratch-gui/src/components/tw-pseudocode/code-ide-toolbar.jsx",
+      "overlay/scratch-gui/src/components/tw-pseudocode/pseudocode-importer-actions.jsx",
+      "overlay/scratch-gui/src/lib/bw-lang/ack-em-console.js",
+      "overlay/scratch-gui/src/lib/bw-lang/ack-packaged-profiles.js",
+      "overlay/scratch-gui/src/lib/bw-lang/ack.js",
+      "overlay/scratch-gui/src/lib/bw-lang/em-ide-adapter.js",
+      "overlay/scratch-gui/src/lib/bw-lang/em-source-session.js",
+      "scripts/package-ack-wasm.mjs",
+      "test/ack-em-line-stops.test.mjs",
+      "test/ack-wasm-release-staging.test.mjs"
+    ],
+    "vendoredPackageUnmodifiedFromBase": true,
+    "sourceSessionTestsPassed": 5,
+    "compilerRequestTestsPassed": 5,
+    "releaseStagingTestsPassed": 11,
+    "ui": {
+      "currentPin": {
+        "capabilities": {
+          "supportsNamed": false,
+          "canInspect": false
+        },
+        "inspectEnabled": false
+      },
+      "mergedArtifact": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
   }
 }

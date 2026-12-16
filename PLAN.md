@@ -712,7 +712,12 @@ draft #2827 stages the published SDK and generated profiles on its current
 main. The 10 staging tests, five compiler-request tests and the separate
 Inspect replay passed. The staged package also rebuilt both deterministic
 tick fixtures and reproduced their output in native ACK, Node and cold
-offline Chromium. Brickwright main still pins `23e920745`.
+offline Chromium. Inspect draft #2825 is stacked on pin draft #2827.
+The ten-file Inspect diff shares the pin's exact package bytes. Its
+regenerated profile enables named values, and the Chromium fixture passed
+both named-value reads and the old-pin refusal. Brickwright main still pins
+`23e920745`.
+[Inspect and pin stack](https://github.com/CrispStrobe/brickwright/pull/2825)
 [Published SDK](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-2540187f5d50eb787e8ed4cf948a727ecc209736)
 [Brickwright pin draft](https://github.com/CrispStrobe/brickwright/pull/2827)
 [Hosted release workflow](https://github.com/CrispStrobe/ack/actions/runs/49887638653)
