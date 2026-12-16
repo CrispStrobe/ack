@@ -9,12 +9,6 @@
 
 int strcoll(const char* s1, const char* s2)
 {
-	while (*s1 == *s2++)
-	{
-		if (*s1++ == '\0')
-		{
-			return 0;
-		}
-	}
-	return *s1 - *--s2;
+	/* ACK supports only the C locale. */
+	return strcmp(s1, s2);
 }

@@ -1,4 +1,5 @@
 #include "mcg.h"
+#include "em_mes.h"
 
 static struct e_instr em;
 static struct basicblock* code_bb;
@@ -443,7 +444,7 @@ static void parse_pseu(void)
 static arith mes_get_cst(void)
 {
     EM_getinstr(&em);
-    if (em.em_type != EM_MESARG)
+    if (em.em_type != EM_MESARG || em.em_argtype != cst_ptyp)
         fatal("malformed MES");
     return em.em_cst;
 }
@@ -455,6 +456,20 @@ static void parse_mes(void)
     {
         case 0: /* error */
             fatal("MES 0 received (explicit halt)");
+
+        case ms_emx:
+        {
+            arith wordsize = mes_get_cst();
+            arith pointersize = mes_get_cst();
+#ifdef MCGG_OPTION_REQUIRE_EM44W
+            if (wordsize != 4 || pointersize != 8)
+                fatal("this backend requires EM 4/8");
+#else
+            if (wordsize != pointersize)
+                fatal("this backend requires equal EM word and pointer sizes");
+#endif
+            break;
+        }
 
         case 3: /* register variable */
         {

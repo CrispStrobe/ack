@@ -6,8 +6,8 @@
 
 #include <stdlib.h>
 
-static void qsort1(char*, char*, size_t);
-static int (*qcompar)(const char*, const char*);
+typedef int (*compare_fn)(const void*, const void*);
+static void qsort1(char*, char*, size_t, compare_fn);
 static void qexchange(char*, char*, size_t);
 static void q3exchange(char*, char*, char*, size_t);
 
@@ -17,12 +17,11 @@ void qsort(void* base, size_t nel, size_t width,
 	/* when nel is 0, the expression '(nel - 1) * width' is wrong */
 	if (!nel)
 		return;
-	qcompar = (int (*)(const char*, const char*))compar;
-	qsort1(base, (char*)base + (nel - 1) * width, width);
+	qsort1(base, (char*)base + (nel - 1) * width, width, compar);
 }
 
 static void
-qsort1(char* a1, char* a2, size_t width)
+qsort1(char* a1, char* a2, size_t width, compare_fn qcompar)
 {
 	char *left, *right;
 	char *lefteq, *righteq;
@@ -113,7 +112,8 @@ qsort1(char* a1, char* a2, size_t width)
 			goto again;
 		}
 		/* now sort the "smaller" part */
-		qsort1(a1, lefteq - width, width);
+		if (lefteq > a1)
+			qsort1(a1, lefteq - width, width, qcompar);
 		/* and now the larger, saving a subroutine call
 		   because of the for(;;)
 		*/

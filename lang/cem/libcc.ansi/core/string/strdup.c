@@ -9,7 +9,7 @@
 
 char* strdup(const char* s)
 {
-	int len = strlen(s);
+	size_t len = strlen(s);
 	char* p = malloc(len + 1);
 	if (p)
 		memcpy(p, s, len + 1);

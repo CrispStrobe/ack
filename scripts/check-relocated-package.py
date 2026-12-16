@@ -16,6 +16,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import tarfile
 import tempfile
 
@@ -143,6 +144,8 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/package-check")
     parser.add_argument("--work-parent", type=Path,
                         help="optional parent for extraction; must be outside the checkout")
+    parser.add_argument("--osxarm64-preview", action="store_true",
+                        help="run the native W5 console suite instead of the release smoke matrix")
     args = parser.parse_args()
     staging = args.staging.resolve()
     if not (staging / "bin/ack").is_file():
@@ -162,6 +165,8 @@ def main():
     # interpreter, which is the target every host package carries.
     host = manifest["host"]
     check_host(host)
+    if args.osxarm64_preview and host != "darwin-arm64":
+        parser.error("--osxarm64-preview requires a darwin-arm64 package and an Apple Silicon host")
     is_darwin = host.startswith("darwin-")
     artifact = manifest["artifact"]
     if Path(artifact["filename"]).name != artifact["filename"]:
@@ -173,7 +178,7 @@ def main():
     if (manifest["revision"], manifest["sourceTree"]) != (revision, source_tree):
         raise RuntimeError("package identity differs from the fixtures/checker checkout")
     if is_darwin:
-        targets = ("em22", "em44")
+        targets = () if args.osxarm64_preview else ("em22", "em44")
         runners = {}
     else:
         targets = ("linux386", "linux68k", "msdos86", "cpm")
@@ -210,7 +215,7 @@ def main():
         temporary.mkdir()
         env = dict(os.environ, ACKDIR=str(installation), TMPDIR=str(temporary))
         record["environment"] = {key: env[key] for key in ("ACKDIR", "TMPDIR")}
-        if is_darwin:
+        if is_darwin and not args.osxarm64_preview:
             # The packaged interpreter is the runner for its own EM targets.
             interpreter = installation / "lib" / "ack" / "em_int"
             if not interpreter.is_file():
@@ -231,7 +236,7 @@ def main():
             record["runners"][name] = {"version": version["stdout"].splitlines()[0],
                                        "executable": executable, "sha256": digest(Path(executable))}
         sources = {}
-        for suffix in ("c", "p", "mod", "bas"):
+        for suffix in (() if args.osxarm64_preview else ("c", "p", "mod", "bas")):
             source = work / ("smoke." + suffix)
             shutil.copyfile(ROOT / "examples/brickwright" / source.name, source)
             sources[suffix] = {"path": str(source), "sha256": digest(source)}
@@ -249,6 +254,18 @@ def main():
                 print(probe["stdout"].rstrip(), flush=True)
             record["driver"] = check_driver(installation, work, env, output, manifest)
             print(f"{host} extracted {record['driver']['stdout'].rstrip()}", flush=True)
+            if args.osxarm64_preview:
+                suite = ROOT / "tests/wide-model/w5/test-console-macos.py"
+                record["previewSuites"] = []
+                for name, flags in (("default", []), ("optimized", ["--optimize"])):
+                    log = output / ("osxarm64-" + name + ".json")
+                    result = run([sys.executable, suite, "--installed", "--staging", installation,
+                                  "--work", work / name, *flags], work, env, log, 300)
+                    record["previewSuites"].append({"mode": name, "log": log.name,
+                                                    "success": result["returncode"] == 0})
+                    if result["returncode"] != 0:
+                        raise RuntimeError("relocated osxarm64 suite failed: " + str(log))
+                    print("PASS: relocated osxarm64 " + name + " console suite", flush=True)
             for target in targets:
                 for optimization, flags in (("default", []), ("O6", ["-O6"])):
                     for suffix in sources:
@@ -310,6 +327,9 @@ def main():
         (output / "summary.json").write_text(json.dumps(record, indent=2) + "\n")
         if record["success"]:
             shutil.rmtree(workspace)
+    if args.osxarm64_preview:
+        print("Apple Silicon preview: both suites passed; original staging hidden and restored.")
+        return
     linked = len(record["checks"])
     executed = sum(check["stage"] == "executed-output-checked" for check in record["checks"])
     print("Relocation: " + str(linked) + " linked programs; " + str(executed) +

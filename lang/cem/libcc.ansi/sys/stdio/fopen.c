@@ -36,53 +36,54 @@ FILE* fopen(const char* name, const char* mode)
 	int i;
 	int rwmode = 0, rwflags = 0;
 	FILE* stream;
-	int fd, flags = 0;
+	int fd, flags = 0, modechar;
 
 	for (i = 0; __iotab[i] != 0; i++)
 		if (i >= FOPEN_MAX - 1)
 			return (FILE*)NULL;
 
-	switch (*mode++)
+	modechar = *mode++;
+	if (modechar == 'r')
 	{
-		case 'r':
-			flags |= _IOREAD | _IOREADING;
-			rwmode = O_RDONLY;
-			break;
-		case 'w':
-			flags |= _IOWRITE | _IOWRITING;
-			rwmode = O_WRONLY;
-			rwflags = O_CREAT | O_TRUNC;
-			break;
-		case 'a':
-			flags |= _IOWRITE | _IOWRITING | _IOAPPEND;
-			rwmode = O_WRONLY;
-			rwflags |= O_APPEND | O_CREAT;
-			break;
-		default:
-			return (FILE*)NULL;
+		flags = _IOREAD | _IOREADING;
+		rwmode = O_RDONLY;
 	}
+	else if (modechar == 'w')
+	{
+		flags = _IOWRITE | _IOWRITING;
+		rwmode = O_WRONLY;
+		rwflags = O_CREAT | O_TRUNC;
+	}
+	else if (modechar == 'a')
+	{
+		flags = _IOWRITE | _IOWRITING | _IOAPPEND;
+		rwmode = O_WRONLY;
+		rwflags = O_APPEND | O_CREAT;
+	}
+	else
+		return (FILE*)NULL;
 
 	while (*mode)
 	{
-		switch (*mode++)
+		modechar = *mode++;
+		if (modechar == 'b')
 		{
-			case 'b':
 #if ACKCONF_WANT_O_TEXT_O_BINARY
-				flags |= _IOBINARY;
+			flags |= _IOBINARY;
 #endif
-				continue;
-			case '+':
-				rwmode = O_RDWR;
-				flags |= _IOREAD | _IOWRITE;
-				continue;
-			/* The sequence may be followed by additional characters */
-			default:
-				break;
 		}
-		break;
+		else if (modechar == '+')
+		{
+			rwmode = O_RDWR;
+			flags |= _IOREAD | _IOWRITE;
+		}
+		else
+			break;
 	}
 
-#if !ACKCONF_WANT_O_TEXT_O_BINARY
+#if defined(ACKCONF_WANT_POSIX_OPEN_FLAGS)
+	fd = open(name, rwmode | rwflags, PMODE);
+#elif !ACKCONF_WANT_O_TEXT_O_BINARY
 	/* Perform a creat() when the file should be truncated or when
 	 * the file is opened for writing and the open() failed.
 	 */
@@ -115,6 +116,9 @@ FILE* fopen(const char* name, const char* mode)
 
 	stream->_count = 0;
 	stream->_fd = fd;
+#ifdef ACKCONF_STDIO_UNBUFFERED_DEFAULT
+	flags |= _IONBF;
+#endif
 	stream->_flags = flags;
 	stream->_buf = NULL;
 	__iotab[i] = stream;

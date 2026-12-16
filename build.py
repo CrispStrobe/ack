@@ -7,6 +7,10 @@ from glob import glob
 _plats = os.getenv("PLATS")
 if _plats == "all":
     PLATS = {dirname(p) for p in glob("*/build.py", root_dir="plat")}
+    # Release archives and the Windows installer include the entire staging
+    # directory. Keep the W5 prototype reachable only by an explicit build.
+    PLATS.remove("osxarm64")
+    export(name="osxarm64", deps=["plat/osxarm64+all"])
 else:
     PLATS = set(_plats.split(" "))
 

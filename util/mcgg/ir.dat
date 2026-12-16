@@ -2,6 +2,7 @@
 #
 #   I, F, L, D: int, float, long, double
 #   i, f: int, float; promoted to long, double based on size
+#   p: integer address, selected using the EM pointer size
 #   .: ignore this parameter
 #   ?: pull/push types from other ? parameters
 
@@ -9,11 +10,11 @@
 S ?=.. CONST
 V ?=.. REG
 S ?=?. NOP
-S I=.. LABEL
-S I=.. BLOCK
+S p=.. LABEL
+S p=.. BLOCK
 V ?=.. PAIR
 S ?=.. ANY
-S ?=.. LOCAL
+S p=.. LOCAL
 V ?=.. PHI
 
 # Magic stack operations
@@ -21,12 +22,12 @@ S ?=?. PUSH
 S ?=.. POP
 
 # Memory operations
-S ?=I. LOAD
-S I=I. LOADB
-S I=I. LOADH
-S ?=I? STORE
-S ?=I? STOREB
-S ?=I? STOREH
+S ?=p. LOAD
+S I=p. LOADB
+S I=p. LOADH
+S ?=p? STORE
+S ?=p? STOREB
+S ?=p? STOREH
 
 # Arithemetic operations
 S i=ii ADD
@@ -99,7 +100,7 @@ S I=I. IFLT
 S I=I. IFLE
 
 # Procedures
-S i=I. CALL
+S i=p. CALL
 S i=?. GETRET
 S ?=i. SETRET
 

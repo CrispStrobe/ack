@@ -9,8 +9,11 @@
 
 char* fgets(char* s, int n, FILE* stream)
 {
-	int ch;
+	int ch = 0;
 	char* ptr;
+
+	if (n <= 0)
+		return NULL;
 
 	ptr = s;
 	while (--n > 0 && (ch = getc(stream)) != EOF)
