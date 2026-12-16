@@ -39,9 +39,7 @@ typedef unsigned long scan_count_t;
 static char int_buf[INT_DIGITS + 2];
 
 #if ACKCONF_WANT_STDIO_FLOAT
-#define NUMLEN 512
-/* Floating collection retains its separate, historical field limit. */
-static char inp_buf[NUMLEN + 1];
+#include "../stdlib/ext_fmt.h"
 #endif
 
 int (*_doscan_get)(void);
@@ -152,87 +150,22 @@ static int o_collect(int c, char type, scan_count_t width, int limited,
 }
 
 #if ACKCONF_WANT_STDIO_FLOAT
-/* The function f_collect() reads a string that has the format of a
- * floating-point number. The function returns as soon as a format-error
- * is encountered, leaving the offending character in the input. This means
- * that 1.el leaves the 'l' in the input queue. Since all detection of
- * format errors is done here, _doscan() doesn't call strtod() when it's
- * not necessary, although the use of the width field can cause incomplete
- * numbers to be passed to strtod(). (e.g. 1.3e+)
- */
-static char* f_collect(int c, int width)
+struct float_input
 {
-	char* bufp = inp_buf;
-	int digit_seen = 0;
+	scan_count_t width;
+	scan_count_t count;
+	int limited;
+	int current;
+};
 
-	if (c == '-' || c == '+')
-	{
-		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
-	}
+static int float_next(void* input)
+{
+	struct float_input* field = input;
 
-	while (width && isdigit(c))
-	{
-		digit_seen++;
-		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
-	}
-	if (width && c == '.')
-	{
-		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
-		while (width && isdigit(c))
-		{
-			digit_seen++;
-			*bufp++ = c;
-			if (--width)
-				c = _doscan_get();
-		}
-	}
-
-	if (!digit_seen)
-	{
-		if (width && c != EOF)
-			_doscan_unget(c);
-		return inp_buf - 1;
-	}
-	else
-		digit_seen = 0;
-
-	if (width && (c == 'e' || c == 'E'))
-	{
-		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
-		if (width && (c == '+' || c == '-'))
-		{
-			*bufp++ = c;
-			if (--width)
-				c = _doscan_get();
-		}
-		while (width && isdigit(c))
-		{
-			digit_seen++;
-			*bufp++ = c;
-			if (--width)
-				c = _doscan_get();
-		}
-		if (!digit_seen)
-		{
-			if (width && c != EOF)
-				_doscan_unget(c);
-			return inp_buf - 1;
-		}
-	}
-
-	if (width && c != EOF)
-		_doscan_unget(c);
-	*bufp = '\0';
-	return bufp - 1;
+	field->current = o_next(&field->width, field->limited, &field->count);
+	return field->current;
 }
+
 #endif
 
 /*
@@ -254,9 +187,6 @@ int _doscan(const char* format, va_list ap)
 	int reverse; /* reverse the checking in [...] */
 	int kind;
 	int ic; /* the input character */
-#if ACKCONF_WANT_STDIO_FLOAT
-	long double ld_val;
-#endif
 
 	if (!*format)
 		return 0;
@@ -582,36 +512,39 @@ int _doscan(const char* format, va_list ap)
 			case 'f':
 			case 'g':
 			case 'G':
-				if (!(flags & FL_WIDTHSPEC) || width > NUMLEN)
-					width = NUMLEN;
+			{
+				struct float_input field;
+				struct EXTEND number;
+				int valid;
 
-				if (!width)
+				if ((flags & FL_WIDTHSPEC) && !width)
 					return done;
-				str = f_collect(ic, width);
-
-				if (str < inp_buf
-				    || (str == inp_buf
-				           && (*str == '-'
-				                  || *str == '+')))
+				field.width = width;
+				field.count = 0;
+				field.limited = flags & FL_WIDTHSPEC;
+				field.current = ic;
+				valid = _ext_read_decimal(ic, float_next, &field,
+				    (flags & FL_NOASSIGN) ? NULL : &number, NULL);
+				if (field.current != EOF)
+					_doscan_unget(field.current);
+				if (!valid)
 					return done;
 
-				/*
-			 * Although the length of the number is str-inp_buf+1
-			 * we don't add the 1 since we counted it already
-			 */
-				nrchars += str - inp_buf;
-
+				/* The outer scanner already counted the first byte. */
+				nrchars += field.count - 1;
 				if (!(flags & FL_NOASSIGN))
 				{
-					ld_val = strtod(inp_buf, &tmp_string);
+					double value = _ext_dbl_cvt(&number);
+
 					if (flags & FL_LONGDOUBLE)
-						*va_arg(ap, long double*) = (long double)ld_val;
+						*va_arg(ap, long double*) = (long double)value;
 					else if (flags & FL_LONG)
-						*va_arg(ap, double*) = (double)ld_val;
+						*va_arg(ap, double*) = value;
 					else
-						*va_arg(ap, float*) = (float)ld_val;
+						*va_arg(ap, float*) = (float)value;
 				}
 				break;
+			}
 #endif
 		} /* end switch */
 		conv++;

@@ -21,9 +21,9 @@
 #if ACKCONF_WANT_FLOAT
 
 static int b64_add(struct mantissa* e1, struct mantissa* e2);
-static b64_sft(struct mantissa* e1, int n);
+static void b64_sft(struct mantissa* e1, int n);
 
-static mul_ext(struct EXTEND* e1, struct EXTEND* e2, struct EXTEND* e3)
+static void mul_ext(struct EXTEND* e1, struct EXTEND* e2, struct EXTEND* e3)
 {
 	/*	Multiply the extended numbers e1 and e2, and put the
 		result in e3.
@@ -107,7 +107,7 @@ static mul_ext(struct EXTEND* e1, struct EXTEND* e2, struct EXTEND* e3)
 	}
 }
 
-static add_ext(struct EXTEND* e1, struct EXTEND* e2, struct EXTEND* e3)
+static void add_ext(struct EXTEND* e1, struct EXTEND* e2, struct EXTEND* e3)
 {
 	/*	Add two extended numbers e1 and e2, and put the result
 		in e3
@@ -213,7 +213,7 @@ cmp_ext(struct EXTEND* e1, struct EXTEND* e2)
 	return 1;
 }
 
-static b64_sft(struct mantissa* e1, int n)
+static void b64_sft(struct mantissa* e1, int n)
 {
 	if (n > 0)
 	{
@@ -520,7 +520,7 @@ static struct EXTEND r_big_ten_powers[] = { /* representation of 10 ** -(28*i) *
 #define BTP (int)(sizeof(big_ten_powers) / sizeof(big_ten_powers[0]))
 #define MAX_EXP (TP * BTP - 1)
 
-static add_exponent(struct EXTEND* e, int exp)
+static void add_exponent(struct EXTEND* e, int exp)
 {
 	int neg = exp < 0;
 	int divsz, modsz;
@@ -542,33 +542,31 @@ static add_exponent(struct EXTEND* e, int exp)
 	}
 }
 
-void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
+/* next() advances from the current byte to the next byte. On return the
+ * caller owns the lookahead. String callers can accept a valid significand
+ * followed by an incomplete exponent and rewind by the reported byte count.
+ * A null result checks the grammar without doing a floating conversion.
+ */
+int _ext_read_decimal(int c, int (*next)(void*), void* input,
+    struct EXTEND* e, int* incomplete)
 {
-	/*	Like strtod, but for extended precision */
-	int c;
 	int dotseen = 0;
 	int digitseen = 0;
 	unsigned long scale = 0;
 	int scale_negative = 0;
 
-	if (ss)
-		*ss = (char*)s;
-	while (isspace((unsigned char)*s))
-		s++;
-
-	e->sign = 0;
-	e->exp = 0;
-	e->m1 = e->m2 = 0;
-
-	c = *s;
-	switch (c)
+	if (incomplete)
+		*incomplete = 0;
+	if (e)
 	{
-		case '-':
-			e->sign = 1;
-		case '+':
-			s++;
+		e->sign = (c == '-');
+		e->exp = 0;
+		e->m1 = e->m2 = 0;
 	}
-	while (c = (unsigned char)*s++, isdigit(c) || (c == '.' && !dotseen))
+	if (c == '-' || c == '+')
+		c = next(input);
+
+	for (; isdigit(c) || (c == '.' && !dotseen); c = next(input))
 	{
 		if (c == '.')
 		{
@@ -576,6 +574,8 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 			continue;
 		}
 		digitseen = 1;
+		if (!e)
+			continue;
 		if (e->m1 <= (unsigned long)(0xFFFFFFFF) / 10)
 		{
 			struct mantissa a1;
@@ -598,33 +598,39 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 			scale++;
 	}
 	if (!digitseen)
-		return;
-
-	if (ss)
-		*ss = (char*)s - 1;
+		return 0;
 
 	if (c == 'E' || c == 'e')
 	{
 		unsigned long exponent = 0;
-		int exponent_negative = (*s == '-');
+		int exponent_width = 1;
+		int exponent_negative;
 		int exponent_overflow = 0;
 
-		if (*s == '-' || *s == '+')
-			s++;
-		if (isdigit((unsigned char)*s))
+		c = next(input);
+		exponent_negative = (c == '-');
+		if (c == '-' || c == '+')
 		{
-			do
-			{
-				unsigned int digit = *s++ - '0';
+			c = next(input);
+			exponent_width++;
+		}
+		if (!isdigit(c))
+		{
+			if (!incomplete)
+				return 0;
+			*incomplete = exponent_width;
+		}
+		for (; isdigit(c); c = next(input))
+		{
+			unsigned int digit = c - '0';
 
-				if (exponent > ULONG_MAX / 10 ||
-				    (exponent == ULONG_MAX / 10 && digit > ULONG_MAX % 10))
-					exponent_overflow = 1;
-				else if (!exponent_overflow)
-					exponent = exponent * 10 + digit;
-			} while (isdigit((unsigned char)*s));
-			if (ss)
-				*ss = (char*)s;
+			if (!e || exponent_overflow)
+				continue;
+			if (exponent > ULONG_MAX / 10 ||
+			    (exponent == ULONG_MAX / 10 && digit > ULONG_MAX % 10))
+				exponent_overflow = 1;
+			else
+				exponent = exponent * 10 + digit;
 		}
 
 		/* Cancel opposite scales before applying the table's range.
@@ -650,8 +656,8 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 		else
 			scale += exponent;
 	}
-	if (e->m1 == 0 && e->m2 == 0)
-		return;
+	if (!e || (e->m1 == 0 && e->m2 == 0))
+		return 1;
 	if (scale > MAX_EXP)
 	{
 		scale = MAX_EXP;
@@ -664,11 +670,33 @@ void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
 		e->exp--;
 	}
 	add_exponent(e, scale_negative ? -(int)scale : (int)scale);
+	return 1;
+}
+
+static int string_next(void* input)
+{
+	const char** cursor = input;
+
+	++*cursor;
+	return (unsigned char)**cursor;
+}
+
+void _str_ext_cvt(const char* s, char** ss, struct EXTEND* e)
+{
+	const char* start = s;
+	int incomplete;
+
+	while (isspace((unsigned char)*s))
+		s++;
+	if (_ext_read_decimal((unsigned char)*s, string_next, &s, e, &incomplete))
+		start = s - incomplete;
+	if (ss)
+		*ss = (char*)start;
 }
 
 #include <math.h>
 
-static ten_mult(struct EXTEND* e)
+static void ten_mult(struct EXTEND* e)
 {
 	struct EXTEND e1 = *e;
 

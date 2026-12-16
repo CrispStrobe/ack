@@ -617,7 +617,7 @@ jobs:
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest,floatio.c --output .obj/i51-suite-stc12
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest,floatio.c --output .obj/i51-suite-stc15
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest --output .obj/i51-suite-stc15
         # The calloc fixture requires successful allocation. malloc's minimum
         # 512-byte break request cannot fit these parts' 256-byte xdata.
         # Varargs and INN now execute, so neither is a capacity exclusion.
