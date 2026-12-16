@@ -954,6 +954,10 @@ Activate that SDK before building, or name its `emcc` explicitly:
 python3 scripts/build-wasm.py --jobs 4 --emcc /path/to/emsdk/upstream/emscripten/emcc
 ```
 
+Set `HOSTCC="ccache clang"` or `HOSTCC="sccache clang"` to cache the native
+stage compilation. The Wasm build replaces that launcher and compiler with
+the pinned `emcc` while keeping the compiler flags and linker inputs.
+
 The default package directory is `.obj/wasm/package`; `--output` chooses
 another directory below `.obj` or outside the source checkout. Other output
 directories inside the checkout are rejected so generated package files cannot
