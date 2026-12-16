@@ -22,6 +22,35 @@ begin
 end.
 """
 
+SCOPED_SOURCE = """program ownership(output);
+procedure left;
+  procedure inspect;
+  var x: integer;
+  begin
+    x := 11;
+    {$I 'print.p.inc'}
+  end;
+begin
+  inspect
+end;
+procedure right;
+  procedure inspect;
+  var other, x: integer;
+  begin
+    other := 17;
+    x := 22;
+    {$I 'print.p.inc'}
+    writeln(other:1)
+  end;
+begin
+  inspect
+end;
+begin
+  left;
+  right
+end.
+"""
+
 
 def main(staging):
     staging = Path(staging).resolve()
@@ -52,7 +81,24 @@ def main(staging):
             run(ack, *flags, *options, '-o', 'frame.out', 'frame.p')
             assert run(tools / 'em_int', 'frame.out') == b'16909053\n'
 
-    print('EM44 Pascal emitted both named integer locals and ran with and without -g')
+        (directory / 'ownership.p').write_text(SCOPED_SOURCE, encoding='ascii')
+        (directory / 'print.p.inc').write_text('    writeln(x:1);\n', encoding='ascii')
+        run(ack, *flags, '-g', '-c.k', '-o', 'ownership.k', 'ownership.p')
+        run(tools / 'em_decode', 'ownership.k', 'ownership.e')
+        scoped = (directory / 'ownership.e').read_text(encoding='ascii')
+        # The display name is the same, but each N_FUN must reference its own PRO.
+        procedures = re.findall(
+            r"^ mes 12,'inspect:Q[^']*',36,2,\$(\w+)\n"
+            r"((?: mes 12,.*\n)*) pro \$(\w+),", scoped, re.M)
+        assert len(procedures) == 2, 'missing nested procedure symbol records'
+        assert procedures[0][0] != procedures[1][0], 'duplicate nested procedure references'
+        for (reference, local_records, definition), offset in zip(procedures, (-4, -8)):
+            assert reference == definition, (reference, definition)
+            assert re.search(rf"^ mes 12,'x:\d+;\\000',128,0,{offset}$", local_records, re.M)
+        run(ack, *flags, '-g', '-o', 'ownership.out', 'ownership.p')
+        assert run(tools / 'em_int', 'ownership.out') == b'11\n22\n17\n'
+
+    print('EM44 Pascal debug symbols match the named locals and their generated procedures')
 
 
 if __name__ == '__main__':
