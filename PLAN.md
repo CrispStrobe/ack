@@ -674,7 +674,13 @@ retains typed argument values and refusal results as an Actions artifact.
 The [local replay receipt](doc/audit/2026-12-16/pascal-debug-transport-receipt.json)
 records an independent cold offline Chromium replay of the exact EM44
 package. The [hosted artifact qualification](https://github.com/CrispStrobe/ack/actions/runs/49856019474)
-is pending. Downstream replay with the selected Brickwright package remains open.
+is pending. The [Brickwright Code module replay](doc/audit/2026-12-16/pascal-debug-brickwright-replay.json)
+reproduced the Pascal breakpoint, step into and step out in Chromium with the
+shipped ACK `23e920745` pin, the staged `9d377c853` release and the local
+parameter-enabled EM44 candidate. The existing Brickwright source session
+exposes line stepping. Named value reads still need a Brickwright integration,
+and the [merged parameter SDK](https://github.com/CrispStrobe/ack/actions/runs/49841335325)
+is awaiting hosted qualification.
 
 ### P0-5. Finish exact signed/unsigned 64-bit values (W64-1)
 

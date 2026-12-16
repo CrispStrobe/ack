@@ -1,0 +1,188 @@
+{
+  "currentPin": {
+    "revision": "23e920745b21230ddbe432dd23f657b57e748837",
+    "imageSha256": "9aca0c693bf362064e450cd8a79e34e6caf2eba235880001c384c86ebca528d3",
+    "breakpoint": {
+      "id": 1,
+      "reason": "breakpoint",
+      "events": 2,
+      "executed": 75,
+      "nextPC": 49,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 10,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "into": {
+      "id": 2,
+      "reason": "step",
+      "events": 3,
+      "executed": 78,
+      "nextPC": 5,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 5,
+        "exact": true,
+        "frame": 2147483584
+      }
+    },
+    "out": {
+      "id": 3,
+      "reason": "step",
+      "events": 5,
+      "executed": 90,
+      "nextPC": 55,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 11,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "exit": {
+      "exitCode": 0
+    },
+    "stdout": "         12\n",
+    "offersNamedReads": false,
+    "verifiedPackageFiles": 155,
+    "manifestSha256": "957fbe8006f31bd9770fabeb3ea00eb46b3672bb5639b3e8d13b23c0389da853",
+    "archiveSha256": "3a5d9566986c2f08414b92c21ac60dbf3c98f3f76f230fce075f405f9934d02c",
+    "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-23e920745b21230ddbe432dd23f657b57e748837",
+    "matchesVendoredManifest": true
+  },
+  "frameRelease": {
+    "revision": "9d377c85326fb50e0194d81d3a62c42b79a94cb2",
+    "imageSha256": "5528a5372eed77e02c34755ee2f726802f0ec2e7a88e1838f78422c6ba68b87c",
+    "breakpoint": {
+      "id": 1,
+      "reason": "breakpoint",
+      "events": 2,
+      "executed": 102,
+      "nextPC": 63,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 10,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "into": {
+      "id": 2,
+      "reason": "step",
+      "events": 3,
+      "executed": 106,
+      "nextPC": 8,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 5,
+        "exact": true,
+        "frame": 2147483584
+      }
+    },
+    "out": {
+      "id": 3,
+      "reason": "step",
+      "events": 5,
+      "executed": 120,
+      "nextPC": 72,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 11,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "exit": {
+      "exitCode": 0
+    },
+    "stdout": "         12\n",
+    "offersNamedReads": false,
+    "verifiedPackageFiles": 166,
+    "manifestSha256": "b38de95d06d3993b1b20ddb969ebe65b5af6059494743ef82921959b779a0f68",
+    "archiveSha256": "643f36295af7ea285aed05d22009b80e3371f37a5c761cb41ec342faab1e6110",
+    "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-9d377c85326fb50e0194d81d3a62c42b79a94cb2"
+  },
+  "localParameterCandidate": {
+    "revision": "d1b85dece4ac479f141ad36d97c326c5f3f95cba",
+    "imageSha256": "5528a5372eed77e02c34755ee2f726802f0ec2e7a88e1838f78422c6ba68b87c",
+    "breakpoint": {
+      "id": 1,
+      "reason": "breakpoint",
+      "events": 2,
+      "executed": 102,
+      "nextPC": 63,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 10,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "into": {
+      "id": 2,
+      "reason": "step",
+      "events": 3,
+      "executed": 106,
+      "nextPC": 8,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 5,
+        "exact": true,
+        "frame": 2147483584
+      }
+    },
+    "out": {
+      "id": 3,
+      "reason": "step",
+      "events": 5,
+      "executed": 120,
+      "nextPC": 72,
+      "location": {
+        "source": null,
+        "digest": null,
+        "file": "main.pas",
+        "line": 11,
+        "exact": true,
+        "frame": 2147483608
+      }
+    },
+    "exit": {
+      "exitCode": 0
+    },
+    "stdout": "         12\n",
+    "offersNamedReads": false,
+    "verifiedPackageFiles": 58,
+    "manifestSha256": "60a8709a4a3ce314a9091f6b0c6fef3bdc3e81a831d665f594aa3bdd990cfa32"
+  },
+  "browserVersion": "151.0.7922.34",
+  "source": "program calls(output);\nvar x: integer;\nprocedure addtwo;\nbegin\n  x := x + 1;\n  x := x + 1\nend;\nbegin\n  x := 10;\n  addtwo;\n  writeln(x)\nend.\n",
+  "network": "Local package server only",
+  "brickwrightRevision": "69ffb832d0c7a0dcd243c94092e335bb60da7e96",
+  "entryPoints": [
+    "scripts/package-ack-wasm.mjs",
+    "overlay/scratch-gui/src/lib/bw-lang/ack.js",
+    "overlay/scratch-gui/src/lib/bw-lang/ack-em-console.js",
+    "overlay/scratch-gui/src/lib/bw-lang/em-source-session.js"
+  ],
+  "stagingTestsPassed": 10,
+  "testScope": "Brickwright Code compiler and source-session modules with the package served on localhost in Chromium.",
+  "parameterReleaseWorkflowRunId": 49841335325
+}
