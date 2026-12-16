@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "sdk": {
+    "revision": "31da8062daf7d07aa9103a64e17cd454a1e29b34",
+    "host": "darwin-arm64",
+    "driverSha256": "a5fc0853cdc67c47395b06cd0264d301026454a13a7eef7cb0ef44baa869dbb3"
+  },
+  "scope": "Local SDK component overlays. Hosted package qualification uses independent full builds.",
+  "guest": {
+    "isolation": "QEMU TCG, no network or disk, fresh initramfs",
+    "hostQemu": "QEMU emulator version 11.0.2",
+    "linux": "Linux (none) 6.12.115-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 x86_64 Linux",
+    "m68k": "qemu-m68k version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)",
+    "i386": "Linux IA32 emulation",
+    "m68kCpu": "m68040",
+    "kernelSha256": "8ce908a8cb28d55adcacacf8a16609fa400e07a8826f0084ae5b13b8cb91b9ab",
+    "rootFileSystemSha256": "2d7f46af9b7e86ad64ebeba3fe9b75b62dd5b259e708afb2ab21268f627696e5",
+    "debianQemuPackageSha256": "c3e3ba2bd87f8c5b9a5da5ef21b5a3b82d7c63b89dd448d9ddaa4eabc5b6e402",
+    "m68kEmulatorSha256": "dcefeb7ebdfe0c68e2e6148ffe19c7cfde2c684901452213f73fa126c0b8672f",
+    "initRamFsSha256": "9fb57ca23bdde32b907dd02b9e28cd96187df925484ba1f42f1ad0949fe8e288",
+    "serialLogSha256": "e7873fa97c312e5dfefbaf4c63eadc550c87b6cd9746d997eeaa7e9c2527f2d3",
+    "kernelSource": "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/netboot/",
+    "rootFileSystemSource": "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-minirootfs-3.22.8-x86_64.tar.gz",
+    "m68kEmulatorSource": "https://packages.debian.org/bookworm/amd64/qemu-user-static/download",
+    "execution": {
+      "linux386": "Execute the static ELF32 image directly in the Linux x86_64 guest.",
+      "linux68k": "Run the static ELF32 image with qemu-m68k -cpu m68040 in the same Linux guest."
+    }
+  },
+  "summary": {
+    "candidates": 44,
+    "matched": 50,
+    "controls": 6
+  },
+  "hostedLinuxRunIds": {
+    "404": 49596971181,
+    "405": 49598949683,
+    "406": 49603000224,
+    "407": 49606220111
+  },
+  "prRevisions": {
+    "404": "3f34118ebbfe6350051627d3af515701d0425f88",
+    "405": "a4b1de069aff95d9f4ffef317e82e23dce7fa75f",
+    "406": "1840daa1581ecf4b75750a69c019a19ca8290d15",
+    "407": "8975a403d4bab4f8e85b5ce9bddd250e13f2226e"
+  },
+  "toolchainVariants": {
+    "404": {
+      "frontendSha256": "09b01c4bb7f44122a43cf423a963337256c249d49aad94a5d832917dc12b8cc8",
+      "addedSourceSha256": {
+        "ext_comp.c": "0235a79882458e0edc3971857ffb57eae34435e0c3896007d8a08687c90be422"
+      },
+      "libcSha256ByTarget": {
+        "linux386": "56593ac8a309907321ecfb115acc99e55a8e0221342d8f843b4120bdbfb3fbef",
+        "linux68k": "0b133ff3ca9cac9c80a7e9f4305d6bfda25ade8856ca8e7fc08e565a75e55a01"
+      }
+    },
+    "405": {
+      "frontendSha256": "09b01c4bb7f44122a43cf423a963337256c249d49aad94a5d832917dc12b8cc8",
+      "addedSourceSha256": {},
+      "libcSha256ByTarget": {
+        "linux386": "3c256ad1439b7a84e14bff217a042280d8cc71277f05d0ff676c98a89339a762",
+        "linux68k": "294e267256b5b4c6ce81118d95b176da18b64125a8e7ba443e378c9f34aff957"
+      }
+    },
+    "406": {
+      "frontendSha256": "b2fc88bfc7c37d4b799cf689d9054abe24220b22b2c4bfd90c03ae353abce3c5",
+      "addedSourceSha256": {},
+      "libcSha256ByTarget": {
+        "linux386": "56593ac8a309907321ecfb115acc99e55a8e0221342d8f843b4120bdbfb3fbef",
+        "linux68k": "0b133ff3ca9cac9c80a7e9f4305d6bfda25ade8856ca8e7fc08e565a75e55a01"
+      }
+    },
+    "407": {
+      "frontendSha256": "09b01c4bb7f44122a43cf423a963337256c249d49aad94a5d832917dc12b8cc8",
+      "addedSourceSha256": {},
+      "libcSha256ByTarget": {
+        "linux386": "d36dc1365107ea1701db5240d6a42126e1353a4b18d1ba6a1021a38091ccfc6c",
+        "linux68k": "a7b048e3553945558e2b68d228d490db47150b0d515e78f47963beeb38433376"
+      }
+    },
+    "baseline": {
+      "frontendSha256": "09b01c4bb7f44122a43cf423a963337256c249d49aad94a5d832917dc12b8cc8",
+      "addedSourceSha256": {},
+      "libcSha256ByTarget": {
+        "linux386": "56593ac8a309907321ecfb115acc99e55a8e0221342d8f843b4120bdbfb3fbef",
+        "linux68k": "0b133ff3ca9cac9c80a7e9f4305d6bfda25ade8856ca8e7fc08e565a75e55a01"
+      }
+    }
+  },
+  "fixtureHashesByPr": {
+    "404": {
+      "cuf64/strtod-exponent": "e6a3492800dc72b36b8c2b79145a344e34b4086482b81ba796a3f09c70ba3c3e"
+    },
+    "405": {
+      "cuf64/scanf-decimal": "bcf34de497e2f36a853897ff794a5d1baf3a7d5921688119b69fd4c1ac3e07b5",
+      "cuf64/strtod-exponent": "e6a3492800dc72b36b8c2b79145a344e34b4086482b81ba796a3f09c70ba3c3e",
+      "inttypes/scanf": "e2d049f509c12877382e79f140f1b0c8cb34197d454d0bf17f095f5ad0051485",
+      "inttypes/scanf-fields": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe"
+    },
+    "406": {
+      "cuf64/long-number-tokens": "fba5b801b0476a3b4f70da650014c623f028efcb7b206c54b31a2e0b45a9396f",
+      "cuf64/decimal-rounding": "1cd3de4ba22cccd28a11f0fbd843c5da6173ec446d8fffa65ee3900eefbace97"
+    },
+    "407": {
+      "printf/float-precision": "26a8b1e01d0d7a8c907c5494c388568ec7d22e74001348c866dbe320287e86d9",
+      "printf/printf-ll": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+      "inttypes/printf-fields": "63f46933bc058688389e2d8ba3d299fa4c48bb3f2b7de26c79687344aaa2ff7f",
+      "cuf64/ieee-specials": "0feab6ca11eff2e90986d56bbba487843952cda30a1124f5a31215243fb95621"
+    }
+  },
+  "rows": [
+    {
+      "id": "404-linux386-default-strtod-exponent-candidate",
+      "pr": 404,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "23c074e71cffbe328dd52eae978bdae458f67ff05abe8cf8eaa11a7c09b40538",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "404-linux386-O6-strtod-exponent-candidate",
+      "pr": 404,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "30e455e9d5531ca0f6663deb077391b07884a6150efebc79f1e8795a2cbb21d5",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "404-linux68k-default-strtod-exponent-candidate",
+      "pr": 404,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "b4d0e07fdaeccf304d7da49a6b4191833fada50978ee75a20e044d0cd6bdd70c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "404-linux68k-O6-strtod-exponent-candidate",
+      "pr": 404,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "9f5f6f6b78ae5f78c009b6808770e7098f859d69caad90a2fb5ef4b81fcfbff0",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-default-scanf-decimal-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "95963666cfcf8b6bbec6d00f97bfcfbfd98ab5c63873d5a19dbf6be0702f47b9",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-O6-scanf-decimal-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "d9b11527e59c19824f9977c14efc245d14e53a5841f2c82c7a7a9bb9de054624",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux68k-default-scanf-decimal-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "d1f92ee454440e5020a5226929c6b27756b3467faf2550d659bb810fb23173ad",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux68k-O6-scanf-decimal-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "ab2d8fcee34f50d55b2960ade9b2d381ab15bfd97fcad264e797302e77938205",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-default-strtod-exponent-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "8499f5b064c575ca3aeaf2c4b75e04cb046e9272c65858f901d1ba57dd4f1e32",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-O6-strtod-exponent-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "e04b6dbea0a007fd7e8e472ce4ac7e7ecdce2a1540aa556c08d6dff6de5cfce0",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux68k-default-strtod-exponent-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "3469cc9b7bcc4e89690442fd05b3f4577cde9e1cd73ca5a79a72ee0da7281e2c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux68k-O6-strtod-exponent-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "c66c1f9672a36f199919deb276f5b339be4d091879c4953477454c40ab3e3bbf",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-default-scanf-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "inttypes/scanf",
+      "imageSha256": "7ba3bd53199afcfff5e238055ff289b5ecb89159654970c8b08b11c16bb2a1be",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf regressions ok\n"
+    },
+    {
+      "id": "405-linux386-O6-scanf-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "inttypes/scanf",
+      "imageSha256": "0da6ab3e2845d78f46dac12d00b5c95e126ec1a6e988bc74ea2d49cf1de9f5c7",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf regressions ok\n"
+    },
+    {
+      "id": "405-linux68k-default-scanf-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "inttypes/scanf",
+      "imageSha256": "6a00c373172c982c8c0558c0a020078dbc994784fdd4f26d5701a341c871d994",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf regressions ok\n"
+    },
+    {
+      "id": "405-linux68k-O6-scanf-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "inttypes/scanf",
+      "imageSha256": "bf4ac1af9be3cdab021fa77f392f483b535cd9e8e1959f48499be547572b030c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf regressions ok\n"
+    },
+    {
+      "id": "405-linux386-default-scanf-fields-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "inttypes/scanf-fields",
+      "imageSha256": "9b69108637d78febe249f5040655a46619ed27b341ea5947ea05eb9378d66921",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf fields: 1324 checks passed\n"
+    },
+    {
+      "id": "405-linux386-O6-scanf-fields-candidate",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "inttypes/scanf-fields",
+      "imageSha256": "c74ce176aac552b07837104018082798a43ccb69e8e99a6cf6f45c854b0b207c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf fields: 1324 checks passed\n"
+    },
+    {
+      "id": "405-linux68k-default-scanf-fields-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "inttypes/scanf-fields",
+      "imageSha256": "4292e1b775362ad534e5ef44f4a7db01adad26387606f5bab58228bab883d4e5",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf fields: 1324 checks passed\n"
+    },
+    {
+      "id": "405-linux68k-O6-scanf-fields-candidate",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "inttypes/scanf-fields",
+      "imageSha256": "3e0752790c3bb69cc17566521447d79d716441d062c1612244675ef70d522931",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer scanf fields: 1324 checks passed\n"
+    },
+    {
+      "id": "406-linux386-default-long-number-tokens-candidate",
+      "pr": 406,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/long-number-tokens",
+      "imageSha256": "4207e0ea08b601d500fc5aa662841c73b75237cf5fc00693cc630ec402bf0e9f",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux386-O6-long-number-tokens-candidate",
+      "pr": 406,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/long-number-tokens",
+      "imageSha256": "fdd4138c0817aa69c9cb6d1e6fb8c1ebb907e4edde5b79b71b5c315f65f020ba",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux68k-default-long-number-tokens-candidate",
+      "pr": 406,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/long-number-tokens",
+      "imageSha256": "28eb5048e9ea0ad3056ae7c2d350f451ca9b81b18097b16d56f016a967a14de0",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux68k-O6-long-number-tokens-candidate",
+      "pr": 406,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/long-number-tokens",
+      "imageSha256": "6c384b13f5f2689862270b4048650c7e3e8332f9c015dd519bba9246cb91fa18",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux386-default-decimal-rounding-candidate",
+      "pr": 406,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/decimal-rounding",
+      "imageSha256": "4b296f7d8517acf5baf8b5d605e18aafba08f5c7677afa56c26c544784e55e6f",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux386-O6-decimal-rounding-candidate",
+      "pr": 406,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/decimal-rounding",
+      "imageSha256": "ca33a75dbc4a8632d965c454d20a3f641ac84657176454d8d99ad1192cf38d56",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux68k-default-decimal-rounding-candidate",
+      "pr": 406,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/decimal-rounding",
+      "imageSha256": "68857a32fafc261d4d122c31b8a7061ce68dabaaa2d588f5ffff812b94b1d0e7",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "406-linux68k-O6-decimal-rounding-candidate",
+      "pr": 406,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/decimal-rounding",
+      "imageSha256": "cdecbf6ed3b9f801a18cbefb3789d26e86def72de20b781e10d61f65fa9d3e1e",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-default-float-precision-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "printf/float-precision",
+      "imageSha256": "4257b70606ee8a99be84c0416cf6a7d2bb365c321f07fe97e3bb4a58878c52ec",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-O6-float-precision-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "printf/float-precision",
+      "imageSha256": "96d60593fadeca38ed52fd2772d44aee9886bedbdf88180892ac521e72a91876",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux68k-default-float-precision-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "printf/float-precision",
+      "imageSha256": "8c7831b636010efd8c504d9f9defbab2b359a40e830c5e02942d906eb45a3962",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux68k-O6-float-precision-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "printf/float-precision",
+      "imageSha256": "ee0a84809d71db9e2998a2d3a95673ba520f8896d1db62d54a0d147c8753602a",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-default-printf-ll-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "printf/printf-ll",
+      "imageSha256": "226686ded85a8717b8fe842be132f08d9cbe1ace4fa401f1a3e9da51738a9c7c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-O6-printf-ll-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "printf/printf-ll",
+      "imageSha256": "effe5789a2ab4cddf81ada85adb3878d78d9b78122e3bb153fc13322f9589d3d",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux68k-default-printf-ll-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "printf/printf-ll",
+      "imageSha256": "21bf457c3b134b2bafd68cbb190e83cb0388217ca3130eb961b836dbb675f25d",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux68k-O6-printf-ll-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "printf/printf-ll",
+      "imageSha256": "e7ad96411397d1e571c64903d0954b23c4a8827b77afd72c77d8777de65493ee",
+      "expected": 0,
+      "exit": 0,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-default-printf-fields-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "inttypes/printf-fields",
+      "imageSha256": "db7d740a51729b893007a700bf7f3d0f4e3dcc9c5889557cf004a7e18d189e0c",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer printf fields: 291 checks passed\n"
+    },
+    {
+      "id": "407-linux386-O6-printf-fields-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "inttypes/printf-fields",
+      "imageSha256": "157fa09d7edf67d07a0e8f2dec48823eb7589ce64d3c0d37b80ba8d029b298c7",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer printf fields: 291 checks passed\n"
+    },
+    {
+      "id": "407-linux68k-default-printf-fields-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "inttypes/printf-fields",
+      "imageSha256": "ae2665b2da10f5c02f87900bd73dcf6612c0ab7a8f9048e38456943bfa4589bb",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer printf fields: 291 checks passed\n"
+    },
+    {
+      "id": "407-linux68k-O6-printf-fields-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "inttypes/printf-fields",
+      "imageSha256": "a4220bc16d84cb4d263fa9410d5918e3a36f81918c69e0fd6e434513b2276abb",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "ACK integer printf fields: 291 checks passed\n"
+    },
+    {
+      "id": "407-linux386-default-ieee-specials-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/ieee-specials",
+      "imageSha256": "31af5e383d737c3398a716455d9ab5ff7659fe165b38289ff84c3b71b6211be0",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "IEEE specials: 2250 checks passed\n"
+    },
+    {
+      "id": "407-linux386-O6-ieee-specials-candidate",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "O6",
+      "fixture": "cuf64/ieee-specials",
+      "imageSha256": "973c1b499fa7d903ea08507c64804584dade68a4171bc19145557c54618f6b32",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "IEEE specials: 2250 checks passed\n"
+    },
+    {
+      "id": "407-linux68k-default-ieee-specials-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/ieee-specials",
+      "imageSha256": "f56aec74f84dc96be3ecb4c8f9641c880f265b15dab09768d2e6b78260dafddd",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "IEEE specials: 2250 checks passed\n"
+    },
+    {
+      "id": "407-linux68k-O6-ieee-specials-candidate",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "O6",
+      "fixture": "cuf64/ieee-specials",
+      "imageSha256": "7fae43e876f1100973dad336599e7b5d39c2a6bd86ed7e1aa17c1de9938306bf",
+      "expected": 0,
+      "exit": 0,
+      "stdout": "IEEE specials: 2250 checks passed\n"
+    },
+    {
+      "id": "404-linux386-default-strtod-exponent-control",
+      "pr": 404,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "ba8eb527b30c5cafe5db5fe198f1397fbc2fd3e67c30e6e010893da89b6218b2",
+      "expected": 8,
+      "exit": 8,
+      "stdout": ""
+    },
+    {
+      "id": "404-linux68k-default-strtod-exponent-control",
+      "pr": 404,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/strtod-exponent",
+      "imageSha256": "6f4fd46566a221cf6a7980583040eacdede3620ebe03a56a214d2dc9ce532199",
+      "expected": 8,
+      "exit": 8,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux386-default-scanf-decimal-control",
+      "pr": 405,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "a577d410f75a0847f46142432a6ac8c63c4abe2e584964b1ac93befe44d0eb2f",
+      "expected": 8,
+      "exit": 8,
+      "stdout": ""
+    },
+    {
+      "id": "405-linux68k-default-scanf-decimal-control",
+      "pr": 405,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "cuf64/scanf-decimal",
+      "imageSha256": "38cbcde73421da798ef39531509405141cc11df16110160d2384faefd56c9313",
+      "expected": 8,
+      "exit": 8,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux386-default-float-precision-control",
+      "pr": 407,
+      "target": "linux386",
+      "optimization": "default",
+      "fixture": "printf/float-precision",
+      "imageSha256": "5ec91b340ca4be5c8c1b09ae6bd91b9b1134830b58cb1d9ec7e32480773759f6",
+      "expected": 1,
+      "exit": 1,
+      "stdout": ""
+    },
+    {
+      "id": "407-linux68k-default-float-precision-control",
+      "pr": 407,
+      "target": "linux68k",
+      "optimization": "default",
+      "fixture": "printf/float-precision",
+      "imageSha256": "dab1ff178d32fbd16aa2bb8a3dc875d21d977649a3e17b7f3187533000501e23",
+      "expected": 1,
+      "exit": 1,
+      "stdout": ""
+    }
+  ]
+}

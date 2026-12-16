@@ -1,0 +1,68 @@
+{
+  "em22": {
+    "revision": "d7c4876ac71750150c2cab8dd73302747adfeffa",
+    "workflowRun": 49596515310,
+    "artifact": 16921157026,
+    "artifactSha256": "a857bc8c34343b3958a8f185d9310499e07ff3ea9424806f3cb8666062a82c48",
+    "packageJob": 152727930175,
+    "uploadStep": 18,
+    "packageManifestSha256": "799cabf7b5699c9efb3e8e7cf3dbd60ff981c13425090a42e7e41b09bec95f8b",
+    "externalEmManifestSha256": "cdc6183956ea55ec3efda068f7e904971fe7edf52da9deef8d5df2f4c01804da",
+    "checksummedPayloads": 11,
+    "packageFiles": 165,
+    "externalEmPackageFiles": 54,
+    "profiles": {
+      "em22": {
+        "matchedExecutions": 7,
+        "requestRefusals": 9,
+        "offlineMissingRunner": "OFFLINE_INSTALL_FAILED",
+        "chromiumVersion": "151.0.7922.34",
+        "nativeReceiptSha256": "1f98484558bbc5887dd68fbd7a3da9bd5b24bfd2706c1d37d37844fcf95ba4ef",
+        "browserReceiptSha256": "a7534b0c1f0a462be90c37ca9ba693758596e1a4b98f4d01d393acbd0b876f66"
+      }
+    },
+    "localChromiumReplay": {
+      "profile": "em22",
+      "version": "151.0.7922.34",
+      "matchedExecutions": 7,
+      "receiptSha256": "a7534b0c1f0a462be90c37ca9ba693758596e1a4b98f4d01d393acbd0b876f66"
+    }
+  },
+  "cpm": {
+    "revision": "9af438583dbaf808549cf3c015a20f1f1ee87a0d",
+    "workflowRun": 49596522188,
+    "artifact": 16919659061,
+    "artifactSha256": "881aed82b41efc54acf59d637b122fe48f62eda8a8ba0854251876f65187c460",
+    "packageJob": 152727950192,
+    "uploadStep": 19,
+    "packageManifestSha256": "b56254554be1c07268c08535e935c14c43230c58aeb4916a7047d8c9df57485f",
+    "externalEmManifestSha256": "b13d20fe07c88323113d735843d20ab6cba4c701e6769c84442330ed09869f69",
+    "checksummedPayloads": 13,
+    "packageFiles": 165,
+    "externalEmPackageFiles": 54,
+    "profiles": {
+      "em22": {
+        "matchedExecutions": 7,
+        "requestRefusals": 9,
+        "offlineMissingRunner": "OFFLINE_INSTALL_FAILED",
+        "chromiumVersion": "151.0.7922.34",
+        "nativeReceiptSha256": "7d40112c1f58b38282ad2229792d48e1b10e065702990b978e202a90efe4d484",
+        "browserReceiptSha256": "a09a7d29c9dd046b74a6cac7e96ad3a68dbcb3b8d670d500c3b5a4f1fd8c70aa"
+      },
+      "cpm": {
+        "matchedExecutions": 7,
+        "requestRefusals": 9,
+        "offlineMissingRunner": "OFFLINE_INSTALL_FAILED",
+        "chromiumVersion": "151.0.7922.34",
+        "nativeReceiptSha256": "c7a36142c58bb20b9e9ecf0da79fd8c524336395eafe9d0fdddd3264201f8b6a",
+        "browserReceiptSha256": "13d0ed499bd7db8d28565f898b07b45092cc6410a31f2ea5d05ec5e16ea919a1"
+      }
+    },
+    "localChromiumReplay": {
+      "profile": "cpm",
+      "version": "151.0.7922.34",
+      "matchedExecutions": 7,
+      "receiptSha256": "747314e7549ae86a5e5deab1b7258264c5cc772bac46e0b91a009185d3697e50"
+    }
+  }
+}
