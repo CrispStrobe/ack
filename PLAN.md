@@ -35,7 +35,7 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active lanes — 15 December 2026
 
-The [16 December integration record](doc/audit/2026-12-16/pr-integration.json) binds the 17 merged PRs to main at `d12f8ed33` and records the three PRs open at that checkpoint. #324 and #395 subsequently merged. [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft with conflicts in the shared C formatter, scanner and CI workflow.
+The [16 December integration record](doc/audit/2026-12-16/pr-integration.json) binds the 17 merged PRs to main at `d12f8ed33` and records the three PRs open at that checkpoint. #324 and #395 subsequently merged. [#265](https://github.com/CrispStrobe/ack/pull/265) subsequently merged at `88c388305`. The [AArch64 preview audit](doc/audit/2026-12-16/aarch64-preview-integration.json) verifies the native Linux-user QEMU and Apple Silicon probes, both relocated console modes, and exclusion from default compiler builds.
 
 | Lane | Current evidence and next gate |
 | --- | --- |

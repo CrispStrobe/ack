@@ -1,0 +1,112 @@
+{
+  "revision": "fd4ccbaba1c30daab342ac148237aaff8da5e252",
+  "mergeCommit": "88c388305d66e472799c0c3135abcd95ccb91336",
+  "tree": "d60dca5a313f5b6da4a9b75b6e87abcf1561e0f8",
+  "previousMain": "3db72b3dca78d773724ca8768cfd486d2d3d599a",
+  "scope": "Explicit AArch64 feasibility and Apple Silicon preview build",
+  "linux": {
+    "checks": [
+      "PASS ACK C -> compact EM 4/8 (pointer argument, return and dereference)",
+      "PASS wrong-model refusal",
+      "PASS wide: ABS64 0x100200008 -> 0x100200000; QEMU exit 73, empty output",
+      "PASS truncated: ABS64 0x100200008 -> 0x100200000; QEMU exit 91, empty output"
+    ],
+    "elfSha256": {
+      "wide": "78060a229daaabb62f8b5af170e44ebb8db739dc0fa7f266e0533c0eca866c9e",
+      "truncated": "6c0fa6d45716b63f3d2477cfe612f06536618a4843d08be11a01ed8ee858a575"
+    },
+    "emulatorSha256": "4f55e2e88dc05dc0f619562d5795b8eb25ed2ad2547504fb4835207a6911c350"
+  },
+  "darwin": {
+    "highPointer": "PASS signed arm64 Mach-O: direct call; exit 73, empty output",
+    "installed": {
+      "default": {
+        "checks": [
+          "PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure",
+          "PASS ACK long long: LP64 types, packed varargs, scan counts, limits and overflow",
+          "PASS ACK floating point: arithmetic, casts, calls, decimal stdio and strtod range",
+          "PASS ACK snprintf/vsnprintf: zero size, truncation, guard bytes and embedded NUL",
+          "PASS ACK stdin: pipe, file, unsigned bytes, EOF and closed-descriptor error",
+          "PASS ACK fgets/fread/fwrite: bounded lines, short elements, binary output and write failure",
+          "PASS ACK fopen/fclose: create, truncate, append, reopen, permissions and high descriptors",
+          "PASS ACK seek: all origins, >4 GiB offsets, EOF/error, pipe refusal and update streams",
+          "PASS ACK ungetc: first read, byte conversion, EOF, seek and one-byte limit",
+          "PASS ACK switch/scanf: dense and sparse cases, string and stream scans, width, EOF and overflow",
+          "PASS ACK getenv: startup environment, prefix match control, missing and empty values",
+          "PASS ACK exit/atexit: explicit exit, return from main and callbacks registered during exit",
+          "PASS ACK heap: indirect malloc, calloc zeroing, realloc preservation and failure, free(NULL)",
+          "PASS ACK buffering: full and line buffering, flush errors, update streams and exit cleanup",
+          "PASS ACK qsort/bsearch: nested comparators, duplicates, exact match pointer, miss and empty input",
+          "PASS ACK strcasecmp/strncasecmp: case folds, high bytes, prefixes, and length limits",
+          "PASS ACK string/memory routines: guards, high bytes, tokenization, and wide strdup size",
+          "PASS ACK C locale and error messages: collation, transform bounds, localeconv and perror",
+          "PASS ACK ABI refusals: native syscalls, heap, locale and private float adapter",
+          "PASS native multi-file ACK console, stdout and startup controls: /Volumes/PortableSSD/ack-aarch64-integration.Eaz6mp/console-default-final/native program"
+        ],
+        "sha256": "17c0f667ff17d86247d3e3815e1ab0e9df86e440651d7e5abf9cafc00014dc10"
+      },
+      "optimized": {
+        "checks": [
+          "PASS ACK printf/fprintf: exact output, counts, wide arguments and stream failure",
+          "PASS ACK long long: LP64 types, packed varargs, scan counts, limits and overflow",
+          "PASS ACK floating point: arithmetic, casts, calls, decimal stdio and strtod range",
+          "PASS ACK snprintf/vsnprintf: zero size, truncation, guard bytes and embedded NUL",
+          "PASS ACK stdin: pipe, file, unsigned bytes, EOF and closed-descriptor error",
+          "PASS ACK fgets/fread/fwrite: bounded lines, short elements, binary output and write failure",
+          "PASS ACK fopen/fclose: create, truncate, append, reopen, permissions and high descriptors",
+          "PASS ACK seek: all origins, >4 GiB offsets, EOF/error, pipe refusal and update streams",
+          "PASS ACK ungetc: first read, byte conversion, EOF, seek and one-byte limit",
+          "PASS ACK switch/scanf: dense and sparse cases, string and stream scans, width, EOF and overflow",
+          "PASS ACK getenv: startup environment, prefix match control, missing and empty values",
+          "PASS ACK exit/atexit: explicit exit, return from main and callbacks registered during exit",
+          "PASS ACK heap: indirect malloc, calloc zeroing, realloc preservation and failure, free(NULL)",
+          "PASS ACK buffering: full and line buffering, flush errors, update streams and exit cleanup",
+          "PASS ACK qsort/bsearch: nested comparators, duplicates, exact match pointer, miss and empty input",
+          "PASS ACK strcasecmp/strncasecmp: case folds, high bytes, prefixes, and length limits",
+          "PASS ACK string/memory routines: guards, high bytes, tokenization, and wide strdup size",
+          "PASS ACK C locale and error messages: collation, transform bounds, localeconv and perror",
+          "PASS ACK ABI refusals: native syscalls, heap, locale and private float adapter",
+          "PASS native multi-file ACK console, stdout and startup controls: /Volumes/PortableSSD/ack-aarch64-integration.Eaz6mp/console-optimized-final/native program"
+        ],
+        "sha256": "efa6a663f013052402652a8690f231a7df5afe67f65d1c839aff31ea3ea7c091"
+      }
+    },
+    "relocated": {
+      "archiveSha256": "7c3502a5ba36a74520c97563d65eb8d4491b131b5b8d8b67945c906f7739f2c9",
+      "manifestSha256": "178614159e3243b8f55bdd4a988203a6fcbf14b631b543172d6a96c7a1eb005a",
+      "host": "macOS-26.2-arm64-arm-64bit",
+      "stagingHidden": true,
+      "stagingRestored": true,
+      "compilerInstallation": {
+        "fileCount": 140,
+        "sha256": "663b2b2e82edb090de0bd90b1ad0bc76b3588877051876d48da08f2c79756825"
+      },
+      "previewSuites": [
+        {
+          "mode": "default",
+          "log": "osxarm64-default.json",
+          "success": true
+        },
+        {
+          "mode": "optimized",
+          "log": "osxarm64-optimized.json",
+          "success": true
+        }
+      ]
+    }
+  },
+  "portability": {
+    "defaultBuildExcludesPreview": true,
+    "wasmCatalogTargets": 26,
+    "wasmUnitChecks": 66,
+    "portableScannerPreprocessedEqual": {
+      "integer": "44fc561f300bcd296c13b2922a031ee8561a7a1a9c3f440f515376a5fbabb768",
+      "floating": "26c993ca75ca6777a26dbb27b8b8b0b49aae0166212a9d9ddf8530b40d5ab53c"
+    },
+    "sanitizerChecks": "Native formatter field and lean bounds checks passed"
+  },
+  "previewDecimalBounds": {
+    "precision": 128,
+    "scanFieldCharacters": 512
+  }
+}
