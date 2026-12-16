@@ -1020,6 +1020,11 @@ standalone runner across native Linux, Node, Chromium, Firefox and WebKit.
 Apple Silicon build from that revision verified all 168 SDK files and passed
 six same-image native and Wasm cases. Cold offline Chromium reproduced the
 two Pascal clock replays, host deadline, and four file-limit refusals.
+The artifact-only hosted build from `559681efa` also passed. All 168 SDK
+files verified, and its main ZIP changed only `manifest.json` relative to the
+published clock SDK. The extracted hosted copy passed the same six native
+and Wasm cases and the cold offline Chromium checks.
+[Merged-source package run](https://github.com/CrispStrobe/ack/actions/runs/49910706531)
 [Pull request](https://github.com/CrispStrobe/ack/pull/431)
 [Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)

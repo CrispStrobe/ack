@@ -342,5 +342,127 @@
         }
       }
     }
+  },
+  "mergedSourceHostedArtifact": {
+    "package": {
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+        "sourceFileCount": 11354,
+        "sourceTreeSha256": "7347d8297ca7783cdf1bffbe4b9001867a47816bc2007abeb31ad8dd92606f03"
+      },
+      "archiveSha256": "9208f5b9c082c4cd7332cb3dca21e9e529cdadee92035d0af5c4ca86616cb787",
+      "manifestSha256": "ddc37d303f0dfb807053e85b4eb5b682f0a7edec94de24823632c53c23f4ff0b",
+      "verifiedFiles": 168,
+      "moduleSha256": "564a02b1b5071a80f7aa430ce6459310ad19bfd481ede396c2e342529aa59045",
+      "wasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05",
+      "externalEmVerifiedFiles": 54,
+      "hostedRunId": 49910706531,
+      "assetSha256": {
+        "SHA256SUMS": "c324635a957de19c9f993fbd058e56fab2b19f4bc887c4d5d0add3409da52c37",
+        "ack-external-em-wasm.zip": "6755767cd87d0c9f7bcec0d02107af2697024b91143b6b7e9717d87f652f2b11",
+        "ack-wasm.zip": "9208f5b9c082c4cd7332cb3dca21e9e529cdadee92035d0af5c4ca86616cb787",
+        "build-receipt.json": "a597ec3cd77c0eeded6406b65fdf347fe095c89363248dc7a0d99af1d0f9ff5d",
+        "external-em-SHA256SUMS": "64975713d7942277986b7d28c9fe19561677a5e63583a5e443cd6d91c6d35086",
+        "external-em-build-receipt.json": "1c2e5ae8466f76fde30648a2c0ccf4cba6f1ceca0ff81221e262e42386598e23",
+        "external-em-manifest.json": "9d2ca488705c116d3ff96d6fb75bacb0306ffdd7422eb5ad87404c1529f9da9d",
+        "external-em-qualification.json": "4283bb10595bcd1f64e98c71ada0b2adc2a47d2475f275d506bf0ecf2838a399",
+        "manifest.json": "ddc37d303f0dfb807053e85b4eb5b682f0a7edec94de24823632c53c23f4ff0b",
+        "pascal-em44.json": "872d14806a2b5ecdf6438b66aae369c0b61d401199c699b8d28aa90632fd8065",
+        "pascal-provider-cpm-chromium.json": "81bcfbf38cf4a89f06739ab1f9bc2c527c93ce0d81e0b9b1301a4e07524e54b2",
+        "pascal-provider-cpm.json": "1a034c90870dc795034e9adb16dd9c473d0057cd1b5ec9527d869d89cc7f7bfa",
+        "pascal-provider-em22-chromium.json": "00883157bcdce91c74dc082aa170b903e0a1bf68770fbe478c6872c5e06f9e58",
+        "pascal-provider-em22.json": "da83f59a7cc21f7d520013fb41c9ef3451f16a84966c9a3cb92e4f85ce765dd0",
+        "pascal-provider.json": "009f52ad1f58d0a53ac023d07d9a138b6934c6272116c037c6f80269ff2bde9e"
+      }
+    },
+    "artifact": {
+      "artifactId": 17056257304,
+      "artifactSha256": "d4b69791f92a11a7cc8a28471951a470c5c60d469b07b5ae3761eab02fe9204b",
+      "verifiedDownloadMembers": 15,
+      "publishedBaseline": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "changedMainSdkZipMembers": [
+        "manifest.json"
+      ]
+    },
+    "packageJobConclusion": "success",
+    "publishJobConclusion": "skipped",
+    "nativeAppleSiliconCasesMatched": 6,
+    "nativeInterpreterSha256": "916d7778b35d293d6dd35fbf34d7f1bb6bc48a7ff74bdfa6bed4e6c4425f4f22",
+    "sourceInventoryComparison": {
+      "localSnapshotSha256": "a593b24fdd935818ed0995d20cbb040d6f14256f3eb56d52eb26ed0aa12b1ca8",
+      "hostedSnapshotSha256": "7347d8297ca7783cdf1bffbe4b9001867a47816bc2007abeb31ad8dd92606f03",
+      "localSymlinkCountWithDifferentModes": 8,
+      "localSymlinkMode": "0755",
+      "hostedSymlinkMode": "0777",
+      "localSnapshotSha256AfterModeNormalization": "7347d8297ca7783cdf1bffbe4b9001867a47816bc2007abeb31ad8dd92606f03"
+    },
+    "nodeVersion": "26.4.0",
+    "coldOfflineChromium": {
+      "version": "Chrome/151.0.7922.34",
+      "dedicatedWorkers": 28,
+      "runsMatchedNode": 8,
+      "uncachedFetchRejected": true,
+      "pascalClockCases": [
+        {
+          "clockMs": 0,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 145,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": 0
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": 0
+          },
+          "stdout": "0\n"
+        },
+        {
+          "clockMs": 2147484000,
+          "lineStop": {
+            "events": 3,
+            "instructionsExecuted": 150,
+            "line": 7,
+            "file": "tick.p",
+            "frame": 2147483580,
+            "nextPC": 15
+          },
+          "local": {
+            "name": "observed",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "parameter": {
+            "name": "sample",
+            "type": "int32",
+            "value": -2147483296
+          },
+          "stdout": "-2147483296\n"
+        }
+      ],
+      "hostDeadline": {
+        "timeoutMs": 5000,
+        "code": "TIMEOUT",
+        "readyHex": "72656164790a"
+      },
+      "fileStorage": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    }
   }
 }
