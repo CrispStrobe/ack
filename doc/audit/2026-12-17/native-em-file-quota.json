@@ -1,0 +1,83 @@
+{
+  "pullRequest": 436,
+  "testedRevision": "ad09396e32962101972fc1270a1334550f78f3d2",
+  "mergedRevision": "2c25cc73ab34fa4574a61ad6254dcb53a2635379",
+  "testedAndMergedTree": "ef5dc7dcbbe57852342b6132967102011b0dd8b5",
+  "nativeAndWasmSameImageGate": {
+    "workflowRunId": 50046456536,
+    "jobId": 154281817385,
+    "step": 13,
+    "conclusion": "success"
+  },
+  "fullLinuxPush": {
+    "workflowRunId": 50046368335,
+    "jobId": 154282246447,
+    "steps": 130,
+    "conclusion": "success"
+  },
+  "localPreflight": {
+    "loadImageSha256": "a81532fcea5ca9958c21412bbdb2fba33083af916e54d64a40a63c6b6a6fd364",
+    "posix": {
+      "file-count": {
+        "code": "FILE_LIMIT",
+        "readyHex": "72656164790a",
+        "freshRun": true
+      },
+      "file-overflow": {
+        "code": "FILE_LIMIT",
+        "readyHex": "72656164790a",
+        "freshRun": true
+      },
+      "file-unlinked": {
+        "code": "FILE_LIMIT",
+        "readyHex": "72656164790a",
+        "freshRun": true
+      },
+      "file-image": {
+        "code": "FILE_PATH",
+        "readyHex": "72656164790a",
+        "freshRun": true
+      },
+      "file-overwrite": {
+        "large.bin": {
+          "bytes": 5238784,
+          "sha256": "ddc6ed47b8e012a508651e9c7203a1f7cd1677ed4ef8f6404f4f425b014fa5fb"
+        }
+      },
+      "file-released": {
+        "remaining.bin": {
+          "bytes": 3145728,
+          "sha256": "82d7e25bb4167a1477d787fb09fafc9fc61cb1c1327586ac5418626cefc8d0f5"
+        }
+      },
+      "file-truncated": {
+        "large.bin": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "remaining.bin": {
+          "bytes": 3145728,
+          "sha256": "82d7e25bb4167a1477d787fb09fafc9fc61cb1c1327586ac5418626cefc8d0f5"
+        }
+      }
+    },
+    "node": {
+      "name": "file-storage",
+      "liveRefusals": 4,
+      "overwriteBytes": 5238784,
+      "releasedBytes": 3145728,
+      "freshRuns": 4
+    },
+    "chromium": {
+      "chromium": "151.0.7922.34",
+      "checks": {
+        "name": "file-storage",
+        "liveRefusals": 4,
+        "overwriteBytes": 5238784,
+        "releasedBytes": 3145728,
+        "freshRuns": 4
+      }
+    },
+    "scope": "POSIX test build and retained Wasm runtime of the same EM44 fixture; hosted gate used exact candidate packages."
+  }
+}

@@ -1058,6 +1058,13 @@ passed all 102 steps.
 [Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)
 
+[#436](https://github.com/CrispStrobe/ack/pull/436) adds opt-in native Linux
+guest-file limits. The same EM44 image passed the hosted native/Wasm file-count,
+storage-growth, open-unlinked, read-only image, and recovery checks. Native
+overwrites, truncation, and closing the last unlinked descriptor preserved the
+expected output bytes. The exact Linux push passed all 130 steps.
+[Qualification receipt](doc/audit/2026-12-17/native-em-file-quota.json)
+
 **Gate:** versioned profile/image/runtime/session contract; native and Wasm
 adapters pass the same observable fixture. Native Windows services require a
 port, not a POSIX build claim. Keep compact EMVM separately bounded.
