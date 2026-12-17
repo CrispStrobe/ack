@@ -112,8 +112,9 @@ Both historical staged uploads omit arm64 and contain only 16 payloads.
 [Attempt 6](audit/2026-12-17/rc1-attempt6-stage.json) supplied the three
 arm64 payloads at the same frozen revision. The retry-aware verifier then
 passed for all seven original downloads, and the unchanged Linux semantic
-audit passed on the actual 19-payload stage. Publication is pending the
-repository setting for immutable releases.
+audit passed on the actual 19-payload stage. The maintainer approved mutable
+RC1 publication with all required tag-build gates green. Optional tag-build
+assets can be backfilled when runners become available.
 
 The [offline regression](../scripts/test-sdk-artifact-downloads.py) exercises
 synthetic successful retries and uses the retained real failed attempts
