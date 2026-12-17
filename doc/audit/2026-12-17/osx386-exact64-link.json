@@ -1,0 +1,23 @@
+{
+  "target": "osx386",
+  "sourceRevision": "2ce17a1f18035aa9aa9eb0650dc1a9a04d4a33b6",
+  "fixtureRevision": "ed3fb9f94d800bcfe79d993c9af2ad10f9a452c1",
+  "fixtureSha256": "18e6538136a193fdb28013d5333b6654d1983b0a1f6a1695c5980db53993baed",
+  "linuxSdkArtifactId": 17096233582,
+  "wasmArtifactId": 17102657563,
+  "wasmArchiveSha256": "70c8670d1027181b9bf4dd0927b35af68f7e444a35c733591b5e4e84f19dd16e",
+  "nativeAndWasmSameImage": true,
+  "links": {
+    "O0": {
+      "bytes": 28267,
+      "sha256": "9c361b5804327580887de46f54c91a514ea808a060d11fedcd121a8173c553c9",
+      "fileType": "Mach-O i386 executable"
+    },
+    "O1": {
+      "bytes": 28267,
+      "sha256": "9c361b5804327580887de46f54c91a514ea808a060d11fedcd121a8173c553c9",
+      "fileType": "Mach-O i386 executable"
+    }
+  },
+  "targetRuntimeExecuted": false
+}

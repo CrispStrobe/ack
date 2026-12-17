@@ -867,6 +867,10 @@ source-session tests and the Chromium replay with the exact staged bytes.
       which passed in FreeDOS/CWSDPMI on QEMU's x87-capable 486 at both
       optimization levels.
       [DOS386 stdio receipt](doc/audit/2026-12-16/dos386-exact64-stdio.json)
+      The [osx386 link audit](doc/audit/2026-12-17/osx386-exact64-link.json)
+      verified matching i386 Mach-O executables from the native and Wasm
+      SDKs at both optimization levels. The target execution cell still
+      needs a 32-bit Darwin environment.
 - [x] [#434](https://github.com/CrispStrobe/ack/pull/434) qualified bounded
       exact64 binary-file transport after the R-1 package qualification.
       The [exact-source audit](doc/audit/2026-12-17/exact64-binary-file-transport.json) records 54 file-related checks
