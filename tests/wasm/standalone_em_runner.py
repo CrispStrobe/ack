@@ -132,6 +132,59 @@ def native_input_controls(binary, image):
             "bufferedInputExit": 0, "eofExit": 4}
 
 
+def native_file_controls(binary, image, work):
+    ready = b"ready\n"
+    results = {}
+
+    def execute(name, mode=None, fill=False):
+        directory = work / name
+        directory.mkdir()
+        (directory / "program.out").write_bytes(image.read_bytes())
+        if fill:
+            for index in range(128):
+                (directory / f"input-{index}.bin").touch()
+        process = subprocess.run([binary, "--file-limits", "-n100000", "program.out",
+                                  *([mode] if mode else [])],
+                                 cwd=directory, env={"LANG": "C", "PATH": "/"},
+                                 input=b"", capture_output=True, timeout=30)
+        check(file_sha256(directory / "program.out") == file_sha256(image),
+              "file quota run changed its load image")
+        files = {path.name: path for path in directory.iterdir() if path.name != "program.out"}
+        return process, files
+
+    for mode, code, surviving in (
+        ("file-count", b"FILE_LIMIT", {f"input-{i}.bin": 0 for i in range(128)}),
+        ("file-overflow", b"FILE_LIMIT", {"large.bin": 0}),
+        ("file-unlinked", b"FILE_LIMIT", {"remaining.bin": 0}),
+        ("file-image", b"FILE_PATH", {}),
+    ):
+        result, files = execute("quota-" + mode, mode, mode == "file-count")
+        check(result.returncode == -signal.SIGXCPU and result.stdout == ready
+              and b": " + code + b": " in result.stderr,
+              f"{mode}: wrong native file quota stop ({result.returncode}, {result.stderr!r})")
+        check({name: path.stat().st_size for name, path in files.items()} == surviving,
+              f"{mode}: rejected growth changed the surviving files")
+        recovered, fresh = execute("quota-recovery-" + mode)
+        check((recovered.returncode, recovered.stdout, recovered.stderr, fresh) == (0, ready, b"", {}),
+              f"{mode}: file quota affected a fresh native run")
+        results[mode] = {"code": code.decode(), "readyHex": ready.hex(), "freshRun": True}
+
+    half = 3 * 1024 * 1024
+    for mode, expected in (
+        ("file-overwrite", {"large.bin": b"B" + bytes(5 * 1024 * 1024 - 4098) + b"A"}),
+        ("file-released", {"remaining.bin": bytes(half - 1) + b"C"}),
+        ("file-truncated", {"large.bin": b"", "remaining.bin": bytes(half - 1) + b"C"}),
+    ):
+        result, files = execute("quota-" + mode, mode)
+        check((result.returncode, result.stdout, result.stderr) == (0, ready + b"done\n", b""),
+              f"{mode}: native quota rejected valid storage reuse")
+        check({name: path.read_bytes() for name, path in files.items()} == expected,
+              f"{mode}: native quota changed exact guest bytes")
+        results[mode] = {name: {"bytes": len(data), "sha256": digest(data)}
+                         for name, data in expected.items()}
+    return results
+
+
 def native_run(archive, work, payload):
     """Execute the very same linked bytes using the standalone Linux tarball."""
     with tarfile.open(archive, "r:gz") as product:
@@ -179,6 +232,7 @@ def native_run(archive, work, payload):
             report["spinDeadline"] = native_deadline([binary, image.name, "spin"], directory,
                                                     {"LANG": "C", "PATH": "/"})
             report["blockedInput"] = native_input_controls(binary, image)
+            report["fileStorage"] = native_file_controls(binary, image, work)
     return report
 
 

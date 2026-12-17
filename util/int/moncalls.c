@@ -58,6 +58,7 @@ struct timeb
 #include "hostio.h"
 #include "host.h"
 #include "em_mon.h"
+#include "filequota.h"
 
 #if defined(__EMSCRIPTEN__) && defined(ACK_CIRCUIT_HOST)
 #include <emscripten.h>
@@ -221,7 +222,20 @@ void moncall(void)
 	ptr addr;
 	int rc;
 
-	switch (pop_int())
+	int call = pop_int();
+	if (em_file_quota_active()) {
+		switch (call) {
+		case 1: case 3: case 4: case 5: case 6: case 8: case 10:
+		case 18: case 19: case 20: case 28: case 33: case 35:
+		case 41: case 42: case 43: case 54: case EM_MON_OPEN: case EM_MON_FCNTL:
+			break;
+		default:
+			errno = ENOSYS;
+			push_err();
+			return;
+		}
+	}
+	switch (call)
 	{
 
 		case 1: /* Exit */
@@ -380,6 +394,7 @@ void moncall(void)
 			}
 #endif /* LOGGING */
 
+			em_file_quota_write(fd, nbytes);
 			check_buf(0, (size)nbytes);
 			for (nr = nbytes, addr = dsp1, cp = buf[0]; nr; nr--, addr++, cp++)
 			{
@@ -429,7 +444,8 @@ void moncall(void)
 				push_err();
 				break;
 			}
-			if (!savestr(0, dsp1) || (fd = em_open(buf[0], flag, 0)) == -1)
+			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], flag) ||
+			    (fd = em_open(buf[0], flag, 0)) == -1)
 			{
 				push_err();
 				LOG(
@@ -447,7 +463,9 @@ void moncall(void)
 		case 6: /* Close */
 
 			fd = pop_int();
-			if (!good_fd(fd) || close(fd) == -1)
+			if (em_file_quota_active() && fd < 3)
+				errno = EBADF;
+			if (!good_fd(fd) || (em_file_quota_active() && fd < 3) || close(fd) == -1)
 			{
 				push_err();
 				LOG(("@m4 Close: failed, fd = %d, errno = %d", fd, errno));
@@ -479,7 +497,8 @@ void moncall(void)
 
 			dsp1 = pop_ptr();
 			flag = pop_int();
-			if (!savestr(0, dsp1) || (fd = creat(buf[0], flag)) == -1)
+			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], EM_O_CREAT) ||
+			    (fd = creat(buf[0], flag)) == -1)
 			{
 				push_err();
 				LOG(("@m4 Creat: failed, dsp1 = %lu, flag = %d, errno = %d", dsp1, flag, errno));
@@ -511,7 +530,7 @@ void moncall(void)
 		case 10: /* Unlink */
 
 			dsp1 = pop_ptr();
-			if (!savestr(0, dsp1) || unlink(buf[0]) == -1)
+			if (!savestr(0, dsp1) || !em_file_quota_unlink(buf[0]) || unlink(buf[0]) == -1)
 			{
 				push_err();
 				LOG(("@m4 Unlink: failed, dsp1 = %lu, errno = %d", dsp1, errno));
@@ -892,7 +911,10 @@ void moncall(void)
 				int fd1 = fd & ~DUPMASK; /* stripped */
 
 				LOG(("@m4 Dup2: fd1 = %d, fdnew = %d", fd1, fdnew));
-				if (!good_fd(fd1))
+				if (em_file_quota_active() && fdnew < 3)
+					errno = EBADF;
+				if (!good_fd(fd1) || (em_file_quota_active() &&
+				    (fdnew < 3 || !good_fd(fdnew))))
 				{
 					fdnew = -1;
 					goto dup2_error;
@@ -1059,7 +1081,8 @@ void moncall(void)
 			dsp1 = pop_ptr();
 			flag = pop_int();
 			mode = pop_int();
-			if (!savestr(0, dsp1) || (fd = em_open(buf[0], flag, mode)) == -1) {
+			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], flag) ||
+			    (fd = em_open(buf[0], flag, mode)) == -1) {
 				push_err();
 			} else {
 				push_int(fd);
@@ -1197,7 +1220,7 @@ static int savestr(int n, ptr addr)
 		addr++;
 	} while (ch);
 
-	return 1;
+	return em_file_quota_path(buf[n]);
 }
 
 static int vec(int n1, int n2, ptr addr, char*** vecvec)

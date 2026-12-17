@@ -14,6 +14,7 @@ extern void fatal(char* fmt, ...);
 extern void message(char* fmt, ...);
 extern void init_ofiles(int firsttime);
 extern void close_down(int rc);
+extern void close_down_file_quota(const char *code, const char *message);
 /* Status 152 (128 + SIGXCPU) where the interpreter cannot end by SIGXCPU. */
 #define INSTRUCTION_LIMIT_STATUS 152
 extern void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc);
