@@ -497,6 +497,17 @@ Native reports process exit 255, and the Wasm runner returns guest exit
 and conversions on the named routes.
 [Guest results and probe sources](audit/2026-12-17/basic-for-guest-execution.json).
 
+A separate replay extended these probes to DOS386 and MINIX68K. At both
+optimization levels, DOS386 matched EM44's 32-bit wrap and its overflow
+diagnostic for the decimal literal. MINIX68K matched EM24's 16-bit wrap at
+load addresses `0x10000` and `0x30000`. Its default floating BASIC image
+reached CPU exception vector 44. The published `-soft-float` archive
+also refused linkage because it lacked `.cuf8`. Draft #433 adds that
+conversion and qualifies the same floating fixture with the native
+software archive at both load addresses.
+[Replay receipt](audit/2026-12-17/basic-for-minix-dos386.json) ·
+[ACK pull request](https://github.com/CrispStrobe/ack/pull/433).
+
 ## Build and compile receipts
 
 The helpers require Python 3.10 or later and a Unix host with a C compiler, GNU

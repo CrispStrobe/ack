@@ -1,0 +1,948 @@
+{
+  "compile": {
+    "packageSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "sourceFileCount": 11354,
+      "sourceTreeSha256": "ade0b1fe96fcef0673aa1f68c57cb7f30d337d8e65f84a06717a217fca16cdad"
+    },
+    "packageManifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+    "nativeCompilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+    "nativeCompilerSha256": "c203371f65e0fad9dd4e372a21e2b2df94a733eda928fa66034ef0fe0f406294",
+    "probeSources": {
+      "integer-loop": "10 REM Integer FOR control must not require floating point.\n20 S% = 0\n30 FOR I% = 1 TO 10\n40 S% = S% + I%\n50 NEXT I%\n60 IF S% <> 55 THEN GOTO 9000\n70 IF I% <> 11 THEN GOTO 9000\n80 S% = 0\n90 FOR I% = 10 TO 1 STEP -1\n100 S% = S% + I%\n110 NEXT I%\n120 IF S% <> 55 THEN GOTO 9000\n130 IF I% <> 0 THEN GOTO 9000\n140 S% = 0\n150 N% = 0\n160 FOR I% = -6 TO 7 STEP 4\n170 S% = S% + I%\n180 N% = N% + 1\n190 NEXT I%\n200 IF S% <> 0 THEN GOTO 9000\n210 IF N% <> 4 THEN GOTO 9000\n220 IF I% <> 10 THEN GOTO 9000\n230 S% = 0\n240 N% = 0\n250 FOR I% = 7 TO -6 STEP -4\n260 S% = S% + I%\n270 N% = N% + 1\n280 NEXT I%\n290 IF S% <> 4 THEN GOTO 9000\n300 IF N% <> 4 THEN GOTO 9000\n310 IF I% <> -9 THEN GOTO 9000\n320 REM A skipped loop retains the previous loop variable value.\n330 I% = 123\n340 FOR I% = 5 TO 2\n350 GOTO 9000\n360 NEXT I%\n370 IF I% <> 123 THEN GOTO 9000\n380 I% = 456\n390 FOR I% = 2 TO 5 STEP -1\n400 GOTO 9000\n410 NEXT I%\n420 IF I% <> 456 THEN GOTO 9000\n430 REM Zero STEP follows the ascending comparison and does not advance.\n440 FOR I% = 2 TO 1 STEP 0\n450 GOTO 9000\n460 NEXT I%\n470 IF I% <> 456 THEN GOTO 9000\n480 N% = 0\n490 FOR I% = 1 TO 2 STEP 0\n500 N% = N% + 1\n510 IF N% = 3 THEN GOTO 540\n520 NEXT I%\n530 GOTO 9000\n540 IF I% <> 1 THEN GOTO 9000\n550 N% = 0\n560 FOR I% = 3 TO 3 STEP 0\n570 N% = N% + 1\n580 IF N% = 3 THEN GOTO 610\n590 NEXT I%\n600 GOTO 9000\n610 IF I% <> 3 THEN GOTO 9000\n620 REM Compare opposite signed endpoints without subtraction overflow.\n630 M% = -32767 - 1\n640 I% = 123\n650 FOR I% = 32767 TO M%\n660 GOTO 9000\n670 NEXT I%\n680 IF I% <> 123 THEN GOTO 9000\n690 FOR I% = M% TO 32767 STEP -1\n700 GOTO 9000\n710 NEXT I%\n720 IF I% <> 123 THEN GOTO 9000\n730 REM INT_MIN is reachable in descending loops without negating it.\n740 FOR I% = M% TO M% STEP -1\n750 IF I% <> M% THEN GOTO 9000\n760 GOTO 790\n770 NEXT I%\n780 GOTO 9000\n790 FOR I% = M% TO 32767\n800 IF I% <> M% THEN GOTO 9000\n810 GOTO 840\n820 NEXT I%\n830 GOTO 9000\n840 REM The post-loop counter remains the first out-of-range value.\n850 N% = 0\n860 FOR I% = 32765 TO 32766\n870 N% = N% + 1\n880 NEXT I%\n890 IF N% <> 2 THEN GOTO 9000\n900 IF I% <> 32767 THEN GOTO 9000\n910 N% = 0\n920 FOR I% = -32765 TO -32767 STEP -1\n930 N% = N% + 1\n940 NEXT I%\n950 IF N% <> 3 THEN GOTO 9000\n960 IF I% <> M% THEN GOTO 9000\n970 REM Bounds and STEP are captured once and nested temporaries differ.\n980 L% = 3\n990 T% = 1\n1000 N% = 0\n1010 FOR I% = 1 TO L% STEP T%\n1020 L% = 0\n1030 T% = 0\n1040 FOR J% = 3 TO 1 STEP -1\n1050 N% = N% + 1\n1060 NEXT J%, I%\n1070 IF N% <> 9 THEN GOTO 9000\n1080 IF I% <> 4 THEN GOTO 9000\n1090 IF J% <> 0 THEN GOTO 9000\n1100 REM All three expressions observe the old loop variable.\n1110 I% = 2\n1120 S% = 0\n1130 FOR I% = I% TO I% + 2 STEP I% - 1\n1140 S% = S% + I%\n1150 NEXT I%\n1160 IF S% <> 9 THEN GOTO 9000\n1170 IF I% <> 5 THEN GOTO 9000\n1180 REM INT_MIN as STEP also uses the negative direction.\n1190 N% = 0\n1200 FOR I% = 0 TO -1 STEP M%\n1210 N% = N% + 1\n1220 NEXT I%\n1230 IF N% <> 1 THEN GOTO 9000\n1240 IF I% <> M% THEN GOTO 9000\n1250 PRINT \"ACK integer FOR ok\"\n1260 END\n9000 PRINT \"ACK integer FOR failed\"\n9010 END\n",
+      "floating-loop": "10 REM Floating FOR control and integer coercions retain their old paths.\n20 S% = 0\n30 FOR D# = 1.5 TO 3.5 STEP 0.5\n40 S% = S% + 1\n50 NEXT D#\n60 IF S% <> 5 THEN GOTO 9000\n70 IF D# <> 4.0 THEN GOTO 9000\n80 S% = 0\n90 FOR F! = 3.5 TO 1.5 STEP -0.5\n100 S% = S% + 1\n110 NEXT F!\n120 IF S% <> 5 THEN GOTO 9000\n130 IF F! <> 1.0 THEN GOTO 9000\n140 REM Conversion to integer still rounds each FOR expression.\n150 S% = 0\n160 FOR I% = 1.4 TO 3.4 STEP 1.4\n170 S% = S% + I%\n180 NEXT I%\n190 IF S% <> 6 THEN GOTO 9000\n200 IF I% <> 4 THEN GOTO 9000\n210 S% = 0\n220 FOR I% = -1.4 TO -3.4 STEP -1.4\n230 S% = S% + I%\n240 NEXT I%\n250 IF S% <> -6 THEN GOTO 9000\n260 IF I% <> -4 THEN GOTO 9000\n270 PRINT \"ACK floating FOR ok\"\n280 END\n9000 PRINT \"ACK floating FOR failed\"\n9010 END\n",
+      "16-bit-literal": "10 REM Bounded diagnostic for wrapping addition on 16-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n30 N% = 0\n40 FOR I% = 32767 TO 32767\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -32767 - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -32767 - 1 TO -32767 - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> 32767 THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n",
+      "decimal-literal": "10 REM Bounded diagnostic for wrapping addition on 32-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n30 N% = 0\n40 FOR I% = 2147483647 TO 2147483647\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -2147483647 - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -2147483647 - 1 TO -2147483647 - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> 2147483647 THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n",
+      "integer-expression": "10 REM Bounded diagnostic for wrapping addition on 32-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n25 M% = (32767 * (32767 + 1) + 32767) * 2 + 1\n30 N% = 0\n40 FOR I% = M% TO M%\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -M% - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -M% - 1 TO -M% - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> M% THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n"
+    },
+    "cases": [
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "integer-loop",
+        "optimize": 0,
+        "image": "program.out",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "wasmImageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "nativeImageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "bytes": 18655,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "integer-loop",
+        "optimize": 1,
+        "image": "program.out",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "wasmImageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "nativeImageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "bytes": 18655,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "floating-loop",
+        "optimize": 0,
+        "image": "program.out",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "wasmImageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "nativeImageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "bytes": 16715,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "floating-loop",
+        "optimize": 1,
+        "image": "program.out",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "wasmImageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "nativeImageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "bytes": 16715,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "16-bit-literal",
+        "optimize": 0,
+        "image": "program.out",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "wasmImageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "nativeImageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "bytes": 14253,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "minix68k",
+        "wordBytes": 2,
+        "fixture": "16-bit-literal",
+        "optimize": 1,
+        "image": "program.out",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "wasmImageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "nativeImageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "bytes": 14253,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "integer-loop",
+        "optimize": 0,
+        "image": "program.exe",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "wasmImageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "nativeImageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "bytes": 19824,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "integer-loop",
+        "optimize": 1,
+        "image": "program.exe",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "wasmImageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "nativeImageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "bytes": 19824,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "floating-loop",
+        "optimize": 0,
+        "image": "program.exe",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "wasmImageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "nativeImageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "bytes": 17324,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "floating-loop",
+        "optimize": 1,
+        "image": "program.exe",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "wasmImageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "nativeImageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "bytes": 17324,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "16-bit-literal",
+        "optimize": 0,
+        "image": "program.exe",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "wasmImageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "nativeImageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "bytes": 15312,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "16-bit-literal",
+        "optimize": 1,
+        "image": "program.exe",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "wasmImageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "nativeImageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "bytes": 15312,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "decimal-literal",
+        "optimize": 0,
+        "image": "program.exe",
+        "sourceSha256": "d19afa38c601f0d5f8ff1c94b6626ecb23a6fbeeb82ca9fb64f39df7489738b2",
+        "wasmImageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "nativeImageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "bytes": 16324,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "decimal-literal",
+        "optimize": 1,
+        "image": "program.exe",
+        "sourceSha256": "d19afa38c601f0d5f8ff1c94b6626ecb23a6fbeeb82ca9fb64f39df7489738b2",
+        "wasmImageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "nativeImageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "bytes": 16324,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "integer-expression",
+        "optimize": 0,
+        "image": "program.exe",
+        "sourceSha256": "a2d8db51289f0160d6ebfbb7fb60e6de921dbf6af24ef0a3481c482326f75ad3",
+        "wasmImageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "nativeImageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "bytes": 15368,
+        "imageMatchedNative": true
+      },
+      {
+        "target": "msdos386",
+        "wordBytes": 4,
+        "fixture": "integer-expression",
+        "optimize": 1,
+        "image": "program.exe",
+        "sourceSha256": "a2d8db51289f0160d6ebfbb7fb60e6de921dbf6af24ef0a3481c482326f75ad3",
+        "wasmImageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "nativeImageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "bytes": 15368,
+        "imageMatchedNative": true
+      }
+    ]
+  },
+  "minix68kDefault": {
+    "runnerSha256": "cf4dad20cf60cb5a4392d1cd57d16e2298c40262c38b67475711689bbd5aaf42",
+    "maxInstructions": 3000000,
+    "cases": [
+      {
+        "fixture": "integer-loop",
+        "optimize": 0,
+        "loadBase": 65536,
+        "imageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "processExit": 0,
+        "stdout": "ACK integer FOR ok\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 5009,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 19,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 16312,
+            "dataBytes": 1372,
+            "bssBytes": 2700,
+            "totalBytes": 65536,
+            "relocations": 915,
+            "initialStackPointer": 131040,
+            "initialBreak": 85920,
+            "finalBreak": 86952
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "integer-loop",
+        "optimize": 0,
+        "loadBase": 196608,
+        "imageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "processExit": 0,
+        "stdout": "ACK integer FOR ok\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 5009,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 19,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 16312,
+            "dataBytes": 1372,
+            "bssBytes": 2700,
+            "totalBytes": 65536,
+            "relocations": 915,
+            "initialStackPointer": 262112,
+            "initialBreak": 216992,
+            "finalBreak": 218024
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "integer-loop",
+        "optimize": 1,
+        "loadBase": 65536,
+        "imageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "processExit": 0,
+        "stdout": "ACK integer FOR ok\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 5009,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 19,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 16312,
+            "dataBytes": 1372,
+            "bssBytes": 2700,
+            "totalBytes": 65536,
+            "relocations": 915,
+            "initialStackPointer": 131040,
+            "initialBreak": 85920,
+            "finalBreak": 86952
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "integer-loop",
+        "optimize": 1,
+        "loadBase": 196608,
+        "imageSha256": "31bedf5fa140e741b0e0f72f9e7150f78523450d79f660e13f67748123b11fc3",
+        "processExit": 0,
+        "stdout": "ACK integer FOR ok\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 5009,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 19,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 16312,
+            "dataBytes": 1372,
+            "bssBytes": 2700,
+            "totalBytes": 65536,
+            "relocations": 915,
+            "initialStackPointer": 262112,
+            "initialBreak": 216992,
+            "finalBreak": 218024
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 0,
+        "loadBase": 65536,
+        "imageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "processExit": 2,
+        "stdout": "",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "error",
+          "guestExit": null,
+          "instructions": 1312,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 0,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 14640,
+            "dataBytes": 1372,
+            "bssBytes": 2652,
+            "totalBytes": 65536,
+            "relocations": 647,
+            "initialStackPointer": 131040,
+            "initialBreak": 84200,
+            "finalBreak": 84200
+          },
+          "error": {
+            "code": "UNSUPPORTED_TRAP",
+            "message": "unsupported CPU exception or trap vector",
+            "address": 44
+          }
+        }
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 0,
+        "loadBase": 196608,
+        "imageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "processExit": 2,
+        "stdout": "",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "error",
+          "guestExit": null,
+          "instructions": 1312,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 0,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 14640,
+            "dataBytes": 1372,
+            "bssBytes": 2652,
+            "totalBytes": 65536,
+            "relocations": 647,
+            "initialStackPointer": 262112,
+            "initialBreak": 215272,
+            "finalBreak": 215272
+          },
+          "error": {
+            "code": "UNSUPPORTED_TRAP",
+            "message": "unsupported CPU exception or trap vector",
+            "address": 44
+          }
+        }
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 1,
+        "loadBase": 65536,
+        "imageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "processExit": 2,
+        "stdout": "",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "error",
+          "guestExit": null,
+          "instructions": 1312,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 0,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 14640,
+            "dataBytes": 1372,
+            "bssBytes": 2652,
+            "totalBytes": 65536,
+            "relocations": 647,
+            "initialStackPointer": 131040,
+            "initialBreak": 84200,
+            "finalBreak": 84200
+          },
+          "error": {
+            "code": "UNSUPPORTED_TRAP",
+            "message": "unsupported CPU exception or trap vector",
+            "address": 44
+          }
+        }
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 1,
+        "loadBase": 196608,
+        "imageSha256": "bcdd8c6642ca583951c400cafd551297d7be5c401a859ff91c22016d7706a6d2",
+        "processExit": 2,
+        "stdout": "",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "error",
+          "guestExit": null,
+          "instructions": 1312,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 0,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 14640,
+            "dataBytes": 1372,
+            "bssBytes": 2652,
+            "totalBytes": 65536,
+            "relocations": 647,
+            "initialStackPointer": 262112,
+            "initialBreak": 215272,
+            "finalBreak": 215272
+          },
+          "error": {
+            "code": "UNSUPPORTED_TRAP",
+            "message": "unsupported CPU exception or trap vector",
+            "address": 44
+          }
+        }
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 0,
+        "loadBase": 65536,
+        "imageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "processExit": 0,
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 4522,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 31,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 12376,
+            "dataBytes": 1392,
+            "bssBytes": 2588,
+            "totalBytes": 65536,
+            "relocations": 429,
+            "initialStackPointer": 131040,
+            "initialBreak": 81892,
+            "finalBreak": 82924
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 0,
+        "loadBase": 196608,
+        "imageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "processExit": 0,
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 4522,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 31,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 12376,
+            "dataBytes": 1392,
+            "bssBytes": 2588,
+            "totalBytes": 65536,
+            "relocations": 429,
+            "initialStackPointer": 262112,
+            "initialBreak": 212964,
+            "finalBreak": 213996
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 1,
+        "loadBase": 65536,
+        "imageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "processExit": 0,
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 4522,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 31,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 65536,
+            "entryPoint": 65536,
+            "textBytes": 12376,
+            "dataBytes": 1392,
+            "bssBytes": 2588,
+            "totalBytes": 65536,
+            "relocations": 429,
+            "initialStackPointer": 131040,
+            "initialBreak": 81892,
+            "finalBreak": 82924
+          },
+          "error": null
+        }
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 1,
+        "loadBase": 196608,
+        "imageSha256": "e2d7197c7608ddba7db442896f912525698736e30c3a13923e87c9ecd0f6f3b0",
+        "processExit": 0,
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "stderr": "",
+        "result": {
+          "schemaVersion": 1,
+          "cpu": "m68000",
+          "status": "exited",
+          "guestExit": 0,
+          "instructions": 4522,
+          "maxInstructions": 3000000,
+          "maxOutputBytes": 4096,
+          "stdoutBytes": 31,
+          "stderrBytes": 0,
+          "loader": {
+            "loadBase": 196608,
+            "entryPoint": 196608,
+            "textBytes": 12376,
+            "dataBytes": 1392,
+            "bssBytes": 2588,
+            "totalBytes": 65536,
+            "relocations": 429,
+            "initialStackPointer": 262112,
+            "initialBreak": 212964,
+            "finalBreak": 213996
+          },
+          "error": null
+        }
+      }
+    ]
+  },
+  "minix68kInstalledSoftFloatLink": [
+    {
+      "fixture": "integer-loop",
+      "optimize": 0,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    },
+    {
+      "fixture": "integer-loop",
+      "optimize": 1,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    },
+    {
+      "fixture": "floating-loop",
+      "optimize": 0,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    },
+    {
+      "fixture": "floating-loop",
+      "optimize": 1,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    },
+    {
+      "fixture": "16-bit-literal",
+      "optimize": 0,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    },
+    {
+      "fixture": "16-bit-literal",
+      "optimize": 1,
+      "status": 1,
+      "diagnostic": "Undefined:\n\t.cuf8\n"
+    }
+  ],
+  "dos386": {
+    "emulator": "QEMU emulator version 11.0.2",
+    "machine": [
+      "-machine",
+      "pc",
+      "-cpu",
+      "486",
+      "-accel",
+      "tcg",
+      "-m",
+      "32",
+      "-boot",
+      "a",
+      "-display",
+      "none",
+      "-serial",
+      "none",
+      "-parallel",
+      "none",
+      "-no-reboot"
+    ],
+    "mediaSha256": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+    "launcherSha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+    "probeSha256": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+    "cwsdpmiSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+    "cases": [
+      {
+        "fixture": "integer-loop",
+        "optimize": 0,
+        "imageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "inputFloppySha256": "07a2a3bc9a02776fb940c7dbd5cef0eadf4595a05b92b5668cf46ee9926b1a40",
+        "outputFloppySha256": "96905c23cbf7ac610ebf9d66647759f00252c4063d317c5ec92594e107ec6b96",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR ok\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "integer-loop",
+        "optimize": 1,
+        "imageSha256": "5541a2f07baf29a632c517af7de7ae7f801920cc4316fd5e2da7ef59fc240032",
+        "inputFloppySha256": "3c0a864d8909cf657e1f250f31a434a72ad8732306c61fb18108625fd4cce2ff",
+        "outputFloppySha256": "aba2d29a654f1da80801675a6e5f58ce5909c2dbc0478f45feffdd97a00397dd",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR ok\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 0,
+        "imageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "inputFloppySha256": "49f84a5ed7395797772be4a06060aef7dd17b2cd18fbbd644f89ec0e3cca8154",
+        "outputFloppySha256": "b9de23c14348884a7af3a5e15daaf1924957abc5c53b8ef789352809b84abe42",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK floating FOR ok\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "floating-loop",
+        "optimize": 1,
+        "imageSha256": "09315e803fff55b3a8dd66ad546b01ffec20df0234470dcdc1e1a2cf5e70c0e1",
+        "inputFloppySha256": "1edeec0af53fb2f5fb8bef339a25323242ba8446655e4216d7107142943cd7c3",
+        "outputFloppySha256": "9e4bb2c28b10f6d37144d08a5cd80b163266d60bf299720705019a42cf34ba31",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK floating FOR ok\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 0,
+        "imageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "inputFloppySha256": "f9caae7440e7dbfb9cd0a4078f9a9db1de0e395b56dd27de31485fd33b5f1d1c",
+        "outputFloppySha256": "3ab7be005bd867df8c2b025b0ba87536cc95e87c98fce9fe51b81dd503a080f3",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f77206368616e6765640d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR overflow changed\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "16-bit-literal",
+        "optimize": 1,
+        "imageSha256": "7eb974e8491bc5f39bc6bd5eded45b3e3907c3237ae442bba5c2bf618a2b8c10",
+        "inputFloppySha256": "ca663e3f9412c1b639802401a35b2b5326f7f433748d1a7d1c0cd6cd657776e0",
+        "outputFloppySha256": "7c48b2a0e58355039e308a4e1d6bf5e3ddae952ae0cc4c450e0d518162c68f80",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f77206368616e6765640d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR overflow changed\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "decimal-literal",
+        "optimize": 0,
+        "imageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "inputFloppySha256": "cbe31c1f504a4d3c6aa77141bb24cacc424e8056959e4024b10e8e1e66b999e5",
+        "outputFloppySha256": "3a9adf6717e857dd2dd0c0dfd06f7a09d8cde0882c239ad512b5c2af32d66341",
+        "rawOutputs": {
+          "RESULT.BIN": "ff00",
+          "STDOUT.TXT": "4c494e452034303a4552524f5220343a204f766572666c6f770d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "LINE 40:ERROR 4: Overflow\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "decimal-literal",
+        "optimize": 1,
+        "imageSha256": "0b246e1b6e136057d7a94ab4224d780d8c3115b3b0be3c3969de53824dbb5a5c",
+        "inputFloppySha256": "100dcee98cc26a896cfeb571ddf56506036e8c81b99622d8619bf8837982579e",
+        "outputFloppySha256": "dce768f1a7568a416ce1063265dbf2d27ba0d4ee1c6e5864221d4c397b58517f",
+        "rawOutputs": {
+          "RESULT.BIN": "ff00",
+          "STDOUT.TXT": "4c494e452034303a4552524f5220343a204f766572666c6f770d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "LINE 40:ERROR 4: Overflow\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "integer-expression",
+        "optimize": 0,
+        "imageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "inputFloppySha256": "6e12f5ad8b2ff68ff58fe6639c730cb5153148fb788900b3358ca171ffbbe92a",
+        "outputFloppySha256": "262c80b26a3f964480b354b42d2dad815dfea4e7f49652ee90d9258b03f2dc6e",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      },
+      {
+        "fixture": "integer-expression",
+        "optimize": 1,
+        "imageSha256": "d870d75ded8366bd56389b8d1fa2afedc194109d157560df7892498f6fa664eb",
+        "inputFloppySha256": "f278dc7884a19520358c63aabbc23cc920d40ff596c1a1327c9e4c3691ba12f8",
+        "outputFloppySha256": "c85b12db77ba01e8241f9ea4b6be90fbf28296e7106de041819a9643e43ddfc4",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        },
+        "stdout": "ACK integer FOR overflow wraps\n",
+        "completionScreen": [
+          "BW-ACK-CHILD-DONE",
+          "A:\\>"
+        ]
+      }
+    ]
+  },
+  "minixSoftFloatCandidate": {
+    "pullRequest": 433,
+    "head": "f747ad9926dc6bea7f758675dfae3ba4e923b308",
+    "qualificationMode": "two replaced archive members in an isolated installed native SDK",
+    "qualificationSha256": "564bddc7cf3a4fe433fedbcd39f90e1623ed1d51f491249f3e2eaf4060953734",
+    "passedConsoleCells": 36,
+    "passedLinkControls": 2,
+    "selectedCases": [
+      {
+        "id": "binary64-conversions-O0",
+        "expectedOutputHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "primary": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "relocated": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "stackAndHeapBytes": 16384
+      },
+      {
+        "id": "binary64-conversions-O1",
+        "expectedOutputHex": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "primary": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "relocated": "c0e0000000000000c0f0001000000000fffdfffeffffbfe0000000000000fffe00000000000000000000000000000000000040e000000000000040efffe000000000000000000000000041e000000000000041efffffffe00000",
+        "stackAndHeapBytes": 16384
+      },
+      {
+        "id": "basic-floating-for-O0",
+        "expectedOutputHex": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "primary": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "relocated": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "stackAndHeapBytes": 16384
+      },
+      {
+        "id": "basic-floating-for-O1",
+        "expectedOutputHex": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "primary": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "relocated": "41434b20666c6f6174696e6720464f52206f6b0a",
+        "stackAndHeapBytes": 16384
+      }
+    ]
+  }
+}

@@ -1099,7 +1099,14 @@ and mismatched execution modalities; existing consumers remain compatible.
       The signed endpoint additions wrap on EM22 and EM24. EM44 wraps at
       32 bits when the fixture constructs the limit with integer arithmetic.
       Spelling `2147483647` directly takes the lexer's floating literal path
-      and raises BASIC overflow in the 16-bit conversion helper.
+      and raises BASIC overflow in the 16-bit conversion helper. DOS386
+      reproduced both EM44 outcomes under FreeDOS/CWSDPMI on QEMU. The
+      MINIX68K integer cases passed at two load addresses and wrapped at
+      16 bits. The default floating fixture reached CPU vector 44.
+      [#433](https://github.com/CrispStrobe/ack/pull/433) adds the missing
+      unsigned conversion to the native `-soft-float` archive. All 36
+      locally rehearsed console cases and both link controls passed.
+      [MINIX68K and DOS386 replay](doc/audit/2026-12-17/basic-for-minix-dos386.json)
       [Width and conversion controls](doc/BRICKWRIGHT-PLAN.md#basic-for-guest-execution--17-december-2026)
 - [ ] Promote a consumer compiler pin only with fresh matching compiler/runtime
       evidence and the consumer's own regression gates.
