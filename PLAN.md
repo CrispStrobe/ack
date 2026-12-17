@@ -950,6 +950,13 @@ before evaluating host remainder with divisor minus one.
       exit and four relocated Algol executions per context across native ACK,
       Node, Chromium, Firefox and WebKit. Preserve the earlier failing Fortran
       and Algol cells in the [console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026).
+- [x] [#433](https://github.com/CrispStrobe/ack/pull/433) added the
+      software unsigned-to-binary64 conversion used by MINIX68K BASIC.
+      The [merged-source native audit](doc/audit/2026-12-17/minix68k-merged-soft-float.json)
+      verifies all 36 console cells, ten second-address replays, and
+      both single-precision link controls. The floating BASIC FOR
+      fixture matches the original transcript at both optimization
+      levels and both load addresses.
 
 The published tick-corrected SDK at `2540187f5` also passed the eight DOS386
 screen-smoke checks and three child-status cases from Brickwright #2800.
