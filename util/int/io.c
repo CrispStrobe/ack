@@ -23,6 +23,7 @@
 #include "global.h"
 #include "mem.h"
 #include "io.h"
+#include "filequota.h"
 #include "warn.h"
 #include "log.h"
 #include "linfil.h"
@@ -118,7 +119,7 @@ void init_ofiles(int firsttime)
 	}
 
 	/* Create messagefile */
-	if ((mess_fp = fcreat_high(mess_file)) == NULL)
+	if ((mess_fp = fcreat_high(em_file_quota_active() ? "/dev/null" : mess_file)) == NULL)
 		fatal("Cannot create messagefile '%s'", mess_file);
 	init_wmsg();
 
@@ -151,7 +152,7 @@ void fatal(char* fmt, ...)
 		va_end(ap);
 	}
 
-	if (running && !wide_shared_active)
+	if (running && !wide_shared_active && !em_file_quota_active())
 		core_dump();
 
 	close_down(1);
@@ -214,6 +215,12 @@ static void stop_machine(int status)
  * status, so a native interpreter ends by SIGXCPU instead, without a core
  * file. The Wasm build has no signals: it notifies its host through
  * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
+void close_down_file_quota(const char *code, const char *message)
+{
+	fprintf(stderr, "%s: %s: %s\n", prog_name, code, message);
+	stop_machine(125);
+}
+
 void close_down_instruction_limit(unsigned long long executed, unsigned long next_pc)
 {
 	fprintf(stderr, "%s: instruction limit of %llu exceeded (%llu executed, next EM PC %lu)\n",

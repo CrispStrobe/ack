@@ -53,7 +53,9 @@ static int file_storage(const char *mode)
             }
             else
             {
-                if (unlink("large.bin") != 0 || (strcmp(mode, "file-released") == 0 && close(first) != 0))
+                int alias = dup(first);
+                if (alias < 0 || close(first) != 0 || unlink("large.bin") != 0 ||
+                    (strcmp(mode, "file-released") == 0 && close(alias) != 0))
                     return 14;
             }
             second = creat("remaining.bin", 0600);

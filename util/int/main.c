@@ -27,6 +27,7 @@ EM_JS(void, poll_stdout_observer, (void), {
 #include "global.h"
 #include "log.h"
 #include "io.h"
+#include "filequota.h"
 #include "trap.h"
 #include "warn.h"
 #include "text.h"
@@ -209,6 +210,9 @@ int em_int_main(int argc, char* argv[])
 	int must_tally = 0;
 	/* Preserve the count across longjmp from a guest trap handler. */
 	static unsigned long long insn_count;
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+	int use_file_quota = 0;
+#endif
 #ifdef __EMSCRIPTEN__
 	/* The poll supplies a flush opportunity even when the guest stops writing.
 	 * Preserve the counter across longjmp from a guest trap. */
@@ -242,6 +246,13 @@ int em_int_main(int argc, char* argv[])
 
 	for (i = 1; i < argc; i++)
 	{
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+		if (strcmp(argv[i], "--file-limits") == 0)
+		{
+			use_file_quota = 1;
+			continue;
+		}
+#endif
 		if (*(argv[i]) == '-')
 		{
 			switch (*(argv[i] + 1))
@@ -367,6 +378,14 @@ int em_int_main(int argc, char* argv[])
 	init_log();
 #endif /* LOGGING */
 
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+	if (use_file_quota)
+	{
+		if (argc <= i || strcmp(mess_file, "int.mess") != 0 || must_tally)
+			bad_option("--file-limits requires an image and the default diagnostics");
+		em_file_quota_start(argv[i]);
+	}
+#endif
 	if (argc > i)
 		init(argc - i, argv + i);
 	else
@@ -384,7 +403,7 @@ int em_int_main(int argc, char* argv[])
 	if (FLAGS & FB_TEST)
 		must_test = 1;
 
-	if ((FLAGS & FB_PROFILE) || (FLAGS & FB_FLOW) || (FLAGS & FB_COUNT))
+	if (!em_file_quota_active() && (FLAGS & (FB_PROFILE | FB_FLOW | FB_COUNT)))
 		must_tally = 1;
 
 #ifdef NOFLOAT

@@ -39,6 +39,18 @@ storage allocation until their last descriptor closes. The read-only load
 image is outside the file budget, and console output has its own budget.
 The worker checks the flat working directory again before returning files.
 
+Linux native callers can opt in with `em_int --file-limits program.out`.
+Run it in a fresh, private directory containing only the load image and
+regular guest files. Provide the console streams outside that directory.
+The option applies the same 128-file and 5 MiB logical guest storage limits
+before creation and growth, including sparse writes and open unlinked files.
+The caller may also keep the load image outside the working directory.
+File quota stops carry `FILE_LIMIT` or `FILE_PATH` on stderr and terminate
+with SIGXCPU. Interpreter diagnostics go to the process streams or are
+discarded in this mode. The monitor permits the bounded file and console
+operations and refuses other host services with ENOSYS. Ordinary native
+invocations retain their existing monitor and diagnostic behavior.
+
 At an EM44 source stop, use `lineStop.arguments: {offset, length, extent}`
 in Wasm or `-Aoffset:length:extent` in the native interpreter. The offset
 is relative to the Actual Base and the length is at most 64 bytes. The
