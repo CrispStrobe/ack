@@ -1,0 +1,61 @@
+{
+  "pullRequest": 434,
+  "reviewedRevision": "bd76a8f670ac3df05f0e98dd7e087160a347015c",
+  "mergeRevision": "2ce17a1f18035aa9aa9eb0650dc1a9a04d4a33b6",
+  "reviewedAndMergedTree": "c0e65bbcd71f83b3fdf5c5407fea87d0c053578c",
+  "native": {
+    "revision": "bd76a8f670ac3df05f0e98dd7e087160a347015c",
+    "runId": 50004810277,
+    "checks": [
+      {
+        "longBits": 32,
+        "originalJobId": 154140190728,
+        "originalArtifactId": 17093641130,
+        "artifactSha256": "sha256:478a2ec93feb02bd8c69b627d083fc8607fb24abedb1c6e009567cf72c657113",
+        "checks": 358,
+        "binaryFileChecks": 54
+      },
+      {
+        "longBits": 64,
+        "originalJobId": 154140190363,
+        "originalArtifactId": 17093995060,
+        "artifactSha256": "sha256:936c7d20724eb0bfbf570213b2b1c0b795abf521841c7a495cee5a514154b934",
+        "checks": 358,
+        "binaryFileChecks": 54
+      }
+    ]
+  },
+  "hostedWasm": {
+    "runId": 50004810301,
+    "jobId": 154139558247,
+    "sharedHarnessStepsPassed": [
+      "Replay full EM rotations in Node and three browsers",
+      "Execute exact64 EM values in Node and three browsers",
+      "Execute unsigned64 arithmetic in Node and three browsers",
+      "Execute unsigned EM conversions in Node and three browsers",
+      "Execute signed conversions in Node and three browsers",
+      "Execute unsigned-to-signed conversions in Node and three browsers",
+      "Execute signed-to-unsigned conversions in Node and three browsers",
+      "Execute integer-to-floating conversions in Node and three browsers",
+      "Execute CFF rounding and width diagnostics in Node and three browsers",
+      "Execute CFI and CFU exact integer results in Node and three browsers",
+      "Execute signed right shifts in Node and three browsers",
+      "Check signed64 multiplication through the public runner",
+      "Execute signed left shifts in Node and three browsers",
+      "Execute signed division in Node and three browsers",
+      "Execute signed remainder in Node and three browsers"
+    ],
+    "engines": [
+      "Node",
+      "Chromium",
+      "Firefox",
+      "WebKit"
+    ]
+  },
+  "fullLinux": {
+    "runId": 50004769849,
+    "jobId": 154139418744,
+    "result": "success",
+    "steps": 130
+  }
+}
