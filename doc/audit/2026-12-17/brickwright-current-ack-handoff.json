@@ -1,0 +1,176 @@
+{
+  "ack": {
+    "revision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+    "workflowRunId": 49981978094,
+    "artifactId": 17084373612,
+    "artifactSha256": "sha256:a7c1301284fe88ddb012ed66fb7bb0d73feee780aedb627bfcaaa2640677eb07",
+    "compilerZipSha256": "100428d3c1d767dc487f74d78e4490719fd673f9f4fad1a04d540c23bde6f75f",
+    "vendoredFilesIncludingManifest": 169,
+    "brickwrightPinCommit": "712d34ac52de8a0c017105125663eb393623ce89"
+  },
+  "pinPullRequest": {
+    "number": 2827,
+    "result": "superseded by current main pin"
+  },
+  "pascalInspect": {
+    "number": 2825,
+    "testedHead": "b2f38651a9571b269c4073fb78dc39bac48199ce",
+    "testsPassed": 44,
+    "browser": {
+      "mergedArtifact": {
+        "capabilities": {
+          "supportsNamed": true,
+          "canInspect": true
+        },
+        "inspectEnabled": true,
+        "initialRows": {
+          "temporary": [
+            "uninitialized",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        },
+        "nextRows": {
+          "temporary": [
+            "-7",
+            "Local"
+          ],
+          "number": [
+            "-7",
+            "Value parameter"
+          ],
+          "letter": [
+            "A",
+            "Value parameter"
+          ],
+          "ready": [
+            "true",
+            "Value parameter"
+          ]
+        }
+      },
+      "browserVersion": "151.0.7922.34"
+    }
+  },
+  "dos386": {
+    "number": 2800,
+    "testedHead": "157178157999c1606435edd1ab951b6d70d46d7c",
+    "upstreamPackages": {
+      "bw-board": "32e0b1a22b3138814953cd288c9f40116386e572",
+      "bw-circuit-ui": "a8e641fc47ad116c0c946f61ec973c6f3ba03379"
+    },
+    "testsPassed": 12,
+    "childStatusCases": [
+      {
+        "debuggerProfile": {
+          "preset": "freedos-vga",
+          "rejectUnsupportedX87": true,
+          "scope": "guarded child status"
+        },
+        "ackRevision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+        "mediaSha256": {
+          "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+          "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+          "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+          "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+        },
+        "fixturesSha256": {
+          "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+          "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+          "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+        },
+        "programSha256": "8da30347e699e540ff9932fea0b479d2cbfc91be34e6ca3d5719838681ea6827",
+        "inputFloppySha256": "d6d1c97cb9ca7ab68525705cd5e0b49553a0726228f02710a0a915787ba4c67e",
+        "outputFloppySha256": "ca3725dcf551cc0b0610b73cfe40467b12ffac48a5696b6526e5f3b805f9a43b",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "41434b207761736d20466f727472616e0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        }
+      },
+      {
+        "debuggerProfile": {
+          "preset": "freedos-vga",
+          "rejectUnsupportedX87": false,
+          "scope": "loader smoke with default x87 handling"
+        },
+        "ackRevision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+        "mediaSha256": {
+          "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+          "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+          "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+          "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+        },
+        "fixturesSha256": {
+          "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+          "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+          "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+        },
+        "programSha256": "3fa36ddc113368b3c75d835b74cc57a2a805843d4ef64a047f539026a6a7c9e9",
+        "inputFloppySha256": "aa3a0ef6f97385fd7d7c84a15a0a7b7c5d78ffe44ac01a7fc87b8a426d22a985",
+        "outputFloppySha256": "f316a8385357097fa583e9a5b676cb0e43b67d6b02ba5db1c09595c149a300d7",
+        "rawOutputs": {
+          "RESULT.BIN": "0000",
+          "STDOUT.TXT": "5354415254494e47202e2e2e0d0a41434b20416c676f6c2036380d0a0d0a202e2e2e20414e442059455420414e4f5448455220414c474f4c36382050524f4752414d2052554e5320544f20434f4d504c4554494f4e0d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        }
+      },
+      {
+        "debuggerProfile": {
+          "preset": "freedos-vga",
+          "rejectUnsupportedX87": true,
+          "scope": "guarded child status"
+        },
+        "ackRevision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+        "mediaSha256": {
+          "freedos": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+          "cwsdpmi": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44",
+          "bios": "6481181809b58a9f805346a7ecf9bebdaf5b322c32825fb49ee89da51552c4ac",
+          "vgaRom": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+        },
+        "fixturesSha256": {
+          "preparation/RUNNER.COM": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d",
+          "preparation/DPMIPRB.COM": "5ee31771b09f019f4e82a89d368790bc4ad85cfc430683a85ab7f54644244b99",
+          "inputs/guest-exit-one.exe": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d"
+        },
+        "programSha256": "5e11f832d25fc388e22628bc4112edd4cc4da192a230b85826d1943ced5b1b5d",
+        "inputFloppySha256": "bbcdb439d8b86846eb42da7dea36174a49f74cc088d7d8cdc637db1adb4971db",
+        "outputFloppySha256": "e87213a7665db0e6540cc6d034ce1eef847e459edd5c2506a178d7562fd6bb22",
+        "rawOutputs": {
+          "RESULT.BIN": "0100",
+          "STDOUT.TXT": "4f4b200d0a",
+          "STDERR.TXT": "",
+          "DPMI.BIN": "00000100",
+          "DPMIOK.TXT": "52454144590d0a",
+          "DPMIOUT.TXT": "",
+          "DPMIFAIL.TXT": null
+        }
+      }
+    ],
+    "x87Control": {
+      "ackRevision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+      "programSha256": "3fa36ddc113368b3c75d835b74cc57a2a805843d4ef64a047f539026a6a7c9e9",
+      "refusal": "This 386 machine has no x87 floating-point coprocessor",
+      "terminationReceiptPresent": false
+    }
+  }
+}
