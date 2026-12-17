@@ -61,6 +61,15 @@
         }
       },
       "browserVersion": "151.0.7922.34"
+    },
+    "mirrorRepair": {
+      "head": "792a8a3aedefbc025dba0f5377e26013fbff53ca",
+      "identicalTrackedPaths": [
+        "packages/scratch-gui/src/components/tw-pseudocode/code-ide-toolbar.jsx",
+        "packages/scratch-gui/src/components/tw-pseudocode/pseudocode-importer-actions.jsx"
+      ],
+      "localMirrorCheck": "passed",
+      "runtimeInputsUnchanged": true
     }
   },
   "dos386": {
