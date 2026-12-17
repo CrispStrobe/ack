@@ -460,6 +460,43 @@ Preserve the raw archives, manifests and binaries, and record the exact engine
 revisions when the companion media-lab runner executes them. Original receipts
 and the retained `7afa32a` consumer pin remain unchanged.
 
+### BASIC FOR guest execution — 17 December 2026
+
+The [exact compile run](https://github.com/CrispStrobe/ack/actions/runs/49910469133)
+produced twelve BASIC images each from fork head `559681efa` and the retained
+consumer compiler `7afa32a0`. The two archive digests, all binary identities,
+and every fixture hash verified against the source revision. The current
+DOS86 images ran under FreeDOS on QEMU 11.0.2 with a 486, and the CP/M images
+ran in both the native 8080 emulator and the packaged Node runner. A fresh
+compile from the published `e2ac1a8b9` SDK reproduced all twelve current
+DOS86 and CP/M images. Cold offline Chromium reproduced the six CP/M runs.
+
+| Fixture | DOS86 at both optimization levels | CP/M at both optimization levels |
+| --- | --- | --- |
+| Integer `FOR` | `ACK integer FOR ok`, termination word `00 00` | `ACK integer FOR ok`, exit 0 |
+| Signed endpoint addition | Wrapped at 16 bits | Wrapped at 16 bits |
+| Floating `FOR` | `ACK floating FOR ok`, termination word `00 00` | `TRAP!`, exit 0 from the CP/M runner |
+
+All twelve archived consumer-pin images report `LINE 0:ERROR 28: File not
+found` in a fresh guest. Each contains the name of its required `.bas.d`
+companion. These compile archives carry only the executables and the
+manifest. Commit `abebd5134` embedded BASIC data in the linked program.
+The DOS86 harness captured `ff 00` for the older guest error. The CP/M
+runner reported exit 0, so its output is required to classify the failure.
+
+The 16-bit endpoint fixture also wrapped in native EM22 and EM24. The
+public Wasm runner reproduced EM22 and explicitly refused EM24. On EM44
+the same 16-bit endpoint advances without wrapping. An EM44 variant builds
+the signed 32-bit endpoint using integer arithmetic, and the increment
+and decrement both wrap. Spelling `2147483647` as a decimal literal takes
+the BASIC lexer's floating path because its integer-literal threshold is
+16-bit. The runtime's floating-to-integer helper still enforces the
+16-bit bound and reports `LINE 40:ERROR 4: Overflow` before the loop body.
+Native reports process exit 255, and the Wasm runner returns guest exit
+-1 for that case. These measurements cover the tested `FOR` additions
+and conversions on the named routes.
+[Guest results and probe sources](audit/2026-12-17/basic-for-guest-execution.json).
+
 ## Build and compile receipts
 
 The helpers require Python 3.10 or later and a Unix host with a C compiler, GNU

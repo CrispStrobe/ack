@@ -1,0 +1,1070 @@
+{
+  "hostedCompileRunId": 49910469133,
+  "hostedCompileArtifacts": {
+    "17053370704": {
+      "artifactId": 17053370704,
+      "artifactSha256": "5a083b46719b69945e64abc4be9ba8ae8b2ad78612210443048be397500ddfe6",
+      "manifestSha256": "4ef113bdbdf4f0883fdb8fa8e970e89cc29ef822434be1c0ba3e97de65758941",
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "compilerSha256": "faf27661a389e72ad2840266578f950492c319f0301325c5af9e0f2eceaaa26e",
+      "toolchainSha256": "38628390606193a653b8796b5e19dc3dd3a5728a3854ddf10ee9e515eb617c3e",
+      "verifiedImages": 12
+    },
+    "17053781992": {
+      "artifactId": 17053781992,
+      "artifactSha256": "38c652f983b6186452efabe70ec4fc09d3ac1fcbffe197c108e6711393e01ac3",
+      "manifestSha256": "edb35f1c6e4d1a36b37c71e6feb283a04ac9c575103f6d55e55d771876f926a6",
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+      "toolchainSha256": "f10929f2fc41491e459e154c80b0aea4918b8814772d17bc63e32a0db3397b40",
+      "verifiedImages": 12
+    }
+  },
+  "dos86Runtime": {
+    "emulator": "QEMU emulator version 11.0.2",
+    "machine": [
+      "-machine",
+      "pc",
+      "-cpu",
+      "486",
+      "-accel",
+      "tcg",
+      "-m",
+      "32",
+      "-boot",
+      "a",
+      "-display",
+      "none",
+      "-serial",
+      "none",
+      "-parallel",
+      "none",
+      "-no-reboot"
+    ],
+    "mediaSha256": "5feef85e05b161d242f9e816b86d72e16ed24ffe90d5c19cbfc215beb109e7d9",
+    "launcherSha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+  },
+  "dos86LauncherSourceSha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43",
+  "cpmRuntime": {
+    "wasmSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "sourceFileCount": 11354,
+      "sourceTreeSha256": "ade0b1fe96fcef0673aa1f68c57cb7f30d337d8e65f84a06717a217fca16cdad"
+    },
+    "wasmManifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+    "nativeCpmEmulatorSha256": "d4aaa3861f67bc41aed9fd4b6538cb77f947b093850b4af05e5e58deb8751eb5"
+  },
+  "legacyDataEmbeddingFix": "abebd5134c80a9e0d6c2b15c5c8ee411f8f7b42d",
+  "archivedImageRuns": [
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "integer-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "7b463296158d94b0272b59b31de458026f5a34d898da93c6997bfbbf495ca976",
+      "stdout": "ACK integer FOR ok\n",
+      "inputFloppySha256": "feeb70d4d57bcf9d2f437dec769f295b0b395e9e3c6649bf29654e52c0186c2d",
+      "outputFloppySha256": "072061b32d82b72768cf4284ccc7b5f02ba33b4cb1a103f8db4aed57bbaa3959",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "integer-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "7b463296158d94b0272b59b31de458026f5a34d898da93c6997bfbbf495ca976",
+      "stdout": "ACK integer FOR ok\n",
+      "inputFloppySha256": "cce4f0942f64f6ee493d363ecd355df0dbca44b9cb6e95c240842bad34f61d6c",
+      "outputFloppySha256": "365e3e435a187af9b9f841bcef2ae6351d0184a041a9c6ecf4948a32a3ed5121",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e746567657220464f52206f6b0d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "integer-for-overflow",
+      "optimize": 0,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": null,
+      "result": "wrap-observed",
+      "imageSha256": "d62b685a5d5c6989944f827af5b9d646a3b9132a29c767db32dbe9053d548679",
+      "stdout": "ACK integer FOR overflow wraps\n",
+      "inputFloppySha256": "6d55590610dfac6b2572c76f33a33ff3c709d9c6a43a56ec0f69cf9cf9084e9d",
+      "outputFloppySha256": "5caeb68ad8a1fed9cf9828b3c2b183119a5f54d556f4e85523358531f8479fcf",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "integer-for-overflow",
+      "optimize": 1,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": null,
+      "result": "wrap-observed",
+      "imageSha256": "d62b685a5d5c6989944f827af5b9d646a3b9132a29c767db32dbe9053d548679",
+      "stdout": "ACK integer FOR overflow wraps\n",
+      "inputFloppySha256": "6e50c06b2e1c68318d114e9dc4a69b969cac3e8a7bc2169a1195a69132736fb6",
+      "outputFloppySha256": "829fbcb5684f35356dadb7524282590e789823e2f6e7a328f13df99bba19c31d",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "floating-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "db39ef03f6610ef2d8adb504b1ce39af91f2bed4abaf009851fa813365c866c8",
+      "stdout": "ACK floating FOR ok\n",
+      "inputFloppySha256": "0126113f38f3f6e1210bc2b9cb70966d2225c7d6e30d669758141e8a140a8403",
+      "outputFloppySha256": "17f1bd422d8a286cfb4ea44cdbdbcaabe112151a0f54cfff248d459e6072168c",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "msdos86",
+      "case": "floating-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "db39ef03f6610ef2d8adb504b1ce39af91f2bed4abaf009851fa813365c866c8",
+      "stdout": "ACK floating FOR ok\n",
+      "inputFloppySha256": "64fc1032b8ee156a38863718d3d5c8e66d61da3940914dd65c446a1a2014d646",
+      "outputFloppySha256": "7129ec05cef3eb0ab8e5852aaa49cbe425c25774c8044c7d878d73f9fc03a656",
+      "rawOutputs": {
+        "RESULT.BIN": "0000",
+        "STDOUT.TXT": "41434b20666c6f6174696e6720464f52206f6b0d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "integer-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": "test36.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "f72efb8716f60094a5f7f32404b16a1a70cd6116c20e2f6b841fc31a2e769460",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "a893e48ef905c9cf44a6d8ad9191f72153b1dcfdd0e471e501584103fb8cc85b",
+      "outputFloppySha256": "3f640678e1cb76b2597b9535fa85a1b5a09e01e56ee6395fb6521c4a7c9af53a",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "integer-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": "test36.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "b7a16e93b9fc6591ee90baef5af9e8343311d3893fb228f0774e76dc9e08ac59",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "d28778e7cd5a73d27d4bbe1613e6f465c583ab3d6616d3f9b3c2c5f9cb7b1df4",
+      "outputFloppySha256": "d5a4a9a3496412f2a6a491de203839cf20144c55fb291223675cbec9e19de7f3",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "integer-for-overflow",
+      "optimize": 0,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": "basic-for-overflow.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "d8b0f733e2953dc516af2d2238f960e897428edef1599316a91e570c963cf198",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "ccb49e5ae49d311cf3b830775c5a234e07142d8bbe839abd5881dc5e2208ece5",
+      "outputFloppySha256": "29dde447fd86ba8a5b38ee1eb140b59710ea04a23dc25401bf9d5d73879822ec",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "integer-for-overflow",
+      "optimize": 1,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": "basic-for-overflow.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "1b7aced5d6b97bf71d2285cc39613203f876d9bd505da3748d3d213ddf0a9b23",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "fda5a88703dfc8230f6d3006f7a2303900e7a8a50c4c9c5bc1c899d2e76d75a8",
+      "outputFloppySha256": "c019cbac8f23f5994891a15550322c65eeecb42af5b7831e093b5994c17379f5",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "floating-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "archivedDataSidecarRequirement": "test37.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "827dbd8385f7758fb2347ae1deeed9e3b85321e0610a5b79e0b3e663fdc3b197",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "690527c57614f522c8983a4850042e9a6be1719d495d64e7b381dd18573c12d5",
+      "outputFloppySha256": "932c36b62dfcc9980e4485dfbefc9aa2911e607a16e5eb850d4e5b3ac5379793",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "msdos86",
+      "case": "floating-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "ACK floating FOR ok",
+      "archivedDataSidecarRequirement": "test37.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "53453d4dc4c10c5f78be903bd00ccd3e21651f5b89fc4ae92ea63a7e2ff0c481",
+      "stdout": "LINE 0:ERROR 28: File not found\n",
+      "inputFloppySha256": "b36f6e02e940b06aa27392ddbd352eec001db4b747722faedb62ef174bd4169d",
+      "outputFloppySha256": "3f05c8de93d23d13bd24baf4f3198f892716532325f8f2703c479aafefad91e6",
+      "rawOutputs": {
+        "RESULT.BIN": "ff00",
+        "STDOUT.TXT": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+        "STDERR.TXT": ""
+      },
+      "completionScreen": [
+        "BW-ACK-CHILD-DONE",
+        "A:\\>"
+      ]
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "integer-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "12740cfe989eca46dbda8eb2799fcde35af9c56b9f71c0ce95c6882e506ca10e",
+      "stdout": "ACK integer FOR ok\r\n",
+      "exitCode": 0,
+      "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "integer-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": null,
+      "result": "matched",
+      "imageSha256": "cf49b6370357a00ee686814aa53b00624c965297e80db48e1d21e98d8ac5e26f",
+      "stdout": "ACK integer FOR ok\r\n",
+      "exitCode": 0,
+      "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "integer-for-overflow",
+      "optimize": 0,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": null,
+      "result": "wrap-observed",
+      "imageSha256": "a2d0a4b5fefc449589725c09695fbab46e33efad3b5fe5cd11616b864967d8fd",
+      "stdout": "ACK integer FOR overflow wraps\r\n",
+      "exitCode": 0,
+      "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "integer-for-overflow",
+      "optimize": 1,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": null,
+      "result": "wrap-observed",
+      "imageSha256": "b1cdd868ac3835f8552ff2d4e2c3c6c8c61ba27e5deb8c6587b8a8f0cf5f72c9",
+      "stdout": "ACK integer FOR overflow wraps\r\n",
+      "exitCode": 0,
+      "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "floating-for",
+      "optimize": 0,
+      "purpose": "unsupported-control",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "TRAP!",
+      "archivedDataSidecarRequirement": null,
+      "result": "floating-trap-observed",
+      "imageSha256": "54f632c0c7fd16f9430025556e0e721e4d1c5eabbb10dd441832915459ae71ff",
+      "stdout": "TRAP!\r\n",
+      "exitCode": 0,
+      "stdoutHex": "54524150210d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053370704,
+      "compilerRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+      "target": "cpm",
+      "case": "floating-for",
+      "optimize": 1,
+      "purpose": "unsupported-control",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "TRAP!",
+      "archivedDataSidecarRequirement": null,
+      "result": "floating-trap-observed",
+      "imageSha256": "d738c2fb0db50d61131ecada71506fc0f57cad8552f0144ac22dcd87a8871070",
+      "stdout": "TRAP!\r\n",
+      "exitCode": 0,
+      "stdoutHex": "54524150210d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "integer-for",
+      "optimize": 0,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": "test36.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "8255d824f57e9a491aff8a2a724d5837f3870ac21f24546b181bd79995353230",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "integer-for",
+      "optimize": 1,
+      "purpose": "regression",
+      "source": {
+        "path": "lang/basic/test/test36.bas",
+        "sha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744"
+      },
+      "expectedOutput": "ACK integer FOR ok",
+      "archivedDataSidecarRequirement": "test36.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "8e1eba70aee1879110c9cc2ec5d484321e3fd8d7bc64da9f4e0fa4d1039df161",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "integer-for-overflow",
+      "optimize": 0,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": "basic-for-overflow.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "723a55a3e316404069f1da2622942be9592654d55ddd0927e920014af2d6836c",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "integer-for-overflow",
+      "optimize": 1,
+      "purpose": "known-limitation",
+      "source": {
+        "path": "examples/brickwright/basic-for-overflow.bas",
+        "sha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d"
+      },
+      "expectedOutput": "ACK integer FOR overflow wraps",
+      "archivedDataSidecarRequirement": "basic-for-overflow.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "c10a98e0e604001dd3ce33d923cbe039ed36f017b51e8a267ab862d609dfd91f",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "floating-for",
+      "optimize": 0,
+      "purpose": "unsupported-control",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "TRAP!",
+      "archivedDataSidecarRequirement": "test37.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "5b7d9b45d3bcd79d3109a8261f8ffd4c754a4b6c969257f09aee0d50f17e5f17",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    },
+    {
+      "artifactId": 17053781992,
+      "compilerRevision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "target": "cpm",
+      "case": "floating-for",
+      "optimize": 1,
+      "purpose": "unsupported-control",
+      "source": {
+        "path": "lang/basic/test/test37.bas",
+        "sha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da"
+      },
+      "expectedOutput": "TRAP!",
+      "archivedDataSidecarRequirement": "test37.bas.d",
+      "result": "legacy-startup-file-error",
+      "imageSha256": "207fdf8cc73d6ccca335e48177fbf0f36659baa33c8c4203216283a94eb62803",
+      "stdout": "LINE 0:ERROR 28: File not found\r\n",
+      "exitCode": 0,
+      "stdoutHex": "4c494e4520303a4552524f522032383a2046696c65206e6f7420666f756e640d0a",
+      "stderrHex": ""
+    }
+  ],
+  "publishedCpm": {
+    "nodeAndNative": [
+      {
+        "cell": "integer-for",
+        "optimize": 0,
+        "purpose": "regression",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "builtBytes": 15270,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "ACK integer FOR ok\r\n",
+        "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+        "stderrHex": "",
+        "imageSha256": "12740cfe989eca46dbda8eb2799fcde35af9c56b9f71c0ce95c6882e506ca10e"
+      },
+      {
+        "cell": "integer-for",
+        "optimize": 1,
+        "purpose": "regression",
+        "sourceSha256": "d09b266b2c784dce727e118078dd7f5975e03e702129b017bfa642c6300e6744",
+        "builtBytes": 15138,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "ACK integer FOR ok\r\n",
+        "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+        "stderrHex": "",
+        "imageSha256": "cf49b6370357a00ee686814aa53b00624c965297e80db48e1d21e98d8ac5e26f"
+      },
+      {
+        "cell": "integer-for-overflow",
+        "optimize": 0,
+        "purpose": "known-limitation",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "builtBytes": 11592,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "ACK integer FOR overflow wraps\r\n",
+        "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+        "stderrHex": "",
+        "imageSha256": "a2d0a4b5fefc449589725c09695fbab46e33efad3b5fe5cd11616b864967d8fd"
+      },
+      {
+        "cell": "integer-for-overflow",
+        "optimize": 1,
+        "purpose": "known-limitation",
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "builtBytes": 11578,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "ACK integer FOR overflow wraps\r\n",
+        "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+        "stderrHex": "",
+        "imageSha256": "b1cdd868ac3835f8552ff2d4e2c3c6c8c61ba27e5deb8c6587b8a8f0cf5f72c9"
+      },
+      {
+        "cell": "floating-for",
+        "optimize": 0,
+        "purpose": "unsupported-control",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "builtBytes": 14490,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "TRAP!\r\n",
+        "stdoutHex": "54524150210d0a",
+        "stderrHex": "",
+        "imageSha256": "54f632c0c7fd16f9430025556e0e721e4d1c5eabbb10dd441832915459ae71ff"
+      },
+      {
+        "cell": "floating-for",
+        "optimize": 1,
+        "purpose": "unsupported-control",
+        "sourceSha256": "0148829065de2318fdf12a99da01b1877154710d4ed4d67aa8552db6b1ee45da",
+        "builtBytes": 14470,
+        "imageMatchedHosted": true,
+        "exitCode": 0,
+        "stdout": "TRAP!\r\n",
+        "stdoutHex": "54524150210d0a",
+        "stderrHex": "",
+        "imageSha256": "d738c2fb0db50d61131ecada71506fc0f57cad8552f0144ac22dcd87a8871070"
+      }
+    ],
+    "coldChromium": {
+      "browserVersion": "Chrome/151.0.7922.34",
+      "manifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+      "coldOfflineRestart": true,
+      "uncachedFetchRejected": true,
+      "cases": [
+        {
+          "name": "integer-for",
+          "optimize": 0,
+          "imageSha256": "12740cfe989eca46dbda8eb2799fcde35af9c56b9f71c0ce95c6882e506ca10e",
+          "exitCode": 0,
+          "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+          "stderrHex": ""
+        },
+        {
+          "name": "integer-for",
+          "optimize": 1,
+          "imageSha256": "cf49b6370357a00ee686814aa53b00624c965297e80db48e1d21e98d8ac5e26f",
+          "exitCode": 0,
+          "stdoutHex": "41434b20696e746567657220464f52206f6b0d0a",
+          "stderrHex": ""
+        },
+        {
+          "name": "integer-for-overflow",
+          "optimize": 0,
+          "imageSha256": "a2d0a4b5fefc449589725c09695fbab46e33efad3b5fe5cd11616b864967d8fd",
+          "exitCode": 0,
+          "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+          "stderrHex": ""
+        },
+        {
+          "name": "integer-for-overflow",
+          "optimize": 1,
+          "imageSha256": "b1cdd868ac3835f8552ff2d4e2c3c6c8c61ba27e5deb8c6587b8a8f0cf5f72c9",
+          "exitCode": 0,
+          "stdoutHex": "41434b20696e746567657220464f52206f766572666c6f772077726170730d0a",
+          "stderrHex": ""
+        },
+        {
+          "name": "floating-for",
+          "optimize": 0,
+          "imageSha256": "54f632c0c7fd16f9430025556e0e721e4d1c5eabbb10dd441832915459ae71ff",
+          "exitCode": 0,
+          "stdoutHex": "54524150210d0a",
+          "stderrHex": ""
+        },
+        {
+          "name": "floating-for",
+          "optimize": 1,
+          "imageSha256": "d738c2fb0db50d61131ecada71506fc0f57cad8552f0144ac22dcd87a8871070",
+          "exitCode": 0,
+          "stdoutHex": "54524150210d0a",
+          "stderrHex": ""
+        }
+      ]
+    }
+  },
+  "portableEm": {
+    "packageSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "sourceFileCount": 11354,
+      "sourceTreeSha256": "ade0b1fe96fcef0673aa1f68c57cb7f30d337d8e65f84a06717a217fca16cdad"
+    },
+    "manifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+    "nativeSdkGitRevision": "559681efab2e6b0349c1aa2354eebab2e740bcd3",
+    "nativeInterpreterSha256": "916d7778b35d293d6dd35fbf34d7f1bb6bc48a7ff74bdfa6bed4e6c4425f4f22",
+    "cases": [
+      {
+        "model": "em22",
+        "emWordBytes": 2,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 0,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "75f1231383096d160eea450eb14ddb5819ba53c29b8bc9d5163cc7a7b5464eab",
+        "nativeImageSha256": "75f1231383096d160eea450eb14ddb5819ba53c29b8bc9d5163cc7a7b5464eab",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em22",
+        "emWordBytes": 2,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 1,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "10d2ab0363dbff00a0977eb5f5f47e54ab7bb24ba990b4be994eb6982a2a2c02",
+        "nativeImageSha256": "10d2ab0363dbff00a0977eb5f5f47e54ab7bb24ba990b4be994eb6982a2a2c02",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em24",
+        "emWordBytes": 2,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 0,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "6311ef14e54ad1d6021f461e627cae4c4db9ae29092812b5629a2b60202454fc",
+        "nativeImageSha256": "6311ef14e54ad1d6021f461e627cae4c4db9ae29092812b5629a2b60202454fc",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "executed": false,
+          "code": "UNSUPPORTED_OPTION"
+        }
+      },
+      {
+        "model": "em24",
+        "emWordBytes": 2,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 1,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "de402de7b972c586eadfe468f8e402af2f7596a1bd0cdcb56bb8470caaf2f6c2",
+        "nativeImageSha256": "de402de7b972c586eadfe468f8e402af2f7596a1bd0cdcb56bb8470caaf2f6c2",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "executed": false,
+          "code": "UNSUPPORTED_OPTION"
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 0,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "25ffe5668f013ec301ef11c780ab841730d681f02f6e9ce7d4cb1db205052218",
+        "nativeImageSha256": "25ffe5668f013ec301ef11c780ab841730d681f02f6e9ce7d4cb1db205052218",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow changed\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow changed\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 16,
+        "construction": "16-bit-literal",
+        "optimize": 1,
+        "sourceSha256": "c414ad35179ecc7fc3c626d1fc87fd873a5c96e965425a71d7f129ce3d47295d",
+        "imageSha256": "a1b02a4ec0a182a80a499919e604671b0a30d0a6ea2ec603ebbfda15d48f1618",
+        "nativeImageSha256": "a1b02a4ec0a182a80a499919e604671b0a30d0a6ea2ec603ebbfda15d48f1618",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow changed\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow changed\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 32,
+        "construction": "decimal-literal",
+        "optimize": 0,
+        "sourceSha256": "d19afa38c601f0d5f8ff1c94b6626ecb23a6fbeeb82ca9fb64f39df7489738b2",
+        "imageSha256": "d8296bee67f812c0d637ab9ba7b2bbf307d78e310a2d04f91f4ffc75e85d4b07",
+        "nativeImageSha256": "d8296bee67f812c0d637ab9ba7b2bbf307d78e310a2d04f91f4ffc75e85d4b07",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 255,
+          "signal": null,
+          "stdout": "LINE 40:ERROR 4: Overflow\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": -1,
+          "stdout": "LINE 40:ERROR 4: Overflow\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 32,
+        "construction": "decimal-literal",
+        "optimize": 1,
+        "sourceSha256": "d19afa38c601f0d5f8ff1c94b6626ecb23a6fbeeb82ca9fb64f39df7489738b2",
+        "imageSha256": "387416942d70f62f77bd66675fdf24641d10456a63766b0df85558bfed253087",
+        "nativeImageSha256": "387416942d70f62f77bd66675fdf24641d10456a63766b0df85558bfed253087",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 255,
+          "signal": null,
+          "stdout": "LINE 40:ERROR 4: Overflow\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": -1,
+          "stdout": "LINE 40:ERROR 4: Overflow\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 32,
+        "construction": "integer-expression",
+        "optimize": 0,
+        "sourceSha256": "a2d8db51289f0160d6ebfbb7fb60e6de921dbf6af24ef0a3481c482326f75ad3",
+        "imageSha256": "f1e6db648e401e2ab3b36e53cbe233dcf790082e3718525394604c77cae5a359",
+        "nativeImageSha256": "f1e6db648e401e2ab3b36e53cbe233dcf790082e3718525394604c77cae5a359",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        }
+      },
+      {
+        "model": "em44",
+        "emWordBytes": 4,
+        "limitBits": 32,
+        "construction": "integer-expression",
+        "optimize": 1,
+        "sourceSha256": "a2d8db51289f0160d6ebfbb7fb60e6de921dbf6af24ef0a3481c482326f75ad3",
+        "imageSha256": "9aa6bae1c3ab079253a824b54735f73377ebb434e33e0a4f6bb610abf606ade3",
+        "nativeImageSha256": "9aa6bae1c3ab079253a824b54735f73377ebb434e33e0a4f6bb610abf606ade3",
+        "nativeImageMatched": true,
+        "native": {
+          "status": 0,
+          "signal": null,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        },
+        "wasm": {
+          "exitCode": 0,
+          "stdout": "ACK integer FOR overflow wraps\n",
+          "stderr": ""
+        }
+      }
+    ],
+    "probeSources": {
+      "16-bit-literal": "10 REM Bounded diagnostic for wrapping addition on 16-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n30 N% = 0\n40 FOR I% = 32767 TO 32767\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -32767 - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -32767 - 1 TO -32767 - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> 32767 THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n",
+      "decimal-literal": "10 REM Bounded diagnostic for wrapping addition on 32-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n30 N% = 0\n40 FOR I% = 2147483647 TO 2147483647\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -2147483647 - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -2147483647 - 1 TO -2147483647 - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> 2147483647 THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n",
+      "integer-expression": "10 REM Bounded diagnostic for wrapping addition on 32-bit targets.\n20 REM This records an existing limitation, not the documented overflow trap.\n25 M% = (32767 * (32767 + 1) + 32767) * 2 + 1\n30 N% = 0\n40 FOR I% = M% TO M%\n50 N% = N% + 1\n60 IF N% = 2 THEN GOTO 90\n70 NEXT I%\n80 GOTO 9000\n90 IF I% <> -M% - 1 THEN GOTO 9000\n100 N% = 0\n110 FOR I% = -M% - 1 TO -M% - 1 STEP -1\n120 N% = N% + 1\n130 IF N% = 2 THEN GOTO 160\n140 NEXT I%\n150 GOTO 9000\n160 IF I% <> M% THEN GOTO 9000\n170 PRINT \"ACK integer FOR overflow wraps\"\n180 END\n9000 PRINT \"ACK integer FOR overflow changed\"\n9010 END\n"
+    }
+  },
+  "publishedDos86": {
+    "images": [
+      {
+        "case": "integer-for",
+        "optimize": 0,
+        "bytes": 14684,
+        "imageSha256": "7b463296158d94b0272b59b31de458026f5a34d898da93c6997bfbbf495ca976",
+        "imageMatchedHosted": true
+      },
+      {
+        "case": "integer-for",
+        "optimize": 1,
+        "bytes": 14684,
+        "imageSha256": "7b463296158d94b0272b59b31de458026f5a34d898da93c6997bfbbf495ca976",
+        "imageMatchedHosted": true
+      },
+      {
+        "case": "integer-for-overflow",
+        "optimize": 0,
+        "bytes": 11600,
+        "imageSha256": "d62b685a5d5c6989944f827af5b9d646a3b9132a29c767db32dbe9053d548679",
+        "imageMatchedHosted": true
+      },
+      {
+        "case": "integer-for-overflow",
+        "optimize": 1,
+        "bytes": 11600,
+        "imageSha256": "d62b685a5d5c6989944f827af5b9d646a3b9132a29c767db32dbe9053d548679",
+        "imageMatchedHosted": true
+      },
+      {
+        "case": "floating-for",
+        "optimize": 0,
+        "bytes": 13396,
+        "imageSha256": "db39ef03f6610ef2d8adb504b1ce39af91f2bed4abaf009851fa813365c866c8",
+        "imageMatchedHosted": true
+      },
+      {
+        "case": "floating-for",
+        "optimize": 1,
+        "bytes": 13396,
+        "imageSha256": "db39ef03f6610ef2d8adb504b1ce39af91f2bed4abaf009851fa813365c866c8",
+        "imageMatchedHosted": true
+      }
+    ],
+    "manifestSha256": "9de3ee978ca0181d818b089bce6e8a98feb30da68cfc9f4d6a1179e0becedc80",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "e2ac1a8b91d855c8272dbf36338a9dda95f6842c",
+      "sourceFileCount": 11354,
+      "sourceTreeSha256": "ade0b1fe96fcef0673aa1f68c57cb7f30d337d8e65f84a06717a217fca16cdad"
+    }
+  }
+}

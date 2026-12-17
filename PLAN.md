@@ -988,7 +988,8 @@ images. The exact Linux run and the hosted standalone gate passed on the
 corrected head. #429 merged at `5bfa5e18d`.
 [Exact Linux run](https://github.com/CrispStrobe/ack/actions/runs/49902479953)
 [Qualification receipt](doc/audit/2026-12-16/em-fixed-guest-clock.json)
-[Hosted rerun](https://github.com/CrispStrobe/ack/actions/runs/49902483047)
+[Full hosted Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49902483047)
+passed all 102 steps.
 
 [#430](https://github.com/CrispStrobe/ack/pull/430) passes the fixed clock through Pascal breakpoints and named-value
 reads. The same image returned the expected local, parameter and completion
@@ -1025,6 +1026,8 @@ files verified, and its main ZIP changed only `manifest.json` relative to the
 published clock SDK. The extracted hosted copy passed the same six native
 and Wasm cases and the cold offline Chromium checks.
 [Merged-source package run](https://github.com/CrispStrobe/ack/actions/runs/49910706531)
+[Full merged-source Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49910469123)
+passed all 102 steps.
 [Pull request](https://github.com/CrispStrobe/ack/pull/431)
 [Deadline receipt](doc/audit/2026-12-16/em-host-deadline-parity.json)
 [Hosted qualification](https://github.com/CrispStrobe/ack/actions/runs/49903207496)
@@ -1083,8 +1086,21 @@ and mismatched execution modalities; existing consumers remain compatible.
       both ACK BASIC `FOR` fixtures at `-O0` and `-O1`. The same floating
       BASIC executable hit the x87 guard in Brickwright at both levels.
       [DOS x87 qualification](doc/audit/2026-12-16/dos386-exact64-stdio.json)
-- [ ] Retain the CP/M floating-point refusal controls and document BASIC
-      overflow limits across the advertised targets.
+- [x] Replay the hosted DOS86 and CP/M BASIC `FOR` cells. The current
+      compiler's DOS86 and CP/M images passed the integer regression at both
+      optimization levels. The DOS86 floating fixture passed under FreeDOS on
+      QEMU 486. Both CP/M floating controls printed `TRAP!` in the native
+      emulator, Node and cold offline Chromium. Both DOS86 and CP/M
+      reproduced 16-bit wraparound. The twelve archived consumer-pin images
+      stopped at startup because the compile archive omitted their required
+      `.bas.d` files.
+      [BASIC guest receipt](doc/audit/2026-12-17/basic-for-guest-execution.json)
+- [ ] Extend the overflow measurements to the remaining advertised targets.
+      The signed endpoint additions wrap on EM22 and EM24. EM44 wraps at
+      32 bits when the fixture constructs the limit with integer arithmetic.
+      Spelling `2147483647` directly takes the lexer's floating literal path
+      and raises BASIC overflow in the 16-bit conversion helper.
+      [Width and conversion controls](doc/BRICKWRIGHT-PLAN.md#basic-for-guest-execution--17-december-2026)
 - [ ] Promote a consumer compiler pin only with fresh matching compiler/runtime
       evidence and the consumer's own regression gates.
 

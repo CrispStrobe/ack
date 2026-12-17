@@ -163,6 +163,12 @@
       "runId": 49902483047,
       "name": "Qualify standalone native and Wasm full EM runners on common linked images",
       "conclusion": "success"
+    },
+    "fullHostedWasmRun": {
+      "id": 49902483047,
+      "head": "15bd765fa5172a0fd80d470069573dee8475880a",
+      "conclusion": "success",
+      "passedSteps": 102
     }
   }
 }
