@@ -4,6 +4,7 @@
  */
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
 const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+const unhex = text => Uint8Array.from(text.match(/../g) ?? [], byte => Number.parseInt(byte, 16));
 const unbase64 = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
 const sha256 = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
 const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === 'object'
@@ -80,7 +81,7 @@ export function checkEm64CoreDump(fixture, bytes) {
     return {headerBytes: offset, ...fields};
 }
 
-export function checkEm64Result(fixture, result, packageIdentity, expectedFiles = {}) {
+export function checkEm64Result(fixture, result, packageIdentity, expectedFiles = fixture.expectFilesHex ?? {}) {
     requireValue(result && Number.isInteger(result.exitCode), 'runner returned no integer exit status');
     requireValue(result.exitCode === fixture.expectStatus, fixture.name + ': wrong exit status');
     requireValue(result.stdout instanceof Uint8Array && result.stderr instanceof Uint8Array,
@@ -151,9 +152,10 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 'image/model mismatch: ' + fixture.name);
         }
         runner = createEmRunner({baseURL, timeoutMs: 20000});
-        const run = (fixture, files = {}) => runner.run({artifact: fixture.artifact, files,
+        const run = (fixture, files = Object.fromEntries(Object.entries(fixture.inputFilesHex ?? {})
+            .map(([name, data]) => [name, unhex(data)]))) => runner.run({artifact: fixture.artifact, files,
             instructionLimit: 10000000, maxOutputBytes: 65536});
-        let lastGood, lastGoodResult, lastTrap, lastTrapResult;
+        let lastGood, lastGoodResult, lastTrap, lastTrapResult, binaryFixture, binaryResult;
         for (const fixture of payload.cases) {
             const record = {name: fixture.name, model: fixture.model,
                 artifactSha256: fixture.artifactSha256, status: 'failed'};
@@ -181,7 +183,11 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 checkEm64Result(fixture, result, payload.package);
                 record.status = 'passed';
                 if (fixture.expectStatus === 0 && fixture.expectStderrEmpty) {
-                    lastGood = fixture; lastGoodResult = result;
+                    if (fixture.expectFilesHex?.['result.bin']) {
+                        binaryFixture = fixture; binaryResult = result;
+                    } else if (fixture.expectFilesHex === undefined) {
+                        lastGood = fixture; lastGoodResult = result;
+                    }
                 }
                 if (fixture.expectCoreDump) { lastTrap = fixture; lastTrapResult = result; }
             } catch (error) { record.error = {code: error.code, message: error.message}; }
@@ -265,6 +271,47 @@ export async function qualifyEm64(createEmRunner, payload, baseURL) {
                 payload.package, {'em64-sentinel.bin': hex(sentinel)});
             checkEm64Result(lastGood, await run(lastGood), payload.package);
         });
+        if (payload.cases.some(fixture => fixture.inputFilesHex !== undefined)) {
+            requireValue(binaryFixture, 'missing successful binary-file transport case');
+            await control('oracle-rejects-corrupt-binary-files', async () => {
+                const output = binaryResult.files['result.bin'];
+                const bytes = new DataView(output.buffer, output.byteOffset, output.byteLength);
+                const exact = (1n << 53n) + 1n;
+                let offset = 0;
+                while (offset < bytes.byteLength && bytes.getBigUint64(offset, true) !== exact) offset += 8;
+                requireValue(offset < bytes.byteLength, 'binary fixture does not distinguish an unsafe Number');
+                const reversed = output.slice();
+                reversed.subarray(offset, offset + 8).reverse();
+                const changed = output.slice();
+                changed[offset] ^= 1;
+                const actualFiles = binaryResult.files;
+                for (const files of [{...actualFiles, 'result.bin': changed},
+                    {...actualFiles, 'result.bin': reversed},
+                    {...actualFiles, 'result.bin': output.subarray(0, output.length - 1)},
+                    {...actualFiles, 'extra.bin': Uint8Array.of(1)}]) {
+                    let refused = false;
+                    try { checkEm64Result(binaryFixture, {...binaryResult, files}, payload.package); }
+                    catch { refused = true; }
+                    requireValue(refused, 'binary-file oracle accepted changed, short or extra bytes');
+                }
+                const rounded = output.slice();
+                new DataView(rounded.buffer).setBigUint64(offset, BigInt(Number(exact)), true);
+                let refused = false;
+                try {
+                    checkEm64Result(binaryFixture, binaryResult, payload.package,
+                        {...binaryFixture.expectFilesHex, 'result.bin': hex(rounded)});
+                } catch { refused = true; }
+                requireValue(refused, 'binary-file oracle accepted a rounded 2^53+1 expectation');
+            });
+            await control('fresh-binary-files-on-one-runner', async () => {
+                const truncated = payload.cases.find(fixture => fixture.name === binaryFixture.name + '-short');
+                requireValue(truncated, 'missing truncated binary-file transport case');
+                checkEm64Result(binaryFixture, await run(binaryFixture), payload.package);
+                checkEm64Result(truncated, await run(truncated), payload.package);
+                checkEm64Result(lastGood, await run(lastGood), payload.package);
+                checkEm64Result(binaryFixture, await run(binaryFixture), payload.package);
+            });
+        }
         const executed = report.cases.filter(row => row.status === 'passed');
         const excluded = report.cases.filter(row => row.status === 'refused-as-required');
         requireValue(executed.length > 0 && excluded.length > 0
