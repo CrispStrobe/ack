@@ -1,0 +1,69 @@
+{
+  "revision": "2ce17a1f18035aa9aa9eb0650dc1a9a04d4a33b6",
+  "workflowRunId": 50009902314,
+  "artifactId": 17102657563,
+  "artifactSha256": "sha256:079be87f9c5236c14d06373eb75546933393ada8ba481110babba0f746e2a649",
+  "wasmArchiveSha256": "70c8670d1027181b9bf4dd0927b35af68f7e444a35c733591b5e4e84f19dd16e",
+  "manifestFiles": 168,
+  "package": {
+    "manifestSha256": "ea232fecfdf70720d1fdf409efd57aa1b5d2fb891195dbe011321f40d202aa60",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "2ce17a1f18035aa9aa9eb0650dc1a9a04d4a33b6",
+      "sourceFileCount": 11354,
+      "sourceTreeSha256": "98efce5a0de34e7570fdfd763887d55f9568c75fefd892a2fefadfe547a3a159"
+    },
+    "runner": {
+      "moduleSha256": "564a02b1b5071a80f7aa430ce6459310ad19bfd481ede396c2e342529aa59045",
+      "wasmSha256": "e4c9da9d97ece5116408eacfa20517529db90764fa6909723095d142bea83f05"
+    }
+  },
+  "engines": {
+    "node": {
+      "executedCases": 184,
+      "refusedEm24Cases": 80,
+      "controls": 7,
+      "binaryGuestExecutions": 18,
+      "binaryEm24Refusals": 9,
+      "binaryControls": [
+        "oracle-rejects-corrupt-binary-files",
+        "fresh-binary-files-on-one-runner"
+      ]
+    },
+    "chromium": {
+      "executedCases": 184,
+      "refusedEm24Cases": 80,
+      "controls": 7,
+      "binaryGuestExecutions": 18,
+      "binaryEm24Refusals": 9,
+      "binaryControls": [
+        "oracle-rejects-corrupt-binary-files",
+        "fresh-binary-files-on-one-runner"
+      ]
+    },
+    "firefox": {
+      "executedCases": 184,
+      "refusedEm24Cases": 80,
+      "controls": 7,
+      "binaryGuestExecutions": 18,
+      "binaryEm24Refusals": 9,
+      "binaryControls": [
+        "oracle-rejects-corrupt-binary-files",
+        "fresh-binary-files-on-one-runner"
+      ]
+    },
+    "webkit": {
+      "executedCases": 184,
+      "refusedEm24Cases": 80,
+      "controls": 7,
+      "binaryGuestExecutions": 18,
+      "binaryEm24Refusals": 9,
+      "binaryControls": [
+        "oracle-rejects-corrupt-binary-files",
+        "fresh-binary-files-on-one-runner"
+      ]
+    }
+  }
+}

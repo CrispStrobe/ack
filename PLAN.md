@@ -868,7 +868,11 @@ source-session tests and the Chromium replay with the exact staged bytes.
       The [exact-source audit](doc/audit/2026-12-17/exact64-binary-file-transport.json) records 54 file-related checks
       on each Linux host ABI and all 15 affected public harness steps across
       Node, Chromium, Firefox, and WebKit. Each fixture supplies input bytes
-      and an exact returned-file inventory through the existing byte-file API. Use
+      and an exact returned-file inventory through the existing byte-file API.
+      The [post-merge Wasm artifact audit](doc/audit/2026-12-17/exact64-binary-file-transport-merged-wasm.json)
+      verifies the original uploaded ZIP, the package inventory and exact byte
+      expectations. Each engine passed 18 binary-file executions, nine
+      explicit EM24 refusals and both binary-file controls. Use
       explicit eight-byte little-endian records, signedness metadata and
       decimal-string/raw-byte oracles across zero, one, minus one,
       signed/unsigned limits,
