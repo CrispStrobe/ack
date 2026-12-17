@@ -80,6 +80,10 @@ covers driver stage selection with the standalone runners.
 The first release may cover a smaller explicitly named passing host set, with
 remaining cells marked planned. Completing the desktop milestone requires
 all six; release notes must never infer a cell from a neighboring OS or ISA.
+Current ACK releases may be mutable. Pin the digests from the independently
+verified qualification artifact for subsequent downloads. The [RC1 publication
+audit](audit/2026-12-17/rc1-publication.json) records that check.
+
 Use the [detailed release acceptance](RELEASING.md#planned-desktop-release-qualification)
 for SDK, runner and application assets.
 
@@ -508,10 +512,10 @@ Those measurements retain that source boundary; they do not automatically
 qualify later runtime or model changes. Preserve the 8/16/32-bit integer,
 static-workspace and no-recursion language contract.
 
-Native EM22 work through #66 and its file-error repairs in #69 are now integrated. The open
-[#68 Cgen close/bootstrap](https://github.com/CrispStrobe/cowgol/pull/68)
-(`928a6aa5`) and [#70 pc86 EM22](https://github.com/CrispStrobe/cowgol/pull/70)
-(`735d1472`) continuations remain separate from this merged baseline.
+Native EM22 work through #66 and its file-error repairs in #69 are integrated.
+The [Cgen close/bootstrap work in #68](https://github.com/CrispStrobe/cowgol/pull/68)
+and [pc86 EM22 qualification in #70](https://github.com/CrispStrobe/cowgol/pull/70)
+also merged. Their evidence retains its own source and execution scope.
 Complete portable/browser packaging, 64-bit consumption and broad desktop
 qualification remain open.
 
@@ -551,10 +555,10 @@ bridge: export EM44 `.e`, then link that module with the C runtime for full
 retain their original source/fixture identities; the latter is not 109 EM
 cases and neither count qualifies later source by inheritance.
 
-The composed expression/EM44 validation work #74 is now merged. Open
-[#77 compact EM22](https://github.com/CrispStrobe/crispbasic/pull/77), head
-`2eab983e1f014bcc2098c0978de67ee7b41eac72`, keeps its own narrow-word/pointer
-and execution gates. Documentation #75 and IDE #76 are separate open work.
+The composed expression/EM44 validation work #74 merged.
+[#77 compact EM22](https://github.com/CrispStrobe/crispbasic/pull/77) also
+merged and retains its own narrow-word/pointer and execution gates.
+Documentation #75 and IDE #76 merged separately.
 Complete corpus/provider/source-map/distribution gates, rich EM04 and the
 full browser producer chain remain open.
 

@@ -1436,7 +1436,7 @@ authentic resident experiences. ACK's Eater C/Pascal route is separate.
       Pascal probes, CrispLib CRC vectors, Stop/reset, ROM/RAM bytes, cycles,
       maximum stack depth and comparison with G-Pascal where appropriate.
 - [ ] Confirm the current installed Brickwright ACK Code Eater route against
-      an immutable supplier; this gate is separate from the already installed
+      the qualified supplier’s pinned asset digests; this gate is separate from the already installed
       CrispLLVM MOS Eater route.
 - [ ] Advance distinct KIM-1/CP/M-65 platforms and the new [T-NES pilot](#t-nes-feasibility)
       (NES-06), rather than changing the Eater memory map.
@@ -1501,7 +1501,7 @@ required before any hardware claim).
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Uno/Nano startup and two wired firmware fixtures qualified in simulation. Driver target and Mega remain open. |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
-| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
+| T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 15 native console cases passed, including #435’s exact64 I/O checks. The 64-bit target is a separate W7 task. |
 
 | T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
 
