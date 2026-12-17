@@ -1,5 +1,5 @@
-.define .cif8, .cfi, .fef8
-.extern _soft_cif8, _soft_cfi, _soft_fef8
+.define .cif8, .cuf8, .cfi, .fef8
+.extern _soft_cif8, _soft_cuf8, _soft_cfi, _soft_fef8
 .sect .text
 .sect .rom
 .sect .data
@@ -8,6 +8,9 @@
 
 .cif8:
     lea _soft_cif8,a0
+    bra 1f
+.cuf8:
+    lea _soft_cuf8,a0
     bra 1f
 .cfi:
     lea _soft_cfi,a0

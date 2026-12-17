@@ -57,12 +57,21 @@ def main():
         ("binary64", "c00c000000000000 c023000000000000 c033800000000000 "
                      "c001555555555555 401a000000000000 05"),
         ("binary64-conversions", "c0e0000000000000 c0f0001000000000 fffd fffeffff "
-                                 "bfe0000000000000 fffe 0000000000000000 0000"),
+                                 "bfe0000000000000 fffe 0000000000000000 0000 "
+                                 "0000000000000000 40e0000000000000 40efffe000000000 "
+                                 "0000000000000000 41e0000000000000 41efffffffe00000"),
     ):
         source = (fixtures / (name + ".c")).read_text()
         for optimize in (0, 1):
             cases.append((f"{name}-O{optimize}", optimize, {"main.c": source}, ["main.c"],
                           bytes.fromhex(expected), SOFT_FLOAT))
+
+    basic_fixture = ROOT / "lang/basic/test/test37.bas"
+    basic_source = basic_fixture.read_text()
+    basic_expected = basic_fixture.with_suffix(".bas.g").read_text()
+    for optimize in (0, 1):
+        cases.append((f"basic-floating-for-O{optimize}", optimize, {"main.bas": basic_source},
+                      ["main.bas"], basic_expected, SOFT_FLOAT))
 
     for name, optimize, files, main_files, expected, flags in cases:
         directory = args.output / name

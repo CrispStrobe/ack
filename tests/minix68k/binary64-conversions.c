@@ -1,10 +1,12 @@
-/* Base-68000 signed binary64 conversion and split probe. */
+/* Base-68000 binary64 conversion and split probe. */
 #include <limits.h>
 #include <math.h>
 #include <unistd.h>
 
 static volatile short signed_word = -32767 - 1;
 static volatile long signed_long;
+static volatile unsigned short unsigned_words[] = { 0, 0x8000, 0xffff };
+static volatile unsigned long unsigned_longs[] = { 0, 0x80000000UL, 0xffffffffUL };
 static volatile double fractional_word = -3.75;
 static volatile double fractional_long = -65537.75;
 static volatile double split_value = -0.125;
@@ -36,7 +38,9 @@ int main(void)
     unsigned long long_bits = (unsigned long)to_long;
     int exponent[4] = { 0x1357, 0x2468, 0x3579, 0x468a };
     double fraction, zero_fraction;
-    unsigned char out[42];
+    double from_unsigned;
+    unsigned char out[90];
+    int i;
 
     signed_long = -65537L;
     from_long = (double)signed_long;
@@ -60,5 +64,13 @@ int main(void)
     put_word(out + 30, (unsigned short)exponent[1]);
     put_double(out + 32, &zero_fraction);
     put_word(out + 40, (unsigned short)exponent[2]);
+    for (i = 0; i < 3; ++i) {
+        from_unsigned = (double)unsigned_words[i];
+        put_double(out + 42 + i * 8, &from_unsigned);
+    }
+    for (i = 0; i < 3; ++i) {
+        from_unsigned = (double)unsigned_longs[i];
+        put_double(out + 66 + i * 8, &from_unsigned);
+    }
     return write(1, out, sizeof(out)) == (int)sizeof(out) ? 0 : 99;
 }
