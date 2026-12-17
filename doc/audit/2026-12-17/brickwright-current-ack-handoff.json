@@ -184,6 +184,13 @@
       "programSha256": "3fa36ddc113368b3c75d835b74cc57a2a805843d4ef64a047f539026a6a7c9e9",
       "refusal": "This 386 machine has no x87 floating-point coprocessor",
       "terminationReceiptPresent": false
-    }
+    },
+    "mergedRevision": "8f1771118198bd6bc9d91ae5badb56ea737cd956",
+    "mergedFirstParent": "18799442f35d047b74974074fd1f6d31b670765c",
+    "mergedTestSha256": "9da4eb3b195b9e2d3bc19f3285803ed0e73c8153a742749d22173b2095e0471b",
+    "mergedAckManifestGitBlob": "e2c86e5d7cc5b6a668391b72be19f0c77775a79f",
+    "sourceWorkflowRunId": 50047158185,
+    "sourceWorkflowAttempt": 2,
+    "requiredCheckJobId": 154315125865
   }
 }
