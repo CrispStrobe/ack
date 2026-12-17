@@ -501,10 +501,12 @@ A separate replay extended these probes to DOS386 and MINIX68K. At both
 optimization levels, DOS386 matched EM44's 32-bit wrap and its overflow
 diagnostic for the decimal literal. MINIX68K matched EM24's 16-bit wrap at
 load addresses `0x10000` and `0x30000`. Its default floating BASIC image
-reached CPU exception vector 44. The published `-soft-float` archive
-also refused linkage because it lacked `.cuf8`. Draft #433 adds that
-conversion and qualifies the same floating fixture with the native
-software archive at both load addresses.
+reached the line-F exception at vector-table address `0x2c`. The published
+`-soft-float` archive
+also refused linkage because it lacked `.cuf8`. #433 added that conversion
+and qualified the same floating fixture with the native software archive
+at both load addresses. It merged at `f2a587e8d` after the exact Linux push
+passed.
 [Replay receipt](audit/2026-12-17/basic-for-minix-dos386.json) ·
 [ACK pull request](https://github.com/CrispStrobe/ack/pull/433).
 

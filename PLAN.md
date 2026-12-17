@@ -39,7 +39,7 @@ The [16 December integration record](doc/audit/2026-12-16/pr-integration.json) b
 
 | Lane | Current evidence and next gate |
 | --- | --- |
-| R-1 SDK release | [Attempt 4](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/4) staged 16 payloads at fixed source `891e676b`. The [artifact audit](doc/audit/2026-12-15/rc1-attempt4-partial-stage.json) verified the original upload and all 16 checksums against attempt 3. GitHub assigned no runner to the arm64 job, so three payloads are still missing. A later job acquired the same runner label. The [fifth attempt](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/5) also ended with the arm64 job cancelled before runner assignment. The [staged artifact audit](doc/audit/2026-12-16/rc1-attempt5-partial-stage.json) verified that all 18 archive members, including the 16 payloads and missing-package notice, match attempt 4 byte for byte. Complete staging and immutable-release settings still gate publication. |
+| R-1 SDK release | [Attempt 6](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/6) built the macOS arm64 package and staged all 19 payloads at fixed source `891e676b`. The [download and arm64 audit](doc/audit/2026-12-17/rc1-attempt6-stage.json) verifies the seven original downloads, the Linux semantic replay and 16 independent arm64 runs. The [fifth attempt](doc/audit/2026-12-16/rc1-attempt5-partial-stage.json) preserves the earlier 16-payload result. GitHub reports that immutable releases are disabled. |
 | P0-2/3 Pascal provider | [#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`. The [merged-source archive audit](doc/audit/2026-12-15/pascal-em22-merged-package.json) verifies 165 packaged payloads, seven matching native/Node/Chromium case receipts, and a fresh cold offline Chromium replay with missing-runner refusal. The [published release audit](doc/audit/2026-12-16/em22-release-audit.json) matches all 13 downloadable assets to the original qualified upload. GitHub reports the release as mutable. The [latest source-addressed release](doc/audit/2026-12-16/merged-main-wasm-publication.json) matched all 15 assets to the qualified upload and passed a fresh offline replay. Immutable publication and consumer qualification remain open. |
 | P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) passed its [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49595973190) and [hosted package gate](https://github.com/CrispStrobe/ack/actions/runs/49596522188). The [artifact audit](doc/audit/2026-12-15/cpm-provider-hosted.json) verifies seven matching `-O1` execution receipts, the packaged 8080 runner and the missing-runner refusal. The local preflight also covered `-O0`. #399 merged at `a36657dea`. The [published main package](doc/audit/2026-12-16/merged-main-wasm-publication.json) passed a fresh seven-case CP/M replay in cold offline Chromium. Consumer qualification remains open. |
 | P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666`. [#410](https://github.com/CrispStrobe/ack/pull/410) ships the versioned replay example in the general Wasm SDK archive and qualifies the extracted copy in the package workflow. The [local EM44 package replay](doc/audit/2026-12-15/pascal-debug-package-local.json) matched the native image and six source stops in Node and cold offline Chromium. The [exact hosted package audit](doc/audit/2026-12-16/debug-package-audit.json) verified 166 files and replayed the same image, all six stops and stdout in cold offline Chromium. #410 merged at `34b2c934c`. The [published main package audit](doc/audit/2026-12-16/merged-main-wasm-publication.json) preserves the exact image and six stops on cold offline Chromium. Downstream use remains open. |
@@ -398,7 +398,7 @@ builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
 **R-1. Qualify and publish v0.1.0-rc.1 with PE32 and the later conversions** —
-*891e676b source/runtime evidence integrated; complete package qualification blocked; version tag pending*
+*Frozen source `891e676b` passed complete package qualification. Version tagging is pending.*
 
 - The fixed current candidate is `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`,
   tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`, on
@@ -411,8 +411,14 @@ is green.
   ended with an unassigned arm64 cancellation. The [fourth staged artifact
   audit](doc/audit/2026-12-15/rc1-attempt4-partial-stage.json) verifies all 16
   available payloads against the [third attempt](doc/audit/2026-12-15/rc1-attempt3-partial-stage.json).
-  Resume arm64 after hosted capacity recovers. Require all 19 staged
-  payloads and audit the actual packages, relocation and target receipts.
+  Attempt 6 obtained an arm64 runner and successfully staged all 19
+  payloads. The [attempt 6 receipt](doc/audit/2026-12-17/rc1-attempt6-stage.json)
+  verifies the original uploads, the three new arm64 payloads, and an
+  independent replay of the installed arm64 SDK. The Linux semantic audit
+  passed on the actual staged payloads, including four native packages,
+  two Wasm archives and all three original target receipts. The rendered
+  notes omit the missing package notice. The other 15 prior payloads match
+  byte for byte.
 - The retries produced four artifacts with the same staged name.
   The frozen download verifier rejects duplicate upstream names. The new
   [retry-aware verifier](doc/SDK-ARTIFACT-PROVENANCE.md) retains complete
@@ -468,10 +474,10 @@ is green.
   and audit its package rehearsal. Keep all three candidate branches fixed.
   The next version tag must use the newly qualified source; the
   `31da8062` archives contain none of those six increments.
-- After the new candidate is qualified, create the unused immutable version
-  tag at its exact revision through authenticated Git. The repository and
-  version tag were checked through the current `gh` session. Maintainer
-  authorization was already given.
+- The GitHub repository currently has immutable releases disabled.
+  Enable the repository's immutable-release setting before creating the
+  unused `v0.1.0-rc.1` tag at this exact revision. Maintainer authorization
+  for the version tag is already recorded.
 - The tag workflow rebuilds all packages under tag-based filenames. Require
   its source, Linux, Windows and target gates; download the published files,
   verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
@@ -1102,10 +1108,12 @@ and mismatched execution modalities; existing consumers remain compatible.
       and raises BASIC overflow in the 16-bit conversion helper. DOS386
       reproduced both EM44 outcomes under FreeDOS/CWSDPMI on QEMU. The
       MINIX68K integer cases passed at two load addresses and wrapped at
-      16 bits. The default floating fixture reached CPU vector 44.
+      16 bits. The default floating fixture reached the unsupported
+      line-F exception at vector-table address `0x2c`.
       [#433](https://github.com/CrispStrobe/ack/pull/433) adds the missing
       unsigned conversion to the native `-soft-float` archive. All 36
-      locally rehearsed console cases and both link controls passed.
+      console cases, two link controls and all 130 exact Linux push steps
+      passed. #433 merged at `f2a587e8d` with the qualified tree.
       [MINIX68K and DOS386 replay](doc/audit/2026-12-17/basic-for-minix-dos386.json)
       [Width and conversion controls](doc/BRICKWRIGHT-PLAN.md#basic-for-guest-execution--17-december-2026)
 - [ ] Promote a consumer compiler pin only with fresh matching compiler/runtime

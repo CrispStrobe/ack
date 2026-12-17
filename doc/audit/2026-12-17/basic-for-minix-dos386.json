@@ -943,6 +943,43 @@
         "relocated": "41434b20666c6f6174696e6720464f52206f6b0a",
         "stackAndHeapBytes": 16384
       }
-    ]
+    ],
+    "negativeBaseline": {
+      "failedCases": [
+        "binary64-conversions-O0",
+        "binary64-conversions-O1",
+        "basic-floating-for-O0",
+        "basic-floating-for-O1"
+      ],
+      "requiredSymbol": ".cuf8",
+      "qualificationSha256": "a1665c013e2469b75e20a1110ccd6a6f80642830ed86c2a3ccb476eb8a00db8f"
+    },
+    "hostedConsoleQualification": {
+      "runId": 49978203777,
+      "artifactId": 17082267251,
+      "artifactSha256": "8dd92cd37a650641e4a78868081231695b2de4b1b95b144317338f7c1d1346fe",
+      "qualificationSha256": "558d0ec9fb14fb6f188b565172e366b5831c70c7e962f529bcf54ea34af4ff0f",
+      "casesPassed": 36,
+      "linkControlsPassed": 2,
+      "nativeDriver": {
+        "bytes": 124344,
+        "sha256": "48cda38bbcefe22ff0a645a68952e2d5758ca752e022791e6919af8560672c99"
+      },
+      "runner": {
+        "bytes": 2544320,
+        "sha256": "4d1f133eeaa670efd767ba37a364e90934941c7fda1cd9bf199f13f28d744caa"
+      },
+      "softwareRuntime": {
+        "bytes": 22894,
+        "sha256": "2204773b9f08ca6018979dd4da9ccaa8317ceb3d8839b2c481ca91f2522187e0"
+      }
+    },
+    "integration": {
+      "mergeRevision": "f2a587e8d6761dfe307e648e82c70bd626cad719",
+      "mergeTreeMatchedTestedHead": true,
+      "fullLinuxPushRunId": 49978203777,
+      "passedBuildSteps": 130,
+      "conclusion": "success"
+    }
   }
 }

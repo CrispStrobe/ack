@@ -108,8 +108,12 @@ as the result of that invocation.
 
 Candidate `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4` retains its existing
 [two-attempt blocked closeout](audit/2026-12-14/rc1-891e676b-packages/reports/blocked-closeout.json).
-Both staged uploads omit arm64 and contain only 16 payloads. Supporting
-duplicate names does not make either attempt a complete package set.
+Both historical staged uploads omit arm64 and contain only 16 payloads.
+[Attempt 6](audit/2026-12-17/rc1-attempt6-stage.json) supplied the three
+arm64 payloads at the same frozen revision. The retry-aware verifier then
+passed for all seven original downloads, and the unchanged Linux semantic
+audit passed on the actual 19-payload stage. Publication is pending the
+repository setting for immutable releases.
 
 The [offline regression](../scripts/test-sdk-artifact-downloads.py) exercises
 synthetic successful retries and uses the retained real failed attempts
