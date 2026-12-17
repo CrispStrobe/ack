@@ -243,10 +243,13 @@ The two receipts are under `wasm/` in that job artifact.
 The source-addressed Wasm package workflow runs these tests on the exact
 release archive. It includes `pascal-provider-em22.json` and
 `pascal-provider-em22-chromium.json` in the release's `SHA256SUMS`. Before
-pinning an EM22 package, verify both files and the ZIP against that inventory,
-match the source revision in `manifest.json` to the release tag, and confirm
-the release reports `isImmutable: true`. The earlier merge-preview package
-has its own source and runner identity.
+pinning an EM22 package, verify both files and the ZIP against the digests
+recorded in the qualification evidence and check the release's `SHA256SUMS`
+inventory. Match the source revision in `manifest.json` to the release tag.
+Keep the qualified digests pinned for subsequent downloads of a mutable
+release. The earlier merge-preview package has its own source and runner
+identity. The [provider pin reverification](audit/2026-12-17/pascal-provider-pin-reverification.json)
+records the published `179fe09a7` assets and cold offline replay.
 
 ```sh
 python3 tests/wasm/pascal-provider-browser.py "$ACK_DOWNLOADS/wasm" \
