@@ -30,3 +30,9 @@ structs, switch-free printf formats, argv, exit codes, a heap test over
 malloc/realloc, standard input passed through, plus a Pascal and a Modula-2
 hello. The Pascal compiler leaves a `.k` file in its working directory, which
 is why the script runs it from the work directory.
+
+`target-only/exact64-stdio.c` exercises the Win32 eight-byte integer
+model at -O0 and -O1. The recorded output covers ULLONG_MAX, LLONG_MIN,
+2^53+1 and a mixed hexadecimal value. The fixture verifies the scanf
+result values, input position and trailing delimiter as well as printf
+output. EM44's default C model lacks eight-byte long long.

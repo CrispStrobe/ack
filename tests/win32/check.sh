@@ -7,8 +7,9 @@
 # <ackdir> is an ACK staging directory (the one with bin/ack, lib/ack/em_int
 # and share/ack/win32 in it).  Every program in tests/win32/programs is built
 # twice: for em44, which is run through the EM interpreter here and whose
-# output is the reference, and for win32.  If --wine is given, the win32
-# images are run under that wine, and with --native they are run directly;
+# output is the reference, and for win32. Target-only C programs use the
+# recorded reference at both -O0 and -O1. With --wine the PE images run
+# under Wine, and with --native they run directly;
 # either way their standard output, standard error and exit status are
 # compared with the reference.  --native is what a Windows runner does, so
 # the target is qualified on the system it is for and not only under wine.
@@ -99,38 +100,41 @@ mkdir -p "$WORK/reference" "$WORK/win32"
 
 fail=0
 
-for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
-	name=$(basename "$src")
-	name=${name%%.*}
+build_and_run() {
+	src=$1
+	name=$2
+	baseline=$3
+	reference_kind=$4
+	shift 4
 	args=
-	if [ -f "$HERE/programs/$name.args" ]; then
-		args=$(cat "$HERE/programs/$name.args")
+	if [ -f "${src%.*}.args" ]; then
+		args=$(cat "${src%.*}.args")
 	fi
 
 	# The Pascal compiler leaves a .k file next to wherever it is run, so
 	# run it in the work directory.
 	cd "$WORK"
-	$ACK -mwin32 "$src" -o "$WORK/win32/$name.exe"
-	if [ ! -f "$EXPECTED/$name.out" ]; then
+	"$ACK" -mwin32 "$@" "$src" -o "$WORK/win32/$name.exe"
+	if [ ! -f "$EXPECTED/$baseline.out" ]; then
 		echo "FAIL  $name: no recorded result in $EXPECTED" >&2
 		fail=1
 	fi
-	if [ -n "$INT" ]; then
-		$ACK -mem44 "$src" -o "$WORK/reference/$name.em44"
+	if [ -n "$INT" ] && [ "$reference_kind" = em44 ]; then
+		"$ACK" -mem44 "$src" -o "$WORK/reference/$name.em44"
 
 		# shellcheck disable=SC2086
 		eval "\"$INT\" \"$WORK/reference/$name.em44\" $args" \
 			> "$WORK/reference/$name.out" 2> "$WORK/reference/$name.err" < /dev/null && status=0 || status=$?
 		echo "$status" > "$WORK/reference/$name.status"
 	else
-		cp "$EXPECTED/$name.out" "$WORK/reference/$name.out"
-		if [ -f "$EXPECTED/$name.err" ]; then
-			cp "$EXPECTED/$name.err" "$WORK/reference/$name.err"
+		cp "$EXPECTED/$baseline.out" "$WORK/reference/$name.out"
+		if [ -f "$EXPECTED/$baseline.err" ]; then
+			cp "$EXPECTED/$baseline.err" "$WORK/reference/$name.err"
 		else
 			: > "$WORK/reference/$name.err"
 		fi
-		if [ -f "$EXPECTED/$name.status" ]; then
-			cp "$EXPECTED/$name.status" "$WORK/reference/$name.status"
+		if [ -f "$EXPECTED/$baseline.status" ]; then
+			cp "$EXPECTED/$baseline.status" "$WORK/reference/$name.status"
 		else
 			echo 0 > "$WORK/reference/$name.status"
 		fi
@@ -147,6 +151,18 @@ for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
 		fi
 		echo "$status" > "$WORK/win32/$name.status"
 	fi
+}
+
+for src in "$HERE"/programs/*.c "$HERE"/programs/*.p "$HERE"/programs/*.mod; do
+	name=$(basename "$src")
+	name=${name%%.*}
+	build_and_run "$src" "$name" "$name" em44
+done
+
+for src in "$HERE"/target-only/*.c; do
+	stem=$(basename "$src" .c)
+	build_and_run "$src" "$stem-O0" "$stem" recorded -O0
+	build_and_run "$src" "$stem-O1" "$stem" recorded -O1
 done
 
 # Check section extents and unbound imports even on hosts without Wine.
