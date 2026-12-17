@@ -444,7 +444,7 @@ void moncall(void)
 				push_err();
 				break;
 			}
-			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], flag) ||
+			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], flag) ||
 			    (fd = em_open(buf[0], flag, 0)) == -1)
 			{
 				push_err();
@@ -497,7 +497,7 @@ void moncall(void)
 
 			dsp1 = pop_ptr();
 			flag = pop_int();
-			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], EM_O_CREAT) ||
+			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], EM_O_CREAT) ||
 			    (fd = creat(buf[0], flag)) == -1)
 			{
 				push_err();
@@ -949,7 +949,7 @@ void moncall(void)
 			else
 			{
 				LOG(("@m4 Dup: fd = %d, fdnew = %d", fd, fdnew));
-				fdnew = (!good_fd(fd) ? -1 : dup(fd));
+				fdnew = (!good_fd(fd) || !em_file_quota_fd_room(1) ? -1 : dup(fd));
 			}
 
 			if (fdnew == -1)
@@ -967,7 +967,7 @@ void moncall(void)
 
 		case 42: /* Pipe */
 
-			if (pipe(pfds) == -1)
+			if (!em_file_quota_fd_room(2) || pipe(pfds) == -1)
 			{
 				push_err();
 				LOG(("@m4 Pipe: failed, errno = %d", errno));
@@ -1081,7 +1081,7 @@ void moncall(void)
 			dsp1 = pop_ptr();
 			flag = pop_int();
 			mode = pop_int();
-			if (!savestr(0, dsp1) || !em_file_quota_open(buf[0], flag) ||
+			if (!savestr(0, dsp1) || !em_file_quota_fd_room(1) || !em_file_quota_open(buf[0], flag) ||
 			    (fd = em_open(buf[0], flag, mode)) == -1) {
 				push_err();
 			} else {

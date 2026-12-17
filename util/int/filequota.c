@@ -131,6 +131,17 @@ void em_file_quota_start(const char *image)
 	enabled = 1;
 }
 
+int em_file_quota_fd_room(int needed)
+{
+	if (!enabled)
+		return 1;
+	for (int fd = 3; fd < fd_limit; fd++)
+		if (fcntl(fd, F_GETFD) < 0 && errno == EBADF && --needed == 0)
+			return 1;
+	errno = EMFILE;
+	return 0;
+}
+
 int em_file_quota_path(const char *path)
 {
 	if (enabled && (!flat_name(path) || !strcmp(path, "int.mess") || !strcmp(path, "int.core")))
