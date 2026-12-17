@@ -867,7 +867,13 @@ source-session tests and the Chromium replay with the exact staged bytes.
       which passed in FreeDOS/CWSDPMI on QEMU's x87-capable 486 at both
       optimization levels.
       [DOS386 stdio receipt](doc/audit/2026-12-16/dos386-exact64-stdio.json)
-      The [osx386 link audit](doc/audit/2026-12-17/osx386-exact64-link.json)
+- [x] [#435](https://github.com/CrispStrobe/ack/pull/435) qualifies Win32
+      unsigned and signed 64-bit formatting and scanning on native Windows.
+      Both optimization levels passed exact output, input position and value
+      checks. The [artifact audit](doc/audit/2026-12-17/win32-exact64-stdio.json) verifies both PE images match
+      the installed Linux SDK's builds and records the matching Linux i386
+      executions of the same fixture.
+- [ ] The [osx386 link audit](doc/audit/2026-12-17/osx386-exact64-link.json)
       verified matching i386 Mach-O executables from the native and Wasm
       SDKs at both optimization levels. The target execution cell still
       needs a 32-bit Darwin environment.

@@ -1,0 +1,55 @@
+{
+  "testedRevision": "ed3fb9f94d800bcfe79d993c9af2ad10f9a452c1",
+  "windowsRunId": 50032532821,
+  "windowsJobId": 154233733551,
+  "windowsArtifactId": 17106952109,
+  "windowsArtifactSha256": "sha256:e71929e531ccf57f7350e1175707f131a527e2ea1ed7828e63c4eae1997160bc",
+  "sourceFixtureSha256": "18e6538136a193fdb28013d5333b6654d1983b0a1f6a1695c5980db53993baed",
+  "linuxSdkPreflight": {
+    "revision": "2ce17a1f18035aa9aa9eb0650dc1a9a04d4a33b6",
+    "sdkSha256": "13766380f1909c53a451dece928213b33f36cc7c96559324f706ebe31b781595",
+    "PEChecks": 15,
+    "checkedImages": {
+      "exact64-stdio-O0.exe": "014e57424f38d440b04c1b86f24ed3bba39835c99128164bc6a4a38f35156274",
+      "exact64-stdio-O1.exe": "014e57424f38d440b04c1b86f24ed3bba39835c99128164bc6a4a38f35156274"
+    },
+    "referenceSha256": "f74abc3e8f098cfe66b71747d0490398fb53849e4e4e5c2d13450463363827cb"
+  },
+  "windowsCases": {
+    "exact64-stdio-O0": {
+      "imageSha256": "014e57424f38d440b04c1b86f24ed3bba39835c99128164bc6a4a38f35156274",
+      "stdoutSha256": "f74abc3e8f098cfe66b71747d0490398fb53849e4e4e5c2d13450463363827cb",
+      "exitCode": 0,
+      "sameImageAsLinuxSdk": true
+    },
+    "exact64-stdio-O1": {
+      "imageSha256": "014e57424f38d440b04c1b86f24ed3bba39835c99128164bc6a4a38f35156274",
+      "stdoutSha256": "f74abc3e8f098cfe66b71747d0490398fb53849e4e4e5c2d13450463363827cb",
+      "exitCode": 0,
+      "sameImageAsLinuxSdk": true
+    }
+  },
+  "nativeWindowsSuiteCases": 15,
+  "mergedRevision": "8a94908ae5ff0a64a765b2a7dda20920f1ffc25e",
+  "mergedAndTestedTree": "c2497536e13c2e4817e7e841a73cd888a37fea52",
+  "fullLinux": {
+    "runId": 50032498381,
+    "jobId": 154233602628,
+    "steps": 130,
+    "conclusion": "success"
+  },
+  "linux386Execution": {
+    "O0": {
+      "bytes": 25893,
+      "sha256": "ea46c6c633577858ece5623d670a66fb4fab06dd569567cba27fa778e9fb5b41",
+      "stdoutSha256": "f74abc3e8f098cfe66b71747d0490398fb53849e4e4e5c2d13450463363827cb",
+      "exitCode": 0
+    },
+    "O1": {
+      "bytes": 25893,
+      "sha256": "ea46c6c633577858ece5623d670a66fb4fab06dd569567cba27fa778e9fb5b41",
+      "stdoutSha256": "f74abc3e8f098cfe66b71747d0490398fb53849e4e4e5c2d13450463363827cb",
+      "exitCode": 0
+    }
+  }
+}
