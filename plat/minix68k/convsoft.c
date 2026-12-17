@@ -1,17 +1,29 @@
 #include "FP_types.h"
 
-/* CIF8 uses the same eight-byte stack slot for its input and result. */
-void soft_cif8(short* slots)
+static void integer_to_binary64(short* slots, unsigned long magnitude, int sign)
 {
     EXTEND value;
-    long source = slots[0] == 2 ? slots[1] : *(long*)(slots + 1);
 
-    value.sign = source < 0;
+    value.sign = sign;
     value.exp = 31;
-    value.m1 = value.sign ? 0UL - (unsigned long)source : (unsigned long)source;
+    value.m1 = magnitude;
     value.m2 = 0;
     nrm_ext(&value);
     compact(&value, (unsigned long*)slots, 8);
+}
+
+/* Both operations use the same eight-byte stack slot for input and result. */
+void soft_cif8(short* slots)
+{
+    long source = slots[0] == 2 ? slots[1] : *(long*)(slots + 1);
+    integer_to_binary64(slots, source < 0 ? 0UL - (unsigned long)source : (unsigned long)source,
+        source < 0);
+}
+
+void soft_cuf8(short* slots)
+{
+    unsigned long source = slots[0] == 2 ? (unsigned short)slots[1] : *(unsigned long*)(slots + 1);
+    integer_to_binary64(slots, source, 0);
 }
 
 void soft_cfi(short* slots)
