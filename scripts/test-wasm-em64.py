@@ -69,6 +69,20 @@ def result_area_contract(item, fatal):
     return expected
 
 
+def file_contract(item):
+    expected = {}
+    for key in ("inputFilesHex", "expectFilesHex"):
+        if key not in item:
+            continue
+        files = item[key]
+        require(isinstance(files, dict) and all(
+            re.fullmatch(r"[a-z][a-z0-9-]*\.bin", name)
+            and isinstance(value, str) and re.fullmatch(r"(?:[0-9a-f]{2})*", value)
+            for name, value in files.items()), "invalid guest byte-file contract")
+        expected[key] = files
+    return expected
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -144,6 +158,7 @@ def read_inputs(args):
         case["expectCoreDump"] = expected_core_dump(item)
         case["expectIgnoreMask"] = expected_ignore_mask(item)
         case.update(result_area_contract(item, case["expectCoreDump"]))
+        case.update(file_contract(item))
         case.update(artifactSha256=sha256(data), artifactBase64=base64.b64encode(data).decode("ascii"))
         cases.append(case)
     read(HARNESS)
@@ -277,16 +292,23 @@ def verify_result(result, payload):
                 require((FLOAT_WARNING in bytes.fromhex(row["messagesHex"])) == fixture["expectFloatWarning"],
                         "host floating warning differs from the independent expectation")
             files = row.get("filesHex")
-            expected_names = {"int.core"} if fixture["expectCoreDump"] else set()
-            require(isinstance(files, dict) and set(files) == expected_names
-                    and all(isinstance(value, str) and re.fullmatch(r"(?:[0-9a-f]{2})+", value)
-                            for value in files.values()), "missing or unexpected returned-file evidence")
+            require(isinstance(files, dict), "missing returned-file evidence")
+            files = dict(files)
+            if fixture["expectCoreDump"]:
+                core = files.pop("int.core", None)
+                require(isinstance(core, str) and re.fullmatch(r"(?:[0-9a-f]{2})+", core),
+                        "missing or invalid returned core evidence")
+            require(files == fixture.get("expectFilesHex", {}),
+                    "missing, changed or unexpected returned guest file")
     controls = result.get("controls", [])
-    require({row["name"] for row in controls} == {"oracle-rejects-wrong-status-and-bytes",
-            "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
-            "oracle-rejects-wrong-ignore-mask",
-            "fresh-state-after-interpreter-refusal", "fresh-files-and-repeat-on-one-runner"}
-            and len(controls) == 5 and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
+    expected_controls = {"oracle-rejects-wrong-status-and-bytes",
+                         "oracle-rejects-missing-corrupt-or-extra-core-and-wrong-trap",
+                         "oracle-rejects-wrong-ignore-mask", "fresh-state-after-interpreter-refusal",
+                         "fresh-files-and-repeat-on-one-runner"}
+    if any("inputFilesHex" in fixture for fixture in payload["cases"]):
+        expected_controls.update(("oracle-rejects-corrupt-binary-files", "fresh-binary-files-on-one-runner"))
+    require({row["name"] for row in controls} == expected_controls and len(controls) == len(expected_controls)
+            and all(row["status"] == "passed" for row in controls), "missing/failed freshness or negative controls")
 
 
 def main():

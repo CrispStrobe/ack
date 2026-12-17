@@ -85,6 +85,54 @@ def transport(model):
     return prefix(model) + "".join(declarations) + finish("".join(body), helper), oracle
 
 
+def binary_file_transport(model):
+    values = [
+        ("I", 0), ("I", 1), ("I", -1), ("I", -(1 << 63)), ("I", (1 << 63) - 1),
+        ("U", (1 << 32) - 1), ("U", 1 << 32), ("U", (1 << 32) + 1),
+        ("U", (1 << 53) - 1), ("U", 1 << 53), ("U", (1 << 53) + 1),
+        ("U", 1 << 63), ("U", MASK), ("U", 0x0123456789ABCDEF),
+    ]
+    word, pointer = MODELS[model]
+    length = len(values) * 8
+    declarations = (
+        "inputname\n rom 'records.bin',0\noutputname\n rom 'result.bin',0\n"
+        f"inputfd\n bss {word},0,0\noutputfd\n bss {word},0,0\n"
+        f"extra\n bss {word},0,0\nrecords\n bss {length},0,0\n"
+        + raw("increment", 1) + raw("decrement", -1)
+        + raw("filelength", length, pointer) + raw("onebyte", 1, pointer)
+    )
+    body = [
+        " loc 0\n lae inputname\n loc 5\n mon\n zne *1\n ste inputfd\n",
+        f" lae filelength\n loi {pointer}\n lae records\n loe inputfd\n loc 3\n mon\n zne *1\n"
+        f" lae filelength\n loi {pointer}\n cmu {pointer}\n zne *2\n",
+        f" lae onebyte\n loi {pointer}\n lae extra\n loe inputfd\n loc 3\n mon\n zne *1\n"
+        f" zer {pointer}\n cmu {pointer}\n zne *2\n",
+        " loe inputfd\n loc 6\n mon\n zne *1\n",
+    ]
+    input_records, output_records, oracle = [], [], []
+    for index, (kind, value) in enumerate(values):
+        # Keep the signed ADI within range. Unsigned records use its bit result.
+        delta = -1 if value == (1 << 63) - 1 else 1
+        step = "decrement" if delta < 0 else "increment"
+        address = f"records+{index * 8}"
+        body.append(f" lae {address}\n loi 8\n lae {step}\n loi 8\n adi 8\n lae {address}\n sti 8\n")
+        source = value.to_bytes(8, "little", signed=kind == "I")
+        result = ((value + delta) & MASK).to_bytes(8, "little")
+        input_records.append(source)
+        output_records.append(result)
+        oracle.append({"kind": kind, "decimal": str(value), "delta": str(delta),
+                       "inputHex": source.hex(), "outputHex": result.hex()})
+    body.extend([
+        " loc 384\n lae outputname\n loc 8\n mon\n zne *1\n ste outputfd\n",
+        f" lae filelength\n loi {pointer}\n lae records\n loe outputfd\n loc 4\n mon\n zne *1\n"
+        f" lae filelength\n loi {pointer}\n cmu {pointer}\n zne *1\n",
+        " loe outputfd\n loc 6\n mon\n zne *1\n bra *3\n"
+        "2\n loc 42\n loc 1\n mon\n3\n",
+    ])
+    return (prefix(model) + declarations + finish("".join(body)), b"".join(input_records),
+            b"".join(output_records), oracle)
+
+
 def comparisons(model, wrong=False):
     declarations, body, oracle = [], [], []
     rng = random.Random(0x454D3634)
@@ -227,6 +275,10 @@ def signed_checks(model, build, execute, oracles, baseline):
         execute(name, model, build(name, program), 1, ODD)
 
 
+def file_hex(files):
+    return {name: data.hex() for name, data in files.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True)
@@ -241,6 +293,8 @@ def main():
     require(not (output / "qualification.json").exists(), "use a fresh evidence directory")
     (output / "tmp").mkdir(exist_ok=True)
     env = dict(os.environ, TMPDIR=str(output / "tmp"), TMP=str(output / "tmp"))
+    # Fatal guest traps preserve the EM environment in int.core.
+    runtime_env = {"LC_ALL": "C", "PATH": os.defpath, "TMPDIR": env["TMPDIR"]}
     staging = args.staging.resolve()
     baseline = args.baseline_staging.resolve() if args.baseline_staging else None
     tools = {}
@@ -260,8 +314,8 @@ def main():
             args.baseline_source.resolve(), excluded_paths=BUILD_PRODUCTS + ("bdos.img",)).items()
             if k != "files"}
 
-    def run(argv, directory=output):
-        result = subprocess.run([str(x) for x in argv], cwd=directory, env=env,
+    def run(argv, directory=output, command_env=env):
+        result = subprocess.run([str(x) for x in argv], cwd=directory, env=command_env,
                                 capture_output=True, timeout=30)
         report["commands"].append({"argv": [str(x) for x in argv], "status": result.returncode,
                                    "stdoutHex": result.stdout.hex(),
@@ -295,10 +349,21 @@ def main():
         require(result.returncode == 0 and image.is_file(), "assemble failed: " + name)
         return image
 
-    def execute(name, model, image, status=0, diagnostic=None, stage=staging, publish=True):
+    def execute(name, model, image, status=0, diagnostic=None, stage=staging, publish=True,
+                input_files=None, expected_files=None):
         directory = output / ("run-%d" % len(report["commands"]))
         directory.mkdir()
-        result = run([stage / "lib/ack/em_int", "-n1000000", image], directory)
+        for filename, data in (input_files or {}).items():
+            (directory / filename).write_bytes(data)
+        result = run([stage / "lib/ack/em_int", "-n1000000", image], directory, command_env=runtime_env)
+        if expected_files is not None:
+            # int.mess belongs to the interpreter, outside the guest file contract.
+            paths = {path.name: path for path in directory.iterdir() if path.name != "int.mess"}
+            observed_files = {name: paths[name].read_bytes().hex() for name in paths.keys() & expected_files.keys()}
+            checked(name + " exact files", paths.keys() == expected_files.keys()
+                    and observed_files == file_hex(expected_files),
+                    status=result.returncode, stderr=result.stderr.decode(errors="replace"),
+                    filesHex=observed_files, unexpectedFiles=sorted(paths.keys() - expected_files.keys()))
         ok = (result.returncode == status and not result.stdout and
               (diagnostic in result.stderr.decode(errors="replace") if diagnostic else not result.stderr))
         checked(name, ok, status=result.returncode, stderr=result.stderr.decode(errors="replace"),
@@ -309,6 +374,8 @@ def main():
                     "expectStdoutHex": "", "expectStderrEmpty": diagnostic is None}
             if diagnostic:
                 case["expectStderrIncludes"] = diagnostic
+            if expected_files is not None:
+                case.update(inputFilesHex=file_hex(input_files or {}), expectFilesHex=file_hex(expected_files))
             report["runtimeCases"].append(case)
 
     try:
@@ -335,7 +402,18 @@ def main():
             report["oracles"][model + "-transport"] = oracle
             compare_source, pair_oracle = comparisons(model)
             report["oracles"][model + "-comparisons"] = pair_oracle
+            file_source, file_input, file_output, file_oracle = binary_file_transport(model)
+            report["oracles"][model + "-binary-files"] = file_oracle
             for route in ("plain", "em_opt", "em_opt2"):
+                name = model + "-binary-files-" + route
+                image = build(name, file_source, route)
+                inputs = {"records.bin": file_input}
+                execute(name, model, image, input_files=inputs,
+                        expected_files={**inputs, "result.bin": file_output})
+                for scenario, data in (("short", file_input[:-1]), ("extra", file_input + b"\x00")):
+                    inputs = {"records.bin": data}
+                    execute(name + "-" + scenario, model, image, 42,
+                            input_files=inputs, expected_files=inputs)
                 name = model + "-transport-" + route
                 image = build(name, source, route)
                 execute(name, model, image)
