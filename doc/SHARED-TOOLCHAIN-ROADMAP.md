@@ -519,6 +519,12 @@ also merged. Their evidence retains its own source and execution scope.
 Complete portable/browser packaging, 64-bit consumption and broad desktop
 qualification remain open.
 
+The [trusted Cowgol/C EM44 qualification](audit/2026-12-17/cowgol-em44-offline.json)
+uses the pinned Cowgol frontend, backend, linker and runtime to emit readable
+EM44 from the original interoperability fixture. ACK compiles the helper and
+links the EM44 load image. This exercises the C calling convention in both
+directions, a negative argument and workspace updates through a callback.
+
 - [ ] Complete portable/package qualification of the existing EM emitter
   through Cowgol's typed frontend/COB/backend and target/archlink integration. Preserve type information,
   static workspace and call-graph reasoning; do not add a separate parser or
@@ -619,6 +625,14 @@ compilation/execution with per-model targets. #144 adds Wasm compilation to PC86
 boot images; execution checks use the native emulator, with no public PC86
 browser runner. The original 25/13 counts above retain their original EM44
 source identity; newer controls have separate receipts.
+
+The [same-image Cowgol/C replay](audit/2026-12-17/cowgol-em44-offline.json) used
+the public ACK compiler and Wasm runner from Node and from a restarted
+Chromium profile with the installer server shut down. The standalone Linux
+interpreter ran the identical 1,421-byte image. Withholding
+`cowbe-em44.wasm` stopped the Cowgol loader and left the qualification
+service worker without a complete cache or controller. The probe used a
+fixture-specific cache harness and direct Cowgol stage access for trusted input.
 
 - [ ] Produce a separate external-EM Wasm profile for Cowgol. Build and package
   only the driver, encoder, optimizer, destination tools, full interpreter,

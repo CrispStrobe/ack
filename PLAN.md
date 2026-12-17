@@ -1154,6 +1154,13 @@ visible; old failures remain available.
 
 ### P1-4. Finish external EM and consumer producers (F1–F3)
 
+The pinned [Cowgol/ACK EM44 interoperability replay](doc/audit/2026-12-17/cowgol-em44-offline.json)
+compiled one trusted Cowgol/C fixture to identical image bytes in Node and
+cold offline Chromium. The packaged Linux x86-64 interpreter replayed that
+image with the same exact stdout and exit status. Removing the Cowgol backend
+blocked compilation and offline installation. The public Cowgol source policy
+still rejects the fixture's test include and inline assembly.
+
 - [ ] Publish and execute the textual `.e` → compact module → linked image and
       EM → native-backend pipelines, driver selections and runtime ABI. Start
       with full EM44 and Linux i386; specify EM22/24 compatibility.
