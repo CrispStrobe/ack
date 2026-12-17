@@ -116,6 +116,13 @@ audit passed on the actual 19-payload stage. The maintainer approved mutable
 RC1 publication with all required tag-build gates green. Optional tag-build
 assets can be backfilled when runners become available.
 
+[ACK v0.1.0-rc.1](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.1) is a mutable prerelease
+from that candidate. The [publication audit](audit/2026-12-17/rc1-publication.json)
+binds the remote tag, successful tag workflow, original stage and six original
+stage inputs to all 20 published downloads. Linux and arm64 runtime replays
+matched the corresponding public package hashes. There are no optional assets
+to backfill for RC1.
+
 The [offline regression](../scripts/test-sdk-artifact-downloads.py) exercises
 synthetic successful retries and uses the retained real failed attempts
 to check duplicate selection and refusal boundaries. These fixture tests

@@ -39,7 +39,7 @@ The [16 December integration record](doc/audit/2026-12-16/pr-integration.json) b
 
 | Lane | Current evidence and next gate |
 | --- | --- |
-| R-1 SDK release | [Attempt 6](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/6) built the macOS arm64 package and staged all 19 payloads at fixed source `891e676b`. The [download and arm64 audit](doc/audit/2026-12-17/rc1-attempt6-stage.json) verifies the seven original downloads, the Linux semantic replay and 16 independent arm64 runs. The [fifth attempt](doc/audit/2026-12-16/rc1-attempt5-partial-stage.json) preserves the earlier 16-payload result. The maintainer approved mutable RC1 releases and publication with missing optional builds. |
+| R-1 SDK release | [Attempt 6](https://github.com/CrispStrobe/ack/actions/runs/49237808513/attempts/6) built the macOS arm64 package and staged all 19 payloads at fixed source `891e676b`. The [download and arm64 audit](doc/audit/2026-12-17/rc1-attempt6-stage.json) verifies the seven original downloads, the Linux semantic replay and 16 independent arm64 runs. The [fifth attempt](doc/audit/2026-12-16/rc1-attempt5-partial-stage.json) preserves the earlier 16-payload result. [RC1 published](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.1) as a mutable prerelease with all packages. The [publication audit](doc/audit/2026-12-17/rc1-publication.json) verifies all 20 release downloads. |
 | P0-2/3 Pascal provider | [#394](https://github.com/CrispStrobe/ack/pull/394) merged at `aba1af43f`. The [merged-source archive audit](doc/audit/2026-12-15/pascal-em22-merged-package.json) verifies 165 packaged payloads, seven matching native/Node/Chromium case receipts, and a fresh cold offline Chromium replay with missing-runner refusal. The [published release audit](doc/audit/2026-12-16/em22-release-audit.json) matches all 13 downloadable assets to the original qualified upload. GitHub reports the release as mutable. The [latest source-addressed release](doc/audit/2026-12-16/merged-main-wasm-publication.json) matched all 15 assets to the qualified upload and passed a fresh offline replay. Immutable publication and consumer qualification remain open. |
 | P0-3 CP/M provider | [#399](https://github.com/CrispStrobe/ack/pull/399) passed its [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49595973190) and [hosted package gate](https://github.com/CrispStrobe/ack/actions/runs/49596522188). The [artifact audit](doc/audit/2026-12-15/cpm-provider-hosted.json) verifies seven matching `-O1` execution receipts, the packaged 8080 runner and the missing-runner refusal. The local preflight also covered `-O0`. #399 merged at `a36657dea`. The [published main package](doc/audit/2026-12-16/merged-main-wasm-publication.json) passed a fresh seven-case CP/M replay in cold offline Chromium. Consumer qualification remains open. |
 | P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) merged at `dbf4b0666`. [#410](https://github.com/CrispStrobe/ack/pull/410) ships the versioned replay example in the general Wasm SDK archive and qualifies the extracted copy in the package workflow. The [local EM44 package replay](doc/audit/2026-12-15/pascal-debug-package-local.json) matched the native image and six source stops in Node and cold offline Chromium. The [exact hosted package audit](doc/audit/2026-12-16/debug-package-audit.json) verified 166 files and replayed the same image, all six stops and stdout in cold offline Chromium. #410 merged at `34b2c934c`. The [published main package audit](doc/audit/2026-12-16/merged-main-wasm-publication.json) preserves the exact image and six stops on cold offline Chromium. Downstream use remains open. |
@@ -398,7 +398,7 @@ builds locally. Merge only when the push-event "C/C++ CI" run on the PR head
 is green.
 
 **R-1. Qualify and publish v0.1.0-rc.1 with PE32 and the later conversions** —
-*Frozen source `891e676b` passed complete package qualification. The version tag build is running.*
+*[Published as a mutable prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.1) from frozen source `891e676b` with all packages.*
 
 - The fixed current candidate is `891e676b8a97a133aae49a0d0fa030cb2c0bb7a4`,
   tree `06c3fa36e86f3a44ef155035c48090ca208c4cd8`, on
@@ -480,13 +480,16 @@ is green.
   assets remain unavailable. List any missing assets in the release notes
   and backfill them under R-2 as runners become available.
   [Version tag build](https://github.com/CrispStrobe/ack/actions/runs/50001594353).
-- The tag workflow rebuilds all packages under tag-based filenames. Require
-  its source, Linux, Windows and target gates; download the published files,
-  verify the complete `SHA256SUMS`, manifests, source/version and Linux runtime.
-  Rehearsal hashes cannot qualify those newly built bytes. Attach all optional
-  assets that pass; list any missing ones in the release body and handle R-2.
+- The version-tag workflow passed source, Linux, Windows and target gates,
+  rebuilt all four native packages and both Wasm bundles, and published all
+  19 checksummed payloads plus `SHA256SUMS`. The [publication audit](doc/audit/2026-12-17/rc1-publication.json)
+  matches the 20 public downloads to the verified original tag stage and six
+  original input uploads. The published Linux archive matches the independent
+  104-tool runtime check and C smoke tests. The published arm64 archive matches
+  16 independent relocation executions. The Windows installer and both
+  Wasm inventories passed byte and source identity verification.
 
-**R-2. Backfill missing release assets**
+**R-2. Backfill missing release assets** — *RC1 published with every optional asset*
 - Steps: for each asset named missing in R-1, run `release.yml` via
   `workflow_dispatch` with `tag=v0.1.0-rc.1` and `platforms=<missing>`.
 - DoD: the asset and its line in `SHA256SUMS` are on the release; the
@@ -499,7 +502,7 @@ verifies both Mac archives at `31da8062`: all 927 installed entries per
 package, version `0.1.0-rc.1`, and 16 original native executions per Mac with
 staging hidden. See the [delivery record](HISTORY.md#2026-12-13--corrected-rc1-rehearsal-qualified).
 The historical `a10a6085` receipts retain their own source and package scope.
-R-1 retains verification of the newly built published archives.
+The [RC1 publication audit](doc/audit/2026-12-17/rc1-publication.json) also verifies the tag-built arm64 archive against 16 fresh runs.
 
 **R-4. Native Windows console programs — complete for the 13 fixtures**
 - The [PR and merged jobs](HISTORY.md#2026-12-12--windows-console-programs)

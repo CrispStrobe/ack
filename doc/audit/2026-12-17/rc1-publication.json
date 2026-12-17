@@ -1,0 +1,428 @@
+{
+  "tag": "v0.1.0-rc.1",
+  "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+  "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+  "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.1",
+  "publishedAt": "2026-12-17T08:20:51Z",
+  "immutable": false,
+  "verifiedAssets": 20,
+  "assetSha256": {
+    "RELEASE-NOTES.md": "c6e5cfa92df5e217c65c7fd1433e0ce62d41e333d6e9b81323a57853879c9423",
+    "ack-v0.1.0-rc.1-darwin-arm64.manifest.json": "f0efc4b4b1214fb78029a0cf4e80ea6764c490acf04a99e0d39c4859ea5533a5",
+    "ack-v0.1.0-rc.1-darwin-arm64.sha256": "e2e7e7471fa726064e1c17b5ba7a5a8779613cbce3e8605e50f879db4d30c142",
+    "ack-v0.1.0-rc.1-darwin-arm64.tar.gz": "3b08fc312c696869a3c3101636c307f10a2db4321109e330a20f7e2bb0f45c83",
+    "ack-v0.1.0-rc.1-darwin-x86_64.manifest.json": "6a2722daa7bbfaa46c7815f1ef81ae46f7e22a73d38651e3fc56b25fd815367c",
+    "ack-v0.1.0-rc.1-darwin-x86_64.sha256": "84a694ede4efdc775735a87074394523219c76cdeef9ffc3b43e63e712395647",
+    "ack-v0.1.0-rc.1-darwin-x86_64.tar.gz": "321e28137ccc0b3362acfb8f771a9075e7e46a15c6ae2bc58a17f8a67614c30d",
+    "ack-v0.1.0-rc.1-external-em-wasm.manifest.json": "c39eb411f10a106f2faf4668c23e5cfe65b6edd3db2346b3895792ecdff81cb2",
+    "ack-v0.1.0-rc.1-external-em-wasm.zip": "5b71acaebf92e6f9dadda674303345c43f1d019d36fe9185d4ccafbd3da095f8",
+    "ack-v0.1.0-rc.1-linux-x86_64.manifest.json": "db5ccec500930fa1331d4257bdb3b8badd4b8076161ae91824c51fab33482d8c",
+    "ack-v0.1.0-rc.1-linux-x86_64.sha256": "5a266f21b3eaa604539841c81cf560fecca2752a7ad8f240a57b128f6af37036",
+    "ack-v0.1.0-rc.1-linux-x86_64.tar.gz": "53df87832159773e819494e82ac7d86f5da5e121d0ccb2bee2d432073102f300",
+    "ack-v0.1.0-rc.1-wasm.build-receipt.json": "dd518f12f1893da4a7d7b7271ea00bf1df801edeaf8b56a266ec5d5808e4f34c",
+    "ack-v0.1.0-rc.1-wasm.manifest.json": "3dde45c8595174f0fa0a9a6c1d1470ca0494da92df3a7af1e1a28b42169818fb",
+    "ack-v0.1.0-rc.1-wasm.zip": "6253b94b98fdfee421949e37131e478bed7640b63e49f33ad17be4ee0946be60",
+    "ack-v0.1.0-rc.1-windows-x86_64-setup.exe": "5da3f85e8555d5f19bb10daf13c8bcae0eb895838ce8431d65f9605c027d0361",
+    "ack-v0.1.0-rc.1-windows-x86_64.manifest.json": "486da7a181113aa32a13ab43a7f92aa9941708a308a798a2ca76effe41936788",
+    "ack-v0.1.0-rc.1-windows-x86_64.sha256": "f73b65513dbb09f6912f0ac934b9a5573b147a30f16fd3e6b84c4fc509a39a87",
+    "target-matrix.txt": "e731630ab3fbd50028f2745b301c2f41df7b5d47bd82e68df89a6c76f96761da",
+    "SHA256SUMS": "1d72504573eb232b2ddd6a8e74cf8e2fc632473701b0644c290f553deacefd11"
+  },
+  "native": {
+    "linux-x86_64": {
+      "manifestSha256": "db5ccec500930fa1331d4257bdb3b8badd4b8076161ae91824c51fab33482d8c",
+      "asset": {
+        "filename": "ack-v0.1.0-rc.1-linux-x86_64.tar.gz",
+        "bytes": 24370433,
+        "sha256": "53df87832159773e819494e82ac7d86f5da5e121d0ccb2bee2d432073102f300"
+      }
+    },
+    "windows-x86_64": {
+      "manifestSha256": "486da7a181113aa32a13ab43a7f92aa9941708a308a798a2ca76effe41936788",
+      "asset": {
+        "filename": "ack-v0.1.0-rc.1-windows-x86_64-setup.exe",
+        "bytes": 6150824,
+        "sha256": "5da3f85e8555d5f19bb10daf13c8bcae0eb895838ce8431d65f9605c027d0361"
+      }
+    },
+    "darwin-x86_64": {
+      "manifestSha256": "6a2722daa7bbfaa46c7815f1ef81ae46f7e22a73d38651e3fc56b25fd815367c",
+      "asset": {
+        "filename": "ack-v0.1.0-rc.1-darwin-x86_64.tar.gz",
+        "bytes": 17222941,
+        "sha256": "321e28137ccc0b3362acfb8f771a9075e7e46a15c6ae2bc58a17f8a67614c30d"
+      }
+    },
+    "darwin-arm64": {
+      "manifestSha256": "f0efc4b4b1214fb78029a0cf4e80ea6764c490acf04a99e0d39c4859ea5533a5",
+      "asset": {
+        "filename": "ack-v0.1.0-rc.1-darwin-arm64.tar.gz",
+        "bytes": 17273072,
+        "sha256": "3b08fc312c696869a3c3101636c307f10a2db4321109e330a20f7e2bb0f45c83"
+      }
+    }
+  },
+  "wasm": {
+    "wasm": {
+      "manifestSha256": "3dde45c8595174f0fa0a9a6c1d1470ca0494da92df3a7af1e1a28b42169818fb",
+      "archiveSha256": "6253b94b98fdfee421949e37131e478bed7640b63e49f33ad17be4ee0946be60",
+      "verifiedFiles": 165
+    },
+    "external-em-wasm": {
+      "manifestSha256": "c39eb411f10a106f2faf4668c23e5cfe65b6edd3db2346b3895792ecdff81cb2",
+      "archiveSha256": "5b71acaebf92e6f9dadda674303345c43f1d019d36fe9185d4ccafbd3da095f8",
+      "verifiedFiles": 54
+    }
+  },
+  "missingOptional": [],
+  "matchedVerifiedStage": true,
+  "annotatedTagObject": "57536270337161dc5123916da78fe13a0d5f7033",
+  "linuxRuntime": {
+    "packageSha256": "53df87832159773e819494e82ac7d86f5da5e121d0ccb2bee2d432073102f300",
+    "version": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1",
+    "runtimeTools": 104,
+    "glibcBaseline": "GLIBC_2.34",
+    "runtimeChecker": {
+      "status": 0,
+      "stdout": "Linux runtime check passed for 104 SDK tools\n",
+      "stderr": ""
+    },
+    "cases": [
+      {
+        "options": [],
+        "output": "ACK smoke ok\n",
+        "imageSha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5"
+      },
+      {
+        "options": [
+          "-O6"
+        ],
+        "output": "ACK smoke ok\n",
+        "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f"
+      }
+    ],
+    "method": "Linux x86_64 QEMU guest, extracted tag-build package",
+    "matchedPublishedPackage": true
+  },
+  "windowsInstaller": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "host": "windows-x86_64",
+    "artifact": "ack-v0.1.0-rc.1-windows-x86_64-setup.exe",
+    "bytes": 6150824,
+    "sha256": "5da3f85e8555d5f19bb10daf13c8bcae0eb895838ce8431d65f9605c027d0361",
+    "scope": "identity-only; no signature or execution check",
+    "downloadArtifactId": 17092863028,
+    "successfulJobId": 154129166223,
+    "matchedPublishedPackage": true
+  },
+  "arm64Runtime": {
+    "revision": "891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+    "sourceTree": "06c3fa36e86f3a44ef155035c48090ca208c4cd8",
+    "archiveSha256": "3b08fc312c696869a3c3101636c307f10a2db4321109e330a20f7e2bb0f45c83",
+    "host": "macOS-26.2-arm64-arm-64bit-Mach-O",
+    "manifestSha256": "f0efc4b4b1214fb78029a0cf4e80ea6764c490acf04a99e0d39c4859ea5533a5",
+    "hostedRunner": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+    "localDriverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1\n",
+    "verifiedInventory": {
+      "fileCount": 927,
+      "sha256": "08c087448384871e1f37b3982cc6a6d12f38cb4e938e4486b6f0e5dbece97a1a"
+    },
+    "checks": [
+      {
+        "target": "em22",
+        "fixture": "c",
+        "flags": [],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "04a21f049ecb744e1bf44f2dc1db635c0bc09a083b9fe892b832d0455844ebb1",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "p",
+        "flags": [],
+        "sourceSha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+        "imageSha256": "78d5676dcd8a9a14a9543c29f720dc355dcca53b0404465130f31b8a24016eaf",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "mod",
+        "flags": [],
+        "sourceSha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+        "imageSha256": "ea3b2f042ec89265a3a872712b0fa1e7b848a8dc092dacfbee4ec50facd528de",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "bas",
+        "flags": [],
+        "sourceSha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda",
+        "imageSha256": "ece40d1b7e4ecc6c93d73607fd5fcc726a379d31cf62ed819a02764560ac4aa2",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "c",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "8bfe30a86c9d425e2cb3ef5f701aeddf955d0b9e9707b344fb71d5c3d8246510",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "p",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+        "imageSha256": "6a82dc571551c674ff1b74df168ad072e243a722636308cdc0d55e844608220f",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "mod",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+        "imageSha256": "4c632a2615c9fc86bd452e7a4ecb97bb24bf15c7276af75740ab69dce5718b1a",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em22",
+        "fixture": "bas",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda",
+        "imageSha256": "8440254f57c0a048f56aa4d9065438353054ced957f5b09bfeda669b10ade4d1",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "c",
+        "flags": [],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "eff9f0766d0675f9162d189290470f898e0bb7fcc5d7b6646b3beb4330516ab5",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "p",
+        "flags": [],
+        "sourceSha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+        "imageSha256": "fa3cd88bb0eca63ed75592cc77ecaad2395d2cbb20b90e101425ee542d0ed312",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "mod",
+        "flags": [],
+        "sourceSha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+        "imageSha256": "7df8761d2fb93c178abc05ceeac96e3977c4c34cbedea0abc2a417d59b585fab",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "bas",
+        "flags": [],
+        "sourceSha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda",
+        "imageSha256": "fa9140f4e076e27d288b5994a905d791879cead6d9bbea965096d64b992ab87b",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "c",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0",
+        "imageSha256": "e105653cebc9faa332c732d12255b378c9466c9a5defddeed2f38336d8c16d6f",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "p",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2",
+        "imageSha256": "0b6609eaedefa025e1c852a3bc3ecc85d72b42c1ede9679ec602c8f300a92aaf",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "mod",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e",
+        "imageSha256": "fe3620c5839461466ab4f822c0c15b3d340528466ecbfa7f5ca802e744935cf8",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      },
+      {
+        "target": "em44",
+        "fixture": "bas",
+        "flags": [
+          "-O6"
+        ],
+        "sourceSha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda",
+        "imageSha256": "3741f2ae732ed334193ad96ac5daa7bc83544f3799975270e8e6e46463c0d566",
+        "stdout": "ACK smoke ok\n",
+        "exitCode": 0
+      }
+    ],
+    "matchedPublishedPackage": true,
+    "originalUploads": {
+      "jobId": 154129166240,
+      "artifacts": [
+        {
+          "artifactId": 17092289957,
+          "name": "ack-package-check-darwin-arm64-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+          "digest": "sha256:66e67beb5025a6b52c220167bc36af6f97259804fc33bd631b3d1788157f70fd",
+          "uploadStep": 6
+        },
+        {
+          "artifactId": 17092419275,
+          "name": "ack-release-darwin-arm64-891e676b8a97a133aae49a0d0fa030cb2c0bb7a4",
+          "digest": "sha256:6129a977d0021f32eb3dbeff84f5d90a34a947b94a6cbdccd145221573a9cf42",
+          "uploadStep": 7
+        }
+      ]
+    }
+  },
+  "tagWorkflow": {
+    "runId": 50001594353,
+    "attempt": 1,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/50001594353",
+    "conclusion": "success",
+    "jobs": {
+      "source": {
+        "id": 154128971443,
+        "conclusion": "success"
+      },
+      "build-windows": {
+        "id": 154129166223,
+        "conclusion": "success"
+      },
+      "build-macos (arm64)": {
+        "id": 154129166240,
+        "conclusion": "success"
+      },
+      "build-linux": {
+        "id": 154129166264,
+        "conclusion": "success"
+      },
+      "build-macos (x86_64)": {
+        "id": 154129166358,
+        "conclusion": "success"
+      },
+      "targets / windows-targets": {
+        "id": 154129166475,
+        "conclusion": "success"
+      },
+      "targets / macos-targets": {
+        "id": 154129166523,
+        "conclusion": "success"
+      },
+      "targets / linux-targets": {
+        "id": 154129166551,
+        "conclusion": "success"
+      },
+      "wasm / package": {
+        "id": 154129166819,
+        "conclusion": "success"
+      },
+      "wasm / publish": {
+        "id": 154133077638,
+        "conclusion": "skipped"
+      },
+      "upload": {
+        "id": 154144847871,
+        "conclusion": "skipped"
+      },
+      "stage": {
+        "id": 154152996614,
+        "conclusion": "success"
+      },
+      "publish": {
+        "id": 154153364350,
+        "conclusion": "success"
+      }
+    },
+    "verifiedOriginalUploads": [
+      {
+        "stem": "staged",
+        "id": 17094532447,
+        "artifactSha256": "719d45c6a0a2485c5445dcea1a1aa7a963e8b6a9659c2583713309e6679746db",
+        "producingJobId": 154152996614,
+        "uploadStep": 7
+      }
+    ],
+    "independentRestaging": {
+      "matchedHostedStage": true,
+      "originalUploads": [
+        {
+          "stem": "linux",
+          "id": 17092128041,
+          "artifactSha256": "e754e67e57f9a74305cd24da346e7e904dc3098481b568c808ae935081c81b91",
+          "producingJobId": 154129166264,
+          "uploadStep": 8
+        },
+        {
+          "stem": "windows",
+          "id": 17092863028,
+          "artifactSha256": "61be4520b1e2391b0c1d1b5f8a7d39aa3eba1d15f2cef6feb2a361907feeaa55",
+          "producingJobId": 154129166223,
+          "uploadStep": 5
+        },
+        {
+          "stem": "darwin-x86_64",
+          "id": 17092527522,
+          "artifactSha256": "fa0a09374a16872cb9c71a1b134abe0fdc44a679ac4fbb4258b6ba15d51aa437",
+          "producingJobId": 154129166358,
+          "uploadStep": 7
+        },
+        {
+          "stem": "darwin-arm64",
+          "id": 17092419275,
+          "artifactSha256": "6129a977d0021f32eb3dbeff84f5d90a34a947b94a6cbdccd145221573a9cf42",
+          "producingJobId": 154129166240,
+          "uploadStep": 7
+        },
+        {
+          "stem": "wasm",
+          "id": 17091552906,
+          "artifactSha256": "99619a0765db313539687a50af653fa59a0f2c48c34139642a3b2a927a8fb732",
+          "producingJobId": 154129166819,
+          "uploadStep": 16
+        },
+        {
+          "stem": "targets-linux",
+          "id": 17091742239,
+          "artifactSha256": "70def91815a2ff2c219e073507d4d6ba3b41da052e5b60c4193a513bf5a4f299",
+          "producingJobId": 154129166551,
+          "uploadStep": 11
+        }
+      ]
+    }
+  },
+  "verifiedAt": "2026-12-17T08:21:21.218630+00:00"
+}
