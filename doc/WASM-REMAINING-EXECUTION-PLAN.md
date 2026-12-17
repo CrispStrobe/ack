@@ -87,7 +87,7 @@ gap. Enlarging the runtime fixture's stack reservation reaches the same
 Line-F exception as hello. A symbol lookup places the runtime failure inside
 `.cif8` from the linked 68881 library.
 
-## Existing evidence and missing execution environments
+## Execution environments at the original checkpoint
 
 The [matrix runner catalog](../scripts/test-wasm-targets.py) has no application
 execution adapter for these targets. Existing host-side contracts, links and
@@ -105,7 +105,11 @@ The cell counts come from the unchanged advertised language profiles: two
 fixtures at `-O0` and `-O1`, with seven languages for the first three targets
 and six for the last two. They are scope counts, not new execution results.
 
-## Proposed next increment: a MINIX68K pilot
+## Historical MINIX68K pilot proposal
+
+The console pilot is now qualified. The [merged-source audit](audit/2026-12-17/minix68k-merged-soft-float.json)
+verifies 36 native console cells, ten second-address replays, and
+two link controls. The following proposal records the original scope.
 
 MINIX68K is the most bounded candidate identified in this repository because
 the CPU implementation already exists. This is a scope-selection judgment,

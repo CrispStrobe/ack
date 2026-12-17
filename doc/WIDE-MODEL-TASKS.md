@@ -44,8 +44,8 @@ console program through a pinned external assembler/linker initially, or a
 separately qualified owned ELF64 route (W5b). Add startup, stdio, heap/files,
 optimized execution, negative cases and installed-package relocation (W5c);
 then qualify each advertised non-C language separately. The
-[Apple Silicon W5 spike](https://github.com/CrispStrobe/ack/pull/265) is
-**draft evidence**, not a merged Linux AArch64 release. A bounded backend
+[Apple Silicon W5 spike](https://github.com/CrispStrobe/ack/pull/265) merged
+as an opt-in preview at `88c388305`. A bounded backend
 proof may unblock W8a without waiting for W5c.
 
 **W6, x86-64 backend and first Linux executable.**

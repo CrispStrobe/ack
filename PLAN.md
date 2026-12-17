@@ -28,12 +28,12 @@ and evidence are in [HISTORY.md](HISTORY.md). The canonical cross-project
 scope is the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md); this
 file maps it to ACK's current priorities and scoped tasks.
 
-## Checkpoint — 14 December 2026 (read this first)
+## Checkpoint — 17 December 2026 (read this first)
 
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
 
-### Active lanes — 15 December 2026
+### Active lanes — 17 December 2026
 
 The [16 December integration record](doc/audit/2026-12-16/pr-integration.json) binds the 17 merged PRs to main at `d12f8ed33` and records the three PRs open at that checkpoint. #324 and #395 subsequently merged. [#265](https://github.com/CrispStrobe/ack/pull/265) subsequently merged at `88c388305`. The [AArch64 preview audit](doc/audit/2026-12-16/aarch64-preview-integration.json) verifies the native Linux-user QEMU and Apple Silicon probes, both relocated console modes, and exclusion from default compiler builds.
 
@@ -489,7 +489,7 @@ is green.
   16 independent relocation executions. The Windows installer and both
   Wasm inventories passed byte and source identity verification.
 
-**R-2. Backfill missing release assets** — *RC1 published with every optional asset*
+**R-2. Backfill missing release assets** — *complete for RC1*
 - Steps: for each asset named missing in R-1, run `release.yml` via
   `workflow_dispatch` with `tag=v0.1.0-rc.1` and `platforms=<missing>`.
 - DoD: the asset and its line in `SHA256SUMS` are on the release; the
@@ -516,26 +516,16 @@ The [RC1 publication audit](doc/audit/2026-12-17/rc1-publication.json) also veri
   at `bb3c3460`. The [nested unit check](HISTORY.md#2026-12-12--pascal-units-and-dos386)
   passed all 16 combinations including compact EMVM.
 
-**R-6. Review the AArch64 prototype**
-- [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  [#312](https://github.com/CrispStrobe/ack/pull/312) is closed as superseded:
-  its 13 files are already adopted in prototype `b439cc11`. Nine match
-  byte-for-byte; four preserve the changes with later additions. The DOS386
-  correction is also on main through #330 at `2807b4f3`. The
-  [source audit](doc/audit/2026-12-13/r6-supersession.json) retains all comparisons.
-- Head `222b912c` passed its full push build
-  and [Linux high-pointer job](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942),
-  but both Apple Silicon attempts were cancelled without a runner or steps.
-  The earlier native success at `9c707c9d` predates the newer runtime.
-- At current [draft head `b439cc11`](https://github.com/CrispStrobe/ack/pull/265/commits/b439cc11de1f279d3b09597736241f10164101f4), a local macOS 26.2 arm64 build targeted `osxarm64` and `em44`.
-  The signed Mach-O high-pointer relay above 4 GiB returned 73. Both installed
-  console modes passed 20 groups, including wide offsets, string, memory,
-  locale and ABI refusal controls.
-- The exact-head hosted Apple Silicon receipt remains open. The
-  `w5-aarch64.yml` workflow exists on the draft branch, and GitHub requires
-  it on the default branch for manual dispatch. The `ci:aarch64` label
-  requests Linux only. Preserve the opt-in policy and keep
-  [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
+**R-6. Review the AArch64 prototype** — *merged as an opt-in preview*
+
+- [#265](https://github.com/CrispStrobe/ack/pull/265) merged at `88c388305`.
+  The [integration audit](doc/audit/2026-12-16/aarch64-preview-integration.json)
+  verifies the Linux-user QEMU and Apple Silicon runtime probes, both
+  relocated console modes, and exclusion from default compiler builds.
+  Production AArch64 code generation and SDK promotion remain in
+  [W5 and W8](doc/WIDE-MODEL-TASKS.md).
+- [#312](https://github.com/CrispStrobe/ack/pull/312) was superseded by
+  #265. See the [source audit](doc/audit/2026-12-13/r6-supersession.json).
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
@@ -545,7 +535,7 @@ The [RC1 publication audit](doc/audit/2026-12-17/rc1-publication.json) also veri
   audit](doc/audit/2026-12-15/wasm-host-compiler-launcher.json) records 35
   native cache hits and 24 matching target images per hosted compiler engine
   from a fresh Apple Silicon build. The packaged CP/M worker passed 37 fixtures
-  and 64 controls in both Node and Chromium. The draft is awaiting review.
+  and 64 controls in both Node and Chromium. #411 merged.
 - Continue HP-6's unchecked host-pointer, file-position and target-constant
   conversion audit outside the completed object I/O and EGO reader paths.
   The [five-host EGO audit](doc/audit/2026-12-13/ego-five-hosts.json) closes the
@@ -852,8 +842,8 @@ source-session tests and the Chromium replay with the exact staged bytes.
       targets. Six admit eight-byte C integer types. The other 24 pass a
       narrow control and refuse the wide literal in the frontend.
       The [package audit](doc/audit/2026-12-15/exact64-default-admission.json)
-      also covers all 26 advertised Wasm targets. Review of the permanent
-      [live package gate](https://github.com/CrispStrobe/ack/pull/412) is open.
+      also covers all 26 advertised Wasm targets. The permanent
+      [live package gate](https://github.com/CrispStrobe/ack/pull/412) merged.
 - [ ] Qualify the remaining formatted I/O cells, exact serialization and
       small-target capacity refusals for the supported operations.
       The published `179fe09a` SDK passed DOS386 integer-only formatting
