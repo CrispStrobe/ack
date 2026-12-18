@@ -27,8 +27,7 @@
 	mov a,d
 	sbb m
 	inx h
-	mov b,a		!bc = index - lower bound
-	jc 1f		!get default pointer
+	mov b,a		!bc = index - lower bound (mod 2^16)
 	mov a,m
 	inx h
 	sub c
