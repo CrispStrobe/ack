@@ -7,7 +7,7 @@ import importlib
 
 build_as = importlib.import_module("mach.proto.as.build").build_as
 
-cflags = ["-DUSE_I80_RSTS"]
+cflags = []
 
 build_as(name="as", arch="i80")
 build_ncg(name="ncg", arch="i80", cflags=cflags)
