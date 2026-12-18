@@ -222,7 +222,7 @@ operation
 
 c
 	: /* nothing */                          { $$ = 0; }
-	| C                                      { $$ = 1; }
+	| DOT                                    { $$ = 1; }
 	;
 
 e16
