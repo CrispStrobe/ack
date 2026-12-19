@@ -118,6 +118,7 @@ struct def	{		/* list of definitions for a name */
 #define D_FORLOOP	0x400	/* set if busy in for-loop */
 #define D_IMP_BY_EXP	0x800	/* imported definition by export */
 	struct type *df_type;
+	unsigned short df_lineno;	/* declaration line, when known */
 	union {
 		struct module df_module;
 		struct variable df_variable;

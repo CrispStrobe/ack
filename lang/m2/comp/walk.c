@@ -1115,11 +1115,18 @@ static void df_warning(struct node* nd, struct def* df, char* warning)
 	}
 	if (warning)
 	{
+		unsigned short saved_line = nd->nd_lineno;
+		int restore_line = df->df_lineno != 0;
+
+		if (restore_line)
+			nd->nd_lineno = df->df_lineno;
 		node_warning(nd,
 		    W_ORDINARY,
 		    "%s \"%s\" %s",
 		    (df->df_flags & D_VALPAR) ? "value parameter" : (df->df_flags & D_VARPAR) ? "variable parameter" : (df->df_kind == D_VARIABLE) ? "variable" : (df->df_kind == D_TYPE) ? "type" : (df->df_kind == D_CONST) ? "constant" : "procedure",
 		    df->df_idf->id_text, warning);
+		if (restore_line)
+			nd->nd_lineno = saved_line;
 	}
 }
 
