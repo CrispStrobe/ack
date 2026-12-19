@@ -193,6 +193,12 @@ static void varinit(void)
 	if ((envstr = getenv("ACKDIR")) != NULL)
 	{
 		em_dir = keeps(envstr);
+#if defined(_WIN32) || defined(WIN32)
+		/* Descriptor arguments interpret backslashes as escapes. */
+		for (char* separator = em_dir; *separator; separator++)
+			if (*separator == '\\')
+				*separator = '/';
+#endif
 	}
 	setsvar(keeps(HOME), em_dir);
 	setpvar(keeps(SRC), srcvar);

@@ -293,8 +293,9 @@ The extracted-package execution gate below remains independent.
 
 Use installation paths without spaces, as required by the historical Windows
 installer. `ACKDIR` names the installation root, including `bin`, `lib`, and
-`share`. `TMPDIR` names an existing writable host directory; it does not change
-target program behavior. See [temporary-file requirements](HOST-TEMPFILES.md)
+`share`. On Windows, use forward slashes in `ACKDIR` with v0.1.0-rc.2, for
+example `C:/ack`. `TMPDIR` names an existing writable host directory and
+affects host temporary files. See [temporary-file requirements](HOST-TEMPFILES.md)
 for environment precedence and diagnostics. Linux packages still require their
 host runtime dependencies (including the system C runtime and libconfig); they
 are not statically self-contained bundles.

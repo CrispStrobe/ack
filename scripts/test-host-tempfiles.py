@@ -391,6 +391,19 @@ def main():
             if list(tempdir.iterdir()):
                 raise RuntimeError(f"compiler left temporary files: {list(tempdir.iterdir())}")
             print("ACK driver: PASS (default/-O6 link; missing/non-directory failures)", flush=True)
+
+            if os.name == "nt":
+                # Pass a native path directly through CreateProcess, outside
+                # MSYS2 path conversion. The program needs the staged headers.
+                env["ACKDIR"] = str(ack.parent.parent).replace("/", "\\")
+                fixture.write_bytes((root / "tests/win32/programs/hello42.c").read_bytes())
+                output = work / "hello-win32.exe"
+                run([str(ack), "-mwin32", "-O1", fixture.name, "-o", output.name],
+                    env=env, cwd=work, timeout=120)
+                program = run([str(output)], cwd=work, expected=42)
+                if program.stdout != "Hello from C on win32.\n" or program.stderr:
+                    raise RuntimeError(f"unexpected Win32 output: {program.stdout!r}, {program.stderr!r}")
+                print("ACK driver: PASS (native Windows ACKDIR)", flush=True)
         if args.baseline_ref:
             baseline = subprocess.run(["git", "show", f"{args.baseline_ref}:modules/src/system/maketempfile.c"],
                                       cwd=root, check=True, text=True, capture_output=True)

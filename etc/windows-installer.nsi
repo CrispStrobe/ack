@@ -70,7 +70,7 @@ SectionEnd
 ; Uninstaller
 
 Section "Uninstall"
-	; Remove registry keys
+	DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\ACK"
 	; Remove files and uninstaller
 	RMDir /r $INSTDIR
 SectionEnd
