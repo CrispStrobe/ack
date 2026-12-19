@@ -103,8 +103,10 @@ void add_sel( /* this is horrible */
 	}
 	else
 	{ /* (stp->tp_fund == UNION)		*/
+#ifndef NOBITFIELD
 		if (fd)
 			offset = add_field(szp, fd, &tp, idf, stp);
+#endif /* NOBITFIELD */
 		offset = (arith)0;
 	}
 
