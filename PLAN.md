@@ -888,9 +888,11 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
-**Active claim (Codex, 2026-12-19).** Qualify the Windows driver's handling
-of backslashes in `ACKDIR` in [#463](https://github.com/CrispStrobe/ack/pull/463).
-Remove the stale uninstall registry entry in future Windows installers.
+**Windows installer follow-up completed (Codex, 2026-12-19).**
+[#463](https://github.com/CrispStrobe/ack/pull/463) merged at `86a7dc3b4`.
+The [native Windows check](https://github.com/CrispStrobe/ack/actions/runs/50531381493/job/155918450549)
+compiled and ran a Win32 fixture with a backslash `ACKDIR` and verified that
+silent uninstall removed both the installed files and the uninstall entry.
 
 **rc.2 host and Wasm backfills completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
