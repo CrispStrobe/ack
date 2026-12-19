@@ -30,6 +30,26 @@ def run(cmd, **kwargs):
     return result.stdout + result.stderr
 
 
+def check_long_identifier(tmp, ack, em_int):
+    # A procedure identifier must survive encoding, symbol lookup and linking.
+    # MES 12 text is skipped by em_ass and does not exercise that lookup.
+    identifier = "$helper_" + "z" * 240
+    for word in (2, 4):
+        target = f"em{word}{word}"
+        source = tmp / f"long-identifier-{target}.e"
+        source.write_text(
+            f" mes 2,{word},{word}\n"
+            f" exp $main\n pro $main,0\n cal {identifier}\n lfr {word}\n ret {word}\n end\n"
+            f" pro {identifier},0\n loc 42\n ret {word}\n end\n"
+        )
+        output = source.with_suffix(".out")
+        run([ack, "-m" + target, "-.c", "-O0", source, "-o", output], cwd=tmp, timeout=30)
+        result = subprocess.run([em_int, output], cwd=tmp, capture_output=True, timeout=15)
+        if result.returncode != 42 or result.stdout or result.stderr:
+            raise SystemExit(f"{target} long identifier: {result}")
+    print("PASS: long procedure identifier linked and executed on EM22 and EM44")
+
+
 def check_entry(tmp, ack, em_ass, emvm):
     """A unit is a valid input module, even when it cannot be the whole program."""
     # Keep a repeated heading and an abbreviated one. The latter inherits
@@ -91,6 +111,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        check_long_identifier(tmp, ack, em_ass.with_name("em_int"))
         check_entry(tmp, ack, em_ass, args.emvm.resolve() if args.emvm else None)
         for name, text in SOURCES.items():
             (tmp / name).write_text(text)
