@@ -22,9 +22,6 @@ static char rcs_id[] = "$Id$";
 static char rcs_ack[] = RCS_ACK;
 #endif
 
-static int arg_count;
-static const char* forced_language;
-
 static const char* language_suffix(const char* name)
 {
 	static const struct
@@ -67,7 +64,7 @@ static char* getsuffix(void);
 static void varinit(void);
 static void vieuwargs(int, char**);
 static void firstarg(char*);
-static int process(char*);
+static int process(char*, const char*);
 static int startrf(trf*);
 static void block(trf*);
 static int mayprep(void);
@@ -80,6 +77,7 @@ int main(int argc, char** argv)
 	list_elem* elem;
 	char* frontend;
 	int* n_sig;
+	int i;
 	trf* phase;
 
 	progname = argv[0];
@@ -123,14 +121,9 @@ int main(int argc, char** argv)
 	if (signal(SIGINT, noodstop) == SIG_IGN)
 		signal(SIGINT, SIG_IGN);
 
-	scanlist(l_first(arguments), elem)
+	for (i = 0; i < input_count; i++)
 	{
-		arg_count++;
-	}
-
-	scanlist(l_first(arguments), elem)
-	{
-		if (!process(l_content(*elem)) && !k_flag)
+		if (!process(input_args[i].name, input_args[i].suffix) && !k_flag)
 			exit(1);
 	}
 	orig.p_path = (char*)0;
@@ -174,6 +167,7 @@ int main(int argc, char** argv)
 		}
 	}
 
+	free(input_args);
 	if (n_error)
 		exit(n_error);
 
@@ -210,11 +204,13 @@ static void varinit(void)
 void vieuwargs(int argc, char** argv)
 {
 	char* argp;
+	const char* forced_language = NULL;
 	int nextarg;
 	int eaten;
 	int hide;
 
 	firstarg(argv[0]);
+	input_args = getcore((size_t)argc * sizeof(*input_args));
 
 	nextarg = 1;
 
@@ -258,7 +254,9 @@ void vieuwargs(int argc, char** argv)
 		if (argp[0] != '-' || argp[1] == 'l')
 		{
 			/* Not a flag, or a library */
-			l_add(&arguments, argp);
+			input_args[input_count].name = argp;
+			input_args[input_count].suffix = forced_language;
+			input_count++;
 			continue;
 		}
 
@@ -414,7 +412,7 @@ static void firstarg(char* argp)
 
 /************************* argument processing ***********************/
 
-static int process(char* arg)
+static int process(char* arg, const char* forced_suffix)
 {
 	/* Process files & library arguments */
 	trf* phase;
@@ -424,9 +422,7 @@ static int process(char* arg)
 	if (debug)
 		vprint("Processing %s\n", arg);
 #endif
-	p_suffix = strrchr(arg, SUFCHAR);
-	if (forced_language && arg[0] != '-')
-		p_suffix = forced_language;
+	p_suffix = forced_suffix ? forced_suffix : strrchr(arg, SUFCHAR);
 	orig.p_keep = YES; /* Don't throw away the original ! */
 	orig.p_keeps = NO;
 	orig.p_path = arg;

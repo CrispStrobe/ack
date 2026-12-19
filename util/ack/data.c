@@ -14,7 +14,9 @@ char* rts = NULL; /* The runtime-system */
 char* rtsuf = NULL; /* The runtime-system module suffix */
 char* Optlist = NULL; /* Which optimizers */
 
-list_head arguments = {}; /* List of arguments */
+struct input_arg* input_args;
+int input_count;
+
 list_head flags = {}; /* List of flags */
 
 list_head tr_list = {}; /* List of transformations */
