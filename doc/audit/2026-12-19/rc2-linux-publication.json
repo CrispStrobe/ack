@@ -1,0 +1,251 @@
+{
+  "release": "v0.1.0-rc.2",
+  "priorCIQualification": {
+    "artifactProvenance": {
+      "sdk": {
+        "artifactId": 17317616682,
+        "workflowRunId": 50491258231,
+        "uploadSha256": "d2149814f9f9d75e8c213b8a94ac8d06f6dd38677de88ce521b347b57cf020a3"
+      },
+      "runner": {
+        "artifactId": 17317901163,
+        "workflowRunId": 50491258231,
+        "uploadSha256": "f185c3db8085233a27bfc34a5d807f7c8bf84792e650b873922a6684fa78c5ab"
+      }
+    },
+    "results": {
+      "revision": "435e94916c11ac5b5f84ddd29239bf2e8f1fbff0",
+      "sourceTree": "a009926bb8cfbf9e8126eed287266a4c57e03dc9",
+      "host": {
+        "system": "Linux",
+        "arch": "x86_64",
+        "kernel": "6.12.115-0-virt"
+      },
+      "sdk": {
+        "filename": "ack-435e94916c11ac5b5f84ddd29239bf2e8f1fbff0-linux-x86_64.tar.gz",
+        "bytes": 25117943,
+        "sha256": "0d3abb80e2f857fac12aee8f6753f5f0b2a16e022ef3582c6fa40cfdfe847c9e"
+      },
+      "runner": {
+        "filename": "ack-em-runner-435e94916c11ac5b5f84ddd29239bf2e8f1fbff0-linux-x86_64.tar.gz",
+        "bytes": 300414,
+        "sha256": "e37838a877b5dfe724201e99d1417705e6dde17a15414872bfd49741a3ea9418"
+      },
+      "driverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.1",
+      "linuxRuntime": {
+        "tools": 107,
+        "highestGlibcSymbol": "GLIBC_2.34",
+        "runtimeCheck": "Linux runtime check passed for 107 SDK tools"
+      },
+      "e6800": {
+        "source": {
+          "bytes": 67,
+          "sha256": "9d19b7e0d10f3a5b2a19e313b591f0c039442f416799fac997ff9bf232bac3a9"
+        },
+        "image": {
+          "bytes": 11063,
+          "sha256": "a8d21073609e63911f715901595904b9ff40b850d55bd213b7d403a4313bf7e6"
+        },
+        "stdout": "42\r\n",
+        "stderr": "",
+        "exitCode": 0,
+        "emulatorCycles": 18397,
+        "emulator": {
+          "sourceRevision": "7b2a72edea6967e7df0b32e1e898fdea1754cc67",
+          "gccVersion": "12.2.0",
+          "binary": {
+            "bytes": 814592,
+            "sha256": "0d25d51b36860f4f7b2055d05aff0d5dd435a6c48dc647293f5295c3f38c03f2"
+          }
+        }
+      },
+      "em44": {
+        "source": {
+          "bytes": 92,
+          "sha256": "a23dbc5885e7043217c7a463cf6e67f4de3587c38c09b3f168ea3aae355a6665"
+        },
+        "image": {
+          "bytes": 1877,
+          "sha256": "24169515f7f0793b94cb5467204bdfb1a84424aad1f902355e8ad5d0ee37a124"
+        },
+        "executions": {
+          "sdk": {
+            "exitCode": 42,
+            "stderr": "",
+            "stdout": "ACK EM44 packaged replay\n"
+          },
+          "standalone": {
+            "exitCode": 42,
+            "stderr": "",
+            "stdout": "ACK EM44 packaged replay\n"
+          }
+        }
+      }
+    }
+  },
+  "releasePackageQualification": {
+    "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+    "sourceTree": "907ad49ad4acefe9851a5c6ccff365339b0a947d",
+    "host": {
+      "system": "Linux",
+      "arch": "x86_64",
+      "kernel": "6.12.115-0-virt"
+    },
+    "sdk": {
+      "filename": "ack-v0.1.0-rc.2-linux-x86_64.tar.gz",
+      "bytes": 25118835,
+      "sha256": "668ffc11b6778e63258894874007181862a72eb271e57dbcb361adb4cb4bffcd"
+    },
+    "runner": {
+      "filename": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.tar.gz",
+      "bytes": 300447,
+      "sha256": "8034bf52cff0c05268dfd4769092c55c6a7f67cf7b19e2f547bbb933932f9ce2"
+    },
+    "driverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.2",
+    "linuxRuntime": {
+      "tools": 107,
+      "highestGlibcSymbol": "GLIBC_2.34",
+      "runtimeCheck": "Linux runtime check passed for 107 SDK tools"
+    },
+    "e6800": {
+      "source": {
+        "bytes": 67,
+        "sha256": "9d19b7e0d10f3a5b2a19e313b591f0c039442f416799fac997ff9bf232bac3a9"
+      },
+      "image": {
+        "bytes": 11063,
+        "sha256": "a8d21073609e63911f715901595904b9ff40b850d55bd213b7d403a4313bf7e6"
+      },
+      "stdout": "42\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "emulatorCycles": 18397,
+      "emulator": {
+        "sourceRevision": "7b2a72edea6967e7df0b32e1e898fdea1754cc67",
+        "gccVersion": "12.2.0",
+        "binary": {
+          "bytes": 814592,
+          "sha256": "0d25d51b36860f4f7b2055d05aff0d5dd435a6c48dc647293f5295c3f38c03f2"
+        }
+      }
+    },
+    "em44": {
+      "source": {
+        "bytes": 92,
+        "sha256": "a23dbc5885e7043217c7a463cf6e67f4de3587c38c09b3f168ea3aae355a6665"
+      },
+      "image": {
+        "bytes": 1877,
+        "sha256": "24169515f7f0793b94cb5467204bdfb1a84424aad1f902355e8ad5d0ee37a124"
+      },
+      "executions": {
+        "sdk": {
+          "exitCode": 42,
+          "stderr": "",
+          "stdout": "ACK EM44 packaged replay\n"
+        },
+        "standalone": {
+          "exitCode": 42,
+          "stderr": "",
+          "stdout": "ACK EM44 packaged replay\n"
+        }
+      }
+    },
+    "build": {
+      "kind": "Incremental Linux build from a verified CI SDK",
+      "baseSdk": {
+        "filename": "ack-435e94916c11ac5b5f84ddd29239bf2e8f1fbff0-linux-x86_64.tar.gz",
+        "bytes": 25117943,
+        "sha256": "0d3abb80e2f857fac12aee8f6753f5f0b2a16e022ef3582c6fa40cfdfe847c9e"
+      },
+      "baseRevision": "435e94916c11ac5b5f84ddd29239bf2e8f1fbff0",
+      "rebuiltBinary": "bin/ack",
+      "updatedDocumentation": "share/doc/ack/CHANGELOG.md",
+      "previousDriverSha256": "06de2b542f4389d683fa901ab5d283db22928d5d4ba884b087062534aaa6e3e2",
+      "newDriverSha256": "fcee91e5aecdf6b5bfde09e05ce11b339ea0f536283d5c09862bc1986c2c3bea",
+      "nonPackagingChangesComparedWithBase": [
+        "util/ack/version.h"
+      ],
+      "changedArchiveMembers": [
+        "ack/SOURCE.json",
+        "ack/bin/ack",
+        "ack/share/doc/ack/CHANGELOG.md",
+        "ack/share/doc/ack/SOURCE.txt"
+      ],
+      "unchangedArchiveMembers": 947
+    }
+  },
+  "pendingAssets": [
+    "windows-x86_64",
+    "darwin-x86_64",
+    "darwin-arm64",
+    "wasm",
+    "external-em-wasm"
+  ],
+  "publication": {
+    "releaseId": 489296143,
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2",
+    "tag": "v0.1.0-rc.2",
+    "publishedAt": "2026-12-19T17:32:02Z",
+    "publishedAsPrerelease": true,
+    "assets": [
+      {
+        "id": 906976259,
+        "name": "RELEASE-NOTES.md",
+        "sha256": "600f55fadbf2800261c86bd68ee6056979dce900cad45c1f7e9504aa0158736d",
+        "bytes": 2669
+      },
+      {
+        "id": 906976258,
+        "name": "SHA256SUMS",
+        "sha256": "750ca95633803f9675a1819ca7c158fda58527a04ce1218b0599ac7953158729",
+        "bytes": 824
+      },
+      {
+        "id": 906976260,
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.manifest.json",
+        "sha256": "5ee7c8fb859fd9ee6d0b92c8cc42637e70507365254e759be0311ae6d26751d8",
+        "bytes": 1590
+      },
+      {
+        "id": 906976254,
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.sha256",
+        "sha256": "30536fb9ef654085d975dafd2254ecbd6c1149f253f95a0673def8008ef7c97e",
+        "bytes": 231
+      },
+      {
+        "id": 906976256,
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.tar.gz",
+        "sha256": "8034bf52cff0c05268dfd4769092c55c6a7f67cf7b19e2f547bbb933932f9ce2",
+        "bytes": 300447
+      },
+      {
+        "id": 906976328,
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.manifest.json",
+        "sha256": "d72b94d67a0045e89865b5336d4e4c87908c18e5f489c0e91369f74550086603",
+        "bytes": 17037
+      },
+      {
+        "id": 906976331,
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.sha256",
+        "sha256": "2017c9ef73819b7f1d1e6405f71be3d96a0c304e6bc5021f6b4592c9358bc03d",
+        "bytes": 211
+      },
+      {
+        "id": 906976330,
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.tar.gz",
+        "sha256": "668ffc11b6778e63258894874007181862a72eb271e57dbcb361adb4cb4bffcd",
+        "bytes": 25118835
+      },
+      {
+        "id": 906976343,
+        "name": "qualification.json",
+        "sha256": "ccedc1860988b5f40372e6bc31cdd4c824cea84b911c8264d6d205bd4de46f85",
+        "bytes": 5992
+      }
+    ],
+    "verification": "Every published asset was downloaded and compared byte-for-byte with the locally qualified payload; the release digest and SHA256SUMS both matched.",
+    "versionedHostedBuildRun": 50515771508,
+    "e6800AndEm44ImageDigestsMatchedOriginalCIReplay": true
+  }
+}

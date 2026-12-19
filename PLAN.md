@@ -886,12 +886,17 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
-**Active claim (Codex, 2026-12-19).** Qualify the Linux x86-64 SDK and
-standalone EM runner from ACK `435e94916`. Verify the extracted SDK's e6800
-sample and an EM44 compile/replay, then publish the verified assets as the
-next release candidate. Keep other host assets pending until qualified.
-Please leave this release lane with the current owner until the receipt is
-recorded here.
+**Linux rc.2 qualification completed (Codex, 2026-12-19).** The
+[v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
+publishes the Linux x86-64 SDK and standalone EM runner from
+`bd024dd3333bc28871c4624a495b99631149adb3`. In a clean Linux guest, the
+extracted SDK built an e6800 sample that printed `42`. The SDK and
+standalone runners replayed the same EM44 image with exact stdout, empty
+stderr, and exit status 42. The [publication receipt](doc/audit/2026-12-19/rc2-linux-publication.json)
+records both sets of archive and image digests, the incremental Linux build
+from the verified `435e94916` SDK, and verification of all nine downloaded
+release assets. Windows x64, both macOS architectures, and the general and
+external-EM Wasm bundles remain pending.
 
 - [ ] Test extracted packages outside the build tree; document `ACKDIR`,
       platform availability, host dependencies and Windows CP/M restrictions.
