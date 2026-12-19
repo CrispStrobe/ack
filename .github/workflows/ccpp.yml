@@ -40,7 +40,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-system-arm
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Build the compiler and the EM interpreter
@@ -61,6 +61,10 @@ jobs:
         --platform em44 --platform em22 --output .obj/target-kit-quick
     - name: Pascal malloc/free runtime names
       run: python3 scripts/test-pascal-runtime-name-conflict.py --staging .obj/staging
+    - name: STM32F4 bare-metal platform
+      run: |
+        make plat/stm32f4/+all
+        python3 tests/stm32f4/run-tests.py .
 
   # This workflow is the qualification record, not a per-commit check: it runs
   # on the main branches, on dispatch, and on a pull request that carries the
