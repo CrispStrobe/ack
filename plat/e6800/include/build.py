@@ -1,9 +1,9 @@
 from build.ab import export
 from build.c import clibrary
-from glob import glob
+from build.archive import sorted_glob
 from build.ack import exportheaders
 
-headers = glob("**/*.h", root_dir="plat/e6800/include", recursive=True)
+headers = sorted_glob("**/*.h", root_dir="plat/e6800/include", recursive=True)
 
 clibrary(
     name="include",
