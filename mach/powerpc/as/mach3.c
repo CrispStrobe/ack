@@ -92,9 +92,9 @@
 {0,     CR,         6,          "cr6"},
 {0,     CR,         7,          "cr7"},
 
-/* Condition code flag */
-
-{0,     C,          0,          "."},
+/* Condition code flag: the shared key table already maps "." to DOT
+ * (comm3.c).  The grammar's c nonterminal below accepts DOT, so a single
+ * token serves both the current-address expression and the condition flag. */
 
 /* Special instructions */
 

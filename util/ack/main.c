@@ -23,6 +23,44 @@ static char rcs_ack[] = RCS_ACK;
 #endif
 
 static int arg_count;
+static const char* forced_language;
+
+static const char* language_suffix(const char* name)
+{
+	static const struct
+	{
+		const char* name;
+		const char* suffix;
+	} languages[] = {
+		{ "c", ".c" },
+		{ "pascal", ".p" },
+		{ "pas", ".p" },
+		{ "modula2", ".mod" },
+		{ "modula-2", ".mod" },
+		{ "m2", ".mod" },
+		{ "basic", ".bas" },
+		{ "fortran", ".f" },
+		{ "fortran77", ".f" },
+		{ "f77", ".f" },
+		{ "occam", ".ocm" },
+		{ "algol68", ".a68" },
+		{ "a68", ".a68" },
+		{ "em", ".e" },
+		{ "assembler", ".s" },
+		{ "asm", ".s" },
+		{ NULL, NULL },
+	};
+	int i;
+
+	if (*name == '.')
+		name++;
+	for (i = 0; languages[i].name; i++)
+	{
+		if (strcmp(languages[i].name, name) == 0)
+			return languages[i].suffix;
+	}
+	return NULL;
+}
 
 static char* srcvar(void);
 static char* getsuffix(void);
@@ -188,6 +226,34 @@ void vieuwargs(int argc, char** argv)
 		{
 			printf("ack (Amsterdam Compiler Kit, CrispStrobe fork) %s\n", ACK_VERSION);
 			exit(0);
+		}
+		/* -x <language> forces the input language for following files;
+		 * -x none returns to suffix-based detection.  A lone -x that is not
+		 * followed by a known language stays a phase flag (em_m2 -x). */
+		if (strcmp(argp, "-x") == 0 && nextarg < argc)
+		{
+			const char* suffix = language_suffix(argv[nextarg]);
+			if (suffix != NULL)
+			{
+				forced_language = suffix;
+				nextarg++;
+				continue;
+			}
+			if (strcmp(argv[nextarg], "none") == 0)
+			{
+				forced_language = NULL;
+				nextarg++;
+				continue;
+			}
+		}
+		else if (argp[0] == '-' && argp[1] == 'x' && argp[2] != '\0')
+		{
+			const char* suffix = language_suffix(&argp[2]);
+			if (suffix != NULL)
+			{
+				forced_language = suffix;
+				continue;
+			}
 		}
 		if (argp[0] != '-' || argp[1] == 'l')
 		{
@@ -359,6 +425,8 @@ static int process(char* arg)
 		vprint("Processing %s\n", arg);
 #endif
 	p_suffix = strrchr(arg, SUFCHAR);
+	if (forced_language && arg[0] != '-')
+		p_suffix = forced_language;
 	orig.p_keep = YES; /* Don't throw away the original ! */
 	orig.p_keeps = NO;
 	orig.p_path = arg;
