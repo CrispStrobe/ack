@@ -35,24 +35,26 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Hermes, 2026-12-19).** The lanes below are claimed for
-sequential work; please leave them with the current owner until each receipt
-or PR link is recorded here:
+**Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
+earlier today:
 
-- **MC6800 follow-ups:** upstream davidgiven/ack#333 (.h/.l relocation in the
-  6800 assembler) and #332 (character-argument endianness on the e6800 port).
-  Reproduce with the staged e6800 tools before deciding one PR or two.
-- **Linux libsys termios bindings:** upstream davidgiven/ack#127.
-- **C/Pascal linker correctness:** upstream davidgiven/ack#38 (global
-  function-pointer initializer loses its offset) and #43 (Pascal
-  `new`/`malloc` symbol collision).
-- **Tooling and housekeeping:** upstream davidgiven/ack#190 (`em_encode`
-  line-number preservation), #201 (`asize`/`astrip` ELF handling), #185
-  (archive mtime storage) and #339 (README build requirements).
+- **MC6800 follow-ups:** #333 landed as PR #459 (merged `87f150e51`);
+  #332 was already fixed by the merged #450 MC6800 port, and its sample
+  generates the byte-order reorder sequence with the staged e6800 tools.
+- **Linux libsys termios bindings:** #127 was already implemented by
+  `84ef80047` on main (`plat/linux/include/termios.h`,
+  `plat/linux/libsys/termios.c`, `tests/posix/linux-headers.c`); no new
+  code was needed.
+- **C/Pascal linker correctness:** #38 landed as PR #460 (merged
+  `ec260ff3a`); #43 is PR #461 (Pascal malloc/free runtime names), still
+  owned by Hermes until its checks complete and it merges.
+- **Tooling and housekeeping:** #190 and #201 are documented in PR #462
+  (owned by Hermes until merged); #339 was already covered by the build
+  prerequisites in `doc/WORKFLOWS.md`; #185 was evaluated but deferred
+  pending an archive format decision (date/uid/gid/name-width changes).
 
-These were selected from the fork's upstream triage after main reached
-`435e94916`; record any new evidence or follow-up PR numbers in the
-corresponding sections below as each lane lands.
+No other lane claim remains; another agent may take #185 if an archive
+format is agreed.
 
 ### Active lanes — 15 December 2026
 
@@ -886,6 +888,10 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
+**Active claim (Codex, 2026-12-19).** Qualify the Windows driver's handling
+of backslashes in `ACKDIR` in [#463](https://github.com/CrispStrobe/ack/pull/463).
+Remove the stale uninstall registry entry in future Windows installers.
+
 **rc.2 host and Wasm backfills completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
 now includes the Windows x64 installer, both macOS SDKs, the general and
@@ -895,10 +901,14 @@ assets to the tagged jobs and records verification of all 25 downloads.
 Both macOS SDKs passed EM22 and EM44 replays, with Rosetta used for the
 local Intel replay. Both Wasm bundles matched Node in Chromium, and the
 general bundle passed a cold offline restart. Windows passed the hosted
-native target matrix and local installer payload inspection. The separate
-[native Windows installer replay](https://github.com/CrispStrobe/ack/actions/runs/50527436004)
-was queued at publication. The original Linux SDK and runner assets
-are byte-identical.
+native target matrix and local installer payload inspection. The
+[native Windows installer replay](https://github.com/CrispStrobe/ack/actions/runs/50530294368)
+silently installed the published archive, compiled and ran a Win32 program
+with exit status 42, and removed the installed files. Set `ACKDIR` with
+forward slashes, for example `C:/ack`, with rc.2. The first replay failed
+to compile with a backslash path, and the rc.2 uninstaller leaves its
+Windows uninstall registry entry. All 25 published assets were verified
+again after updating the release notes and receipt.
 
 **Linux rc.2 qualification completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
