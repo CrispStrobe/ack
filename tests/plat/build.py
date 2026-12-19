@@ -16,6 +16,7 @@ allsets = {
         "tests/plat/bugs/bug-22-inn,mod,.mod",
         "tests/plat/bugs/bug-62-notvar_var,e,.c",
         "tests/plat/bugs/bug-310-cpp-no-trailing-newline,c,.c",
+        "tests/plat/bugs/bug-60-mod-sign,mod,.mod",
     ],
     "core": [
         "tests/plat/core/aar,e,.e",
