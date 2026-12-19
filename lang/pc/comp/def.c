@@ -236,7 +236,11 @@ static int collides_with_runtime_sym(const char *s)
 	return !strcmp(s, "read") || !strcmp(s, "write") || !strcmp(s, "open")
 		|| !strcmp(s, "close") || !strcmp(s, "creat") || !strcmp(s, "lseek")
 		|| !strcmp(s, "unlink") || !strcmp(s, "exit") || !strcmp(s, "brk")
-		|| !strcmp(s, "sbrk") || !strcmp(s, "main");
+		|| !strcmp(s, "sbrk") || !strcmp(s, "main")
+		|| !strcmp(s, "malloc") || !strcmp(s, "free")
+		|| !strcmp(s, "calloc") || !strcmp(s, "realloc")
+		|| !strcmp(s, "memcpy") || !strcmp(s, "strlen")
+		|| !strcmp(s, "getenv");
 }
 
 struct def *DeclProc(struct node *nd, struct type *tp,
