@@ -26,7 +26,13 @@ ssize_t read(int fd, void* buffer, size_t count)
 
 		if (count == 0)
 			return 0;
-		*(uint8_t*)buffer = cpm_conin();
+		{
+			uint8_t c = cpm_conin();
+			/* CP/M returns CR for the Enter key; C stdio expects LF. */
+			if (c == '\r')
+				c = '\n';
+			*(uint8_t*)buffer = c;
+		}
 		return 1;
 	}
 
