@@ -315,7 +315,44 @@
             "Complete job"
           ]
         },
-        "nativeInstallerQualificationRun": 50527436004
+        "nativeInstallerQualificationRun": 50527436004,
+        "nativeInstallerBackslashReplay": {
+          "runId": 50527436004,
+          "jobId": 155906131008,
+          "sourceArtifactId": 17324998512,
+          "ackdir": "C:\\ack-rc2-smoke",
+          "install": "passed",
+          "versionCheck": "passed",
+          "win32Compilation": "failed in the preprocessor",
+          "forwardSlashReplayRunId": 50530294368
+        },
+        "nativeInstaller": {
+          "runId": 50530294368,
+          "jobId": 155915044208,
+          "workflowRevision": "e3ef72f1e6bf8c2dde918bd12cd339df5e2ebc97",
+          "artifactId": 17327316239,
+          "uploadDigest": "sha256:18df630cb9a94dca0649503b78eda8df6ffc81712d087081b9abc9ffdd595028",
+          "uploadBytes": 581,
+          "ackdir": "C:/ack-rc2-smoke",
+          "results": {
+            "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+            "sourceArtifactId": "17324998512",
+            "archive": {
+              "filename": "ack-v0.1.0-rc.2-windows-x86_64-setup.exe",
+              "bytes": 6513033,
+              "sha256": "48fecae8b3fccf2d81012574fc4cd6d0c16fc97283b4353ea3da5069e1f18a51"
+            },
+            "host": "Windows x86-64 GitHub runner",
+            "installExitStatus": 0,
+            "driverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.2",
+            "programStdout": "ACK Windows installer replay\n",
+            "programExitStatus": 42,
+            "programStderr": "",
+            "uninstallExitStatus": 0,
+            "installDirectoryRemoved": true,
+            "uninstallRegistryEntryRetained": true
+          }
+        }
       }
     }
   },
@@ -326,21 +363,21 @@
     "assets": [
       {
         "name": "BACKFILL-QUALIFICATION.json",
-        "assetId": 907322453,
-        "bytes": 13070,
-        "sha256": "a089a395e426a89a056302ce3bff82bf0caab0bfa21900f5baed06ca37363aac"
+        "assetId": 907437527,
+        "bytes": 14665,
+        "sha256": "a2f52c51a33a83f1bbf291931cfad460af71f97e71e05b3c2633be69cf094532"
       },
       {
         "name": "RELEASE-NOTES.md",
-        "assetId": 907322462,
-        "bytes": 3074,
-        "sha256": "dee4898f2697943c39d90cc14f5ce803ba357bd75a3cb89f3b646643d7778b07"
+        "assetId": 907437526,
+        "bytes": 3366,
+        "sha256": "bb61bbd62f822bb28ab784f1b43bc184154d902c28e2457127a374ebe8bee4cd"
       },
       {
         "name": "SHA256SUMS",
-        "assetId": 907322454,
+        "assetId": 907437528,
         "bytes": 2467,
-        "sha256": "09452d2f24ca1e4fcf275e4a9e14f3efc344ff8d5b8c8bb8ff175f726da7f9ff"
+        "sha256": "43373c5d96722b2dc2d79fae8691b0b06b703f8f1448e833428cc6b9905e61ef"
       },
       {
         "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.manifest.json",
@@ -477,5 +514,64 @@
     ],
     "publishedPayloadsDownloadedAndVerified": true,
     "originalLinuxAssetsPreserved": true
+  },
+  "taggedWorkflow": {
+    "runId": 50515771508,
+    "stagedArtifactId": 17326396457,
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "source"
+      },
+      {
+        "conclusion": "success",
+        "name": "build-macos (arm64)"
+      },
+      {
+        "conclusion": "success",
+        "name": "build-linux"
+      },
+      {
+        "conclusion": "success",
+        "name": "build-windows"
+      },
+      {
+        "conclusion": "success",
+        "name": "build-macos (x86_64)"
+      },
+      {
+        "conclusion": "success",
+        "name": "targets / linux-targets"
+      },
+      {
+        "conclusion": "success",
+        "name": "targets / macos-targets"
+      },
+      {
+        "conclusion": "success",
+        "name": "targets / windows-targets"
+      },
+      {
+        "conclusion": "success",
+        "name": "wasm / package"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "wasm / publish"
+      },
+      {
+        "conclusion": "success",
+        "name": "stage"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "upload"
+      },
+      {
+        "conclusion": "cancelled",
+        "name": "publish"
+      }
+    ],
+    "publishCancellationReason": "Preserve the prerelease inventory and qualification records already verified and published."
   }
 }
