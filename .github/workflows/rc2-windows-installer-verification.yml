@@ -69,7 +69,9 @@ jobs:
           $process = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$root") -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "Installer exit status $($process.ExitCode)" }
           $driver = Join-Path $root 'bin/ack.exe'
-          $env:ACKDIR = $root
+          # The rc.2 descriptor parser consumes backslashes as escapes.
+          $env:ACKDIR = $root.Replace('\', '/')
+          if ($env:ACKDIR -notmatch '^[A-Za-z]:/') { throw 'ACKDIR must be absolute' }
           $version = & $driver --version
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '0\.1\.0-rc\.2$') { throw "Unexpected version $version" }
 
