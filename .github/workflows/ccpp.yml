@@ -53,6 +53,8 @@ jobs:
       run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
     - name: MC6800 byte-half relocations
       run: sh mach/mc6800/tests/run-link-test.sh
+    - name: C function-pointer initializer offsets
+      run: python3 scripts/test-c-function-pointer-init.py --staging .obj/staging
     - name: Target qualification kit on the EM targets
       run: >-
         python3 tests/targets/run.py --staging .obj/staging
