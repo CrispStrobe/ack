@@ -45,6 +45,8 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: Build the compiler and the EM interpreter
       run: make +compiler +em-interpreter
+    - name: Check per-input ACK driver language selection
+      run: python3 scripts/test-driver-language.py --staging .obj/staging
     - name: Pascal extensions
       run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
     - name: Target qualification kit on the EM targets
@@ -434,6 +436,8 @@ jobs:
         if-no-files-found: warn
     - name: Check ACK driver optimization levels and named optimizer selection
       run: python3 scripts/test-driver-optimization.py --staging .obj/staging
+    - name: Check per-input ACK driver language selection
+      run: python3 scripts/test-driver-language.py --staging .obj/staging
     - name: Check interpreter option headers and checked execution through the native driver
       run: python3 scripts/test-driver-em-flags.py --staging .obj/staging
     - name: Preserve Pascal division boundary receipts

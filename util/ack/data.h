@@ -13,7 +13,15 @@ extern char* rts; /* The runtime-system */
 extern char* rtsuf; /* The runtime-system module suffix */
 extern char* Optlist; /* Which optimizers */
 
-extern list_head arguments; /* List of arguments */
+struct input_arg
+{
+	char* name;
+	const char* suffix;
+};
+
+extern struct input_arg* input_args;
+extern int input_count;
+
 extern list_head flags; /* List of flags */
 
 extern list_head tr_list; /* List of transformations */
