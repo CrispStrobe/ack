@@ -31,9 +31,9 @@ int rd_arhdr(FILE* fd, struct ar_hdr *arhdr)
     while (i--) {
         *p++ = *c++;
     }
-    /* Archive longs have a signed high word first. Multiplication keeps
-     * INT32_MIN representable without shifting a negative value. */
-    arhdr->ar_date = get2(c) * 65536L + (long)uget2(c + 2); c += 4;
+    /* Archive longs have a signed high word first; the date is an unsigned
+     * 32-bit seconds value and dates beyond 2038 map to 2106. */
+    arhdr->ar_date = (uint32_t)uget2(c) << 16 | uget2(c + 2); c += 4;
     arhdr->ar_uid = *c++;
     arhdr->ar_gid = *c++;
     arhdr->ar_mode = get2(c); c += 2;

@@ -34,7 +34,9 @@ long's are 4 bytes in PDP-11 order, int are 2 bytes, low order
 byte first, char's are 1 byte.
 The date is in the
 form of
-.IR time (2);
+.IR time (2),
+as an unsigned 32-bit value with the two 16-bit words stored high word first
+(so dates after 2038 through 2106 are representable);
 the user ID and group ID are numbers; the mode is a bit pattern
 per
 .IR chmod (2);

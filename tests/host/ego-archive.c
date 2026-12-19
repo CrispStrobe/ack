@@ -117,7 +117,7 @@ int main(int argc, char* argv[])
 			return 2;
 		fail_read = !strcmp(mode, "header-read-error");
 		if (read_hdr())
-			printf("date %ld size %ld uid %u gid %u mode %u\n", hdr.ar_date, hdr.ar_size,
+			printf("date %lu size %ld uid %u gid %u mode %u\n", (unsigned long)hdr.ar_date, hdr.ar_size,
 			    (unsigned char)hdr.ar_uid, (unsigned char)hdr.ar_gid,
 			    (unsigned short)hdr.ar_mode);
 		else

@@ -124,7 +124,7 @@ int main(void)
         { .ran_off = 32768, .ran_pos = INT32_MAX }
     };
     struct ranlib index[2];
-    struct ar_hdr member = { .ar_name = "a", .ar_date = INT32_MIN, .ar_size = INT32_MAX };
+    struct ar_hdr member = { .ar_name = "a", .ar_date = UINT32_C(0x80000000), .ar_size = INT32_MAX };
     struct ar_hdr decoded;
     int c;
 

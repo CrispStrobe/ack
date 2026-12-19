@@ -7,6 +7,8 @@
 #ifndef __ARCH_H_INCLUDED
 #define __ARCH_H_INCLUDED
 
+#include <stdint.h>
+
 #define	ARMAG	0177545
 #define AALMAG	0177454
 #define AR_NAME_MAX 14
@@ -14,8 +16,8 @@
 struct	ar_hdr {
 	/** null terminated filename. */
 	char	ar_name[AR_NAME_MAX];
-	/** last modification time, defined as seconds since epoch. */
-	long	ar_date;
+	/** last modification time, unsigned 32-bit seconds since epoch. */
+	uint32_t	ar_date;
 	char	ar_uid;
 	char	ar_gid;
 	short	ar_mode;
