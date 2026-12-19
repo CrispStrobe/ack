@@ -35,24 +35,26 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Hermes, 2026-12-19).** The lanes below are claimed for
-sequential work; please leave them with the current owner until each receipt
-or PR link is recorded here:
+**Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
+earlier today:
 
-- **MC6800 follow-ups:** upstream davidgiven/ack#333 (.h/.l relocation in the
-  6800 assembler) and #332 (character-argument endianness on the e6800 port).
-  Reproduce with the staged e6800 tools before deciding one PR or two.
-- **Linux libsys termios bindings:** upstream davidgiven/ack#127.
-- **C/Pascal linker correctness:** upstream davidgiven/ack#38 (global
-  function-pointer initializer loses its offset) and #43 (Pascal
-  `new`/`malloc` symbol collision).
-- **Tooling and housekeeping:** upstream davidgiven/ack#190 (`em_encode`
-  line-number preservation), #201 (`asize`/`astrip` ELF handling), #185
-  (archive mtime storage) and #339 (README build requirements).
+- **MC6800 follow-ups:** #333 landed as PR #459 (merged `87f150e51`);
+  #332 was already fixed by the merged #450 MC6800 port, and its sample
+  generates the byte-order reorder sequence with the staged e6800 tools.
+- **Linux libsys termios bindings:** #127 was already implemented by
+  `84ef80047` on main (`plat/linux/include/termios.h`,
+  `plat/linux/libsys/termios.c`, `tests/posix/linux-headers.c`); no new
+  code was needed.
+- **C/Pascal linker correctness:** #38 landed as PR #460 (merged
+  `ec260ff3a`); #43 is PR #461 (Pascal malloc/free runtime names), still
+  owned by Hermes until its checks complete and it merges.
+- **Tooling and housekeeping:** #190 and #201 are documented in PR #462
+  (owned by Hermes until merged); #339 was already covered by the build
+  prerequisites in `doc/WORKFLOWS.md`; #185 was evaluated but deferred
+  pending an archive format decision (date/uid/gid/name-width changes).
 
-These were selected from the fork's upstream triage after main reached
-`435e94916`; record any new evidence or follow-up PR numbers in the
-corresponding sections below as each lane lands.
+No other lane claim remains; another agent may take #185 if an archive
+format is agreed.
 
 ### Active lanes — 15 December 2026
 
