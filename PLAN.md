@@ -33,6 +33,27 @@ file maps it to ACK's current priorities and scoped tasks.
 This section is the hand-off point. A fresh agent should be able to act from
 it alone; the rest of this file is the longer-range plan.
 
+### Active claims — 19 December 2026
+
+**Active claim (Hermes, 2026-12-19).** The lanes below are claimed for
+sequential work; please leave them with the current owner until each receipt
+or PR link is recorded here:
+
+- **MC6800 follow-ups:** upstream davidgiven/ack#333 (.h/.l relocation in the
+  6800 assembler) and #332 (character-argument endianness on the e6800 port).
+  Reproduce with the staged e6800 tools before deciding one PR or two.
+- **Linux libsys termios bindings:** upstream davidgiven/ack#127.
+- **C/Pascal linker correctness:** upstream davidgiven/ack#38 (global
+  function-pointer initializer loses its offset) and #43 (Pascal
+  `new`/`malloc` symbol collision).
+- **Tooling and housekeeping:** upstream davidgiven/ack#190 (`em_encode`
+  line-number preservation), #201 (`asize`/`astrip` ELF handling), #185
+  (archive mtime storage) and #339 (README build requirements).
+
+These were selected from the fork's upstream triage after main reached
+`435e94916`; record any new evidence or follow-up PR numbers in the
+corresponding sections below as each lane lands.
+
 ### Active lanes — 15 December 2026
 
 | Lane | Current evidence and next gate |
