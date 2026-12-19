@@ -970,6 +970,32 @@ jobs:
         python3 tests/wide-integers/initializer-unit.py --require-long-bits 32 --output .obj/em-library-reproducibility/em64-parser
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
         python3 scripts/verify-native-package.py --manifest ".obj/release/ack-$(git rev-parse HEAD)-windows-x86_64.manifest.json" --revision "$(git rev-parse HEAD)" --host windows-x86_64
+    - name: Check silent installer cleanup
+      shell: pwsh
+      run: |
+        $root = "$env:SystemDrive\ack-installer-smoke"
+        $keys = @(
+          'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\ACK',
+          'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ACK'
+        )
+        if ((Test-Path $root) -or ($keys | Where-Object { Test-Path $_ })) {
+          throw 'An existing ACK installation would interfere with this test'
+        }
+        $installer = (Resolve-Path ./ack-setup.exe).Path
+        $install = Start-Process $installer -ArgumentList @('/S', "/D=$root") -Wait -PassThru
+        $uninstaller = Join-Path $root 'uninstall.exe'
+        if ($install.ExitCode -ne 0 -or -not (Test-Path $uninstaller) -or
+            -not ($keys | Where-Object { Test-Path $_ })) {
+          throw 'Silent install failed to create the uninstaller and registry entry'
+        }
+        $uninstall = Start-Process $uninstaller -ArgumentList '/S' -Wait -PassThru
+        for ($i = 0; $i -lt 50 -and (Test-Path $root); $i++) {
+          Start-Sleep -Milliseconds 100
+        }
+        if ($uninstall.ExitCode -ne 0 -or (Test-Path $root) -or
+            ($keys | Where-Object { Test-Path $_ })) {
+          throw 'Silent uninstall failed to remove the directory and registry entry'
+        }
     - name: Preserve optimizer binary-output regression
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
