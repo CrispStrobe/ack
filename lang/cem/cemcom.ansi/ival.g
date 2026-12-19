@@ -599,7 +599,15 @@ initial_value_list(struct type** tpp; struct expr** expp;)
                     }
                     else /* e.g., int f(); int p = f; */
                         if (idf->id_def->df_type->tp_fund == FUNCTION)
-                            C_con_pnam(idf->id_text);
+                        {
+                            /* EM has a separate procedure-name constant
+                             * (con $f) with no offset field, so an offset
+                             * would be silently lost; reject it instead. */
+                            if (expr->VL_VALUE != 0)
+                                illegal_init_cst(expr);
+                            else
+                                C_con_pnam(idf->id_text);
+                        }
                         else /* e.g., int a; int *p = &a; */
                             C_con_dnam(idf->id_text, (arith)expr->VL_VALUE);
                 }
