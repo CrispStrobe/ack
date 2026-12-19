@@ -2576,7 +2576,7 @@ with register rmorconst
   uses REG={ANYCON,0}
   gen cmp %2,%1
       je {label,2f}
-      jl {label,1f}
+      jg {label,1f}
       inc %a
       jmp {label,2f}
       1:
@@ -2657,7 +2657,7 @@ with register rmorconst
 uses REG = {ANYCON,0}
   gen cmp %2,%1
       je  {label,2f}
-      jb  {label,1f}
+      ja  {label,1f}
       inc %a
       jmp {label,2f}
       1: dec %a
