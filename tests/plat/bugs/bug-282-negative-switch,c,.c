@@ -12,7 +12,7 @@ int test_switch(int value)
     }
 }
 
-void _m_a_i_n(void)
+int main(void)
 {
     ASSERT(test_switch(-1) == 1);
     ASSERT(test_switch(0) == 0);
