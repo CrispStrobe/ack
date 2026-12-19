@@ -42,26 +42,25 @@ static void bit_test(size w)
 	char test_byte = (char)0; /* default value to be tested */
 	int wordoff = bitno / 8;
 	int bitoff = bitno % 8;
-	int valid;
 
 	if (bitoff < 0)
 		bitoff += 8;
-	/* Negative numbers and bits beyond the w-byte set are invalid. */
-	valid = (bitno >= 0) && (wordoff >= 0) && ((size)wordoff < w);
 
 	if (must_test && !(IgnMask & BIT(ESET)))
 	{
-		/* Only w*8 bits CAN be tested */
-		if (!valid)
+		/* Keep the historical trap condition: only a byte offset at or
+		   beyond the set traps ESET (negative bit numbers can still
+		   index byte zero after C truncation). */
+		if (wordoff >= w)
 		{
 			trap(ESET);
 		}
 	}
 	/* An ignored trap must not turn into an out-of-bounds stack read. */
-	if (valid)
+	if (wordoff >= 0 && wordoff < w)
 		test_byte = stack_loc(SP + wordoff);
 	st_dec(w);
-	wpush((long)((valid && (test_byte & BIT(bitoff))) ? 1 : 0));
+	wpush((long)((test_byte & BIT(bitoff)) ? 1 : 0));
 }
 
 /** Set creation. Creates a singleton 'w'-byte set with as
@@ -75,12 +74,9 @@ static void create_set(size w)
 	size nbytes = w;
 	int wordoff = bitno / 8;
 	int bitoff = bitno % 8;
-	int valid;
 
 	if (bitoff < 0)
 		bitoff += 8;
-	/* Negative numbers and bits beyond the w-byte set are invalid. */
-	valid = (bitno >= 0) && (wordoff >= 0) && ((size)wordoff < w);
 
 	st_inc(nbytes);
 	while (--nbytes >= 0)
@@ -90,12 +86,12 @@ static void create_set(size w)
 
 	if (must_test && !(IgnMask & BIT(ESET)))
 	{
-		if (!valid)
+		if (wordoff >= w)
 		{
 			trap(ESET);
 		}
 	}
 	/* An ignored trap must not turn into an out-of-bounds stack write. */
-	if (valid)
+	if (wordoff >= 0 && wordoff < w)
 		st_stn(SP + wordoff, (long)BIT(bitoff), 1L);
 }
