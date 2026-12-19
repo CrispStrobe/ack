@@ -1,0 +1,123 @@
+name: Qualify the rc.2 Windows installer
+
+on:
+  push:
+    branches: ['ci/rc2-windows-installer-verification']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - name: Fetch the exact tagged installer artifact
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $api = 'https://api.github.com/repos/CrispStrobe/ack/actions'
+          $revision = 'bd024dd3333bc28871c4624a495b99631149adb3'
+          $expiry = (Get-Date).AddMinutes(7)
+          do {
+            $job = Invoke-RestMethod "$api/jobs/155887194301" -Headers $headers
+            if ($job.status -eq 'completed') { break }
+            Start-Sleep -Seconds 15
+          } while ((Get-Date) -lt $expiry)
+          if ($job.conclusion -ne 'success' -or $job.head_sha -ne $revision -or $job.run_id -ne 50515771508) {
+            throw 'The tagged Windows packaging job did not finish successfully.'
+          }
+          $artifacts = Invoke-RestMethod "$api/runs/50515771508/artifacts?per_page=100" -Headers $headers
+          $candidates = @($artifacts.artifacts | Where-Object {
+            $_.name -eq "ack-release-windows-$revision" -and -not $_.expired -and
+            $_.workflow_run.id -eq 50515771508 -and $_.workflow_run.head_sha -eq $revision
+          })
+          if ($candidates.Count -ne 1) { throw 'Expected one source-bound artifact' }
+          $artifact = $candidates[0]
+          Invoke-WebRequest "$api/artifacts/$($artifact.id)/zip" -Headers $headers -OutFile release.zip
+          $actual = (Get-FileHash release.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($artifact.digest -ne "sha256:$actual" -or (Get-Item release.zip).Length -ne $artifact.size_in_bytes) {
+            throw 'Tagged installer artifact digest mismatch'
+          }
+          "INSTALLER_SOURCE_ARTIFACT=$($artifact.id)" >> $env:GITHUB_ENV
+          Expand-Archive -Path release.zip -DestinationPath release
+      - name: Verify install, execution and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content release/ack-v0.1.0-rc.2-windows-x86_64.manifest.json -Raw | ConvertFrom-Json
+          $installer = (Resolve-Path (Join-Path release $manifest.artifact.filename)).Path
+          $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($manifest.revision -ne 'bd024dd3333bc28871c4624a495b99631149adb3' -or
+              $manifest.version -ne 'v0.1.0-rc.2' -or $manifest.host -ne 'windows-x86_64' -or
+              $hash -ne $manifest.artifact.sha256 -or
+              (Get-Item $installer).Length -ne $manifest.artifact.bytes) {
+            throw 'Unexpected installer identity'
+          }
+
+          $root = [IO.Path]::Combine($env:SystemDrive + '\', 'ack-rc2-smoke')
+          if (Test-Path $root) { throw 'Installation directory already exists' }
+          $registryPaths = @(
+            'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\ACK',
+            'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\ACK'
+          )
+          if ($registryPaths | Where-Object { Test-Path $_ }) { throw 'A prior uninstall entry exists' }
+          $process = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$root") -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Installer exit status $($process.ExitCode)" }
+          $driver = Join-Path $root 'bin/ack.exe'
+          $env:ACKDIR = $root
+          $version = & $driver --version
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '0\.1\.0-rc\.2$') { throw "Unexpected version $version" }
+
+          New-Item -ItemType Directory -Path work | Out-Null
+          @'
+          #include <stdio.h>
+          int main(void) {
+              puts("ACK Windows installer replay");
+              return 42;
+          }
+          '@ | Set-Content work/smoke.c -Encoding ascii
+          Push-Location work
+          try {
+              & $driver -mwin32 -O1 smoke.c -o smoke.exe
+              if ($LASTEXITCODE -ne 0) { throw 'Installed compiler did not produce Win32 output' }
+              $child = Start-Process -FilePath (Resolve-Path ./smoke.exe) -NoNewWindow -Wait -PassThru `
+                  -RedirectStandardOutput smoke.stdout -RedirectStandardError smoke.stderr
+              $stdout = (Get-Content smoke.stdout -Raw).Replace("`r`n", "`n")
+              $exitCode = $child.ExitCode
+              if ($exitCode -ne 42 -or $stdout -ne "ACK Windows installer replay`n" -or (Get-Item smoke.stderr).Length -ne 0) {
+                throw "Unexpected guest status $exitCode or stdout $stdout"
+              }
+          } finally {
+              Pop-Location
+          }
+          $uninstall = Join-Path $root 'uninstall.exe'
+          $process = Start-Process -FilePath $uninstall -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Uninstaller exit status $($process.ExitCode)" }
+          for ($i = 0; $i -lt 50 -and (Test-Path $root); $i++) { Start-Sleep -Milliseconds 100 }
+          if (Test-Path $root) { throw 'Uninstaller left installed files' }
+          $registryRetained = [bool]($registryPaths | Where-Object { Test-Path $_ })
+          [ordered]@{
+            revision = $manifest.revision
+            sourceArtifactId = $env:INSTALLER_SOURCE_ARTIFACT
+            archive = $manifest.artifact
+            host = 'Windows x86-64 GitHub runner'
+            installExitStatus = 0
+            driverVersion = "$version"
+            programStdout = "$stdout"
+            programExitStatus = $exitCode
+            programStderr = ""
+            uninstallExitStatus = 0
+            installDirectoryRemoved = $true
+            uninstallRegistryEntryRetained = $registryRetained
+          } | ConvertTo-Json -Depth 6 | Set-Content windows-install-qualification.json
+      - name: Preserve the installer qualification receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: rc2-windows-installer-qualification
+          path: windows-install-qualification.json
+          if-no-files-found: error
