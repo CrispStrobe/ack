@@ -35,7 +35,7 @@ int setfiles(trf* phase)
 	/* Set the out structure according to the in structure,
 	   the transformation and some global data */
 	growstring pathname;
-	list_elem* elem;
+	int i;
 	static int out_used = 0;
 
 	if (!phase->t_next && !phase->t_isprep && outfile)
@@ -93,9 +93,9 @@ int setfiles(trf* phase)
 		}
 		out.p_keeps = YES;
 	}
-	scanlist(l_first(arguments), elem)
+	for (i = 0; i < input_count; i++)
 	{
-		if (strcmp(l_content(*elem), out.p_path) == 0)
+		if (strcmp(input_args[i].name, out.p_path) == 0)
 		{
 			error("attempt to overwrite %s", out.p_path);
 			return 0;
