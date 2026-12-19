@@ -83,6 +83,11 @@ extern char** environ;
 
 /* System calls (not all of which are implemented) */
 
+extern char* optarg;
+extern int optind;
+extern int opterr;
+extern int optopt;
+extern int getopt(int argc, char** argv, char* opts);
 extern int access(const char* pathname, int mode);
 extern int brk(void* ptr);
 extern int chdir(const char* path);
