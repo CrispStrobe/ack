@@ -1107,7 +1107,7 @@ static void RegisterMessage(struct def* df)
 	}
 }
 
-static void df_warning(struct node* nd, struct def* df, char* warning)
+static void df_warning(struct node* nd, struct def* df, unsigned short lineno, char* warning)
 {
 	if (!(df->df_kind & (D_VARIABLE | D_PROCEDURE | D_TYPE | D_CONST | D_PROCHEAD)))
 	{
@@ -1116,10 +1116,10 @@ static void df_warning(struct node* nd, struct def* df, char* warning)
 	if (warning)
 	{
 		unsigned short saved_line = nd->nd_lineno;
-		int restore_line = df->df_lineno != 0;
+		int restore_line = lineno != 0;
 
 		if (restore_line)
-			nd->nd_lineno = df->df_lineno;
+			nd->nd_lineno = lineno;
 		node_warning(nd,
 		    W_ORDINARY,
 		    "%s \"%s\" %s",
@@ -1152,8 +1152,10 @@ static void UseWarnings(struct def* df)
 			{
 				return;
 			}
+			/* The definition may come from a different source file. */
 			df_warning(nd,
 			    df1,
+			    0,
 			    df1->df_kind == D_VARIABLE ? "imported but not used/assigned" : "imported but not used");
 			return;
 		}
@@ -1164,15 +1166,15 @@ static void UseWarnings(struct def* df)
 	{
 		case 0:
 		case D_VARPAR:
-			df_warning(nd, df, "never used/assigned");
+			df_warning(nd, df, df->df_lineno, "never used/assigned");
 			break;
 		case D_USED:
-			df_warning(nd, df, "never assigned");
+			df_warning(nd, df, df->df_lineno, "never assigned");
 			break;
 		case D_VALPAR:
 		case D_DEFINED:
 		case D_DEFINED | D_VALPAR:
-			df_warning(nd, df, "never used");
+			df_warning(nd, df, df->df_lineno, "never used");
 			break;
 	}
 }

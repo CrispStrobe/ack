@@ -47,6 +47,8 @@ jobs:
       run: make +compiler +em-interpreter
     - name: Check per-input ACK driver language selection
       run: python3 scripts/test-driver-language.py --staging .obj/staging
+    - name: Modula-2 warning locations
+      run: python3 scripts/test-m2-warning-location.py --staging .obj/staging
     - name: Pascal extensions
       run: python3 scripts/test-pascal-extensions.py --staging .obj/staging
     - name: Target qualification kit on the EM targets
