@@ -48,13 +48,17 @@ static void bit_test(size w)
 
 	if (must_test && !(IgnMask & BIT(ESET)))
 	{
-		/* Only w*8 bits CAN be tested */
+		/* Keep the historical trap condition: only a byte offset at or
+		   beyond the set traps ESET (negative bit numbers can still
+		   index byte zero after C truncation). */
 		if (wordoff >= w)
 		{
 			trap(ESET);
 		}
 	}
-	test_byte = stack_loc(SP + wordoff);
+	/* An ignored trap must not turn into an out-of-bounds stack read. */
+	if (wordoff >= 0 && wordoff < w)
+		test_byte = stack_loc(SP + wordoff);
 	st_dec(w);
 	wpush((long)((test_byte & BIT(bitoff)) ? 1 : 0));
 }
@@ -87,5 +91,7 @@ static void create_set(size w)
 			trap(ESET);
 		}
 	}
-	st_stn(SP + wordoff, (long)BIT(bitoff), 1L);
+	/* An ignored trap must not turn into an out-of-bounds stack write. */
+	if (wordoff >= 0 && wordoff < w)
+		st_stn(SP + wordoff, (long)BIT(bitoff), 1L);
 }
