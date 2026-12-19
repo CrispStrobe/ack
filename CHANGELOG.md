@@ -6,6 +6,19 @@ historical [README](README). Versions follow `vMAJOR.MINOR.PATCH`, with a
 `-rc.N` suffix for release candidates; `ack --version` prints the version
 recorded in `util/ack/version.h`, and a release tag must match it.
 
+## v0.1.0-rc.2
+
+- Add the experimental `e6800` emulator target and its explicit test suite.
+- Apply `-x` language options per input and fix unoptimized i386 and i86
+  comparisons.
+- Link long EM procedure identifiers, bound ignored EM set operations, and
+  preserve correct source locations for Modula-2 warnings.
+- Fix CP/M console newline handling and signed switch bounds, and add Linux
+  `rename()`.
+
+See the [release notes](doc/RELEASE-NOTES-0.1.0-rc.2.md) for the Linux
+SDK, standalone interpreter, and package verification instructions.
+
 ## Current SDK candidate
 
 Candidate `891e676b` includes the six increments below and is integrated

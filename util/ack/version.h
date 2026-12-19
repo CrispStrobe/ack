@@ -6,6 +6,6 @@
 #ifndef ACK_VERSION_H
 #define ACK_VERSION_H
 
-#define ACK_VERSION "0.1.0-rc.1"
+#define ACK_VERSION "0.1.0-rc.2"
 
 #endif
