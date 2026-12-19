@@ -78,6 +78,10 @@ export(
 # The full checked EM interpreter is an optional POSIX host tool.
 export(name="em-interpreter", deps=["util/int+all"])
 
+# The e6800 suite requires an external emulator and is run explicitly.
+if "e6800" in PLATS:
+    export(name="e6800-tests", deps=["plat/e6800/tests+tests"])
+
 # The RP2040 (Raspberry Pi Pico) platform: the Thumb assembler and code
 # generator, the boot2 blob, the startup and the EM runtime.  Its `all` is
 # discovered from plat/*/build.py like every other platform (build it with

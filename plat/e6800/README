@@ -1,0 +1,37 @@
+The emu6800 platform
+====================
+
+This port targets the emu6800 emulator and generates code for the Motorola 6800 architecture. It is intended to run within the emu6800 environment.
+
+This is an experimental emulator target. The test suite covers core operations and C, Pascal, and Modula-2 programs.
+
+**File I/O is not implemented and will not be supported in the future,** because the emu6800 environment does not provide any file input/output functionality.
+
+**Floating point support is not available yet.** Any attempt to use floating-point numbers will result in a build error or undefined behavior. Floating-point functionality may be added in the future.
+
+The code generator is designed specifically for the MC6800, which has a simple architecture and a limited register set. The compiler translates source code to EM (stack-based intermediate code), and then to MC6800 assembly. Arguments and local variables are accessed relative to the frame pointer (Local Base, LB), **which resides in zero page**.
+
+**Temporary results are kept either on the stack or in AccAB (the stack top).** See the source for details on stack frame layout and accumulator usage.
+
+This port is intended to be tested using the emu6800 emulator.
+
+Example command line
+====================
+
+ack -me6800 -O tests/targets/programs/c/hello42.c -o hello.img
+emu6800 6800 hello.img /dev/null
+
+The example prints 42.
+
+To run the target suite, set EMU6800 to the emulator executable and invoke
+the explicit test target:
+
+EMU6800=/path/to/emu6800 make +e6800-tests
+
+(Please note that this port is experimental and most programs will not yet function as expected.)
+
+----
+
+Work in progress. Contributions and bug reports are welcome.
+
+@zu2

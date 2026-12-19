@@ -23,6 +23,7 @@ simpleprogram("a65lod")
 simpleprogram("ashow")
 simpleprogram("asize")
 simpleprogram("aslod")
+simpleprogram("aslod68")
 simpleprogram("astrip")
 # The image writers share the a.out section/symbol reader in aimage.c and all
 # three take the same -b/-B/-r options (see aimage.h).

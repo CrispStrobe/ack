@@ -67,13 +67,17 @@ targets on `main`. Availability varies by compiler package and language.
 | x86 | `msdos86` DOS COM, `pc86` PC/XT boot image and `linux386` ELF. [`win32` PE32 console programs](HISTORY.md#2026-12-12--windows-console-programs) passed 13 native Windows tests |
 | 6502 / 65C02 | `eater65c02` ROM for the Ben Eater-style board and bw-board emulator |
 | Motorola 68k | `linux68000` and `linux68k` ELF; `minix68k` for MINIX |
+| Motorola 6800 | `e6800` test image for the external `emu6800` emulator (MC6800 backend in development; no file I/O or floating point) |
 | 32-bit ARM and Thumb | `linuxarm` ELF, `mps2an385` for QEMU Cortex-M, `rp2040` UF2 for Pico-class boards |
 | 8051 / STC | `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89`; Intel HEX, with emulator qualification |
 | Other classic ports | `linuxmips`, `linuxppc`, `qemuppc`, `osx386`, `osxppc`, `pdpv7`, and `rpi` (original Pi VideoCore IV, not its ARM CPU) |
 
 **In development:** [Apple Silicon (`osxarm64`)](https://github.com/CrispStrobe/ack/pull/265)
 builds and runs a small native console program on the draft branch using Apple's
-tools. It is not on `main` and does not yet have a general libc. AVR backend code
+tools. It is not on `main` and does not yet have a general libc. The MC6800
+backend and `e6800` target run C programs without file I/O or floating point on
+the external `emu6800` emulator; they are test targets, not a complete system.
+AVR backend code
 is in-tree, but that does not make Arduino Uno/Nano supported board targets.
 See the [platform roadmap](PLAN.md) for STM32, micro:bit, AVR boards, RISC-V and
 ESP8266, and the [runner guide](doc/WORKFLOWS.md#choose-a-target-and-runner) for

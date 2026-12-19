@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "defaultTarget": "cpm",
   "nativeOnlyTargets": {
+    "e6800": "The MC6800 target runs in a native emu6800 emulator and has no Wasm package qualification.",
     "linuxarm": "Native ARM Linux toolchain and ELF runner have no Wasm package qualification.",
     "mps2an385": "Native Thumb firmware and semihosting have no Wasm package qualification.",
     "osxarm64": "The experimental Apple Silicon target uses native Apple tools and has no Wasm package qualification.",
