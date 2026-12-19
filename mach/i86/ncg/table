@@ -2563,7 +2563,7 @@ pat lar !defined($1)
 pat cmi $1==2
 with EXACT register rmorconst
   uses REG={ANYCON,0}
-  gen cmp %1,%2
+  gen cmp %2,%1
       je {label,2f}
       jl {label,1f}
       inc %a
@@ -2575,7 +2575,7 @@ with rmorconst register
   uses REG={ANYCON,0}
   gen cmp %2,%1
       je {label,2f}
-      jg {label,1f}
+      jl {label,1f}
       inc %a
       jmp {label,2f}
       1:
@@ -2629,7 +2629,7 @@ kills ALL
 pat cmp
 with EXACT register rmorconst
 uses REG = {ANYCON,0}
-  gen cmp %1,%2
+  gen cmp %2,%1
       je  {label,2f}
       jb  {label,1f}
       inc %a
@@ -2640,7 +2640,7 @@ with rmorconst register
 uses REG = {ANYCON,0}
   gen cmp %2,%1
       je  {label,2f}
-      ja  {label,1f}
+      jb  {label,1f}
       inc %a
       jmp {label,2f}
       1: dec %a
