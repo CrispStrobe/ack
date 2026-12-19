@@ -7,7 +7,12 @@ import importlib
 
 build_as = importlib.import_module("mach.proto.as.build").build_as
 
-cflags = []
+# RST vectors collide with the BDOS/CCP page on some CP/M systems (issue
+# #341), but replacing them with full calls grows large programs such as the
+# Fortran runtime past the CP/M heap limit. Keep the historical default so
+# existing CP/M binaries and tests keep working; customisers can still clear
+# this list for their own CP/M target.
+cflags = ["-DUSE_I80_RSTS"]
 
 build_as(name="as", arch="i80")
 build_ncg(name="ncg", arch="i80", cflags=cflags)
