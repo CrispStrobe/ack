@@ -1,0 +1,481 @@
+{
+  "release": "v0.1.0-rc.2",
+  "sourceRevision": "bd024dd3333bc28871c4624a495b99631149adb3",
+  "assets": {
+    "darwin-arm64": {
+      "provenance": {
+        "run": 50515771508,
+        "jobId": 155887194195,
+        "job": "build-macos (arm64)",
+        "jobConclusion": "success",
+        "artifactId": 17324153164,
+        "artifactName": "ack-release-darwin-arm64-bd024dd3333bc28871c4624a495b99631149adb3",
+        "uploadDigest": "sha256:c60c75ffcf825b0017611045d56f267ce776f00784768c49da89631b211392b2",
+        "uploadBytes": 17789485,
+        "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+        "successfulSteps": [
+          "Set up job",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Dependencies",
+          "Build and test ACK",
+          "Package and qualify the extracted macOS compiler",
+          "Upload macOS package qualification diagnostics",
+          "Upload macOS compiler",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Complete job"
+        ]
+      },
+      "qualification": {
+        "host": "darwin-arm64",
+        "archive": {
+          "filename": "ack-v0.1.0-rc.2-darwin-arm64.tar.gz",
+          "bytes": 17886457,
+          "sha256": "4779093b58a5e1130c1e9c8afdad287f47822e3921fce2e6cb2cf248ef72f1b5"
+        },
+        "runtimeArch": "arm64",
+        "driverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.2",
+        "replay": {
+          "em22": {
+            "imageSha256": "ce89393337b012add218005020c6e83c0c34af272d23ae3339d6732e73587478",
+            "exitCode": 42,
+            "stdout": "ACK EM44 packaged replay\n",
+            "stderr": ""
+          },
+          "em44": {
+            "imageSha256": "24169515f7f0793b94cb5467204bdfb1a84424aad1f902355e8ad5d0ee37a124",
+            "exitCode": 42,
+            "stdout": "ACK EM44 packaged replay\n",
+            "stderr": ""
+          }
+        },
+        "executionContext": {
+          "system": "macOS-26.2-arm64-arm-64bit-Mach-O",
+          "nativeHostArchitecture": "arm64",
+          "rosetta": false
+        }
+      }
+    },
+    "wasm": {
+      "provenance": {
+        "run": 50515771508,
+        "jobId": 155887194715,
+        "job": "wasm / package",
+        "jobConclusion": "success",
+        "artifactId": 17324648037,
+        "artifactName": "brickwright-ack-wasm",
+        "uploadDigest": "sha256:9247bdc30f8139f2f6757e551caa266b92434a12d34e94998d6d05054cd80bc7",
+        "uploadBytes": 19571287,
+        "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+        "successfulSteps": [
+          "Set up job",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Check release source",
+          "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "Verify runtime archive ordering",
+          "Install build dependencies",
+          "Install pinned Emscripten",
+          "Check out the pinned 8051 emulator",
+          "Build the 8051 test runner",
+          "Build and verify the archive",
+          "Qualify Pascal source stops from the published archive",
+          "Qualify Pascal scalar locals and value parameter reads from the archive",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "Qualify fixed-clock Pascal breakpoint and named-value replay",
+          "Check out the CRC qualification source",
+          "Qualify Pascal and C89 providers from source",
+          "Qualify EM22 Pascal providers in native ACK, Node and offline Chromium",
+          "Qualify CP/M Pascal providers in native ACK, Node and offline Chromium",
+          "Qualify external EM on the packaged compiler and execution targets",
+          "Build and qualify the external-EM-only release asset",
+          "Generate release checksums",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "Post Check out the CRC qualification source",
+          "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Complete job"
+        ]
+      },
+      "qualification": {
+        "node": {
+          "general": {
+            "em44": {
+              "imageSha256": "d7e5d2c8e27584124eb8620f703300fdace50d773a5298a829da0e30f979682e",
+              "exitCode": 42,
+              "stdout": "ACK package replay\n",
+              "stderr": ""
+            },
+            "c": {
+              "imageSha256": "5a70e558e7426749803b51b51d3b07a47ba26934327ebf35d9da1e9eea168694",
+              "exitCode": 42,
+              "stdout": "ACK package replay\n",
+              "stderr": ""
+            }
+          },
+          "external": {
+            "em44": {
+              "imageSha256": "d7e5d2c8e27584124eb8620f703300fdace50d773a5298a829da0e30f979682e",
+              "exitCode": 42,
+              "stdout": "ACK package replay\n",
+              "stderr": ""
+            },
+            "cRefusal": "UNSUPPORTED_LANGUAGE"
+          }
+        },
+        "chromium": {
+          "general": {
+            "version": "151.0.7922.34",
+            "freshCacheAtInstall": true,
+            "offlineAfterRestart": true,
+            "missingRunnerRefusal": {
+              "code": "OFFLINE_INSTALL_FAILED",
+              "message": "Cannot read offline asset: stage-em-int.wasm"
+            },
+            "runnerRequestWithheld": true,
+            "noCacheOrWorkerAfterRefusal": true,
+            "results": {
+              "em44": {
+                "imageSha256": "d7e5d2c8e27584124eb8620f703300fdace50d773a5298a829da0e30f979682e",
+                "exitCode": 42,
+                "stdout": "ACK package replay\n",
+                "stderr": ""
+              },
+              "c": {
+                "imageSha256": "5a70e558e7426749803b51b51d3b07a47ba26934327ebf35d9da1e9eea168694",
+                "exitCode": 42,
+                "stdout": "ACK package replay\n",
+                "stderr": ""
+              }
+            }
+          },
+          "external": {
+            "version": "151.0.7922.34",
+            "offlineInstallerIncluded": false,
+            "mode": "live localhost",
+            "results": {
+              "em44": {
+                "imageSha256": "d7e5d2c8e27584124eb8620f703300fdace50d773a5298a829da0e30f979682e",
+                "exitCode": 42,
+                "stdout": "ACK package replay\n",
+                "stderr": ""
+              },
+              "cRefusal": "UNSUPPORTED_LANGUAGE"
+            }
+          }
+        }
+      }
+    },
+    "target-matrix": {
+      "provenance": {
+        "run": 50515771508,
+        "jobId": 155887194400,
+        "job": "targets / linux-targets",
+        "jobConclusion": "success",
+        "artifactId": 17324842045,
+        "artifactName": "ack-target-matrix-linux-bd024dd3333bc28871c4624a495b99631149adb3",
+        "uploadDigest": "sha256:4cedff2b75a7aca7c3de36cf6e1972bccee6249c0c343f568cbfcc2bd8ba1b7b",
+        "uploadBytes": 4846194,
+        "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+        "successfulSteps": [
+          "Set up job",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Install build tools and every target emulator",
+          "Install the pinned AVR emulator",
+          "Fetch the DOS test environment",
+          "Check out the pinned bw-board emulators",
+          "Install the pinned RP2040 emulator",
+          "Build every platform",
+          "Build the platform emulators the matrix runs on",
+          "Run every target suite",
+          "Preserve the target matrix receipt",
+          "Post Check out the pinned bw-board emulators",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Complete job"
+        ]
+      },
+      "qualification": {
+        "report": "target-matrix.txt",
+        "sha256": "183da18557a609d49789ad0a57d2292dff64bc021283b5b98a8b70e8a544df94",
+        "bytes": 3268,
+        "scope": "Report from the successful Linux target-matrix job on the exact tag"
+      }
+    },
+    "darwin-x86_64": {
+      "provenance": {
+        "run": 50515771508,
+        "jobId": 155887194346,
+        "job": "build-macos (x86_64)",
+        "jobConclusion": "success",
+        "artifactId": 17324987023,
+        "artifactName": "ack-release-darwin-x86_64-bd024dd3333bc28871c4624a495b99631149adb3",
+        "uploadDigest": "sha256:c6fbc92da793158bee6ca741a809aadb14e0c32defca7ca66ab4c17057c7b4d8",
+        "uploadBytes": 17766564,
+        "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+        "successfulSteps": [
+          "Set up job",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Dependencies",
+          "Build and test ACK",
+          "Package and qualify the extracted macOS compiler",
+          "Upload macOS package qualification diagnostics",
+          "Upload macOS compiler",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Complete job"
+        ]
+      },
+      "qualification": {
+        "host": "darwin-x86_64",
+        "archive": {
+          "filename": "ack-v0.1.0-rc.2-darwin-x86_64.tar.gz",
+          "bytes": 17828987,
+          "sha256": "0e78062ec7a8aca8482a3f7af6e61d140b6dd790573f386bca408c9ada79f5e4"
+        },
+        "runtimeArch": "x86_64",
+        "driverVersion": "ack (Amsterdam Compiler Kit, CrispStrobe fork) 0.1.0-rc.2",
+        "replay": {
+          "em22": {
+            "imageSha256": "ce89393337b012add218005020c6e83c0c34af272d23ae3339d6732e73587478",
+            "exitCode": 42,
+            "stdout": "ACK EM44 packaged replay\n",
+            "stderr": ""
+          },
+          "em44": {
+            "imageSha256": "24169515f7f0793b94cb5467204bdfb1a84424aad1f902355e8ad5d0ee37a124",
+            "exitCode": 42,
+            "stdout": "ACK EM44 packaged replay\n",
+            "stderr": ""
+          }
+        },
+        "executionContext": {
+          "system": "macOS-26.2-arm64-arm-64bit-Mach-O",
+          "nativeHostArchitecture": "arm64",
+          "rosetta": true
+        }
+      }
+    },
+    "windows-x86_64": {
+      "provenance": {
+        "run": 50515771508,
+        "jobId": 155887194301,
+        "job": "build-windows",
+        "jobConclusion": "success",
+        "artifactId": 17324998512,
+        "artifactName": "ack-release-windows-bd024dd3333bc28871c4624a495b99631149adb3",
+        "uploadDigest": "sha256:ef6a5c995aea2cfacf2a26bcafadae58bc4f4b8e5a12a6365a3bb25ab7f7bdd0",
+        "uploadBytes": 6443718,
+        "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+        "successfulSteps": [
+          "Set up job",
+          "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Build and package installer",
+          "Upload Windows installer",
+          "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "Complete job"
+        ]
+      },
+      "qualification": {
+        "host": "windows-x86_64",
+        "archive": {
+          "filename": "ack-v0.1.0-rc.2-windows-x86_64-setup.exe",
+          "bytes": 6513033,
+          "sha256": "48fecae8b3fccf2d81012574fc4cd6d0c16fc97283b4353ea3da5069e1f18a51"
+        },
+        "extractedDriver": {
+          "architecture": "x86_64",
+          "format": "PE",
+          "sha256": "b4cadddd9a748974730da51263a7de7c959ef566ac5340e1020ef89ec646684b",
+          "versionString": "0.1.0-rc.2",
+          "requiredFiles": [
+            "share/ack/descr/fe",
+            "share/ack/descr/linux386",
+            "lib/ack/em_led.exe"
+          ]
+        },
+        "localScope": "Installer extraction and payload inspection. Native Windows installer lifecycle was not exercised.",
+        "hostedWindowsTargetMatrix": {
+          "run": 50515771508,
+          "jobId": 155887194436,
+          "job": "targets / windows-targets",
+          "jobConclusion": "success",
+          "artifactId": 17324967356,
+          "artifactName": "ack-target-matrix-windows-bd024dd3333bc28871c4624a495b99631149adb3",
+          "uploadDigest": "sha256:4d00cacd2ef0cffd335a631233284951e9deaf3075ed3ede482d35a4c2233ae6",
+          "uploadBytes": 140614,
+          "revision": "bd024dd3333bc28871c4624a495b99631149adb3",
+          "successfulSteps": [
+            "Set up job",
+            "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+            "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Build every platform",
+            "Check PE32 imports and run the win32 images natively",
+            "Preserve the target matrix receipt",
+            "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "Complete job"
+          ]
+        },
+        "nativeInstallerQualificationRun": 50527436004
+      }
+    }
+  },
+  "publication": {
+    "releaseId": 489296143,
+    "tag": "v0.1.0-rc.2",
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2",
+    "assets": [
+      {
+        "name": "BACKFILL-QUALIFICATION.json",
+        "assetId": 907322453,
+        "bytes": 13070,
+        "sha256": "a089a395e426a89a056302ce3bff82bf0caab0bfa21900f5baed06ca37363aac"
+      },
+      {
+        "name": "RELEASE-NOTES.md",
+        "assetId": 907322462,
+        "bytes": 3074,
+        "sha256": "dee4898f2697943c39d90cc14f5ce803ba357bd75a3cb89f3b646643d7778b07"
+      },
+      {
+        "name": "SHA256SUMS",
+        "assetId": 907322454,
+        "bytes": 2467,
+        "sha256": "09452d2f24ca1e4fcf275e4a9e14f3efc344ff8d5b8c8bb8ff175f726da7f9ff"
+      },
+      {
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.manifest.json",
+        "assetId": 906976260,
+        "bytes": 1590,
+        "sha256": "5ee7c8fb859fd9ee6d0b92c8cc42637e70507365254e759be0311ae6d26751d8"
+      },
+      {
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.sha256",
+        "assetId": 906976254,
+        "bytes": 231,
+        "sha256": "30536fb9ef654085d975dafd2254ecbd6c1149f253f95a0673def8008ef7c97e"
+      },
+      {
+        "name": "ack-em-runner-v0.1.0-rc.2-linux-x86_64.tar.gz",
+        "assetId": 906976256,
+        "bytes": 300447,
+        "sha256": "8034bf52cff0c05268dfd4769092c55c6a7f67cf7b19e2f547bbb933932f9ce2"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-arm64.manifest.json",
+        "assetId": 907213053,
+        "bytes": 697,
+        "sha256": "680547ad9ea9648715e2e9a83d7ca10c9bbe5747286c59b8ff28b4c52689bcdc"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-arm64.sha256",
+        "assetId": 907213192,
+        "bytes": 211,
+        "sha256": "dfe532aaaa7d975fb176cc5aa62c1db13f3c13600220a6c29bd6a3ea5264c004"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-arm64.tar.gz",
+        "assetId": 907213285,
+        "bytes": 17886457,
+        "sha256": "4779093b58a5e1130c1e9c8afdad287f47822e3921fce2e6cb2cf248ef72f1b5"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-x86_64.manifest.json",
+        "assetId": 907280812,
+        "bytes": 699,
+        "sha256": "32a585c81a98a20e8b838ffe0de00d271d52187419798f67cf0556d5edf730d8"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-x86_64.sha256",
+        "assetId": 907280887,
+        "bytes": 213,
+        "sha256": "d3d44ae62146be4dfcd22fd1828777c48946ba4fd398db67ac4d6834c852f396"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-darwin-x86_64.tar.gz",
+        "assetId": 907280939,
+        "bytes": 17828987,
+        "sha256": "0e78062ec7a8aca8482a3f7af6e61d140b6dd790573f386bca408c9ada79f5e4"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-external-em-wasm.manifest.json",
+        "assetId": 907263010,
+        "bytes": 33555,
+        "sha256": "72f77a28834fa04042f5b2281a326a28f74940cfe160262eadd6942e4ae51f16"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-external-em-wasm.zip",
+        "assetId": 907263086,
+        "bytes": 1455753,
+        "sha256": "94a2f0cc1c7408abca061899f0dbf78c65f03ceb14adddf763d897c8a0ec4045"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.manifest.json",
+        "assetId": 906976328,
+        "bytes": 17037,
+        "sha256": "d72b94d67a0045e89865b5336d4e4c87908c18e5f489c0e91369f74550086603"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.sha256",
+        "assetId": 906976331,
+        "bytes": 211,
+        "sha256": "2017c9ef73819b7f1d1e6405f71be3d96a0c304e6bc5021f6b4592c9358bc03d"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-linux-x86_64.tar.gz",
+        "assetId": 906976330,
+        "bytes": 25118835,
+        "sha256": "668ffc11b6778e63258894874007181862a72eb271e57dbcb361adb4cb4bffcd"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-wasm.build-receipt.json",
+        "assetId": 907263161,
+        "bytes": 1180983,
+        "sha256": "1e0837cdc66c15061487f832be0c0088407dd071325de4c5f086b565f5da5136"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-wasm.manifest.json",
+        "assetId": 907263260,
+        "bytes": 267029,
+        "sha256": "3ccc7d321ea7b10030e60d47ec4614c7e616999b1bb4a80b6c982e45ed72644c"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-wasm.zip",
+        "assetId": 907263353,
+        "bytes": 18080849,
+        "sha256": "1ff028a25c44173942f41fad26c69762d7fb88a7769aaa172da35b18cca0ad5e"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-windows-x86_64-setup.exe",
+        "assetId": 907322006,
+        "bytes": 6513033,
+        "sha256": "48fecae8b3fccf2d81012574fc4cd6d0c16fc97283b4353ea3da5069e1f18a51"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-windows-x86_64.manifest.json",
+        "assetId": 907322265,
+        "bytes": 719,
+        "sha256": "4328f59d48f433175a10352aacd452f2a05930724f5f0275e7d7f3671ac1f0b6"
+      },
+      {
+        "name": "ack-v0.1.0-rc.2-windows-x86_64.sha256",
+        "assetId": 907322334,
+        "bytes": 220,
+        "sha256": "7d5f4159e502c5c6032c12f2ceb0f15126030ea10d532c0aefe7b9a0c802c3c6"
+      },
+      {
+        "name": "qualification.json",
+        "assetId": 906976343,
+        "bytes": 5992,
+        "sha256": "ccedc1860988b5f40372e6bc31cdd4c824cea84b911c8264d6d205bd4de46f85"
+      },
+      {
+        "name": "target-matrix.txt",
+        "assetId": 907263770,
+        "bytes": 3268,
+        "sha256": "183da18557a609d49789ad0a57d2292dff64bc021283b5b98a8b70e8a544df94"
+      }
+    ],
+    "publishedPayloadsDownloadedAndVerified": true,
+    "originalLinuxAssetsPreserved": true
+  }
+}

@@ -886,10 +886,19 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
-**Active rc.2 backfill claim (Codex, 2026-12-19).** Verify and publish the
-pending Windows x64, macOS x86-64, macOS ARM64, and Wasm assets from
-`v0.1.0-rc.2`, preserving the published Linux SDK and runner. Record each
-archive's provenance, qualification, and publication before closing this claim.
+**rc.2 host and Wasm backfills completed (Codex, 2026-12-19).** The
+[v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
+now includes the Windows x64 installer, both macOS SDKs, the general and
+external-EM Wasm bundles, and the Linux target matrix. The
+[backfill receipt](doc/audit/2026-12-19/rc2-host-backfill.json) binds the
+assets to the tagged jobs and records verification of all 25 downloads.
+Both macOS SDKs passed EM22 and EM44 replays, with Rosetta used for the
+local Intel replay. Both Wasm bundles matched Node in Chromium, and the
+general bundle passed a cold offline restart. Windows passed the hosted
+native target matrix and local installer payload inspection. The separate
+[native Windows installer replay](https://github.com/CrispStrobe/ack/actions/runs/50527436004)
+was queued at publication. The original Linux SDK and runner assets
+are byte-identical.
 
 **Linux rc.2 qualification completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
@@ -900,8 +909,8 @@ standalone runners replayed the same EM44 image with exact stdout, empty
 stderr, and exit status 42. The [publication receipt](doc/audit/2026-12-19/rc2-linux-publication.json)
 records both sets of archive and image digests, the incremental Linux build
 from the verified `435e94916` SDK, and verification of all nine downloaded
-release assets. Windows x64, both macOS architectures, and the general and
-external-EM Wasm bundles remain pending.
+release assets. The release's later host and Wasm assets are covered by
+the backfill receipt above.
 
 - [ ] Test extracted packages outside the build tree; document `ACKDIR`,
       platform availability, host dependencies and Windows CP/M restrictions.
