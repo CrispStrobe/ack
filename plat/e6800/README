@@ -3,7 +3,7 @@ The emu6800 platform
 
 This port targets the emu6800 emulator and generates code for the Motorola 6800 architecture. It is intended to run within the emu6800 environment.
 
-This implementation is currently **under development and does not work yet**. Many features are incomplete or missing.
+This is an experimental emulator target. The test suite covers core operations and C, Pascal, and Modula-2 programs.
 
 **File I/O is not implemented and will not be supported in the future,** because the emu6800 environment does not provide any file input/output functionality.
 
@@ -18,9 +18,10 @@ This port is intended to be tested using the emu6800 emulator.
 Example command line
 ====================
 
-ack -mm6800 -O -o hello.bin examples/hello.c
+ack -me6800 -O tests/targets/programs/c/hello42.c -o hello.img
+emu6800 6800 hello.img /dev/null
 
-The file hello.bin can then be run using emu6800.
+The example prints 42.
 
 (Please note that this port is experimental and most programs will not yet function as expected.)
 
