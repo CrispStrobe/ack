@@ -276,7 +276,7 @@ int to_fund;
 
 			if (val < 256)
 				from_fund = CHAR;
-			else if (val < 256)
+			else if (val < 65536)
 				from_fund = SHORT;
 		}
 	}
