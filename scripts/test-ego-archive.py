@@ -130,7 +130,7 @@ def main():
                 for size in (0, 1, 2**31 - 1):
                     sample.write_bytes(header(size=size, date=date))
                     run(f"header-{date}-{size}", "header", [sample.name],
-                        output=f"date {date} size {size} uid 128 gid 255 mode 420\n")
+                        output=f"date {date & 0xffffffff} size {size} uid 128 gid 255 mode 420\n")
             for size in (-2**31, -65537, -1):
                 sample.write_bytes(header(size=size))
                 run(f"negative-size-{size}", "header", [sample.name], error="negative archive member size")
