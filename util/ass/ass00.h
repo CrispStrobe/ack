@@ -118,7 +118,7 @@ typedef union
 
 #define MAXBYTE 255
 
-#define MAXSTRING  200 /* Maximum string length accepted */
+#define MAXSTRING  65536 /* Maximum string length accepted */
 #define LOCLABSIZE 128 /* size of local label hash table */
 /* may not be smaller */
 #define ABSSIZE 8
