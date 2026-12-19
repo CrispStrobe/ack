@@ -865,6 +865,13 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
+**Active claim (Codex, 2026-12-19).** Qualify the Linux x86-64 SDK and
+standalone EM runner from ACK `435e94916`. Verify the extracted SDK's e6800
+sample and an EM44 compile/replay, then publish the verified assets as the
+next release candidate. Keep other host assets pending until qualified.
+Please leave this release lane with the current owner until the receipt is
+recorded here.
+
 - [ ] Test extracted packages outside the build tree; document `ACKDIR`,
       platform availability, host dependencies and Windows CP/M restrictions.
 - [ ] Add license/source notices, reproducibility measurements and a release
