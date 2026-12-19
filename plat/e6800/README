@@ -23,6 +23,11 @@ emu6800 6800 hello.img /dev/null
 
 The example prints 42.
 
+To run the target suite, set EMU6800 to the emulator executable and invoke
+the explicit test target:
+
+EMU6800=/path/to/emu6800 make +e6800-tests
+
 (Please note that this port is experimental and most programs will not yet function as expected.)
 
 ----
