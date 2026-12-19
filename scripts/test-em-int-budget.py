@@ -48,6 +48,20 @@ TRAP_SAME_LINE = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
                   " lpi $handler\n sig\n asp 4\n loc 1\n lin 37\n trp\n"
                   " loc 7\n loc 1\n mon\n end 0\n"
                   " pro $handler,0\n lin 37\n rtt\n end 0\n")
+# With ESET (trap 2) ignored, out-of-range SET/INN bit numbers must be safe:
+# they must not read or write beyond the set, and a negative bit number reads 0.
+SET_BOUNDS = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
+              " loc 4\n sim\n"
+              " loc -1\n loc -1\n loc -1\n loc -1\n loc -1\n loc 0\n"
+              " loc 8*EM_WSIZE + 8\n inn EM_WSIZE\n zeq *1\n bra *4\n"
+              "1\n asp EM_WSIZE*5\n"
+              " loc 7\n loe word\n set\n loc -1\n inn EM_WSIZE\n zeq *2\n bra *4\n"
+              "2\n loc -1\n loc -1\n loc -1\n loc -1\n loc -1\n"
+              " loc 8*EM_WSIZE + 8\n loe word\n set\n asp EM_WSIZE\n"
+              " loc -1\n cmu EM_WSIZE\n zeq *3\n bra *4\n"
+              "3\n asp EM_WSIZE*4\n loc 0\n loc 1\n mon\n"
+              "4\n loc 1\n loc 1\n mon\n"
+              "word\n rom EM_WSIZE\n end 0\n")
 LIMIT_STATUS = -signal.SIGXCPU
 
 
@@ -116,6 +130,11 @@ def main():
     write_loop = build("write-loop", WRITE_LOOP)
     straight = build("straight", STRAIGHT, runtime=False)
     trap = build("resume-trap", RESUME_TRAP, runtime=False)
+    set_bounds = build("set-bounds", SET_BOUNDS, runtime=False)
+    bounds_result = run(set_bounds)
+    expect("ignored ESET keeps out-of-range SET/INN in bounds",
+           bounds_result.returncode == 0,
+           "status %s stderr %r" % (bounds_result.returncode, bounds_result.stderr[-200:]))
 
     def minimal_budget(image, status, high):
         """Smallest budget under which the program ends normally with status."""
