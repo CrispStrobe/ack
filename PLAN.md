@@ -888,9 +888,9 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
-**Active claim (Codex, 2026-12-19).** Qualify the published rc.2 installer
-from native PowerShell, record the release results, and fix and test the
-Windows compiler driver's handling of backslashes in `ACKDIR`.
+**Active claim (Codex, 2026-12-19).** Qualify the Windows driver's handling
+of backslashes in `ACKDIR` in [#463](https://github.com/CrispStrobe/ack/pull/463).
+Remove the stale uninstall registry entry in future Windows installers.
 
 **rc.2 host and Wasm backfills completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
@@ -901,10 +901,14 @@ assets to the tagged jobs and records verification of all 25 downloads.
 Both macOS SDKs passed EM22 and EM44 replays, with Rosetta used for the
 local Intel replay. Both Wasm bundles matched Node in Chromium, and the
 general bundle passed a cold offline restart. Windows passed the hosted
-native target matrix and local installer payload inspection. The separate
-[native Windows installer replay](https://github.com/CrispStrobe/ack/actions/runs/50527436004)
-was queued at publication. The original Linux SDK and runner assets
-are byte-identical.
+native target matrix and local installer payload inspection. The
+[native Windows installer replay](https://github.com/CrispStrobe/ack/actions/runs/50530294368)
+silently installed the published archive, compiled and ran a Win32 program
+with exit status 42, and removed the installed files. Set `ACKDIR` with
+forward slashes, for example `C:/ack`, with rc.2. The first replay failed
+to compile with a backslash path, and the rc.2 uninstaller leaves its
+Windows uninstall registry entry. All 25 published assets were verified
+again after updating the release notes and receipt.
 
 **Linux rc.2 qualification completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
