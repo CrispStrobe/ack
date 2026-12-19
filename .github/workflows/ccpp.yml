@@ -59,6 +59,8 @@ jobs:
       run: >-
         python3 tests/targets/run.py --staging .obj/staging
         --platform em44 --platform em22 --output .obj/target-kit-quick
+    - name: Pascal malloc/free runtime names
+      run: python3 scripts/test-pascal-runtime-name-conflict.py --staging .obj/staging
 
   # This workflow is the qualification record, not a per-commit check: it runs
   # on the main branches, on dispatch, and on a pull request that carries the
