@@ -130,6 +130,7 @@ void EnterVarList(struct node *Idlist, struct type *type, int local)
 	for (; idlist; idlist = idlist->nd_RIGHT) {
 		df = define(idlist->nd_LEFT->nd_IDF, CurrentScope, D_VARIABLE);
 		df->df_type = type;
+		df->df_lineno = idlist->nd_LEFT->nd_lineno;
 		if (idlist->nd_LEFT->nd_NEXT) {
 			/* An address was supplied
 			*/
@@ -204,6 +205,7 @@ void EnterParamList(struct paramlist **ppr,
 		if (!DefinitionModule && idlist != dummy) {
 			df = define(idlist->nd_IDF, CurrentScope, D_VARIABLE);
 			df->var_off = *off;
+			df->df_lineno = idlist->nd_lineno;
 		}
 		else	df = new_def();
 		pr->par_def = df;
