@@ -50,7 +50,7 @@ TRAP_SAME_LINE = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
                   " pro $handler,0\n lin 37\n rtt\n end 0\n")
 # With ESET (trap 2) ignored, out-of-range SET/INN bit numbers must be safe:
 # they must not read or write beyond the set, and a negative bit number reads 0.
-SET_BOUNDS = (" mes 2,4,4\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
+SET_BOUNDS = (" mes 2, EM_WSIZE, EM_PSIZE\n exp $_m_a_i_n\n pro $_m_a_i_n,0\n"
               " loc 4\n sim\n"
               " loc -1\n loc -1\n loc -1\n loc -1\n loc -1\n loc 0\n"
               " loc 8*EM_WSIZE + 8\n inn EM_WSIZE\n zeq *1\n bra *4\n"
