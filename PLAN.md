@@ -886,6 +886,11 @@ port, not a POSIX build claim. Keep compact EMVM separately bounded.
 
 ### P1-1. Package and release SDK, runner and applications (B3)
 
+**Active rc.2 backfill claim (Codex, 2026-12-19).** Verify and publish the
+pending Windows x64, macOS x86-64, macOS ARM64, and Wasm assets from
+`v0.1.0-rc.2`, preserving the published Linux SDK and runner. Record each
+archive's provenance, qualification, and publication before closing this claim.
+
 **Linux rc.2 qualification completed (Codex, 2026-12-19).** The
 [v0.1.0-rc.2 prerelease](https://github.com/CrispStrobe/ack/releases/tag/v0.1.0-rc.2)
 publishes the Linux x86-64 SDK and standalone EM runner from
