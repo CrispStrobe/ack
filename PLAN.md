@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** HP-6 transformation priorities.
+Check descriptor and `-Rphase:n` conversion and retain exact priority
+totals when the ACK driver compares transformation paths. Exercise
+priority boundaries through the real driver.
+
 **HP-6 optimizer level storage completed (Codex, 2026-12-20).**
 Optimizer levels retain their integer width through phase selection.
 `-O65536` matched `-O4` in three live EM44 inlining fixtures.
