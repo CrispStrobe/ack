@@ -225,6 +225,10 @@ value. The fixture's SHA-256 is
   even position below that boundary, an odd index followed by an object,
   a negative length, a truncated header and three invalid symbol names.
   A short header ends iteration even if the read error callback returns.
+- If rewinding a plain object fails after the magic probe, `anm` reports
+  the input path and returns a failure status after processing the other
+  inputs. The host test forces the first rewind to fail and checks the
+  full symbol output of the next object.
 - GCC with UBSan and Clang on Linux x86-64 and Emscripten 4.0.23 with
   UBSan under Node produced identical output. The Windows x64 cross-build
   rejected the original pointer casts and linked both corrected utilities.

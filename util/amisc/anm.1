@@ -64,5 +64,10 @@ Print only undefined symbols.
 .TP
 .B  \-s
 Sort in section order.
+.SH DIAGNOSTICS
+If an object file cannot be rewound after reading its magic number,
+.I anm
+reports the file name, continues with the remaining inputs, and returns
+a failure status.
 .SH SEE ALSO
 ack.out(5)

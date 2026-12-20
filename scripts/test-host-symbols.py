@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import struct
@@ -60,6 +61,19 @@ def archive_controls(command, work, data, long_size):
     return results
 
 
+def rewind_control(command, work, data, symbols):
+    (work / "rewind.o").write_bytes(data)
+    result = subprocess.run([*command, "rewind.o", "symbols.o"], cwd=work, timeout=15,
+                            capture_output=True, text=True,
+                            env=dict(os.environ, ACK_TEST_FAIL_SEEK="0"))
+    expected_output = "\nrewind.o:\n\nsymbols.o:\n" + symbols
+    expected_error = "anm: cannot rewind rewind.o"
+    if (result.returncode != 1 or result.stdout != expected_output
+            or result.stderr.splitlines() != [expected_error]):
+        raise ValueError(f"expected a failed rewind followed by a symbol listing: {result}")
+    return dict(exit=result.returncode, diagnostics=result.stderr.splitlines())
+
+
 def check(args, work, report):
     report["compiler"] = subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0]
     wasm = args.model == "wasm32"
@@ -79,7 +93,8 @@ def check(args, work, report):
     for name in ("anm", "ashow"):
         target = work / (name + (".js" if wasm else ".exe"))
         readers = ("rd", "rd_bytes", "rd_arhdr", "rd_unsig2")
-        subprocess.run([args.cc, *flags, f"util/amisc/{name}.c",
+        seek_probe = ["-include", "tests/host/seek-failure.h", "tests/host/seek-failure.c"] if name == "anm" else []
+        subprocess.run([args.cc, *flags, *seek_probe, f"util/amisc/{name}.c",
                         *(f"modules/src/object/{src}.c" for src in readers), "-o", str(target)],
                        cwd=ROOT, check=True, timeout=180)
         command = ["node", str(target)] if wasm else [str(target)]
@@ -91,6 +106,7 @@ def check(args, work, report):
             raise ValueError(f"{name} failed: {report[name]}")
         if name == "anm":
             report["archive"] = archive_controls(command, work, data, long_size)
+            report["rewind"] = rewind_control(command, work, data, result.stdout)
             # The first named symbol starts at 20 + 2*20 + 12. Its name
             # must begin inside the 16-byte string area and terminate there.
             for change in ("before", "after", "unterminated"):

@@ -35,11 +35,6 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** HP-6 `anm` object rewind.
-Check the rewind after probing object magic. Exercise a failed
-observation on a valid object, followed by another input, and keep
-the existing host symbol and archive oracles.
-
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four
