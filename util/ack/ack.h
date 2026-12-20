@@ -76,6 +76,7 @@ extern void setpvar(char*, char* (*)(void));
 extern char* getvar(const char*);
 
 /* util.c */
+extern int parse_int_prefix(const char*, int*);
 extern char* ack_basename(const char*);
 extern char* skipblank(char*);
 extern char* firstblank(char*);

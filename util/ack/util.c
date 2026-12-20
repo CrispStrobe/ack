@@ -11,6 +11,8 @@
 /*                                                                    */
 /**********************************************************************/
 
+#include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -31,6 +33,20 @@ extern int n_error;
 #else
 #define OUTF stderr
 #endif
+
+/* Read the decimal prefix as an int. Callers apply their own default
+ * when the token is empty or starts with a name. */
+int parse_int_prefix(const char* text, int* value)
+{
+	long parsed;
+
+	errno = 0;
+	parsed = strtol(text, NULL, 10);
+	if (errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
+		return 0;
+	*value = (int)parsed;
+	return 1;
+}
 
 char* ack_basename(const char* string)
 {

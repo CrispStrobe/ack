@@ -92,6 +92,37 @@ def check_model(staging, model, work):
     print(f"{model}: {len(cases)} linked and executed flag cases, two global-optimizer selection controls")
 
 
+def check_descriptor_levels(staging, work):
+    descriptor = work / "driver-fe"
+    original = (staging / "share/ack/descr/fe").read_text()
+    marker = "\toptimizer 2\n"
+    if original.count(marker) != 1:
+        raise ValueError("the frontend descriptor no longer has one level-2 optimizer")
+
+    def build(declared, selected):
+        descriptor.write_text(original.replace(marker, f"\toptimizer {declared}\n"))
+        return subprocess.run(
+            [staging / "bin/ack", "-v", "-mem44", f"-O{selected}",
+             "-Rego=" + str(work / "absent"), FIXTURES / "inline-fallthrough.c",
+             "-o", work / "descriptor.out"],
+            cwd=work, env=dict(os.environ, ACKDIR=str(staging), ACKFE=str(descriptor)),
+            capture_output=True, timeout=30,
+        )
+
+    for selected, should_run in ((65535, False), (65536, True)):
+        result = build("65536", selected)
+        stages = (result.stdout + result.stderr).splitlines()
+        ran_ego = any(line.startswith(b"ego ") for line in stages)
+        if bool(result.returncode) != should_run or ran_ego != should_run:
+            raise ValueError(f"descriptor optimizer 65536 at -O{selected}: {result}")
+    for declared in ("2147483648", "-2147483649", "999999999999999999999999"):
+        result = build(declared, 2)
+        output = result.stdout + result.stderr
+        if not result.returncode or b"optimizer level out of range" not in output:
+            raise ValueError(f"descriptor optimizer {declared}: {result}")
+    print("driver descriptor: high level selected at its threshold and three range refusals")
+
+
 def check_substitutions(decoder, cwd, source, returns, diagnostics):
     counts = re.findall(rb"^inline substitutions:\s*(\d+)$", diagnostics, re.M)
     if len(counts) != 1 or int(counts[0]) != len(returns):
@@ -125,7 +156,9 @@ def check_inlining(staging, work):
     ]
     for name, returns in cases:
         source = FIXTURES / name
-        for level, flags in (("O0", ["-O0"]), ("O4", ["-O4", "-Q"])):
+        optimized_image = None
+        for level, flags in (("O0", ["-O0"]), ("O4", ["-O4", "-Q"]),
+                             ("O65536", ["-O65536", "-Q"])):
             images = []
             for repeat in range(2):
                 cwd = work / f"{name}-{level}-{repeat}"
@@ -137,7 +170,7 @@ def check_inlining(staging, work):
                     cwd=cwd, env=env, capture_output=True, timeout=30)
                 if build.returncode:
                     raise ValueError(f"{name} -{level}: build failed: {build}")
-                if level == "O4":
+                if level != "O0":
                     check_substitutions(tools / "em_decode", cwd, source, returns, build.stderr)
                 run = subprocess.run([tools / "em_int", image], cwd=cwd, env=env,
                                      capture_output=True, timeout=15)
@@ -146,8 +179,12 @@ def check_inlining(staging, work):
                 images.append(image.read_bytes())
             if images[0] != images[1]:
                 raise ValueError(f"{name} -{level}: repeated builds produced different bytes")
-        print(f"em44 {name}: inline substitutions at -O4 = {len(returns)}, "
-              "-O0 and -O4 both print and return 42 with repeatable image bytes")
+            if level == "O4":
+                optimized_image = images[0]
+            elif level == "O65536" and images[0] != optimized_image:
+                raise ValueError(f"{name}: -O65536 differs from -O4")
+        print(f"em44 {name}: -O4 and -O65536 agree on {len(returns)} inline substitutions, "
+              "and all three levels print and return 42 with repeatable image bytes")
 
 
 def main():
@@ -161,6 +198,7 @@ def main():
             work.mkdir()
             check_model(args.staging.resolve(), model, work)
         check_inlining(args.staging.resolve(), Path(tmp))
+        check_descriptor_levels(args.staging.resolve(), Path(tmp))
 
 
 if __name__ == "__main__":

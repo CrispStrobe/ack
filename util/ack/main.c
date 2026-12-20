@@ -4,7 +4,6 @@
  *
  */
 
-#include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -213,13 +212,11 @@ static void varinit(void)
  * may also name optimizers, and the original text still supplies Optlist. */
 static int option_number(const char* arg)
 {
-	long value;
+	int value = 0;
 
-	errno = 0;
-	value = strtol(arg + 2, NULL, 10);
-	if (errno == ERANGE || value < INT_MIN || value > INT_MAX)
+	if (!parse_int_prefix(arg + 2, &value))
 		fuerror("-%c numeric value out of range", arg[1]);
-	return (int)value;
+	return value;
 }
 
 void vieuwargs(int argc, char** argv)
