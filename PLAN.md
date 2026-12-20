@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** Prevent archive timestamp overflow
+within the existing signed on-disk format and verify legacy dates and
+`aal -u` behavior. The unsigned format proposal remains in
+[#464](https://github.com/CrispStrobe/ack/pull/464).
+
 **Tooling and STM32F4 follow-ups completed (Codex, 2026-12-20).**
 [#466](https://github.com/CrispStrobe/ack/pull/466) restored the release-note
 link test. [#462](https://github.com/CrispStrobe/ack/pull/462) corrected the
