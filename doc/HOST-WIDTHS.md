@@ -387,19 +387,21 @@ warnings and are omitted. Each contributing section must fit in 32 KiB.
 This change does not add SRAM initialization images, infer section names,
 or change overlapping base-zero section behavior.
 
-Header/table, flash-length and host seek-offset checks run before opening
-an existing destination. Short input or output errors fail and remove a
-partial named output. Buffered stdout errors also fail, whereas the old
-converter returned success. The manpage now describes actual address-based
-selection and these error guarantees.
+The converter checks the header, section table, flash lengths and host
+seek offsets and reads all emitted flash bytes before producing any HEX
+records. A truncated flash section leaves an existing destination intact
+and produces no stdout, even if an earlier section is complete. An output
+write error fails and removes a partial named output. Buffered stdout
+errors also fail.
 
-The [independent regression](../scripts/test-aihexlod.py) checks 47 cases,
+The [independent regression](../scripts/test-aihexlod.py) checks 50 cases,
 including exact HEX bytes and checksums, record boundaries, full flash,
-65 through 65,535 unique symbol records, unchanged warnings, preflight
-preservation and partial-output removal. Linux also checks buffered stdout
-failure, bringing its installed-tool gate to 48 cases. HEX newlines are
-normalized across Windows and POSIX; binary input hashes remain exact.
-One large file-offset refusal intentionally differs by host `long` width.
+65 through 65,535 unique symbol records, unchanged warnings, destination
+preservation and an incomplete section at a nonzero address. Linux also
+checks buffered stdout failure, bringing its installed-tool gate to 51 cases.
+HEX newlines are normalized across Windows and POSIX. Binary input hashes
+remain exact. The diagnostic for an offset of `0xffffffff` depends on the
+host's `long` width.
 
 ```sh
 python3 scripts/test-aihexlod.py --model lp64 --cc gcc --sanitize \

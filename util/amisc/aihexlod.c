@@ -60,9 +60,10 @@ static uint32_t get32(const unsigned char *p)
 	       ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-static void readhead(FILE *f)
+static size_t readhead(FILE *f)
 {
 	unsigned char buf[SZ_HEAD];
+	size_t flash_size = 0;
 	int i;
 
 	/* ACK disk fields are little-endian, independently of the host ABI. */
@@ -103,7 +104,28 @@ static void readhead(FILE *f)
 			if (outsect[i].os_foff > (uint32_t)LONG_MAX)
 				fatal("flash section offset does not fit host file positions");
 #endif
+			flash_size += outsect[i].os_flen;
 		}
+	return flash_size;
+}
+
+/* Snapshot contributing bytes before opening the destination. The header
+ * checks bound this buffer to MAXSECT * FLASHSIZE bytes. */
+static void readflash(FILE *in, const char *inname, unsigned char *data)
+{
+	int i;
+
+	for (i = 0; i < outhead.oh_nsect; i++)
+	{
+		size_t len = outsect[i].os_flen;
+		if (outsect[i].os_base != 0 || !len)
+			continue;
+		if (fseek(in, (long)outsect[i].os_foff, SEEK_SET) != 0)
+			fatal("cannot seek into %s", inname);
+		if (fread(data, 1, len, in) != len)
+			fatal("short read in %s", inname);
+		data += len;
+	}
 }
 
 static void putrecord(FILE *out, unsigned long addr, const unsigned char *d,
@@ -126,7 +148,9 @@ int main(int argc, char *argv[])
 {
 	FILE *in;
 	char *inname = NULL, *outname_file = NULL;
-	unsigned char buf[16];
+	unsigned char *flash;
+	const unsigned char *data;
+	size_t flash_size;
 	int i;
 
 	output = stdout;
@@ -147,7 +171,13 @@ int main(int argc, char *argv[])
 	in = fopen(inname, "rb");
 	if (!in)
 		fatal("cannot open %s", inname);
-	readhead(in);
+	flash_size = readhead(in);
+	flash = malloc(flash_size ? flash_size : 1);
+	if (!flash)
+		fatal("out of memory");
+	readflash(in, inname, flash);
+	fclose(in);
+	data = flash;
 	if (outname_file)
 	{
 		output = fopen(outname_file, "w");
@@ -164,7 +194,6 @@ int main(int argc, char *argv[])
 		 * .text at 0 in flash and .data/.bss at 0x100 in SRAM. */
 		unsigned long base = outsect[i].os_base;
 		unsigned long len = outsect[i].os_flen;
-		const char *name = (base == 0) ? ".text" : "not flash";
 		unsigned long done = 0;
 
 		if (len == 0)
@@ -172,24 +201,21 @@ int main(int argc, char *argv[])
 		if (base != 0)
 		{
 			fprintf(stderr,
-			    "%s: warning: section %s at 0x%lx is not flash; "
+			    "%s: warning: section not flash at 0x%lx is not flash; "
 			    "left out of the HEX file\n",
-			    program, name, base);
+			    program, base);
 			continue;
 		}
-		if (fseek(in, (long)outsect[i].os_foff, SEEK_SET) != 0)
-			fatal("cannot seek into %s", inname);
-
 		while (done < len)
 		{
 			int n = (len - done > 16) ? 16 : (int)(len - done);
 
-			if (fread(buf, 1, n, in) != (size_t)n)
-				fatal("short read in %s", inname);
-			putrecord(output, base + done, buf, n);
+			putrecord(output, done, data + done, n);
 			done += n;
 		}
+		data += len;
 	}
+	free(flash);
 
 	fprintf(output, ":00000001FF\n");
 	if (fflush(output) != 0 || ferror(output))
@@ -202,6 +228,5 @@ int main(int argc, char *argv[])
 			fatal("write error");
 		outputname = NULL;
 	}
-	fclose(in);
 	return 0;
 }

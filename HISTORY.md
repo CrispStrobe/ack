@@ -5,6 +5,18 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — AVR HEX preserves existing output on short input
+
+`aihexlod` now reads every emitted flash section before writing any
+HEX records. The predecessor deleted an existing HEX file when the
+second flash section was truncated. The 50-case oracle passed on
+Apple Silicon and Node wasm32 with UBSan, and on the staged macOS
+utility. An ACK-linked AVR image matched GNU's HEX records and returned
+42 in avr8js 0.21.0. Truncating that object preserved its existing HEX
+file and produced no stdout.
+
+[AVR flash conversion](doc/HOST-WIDTHS.md#avr-flash-conversion).
+
 ## 2026-12-20 — Symbol display reports a failed object rewind
 
 When `anm` cannot rewind a plain object after probing its magic, it
