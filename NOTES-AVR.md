@@ -517,7 +517,10 @@ through `mcg`.
 class and no soft-float runtime; EM22 declares `f=4 d=8`, and a program that
 uses `float`/`double` is not supported yet. Every non-float C runtime object,
 including `doprnt`, `termcap`, `fwrite`, `setjmp`, `mktime` and `gmtime`,
-compiles.
+compiles. The compiled `setjmp` object still cannot be linked into a
+standalone image: `mcg` emits `call .bls4` and `mach/avr/libem` has no
+`.bls4` helper yet, so linking reports `.bls4` as the only undefined symbol.
+That helper belongs to the platform/runtime follow-up.
 
 `mach/avr/libem/libem.s` provides the wide helpers the table calls: 16-bit
 signed and unsigned divide and modulo, 16- and 32-bit shifts, 32-bit
@@ -564,12 +567,12 @@ Three facts cost time here:
   instead (code at 0 is flash, `.data`/`.bss` at 0x100 is SRAM).
 * avr-objcopy writes CRLF line endings; the comparison strips `\r`.
 
-Still missing for M4 as specified: `plat/atmega328p` (vectors at 0, startup
-that sets SP to RAMEND, copies initialised `.data` out of flash and clears
-`.bss`; libsys console on USART0 and `exit`), the avr8js runner for the
-platform image, and the C program set (42, 48, fib, arrays, structs, switch,
-printf). The C route now code-generates every non-float libc object (152 of
+Still missing for M4: `plat/atmega328p` as an ACK-build platform (a `descr`,
+`build.py`, `libsys` console on USART0 and `exit`, and a linked C library;
+main currently carries the startup/UART and circuit probe fixtures only), the
+avr8js platform runner for the C program set (42, 48, fib, arrays, structs,
+switch, printf), and an executable setjmp/longjmp image while `.bls4` is
+missing. The C route now code-generates every non-float libc object (152 of
 181; the 29 remaining are float/double), including `doprnt`, `termcap`,
-`fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs the platform build
-and linker set-up, and 32-bit divide/modulo helpers for programs that divide a
-`long`.
+`fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs 32-bit divide/modulo
+helpers for programs that divide a `long`.
