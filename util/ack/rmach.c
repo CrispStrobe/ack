@@ -223,7 +223,8 @@ static void intrf(void)
 		}
 		else if (strcmp(ty_name, PRIO) == 0)
 		{
-			new->t_priority = atoi(bol);
+			if (!parse_int_prefix(bol, &new->t_priority))
+				fuerror("priority out of range in %s: %s", inname, bol);
 		}
 		else if (strcmp(ty_name, RUNT) == 0)
 		{

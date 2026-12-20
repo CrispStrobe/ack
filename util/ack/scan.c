@@ -4,6 +4,7 @@
  *
  */
 
+#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 #include "ack.h"
@@ -42,7 +43,7 @@ enum f_path getpath(trf** first)
 
 /******************** data used only while scanning *******************/
 
-static int last_pcount; /* The added priority of
+static int64_t last_pcount; /* The added priority of
                the best path so far */
 
 static int last_ncount; /* The # of non-optimizing transformations
@@ -157,7 +158,8 @@ static void try(list_elem* f_scan, const char* suffix)
 static void scan_found(void)
 {
 	list_elem* scan;
-	int ncount, ocount, pcount;
+	int ncount, ocount;
+	int64_t pcount;
 
 	suf_found = 1;
 #ifdef DEBUG
@@ -194,8 +196,8 @@ static void scan_found(void)
 	if (debug >= 3)
 	{
 		vprint(
-		    "old n:%d, o:%d, p:%d - new n:%d, o:%d, p:%d\n", last_ncount, last_ocount, last_pcount,
-		    ncount, ocount, pcount);
+		    "old n:%d, o:%d, p:%" PRId64 " - new n:%d, o:%d, p:%" PRId64 "\n",
+		    last_ncount, last_ocount, last_pcount, ncount, ocount, pcount);
 	}
 #endif
 	if (last_ncount == -1 || /* None found yet */

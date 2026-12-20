@@ -123,6 +123,49 @@ def check_descriptor_levels(staging, work):
     print("driver descriptor: high level selected at its threshold and three range refusals")
 
 
+def check_priorities(staging, work):
+    ack = staging / "bin/ack"
+    env = dict(os.environ, ACKDIR=str(staging))
+    source = FIXTURES / "inline-fallthrough.c"
+    image = work / "priority.out"
+    descriptor = work / "priority-fe"
+    original = (staging / "share/ack/descr/fe").read_text()
+    marker = "name opt\n"
+    if original.count(marker) != 1:
+        raise ValueError("the frontend descriptor no longer has one opt phase")
+
+    def build(flags, declared=None):
+        build_env = env
+        if declared is not None:
+            descriptor.write_text(original.replace(marker, marker + f"\tpriority {declared}\n"))
+            build_env = dict(env, ACKFE=str(descriptor))
+        return subprocess.run([ack, "-v", "-mem44", *flags, source, "-o", image],
+                              cwd=work, env=build_env, capture_output=True, timeout=30)
+
+    cells = [
+        (["-O0", "-Ropt:65536"], None, {b"opt"}),
+        (["-O1", "-Ropt:-2147483648"], None, set()),
+        (["-O4", "-Ropt:2147483647", "-Rego:2147483647"], None, {b"opt", b"ego"}),
+        (["-O0"], "65536", {b"opt"}),
+    ]
+    for flags, declared, expected in cells:
+        result = build(flags, declared)
+        stages = {line.split()[0] for line in (result.stdout + result.stderr).splitlines()
+                  if line.split()}
+        if result.returncode or (stages & {b"opt", b"ego"}) != expected:
+            raise ValueError(f"{flags} descriptor priority {declared}: unexpected driver stages {result}")
+        run = subprocess.run([staging / "lib/ack/em_int", image], cwd=work, env=env,
+                             capture_output=True, timeout=15)
+        if (run.returncode, run.stdout, run.stderr) != (42, b"42\n", b""):
+            raise ValueError(f"{flags} descriptor priority {declared}: unexpected guest result {run}")
+    for value in ("2147483648", "-2147483649", "999999999999999999999999"):
+        for flags, declared in ((["-Ropt:" + value], None), ([], value)):
+            result = build(flags, declared)
+            if not result.returncode or b"priority out of range" not in result.stdout + result.stderr:
+                raise ValueError(f"{flags} descriptor priority {declared}: {result}")
+    print("driver priorities: four live paths and six range refusals")
+
+
 def check_substitutions(decoder, cwd, source, returns, diagnostics):
     counts = re.findall(rb"^inline substitutions:\s*(\d+)$", diagnostics, re.M)
     if len(counts) != 1 or int(counts[0]) != len(returns):
@@ -199,6 +242,7 @@ def main():
             check_model(args.staging.resolve(), model, work)
         check_inlining(args.staging.resolve(), Path(tmp))
         check_descriptor_levels(args.staging.resolve(), Path(tmp))
+        check_priorities(args.staging.resolve(), Path(tmp))
 
 
 if __name__ == "__main__":

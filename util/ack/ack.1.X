@@ -300,8 +300,9 @@ The flag argument \fI\-xxx\fP is given to \fIprogram\fP.
 .IP \-R\fIprogram:n\fP
 Set the priority of the indicated transformation to \fIn\fP.
 The default priority is 0, setting it to -1 makes it highly
-unlikely the the phase will be used, setting it to 1 makes
+unlikely that the phase will be used, setting it to 1 makes
 it very likely that the phase will be used.
+The priority must fit in a signed host integer.
 .IP \-k
 Do not stop when an error occurs, but try to transform all
 other arguments as far as possible.

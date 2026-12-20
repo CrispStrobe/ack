@@ -35,7 +35,7 @@ struct transform
 	int t_do : 1; /* Is in a path to execute */
 	int t_blocked : 1; /* An input file could not be produced */
 	int t_optim; /* Is optimizer, + optimizer level */
-	short t_priority; /* Importance of including phase in scan */
+	int t_priority; /* Importance of including phase in scan */
 	list_head t_inputs; /* The input 'path's of a combiner */
 	char* t_origname; /* The basename of the output file */
 	trf* t_next; /* The transformation to be executed next */
