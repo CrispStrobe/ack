@@ -197,6 +197,14 @@ PLATFORMS = [
         "note": "STM32F1 bare-metal images on qemu-system-arm -M stm32vldiscovery",
     },
     {
+        "name": "stm32f2",
+        "targets": ["stm32f2"],
+        "requires": ["tests/stm32f2/run-tests.py", "plat/stm32f2/build.py"],
+        "tools": ["qemu-system-arm"],
+        "cmd": ["python3", "tests/stm32f2/run-tests.py", "."],
+        "note": "STM32F2 bare-metal images on qemu-system-arm -M netduino2",
+    },
+    {
         "name": "microbit1",
         "targets": ["microbit1"],
         "requires": ["tests/microbit1/run-tests.py", "plat/microbit1/build.py"],

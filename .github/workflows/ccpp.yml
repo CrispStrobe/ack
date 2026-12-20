@@ -63,11 +63,12 @@ jobs:
       run: python3 scripts/test-pascal-runtime-name-conflict.py --staging .obj/staging
     - name: Cortex-M bare-metal platforms
       run: |
-        make plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all
+        make plat/stm32f4/+all plat/microbit1/+all plat/stm32f1/+all plat/stm32f2/+all
         python3 tests/cortex-m/test-vectors.py
         python3 tests/stm32f4/run-tests.py .
         python3 tests/microbit1/run-tests.py .
         python3 tests/stm32f1/run-tests.py .
+        python3 tests/stm32f2/run-tests.py .
 
   # This workflow is the qualification record, not a per-commit check: it runs
   # on the main branches, on dispatch, and on a pull request that carries the

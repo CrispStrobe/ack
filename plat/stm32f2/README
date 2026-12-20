@@ -1,0 +1,18 @@
+STM32F2 bare-metal target (Cortex-M3, STM32F205-class)
+
+This target builds a raw flash image for QEMU's netduino2 machine.
+Flash starts at 0x08000000 and main SRAM starts at 0x20000000 with 128 KiB
+and the stack top at 0x20020000. The image starts with the Cortex-M3 vector
+table. The startup copies initialised data from flash into SRAM and clears
+BSS. Console I/O and exit status use ARM semihosting.
+
+Example:
+
+    export ACKDIR="$PWD/.obj/staging"
+    "$ACKDIR/bin/ack" -mstm32f2 -o hello.bin hello.c
+    qemu-system-arm -M netduino2 -display none -monitor none -serial none \
+        -semihosting-config enable=on,target=native -kernel hello.bin
+
+Run the platform regression tests with:
+
+    python3 tests/stm32f2/run-tests.py .

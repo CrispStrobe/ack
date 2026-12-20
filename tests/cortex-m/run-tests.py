@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BOARDS = {
     "microbit1": ("microbit", 0x00000000, 0x20004000),
     "stm32f1": ("stm32vldiscovery", 0x08000000, 0x20002000),
+    "stm32f2": ("netduino2", 0x08000000, 0x20020000),
     "stm32f4": ("netduinoplus2", 0x08000000, 0x20020000),
 }
 RAM_BASE = 0x20000000
