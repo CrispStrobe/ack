@@ -203,7 +203,8 @@ static void intrf(void)
 		{
 			if (new->t_optim)
 				twice = YES;
-			new->t_optim = atoi(bol);
+			if (!parse_int_prefix(bol, &new->t_optim))
+				fuerror("optimizer level out of range in %s: %s", inname, bol);
 			if (new->t_optim <= 0)
 				new->t_optim = 1;
 		}

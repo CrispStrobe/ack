@@ -35,10 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** HP-6 optimizer level storage.
-Check that admitted integer optimizer levels survive transformation
-selection and that descriptor levels outside the driver's range get a
-diagnostic. Qualify against the installed EM optimizer path.
+**HP-6 optimizer level storage completed (Codex, 2026-12-20).**
+Optimizer levels retain their integer width through phase selection.
+`-O65536` matched `-O4` in three live EM44 inlining fixtures.
+A descriptor level of 65536 selected its optimizer at the exact
+threshold. All three descriptor range refusals passed on native macOS
+and wasm32, and the native optimizer suite also passed with UBSan.
 
 **HP-6 driver option widths completed (Codex, 2026-12-20).**
 The ACK driver checks the numeric range of `-O` and `-v` and the
