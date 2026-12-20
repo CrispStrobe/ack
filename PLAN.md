@@ -35,6 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** T-S6 Cortex-M emulator oracle.
+Add a replayable ACK smoke test for the LabWired exit-status interface and
+compare its output and stop behavior with QEMU on micro:bit v1, STM32F1
+and STM32F4. Use caller-supplied engine artifacts so the published pin can
+follow its own release checks.
+
 **T-S3 Thumb literal-pool alignment completed (Codex, 2026-12-20).**
 Thumb objects now declare word alignment so a short assembly object
 leaves the next module's PC-relative instructions aligned. The
