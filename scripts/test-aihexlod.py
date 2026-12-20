@@ -69,7 +69,7 @@ def exercise(work, command, model, *, selected=(), stdout_error_device=None):
     requested, seen = set(selected), set()
 
     def run(label, *, sections=None, data=None, expected=None, error=None,
-            preserve=True, stream=False, options=()):
+            stream=False, options=()):
         seen.add(label)
         if requested and label not in requested:
             return
@@ -89,7 +89,8 @@ def exercise(work, command, model, *, selected=(), stdout_error_device=None):
         result = subprocess.run(arguments, cwd=work, timeout=30, capture_output=True)
         if destination.exists() and destination.stat().st_size > MAX_OUTPUT:
             raise ValueError(f"{label}: converter exceeded the output size bound")
-        output = result.stdout if stream else destination.read_bytes() if destination.exists() else None
+        retained = destination.read_bytes() if destination.exists() else None
+        output = result.stdout if stream else retained
         # HEX is text. Windows CRLF is normalized; binary input hashes are exact.
         if output is not None:
             output = output.replace(b"\r\n", b"\n")
@@ -98,13 +99,12 @@ def exercise(work, command, model, *, selected=(), stdout_error_device=None):
                    "options": list(options), "returncode": result.returncode}
         if error is not None:
             if (result.returncode != 1 or stderr != "aihexlod: " + error + "\n"
-                    or result.stdout or (preserve and output != UNCHANGED)
-                    or (not preserve and output is not None)):
-                raise ValueError(f"{label}: expected {error!r}, preserved={preserve}; "
+                    or result.stdout or retained != UNCHANGED):
+                raise ValueError(f"{label}: expected {error!r} and unchanged output; "
                                  f"exit={result.returncode}, stderr={stderr!r}, "
                                  f"output={None if output is None else output[:80]!r}")
-            receipt.update(error=error, output_preserved=output == UNCHANGED,
-                           output_absent=output is None)
+            receipt.update(error=error, output_preserved=retained == UNCHANGED,
+                           output_absent=retained is None)
         else:
             if (result.returncode or stderr != warnings(sections)
                     or (not stream and result.stdout) or output != expected):
@@ -130,6 +130,8 @@ def exercise(work, command, model, *, selected=(), stdout_error_device=None):
     for base in (1, 0x100, 0x7fff, 0x8000, 0x80000000, 0xffffffff):
         run(f"nonzero-{base:x}", sections=[(0, b"FLASH"), (base, b"RAM")])
     run("nonzero-first", sections=[(0x100, b"RAM"), (0, b"FLASH")])
+    flash_and_ram = [(0, b"FLASH"), (0x100, b"RAM")]
+    run("unread-ram", sections=flash_and_ram, data=ack_object(flash_and_ram)[:-3])
     run("only-nonzero", sections=[(0x100, b"RAM")])
     run("multiple-base-zero", sections=[(0, b"ONE"), (0, b"TWO")])
     run("bad-magic", data=ack_object([(0, b"A")], magic=0), error="this isn't an ack.out file")
@@ -154,11 +156,15 @@ def exercise(work, command, model, *, selected=(), stdout_error_device=None):
         run("maximum-file-offset", data=offset,
             error="flash section offset does not fit host file positions")
     else:
-        run("maximum-file-offset", data=offset, error="short read in input.out", preserve=False)
+        run("maximum-file-offset", data=offset, error="short read in input.out")
     run("short-flash", data=ack_object([(0, b"A")])[:-1],
-        error="short read in input.out", preserve=False)
+        error="short read in input.out")
     run("short-after-record", data=ack_object([(0, b"A" * 17)])[:-1],
-        error="short read in input.out", preserve=False)
+        error="short read in input.out")
+    two_sections = ack_object([(0, b"FIRST"), (0, b"SECOND")])[:-1]
+    run("short-second-flash", data=two_sections, error="short read in input.out")
+    run("short-second-flash-stdout", data=two_sections, stream=True,
+        error="short read in input.out")
     run("unknown-option", options=["-z"], error="unknown option -z")
 
     if stdout_error_device is not None:
