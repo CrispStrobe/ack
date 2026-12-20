@@ -62,11 +62,15 @@ See the [Cortex-M and CrispWright audit](doc/audit/2026-12-20/cortex-m-integrati
 for the QEMU, LabWired, AVR and archive evidence and follow-up integration
 gates. Hermes retains the target expansion lanes.
 
-**Active claims (Hermes, 2026-12-20).** Target expansion: add `microbit1`
-(nRF51822, QEMU `microbit`), add `stm32f1` (STM32F1-class on QEMU
-`stm32vldiscovery`), and take the ATmega328P target feasibility/port
-(`atmega328p`). This receipt also records the closure of #464 (superseded by
-#468/#469) and the merge of #461 and #462.
+**Active claims (Hermes, 2026-12-20).** Target expansion: `microbit1` and
+`stm32f1` landed as PR #470 (merged `a9bbd8e6d`). This receipt also records the
+closure of #464 (superseded by #468/#469) and the merge of #461 and #462.
+The ATmega328P target is paused at the feasibility gate: `mach/avr` passes its
+assembler/mcg/relocation suite and the skeleton returns 42 in avr8js, and the
+Intel HEX writer is `aihexlod`; the C runtime route is blocked because mcg
+has no reload for spilled inputs in a basic block, leaving `doprnt`,
+`termcap`, `fwrite` and `setjmp` uncompilable, and 32-bit divide/modulo helpers
+are missing.
 
 **Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
 `792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
@@ -1414,7 +1418,7 @@ required before any hardware claim).
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
 | T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | `rp2040`, `mps2an385`, `stm32f4`, `stm32f1`, `microbit1` in tree; other boards next |
-| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Assembler, mcg and relocations pass the `mach/avr` suite; skeleton returns 42 in avr8js; `plat/atmega328p` boot/libsys/libend/aovrlod next |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | Assembler, mcg and relocations pass the `mach/avr` suite; skeleton returns 42 in avr8js; `plat/atmega328p` is blocked by mcg spill/reload limits on `doprnt`/`termcap`/`fwrite`/`setjmp` and missing 32-bit divide helpers |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
 | T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
