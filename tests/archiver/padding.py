@@ -204,7 +204,7 @@ def main():
             retain(name, ".normalized.a", normalized)
 
         empty = Member("empty.m", b"")
-        odd = Member("odd.m", b"abc")
+        odd = Member("odd.m", b"a\nc")
         one = Member("one.m", b"x")
         even = Member("even.m", b"12")
         seed = Member("seed.m", b"\xA5" * 64)
@@ -272,6 +272,32 @@ def main():
             receipt["controls"].append({"name": control,
                 "status": "passed" if result.stdout == data else "failed"})
 
+        directory = work / "replace-missing-source"
+        directory.mkdir()
+        archive = directory / "library.a"
+        (directory / first.name).write_bytes(first.data)
+        (directory / last.name).write_bytes(last.data)
+        run("qc", archive, [first.name, last.name], directory)
+        (directory / last.name).write_bytes(replacement.data)
+        result = run("r", archive, ["missing/" + first.name, last.name], directory)
+        contents = run("p", archive, [first.name, last.name], directory, "replace-missing-source")
+        passed = b"cannot find" in result.stderr and contents.stdout == first.data + replacement.data
+        receipt["controls"].append({"name": "replace-missing-source",
+            "status": "passed" if passed else "failed"})
+
+        directory = work / "replace-directory-source"
+        directory.mkdir()
+        archive = directory / "library.a"
+        (directory / odd.name).write_bytes(odd.data)
+        run("qc", archive, [odd.name], directory)
+        before = archive.read_bytes()
+        (directory / odd.name).unlink()
+        (directory / odd.name).mkdir()
+        result = run("ru", archive, [odd.name], directory)
+        passed = b"is a directory" in result.stderr and archive.read_bytes() == before
+        receipt["controls"].append({"name": "replace-directory-source",
+            "status": "passed" if passed else "failed"})
+
         directory = work / "signed-dates"
         directory.mkdir()
         archive = directory / "dates.a"
@@ -326,9 +352,10 @@ def main():
         extracted = all((directory / member.name).read_bytes() == member.data for member in indexed)
         receipt["controls"].append({"name": "extract-without-padding",
             "status": "passed" if extracted and archive.read_bytes() == legacy else "failed"})
-        result = run("p", archive, [last.name], directory, "print-without-padding")
+        result = run("p", archive, [odd.name, last.name], directory, "print-without-padding")
         receipt["controls"].append({"name": "print-without-padding",
-            "status": "passed" if result.stdout == last.data and archive.read_bytes() == legacy else "failed"})
+            "status": "passed" if result.stdout == odd.data + last.data
+            and archive.read_bytes() == legacy else "failed"})
 
     return finish()
 
