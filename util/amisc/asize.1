@@ -9,9 +9,8 @@ prints the (decimal) number of bytes
 required by the different sections,
 and their sum in decimal and hexadecimal,
 of each ack.out(5) format object file argument.
-Linked executables, including ELF files, are not ack.out(5) files and are
-rejected as bad format; use the host's size utility for those, or keep an
-ACK link result in ack.out format with
+Use the host's size utility for ELF executables.
+To inspect an ACK link result with this tool, keep it in ack.out format with
 .BR "ack -c.out" .
 If no file is specified,
 `a.out'

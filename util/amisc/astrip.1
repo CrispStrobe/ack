@@ -11,8 +11,8 @@ ack.out(5) format object files.
 This is useful to save space after a program has been
 debugged.
 .PP
-Only ack.out(5) files are accepted; linked ELF executables are rejected as
-bad format. Use the host's strip utility for ELF, pass
+This utility accepts ack.out(5) files.
+Use the host's strip utility for ELF executables, pass
 .B -Rled-s
 to the ACK driver to request a stripped linked output, or use
 .B "ack -c.out"

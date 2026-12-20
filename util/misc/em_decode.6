@@ -30,10 +30,11 @@ Both programs can act as a filter.
 The compact form is a token stream without comments or blank lines.
 .I em_encode
 therefore cannot preserve the readable input's line structure.
-Tools that read the compact form report line numbers by encoded EM entry,
-not by readable-assembly line; keep the readable file or run
+Tools reading the compact form count encoded EM entries.
+Use
 .I em_decode
-on the compact output when mapping an error back to the original line.
+to inspect those entries in readable form.
+Keep the original readable source to identify its physical line numbers.
 .SH "SEE ALSO"
 .IP [1]
 A.S.Tanenbaum, Ed Keizer, Hans van Staveren & J.W.Stevenson
