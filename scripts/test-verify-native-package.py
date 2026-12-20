@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import posixpath
 from pathlib import Path
 import re
 import subprocess
@@ -14,6 +15,7 @@ import tarfile
 import tempfile
 import textwrap
 import unittest
+from urllib.parse import quote, urlsplit
 from unittest.mock import patch
 
 
@@ -30,6 +32,27 @@ spec = importlib.util.spec_from_file_location(
 staging = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(staging)
 REV = "a" * 40
+
+
+def published_links(text):
+    """Rewrite every source-relative Markdown link to its revision URL."""
+    base = "https://github.com/CrispStrobe/ack/blob/" + REV + "/"
+
+    def replace(match):
+        url = urlsplit(match[1])
+        if url.scheme or url.netloc or not url.path:
+            return match[0]
+        target = posixpath.normpath(posixpath.join("doc", url.path))
+        if target.startswith("../"):
+            return match[0]
+        published = base + quote(target)
+        if url.query:
+            published += "?" + url.query
+        if url.fragment:
+            published += "#" + url.fragment
+        return "](" + published + ")"
+
+    return re.sub(r"\]\(([^)\s]+)\)", replace, text)
 
 
 class WasmSourceTests(unittest.TestCase):
@@ -166,10 +189,7 @@ class PackageTests(unittest.TestCase):
         entries = self.stage("--target-matrix", matrix, "--release-notes",
                              "--optional", "darwin-arm64", version="v" + built)
         published = self.root / "files/RELEASE-NOTES.md"
-        base = "https://github.com/CrispStrobe/ack/blob/" + REV + "/"
-        expected = (draft.replace(" — draft release notes", "", 1)
-                    .replace("(../README.md#", "(" + base + "README.md#")
-                    .replace("(../CHANGELOG.md)", "(" + base + "CHANGELOG.md)").rstrip()
+        expected = (published_links(draft.replace(" — draft release notes", "", 1)).rstrip()
                     + "\n\n" + (self.root / "missing.md").read_text())
         self.assertEqual(published.read_text(encoding="utf-8"), expected)
         self.assertEqual(entries["RELEASE-NOTES.md"], self.hash(published))
