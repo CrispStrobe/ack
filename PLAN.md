@@ -35,18 +35,21 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Preserve existing archive members
-when `aal r` or `aal ru` cannot open the replacement source. Review
-the archive qualification jobs and keep the format decision in
-[#464](https://github.com/CrispStrobe/ack/pull/464).
+**Archive replacement and output fixes completed (Codex, 2026-12-20).**
+[#469](https://github.com/CrispStrobe/ack/pull/469) merged at `a40bb199c`.
+`aal r` and `aal ru` keep an existing member when its replacement source
+cannot be opened. A short read aborts the rebuild and preserves the
+original archive. `aal p` can print multiple members in one invocation.
+The exact merge tree passed 27 archive controls and the STM32F4 QEMU
+matrix. An injected short read preserved the original archive byte-for-byte.
 
 **Archive date bounds completed (Codex, 2026-12-20).**
 [#468](https://github.com/CrispStrobe/ack/pull/468) merged at `d8469b6ba`.
 Archive writes and `aal -u` now clamp dates to the existing signed 32-bit
 range. Legacy negative dates retain their encoding. The exact merge tree
 passed 25 local archive controls, 84 compact-library controls, and the
-STM32F4 QEMU matrix. Exact post-2038 timestamps require a format decision
-in [#464](https://github.com/CrispStrobe/ack/pull/464).
+STM32F4 QEMU matrix. The author closed [#464](https://github.com/CrispStrobe/ack/pull/464)
+as superseded. Exact post-2038 timestamps still require a format decision.
 
 **Tooling and STM32F4 follow-ups completed (Codex, 2026-12-20).**
 [#466](https://github.com/CrispStrobe/ack/pull/466) restored the release-note
@@ -54,9 +57,8 @@ link test. [#462](https://github.com/CrispStrobe/ack/pull/462) corrected the
 tool manual pages. [#465](https://github.com/CrispStrobe/ack/pull/465) added
 STM32F4 after local and hosted QEMU qualification.
 [#467](https://github.com/CrispStrobe/ack/pull/467) fixed the `aal -u`
-comparison and passed 22 archive controls on the integration tree. The
-archive timestamp proposal [#464](https://github.com/CrispStrobe/ack/pull/464)
-still needs to address signed 32-bit `time_t` and existing negative dates.
+comparison. It passed 22 archive controls on the integration tree and
+the [hosted quick check](https://github.com/CrispStrobe/ack/actions/runs/50577096103).
 
 **Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
 earlier today:
