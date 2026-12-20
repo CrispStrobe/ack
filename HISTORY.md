@@ -5,6 +5,53 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — STM32F4 Renode oracle
+
+The optional runner compares the same ACK STM32F4 image on Renode
+1.17.1 and QEMU 11.0.2. The Apple Silicon replay verified initialized
+data, cleared BSS, exact console bytes and semihosting guest exit 42.
+The runner also rejected a fixture exiting 41 and worked from a
+temporary path containing spaces. The four-board QEMU matrix and all
+six pinned LabWired comparisons passed.
+
+[Renode runner and setup](doc/WORKFLOWS.md#compare-stm32f4-firmware-in-qemu-and-renode).
+
+## 2026-12-20 — Current target and emulator documentation
+
+[STM32F2 #473](https://github.com/CrispStrobe/ack/pull/473) merged after a
+local replay on the proposed merge tree. The QEMU matrix passed on
+STM32F1, STM32F2, STM32F4 and micro:bit v1. The Cortex-M differential
+passed all six combinations on LabWired `eb76403a` with cw-board
+`5d479028`. The Eater 65C02 and rp2040js matrix rows passed with the
+workflow's cw-board pin. The C, Pascal and Modula-2 quick-start examples
+produced their documented output.
+
+The Apple Silicon console target is an opt-in preview on main after
+[#265](https://github.com/CrispStrobe/ack/pull/265). A fresh local
+macOS replay checked a signed pointer above 4 GiB and the relocated
+default and optimized console suites. Earlier hosted runs retain their
+original Linux and Apple Silicon source boundaries.
+
+The AVR candidate [#485](https://github.com/CrispStrobe/ack/pull/485)
+at `9c86e5469` passed a live check for the new long-arithmetic helpers.
+It remained unmerged during the review. A separately linked
+setjmp/longjmp program required the missing `.bls4` helper.
+
+[Target and emulator support](doc/TARGET-SUPPORT.md) ·
+[Build and runner recipes](doc/WORKFLOWS.md)
+
+## 2026-12-20 — Shared object writer reports open and close failures
+
+The object writer now releases partially opened streams and reports
+buffered close failures. The previous writer ignored close errors.
+Apple Silicon and Node wasm32 with UBSan passed the failure injection
+and reopen checks, 118 byte-exact linker cases, 18 refusals, and the
+stripping suite. Native archive checks passed. The staged AVR assembler
+and linker reported missing output directories, and the unchanged
+AVR image returned 42. Four staged STC12 fixtures passed.
+
+[Shared writer streams](doc/HOST-WIDTHS.md#shared-writer-streams).
+
 ## 2026-12-20 — Shared object reader checks seeks
 
 A failed seek in the shared object reader invokes the error callback

@@ -82,19 +82,21 @@ and write ACK-object files and libraries
 .PP
 .B FILE* rd_fd(void)
 .SH DESCRIPTION
-These routines come in handy when reading or writing ACK-object files
-or libraries. No checking is performed.
+These routines read and write ACK object files and libraries.
 .PP
 .I wr_open
 opens the file
 .I filename
-for writing and initializes some of this modules local variables.
+for writing and initializes the writer.
 It must be called before writing parts of the object file.
-It returns 1 if it succeeds, 0 if it fails.
+It returns 1 on success. If opening a stream fails, it closes any output
+streams it has already opened and returns 0.
 .PP
 .I wr_close
-closes the object file. Don't forget to call it, because it might
-flush internal buffers.
+flushes and closes the object file. If closing any output stream fails,
+it calls
+.I wr_fatal
+after closing all streams.
 .PP
 .I wr_ohead
 writes the

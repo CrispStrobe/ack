@@ -35,11 +35,6 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** HP-6 shared object writer lifecycle.
-Check output opening and buffered close errors in the object writer.
-Exercise partial-open cleanup, a failed close, and a successful reopen
-through the native and WebAssembly host-width probes.
-
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four
@@ -82,17 +77,17 @@ See the [Cortex-M and CrispWright audit](doc/audit/2026-12-20/cortex-m-integrati
 for the QEMU, LabWired, AVR and archive evidence and follow-up integration
 gates. Hermes retains the target expansion lanes.
 
-**Active claims (Hermes, 2026-12-20).** Target expansion: `microbit1` and
+**Active claim (Hermes, continued by Codex, 2026-12-20).** Target expansion: `microbit1` and
 `stm32f1` landed as PR #470 (merged `a9bbd8e6d`). This receipt also records the
 closure of #464 (superseded by #468/#469) and the merge of #461 and #462.
-The ATmega328P target is moving past the feasibility gate: `mach/avr` passes
-its assembler/mcg/relocation suite, the skeleton returns 42 in avr8js, and the
-Intel HEX writer is `aihexlod`. The C runtime code generation is now unblocked
-(`fix/mcg-avr-spill-reload`): `UNIQUE_SPILL_HOMES`, the `op_gto` descriptor
-fix and libem long-arithmetic helpers bring the libc sweep to 152 of 179
-objects, with every remaining failure in float/double code. Still missing:
-`plat/atmega328p` and the avr8js platform runner, 32-bit divide/modulo
-helpers, and soft-float support.
+[PR #485](https://github.com/CrispStrobe/ack/pull/485) is the AVR compiler
+candidate. The assembler and relocation checks pass, and the ACK and avr-gcc
+startup images both return 42 in avr8js. The AVR C runtime
+sweep code-generates 152 of 181 EM22 objects. The 29 failures involve
+floating-point operations. A linked probe checks 32-bit add, subtract, AND,
+OR and XOR in avr8js and returns 42. The setjmp and longjmp code compiles to
+AVR assembly, and the linked probe still needs `.bls4`. Driver integration and
+32-bit divide/modulo remain open.
 
 **Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
 `792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
@@ -624,26 +619,18 @@ R-1 retains verification of the newly built published archives.
   at `bb3c3460`. The [nested unit check](HISTORY.md#2026-12-12--pascal-units-and-dos386)
   passed all 16 combinations including compact EMVM.
 
-**R-6. Review the AArch64 prototype**
-- [#265](https://github.com/CrispStrobe/ack/pull/265) remains a draft.
-  [#312](https://github.com/CrispStrobe/ack/pull/312) is closed as superseded:
-  its 13 files are already adopted in prototype `b439cc11`. Nine match
-  byte-for-byte; four preserve the changes with later additions. The DOS386
-  correction is also on main through #330 at `2807b4f3`. The
-  [source audit](doc/audit/2026-12-13/r6-supersession.json) retains all comparisons.
-- Head `222b912c` passed its full push build
-  and [Linux high-pointer job](https://github.com/CrispStrobe/ack/actions/runs/49007273428/job/150762774942),
-  but both Apple Silicon attempts were cancelled without a runner or steps.
-  The earlier native success at `9c707c9d` predates the newer runtime.
-- At current [draft head `b439cc11`](https://github.com/CrispStrobe/ack/pull/265/commits/b439cc11de1f279d3b09597736241f10164101f4), a local macOS 26.2 arm64 build targeted `osxarm64` and `em44`.
-  The signed Mach-O high-pointer relay above 4 GiB returned 73. Both installed
-  console modes passed 20 groups, including wide offsets, string, memory,
-  locale and ABI refusal controls.
-- The exact-head hosted Apple Silicon receipt remains open. The
-  `w5-aarch64.yml` workflow exists on the draft branch, and GitHub requires
-  it on the default branch for manual dispatch. The `ci:aarch64` label
-  requests Linux only. Preserve the opt-in policy and keep
-  [W5](doc/WIDE-MODEL-TASKS.md) outside SDK promotion.
+**R-6. Qualify the opt-in AArch64 preview**
+- [#265](https://github.com/CrispStrobe/ack/pull/265) merged the Apple
+  Silicon console preview. Build it explicitly in a separate object tree
+  per the [W5 test guide](tests/wide-model/w5/README.md). The default SDK
+  excludes this target.
+- [#312](https://github.com/CrispStrobe/ack/pull/312) was superseded by the
+  preview. The [source audit](doc/audit/2026-12-13/r6-supersession.json)
+  retains the comparison.
+- The [AArch64 workflow](.github/workflows/w5-aarch64.yml) can now be
+  dispatched from the default branch. The `ci:aarch64` PR label requests
+  Linux. Current-source hosted Apple Silicon, installed package relocation
+  and promotion remain separate [native64 gates](doc/WIDE-MODEL-TASKS.md).
 
 **Compiler diagnostics and host portability** — [scoped plan](doc/HOST-PORTABILITY-PLAN.md)
 
@@ -1423,31 +1410,29 @@ required before any hardware claim).
 
 | ID | Deliverable | Gate |
 | --- | --- | --- |
-| T-S1 | Target qualification kit: `tests/targets/` common programs (C, Pascal, Modula-2, BASIC: 42 then edited 48, fib, arrays, structs, switch, printf, the Pascal feature probes) with expected output; one runner command per platform; receipts with ROM/RAM bytes, cycles or time, and max stack depth | Runs on em44 and cpm today; every new platform plugs in |
+| T-S1 | Target qualification kit: `tests/targets/` common programs (C, Pascal, Modula-2, BASIC: 42 then edited 48, fib, arrays, structs, switch, printf, the Pascal feature probes) with expected output; one runner command per platform; receipts with ROM/RAM bytes, cycles or time, and max stack depth | Use the current [target matrix](scripts/target-matrix.py) and [runner inventory](tests/targets/runners.json) for the covered cases |
 | T-S2 | Output writers: raw binary, Intel HEX, UF2, ELF32 (extend `aelflod`), ELF64, PE/COFF, Mach-O 64 with an ad-hoc code signature | Each writer checked against an independent reader (`objdump`, `llvm-readobj`, `uf2conv`, `codesign -v`) |
 | T-S3 | Relocation kinds in `as`/`led`: byte halves (done in the 6502 PR), Thumb BL/branch and literal pools, AArch64 ADRP/ADD/LDR, x86-64 RIP-relative, AVR word addresses | A two-module link test with exact bytes per kind |
 | T-S4 | Shared soft-float runtime for FPU-less targets (6502, Z80, AVR, Cortex-M0, Xtensa), single then double | Results bit-identical to host IEEE on a fixed vector set |
 | T-S5 | `mcg` backend guide and skeleton from powerpc/mips (instruction selection, registers, calling convention, frame layout, helpers) | A new backend starts from the skeleton |
-| T-S6 | Emulator oracle inventory with install recipes for the Mac and the VPS: qemu-user (arm, aarch64, riscv32, m68k, i386, x86_64), qemu-system (microbit, stm32 boards, mps2), rp2040js, avr8js/simavr, bw-board cores, wine | Each runner executes a hello program |
+| T-S6 | Emulator oracle inventory with install recipes for the Mac and the VPS: qemu-user (arm, aarch64, riscv32, m68k, i386, x86_64), qemu-system (microbit, stm32 boards, mps2), rp2040js, avr8js/simavr, cw-board, LabWired, Renode, Wine | Each runner executes a hello program |
 
 ### Targets
 
 | ID | Target | Backend | Platform and output | Runner | State |
 | --- | --- | --- | --- | --- | --- |
-| T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | bw-board M6502Machine | Backend + eater65c02 in PR #193; next: soft float, KIM-1/CP/M-65, CI smoke |
+| T-6502 | 6502/65C02: Eater/bw-board, then KIM-1, CP/M-65, Apple II, C64 | `mach/6500` (revived, cg) | `eater65c02` 32 KiB ROM; later paper tape, `.COM`, `.PRG` | cw-board M6502Machine | C and Pascal Eater ROMs and serial smoke coverage on main. Other 6502 boards retain separate gates |
 | T-NES | NES / Ricoh 2A03 | Audit revived `mach/6500` for NMOS and decimal restrictions | Proposed `plat/nes`, iNES mapper 0 (NROM) | NES emulator with a RAM signature | Planned NES-06a/b, C first; other languages separately qualified |
-| T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
+| T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | 8080 compatibility and z80native execution on main. Spectrum and MSX are future targets |
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
-| T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
-| T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | `rp2040`, `mps2an385`, `stm32f4`, `stm32f1`, `microbit1` in tree; other boards next |
-| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | Assembler, mcg and relocations pass the `mach/avr` suite; skeleton returns 42 in avr8js; C runtime code generation compiles 152 of 179 libc objects (all 29 failures are float/double), including `doprnt`/`termcap`/`fwrite`/`setjmp`/`mktime`; `plat/atmega328p`, avr8js platform runner, 32-bit divide helpers and soft float remain |
+| T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Linux ARM ELF and QEMU user-mode execution on main. Bare-metal Pi work remains separate |
+| T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1`, `microbit1` (nRF51); `stm32f030`/`stm32f411`, `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, QEMU and LabWired, with Renode a candidate for additional boards | `rp2040`, `mps2an385`, `stm32f4`, `stm32f2`, `stm32f1` and `microbit1` on main. See [runner coverage](doc/TARGET-SUPPORT.md#emulators-and-circuits) |
+| T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX (`aihexlod`); UART console | avr8js or simavr | [ATmega328P fixtures](plat/atmega328p/README.md) cover startup, UART, Timer 1 and selected circuits. General driver and runtime support remain open. The [compiler candidate #485](https://github.com/CrispStrobe/ack/pull/485) passed a live long-arithmetic check, while the setjmp/longjmp image still needs `.bls4` to link |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |
 | T-WIN32 | Windows x86 console | existing `i386` ncg | `win32`: PE/COFF writer, import table (kernel32), console `libsys` | Wine and Windows | 13 native console cases passed, see R-4. The 64-bit target is a separate W7 task. |
-
-| T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, wine, macOS | After the wide-model contract | **Gated on EM44W: `doc/WIDE-MODEL-DECISION.md`, tasks W5–W6.**
-
-| T-A64 | AArch64: macOS on Apple Silicon, Linux arm64, Pi 64-bit | new `mcg` AArch64 backend | `osxarm64` Mach-O + ad-hoc signature, `linuxarm64` ELF64 | the Mac itself, qemu-aarch64 | After the wide-model contract | **Gated on EM44W: tasks W5 and W8; W1 is the spike that starts it.**
+| T-X64 | x86-64: Linux, Windows x64, macOS Intel | new `mcg` x86-64 backend (with W64-2/W64-3) | `linux64` ELF64, `win64` PE32+, `osx64` Mach-O | native/VPS, Wine, macOS | Gated on the wide-model contract and [native64 tasks](doc/WIDE-MODEL-TASKS.md)
+| T-A64 | AArch64: macOS on Apple Silicon, Linux arm64, Pi 64-bit | new `mcg` AArch64 backend | `osxarm64` Mach-O + ad-hoc signature, `linuxarm64` ELF64 | Apple Silicon, qemu-aarch64 | Apple Silicon console preview on main and opt-in. Linux runtime and SDK qualification remain W5 and W8 work
 
 
 Existing and kept: i80/i86/i386/m68020/mips/powerpc/pdp/vc4/i51 platforms,

@@ -11,6 +11,8 @@
  *	part. In this case #define OUTSEEK.
  */
 
+#include <errno.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
@@ -48,7 +50,7 @@ __wr_flush(struct fil *ptr)
 		currpos = ptr->currpos;
 	}
 #endif
-	if (ptr->pnow > ptr->pbegin) {
+	if (ptr->pnow != ptr->pbegin) {
 		wr_bytes(ptr->fd, ptr->pbegin, (long)(ptr->pnow - ptr->pbegin));
 		ptr->currpos += ptr->pnow - ptr->pbegin;
 #ifdef OUTSEEK
@@ -152,17 +154,30 @@ static void BEGINSEEK(int p, long o)
  */
 int wr_open(const char *filename)
 {
-	struct fil	*fdp;
-
-	fclose(fopen(filename,"wb"));
-#ifdef OUTSEEK
-	if ((outfile = fopen(filename, "ab+")) == NULL)
+	FILE *first = fopen(filename, "wb+");
+	if (!first)
 		return 0;
+#ifdef OUTSEEK
+	outfile = first;
 	currpos = 0;
 #else /* not OUTSEEK */
-	for (fdp = &__parts[PARTEMIT]; fdp < &__parts[NPARTS]; fdp++)
-		if ((fdp->fd = fopen(filename, "wb+")) == NULL)
+	struct fil *part = &__parts[PARTEMIT];
+
+	part->fd = first;
+	/* Opening the first stream already truncated the output file. */
+	while (++part < &__parts[NPARTS]) {
+		part->fd = fopen(filename, "rb+");
+		if (!part->fd) {
+			int saved_errno = errno;
+			while (part != &__parts[PARTEMIT]) {
+				--part;
+				fclose(part->fd);
+				part->fd = NULL;
+			}
+			errno = saved_errno;
 			return 0;
+		}
+	}
 #endif /* not OUTSEEK */
 	offcnt = 0;
 	sharedsect = SECTCNT - 1;
@@ -172,18 +187,22 @@ int wr_open(const char *filename)
 void wr_close(void)
 {
 	struct fil *ptr;
+	bool close_failed = false;
 
 	for (ptr = &__parts[PARTEMIT]; ptr < &__parts[NPARTS]; ptr++) {
 		__wr_flush(ptr);
 #ifndef OUTSEEK
-		fclose(ptr->fd);
+		if (fclose(ptr->fd) != 0)
+			close_failed = true;
 #endif /* not OUTSEEK */
 		ptr->fd = NULL;
 	}
 #ifdef OUTSEEK
-	fclose(outfile);
-	outfile = -1;
+	close_failed = fclose(outfile) != 0;
+	outfile = NULL;
 #endif /* OUTSEEK */
+	if (close_failed)
+		wr_fatal();
 }
 
 void

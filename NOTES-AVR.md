@@ -503,14 +503,14 @@ Two design constraints shaped it:
 instruction 'ldc'"); it is now a 4-byte `IR_CONST`, which is what EM's `ldc`
 means (see `lang/cem/cemcom.ansi/eval.c`, `load_cst`).
 
-The sweep: every `.o` of `lang/cem/libcc.ansi/+lib_em22` (179 files) is run
+The sweep: every `.o` of `lang/cem/libcc.ansi/+lib_em22` (181 files) is run
 through `mcg`.
 
     $ for f in $(find .obj/nat/lang/cem/libcc.ansi/+lib_em22 -name "*.o"); do
           .obj/nat/mach/avr/+mcg/mcg $f > /dev/null 2>&1 || echo $f; done | wc -l
     29
 
-152 of 179 compile.  All 29 that do not are float/double code: 25 fail with
+152 of 181 compile.  All 29 that do not are float/double code: 25 fail with
 "expected an item on stack of size 8, but got 4" (`sin.c`, `pow.c`,
 `fltpr.c`, `doscan.c`, ...) and 4 (`modf.c`, `powl.c`, `strtod.c`,
 `difftime.c`) have no matching pattern. The backend has no float register
@@ -569,7 +569,7 @@ that sets SP to RAMEND, copies initialised `.data` out of flash and clears
 `.bss`; libsys console on USART0 and `exit`), the avr8js runner for the
 platform image, and the C program set (42, 48, fib, arrays, structs, switch,
 printf). The C route now code-generates every non-float libc object (152 of
-179; the 29 remaining are float/double), including `doprnt`, `termcap`,
+181; the 29 remaining are float/double), including `doprnt`, `termcap`,
 `fwrite`, `setjmp`, `mktime` and `gmtime`. It still needs the platform build
 and linker set-up, and 32-bit divide/modulo helpers for programs that divide a
 `long`.

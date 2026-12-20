@@ -9,7 +9,8 @@ interfaces, but do not establish current runtime qualification.
 
 | I want to | Read |
 | --- | --- |
-| Run C, Pascal and Modula-2 with the same EM44 interpreter | [First programs](../README.md#run-your-first-program) |
+| Run C, Pascal and Modula-2 with the same EM44 interpreter | [Inspect and execute EM](WORKFLOWS.md#inspect-and-execute-em) |
+| Check target support and emulator fidelity | [Targets and emulators](TARGET-SUPPORT.md) |
 | Compare full EM overflow checks with compact EMVM arithmetic | [Loop optimization and multiplication profiles](EGO-WORD-RECURRENCES.md) |
 | Find any document, with its status | [Documentation index](INDEX.md) |
 | Understand the pipeline and where each stage lives | [Architecture](ARCHITECTURE.md) |

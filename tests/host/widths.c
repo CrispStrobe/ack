@@ -1,5 +1,6 @@
 /* Host ABI and archive field probe. scripts/test-host-widths.py checks the
  * measured widths and independently encodes the bytes emitted here. */
+#include <errno.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -17,8 +18,41 @@
 
 #define CHECK(expr) do { if (!(expr)) { fprintf(stderr, "failed: %s\n", #expr); exit(1); } } while (0)
 
+#undef fopen
+#undef fclose
+
 static int errors;
 static int write_errors;
+static bool track_writer;
+static int writer_streams;
+static int opens_until_failure;
+static int close_failures;
+
+FILE* test_writer_fopen(const char* path, const char* mode)
+{
+    if (track_writer && opens_until_failure && --opens_until_failure == 0) {
+        errno = EMFILE;
+        return NULL;
+    }
+    FILE* fp = fopen(path, mode);
+    if (track_writer && fp)
+        writer_streams++;
+    return fp;
+}
+
+int test_writer_fclose(FILE* stream)
+{
+    int result = fclose(stream);
+    if (track_writer) {
+        writer_streams--;
+        if (close_failures) {
+            close_failures--;
+            errno = EIO;
+            return EOF;
+        }
+    }
+    return result;
+}
 
 void rd_fatal(void)
 {
@@ -80,6 +114,26 @@ static void check_writer(uint32_t emitted, int wide, int rejected)
     CHECK(out && fseek(out, 0, SEEK_END) == 0);
     CHECK(ftell(out) == (rejected ? 0 : SZ_HEAD));
     CHECK(fclose(out) == 0);
+}
+
+static void check_writer_failures(void)
+{
+    const struct outhead head = { .oh_magic = O_MAGIC };
+
+    track_writer = true;
+    write_errors = 0;
+    CHECK(wr_open("output.o"));
+    wr_ohead(&head);
+    close_failures = 2;
+    wr_close();
+    CHECK(write_errors == 1 && close_failures == 0 && writer_streams == 0);
+
+    opens_until_failure = 3;
+    CHECK(!wr_open("output.o") && errno == EMFILE && writer_streams == 0);
+    CHECK(!wr_open("absent/output.o") && writer_streams == 0);
+    check_writer(0, 0, 0);
+    CHECK(writer_streams == 0);
+    track_writer = false;
 }
 
 /* Decode an unnamed symbol followed by a named symbol. Supply the name
@@ -251,6 +305,7 @@ int main(void)
     check_writer(exact, 0, 0);
     check_writer(INT32_MAX - SZ_HEAD, 0, LONG_MAX == INT32_MAX);
     check_writer(UINT32_MAX, 1, 1);
+    check_writer_failures();
     check_name(fp, INT32_MAX);
     check_name(fp, UINT32_C(0x80000000));
     check_name(fp, UINT32_C(0x80010000));

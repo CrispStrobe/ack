@@ -58,7 +58,7 @@ def run(args, work, report):
     if "clang" in report["compiler"].lower() or wasm:
         flags.append("-Werror=shift-sign-overflow")
     subprocess.run([args.cc, *flags, "-I.", "-Ih", "-Imodules/h", "-Imodules/src/object",
-                    "-include", "tests/host/seek-failure.h",
+                    "-include", "tests/host/seek-failure.h", "-include", "tests/host/writer-io.h",
                     "tests/host/widths.c", "tests/host/seek-failure.c",
                     *(f"modules/src/object/{name}.c" for name in OBJECT),
                     "-o", str(target)], cwd=ROOT, check=True, timeout=180)
@@ -88,7 +88,7 @@ def main():
     finally:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{args.model}: host widths, EGO arithmetic, {len(expected_fields())} field bytes and object seek retries passed")
+    print(f"{args.model}: host widths, EGO arithmetic, {len(expected_fields())} field bytes and object I/O checks passed")
     print(f"SHA-256 {report['sha256']}")
 
 
