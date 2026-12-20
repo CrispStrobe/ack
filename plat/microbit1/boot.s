@@ -49,9 +49,7 @@ _reset:
 	ldr	r0, =_vectors
 	ldr	r0, [r0]
 	mov	sp, r0			! the hardware does not reload SP on bx
-	ldr	r0, =_vectors
-	ldr	r1, =0xe000ed08	! SCB->VTOR
-	str	r0, [r1]
+	! The Cortex-M0 vector table is fixed at address zero.
 
 	! Copy the initialised data from flash (endrom) to SRAM.
 	ldr	r0, =endrom
