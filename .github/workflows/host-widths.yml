@@ -16,6 +16,9 @@ on:
       - 'scripts/test-ego-archive.py'
       - 'tests/host/ego-archive.c'
       - 'scripts/test-host-symbols.py'
+      - 'scripts/test-astrip.py'
+      - 'tests/host/astrip-io.*'
+      - 'util/amisc/astrip.c'
       - 'scripts/test-asize.py'
       - 'util/amisc/anm.c'
       - 'util/amisc/ashow.c'
@@ -83,6 +86,10 @@ jobs:
         if: matrix.model == 'llp64'
         shell: msys2 {0}
         run: python3 scripts/test-host-symbols.py --model llp64 --cc gcc
+      - name: Check object stripping on Windows
+        if: matrix.model == 'llp64'
+        shell: msys2 {0}
+        run: python3 scripts/test-astrip.py --model llp64 --cc gcc
       - name: Check exact object-size totals on Windows
         if: matrix.model == 'llp64'
         shell: msys2 {0}
@@ -129,6 +136,7 @@ jobs:
           python3 scripts/test-ego-archive.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 -B tests/archiver/positions.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-symbols.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
+          python3 scripts/test-astrip.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-asize.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-host-images.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}
           python3 scripts/test-aslod.py --model "${{ matrix.model }}" --cc "${{ matrix.cc }}" ${{ matrix.flags }}

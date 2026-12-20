@@ -17,8 +17,12 @@ Use the host's strip utility for ELF executables, pass
 to the ACK driver to request a stripped linked output, or use
 .B "ack -c.out"
 to keep the link result as ack.out format.
+.SH DIAGNOSTICS
+Astrip stages the stripped data before opening the original for writing.
+Failure to finish the staged copy leaves the input intact.
+The final exit status reflects failures across all processed files.
 .SH FILES
-.IP /tmp/s? 16n
-temporary file
+A temporary file in the directory chosen by the system's temporary-file
+configuration.
 .SH "SEE ALSO"
 ack.out(5)

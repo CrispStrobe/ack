@@ -5,6 +5,17 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Object stripping reports copy and input failures
+
+`astrip` now keeps an earlier input failure in the exit status and
+checks the staging flush, rewind, and final output close. Apple Silicon
+and Node wasm32 with UBSan passed a byte comparison and six error cases.
+The staged macOS tool stripped two linked AVR objects in a mixed
+invocation with a missing file. The converted HEX remained identical
+and returned 42 in avr8js.
+
+[Object stripping](doc/HOST-WIDTHS.md#object-stripping).
+
 ## 2026-12-20 — AVR HEX preserves existing output on short input
 
 `aihexlod` now reads every emitted flash section before writing any
