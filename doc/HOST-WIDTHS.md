@@ -236,6 +236,17 @@ value. The fixture's SHA-256 is
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
 
+### Shared reader positioning
+
+The shared ACK object reader checks seeks before reading a different object
+part. A failed seek calls the reader's error handler before reading or
+advancing the part cursor. A retry seeks again to the original position.
+
+The [host widths probe](../scripts/test-host-widths.py) injects a seek error
+before a section header, emitted bytes, a relocation, a name, and a string
+table. Each check verifies the destination and cursor by retrying the same
+read and checking the decoded data.
+
 ### Object stripping
 
 `astrip` checks that the staged header and payload are ready to read before

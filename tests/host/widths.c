@@ -114,6 +114,70 @@ static void check_name(FILE* fp, uint32_t position)
     CHECK((uint64_t)names[1].on_foff == (rejected ? 0 : position));
 }
 
+/* Force seeks between the independent object parts. A returning error
+ * callback must leave both the caller's destination and the part cursor
+ * usable for a retry. */
+static void check_seek_retry(FILE* fp)
+{
+    enum {
+        section = SZ_HEAD, emit = section + SZ_SECT, relo = emit + 3,
+        name = relo + SZ_RELO, strings = name + SZ_NAME
+    };
+    const unsigned char bytes[strings + 5] = {
+        [0] = 2, [1] = 2, [6] = 1, [8] = 1, [10] = 1, [12] = 3, [16] = 5,
+        [section + 4] = 3, [section + 8] = emit, [section + 12] = 3, [section + 16] = 1,
+        [emit] = 'a', 'b', 'c', [relo] = RELO1, [relo + 2] = S_MIN,
+        [name] = strings, [name + 4] = S_EXT | S_ABS, [name + 8] = 42,
+        [strings] = 'd', 'e', 'm', 'o', 0
+    };
+    struct outhead head;
+    struct outname symbol = { .on_foff = -1, .on_valu = 99 };
+    struct outsect text = { .os_foff = 99 };
+    struct outrelo reloc = { .or_type = 99 };
+    char payload[] = "???";
+    char label[] = "????";
+
+    rewind(fp);
+    CHECK(fwrite(bytes, 1, sizeof(bytes), fp) == sizeof(bytes));
+    rewind(fp);
+    CHECK(rd_fdopen(fp));
+    errors = 0;
+    rd_ohead(&head);
+    CHECK(!errors && !BADMAGIC(head));
+
+    test_fail_seek_at(name);
+    rd_name(&symbol, 1);
+    CHECK(errors == 1 && symbol.on_foff == -1 && symbol.on_valu == 99);
+    rd_name(&symbol, 1);
+    CHECK(errors == 1 && symbol.on_foff == strings && symbol.on_valu == 42);
+
+    test_fail_seek_at(section);
+    rd_sect(&text, 1);
+    CHECK(errors == 2 && text.os_foff == 99);
+    rd_sect(&text, 1);
+    CHECK(errors == 2 && text.os_foff == emit && text.os_flen == 3);
+
+    test_fail_seek_at(relo);
+    rd_relo(&reloc, 1);
+    CHECK(errors == 3 && reloc.or_type == 99);
+    rd_relo(&reloc, 1);
+    CHECK(errors == 3 && reloc.or_type == RELO1 && reloc.or_sect == S_MIN);
+
+    rd_outsect(0);
+    test_fail_seek_at(emit);
+    rd_emit(payload, 3);
+    CHECK(errors == 4 && !strcmp(payload, "???"));
+    rd_outsect(0);
+    rd_emit(payload, 3);
+    CHECK(errors == 4 && !strcmp(payload, "abc"));
+
+    test_fail_seek_at(strings);
+    rd_string(label, sizeof(label));
+    CHECK(errors == 5 && !strcmp(label, "????"));
+    rd_string(label, sizeof(label));
+    CHECK(errors == 5 && !strcmp(label, "demo"));
+}
+
 int main(void)
 {
     FILE* fp = fopen("fields.bin", "w+b");
@@ -190,6 +254,7 @@ int main(void)
     check_name(fp, INT32_MAX);
     check_name(fp, UINT32_C(0x80000000));
     check_name(fp, UINT32_C(0x80010000));
+    check_seek_retry(fp);
     rd_close();
     puts("\"}");
     return 0;
