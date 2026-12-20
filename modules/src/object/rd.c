@@ -48,18 +48,21 @@ static long		rd_base;
 
 static int sectionnr;
 
-static void
+static bool
 OUTREAD(int p, char* b, long n)
 {
 	long l = outseek[p];
 
-	if (currpos != l) {
-		fseek(outfile, l, SEEK_SET);
+	if (l < 0 || (currpos != l && fseek(outfile, l, SEEK_SET) != 0)) {
+		currpos = -1; /* Force the next read to seek again. */
+		rd_fatal();
+		return false;
 	}
 	rd_bytes(outfile, b, n);
 	l += n;
 	currpos = l;
 	outseek[p] = l;
+	return true;
 }
 
 /*
@@ -109,7 +112,10 @@ read_head(struct outhead* head, bool allow_wide)
 {
 	long off;
 
-	OUTREAD(PARTEMIT, (char *) head, (long) SZ_HEAD);
+	if (!OUTREAD(PARTEMIT, (char *) head, (long) SZ_HEAD)) {
+		head->oh_magic = 0;
+		return;
+	}
 	{
 		char *c = (char *) head + (SZ_HEAD-4);
 
@@ -178,7 +184,8 @@ rd_sect(struct outsect* sect, unsigned int cnt)
 {
 	char *c = (char *) sect + cnt * SZ_SECT;
 
-	OUTREAD(PARTEMIT, (char *) sect, (long)cnt * SZ_SECT);
+	if (!OUTREAD(PARTEMIT, (char *) sect, (long)cnt * SZ_SECT))
+		return;
 	sect += cnt;
 	offcnt += cnt;
 	while (cnt--) {
@@ -207,15 +214,16 @@ rd_outsect(int sectno)
 void
 rd_emit(char* emit, long cnt)
 {
-	OUTREAD(PARTEMIT, emit, cnt);
-	offset[sectionnr] += cnt;
+	if (OUTREAD(PARTEMIT, emit, cnt))
+		offset[sectionnr] += cnt;
 }
 
 void
 rd_relo(struct outrelo* relo, unsigned int cnt)
 {
 
-	OUTREAD(PARTRELO, (char *) relo, (long) cnt * SZ_RELO);
+	if (!OUTREAD(PARTRELO, (char *) relo, (long) cnt * SZ_RELO))
+		return;
 	{
 		char *c = (char *) relo + (long) cnt * SZ_RELO;
 
@@ -249,7 +257,8 @@ void
 rd_name(struct outname* name, unsigned int cnt)
 {
 
-	OUTREAD(PARTNAME, (char *) name, (long) cnt * SZ_NAME);
+	if (!OUTREAD(PARTNAME, (char *) name, (long) cnt * SZ_NAME))
+		return;
 	{
 		char *c = (char *) name + (long) cnt * SZ_NAME;
 

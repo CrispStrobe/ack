@@ -5,6 +5,18 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Shared object reader checks seeks
+
+A failed seek in the shared object reader invokes the error callback
+before reading or advancing the part cursor. The predecessor decoded
+bytes from the previous stream location. Native Apple Silicon and Node
+wasm32 UBSan passed five injected seek-and-retry cases, the host symbol
+suite, and 118 exact linker comparisons with 18 refusals. The staged
+tools also passed the EM22 and EM44 optimizer suites and four STC12
+archive fixtures. The AVR image remained byte-identical and returned 42.
+
+[Shared reader positioning](doc/HOST-WIDTHS.md#shared-reader-positioning).
+
 ## 2026-12-20 — Object stripping reports copy and input failures
 
 `astrip` now keeps an earlier input failure in the exit status and
