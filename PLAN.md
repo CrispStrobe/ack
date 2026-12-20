@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** Preserve existing archive members
+when `aal r` or `aal ru` cannot open the replacement source. Review
+the archive qualification jobs and keep the format decision in
+[#464](https://github.com/CrispStrobe/ack/pull/464).
+
 **Archive date bounds completed (Codex, 2026-12-20).**
 [#468](https://github.com/CrispStrobe/ack/pull/468) merged at `d8469b6ba`.
 Archive writes and `aal -u` now clamp dates to the existing signed 32-bit
