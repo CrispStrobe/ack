@@ -35,6 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** Finish the manual-page correction in
+[#462](https://github.com/CrispStrobe/ack/pull/462), review
+[#465](https://github.com/CrispStrobe/ack/pull/465), and fix the existing
+`aal -u` replacement check on a separate branch. The archive timestamp
+format work remains with the author of [#464](https://github.com/CrispStrobe/ack/pull/464).
+
 **Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
 earlier today:
 
