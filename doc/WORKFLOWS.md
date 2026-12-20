@@ -138,6 +138,24 @@ the full 256 KiB nRF51822 flash map for micro:bit v1. Exit 77 means the
 optional engine or board path was not supplied. An explicitly supplied
 incompatible artifact fails the test.
 
+### Compare STM32F4 firmware in QEMU and Renode
+
+Build `plat/stm32f4/+all` and install `qemu-system-arm`. Use the
+[Renode 1.17.1 portable release](https://github.com/renode/renode/releases/tag/v1.17.1).
+On Apple Silicon, mount the arm64 DMG and use the executable under
+`Renode.app/Contents/MacOS/renode`. On a Linux VPS, extract the portable
+archive for the host architecture and pass its `renode` executable.
+
+```sh
+python3 tests/cortex-m/run-renode.py --staging .obj/staging --renode /path/to/renode
+```
+
+The runner uses a private monitor configuration with the network monitor
+disabled. On first use, Renode's STM32F4 model may fetch its SVD metadata.
+It checks exact console output and guest status 42 on both engines.
+Missing default tools or SDK files produce exit 77. An explicitly
+selected Renode executable that cannot be found produces a failure.
+
 ### Compare a Pico UF2 in rp2040js and LabWired
 
 From the checkout, build the `rp2040` platform. To compare both engines,

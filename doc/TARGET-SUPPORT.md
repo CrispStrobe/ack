@@ -103,21 +103,20 @@ ACK scripts and older checkouts still use the name `bw-board` and the
 
 ### Renode
 
-Renode is an external option for platform bring-up, peripheral testing and
-debugging. Start by selecting a Renode platform description that matches
-the ACK image's CPU, flash, SRAM and reset mapping. Load the raw STM32 image
-at the descriptor's flash address, or use an ELF with matching load addresses.
-Confirm the reset vector, then check data and BSS initialization and the
-output and completion channel. Use the selected model's semihosting or
-UART support and assert the behavior explicitly in a Robot test. Use a UART
-or a memory marker if the model cannot report the guest exit convention.
+The opt-in STM32F4 check runs the same ACK raw flash image on Renode's
+STM32F4 Discovery model and QEMU's Netduino Plus 2 model. Both start
+with nonzero values in the fixture's data and BSS slots. The runner
+checks that the boot code restores initialized data and clears BSS,
+then compares the exact semihosting console output and guest exit
+status. Renode reports the status in the semihosting log. The host
+process status reports whether the monitor completed.
 
-ACK currently supplies QEMU board tests and a LabWired differential.
-Renode's STM32 and other board models provide candidates for peripheral
-work. Their existing test results apply to the firmware exercised by those
-tests. ACK firmware on Renode awaits its own runner and qualification. [Renode platform descriptions](https://renode.readthedocs.io/en/latest/advanced/platform_description_format.html) ·
-[Renode test harness](https://renode.readthedocs.io/en/latest/introduction/testing.html) ·
-[Renode STM32 peripheral coverage](https://renode.io/news/chromiumos-ec-testing-suite-in-renode-for-consumer-grade-products/)
+This check covers startup and console behavior on the two models.
+Peripheral traffic, interrupt timing and physical boards need their own
+fixtures. Renode's platform descriptions and Robot Framework support can
+be used to add those checks. [ACK runner setup](WORKFLOWS.md#compare-stm32f4-firmware-in-qemu-and-renode) ·
+[Renode platform descriptions](https://renode.readthedocs.io/en/latest/advanced/platform_description_format.html) ·
+[Renode test harness](https://renode.readthedocs.io/en/latest/introduction/testing.html)
 
 ## Where to find verification and release history
 

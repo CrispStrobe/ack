@@ -64,7 +64,7 @@ for packaged compiler and runner availability.
 | QEMU | Linux guest execution and Cortex-M startup. The board suites check reset vectors, initialized data, BSS, semihosting output, exit status and fault handling. |
 | LabWired | ACK compares the same `microbit1`, `stm32f1` and `stm32f4` images with QEMU. The Node runner checks console bytes, guest exit status and debugger halt and reset behavior with JIT disabled and enabled. A separate Pico runner compares UART and exit status with rp2040js. |
 | cw-board (formerly bw-board) | ACK checks Eater 65C02 ROMs and 8051/STC LED circuits with the board engine. Freestanding AVR fixtures exercise selected UART, timer and circuit behavior. Pico uses the engine's rp2040js adapter. |
-| Renode | External option for board and peripheral experiments. An ACK run requires a matching memory map and an output and completion channel supported by the selected Renode model. ACK has no automated Renode runner. |
+| Renode | An opt-in STM32F4 check runs the same ACK image as QEMU and compares data/BSS startup, console output and guest exit status. Peripheral coverage depends on the selected model. |
 
 [Runner setup and fidelity limits](doc/TARGET-SUPPORT.md#emulators-and-circuits)
 
