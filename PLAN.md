@@ -35,10 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Qualify and publish rc.3, reconcile
-merged roadmap entries, and rerun the source-bound MINIX68K 28-cell
-matrix across native and hosted compilers. Keep historical release
-and guest-execution receipts tied to their original revisions.
+**Active claim (Codex, 2026-12-20).** Qualify and publish rc.3 from
+`792d96093`. The [staging-only rehearsal](https://github.com/CrispStrobe/ack/actions/runs/50588429027)
+and [candidate target matrix](https://github.com/CrispStrobe/ack/actions/runs/50588394958)
+use that exact commit. The [MINIX68K replay](doc/audit/2026-12-20/minix68k-rc3.json)
+passed 28 cases each on native ACK, Node and Chromium at that revision.
 
 **Archive replacement and output fixes completed (Codex, 2026-12-20).**
 [#469](https://github.com/CrispStrobe/ack/pull/469) merged at `a40bb199c`.
@@ -94,7 +95,7 @@ format is agreed.
 | P0-2/3 Pascal provider | The updated [#394](https://github.com/CrispStrobe/ack/pull/394) package passed native ACK, Node and cold offline Chromium. The [original artifact](https://github.com/CrispStrobe/ack/actions/runs/49596515310/artifacts/16921157026) matched all 219 package files, seven execution records and the missing-runner control. [#394 merged](https://github.com/CrispStrobe/ack/commit/aba1af43f) and the immutable release remains pending. |
 | P0-3 CP/M provider | The updated [#399](https://github.com/CrispStrobe/ack/pull/399) package passed both EM22 and CP/M provider qualification. The [original artifact](https://github.com/CrispStrobe/ack/actions/runs/49596522188/artifacts/16919659061) matched all 219 package files and seven execution records per profile. Its exact source passed the [Linux push run](https://github.com/CrispStrobe/ack/actions/runs/49595973190). Both provider profiles are merged. Verify their published packages and downstream pins independently. |
 | P0-4 Pascal debugging | [#391](https://github.com/CrispStrobe/ack/pull/391) carries source/provider/image binding, nested and include line stops, stepping, cancellation, and stale map refusal. The [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49507917349) passed all 130 steps at `2ea1f404`. The [packaged Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/49507925801) passed on a merge preview whose tree is identical to that head. |
-| P0-5 exact64 | The `891e676b` SDK admitted eight-byte C `long long` for Linux i386 and Linux68K and explicitly refused it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A narrow `unsigned long` control compiled for all eight targets. The current Apple Silicon LP64 formatter and scanner passed the existing ASan/UBSan tests with long long and floating I/O independently enabled and disabled. This covers C admission and host runtime source; target formatting, binary-file transport after R-1 and other language mappings remain open. |
+| P0-5 exact64 | The `891e676b` SDK admitted eight-byte C `long long` for Linux i386 and Linux68K and explicitly refused it for EM22/24/44, CP/M, MCS51 and Eater 65C02. A narrow `unsigned long` control compiled for all eight targets. The current Apple Silicon LP64 formatter and scanner passed the existing ASan/UBSan tests with long long and floating I/O independently enabled and disabled. This covers C admission and host runtime source; target formatting and other language mappings retain separate gates. [#434](https://github.com/CrispStrobe/ack/pull/434) merged the guest binary-file transport tests. |
 | P0-6 DOS386 | [CrispWright #2800](https://github.com/CrispStrobe/crispwright/pull/2800) merged the exact FreeDOS child-status and output checks. Keep the fixture receipts tied to their downstream revision. |
 | P0-6 MINIX68K | [#395](https://github.com/CrispStrobe/ack/pull/395) merged. The opt-in base-68000 software floating-point profile passed the [exact Linux push](https://github.com/CrispStrobe/ack/actions/runs/49594009517) and the [pinned Wasm run](https://github.com/CrispStrobe/ack/actions/runs/49594010892). |
 | P0-7 EM host I/O | [#392](https://github.com/CrispStrobe/ack/pull/392) validates the requested destination before host reads. The published baseline consumes a queued byte before rejecting the request. The candidate passed 73 EM22, 73 EM24, and 76 EM44 native macOS/Node-Wasm controls. [#397](https://github.com/CrispStrobe/ack/pull/397) adds package version and manifest-pin checks, bounded file results, and blocked-read restart controls. Its local replay passed all 58 request controls and the Node and Chromium linked-image suites. The exact-source hosted replay remains open. |
@@ -703,8 +704,11 @@ after a clean-cache install and disconnected restart.
 
 - [x] Qualify and merge the EM22 and CP/M Pascal provider builds in
       [#399](https://github.com/CrispStrobe/ack/pull/399).
-- [ ] Verify the published package and downstream pin independently per
-      provider profile. Downstream UI promotion has its own acceptance gate.
+- [x] Verify the published EM22 and CP/M provider receipts and their manifest
+      digest in the [9f1cefae Wasm release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-9f1cefae05848c424b7c24f94786d15487ec9ae2).
+      Each profile has seven recorded executions, cold offline Chromium
+      replay and a missing-runner refusal.
+- [ ] Verify the downstream pin and UI promotion per profile.
 
 **Gate:** per row, verify release asset digests and source/fixture/runner hashes,
 native-vs-hosted comparison, output/status and a missing/incompatible-asset
@@ -884,13 +888,15 @@ before evaluating host remainder with divisor minus one.
       exit-one results under the x87 guard and exact Algol output and status
       under the original debugger profile. Keep the separate guarded Algol
       failure as evidence for the x87 profile gate.
-- [ ] Extend the merged MINIX68K C pilot to the 28-cell hosted matrix. The
-      Linux68K CPU core supplies neither a MINIX loader nor its startup/message
-      ABI.
-      The [Algol software overlay preflight](doc/MINIX68K-ALGOL-BINARY64-PREFLIGHT.md)
-      passes the original hello and runtime locally. Wire an explicit
-      base-68000 helper and allocation route, then qualify the built native,
-      Node and browser packages on one exact source revision.
+- [x] Replay the 28-cell MINIX68K matrix with the base-68000 software
+      floating-point profile on native ACK, Node and Chromium. At
+      `792d96093`, all 84 executions passed, including Fortran and Algol 68 at
+      both optimization levels. The hosted compilers produced the same
+      image bytes as the native compiler. The
+      [receipt](doc/audit/2026-12-20/minix68k-rc3.json) identifies the scoped
+      local build, engines and runner.
+- [ ] Verify the corresponding receipts on the packaged Linux build and
+      for the remaining hosted browser engines where applicable.
 
 The [MINIX68K console preflight](doc/WASM-REMAINING-EXECUTION-PLAN.md#minix68k-console-preflight--15-december-2026)
 compares all 28 native, Node and Chromium images at the same rehearsal revision

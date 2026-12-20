@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "792d96093bec11f3f653daad558c48d932a9a160",
+  "sourceTree": "53a0b8b9f2532aadcfa8b57e903bee28631ac4b3",
+  "scope": "Local Apple Silicon build with the MINIX68K target; guest images execute with its native bounded runner.",
+  "host": {
+    "system": "macOS-26.2-arm64-arm-64bit",
+    "python": "3.11.1 (v3.11.1:a7a450f84a, Dec  6 2022, 15:24:06) [Clang 13.0.0 (clang-1300.0.29.30)]"
+  },
+  "emscriptenVersion": "4.0.23",
+  "engines": {
+    "node": {
+      "name": "node",
+      "version": "v26.4.0",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "chromium": {
+      "name": "chromium",
+      "version": "151.0.7922.34",
+      "playwrightVersion": "1.62.0"
+    }
+  },
+  "runnerSha256": "2692ec1f2d0a3b31be057883a70b62dc2b5f63e58eb62fcdb3722c187dfbd115",
+  "localWasmPackage": {
+    "archiveSha256": "539e3f8d410bf71c4f0e762b1811bca59dbf51ec10bc0ec968dafef5f8a586c1",
+    "inventorySha256": "b20c035b874dabe8c7debb29b7144391eefb17d45a2b511531e1317d2da702c2"
+  },
+  "rawReceipts": {
+    "nativeSha256": "0dc035b87b7b928efb6b83c00c652b185a764fa4890972135d595177a1b10d9a",
+    "hostedSha256": "cb567c1586a5f67f8e3e5f567d9783b6e3f5170467b5069cf059eef28bd34c2a"
+  },
+  "extraNativeCells": [
+    "console-close",
+    "signal-enosys",
+    "binary64-O0",
+    "binary64-O1",
+    "binary64-conversions-O0",
+    "binary64-conversions-O1",
+    "basic-floating-for-O0",
+    "basic-floating-for-O1"
+  ],
+  "nativeLinkControls": [
+    "hardware-single-precision-link",
+    "software-single-precision-link"
+  ],
+  "loaderAndProcessControls": 28,
+  "counts": {
+    "native": 28,
+    "node": 28,
+    "chromium": 28
+  },
+  "cells": [
+    {
+      "language": "c",
+      "fixture": "hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 3812,
+      "imageSha256": "5a740ffc165b5dc2abe55a47c9e5b54c9726552366869e550ece7e7e2fc978d4",
+      "output": "ACK wasm C/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "c",
+      "fixture": "hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 3812,
+      "imageSha256": "5a740ffc165b5dc2abe55a47c9e5b54c9726552366869e550ece7e7e2fc978d4",
+      "output": "ACK wasm C/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "c",
+      "fixture": "integers",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 10367,
+      "imageSha256": "e28620b220b8cf1351fe06a73854e5252b2529f20044d7938e97f66abe1ccd1e",
+      "output": "CP/M sum=21 factorial=720 wrap=0\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "c",
+      "fixture": "integers",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 10367,
+      "imageSha256": "e28620b220b8cf1351fe06a73854e5252b2529f20044d7938e97f66abe1ccd1e",
+      "output": "CP/M sum=21 factorial=720 wrap=0\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "pascal",
+      "fixture": "pascal-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 4602,
+      "imageSha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "output": "ACK wasm Pascal/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "pascal",
+      "fixture": "pascal-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 4602,
+      "imageSha256": "70909d44c68e15a082d9d3f747ec9d869bf3a97e4380824477c7b921000344f0",
+      "output": "ACK wasm Pascal/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "9cd2fa25530b6d8290d22f5a101517cb19c7412873bb830ca8a4642f2eb82c3c",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "pascal",
+      "fixture": "pascal-integers",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 5372,
+      "imageSha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "output": "Pascal sum=127 factorial=720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "pascal",
+      "fixture": "pascal-integers",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 5372,
+      "imageSha256": "df55d9205ec14af70e2d9787037fc5c5dd7c2e75445072aa3ec46805dfcfc76b",
+      "output": "Pascal sum=127 factorial=720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "3dc5f4aedc769b7d78bf4e207d802f79ac94480bd5d95b3f4f7c06d02e70160d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "modula2",
+      "fixture": "modula2-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 22877,
+      "imageSha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "output": "ACK wasm Modula-2/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "modula2",
+      "fixture": "modula2-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 22877,
+      "imageSha256": "95482d6d1cbb9fceebb34bf65ab40b42bbbf848498bf015222cd8c4c6646238d",
+      "output": "ACK wasm Modula-2/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "3b8919460cb0efab8732e79a7fbd535f171455502e3ba40e50fd114514a136c5",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "modula2",
+      "fixture": "modula2-integers",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 23316,
+      "imageSha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "output": "Modula-2 sum=127 factorial=720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "modula2",
+      "fixture": "modula2-integers",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 23316,
+      "imageSha256": "b43098c9d58694c38a46b39290d5df7850a645e5ba861b0aa395b138845334f3",
+      "output": "Modula-2 sum=127 factorial=720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "1cdc6fd3c50278db59702b6462b55795596e38a55e56e7910bb1760de9fdd970",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "basic",
+      "fixture": "basic-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 13573,
+      "imageSha256": "93b6db25a4d6ced8fbb5a9bb52a39fbbeb5ba1809f589db59883cba17fa35d28",
+      "output": "ACK wasm BASIC/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "basic",
+      "fixture": "basic-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 13573,
+      "imageSha256": "93b6db25a4d6ced8fbb5a9bb52a39fbbeb5ba1809f589db59883cba17fa35d28",
+      "output": "ACK wasm BASIC/CPM\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "ad4a888642bc0ef152e8e674315d2eea4a9742223d24a7d0b3f0bec49e02f9fa",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "basic",
+      "fixture": "basic-integers",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 14389,
+      "imageSha256": "089b091cc9aff591b4005c9e43f79bf04d82974d7caae4f04b02f18b02a0014c",
+      "output": "BASIC sum= 91 factorial= 720 \n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "basic",
+      "fixture": "basic-integers",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 14389,
+      "imageSha256": "089b091cc9aff591b4005c9e43f79bf04d82974d7caae4f04b02f18b02a0014c",
+      "output": "BASIC sum= 91 factorial= 720 \n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f53f2e7650bb942313de1ccfb318c3089bb8eae3fd35ae526025fc7f23bbc12f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "fortran",
+      "fixture": "fortran-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 33750,
+      "imageSha256": "48f372eb8d783f32568a3bf38083b7e7cd9ea464def0334ea703a39e4e32522c",
+      "output": "ACK wasm Fortran\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "fortran",
+      "fixture": "fortran-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 33750,
+      "imageSha256": "48f372eb8d783f32568a3bf38083b7e7cd9ea464def0334ea703a39e4e32522c",
+      "output": "ACK wasm Fortran\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "6665c5e99176b83df499c5d16bac7d532f92e313c57956fc9c19d5ac694db0f8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "fortran",
+      "fixture": "fortran-integers",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 34304,
+      "imageSha256": "c9f34f2ab37dc15824bce352d725740867292b8b0b1c84d2e5d5e65c9114b9a2",
+      "output": "Fortran sum=  91 product= 720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "fortran",
+      "fixture": "fortran-integers",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 34304,
+      "imageSha256": "c9f34f2ab37dc15824bce352d725740867292b8b0b1c84d2e5d5e65c9114b9a2",
+      "output": "Fortran sum=  91 product= 720\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f1a6f296ff85e6133ba9de09164b8a12dec699174f06920264ea11145d8793c2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "occam",
+      "fixture": "occam-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 15992,
+      "imageSha256": "b1c1b60d5d8ee70a2af5341d94c7acad1e4540f5b98b08717c942ca41f1ffecf",
+      "output": "ACK\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "occam",
+      "fixture": "occam-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 15992,
+      "imageSha256": "b1c1b60d5d8ee70a2af5341d94c7acad1e4540f5b98b08717c942ca41f1ffecf",
+      "output": "ACK\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "e12c759830c2d48901ac4a4d7729fc218d96f1eb8f4a418a0634f732ad6492f0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "occam",
+      "fixture": "occam-channels",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 19652,
+      "imageSha256": "f9864702ceee8628d135e9062f58edebd087cb8010bc93571c74fd5727cc0484",
+      "output": "100000\nABCD\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "occam",
+      "fixture": "occam-channels",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 19652,
+      "imageSha256": "f9864702ceee8628d135e9062f58edebd087cb8010bc93571c74fd5727cc0484",
+      "output": "100000\nABCD\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "b77ca480275e09442e62849dec8be8eeb91f80c8427435df27baa171041caca0",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "algol68",
+      "fixture": "algol68-hello",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 55574,
+      "imageSha256": "3bc03bfe4e6bb479a2e6dedb3e31a2e9ac48162663325886690b4f1df3a726c0",
+      "output": "STARTING ...\nACK Algol 68\n\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "algol68",
+      "fixture": "algol68-hello",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 55574,
+      "imageSha256": "3bc03bfe4e6bb479a2e6dedb3e31a2e9ac48162663325886690b4f1df3a726c0",
+      "output": "STARTING ...\nACK Algol 68\n\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "f8c6d1cafc5583ae3ccae3ea8c8d69815711f539d4b67ee082b55b5cf2b5b845",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "algol68",
+      "fixture": "algol68-runtime",
+      "optimization": 0,
+      "profile": "console",
+      "imageBytes": 68040,
+      "imageSha256": "13df7295d64c3aed9bc8dfb2a7f69aa67c6a6c0c504b62f4cdd2345c4b137726",
+      "output": "STARTING ...\nAlgol 68 runtime: 18 checks, 0 failures\n\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "language": "algol68",
+      "fixture": "algol68-runtime",
+      "optimization": 1,
+      "profile": "console",
+      "imageBytes": 68040,
+      "imageSha256": "13df7295d64c3aed9bc8dfb2a7f69aa67c6a6c0c504b62f4cdd2345c4b137726",
+      "output": "STARTING ...\nAlgol 68 runtime: 18 checks, 0 failures\n\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n",
+      "native": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "node": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "chromium": {
+        "guestExit": 0,
+        "stdoutSha256": "e7d0cfd32e062363b5434df5a0dcb1f44c94487b8eb9e361818cb4ad7ef80661",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

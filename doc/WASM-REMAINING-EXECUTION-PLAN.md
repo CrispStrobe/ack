@@ -21,6 +21,16 @@ candidates are recorded in [PLAN.md](../PLAN.md) and
 [RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
 update adds no execution results.
 
+## MINIX68K rc.3 replay — 20 December 2026
+
+A scoped build at `792d96093` passed all 28 maintained cases on native ACK,
+Node and Chromium. Both hosted hosts produced byte-identical images.
+The native bounded guest runner checked exact stdout, empty stderr and
+guest exit zero, including both Fortran and both Algol 68 fixtures at
+`-O0` and `-O1`. Eight additional native runtime cases, two link controls
+and 28 loader and process controls also passed. See the
+[qualification receipt](audit/2026-12-20/minix68k-rc3.json).
+
 ## MINIX68K console preflight — 15 December 2026
 
 The original 28 matrix cases produced byte-identical native, Node and Chromium
