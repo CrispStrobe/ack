@@ -24,7 +24,7 @@ update adds no execution results.
 ## MINIX68K rc.3 replay — 20 December 2026
 
 A scoped build at `792d96093` passed all 28 maintained cases on native ACK,
-Node and Chromium. Both hosted hosts produced byte-identical images.
+Node and Chromium. Both hosted compilers produced byte-identical images.
 The native bounded guest runner checked exact stdout, empty stderr and
 guest exit zero, including both Fortran and both Algol 68 fixtures at
 `-O0` and `-O1`. Eight additional native runtime cases, two link controls
