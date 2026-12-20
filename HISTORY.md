@@ -5,6 +5,18 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Symbol display reports a failed object rewind
+
+When `anm` cannot rewind a plain object after probing its magic, it
+reports the file, processes subsequent inputs, and exits with failure.
+The predecessor silently skipped the object and returned success.
+Apple Silicon and Node wasm32 UBSan runs passed the host symbol and
+linker suites. The staged macOS tool diagnosed an actual named pipe
+and printed the next object's full symbol table. Four STC12 archive and
+garbage-collection fixtures also passed using the staged tool.
+
+[Host symbol and archive checks](doc/HOST-WIDTHS.md#symbol-display-and-archive-offsets).
+
 ## 2026-12-20 — Linker input seek checks
 
 The classic linker and i51 overlay pass now diagnose failed object

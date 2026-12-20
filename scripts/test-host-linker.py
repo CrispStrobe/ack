@@ -112,7 +112,7 @@ def check(args, work, report):
         '#define BIGMACHINE 1\n'
         f'_Static_assert(sizeof(long) == {long_size} && sizeof(void*) == {pointer_size}, '
         '"unexpected host model");\n', encoding="ascii")
-    flags = ["-std=gnu11", "-O1", "-include", "tests/host/led-seek.h",
+    flags = ["-std=gnu11", "-O1", "-include", "tests/host/seek-failure.h",
              "-DNORETURN=_Noreturn", "-DUNREACHABLE_CODE=abort()",
              "-I" + str(work), "-Ih", "-Iutil/led", "-Imodules/src/object"]
     if args.sanitize:
@@ -123,7 +123,7 @@ def check(args, work, report):
     target = work / ("led.js" if wasm else "led.exe")
     sources = sorted(p for p in (ROOT / "util/led").glob("*.c") if p.name != "main.c")
     sources += sorted((ROOT / "modules/src/object").glob("*.c"))
-    subprocess.run([args.cc, *flags, "tests/host/led.c", *sources, "-o", target],
+    subprocess.run([args.cc, *flags, "tests/host/led.c", "tests/host/seek-failure.c", *sources, "-o", target],
                    cwd=ROOT, check=True, timeout=180)
     command = ["node", target] if wasm else [target]
     for name, src, dst, records, delta in fixtures():
