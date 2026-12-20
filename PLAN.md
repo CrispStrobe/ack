@@ -35,10 +35,13 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Prevent archive timestamp overflow
-within the existing signed on-disk format and verify legacy dates and
-`aal -u` behavior. The unsigned format proposal remains in
-[#464](https://github.com/CrispStrobe/ack/pull/464).
+**Archive date bounds completed (Codex, 2026-12-20).**
+[#468](https://github.com/CrispStrobe/ack/pull/468) merged at `d8469b6ba`.
+Archive writes and `aal -u` now clamp dates to the existing signed 32-bit
+range. Legacy negative dates retain their encoding. The exact merge tree
+passed 25 local archive controls, 84 compact-library controls, and the
+STM32F4 QEMU matrix. Exact post-2038 timestamps require a format decision
+in [#464](https://github.com/CrispStrobe/ack/pull/464).
 
 **Tooling and STM32F4 follow-ups completed (Codex, 2026-12-20).**
 [#466](https://github.com/CrispStrobe/ack/pull/466) restored the release-note
