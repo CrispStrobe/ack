@@ -247,6 +247,31 @@ def main():
         check_archive("indexed-delete", "d", [seed, odd, empty, last],
                       initial=indexed, operands=[first.name], legacy_padding=True)
 
+        directory = work / "replace-if-newer"
+        directory.mkdir()
+        archive = directory / "library.a"
+        baseline_date = 1700000100
+        original = {"older.m": b"old-archive", "equal.m": b"equal-archive", "newer.m": b"new-archive"}
+        for name, data in original.items():
+            source = directory / name
+            source.write_bytes(data)
+            os.utime(source, (baseline_date, baseline_date))
+        run("qc", archive, list(original), directory)
+        for name, delta in (("older.m", -100), ("equal.m", 0), ("newer.m", 100), ("added.m", -200)):
+            source = directory / name
+            source.write_bytes(name.encode("ascii"))
+            os.utime(source, (baseline_date + delta, baseline_date + delta))
+        run("ru", archive, [*original, "added.m"], directory)
+        expected = {"older.m": original["older.m"], "equal.m": original["equal.m"],
+                    "newer.m": b"newer.m", "added.m": b"added.m"}
+        for name, data in expected.items():
+            control = "replace-if-newer-" + name
+            probe = work / control
+            probe.mkdir()
+            result = run("p", archive, [name], probe, control)
+            receipt["controls"].append({"name": control,
+                "status": "passed" if result.stdout == data else "failed"})
+
         # Reading old nonzero pads must still return only member bytes and must
         # leave the original archive alone, including its nonzero padding.
         directory = work / "read-legacy"
