@@ -181,6 +181,14 @@ PLATFORMS = [
         "note": "ARMv6-M Thumb images on qemu-system-arm -M mps2-an385",
     },
     {
+        "name": "stm32f4",
+        "targets": ["stm32f4"],
+        "requires": ["tests/stm32f4/run-tests.py", "plat/stm32f4/build.py"],
+        "tools": ["qemu-system-arm"],
+        "cmd": ["python3", "tests/stm32f4/run-tests.py", "."],
+        "note": "STM32F4 bare-metal images on qemu-system-arm -M netduinoplus2",
+    },
+    {
         "name": "atmega328p",
         "targets": ["atmega328p", "avr"],
         "requires": ["mach/avr/tests/run.sh", "{obj}/avrjs/node_modules/avr8js/package.json"],

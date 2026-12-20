@@ -35,11 +35,15 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Finish the manual-page correction in
-[#462](https://github.com/CrispStrobe/ack/pull/462), review
-[#465](https://github.com/CrispStrobe/ack/pull/465), and fix the existing
-`aal -u` replacement check on a separate branch. The archive timestamp
-format work remains with the author of [#464](https://github.com/CrispStrobe/ack/pull/464).
+**Tooling and STM32F4 follow-ups completed (Codex, 2026-12-20).**
+[#466](https://github.com/CrispStrobe/ack/pull/466) restored the release-note
+link test. [#462](https://github.com/CrispStrobe/ack/pull/462) corrected the
+tool manual pages. [#465](https://github.com/CrispStrobe/ack/pull/465) added
+STM32F4 after local and hosted QEMU qualification.
+[#467](https://github.com/CrispStrobe/ack/pull/467) fixed the `aal -u`
+comparison and passed 22 archive controls on the integration tree. The
+archive timestamp proposal [#464](https://github.com/CrispStrobe/ack/pull/464)
+still needs to address signed 32-bit `time_t` and existing negative dates.
 
 **Active claims receipt (Hermes, 2026-12-19).** Status of the lanes claimed
 earlier today:
@@ -1348,7 +1352,7 @@ required before any hardware claim).
 | T-Z80 | Z80: z80bench, CP/M, ZX Spectrum, MSX | `mach/z80` (revive, cg) | z80bench ROM, CP/M `.COM`, later `.TAP` | z80bench emu, CP/M runner | Revival in progress |
 | T-68K | 68000: Atari ST, Amiga, Mega Drive, bare boards | `mach/m68k4` (68000 mode of the m68020 ncg table) | Existing `linux68000` ELF; planned bare 68000 image and separate Amiga HUNK (AMIGA-02/03) | Existing Musashi CPU runner; vAmiga full-system candidate | Linux68000 C/Pascal/Modula-2 profiles exist; Amiga gates open |
 | T-ARM | ARM mode: Linux EABI, Raspberry Pi OS 32-bit | `mach/arm` (revive ncg; ARMv2-era, check modern encodings) | `linuxarm` ELF; Pi bare metal later (`plat/rpi` stays the VideoCore GPU) | qemu-arm | Not started |
-| T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `stm32f030`/`stm32f103`/`stm32f411`, `microbit1` (nRF51), `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | Not started; feasibility first |
+| T-THUMB | Cortex-M (ARMv6-M Thumb, runs on M0/M0+/M3/M4/M33) | new `mcg` Thumb backend | `rp2040` (boot2 + UF2), `mps2an385`, `stm32f4` (raw flash, semihosting); `stm32f030`/`stm32f103`/`stm32f411`, `microbit1` (nRF51), `microbit2` (nRF52833); ELF → bin/HEX/UF2; UART console first | rp2040js, qemu-system-arm (`microbit`, stm32 boards), Renode for nRF52833 | `rp2040`, `mps2an385` and `stm32f4` in tree; other boards next |
 | T-AVR | ATmega328P (Nano, Uno), ATmega2560 (Mega) | new `mcg` AVR backend (EM22 model; constants in flash) | Intel HEX; UART console | avr8js or simavr | Not started; feasibility first |
 | T-RV32 | RV32IM(AC): ESP32-C3, Pico 2 Hazard3, CH32V | new `mcg` RV32 backend | ELF/bin; per-chip boot images later | qemu-riscv32 | Not started |
 | T-XTENSA | ESP8266 (LX106), later ESP32 (LX6/LX7) | new `mcg` Xtensa backend | ESP image format (permissive tool or own writer) | No mainline qemu for LX106: find an emulator first | Feasibility only |

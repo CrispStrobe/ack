@@ -147,7 +147,7 @@ FILE* open_archive(char* name, int mode);
 void catch (int param);
 MEMBER* get_member(FILE*, long*);
 void get(int argc, char* argv[]);
-void add(char* name, FILE* ar, FILE* dst, char* mess);
+void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess);
 void extract(FILE* ar, MEMBER* member);
 void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting);
 char* get_mode(int mode);
@@ -663,7 +663,7 @@ void get(int argc, char* argv[])
 		else
 		{
 			if (rep_fl)
-				add(argv[i], ar_f, temp_fd, "r - %s\n");
+				add(argv[i], ar_f, temp_fd, member, "r - %s\n");
 			else if (show_fl)
 			{
 				char buf[sizeof(member->ar_name) + 2];
@@ -708,7 +708,7 @@ void get(int argc, char* argv[])
 			{
 #ifndef AAL
 				if (app_fl)
-					add(argv[i], ar_f, ar_f, "a - %s\n");
+					add(argv[i], ar_f, ar_f, NULL, "a - %s\n");
 				else
 #endif
 				    if (rep_fl
@@ -716,7 +716,7 @@ void get(int argc, char* argv[])
 				        || app_fl
 #endif
 				    )
-					add(argv[i], ar_f, temp_fd, "a - %s\n");
+					add(argv[i], ar_f, temp_fd, NULL, "a - %s\n");
 				else
 				{
 					printf("%s: not found\n", argv[i]);
@@ -755,12 +755,13 @@ void get(int argc, char* argv[])
  *
  *  @param[in] name path specification of the file to add.
  *  @param[in] ar Original ar file for update.
- *  @param[in] dst Archive name that will have its file added.
+ *  @param[in] dst Archive receiving the member.
+ *  @param[in] existing Header of the member being replaced, or NULL for a new member.
  *
  */
-void add(char* name, FILE* ar, FILE* dst, char* mess)
+void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 {
-	static MEMBER member;
+	MEMBER member;
 	size_t read_chars;
 	struct stat status;
 	char buffer[FILENAME_MAX];
@@ -776,10 +777,10 @@ void add(char* name, FILE* ar, FILE* dst, char* mess)
 		error(false, "%s is a directory (ignored)\n", name);
 		return;
 	}
-	else if (u_fl && archive_date(status.st_mtime) <= member.ar_date)
+	else if (u_fl && existing && archive_date(status.st_mtime) <= existing->ar_date)
 	{
-		wr_arhdr(dst, &member);
-		copy_member(&member, ar, dst, false);
+		wr_arhdr(dst, existing);
+		copy_member(existing, ar, dst, false);
 		return;
 	}
 	else if (status.st_size < 0 || status.st_size > INT32_MAX)

@@ -26,6 +26,15 @@ out of these human readable assembly code.
 The first argument is the input file.
 The second argument is the output file.
 Both programs can act as a filter.
+.PP
+The compact form is a token stream without comments or blank lines.
+.I em_encode
+therefore cannot preserve the readable input's line structure.
+Tools reading the compact form count encoded EM entries.
+Use
+.I em_decode
+to inspect those entries in readable form.
+Keep the original readable source to identify its physical line numbers.
 .SH "SEE ALSO"
 .IP [1]
 A.S.Tanenbaum, Ed Keizer, Hans van Staveren & J.W.Stevenson
