@@ -5,6 +5,18 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — Shared object writer reports open and close failures
+
+The object writer now releases partially opened streams and reports
+buffered close failures. The previous writer ignored close errors.
+Apple Silicon and Node wasm32 with UBSan passed the failure injection
+and reopen checks, 118 byte-exact linker cases, 18 refusals, and the
+stripping suite. Native archive checks passed. The staged AVR assembler
+and linker reported missing output directories, and the unchanged
+AVR image returned 42. Four staged STC12 fixtures passed.
+
+[Shared writer streams](doc/HOST-WIDTHS.md#shared-writer-streams).
+
 ## 2026-12-20 — Shared object reader checks seeks
 
 A failed seek in the shared object reader invokes the error callback
