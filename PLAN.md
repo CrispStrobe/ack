@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** HP-6 ACK driver option widths.
+Check numeric conversion and accumulation for `-O` and `-v`, preserving
+valid optimizer selection and verbosity. Add regression controls at the
+driver entry point.
+
 **T-S6 Cortex-M oracle completed (Codex, 2026-12-20).** The
 [LabWired comparison](tests/cortex-m/run-labwired.mjs) builds the same
 ACK fixture for each of micro:bit v1, STM32F1 and STM32F4 and compares
