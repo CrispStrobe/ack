@@ -88,6 +88,18 @@ unsigned int tabsz, strtabsz;
 
 #define IO_SIZE (10 * 1024)
 
+/* Keep the signed 32-bit archive date, even when the host time is wider. */
+static long archive_date(time_t when)
+{
+	long double seconds = when;
+
+	if (seconds < INT32_MIN)
+		return INT32_MIN;
+	if (seconds > INT32_MAX)
+		return INT32_MAX;
+	return (long)seconds;
+}
+
 #define equal(str1, str2) (!strncmp((str1), (str2), AR_NAME_MAX))
 
 bool verbose;
@@ -664,15 +676,14 @@ void get(int argc, char* argv[])
 				{
 					char* mode = get_mode(member->ar_mode);
 					time_t datet = member->ar_date;
-					char* date = ctime(&datet);
+					const char* date = (long double)datet == member->ar_date ? ctime(&datet) : NULL;
 
-					*(date + 16) = '\0';
-					*(date + 24) = '\0';
-
-					printf(
-					    "%s%3u/%u%7ld %s %s %s", mode, (unsigned)(member->ar_uid & 0377),
-					    (unsigned)(member->ar_gid & 0377), member->ar_size, date + 4, date + 20,
-					    buf);
+					printf("%s%3u/%u%7ld ", mode, (unsigned)(member->ar_uid & 0377),
+					    (unsigned)(member->ar_gid & 0377), member->ar_size);
+					if (date)
+						printf("%.12s %.4s %s", date + 4, date + 20, buf);
+					else
+						printf("seconds %ld %s", member->ar_date, buf);
 				}
 				else
 					printf("%s", buf);
@@ -762,7 +773,7 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 		error(false, "%s is a directory (ignored)\n", name);
 		return;
 	}
-	else if (u_fl && existing && status.st_mtime <= existing->ar_date)
+	else if (u_fl && existing && archive_date(status.st_mtime) <= existing->ar_date)
 	{
 		wr_arhdr(dst, existing);
 		copy_member(existing, ar, dst, false);
@@ -783,7 +794,7 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 	member.ar_uid = status.st_uid;
 	member.ar_gid = status.st_gid;
 	member.ar_mode = mode2ar(status.st_mode);
-	member.ar_date = status.st_mtime;
+	member.ar_date = archive_date(status.st_mtime);
 	member.ar_size = status.st_size;
 #ifdef DISTRIBUTION
 	if (distr_fl)
@@ -791,7 +802,7 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 		member.ar_uid = 2;
 		member.ar_gid = 2;
 		member.ar_mode = AR_IUSR | AR_IWUSR | AR_IRGRP | AR_IROTH;
-		member.ar_date = distr_time;
+		member.ar_date = archive_date(distr_time);
 	}
 #endif
 	wr_arhdr(dst, &member);
@@ -1013,7 +1024,7 @@ static void write_symdef(FILE* ar, long size)
 	strcpy(arbuf.ar_name, SYMDEF);
 	arbuf.ar_size = size;
 	time(&time_value);
-	arbuf.ar_date = (long)time_value;
+	arbuf.ar_date = archive_date(time_value);
 	arbuf.ar_uid = getuid();
 	arbuf.ar_gid = getgid();
 	arbuf.ar_mode = AR_IRUSR | AR_IRGRP | AR_IROTH;
@@ -1022,7 +1033,7 @@ static void write_symdef(FILE* ar, long size)
 	{
 		arbuf.ar_uid = 2;
 		arbuf.ar_gid = 2;
-		arbuf.ar_date = distr_time;
+		arbuf.ar_date = archive_date(distr_time);
 	}
 #endif
 	wr_arhdr(ar, &arbuf);
