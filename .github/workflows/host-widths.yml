@@ -8,6 +8,7 @@ on:
       - '.github/workflows/host-widths.yml'
       - 'scripts/test-host-widths.py'
       - 'tests/host/widths.c'
+      - 'tests/host/writer-io.h'
       - 'tests/archiver/**'
       - 'util/arch/archiver.c'
       - 'modules/src/object/**'

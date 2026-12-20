@@ -247,6 +247,18 @@ before a section header, emitted bytes, a relocation, a name, and a string
 table. Each check verifies the destination and cursor by retrying the same
 read and checking the decoded data.
 
+### Shared writer streams
+
+The object writer truncates the file when opening its first output stream.
+It opens the remaining streams on the same file and closes any streams
+already opened if another open fails. Stream close errors reach the writer
+callback after the streams have been closed.
+
+The [host widths probe](../scripts/test-host-widths.py) checks an output path
+with a missing parent directory, an injected failure after two streams open,
+and two injected close errors. It verifies that no streams are left open and
+that a subsequent write produces the expected object header.
+
 ### Object stripping
 
 `astrip` checks that the staged header and payload are ready to read before
