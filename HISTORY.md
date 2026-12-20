@@ -5,6 +5,17 @@ tracks the remaining work. Dates and revisions are the original checkpoints.
 Later changes do not retroactively qualify an earlier receipt. Full narratives
 and per-run data remain in the linked audit documents and in `git log -- PLAN.md`.
 
+## 2026-12-20 — STM32F4 Renode oracle
+
+The optional runner compares the same ACK STM32F4 image on Renode
+1.17.1 and QEMU 11.0.2. The Apple Silicon replay verified initialized
+data, cleared BSS, exact console bytes and semihosting guest exit 42.
+The runner also rejected a fixture exiting 41 and worked from a
+temporary path containing spaces. The four-board QEMU matrix and all
+six pinned LabWired comparisons passed.
+
+[Renode runner and setup](doc/WORKFLOWS.md#compare-stm32f4-firmware-in-qemu-and-renode).
+
 ## 2026-12-20 — Current target and emulator documentation
 
 [STM32F2 #473](https://github.com/CrispStrobe/ack/pull/473) merged after a

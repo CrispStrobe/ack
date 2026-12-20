@@ -35,11 +35,6 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** T-S6 Renode STM32F4 oracle.
-Run the ACK STM32F4 startup and console fixture in a pinned Renode
-model. Record the run command and the behaviors it can verify, and
-keep the existing QEMU and LabWired profiles available.
-
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four

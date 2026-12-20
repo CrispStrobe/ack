@@ -17,6 +17,7 @@ BOARDS = {
 }
 RAM_BASE = 0x20000000
 VECTOR_TABLE_SIZE = 16 * 4
+STARTUP_OUTPUT = b"int 42 hex beef\nsum 3 data 42 bss 0\n"
 
 
 def validate_vectors(image, flash, stack_top):
@@ -31,9 +32,9 @@ def validate_vectors(image, flash, stack_top):
             raise ValueError(f"vector {index} has invalid handler {handler:#010x}")
 
 
-def checked_run(args, **options):
+def checked_run(args, *, timeout=60, **options):
     result = subprocess.run(
-        args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60, **options
+        args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, **options
     )
     if result.returncode:
         raise RuntimeError(f"{Path(args[0]).name} exited with {result.returncode}: {result.stdout!r}")
@@ -53,6 +54,27 @@ def boot(qemu, machine, image, status, output=b"", initial_ram=()):
     got = result.stdout.replace(b"\r\n", b"\n")
     if result.returncode != status or got != output:
         raise RuntimeError(f"QEMU exit/output {(result.returncode, got)!r}, expected {(status, output)!r}")
+
+
+def compile_startup(stage, board, work):
+    _, flash, stack_top = BOARDS[board]
+    linked = work / "startup.out"
+    image = work / "startup.bin"
+    source = Path(__file__).with_name("startup.c").resolve()
+    env = dict(os.environ, ACKDIR=str(stage))
+    checked_run([stage / "bin/ack", f"-m{board}", "-c.out", "-o", linked, source],
+                cwd=work, env=env)
+    symbols = checked_run([stage / "bin/anm", "-g", linked]).decode().splitlines()
+    addresses = {fields[-1]: int(fields[0], 16)
+                 for line in symbols if (fields := line.split())
+                 and fields[-1] in ("_data_val", "_bss_val")}
+    initial_ram = [addresses["_data_val"], addresses["_bss_val"]]
+    if len(set(initial_ram)) != 2 or any(
+        n % 4 or not RAM_BASE <= n <= stack_top - 4 for n in initial_ram
+    ):
+        raise ValueError(f"unexpected data/BSS addresses: {addresses!r}")
+    checked_run([stage / "bin/aout2bin", "-b", hex(flash), "-r", linked, image])
+    return image, initial_ram
 
 
 def main(board):
@@ -113,21 +135,8 @@ def main(board):
             boot(qemu, machine, image, 3)
             print("PASS fault        undefined Thumb instruction reaches the fault handler")
 
-            src = Path(__file__).with_name("startup.c").resolve()
-            linked = tmp / "startup.out"
-            image = tmp / "startup.bin"
-            checked_run([ack, f"-m{board}", "-c.out", "-o", linked, src], cwd=tmp, env=env)
-            symbols = checked_run([stage / "bin/anm", "-g", linked]).decode().splitlines()
-            addresses = {fields[-1]: int(fields[0], 16)
-                         for line in symbols if (fields := line.split())
-                         and fields[-1] in ("_data_val", "_bss_val")}
-            initial_ram = [addresses["_data_val"], addresses["_bss_val"]]
-            if len(set(initial_ram)) != 2 or any(
-                n % 4 or not RAM_BASE <= n <= stack_top - 4 for n in initial_ram
-            ):
-                raise ValueError(f"unexpected data/BSS addresses: {addresses!r}")
-            checked_run([stage / "bin/aout2bin", "-b", hex(flash), "-r", linked, image])
-            boot(qemu, machine, image, 42, b"int 42 hex beef\nsum 3 data 42 bss 0\n", initial_ram)
+            image, initial_ram = compile_startup(stage, board, tmp)
+            boot(qemu, machine, image, 42, STARTUP_OUTPUT, initial_ram)
             print("PASS startup      data copy and BSS clear over nonzero RAM, exact console output")
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"FAIL {board}: {error}")
