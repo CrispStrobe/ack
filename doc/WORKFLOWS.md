@@ -46,6 +46,24 @@ inspection or further compiler stages. EM44 uses four-byte words and pointers.
 See [the interpreter manual](../util/int/int.1) for diagnostics, trace/stop
 options and resource settings.
 
+The same interpreter can run linked Pascal and Modula-2 images. From the
+checkout root with `ACKDIR` set, this prints `126` twice.
+
+```sh
+mkdir -p .obj/demo
+(
+    cd .obj/demo
+    "$ACKDIR/bin/ack" -mem44 -O1 ../../tests/ego/mul.p -o pascal.out
+    "$ACKDIR/lib/ack/em_int" pascal.out
+    "$ACKDIR/bin/ack" -mem44 -O1 ../../tests/ego/mul.mod -o modula.out
+    "$ACKDIR/lib/ack/em_int" modula.out
+)
+```
+
+For a Pascal unit, compile with `-c`, keep its source accessible to the
+program that imports it, and link both objects. The [Pascal unit rules](PASCAL-DIALECT.md#declarations--type-system)
+describe interfaces and the program's shared standard files.
+
 For focused runtime/frontend verification after a build:
 
 ```sh
@@ -69,7 +87,7 @@ are preserved in [README](../README).
 | Develop for DOS | `msdos86` | COM program for a DOS guest |
 | Build for an IBM PC-compatible machine | `pc86` | Bootable PC/XT floppy image |
 | Build a Windows x86 console program | `win32` | [Native Windows console suite](../HISTORY.md#2026-12-12--windows-console-programs) with 13 PE32 executables and recorded EM44 results |
-| Develop for a Ben Eater-style 65C02 machine | `eater65c02` | ROM image; use the bw-board runner |
+| Develop for a Ben Eater-style 65C02 machine | `eater65c02` | ROM image for the cw-board runner |
 | Try a Z80-specific binary | `z80native` | Z80 bench binary; `z80bench` is the separate 8080-compatible path |
 | Develop for RP2040 | `rp2040` | UF2; use the Pico runner, or copy the image to a board in BOOTSEL mode |
 | Run Thumb code in QEMU | `mps2an385` | Cortex-M evaluation-board binary |
@@ -86,8 +104,12 @@ The [target matrix](../scripts/target-matrix.py) and [qualification kit](../test
 record which runners are automated. A descriptor on `main`, an emulator pass,
 and a tested hardware or release package are different levels of support.
 The `rpi` descriptor targets VideoCore IV; use `linuxarm` for the separate
-32-bit ARM Linux target. The experimental Apple Silicon target is tracked in
-[draft PR #265](https://github.com/CrispStrobe/ack/pull/265), not on `main`.
+32-bit ARM Linux target. The Apple Silicon console preview is opt-in on `main`. Build
+`gmake OBJ=.obj/osxarm64 +osxarm64` on macOS with Apple developer tools.
+The [console test guide](../tests/wide-model/w5/README.md) explains how to
+run the installed driver probes without adding the preview to a release SDK.
+The [target and emulator guide](TARGET-SUPPORT.md) lists runtime and model
+limits.
 
 The EM linker records interpreter options in the linked image. For example,
 `ack -mem44 --t -o program.out program.e` clears the TEST bit, while `-+t`
@@ -115,6 +137,24 @@ stepping and reset with the LabWired JIT disabled and enabled. It uses
 the full 256 KiB nRF51822 flash map for micro:bit v1. Exit 77 means the
 optional engine or board path was not supplied. An explicitly supplied
 incompatible artifact fails the test.
+
+### Compare a Pico UF2 in rp2040js and LabWired
+
+From the checkout, build the `rp2040` platform. To compare both engines,
+use a cw-board checkout and a LabWired CLI that supports its RP2040 chip
+profile. Install the rp2040js version used by the target matrix.
+
+```sh
+npm install --prefix .obj/tools/npm --ignore-scripts --no-audit --no-fund rp2040js@1.4.3
+BW_BOARD=/path/to/cw-board LABWIRED=/path/to/labwired \
+  node plat/rp2040/tools/rp2040-run.mjs --uf2 blink.uf2 --engine both
+```
+
+Use a fixture with ACK's UART exit marker for the comparison. Check that
+both engines appear in the report, since a missing engine can be skipped. The
+[rp2040 test suite](../tests/rp2040/run-tests.py) exercises exact output
+and status. The [runner guide](TARGET-SUPPORT.md#labwired) describes the
+two boot paths and model limits.
 
 ### Flash an STC part
 

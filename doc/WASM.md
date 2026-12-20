@@ -3,14 +3,13 @@
 ## Multi-target and historical-language continuation
 
 Run the existing ACK compiler inside an application or browser through a
-JavaScript API and dedicated compiler worker. The current package catalog has
-**153 language/platform pairs** across 25 maintained platforms. Linux Motorola 68000
-offers C, Pascal and Modula-2 for integer and console programs. Eater 65C02
-offers C and Pascal for 32 KiB ROMs with a VIA serial console. The other 23
-platforms also offer ACK BASIC, Fortran and Occam with documented profiles.
-Algol 68S has ten routes using distinct 2/4 and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
-records the earlier restoration qualification, and the [catalog](../wasm/targets.json)
-records exact per-target capabilities. The [current plan](../PLAN.md) separates
+JavaScript API and dedicated compiler worker. The [source catalog](../wasm/targets.json)
+lists the available language and target combinations and their built-in runners.
+Linux Motorola 68000 offers C, Pascal and Modula-2 for integer and console
+programs. Eater 65C02 offers C and Pascal for 32 KiB ROMs with a VIA serial
+console. Algol 68S uses distinct 2/4 and 4/4 compiler models. The
+[completion report](WASM-COMPLETION-2026-12-01.md) records the earlier
+restoration qualification. The [current plan](../PLAN.md) separates
 merged implementation from pending work and source-bound releases. Earlier
 restoration and CP/M receipts retain their original source/package identities.
 
