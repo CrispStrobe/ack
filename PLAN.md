@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** Qualify and publish rc.3, reconcile
+merged roadmap entries, and rerun the source-bound MINIX68K 28-cell
+matrix across native and hosted compilers. Keep historical release
+and guest-execution receipts tied to their original revisions.
+
 **Archive replacement and output fixes completed (Codex, 2026-12-20).**
 [#469](https://github.com/CrispStrobe/ack/pull/469) merged at `a40bb199c`.
 `aal r` and `aal ru` keep an existing member when its replacement source
