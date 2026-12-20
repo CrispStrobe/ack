@@ -211,8 +211,8 @@ int getfile(char* filename)
 				objectsize = statbuf.st_size;
 			}
 #endif /* SYMDBUG */
-			seek((long)0);
 			modulname = filename;
+			seek(0);
 			return PLAIN;
 		case ARMAG:
 		case AALMAG:
@@ -512,8 +512,8 @@ static void get_indirect(struct outhead* head, struct outsect* sect)
  */
 void seek(long pos)
 {
-	if (passnumber == FIRST || !incore)
-		fseek(infile, pos, SEEK_SET);
+	if ((passnumber == FIRST || !incore) && fseek(infile, pos, SEEK_SET) != 0)
+		fatal("cannot seek to offset %ld", pos);
 }
 
 /*

@@ -122,6 +122,7 @@ void arch(void)
 				count--;
 				continue;
 			}
+			modulname = NULL;
 			seek(ran->ran_pos);
 			get_archive_header(&arhdr);
 			modulname = arhdr.ar_name;
@@ -184,6 +185,7 @@ void arch2(void)
 	localpos = posindex;
 	for (pos = (long*)address(ALLOARCH, localpos); *pos != ENDLIB; pos++, localpos += sizeof(long))
 	{
+		modulname = NULL;
 		seek(*pos);
 		get_archive_header(&arhdr);
 		modulname = arhdr.ar_name;

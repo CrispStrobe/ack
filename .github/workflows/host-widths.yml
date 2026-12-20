@@ -34,6 +34,7 @@ on:
       - 'util/amisc/aout2*.c'
       - 'scripts/test-host-linker.py'
       - 'tests/host/led.c'
+      - 'tests/host/led-seek.h'
       - 'util/led/**'
       - 'h/arch.h'
       - 'h/out.h'
