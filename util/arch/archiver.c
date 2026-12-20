@@ -144,7 +144,7 @@ FILE* open_archive(char* name, int mode);
 void catch (int param);
 MEMBER* get_member(FILE*, long*);
 void get(int argc, char* argv[]);
-void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess);
+bool add(char* name, FILE* dst, const MEMBER* existing, char* mess);
 void extract(FILE* ar, MEMBER* member);
 void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting);
 char* get_mode(int mode);
@@ -542,8 +542,12 @@ int main(int argc, char* argv[])
 	strtabsz = 4096;
 #endif
 
+	if (pr_fl)
+		sys_setbinarymode(stdout);
 	signal(SIGINT, catch);
 	get(argc, argv);
+	if (pr_fl && fflush(stdout) == EOF)
+		wr_fatal();
 
 #ifdef AAL
 	free(member_arguments);
@@ -660,7 +664,13 @@ void get(int argc, char* argv[])
 		else
 		{
 			if (rep_fl)
-				add(argv[i], ar_f, temp_fd, member, "r - %s\n");
+			{
+				if (!add(argv[i], temp_fd, member, "r - %s\n"))
+				{
+					wr_arhdr(temp_fd, member);
+					copy_member(member, ar_f, temp_fd, false);
+				}
+			}
 			else if (show_fl)
 			{
 				char buf[sizeof(member->ar_name) + 2];
@@ -704,7 +714,7 @@ void get(int argc, char* argv[])
 			{
 #ifndef AAL
 				if (app_fl)
-					add(argv[i], ar_f, ar_f, NULL, "a - %s\n");
+					add(argv[i], ar_f, NULL, "a - %s\n");
 				else
 #endif
 				    if (rep_fl
@@ -712,7 +722,7 @@ void get(int argc, char* argv[])
 				        || app_fl
 #endif
 				    )
-					add(argv[i], ar_f, temp_fd, NULL, "a - %s\n");
+					add(argv[i], temp_fd, NULL, "a - %s\n");
 				else
 				{
 					printf("%s: not found\n", argv[i]);
@@ -750,12 +760,12 @@ void get(int argc, char* argv[])
 /** Add an entry into the archive.
  *
  *  @param[in] name path specification of the file to add.
- *  @param[in] ar Original ar file for update.
  *  @param[in] dst Archive receiving the member.
  *  @param[in] existing Header of the member being replaced, or NULL for a new member.
+ *  @return Whether a new member was written.
  *
  */
-void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
+bool add(char* name, FILE* dst, const MEMBER* existing, char* mess)
 {
 	MEMBER member;
 	size_t read_chars;
@@ -766,18 +776,16 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 	if (stat(name, &status) < 0)
 	{
 		error(false, "cannot find %s\n", name);
-		return;
+		return false;
 	}
 	else if (S_ISDIR(status.st_mode))
 	{
 		error(false, "%s is a directory (ignored)\n", name);
-		return;
+		return false;
 	}
 	else if (u_fl && existing && archive_date(status.st_mtime) <= existing->ar_date)
 	{
-		wr_arhdr(dst, existing);
-		copy_member(existing, ar, dst, false);
-		return;
+		return false;
 	}
 	else if (status.st_size < 0 || status.st_size > INT32_MAX)
 	{
@@ -786,7 +794,7 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 	else if ((src_fd = fopen(name, "rb")) == NULL)
 	{
 		error(false, "cannot open %s\n", name);
-		return;
+		return false;
 	}
 
 	sys_basename(name, buffer);
@@ -827,8 +835,8 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 			status.st_size -= x;
 		if (fread(io_buffer, 1, read_chars, src_fd) != read_chars)
 		{
-			error(false, "%s seems to shrink\n", name);
-			break;
+			error(true, "%s seems to shrink\n", name);
+			return false;
 		}
 		/* The alignment byte must not reuse data from a preceding read. */
 		if (x > read_chars)
@@ -839,6 +847,7 @@ void add(char* name, FILE* ar, FILE* dst, MEMBER* existing, char* mess)
 	if (verbose)
 		show(mess, member.ar_name);
 	fclose(src_fd);
+	return true;
 }
 
 /** Extract an archive entry pointed to by member to
@@ -872,10 +881,12 @@ void extract(FILE* ar, MEMBER* member)
 
 	copy_member(member, ar, file, true);
 
-	if (file != NULL)
-		fclose(file);
 	if (pr_fl == false)
+	{
+		if (file != NULL)
+			fclose(file);
 		chmod(buf, ar2mode(member->ar_mode));
+	}
 }
 
 void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
