@@ -10,6 +10,13 @@ table and relocation information ordinarily attached to the
 ack.out(5) format object files.
 This is useful to save space after a program has been
 debugged.
+.PP
+This utility accepts ack.out(5) files.
+Use the host's strip utility for ELF executables, pass
+.B -Rled-s
+to the ACK driver to request a stripped linked output, or use
+.B "ack -c.out"
+to keep the link result as ack.out format.
 .SH FILES
 .IP /tmp/s? 16n
 temporary file
