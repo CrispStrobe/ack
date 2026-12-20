@@ -40,17 +40,23 @@ int main(int argc, char** argv)
 	}
 	while (--argc)
 	{
-		if ((status = strip(argv[argc])) > 1)
+		int result = strip(argv[argc]);
+		if (result > status)
+			status = result;
+		if (status > 1)
 			break;
 	}
 	remove(tname);
+	free(tname);
 	return status;
 }
 
 int strip(char* name)
 {
 	long size;
-	FILE* fw;
+	FILE* temporary;
+	FILE* output;
+	int result;
 
 	if (!rd_open(name))
 	{
@@ -86,43 +92,46 @@ int strip(char* name)
 		rd_close();
 		return (1);
 	}
-	fw = fopen(tname, "ab");
-	if ((fw == NULL) || (fseek(fw, (long)SZ_HEAD, SEEK_SET) != 0))
+	temporary = fopen(tname, "ab+");
+	if (!temporary || fseek(temporary, 0, SEEK_END) != 0 || ftell(temporary) != SZ_HEAD)
 	{
 		fprintf(stderr, "astrip: cannot create temp file %s\n", tname);
 		rd_close();
-		fclose(fw);
+		if (temporary)
+			fclose(temporary);
 		return (2);
 	}
-	if (copy(name, tname, size, rd_fd(), fw))
+	result = copy(name, tname, size, rd_fd(), temporary);
+	rd_close();
+	if (result)
 	{
-		rd_close();
-		fclose(fw);
+		fclose(temporary);
 		return (1);
 	}
-	rd_close();
-	fclose(fw);
-	size += SZ_HEAD;
-	if (!rd_open(tname))
+	if (fflush(temporary) != 0 || sys_rewind(temporary) != 0)
 	{
-		fprintf(stderr, "astrip: cannot read temp file %s\n", tname);
-		return (2);
+		fprintf(stderr, "astrip: cannot finish temp file %s\n", tname);
+		fclose(temporary);
+		return (1);
 	}
-	fw = fopen(name, "wb");
-	if (fw == NULL)
+
+	output = fopen(name, "wb");
+	if (!output)
 	{
 		fprintf(stderr, "astrip: cannot write %s\n", name);
-		rd_close();
+		fclose(temporary);
 		return (1);
 	}
-	if (copy(tname, name, size, rd_fd(), fw))
+	result = copy(tname, name, size + SZ_HEAD, temporary, output);
+	if (fclose(output) != 0)
 	{
-		fclose(fw);
-		rd_close();
-		return (2);
+		if (!result)
+			fprintf(stderr, "astrip: write error on %s\n", name);
+		result = 1;
 	}
-	fclose(fw);
-	rd_close();
+	fclose(temporary);
+	if (result)
+		return (2);
 	/* Change the mode to everything. */
 	chmod(name, S_IRWXU | S_IRWXG | S_IRWXO);
 	return (0);

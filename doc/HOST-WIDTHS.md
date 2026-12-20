@@ -236,6 +236,18 @@ value. The fixture's SHA-256 is
   runs remain separate. The display check does not exercise the linker's
   low-memory fallback.
 
+### Object stripping
+
+`astrip` checks that the staged header and payload are ready to read before
+opening the original for writing. The utility reports an error if flushing or
+rewinding the staging file fails. It also checks the final output close and
+retains a failure status when another input in the same invocation succeeds.
+
+The [object stripping test](../scripts/test-astrip.py) compares the output of a
+771-byte emitted section to independently packed bytes. It checks a short input,
+a missing input in both argument orders, a failed staging open and flush, and a
+failed final close. Failures before replacement leave the input intact.
+
 ## Classic load images at high addresses
 
 The [image regression](../scripts/test-host-images.py) compiles

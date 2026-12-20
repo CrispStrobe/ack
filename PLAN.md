@@ -35,11 +35,6 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** HP-6 `astrip` file operations.
-Preserve the result of earlier inputs and check buffered copy
-completion before treating a strip as successful. Exercise byte-exact
-stripping, a failed input in a multi-file invocation, and write failures.
-
 **HP-6 transformation priority widths completed (Codex, 2026-12-20).**
 Descriptor and `-Rphase:n` priorities retain their signed integer range.
 The driver sums priorities in 64 bits before comparing paths. Four
