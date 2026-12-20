@@ -15,7 +15,7 @@ linker suites. The staged macOS tool diagnosed an actual named pipe
 and printed the next object's full symbol table. Four STC12 archive and
 garbage-collection fixtures also passed using the staged tool.
 
-[Host symbol and archive checks](doc/HOST-WIDTHS.md#symbol-display-and-archive-offsets).
+[Host symbol and archive checks](doc/HOST-WIDTHS.md#from-symbol-offsets-to-host-pointers).
 
 ## 2026-12-20 — Linker input seek checks
 
