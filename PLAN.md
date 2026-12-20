@@ -35,10 +35,12 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
-**Active claim (Codex, 2026-12-20).** Audit and live-test the Cortex-M
-changes in [#470](https://github.com/CrispStrobe/ack/pull/470), including
-the shared startup and output behavior, and review ACK integration in
-CrispWright and cw-board. Hermes retains the target expansion lanes.
+**Cortex-M and integration audit completed (Codex, 2026-12-20).**
+[#470](https://github.com/CrispStrobe/ack/pull/470) and the archive test
+repair [#471](https://github.com/CrispStrobe/ack/pull/471) are merged.
+See the [Cortex-M and CrispWright audit](doc/audit/2026-12-20/cortex-m-integration.md)
+for the QEMU, LabWired, AVR and archive evidence and follow-up integration
+gates. Hermes retains the target expansion lanes.
 
 **Active claims (Hermes, 2026-12-20).** Target expansion: add `microbit1`
 (nRF51822, QEMU `microbit`), add `stm32f1` (STM32F1-class on QEMU
