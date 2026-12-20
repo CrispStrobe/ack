@@ -189,6 +189,22 @@ PLATFORMS = [
         "note": "STM32F4 bare-metal images on qemu-system-arm -M netduinoplus2",
     },
     {
+        "name": "stm32f1",
+        "targets": ["stm32f1"],
+        "requires": ["tests/stm32f1/run-tests.py", "plat/stm32f1/build.py"],
+        "tools": ["qemu-system-arm"],
+        "cmd": ["python3", "tests/stm32f1/run-tests.py", "."],
+        "note": "STM32F1 bare-metal images on qemu-system-arm -M stm32vldiscovery",
+    },
+    {
+        "name": "microbit1",
+        "targets": ["microbit1"],
+        "requires": ["tests/microbit1/run-tests.py", "plat/microbit1/build.py"],
+        "tools": ["qemu-system-arm"],
+        "cmd": ["python3", "tests/microbit1/run-tests.py", "."],
+        "note": "micro:bit v1 bare-metal images on qemu-system-arm -M microbit",
+    },
+    {
         "name": "atmega328p",
         "targets": ["atmega328p", "avr"],
         "requires": ["mach/avr/tests/run.sh", "{obj}/avrjs/node_modules/avr8js/package.json"],
