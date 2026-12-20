@@ -73,6 +73,7 @@ are preserved in [README](../README).
 | Try a Z80-specific binary | `z80native` | Z80 bench binary; `z80bench` is the separate 8080-compatible path |
 | Develop for RP2040 | `rp2040` | UF2; use the Pico runner, or copy the image to a board in BOOTSEL mode |
 | Run Thumb code in QEMU | `mps2an385` | Cortex-M evaluation-board binary |
+| Run STM32F4 code in QEMU | `stm32f4` | Cortex-M4 raw flash image (`-M netduinoplus2`), semihosting console |
 | Develop for an 8051 board | `mcs51` or part-specific STC platform | Intel HEX firmware for an 8051 machine or emulator |
 | Inspect or run EM | `em22`, `em24`, or `em44` | Readable `.e` with `-c.e`, or a linked image for the EM interpreter |
 

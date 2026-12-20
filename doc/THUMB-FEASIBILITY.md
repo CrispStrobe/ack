@@ -216,10 +216,13 @@ Console and exit status:
 * **microbit UART.** Writing the nRF51 UART registers (0x40002500 block:
   BAUDRATE, PSELTXD, ENABLE, TXD) produced no output on the `microbit`
   machine in 11.0.2. Semihosting is the working console there.
-* STM32 boards without semihosting: `stm32vldiscovery` prints on its USART
-  only when the board's own clock/GPIO setup is done; for bring-up it is
-  simpler to use semihosting on `mps2-an385` (M3) and `microbit` (M0) and
-  treat the STM32 machines as a later check.
+* STM32 boards and semihosting: the same `SYS_WRITE0` / `SYS_EXIT_EXTENDED`
+  semihosting calls work on `netduinoplus2`, `olimex-stm32-h405` and
+  `stm32vldiscovery` when the raw image starts with a vector table at
+  0x08000000. The exit status block must live in writable SRAM because flash
+  writes are ignored under QEMU, so `plat/stm32f4` initialises it in `.data`
+  and the startup copies it before the first call. The STM32 boards' own USART
+  is a later hardware/UART check.
 
 Boot requirements: `qemu ... -kernel` loads at address 0 and takes the
 initial SP from word 0 and the reset vector from word 1, so the image must
