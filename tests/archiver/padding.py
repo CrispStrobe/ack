@@ -272,6 +272,44 @@ def main():
             receipt["controls"].append({"name": control,
                 "status": "passed" if result.stdout == data else "failed"})
 
+        directory = work / "signed-dates"
+        directory.mkdir()
+        archive = directory / "dates.a"
+        legacy = Member("legacy.m", b"legacy")
+        legacy_date = -15897600
+        before, headers, _ = expected_archive([legacy])
+        before = bytearray(before)
+        date_offset = headers[0] + 14
+        before[date_offset:date_offset + 4] = struct.pack("<HH", (legacy_date >> 16) & 0xFFFF,
+                                                         legacy_date & 0xFFFF)
+        archive.write_bytes(before)
+        result = run("tv", archive, [], directory, "legacy-negative-date")
+        listed = b"1969 " in result.stdout or b"seconds -15897600 " in result.stdout
+        receipt["controls"].append({"name": "legacy-negative-date",
+            "status": "passed" if listed and archive.read_bytes() == before else "failed"})
+
+        future = directory / "future.m"
+        future.write_bytes(b"first")
+        latest = 2**31 - 1
+        future_date = latest + 100
+        os.utime(future, (future_date, future_date))
+        if future.stat().st_mtime < future_date:
+            raise RuntimeError("test filesystem cannot store the post-2038 input timestamp")
+        run("qc", archive, [future.name], directory, "future-date-clamped")
+        result = archive.read_bytes()
+        encoded = struct.pack("<HH", latest >> 16, latest & 0xFFFF)
+        future_date_offset = len(before) + 14
+        preserved = result[date_offset:date_offset + 4] == before[date_offset:date_offset + 4]
+        clamped = result[future_date_offset:future_date_offset + 4] == encoded
+        receipt["controls"].append({"name": "future-date-clamped",
+            "status": "passed" if preserved and clamped else "failed"})
+
+        future.write_bytes(b"second")
+        os.utime(future, (future_date + 100, future_date + 100))
+        run("ru", archive, [future.name], directory, "equal-at-date-limit")
+        receipt["controls"].append({"name": "equal-at-date-limit",
+            "status": "passed" if archive.read_bytes() == result else "failed"})
+
         # Reading old nonzero pads must still return only member bytes and must
         # leave the original archive alone, including its nonzero padding.
         directory = work / "read-legacy"

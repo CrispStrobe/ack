@@ -6,6 +6,7 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 #include <stdlib.h>
+#include <stdint.h>
 #include <stdio.h>
 #include "out.h"
 #include "arch.h"
@@ -23,8 +24,9 @@ void wr_arhdr(FILE* fd, struct ar_hdr	*arhdr)
 	while (i--) {
 		*c++ = *p++;
 	}
-	put2((int)(arhdr->ar_date>>16),c); c += 2;
-	put2((int)(arhdr->ar_date),c); c += 2;
+	uint32_t date = (uint32_t)arhdr->ar_date;
+	put2(date >> 16, c); c += 2;
+	put2(date, c); c += 2;
 	*c++ = arhdr->ar_uid;
 	*c++ = arhdr->ar_gid;
 	put2(arhdr->ar_mode,c); c += 2;

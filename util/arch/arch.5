@@ -32,10 +32,11 @@ The name is a null-terminated string;
 The sizes of the other entries are determined as follows:
 long's are 4 bytes in PDP-11 order, int are 2 bytes, low order
 byte first, char's are 1 byte.
-The date is in the
-form of
-.IR time (2);
-the user ID and group ID are numbers; the mode is a bit pattern
+The date is a signed 32-bit count of seconds since the Unix epoch.
+When writing an archive, dates outside this range are clamped to its
+nearest endpoint. The update option compares timestamps within this range,
+so files whose dates clamp to the same endpoint have equal timestamps.
+The user ID and group ID are numbers; the mode is a bit pattern
 per
 .IR chmod (2);
 the size is counted in bytes.
