@@ -35,6 +35,11 @@ it alone; the rest of this file is the longer-range plan.
 
 ### Active claims — 19 December 2026
 
+**Active claim (Codex, 2026-12-20).** Audit and live-test the Cortex-M
+changes in [#470](https://github.com/CrispStrobe/ack/pull/470), including
+the shared startup and output behavior, and review ACK integration in
+CrispWright and cw-board. Hermes retains the target expansion lanes.
+
 **Active claims (Hermes, 2026-12-20).** Target expansion: add `microbit1`
 (nRF51822, QEMU `microbit`), add `stm32f1` (STM32F1-class on QEMU
 `stm32vldiscovery`), and take the ATmega328P target feasibility/port
